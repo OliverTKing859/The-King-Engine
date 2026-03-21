@@ -1,4 +1,4 @@
-﻿using Create_your_Adventure.Source.Engine.World;
+﻿using Create_your_Adventure.Source.Engine.World.Chunk;
 using Silk.NET.Maths;
 
 namespace Create_your_Adventure.Source.Engine.Camera

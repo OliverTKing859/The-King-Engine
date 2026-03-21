@@ -8,6 +8,7 @@ using Create_your_Adventure.Source.Engine.Shader;
 using Create_your_Adventure.Source.Engine.Texture;
 using Create_your_Adventure.Source.Engine.Time;
 using Create_your_Adventure.Source.Engine.Window;
+using Create_your_Adventure.Source.Engine.World.Chunk;
 using Silk.NET.Maths;
 
 namespace Create_your_Adventure.Source.Engine.Core
@@ -18,7 +19,7 @@ namespace Create_your_Adventure.Source.Engine.Core
         // FIELDS
         // ══════════════════════════════════════════════════
         private readonly WindowManager windowManager;
-        private IMesh? testCube;
+        private IMesh? testChunkMesh;
         private IShaderProgram? activeShader;
 
         // ══════════════════════════════════════════════════
@@ -70,7 +71,14 @@ namespace Create_your_Adventure.Source.Engine.Core
 
             // ═══ 04 ═══ Mesh Manager
             MeshManager.Instance.Initialize();
-            testCube = MeshManager.Instance.CreateCube("testBlock", 1.0f, dirtRegion);
+            var chunk = new Chunk(new ChunkCoord(0, 0, 0));
+
+            for (int x = 0; x < Chunk.Size; x++)
+                for (int z = 0; z < Chunk.Size; z++)
+                    chunk.SetBlock(x, 0, z, 1);
+
+            var builder = new ChunkMeshBuilder();
+            testChunkMesh = builder.Build(chunk, "chunk_0_0_0");
 
             // ═══ 05 ═══ Input Manager
             InputManager.Instance.Initialize();
@@ -133,7 +141,7 @@ namespace Create_your_Adventure.Source.Engine.Core
         {
             RendererManager.Instance.BeginFrame();
 
-            if (testCube is null || activeShader is null) return;
+            if (testChunkMesh is null || activeShader is null) return;
 
             activeShader.Use();
             var camera = CameraManager.Instance;
@@ -146,7 +154,7 @@ namespace Create_your_Adventure.Source.Engine.Core
             TextureManager.Instance.BindAtlas("blocks", 0);
 
             // ═══ Draw Cube
-            testCube?.Draw();
+            testChunkMesh?.Draw();
 
             RendererManager.Instance.EndFrame();
         }

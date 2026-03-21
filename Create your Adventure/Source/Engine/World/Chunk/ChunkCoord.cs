@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Create_your_Adventure.Source.Engine.World
+﻿namespace Create_your_Adventure.Source.Engine.World.Chunk
 {
     public readonly struct ChunkCoord : IEquatable<ChunkCoord>
     {

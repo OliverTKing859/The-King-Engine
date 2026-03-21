@@ -919,3 +919,25 @@ Kurz: Verbesserte Stabilität der Game-Loop durch TimeScale-Clamping, Entfernen 
 * `GameLoop.OnLoad()`/`OnRender()`: `uTexture`-Uniform-Aufruf aus `OnLoad` entfernt und im `OnRender` zur Renderzeit gesetzt
 
 ---
+
+## 0.7.4.0 Alpha | 'Chunk System Foundation' - 21.03.2026
+
+Erste Implementation des Chunk-Datensystems sowie eines naiven Mesh-Builders.
+Ein einzelner 16x16x16 Chunk wird korrekt als Mesh gebaut und über den
+bestehenden Render-Pfad dargestellt. Grundlage für alle weiteren World-Systeme.
+
+### Hinzugefügt:
++ Chunk.cs — Blockdaten-Klasse (16x16x16, byte[,,]), mit GetBlock/SetBlock/IsAir/IsInBounds
++ ChunkMeshBuilder.cs — Naiver Mesh-Builder, generiert alle 6 Faces pro solidem Block
++ Face-Definitionen für alle 6 Richtungen (+Y/-Y/+Z/-Z/+X/-X) mit korrekten UVs
++ Atlas-Integration: Block-UVs werden über TextureManager.GetBlockUV() bezogen
++ GameLoop-Verdrahtung: Test-Chunk (16x16 Bodenplatte) wird geladen und gerendert
+
+### Verändert:
+~ GameLoop: testCube ersetzt durch testChunkMesh via ChunkMeshBuilder
+~ OnLoad: Chunk-Initialisierung und Mesh-Build nach MeshManager.Initialize()
+
+### Entfernt:
+- testCube aus GameLoop entfernt (ersetzt durch Chunk-Mesh)
+
+---
