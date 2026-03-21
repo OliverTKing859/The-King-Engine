@@ -4,8 +4,13 @@ in vec2 vTextureCoordinates;
 out vec4 FragColor;
 
 uniform sampler2D uTexture;
+uniform int uDebugTriColor;
+uniform vec4 uDebugColor;
 
 void main()
 {
-    FragColor = texture(uTexture, vTextureCoordinates);
+    if (uDebugTriColor == 1)
+        FragColor = uDebugColor; // ═══ Consistent debug color
+    else
+        FragColor = texture(uTexture, vTextureCoordinates);
 }

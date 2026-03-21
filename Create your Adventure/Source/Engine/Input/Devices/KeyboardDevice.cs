@@ -98,8 +98,11 @@ namespace Create_your_Adventure.Source.Engine.Input.Devices
         private void OnKeyDown(IKeyboard kb, Key key, int scancode)
         {
             var keyCode = KeyConverter.Convert(key);
-            if (keyCode.HasValue)
-                state?.SetKeyDown(keyCode.Value);
+            if (!keyCode.HasValue) return;
+
+            if (state!.CurrentKeys.Contains(keyCode.Value)) return;
+
+            state.SetKeyDown(keyCode.Value);
         }
 
         /// <summary>

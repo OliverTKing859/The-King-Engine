@@ -1,4 +1,5 @@
 ﻿using Create_your_Adventure.Source.Debug;
+using Create_your_Adventure.Source.DevDebug;
 using Create_your_Adventure.Source.Engine.Assets;
 using Create_your_Adventure.Source.Engine.Camera;
 using Create_your_Adventure.Source.Engine.Input;
@@ -21,6 +22,7 @@ namespace Create_your_Adventure.Source.Engine.Core
         private readonly WindowManager windowManager;
         private IMesh? testChunkMesh;
         private IShaderProgram? activeShader;
+        private ChunkDebugVisualizer? debugVisualizer;
 
         // ══════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -84,6 +86,10 @@ namespace Create_your_Adventure.Source.Engine.Core
             InputManager.Instance.Initialize();
             InputManager.Instance.LockCursor();
 
+            // ═══ DEBUG ═══
+            debugVisualizer = new ChunkDebugVisualizer(WindowManager.Instance.GlContext!);
+            debugVisualizer.RegisterDebugActions(InputManager.Instance.Registry);
+
             // ═══ 06 ═══ Time Manager (already available as singleton)
             // TimeManager requires no explicit initialization
 
@@ -108,6 +114,7 @@ namespace Create_your_Adventure.Source.Engine.Core
             TimeManager.Instance.BeginFrame(deltaTime);
             InputManager.Instance.BeginFrame();
 
+
             // ══════════════════════════════════════════════════
             // PHASE 2: FIXED SIMULATION TICKS
             // ══════════════════════════════════════════════════
@@ -124,6 +131,11 @@ namespace Create_your_Adventure.Source.Engine.Core
             // PHASE 3: VARIABLE UPDATE (Camera, UI)
             // ══════════════════════════════════════════════════
             float dt = (float)TimeManager.Instance.FrameDeltaTime;
+
+            // ══════════════════════════════════════════════════
+            // DEBUG
+            // ══════════════════════════════════════════════════
+            debugVisualizer?.Update();
 
             // [DEBUG] Camera tick
             CameraManager.Instance.UpdateFromInput(dt);
@@ -149,12 +161,20 @@ namespace Create_your_Adventure.Source.Engine.Core
             activeShader.SetUniform("uView", camera.GetViewMatrix());
             activeShader.SetUniform("uProjection", camera.GetProjectionMatrix());
             activeShader.SetUniform("uModel", Matrix4X4<float>.Identity);
+            
+            activeShader.SetUniform("uDebugColor", new Vector4D<float>(1.0f, 0.0f, 1.0f, 1.0f));
 
             // ═══ Bind Atlas
             TextureManager.Instance.BindAtlas("blocks", 0);
 
+            // ═══ DEBUG
+            debugVisualizer?.Apply(activeShader!);
+
             // ═══ Draw Cube
             testChunkMesh?.Draw();
+
+            // ═══ DEBUG
+            debugVisualizer?.Reset();
 
             RendererManager.Instance.EndFrame();
         }

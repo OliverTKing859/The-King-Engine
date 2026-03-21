@@ -39,14 +39,6 @@ namespace Create_your_Adventure.Source.Engine.Input
         internal void BeginFrame()
         {
             // ═══ Save previous frame state for edge detection
-            PreviousKeys.Clear();
-            PreviousKeys.UnionWith(CurrentKeys);
-
-            PreviousMouseButtons.Clear();
-            PreviousMouseButtons.UnionWith(CurrentMouseButtons);
-
-            PreviousGamepadButtons.Clear();
-            PreviousGamepadButtons.UnionWith(CurrentGamepadButtons);
         }
 
         /// <summary>
@@ -73,6 +65,15 @@ namespace Create_your_Adventure.Source.Engine.Input
             }
             foreach (var key in keysToRemove)
                 KeyHoldTimes.Remove(key);
+
+            PreviousKeys.Clear();
+            PreviousKeys.UnionWith(CurrentKeys);
+
+            PreviousMouseButtons.Clear();
+            PreviousMouseButtons.UnionWith(CurrentMouseButtons);
+
+            PreviousGamepadButtons.Clear();
+            PreviousGamepadButtons.UnionWith(CurrentGamepadButtons);
 
             // ═══ Reset delta values (accumulated during frame)
             MouseDelta = Vector2.Zero;

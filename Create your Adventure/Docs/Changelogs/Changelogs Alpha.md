@@ -956,3 +956,25 @@ Chunk-Grenz-Faces bleiben vorerst immer sichtbar.
 ~ Chunk-Grenz-Faces gelten vorerst immer als sichtbar (Neighbor-Chunk-Support folgt)
 
 ---
+
+## 0.8.1.1 Alpha | 'Debug Visualizer & Input Fix' - 21.03.2026
+
+ChunkDebugVisualizer implementiert mit Wireframe, Point Mode und Triangle Color.
+Kritischer Bug im Input-System behoben: IsKeyPressed und InputActionType.Pressed
+funktionierten nicht weil der Frame-Snapshot zu früh gesetzt wurde.
+
+### Hinzugefügt:
++ ChunkDebugVisualizer — F1 Wireframe, F2 Point Mode, F3 Triangle Color
++ Debug-Actions über InputRegistry registrierbar (Debug_Wireframe/PointMode/TriColor)
++ uDebugTriColor und uDebugColor Uniforms im Fragment Shader
++ F1-F12 Mapping im InputConverter
+
+### Verändert:
+~ InputState — Snapshot von BeginFrame() nach EndFrame() verschoben
+~ KeyboardDevice — Repeat-Events werden ignoriert (Key bereits in CurrentKeys)
+
+### Gefixt:
+* InputActionType.Pressed funktionierte nie — GLFW PollEvents läuft vor Update()
+* IsKeyPressed gab immer false zurück wegen falschem Snapshot-Zeitpunkt
+
+---

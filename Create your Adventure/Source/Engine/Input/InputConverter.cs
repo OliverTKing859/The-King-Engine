@@ -50,7 +50,7 @@ namespace Create_your_Adventure.Source.Engine.Input
                 Key.Y => KeyCode.Y,
                 Key.Z => KeyCode.Z,
 
-                // ═══ Number row 0-9
+                // ═══ Number 0-9
                 Key.Number0 => KeyCode.Number0,
                 Key.Number1 => KeyCode.Number1,
                 Key.Number2 => KeyCode.Number2,
@@ -61,6 +61,20 @@ namespace Create_your_Adventure.Source.Engine.Input
                 Key.Number7 => KeyCode.Number7,
                 Key.Number8 => KeyCode.Number8,
                 Key.Number9 => KeyCode.Number9,
+
+                // ═══ Function Number F0-F12
+                Key.F1 => KeyCode.F1,
+                Key.F2 => KeyCode.F2,
+                Key.F3 => KeyCode.F3,
+                Key.F4 => KeyCode.F4,
+                Key.F5 => KeyCode.F5,
+                Key.F6 => KeyCode.F6,
+                Key.F7 => KeyCode.F7,
+                Key.F8 => KeyCode.F8,
+                Key.F9 => KeyCode.F9,
+                Key.F10 => KeyCode.F10,
+                Key.F11 => KeyCode.F11,
+                Key.F12 => KeyCode.F12,
 
                 // ═══ Modifier keys
                 Key.ShiftLeft => KeyCode.LeftShift,
