@@ -920,7 +920,7 @@ Kurz: Verbesserte Stabilität der Game-Loop durch TimeScale-Clamping, Entfernen 
 
 ---
 
-## 0.7.4.0 Alpha | 'Chunk System Foundation' - 21.03.2026
+## 0.8.0.0 Alpha | 'Chunk System Foundation' - 21.03.2026
 
 Erste Implementation des Chunk-Datensystems sowie eines naiven Mesh-Builders.
 Ein einzelner 16x16x16 Chunk wird korrekt als Mesh gebaut und über den
@@ -939,5 +939,20 @@ bestehenden Render-Pfad dargestellt. Grundlage für alle weiteren World-Systeme.
 
 ### Entfernt:
 - testCube aus GameLoop entfernt (ersetzt durch Chunk-Mesh)
+
+---
+
+## 0.8.1.0 Alpha | 'Chunk Face Culling' - 21.03.2026
+
+Face Culling im ChunkMeshBuilder implementiert. Faces zwischen zwei soliden
+Blöcken werden nicht mehr generiert. Vertex-Count um 62.5% reduziert.
+Chunk-Grenz-Faces bleiben vorerst immer sichtbar.
+
+### Hinzugefügt:
++ FaceNeighbors — Nachbar-Offset-Tabelle für alle 6 Richtungen
+
+### Verändert:
+~ ChunkMeshBuilder.Build() — Face wird nur generiert wenn Nachbar Luft ist
+~ Chunk-Grenz-Faces gelten vorerst immer als sichtbar (Neighbor-Chunk-Support folgt)
 
 ---

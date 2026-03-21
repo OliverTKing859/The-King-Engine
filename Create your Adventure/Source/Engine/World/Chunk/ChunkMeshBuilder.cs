@@ -57,10 +57,21 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
             },
         };
 
+        private static readonly (int dx, int dy, int dz)[] FaceNeighbors = new[]
+        {
+            (  0,  1,  0 ),     // ═══ +Y ( Top )
+            (  0, -1,  0 ),     // ═══ -Y ( Bottom )
+            (  0,  0,  1 ),     // ═══ +Z ( Front )
+            (  0,  0, -1 ),     // ═══ -Z ( Back )
+            (  1,  0,  0 ),     // ═══ +X ( Right )
+            ( -1,  0,  0 ),     // ═══ -X ( Left )
+        };
+
         private static readonly (float u, float v)[] FaceUVs = new[]
         {
             ( 0f, 1f ), ( 1f, 1f ), ( 1f, 0f ), ( 0f, 0f )
         };
+
 
         // ══════════════════════════════════════════════════
         // BUILD
@@ -84,7 +95,16 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
 
                         for ( int face = 0; face < 6; face++ )
                         {
-                            // ═══ (Coming soon: Neighbor Check for Face Culling)
+                            var (dx, dy, dz) = FaceNeighbors[face];
+                            int nx = x + dx;
+                            int ny = y + dy;
+                            int nz = z + dz;
+
+                            // ═══ Only draw the face if the adjacent space is empty
+                            // ═══ Outside the chunk = always visible (for now)
+                            bool neightborSolid = chunk.IsInBounds(nx, ny, nz) && !chunk.IsAir(nx, ny, nz);
+                            if (neightborSolid) continue;
+
                             AddFace(verts, indices, ref baseIndex,
                                 x, y, z, face, region.U0, region.V0, region.U1, region.V1
                                 );
