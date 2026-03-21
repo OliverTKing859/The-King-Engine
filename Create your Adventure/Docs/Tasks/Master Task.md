@@ -40,11 +40,7 @@
 - [X] `SetRotation()` — `Transform.UpdateRotation()` am Ende ergänzen
 - [X] **`ApplyLookInput` Smoothing-Bug** — Rückgabe auf `SmoothedLookDelta` umstellen
 - [X] Hardcodiertes `0.016f` durch echtes `dt` ersetzen
-<<<<<<< Updated upstream
 - [ ] Singleton-Konstruktor auf `private` setzen (Planänderung, aufbau eines DI und Systems mit Mini Service Locator)
-=======
-- [ ] Singleton-Konstruktor auf `private` setzen (planänderung, aufbau eines DI und Systems mit Mini Service Locator)
->>>>>>> Stashed changes
 
 ### Input
 - [X] **`skipNextDelta` in `OnMouseMove` auswerten** (Delta-Spike nach Cursor-Moduswechsel)

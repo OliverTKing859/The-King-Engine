@@ -978,3 +978,36 @@ funktionierten nicht weil der Frame-Snapshot zu früh gesetzt wurde.
 * IsKeyPressed gab immer false zurück wegen falschem Snapshot-Zeitpunkt
 
 ---
+
+## 0.8.2.0 Alpha | 'Input System Completion' - 21.03.2026
+
+Alle InputActionTypes vollständig implementiert und über alle Devices konsistent.
+DoublePress und LongPress funktionieren nun für Keyboard, Mouse und Gamepad.
+Kritischer Frame-Timing Bug behoben der IsKeyPressed dauerhaft blockiert hat.
+Input System gilt ab dieser Version als feature-complete für den aktuellen Scope.
+
+### Hinzugefügt:
++ DoublePress — implementiert für KeyBinding, MouseButtonBinding, GamepadButtonBinding
++ LongPress — für MouseButtonBinding und GamepadButtonBinding nachgezogen
++ InputState.KeyLastPressTime, MouseLastPressTime, GamepadLastPressTime — typisierte DoublePress-Tracker pro Device
++ InputState.MouseHoldTimes, GamepadHoldTimes — HoldTime-Tracking für Mouse und Gamepad
++ InputState.mouseButtonsToRemove, gamepadButtonsToRemove — allokationsfreie Cleanup-Listen
++ InputConstants.DoublePressTime — konfigurierbares Zeitfenster (0.3s)
++ F1-F12 Mapping im InputConverter
+
+### Verändert:
+~ InputBinding.IsDoublePress — drei typisierte Überladungen statt einem String-Dictionary
+~ InputState.EndFrame — HoldTime-Tracking und Snapshot für alle drei Devices
+~ InputState.BeginFrame — geleert, Snapshot nach EndFrame verschoben
+~ KeyboardDevice.OnKeyDown — Repeat-Events werden ignoriert
+
+### Gefixt:
+* InputActionType.Pressed feuerte nie — Frame-Snapshot kam vor PollEvents
+* InputActionType.DoublePress war hardcoded false in allen Binding-Klassen
+* MouseButtonBinding und GamepadButtonBinding hatten falschen Tracking-Key ("Key:X")
+
+### Entfernt:
+- String-basiertes DoublePressTracker Dictionary aus InputState
+- Falsche IsDoublePress Methode aus InputAction
+
+---

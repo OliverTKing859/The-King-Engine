@@ -36,18 +36,6 @@ namespace Create_your_Adventure.Source.DevDebug
             registry.Register("Debug_TriColor", InputActionType.Pressed)
                 .AddKeyBinding(KeyCode.F3);
 
-            registry.Register("Test_Held", InputActionType.Held)
-                .AddKeyBinding(KeyCode.F4);
-
-            registry.Register("Test_Released", InputActionType.Released)
-                .AddKeyBinding(KeyCode.F5);
-
-            registry.Register("Test_LongPress", InputActionType.LongPress)
-                .AddKeyBinding(KeyCode.F6);
-
-            registry.Register("Test_DoublePress", InputActionType.DoublePress)
-                .AddKeyBinding(KeyCode.F7);
-
             Logger.Info("[DEBUG] ChunkDebugVisualizer actions registered (F1/F2/F3)");
         }
 
@@ -57,12 +45,6 @@ namespace Create_your_Adventure.Source.DevDebug
         public void Update()
         {
             var input = InputManager.Instance;
-
-            if (input.IsKeyDown(KeyCode.F1))
-                Logger.Info("[DEBUG] F1 IS DOWN (held)");
-
-            if (input.IsKeyPressed(KeyCode.F1))
-                Logger.Info("[DEBUG] F1 PRESSED (edge)");
 
             if (input.IsActionTriggered("Debug_Wireframe"))
             {
@@ -84,18 +66,6 @@ namespace Create_your_Adventure.Source.DevDebug
                 TriColorEnabled = !TriColorEnabled;
                 Logger.Info($"[DEBUG] Triangle Color: {(TriColorEnabled ? "ON" : "OFF")}");
             }
-
-            if (input.IsActionTriggered("Test_Held"))
-                Logger.Info("[TEST] Held — F4 gehalten");
-
-            if (input.IsActionTriggered("Test_Released"))
-                Logger.Info("[TEST] Released — F5 losgelassen");
-
-            if (input.IsActionTriggered("Test_LongPress"))
-                Logger.Info("[TEST] LongPress — F6 lange gehalten");
-
-            if (input.IsActionTriggered("Test_DoublePress"))
-                Logger.Info("[TEST] DoublePress — F7 doppelt gedrückt");
         }
 
         public void Apply(IShaderProgram shader)

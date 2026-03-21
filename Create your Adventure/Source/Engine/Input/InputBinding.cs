@@ -1,4 +1,6 @@
-﻿namespace Create_your_Adventure.Source.Engine.Input
+﻿using Silk.NET.Input;
+
+namespace Create_your_Adventure.Source.Engine.Input
 {
     /// <summary>
     /// Represents a named gameplay action that can be triggered by multiple input bindings.
@@ -160,6 +162,7 @@
             };
         }
 
+
         private static InputBinding ParseKeyBinding(string value)
         {
             var keys = value.Split('+');
@@ -186,6 +189,33 @@
         {
             var axis = Enum.Parse<GamepadAxis>(value);
             return new GamepadAxisBinding(axis);
+        }
+
+        protected bool IsDoublePress(InputState state, bool justPressed, KeyCode key)
+        {
+            if (!justPressed) return false;
+            bool had = state.KeyLastPressTime.TryGetValue(key, out float last);
+            float delta = state.CurrentTime - last;
+            state.KeyLastPressTime[key] = state.CurrentTime;
+            return had && delta <= InputConstants.DoublePressTime;
+        }
+
+        protected bool IsDoublePress(InputState state, bool justPressed, MouseButton button)
+        {
+            if (!justPressed) return false;
+            bool had = state.MouseLastPressTime.TryGetValue(button, out float last);
+            float delta = state.CurrentTime - last;
+            state.MouseLastPressTime[button] = state.CurrentTime;
+            return had && delta <= InputConstants.DoublePressTime;
+        }
+
+        protected bool IsDoublePress(InputState state, bool justPressed, GamepadButton button)
+        {
+            if (!justPressed) return false;
+            bool had = state.GamepadLastPressTime.TryGetValue(button, out float last);
+            float delta = state.CurrentTime - last;
+            state.GamepadLastPressTime[button] = state.CurrentTime;
+            return had && delta <= InputConstants.DoublePressTime;
         }
     }
 
@@ -235,7 +265,10 @@
                 InputActionType.Held => state.CurrentKeys.Contains(Key),
                 InputActionType.Released => !state.CurrentKeys.Contains(Key) && state.PreviousKeys.Contains(Key),
                 InputActionType.LongPress => state.KeyHoldTimes.TryGetValue(Key, out var t) && t >= InputConstants.LongPressThreshold,
-                InputActionType.DoublePress => false, // TODO: ═══ implement DoublePress timer
+                InputActionType.DoublePress => IsDoublePress(
+                    state,
+                    state.CurrentKeys.Contains(Key) && !state.PreviousKeys.Contains(Key),
+                    Key),
                 _ => false
             };
         }
@@ -285,7 +318,11 @@
                 InputActionType.Pressed => state.CurrentMouseButtons.Contains(Button) && !state.PreviousMouseButtons.Contains(Button),
                 InputActionType.Held => state.CurrentMouseButtons.Contains(Button),
                 InputActionType.Released => !state.CurrentMouseButtons.Contains(Button) && state.PreviousMouseButtons.Contains(Button),
-                InputActionType.DoublePress => false, // TODO: implement DoublePress timer
+                InputActionType.LongPress => state.MouseButtonHoldTimes.TryGetValue(Button, out var t) && t >= InputConstants.LongPressThreshold,
+                InputActionType.DoublePress => IsDoublePress(
+                    state,
+                    state.CurrentMouseButtons.Contains(Button) && !state.PreviousMouseButtons.Contains(Button),
+                    Button),
                 _ => false
             };
         }
@@ -328,7 +365,11 @@
                 InputActionType.Pressed => state.CurrentGamepadButtons.Contains(Button) && !state.PreviousGamepadButtons.Contains(Button),
                 InputActionType.Held => state.CurrentGamepadButtons.Contains(Button),
                 InputActionType.Released => !state.CurrentGamepadButtons.Contains(Button) && state.PreviousGamepadButtons.Contains(Button),
-                InputActionType.DoublePress => false, // TODO: implement DoublePress timer
+                InputActionType.LongPress => state.GamepadButtonHoldTimes.TryGetValue(Button, out var t) && t >= InputConstants.LongPressThreshold,
+                InputActionType.DoublePress => IsDoublePress(
+                    state,
+                    state.CurrentGamepadButtons.Contains(Button) && !state.PreviousGamepadButtons.Contains(Button),
+                    Button),
                 _ => false
             };
         }
@@ -392,5 +433,6 @@
         /// Serializes this axis binding to string format.
         /// </summary>
         public override string Serialize() => $"Axis:{Axis}";
+
     }
 }

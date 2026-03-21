@@ -21,6 +21,12 @@ namespace Create_your_Adventure.Source.Engine.Input
         /// Values below this threshold are treated as zero to prevent drift.
         /// </summary>
         public const float DefaultDeadzone = 0.15f;
+
+        /// <summary>
+        /// Represents the maximum time interval, in seconds, allowed between two consecutive presses to be considered a
+        /// double press.
+        /// </summary>
+        public const float DoublePressTime = 0.3f;
     }
 
     /// <summary>

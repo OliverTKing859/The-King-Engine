@@ -14,11 +14,16 @@ namespace Create_your_Adventure.Source.Engine.Input
         internal readonly HashSet<KeyCode> CurrentKeys = [];
         internal readonly HashSet<KeyCode> PreviousKeys = [];
         internal readonly Dictionary<KeyCode, float> KeyHoldTimes = [];
+        internal readonly Dictionary<KeyCode, float> KeyLastPressTime = [];
         private readonly List<KeyCode> keysToRemove = new();
 
         // ═══ Mouse state tracking
         internal readonly HashSet<MouseButton> CurrentMouseButtons = [];
         internal readonly HashSet<MouseButton> PreviousMouseButtons = [];
+        internal readonly Dictionary<MouseButton, float> MouseButtonHoldTimes = [];
+        internal readonly Dictionary<MouseButton, float> MouseLastPressTime = [];
+        private readonly List<MouseButton> mouseButtonsToRemove = new();
+
         internal Vector2 MousePosition;
         internal Vector2 MouseDelta;
         internal float ScrollDelta;
@@ -26,8 +31,14 @@ namespace Create_your_Adventure.Source.Engine.Input
         // ═══ Gamepad state tracking
         internal readonly HashSet<GamepadButton> CurrentGamepadButtons = [];
         internal readonly HashSet<GamepadButton> PreviousGamepadButtons = [];
+        internal readonly Dictionary<GamepadButton, float> GamepadButtonHoldTimes = [];
+        internal readonly Dictionary<GamepadButton, float> GamepadLastPressTime = [];
+        private readonly List<GamepadButton> gamepadButtonsToRemove = new();
+
         internal readonly Dictionary<GamepadAxis, float> GamepadAxes = [];
         internal readonly Dictionary<GamepadButton, float> TriggerValues = [];
+
+        internal float CurrentTime = 0f;
 
         // ══════════════════════════════════════════════════
         // FRAME MAGAGEMENT (called by InputManager)
@@ -65,6 +76,34 @@ namespace Create_your_Adventure.Source.Engine.Input
             }
             foreach (var key in keysToRemove)
                 KeyHoldTimes.Remove(key);
+
+            // ═══ Mouse HoldTimes
+            foreach (var btn in CurrentMouseButtons)
+            {
+                if (!MouseButtonHoldTimes.ContainsKey(btn))
+                    MouseButtonHoldTimes[btn] = 0f;
+                MouseButtonHoldTimes[btn] += deltaTime;
+            }
+            mouseButtonsToRemove.Clear();
+            foreach (var b in MouseButtonHoldTimes.Keys)
+                if (!CurrentMouseButtons.Contains(b)) mouseButtonsToRemove.Add(b);
+            foreach (var b in mouseButtonsToRemove)
+                MouseButtonHoldTimes.Remove(b);
+
+            // ═══ Gamepad HoldTimes
+            foreach (var btn in CurrentGamepadButtons)
+            {
+                if (!GamepadButtonHoldTimes.ContainsKey(btn))
+                    GamepadButtonHoldTimes[btn] = 0f;
+                GamepadButtonHoldTimes[btn] += deltaTime;
+            }
+            gamepadButtonsToRemove.Clear();
+            foreach (var b in GamepadButtonHoldTimes.Keys)
+                if (!CurrentGamepadButtons.Contains(b)) gamepadButtonsToRemove.Add(b);
+            foreach (var b in gamepadButtonsToRemove)
+                GamepadButtonHoldTimes.Remove(b);
+
+            CurrentTime += deltaTime;
 
             PreviousKeys.Clear();
             PreviousKeys.UnionWith(CurrentKeys);
