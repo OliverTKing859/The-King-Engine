@@ -205,13 +205,26 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
                 verts.Add(uvs[i].v);
             }
 
-            // ═══ Two triangles
-            indices.Add(baseIndex + 0);
-            indices.Add(baseIndex + 1);
-            indices.Add(baseIndex + 2);
-            indices.Add(baseIndex + 2);
-            indices.Add(baseIndex + 3);
-            indices.Add(baseIndex + 0);
+            if (direction > 0)
+            {
+                // ═══ Positive Richtung — normale Winding Order
+                indices.Add(baseIndex + 0);
+                indices.Add(baseIndex + 1);
+                indices.Add(baseIndex + 2);
+                indices.Add(baseIndex + 2);
+                indices.Add(baseIndex + 3);
+                indices.Add(baseIndex + 0);
+            }
+            else
+            {
+                // ═══ Negative direction — reverse winding order
+                indices.Add(baseIndex + 0);
+                indices.Add(baseIndex + 3);
+                indices.Add(baseIndex + 2);
+                indices.Add(baseIndex + 2);
+                indices.Add(baseIndex + 1);
+                indices.Add(baseIndex + 0);
+            }
 
             baseIndex += 4;
         }

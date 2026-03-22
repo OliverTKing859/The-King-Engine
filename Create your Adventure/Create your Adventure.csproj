@@ -27,6 +27,12 @@
 		</None>
 	</ItemGroup>
 
+	<ItemGroup>
+	  <Compile Remove="Source\Rendering\RendererPipeline\**" />
+	  <EmbeddedResource Remove="Source\Rendering\RendererPipeline\**" />
+	  <None Remove="Source\Rendering\RendererPipeline\**" />
+	</ItemGroup>
+
   <ItemGroup>
     <Folder Include="assets\base\models\" />
     <Folder Include="assets\base\audio\musics\" />
@@ -36,9 +42,12 @@
     <Folder Include="assets\modded\" />
     <Folder Include="Source\GameLogic\" />
     <Folder Include="Source\Rendering\Mesh\Vulkan\" />
-    <Folder Include="Source\Rendering\Shader\Vulkan\" />
-    <Folder Include="Source\Rendering\RendererPipeline\" />
+    <Folder Include="Source\Rendering\Mesh\Vulkan\" />
     <Folder Include="Source\Rendering\Renderer\Vulkan\" />
+    <Folder Include="Source\Rendering\Shader\Vulkan\" />
+    <Folder Include="Source\Rendering\Shader\Vulkan\" />
+    <Folder Include="Source\Rendering\Renderer\Vulkan\" />
+    <Folder Include="Source\Rendering\Texture\Vulkan\" />
     <Folder Include="Source\Rendering\Texture\Vulkan\" />
   </ItemGroup>
 

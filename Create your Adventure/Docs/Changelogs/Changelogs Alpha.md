@@ -1012,7 +1012,7 @@ Input System gilt ab dieser Version als feature-complete für den aktuellen Scop
 
 ---
 
-## 0.8.2.0 Alpha | 'Greedy Meshing' - 22.03.2026
+## 0.8.3.0 Alpha | 'Greedy Meshing' - 22.03.2026
 
 Greedy Meshing implementiert — benachbarte gleichartige Faces werden zu einem
 einzigen großen Quad zusammengeführt. Drastische Reduktion der Vertex-Anzahl
@@ -1027,5 +1027,25 @@ Textur-Wiederholung auf großen Quads ohne Stretch-Artefakte.
 ### Verändert:
 ~ GameLoop — GreedyChunkMeshBuilder ersetzt ChunkMeshBuilder
 ~ basic.frag — Tiling-UV Berechnung statt direktem Atlas-UV Sample
+
+---
+
+## 0.8.4.0 Alpha | 'BackFace Culling & Winding Fix' - 22.03.2026
+
+BackFace Culling aktiviert und Winding Order für negative Face-Richtungen
+korrigiert. Alle 6 Seiten eines Chunks sind nun korrekt von allen Kamera-
+Positionen aus sichtbar.
+
+### Hinzugefügt:
++ IRenderContext.SetBackFaceCullingEnabled() — API-agnostische Methode
++ OpenGLRenderContext.SetBackFaceCullingEnabled() — GL_CULL_FACE Implementierung
+
+### Verändert:
+~ OpenGLRenderContext.Initialize() — BackFace Culling standardmäßig aktiviert
+~ GreedyChunkMeshBuilder.AddQuad() — umgekehrte Index-Reihenfolge für negative Richtungen
+
+### Gefixt:
+* Negative Face-Richtungen (-Y, -Z, -X) waren durch falsche Winding Order immer gecullt
+* Bottom, Back und Left Faces waren von keiner Kameraposition sichtbar
 
 ---

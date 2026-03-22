@@ -57,6 +57,8 @@ namespace Create_your_Adventure.Source.Rendering.Renderer.OpenGL
             SetClearColor(0.05f, 0.05f, 0.05f, 1.0f);
             // ═══ Enable depth testing by default for proper 3D rendering
             SetDepthTestEnabled(true);
+            // ═══ Enable back-face culling — triangles facing away from camera are skipped
+            SetBackFaceCullingEnabled(true);
 
             isInitialized = true;
             Logger.Info("[RENDER] OpenGL context initialized");
@@ -143,6 +145,28 @@ namespace Create_your_Adventure.Source.Rendering.Renderer.OpenGL
             {
                 // ═══ Disable depth testing (useful for 2D rendering or UI overlays)
                 gl.Disable(EnableCap.DepthTest);
+            }
+        }
+
+        // ══════════════════════════════════════════════════
+        // BACKFACE CULLING
+        // ══════════════════════════════════════════════════
+        /// <summary>
+        /// Enables or disables back-face culling in the OpenGL pipeline.
+        /// Back faces are triangles whose normal points away from the camera.
+        /// Culling them saves ~50% of rasterization work.
+        /// </summary>
+        public void SetBackFaceCullingEnabled(bool enabled)
+        {
+            if (enabled)
+            {
+                gl.Enable(EnableCap.CullFace);
+                gl.CullFace(TriangleFace.Back);
+                gl.FrontFace(FrontFaceDirection.Ccw);   // ═══ Counter-clockwise = front face
+            }
+            else
+            {
+                gl.Disable(EnableCap.CullFace);
             }
         }
 

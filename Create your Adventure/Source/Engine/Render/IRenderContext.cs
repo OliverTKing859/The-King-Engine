@@ -51,6 +51,13 @@
         void SetDepthTestEnabled(bool enabled);
 
         /// <summary>
+        /// Enables or disables back-face culling.
+        /// When enabled, faces pointing away from the camera are not rendered.
+        /// </summary>
+        /// <param name="enabled">True to enable culling, false to disable it.</param>
+        void SetBackFaceCullingEnabled(bool enabled);
+
+        /// <summary>
         /// Gets a value indicating whether the render context has been successfully initialized.
         /// </summary>
         bool IsInitialized { get; }
