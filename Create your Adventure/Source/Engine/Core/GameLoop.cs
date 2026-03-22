@@ -79,7 +79,7 @@ namespace Create_your_Adventure.Source.Engine.Core
                 for (int z = 0; z < Chunk.Size; z++)
                     chunk.SetBlock(x, 0, z, 1);
 
-            var builder = new ChunkMeshBuilder();
+            var builder = new GreedyChunkMeshBuilder();
             testChunkMesh = builder.Build(chunk, "chunk_0_0_0");
 
             // ═══ 05 ═══ Input Manager
@@ -166,6 +166,12 @@ namespace Create_your_Adventure.Source.Engine.Core
 
             // ═══ Bind Atlas
             TextureManager.Instance.BindAtlas("blocks", 0);
+            
+            // ═══ Atlas-Region für Tiling — einmal pro Frame setzen
+            // ═══ Später: pro Draw Call wenn verschiedene Blöcke
+            var region = TextureManager.Instance.GetBlockUV("dirt");
+            activeShader.SetUniform("uAtlasMin", new Vector2D<float>(region.U0, region.V0));
+            activeShader.SetUniform("uAtlasMax", new Vector2D<float>(region.U1, region.V1));
 
             // ═══ DEBUG
             debugVisualizer?.Apply(activeShader!);

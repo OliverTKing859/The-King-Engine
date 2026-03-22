@@ -1011,3 +1011,21 @@ Input System gilt ab dieser Version als feature-complete für den aktuellen Scop
 - Falsche IsDoublePress Methode aus InputAction
 
 ---
+
+## 0.8.2.0 Alpha | 'Greedy Meshing' - 22.03.2026
+
+Greedy Meshing implementiert — benachbarte gleichartige Faces werden zu einem
+einzigen großen Quad zusammengeführt. Drastische Reduktion der Vertex-Anzahl
+bei homogenen Flächen. Atlas-Tiling im Fragment Shader ermöglicht korrekte
+Textur-Wiederholung auf großen Quads ohne Stretch-Artefakte.
+
+### Hinzugefügt:
++ GreedyChunkMeshBuilder — Greedy Meshing für alle 6 Face-Richtungen
++ Atlas-Tiling im Fragment Shader via fract() und uAtlasMin/uAtlasMax Uniforms
++ uAtlasMin und uAtlasMax Uniforms in basic.frag und GameLoop.OnRender
+
+### Verändert:
+~ GameLoop — GreedyChunkMeshBuilder ersetzt ChunkMeshBuilder
+~ basic.frag — Tiling-UV Berechnung statt direktem Atlas-UV Sample
+
+---
