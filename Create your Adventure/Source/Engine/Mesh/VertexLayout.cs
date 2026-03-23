@@ -93,6 +93,22 @@
             Normalized = false,
             Offset = offset
         };
+
+        /// <summary>
+        /// Creates a vec4 atlas region attribute (U0, V0, U1, V1).
+        /// Corresponds to shader attribute "aAtlasRegion" at location 2.
+        /// </summary>
+        /// <param name="offset">The byte offset within the vertex structure.</param>
+        /// <returns>A configured atlas region attribute.</returns>
+        public static VertexAttribute AtlasRegion(int offset) => new()
+        {
+            Name = "aAtlasRegion",
+            Location = 2,
+            ComponentCount = 4,
+            Type = VertexAttributeType.Float,
+            Normalized = false,
+            Offset = offset
+        };
     }
 
     /// <summary>
@@ -155,6 +171,21 @@
                 .Add(VertexAttribute.Position(0))
                 .Add(VertexAttribute.TexCoord(3 * sizeof(float)))
                 .Add(VertexAttribute.Normal(5 * sizeof(float)));
+        }
+
+        /// <summary>
+        /// Creates a vertex layout with position, texture coordinates, and atlas region.
+        /// Used for chunk meshes where each vertex carries its own atlas UV bounds.
+        /// Total stride: 36 bytes (3 + 2 + 4 floats).
+        /// </summary>
+        /// <returns>A new instance of the VertexLayout class configured with position, texture coordinate, and atlas region
+        /// attributes.</returns>
+        public static VertexLayout PositionTexCoordAtlas()
+        {
+            return new VertexLayout()
+                .Add(VertexAttribute.Position(0))
+                .Add(VertexAttribute.TexCoord(3 * sizeof(float)))
+                .Add(VertexAttribute.AtlasRegion(5 * sizeof(float)));
         }
 
         /// <summary>

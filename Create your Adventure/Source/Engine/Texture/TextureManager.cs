@@ -348,7 +348,7 @@ namespace Create_your_Adventure.Source.Engine.Texture
         /// <param name="blockName">The name of the block texture.</param>
         /// <returns>The atlas region containing UV coordinates for the block.</returns>
         /// <exception cref="InvalidOperationException">Thrown when the block atlas has not been loaded.</exception>
-        public AtlasRegion GetBlockUV(string blockName)
+        public AtlasRegion GetBlockUV(string textureName)
         {
             ThrowIfDisposed();
 
@@ -356,7 +356,15 @@ namespace Create_your_Adventure.Source.Engine.Texture
             if (atlas is null)
                 throw new InvalidOperationException("Block atlas not loaded");
 
-            return atlas.GetRegion(blockName);
+            // ═══ Fall back to the debug texture if not found
+            if (!atlas.HasTexture(textureName))
+            {
+                Logger.Warn($"[TEXTURE] '{textureName}' not found — using debug texture");
+                return atlas.GetRegion("debug");
+            }
+            
+
+            return atlas.GetRegion(textureName);
         }
 
         // ══════════════════════════════════════════════════

@@ -10,9 +10,6 @@
 
 - KingsEngine Master Docs öffentlich und Dev Version
 - Rendering Prompt Header erstellen
-- Alle Klassen die ausgegraulten using's entfernen
-- InputBinding IsActive Method:
-	- InputActionType.DoublePress => false, // TODO: implement DoublePress timer
 
 - HotReload einprogrammieren
 
@@ -36,4 +33,17 @@
     }
 }
 
-)
+- Renderstate und RenderType als Rendering und nicht als Block Enum
+
+struct RenderState
+{
+    bool DepthWrite;
+    bool DepthTest;
+    bool Blending;
+    bool AlphaTest;
+    float AlphaCutoff;
+}
+
+- ITextureAtlas braucht den HasRegion Method
+- Die Debug Texture von texture/texdebug/debug_block
+- anscheinend ein neues Layout der Vertexes

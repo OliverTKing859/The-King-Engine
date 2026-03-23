@@ -1,4 +1,5 @@
-﻿using Create_your_Adventure.Source.Engine.Mesh;
+﻿/*
+using Create_your_Adventure.Source.Engine.Mesh;
 using Create_your_Adventure.Source.Engine.Texture;
 using Silk.NET.Maths;
 
@@ -162,3 +163,4 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
         }
     }
 }
+*/

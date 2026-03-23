@@ -1,6 +1,7 @@
 ﻿using Create_your_Adventure.Source.Engine.Mesh;
 using Create_your_Adventure.Source.Engine.Texture;
 using Create_your_Adventure.Source.Engine.Texture.Atlase;
+using Create_your_Adventure.Source.Engine.World.Block;
 
 namespace Create_your_Adventure.Source.Engine.World.Chunk
 {
@@ -9,6 +10,16 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
         private readonly List<float> verts = new();
         private readonly List<uint> indices = new();
         private uint baseIndex = 0;
+
+        private readonly IBlockRegistry blockRegistry;
+
+        // ══════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ══════════════════════════════════════════════════
+        public GreedyChunkMeshBuilder(IBlockRegistry blockRegistry)
+        {
+            this.blockRegistry = blockRegistry;
+        }
 
         // ══════════════════════════════════════════════════
         // BUILD
@@ -30,7 +41,7 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
             var mesh = MeshManager.Instance.CreateMesh(meshName);
             if (verts.Count > 0)
                 mesh.Create(verts.ToArray(), indices.ToArray(),
-                    VertexLayout.PositionTexCoord());
+                    VertexLayout.PositionTexCoordAtlas());
 
             return mesh;
         }
@@ -141,7 +152,9 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
                                 merged[i + di, j + dj] = true;
 
                         // ═══ UV from Atlas
-                        var region = TextureManager.Instance.GetBlockUV("dirt");
+                        var blockDef = blockRegistry.Get(blockId);
+                        if (blockDef is null || string.IsNullOrEmpty(blockDef.TextureName)) continue;
+                        var region = TextureManager.Instance.GetBlockUV(blockDef.TextureName);
 
                         // ═══ Print Quad
                         pos[u] = i; pos[v] = j;
@@ -203,6 +216,12 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
                 verts.Add(corners[i][2]);
                 verts.Add(uvs[i].u);
                 verts.Add(uvs[i].v);
+
+                // ═══ Atlas region directly in the vertex — no longer requires a uniform
+                verts.Add(region.U0);
+                verts.Add(region.V0);
+                verts.Add(region.U1);
+                verts.Add(region.V1);
             }
 
             if (direction > 0)

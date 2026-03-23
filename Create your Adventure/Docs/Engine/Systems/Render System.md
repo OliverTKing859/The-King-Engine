@@ -27,7 +27,7 @@ die Viewport-Verwaltung und die Ressourcenfreigabe.
 ### Render
 WindowManager.GlContext bereit
     -> RendererManager.Initialize() erzeugt OpenGLRenderContext
-        -> OpenGLRenderContext.Initialize() (DebugOutput, ClearColor, DepthTest)
+        -> OpenGLRenderContext.Initialize() (DebugOutput, ClearColor, DepthTest, BackFaceCulling)
             -> Viewport auf Fenstergröße setzen
 
 ### Pro Frame

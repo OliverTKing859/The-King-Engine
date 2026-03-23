@@ -1049,3 +1049,43 @@ Positionen aus sichtbar.
 * Bottom, Back und Left Faces waren von keiner Kameraposition sichtbar
 
 ---
+
+## 0.8.5.0 Alpha | 'Block Registry Foundation' - 23.03.2026 🔄 IN ENTWICKLUNG
+
+Erste Implementation des Block-Registry-Systems mit ResourceLocation, BlockDefinition,
+BlockRenderType und CollisionShape. Registry verwaltet Blöcke über namespaced String-IDs
+und vergibt numerische IDs automatisch zur Laufzeit. Vertex Layout auf 9 floats erweitert
+damit verschiedene Blocktypen in einem Draw Call gerendert werden können.
+
+### Hinzugefügt:
++ ResourceLocation — namespaced Block-Identifier ("cya:dirt"), in Engine.Assets
++ IBlockDefinition — Interface für Block-Typen mit RenderType und CollisionShape
++ BlockDefinition — unveränderliche Block-Datenbeschreibung mit Factory-Methode
++ BlockRenderType — Invisible, Opaque, Transparent, Cutout, TransparentCutout, Liquid, Custom
++ CollisionShape — None, Full, Custom
++ IBlockRegistry — Interface für bidirektionale ID-Lookup-Tabelle
++ BlockRegistry — automatische numerische ID-Vergabe, Lookup per byte/string/ResourceLocation
++ BlockRegister — Vanilla-Blöcke (Air, Dirt, Stone) mit RegisterAll()
++ VertexAttribute.AtlasRegion() — vec4 Atlas-Region Attribut (location 2)
++ VertexLayout.PositionTexCoordAtlas() — 9-float Layout (Position + UV + Atlas-Region)
++ Debug Texture Fallback in TextureManager.GetBlockUV() — zeigt debug Texture bei fehlendem Block
+
+### Verändert:
+~ GreedyChunkMeshBuilder — Atlas-Region direkt in Vertex-Daten statt als Uniform
+~ GreedyChunkMeshBuilder — blockRegistry.Get(blockId) statt hardcoded "dirt"
+~ basic.vert — aAtlasRegion Attribut (location 2), vAtlasRegion varying
+~ basic.frag — uAtlasMin/uAtlasMax Uniforms entfernt, vAtlasRegion varying für Tiling
+~ GameLoop — BlockRegister.RegisterAll() vor Mesh-Build
+~ GameLoop — uAtlasMin/uAtlasMax Uniforms entfernt aus OnRender
+
+### Gefixt:
+* HasRegion → HasTexture in TextureManager.GetBlockUV()
+* byId → byNumericId Tippfehler in BlockRegistry.Count
+* BlockRenderType und CollisionShape aus BlockDefinition ausgelagert — eigene Dateien
+
+### Entfernt:
+- uAtlasMin und uAtlasMax Uniforms aus Shader und GameLoop
+- using static BlockDefinition aus IBlockDefinition und BlockRegister
+- Hardcoded "dirt" Texture-Lookup im GreedyChunkMeshBuilder
+
+---
