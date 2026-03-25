@@ -1,5 +1,5 @@
 ﻿using Create_your_Adventure.Source.Debug;
-using Create_your_Adventure.Source.Engine.Assets;
+using Create_your_Adventure.Source.Engine.Core.Resources;
 
 namespace Create_your_Adventure.Source.Engine.World.Block
 {
@@ -8,12 +8,12 @@ namespace Create_your_Adventure.Source.Engine.World.Block
         // ══════════════════════════════════════════════════
         // LOOKUPS
         // ══════════════════════════════════════════════════
-        private readonly Dictionary<ResourceLocation, IBlockDefinition>     byLocation = [];
+        private readonly Dictionary<ResourceId, IBlockDefinition>     byLocation = [];
         private readonly Dictionary<string, IBlockDefinition>               byFullName = [];
 
         // ═══ Numeric IDs — assigned automatically, not manually
         private readonly Dictionary<byte, IBlockDefinition>                 byNumericId = [];
-        private readonly Dictionary<ResourceLocation, byte>                 toNumericId = [];
+        private readonly Dictionary<ResourceId, byte>                 toNumericId = [];
         private byte nextId = 1; // ═══ 0 = Air, always reserved
 
         // ══════════════════════════════════════════════════
@@ -51,17 +51,17 @@ namespace Create_your_Adventure.Source.Engine.World.Block
         public IBlockDefinition? Get(string fullName)
             => byFullName.TryGetValue(fullName, out var b) ? b : null;
 
-        public IBlockDefinition? Get(ResourceLocation id)
+        public IBlockDefinition? Get(ResourceId id)
             => byLocation.TryGetValue(id, out var b) ? b : null;
 
-        public byte GetNumericId(ResourceLocation id)
+        public byte GetNumericId(ResourceId id)
             => toNumericId.TryGetValue(id, out var n) ? n : (byte)0;
 
         public byte GetNumericId(string fullName)
-            => ResourceLocation.TryParse(fullName, out var loc)
+            => ResourceId.TryParse(fullName, out var loc)
                 ? GetNumericId(loc) : (byte)0;
 
-        public bool IsRegistered(ResourceLocation id) => byLocation.ContainsKey(id);
+        public bool IsRegistered(ResourceId id) => byLocation.ContainsKey(id);
         public bool IsRegistered(string fullName) => byFullName.ContainsKey(fullName);
         public bool IsRegistered(byte numericId) => byNumericId.ContainsKey(numericId);
 

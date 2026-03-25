@@ -1,6 +1,4 @@
-﻿using static Create_your_Adventure.Source.Engine.World.Block.BlockDefinition;
-
-namespace Create_your_Adventure.Source.Engine.World.Block
+﻿namespace Create_your_Adventure.Source.Engine.World.Block
 {
     public static class BlockRegister
     {
@@ -9,16 +7,24 @@ namespace Create_your_Adventure.Source.Engine.World.Block
         // ══════════════════════════════════════════════════
         public static readonly IBlockDefinition Air = BlockDefinition.Create(
             "cya:air",
-            BlockRenderType.Invisible,
-            CollisionShape.None
+            collision:      CollisionShape.None,
+            isAir:          true,
+            isReplaceable:  true
         );
 
+        public static readonly IBlockDefinition Missing = BlockDefinition.Create(
+            "cya:missing",
+            collision:      CollisionShape.Full,
+            isAir:          false,
+            isReplaceable:  false
+            );
+
         public static readonly IBlockDefinition Dirt = BlockDefinition.Create(
-            "cya:dirt"
+            "dirt"  // ═══ Default namespace "cya" → "cya:dirt"
         );
 
         public static readonly IBlockDefinition Stone = BlockDefinition.Create(
-            "cya:stone"
+            "stone" // ═══ → "cya:stone"
         );
 
         // ══════════════════════════════════════════════════
@@ -27,6 +33,7 @@ namespace Create_your_Adventure.Source.Engine.World.Block
         public static void RegisterAll(IBlockRegistry registry)
         {
             registry.Register(Air);
+            registry.Register(Missing);
             registry.Register(Dirt);
             registry.Register(Stone);
         }

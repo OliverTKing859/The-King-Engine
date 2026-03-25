@@ -1,4 +1,4 @@
-﻿using Create_your_Adventure.Source.Engine.Assets;
+﻿using Create_your_Adventure.Source.Engine.Core.Resources;
 
 namespace Create_your_Adventure.Source.Engine.World.Block
 {
@@ -13,14 +13,14 @@ namespace Create_your_Adventure.Source.Engine.World.Block
 
         // ═══ Lookup by string (Modding, Serialisierung)
         IBlockDefinition? Get(string fullName);
-        IBlockDefinition? Get(ResourceLocation id);
+        IBlockDefinition? Get(ResourceId id);
 
         // ═══ ID-Übersetzung
-        byte GetNumericId(ResourceLocation id);
+        byte GetNumericId(ResourceId id);
         byte GetNumericId(string fullName);
 
         // ═══ Existenz-Checks
-        bool IsRegistered(ResourceLocation id);
+        bool IsRegistered(ResourceId id);
         bool IsRegistered(string fullName);
         bool IsRegistered(byte numericId);
 

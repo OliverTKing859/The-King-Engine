@@ -1,4 +1,4 @@
-﻿using Create_your_Adventure.Source.Engine.Assets;
+﻿using Create_your_Adventure.Source.Engine.Core.Resources;
 
 namespace Create_your_Adventure.Source.Engine.World.Block
 {
@@ -7,45 +7,40 @@ namespace Create_your_Adventure.Source.Engine.World.Block
         // ══════════════════════════════════════════════════
         // PROPERTIES
         // ══════════════════════════════════════════════════
-        public ResourceLocation Id { get; private init; }
+        public ResourceId Id              { get; private init; }
 
-        public string LocalizationKey { get; private init; } // ═══ "block.cya.dirt"
-        public BlockRenderType RenderType { get; private init; }
-        public CollisionShape Collision { get; private init; }
+        public string           LocalizationKey { get; private init; }
+        public CollisionShape   Collision       { get; private init; }
 
-        // ═══ Derived properties — no storage, just logic
-        public bool IsSolid         => RenderType   == BlockRenderType.Opaque;
-        public bool IsTransparent   => RenderType   is BlockRenderType.Transparent
-                                                    or BlockRenderType.Liquid;
+        // ══════════════════════════════════════════════════
+        // GAMEPLAY HELPERS — derived, no storage
+        // ══════════════════════════════════════════════════
+        public bool IsSolid         => Collision   == CollisionShape.Full;
         public bool IsCollidable    => Collision    != CollisionShape.None;
-        public bool IsAir           => RenderType   == BlockRenderType.Invisible;
-
-        // ═══ TextureName will be retrieved later from the JSON Block Model
-        // ═══ For now: Fallback using the ResourceLocation path
-        public string TextureName => Id.Path; // ═══ "cya:dirt" → "dirt"
+        public bool IsAir           { get; private init; }
+        public bool IsReplaceable   { get; private init; }
 
         // ══════════════════════════════════════════════════
         // FACTORY
         // ══════════════════════════════════════════════════
         public static BlockDefinition Create(
             string id,
-            BlockRenderType renderType = BlockRenderType.Opaque,
-            CollisionShape collision = CollisionShape.Full
+            CollisionShape collision = CollisionShape.Full,
+            bool isAir = false,
+            bool isReplaceable = false
             )
         {
-            var loc = ResourceLocation.Parse(id);
+            var loc = ResourceId.Parse(id);
             return new BlockDefinition
             {
                 Id = loc,
                 LocalizationKey = $"block.{loc.Namespace}.{loc.Path}",
-                RenderType = renderType,
-                Collision = collision
+                Collision = collision,
+                IsAir = isAir,
+                IsReplaceable = isReplaceable
             };
         }
 
-        public override string ToString()
-        {
-            return Id.FullName;
-        }
+        public override string ToString() => Id.FullName;
     }
 }

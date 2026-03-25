@@ -2,12 +2,12 @@
 {
     public enum BlockRenderType : byte
     {
-        Invisible,          // ═══ Air              (None Rendering)
-        Opaque,             // ═══ Dirt, Stone      (None transparency)
-        Transparent,        // ═══ Glas             (Blending)
-        Cutout,             // ═══ Leaves, Gras     (Sharp edges)
-        TransparentCutout,  // ═══ Example missing  (Extension of Cutout, additional blending)
-        Liquid,             // ═══ Water, Lava      (Transparency + Refraction/Distortion)
-        Custom              // ═══ Custom           ()
+        Invisible,          // ═══ Air — not rendered at all
+        Opaque,             // ═══ Dirt, Stone — no transparency
+        Transparent,        // ═══ Glass — blending
+        Cutout,             // ═══ Leaves, Grass — sharp alpha edges
+        TransparentCutout,  // ═══ Missing block fallback  (Extension of Cutout, additional blending)
+        Liquid,             // ═══ Water, Lava — transparency + distortion
+        Custom              // ═══ Modding — fully custom pipeline
     }
 }

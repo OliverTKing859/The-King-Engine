@@ -25,6 +25,7 @@ namespace Create_your_Adventure.Source.Engine.Core
         private IShaderProgram? activeShader;
         private ChunkDebugVisualizer? debugVisualizer;
         private BlockRegistry blockRegistry = new();
+        private BlockVisualRegistry blockVisualRegistry = new();
 
         // ══════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -74,6 +75,7 @@ namespace Create_your_Adventure.Source.Engine.Core
 
             // ═══ 04 ═══ Block Register
             BlockRegister.RegisterAll(blockRegistry);
+            BlockVisualRegister.RegisterAll(blockVisualRegistry);
 
             // ═══ 05 ═══ Mesh Manager
             MeshManager.Instance.Initialize();
@@ -83,7 +85,7 @@ namespace Create_your_Adventure.Source.Engine.Core
                 for (int z = 0; z < Chunk.Size; z++)
                     chunk.SetBlock(x, 0, z, 1);
 
-            var builder = new GreedyChunkMeshBuilder(blockRegistry);
+            var builder = new GreedyChunkMeshBuilder(blockRegistry, blockVisualRegistry);
             testChunkMesh = builder.Build(chunk, "chunk_0_0_0");
 
             // ═══ 06 ═══ Input Manager

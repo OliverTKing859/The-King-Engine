@@ -2,9 +2,8 @@
 {
     public enum CollisionShape : byte
     {
-        None,       // ═══ Air, Flower
-        Full,       // ═══ Full Block
-        Custom      // ═══ Stairs, Slabs
-                    // ═══ This will be revised later to incorporate JSON modeling, hitboxes, and physics
+        None,       // ═══ Air, Flowers — no collision
+        Full,       // ═══ Full 1x1x1 block
+        Custom      // ═══ Stairs, Slabs — defined via JSON later or Hardcoded
     }
 }

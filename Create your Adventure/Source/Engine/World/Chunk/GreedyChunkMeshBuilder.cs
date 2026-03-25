@@ -12,13 +12,18 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
         private uint baseIndex = 0;
 
         private readonly IBlockRegistry blockRegistry;
+        private readonly IBlockVisualRegistry visualRegistry;
 
         // ══════════════════════════════════════════════════
         // CONSTRUCTOR
         // ══════════════════════════════════════════════════
-        public GreedyChunkMeshBuilder(IBlockRegistry blockRegistry)
+        public GreedyChunkMeshBuilder(
+            IBlockRegistry          blockRegistry,
+            IBlockVisualRegistry    visualRegistry
+            )
         {
             this.blockRegistry = blockRegistry;
+            this.visualRegistry = visualRegistry;
         }
 
         // ══════════════════════════════════════════════════
@@ -153,8 +158,12 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
 
                         // ═══ UV from Atlas
                         var blockDef = blockRegistry.Get(blockId);
-                        if (blockDef is null || string.IsNullOrEmpty(blockDef.TextureName)) continue;
-                        var region = TextureManager.Instance.GetBlockUV(blockDef.TextureName);
+                        if (blockDef is null || blockDef.IsAir) continue;
+
+                        var visual      = visualRegistry.Get(blockDef.Id);
+                        var face        = AxisToFace(axis, direction); // ← Helper
+                        var textureName = visual.GetTexture(face);
+                        var region      = TextureManager.Instance.GetBlockUV(textureName);
 
                         // ═══ Print Quad
                         pos[u] = i; pos[v] = j;
@@ -256,5 +265,16 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
             if (!chunk.IsInBounds(x, y, z)) return 0;
             return chunk.GetBlock(x, y, z);
         }
+
+        private static BlockFace AxisToFace(int axis, int direction) => (axis, direction) switch
+        {
+            ( 2,  1 ) => BlockFace.Front,
+            ( 2, -1 ) => BlockFace.Back,
+            ( 1, -1 ) => BlockFace.Left,
+            ( 1,  1 ) => BlockFace.Right,
+            ( 0,  1 ) => BlockFace.Top,
+            ( 0, -1 ) => BlockFace.Bottom,
+            _ => BlockFace.Top
+        };
     }
 }

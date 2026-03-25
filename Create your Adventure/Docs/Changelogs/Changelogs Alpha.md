@@ -1089,3 +1089,28 @@ damit verschiedene Blocktypen in einem Draw Call gerendert werden können.
 - Hardcoded "dirt" Texture-Lookup im GreedyChunkMeshBuilder
 
 ---
+
+## 0.8.6.0 Alpha | 'Block Visual System' - 25.03.2026 🔄 IN ENTWICKLUNG
+
+Block Visual System implementiert — Rendering-Daten vollständig von Gameplay-Daten
+getrennt. BlockVisual verwaltet Texturen pro Face und RenderType. BlockVisualRegistry
+mit Debug-Texture Fallback. BlockDefinition auf reine Gameplay-Eigenschaften reduziert.
+ResourceLocation zu ResourceId umbenannt für Kompatibilität mit .NET Namespaces.
+
+### Hinzugefügt:
++ BlockFace — Top, Bottom, Front, Back, Left, Right
++ IBlockVisual — Interface für visuelle Block-Beschreibung
++ BlockVisual — Textur pro Face, RenderType, CullFace, drei Factory-Methoden
++ IBlockVisualRegistry — Interface für Visual-Lookup mit Fallback
++ BlockVisualRegistry — Lookup per ResourceId, Fallback auf Debug-Visual
++ BlockVisualRegister — Vanilla Visuals für Dirt, Stone, Missing
++ BlockDefinition.IsReplaceable — Gameplay-Eigenschaft für ersetzbare Blöcke
++ BlockDefinition.Missing — Fallback-Block wenn Mod fehlt
++ GreedyChunkMeshBuilder.AxisToFace() — Achsen-zu-Face Übersetzung
++ GreedyChunkMeshBuilder — IBlockVisualRegistry als zweite Abhängigkeit
+
+### Verändert:
+~ ResourceLocation umbenannt zu ResourceId — Konflikt mit .NET Namespace vermieden
+~ CullsFace umbenannt zu CullFace — Singular konsistenter
+~ BlockDefinition — RenderType und TextureName entfernt, nur Gameplay-Daten
+~ IBlockDefinition — RenderT

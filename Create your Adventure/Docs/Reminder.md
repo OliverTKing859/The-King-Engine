@@ -47,3 +47,6 @@ struct RenderState
 - ITextureAtlas braucht den HasRegion Method
 - Die Debug Texture von texture/texdebug/debug_block
 - anscheinend ein neues Layout der Vertexes
+
+- Bug, Meshes zwischen den Blocks haben seltsame Linien. (AKA TEXTURE BLEEDING)
+- Missing Block so anpassen damit es auch Klappt, wenn wirklich eine Texture Buggy ist
