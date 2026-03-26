@@ -7,7 +7,7 @@
     public enum KeyCode
     {
         // ═══ Letters A-Z
-        A, B, C, D, E, F, G, H, I, J, K, L, M, 
+        A, B, C, D, E, F, G, H, I, J, K, L, M,
         N, O, P, Q, R, S, T, U, V, W, X, Y, Z,
 
         // ═══ Number row 0-9

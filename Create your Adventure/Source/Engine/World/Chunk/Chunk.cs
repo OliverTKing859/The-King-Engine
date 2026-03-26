@@ -1,6 +1,4 @@
-﻿using Create_your_Adventure.Source.Engine.World.Chunk;
-
-namespace Create_your_Adventure.Source.Engine.World.Chunk
+﻿namespace Create_your_Adventure.Source.Engine.World.Chunk
 {
     public class Chunk
     {
@@ -13,15 +11,15 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
         // ═══ byte = 255 Blocktypen, 0 = Luft
         // ═══ Later, it is converted using a complex string-to-ID system
         // ═══ Example: Mod compatibility
-        private readonly byte[,,] blocks = new byte[Size, Size, Size];
+        private readonly ushort[,,] blocks = new ushort[Size, Size, Size];
 
         // ══════════════════════════════════════════════════
         // Chunk
         // ══════════════════════════════════════════════════
         public Chunk(ChunkCoord coord) => Coord = coord;
 
-        public byte GetBlock(int x, int y, int z) => blocks[x, y, z];
-        public void SetBlock(int x, int y, int z, byte id) => blocks[x, y, z] = id;
+        public ushort GetBlock(int x, int y, int z) => blocks[x, y, z];
+        public void SetBlock(int x, int y, int z, ushort id) => blocks[x, y, z] = id;
 
         // ═══ Bounds check for adjacent queries from MeshBuilder
         public bool IsAir(int x, int y, int z) => blocks[x, y, z] == 0;

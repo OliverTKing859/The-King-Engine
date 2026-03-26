@@ -263,7 +263,7 @@ namespace Create_your_Adventure.Source.Engine.Mesh
         /// <param name="name">The name of the mesh to remove. Cannot be null or empty.</param>
         public void RemoveMesh(string name)
         {
-            if(meshCache.TryGetValue(name, out var mesh))
+            if (meshCache.TryGetValue(name, out var mesh))
             {
                 mesh.Dispose();
                 meshCache.Remove(name);

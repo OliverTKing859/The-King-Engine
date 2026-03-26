@@ -4,20 +4,20 @@ namespace Create_your_Adventure.Source.Engine.World.Block
 {
     public interface IBlockDefinition
     {
-        ResourceId Id         { get; }
+        ResourceId Id { get; }
 
-        string LocalizationKey      { get; }
+        string LocalizationKey { get; }
 
-        CollisionShape Collision    { get; }
+        CollisionShape Collision { get; }
 
         // ══════════════════════════════════════════════════
         // GAMEPLAY HELPERS
         // ══════════════════════════════════════════════════
-        bool IsSolid        { get; }
+        bool IsSolid { get; }
 
-        bool IsCollidable   { get; }
-        bool IsAir          { get; }
+        bool IsCollidable { get; }
+        bool IsAir { get; }
 
-        bool IsReplaceable  { get; }
+        bool IsReplaceable { get; }
     }
 }

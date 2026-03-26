@@ -7,18 +7,18 @@ namespace Create_your_Adventure.Source.Engine.World.Block
         // ══════════════════════════════════════════════════
         // PROPERTIES
         // ══════════════════════════════════════════════════
-        public ResourceId Id              { get; private init; }
+        public ResourceId Id { get; private init; }
 
-        public string           LocalizationKey { get; private init; }
-        public CollisionShape   Collision       { get; private init; }
+        public string LocalizationKey { get; private init; }
+        public CollisionShape Collision { get; private init; }
 
         // ══════════════════════════════════════════════════
         // GAMEPLAY HELPERS — derived, no storage
         // ══════════════════════════════════════════════════
-        public bool IsSolid         => Collision   == CollisionShape.Full;
-        public bool IsCollidable    => Collision    != CollisionShape.None;
-        public bool IsAir           { get; private init; }
-        public bool IsReplaceable   { get; private init; }
+        public bool IsSolid => Collision == CollisionShape.Full;
+        public bool IsCollidable => Collision != CollisionShape.None;
+        public bool IsAir { get; private init; }
+        public bool IsReplaceable { get; private init; }
 
         // ══════════════════════════════════════════════════
         // FACTORY

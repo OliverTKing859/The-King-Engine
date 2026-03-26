@@ -1,6 +1,6 @@
 ﻿using Create_your_Adventure.Source.Debug;
 using Create_your_Adventure.Source.Engine.Input.Devices;
-using Create_your_Adventure.Source.Engine.Window; 
+using Create_your_Adventure.Source.Engine.Window;
 using System.Numerics;
 
 namespace Create_your_Adventure.Source.Engine.Input
@@ -101,8 +101,8 @@ namespace Create_your_Adventure.Source.Engine.Input
         /// Private constructor to enforce singleton pattern.
         /// </summary>
         private InputManager()
-        { 
-        
+        {
+
         }
 
         // ══════════════════════════════════════════════════

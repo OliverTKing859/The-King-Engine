@@ -52,6 +52,9 @@ namespace Create_your_Adventure.Source.Engine.Texture
         // ═══ Cache dictionary storing all built texture atlases by name
         private readonly Dictionary<string, ITextureAtlas> atlasCache = [];
 
+
+        private static readonly HashSet<string> ExcludedFolders = ["unused", "debug", "wip"];
+
         // ═══ Name of the currently bound texture (for state tracking and optimization)
         private (string name, uint unit)? boundTexture;
         // ═══ Name of the currently bound atlas (for state tracking and optimization)
@@ -233,7 +236,10 @@ namespace Create_your_Adventure.Source.Engine.Texture
             settings ??= TextureSettings.Atlas;
 
             // ═══ Scan folder for all PNG files recursively
-            var textureFiles = Directory.GetFiles(folderPath, "*.png", SearchOption.AllDirectories);
+            var textureFiles = Directory.GetFiles(folderPath, "*.png", SearchOption.AllDirectories)
+                .Where(f => !ExcludedFolders.Any(ex =>
+                    f.Split(Path.DirectorySeparatorChar).Contains(ex)))
+                .ToArray();
 
             if (textureFiles.Length == 0)
                 Logger.Warn($"[TEXTURE] No PNG files found in folder: {folderPath}");
@@ -362,7 +368,7 @@ namespace Create_your_Adventure.Source.Engine.Texture
                 Logger.Warn($"[TEXTURE] '{textureName}' not found — using debug texture");
                 return atlas.GetRegion("debug");
             }
-            
+
 
             return atlas.GetRegion(textureName);
         }

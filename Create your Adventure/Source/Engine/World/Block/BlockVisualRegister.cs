@@ -8,7 +8,7 @@
 
             // ═══ Missing — Debug Texture
             registry.Register(BlockVisual.Create(
-                "cya:missing", "debug", BlockRenderType.Opaque));
+                "cya:missing", "debug_block", BlockRenderType.Opaque));
 
             // ═══ Dirt — all faces the same
             registry.Register(BlockVisual.Create("dirt", "dirt"));

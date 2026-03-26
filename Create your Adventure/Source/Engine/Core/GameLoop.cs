@@ -2,6 +2,7 @@
 using Create_your_Adventure.Source.DevDebug;
 using Create_your_Adventure.Source.Engine.Assets;
 using Create_your_Adventure.Source.Engine.Camera;
+using Create_your_Adventure.Source.Engine.Core.Resources;
 using Create_your_Adventure.Source.Engine.Input;
 using Create_your_Adventure.Source.Engine.Mesh;
 using Create_your_Adventure.Source.Engine.Render;
@@ -26,6 +27,7 @@ namespace Create_your_Adventure.Source.Engine.Core
         private ChunkDebugVisualizer? debugVisualizer;
         private BlockRegistry blockRegistry = new();
         private BlockVisualRegistry blockVisualRegistry = new();
+        private BlockPalette blockPalette = new();
 
         // ══════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -73,9 +75,12 @@ namespace Create_your_Adventure.Source.Engine.Core
             TextureManager.Instance.Initialize();
             TextureManager.Instance.BuildBlockAtlas();
 
-            // ═══ 04 ═══ Block Register
+            // ═══ 04 ═══ Block Systems
             BlockRegister.RegisterAll(blockRegistry);
             BlockVisualRegister.RegisterAll(blockVisualRegistry);
+            blockPalette.Register(ResourceId.Parse("cya:dirt"));
+            blockPalette.Register(ResourceId.Parse("cya:stone"));
+            Logger.Info($"[GAMELOOP] BlockPalette: {blockPalette}");
 
             // ═══ 05 ═══ Mesh Manager
             MeshManager.Instance.Initialize();
@@ -83,9 +88,9 @@ namespace Create_your_Adventure.Source.Engine.Core
 
             for (int x = 0; x < Chunk.Size; x++)
                 for (int z = 0; z < Chunk.Size; z++)
-                    chunk.SetBlock(x, 0, z, 1);
+                    chunk.SetBlock(x, 0, z, (ushort)blockPalette.GetNumericId(ResourceId.Parse("cya:dirt")));
 
-            var builder = new GreedyChunkMeshBuilder(blockRegistry, blockVisualRegistry);
+            var builder = new GreedyChunkMeshBuilder(blockRegistry, blockVisualRegistry, blockPalette);
             testChunkMesh = builder.Build(chunk, "chunk_0_0_0");
 
             // ═══ 06 ═══ Input Manager
@@ -167,7 +172,7 @@ namespace Create_your_Adventure.Source.Engine.Core
             activeShader.SetUniform("uView", camera.GetViewMatrix());
             activeShader.SetUniform("uProjection", camera.GetProjectionMatrix());
             activeShader.SetUniform("uModel", Matrix4X4<float>.Identity);
-            
+
             activeShader.SetUniform("uDebugColor", new Vector4D<float>(1.0f, 0.0f, 1.0f, 1.0f));
 
             // ═══ Bind Atlas

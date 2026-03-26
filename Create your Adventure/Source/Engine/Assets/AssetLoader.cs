@@ -92,7 +92,7 @@ namespace Create_your_Adventure.Source.Engine.Assets
         // ══════════════════════════════════════════════════
         // Find assets
         // ══════════════════════════════════════════════════
-        private static string FindAsset(string subfolder ,string filename)
+        private static string FindAsset(string subfolder, string filename)
         {
             // ═══ Cache check
             string cacheKey = $"{subfolder}/{filename}";

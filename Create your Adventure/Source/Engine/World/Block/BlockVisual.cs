@@ -7,9 +7,9 @@ namespace Create_your_Adventure.Source.Engine.World.Block
         // ══════════════════════════════════════════════════
         // PROPERTIES
         // ══════════════════════════════════════════════════
-        public ResourceId       BlockId      { get; private init; }
-        public BlockRenderType  RenderType   { get; private init; }
-        public bool             CullFace     { get; private init; }
+        public ResourceId BlockId { get; private init; }
+        public BlockRenderType RenderType { get; private init; }
+        public bool CullFace { get; private init; }
 
         // ══════════════════════════════════════════════════
         // PER-FACE TEXTURES
@@ -26,36 +26,36 @@ namespace Create_your_Adventure.Source.Engine.World.Block
         // ══════════════════════════════════════════════════
         public string GetTexture(BlockFace face) => face switch
         {
-            BlockFace.Front     => frontTexture,
-            BlockFace.Back      => backTexture,
-            BlockFace.Left      => leftTexture,
-            BlockFace.Right     => rightTexture,
-            BlockFace.Top       => topTexture,
-            BlockFace.Bottom    => bottomTexture,
-            _                   => topTexture
+            BlockFace.Front => frontTexture,
+            BlockFace.Back => backTexture,
+            BlockFace.Left => leftTexture,
+            BlockFace.Right => rightTexture,
+            BlockFace.Top => topTexture,
+            BlockFace.Bottom => bottomTexture,
+            _ => topTexture
         };
 
         // ══════════════════════════════════════════════════
         // FACTORY — Simple (all faces same texture)
         // ══════════════════════════════════════════════════
         public static BlockVisual Create(
-            string          blockId,
-            string          texture,
+            string blockId,
+            string texture,
             BlockRenderType renderType = BlockRenderType.Opaque
             )
         {
 
             return new BlockVisual
             {
-                BlockId         = ResourceId.Parse(blockId),
-                RenderType      = renderType,
-                CullFace        = renderType == BlockRenderType.Opaque,
-                frontTexture    = texture,
-                backTexture     = texture,
-                leftTexture     = texture,
-                rightTexture    = texture,
-                topTexture      = texture,
-                bottomTexture   = texture
+                BlockId = ResourceId.Parse(blockId),
+                RenderType = renderType,
+                CullFace = renderType == BlockRenderType.Opaque,
+                frontTexture = texture,
+                backTexture = texture,
+                leftTexture = texture,
+                rightTexture = texture,
+                topTexture = texture,
+                bottomTexture = texture
             };
         }
 
@@ -63,10 +63,10 @@ namespace Create_your_Adventure.Source.Engine.World.Block
         // FACTORY — Directional (top/bottom/sides)
         // ══════════════════════════════════════════════════
         public static BlockVisual CreateDirectional(
-            string          blockId,
-            string          topTexture,
-            string          bottomTexture,
-            string          sideTexture,
+            string blockId,
+            string topTexture,
+            string bottomTexture,
+            string sideTexture,
             BlockRenderType renderType = BlockRenderType.Opaque
             )
         {
@@ -89,28 +89,28 @@ namespace Create_your_Adventure.Source.Engine.World.Block
         // FACTORY — Full Control (all faces different)
         // ══════════════════════════════════════════════════
         public static BlockVisual CreateFull(
-            string          blockId,
-            string          front,
-            string          back,
-            string          left,
-            string          right,
-            string          top,
-            string          bottom,
+            string blockId,
+            string front,
+            string back,
+            string left,
+            string right,
+            string top,
+            string bottom,
             BlockRenderType renderType = BlockRenderType.Opaque
             )
         {
 
             return new BlockVisual
             {
-                BlockId         = ResourceId.Parse(blockId),
-                RenderType      = renderType,
-                CullFace        = renderType == BlockRenderType.Opaque,
-                frontTexture    = front,
-                backTexture     = back,
-                leftTexture     = left,
-                rightTexture    = right,
-                topTexture      = top,
-                bottomTexture   = bottom
+                BlockId = ResourceId.Parse(blockId),
+                RenderType = renderType,
+                CullFace = renderType == BlockRenderType.Opaque,
+                frontTexture = front,
+                backTexture = back,
+                leftTexture = left,
+                rightTexture = right,
+                topTexture = top,
+                bottomTexture = bottom
             };
         }
 

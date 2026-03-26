@@ -10,7 +10,7 @@ namespace Create_your_Adventure.Source.Engine.World.Block
         // ══════════════════════════════════════════════════
         private static readonly IBlockVisual MissingVisual = BlockVisual.Create(
             "cya:missing",
-            texture:    "debug",
+            texture: "debug_block",
             renderType: BlockRenderType.Opaque
             );
 

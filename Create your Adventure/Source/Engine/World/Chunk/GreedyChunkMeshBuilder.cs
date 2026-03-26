@@ -13,17 +13,20 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
 
         private readonly IBlockRegistry blockRegistry;
         private readonly IBlockVisualRegistry visualRegistry;
+        private readonly IBlockPalette blockPalette;
 
         // ══════════════════════════════════════════════════
         // CONSTRUCTOR
         // ══════════════════════════════════════════════════
         public GreedyChunkMeshBuilder(
-            IBlockRegistry          blockRegistry,
-            IBlockVisualRegistry    visualRegistry
+            IBlockRegistry blockRegistry,
+            IBlockVisualRegistry visualRegistry,
+            IBlockPalette blockPalette
             )
         {
             this.blockRegistry = blockRegistry;
             this.visualRegistry = visualRegistry;
+            this.blockPalette = blockPalette;
         }
 
         // ══════════════════════════════════════════════════
@@ -36,11 +39,11 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
             baseIndex = 0;
 
             // ═══ 6 directions — one greedy pass each
-            BuildFace(chunk, 0,  1, false); // ═══ +Y Top
+            BuildFace(chunk, 0, 1, false); // ═══ +Y Top
             BuildFace(chunk, 0, -1, false); // ═══ -Y Bottom
-            BuildFace(chunk, 2,  1, false); // ═══ +Z Front
+            BuildFace(chunk, 2, 1, false); // ═══ +Z Front
             BuildFace(chunk, 2, -1, false); // ═══ -Z Back
-            BuildFace(chunk, 1,  1, false); // ═══ +X Right
+            BuildFace(chunk, 1, 1, false); // ═══ +X Right
             BuildFace(chunk, 1, -1, false); // ═══ -X Left
 
             var mesh = MeshManager.Instance.CreateMesh(meshName);
@@ -76,8 +79,8 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
             {
                 Array.Clear(merged, 0, merged.Length);  // ═══ Reset mask
 
-                for ( int i = 0; i < size; i++ )
-                    for ( int j = 0; j < size; j++ )
+                for (int i = 0; i < size; i++)
+                    for (int j = 0; j < size; j++)
                     {
                         if (merged[i, j]) continue;
 
@@ -86,7 +89,7 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
                         pos[v] = j;
 
                         // ═══ Block at this position
-                        byte blockId = GetBlock(chunk, pos[0], pos[1], pos[2]);
+                        ushort blockId = GetBlock(chunk, pos[0], pos[1], pos[2]);
                         if (blockId == 0) continue;
 
                         // ═══ Neighbor in the normal direction — Is the face visible?
@@ -103,7 +106,7 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
                             if (merged[i + width, j]) break;
 
                             pos[u] = i + width;
-                            byte nextId = GetBlock(chunk, pos[0], pos[1], pos[2]);
+                            ushort nextId = GetBlock(chunk, pos[0], pos[1], pos[2]);
                             if (nextId != blockId) break;
 
                             // ═══ Is the neighbor free too?
@@ -131,7 +134,7 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
 
                                 pos[u] = i + k;
                                 pos[v] = j + height;
-                                byte nextId = GetBlock(chunk, pos[0], pos[1], pos[2]);
+                                ushort nextId = GetBlock(chunk, pos[0], pos[1], pos[2]);
                                 if (nextId != blockId)
                                 {
                                     canExpand = false;
@@ -157,13 +160,16 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
                                 merged[i + di, j + dj] = true;
 
                         // ═══ UV from Atlas
-                        var blockDef = blockRegistry.Get(blockId);
+                        var resourceId = blockPalette.GetResourceId(blockId);
+                        if (resourceId is null) continue;
+
+                        var blockDef = blockRegistry.Get(resourceId.Value);
                         if (blockDef is null || blockDef.IsAir) continue;
 
-                        var visual      = visualRegistry.Get(blockDef.Id);
-                        var face        = AxisToFace(axis, direction); // ← Helper
+                        var visual = visualRegistry.Get(blockDef.Id);
+                        var face = AxisToFace(axis, direction); // ← Helper
                         var textureName = visual.GetTexture(face);
-                        var region      = TextureManager.Instance.GetBlockUV(textureName);
+                        var region = TextureManager.Instance.GetBlockUV(textureName);
 
                         // ═══ Print Quad
                         pos[u] = i; pos[v] = j;
@@ -260,7 +266,7 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
         // ══════════════════════════════════════════════════
         // HELPER
         // ══════════════════════════════════════════════════
-        private static byte GetBlock(Chunk chunk, int x, int y, int z)
+        private static ushort GetBlock(Chunk chunk, int x, int y, int z)
         {
             if (!chunk.IsInBounds(x, y, z)) return 0;
             return chunk.GetBlock(x, y, z);
@@ -268,12 +274,12 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
 
         private static BlockFace AxisToFace(int axis, int direction) => (axis, direction) switch
         {
-            ( 2,  1 ) => BlockFace.Front,
-            ( 2, -1 ) => BlockFace.Back,
-            ( 1, -1 ) => BlockFace.Left,
-            ( 1,  1 ) => BlockFace.Right,
-            ( 0,  1 ) => BlockFace.Top,
-            ( 0, -1 ) => BlockFace.Bottom,
+            (2, 1) => BlockFace.Front,
+            (2, -1) => BlockFace.Back,
+            (1, -1) => BlockFace.Left,
+            (1, 1) => BlockFace.Right,
+            (0, 1) => BlockFace.Top,
+            (0, -1) => BlockFace.Bottom,
             _ => BlockFace.Top
         };
     }

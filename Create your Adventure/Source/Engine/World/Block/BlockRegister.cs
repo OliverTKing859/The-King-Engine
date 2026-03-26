@@ -7,16 +7,16 @@
         // ══════════════════════════════════════════════════
         public static readonly IBlockDefinition Air = BlockDefinition.Create(
             "cya:air",
-            collision:      CollisionShape.None,
-            isAir:          true,
-            isReplaceable:  true
+            collision: CollisionShape.None,
+            isAir: true,
+            isReplaceable: true
         );
 
         public static readonly IBlockDefinition Missing = BlockDefinition.Create(
             "cya:missing",
-            collision:      CollisionShape.Full,
-            isAir:          false,
-            isReplaceable:  false
+            collision: CollisionShape.Full,
+            isAir: false,
+            isReplaceable: false
             );
 
         public static readonly IBlockDefinition Dirt = BlockDefinition.Create(

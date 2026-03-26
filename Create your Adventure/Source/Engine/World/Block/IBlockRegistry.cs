@@ -9,20 +9,20 @@ namespace Create_your_Adventure.Source.Engine.World.Block
         void Register(IBlockDefinition block);
 
         // ═══ Lookup by numeric ID (Chunk-intern)
-        IBlockDefinition? Get(byte numericId);
+        IBlockDefinition? Get(ushort numericId);
 
         // ═══ Lookup by string (Modding, Serialisierung)
         IBlockDefinition? Get(string fullName);
         IBlockDefinition? Get(ResourceId id);
 
         // ═══ ID-Übersetzung
-        byte GetNumericId(ResourceId id);
-        byte GetNumericId(string fullName);
+        ushort GetNumericId(ResourceId id);
+        ushort GetNumericId(string fullName);
 
         // ═══ Existenz-Checks
         bool IsRegistered(ResourceId id);
         bool IsRegistered(string fullName);
-        bool IsRegistered(byte numericId);
+        bool IsRegistered(ushort numericId);
 
         IEnumerable<IBlockDefinition> GetAll();
     }

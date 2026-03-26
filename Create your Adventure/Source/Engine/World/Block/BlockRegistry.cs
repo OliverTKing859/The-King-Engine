@@ -8,13 +8,13 @@ namespace Create_your_Adventure.Source.Engine.World.Block
         // ══════════════════════════════════════════════════
         // LOOKUPS
         // ══════════════════════════════════════════════════
-        private readonly Dictionary<ResourceId, IBlockDefinition>     byLocation = [];
-        private readonly Dictionary<string, IBlockDefinition>               byFullName = [];
+        private readonly Dictionary<ResourceId, IBlockDefinition> byLocation = [];
+        private readonly Dictionary<string, IBlockDefinition> byFullName = [];
 
         // ═══ Numeric IDs — assigned automatically, not manually
-        private readonly Dictionary<byte, IBlockDefinition>                 byNumericId = [];
-        private readonly Dictionary<ResourceId, byte>                 toNumericId = [];
-        private byte nextId = 1; // ═══ 0 = Air, always reserved
+        private readonly Dictionary<ushort, IBlockDefinition> byNumericId = [];
+        private readonly Dictionary<ResourceId, ushort> toNumericId = [];
+        private ushort nextId = 1; // ═══ 0 = Air, always reserved
 
         // ══════════════════════════════════════════════════
         // PROPERTIES
@@ -31,12 +31,12 @@ namespace Create_your_Adventure.Source.Engine.World.Block
                     $"[REGISTRY] '{block.Id}' already registered");
 
             // ═══ Air is always assigned ID 0
-            byte numericId = block.IsAir ? (byte)0 : nextId++;
+            ushort numericId = block.IsAir ? (ushort)0 : nextId++;
 
-            byLocation[block.Id]            = block;
-            byFullName[block.Id.FullName]   = block;
-            byNumericId[numericId]          = block;
-            toNumericId[block.Id]           = numericId;
+            byLocation[block.Id] = block;
+            byFullName[block.Id.FullName] = block;
+            byNumericId[numericId] = block;
+            toNumericId[block.Id] = numericId;
 
             Logger.Info($"[REGISTRY] Registered [{numericId}] '{block.Id}'");
         }
@@ -45,7 +45,7 @@ namespace Create_your_Adventure.Source.Engine.World.Block
         // LOOKUP
         // ══════════════════════════════════════════════════
 
-        public IBlockDefinition? Get(byte numericId)
+        public IBlockDefinition? Get(ushort numericId)
             => byNumericId.TryGetValue(numericId, out var b) ? b : null;
 
         public IBlockDefinition? Get(string fullName)
@@ -54,16 +54,16 @@ namespace Create_your_Adventure.Source.Engine.World.Block
         public IBlockDefinition? Get(ResourceId id)
             => byLocation.TryGetValue(id, out var b) ? b : null;
 
-        public byte GetNumericId(ResourceId id)
-            => toNumericId.TryGetValue(id, out var n) ? n : (byte)0;
+        public ushort GetNumericId(ResourceId id)
+            => toNumericId.TryGetValue(id, out var n) ? n : (ushort)0;
 
-        public byte GetNumericId(string fullName)
+        public ushort GetNumericId(string fullName)
             => ResourceId.TryParse(fullName, out var loc)
-                ? GetNumericId(loc) : (byte)0;
+                ? GetNumericId(loc) : (ushort)0;
 
         public bool IsRegistered(ResourceId id) => byLocation.ContainsKey(id);
         public bool IsRegistered(string fullName) => byFullName.ContainsKey(fullName);
-        public bool IsRegistered(byte numericId) => byNumericId.ContainsKey(numericId);
+        public bool IsRegistered(ushort numericId) => byNumericId.ContainsKey(numericId);
 
         public IEnumerable<IBlockDefinition> GetAll() => byLocation.Values;
     }

@@ -92,9 +92,9 @@
 
                 // ═══ Calculate normalized UV coordinates (0.0 to 1.0)
                 U0 = (float)x / atlasWidth,
-                V0 =(float)y / atlasHeight,
-                U1 =(float)(x + width) / atlasWidth,
-                V1 =(float)(y + height) / atlasHeight
+                V0 = (float)y / atlasHeight,
+                U1 = (float)(x + width) / atlasWidth,
+                V1 = (float)(y + height) / atlasHeight
             };
         }
     }

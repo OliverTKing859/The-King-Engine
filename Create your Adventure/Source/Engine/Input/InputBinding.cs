@@ -1,6 +1,4 @@
-﻿using Silk.NET.Input;
-
-namespace Create_your_Adventure.Source.Engine.Input
+﻿namespace Create_your_Adventure.Source.Engine.Input
 {
     /// <summary>
     /// Represents a named gameplay action that can be triggered by multiple input bindings.

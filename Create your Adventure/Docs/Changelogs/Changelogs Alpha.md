@@ -1114,3 +1114,49 @@ ResourceLocation zu ResourceId umbenannt für Kompatibilität mit .NET Namespace
 ~ CullsFace umbenannt zu CullFace — Singular konsistenter
 ~ BlockDefinition — RenderType und TextureName entfernt, nur Gameplay-Daten
 ~ IBlockDefinition — RenderT
+
+---
+
+## 0.8.7.0 Alpha | 'Block Palette & Visual System' - 26.03.2026
+
+BlockPalette implementiert mit adaptiver ID-Breite (ushort → int automatisch).
+Block Visual System vollständig getrennt von Block-Definitionen. GreedyChunkMeshBuilder
+nutzt jetzt Palette → Registry → Visual Pipeline statt direkter ID-Lookups.
+Chunk auf ushort umgestellt. Asset-Blacklist für unused Ordner implementiert.
+
+### Hinzugefügt:
++ IBlockPalette — Interface für stabile ID-Übersetzung pro Welt
++ BlockPalette — ushort/int adaptive IDs, Air immer ID 0, Serialisierungs-Platzhalter
++ BlockFace — Top, Bottom, Front, Back, Left, Right
++ IBlockVisual — Interface für visuelle Block-Beschreibung pro Face
++ BlockVisual — drei Factory-Methoden: Create, CreateDirectional, CreateFull
++ IBlockVisualRegistry — Interface mit Fallback-Garantie
++ BlockVisualRegistry — debug_block Fallback, niemals null
++ BlockVisualRegister — Vanilla Visuals für Dirt, Stone, Missing
++ GreedyChunkMeshBuilder.AxisToFace() — Achse/Richtung zu BlockFace
++ Asset-Blacklist in TextureManager — unused/debug/wip Ordner werden ignoriert
+
+### Verändert:
+~ Chunk — byte[,,] → ushort[,,] für Palette-IDs
+~ Chunk.GetBlock/SetBlock/IsAir — byte → ushort
+~ GreedyChunkMeshBuilder — Palette → ResourceId → Registry → Visual Pipeline
+~ GreedyChunkMeshBuilder — IBlockPalette als dritte Abhängigkeit
+~ IBlockRegistry.Get() — byte → ushort Parameter
+~ BlockRegistry — byte → ushort für numerische IDs
+~ GameLoop — BlockPalette initialisiert, Builder bekommt alle drei Registries
+~ BlockDefinition — RenderType und TextureName entfernt, nur Gameplay-Daten
+~ IBlockDefinition — RenderType und TextureName entfernt
+~ ResourceLocation umbenannt zu ResourceId
+~ CullsFace umbenannt zu CullFace
+
+### Gefixt:
+* Palette-IDs und Registry-IDs waren nicht synchronisiert — Builder nahm Palette-ID direkt als Registry-ID
+* MissingVisual zeigte "debug" Texture die nicht im Atlas war — auf "debug_block" geändert
+* TextureManager Fallback suchte "debug" statt "debug_block"
+
+### Entfernt:
+- TextureName aus IBlockDefinition und BlockDefinition
+- RenderType aus IBlockDefinition und BlockDefinition
+- using static BlockDefinition aus IBlockDefinition
+
+---

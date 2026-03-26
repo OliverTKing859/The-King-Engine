@@ -121,7 +121,7 @@ namespace Create_your_Adventure.Source.Rendering.Texture.OpenGL
             // ═══ Configure image loading to match OpenGL coordinate system if needed
             StbImage.stbi_set_flip_vertically_on_load(settings.FlipVertically ? 1 : 0);
 
-            foreach (var(name, path) in pendingTextures)
+            foreach (var (name, path) in pendingTextures)
             {
                 try
                 {
@@ -334,7 +334,7 @@ namespace Create_your_Adventure.Source.Rendering.Texture.OpenGL
         /// </summary>
         public void Dispose()
         {
-            if (handle !=0)
+            if (handle != 0)
             {
                 gl.DeleteTexture(handle);
                 handle = 0;
