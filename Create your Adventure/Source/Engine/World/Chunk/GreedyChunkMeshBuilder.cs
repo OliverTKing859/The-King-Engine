@@ -39,12 +39,14 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
             baseIndex = 0;
 
             // ═══ 6 directions — one greedy pass each
-            BuildFace(chunk, 0, 1, false); // ═══ +Y Top
-            BuildFace(chunk, 0, -1, false); // ═══ -Y Bottom
-            BuildFace(chunk, 2, 1, false); // ═══ +Z Front
+            BuildFace(chunk, 1,  1, false); // ═══ +Y Top
+            BuildFace(chunk, 1, -1, false); // ═══ -Y Bottom
+
+            BuildFace(chunk, 2,  1, false); // ═══ +Z Front
             BuildFace(chunk, 2, -1, false); // ═══ -Z Back
-            BuildFace(chunk, 1, 1, false); // ═══ +X Right
-            BuildFace(chunk, 1, -1, false); // ═══ -X Left
+
+            BuildFace(chunk, 0,  1, false); // ═══ +X Right
+            BuildFace(chunk, 0, -1, false); // ═══ -X Left
 
             var mesh = MeshManager.Instance.CreateMesh(meshName);
             if (verts.Count > 0)
@@ -64,6 +66,9 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
             // ═══ Determine which two axes span the face plane
             int u = (axis + 1) % 3; // ═══ First Spanning axis
             int v = (axis + 2) % 3; // ═══ Second Spanning axis
+
+            // ═══ UV axes (texture orientation — explicitly per face)
+            var (uvU, uvV) = GetUVAxes(axis);
 
             var pos = new int[3];
             var normal = new int[3];
@@ -176,6 +181,7 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
                         AddQuad(pos[0], pos[1], pos[2],
                             axis, direction,
                             u, v,
+                            uvU, uvV,
                             width, height,
                             region
                         );
@@ -189,7 +195,8 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
         private void AddQuad(
             int x, int y, int z,
             int axis, int direction,
-            int uAxis, int vAxis,
+            int uAxis, int vAxis,       // ═══ Geometric axes
+            int uvUAxis, int uvVAxis,   // ═══ UV axes
             int width, int height,
             AtlasRegion region)
         {
@@ -218,11 +225,15 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
 
             // ═══ Tiling UVs — range from 0 to width/height
             // ═══ The shader uses `fract()` to map them back into the atlas region
-            (float u, float v)[] uvs = direction > 0
-                ? new[] { (0f, 0f), ((float)width, 0f),
-                    ((float)width, (float)height), (0f, (float)height) }
-                : new[] { ((float)width, 0f), (0f, 0f),
-                    (0f, (float)height), ((float)width, (float)height) };
+            (float u, float v)[] uvs = new (float, float)[4];
+            for (int i = 0; i < 4; i++)
+            {
+                // ═══ UV = Position of the corner on the UV axes relative to the origin
+                float uCoord = corners[i][uvUAxis] - pos[uvUAxis];
+                float vCoord = corners[i][uvVAxis] - pos[uvVAxis];
+                uvs[i] = (uCoord, vCoord);
+            }
+            
 
             for (int i = 0; i < 4; i++)
             {
@@ -231,8 +242,6 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
                 verts.Add(corners[i][2]);
                 verts.Add(uvs[i].u);
                 verts.Add(uvs[i].v);
-
-                // ═══ Atlas region directly in the vertex — no longer requires a uniform
                 verts.Add(region.U0);
                 verts.Add(region.V0);
                 verts.Add(region.U1);
@@ -241,7 +250,7 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
 
             if (direction > 0)
             {
-                // ═══ Positive Richtung — normale Winding Order
+                // ═══ Positive direction — normal winding order
                 indices.Add(baseIndex + 0);
                 indices.Add(baseIndex + 1);
                 indices.Add(baseIndex + 2);
@@ -272,14 +281,24 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
             return chunk.GetBlock(x, y, z);
         }
 
+        private static (int uAxis, int vAxis) GetUVAxes(int axis) => axis switch
+        {
+            0 => (2, 1), // ═══ X-Face (Left/Right) (0 (X)) U=Y + V=Z
+            1 => (0, 2), // ═══ Y-Face (Top/Bottom) (1 (Y)) U=X + V=Z
+            2 => (0, 1), // ═══ Z-Face (Front/Back) (2 (Z)) U=X + V=Y
+            _ => (0, 1)
+        };
+
         private static BlockFace AxisToFace(int axis, int direction) => (axis, direction) switch
         {
-            (2, 1) => BlockFace.Front,
-            (2, -1) => BlockFace.Back,
-            (1, -1) => BlockFace.Left,
-            (1, 1) => BlockFace.Right,
-            (0, 1) => BlockFace.Top,
-            (0, -1) => BlockFace.Bottom,
+            (0,  1) => BlockFace.Right,     // ═══ +X
+            (0, -1) => BlockFace.Left,      // ═══ -X
+
+            (1,  1) => BlockFace.Top,       // ═══ +Y
+            (1, -1) => BlockFace.Bottom,    // ═══ -Y
+
+            (2,  1) => BlockFace.Front,     // ═══ +Z
+            (2, -1) => BlockFace.Back,      // ═══ -Z
             _ => BlockFace.Top
         };
     }

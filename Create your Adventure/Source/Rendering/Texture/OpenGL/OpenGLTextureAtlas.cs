@@ -167,13 +167,15 @@ namespace Create_your_Adventure.Source.Rendering.Texture.OpenGL
             int currentX = 0;
             int currentY = 0;
 
+            const int padding = 1;
+
             foreach (var (name, data, w, h) in loadedImages)
             {
                 // ═══ Check if we need to wrap to the next row
                 if (currentX + w > Width)
                 {
                     currentX = 0;
-                    currentY += textureSize;
+                    currentY += textureSize + padding;
                 }
 
                 // ═══ Check if atlas is full
@@ -206,7 +208,7 @@ namespace Create_your_Adventure.Source.Rendering.Texture.OpenGL
                 }
 
                 // ═══ Move to the next position in the grid
-                currentX += w;
+                currentX += w + padding;
             }
 
             // ═══════════════════════════════════════════════════════════

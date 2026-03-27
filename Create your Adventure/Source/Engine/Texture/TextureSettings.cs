@@ -92,11 +92,11 @@
         /// </summary>
         public static TextureSettings Atlas => new()
         {
-            MinFilter = SamplerMinFilter.NearestMipmapLinear,
+            MinFilter = SamplerMinFilter.Nearest,
             MagFilter = SamplerMagFilter.Nearest,
             WrapS = SamplerWrapMode.ClampToEdge,
             WrapT = SamplerWrapMode.ClampToEdge,
-            GenerateMipmaps = true
+            GenerateMipmaps = false
         };
     }
 

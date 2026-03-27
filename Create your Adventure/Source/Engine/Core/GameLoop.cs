@@ -88,7 +88,7 @@ namespace Create_your_Adventure.Source.Engine.Core
 
             for (int x = 0; x < Chunk.Size; x++)
                 for (int z = 0; z < Chunk.Size; z++)
-                    chunk.SetBlock(x, 0, z, (ushort)blockPalette.GetNumericId(ResourceId.Parse("cya:dirt")));
+                    chunk.SetBlock(x, 0, z, (ushort)blockPalette.GetNumericId(ResourceId.Parse("cya:stone")));
 
             var builder = new GreedyChunkMeshBuilder(blockRegistry, blockVisualRegistry, blockPalette);
             testChunkMesh = builder.Build(chunk, "chunk_0_0_0");

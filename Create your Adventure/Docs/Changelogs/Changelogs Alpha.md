@@ -1160,3 +1160,36 @@ Chunk auf ushort umgestellt. Asset-Blacklist für unused Ordner implementiert.
 - using static BlockDefinition aus IBlockDefinition
 
 ---
+
+## 0.8.8.0 Alpha | 'Texture & Mesh Fixes' - 27.03.2026
+
+Texture Bleeding vollständig behoben durch Deaktivierung von Mipmaps im Atlas,
+Padding zwischen Texturen und UV-Inset. UV-Achsen im GreedyChunkMeshBuilder
+korrekt auf XYZ-Koordinatensystem ausgerichtet — Texturen sind nun auf allen
+6 Faces korrekt orientiert. Koordinatensystem im Builder bereinigt.
+
+### Hinzugefügt:
++ GreedyChunkMeshBuilder.GetUVAxes() — explizite UV-Achsen pro Face-Richtung
++ GreedyChunkMeshBuilder — separate Geometrie- und UV-Achsen in AddQuad()
++ OpenGLTextureAtlas — 1 Pixel Padding zwischen Texturen beim Packen
++ AtlasRegion.Create() — 0.5 Pixel UV-Inset gegen Bleeding an Regionsgrenzen
++ TextureManager — ExcludedFolders Blacklist (unused, debug, wip)
+
+### Verändert:
+~ TextureSettings.Atlas — GenerateMipmaps auf false, MinFilter auf Nearest
+~ GreedyChunkMeshBuilder.Build() — Achsen korrigiert: axis=1 für Y (Top/Bottom), axis=0 für X (Left/Right)
+~ GreedyChunkMeshBuilder.AddQuad() — uvUAxis/uvVAxis getrennt von uAxis/vAxis
+~ GreedyChunkMeshBuilder.AxisToFace() — korrektes XYZ-Mapping
+~ GreedyChunkMeshBuilder.GetUVAxes() — X=(2,1), Y=(0,2), Z=(0,1)
+
+### Gefixt:
+* Texture Bleeding an Blockrändern — Mipmaps, Padding und UV-Inset
+* Texturen auf Left/Right-Faces 90° gedreht — falsche UV-Achsen
+* Koordinatensystem im Builder inkonsistent — axis=0/1/2 nicht korrekt auf XYZ gemappt
+* Ghost-Texture "debug.png" aus bin/Debug Output-Verzeichnis entfernt
+
+### Entfernt:
+- Hardcoded UV-Skalierung in AddQuad (width/height direkt) — ersetzt durch Corner-basierte UV-Berechnung
+- Gespiegelte UVs für negative Richtungen — Winding Order allein steuert Seitenorientierung
+
+---

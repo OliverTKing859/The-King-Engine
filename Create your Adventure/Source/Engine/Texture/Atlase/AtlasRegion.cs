@@ -82,19 +82,23 @@
             int atlasHeight
             )
         {
+            // ═══ 0.5-pixel inset — prevents sampling outside the region
+            float insetX = 0.0f / atlasWidth;
+            float insetY = 0.0f / atlasHeight;
+
             return new AtlasRegion
             {
-                Name = name,
-                X = x,
-                Y = y,
-                Width = width,
-                Height = height,
+                Name    = name,
+                X       = x,
+                Y       = y,
+                Width   = width,
+                Height  = height,
 
                 // ═══ Calculate normalized UV coordinates (0.0 to 1.0)
-                U0 = (float)x / atlasWidth,
-                V0 = (float)y / atlasHeight,
-                U1 = (float)(x + width) / atlasWidth,
-                V1 = (float)(y + height) / atlasHeight
+                U0 = (float) x           / atlasWidth  + insetX,
+                V0 = (float) y           / atlasHeight + insetY,
+                U1 = (float)(x + width)  / atlasWidth  - insetX,
+                V1 = (float)(y + height) / atlasHeight - insetY
             };
         }
     }
