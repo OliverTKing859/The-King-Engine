@@ -927,18 +927,18 @@ Ein einzelner 16x16x16 Chunk wird korrekt als Mesh gebaut und über den
 bestehenden Render-Pfad dargestellt. Grundlage für alle weiteren World-Systeme.
 
 ### Hinzugefügt:
-+ Chunk.cs — Blockdaten-Klasse (16x16x16, byte[,,]), mit GetBlock/SetBlock/IsAir/IsInBounds
-+ ChunkMeshBuilder.cs — Naiver Mesh-Builder, generiert alle 6 Faces pro solidem Block
++ `Chunk.cs` — Blockdaten-Klasse (16x16x16, byte[,,]), mit `GetBlock`/`SetBlock`/`IsAir`/`IsInBounds`
++ `ChunkMeshBuilder.cs` — Naiver Mesh-Builder, generiert alle 6 Faces pro solidem Block
 + Face-Definitionen für alle 6 Richtungen (+Y/-Y/+Z/-Z/+X/-X) mit korrekten UVs
-+ Atlas-Integration: Block-UVs werden über TextureManager.GetBlockUV() bezogen
-+ GameLoop-Verdrahtung: Test-Chunk (16x16 Bodenplatte) wird geladen und gerendert
++ Atlas-Integration: Block-UVs werden über `TextureManager.GetBlockUV()` bezogen
++ `GameLoop`-Verdrahtung: Test-Chunk (16x16 Bodenplatte) wird geladen und gerendert
 
 ### Verändert:
-~ GameLoop: testCube ersetzt durch testChunkMesh via ChunkMeshBuilder
-~ OnLoad: Chunk-Initialisierung und Mesh-Build nach MeshManager.Initialize()
+~ `GameLoop`: `testCube` ersetzt durch `testChunkMesh` via `ChunkMeshBuilder`
+~ `OnLoad`: Chunk-Initialisierung und Mesh-Build nach `MeshManager.Initialize()`
 
 ### Entfernt:
-- testCube aus GameLoop entfernt (ersetzt durch Chunk-Mesh)
+- `testCube` aus `GameLoop` entfernt (ersetzt durch Chunk-Mesh)
 
 ---
 
@@ -949,66 +949,67 @@ Blöcken werden nicht mehr generiert. Vertex-Count um 62.5% reduziert.
 Chunk-Grenz-Faces bleiben vorerst immer sichtbar.
 
 ### Hinzugefügt:
-+ FaceNeighbors — Nachbar-Offset-Tabelle für alle 6 Richtungen
++ `FaceNeighbors` — Nachbar-Offset-Tabelle für alle 6 Richtungen
 
 ### Verändert:
-~ ChunkMeshBuilder.Build() — Face wird nur generiert wenn Nachbar Luft ist
+~ `ChunkMeshBuilder.Build()` — Face wird nur generiert wenn Nachbar Luft ist
 ~ Chunk-Grenz-Faces gelten vorerst immer als sichtbar (Neighbor-Chunk-Support folgt)
 
 ---
 
 ## 0.8.1.1 Alpha | 'Debug Visualizer & Input Fix' - 21.03.2026
 
-ChunkDebugVisualizer implementiert mit Wireframe, Point Mode und Triangle Color.
-Kritischer Bug im Input-System behoben: IsKeyPressed und InputActionType.Pressed
+`ChunkDebugVisualizer` implementiert mit Wireframe, Point Mode und Triangle Color.
+Kritischer Bug im Input-System behoben: `IsKeyPressed` und `InputActionType.Pressed`
 funktionierten nicht weil der Frame-Snapshot zu früh gesetzt wurde.
 
 ### Hinzugefügt:
-+ ChunkDebugVisualizer — F1 Wireframe, F2 Point Mode, F3 Triangle Color
-+ Debug-Actions über InputRegistry registrierbar (Debug_Wireframe/PointMode/TriColor)
-+ uDebugTriColor und uDebugColor Uniforms im Fragment Shader
-+ F1-F12 Mapping im InputConverter
++ `ChunkDebugVisualizer` — F1 Wireframe, F2 Point Mode, F3 Triangle Color
++ Debug-Actions über `InputRegistry` registrierbar (`Debug_Wireframe`/`PointMode`/`TriColor`)
++ `uDebugTriColor` und `uDebugColor` Uniforms im Fragment Shader
++ F1-F12 Mapping im `InputConverter`
 
 ### Verändert:
-~ InputState — Snapshot von BeginFrame() nach EndFrame() verschoben
-~ KeyboardDevice — Repeat-Events werden ignoriert (Key bereits in CurrentKeys)
+~ `InputState` — Snapshot von `BeginFrame()` nach `EndFrame()` verschoben
+~ `KeyboardDevice` — Repeat-Events werden ignoriert (Key bereits in `CurrentKeys`)
 
 ### Gefixt:
-* InputActionType.Pressed funktionierte nie — GLFW PollEvents läuft vor Update()
-* IsKeyPressed gab immer false zurück wegen falschem Snapshot-Zeitpunkt
+* `InputActionType.Pressed` funktionierte nie — GLFW `PollEvents` läuft vor Update()
+* `IsKeyPressed` gab immer false zurück wegen falschem Snapshot-Zeitpunkt
 
 ---
+
 
 ## 0.8.2.0 Alpha | 'Input System Completion' - 21.03.2026
 
 Alle InputActionTypes vollständig implementiert und über alle Devices konsistent.
 DoublePress und LongPress funktionieren nun für Keyboard, Mouse und Gamepad.
-Kritischer Frame-Timing Bug behoben der IsKeyPressed dauerhaft blockiert hat.
+Kritischer Frame-Timing Bug behoben der `IsKeyPressed` dauerhaft blockiert hat.
 Input System gilt ab dieser Version als feature-complete für den aktuellen Scope.
 
 ### Hinzugefügt:
-+ DoublePress — implementiert für KeyBinding, MouseButtonBinding, GamepadButtonBinding
-+ LongPress — für MouseButtonBinding und GamepadButtonBinding nachgezogen
-+ InputState.KeyLastPressTime, MouseLastPressTime, GamepadLastPressTime — typisierte DoublePress-Tracker pro Device
-+ InputState.MouseHoldTimes, GamepadHoldTimes — HoldTime-Tracking für Mouse und Gamepad
-+ InputState.mouseButtonsToRemove, gamepadButtonsToRemove — allokationsfreie Cleanup-Listen
-+ InputConstants.DoublePressTime — konfigurierbares Zeitfenster (0.3s)
-+ F1-F12 Mapping im InputConverter
++ `DoublePress` — implementiert für `KeyBinding`, `MouseButtonBinding`, `GamepadButtonBinding`
++ `LongPress` — für `MouseButtonBinding` und `GamepadButtonBinding` nachgezogen
++ `InputState.KeyLastPressTime`, `MouseLastPressTime`, `GamepadLastPressTime` — typisierte DoublePress-Tracker pro Device
++ `InputState.MouseHoldTimes`, `GamepadHoldTimes` — HoldTime-Tracking für Mouse und Gamepad
++ `InputState.mouseButtonsToRemove`, `gamepadButtonsToRemove` — allokationsfreie Cleanup-Listen
++ `InputConstants.DoublePressTime` — konfigurierbares Zeitfenster (0.3s)
++ F1-F12 Mapping im `InputConverter`
 
 ### Verändert:
-~ InputBinding.IsDoublePress — drei typisierte Überladungen statt einem String-Dictionary
-~ InputState.EndFrame — HoldTime-Tracking und Snapshot für alle drei Devices
-~ InputState.BeginFrame — geleert, Snapshot nach EndFrame verschoben
-~ KeyboardDevice.OnKeyDown — Repeat-Events werden ignoriert
+~ `InputBinding.IsDoublePress` — drei typisierte Überladungen statt einem String-Dictionary
+~ `InputState.EndFrame` — HoldTime-Tracking und Snapshot für alle drei Devices
+~ `InputState.BeginFrame` — geleert, Snapshot nach EndFrame verschoben
+~ `KeyboardDevice.OnKeyDown` — Repeat-Events werden ignoriert
 
 ### Gefixt:
-* InputActionType.Pressed feuerte nie — Frame-Snapshot kam vor PollEvents
-* InputActionType.DoublePress war hardcoded false in allen Binding-Klassen
-* MouseButtonBinding und GamepadButtonBinding hatten falschen Tracking-Key ("Key:X")
+* `InputActionType.Pressed` feuerte nie — Frame-Snapshot kam vor `PollEvents`
+* `InputActionType.DoublePress` war hardcoded false in allen Binding-Klassen
+* `MouseButtonBinding` und `GamepadButtonBinding` hatten falschen Tracking-Key ("Key:X")
 
 ### Entfernt:
-- String-basiertes DoublePressTracker Dictionary aus InputState
-- Falsche IsDoublePress Methode aus InputAction
+- String-basiertes DoublePressTracker Dictionary aus `InputState`
+- Falsche `IsDoublePress` Methode aus `InputAction`
 
 ---
 
@@ -1020,13 +1021,13 @@ bei homogenen Flächen. Atlas-Tiling im Fragment Shader ermöglicht korrekte
 Textur-Wiederholung auf großen Quads ohne Stretch-Artefakte.
 
 ### Hinzugefügt:
-+ GreedyChunkMeshBuilder — Greedy Meshing für alle 6 Face-Richtungen
-+ Atlas-Tiling im Fragment Shader via fract() und uAtlasMin/uAtlasMax Uniforms
-+ uAtlasMin und uAtlasMax Uniforms in basic.frag und GameLoop.OnRender
++ `GreedyChunkMeshBuilder` — Greedy Meshing für alle 6 Face-Richtungen
++ Atlas-Tiling im Fragment Shader via `fract()` und `uAtlasMin`/`uAtlasMax` Uniforms
++ `uAtlasMin` und `uAtlasMax` Uniforms in `basic.frag` und `GameLoop.OnRender`
 
 ### Verändert:
-~ GameLoop — GreedyChunkMeshBuilder ersetzt ChunkMeshBuilder
-~ basic.frag — Tiling-UV Berechnung statt direktem Atlas-UV Sample
+~ `GameLoop` — `GreedyChunkMeshBuilder` ersetzt `ChunkMeshBuilder`
+~ `basic.frag` — Tiling-UV Berechnung statt direktem Atlas-UV Sample
 
 ---
 
@@ -1037,12 +1038,12 @@ korrigiert. Alle 6 Seiten eines Chunks sind nun korrekt von allen Kamera-
 Positionen aus sichtbar.
 
 ### Hinzugefügt:
-+ IRenderContext.SetBackFaceCullingEnabled() — API-agnostische Methode
-+ OpenGLRenderContext.SetBackFaceCullingEnabled() — GL_CULL_FACE Implementierung
++ `IRenderContext.SetBackFaceCullingEnabled()` — API-agnostische Methode
++ `OpenGLRenderContext.SetBackFaceCullingEnabled()` — GL_CULL_FACE Implementierung
 
 ### Verändert:
-~ OpenGLRenderContext.Initialize() — BackFace Culling standardmäßig aktiviert
-~ GreedyChunkMeshBuilder.AddQuad() — umgekehrte Index-Reihenfolge für negative Richtungen
+~ `OpenGLRenderContext.Initialize()` — BackFace Culling standardmäßig aktiviert
+~ `GreedyChunkMeshBuilder.AddQuad()` — umgekehrte Index-Reihenfolge für negative Richtungen
 
 ### Gefixt:
 * Negative Face-Richtungen (-Y, -Z, -X) waren durch falsche Winding Order immer gecullt
@@ -1052,45 +1053,45 @@ Positionen aus sichtbar.
 
 ## 0.8.5.0 Alpha | 'Block Registry Foundation' - 23.03.2026 🔄 IN ENTWICKLUNG
 
-Erste Implementation des Block-Registry-Systems mit ResourceLocation, BlockDefinition,
-BlockRenderType und CollisionShape. Registry verwaltet Blöcke über namespaced String-IDs
+Erste Implementation des Block-Registry-Systems mit `ResourceLocation`, `BlockDefinition`,
+`BlockRenderType` und `CollisionShape`. Registry verwaltet Blöcke über namespaced String-IDs
 und vergibt numerische IDs automatisch zur Laufzeit. Vertex Layout auf 9 floats erweitert
 damit verschiedene Blocktypen in einem Draw Call gerendert werden können.
 
 ### Hinzugefügt:
-+ ResourceLocation — namespaced Block-Identifier ("cya:dirt"), in Engine.Assets
-+ IBlockDefinition — Interface für Block-Typen mit RenderType und CollisionShape
-+ BlockDefinition — unveränderliche Block-Datenbeschreibung mit Factory-Methode
-+ BlockRenderType — Invisible, Opaque, Transparent, Cutout, TransparentCutout, Liquid, Custom
-+ CollisionShape — None, Full, Custom
-+ IBlockRegistry — Interface für bidirektionale ID-Lookup-Tabelle
-+ BlockRegistry — automatische numerische ID-Vergabe, Lookup per byte/string/ResourceLocation
-+ BlockRegister — Vanilla-Blöcke (Air, Dirt, Stone) mit RegisterAll()
-+ VertexAttribute.AtlasRegion() — vec4 Atlas-Region Attribut (location 2)
-+ VertexLayout.PositionTexCoordAtlas() — 9-float Layout (Position + UV + Atlas-Region)
-+ Debug Texture Fallback in TextureManager.GetBlockUV() — zeigt debug Texture bei fehlendem Block
++ `ResourceLocation` — namespaced Block-Identifier ("cya:dirt"), in Engine.Assets
++ `IBlockDefinition` — Interface für Block-Typen mit RenderType und CollisionShape
++ `BlockDefinition` — unveränderliche Block-Datenbeschreibung mit Factory-Methode
++ `BlockRenderType` — Invisible, Opaque, Transparent, Cutout, TransparentCutout, Liquid, Custom
++ `CollisionShape` — None, Full, Custom
++ `IBlockRegistry` — Interface für bidirektionale ID-Lookup-Tabelle
++ `BlockRegistry` — automatische numerische ID-Vergabe, Lookup per byte/string/ResourceLocation
++ `BlockRegister` — Vanilla-Blöcke (Air, Dirt, Stone) mit RegisterAll()
++ `VertexAttribute.AtlasRegion()` — vec4 Atlas-Region Attribut (location 2)
++ `VertexLayout.PositionTexCoordAtlas()` — 9-float Layout (Position + UV + Atlas-Region)
++ Debug Texture Fallback in `TextureManager.GetBlockUV()` — zeigt debug Texture bei fehlendem Block
 
 ### Verändert:
-~ GreedyChunkMeshBuilder — Atlas-Region direkt in Vertex-Daten statt als Uniform
-~ GreedyChunkMeshBuilder — blockRegistry.Get(blockId) statt hardcoded "dirt"
-~ basic.vert — aAtlasRegion Attribut (location 2), vAtlasRegion varying
-~ basic.frag — uAtlasMin/uAtlasMax Uniforms entfernt, vAtlasRegion varying für Tiling
-~ GameLoop — BlockRegister.RegisterAll() vor Mesh-Build
-~ GameLoop — uAtlasMin/uAtlasMax Uniforms entfernt aus OnRender
+~ `GreedyChunkMeshBuilder` — Atlas-Region direkt in Vertex-Daten statt als Uniform
+~ `GreedyChunkMeshBuilder` — blockRegistry.Get(blockId) statt hardcoded "dirt"
+~ `basic.vert` — aAtlasRegion Attribut (location 2), vAtlasRegion varying
+~ `basic.frag` — uAtlasMin/uAtlasMax Uniforms entfernt, vAtlasRegion varying für Tiling
+~ `GameLoop` — BlockRegister.RegisterAll() vor Mesh-Build
+~ `GameLoop` — uAtlasMin/uAtlasMax Uniforms entfernt aus OnRender
 
 ### Gefixt:
-* HasRegion → HasTexture in TextureManager.GetBlockUV()
-* byId → byNumericId Tippfehler in BlockRegistry.Count
-* BlockRenderType und CollisionShape aus BlockDefinition ausgelagert — eigene Dateien
+* `HasRegion` → `HasTexture` in `TextureManager.GetBlockUV()`
+* `byId` → `byNumericId` Tippfehler in `BlockRegistry.Count`
+* `BlockRenderType` und `CollisionShape` aus `BlockDefinition` ausgelagert — eigene Dateien
 
 ### Entfernt:
-- uAtlasMin und uAtlasMax Uniforms aus Shader und GameLoop
-- using static BlockDefinition aus IBlockDefinition und BlockRegister
-- Hardcoded "dirt" Texture-Lookup im GreedyChunkMeshBuilder
+- `uAtlasMin` und `uAtlasMax` Uniforms aus Shader und `GameLoop`
+- using static `BlockDefinition` aus `IBlockDefinition` und `BlockRegister`
+- Hardcoded "dirt" Texture-Lookup im `GreedyChunkMeshBuilder`
 
 ---
 
-## 0.8.6.0 Alpha | 'Block Visual System' - 25.03.2026 🔄 IN ENTWICKLUNG
+## 0.8.6.0 Alpha | 'Block Visual System' - 25.03.2026 🔄 IN ENTWICKLUNG 
 
 Block Visual System implementiert — Rendering-Daten vollständig von Gameplay-Daten
 getrennt. BlockVisual verwaltet Texturen pro Face und RenderType. BlockVisualRegistry
@@ -1098,22 +1099,22 @@ mit Debug-Texture Fallback. BlockDefinition auf reine Gameplay-Eigenschaften red
 ResourceLocation zu ResourceId umbenannt für Kompatibilität mit .NET Namespaces.
 
 ### Hinzugefügt:
-+ BlockFace — Top, Bottom, Front, Back, Left, Right
-+ IBlockVisual — Interface für visuelle Block-Beschreibung
-+ BlockVisual — Textur pro Face, RenderType, CullFace, drei Factory-Methoden
-+ IBlockVisualRegistry — Interface für Visual-Lookup mit Fallback
-+ BlockVisualRegistry — Lookup per ResourceId, Fallback auf Debug-Visual
-+ BlockVisualRegister — Vanilla Visuals für Dirt, Stone, Missing
-+ BlockDefinition.IsReplaceable — Gameplay-Eigenschaft für ersetzbare Blöcke
-+ BlockDefinition.Missing — Fallback-Block wenn Mod fehlt
-+ GreedyChunkMeshBuilder.AxisToFace() — Achsen-zu-Face Übersetzung
-+ GreedyChunkMeshBuilder — IBlockVisualRegistry als zweite Abhängigkeit
++ `BlockFace` — Top, Bottom, Front, Back, Left, Right
++ `IBlockVisual` — Interface für visuelle Block-Beschreibung
++ `BlockVisual` — Textur pro Face, RenderType, CullFace, drei Factory-Methoden
++ `IBlockVisualRegistry` — Interface für Visual-Lookup mit Fallback
++ `BlockVisualRegistry` — Lookup per ResourceId, Fallback auf Debug-Visual
++ `BlockVisualRegister` — Vanilla Visuals für Dirt, Stone, Missing
++ `BlockDefinition.IsReplaceable` — Gameplay-Eigenschaft für ersetzbare Blöcke
++ `BlockDefinition.Missing` — Fallback-Block wenn Mod fehlt
++ `GreedyChunkMeshBuilder.AxisToFace()` — Achsen-zu-Face Übersetzung
++ `GreedyChunkMeshBuilder` — `IBlockVisualRegistry` als zweite Abhängigkeit
 
 ### Verändert:
-~ ResourceLocation umbenannt zu ResourceId — Konflikt mit .NET Namespace vermieden
-~ CullsFace umbenannt zu CullFace — Singular konsistenter
-~ BlockDefinition — RenderType und TextureName entfernt, nur Gameplay-Daten
-~ IBlockDefinition — RenderT
+~ `ResourceLocation` umbenannt zu `ResourceId` — Konflikt mit .NET Namespace vermieden
+~ `CullsFace` umbenannt zu `CullFace` — Singular konsistenter
+~ `BlockDefinition` — RenderType und TextureName entfernt, nur Gameplay-Daten
+~ `IBlockDefinition` — RenderT
 
 ---
 
@@ -1125,43 +1126,43 @@ nutzt jetzt Palette → Registry → Visual Pipeline statt direkter ID-Lookups.
 Chunk auf ushort umgestellt. Asset-Blacklist für unused Ordner implementiert.
 
 ### Hinzugefügt:
-+ IBlockPalette — Interface für stabile ID-Übersetzung pro Welt
-+ BlockPalette — ushort/int adaptive IDs, Air immer ID 0, Serialisierungs-Platzhalter
-+ BlockFace — Top, Bottom, Front, Back, Left, Right
-+ IBlockVisual — Interface für visuelle Block-Beschreibung pro Face
-+ BlockVisual — drei Factory-Methoden: Create, CreateDirectional, CreateFull
-+ IBlockVisualRegistry — Interface mit Fallback-Garantie
-+ BlockVisualRegistry — debug_block Fallback, niemals null
-+ BlockVisualRegister — Vanilla Visuals für Dirt, Stone, Missing
-+ GreedyChunkMeshBuilder.AxisToFace() — Achse/Richtung zu BlockFace
-+ Asset-Blacklist in TextureManager — unused/debug/wip Ordner werden ignoriert
++ `IBlockPalette` — Interface für stabile ID-Übersetzung pro Welt
++ `BlockPalette` — ushort/int adaptive IDs, Air immer ID 0, Serialisierungs-Platzhalter
++ `BlockFace` — Top, Bottom, Front, Back, Left, Right
++ `IBlockVisual` — Interface für visuelle Block-Beschreibung pro Face
++ `BlockVisual` — drei Factory-Methoden: `Create`, `CreateDirectional`, `CreateFull`
++ `IBlockVisualRegistry` — Interface mit Fallback-Garantie
++ `BlockVisualRegistry` — debug_block Fallback, niemals null
++ `BlockVisualRegister` — Vanilla Visuals für Dirt, Stone, Missing
++ `GreedyChunkMeshBuilder.AxisToFace()` — Achse/Richtung zu BlockFace
++ Asset-Blacklist in `TextureManager` — unused/debug/wip Ordner werden ignoriert
 
 ### Verändert:
-~ Chunk — byte[,,] → ushort[,,] für Palette-IDs
-~ Chunk.GetBlock/SetBlock/IsAir — byte → ushort
-~ GreedyChunkMeshBuilder — Palette → ResourceId → Registry → Visual Pipeline
-~ GreedyChunkMeshBuilder — IBlockPalette als dritte Abhängigkeit
-~ IBlockRegistry.Get() — byte → ushort Parameter
-~ BlockRegistry — byte → ushort für numerische IDs
-~ GameLoop — BlockPalette initialisiert, Builder bekommt alle drei Registries
-~ BlockDefinition — RenderType und TextureName entfernt, nur Gameplay-Daten
-~ IBlockDefinition — RenderType und TextureName entfernt
-~ ResourceLocation umbenannt zu ResourceId
-~ CullsFace umbenannt zu CullFace
+~ `Chunk` — `byte[,,]` → `ushort[,,]` für Palette-IDs
+~ `Chunk.GetBlock`/`SetBlock`/`IsAir` — `byte` → `ushort`
+~ `GreedyChunkMeshBuilder` — Palette → ResourceId → Registry → Visual Pipeline
+~ `GreedyChunkMeshBuilder` — `IBlockPalette` als dritte Abhängigkeit
+~ `IBlockRegistry.Get()` — `byte` → `ushort` Parameter
+~ `BlockRegistry` — `byte` → `ushort` für numerische IDs
+~ `GameLoop` — `BlockPalette` initialisiert, Builder bekommt alle drei Registries
+~ `BlockDefinition` — RenderType und TextureName entfernt, nur Gameplay-Daten
+~ `IBlockDefinition` — RenderType und TextureName entfernt
+~ `ResourceLocation` umbenannt zu `ResourceId`
+~ `CullsFace` umbenannt zu `CullFace`
 
 ### Gefixt:
 * Palette-IDs und Registry-IDs waren nicht synchronisiert — Builder nahm Palette-ID direkt als Registry-ID
 * MissingVisual zeigte "debug" Texture die nicht im Atlas war — auf "debug_block" geändert
-* TextureManager Fallback suchte "debug" statt "debug_block"
+* `TextureManager` Fallback suchte "debug" statt "debug_block"
 
 ### Entfernt:
-- TextureName aus IBlockDefinition und BlockDefinition
-- RenderType aus IBlockDefinition und BlockDefinition
-- using static BlockDefinition aus IBlockDefinition
+- TextureName aus `IBlockDefinition` und `BlockDefinition`
+- RenderType aus `IBlockDefinition` und `BlockDefinition`
+- using static `BlockDefinition` aus `IBlockDefinition`
 
 ---
 
-## 0.8.8.0 Alpha | 'Texture & Mesh Fixes' - 27.03.2026
+### 0.8.8.0 Alpha | 'Texture & Mesh Fixes' - 27.03.2026
 
 Texture Bleeding vollständig behoben durch Deaktivierung von Mipmaps im Atlas,
 Padding zwischen Texturen und UV-Inset. UV-Achsen im GreedyChunkMeshBuilder
@@ -1169,18 +1170,18 @@ korrekt auf XYZ-Koordinatensystem ausgerichtet — Texturen sind nun auf allen
 6 Faces korrekt orientiert. Koordinatensystem im Builder bereinigt.
 
 ### Hinzugefügt:
-+ GreedyChunkMeshBuilder.GetUVAxes() — explizite UV-Achsen pro Face-Richtung
-+ GreedyChunkMeshBuilder — separate Geometrie- und UV-Achsen in AddQuad()
-+ OpenGLTextureAtlas — 1 Pixel Padding zwischen Texturen beim Packen
-+ AtlasRegion.Create() — 0.5 Pixel UV-Inset gegen Bleeding an Regionsgrenzen
-+ TextureManager — ExcludedFolders Blacklist (unused, debug, wip)
++ `GreedyChunkMeshBuilder.GetUVAxes()` — explizite UV-Achsen pro Face-Richtung
++ `GreedyChunkMeshBuilder` — separate Geometrie- und UV-Achsen in `AddQuad()`
++ `OpenGLTextureAtlas` — 1 Pixel Padding zwischen Texturen beim Packen
++ `AtlasRegion.Create()` — 0.5 Pixel UV-Inset gegen Bleeding an Regionsgrenzen
++ `TextureManager` — ExcludedFolders Blacklist (unused, debug, wip)
 
 ### Verändert:
-~ TextureSettings.Atlas — GenerateMipmaps auf false, MinFilter auf Nearest
-~ GreedyChunkMeshBuilder.Build() — Achsen korrigiert: axis=1 für Y (Top/Bottom), axis=0 für X (Left/Right)
-~ GreedyChunkMeshBuilder.AddQuad() — uvUAxis/uvVAxis getrennt von uAxis/vAxis
-~ GreedyChunkMeshBuilder.AxisToFace() — korrektes XYZ-Mapping
-~ GreedyChunkMeshBuilder.GetUVAxes() — X=(2,1), Y=(0,2), Z=(0,1)
+~ `TextureSettings.Atlas` — GenerateMipmaps auf false, MinFilter auf Nearest
+~ `GreedyChunkMeshBuilder.Build()` — Achsen korrigiert: axis=1 für Y (Top/Bottom), axis=0 für X (Left/Right)
+~ `GreedyChunkMeshBuilder.AddQuad()` — uvUAxis/uvVAxis getrennt von uAxis/vAxis
+~ `GreedyChunkMeshBuilder.AxisToFace()` — korrektes XYZ-Mapping
+~ `GreedyChunkMeshBuilder.GetUVAxes()` — X=(2,1), Y=(0,2), Z=(0,1)
 
 ### Gefixt:
 * Texture Bleeding an Blockrändern — Mipmaps, Padding und UV-Inset
@@ -1189,7 +1190,19 @@ korrekt auf XYZ-Koordinatensystem ausgerichtet — Texturen sind nun auf allen
 * Ghost-Texture "debug.png" aus bin/Debug Output-Verzeichnis entfernt
 
 ### Entfernt:
-- Hardcoded UV-Skalierung in AddQuad (width/height direkt) — ersetzt durch Corner-basierte UV-Berechnung
+- Hardcoded UV-Skalierung in `AddQuad` (width/height direkt) — ersetzt durch Corner-basierte UV-Berechnung
 - Gespiegelte UVs für negative Richtungen — Winding Order allein steuert Seitenorientierung
+
+---
+
+## Beispiel: 0.8.8.1 Alpha | XML Summaries added - 28.03.2026
+
+### Hinzugefügt:
+
++ XML-Summaries für Klassen in `Source/Engine/World/Block/` und für `Chunk.cs` / `GreedyChunkMeshBuilder.cs`.
+
+### Verändert:
+
+~ Nur Dokumentations-Änderungen (XML-Comments), keine Laufzeit-Änderungen.
 
 ---
