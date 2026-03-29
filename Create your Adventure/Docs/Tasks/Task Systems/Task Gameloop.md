@@ -33,23 +33,22 @@ oder AssetKeys-Klasse ausgelagert werden — jetzt, bevor sie sich vermehren.
 ## TODO / Geplante Features
 
 Feature                             Status                              Realistisch?
+
 PhysicsSystem.Tick(fixedDt)         Auskommentiert, Stub vorhanden      ✅ Struktur passt
+
 Chunk-Simulation im Fixed-Tick      Nur Kommentar                       ⚠️ Benötigt Thread-Konzept
+
 UI-System                           Erwähnt in Kommentar, kein Code     ⚠️ Unklar, wo es eingehängt wird
+
 Render-Interpolation                rawDeltaTime ignoriert              ⚠️ Bewusste Lücke, sollte dokumentiert sein
 
 ---
 
 ## Checkliste
 
-Sofort angehen:
-
-- [ ] Shader-Referenz in OnLoad cachen, String-Lookup aus OnRender entfernen
-- [ ] Early-Return in OnRender bei null-Shader oder null-Mesh
-- [ ] Magic-Strings in AssetKeys-Klasse auslagern
-
 Kann warten:
 
+- [ ] Magic-Strings in AssetKeys-Klasse auslagern
 - [ ] rawDeltaTime in OnRender für Interpolations-Alpha vorbereiten
 - [ ] Thread-Safety-Konzept dokumentieren, bevor Background-Loading kommt
 - [ ] UI-Einhängepunkt in OnUpdate / OnRender definieren und als Stub anlegen

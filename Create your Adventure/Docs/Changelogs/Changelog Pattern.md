@@ -1,3 +1,5 @@
+# Changelog Pattern
+
 ## Generationsnumber.Major.Minor.HotFix/BugFix 'Development phase' | 'TITEL' - Day.Month.Year
 
 // General text

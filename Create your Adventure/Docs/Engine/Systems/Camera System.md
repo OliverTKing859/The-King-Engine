@@ -10,8 +10,6 @@ Verarbeitet Spieler-Input und erzeugt View-/Projektionsmatrizen sowie Sichtbarke
 
 ## Verantwortlichkeiten
 
-// Welche Verantwortlichkeiten bringt dieser Prozess in Bezug auf die wichtigsten Punkte mit sich?
-
 •	Initialisierung der Kamera an absoluten Weltkoordinaten
 •	Verarbeitung von Bewegungs- und Blick-Input (direkt oder via InputManager)
 •	Delegation an Subsysteme (CameraTransform, CameraMotionModel, CameraWorldBinding)
@@ -24,25 +22,15 @@ Verarbeitet Spieler-Input und erzeugt View-/Projektionsmatrizen sowie Sichtbarke
 
 ## Architektur
 
-// Um welche Art von Klassenarchitektur handelt es sich?
-
 ---
 
 ## Pipeline
 
-// Wie sieht der Prozess in den einzelnen Phasen genau aus?
-[Input (Move/Look)] -> 
-[CameraMotionModel (Acceleration/Smoothing)] -> 
-[CameraTransform (Position + Rotation)] -> 
-[CameraWorldBinding (Chunk-Tracking + Origin-Shift)] -> 
-[Matrix Generation (View/Projection, cached)] -> 
-[CameraVisibilityContext (Frustum Extraction)]			
+[Input (Move/Look)] -> [CameraMotionModel (Acceleration/Smoothing)] -> [CameraTransform (Position + Rotation)] -> [CameraWorldBinding (Chunk-Tracking + Origin-Shift)] -> [Matrix Generation (View/Projection, cached)] -> [CameraVisibilityContext (Frustum Extraction)]			
 
 ---
 
 ## Abhängigkeiten
-
-// Welche Abhängigkeiten erfordert dieser Prozess? (Aufgelistet nach Wichtigkeit)
 
 •	CameraTransform (struct)						— Position, Euler-Winkel, Quaternion-basierte Richtungsvektoren
 •	CameraProjection (struct)						— FoV, Near/Far-Plane, Aspect Ratio, Projektionsmatrix
@@ -78,67 +66,3 @@ Verarbeitet Spieler-Input und erzeugt View-/Projektionsmatrizen sowie Sichtbarke
 •	Interpolation zwischen Kamera-Modi bei SetMotionMode(CameraMotionMode) für weiche Übergänge
 •	Third-Person / Orbit-Kamera als zusätzlicher CameraMotionMode
 •	Serialisierung des Kamerazustands für Savegames (Position, Rotation, Modus)
-
----
-
-
- 
----
-
-# 'Titel / Class / System / Subsystem' - 'ENGLISH'
-
-// Keep the documentation short and technical.
-// Avoid long explanations.
-// Which systems use this system
-
-## Purpose
-
-// What does the process do? (in a short text)
-
----
-
-## Responsibilities
-
-// What responsibilities does this process entail in terms of key points?
-
--
--
--
-
----
-
-## Architecture
-
-// What kind of class architect is that?
-
----
-
-## Pipeline
-
-// What exactly does the process look like in phases?
-
-[TITEL] -> [TITEL] -> [TITEL] -> [TITEL]
-
----
-
-## Dependencies
-
-// What dependencies does this process require? (Listed in order of importance)
-
-- [TITEL / CLASS]
-- [TITEL / CLASS]
-- [TITEL / CLASS]
-
----
-
-## Planned implementations
-
-// What else does this process need?
-// What still needs to be implemented?
-// Optimizations / Bug fixes / Organization / Cleanliness / Independences
-
----
-
-## Future Ideas
-
-// What else could be implemented? (In sum)

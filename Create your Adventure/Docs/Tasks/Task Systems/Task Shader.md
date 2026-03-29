@@ -2,12 +2,14 @@
 
 ## Optimierungen
 
-Sofort relevant:
+### Sofort relevant:
+
 Der Copy-Paste-Fehler in der Exception-Message beim Fragment-Shader sollte direkt gefixt werden, da er Debugging erheblich erschwert.
 shaderCache gegen ConcurrentDictionary tauschen ist low-cost und schützt vor späteren Threading-Bugs, wenn Asset-Loading ausgelagert wird.
 Nach Dispose() sollte instance = null gesetzt werden (oder zumindest IsInitialized als Guard überall greifen).
 
-Mittelfristig:
+### Mittelfristig:
+
 LoadFromFiles() sollte eine explizite File.Exists()-Prüfung mit einer klaren Fehlermeldung bekommen, statt eine rohe Exception zu werfen.
 Ein Reload(string name)-Mechanismus wäre für Hot-Reload während der Entwicklung sehr wertvoll – die Grundstruktur (Cache + Factory) ist bereits dafür ausgelegt.
 
@@ -25,16 +27,6 @@ und ein explizites ResetActiveProgram() für Frame-Beginn-Cleanup.
 ---
 
 ## Checkliste
-
-Sofort fixen:
-
-- [ ] Falsche Exception-Message bei Fragment-Shader-Fehler korrigieren
-- [ ] instance = null in Dispose() des ShaderManagers setzen
-
-Bald angehen:
-
-- [ ] shaderCache → ConcurrentDictionary für Thread-Safety
-- [ ] File.Exists()-Guard in LoadFromFiles()
 
 Für später vormerken:
 

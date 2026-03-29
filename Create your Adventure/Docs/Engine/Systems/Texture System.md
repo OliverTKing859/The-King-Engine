@@ -9,14 +9,15 @@ Abstrahiert die Grafik-API über ein Factory-Pattern und unterstützt aktuell Op
 
 ## Verantwortlichkeiten
 
-•	Singleton-Bereitstellung – Thread-sichere Singleton-Instanz über Double-Check-Locking
-•	API-Abstraktion – Erzeugt ITexture- und ITextureAtlas-Instanzen über konfigurierbare Factory-Delegates, entkoppelt vom konkreten Grafik-Backend
-•	Textur-Laden – Laden einzelner Texturen aus Dateipfad oder Asset-Ordner (LoadTexture(string, string, TextureSettings?), LoadTextureFromAssets(string, string, TextureSettings?))
-•	Atlas-Erstellung – Erzeugen, Befüllen und Bauen von Texturatlanten aus Einzeltexturen oder ganzen Ordnern (CreateAtlas(string), BuildAtlasFromFolder(string, string, TextureSettings?), BuildBlockAtlas())
-•	Caching – Dictionary-basiertes Caching aller geladenen Texturen und Atlanten nach Name
-•	State-Tracking & Bind-Optimierung – Vermeidet redundante Bind-Aufrufe durch Tracking der aktuell gebundenen Textur/Atlas
-•	UV-Zugriff – Convenience-Methode GetBlockUV(string) für schnellen Block-UV-Zugriff
-•	Ressourcen-Freigabe – IDisposable-Implementierung zur sauberen GPU-Ressourcenfreigabe
+•	Singleton-Bereitstellung            – Thread-sichere Singleton-Instanz über Double-Check-Locking
+•	API-Abstraktion                     – Erzeugt ITexture- und ITextureAtlas-Instanzen über konfigurierbare Factory-Delegates, entkoppelt vom konkreten Grafik-Backend
+•	Textur-Laden                        – Laden einzelner Texturen aus Dateipfad oder Asset-Ordner (LoadTexture(string, string, TextureSettings?), LoadTextureFromAssets(string, string, TextureSettings?))
+•	Atlas-Erstellung                    – Erzeugen, Befüllen und Bauen von Texturatlanten aus Einzeltexturen oder ganzen Ordnern (CreateAtlas(string), BuildAtlasFromFolder(string, string, TextureSettings?), BuildBlockAtlas())
+•	Caching                             – Dictionary-basiertes Caching aller geladenen Texturen und Atlanten nach Name
+•	State-Tracking & Bind-Optimierung   – Vermeidet redundante Bind-Aufrufe durch Tracking der aktuell gebundenen Textur/Atlas
+•	UV-Zugriff                          – Convenience-Methode GetBlockUV(string) für schnellen Block-UV-Zugriff
+•	Ressourcen-Freigabe                 – IDisposable-Implementierung zur sauberen GPU-Ressourcenfreigabe
+•	Texture Padding                     - Verhindert Mesh/ UV Rand Linien an Blöcken
 
 ---
 
@@ -83,67 +84,3 @@ SamplerWrapMode
 •	Textur-Kompression – Unterstützung für GPU-komprimierte Formate (BC/DXT, ASTC) zur Reduzierung des VRAM-Verbrauchs
 •	Vulkan/DirectX Backends – Implementierung von ITexture/ITextureAtlas für weitere APIs gemäß dem bestehenden Factory-Pattern
 •	Hot-Reload – Erkennen geänderter Textur-Dateien zur Laufzeit und automatisches Neuladen für schnellere Iteration
-
----
-
-
- 
----
-
-# 'Titel / Class / System / Subsystem' - 'ENGLISH'
-
-// Keep the documentation short and technical.
-// Avoid long explanations.
-// Which systems use this system
-
-## Purpose
-
-// What does the process do? (in a short text)
-
----
-
-## Responsibilities
-
-// What responsibilities does this process entail in terms of key points?
-
--
--
--
-
----
-
-## Architecture
-
-// What kind of class architect is that?
-
----
-
-## Pipeline
-
-// What exactly does the process look like in phases?
-
-[TITEL] -> [TITEL] -> [TITEL] -> [TITEL]
-
----
-
-## Dependencies
-
-// What dependencies does this process require? (Listed in order of importance)
-
-- [TITEL / CLASS]
-- [TITEL / CLASS]
-- [TITEL / CLASS]
-
----
-
-## Planned implementations
-
-// What else does this process need?
-// What still needs to be implemented?
-// Optimizations / Bug fixes / Organization / Cleanliness / Independences
-
----
-
-## Future Ideas
-
-// What else could be implemented? (In sum)

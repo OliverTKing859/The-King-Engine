@@ -1162,7 +1162,7 @@ Chunk auf ushort umgestellt. Asset-Blacklist für unused Ordner implementiert.
 
 ---
 
-### 0.8.8.0 Alpha | 'Texture & Mesh Fixes' - 27.03.2026
+## 0.8.8.0 Alpha | 'Texture & Mesh Fixes' - 27.03.2026
 
 Texture Bleeding vollständig behoben durch Deaktivierung von Mipmaps im Atlas,
 Padding zwischen Texturen und UV-Inset. UV-Achsen im GreedyChunkMeshBuilder
@@ -1195,7 +1195,7 @@ korrekt auf XYZ-Koordinatensystem ausgerichtet — Texturen sind nun auf allen
 
 ---
 
-## Beispiel: 0.8.8.1 Alpha | XML Summaries added - 28.03.2026
+## 0.8.8.1 Alpha | XML Summaries added - 28.03.2026
 
 ### Hinzugefügt:
 
@@ -1204,5 +1204,17 @@ korrekt auf XYZ-Koordinatensystem ausgerichtet — Texturen sind nun auf allen
 ### Verändert:
 
 ~ Nur Dokumentations-Änderungen (XML-Comments), keine Laufzeit-Änderungen.
+
+---
+
+## 0.8.8.2 Alpha | Documentation Overhaul - 29.03.2026
+
+### Verändert:
+
+~ Technische Dokumentation der KingsEngine vollständig überarbeitet und um `Block System` sowie `Chunk System` / `GreedyChunkMeshBuilder` erweitert.
+~ `Pipelines.md` von 14 auf 18 Pipelines erweitert — neu: Block-System Bootstrap, Block-Lookup, Chunk-Mesh-Generierung (`GreedyChunkMeshBuilder`) und Chunk-Daten & Palette.
+~ Manager-Initialisierungsreihenfolge in der Dokumentation aktualisiert: `BlockRegister` [09] und `BlockVisualRegister` [10] ergänzt.
+~ `WorldScheduler` und `WorldRelevanceFilter` in der Dokumentation klar als nicht integriertes Rohmaterial gekennzeichnet.
+~ Interface-Referenz und Datentyp-Übersicht um alle Block- und Chunk-relevanten Typen (`IBlockDefinition`, `IBlockVisual`, `IBlockRegistry`, `IBlockVisualRegistry`, `IBlockPalette`, `ResourceId`, `BlockRenderType`, `BlockFace`, `CollisionShape`) erweitert.
 
 ---

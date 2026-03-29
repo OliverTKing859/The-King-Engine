@@ -2,10 +2,11 @@
 
 ## Optimierungen
 
-Sofort:
-Modded-Priorität umkehren — Mods sollten Base überschreiben können:
-csharp
+### Sofort:
 
+Modded-Priorität umkehren — Mods sollten Base überschreiben können:
+
+csharp
 // Erst Modded suchen, dann Base als Fallback
 string moddedRoot = Path.Combine(AssetsRoot, "modded", subfolder);
 result = SearchInFolder(moddedRoot, filename);
@@ -16,13 +17,14 @@ if (result is null)
 }
 
 Thread-sicheren Cache verwenden:
-csharp
 
+csharp
 private static readonly ConcurrentDictionary<string, string> PathCache = new();
 
 Ungenutzte using-Direktiven entfernen (System.Text, System.Text.StringBuilder, System.Collections.Generic — letzteres wird durch den Dictionary-Typ implizit benötigt, aber prüfen).
 
-Mittelfristig:
+### Mittelfristig:
+
 Einen asynchronen Preload-Mechanismus einführen (PreloadAllAsync()), 
 damit der erste Frame keine teuren Filesystem-Reads auslöst. 
 Gerade für Audio und Texturen ist das relevant.
@@ -43,12 +45,6 @@ Cache-Persistenz über Sessions          Fehlt                               Opt
 ---
 
 ## Checkliste
-
-Sofort angehen:
-
-- [ ] Mod-Priorität umkehren (Modded überschreibt Base)
-- [ ] PathCache auf ConcurrentDictionary umstellen
-- [ ] Ungenutzte using-Direktiven entfernen
 
 Kann warten:
 

@@ -52,19 +52,18 @@ windowManager.Initialize(settings);
 ## TODO / Geplante Features
 
 Feature                                 Status              Realistisch?
+
 WindowSettings aus Config/File          Hardcoded           ✅ Einfach nachrüstbar
+
 Top-Level Exception-Handler             Fehlt komplett      ✅ Sollte sofort rein
+
 Mehrere Engine-Phasen / Scenes          Nicht angedeutet    ⚠️ Benötigt größeres Refactor
+
 Engine-Version / Build-Info im Log      Fehlt               ✅ Trivial, aber nützlich
 
 ---
 
 ## Checkliste
-
-Sofort angehen:
-
-- [ ] try/finally um windowManager.Run() — Dispose-Garantie bei Crashes
-- [ ] Top-Level catch mit Logger.Error für Fatal-Crashes
 
 Kann warten:
 

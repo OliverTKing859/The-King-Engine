@@ -24,11 +24,7 @@ Unterstützt eine zweistufige Verzeichnissuche (base → modded) mit integrierte
 
 ## Pipeline
 
-[API-Aufruf (z.B. GetShaderPath)] -> 
-[Cache-Lookup (Dictionary)] -> 
-[Suche in assets/base/{subfolder}/] -> 
-[Suche in assets/modded/{subfolder}/] -> 
-[Ergebnis cachen & zurückgeben]
+[API-Aufruf (z.B. GetShaderPath)] -> [Cache-Lookup (Dictionary)] -> [Suche in assets/base/{subfolder}/] -> [Suche in assets/modded/{subfolder}/] -> [Ergebnis cachen & zurückgeben]
 
 ---
 
@@ -54,67 +50,3 @@ Unterstützt eine zweistufige Verzeichnissuche (base → modded) mit integrierte
 •	Mod-Priorisierung: Derzeit überschreibt das Modded-Verzeichnis das Base-Asset nicht — es wird nur als Fallback gesucht. Eine konfigurierbare Priorisierung (Mod-Override vor Base) wäre für Modding-Support nützlich.
 •	Asynchrone Suche: Directory.EnumerateFiles blockiert synchron — eine async-Variante könnte bei großen Asset-Verzeichnissen den Ladevorgang parallelisieren.
 •	Unterstützung für Asset-Packs/Archive: Erweiterung auf .zip- oder .pak-Archive statt reiner Dateisystem-Suche.
-
----
-
-
- 
----
-
-# 'Titel / Class / System / Subsystem' - 'ENGLISH'
-
-// Keep the documentation short and technical.
-// Avoid long explanations.
-// Which systems use this system
-
-## Purpose
-
-// What does the process do? (in a short text)
-
----
-
-## Responsibilities
-
-// What responsibilities does this process entail in terms of key points?
-
--
--
--
-
----
-
-## Architecture
-
-// What kind of class architect is that?
-
----
-
-## Pipeline
-
-// What exactly does the process look like in phases?
-
-[TITEL] -> [TITEL] -> [TITEL] -> [TITEL]
-
----
-
-## Dependencies
-
-// What dependencies does this process require? (Listed in order of importance)
-
-- [TITEL / CLASS]
-- [TITEL / CLASS]
-- [TITEL / CLASS]
-
----
-
-## Planned implementations
-
-// What else does this process need?
-// What still needs to be implemented?
-// Optimizations / Bug fixes / Organization / Cleanliness / Independences
-
----
-
-## Future Ideas
-
-// What else could be implemented? (In sum)

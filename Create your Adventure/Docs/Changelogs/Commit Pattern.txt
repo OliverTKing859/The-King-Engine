@@ -1,3 +1,5 @@
+(Commit Pattern)
+
 "Titel" --- DD - MM - YYYY
 
 Added:

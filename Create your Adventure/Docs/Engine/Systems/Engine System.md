@@ -17,16 +17,11 @@ Statischer Einstiegspunkt der Engine. Bootstrapped das gesamte System in definie
 
 ## Architektur
 
-// Um welche Art von Klassenarchitektur handelt es sich?
-
 ---
 
 ## Pipeline
 
-[Phase 1: WindowManager.Initialize]
-   -> [Phase 2: GameLoop erstellen (Events verdrahtet)]
-   -> [Phase 3: windowManager.Run() — blockiert]
-   -> [Phase 4: windowManager.Dispose() — Cleanup]
+[Phase 1: WindowManager.Initialize] -> [Phase 2: GameLoop erstellen (Events verdrahtet)] -> [Phase 3: windowManager.Run() — blockiert] -> [Phase 4: windowManager.Dispose() — Cleanup]
 
 ---
 
@@ -50,67 +45,3 @@ Statischer Einstiegspunkt der Engine. Bootstrapped das gesamte System in definie
 •	Konfiguration über externe Datei (JSON/YAML) statt Hardcoded WindowSettings
 •	Kommandozeilen-Argumente für Auflösung, Fenstermodus, Debug-Flags
 •	Rückgabe eines Exit-Codes für CI/CD-kompatibles Lifecycle-Management
-
----
-
-
- 
----
-
-# 'Titel / Class / System / Subsystem' - 'ENGLISH'
-
-// Keep the documentation short and technical.
-// Avoid long explanations.
-// Which systems use this system
-
-## Purpose
-
-// What does the process do? (in a short text)
-
----
-
-## Responsibilities
-
-// What responsibilities does this process entail in terms of key points?
-
--
--
--
-
----
-
-## Architecture
-
-// What kind of class architect is that?
-
----
-
-## Pipeline
-
-// What exactly does the process look like in phases?
-
-[TITEL] -> [TITEL] -> [TITEL] -> [TITEL]
-
----
-
-## Dependencies
-
-// What dependencies does this process require? (Listed in order of importance)
-
-- [TITEL / CLASS]
-- [TITEL / CLASS]
-- [TITEL / CLASS]
-
----
-
-## Planned implementations
-
-// What else does this process need?
-// What still needs to be implemented?
-// Optimizations / Bug fixes / Organization / Cleanliness / Independences
-
----
-
-## Future Ideas
-
-// What else could be implemented? (In sum)
