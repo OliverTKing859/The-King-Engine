@@ -231,6 +231,13 @@ namespace Create_your_Adventure.Source.Engine.Input
         public bool IsDebugCombo(KeyCode mod, KeyCode key) { EnsureInitialized(); return analyzer!.IsDebugCombo(mod, key); }
 
         // ═══ Mouse
+        /// <summary>Checks if a button was just pressed this frame.</summary>
+        public bool IsMouseButtonPressed(MouseButton btn)
+        { EnsureInitialized(); return analyzer!.IsMouseButtonPressed(btn); }
+
+        /// <summary>Checks if a button is currently held down.</summary>
+        public bool IsMouseButtonDown(MouseButton btn)
+        { EnsureInitialized(); return analyzer!.IsMouseButtonDown(btn); }
         /// <summary>Gets the mouse movement delta since last frame.</summary>
         public Vector2 GetMouseDelta() { EnsureInitialized(); return analyzer!.GetMouseDelta(); }
 

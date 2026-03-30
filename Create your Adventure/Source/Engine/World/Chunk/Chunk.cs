@@ -24,13 +24,28 @@
         public readonly ChunkCoord Coord;
 
         // ══════════════════════════════════════════════════
+        // STATE FLAGS
+        // ══════════════════════════════════════════════════
+        public bool IsDirty { get; private set; } = true;
+
+        // ══════════════════════════════════════════════════
+        // STATE MANAGEMENT
+        // ══════════════════════════════════════════════════
+        /// <summary>
+        /// Marks the current object as dirty, indicating that its state has changed since the last clean state was
+        /// recorded.
+        /// </summary>
+        public void MarkDirty() => IsDirty = true;
+        public void MarkClean() => IsDirty = false;
+
+        // ══════════════════════════════════════════════════
         // BLOCK DATA
         // ══════════════════════════════════════════════════
-
         // ═══ byte = 255 Blocktypen, 0 = Luft
         // ═══ Later, it is converted using a complex string-to-ID system
         // ═══ Example: Mod compatibility
         private readonly ushort[,,] blocks = new ushort[Size, Size, Size];
+
 
         // ══════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -58,13 +73,20 @@
         /// <summary>
         /// Sets the block ID at the specified local chunk coordinates.
         /// Coordinates must be within bounds [0, Size-1] for each axis.
-        /// Use ID 0 to set air blocks.
+        /// Use ID 0 to set air blocks. Flags the chunk as dirty if the block changes.
         /// </summary>
         /// <param name="x">Local X coordinate within the chunk (0-15).</param>
         /// <param name="y">Local Y coordinate within the chunk (0-15).</param>
         /// <param name="z">Local Z coordinate within the chunk (0-15).</param>
         /// <param name="id">The block ID to assign (0 = air, 1-65535 = block types).</param>
-        public void SetBlock(int x, int y, int z, ushort id) => blocks[x, y, z] = id;
+        public void SetBlock(int x, int y, int z, ushort id)
+        {
+            if (blocks[ x, y, z ] != id)
+            {
+                blocks[ x, y, z ] = id;
+                MarkDirty();
+            }
+        }
 
         // ══════════════════════════════════════════════════
         // QUERY METHODS
@@ -77,7 +99,7 @@
         /// <param name="y">Local Y coordinate within the chunk (0-15).</param>
         /// <param name="z">Local Z coordinate within the chunk (0-15).</param>
         /// <returns>True if the block is air (ID = 0), false otherwise.</returns>
-        public bool IsAir(int x, int y, int z) => blocks[x, y, z] == 0;
+        public bool IsAir(int x, int y, int z) => blocks[ x, y, z ] == 0;
 
         /// <summary>
         /// Checks if the specified coordinates are within the valid chunk bounds.

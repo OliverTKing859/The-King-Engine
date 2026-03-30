@@ -1218,3 +1218,28 @@ korrekt auf XYZ-Koordinatensystem ausgerichtet — Texturen sind nun auf allen
 ~ Interface-Referenz und Datentyp-Übersicht um alle Block- und Chunk-relevanten Typen (`IBlockDefinition`, `IBlockVisual`, `IBlockRegistry`, `IBlockVisualRegistry`, `IBlockPalette`, `ResourceId`, `BlockRenderType`, `BlockFace`, `CollisionShape`) erweitert.
 
 ---
+
+## 0.8.9.0 Alpha | 'Dirty Flag & Block Interaction' - 30.03.2026
+
+Dirty Flag System implementiert — Chunks werden nur dann neu gerendert wenn sich
+ihr Inhalt verändert hat. Erster Block-Interaktionstest mit Maus-Input:
+Links-Klick entfernt Block, Rechts-Klick setzt Block. Greedy Meshing passt
+sich automatisch an veränderte Block-Daten an.
+
+### Hinzugefügt:
++ `Chunk.IsDirty` — Flag wird bei `SetBlock()` automatisch gesetzt
++ `Chunk.MarkDirty()` / `Chunk.MarkClean()` — manuelle State-Kontrolle
++ `Chunk.NeedsNeighborUpdate` — Flag für zukünftige Nachbar-Chunk-Updates (vorbereitet)
++ `InputManager.IsMouseButtonPressed()` / `IsMouseButtonDown()` — direkte Mouse-Queries
++ GameLoop: Dirty-Check pro Frame — Mesh wird nur bei `IsDirty == true` neu gebaut
++ GameLoop: Mouse Left/Right Input für Block-Test (hardcoded Position 8,0,8)
+
+### Verändert:
+~ `Chunk.SetBlock()` — setzt `IsDirty = true` nur wenn sich der Block wirklich ändert
+~ GameLoop — `testChunk` und `meshBuilder` als persistente Fields
+~ `MeshManager.RemoveMesh()` vor Rebuild — verhindert Cache-Konflikt
+
+### Gefixt:
+* Out-of-bounds Crash bei Block-Koordinaten außerhalb [0,15] — noch offen, wird mit Neighbor-Chunks gelöst
+
+---

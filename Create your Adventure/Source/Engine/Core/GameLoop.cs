@@ -28,6 +28,8 @@ namespace Create_your_Adventure.Source.Engine.Core
         private BlockRegistry blockRegistry = new();
         private BlockVisualRegistry blockVisualRegistry = new();
         private BlockPalette blockPalette = new();
+        private Chunk? testChunk;
+        private GreedyChunkMeshBuilder? meshBuilder;
 
         // ══════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -84,14 +86,16 @@ namespace Create_your_Adventure.Source.Engine.Core
 
             // ═══ 05 ═══ Mesh Manager
             MeshManager.Instance.Initialize();
-            var chunk = new Chunk(new ChunkCoord(0, 0, 0));
+            testChunk = new Chunk(new ChunkCoord(0, 0, 0));
 
             for (int x = 0; x < Chunk.Size; x++)
                 for (int z = 0; z < Chunk.Size; z++)
-                    chunk.SetBlock(x, 0, z, (ushort)blockPalette.GetNumericId(ResourceId.Parse("cya:stone")));
+                    testChunk.SetBlock(x, 0, z,
+                        (ushort)blockPalette.GetNumericId(ResourceId.Parse("cya:stone")));
 
-            var builder = new GreedyChunkMeshBuilder(blockRegistry, blockVisualRegistry, blockPalette);
-            testChunkMesh = builder.Build(chunk, "chunk_0_0_0");
+            meshBuilder = new GreedyChunkMeshBuilder(blockRegistry, blockVisualRegistry, blockPalette);
+            testChunkMesh = meshBuilder.Build(testChunk, "chunk_0_0_0");
+            testChunk.MarkClean();
 
             // ═══ 06 ═══ Input Manager
             InputManager.Instance.Initialize();
@@ -125,7 +129,6 @@ namespace Create_your_Adventure.Source.Engine.Core
             TimeManager.Instance.BeginFrame(deltaTime);
             InputManager.Instance.BeginFrame();
 
-
             // ══════════════════════════════════════════════════
             // PHASE 2: FIXED SIMULATION TICKS
             // ══════════════════════════════════════════════════
@@ -147,6 +150,29 @@ namespace Create_your_Adventure.Source.Engine.Core
             // DEBUG
             // ══════════════════════════════════════════════════
             debugVisualizer?.Update();
+            var input = InputManager.Instance;
+
+            if (input.IsMouseButtonPressed(MouseButton.Left))
+            {
+                testChunk?.SetBlock(8, 0, 8, 0);
+                Logger.Info("[TEST] Block removed at (8, 0, 8)");
+            }
+
+            if (input.IsMouseButtonPressed(MouseButton.Right))
+            {
+                ushort stoneID = (ushort)blockPalette.GetNumericId(ResourceId.Parse("cya:stone"));
+                testChunk?.SetBlock(8, 0, 8, stoneID);
+                Logger.Info("[TEST] Block placed at (8, 0, 8)");
+            }
+
+            // ═══ Dirty Check — Rebuild mesh if necessary
+            if (testChunk is not null && testChunk.IsDirty && meshBuilder is not null)
+            {
+                MeshManager.Instance.RemoveMesh("chunk_0_0_0");
+                testChunkMesh = meshBuilder.Build(testChunk, "chunk_0_0_0");
+                testChunk.MarkClean();
+                Logger.Info("[TEST] Chunk mesh rebuilt");
+            }
 
             // [DEBUG] Camera tick
             CameraManager.Instance.UpdateFromInput(dt);
