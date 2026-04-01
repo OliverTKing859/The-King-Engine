@@ -1,4 +1,4 @@
-﻿using Create_your_Adventure.Source.Engine.World.Chunk;
+﻿/*using Create_your_Adventure.Source.Engine.World.Chunk;
 using System.Diagnostics;
 
 namespace Create_your_Adventure.Source.Engine.World
@@ -156,5 +156,6 @@ namespace Create_your_Adventure.Source.Engine.World
         BlockUpdates,
         Lightning,
         EntitySimulation
+    
     }
-}
+}*/

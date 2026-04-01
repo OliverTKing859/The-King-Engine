@@ -1,0 +1,275 @@
+================================================================================
+                  CREATE YOUR ADVENTURE – MODDING POLICY
+                     & MODDING API TERMS OF USE (MPT)
+                      Copyright (c) 2026 Oliver Schmidt
+                           All Rights Reserved.
+================================================================================
+
+PROJECT:   Create Your Adventure (CyA)
+AUTHOR:    Oliver Schmidt
+VERSION:   1.0
+EFFECTIVE: 2026
+
+--------------------------------------------------------------------------------
+PREAMBLE
+--------------------------------------------------------------------------------
+
+Create Your Adventure (CyA) is built with community creativity in mind.
+The Author, Oliver Schmidt, explicitly supports and encourages the development
+of Mods and Texture Packs that extend and enrich the CyA experience.
+
+However, this support comes with clear boundaries to protect the integrity
+of the CyA ecosystem, the rights of all creators, and the experience of
+all players. This document defines what Modders may and may not do,
+and establishes the legal framework governing all Mods created for CyA.
+
+By creating, distributing, or using a Mod or Texture Pack for CyA, you
+("the Modder") agree to be bound by the terms of this Modding Policy.
+
+--------------------------------------------------------------------------------
+SECTION 1 – DEFINITIONS
+--------------------------------------------------------------------------------
+
+1.1 "Mod" refers to any modification, plugin, extension, add-on, or tool
+    created by a third party that alters, extends, or interacts with the
+    behavior, mechanics, or content of CyA.
+
+1.2 "Texture Pack" refers to any collection of visual assets (textures,
+    UI elements, fonts, etc.) created by a third party that replaces or
+    supplements the default visual assets of CyA.
+
+1.3 "Modder" refers to any individual or group that creates a Mod or
+    Texture Pack for CyA.
+
+1.4 "Mod Content" refers to all original code, assets, and creative work
+    produced by the Modder as part of their Mod or Texture Pack.
+
+1.5 "Modding API" refers to any officially provided interfaces, hooks,
+    tools, documentation, or SDKs released by Oliver Schmidt to facilitate
+    Mod development for CyA.
+
+1.6 "CyA Ecosystem" refers to the official CyA game client, official
+    distribution platforms designated by Oliver Schmidt, and the official
+    CyA community spaces.
+
+1.7 "Monetization" refers to any activity that generates revenue, including
+    direct sales, donations tied to Mod access, subscription models,
+    paywalls, crowdfunding tied to Mod features, and advertising revenue
+    where the Mod is the primary subject.
+
+--------------------------------------------------------------------------------
+SECTION 2 – GRANT OF MODDING RIGHTS
+--------------------------------------------------------------------------------
+
+Subject to the terms of this Modding Policy, Oliver Schmidt grants Modders
+a limited, non-exclusive, revocable, worldwide right to:
+
+  (a) Create Mods and Texture Packs that interact with the CyA game client
+      using officially supported methods, including the Modding API
+      where available.
+
+  (b) Distribute Mods and Texture Packs freely and without charge within
+      the CyA community and on community platforms (e.g. forums, community
+      repositories, fan websites).
+
+  (c) Collaborate with other Modders on joint Mod projects, provided all
+      collaborators agree to the terms of this Modding Policy.
+
+This grant does not constitute a transfer of rights over the CyA source code,
+assets, or any other intellectual property owned by Oliver Schmidt.
+
+--------------------------------------------------------------------------------
+SECTION 3 – INTELLECTUAL PROPERTY OF MOD CONTENT
+--------------------------------------------------------------------------------
+
+3.1 MODDER OWNERSHIP
+
+  Original Mod Content – including code, textures, models, sounds, and
+  other creative elements produced entirely by the Modder – remains the
+  intellectual property of the Modder who created it.
+
+3.2 LICENSE GRANT TO CYA
+
+  By distributing a Mod or Texture Pack for CyA, the Modder automatically
+  grants Oliver Schmidt a non-exclusive, worldwide, royalty-free,
+  sublicensable license to:
+
+    - Display, distribute, and make the Mod available within the
+      CyA ecosystem.
+    - Reference, showcase, or feature the Mod in official CyA
+      promotional materials, trailers, or community spotlights.
+    - Include the Mod in official curated Mod collections or
+      featured lists within CyA platforms.
+
+  This license does not grant Oliver Schmidt the right to sell the
+  Mod Content as a standalone product or claim authorship over it.
+
+3.3 DEPENDENCY ACKNOWLEDGMENT
+
+  All Mods and Texture Packs are acknowledged as dependent works:
+  they rely on and cannot function independently of the CyA game client.
+  This dependency does not affect the Modder's ownership of their
+  original Mod Content, but it means that Mods may only be distributed
+  within the context of CyA and not as standalone software.
+
+3.4 CYA ASSETS IN MODS
+
+  Any CyA Assets (textures, sounds, models, etc.) that appear within
+  a Mod or Texture Pack remain the exclusive property of Oliver Schmidt
+  and are subject to the CyA Asset License. Modders may not extract,
+  repackage, or redistribute CyA Assets independently of their Mod.
+
+--------------------------------------------------------------------------------
+SECTION 4 – PERMITTED MOD ACTIVITIES
+--------------------------------------------------------------------------------
+
+The following activities are explicitly permitted:
+
+  (a) Creating gameplay Mods that add new items, mechanics, biomes,
+      creatures, systems, or other gameplay features to CyA.
+
+  (b) Creating Texture Packs that replace or supplement CyA's default
+      visual style with custom artwork.
+
+  (c) Creating tool Mods (e.g. minimap, HUD modifications, debug tools)
+      that improve the player experience.
+
+  (d) Creating Mods that extend CyA's world simulation, AI behavior,
+      or environmental systems using the Modding API.
+
+  (e) Freely sharing and distributing Mods at no cost to the recipient.
+
+  (f) Crediting collaborators and contributors within Mod documentation
+      or readme files.
+
+  (g) Updating, improving, or abandoning Mods at the Modder's discretion,
+      provided active distribution complies with this policy.
+
+--------------------------------------------------------------------------------
+SECTION 5 – PROHIBITED MOD ACTIVITIES
+--------------------------------------------------------------------------------
+
+5.1 NO MONETIZATION
+
+  Modders may not charge money for, or otherwise monetize, their Mods
+  or Texture Packs in any form. This includes but is not limited to:
+
+    - Selling Mods or Texture Packs directly.
+    - Placing Mod features, updates, or access behind a paywall.
+    - Offering Mods as rewards for financial donations or subscriptions
+      (e.g. Patreon exclusives).
+    - Running advertising within a Mod interface where the Mod is the
+      primary subject of monetization.
+
+  Modders may accept general community support (e.g. voluntary donations
+  without tied benefits), but may not tie Mod access or features to
+  financial contributions of any kind.
+
+5.2 NO HARMFUL OR MALICIOUS MODS
+
+  Modders may not create or distribute Mods that:
+
+    - Contain malware, spyware, viruses, ransomware, or any malicious code.
+    - Exploit vulnerabilities in the CyA client or server systems.
+    - Collect player data without explicit informed consent.
+    - Cause unauthorized modifications to a player's game files or system.
+    - Impersonate official CyA content or the Author.
+
+5.3 NO STANDALONE DISTRIBUTION
+
+  Mods may not be packaged or distributed as standalone software that
+  functions independently of CyA. Mods must require CyA to operate.
+
+5.4 NO USE OF CYA ASSETS OUTSIDE CYA
+
+  Modders may not extract CyA Assets for use in other games, projects,
+  or creative works outside the CyA ecosystem.
+
+5.5 NO COMPETING PRODUCTS
+
+  Modders may not use CyA source code or assets to create competing products.
+
+5.6 NO VIOLATION OF APPLICABLE LAW
+
+  All Mods must comply with applicable local, national, and international
+  laws. Mods that contain illegal content, infringe third-party copyrights,
+  or violate the rights of any person are strictly prohibited.
+
+5.7 INOFFICIAL STATE
+
+  All Mods must clearly state that they are unofficial
+  and are not affiliated with, endorsed by, or approved by
+  Create Your Adventure or Oliver Schmidt.
+
+--------------------------------------------------------------------------------
+SECTION 6 – MODDING API TERMS
+--------------------------------------------------------------------------------
+
+6.1 Where a Modding API is officially provided by Oliver Schmidt, Modders
+    are granted a limited, non-exclusive, non-transferable license to use
+    the API solely for the purpose of developing Mods for CyA.
+
+6.2 The Modding API may not be used to:
+
+    - Reverse-engineer or reconstruct the CyA source code.
+    - Build tools or software intended for use outside the CyA ecosystem.
+    - Circumvent any security, access control, or rights management
+      features of CyA.
+
+6.3 The Modding API is provided "as is" without warranty. Oliver Schmidt
+    reserves the right to modify, deprecate, or discontinue the Modding API
+    at any time without notice.
+
+6.4 API documentation and tooling remain the intellectual property of
+    Oliver Schmidt and are subject to the CyA Code License.
+
+--------------------------------------------------------------------------------
+SECTION 7 – ENFORCEMENT AND TAKEDOWN
+--------------------------------------------------------------------------------
+
+7.1 Oliver Schmidt reserves the right to revoke a Modder's rights under
+    this policy at any time if the Modder is found to be in violation
+    of any term herein.
+
+7.2 Oliver Schmidt reserves the right to request the removal of any Mod
+    from any platform that violates this Modding Policy, including issuing
+    formal takedown notices where applicable.
+
+7.3 Repeated or willful violations may result in permanent exclusion from
+    the CyA modding community and potential legal action.
+
+--------------------------------------------------------------------------------
+SECTION 8 – GOVERNING LAW
+--------------------------------------------------------------------------------
+
+This Modding Policy shall be governed by and construed in accordance with
+the laws of the Federal Republic of Germany, without regard to conflict
+of law principles.
+
+This policy applies to all Modders worldwide, regardless of their country
+of residence or the jurisdiction in which they create or distribute their Mods.
+By creating or distributing a Mod for CyA, the Modder irrevocably consents
+to the jurisdiction of the competent courts of Germany for any disputes
+arising under this policy.
+
+--------------------------------------------------------------------------------
+SECTION 9 – AMENDMENTS
+--------------------------------------------------------------------------------
+
+Oliver Schmidt reserves the right to update or amend this Modding Policy
+at any time. The current version is always available in the official CyA
+repository. Continued distribution of Mods after an amendment constitutes
+acceptance of the updated terms.
+
+--------------------------------------------------------------------------------
+SECTION 10 – CONTACT
+--------------------------------------------------------------------------------
+
+For questions, permissions, or reports of policy violations, please contact
+the Author via the official CyA GitHub repository's issue tracker.
+
+================================================================================
+                   © 2026 Oliver Schmidt – All Rights Reserved
+                          Create Your Adventure (CyA)
+                          MODDING POLICY & API TERMS v1.0
+================================================================================

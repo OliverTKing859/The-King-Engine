@@ -22,7 +22,7 @@
         public bool Equals(ChunkCoord other) => X == other.X && Y == other.Y && Z == other.Z;
         public override int GetHashCode() => HashCode.Combine(X, Y, Z);
     }
-
+    /*
     public enum ChunkState : byte
     {
         Requested,
@@ -109,5 +109,5 @@
         public byte BiomeId { get; set; }
         public float AverageTemperature { get; set; }
         public ulong LastModifiedTick { get; set; }
-    }
+    }*/
 }

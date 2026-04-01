@@ -1243,3 +1243,95 @@ sich automatisch an veränderte Block-Daten an.
 * Out-of-bounds Crash bei Block-Koordinaten außerhalb [0,15] — noch offen, wird mit Neighbor-Chunks gelöst
 
 ---
+
+## 0.8.10.0 Alpha | 'Chunk & Meshing Architecture' - 31.03.2026
+
+Vollständige Architektur-Überarbeitung des Chunk- und Meshing-Systems.
+Der `GameLoop` wurde von direkter Chunk-Verwaltung befreit — ein dedizierter
+`ChunkManager` übernimmt ab sofort das Laden, Verwalten und Rebuilden aller Chunks.
+Das Meshing-System wurde hinter ein Interface abstrahiert und der
+`GreedyChunkMeshBuilder` unterstützt nun korrekte Nachbar-Chunk-Face-Checks
+an Chunk-Grenzen über den neuen `ChunkNeighbourContext`.
+
+### Hinzugefügt:
+
++ `ChunkManager` — Singleton, zentrale Verwaltung aller geladenen Chunks
++ `ChunkManager.Update()` — verarbeitet dirty Chunks und rebuildet Meshes pro Frame
++ `ChunkManager.Render()` — zeichnet alle geladenen Chunk-Meshes
++ `ChunkManager.GetNeighbourContext()` — erstellt `ChunkNeighbourContext` für einen Chunk
++ `ChunkManager.SetMeshBuilder()` — registriert die aktive `IChunkMeshBuilder`-Implementierung
++ `IChunkMeshBuilder` — Interface für Mesh-Builder-Implementierungen (Naive, Greedy, etc.)
++ `ChunkNeighbourContext` — reiner Datencontainer mit Referenzen auf 6 Nachbar-Chunks
++ `Chunk.NeedsToMesh` — Flag signalisiert ob ein Chunk neu gemesht werden muss
++ `Chunk.MarkNeedsToMesh()` / `Chunk.MarkMeshed()` — State-Kontrolle für Meshing-Flag
+
+### Verändert:
+
+~ `GreedyChunkMeshBuilder` — implementiert `IChunkMeshBuilder`, neue `Build()`-Signatur mit `ChunkNeighbourContext`
+~ `GreedyChunkMeshBuilder` — `IsNeighbourAir()` ersetzt alten `GetBlock()`-Helper, löst korrekte Nachbar-Chunk-Grenzen auf
+~ `GreedyChunkMeshBuilder.BuildFace()` — ungenutzter `bool _` Parameter entfernt
+~ `Chunk.SetBlock()` — ruft jetzt automatisch `MarkNeedsToMesh()` auf
+~ `ChunkNeighbourContext` — reiner Datencontainer, keine Logik (Border-Lookup lebt im Builder)
+~ `GameLoop` — Chunk-Verwaltung, Dirty-Check und Mesh-Rebuild vollständig in `ChunkManager` ausgelagert
+~ `GameLoop.OnRender()` — delegiert an `ChunkManager.Render()` statt direkt über Meshes zu iterieren
+
+### Entfernt:
+
+- `GameLoop.testChunkMesh` — lebt jetzt im `MeshManager`, verwaltet durch `ChunkManager`
+- `GameLoop.meshBuilder` — lebt jetzt im `ChunkManager`
+- `GameLoop` Dirty-Check Loop — ersetzt durch `ChunkManager.Update()`
+- `ChunkNeighbourContext.GetBorderBlock()` — Logik korrekt in `GreedyChunkMeshBuilder.IsNeighbourAir()` verschoben
+- `ChunkNeighbourContext.IsComplete` / `LoadedCount` — gehören nicht in einen Datencontainer
+
+---
+
+## 0.8.11.0 Alpha 🔄 | 'Pure World-Space & Chunk Grid Architecture' - 02.04.2026
+
+Vollständige Architektur-Überarbeitung hin zu einem reinen World-Space-System.
+Alle Origin-Shifting-Mechanismen (`CameraWorldBinding`, `WorldCameraBinding`) wurden entfernt.
+`CameraManager.Transform.LocalPosition` ist ab sofort eine direkte Welt-Position (Float).
+Ein neues `WorldSpace`-Singleton verwaltet die autoritative Spielerposition im Chunk-Raster.
+Das `ChunkGridSystem` lädt und entlädt dynamisch ein 3×3-Chunk-Gitter um den Spieler.
+Mesh-Ownership wurde vollständig in den `ChunkManager` überführt — pro Chunk wird eine
+eigene Model-Matrix (`uModel`) gesetzt, damit Chunks korrekt im Weltkoordinatenraum gerendert werden.
+
+> 🔄 **In Entwicklung** — Bekannte Fehler: Mesh-Rendering-Fehler, Camera-Matrix-Fehler
+> (Float-Präzision im World-Space), verbleibende Origin-Referenzen in auskommentiertem Code.
+
+### Hinzugefügt:
+
++ `WorldSpace` — Singleton, autoritative Spieler-Chunk-Position (`PlayerChunk`, `NotifyPlayerMoved()`, `PlayerChunkChanged`-Event)
++ `ChunkGridSystem` — verwaltet dynamisches 3×3-Chunk-Gitter um den Spieler in reinem World-Space
++ `IChunkPopulator` — Interface für entkoppelte Terrain-Generierung (`void Populate(Chunk chunk)`)
++ `FlatWorldPopulator` — füllt `y=0`-Layer der Y=0-Chunks mit Stein
++ `CameraManager.GetWorldChunkCoord()` — berechnet `ChunkCoord` aus Float-Weltposition via `Floor(pos / 16)`
++ `MeshManager.CreateTransientMesh()` — erstellt GPU-Mesh ohne Manager-Caching (für Chunk-Meshes)
++ `Chunk.NeedsNeighborUpdate` — Dirty-Flag für Edge-Block-Kaskaden zu Nachbar-Chunks
++ `Chunk.MarkNeedsNeighborUpdated()` / `Chunk.MarkNeighborUpdated()` — State-Kontrolle für Cascade-Flag
++ `ChunkCoord` — `Equals(object?)`, `operator ==` / `!=`, `ToString()` — vollständige Dictionary-sichere Gleichheit
+
+### Verändert:
+
+~ `IChunkMeshBuilder.Build()` — `string meshName`-Parameter entfernt, gibt `IMesh?` zurück (`null` = leerer Chunk)
+~ `GreedyChunkMeshBuilder.Build()` — nutzt `CreateTransientMesh()`, gibt `null` zurück wenn keine Vertices generiert werden
+~ `ChunkManager` — besitzt `Dictionary<ChunkCoord, IMesh> chunkMeshes`, disposed Meshes bei Remove/Replace
+~ `ChunkManager.Render()` — nimmt `IShaderProgram shader` entgegen, setzt pro Chunk die `uModel`-Translations-Matrix
+~ `ChunkManager.Update()` — Two-Pass: Pass 1 kaskadiert `NeedsNeighborUpdate`, Pass 2 rebuildet dirty Meshes
+~ `CameraManager` — gesamter `WorldBinding`- / `OriginShift`-Code entfernt, reiner World-Space
+~ `Chunk.SetBlock()` — `NeedsNeighborUpdate` wird nur gesetzt wenn Blockwert sich tatsächlich ändert (Edge-Blocks)
+~ `ChunkGridSystem.Update()` — Parameter in `playerWorldChunk` umbenannt (WORLD SPACE, kein Render-Space)
+
+### Gefixt:
+
+* `ChunkManager.Update()` — `MarkNeighborUpdated()` (Reset) statt `MarkNeedsNeighborUpdated()` (Set) aufgerufen → unendliche Cascade-Schleife behoben
+* `Chunk.SetBlock()` — `MarkNeedsNeighborUpdated()` war außerhalb der Block-Change-Guard → spurious Neighbor-Updates behoben
+* `ChunkCoord` — fehlendes `Equals(object?)` verursachte Boxing-Probleme in `Dictionary<ChunkCoord, ...>`-Lookups
+
+### Entfernt:
+
+- `CameraWorldBinding` / `WorldCameraBinding` — gesamte Origin-Shifting-Logik entfernt
+- `IChunkMeshBuilder` `string meshName`-Parameter — Mesh-Naming intern in `GreedyChunkMeshBuilder` verlagert
+- `ChunkMeshKey(string)`-Pattern in `ChunkManager` — ersetzt durch `Dictionary<ChunkCoord, IMesh>`
+- `MeshManager` Double-Caching von Chunk-Meshes — Chunk-Meshes sind nun transient, owned by `ChunkManager`
+
+---

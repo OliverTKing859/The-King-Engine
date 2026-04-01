@@ -11,7 +11,7 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
     /// Essential for voxel rendering performance - typical chunk with naive meshing: ~24K tris, greedy: ~2K tris.
     /// Supports texture atlasing with tiled UVs for repeating block textures across merged faces.
     /// </summary>
-    public class GreedyChunkMeshBuilder
+    public class GreedyChunkMeshBuilder : IChunkMeshBuilder
     {
         // ══════════════════════════════════════════════════
         // MESH DATA BUFFERS
@@ -66,7 +66,7 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
         /// <param name="chunk">The chunk to generate a mesh for.</param>
         /// <param name="meshName">Unique identifier for the mesh (used by MeshManager for caching).</param>
         /// <returns>An IMesh instance containing the optimized chunk geometry.</returns>
-        public IMesh Build(Chunk chunk, string meshName)
+        public IMesh Build(Chunk chunk, ChunkNeighborContext neighbours, string meshName)
         {
             // ═══ Clear previous mesh data
             verts.Clear();
@@ -75,14 +75,12 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
 
             // ═══ Process all 6 faces with greedy meshing
             // ═══ Order: Top, Bottom, Front, Back, Right, Left
-            BuildFace(chunk, 1,  1, false); // ═══ +Y Top
-            BuildFace(chunk, 1, -1, false); // ═══ -Y Bottom
-
-            BuildFace(chunk, 2,  1, false); // ═══ +Z Front
-            BuildFace(chunk, 2, -1, false); // ═══ -Z Back
-
-            BuildFace(chunk, 0,  1, false); // ═══ +X Right
-            BuildFace(chunk, 0, -1, false); // ═══ -X Left
+            BuildFace(chunk, neighbours, 1,  1); // ═══ +Y Top
+            BuildFace(chunk, neighbours, 1, -1); // ═══ -Y Bottom
+            BuildFace(chunk, neighbours, 2,  1); // ═══ +Z Front
+            BuildFace(chunk, neighbours, 2, -1); // ═══ -Z Back
+            BuildFace(chunk, neighbours, 0,  1); // ═══ +X Right
+            BuildFace(chunk, neighbours, 0, -1); // ═══ -X Left
 
             // ═══ Create mesh and upload data to GPU
             var mesh = MeshManager.Instance.CreateMesh(meshName);
@@ -102,10 +100,10 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
         /// Algorithm: slice-by-slice along normal axis, greedy expansion in U then V directions.
         /// </summary>
         /// <param name="chunk">The chunk to process.</param>
+        /// <param name="neighbours">Chunk neighbor process</param>
         /// <param name="axis">Normal axis for this face (0=X, 1=Y, 2=Z).</param>
         /// <param name="direction">Direction along the normal axis (+1 or -1).</param>
-        /// <param name="_">Unused parameter (reserved for future use).</param>
-        private void BuildFace(Chunk chunk, int axis, int direction, bool _)
+        private void BuildFace(Chunk chunk, ChunkNeighborContext neighbours, int axis, int direction)
         {
             // ═══ Determine the two axes that span the face plane (perpendicular to normal)
             int u = (axis + 1) % 3; // ═══ First Spanning axis
@@ -152,8 +150,8 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
                         int nx = pos[0] + normal[0];
                         int ny = pos[1] + normal[1];
                         int nz = pos[2] + normal[2];
-                        if (chunk.IsInBounds(nx, ny, nz) && !chunk.IsAir(nx, ny, nz))
-                            continue; // ═══ Face is hidden by solid neighbor
+                        if (!IsNeighbourAir(chunk, neighbours, nx, ny, nz))
+                            continue;
 
                         // ══════════════════════════════════════════════════
                         // GREEDY EXPANSION: Expand in U direction first
@@ -173,7 +171,8 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
                             int nnx = pos[0] + normal[0];
                             int nny = pos[1] + normal[1];
                             int nnz = pos[2] + normal[2];
-                            if (chunk.IsInBounds(nnx, nny, nnz) && !chunk.IsAir(nnx, nny, nnz)) break;
+
+                            if (!IsNeighbourAir(chunk, neighbours, nnx, nny, nnz)) break;
 
                             width++;
                         }
@@ -210,7 +209,7 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
                                 int nnx = pos[0] + normal[0];
                                 int nny = pos[1] + normal[1];
                                 int nnz = pos[2] + normal[2];
-                                if (chunk.IsInBounds(nnx, nny, nnz) && !chunk.IsAir(nnx, nny, nnz))
+                                if (!IsNeighbourAir(chunk, neighbours, nnx, nny, nnz))
                                 {
                                     canExpand = false;
                                     break;
@@ -432,5 +431,31 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
             (2, -1) => BlockFace.Back,      // ═══ -Z
             _ => BlockFace.Top
         };
+
+        /// <summary>
+        /// Returns true if the block at (x, y, z) is air — including cross-chunk boundary lookups.
+        /// Coordinates may be one step outside chunk bounds (e.g. x == -1 or x == Chunk.Size).
+        /// If the neighbour chunk is not loaded, the face is treated as visible (rendered).
+        /// </summary>
+        private static bool IsNeighbourAir(Chunk chunk, ChunkNeighborContext n, int x, int y, int z)
+        {
+            int size = Chunk.Size;
+
+            // ═══ Within bounds — normal lookup
+            if (chunk.IsInBounds(x, y, z))
+                return chunk.IsAir(x, y, z);
+
+            // ═══ Cross-boundary — resolve via neighbour context
+            // ═══ Null neighbour = not loaded = treat as air (face is visible)
+            if (x == size)  return n.PosX is null || n.PosX.IsAir(0,        y,        z        );
+            if (x == -1)    return n.NegX is null || n.NegX.IsAir(size - 1, y,        z        );
+            if (y == size)  return n.PosY is null || n.PosY.IsAir(x,        0,        z        );
+            if (y == -1)    return n.NegY is null || n.NegY.IsAir(x,        size - 1, z        );
+            if (z == size)  return n.PosZ is null || n.PosZ.IsAir(x,        y,        0        );
+            if (z == -1)    return n.NegZ is null || n.NegZ.IsAir(x,        y,        size - 1 );
+
+            // ═══ More than one step outside — should never happen
+            return true;
+        }
     }
 }

@@ -1,0 +1,190 @@
+================================================================================
+                    CREATE YOUR ADVENTURE – CODE LICENSE
+                         Fair Source License (FSL-CyA)
+                      Copyright (c) 2026 Oliver Schmidt
+                           All Rights Reserved.
+================================================================================
+
+PROJECT:   Create Your Adventure (CyA)
+AUTHOR:    Oliver Schmidt
+VERSION:   1.0
+EFFECTIVE: 2026
+
+--------------------------------------------------------------------------------
+PREAMBLE
+--------------------------------------------------------------------------------
+
+This Code License governs the use of all source code files contained within
+the official Create Your Adventure (CyA) repository and any related
+repositories maintained by Oliver Schmidt (hereinafter "the Author").
+
+The source code of CyA is made publicly visible for educational and
+transparency purposes only. Public visibility does not constitute an open-source
+license. All rights not explicitly granted herein are reserved by the Author.
+
+This license is inspired by the Fair Source model: the code can be read and
+studied, but it may not be reused, redistributed, or used to build competing
+or derivative works without explicit written permission.
+
+--------------------------------------------------------------------------------
+SECTION 1 – DEFINITIONS
+--------------------------------------------------------------------------------
+
+1.1 "Software" refers to all source code, scripts, configuration files,
+    build files, and technical documentation contained within the CyA
+    repositories.
+
+1.2 "Author" refers to Oliver Schmidt, the sole copyright holder of CyA.
+
+1.3 "Viewer" refers to any person who accesses, reads, or studies the Software.
+
+1.4 "Derivative Work" refers to any software that directly incorporates,
+    copies, or is substantially based on the source code of the Software.
+
+1.5 "Commercial Use" refers to any use of the Software that directly or
+    indirectly generates revenue, including but not limited to: selling,
+    licensing, subscription services, advertising-supported distribution,
+    or use in a commercial product or service.
+
+1.6 "Competing Product" refers to any software that directly reuses,
+    copies, or is substantially derived from the source code of CyA.
+
+--------------------------------------------------------------------------------
+SECTION 2 – GRANT OF VIEW RIGHTS
+--------------------------------------------------------------------------------
+
+Subject to the terms of this license, any Viewer is granted a limited,
+non-exclusive, non-transferable right to:
+
+  (a) Access and read the source code of the Software through the official
+      CyA GitHub repository or any other officially designated platform.
+
+  (b) Study the architecture, algorithms, and implementation details of the
+      Software for personal educational purposes.
+
+  (c) Reference the Software in academic work, tutorials, or educational
+      content, provided that proper attribution to Oliver Schmidt is given
+      and no substantial portions of the source code are reproduced.
+
+This grant of rights is provided free of charge and does not require
+prior written permission from the Author.
+
+--------------------------------------------------------------------------------
+SECTION 3 – RESTRICTIONS
+--------------------------------------------------------------------------------
+
+3.1 NO REDISTRIBUTION
+
+  The Viewer may not copy, publish, upload, transmit, or otherwise
+  redistribute the source code of the Software, in whole or in part,
+  to any third party or platform, whether in its original or modified form,
+  without prior explicit written permission from the Author.
+
+3.2 NO MODIFICATION FOR EXTERNAL USE
+
+  The Viewer may not modify, adapt, translate, or create Derivative Works
+  based on the Software for use outside of the CyA ecosystem.
+  Personal, local experimentation is tolerated but may not be published,
+  shared, or deployed in any form.
+
+3.3 NO COMMERCIAL USE
+
+  Any Commercial Use of the Software, or any portion thereof, is strictly
+  prohibited without a separate written commercial license granted by
+  the Author.
+
+3.4 NO COMPETING PRODUCTS
+
+  The Viewer may not use the Software, or any part of its implementation,
+  to develop, build, or publish a Competing Product. This includes:
+
+    - Voxel engines or games that directly replicate CyA's chunk metadata
+      architecture or coordinate systems as implemented herein.
+    - Games or tools that incorporate CyA's source code, even partially,
+      as a technical foundation.
+
+3.5 LIMITATION ON IDEAS VS. IMPLEMENTATION
+
+  For the avoidance of doubt: this license protects the specific
+  implementation of CyA's systems, not the general concepts or ideas
+  behind them. General concepts such as voxel worlds, chunk-based rendering,
+  or procedural generation are not protected by this license. Only the
+  specific code, architecture, and implementation as authored by
+  Oliver Schmidt is protected.
+
+--------------------------------------------------------------------------------
+SECTION 4 – ATTRIBUTION
+--------------------------------------------------------------------------------
+
+Any permitted use of the Software that results in a publicly visible product,
+publication, or educational material must include clear attribution:
+
+  "Based on concepts from Create Your Adventure (CyA)
+   by Oliver Schmidt – https://github.com/[CyA Repository]"
+
+Attribution must be visible and not buried in fine print.
+
+--------------------------------------------------------------------------------
+SECTION 5 – ENFORCEMENT
+--------------------------------------------------------------------------------
+
+5.1 Violation of any restriction in Section 3 constitutes copyright
+    infringement and may be subject to civil and criminal penalties
+    under applicable law.
+
+5.2 The Author reserves the right to pursue legal action against any
+    party found to be in violation of this license, including seeking
+    injunctive relief, damages, and recovery of legal costs.
+
+5.3 The Author also reserves the right to issue takedown notices to
+    platforms hosting infringing content, including GitHub, GitLab,
+    and any distribution platform.
+
+--------------------------------------------------------------------------------
+SECTION 6 – DISCLAIMER OF WARRANTY
+--------------------------------------------------------------------------------
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
+
+IN NO EVENT SHALL OLIVER SCHMIDT BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM,
+OUT OF, OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
+IN THE SOFTWARE.
+
+--------------------------------------------------------------------------------
+SECTION 7 – GOVERNING LAW
+--------------------------------------------------------------------------------
+
+This license shall be governed by and construed in accordance with the laws
+of the Federal Republic of Germany, without regard to conflict of law
+principles. Any disputes arising under or in connection with this license
+shall be subject to the exclusive jurisdiction of the competent courts
+of Germany.
+
+This license applies to all Viewers worldwide, regardless of their country
+of residence or the jurisdiction in which they access the Software.
+
+--------------------------------------------------------------------------------
+SECTION 8 – AMENDMENTS
+--------------------------------------------------------------------------------
+
+The Author reserves the right to update or amend this license at any time.
+The current version of this license is always available in the official
+CyA repository. Continued access to or use of the Software after an
+amendment constitutes acceptance of the updated terms.
+
+--------------------------------------------------------------------------------
+SECTION 9 – CONTACT
+--------------------------------------------------------------------------------
+
+For permissions, commercial licensing inquiries, or questions regarding
+this license, please contact the Author via the official CyA GitHub
+repository's issue tracker.
+
+================================================================================
+                   © 2026 Oliver Schmidt – All Rights Reserved
+                          Create Your Adventure (CyA)
+                              CODE LICENSE v1.0
+================================================================================

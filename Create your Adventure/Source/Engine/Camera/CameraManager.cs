@@ -66,7 +66,7 @@ namespace Create_your_Adventure.Source.Engine.Camera
         /// Gets the world binding that manages infinite world coordinates and origin shifting.
         /// Prevents floating-point precision loss in large worlds (the "Far Lands" problem).
         /// </summary>
-        public CameraWorldBinding WorldBinding { get; }
+        public OriginShift WorldBinding { get; }
 
         // ══════════════════════════════════════════════════
         // CONFIGURATION
@@ -122,7 +122,7 @@ namespace Create_your_Adventure.Source.Engine.Camera
             Transform = CameraTransform.Default;
             Projection = CameraProjection.Default;
             Motion = CameraMotionModel.Default;
-            WorldBinding = new CameraWorldBinding();
+            WorldBinding = new OriginShift();
             CurrentMode = CameraMotionMode.Walk;
         }
 
@@ -149,10 +149,10 @@ namespace Create_your_Adventure.Source.Engine.Camera
             WorldBinding.Initialize(worldX, worldY, worldZ);
 
             // ═══ Calculate initial local position within chunk (0-16 range)
-            Transform.LocalPosition = new Vector3D<float>(
-                worldX % CameraWorldBinding.ChunkSize,
-                worldY % CameraWorldBinding.ChunkSize,
-                worldZ % CameraWorldBinding.ChunkSize
+             Transform.LocalPosition = new Vector3D<float>(
+                worldX % OriginShift.ChunkSize,
+                worldY % OriginShift.ChunkSize,
+                worldZ % OriginShift.ChunkSize
             );
 
             // ═══ Invalidate caches to force recalculation on first frame

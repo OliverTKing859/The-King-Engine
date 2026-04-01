@@ -13,16 +13,16 @@ IsDirty Flag pro Chunk
 
 optional:
 
-NeedsRemesh
+- [X] NeedsRemesh
 
-NeedsNeighborUpdate
+- [X] NeedsNeighborUpdate
 
 
 Trigger:
 
-Block setzen / abbauen
+- [ ] Block setzen / abbauen
 
-Neighbor geändert
+- [ ] Neighbor geändert
 
 
 
@@ -31,7 +31,7 @@ Neighbor geändert
 
 ---
 
-2. 🔗 Neighbor Chunk System
+- [X] 2. 🔗 Neighbor Chunk System
 
 Chunk kennt seine 6 Nachbarn
 

@@ -61,3 +61,14 @@
 #*.PDF   diff=astextplain
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
+
+###############################################################################
+# Git LFS Configuration for CyA Assets
+###############################################################################
+
+# Everything in the assets folder is saved via LFS
+assets/**/* filter=lfs diff=lfs merge=lfs -text
+
+# Mark certain file types as LFS globally (in case they are located elsewhere)
+*.png  filter=lfs diff=lfs merge=lfs -text
+*.ogg  filter=lfs diff=lfs merge=lfs -text

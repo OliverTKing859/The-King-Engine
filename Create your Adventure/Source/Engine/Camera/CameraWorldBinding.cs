@@ -9,8 +9,11 @@ namespace Create_your_Adventure.Source.Engine.Camera
     /// Automatically shifts the coordinate origin when the camera moves too far from the current origin.
     /// Translates between absolute world coordinates (long integers) and local rendering coordinates (floats).
     /// Essential for infinite worlds where coordinates exceed float precision limits (~16 million units).
+    ///
+    /// RENDER SPACE ONLY — do not use CurrentChunk or OriginChunk in world-simulation systems.
+    /// The outbound bridge to world simulation is the ChunkChanged event (see GameLoop wiring).
     /// </summary>
-    public class CameraWorldBinding
+    public class OriginShift
     {
         // ══════════════════════════════════════════════════
         // CONSTANTS
@@ -29,41 +32,45 @@ namespace Create_your_Adventure.Source.Engine.Camera
         public const float OriginShiftThreshold = 256f; // ═══ 16 Chunks
 
         // ══════════════════════════════════════════════════
-        // WORLD ANCHOR
+        // RENDER SPACE — world anchor
         // ══════════════════════════════════════════════════
         /// <summary>
-        /// Gets the current coordinate origin chunk.
-        /// All local positions are relative to this chunk's corner.
-        /// Shifts periodically to keep the camera near (0,0,0) in local space.
+        /// RENDER SPACE: The current coordinate origin chunk.
+        /// All local float positions are relative to this chunk's corner.
+        /// Shifts periodically to keep the camera near (0,0,0) in GPU space.
+        /// Do NOT use this as a player world position — it is a render artifact.
         /// </summary>
         public ChunkCoord OriginChunk { get; private set; }
 
         /// <summary>
-        /// Gets the chunk coordinate where the camera is currently located.
-        /// Updated every frame based on camera position.
-        /// Used for chunk loading/unloading decisions.
+        /// RENDER SPACE / CULLING: The chunk where the camera currently resides.
+        /// Computed from absolute world position — correct as a world coordinate —
+        /// but exposed here only for render-culling use (CameraVisibilityContext).
+        /// World-simulation systems must read player position from WorldSpace.PlayerChunk.
         /// </summary>
         public ChunkCoord CurrentChunk { get; private set; }
 
         /// <summary>
-        /// Gets the camera's position within its current chunk (0-16 block units).
+        /// RENDER SPACE: Camera position within its current chunk (0–16 block units).
         /// Combined with CurrentChunk to determine absolute world position.
         /// </summary>
         public Vector3D<float> LocalOffset { get; private set; }
 
         // ══════════════════════════════════════════════════
-        // EVENTS (for systems that need to react to origin shifts)
+        // EVENTS
         // ══════════════════════════════════════════════════
         /// <summary>
-        /// Event raised when the coordinate origin shifts to a new chunk.
-        /// Provides old and new origin chunks - systems must update their coordinates accordingly.
-        /// Critical for renderers, chunk managers, and physics systems to recalculate positions.
+        /// RENDER SPACE EVENT: Fired when the floating-point origin shifts to a new chunk.
+        /// All rendered objects (meshes, particles, etc.) must recalculate their GPU positions.
+        /// This event must NEVER trigger chunk loading or world-simulation logic.
         /// </summary>
         public event Action<ChunkCoord, ChunkCoord>? OriginShifted;
 
         /// <summary>
-        /// Event raised when the camera moves into a different chunk.
-        /// Used by chunk managers to trigger chunk loading/unloading around the new position.
+        /// WORLD SPACE BRIDGE: Fired when the camera crosses a chunk boundary.
+        /// This is the ONLY outbound connection from render space to world simulation.
+        /// GameLoop wires this to WorldSpace.Instance.NotifyPlayerMoved.
+        /// Do not subscribe to this from other render-space systems — use OriginShifted instead.
         /// </summary>
         public event Action<ChunkCoord>? ChunkChanged;
 
@@ -74,7 +81,7 @@ namespace Create_your_Adventure.Source.Engine.Camera
         /// Initializes a new camera world binding at world origin (0,0,0).
         /// Call Initialize() with actual spawn position before first use.
         /// </summary>
-        public CameraWorldBinding()
+        public OriginShift()
         {
             OriginChunk = new ChunkCoord(0, 0, 0);
             CurrentChunk = new ChunkCoord(0, 0, 0);

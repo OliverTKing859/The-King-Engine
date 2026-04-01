@@ -10,6 +10,7 @@ using Create_your_Adventure.Source.Engine.Shader;
 using Create_your_Adventure.Source.Engine.Texture;
 using Create_your_Adventure.Source.Engine.Time;
 using Create_your_Adventure.Source.Engine.Window;
+using Create_your_Adventure.Source.Engine.World;
 using Create_your_Adventure.Source.Engine.World.Block;
 using Create_your_Adventure.Source.Engine.World.Chunk;
 using Silk.NET.Maths;
@@ -22,14 +23,11 @@ namespace Create_your_Adventure.Source.Engine.Core
         // FIELDS
         // ══════════════════════════════════════════════════
         private readonly WindowManager windowManager;
-        private IMesh? testChunkMesh;
         private IShaderProgram? activeShader;
         private ChunkDebugVisualizer? debugVisualizer;
         private BlockRegistry blockRegistry = new();
         private BlockVisualRegistry blockVisualRegistry = new();
         private BlockPalette blockPalette = new();
-        private Chunk? testChunk;
-        private GreedyChunkMeshBuilder? meshBuilder;
 
         // ══════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -86,18 +84,17 @@ namespace Create_your_Adventure.Source.Engine.Core
 
             // ═══ 05 ═══ Mesh Manager
             MeshManager.Instance.Initialize();
-            testChunk = new Chunk(new ChunkCoord(0, 0, 0));
+            ChunkManager.Instance.SetMeshBuilder(
+                new GreedyChunkMeshBuilder(blockRegistry, blockVisualRegistry, blockPalette));
 
-            for (int x = 0; x < Chunk.Size; x++)
-                for (int z = 0; z < Chunk.Size; z++)
-                    testChunk.SetBlock(x, 0, z,
-                        (ushort)blockPalette.GetNumericId(ResourceId.Parse("cya:stone")));
+            // ═══ 06 ═══ Chunk Grid System — 3×3 flat world around origin
+            // ═══ Chunks are loaded on the first ChunkGridSystem.Update() call in OnUpdate
+            ChunkGridSystem.Instance.Initialize(
+                radius: 1,
+                populator: new FlatWorldPopulator(blockPalette
+                ));
 
-            meshBuilder = new GreedyChunkMeshBuilder(blockRegistry, blockVisualRegistry, blockPalette);
-            testChunkMesh = meshBuilder.Build(testChunk, "chunk_0_0_0");
-            testChunk.MarkClean();
-
-            // ═══ 06 ═══ Input Manager
+            // ═══ 07 ═══ Input Manager
             InputManager.Instance.Initialize();
             InputManager.Instance.LockCursor();
 
@@ -105,10 +102,9 @@ namespace Create_your_Adventure.Source.Engine.Core
             debugVisualizer = new ChunkDebugVisualizer(WindowManager.Instance.GlContext!);
             debugVisualizer.RegisterDebugActions(InputManager.Instance.Registry);
 
-            // ═══ 07 ═══ Time Manager (already available as singleton)
-            // TimeManager requires no explicit initialization
+            // ═══ 08 ═══ Time Manager (already available as singleton)
 
-            // ═══ 08 ═══ Camera Manager
+            // ═══ 09 ═══ Camera Manager
             CameraManager.Instance.Initialize(worldX: 0, worldY: 0, worldZ: 0);
             CameraManager.Instance.SetMotionMode(CameraMotionMode.Debug);
 
@@ -142,43 +138,25 @@ namespace Create_your_Adventure.Source.Engine.Core
             }
 
             // ══════════════════════════════════════════════════
-            // PHASE 3: VARIABLE UPDATE (Camera, UI)
+            // PHASE 3: VARIABLE UPDATE (Camera, UI, World)
             // ══════════════════════════════════════════════════
+
             float dt = (float)TimeManager.Instance.FrameDeltaTime;
 
-            // ══════════════════════════════════════════════════
-            // DEBUG
-            // ══════════════════════════════════════════════════
             debugVisualizer?.Update();
-            var input = InputManager.Instance;
 
-            if (input.IsMouseButtonPressed(MouseButton.Left))
-            {
-                testChunk?.SetBlock(8, 0, 8, 0);
-                Logger.Info("[TEST] Block removed at (8, 0, 8)");
-            }
+            // ═══ Step 1: Resolve active chunk set around camera
+            // ═══ Must run BEFORE ChunkManager so newly added chunks are meshed this frame
+            ChunkGridSystem.Instance.Update(CameraManager.Instance.WorldBinding.CurrentChunk);
 
-            if (input.IsMouseButtonPressed(MouseButton.Right))
-            {
-                ushort stoneID = (ushort)blockPalette.GetNumericId(ResourceId.Parse("cya:stone"));
-                testChunk?.SetBlock(8, 0, 8, stoneID);
-                Logger.Info("[TEST] Block placed at (8, 0, 8)");
-            }
+            // ═══ Step 2: Neighbor cascade + dirty mesh rebuild
+            ChunkManager.Instance.Update();
 
-            // ═══ Dirty Check — Rebuild mesh if necessary
-            if (testChunk is not null && testChunk.IsDirty && meshBuilder is not null)
-            {
-                MeshManager.Instance.RemoveMesh("chunk_0_0_0");
-                testChunkMesh = meshBuilder.Build(testChunk, "chunk_0_0_0");
-                testChunk.MarkClean();
-                Logger.Info("[TEST] Chunk mesh rebuilt");
-            }
-
-            // [DEBUG] Camera tick
+            // ═══ Step 3: Camera movement (after chunk update to avoid 1-frame lag)
             CameraManager.Instance.UpdateFromInput(dt);
 
             // ══════════════════════════════════════════════════
-            // PHASE 4: FRAME END (Input finalization)
+            // PHASE 5: FRAME END
             // ══════════════════════════════════════════════════
             InputManager.Instance.EndFrame(dt);
         }
@@ -190,7 +168,7 @@ namespace Create_your_Adventure.Source.Engine.Core
         {
             RendererManager.Instance.BeginFrame();
 
-            if (testChunkMesh is null || activeShader is null) return;
+            if (activeShader is null) return;
 
             activeShader.Use();
             var camera = CameraManager.Instance;
@@ -207,8 +185,7 @@ namespace Create_your_Adventure.Source.Engine.Core
             // ═══ DEBUG
             debugVisualizer?.Apply(activeShader!);
 
-            // ═══ Draw Cube
-            testChunkMesh?.Draw();
+            ChunkManager.Instance.Render();
 
             // ═══ DEBUG
             debugVisualizer?.Reset();
@@ -235,16 +212,26 @@ namespace Create_your_Adventure.Source.Engine.Core
             // DISPOSE (Reverse order - LIFO)
             // ══════════════════════════════════════════════════
 
-            // ═══ 07 ═══ Camera Manager (no dispose needed, stateless singleton)
-            // ═══ 06 ═══ Time Manager (no dispose needed)
-            // ═══ 05 ═══ Input Manager
+            // ═══ 08 ═══ Camera Manager (no dispose needed, stateless singleton)
+
+            // ═══ 07 ═══ Time Manager (no dispose needed)
+
+            // ═══ 06 ═══ Input Manager
             InputManager.Instance.Dispose();
+
+            // ═══ 05 ═══ Chunk Grid System + Chunk Manager
+            ChunkGridSystem.Instance.Dispose();
+            ChunkManager.Instance.Dispose();
+
             // ═══ 04 ═══ Mesh Manager
             MeshManager.Instance.Dispose();
+
             // ═══ 03 ═══ Texture Manager
             TextureManager.Instance.Dispose();
+
             // ═══ 02 ═══ Shader Manager
             ShaderManager.Instance.Dispose();
+
             // ═══ 01 ═══ Renderer Manager
             RendererManager.Instance.Dispose();
 

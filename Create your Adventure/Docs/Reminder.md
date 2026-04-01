@@ -44,6 +44,38 @@ struct RenderState
     float AlphaCutoff;
 }
 
+---
+
+Chunk Manager später unterteilen:
+
+- ChunkManager → Daten
+- ChunkMeshSystem → Meshing
+- ChunkRenderSystem → Rendering
+
+---
+
+⚠️ 2. Mesh wird jedes Mal komplett neu gebaut
+MeshManager.Instance.RemoveMesh(meshKey);
+meshBuilder.Build(...)
+
+👉 Das ist aktuell okay, aber später:
+
+kein partial rebuild
+kein async meshing
+kein job system
+
+👉 Merke dir nur:
+Das ist der spätere Performance-Hotspot.
+
+---
+
+Submeshes für Greedy
+
+- Stairs
+- Slab
+- Verticel Slab
+
+---
 3. Datenkompression (Chunk effizient speichern)
 👉 Das ist wahrscheinlich das, was du noch nicht vollständig hast
 Typische Methoden:

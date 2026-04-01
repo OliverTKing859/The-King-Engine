@@ -27,6 +27,9 @@
         // STATE FLAGS
         // ══════════════════════════════════════════════════
         public bool IsDirty { get; private set; } = true;
+        public bool NeedsToMesh { get; private set; } = true;
+
+        public bool NeedsNeighborUpdate { get; private set; } = false;
 
         // ══════════════════════════════════════════════════
         // STATE MANAGEMENT
@@ -37,6 +40,11 @@
         /// </summary>
         public void MarkDirty() => IsDirty = true;
         public void MarkClean() => IsDirty = false;
+        public void MarkNeedsToMesh() => NeedsToMesh = true;
+        public void MarkMeshed() => NeedsToMesh = false;
+
+        public void MarkNeedsNeighborUpdated() => NeedsNeighborUpdate = true;
+        public void MarkNeighborUpdated() => NeedsNeighborUpdate = false;
 
         // ══════════════════════════════════════════════════
         // BLOCK DATA
@@ -81,10 +89,17 @@
         /// <param name="id">The block ID to assign (0 = air, 1-65535 = block types).</param>
         public void SetBlock(int x, int y, int z, ushort id)
         {
-            if (blocks[ x, y, z ] != id)
+            if (blocks[ x, y, z ] == id) return;
+
+            blocks[ x, y, z ] = id;
+            MarkDirty();
+            MarkNeedsToMesh();
+
+            if (x == 0 || x == Size - 1 ||
+                y == 0 || y == Size - 1 ||
+                z == 0 || z == Size - 1)
             {
-                blocks[ x, y, z ] = id;
-                MarkDirty();
+                MarkNeedsNeighborUpdated();
             }
         }
 

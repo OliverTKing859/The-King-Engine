@@ -1,0 +1,209 @@
+================================================================================
+                    CREATE YOUR ADVENTURE – ASSET LICENSE
+                      Copyright (c) 2026 Oliver Schmidt
+                           All Rights Reserved.
+================================================================================
+
+PROJECT:   Create Your Adventure (CyA)
+AUTHOR:    Oliver Schmidt
+VERSION:   1.0
+EFFECTIVE: 2026
+
+--------------------------------------------------------------------------------
+PREAMBLE
+--------------------------------------------------------------------------------
+
+This Asset License governs the use of all visual, audio, and design assets
+associated with Create Your Adventure (CyA), including but not limited to
+textures, 3D models, sounds, music, user interface elements, icons, logos,
+concept art, and promotional materials (hereinafter collectively "the Assets").
+
+All Assets are the exclusive intellectual property of Oliver Schmidt
+(hereinafter "the Author"), unless explicitly stated otherwise.
+This license grants limited rights to use certain Assets under defined
+conditions. All rights not explicitly granted are reserved by the Author.
+
+--------------------------------------------------------------------------------
+SECTION 1 – DEFINITIONS
+--------------------------------------------------------------------------------
+
+1.1 "Assets" refers to all textures, 3D models, animations, sound effects,
+    music tracks, user interface graphics, icons, logos, splash screens,
+    concept art, promotional images, and any other non-code creative content
+    produced for or used within CyA.
+
+1.2 "Author" refers to Oliver Schmidt, the sole copyright holder of CyA
+    and its Assets.
+
+1.3 "Fan Content" refers to non-commercial creative works produced by
+    fans or community members that incorporate or reference the Assets,
+    including fan art, videos, memes, screenshots, and similar content.
+
+1.4 "Mod Assets" refers to textures, models, or other visual/audio content
+    created by third-party Mod authors for use within the CyA ecosystem.
+
+1.5 "Commercial Use" refers to any activity that directly or indirectly
+    generates revenue, including advertising-supported content where
+    Assets are the primary subject.
+
+1.6 "External Project" refers to any game, software, application, or
+    creative work that is not part of the official CyA ecosystem.
+
+--------------------------------------------------------------------------------
+SECTION 2 – OWNERSHIP
+--------------------------------------------------------------------------------
+
+2.1 All Assets are and remain the sole intellectual property of Oliver Schmidt.
+
+2.2 No rights, licenses, or ownership of the Assets are transferred to any
+    person or entity by virtue of purchasing, downloading, playing,
+    or otherwise accessing CyA, except as explicitly stated in this license.
+
+2.3 Third-party Assets used within CyA (e.g. licensed fonts, sound libraries)
+    remain subject to their respective original licenses. Where applicable,
+    attribution and license information for third-party Assets will be
+    provided in a separate CREDITS or THIRD_PARTY_LICENSES file.
+
+--------------------------------------------------------------------------------
+SECTION 3 – PERMITTED USES
+--------------------------------------------------------------------------------
+
+3.1 IN-GAME USE
+
+  Assets may be used within the CyA game client as intended by the Author.
+  Players may interact with Assets as part of normal gameplay.
+
+3.2 MODDING AND TEXTURE PACKS
+
+  Assets may be referenced, displayed, or partially modified within the
+  context of Mods and Texture Packs created for CyA, subject to the
+  separate Modding Policy document. Standalone redistribution of
+  unmodified CyA Assets is not permitted.
+
+3.3 NON-COMMERCIAL FAN CONTENT
+
+  Community members are permitted to use Assets in non-commercial Fan Content,
+  including:
+
+    - Let's Play videos and livestreams on platforms such as YouTube or Twitch,
+      provided that the primary content is gameplay and not the Assets alone.
+    - Fan art, illustrations, or reimaginings of CyA characters, worlds,
+      or visual elements.
+    - Memes, screenshots, and community-shared images for discussion purposes.
+    - Educational or review content that references or displays the Assets.
+
+  All Fan Content must include clear attribution to Create Your Adventure
+  and Oliver Schmidt.
+
+3.4 PRESS AND MEDIA USE
+
+  Journalists, content creators, and media outlets may use official CyA
+  screenshots, trailers, and promotional Assets for the purpose of reviews,
+  previews, and news coverage, provided no modifications are made to the
+  Assets and attribution is given.
+
+3.5 MONETIZED CONTENT
+
+  Monetized content (e.g. YouTube, Twitch) is permitted,
+  provided that the Assets are not the primary standalone value,
+  but part of gameplay or transformative content.
+
+--------------------------------------------------------------------------------
+SECTION 4 – RESTRICTIONS
+--------------------------------------------------------------------------------
+
+4.1 NO USE IN EXTERNAL PROJECTS
+
+  Assets may not be used, integrated, or adapted for use in any External
+  Project, including other games, applications, websites (beyond fan
+  content), or interactive media, without prior explicit written
+  permission from the Author.
+
+4.2 NO COMMERCIAL EXPLOITATION
+
+  Assets may not be used for any Commercial Use without prior explicit
+  written permission from the Author. This includes but is not limited to:
+
+    - Selling prints, merchandise, or physical goods featuring the Assets.
+    - Using Assets in paid advertising or sponsored content where the
+      Assets are the primary subject.
+    - Licensing or sublicensing Assets to third parties.
+
+4.3 NO RESALE OR REDISTRIBUTION
+
+  Assets may not be extracted from the game, packaged, uploaded, or
+  distributed as standalone files on any platform, store, or repository,
+  whether free of charge or for payment.
+
+4.4 NO FALSE AUTHORSHIP
+
+  No person or entity may claim authorship, ownership, or creative credit
+  over the original CyA Assets. Presenting CyA Assets as one's own
+  original work constitutes copyright infringement and may result in
+  legal action.
+
+4.5 NO MODIFICATION FOR EXTERNAL USE
+
+  Assets may not be modified, edited, or adapted for use in any context
+  outside the CyA ecosystem without prior explicit written permission
+  from the Author.
+
+4.6 NO AI TRAINING
+
+  Use of Assets in AI training datasets is prohibited.
+
+--------------------------------------------------------------------------------
+SECTION 5 – MOD ASSETS
+--------------------------------------------------------------------------------
+
+5.1 Assets created entirely by a Mod author (textures, models, sounds, etc.)
+    and submitted as part of a Mod or Texture Pack for CyA remain the
+    intellectual property of that Mod author, subject to the terms of
+    the CyA Modding Policy.
+
+5.2 CyA Assets that are incorporated into or displayed alongside Mod Assets
+    remain the property of Oliver Schmidt and are subject to this
+    Asset License.
+
+5.3 Mod authors may not use original CyA Assets as a base for their own
+    standalone asset packs distributed outside the CyA ecosystem.
+
+--------------------------------------------------------------------------------
+SECTION 6 – SUCCESSION
+--------------------------------------------------------------------------------
+
+In the event of the death of Oliver Schmidt, all Asset rights shall transfer
+to the public domain simultaneously with the source code, as defined in the
+CyA Succession Clause. At that point, the Assets may be freely used,
+modified, and redistributed by anyone, for any purpose, without restriction.
+
+--------------------------------------------------------------------------------
+SECTION 7 – DISCLAIMER OF WARRANTY
+--------------------------------------------------------------------------------
+
+THE ASSETS ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+THE AUTHOR MAKES NO REPRESENTATIONS REGARDING THE SUITABILITY OF THE ASSETS
+FOR ANY PARTICULAR PURPOSE. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY
+CLAIM OR DAMAGES ARISING FROM THE USE OR MISUSE OF THE ASSETS.
+
+--------------------------------------------------------------------------------
+SECTION 8 – GOVERNING LAW
+--------------------------------------------------------------------------------
+
+This license shall be governed by and construed in accordance with the laws
+of the Federal Republic of Germany. Any disputes arising under or in
+connection with this license shall be subject to the exclusive jurisdiction
+of the competent courts of Germany.
+
+--------------------------------------------------------------------------------
+SECTION 9 – CONTACT
+--------------------------------------------------------------------------------
+
+For permissions, licensing inquiries, or press requests, please contact
+the Author via the official CyA GitHub repository's issue tracker.
+
+================================================================================
+                   © 2026 Oliver Schmidt – All Rights Reserved
+                          Create Your Adventure (CyA)
+                             ASSET LICENSE v1.0
+================================================================================
