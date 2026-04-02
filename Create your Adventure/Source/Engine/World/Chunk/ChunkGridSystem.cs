@@ -74,6 +74,7 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
         {
             this.radius = radius;
             this.populator = populator;
+
             center = null; // ═══ forces rebuild on first Update()
 
             Logger.Info($"[CHUNKGRIDSYSTEM] Initialized — radius {radius} " +

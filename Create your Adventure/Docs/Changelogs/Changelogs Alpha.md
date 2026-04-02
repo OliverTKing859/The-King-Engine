@@ -1335,3 +1335,28 @@ eigene Model-Matrix (`uModel`) gesetzt, damit Chunks korrekt im Weltkoordinatenr
 - `MeshManager` Double-Caching von Chunk-Meshes — Chunk-Meshes sind nun transient, owned by `ChunkManager`
 
 ---
+
+## 0.8.11.1 Alpha | 'Bugfix: Per-Chunk Model Matrix & Grid Radius' - 02.04.2026
+
+Zwei kritische Rendering-Bugs aus `0.8.11.0` behoben.
+Alle 9 Chunks rendern nun an ihrer korrekten Welt-Position.
+Der `ChunkGridSystem`-Radius ist ab sofort vollständig konfigurierbar.
+
+### Hinzugefügt:
+
++ `ChunkManager.GetRenderData()` — gibt `(IMesh Mesh, Matrix4X4<float> Model)` Tupel pro geladenem Chunk zurück; Model-Matrix via `CameraManager.Instance.WorldBinding.GetChunkLocalPosition(coord)` berechnet
+
+### Verändert:
+
+~ `GameLoop.OnRender()` — globales `uModel = Matrix4X4.Identity` für alle Chunks entfernt; setzt stattdessen `uModel` pro Chunk in einem `foreach` über `ChunkManager.GetRenderData()`
+
+### Gefixt:
+
+* `GameLoop.OnRender()` — alle 9 Chunk-Meshes wurden auf Weltposition (0,0,0) gerendert, da `uModel` einmalig auf `Matrix4X4<float>.Identity` gesetzt wurde; jede Chunk bekommt nun ihre eigene Translations-Matrix aus dem `OriginShift`-System
+* `GameLoop.OnLoad()` — `ChunkGridSystem.Instance.Initialize(radius: 1, ...)` überschrieb jede Änderung am `radius`-Feld in `ChunkGridSystem.cs`; Radius ist jetzt korrekt auf `2` (5×5-Grid) gesetzt
+
+### Entfernt:
+
+- `ChunkManager.Render()` — Render-Loop lebt ab sofort in `GameLoop.OnRender()` via `GetRenderData()`
+
+---

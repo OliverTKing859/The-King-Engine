@@ -90,7 +90,7 @@ namespace Create_your_Adventure.Source.Engine.Core
             // ═══ 06 ═══ Chunk Grid System — 3×3 flat world around origin
             // ═══ Chunks are loaded on the first ChunkGridSystem.Update() call in OnUpdate
             ChunkGridSystem.Instance.Initialize(
-                radius: 1,
+                radius: 2,
                 populator: new FlatWorldPopulator(blockPalette
                 ));
 
@@ -175,7 +175,6 @@ namespace Create_your_Adventure.Source.Engine.Core
 
             activeShader.SetUniform("uView", camera.GetViewMatrix());
             activeShader.SetUniform("uProjection", camera.GetProjectionMatrix());
-            activeShader.SetUniform("uModel", Matrix4X4<float>.Identity);
 
             activeShader.SetUniform("uDebugColor", new Vector4D<float>(1.0f, 0.0f, 1.0f, 1.0f));
 
@@ -185,7 +184,11 @@ namespace Create_your_Adventure.Source.Engine.Core
             // ═══ DEBUG
             debugVisualizer?.Apply(activeShader!);
 
-            ChunkManager.Instance.Render();
+            foreach (var (mesh, model) in ChunkManager.Instance.GetRenderData())
+            {
+                activeShader.SetUniform("uModel", model);
+                mesh.Draw();
+            }
 
             // ═══ DEBUG
             debugVisualizer?.Reset();

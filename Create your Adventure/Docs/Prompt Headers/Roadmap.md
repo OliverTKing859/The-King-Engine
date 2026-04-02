@@ -7,7 +7,7 @@ Ich mache das bewusst in Reihenfolge, nicht nur als Liste.
 
 🔴 PHASE 2.1 – Core Runtime Stabilität (Pflicht zuerst)
 
-1. 🧱 Dirty Chunk System
+- [X] 1. 🧱 Dirty Chunk System
 
 IsDirty Flag pro Chunk
 
@@ -20,9 +20,9 @@ optional:
 
 Trigger:
 
-- [ ] Block setzen / abbauen
+- [X] Block setzen / abbauen
 
-- [ ] Neighbor geändert
+- [X] Neighbor geändert
 
 
 
@@ -45,11 +45,11 @@ Wenn Randblock geändert → Nachbar dirty
 
 ---
 
-3. 🌍 Multi-Chunk System
+- [X] 3. 🌍 Multi-Chunk System
 
 ChunkManager → Dictionary / Grid
 
-Load Radius (z. B. 3x3, später dynamisch)
+Load Radius (z. B. 3x3, später dynamisch mit Y Coord)
 
 Basis für Streaming
 

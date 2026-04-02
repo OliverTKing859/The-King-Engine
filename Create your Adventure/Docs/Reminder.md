@@ -8,6 +8,25 @@
 
 ## Later
 
+- Float Shift ist noch nicht zu 100% implementiert
+   - "❗ Was noch fehlt (wichtig!)
+
+Far Lands bestehen aus 2 Problemen:
+
+1. Welt-Logik (✔️ GELÖST)
+ints / chunk coords → stabil
+2. Rendering Precision (⚠️ NOCH AKTIV)
+
+Wenn du sehr weit weg fliegst ohne Origin Shift:
+
+👉 passiert das:
+
+Vertex jitter
+Texture wobble
+Kamera ungenau"
+
+- Texturen haben keine Texture Filtering und wahrscheinlich auch Mipmaps.
+
 - KingsEngine Master Docs öffentlich und Dev Version
 - Rendering Prompt Header erstellen
 

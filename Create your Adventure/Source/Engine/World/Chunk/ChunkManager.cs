@@ -1,5 +1,7 @@
 ﻿using Create_your_Adventure.Source.Debug;
+using Create_your_Adventure.Source.Engine.Camera;
 using Create_your_Adventure.Source.Engine.Mesh;
+using Silk.NET.Maths;
 
 namespace Create_your_Adventure.Source.Engine.World.Chunk
 {
@@ -81,10 +83,12 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
                 if (!chunk.NeedsToMesh) continue;
 
                 var meshKey = ChunkMeshKey(coord);
-                var neightbours = GetNeighborContext(coord);
+                var neightbors = GetNeighborContext(coord);
 
-                MeshManager.Instance.RemoveMesh(meshKey);
-                meshBuilder.Build(chunk, neightbours, meshKey);
+                if (MeshManager.Instance.HasMesh(meshKey))
+                    MeshManager.Instance.RemoveMesh(meshKey);
+
+                meshBuilder.Build(chunk, neightbors, meshKey);
 
                 chunk.MarkClean();
                 chunk.MarkMeshed();
@@ -94,18 +98,26 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
         }
 
         // ══════════════════════════════════════════════════
-        // RENDER — called once per frame from GameLoop
+        // RENDER DATA — consumed per-frame by GameLoop.OnRender
         // ══════════════════════════════════════════════════
         /// <summary>
-        /// Draws all loaded chunk meshes.
-        /// Called from GameLoop.OnRender — keeps render loop clean.
+        /// Yields (mesh, model) pairs for every loaded chunk that has a built mesh.
+        /// The model matrix positions each chunk in local render space via OriginShift,
+        /// ensuring correct placement even after large-world origin corrections.
+        /// GameLoop is responsible for binding the shader uniform per pair.
         /// </summary>
-        public void Render()
+        public IEnumerable<(IMesh Mesh, Matrix4X4<float> Model)> GetRenderData()
         {
             foreach (var coord in chunks.Keys)
             {
                 var mesh = MeshManager.Instance.GetMesh(ChunkMeshKey(coord));
-                mesh?.Draw();
+                if (mesh is null) continue;
+
+                // ═══ Ask OriginShift where this chunk's (0,0,0) corner sits in local render space
+                var renderPos = CameraManager.Instance.WorldBinding.GetChunkLocalPosition(coord);
+                var model = Matrix4X4.CreateTranslation(renderPos);
+
+                yield return (mesh, model);
             }
         }
 
