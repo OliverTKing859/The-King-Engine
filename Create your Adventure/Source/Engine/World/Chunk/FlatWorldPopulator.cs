@@ -32,9 +32,9 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
         /// Chunks at other vertical layers (Y != 0) are left empty.
         /// </summary>
         /// <param name="chunk">The chunk to populate.</param>
-        public FlatWorldPopulator(IBlockPalette palette)
+        public FlatWorldPopulator(IBlockRegistry registry)
         {
-            dirtId = (ushort)palette.GetNumericId(ResourceId.Parse("cya:dirt"));
+            dirtId = registry.GetNumericId(ResourceId.Parse("cya:dirt"));
         }
 
         // ══════════════════════════════════════════════════

@@ -33,7 +33,6 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
         // ═══ Registries for block data and visual definitions
         private readonly IBlockRegistry blockRegistry;
         private readonly IBlockVisualRegistry visualRegistry;
-        private readonly IBlockPalette blockPalette;
 
         // ══════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -46,13 +45,11 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
         /// <param name="blockPalette">Palette mapping chunk block IDs to global resource IDs.</param>
         public GreedyChunkMeshBuilder(
             IBlockRegistry blockRegistry,
-            IBlockVisualRegistry visualRegistry,
-            IBlockPalette blockPalette
+            IBlockVisualRegistry visualRegistry
             )
         {
             this.blockRegistry = blockRegistry;
             this.visualRegistry = visualRegistry;
-            this.blockPalette = blockPalette;
         }
 
         // ══════════════════════════════════════════════════
@@ -75,11 +72,11 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
 
             // ═══ Process all 6 faces with greedy meshing
             // ═══ Order: Top, Bottom, Front, Back, Right, Left
-            BuildFace(chunk, neighbours, 1, 1); // ═══ +Y Top
+            BuildFace(chunk, neighbours, 1,  1); // ═══ +Y Top
             BuildFace(chunk, neighbours, 1, -1); // ═══ -Y Bottom
-            BuildFace(chunk, neighbours, 2, 1); // ═══ +Z Front
+            BuildFace(chunk, neighbours, 2,  1); // ═══ +Z Front
             BuildFace(chunk, neighbours, 2, -1); // ═══ -Z Back
-            BuildFace(chunk, neighbours, 0, 1); // ═══ +X Right
+            BuildFace(chunk, neighbours, 0,  1); // ═══ +X Right
             BuildFace(chunk, neighbours, 0, -1); // ═══ -X Left
 
             // ═══ Create mesh and upload data to GPU
@@ -228,11 +225,10 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
                         // TEXTURE LOOKUP
                         // ══════════════════════════════════════════════════
                         // ═══ Get global resource ID from chunk-local block ID
-                        var resourceId = blockPalette.GetResourceId(blockId);
-                        if (resourceId is null) continue;
-
                         // ═══ Get block definition from registry
-                        var blockDef = blockRegistry.Get(resourceId.Value);
+
+                        // ═══ ResourceId comes from the BlockDefinition itself — no palette lookup
+                        var blockDef = blockRegistry.Get(blockId);
                         if (blockDef is null || blockDef.IsAir) continue;
 
                         // ═══ Get visual data (textures per face)
@@ -301,23 +297,23 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
             int offset = direction > 0 ? 1 : 0;
 
             // ═══ Corner 0: Origin
-            corners[0] = (int[])pos.Clone();
+            corners[0]        = (int[])pos.Clone();
             corners[0][axis] += offset;
 
             // ═══ Corner 1: Origin + width in U direction
-            corners[1] = (int[])pos.Clone();
-            corners[1][axis] += offset;
+            corners[1]         = (int[])pos.Clone();
+            corners[1][axis]  += offset;
             corners[1][uAxis] += width;
 
             // ═══ Corner 2: Origin + width in U + height in V
-            corners[2] = (int[])pos.Clone();
-            corners[2][axis] += offset;
+            corners[2]         = (int[])pos.Clone();
+            corners[2][axis]  += offset;
             corners[2][uAxis] += width;
             corners[2][vAxis] += height;
 
             // ═══ Corner 3: Origin + height in V
-            corners[3] = (int[])pos.Clone();
-            corners[3][axis] += offset;
+            corners[3]         = (int[])pos.Clone();
+            corners[3][axis]  += offset;
             corners[3][vAxis] += height;
 
             // ══════════════════════════════════════════════════
@@ -332,7 +328,7 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
                 // ═══ UV coordinate = distance from quad origin along UV axes
                 float uCoord = corners[i][uvUAxis] - pos[uvUAxis];
                 float vCoord = corners[i][uvVAxis] - pos[uvVAxis];
-                uvs[i] = (uCoord, vCoord);
+                uvs[i]       = (uCoord, vCoord);
             }
 
             // ══════════════════════════════════════════════════

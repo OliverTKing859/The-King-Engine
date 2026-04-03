@@ -44,7 +44,7 @@
         /// Uses default namespace "cya" → full ID becomes "cya:dirt".
         /// </summary>
         public static readonly IBlockDefinition Dirt = BlockDefinition.Create(
-            "dirt"  // ═══ Default namespace "cya" → "cya:dirt"
+            "cya:dirt"  // ═══ Default namespace "cya" → "cya:dirt"
         );
 
         /// <summary>
@@ -53,7 +53,7 @@
         /// Uses default namespace "cya" → full ID becomes "cya:stone".
         /// </summary>
         public static readonly IBlockDefinition Stone = BlockDefinition.Create(
-            "stone" // ═══ → "cya:stone"
+            "cya:stone" // ═══ → "cya:stone"
         );
 
         // ══════════════════════════════════════════════════

@@ -1398,3 +1398,34 @@ Block-Abbauen (Links-Klick) und Hinbauen (Rechts-Klick) sind grundlegend in den 
 * `GameLoop` — Chunk-Koordinatenberechnung verwendete C#-Trunkierungsdivision (`/`, `%`) statt Floor-Division — `IndexOutOfRangeException` bei negativen Block-Koordinaten behoben
 
 ---
+
+## 0.8.12.1 Alpha 🔄 | 'Bugfix: Block-ID Mapping (Registry vs. Palette)' - 03.04.2026
+
+Block-Platzierung und FlatWorld-Generierung verwendeten unterschiedliche ID-Systeme —
+`BlockPalette`-IDs wurden fälschlicherweise als `BlockRegistry`-IDs behandelt.
+`GreedyChunkMeshBuilder` nutzt nun ausschließlich die `BlockRegistry` für visuelle
+Block-Lookups. `FlatWorldPopulator` speichert korrekte Registry-IDs in Chunk-Daten.
+
+> 🔄 **In Entwicklung** — Bekannter Fehler: Ursprung des ID-System-Konflikts nicht
+> vollständig beseitigt. Es gibt noch einen weiteren Bug in Verbindung mit dem Origin-System
+> (`origin`), dessen Details noch untersucht werden. Fix gilt als vorläufig.
+
+### Verändert:
+
+~ `GreedyChunkMeshBuilder` — `IBlockPalette`-Abhängigkeit vollständig entfernt; Block-Lookup
+  läuft nun direkt über `blockRegistry.Get(blockId)` statt über Palette → ResourceId → Registry
+~ `GreedyChunkMeshBuilder` — Konstruktor-Signatur: `(IBlockRegistry, IBlockVisualRegistry)` — 
+  kein `IBlockPalette`-Parameter mehr
+~ `FlatWorldPopulator` — nimmt jetzt `IBlockRegistry` statt `IBlockPalette` entgegen
+~ `FlatWorldPopulator` — `dirtId` wird via `registry.GetNumericId("cya:dirt")` aufgelöst (Registry-ID 2)
+~ `GameLoop` — `FlatWorldPopulator`-Konstruktor bekommt `blockRegistry` statt `blockPalette`
+~ `GameLoop` — `GreedyChunkMeshBuilder`-Konstruktor ohne `blockPalette`-Argument
+
+### Gefixt:
+
+* `GreedyChunkMeshBuilder` — Palette-ID 2 wurde als Registry-ID 2 interpretiert:
+  Palette: Stone=2 → Registry.Get(2) = Stone-Definition → Stone-Textur auf Dirt-Blöcken
+* `FlatWorldPopulator` — speicherte Palette-ID 1 (Dirt) statt Registry-ID 2 (Dirt) in Chunk-Daten —
+  `GreedyChunkMeshBuilder` las ID 1 = `Missing`-Block → Fallback Debug-Textur auf FlatWorld-Boden
+
+---

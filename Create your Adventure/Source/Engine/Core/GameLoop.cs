@@ -97,14 +97,13 @@ namespace Create_your_Adventure.Source.Engine.Core
             // ═══ 05 ═══ Mesh Manager
             MeshManager.Instance.Initialize();
             ChunkManager.Instance.SetMeshBuilder(
-                new GreedyChunkMeshBuilder(blockRegistry, blockVisualRegistry, blockPalette));
+                new GreedyChunkMeshBuilder(blockRegistry, blockVisualRegistry));
 
             // ═══ 06 ═══ Chunk Grid System — 3×3 flat world around origin
             // ═══ Chunks are loaded on the first ChunkGridSystem.Update() call in OnUpdate
             ChunkGridSystem.Instance.Initialize(
                 radius: 2,
-                populator: new FlatWorldPopulator(blockPalette
-                ));
+                populator: new FlatWorldPopulator(blockRegistry));
 
             // ═══ 07 ═══ Input Manager
             InputManager.Instance.Initialize();
