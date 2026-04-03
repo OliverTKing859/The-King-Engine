@@ -11,7 +11,7 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
     /// Does NOT generate, mesh, or tick chunks — that is handled by dedicated systems.
     /// Single source of truth for chunk access.
     /// </summary>
-    public sealed class ChunkManager
+    public sealed class ChunkManager : IChunkProvider
     {
         // ══════════════════════════════════════════════════
         // DEPENDENCIES
@@ -63,12 +63,12 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
 
                 // ═══ Cascade: mark all 6 direct neighbors as dirty + needs mesh
                 // ═══ Neighbors do NOT receive NeedsNeighborUpdate → no recursive cascade
-                MarkNeightborDirty(new ChunkCoord(coord.X + 1, coord.Y,     coord.Z    ));
-                MarkNeightborDirty(new ChunkCoord(coord.X - 1, coord.Y,     coord.Z    ));
-                MarkNeightborDirty(new ChunkCoord(coord.X,     coord.Y + 1, coord.Z    ));
-                MarkNeightborDirty(new ChunkCoord(coord.X,     coord.Y - 1, coord.Z    ));
-                MarkNeightborDirty(new ChunkCoord(coord.X,     coord.Y,     coord.Z + 1));
-                MarkNeightborDirty(new ChunkCoord(coord.X,     coord.Y,     coord.Z - 1));
+                MarkNeightborDirty(new ChunkCoord(coord.X + 1, coord.Y, coord.Z));
+                MarkNeightborDirty(new ChunkCoord(coord.X - 1, coord.Y, coord.Z));
+                MarkNeightborDirty(new ChunkCoord(coord.X, coord.Y + 1, coord.Z));
+                MarkNeightborDirty(new ChunkCoord(coord.X, coord.Y - 1, coord.Z));
+                MarkNeightborDirty(new ChunkCoord(coord.X, coord.Y, coord.Z + 1));
+                MarkNeightborDirty(new ChunkCoord(coord.X, coord.Y, coord.Z - 1));
 
                 // ═══ CRITICAL: reset flag → prevents re-cascade on next frame
                 chunk.MarkNeighborUpdated();
@@ -193,12 +193,12 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
         public ChunkNeighborContext GetNeighborContext(ChunkCoord coord)
         {
             return new ChunkNeighborContext(
-                posX: GetChunk(new ChunkCoord(coord.X + 1, coord.Y,     coord.Z    )),
-                negX: GetChunk(new ChunkCoord(coord.X - 1, coord.Y,     coord.Z    )),
-                posY: GetChunk(new ChunkCoord(coord.X,     coord.Y + 1, coord.Z    )),
-                negY: GetChunk(new ChunkCoord(coord.X,     coord.Y - 1, coord.Z    )),
-                posZ: GetChunk(new ChunkCoord(coord.X,     coord.Y,     coord.Z + 1)),
-                negZ: GetChunk(new ChunkCoord(coord.X,     coord.Y,     coord.Z - 1))
+                posX: GetChunk(new ChunkCoord(coord.X + 1, coord.Y, coord.Z)),
+                negX: GetChunk(new ChunkCoord(coord.X - 1, coord.Y, coord.Z)),
+                posY: GetChunk(new ChunkCoord(coord.X, coord.Y + 1, coord.Z)),
+                negY: GetChunk(new ChunkCoord(coord.X, coord.Y - 1, coord.Z)),
+                posZ: GetChunk(new ChunkCoord(coord.X, coord.Y, coord.Z + 1)),
+                negZ: GetChunk(new ChunkCoord(coord.X, coord.Y, coord.Z - 1))
             );
         }
 

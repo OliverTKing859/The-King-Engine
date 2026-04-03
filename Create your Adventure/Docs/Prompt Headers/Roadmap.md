@@ -59,15 +59,15 @@ Basis für Streaming
 
 ---
 
-🟠 PHASE 2.2 – Player Interaction & Welt wird „spielbar“
+- [X] 🟠 PHASE 2.2 – Player Interaction & Welt wird „spielbar“
 
-4. ⛏️ Block Interaction
+- [X] 4. ⛏️ Block Interaction
 
-Raycast (Camera → World)
+- [X] Raycast (Camera → World)
 
-Block abbauen / setzen
+- [X] Block abbauen / setzen
 
-Chunk dirty setzen
+- [X] Chunk dirty setzen
 
 
 👉 Ziel: erstes echtes Gameplay
@@ -181,6 +181,12 @@ Atlas Bleeding (falls noch Restfehler)
 
 Face Orientation
 
+Texture Mipmaps und Texture Filtering
+
+Chunks unter Frames Limitieren
+
+Dirty Flag mit Frame Limitieren
+
 
 
 ---
@@ -244,7 +250,29 @@ Du machst es richtig:
 
 > jetzt schon einplanen = kein späterer Schmerz
 
+---
 
+ALS NÄCHSTES ROADMAP FÜR GAMELOOP VON SINGLE TON ZU SYSTEMS AKA DI
+ALS NÄCHSTES FILE SYSTEM NEU AUSLEGEN AKA CHUNKS
+	- Alles was zur Gameplay gehört (CyA)
+	- Alles was zur Engine gehört (King's Engine)
+	- Unabhängigkeit von Silk.NET
+		- Beispiel: Vector3D zu umwandeln auf meinem Version
+ALS NÄCHSTES DOKUMENTE REFRACTION
+	BEISPIEL
+	Docs/Engine/Block
+					- Pipeline
+					- Block Systems
+					- Task (was da verbessert werden sollte
+
+ALS NÄCHSTES (erstmal) MIT StbImageSharp EIN DEBUG OVERLAY
+	- ENGINE / CyA Version
+	- FPS mit 1% Low
+	- Coords (WorldSpace, Chunk Location, Chunk Local, Blockkoords, Origin Float, Offset Origin (und was noch wichtig ist) )
+	- Camera Winkel (Yaw, Pitch, Roll, (Quaternion) )
+	- Block State/Data/Definition/Face/RenderType/ (und was noch wichtig ist)
+
+ALS NÄCHSTES COPILOT IM ERINNERUNGEN ALLES NÖTIGE ANGEBEN WAS ER ZUM GENERIEREN BRAUCHT
 
 
 ---

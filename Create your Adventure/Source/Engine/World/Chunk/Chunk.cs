@@ -89,9 +89,9 @@
         /// <param name="id">The block ID to assign (0 = air, 1-65535 = block types).</param>
         public void SetBlock(int x, int y, int z, ushort id)
         {
-            if (blocks[ x, y, z ] == id) return;
+            if (blocks[x, y, z] == id) return;
 
-            blocks[ x, y, z ] = id;
+            blocks[x, y, z] = id;
             MarkDirty();
             MarkNeedsToMesh();
 
@@ -114,7 +114,7 @@
         /// <param name="y">Local Y coordinate within the chunk (0-15).</param>
         /// <param name="z">Local Z coordinate within the chunk (0-15).</param>
         /// <returns>True if the block is air (ID = 0), false otherwise.</returns>
-        public bool IsAir(int x, int y, int z) => blocks[ x, y, z ] == 0;
+        public bool IsAir(int x, int y, int z) => blocks[x, y, z] == 0;
 
         /// <summary>
         /// Checks if the specified coordinates are within the valid chunk bounds.

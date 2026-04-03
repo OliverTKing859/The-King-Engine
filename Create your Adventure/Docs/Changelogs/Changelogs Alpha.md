@@ -1360,3 +1360,41 @@ Der `ChunkGridSystem`-Radius ist ab sofort vollständig konfigurierbar.
 - `ChunkManager.Render()` — Render-Loop lebt ab sofort in `GameLoop.OnRender()` via `GetRenderData()`
 
 ---
+
+## 0.8.12.0 Alpha 🔄 | 'Voxel Raycasting Foundation (DDA)' - 03.04.2026
+
+Grundlegendes Raycasting-System für Block-Interaktion implementiert.
+Der `VoxelRaycaster` nutzt den Amanatides & Woo DDA-Algorithmus für präzises, Chunk-transparentes
+Voxel-Grid-Traversal — keine Float-Drift an Chunk-Grenzen, Floating-Origin-kompatibel.
+`RaycastManager`, `WorldAccessor` und `IChunkProvider` legen das Fundament für ein hybrides
+Raycasting-System (Voxel + Entities, erweiterbar via `IRaycaster`).
+Block-Abbauen (Links-Klick) und Hinbauen (Rechts-Klick) sind grundlegend in den `GameLoop` integriert.
+
+> 🔄 **In Entwicklung** — Bekannte Fehler: Hinbauen platziert Stein statt Dirt
+> (`selectedBlockId`-Mapping fehlerhaft).
+
+### Hinzugefügt:
+
++ `IRaycaster` — Interface für hybrides Raycasting; entkoppelt Voxel- und Entity-Raycasting vollständig
++ `IWorldAccessor` — Abstraktionsschicht für Block-Lesen (`TryGetBlock`) und -Schreiben (`TrySetBlock`) im World-Space
++ `IChunkProvider` — DI-Interface für Chunk-Lookup; ermöglicht Austausch des `ChunkManager` ohne Singleton-Coupling
++ `RaycastHit` — allocationsfreier `readonly struct`; enthält Hit-Flag, Welt-Position, Block-Koordinaten, Normal, Distanz, Block-ID und `IBlockDefinition`; `PlacementPosition` als berechnetes Property
++ `VoxelRaycaster` — DDA-Traversal (Amanatides & Woo); Start-Voxel-Check, deterministischer Tie-Break (X > Y > Z), konfigurierbares Block-Filter-Predicate
++ `WorldAccessor` — übersetzt World-Koordinaten via Floor-Division in Chunk→Block-Index; zentraler Schreib- und Lesepfad, kein Aufrufer muss Koordinaten-Arithmetik selbst durchführen
++ `RaycastManager` — Hybrid-Singleton; kombiniert beliebig viele `IRaycaster`-Instanzen, gibt nächsten Hit zurück; `CastOf<T>()` für typenspezifische Queries
++ `RaycastFilters` — statische Predicate-Konstanten: `Targetable`, `Collidable`, `Solid`, `Replaceable`
++ Block-Interaktion in `GameLoop.OnUpdate()` — Abbauen (Links-Klick) und Hinbauen (Rechts-Klick) via `IsMouseButtonPressed`
+
+### Verändert:
+
+~ `ChunkManager` — implementiert `IChunkProvider` (bestehende `GetChunk()`-Signatur, kein Breaking Change)
+~ `WorldAccessor` — nutzt `IChunkProvider` statt direktem `ChunkManager.Instance`-Zugriff; Floor-Division in `TryResolve()` zentralisiert
+~ `GameLoop` — `worldAccessor` und `selectedBlockId` als Instanz-Felder; Block-Interaktions-Phase in `OnUpdate()` ergänzt
+~ `CameraManager.Initialize()` — Spawn-Höhe von `worldY: 0` auf `worldY: 2` angehoben (Kamera befand sich im Block-Layer)
+
+### Gefixt:
+
+* `VoxelRaycaster` — `tMax`-Berechnung für negative Step-Richtungen fehlte Division durch `dx` / `dy` / `dz` — DDA traversierte bei schräg nach unten oder seitwärts gerichteter Kamera komplett falsche Voxel und lieferte keine Hits
+* `GameLoop` — Chunk-Koordinatenberechnung verwendete C#-Trunkierungsdivision (`/`, `%`) statt Floor-Division — `IndexOutOfRangeException` bei negativen Block-Koordinaten behoben
+
+---

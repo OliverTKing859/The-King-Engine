@@ -149,11 +149,11 @@ namespace Create_your_Adventure.Source.Engine.Camera
             WorldBinding.Initialize(worldX, worldY, worldZ);
 
             // ═══ Calculate initial local position within chunk (0-16 range)
-             Transform.LocalPosition = new Vector3D<float>(
-                worldX % OriginShift.ChunkSize,
-                worldY % OriginShift.ChunkSize,
-                worldZ % OriginShift.ChunkSize
-            );
+            Transform.LocalPosition = new Vector3D<float>(
+               worldX % OriginShift.ChunkSize,
+               worldY % OriginShift.ChunkSize,
+               worldZ % OriginShift.ChunkSize
+           );
 
             // ═══ Invalidate caches to force recalculation on first frame
             InvalidateCache();

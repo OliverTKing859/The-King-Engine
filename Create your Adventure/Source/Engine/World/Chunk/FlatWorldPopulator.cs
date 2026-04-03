@@ -22,7 +22,7 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
         /// The palette must have "cya:stone" registered before calling this constructor.
         /// </summary>
         /// <param name="palette">Block palette used to resolve ResourceIds to numeric IDs.</param>
-        private readonly ushort stoneId;
+        private readonly ushort dirtId;
 
         // ══════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -34,7 +34,7 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
         /// <param name="chunk">The chunk to populate.</param>
         public FlatWorldPopulator(IBlockPalette palette)
         {
-            stoneId = (ushort)palette.GetNumericId(ResourceId.Parse("cya:stone"));
+            dirtId = (ushort)palette.GetNumericId(ResourceId.Parse("cya:dirt"));
         }
 
         // ══════════════════════════════════════════════════
@@ -53,7 +53,7 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
             // ═══ Fill entire bottom row (local y = 0) with stone
             for (int x = 0; x < Chunk.Size; x++)
                 for (int z = 0; z < Chunk.Size; z++)
-                    chunk.SetBlock(x, 0, z, stoneId);
+                    chunk.SetBlock(x, 0, z, dirtId);
         }
     }
 }

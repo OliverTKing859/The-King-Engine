@@ -10,9 +10,9 @@ using Create_your_Adventure.Source.Engine.Shader;
 using Create_your_Adventure.Source.Engine.Texture;
 using Create_your_Adventure.Source.Engine.Time;
 using Create_your_Adventure.Source.Engine.Window;
-using Create_your_Adventure.Source.Engine.World;
 using Create_your_Adventure.Source.Engine.World.Block;
 using Create_your_Adventure.Source.Engine.World.Chunk;
+using Create_your_Adventure.Source.Engine.World.Raycast;
 using Silk.NET.Maths;
 
 namespace Create_your_Adventure.Source.Engine.Core
@@ -28,6 +28,10 @@ namespace Create_your_Adventure.Source.Engine.Core
         private BlockRegistry blockRegistry = new();
         private BlockVisualRegistry blockVisualRegistry = new();
         private BlockPalette blockPalette = new();
+
+        // ═══ Raycasting — stored as fields so OnUpdate can access them
+        private IWorldAccessor? worldAccessor;
+        private ushort selectedBlockId;
 
         // ══════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -81,6 +85,14 @@ namespace Create_your_Adventure.Source.Engine.Core
             blockPalette.Register(ResourceId.Parse("cya:dirt"));
             blockPalette.Register(ResourceId.Parse("cya:stone"));
             Logger.Info($"[GAMELOOP] BlockPalette: {blockPalette}");
+
+            // ═══ 04beta ═══ Raycasting
+            // ═══ WorldAccessor uses IChunkProvider (ChunkManager) + IBlockRegistry — no Singleton coupling
+            worldAccessor = new WorldAccessor(ChunkManager.Instance, blockRegistry);
+            selectedBlockId = blockRegistry.GetNumericId(ResourceId.Parse("cya:dirt"));
+
+            var voxelRaycaster = new VoxelRaycaster(worldAccessor);
+            RaycastManager.Instance.Register(voxelRaycaster);
 
             // ═══ 05 ═══ Mesh Manager
             MeshManager.Instance.Initialize();
@@ -156,8 +168,46 @@ namespace Create_your_Adventure.Source.Engine.Core
             CameraManager.Instance.UpdateFromInput(dt);
 
             // ══════════════════════════════════════════════════
+            // PHASE 4: BLOCK INTERACTION
+            // ══════════════════════════════════════════════════
+
+            if (worldAccessor is null) goto FrameEnd;
+
+            var cam = CameraManager.Instance;
+            var origin = cam.WorldBinding.LocalToWorld(cam.Transform.LocalPosition);
+            var dir = new Vector3D<double>(
+                cam.Transform.Forward.X,
+                cam.Transform.Forward.Y,
+                cam.Transform.Forward.Z
+                );
+
+            var hit = RaycastManager.Instance.CastAll(origin, dir, maxDistance: 8f);
+
+            // ═══ IsMouseButtonPressed = fires ONCE per click, not every frame
+            if (hit.Hit)
+            {
+                if (InputManager.Instance.IsMouseButtonPressed(MouseButton.Left))
+                {
+                    // ═══ Remove — WorldAccessor handles floor division internally
+                    worldAccessor.TrySetBlock(hit.BlockX, hit.BlockY, hit.BlockZ, 0);
+                    Logger.Info($"[INTERACTION] Removed block at ({hit.BlockX},{hit.BlockY},{hit.BlockZ})");
+                    Logger.Info($"SelectedBlockId: {selectedBlockId}");
+                }
+
+                if (InputManager.Instance.IsMouseButtonPressed(MouseButton.Right))
+                {
+                    // ═══ Build — PlacementPosition = BlockPos + HitNormal (correct)
+                    var (px, py, pz) = hit.PlacementPosition;
+                    worldAccessor.TrySetBlock(px, py, pz, selectedBlockId);
+                    Logger.Info($"[INTERACTION] Placed block at ({px},{py},{pz})");
+                    Logger.Info($"SelectedBlockId: {selectedBlockId}");
+                }
+            }
+
+            // ══════════════════════════════════════════════════
             // PHASE 5: FRAME END
             // ══════════════════════════════════════════════════
+            FrameEnd:
             InputManager.Instance.EndFrame(dt);
         }
 

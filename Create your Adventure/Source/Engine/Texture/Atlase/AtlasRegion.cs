@@ -88,16 +88,16 @@
 
             return new AtlasRegion
             {
-                Name    = name,
-                X       = x,
-                Y       = y,
-                Width   = width,
-                Height  = height,
+                Name = name,
+                X = x,
+                Y = y,
+                Width = width,
+                Height = height,
 
                 // ═══ Calculate normalized UV coordinates (0.0 to 1.0)
-                U0 = (float) x           / atlasWidth  + insetX,
-                V0 = (float) y           / atlasHeight + insetY,
-                U1 = (float)(x + width)  / atlasWidth  - insetX,
+                U0 = (float)x / atlasWidth + insetX,
+                V0 = (float)y / atlasHeight + insetY,
+                U1 = (float)(x + width) / atlasWidth - insetX,
                 V1 = (float)(y + height) / atlasHeight - insetY
             };
         }

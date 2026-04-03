@@ -75,11 +75,11 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
 
             // ═══ Process all 6 faces with greedy meshing
             // ═══ Order: Top, Bottom, Front, Back, Right, Left
-            BuildFace(chunk, neighbours, 1,  1); // ═══ +Y Top
+            BuildFace(chunk, neighbours, 1, 1); // ═══ +Y Top
             BuildFace(chunk, neighbours, 1, -1); // ═══ -Y Bottom
-            BuildFace(chunk, neighbours, 2,  1); // ═══ +Z Front
+            BuildFace(chunk, neighbours, 2, 1); // ═══ +Z Front
             BuildFace(chunk, neighbours, 2, -1); // ═══ -Z Back
-            BuildFace(chunk, neighbours, 0,  1); // ═══ +X Right
+            BuildFace(chunk, neighbours, 0, 1); // ═══ +X Right
             BuildFace(chunk, neighbours, 0, -1); // ═══ -X Left
 
             // ═══ Create mesh and upload data to GPU
@@ -421,13 +421,13 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
         /// <returns>The corresponding BlockFace enum value.</returns>
         private static BlockFace AxisToFace(int axis, int direction) => (axis, direction) switch
         {
-            (0,  1) => BlockFace.Right,     // ═══ +X
+            (0, 1) => BlockFace.Right,     // ═══ +X
             (0, -1) => BlockFace.Left,      // ═══ -X
 
-            (1,  1) => BlockFace.Top,       // ═══ +Y
+            (1, 1) => BlockFace.Top,       // ═══ +Y
             (1, -1) => BlockFace.Bottom,    // ═══ -Y
 
-            (2,  1) => BlockFace.Front,     // ═══ +Z
+            (2, 1) => BlockFace.Front,     // ═══ +Z
             (2, -1) => BlockFace.Back,      // ═══ -Z
             _ => BlockFace.Top
         };
@@ -447,12 +447,12 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
 
             // ═══ Cross-boundary — resolve via neighbour context
             // ═══ Null neighbour = not loaded = treat as air (face is visible)
-            if (x == size)  return n.PosX is null || n.PosX.IsAir(0,        y,        z        );
-            if (x == -1)    return n.NegX is null || n.NegX.IsAir(size - 1, y,        z        );
-            if (y == size)  return n.PosY is null || n.PosY.IsAir(x,        0,        z        );
-            if (y == -1)    return n.NegY is null || n.NegY.IsAir(x,        size - 1, z        );
-            if (z == size)  return n.PosZ is null || n.PosZ.IsAir(x,        y,        0        );
-            if (z == -1)    return n.NegZ is null || n.NegZ.IsAir(x,        y,        size - 1 );
+            if (x == size) return n.PosX is null || n.PosX.IsAir(0, y, z);
+            if (x == -1) return n.NegX is null || n.NegX.IsAir(size - 1, y, z);
+            if (y == size) return n.PosY is null || n.PosY.IsAir(x, 0, z);
+            if (y == -1) return n.NegY is null || n.NegY.IsAir(x, size - 1, z);
+            if (z == size) return n.PosZ is null || n.PosZ.IsAir(x, y, 0);
+            if (z == -1) return n.NegZ is null || n.NegZ.IsAir(x, y, size - 1);
 
             // ═══ More than one step outside — should never happen
             return true;
