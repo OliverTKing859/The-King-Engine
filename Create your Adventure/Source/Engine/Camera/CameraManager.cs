@@ -148,12 +148,10 @@ namespace Create_your_Adventure.Source.Engine.Camera
             // ═══ Initialize world binding with spawn position
             WorldBinding.Initialize(worldX, worldY, worldZ);
 
-            // ═══ Calculate initial local position within chunk (0-16 range)
-            Transform.LocalPosition = new Vector3D<float>(
-               worldX % OriginShift.ChunkSize,
-               worldY % OriginShift.ChunkSize,
-               worldZ % OriginShift.ChunkSize
-           );
+            // ═══ FIX: Reuse LocalOffset from WorldBinding — WorldBinding.Initialize
+            // ═══ uses the correct Mod() function (always positive).
+            // ═══ Previous BUG: worldX % ChunkSize returns NEGATIVE values for negative coordinates (C# %)
+            Transform.LocalPosition = WorldBinding.LocalOffset;
 
             // ═══ Invalidate caches to force recalculation on first frame
             InvalidateCache();

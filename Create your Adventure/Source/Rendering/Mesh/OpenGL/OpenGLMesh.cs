@@ -84,7 +84,7 @@ namespace Create_your_Adventure.Source.Rendering.Mesh.OpenGL
                 return;
             }
 
-            Logger.Info($"[MESH] Creating mesh '{Name}' ({vertices.Length} vertices)...");
+            //Logger.Info($"[MESH] Creating mesh '{Name}' ({vertices.Length} vertices)...");
 
             // ═══ Step 1. Create VAO to store all vertex state
             vao = gl.GenVertexArray();
@@ -100,7 +100,7 @@ namespace Create_your_Adventure.Source.Rendering.Mesh.OpenGL
             // ═══ Step 4. Unbind VAO (state is now saved in the VAO)
             gl.BindVertexArray(0);
 
-            Logger.Info($"[MESH] Mesh '{Name}' created (VAO: {vao}, VBO: {vertexBuffer.Handle})");
+            //Logger.Info($"[MESH] Mesh '{Name}' created (VAO: {vao}, VBO: {vertexBuffer.Handle})");
         }
 
         // ══════════════════════════════════════════════════
@@ -122,7 +122,7 @@ namespace Create_your_Adventure.Source.Rendering.Mesh.OpenGL
                 return;
             }
 
-            Logger.Info($"[MESH] Creating mesh '{Name}' ({vertices.Length} vertices, {indices.Length} indices)...");
+            //Logger.Info($"[MESH] Creating mesh '{Name}' ({vertices.Length} vertices, {indices.Length} indices)...");
 
             // ═══ Step 1. Create VAO to store all vertex and index state
             vao = gl.GenVertexArray();
@@ -143,7 +143,7 @@ namespace Create_your_Adventure.Source.Rendering.Mesh.OpenGL
             // ═══ Step 5. Unbind VAO (EBO binding remains associated with VAO)
             gl.BindVertexArray(0);
 
-            Logger.Info($"[MESH] Mesh '{Name}' created (VAO: {vao}, VBO: {vertexBuffer.Handle}, EBO: {indexBuffer.Handle})");
+            //Logger.Info($"[MESH] Mesh '{Name}' created (VAO: {vao}, VBO: {vertexBuffer.Handle}, EBO: {indexBuffer.Handle})");
         }
 
         // ══════════════════════════════════════════════════
@@ -174,7 +174,7 @@ namespace Create_your_Adventure.Source.Rendering.Mesh.OpenGL
                         );
                 }
 
-                Logger.Info($"[MESH] Attribute '{attribute.Name}' configured (location: {attribute.Location}, components: {attribute.ComponentCount})");
+                //Logger.Info($"[MESH] Attribute '{attribute.Name}' configured (location: {attribute.Location}, components: {attribute.ComponentCount})");
             }
         }
 

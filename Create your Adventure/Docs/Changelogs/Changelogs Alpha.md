@@ -1429,3 +1429,31 @@ Block-Lookups. `FlatWorldPopulator` speichert korrekte Registry-IDs in Chunk-Dat
   `GreedyChunkMeshBuilder` las ID 1 = `Missing`-Block → Fallback Debug-Textur auf FlatWorld-Boden
 
 ---
+
+## 0.8.12.2 Alpha | 'Bugfix: LocalToWorld Precision & Coordinate Cast' - 03.04.2026
+
+`OriginShift.LocalToWorld()` verlor durch implizite C# `long → float` Promotion
+die doppelte Präzision des `Vector3D<double>` Rückgabetyps vollständig —
+der Ray-Origin hatte nur float-Präzision, was nach mehreren Origin-Shifts ein
+Off-by-one im Voxel-Floor-Step verursachte und Block-Placement an Chunk-Grenzen
+um exakt einen Chunk auf der X-Achse verschob.
+`CameraManager.Initialize()` nutzte C# `%` statt Floor-Modulo für `LocalPosition`
+— negative Spawn-Koordinaten lieferten negative Offsets statt des korrekten [0, 16)-Wertes.
+
+> ⚠️ **Nächste Schritte** — Der Float-Shift muss zwischen Rendering-Space und
+> World-Space aufgeteilt werden (`OriginShift` trennt noch nicht klar zwischen
+> Render-Koordinaten und Simulations-Koordinaten).
+> Ein **IMGUI Debug-Fenster** ist für die Visualisierung von `RaycastWorldPos`,
+> `OriginChunk`, `CurrentChunk` und Float/Double-Drift notwendig geworden.
+
+### Verändert:
+
+~ `OriginShift.LocalToWorld()` — `(double)(OriginChunk.X * ChunkSize) + localPosition.X` — expliziter `(double)`-Cast vor der Addition verhindert implizite `long → float` Promotion durch C# Numeric Promotion Rules
+~ `CameraManager.Initialize()` — `Transform.LocalPosition = WorldBinding.LocalOffset` statt `worldX % ChunkSize` — nutzt die bereits korrekt berechnete Floor-Modulo-Berechnung aus `WorldToChunkLocal()`
+
+### Gefixt:
+
+* `OriginShift.LocalToWorld()` — `long + float` wurde von C# implizit als `float`-Arithmetik ausgewertet; `Vector3D<double>` enthielt float-präzise Werte — Ray-Origin war nach mehreren Origin-Shifts um bis zu einen Block verschoben → Chunk-Koordinaten-Shift (+1 auf X-Achse) an Chunk-Grenzen
+* `CameraManager.Initialize()` — C# `%`-Operator lieferte negative Werte für negative `worldX` — `Transform.LocalPosition` divergierte von `WorldBinding.LocalOffset` bei negativen Spawn-Koordinaten
+
+---

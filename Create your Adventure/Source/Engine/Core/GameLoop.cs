@@ -116,7 +116,7 @@ namespace Create_your_Adventure.Source.Engine.Core
             // ═══ 08 ═══ Time Manager (already available as singleton)
 
             // ═══ 09 ═══ Camera Manager
-            CameraManager.Instance.Initialize(worldX: 0, worldY: 0, worldZ: 0);
+            CameraManager.Instance.Initialize(worldX: 0, worldY: 2, worldZ: 0);
             CameraManager.Instance.SetMotionMode(CameraMotionMode.Debug);
 
             var size = windowManager.Size;
@@ -156,15 +156,15 @@ namespace Create_your_Adventure.Source.Engine.Core
 
             debugVisualizer?.Update();
 
-            // ═══ Step 1: Resolve active chunk set around camera
-            // ═══ Must run BEFORE ChunkManager so newly added chunks are meshed this frame
+            // ═══ Step 1: Move the camera FIRST — CurrentChunk will then be current for this frame
+            CameraManager.Instance.UpdateFromInput(dt);
+
+            // ═══ Step 2: Resize the grid to match the NEW camera position
+            // ═══ Must run BEFORE ChunkManager so that new chunks are still meshed in this frame
             ChunkGridSystem.Instance.Update(CameraManager.Instance.WorldBinding.CurrentChunk);
 
-            // ═══ Step 2: Neighbor cascade + dirty mesh rebuild
+            // ═══ Step 3: Neighbor cascade + dirty mesh rebuild
             ChunkManager.Instance.Update();
-
-            // ═══ Step 3: Camera movement (after chunk update to avoid 1-frame lag)
-            CameraManager.Instance.UpdateFromInput(dt);
 
             // ══════════════════════════════════════════════════
             // PHASE 4: BLOCK INTERACTION
@@ -173,18 +173,60 @@ namespace Create_your_Adventure.Source.Engine.Core
             if (worldAccessor is null) goto FrameEnd;
 
             var cam = CameraManager.Instance;
-            var origin = cam.WorldBinding.LocalToWorld(cam.Transform.LocalPosition);
+            var originBinding = cam.WorldBinding;
+
+            var rayOrigin = originBinding.LocalToWorld(cam.Transform.LocalPosition);
+
+            var correctOrigin = new Vector3D<double>(
+                (double)(originBinding.OriginChunk.X * OriginShift.ChunkSize) + cam.Transform.LocalPosition.X,
+                (double)(originBinding.OriginChunk.Y * OriginShift.ChunkSize) + cam.Transform.LocalPosition.Y,
+                (double)(originBinding.OriginChunk.Z * OriginShift.ChunkSize) + cam.Transform.LocalPosition.Z
+                );
+
             var dir = new Vector3D<double>(
                 cam.Transform.Forward.X,
                 cam.Transform.Forward.Y,
                 cam.Transform.Forward.Z
                 );
 
-            var hit = RaycastManager.Instance.CastAll(origin, dir, maxDistance: 8f);
+            var hit = RaycastManager.Instance.CastAll(rayOrigin, dir, maxDistance: 8f);
 
             // ═══ IsMouseButtonPressed = fires ONCE per click, not every frame
             if (hit.Hit)
             {
+                // ══════════════════════════════════════════════════
+                // DEBUG: Koordinaten-Konsistenzprüfung bei jedem Placement
+                // ══════════════════════════════════════════════════
+                static long FloorDiv(long a, long b) => a / b - (a % b < 0 ? 1 : 0);
+
+                var chunkFromHit = new ChunkCoord(
+                    FloorDiv(hit.BlockX, Chunk.Size),
+                    FloorDiv(hit.BlockY, Chunk.Size),
+                    FloorDiv(hit.BlockZ, Chunk.Size)
+                    );
+
+                var chunkFromPlacement = new ChunkCoord(
+                    FloorDiv(hit.PlacementPosition.X, Chunk.Size),
+                    FloorDiv(hit.PlacementPosition.Y, Chunk.Size),
+                    FloorDiv(hit.PlacementPosition.Z, Chunk.Size)
+                    );
+
+                double driftX = rayOrigin.X - correctOrigin.X;
+                double driftY = rayOrigin.Y - correctOrigin.Y;
+                double driftZ = rayOrigin.Z - correctOrigin.Z;
+
+                bool hasDrift = driftX != 0.0 || driftY != 0.0 || driftZ != 0.0;
+                
+                Logger.Info($"[PLACEMENT_DBG] ─────────────────────────────────────────────");
+                Logger.Info($"[PLACEMENT_DBG] OriginChunk:          {originBinding.OriginChunk}");
+                Logger.Info($"[PLACEMENT_DBG] LocalPosition:        {cam.Transform.LocalPosition}");
+                Logger.Info($"[PLACEMENT_DBG] RaycastWorldPos:      ({rayOrigin.X:F6}, {rayOrigin.Y:F6}, {rayOrigin.Z:F6})");
+                Logger.Info($"[PLACEMENT_DBG] CorrectWorldPos(dbl): ({correctOrigin.X:F6}, {correctOrigin.Y:F6}, {correctOrigin.Z:F6})");
+                Logger.Info($"[PLACEMENT_DBG] Float/Double Drift:   ({driftX:E3}, {driftY:E3}, {driftZ:E3}) {(hasDrift ? "⚠️ DIVERGENCE!" : "✅ OK")}");
+                Logger.Info($"[PLACEMENT_DBG] HitBlock:             ({hit.BlockX}, {hit.BlockY}, {hit.BlockZ})  → Chunk: {chunkFromHit}");
+                Logger.Info($"[PLACEMENT_DBG] PlacementBlock:       ({hit.PlacementPosition.X}, {hit.PlacementPosition.Y}, {hit.PlacementPosition.Z})  → Chunk: {chunkFromPlacement}");
+                Logger.Info($"[PLACEMENT_DBG] CurrentChunk:         {originBinding.CurrentChunk}");
+                
                 if (InputManager.Instance.IsMouseButtonPressed(MouseButton.Left))
                 {
                     // ═══ Remove — WorldAccessor handles floor division internally

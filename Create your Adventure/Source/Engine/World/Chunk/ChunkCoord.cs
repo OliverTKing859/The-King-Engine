@@ -20,7 +20,10 @@
         }
 
         public bool Equals(ChunkCoord other) => X == other.X && Y == other.Y && Z == other.Z;
+        public override bool Equals(object? obj) => obj is ChunkCoord other && Equals(other);
         public override int GetHashCode() => HashCode.Combine(X, Y, Z);
+
+        public override string ToString() => $"({X}, {Y}, {Z})";
     }
     /*
     public enum ChunkState : byte

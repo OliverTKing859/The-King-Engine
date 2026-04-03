@@ -216,9 +216,9 @@ namespace Create_your_Adventure.Source.Engine.Camera
         {
             // ═══ Add origin chunk offset (in blocks) to local position
             return new Vector3D<double>(
-                OriginChunk.X * ChunkSize + localPosition.X,
-                OriginChunk.Y * ChunkSize + localPosition.Y,
-                OriginChunk.Z * ChunkSize + localPosition.Z
+                (double)(OriginChunk.X * ChunkSize) + localPosition.X,
+                (double)(OriginChunk.Y * ChunkSize) + localPosition.Y,
+                (double)(OriginChunk.Z * ChunkSize) + localPosition.Z
             );
         }
 
