@@ -197,6 +197,7 @@ Chunk → Datenstruktur definieren
 
 BlockPalette berücksichtigen
 
+Life Cycle bauen
 
 👉 Ziel:
 
@@ -263,7 +264,7 @@ ALS NÄCHSTES DOKUMENTE REFRACTION
 	Docs/Engine/Block
 					- Pipeline
 					- Block Systems
-					- Task (was da verbessert werden sollte
+					- Task (was da verbessert werden sollte)
 
 ALS NÄCHSTES (erstmal) MIT StbImageSharp EIN DEBUG OVERLAY
 	- ENGINE / CyA Version
@@ -315,3 +316,12 @@ ALS NÄCHSTES COPILOT IM ERINNERUNGEN ALLES NÖTIGE ANGEBEN WAS ER ZUM GENERIERE
 
 
 12. Save/Load vorbereiten
+	1. 
+	
+```mermaid
+graph TD
+    A[OriginShift] --> B[Chunk Loading]
+    B --> C[Block Analysis]
+    C --> D[Raycasting]
+    D --> E[Mesh Generation]
+```

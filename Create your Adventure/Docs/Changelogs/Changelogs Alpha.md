@@ -7,7 +7,6 @@
 Initialer Projekt-Start. Repository angelegt, Grundstruktur erstellt.
 
 ### Hinzugefügt:
-
 + Projekt gestartet
 + Repository erstellt
 
@@ -18,7 +17,6 @@ Initialer Projekt-Start. Repository angelegt, Grundstruktur erstellt.
 Erster lauffähiger Code.
 
 ### Hinzugefügt:
-
 + Hello World Ausgabe
 
 ---
@@ -28,7 +26,6 @@ Erster lauffähiger Code.
 Erstellt ein Fenster in C# mit Silk.NET auf OpenGL-Basis.
 
 ### Hinzugefügt:
-
 + Fenster in HD-Auflösung mit OpenGL 4.6
 + Methoden: `OnLoad`, `OnRender`, `OnUpdate`, `OnClose`
 + Hintergrundfarbe (fast Schwarz, RGB)
@@ -40,7 +37,6 @@ Erstellt ein Fenster in C# mit Silk.NET auf OpenGL-Basis.
 Debug-Unterstützung für OpenGL hinzugefügt.
 
 ### Hinzugefügt:
-
 + Unsafe Code Unterstützung (Unsafe `OnLoad`)
 + KHR Debug Fenster mit Konsolen-Ausgabe für Debug-Nachrichten
 
@@ -51,7 +47,6 @@ Debug-Unterstützung für OpenGL hinzugefügt.
 Erstes gerendetes Objekt: ein farbiges Dreieck.
 
 ### Hinzugefügt:
-
 + Dreieck-Rendering mit `VBO`, `VAO` und `EBO`
 + Vertex & Fragment Shader (GLSL 4.6)
 + RGB-Farben für das Dreieck
@@ -63,7 +58,6 @@ Erstes gerendetes Objekt: ein farbiges Dreieck.
 Erweiterung des Renderings auf einen Würfel.
 
 ### Hinzugefügt:
-
 + Würfel-Rendering mit `VBO`, `VAO` und `EBO`
 + Vertex & Fragment Shader (GLSL 4.6)
 + RGB-Farben für den Würfel
@@ -75,7 +69,6 @@ Erweiterung des Renderings auf einen Würfel.
 Erste Kamera mit Matrix-Transformationen.
 
 ### Hinzugefügt:
-
 + Kamera mit Model-, View- und Projection-Matrix
 + Yaw und Pitch Rotation
 
@@ -86,7 +79,6 @@ Erste Kamera mit Matrix-Transformationen.
 Interaktive Kamerasteuerung über Maus und Tastatur.
 
 ### Hinzugefügt:
-
 + Maussteuerung (Gyro) und Tastatursteuerung (`WASD`, `Space`, `Left Shift`)
 + Delta Time für frame-unabhängige Bewegung
 + Pitch-Begrenzung auf -89° bis +89°
@@ -98,7 +90,6 @@ Interaktive Kamerasteuerung über Maus und Tastatur.
 Flüssigere Kamerabewegung durch Beschleunigung und Glättung.
 
 ### Hinzugefügt:
-
 + Beschleunigung und Verzögerung für Kamerabewegung
 + Smooth Mouse Movement
 + Erhöhte maximale Kamerageschwindigkeit
@@ -110,12 +101,10 @@ Flüssigere Kamerabewegung durch Beschleunigung und Glättung.
 Feinabstimmung der Maussteuerung.
 
 ### Hinzugefügt:
-
 + Maus-Sensitivität einstellbar
 + Maus-Smoothing-Faktor einstellbar
 
 ### Verändert:
-
 ~ `Left Shift` ersetzt durch `Left STRG`
 
 ---
@@ -125,7 +114,6 @@ Feinabstimmung der Maussteuerung.
 Überarbeitung der Kamerabewegungslogik für horizontale und vertikale Trennung.
 
 ### Verändert:
-
 ~ Beschleunigung/Verzögerung aufgeteilt auf horizontale und vertikale Achse
 ~ Aufbauende und abbauende Geschwindigkeit neu implementiert
 ~ Smoothing Factor überarbeitet
@@ -137,7 +125,6 @@ Feinabstimmung der Maussteuerung.
 Code-Qualität und Vorbereitung auf Abstraktion verbessert.
 
 ### Verändert:
-
 ~ Variablennamen überarbeitet und vereinheitlicht
 ~ Code-Optimierungen durchgeführt
 ~ Vorbereitung auf Kamera-Klassen-Abstraktion
@@ -149,7 +136,6 @@ Code-Qualität und Vorbereitung auf Abstraktion verbessert.
 Weiterer Durchgang der Smoothing-Implementierung.
 
 ### Verändert:
-
 ~ Smoothing-Logik erneut überarbeitet
 
 ---
@@ -159,7 +145,6 @@ Weiterer Durchgang der Smoothing-Implementierung.
 Kamera in eine eigene Klasse ausgelagert.
 
 ### Hinzugefügt:
-
 + Eigenständige `Camera`-Klasse
 
 ---
@@ -169,7 +154,6 @@ Kamera in eine eigene Klasse ausgelagert.
 Dokumentation der Kamera-Klasse verbessert.
 
 ### Hinzugefügt:
-
 + Kommentare zur `Camera`-Klasse hinzugefügt
 
 ---
@@ -179,7 +163,6 @@ Dokumentation der Kamera-Klasse verbessert.
 Textur-Unterstützung für den Würfel implementiert.
 
 ### Hinzugefügt:
-
 + `StbImageSharp` Integration für Textur-Dekodierung
 + Textur-Loader mit `dirt.png` (RGBA, Mipmaps, Nearest Filtering)
 + Überarbeitete Shader mit Textur-Unterstützung (`vec2 aTexCoord`, `sampler2D uTexture`)
@@ -192,7 +175,6 @@ Textur-Unterstützung für den Würfel implementiert.
 Performantes Rendering vieler Blöcke durch GPU-Instancing.
 
 ### Hinzugefügt:
-
 + GPU-Instancing mit 1 Draw Call für 4096 Blöcke (16×16×16 Grid)
 + Instance `VBO` mit `Model-Matrizen` (`Matrix4X4[]`)
 + Vertex Attribute Divisor für per-instance Daten
@@ -200,12 +182,10 @@ Performantes Rendering vieler Blöcke durch GPU-Instancing.
 + `CreateInstanceData()` für Instanz-Matrizen-Generierung (zentriertes Grid)
 
 ### Verändert:
-
 ~ Vertex Shader: Explizite `vec4`-Attribute (`aInstanceMatrix0-3`) für Treiber-Kompatibilität
 ~ Fragment Shader: Konsistente `vec2 vTexCoord`
 
 ### Entfernt:
-
 - `uModel` Uniform (ersetzt durch per-instance `aInstanceMatrix`)
 
 ---
@@ -215,7 +195,6 @@ Performantes Rendering vieler Blöcke durch GPU-Instancing.
 Grundlegendes Koordinatensystem für Chunks implementiert.
 
 ### Hinzugefügt:
-
 + `ChunkPosition` (Chunk-Koordinaten in 3D)
 + `LocalPosition` (relative Koordinaten 0–15 innerhalb eines Chunks)
 + `WorldPosition` (absolute Welt-Koordinaten)
@@ -229,16 +208,13 @@ Grundlegendes Koordinatensystem für Chunks implementiert.
 Chunk-Logik in eine eigene Klasse abstrahiert, Naming Conventions eingeführt.
 
 ### Hinzugefügt:
-
 + `Chunk`-Klasse mit `InstanceMatrices`, `InstanceCount` und `RebuildInstanceData()`
 
 ### Verändert:
-
 ~ C# Naming Conventions eingeführt (`PascalCase` für Constants/Properties, `camelCase` für Parameter)
 ~ `Program.cs` liest nun `chunk.InstanceMatrices` und `chunk.InstanceCount`
 
 ### Gefixt:
-
 * Typo: `RebuildInsanceData()` → `RebuildInstanceData()`
 
 ---
@@ -248,14 +224,12 @@ Chunk-Logik in eine eigene Klasse abstrahiert, Naming Conventions eingeführt.
 Dokumentation und Asset-Verwaltung eingeführt.
 
 ### Hinzugefügt:
-
 + XML-Dokumentation (Summaries) für alle Public-Methoden in `Chunk.cs`, `Camera.cs` und `AssetLoader.cs`
 + `AssetLoader`-Klasse mit Asset-Suche in `assets/base/` und `assets/modded/`
 + Caching für schnelle wiederholte Asset-Lookups
 + Methoden: `GetAudioPath`, `GetModelPath`, `GetShaderPath`, `GetTexturePath`
 
 ### Gefixt:
-
 * Typo: `RebuildInsanceData()` → `RebuildInstanceData()`
 * Typo: `WorldTolocal()` → `WorldToLocal()`
 
@@ -266,7 +240,6 @@ Dokumentation und Asset-Verwaltung eingeführt.
 Strukturiertes Logging-System für alle Hauptklassen implementiert.
 
 ### Hinzugefügt:
-
 + `Logger`-Klasse mit `Info`, `Warn`, `Error` und `Debug` Methoden
 + Farbcodierte Konsolen-Ausgabe (Weiß, Gelb, Rot, Grau)
 + `EnableDebug` Toggle für Debug-Nachrichten
@@ -274,7 +247,6 @@ Strukturiertes Logging-System für alle Hauptklassen implementiert.
 + OpenGL Debug Callback kategorisiert nach Severity (`High`/`Medium`/`Low`)
 
 ### Verändert:
-
 ~ `Console.WriteLine()` durch Logger-Aufrufe ersetzt
 
 ---
@@ -284,18 +256,15 @@ Strukturiertes Logging-System für alle Hauptklassen implementiert.
 Architektur für eine unendliche Welt vorbereitet.
 
 ### Hinzugefügt:
-
 + 64-Bit Chunk-Koordinaten (`Vector3D<long>`) für ±9,2 Trillionen Chunks pro Achse
 + TODO-Kommentare für Block-Daten, Visibility Culling, Face Culling, Greedy Meshing
 + Kommentierte Beispiel-Methode `LocalToWorldRelative()` für World-Offset Rendering
 
 ### Verändert:
-
 ~ `WorldToChunkPosition()` und `WorldToLocal()` zu `public static` geändert
 ~ XML-Dokumentation mit Architektur-Hinweisen erweitert
 
 ### Gefixt:
-
 * Typo: `WorldTolocal()` → `WorldToLocal()`
 
 ---
@@ -305,7 +274,6 @@ Architektur für eine unendliche Welt vorbereitet.
 Debug-Overlay mit FPS-Anzeige und Performance-Statistiken.
 
 ### Hinzugefügt:
-
 + `DebugDisplay.cs` als Static-Klasse mit `Update()` und `RenderImGui()`
 + FPS-Tracking mit Min/Max-Statistiken und Frame-Time in Millisekunden
 + Dynamische FPS-Farbcodierung: Grün ≥60, Gelb ≥30, Rot <30
@@ -319,13 +287,11 @@ Debug-Overlay mit FPS-Anzeige und Performance-Statistiken.
 Allgemeine Bugfixes und Verbesserungen am Debug-Display.
 
 ### Verändert:
-
 ~ FPS-Farbcodierung zuverlässiger implementiert
 ~ ImGui-Layout und Abstände optimiert
 ~ Floating-Point-Formatierung vereinheitlicht
 
 ### Gefixt:
-
 * Reset Stats Funktionalität stabilisiert
 
 ---
@@ -335,12 +301,10 @@ Allgemeine Bugfixes und Verbesserungen am Debug-Display.
 Stabilitäts- und Layout-Verbesserungen am Debug-Display.
 
 ### Verändert:
-
 ~ Stabile FPS-Berechnung mit Akkumulator und 1s-Updateintervall
 ~ ImGui-Fensterflags, Positionierung und Transparenz optimiert
 
 ### Gefixt:
-
 * Min-/Max-FPS-Tracking und Frame-Time-Anzeige korrigiert
 * Reset-Stats-Button repariert
 
@@ -351,13 +315,11 @@ Stabilitäts- und Layout-Verbesserungen am Debug-Display.
 Beginn der Architektur-Refaktorierung. Programm läuft aktuell nicht.
 
 ### Hinzugefügt:
-
 + `WindowManager` als Singleton (zentralisiert Fenster, GL Context und Input)
 + `WindowSettings` für flexible Fensterkonfiguration (`Title`, `Width`, `Height`, `GL Version`, `Debug Context`)
 + Event-basierte Architektur: `OnLoad`, `OnUpdate`, `OnRender`, `OnClose`
 
 ### Verändert:
-
 ~ `Program.Main()` auf ~10 Zeilen vereinfacht
 ~ Globale statische Variablen für `Window`/`GL`/`Input` entfernt
 
@@ -368,7 +330,6 @@ Beginn der Architektur-Refaktorierung. Programm läuft aktuell nicht.
 Zentrale Render-Verwaltung implementiert, Integration ausstehend.
 
 ### Hinzugefügt:
-
 + `RenderManager` Singleton als zentrale Rendering-Verwaltung
 + `IRenderContext` Interface (Graphics API agnostisch): `BeginFrame`, `EndFrame`, `SetViewport`, etc.
 + `OpenGLRenderContext` als konkrete `IRenderContext`-Implementierung
@@ -381,7 +342,6 @@ Zentrale Render-Verwaltung implementiert, Integration ausstehend.
 Vollständige `ShaderProgram`-Klasse mit Compile-, Link- und Uniform-Management.
 
 ### Hinzugefügt:
-
 + `ShaderProgram`-Klasse: Vertex & Fragment Shader Kompilierung mit Fehlerprüfung
 + Uniform-Caching mit `GetUniformLocation()` und `Dictionary`-Cache
 + `SetUniform()` Überladungen für `int`, `float`, `Vector2D`, `Vector3D`, `Vector4D`, `Matrix4X4`
@@ -395,7 +355,6 @@ Vollständige `ShaderProgram`-Klasse mit Compile-, Link- und Uniform-Management.
 Zentrale Shader-Verwaltung als Singleton implementiert.
 
 ### Hinzugefügt:
-
 + `ShaderManager` Singleton mit Thread-safe Initialization (Lock-Pattern)
 + Shader-Caching: `LoadProgram()`, `GetProgram()`
 + Aktive Program-Verwaltung: `UseProgram()`, `UnbindProgram()`
@@ -403,7 +362,6 @@ Zentrale Shader-Verwaltung als Singleton implementiert.
 + Logger-Integration mit `[SHADER]`-Kategorie
 
 ### Verändert:
-
 ~ `Program.cs` nutzt `ShaderManager` statt direkter `ShaderProgram`-Verwaltung
 
 ---
@@ -413,13 +371,11 @@ Zentrale Shader-Verwaltung als Singleton implementiert.
 Vollständige Graphics-API-Abstraktionsschicht für Shader.
 
 ### Hinzugefügt:
-
 + `IShaderProgram` Interface (API-agnostisch): `Compile`, `Use`, `SetUniform`
 + Factory Pattern im `ShaderManager` für automatische Backend-Erkennung
 + `OpenGLShaderProgram` als konkrete OpenGL-Implementierung mit injiziertem GL-Context
 
 ### Verändert:
-
 ~ `ShaderManager` arbeitet ausschließlich mit `IShaderProgram` Interface
 
 ---
@@ -429,7 +385,6 @@ Vollständige Graphics-API-Abstraktionsschicht für Shader.
 Shader-System vollständig funktional mit Datei-Loading und Performance-Optimierungen.
 
 ### Hinzugefügt:
-
 + Shader-Dateisystem: `.vert` und `.frag` aus `assets/base/shaders/opengl/` laden
 + `basic.vert` (Vertex Shader mit Instancing-Support) und `basic.frag` (Fragment Shader)
 + State-Tracking in `UseProgram()` (bindet nur wenn nicht bereits aktiv)
@@ -437,7 +392,6 @@ Shader-System vollständig funktional mit Datei-Loading und Performance-Optimier
 + Vollständige XML-Dokumentation für `IShaderProgram`, `ShaderManager`, `OpenGLShaderProgram`
 
 ### Verändert:
-
 ~ `Program.cs` Shader-Code von >100 auf ~15 Zeilen reduziert
 
 ---
@@ -447,7 +401,6 @@ Shader-System vollständig funktional mit Datei-Loading und Performance-Optimier
 Interfaces und Manager für das Textur-System fertig, noch nicht startbereit.
 
 ### Hinzugefügt:
-
 + `ITexture` Interface: `LoadFromFile()`, `LoadFromData()`, `Bind()`, `Unbind()`
 + `ITextureAtlas` Interface: `AddTexture()`, `Build()`, `GetRegion()`
 + `AtlasRegion` Struct mit Pixel- und normalisierten UV-Koordinaten
@@ -461,7 +414,6 @@ Interfaces und Manager für das Textur-System fertig, noch nicht startbereit.
 Textur-Management vollständig implementiert und getestet.
 
 ### Hinzugefügt:
-
 + `OpenGLTexture2D`: `LoadFromFile()` mit `StbImageSharp`, `LoadFromData()`, Mipmaps/Filtering/Wrapping
 + `OpenGLTextureAtlas`: Grid-Packing, automatische Größenberechnung (Potenz von 2), normalisierte UV-Koordinaten
 + `TexWrapMode` Enum: `Repeat`, `ClampToEdge`, `MirroredRepeat`
@@ -478,7 +430,6 @@ Textur-Management vollständig implementiert und getestet.
 Interfaces und OpenGL-Implementierung abgeschlossen, Integration ausstehend.
 
 ### Hinzugefügt:
-
 + `IMesh` Interface: `Create()`, `Bind`/`Unbind`, `Draw()`, `DrawInstanced()`
 + `IVertexBuffer` Interface: `SetData<T>()`, `UpdateData<T>()`
 + `IIndexBuffer` Interface: `SetData()`
@@ -496,7 +447,6 @@ Interfaces und OpenGL-Implementierung abgeschlossen, Integration ausstehend.
 Projekt-Dokumentation für Open-Source-Veröffentlichung erstellt.
 
 ### Hinzugefügt:
-
 + MIT License
 + `README.md` mit Projekt-Übersicht, Feature-Liste, Setup-Anleitung, Architektur-Dokumentation, Roadmap und Contributing Guidelines
 
@@ -507,13 +457,11 @@ Projekt-Dokumentation für Open-Source-Veröffentlichung erstellt.
 Mesh-Abstraktionssystem vollständig implementiert und validiert.
 
 ### Hinzugefügt:
-
 + `OpenGLMesh`: `Create<T>()` für indizierte und nicht-indizierte Meshes, VAO State Management
 + `CreateQuad()` und `CreateCube()` Convenience-Methoden im `MeshManager`
 + Vollständige XML-Dokumentation für `IMesh`, `IVertexBuffer`, `IIndexBuffer`
 
 ### Verändert:
-
 ~ VAO State Pattern: 1 Bind statt VBO + EBO + Attributes (reduziert OpenGL State Changes)
 
 ---
@@ -523,7 +471,6 @@ Mesh-Abstraktionssystem vollständig implementiert und validiert.
 Vollständiges Input-Abstraktionssystem mit Enums, State-Management und Binding-System.
 
 ### Hinzugefügt:
-
 + `CursorMode` Enum: `Visible`, `Hidden`, `Locked`, `Confined`, `ConfinedHidden`
 + `KeyCode` Enum: 60+ Tasten (`A`–`Z`, `0`–`9`, `F1`–`F12`, Modifiers, Navigation, Numpad, etc.)
 + `MouseButton` Enum: `Left`, `Right`, `Middle`, `Button4`, `Button5`
@@ -541,7 +488,6 @@ Vollständiges Input-Abstraktionssystem mit Enums, State-Management und Binding-
 `InputManager` implementiert, Integration in `Program.cs` ausstehend.
 
 ### Hinzugefügt:
-
 + `InputManager` Singleton mit Thread-safe Initialization
 + Cursor-Control-System: `SetCursorMode()`, `LockCursor()`, `UnlockCursor()`, `ToggleCursorLock()`
 + Direct Input Query API: `IsKeyDown`/`Pressed`/`Released`/`LongPressed`, `GetMousePosition`/`Delta`, `GetGamepadAxis`, etc.
@@ -559,7 +505,6 @@ Vollständiges Input-Abstraktionssystem mit Enums, State-Management und Binding-
 Device-Abstraktionsschicht implementiert, Finalisierung ausstehend.
 
 ### Hinzugefügt:
-
 + `IInputDevice` Interface: `Name`, `IsConnected`, `Initialize()`, `RegisterEvents()`, `UnregisterEvents()`, `Poll()`
 + `KeyboardDevice`: Event-basierter Silk.NET Keyboard-Wrapper (`OnKeyDown`/`OnKeyUp`)
 + `MouseDevice`: Event-basierter Silk.NET Mouse-Wrapper inkl. `SetCursorMode()` und `RawMouse` Property
@@ -568,7 +513,6 @@ Device-Abstraktionsschicht implementiert, Finalisierung ausstehend.
 + `InputAnalyzer` Placeholder-Klasse für zukünftige Pattern-Erkennung
 
 ### Verändert:
-
 ~ `InputState` Fields auf `internal` geändert für direkten Device-Zugriff
 ~ `TriggerValues` Dictionary und `SetTriggerValue()` zu `InputState` hinzugefügt
 
@@ -579,18 +523,15 @@ Device-Abstraktionsschicht implementiert, Finalisierung ausstehend.
 Input-System vollständig implementiert und validiert.
 
 ### Hinzugefügt:
-
 + `InputRegistry`: Getrennt vom `InputManager`, Engine-Defaults, `ProcessActions()`
 + `InputAnalyzer` als Query-Interface für Camera/Debug/Editor (`GetMovementVector`, `GetLookVector`, `IsDebugCombo`)
 + Vollständige Camera-Integration: `Camera.Update(deltaTime)` statt 8 `bool`-Parameter
 
 ### Verändert:
-
 ~ `InputManager` auf Device-Abstraktion refaktoriert
 ~ Zeit-Injektion: `EndFrame(deltaTime)` statt selbst zählen
 
 ### Gefixt:
-
 * `MouseDevice.OnMouseDown` rief fälschlicherweise `SetMouseButtonUp` auf
 * `MouseDevice.OnMouseUp` fehlte komplett
 * `GamepadDevice` Tippfehler in Methodennamen
@@ -603,7 +544,6 @@ Input-System vollständig implementiert und validiert.
 Kritische Rendering- und Input-Bugs behoben.
 
 ### Gefixt:
-
 * `OnRender()` übergab keine View/Projection-Matrizen an Shader → Cube war unsichtbar
 * `BeginFrame`/`EndFrame`-Reihenfolge korrigiert (vorher: `EndFrame` → Camera → `BeginFrame`, jetzt: `BeginFrame` → Camera → `EndFrame`)
 * `Camera.Update()` rief nicht-existente Methoden auf (`ApplyMovement`/`ApplyRotation` → `ProcessMovement`/`ProcessRotation`)
@@ -618,7 +558,6 @@ Kritische Rendering- und Input-Bugs behoben.
 Vollständige XML-Dokumentation für das gesamte Input-System.
 
 ### Hinzugefügt:
-
 + XML-Dokumentation für `InputManager`, `InputState`, `InputBinding`, `InputAnalyzer`, `InputRegistry`, `InputConverter` und alle Device-Klassen
 + Enum-Dokumentation für alle Werte (`KeyCode`, `MouseButton`, `GamepadButton`, etc.)
 + Inline-Comments für komplexe Logik (Action-Evaluierung, Lifecycle, Trigger-Threshold, Delta-Berechnung)
@@ -630,7 +569,6 @@ Vollständige XML-Dokumentation für das gesamte Input-System.
 Architektur-Skelett implementiert, keine Funktionalität vorhanden.
 
 ### Hinzugefügt:
-
 + `GameLoop`: 5-Phasen-Modell (`BeginFrame`, Fixed Ticks, World Scheduler, Variable Update, Late Update)
 + `TimeManager` Singleton: Fixed Delta Time (`1/60s`), Frame Delta Time, Simulation/World Time Scale, Interpolation Alpha, Spiral of Death Prevention (max 5 Ticks)
 + `ChunkCoord` Struct: 64-Bit Koordinaten (`long X`/`Y`/`Z`), `DistanceSquaredTo()`, `IEquatable`
@@ -649,7 +587,6 @@ Architektur-Skelett implementiert, keine Funktionalität vorhanden.
 Vollständiges modulares Camera-Management-System implementiert.
 
 ### Hinzugefügt:
-
 + `CameraManager`: Zentrale Verwaltung mit `Update()`, `GetVisibilityContext()`, `SetMotionMode()`, `TeleportTo()`
 + `CameraTransform`: `LocalPosition`, `Yaw`/`Pitch`/`Roll`, `Forward`/`Right`/`Up`/`ForwardFlat` Vektoren, Rodrigues' Rotation für Roll
 + `CameraProjection`: `BaseFov`, `FovModifier`, `EffectiveFov`, `NearPlane` (`0.05f`), `FarPlane` (`2000f`), Presets
@@ -660,7 +597,6 @@ Vollständiges modulares Camera-Management-System implementiert.
 + `MathHelper`: `Deg2Rad`, `Rad2Deg`, `Clamp`, `Lerp`, `ExpDecay` (`float` + `Vector3D` Overloads)
 
 ### Verändert:
-
 ~ `WorldRelevanceFilter.UpdateFromCamera()` nimmt jetzt `CameraVisibilityContext` statt separater Parameter
 ~ `GetChunkAABB()` berechnet AABB kamera-relativ für Floating Origin
 
@@ -671,7 +607,6 @@ Vollständiges modulares Camera-Management-System implementiert.
 Kritische Matrix- und Frustum-Bugs behoben.
 
 ### Gefixt:
-
 * `CameraVisibilityContext`: `ViewProjectionMatrix` Multiplikations-Reihenfolge falsch (`viewMatrix * projectionMatrix` → `projectionMatrix * viewMatrix`)
 * `ViewFrustum.ExtractFromMatrix()`: Right Plane hatte identische Formel wie Left Plane (Copy-Paste-Fehler: `+` → `-`)
 * `CameraMotionModel.ComputePositionDelta()`: `VerticalVelocity` Tippfehler (`VerticalVelocity + dt` → `VerticalVelocity * dt`)
@@ -685,13 +620,11 @@ Kritische Matrix- und Frustum-Bugs behoben.
 GameLoop-Architektur nahezu vollständig integriert (~95%).
 
 ### Hinzugefügt:
-
 + 5-Phasen Game Loop vollständig mit `CameraManager` integriert
 + Spiral of Death Prevention validiert (max 5 Fixed Ticks)
 + Interpolation Alpha für smooth Rendering zwischen Fixed Ticks
 
 ### Verändert:
-
 ~ `Camera.Update()` nimmt `dt`, `movementInput`, `lookInput`, `verticalInput`, `isSprinting`
 ~ Input-Integration: `BeginFrame`/`EndFrame` Lifecycle korrekt in `GameLoop`
 
@@ -702,14 +635,12 @@ GameLoop-Architektur nahezu vollständig integriert (~95%).
 Kritische Kamera-Rotationsfehler behoben.
 
 ### Verändert:
-
 ~ `CameraTransform`: Quaternionen entfernt, trigonometrische Berechnung (Industriestandard für FPS-Kameras) eingeführt
 ~ Forward-Vektor: `X = cos(pitch)*sin(yaw)`, `Y = sin(pitch)`, `Z = -cos(pitch)*cos(yaw)`
 ~ Right-Vektor: Hängt nur von Yaw ab (`Y` immer `0` für horizontale Bewegung)
 ~ Ausführliche Code-Kommentare zur sphärisch-kartesischen Umrechnung
 
 ### Gefixt:
-
 * Yaw war invertiert: Maus rechts → Kamera drehte nach links (`Transform.Yaw += delta.X` → `-= delta.X`)
 * Seitwärts-Rotation beim Hoch/Runter-Schauen durch Quaternion-basierte lokale Achsenkombination
 
@@ -720,7 +651,6 @@ Kritische Kamera-Rotationsfehler behoben.
 Yaw-Konventionen dokumentiert.
 
 ### Verändert:
-
 ~ `CameraTransform`: Yaw-Kommentar präzisiert (`0°` = `-Z`, `90°` = `+X`, `-90°` = `-X`)
 
 ---
@@ -730,13 +660,11 @@ Yaw-Konventionen dokumentiert.
 Dokumentationsstruktur komplett überarbeitet und neu organisiert.
 
 ### Hinzugefügt:
-
 + Neuer Ordner `Docs/Changelogs/` als zentrale Dokumentationsablage
 + `Changelogs Alpha.md`: Vollständig neu geschriebenes Changelog mit sauberer Struktur (`### Überschriften`, `---` Trennlinien, kategorisierte Einträge)
 + `Commit Template.txt`: Englischsprachige Commit-Vorlage mit standardisiertem Format (`Added`/`Changes`/`Fixed`/`Removed`)
 
 ### Verändert:
-
 ~ `docs/` Ordner reorganisiert zu `Docs/Changelogs/` (PascalCase, klarere Hierarchie)
 ~ `1 - Changelogs.md` → `Changelogs Alpha.md` (beschreibender Name, kompletter Inhalt neu verfasst)
 ~ `Commit-Vorlage.txt` → `Commit Template.txt` (deutscher → englischer Dateiname)
@@ -744,7 +672,6 @@ Dokumentationsstruktur komplett überarbeitet und neu organisiert.
 ~ Alle 30+ Changelog-Einträge für Konsistenz und Lesbarkeit neu formatiert
 
 ### Entfernt:
-
 - Alte `docs/` Ordnerstruktur (`1 - Changelogs.md`, `notes/Commit-Vorlage.txt`)
 - Altes unstrukturiertes Changelog-Format
 
@@ -753,7 +680,6 @@ Dokumentationsstruktur komplett überarbeitet und neu organisiert.
 ## 0.7.3.1 Alpha | Kamera XML-Summaries - 16.03.2026
 
 ### Hinzugefügt:
-
 + XML-Summary-Kommentare für das Kamera-System zur Verbesserung der Intellisense- und Dokumentationsqualität (z. B. `CameraManager`, `CameraTransform`, `MotionModel`, `WorldBinding`, `VisibilityContext`, `ViewFrustum`)
 
 ---
@@ -761,7 +687,6 @@ Dokumentationsstruktur komplett überarbeitet und neu organisiert.
 ## 0.7.3.2 Alpha | Input System Bugfixes - 16.03.2026
 
 ### Gefixt:
-
 * `MouseDevice.OnMouseMove` überspringte vorher gesetztes `skipNextDelta` nicht — jetzt wird bei gesetztem Flag `lastPosition` aktualisiert, `skipNextDelta` zurückgesetzt, Position gesetzt und ohne Delta zurückgegeben (`MouseDevice.cs`).
 * `InputBinding`-Unterklassen behandelten `InputActionType.DoublePress` nicht — hinzugefügt: `DoublePress`-Fall, der aktuell `false` zurückgibt und mit `// TODO: implement DoublePress timer` kommentiert ist, damit es still fehlschlägt statt durchzufallen (`InputBinding.cs`).
 * `InputState.EndFrame()` verursachte jede Frame eine LINQ-Allokation beim Entfernen freigewordener Keys — ersetzt durch wiederverwendbare Liste `_keysToRemove` zur Allocation-Reduktion (`InputState.cs`).
@@ -775,7 +700,6 @@ Dokumentationsstruktur komplett überarbeitet und neu organisiert.
 ## 0.7.3.2 Alpha | Window Manager & Window Settings Bugfixes - 17.03.2026
 
 ### Gefixt:
-
 * `GlContext?.Dispose()` in `Dispose()` ergänzt (verhindert GPU-Leak).
 * `instance = null` nach `Dispose()` im Lock gesetzt (Singleton korrekt freigegeben).
 * `ObjectDisposedException`-Guard hinzugefügt in `Run()`, `Close()` und `CenterWindow()` (schützt vor Aufrufen nach Dispose).
@@ -787,12 +711,10 @@ Dokumentationsstruktur komplett überarbeitet und neu organisiert.
 ## 0.7.3.3 Alpha | AssetLoader: Modded precedence & thread-safe cache - 17.03.2026
 
 ### Verändert:
-
 ~ Suchreihenfolge für Assets geändert: Suche zuerst in `assets/modded/{subfolder}`, danach in `assets/base/{subfolder}` — Mods überschreiben nun Basis-Assets.  
 ~ Cache-Implementierung überarbeitet: `Dictionary<string,string>` → `ConcurrentDictionary<string,string>`; notwendige `using` (`System.Collections.Concurrent`) hinzugefügt; Logging ergänzt.
 
 ### Behoben:
-
 * Prioritäts-Bug: `modded`-Assets wurden nicht vor `base` ausgewertet — korrigiert.  
 * Thread-Safety: Race-Condition / gleichzeitiger Zugriff auf `PathCache` behoben durch threadsicheren Cache.
 
@@ -801,7 +723,6 @@ Dokumentationsstruktur komplett überarbeitet und neu organisiert.
 ## 0.7.3.4 Alpha | Renderer Safety & Debug - 17.03.2026
 
 ### Verändert:
-
 ~ OpenGL: Aktivierung von Debug-Output (`gl.Enable(EnableCap.DebugOutput)` / `gl.Enable(EnableCap.DebugOutputSynchronous)`) nun nur in Debug-Builds (`#if DEBUG`).
 ~ RendererManager: `BeginFrame()` und `EndFrame()` prüfen jetzt, ob ein `RenderContext` vorhanden und initialisiert ist; andernfalls wird eine `InvalidOperationException` geworfen.
 ~ RendererManager: Sichtbarkeit von `OnWindowResize` auf `private` geändert.
@@ -812,11 +733,9 @@ Dokumentationsstruktur komplett überarbeitet und neu organisiert.
 ## 0.7.3.5 Alpha | Shader-Fehlerbehebungen - 17.03.2026
 
 ### Verändert:
-
 ~ `ShaderManager`: `shaderCache` ersetzt durch `ConcurrentDictionary<string, IShaderProgram>`; alle relevanten Verwendungen (`TryGetValue`, Indexer-Zuweisung) angepasst.
 
 ### Gefixt:
-
 * `OpenGLShaderProgram.Compile()`: Fehlermeldung bei Fragment-Shader-Kompilierung korrigiert — nun lautet die Exception-Nachricht "Fragment shader compilation failed".
 * `ShaderManager.Dispose()`: Statische `instance` nach Dispose auf `null` gesetzt, so dass eine Reinitialisierung möglich ist.
 * `ShaderManager.LoadFromFiles()`: Prüft jetzt `File.Exists()` für `vertexPath` und `fragmentPath` und wirft bei fehlender Datei eine klare `FileNotFoundException` mit der betroffenen Pfadangabe.
@@ -828,18 +747,15 @@ Dokumentationsstruktur komplett überarbeitet und neu organisiert.
 Kleinere Stabilitäts- und Korrekturarbeiten am `TextureManager` bzgl. Bind-State, Dispose-Guards und Atlas-Building.
 
 ### Hinzugefügt:
-
 + `ThrowIfDisposed()`-Hilfsmethode (verwendet `ObjectDisposedException.ThrowIf(isDisposed, this)`) und Guard-Aufrufe am Beginn aller öffentlichen Methoden
 + Ordnerprüfung in `BuildAtlasFromFolder()` (`Directory.Exists()` → wirf `DirectoryNotFoundException`) und Warnlog, wenn keine `.png` Dateien gefunden werden
 
 ### Verändert:
-
 ~ Bind-State-Felder von einfachen `string`-Flags auf `(string name, uint unit)?` umgestellt — Bindings sind jetzt einheitenbewusst  
 ~ ~~`BuildBlockAtlas()` verwendet nun `AssetLoader.GetTexturePath(...)` statt eines hartkodierten Pfads~~
 ~ `BuildAtlasFromFolder()` verwendet `Directory.GetFiles(...)` zur Anzahl-Prüfung vor dem Loop
 
 ### Behoben:
-
 * `BindTexture()` setzte fälschlich `boundAtlas` und löschte `boundTexture` — jetzt wird `boundTexture` korrekt gesetzt (inkl. Unit)  
 * Kompilationsfehler durch `.Length` auf `IEnumerable<string>` behoben (ersetzen durch `GetFiles`-Variante)
 * Atlas Row-Wrap-Bug auf `currentY *= textureSize` → `currentY += textureSize`
@@ -851,15 +767,12 @@ Kleinere Stabilitäts- und Korrekturarbeiten am `TextureManager` bzgl. Bind-Stat
 Kleine Ergänzung zur Asset-Verwaltung und Anpassung am `TextureManager`.
 
 ### Hinzugefügt:
-
 + `AssetLoader.GetTextureFolder(string relativePath)` — Helper zum Zurückgeben vorhandener Asset-Ordnerpfade (prüft `assets/modded/...` und `assets/base/...`)
 
 ### Verändert:
-
 ~ `TextureManager.BuildBlockAtlas()` verwendet jetzt `AssetLoader.GetTextureFolder("blocks")` statt eines hartkodierten Ordners oder `GetTexturePath(...)`
 
 ### Behoben:
-
 * Verhindert `DirectoryNotFoundException` durch doppelte Pfadbildung beim Ermitteln von Texture-Ordnern
 
 ---
@@ -869,18 +782,15 @@ Kleine Ergänzung zur Asset-Verwaltung und Anpassung am `TextureManager`.
 Verbesserungen und Fehlerbehebungen im Mesh-Subsystem (Vertex-Buffer, MeshManager, Primitive-Erzeugung).
 
 ### Hinzugefügt:
-
 + `MeshManager.RemoveMesh(string name)` — Methode zum sicheren Entfernen und Dispose eines Meshes aus dem Cache.
 + Privater `struct Vertex { float X, Y, Z, U, V; }` zur typsicheren Darstellung von Vertex-Daten für Quad/Cube-Erzeugung.
 
 ### Geändert:
-
 ~ `MeshManager.Dispose()` setzt nach Aufräumen nun `meshFactory = null` und `instance = null`, damit der Singleton sauber zurückgesetzt wird.
 ~ `CreateQuad()` / `CreateCube()` prüfen nach `CreateMesh()` jetzt `mesh.IsInitialized` und kehren bei bereits initialisiertem Mesh frühzeitig mit einer Warnung zurück.
 ~ `CreateQuad()` / `CreateCube()` verwenden nun das private `Vertex`-Struct statt roher `float[]` für bessere Typensicherheit.
 
 ### Behoben:
-
 * `OpenGLVertexBuffer.SetData()` leakte GPU-Speicher bei erneutem Aufruf; alte Buffer werden jetzt vor dem Erzeugen eines neuen Buffers gelöscht.
 * `OpenGLVertexBuffer.UpdateData()` stürzte ab, wenn es vor `SetData()` aufgerufen wurde; es gibt jetzt eine Guard‑Prüfung und wirft eine `InvalidOperationException` wenn der Buffer nicht initialisiert ist.
 
@@ -891,12 +801,10 @@ Verbesserungen und Fehlerbehebungen im Mesh-Subsystem (Vertex-Buffer, MeshManage
 Kurz: Verbesserte Stabilität der Game-Loop durch TimeScale-Clamping, Entfernen einer hardcodierten Grenz-Variable und Hinzufügen einer Reset-Utility.
 
 ### Hinzugefügt:
-
 + Private Klassenkonstante `MaxTicksPerFrame = 5`
 + `public void Reset()` Methode, die `FrameDeltaTime`, `UnscaledFrameDeltaTime`, `FrameCount`, `TickCount`, `simulationAccumulator`, `WorldTime`, `UnscaledTotalTime` zurücksetzt; setzt `SimulationTimeScale` und `WorldTimeScale` auf `1.0` und `IsWorldPaused` auf `false`
 
 ### Verändert:
-
 ~ `SimulationTimeScale` und `WorldTimeScale`: Auto-Properties → Properties mit privatem Backing-Field und `Math.Clamp` im Setter (`SimulationTimeScale`: 0.0–10.0, `WorldTimeScale`: 0.0–100.0)  
 ~ Ersetzte hardcodierte `5` in `ConsumeFixedTicks()` durch `MaxTicksPerFrame` Konstante
 
@@ -905,7 +813,6 @@ Kurz: Verbesserte Stabilität der Game-Loop durch TimeScale-Clamping, Entfernen 
 ## 0.7.3.10 Alpha | Engine Startup & Shader-Caching Fixes - 18.03.2026
 
 ### Hinzugefügt:
-
 + `GameLoop`: privates Feld `activeShader` vom Typ `IShaderProgram?` zur Zwischenspeicherung des geladenen Shader-Programms
 
 ### Verändert:
@@ -913,7 +820,6 @@ Kurz: Verbesserte Stabilität der Game-Loop durch TimeScale-Clamping, Entfernen 
 ~ `GameLoop`: Shader-Referenz wird nun in `activeShader` gecached statt per String-Lookup bei jedem Render; `UseProgram("basic")`-Lookup entfernt und durch direkten `activeShader.Use()` ersetzt
 
 ### Behoben:
-
 * `KingsEngine.Start()`: `windowManager.Run()` und `windowManager.Dispose()` in `try/catch/finally` gewrappt; bei Ausnahme wird `Logger.Error("[ENGINE] Fatal crash: ...")` geloggt und im `finally` `windowManager.Dispose()` + `Logger.Info("[ENGINE] Cleanup complete")` ausgeführt (stellt Dispose-Garantie sicher)
 * `GameLoop.OnRender()`: Early-Return (`if (testCube is null || activeShader is null) return;`) ergänzt, um Nullzugriffe zu verhindern
 * `GameLoop.OnLoad()`/`OnRender()`: `uTexture`-Uniform-Aufruf aus `OnLoad` entfernt und im `OnRender` zur Renderzeit gesetzt
@@ -1198,11 +1104,9 @@ korrekt auf XYZ-Koordinatensystem ausgerichtet — Texturen sind nun auf allen
 ## 0.8.8.1 Alpha | XML Summaries added - 28.03.2026
 
 ### Hinzugefügt:
-
 + XML-Summaries für Klassen in `Source/Engine/World/Block/` und für `Chunk.cs` / `GreedyChunkMeshBuilder.cs`.
 
 ### Verändert:
-
 ~ Nur Dokumentations-Änderungen (XML-Comments), keine Laufzeit-Änderungen.
 
 ---
@@ -1210,7 +1114,6 @@ korrekt auf XYZ-Koordinatensystem ausgerichtet — Texturen sind nun auf allen
 ## 0.8.8.2 Alpha | Documentation Overhaul - 29.03.2026
 
 ### Verändert:
-
 ~ Technische Dokumentation der KingsEngine vollständig überarbeitet und um `Block System` sowie `Chunk System` / `GreedyChunkMeshBuilder` erweitert.
 ~ `Pipelines.md` von 14 auf 18 Pipelines erweitert — neu: Block-System Bootstrap, Block-Lookup, Chunk-Mesh-Generierung (`GreedyChunkMeshBuilder`) und Chunk-Daten & Palette.
 ~ Manager-Initialisierungsreihenfolge in der Dokumentation aktualisiert: `BlockRegister` [09] und `BlockVisualRegister` [10] ergänzt.
@@ -1254,7 +1157,6 @@ Das Meshing-System wurde hinter ein Interface abstrahiert und der
 an Chunk-Grenzen über den neuen `ChunkNeighbourContext`.
 
 ### Hinzugefügt:
-
 + `ChunkManager` — Singleton, zentrale Verwaltung aller geladenen Chunks
 + `ChunkManager.Update()` — verarbeitet dirty Chunks und rebuildet Meshes pro Frame
 + `ChunkManager.Render()` — zeichnet alle geladenen Chunk-Meshes
@@ -1266,7 +1168,6 @@ an Chunk-Grenzen über den neuen `ChunkNeighbourContext`.
 + `Chunk.MarkNeedsToMesh()` / `Chunk.MarkMeshed()` — State-Kontrolle für Meshing-Flag
 
 ### Verändert:
-
 ~ `GreedyChunkMeshBuilder` — implementiert `IChunkMeshBuilder`, neue `Build()`-Signatur mit `ChunkNeighbourContext`
 ~ `GreedyChunkMeshBuilder` — `IsNeighbourAir()` ersetzt alten `GetBlock()`-Helper, löst korrekte Nachbar-Chunk-Grenzen auf
 ~ `GreedyChunkMeshBuilder.BuildFace()` — ungenutzter `bool _` Parameter entfernt
@@ -1276,7 +1177,6 @@ an Chunk-Grenzen über den neuen `ChunkNeighbourContext`.
 ~ `GameLoop.OnRender()` — delegiert an `ChunkManager.Render()` statt direkt über Meshes zu iterieren
 
 ### Entfernt:
-
 - `GameLoop.testChunkMesh` — lebt jetzt im `MeshManager`, verwaltet durch `ChunkManager`
 - `GameLoop.meshBuilder` — lebt jetzt im `ChunkManager`
 - `GameLoop` Dirty-Check Loop — ersetzt durch `ChunkManager.Update()`
@@ -1299,7 +1199,6 @@ eigene Model-Matrix (`uModel`) gesetzt, damit Chunks korrekt im Weltkoordinatenr
 > (Float-Präzision im World-Space), verbleibende Origin-Referenzen in auskommentiertem Code.
 
 ### Hinzugefügt:
-
 + `WorldSpace` — Singleton, autoritative Spieler-Chunk-Position (`PlayerChunk`, `NotifyPlayerMoved()`, `PlayerChunkChanged`-Event)
 + `ChunkGridSystem` — verwaltet dynamisches 3×3-Chunk-Gitter um den Spieler in reinem World-Space
 + `IChunkPopulator` — Interface für entkoppelte Terrain-Generierung (`void Populate(Chunk chunk)`)
@@ -1311,7 +1210,6 @@ eigene Model-Matrix (`uModel`) gesetzt, damit Chunks korrekt im Weltkoordinatenr
 + `ChunkCoord` — `Equals(object?)`, `operator ==` / `!=`, `ToString()` — vollständige Dictionary-sichere Gleichheit
 
 ### Verändert:
-
 ~ `IChunkMeshBuilder.Build()` — `string meshName`-Parameter entfernt, gibt `IMesh?` zurück (`null` = leerer Chunk)
 ~ `GreedyChunkMeshBuilder.Build()` — nutzt `CreateTransientMesh()`, gibt `null` zurück wenn keine Vertices generiert werden
 ~ `ChunkManager` — besitzt `Dictionary<ChunkCoord, IMesh> chunkMeshes`, disposed Meshes bei Remove/Replace
@@ -1322,13 +1220,11 @@ eigene Model-Matrix (`uModel`) gesetzt, damit Chunks korrekt im Weltkoordinatenr
 ~ `ChunkGridSystem.Update()` — Parameter in `playerWorldChunk` umbenannt (WORLD SPACE, kein Render-Space)
 
 ### Gefixt:
-
 * `ChunkManager.Update()` — `MarkNeighborUpdated()` (Reset) statt `MarkNeedsNeighborUpdated()` (Set) aufgerufen → unendliche Cascade-Schleife behoben
 * `Chunk.SetBlock()` — `MarkNeedsNeighborUpdated()` war außerhalb der Block-Change-Guard → spurious Neighbor-Updates behoben
 * `ChunkCoord` — fehlendes `Equals(object?)` verursachte Boxing-Probleme in `Dictionary<ChunkCoord, ...>`-Lookups
 
 ### Entfernt:
-
 - `CameraWorldBinding` / `WorldCameraBinding` — gesamte Origin-Shifting-Logik entfernt
 - `IChunkMeshBuilder` `string meshName`-Parameter — Mesh-Naming intern in `GreedyChunkMeshBuilder` verlagert
 - `ChunkMeshKey(string)`-Pattern in `ChunkManager` — ersetzt durch `Dictionary<ChunkCoord, IMesh>`
@@ -1343,20 +1239,16 @@ Alle 9 Chunks rendern nun an ihrer korrekten Welt-Position.
 Der `ChunkGridSystem`-Radius ist ab sofort vollständig konfigurierbar.
 
 ### Hinzugefügt:
-
 + `ChunkManager.GetRenderData()` — gibt `(IMesh Mesh, Matrix4X4<float> Model)` Tupel pro geladenem Chunk zurück; Model-Matrix via `CameraManager.Instance.WorldBinding.GetChunkLocalPosition(coord)` berechnet
 
 ### Verändert:
-
 ~ `GameLoop.OnRender()` — globales `uModel = Matrix4X4.Identity` für alle Chunks entfernt; setzt stattdessen `uModel` pro Chunk in einem `foreach` über `ChunkManager.GetRenderData()`
 
 ### Gefixt:
-
 * `GameLoop.OnRender()` — alle 9 Chunk-Meshes wurden auf Weltposition (0,0,0) gerendert, da `uModel` einmalig auf `Matrix4X4<float>.Identity` gesetzt wurde; jede Chunk bekommt nun ihre eigene Translations-Matrix aus dem `OriginShift`-System
 * `GameLoop.OnLoad()` — `ChunkGridSystem.Instance.Initialize(radius: 1, ...)` überschrieb jede Änderung am `radius`-Feld in `ChunkGridSystem.cs`; Radius ist jetzt korrekt auf `2` (5×5-Grid) gesetzt
 
 ### Entfernt:
-
 - `ChunkManager.Render()` — Render-Loop lebt ab sofort in `GameLoop.OnRender()` via `GetRenderData()`
 
 ---
@@ -1374,7 +1266,6 @@ Block-Abbauen (Links-Klick) und Hinbauen (Rechts-Klick) sind grundlegend in den 
 > (`selectedBlockId`-Mapping fehlerhaft).
 
 ### Hinzugefügt:
-
 + `IRaycaster` — Interface für hybrides Raycasting; entkoppelt Voxel- und Entity-Raycasting vollständig
 + `IWorldAccessor` — Abstraktionsschicht für Block-Lesen (`TryGetBlock`) und -Schreiben (`TrySetBlock`) im World-Space
 + `IChunkProvider` — DI-Interface für Chunk-Lookup; ermöglicht Austausch des `ChunkManager` ohne Singleton-Coupling
@@ -1386,14 +1277,12 @@ Block-Abbauen (Links-Klick) und Hinbauen (Rechts-Klick) sind grundlegend in den 
 + Block-Interaktion in `GameLoop.OnUpdate()` — Abbauen (Links-Klick) und Hinbauen (Rechts-Klick) via `IsMouseButtonPressed`
 
 ### Verändert:
-
 ~ `ChunkManager` — implementiert `IChunkProvider` (bestehende `GetChunk()`-Signatur, kein Breaking Change)
 ~ `WorldAccessor` — nutzt `IChunkProvider` statt direktem `ChunkManager.Instance`-Zugriff; Floor-Division in `TryResolve()` zentralisiert
 ~ `GameLoop` — `worldAccessor` und `selectedBlockId` als Instanz-Felder; Block-Interaktions-Phase in `OnUpdate()` ergänzt
 ~ `CameraManager.Initialize()` — Spawn-Höhe von `worldY: 0` auf `worldY: 2` angehoben (Kamera befand sich im Block-Layer)
 
 ### Gefixt:
-
 * `VoxelRaycaster` — `tMax`-Berechnung für negative Step-Richtungen fehlte Division durch `dx` / `dy` / `dz` — DDA traversierte bei schräg nach unten oder seitwärts gerichteter Kamera komplett falsche Voxel und lieferte keine Hits
 * `GameLoop` — Chunk-Koordinatenberechnung verwendete C#-Trunkierungsdivision (`/`, `%`) statt Floor-Division — `IndexOutOfRangeException` bei negativen Block-Koordinaten behoben
 
@@ -1411,7 +1300,6 @@ Block-Lookups. `FlatWorldPopulator` speichert korrekte Registry-IDs in Chunk-Dat
 > (`origin`), dessen Details noch untersucht werden. Fix gilt als vorläufig.
 
 ### Verändert:
-
 ~ `GreedyChunkMeshBuilder` — `IBlockPalette`-Abhängigkeit vollständig entfernt; Block-Lookup
   läuft nun direkt über `blockRegistry.Get(blockId)` statt über Palette → ResourceId → Registry
 ~ `GreedyChunkMeshBuilder` — Konstruktor-Signatur: `(IBlockRegistry, IBlockVisualRegistry)` — 
@@ -1422,7 +1310,6 @@ Block-Lookups. `FlatWorldPopulator` speichert korrekte Registry-IDs in Chunk-Dat
 ~ `GameLoop` — `GreedyChunkMeshBuilder`-Konstruktor ohne `blockPalette`-Argument
 
 ### Gefixt:
-
 * `GreedyChunkMeshBuilder` — Palette-ID 2 wurde als Registry-ID 2 interpretiert:
   Palette: Stone=2 → Registry.Get(2) = Stone-Definition → Stone-Textur auf Dirt-Blöcken
 * `FlatWorldPopulator` — speicherte Palette-ID 1 (Dirt) statt Registry-ID 2 (Dirt) in Chunk-Daten —
@@ -1447,13 +1334,34 @@ um exakt einen Chunk auf der X-Achse verschob.
 > `OriginChunk`, `CurrentChunk` und Float/Double-Drift notwendig geworden.
 
 ### Verändert:
-
 ~ `OriginShift.LocalToWorld()` — `(double)(OriginChunk.X * ChunkSize) + localPosition.X` — expliziter `(double)`-Cast vor der Addition verhindert implizite `long → float` Promotion durch C# Numeric Promotion Rules
 ~ `CameraManager.Initialize()` — `Transform.LocalPosition = WorldBinding.LocalOffset` statt `worldX % ChunkSize` — nutzt die bereits korrekt berechnete Floor-Modulo-Berechnung aus `WorldToChunkLocal()`
 
 ### Gefixt:
-
 * `OriginShift.LocalToWorld()` — `long + float` wurde von C# implizit als `float`-Arithmetik ausgewertet; `Vector3D<double>` enthielt float-präzise Werte — Ray-Origin war nach mehreren Origin-Shifts um bis zu einen Block verschoben → Chunk-Koordinaten-Shift (+1 auf X-Achse) an Chunk-Grenzen
 * `CameraManager.Initialize()` — C# `%`-Operator lieferte negative Werte für negative `worldX` — `Transform.LocalPosition` divergierte von `WorldBinding.LocalOffset` bei negativen Spawn-Koordinaten
 
 ---
+
+## 0.8.13.0 Alpha | 'Engine Refactor: Manuelle DI & Architektur-Neustart' - 06.04.2026
+
+Komplette Überarbeitung der Engine-Architektur mit Einführung eines manuellen Dependency-Injection-Musters.
+Die `Manager`-Klassen wurden von `private` auf `public` geändert, um die explizite Initialisierung in `GameStartup.cs` zu ermöglichen.
+Eine neue Ordnerstruktur mit eigenem `Docs`-Ordner für Header-Prompts und `OldEngine` als Backup wurde etabliert.
+
+### Hinzugefügt:
++ `GameStartup.cs` — Zentrale Initialisierung für manuelle DI-Architektur
++ `Docs/Header/Engine/Prompt Changelog&Commit.md` — Neueste Header-Prompt-Vorlage
++ `OldEngine` Ordner — Enthält Backup-Dateien der alten Engine-Struktur
+
+### Verändert:
+~ `ChunkManager` — Sichtbarkeit und Dokumentation überarbeitet
+~ `GameStartup.CreateSystems()` — Neue Implementierung zur Verwaltung von `List<IUpdateable>`
+~ Manager-Klassen (`CameraManager`, `InputManager`, etc.) — Konstrukt von `private` auf `public` geändert
+~ Projektstruktur — Neue Ordnerhierarchie für Docs und Code erstellt
+
+### Gefixt:
+* Architektur-Muster — Manuelle Abhängigkeitsinjektion ersetzt Singleton-Pattern
+
+### Entfernt:
+- `LICENSE` — Alte Lizenzdatei entfernt

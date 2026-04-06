@@ -1,4 +1,5 @@
 ﻿using Create_your_Adventure.Source.Debug;
+using Create_your_Adventure.Source.Engine.Core;
 using Create_your_Adventure.Source.Engine.Input.Devices;
 using Create_your_Adventure.Source.Engine.Window;
 using System.Numerics;
@@ -8,7 +9,7 @@ namespace Create_your_Adventure.Source.Engine.Input
     /// <summary>
     /// 
     /// </summary>
-    public sealed class InputManager : IDisposable
+    public sealed class InputManager : IDisposable, IUpdateable
     {
         // ═══ Singleton instance of the InputManager
         private static InputManager? instance;
@@ -100,7 +101,7 @@ namespace Create_your_Adventure.Source.Engine.Input
         /// <summary>
         /// Private constructor to enforce singleton pattern.
         /// </summary>
-        private InputManager()
+        public InputManager()
         {
 
         }
@@ -288,6 +289,16 @@ namespace Create_your_Adventure.Source.Engine.Input
             if (!isInitialized)
                 throw new InvalidOperationException("[INPUT] InputManager not initialized.");
         }
+
+        // ══════════════════════════════════════════════════
+        // TICK
+        // ══════════════════════════════════════════════════
+        public void Tick(double dt) {}
+        
+        // ══════════════════════════════════════════════════
+        // RENDER
+        // ══════════════════════════════════════════════════
+        public void Render() {}
 
         // ══════════════════════════════════════════════════
         // DISPOSE

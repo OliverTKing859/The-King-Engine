@@ -1,4 +1,5 @@
 ﻿using Create_your_Adventure.Source.Debug;
+using Create_your_Adventure.Source.Engine.Core;
 using Create_your_Adventure.Source.Engine.Window;
 using Create_your_Adventure.Source.Rendering.Renderer.OpenGL;
 using Silk.NET.Maths;
@@ -9,7 +10,7 @@ namespace Create_your_Adventure.Source.Engine.Render
     /// Manages the rendering system and provides a singleton interface to the render context.
     /// Handles initialization, frame lifecycle, and viewport management.
     /// </summary>
-    public sealed class RendererManager : IDisposable
+    public sealed class RendererManager : IDisposable, IUpdateable
     {
         // ═══ Singleton instance of the RendererManager ═══
         private static RendererManager? instance;
@@ -61,7 +62,7 @@ namespace Create_your_Adventure.Source.Engine.Render
         /// <summary>
         /// Private constructor to enforce singleton pattern.
         /// </summary>
-        private RendererManager()
+        public RendererManager()
         {
             // ═══ Intentionally empty - initialization happens in Initialize()
         }
@@ -140,6 +141,16 @@ namespace Create_your_Adventure.Source.Engine.Render
             renderContext?.SetViewport(0, 0, size.X, size.Y);
             Logger.Info($"[RENDER] Viewport resized to {size.X}x{size.Y}");
         }
+
+        // ══════════════════════════════════════════════════
+        // TICK
+        // ══════════════════════════════════════════════════
+        public void Tick(double dt) {}
+        
+        // ══════════════════════════════════════════════════
+        // RENDER
+        // ══════════════════════════════════════════════════
+        public void Render() {}
 
         // ══════════════════════════════════════════════════
         // DISPOSE

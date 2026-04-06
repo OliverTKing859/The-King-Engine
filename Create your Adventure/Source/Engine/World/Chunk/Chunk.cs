@@ -27,6 +27,7 @@
         // STATE FLAGS
         // ══════════════════════════════════════════════════
         public bool IsDirty { get; private set; } = true;
+
         public bool NeedsToMesh { get; private set; } = true;
 
         public bool NeedsNeighborUpdate { get; private set; } = false;
@@ -40,6 +41,7 @@
         /// </summary>
         public void MarkDirty() => IsDirty = true;
         public void MarkClean() => IsDirty = false;
+
         public void MarkNeedsToMesh() => NeedsToMesh = true;
         public void MarkMeshed() => NeedsToMesh = false;
 

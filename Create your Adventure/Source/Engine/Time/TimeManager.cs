@@ -1,4 +1,6 @@
-﻿namespace Create_your_Adventure.Source.Engine.Time
+﻿using Create_your_Adventure.Source.Engine.Core;
+
+namespace Create_your_Adventure.Source.Engine.Time
 {
     /// <summary>
     /// Central time management system for the game engine.
@@ -6,7 +8,7 @@
     /// and world time (day/night cycles, weather). Supports time scaling and pausing for each timeline.
     /// Uses fixed timestep accumulator pattern for deterministic physics simulation.
     /// </summary>
-    public sealed class TimeManager
+    public sealed class TimeManager : IUpdateable
     {
         // ══════════════════════════════════════════════════
         // SINGLETON
@@ -145,7 +147,7 @@
         /// Private constructor to enforce singleton pattern.
         /// Use TimeManager.Instance to access the time manager.
         /// </summary>
-        private TimeManager()
+        public TimeManager()
         {
 
         }
@@ -241,5 +243,20 @@
         /// <returns>Interpolation alpha between 0.0 (current tick) and 1.0 (next tick).</returns>
         public double GetInterpolationAlpha()
             => simulationAccumulator / FixedDeltaTime;
+            
+        // ══════════════════════════════════════════════════
+        // TICK
+        // ══════════════════════════════════════════════════
+        public void Tick(double dt) {}
+        
+        // ══════════════════════════════════════════════════
+        // RENDER
+        // ══════════════════════════════════════════════════
+        public void Render() {}
+
+        // ══════════════════════════════════════════════════
+        // DISPOSE
+        // ══════════════════════════════════════════════════
+        public void Dispose() {}
     }
 }

@@ -43,6 +43,7 @@
     <Folder Include="assets\base\audio\sounds\" />
     <Folder Include="assets\base\shaders\vulkan\" />
     <Folder Include="assets\modded\" />
+    <Folder Include="Docs\Header\Changelog\Commit\" />
     <Folder Include="Source\Rendering\Mesh\Vulkan\" />
     <Folder Include="Source\Rendering\Mesh\Vulkan\" />
     <Folder Include="Source\Rendering\Renderer\Vulkan\" />

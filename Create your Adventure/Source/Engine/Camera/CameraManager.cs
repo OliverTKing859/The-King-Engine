@@ -1,4 +1,5 @@
 ﻿using Create_your_Adventure.Source.Debug;
+using Create_your_Adventure.Source.Engine.Core;
 using Create_your_Adventure.Source.Engine.Input;
 using Create_your_Adventure.Source.Engine.World.Chunk;
 using Silk.NET.Maths;
@@ -12,7 +13,7 @@ namespace Create_your_Adventure.Source.Engine.Camera
     /// Uses caching to avoid redundant matrix calculations and supports multiple motion modes.
     /// Solves the "Far Lands" problem through proper floating-point origin shifting.
     /// </summary>
-    public class CameraManager
+    public class CameraManager : IUpdateable
     {
         // ══════════════════════════════════════════════════
         // SINGLETON
@@ -41,6 +42,7 @@ namespace Create_your_Adventure.Source.Engine.Camera
                 return instance;
             }
         }
+        
         // ══════════════════════════════════════════════════
         // SUBSYSTEMS
         // ══════════════════════════════════════════════════
@@ -505,7 +507,15 @@ namespace Create_your_Adventure.Source.Engine.Camera
             Projection.FovModifier = modifier;
             InvalidateCache();
         }
+
+        // ══════════════════════════════════════════════════
+        // Updateable interface implementation
+        // ══════════════════════════════════════════════════
+        public void Tick(double dt) {}
+        public void Render() {}
+        public void Dispose() {}
     }
+    
 
     /// <summary>
     /// Defines different camera motion modes with distinct control characteristics.

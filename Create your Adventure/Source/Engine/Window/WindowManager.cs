@@ -1,4 +1,5 @@
 ﻿using Create_your_Adventure.Source.Debug;
+using Create_your_Adventure.Source.Engine.Core;
 using Silk.NET.Input;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
@@ -10,7 +11,7 @@ namespace Create_your_Adventure.Source.Engine.Window
     /// Manages the application window and provides a singleton interface to window operations.
     /// Handles window creation, OpenGL context initialization, input setup, and lifecycle events.
     /// </summary>
-    public sealed class WindowManager : IDisposable
+    public sealed class WindowManager : IDisposable, IUpdateable
     {
         // ═══ Singleton instance of the WindowManager
         private static WindowManager? instance;
@@ -106,7 +107,7 @@ namespace Create_your_Adventure.Source.Engine.Window
         /// <summary>
         /// Private constructor to enforce singleton pattern.
         /// </summary>
-        private WindowManager()
+        public WindowManager()
         {
             // ═══ Intentionally empty - initialization happens in Initialize()
         }
@@ -264,6 +265,16 @@ namespace Create_your_Adventure.Source.Engine.Window
             Logger.Info("[WINDOW] Window closing...");
             OnClose?.Invoke();
         }
+
+        // ══════════════════════════════════════════════════
+        // TICK
+        // ══════════════════════════════════════════════════
+        public void Tick(double dt) {}
+        
+        // ══════════════════════════════════════════════════
+        // RENDER
+        // ══════════════════════════════════════════════════
+        public void Render() {}
 
         // ══════════════════════════════════════════════════
         // DISPOSE

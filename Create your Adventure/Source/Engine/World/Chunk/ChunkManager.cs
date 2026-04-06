@@ -1,5 +1,6 @@
 ﻿using Create_your_Adventure.Source.Debug;
 using Create_your_Adventure.Source.Engine.Camera;
+using Create_your_Adventure.Source.Engine.Core;
 using Create_your_Adventure.Source.Engine.Mesh;
 using Silk.NET.Maths;
 
@@ -11,7 +12,7 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
     /// Does NOT generate, mesh, or tick chunks — that is handled by dedicated systems.
     /// Single source of truth for chunk access.
     /// </summary>
-    public sealed class ChunkManager : IChunkProvider
+    public sealed class ChunkManager : IChunkProvider, IUpdateable
     {
         // ══════════════════════════════════════════════════
         // DEPENDENCIES
@@ -35,7 +36,7 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
         // ══════════════════════════════════════════════════
         // CONSTRUCTOR
         // ══════════════════════════════════════════════════
-        private ChunkManager()
+        public ChunkManager()
         {
 
         }
@@ -63,12 +64,12 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
 
                 // ═══ Cascade: mark all 6 direct neighbors as dirty + needs mesh
                 // ═══ Neighbors do NOT receive NeedsNeighborUpdate → no recursive cascade
-                MarkNeightborDirty(new ChunkCoord(coord.X + 1, coord.Y, coord.Z));
-                MarkNeightborDirty(new ChunkCoord(coord.X - 1, coord.Y, coord.Z));
-                MarkNeightborDirty(new ChunkCoord(coord.X, coord.Y + 1, coord.Z));
-                MarkNeightborDirty(new ChunkCoord(coord.X, coord.Y - 1, coord.Z));
-                MarkNeightborDirty(new ChunkCoord(coord.X, coord.Y, coord.Z + 1));
-                MarkNeightborDirty(new ChunkCoord(coord.X, coord.Y, coord.Z - 1));
+                MarkNeighborDirty(new ChunkCoord(coord.X + 1, coord.Y, coord.Z));
+                MarkNeighborDirty(new ChunkCoord(coord.X - 1, coord.Y, coord.Z));
+                MarkNeighborDirty(new ChunkCoord(coord.X, coord.Y + 1, coord.Z));
+                MarkNeighborDirty(new ChunkCoord(coord.X, coord.Y - 1, coord.Z));
+                MarkNeighborDirty(new ChunkCoord(coord.X, coord.Y, coord.Z + 1));
+                MarkNeighborDirty(new ChunkCoord(coord.X, coord.Y, coord.Z - 1));
 
                 // ═══ CRITICAL: reset flag → prevents re-cascade on next frame
                 chunk.MarkNeighborUpdated();
@@ -83,12 +84,12 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
                 if (!chunk.NeedsToMesh) continue;
 
                 var meshKey = ChunkMeshKey(coord);
-                var neightbors = GetNeighborContext(coord);
+                var neighbors = GetNeighborContext(coord);
 
                 if (MeshManager.Instance.HasMesh(meshKey))
                     MeshManager.Instance.RemoveMesh(meshKey);
 
-                meshBuilder.Build(chunk, neightbors, meshKey);
+                meshBuilder.Build(chunk, neighbors, meshKey);
 
                 chunk.MarkClean();
                 chunk.MarkMeshed();
@@ -212,7 +213,7 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
         private static string ChunkMeshKey(ChunkCoord coord) =>
             $"chunk_{coord.X}_{coord.Y}_{coord.Z}";
 
-        private void MarkNeightborDirty(ChunkCoord coord)
+        private void MarkNeighborDirty(ChunkCoord coord)
         {
             if (chunks.TryGetValue(coord, out var neighbor))
             {
@@ -220,6 +221,16 @@ namespace Create_your_Adventure.Source.Engine.World.Chunk
                 neighbor.MarkNeedsToMesh();
             }
         }
+
+        // ══════════════════════════════════════════════════
+        // TICK
+        // ══════════════════════════════════════════════════
+        public void Tick(double dt) {}
+        
+        // ══════════════════════════════════════════════════
+        // RENDER
+        // ══════════════════════════════════════════════════
+        public void Render() {}
 
         // ══════════════════════════════════════════════════
         // DISPOSE

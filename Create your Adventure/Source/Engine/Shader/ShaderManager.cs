@@ -1,4 +1,5 @@
 ﻿using Create_your_Adventure.Source.Debug;
+using Create_your_Adventure.Source.Engine.Core;
 using Create_your_Adventure.Source.Engine.Window;
 using Create_your_Adventure.Source.Rendering.Shader.OpenGL;
 using System.Collections.Concurrent;
@@ -10,7 +11,7 @@ namespace Create_your_Adventure.Source.Engine.Shader
     /// Provides a singleton interface for loading, compiling, and accessing shader programs.
     /// Supports multiple graphics API backends through factory pattern.
     /// </summary>
-    public sealed class ShaderManager : IDisposable
+    public sealed class ShaderManager : IDisposable, IUpdateable
     {
         // ═══ Singleton instance of the ShaderManager
         private static ShaderManager? instance;
@@ -59,7 +60,7 @@ namespace Create_your_Adventure.Source.Engine.Shader
         /// <summary>
         /// Private constructor to enforce singleton pattern.
         /// </summary>
-        private ShaderManager()
+        public ShaderManager()
         {
             // ═══ Intentionally empty - initialization happens in Initialize()
         }
@@ -224,6 +225,16 @@ namespace Create_your_Adventure.Source.Engine.Shader
                 throw new InvalidOperationException("ShaderManager must be initialized first");
             }
         }
+
+        // ══════════════════════════════════════════════════
+        // TICK
+        // ══════════════════════════════════════════════════
+        public void Tick(double dt) {}
+        
+        // ══════════════════════════════════════════════════
+        // RENDER
+        // ══════════════════════════════════════════════════
+        public void Render() {}
 
         // ══════════════════════════════════════════════════
         // DISPOSE

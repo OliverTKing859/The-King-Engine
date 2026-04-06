@@ -1,5 +1,6 @@
 ﻿using Create_your_Adventure.Source.Debug;
 using Create_your_Adventure.Source.Engine.Assets;
+using Create_your_Adventure.Source.Engine.Core;
 using Create_your_Adventure.Source.Engine.Texture.Atlase;
 using Create_your_Adventure.Source.Engine.Window;
 using Create_your_Adventure.Source.Rendering.Texture.OpenGL;
@@ -11,7 +12,7 @@ namespace Create_your_Adventure.Source.Engine.Texture
     /// Provides a singleton interface for loading, building, and binding textures.
     /// Supports multiple graphics API backends through factory pattern.
     /// </summary>
-    public sealed class TextureManager : IDisposable
+    public sealed class TextureManager : IDisposable, IUpdateable
     {
         // ═══ Singleton instance of the TextureManager
         private static TextureManager? instance;
@@ -101,7 +102,7 @@ namespace Create_your_Adventure.Source.Engine.Texture
         /// <summary>
         /// Private constructor to enforce singleton pattern.
         /// </summary>
-        private TextureManager()
+        public TextureManager()
         {
             // ═══ Intentionally empty - initialization happens in Initialize()
         }
@@ -385,6 +386,16 @@ namespace Create_your_Adventure.Source.Engine.Texture
             if (!IsInitialized)
                 throw new InvalidOperationException("TextureManager must be initialized first");
         }
+
+        // ══════════════════════════════════════════════════
+        // TICK
+        // ══════════════════════════════════════════════════
+        public void Tick(double dt) {}
+        
+        // ══════════════════════════════════════════════════
+        // RENDER
+        // ══════════════════════════════════════════════════
+        public void Render() {}
 
         // ══════════════════════════════════════════════════
         // DISPOSE

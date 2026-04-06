@@ -1,4 +1,5 @@
 ﻿using Create_your_Adventure.Source.Debug;
+using Create_your_Adventure.Source.Engine.Core;
 using Create_your_Adventure.Source.Engine.Texture.Atlase;
 using Create_your_Adventure.Source.Engine.Window;
 using Create_your_Adventure.Source.Rendering.Mesh.OpenGL;
@@ -10,7 +11,7 @@ namespace Create_your_Adventure.Source.Engine.Mesh
     /// Supports initialization with a graphics backend and provides convenience methods
     /// for creating common primitives like quads and cubes.
     /// </summary>
-    public sealed class MeshManager : IDisposable
+    public sealed class MeshManager : IDisposable, IUpdateable
     {
         // ═══ Singleton instance
         private static MeshManager? instance;
@@ -69,7 +70,7 @@ namespace Create_your_Adventure.Source.Engine.Mesh
         /// <summary>
         /// Private constructor to enforce singleton pattern.
         /// </summary>
-        private MeshManager()
+        public MeshManager()
         {
 
         }
@@ -283,6 +284,16 @@ namespace Create_your_Adventure.Source.Engine.Mesh
             if (!IsInitialized)
                 throw new InvalidOperationException("MeshManager must be initialized first");
         }
+
+        // ══════════════════════════════════════════════════
+        // TICK
+        // ══════════════════════════════════════════════════
+        public void Tick(double dt) {}
+        
+        // ══════════════════════════════════════════════════
+        // RENDER
+        // ══════════════════════════════════════════════════
+        public void Render() {}
 
         // ══════════════════════════════════════════════════
         // DISPOSE

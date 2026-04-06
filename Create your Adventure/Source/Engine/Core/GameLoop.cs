@@ -19,6 +19,17 @@ namespace Create_your_Adventure.Source.Engine.Core
 {
     public sealed class GameLoop
     {
+        /*
+        // ══════════════════════════════════════════════════
+        // FIELDS NEW
+        // ══════════════════════════════════════════════════
+        private readonly List<IUpdateable> systems;
+
+        public GameLoop(WindowManager windowManager, List<IUpdateable> systems)
+        {
+            this.systems = systems;
+        }*/
+
         // ══════════════════════════════════════════════════
         // FIELDS
         // ══════════════════════════════════════════════════
