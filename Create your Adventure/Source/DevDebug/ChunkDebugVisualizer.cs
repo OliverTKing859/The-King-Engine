@@ -1,6 +1,5 @@
-﻿using Create_your_Adventure.Source.Debug;
-using Create_your_Adventure.Source.Engine.Input;
-using Create_your_Adventure.Source.Engine.Shader;
+﻿using Create_your_Adventure.Source.KingsEngine.Input;
+using Create_your_Adventure.Source.KingsEngine.Shader;
 using Silk.NET.OpenGL;
 
 namespace Create_your_Adventure.Source.DevDebug
@@ -12,13 +11,15 @@ namespace Create_your_Adventure.Source.DevDebug
         public bool TriColorEnabled { get; private set; } = false;
 
         private readonly GL gl;
+        private readonly InputManager inputManager;
 
         // ══════════════════════════════════════════════════
         // CONSTRUCTOR
         // ══════════════════════════════════════════════════
-        public ChunkDebugVisualizer(GL gl)
+        public ChunkDebugVisualizer(GL gl, InputManager inputManager)
         {
             this.gl = gl;
+            this.inputManager = inputManager;
         }
 
         // ══════════════════════════════════════════════════
@@ -44,7 +45,7 @@ namespace Create_your_Adventure.Source.DevDebug
         // ══════════════════════════════════════════════════
         public void Update()
         {
-            var input = InputManager.Instance;
+            var input = inputManager;
 
             if (input.IsActionTriggered("Debug_Wireframe"))
             {
@@ -94,6 +95,5 @@ namespace Create_your_Adventure.Source.DevDebug
             gl.PolygonMode(TriangleFace.FrontAndBack, PolygonMode.Fill);
             gl.PointSize(1.0f);
         }
-
     }
 }

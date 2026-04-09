@@ -7,7 +7,7 @@ Sofort — try/finally für Dispose-Garantie:
 csharp
 
 windowManager.Initialize(...);
-var gameLoop = new GameLoop(windowManager);
+var gameLoop = new GameLoop(windowManager, systems);
 
 try
 {

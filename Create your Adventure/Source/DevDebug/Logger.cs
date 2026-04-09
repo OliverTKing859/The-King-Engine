@@ -1,4 +1,4 @@
-﻿namespace Create_your_Adventure.Source.Debug
+﻿namespace Create_your_Adventure.Source.DevDebug
 {
     /// <summary>
     /// Provides logging functionality with color-coded console output for different log levels.

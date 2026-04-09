@@ -1,4 +1,5 @@
-﻿using Create_your_Adventure.Source.Engine.Core;
+﻿using Create_your_Adventure.Source.CyA;
+using Create_your_Adventure.Source.KingsEngine.Core;
 
 namespace Create_your_Adventure
 {
@@ -6,7 +7,7 @@ namespace Create_your_Adventure
     {
         static void Main()
         {
-            KingsEngine.Start();
+            KingsEngine.Start(new CyAGame());
         }
     }
 }

@@ -1,7 +1,7 @@
 ﻿using ImGuiNET;
 using System.Numerics;
 
-namespace Create_your_Adventure.Source.Debug
+namespace Create_your_Adventure.Source.DevDebug
 {
     public class DebugDisplay
     {

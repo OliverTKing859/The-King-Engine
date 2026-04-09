@@ -1365,3 +1365,79 @@ Eine neue Ordnerstruktur mit eigenem `Docs`-Ordner für Header-Prompts und `OldE
 
 ### Entfernt:
 - `LICENSE` — Alte Lizenzdatei entfernt
+
+---
+
+## 0.9.0.0 Alpha | 'KingsEngine Independence: Full Architecture Overhaul' - 09.04.2026
+
+Vollständige 6-Phasen-Architekturüberarbeitung der KingsEngine.
+Die Engine ist ab dieser Version ein **eigenständiges, spielunabhängiges Framework** —
+kein einziges `CyA`-Import existiert mehr im Engine-Code. CyA ist nun ein vollwertiges
+Spiel (`CyAGame`), das über das `IGame`-Interface an die Engine andockt.
+Kommunikation zwischen Systemen läuft ausschließlich über den `EventBus`.
+Alle Manager werden per **manueller Konstruktor-DI** über den `Bootstrapper` verdrahtet —
+keine Singletons, kein globaler State, keine `.Instance`-Zugriffe.
+Die Architektur folgt dem gleichen Prinzip wie professionelle Game Engines:
+**Engine Core → Service Interfaces → Game Layer**.
+
+### Hinzugefügt:
+
+**Phase 1 — Granulare Lifecycle-Interfaces & Pipeline:**
++ `IInitializable` — Interface für einmalige Initialisierung (`Initialize()`)
++ `ITickable` — Interface für Frame-Updates (`Tick(double deltaTime)`)
++ `IRenderable` — Interface für Render-Aufrufe (`Render(double deltaTime)`)
++ `EngineLifecycle` — Pipeline-System mit 4 Stages: `PreUpdate`, `Update`, `PostUpdate`, `Render` — LIFO-Dispose-Garantie für alle registrierten Systeme
+
+**Phase 2 — Event-System:**
++ `IEventBus` — Interface für typisierte Publish/Subscribe-Kommunikation (`Subscribe<T>`, `Publish<T>`)
++ `EventBus` — Implementierung mit `Dictionary<Type, List<Delegate>>` — kein Allokations-Overhead bei Publish
++ `MoveInputEvent` — Struct-Event: `Vector3D<float> Direction`, `bool IsSprinting`
++ `LookInputEvent` — Struct-Event: `Vector2D<float> Delta`
++ `WindowResizeEvent` — Struct-Event: `int Width`, `int Height`
+
+**Phase 3 — PlayerController & Camera-Entkopplung:**
++ `PlayerController` — liest Input-Actions, publiziert `MoveInputEvent`/`LookInputEvent` über den EventBus
++ `CameraManager` — subscribed auf `MoveInputEvent`/`LookInputEvent` statt direkt auf `InputManager` zuzugreifen
+
+**Phase 4 — Engine/Game-Trennung:**
++ `EngineContext` — Engine-only System-Container (`Window`, `Time`, `Renderer`, `Shader`, `Texture`, `Mesh`, `Input`, `Camera`, `Player`, `Lifecycle`, `Events`, `Initializables`)
++ `IGame` — Interface-Vertrag zwischen Engine und Game: `OnLoad(EngineContext)`, `OnUpdate(EngineContext, double)`, `OnRender(EngineContext, double)`, `OnClose()`
++ `EngineLoop` — Engine-interner Main-Loop; delegiert Game-Logik an `IGame`-Implementierung; übernimmt `BeginFrame`/`EndFrame`, Lifecycle-Ticks und Renderer-Calls
++ `CyAGame` — implementiert `IGame`; besitzt alle Spiel-Systeme (`OriginShift`, `ChunkManager`, `ChunkGridSystem`, `RaycastManager`, `BlockRegistry`, `BlockVisualRegistry`, `BlockPalette`, `WorldAccessor`)
++ `Program.cs` — `KingsEngine.Start(new CyAGame())` — eine Zeile, Game als Parameter
+
+**Phase 5 — Service-Interface-Abstraktion:**
++ `IMeshService` — Interface: `CreateMesh`, `GetMesh`, `HasMesh`, `RemoveMesh`
++ `ITextureService` — Interface: `GetBlockUV(string textureName) → AtlasRegion`
++ `IOriginProvider` — Interface: `GetLocalPosition(long, long, long) → Vector3D<float>`
+
+**Phase 6 — Action-basiertes Input-System:**
++ `PlayerController.Tick()` — nutzt `IsActionTriggered("MoveForward"/"MoveBack"/"MoveLeft"/"MoveRight"/"MoveUp"/"MoveDown"/"Sprint")` statt hardcodierter `GetMovementVector()`/`GetVerticalMovement()`-Queries
+
+### Verändert:
+
+**Engine-Kern:**
+~ `KingsEngine.Start()` → `KingsEngine.Start(IGame game)` — Engine akzeptiert Spiel als Parameter
+~ `Bootstrapper` — gibt `EngineContext` zurück statt `SystemContext`; erstellt ausschließlich Engine-Systeme (kein `ChunkManager`, kein `ChunkGridSystem`)
+~ `CameraManager` — komplett von Chunk/World-Logik befreit: kein `WorldBinding`, kein `OriginShift`, kein `ChunkCoord`, kein `IsChunkVisible`, kein `RenderDistanceChunks`; `Initialize(float, float, float)` und `TeleportTo(float, float, float)` als reine Float-API
+~ `CameraVisibilityContext` — `ChunkCoord` und `RenderDistanceChunks` entfernt; nutzt `Vector3D<float> CameraPosition`
+~ `MeshManager` — implementiert `IMeshService`
+~ `TextureManager` — implementiert `ITextureService`
+
+**Game-Layer:**
+~ `OriginShift` — von `KingsEngine/Camera/` nach `CyA/GameLogic/World/Camera/` verschoben; implementiert `IOriginProvider`
+~ `ChunkManager` — Abhängigkeit von `MeshManager` → `IMeshService`, von `CameraManager` → `OriginShift`
+~ `GreedyChunkMeshBuilder` — Abhängigkeit von `MeshManager`/`TextureManager` → `IMeshService`/`ITextureService`
+
+### Gefixt:
+* `CameraManager.Initialize()` — rekursiver Aufruf durch Selbstreferenz behoben
+* `GameLoop` — doppeltes `Camera.UpdateFromInput()` pro Frame entfernt
+* Alle Singleton-`.Instance`-Zugriffe zwischen Systemen eliminiert — Kommunikation nur noch über DI und EventBus
+
+### Entfernt:
+- `GameLoop.cs` — ersetzt durch `EngineLoop`
+- `SystemContext` — ersetzt durch `EngineContext`
+- `IUpdateable` — ersetzt durch `IInitializable`, `ITickable`, `IRenderable`
+- `CameraWorldBinding` / `WorldCameraBinding` — OriginShift lebt im Game-Layer
+- Alle `using Create_your_Adventure.Source.CyA.*` Imports aus der Engine (verifiziert: 0 Treffer)
+- Direkte `InputManager`-Abhängigkeit in `CameraManager` — ersetzt durch EventBus-Subscriptions
