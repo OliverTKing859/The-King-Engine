@@ -29,11 +29,11 @@
 
 	<ItemGroup>
 	  <Compile Remove="Source\GameLogic\**" />
-	  <Compile Remove="Source\KingsEngine\GraphicsContext\RendererPipeline\**" />
+	  <Compile Remove="Source\TKingEngine\GraphicsContext\RendererPipeline\**" />
 	  <EmbeddedResource Remove="Source\GameLogic\**" />
-	  <EmbeddedResource Remove="Source\KingsEngine\GraphicsContext\RendererPipeline\**" />
+	  <EmbeddedResource Remove="Source\TKingEngine\GraphicsContext\RendererPipeline\**" />
 	  <None Remove="Source\GameLogic\**" />
-	  <None Remove="Source\KingsEngine\GraphicsContext\RendererPipeline\**" />
+	  <None Remove="Source\TKingEngine\GraphicsContext\RendererPipeline\**" />
 	</ItemGroup>
 
   <ItemGroup>
@@ -44,10 +44,10 @@
     <Folder Include="assets\base\shaders\vulkan\" />
     <Folder Include="assets\modded\" />
     <Folder Include="Docs\Header\Changelog\Commit\" />
-    <Folder Include="Source\KingsEngine\GraphicsContext\Mesh\Vulkan\" />
-    <Folder Include="Source\KingsEngine\GraphicsContext\Renderer\Vulkan\" />
-    <Folder Include="Source\KingsEngine\GraphicsContext\Shader\Vulkan\" />
-    <Folder Include="Source\KingsEngine\GraphicsContext\Texture\Vulkan\" />
+    <Folder Include="Source\TKingEngine\GraphicsContext\Mesh\Vulkan\" />
+    <Folder Include="Source\TKingEngine\GraphicsContext\Renderer\Vulkan\" />
+    <Folder Include="Source\TKingEngine\GraphicsContext\Shader\Vulkan\" />
+    <Folder Include="Source\TKingEngine\GraphicsContext\Texture\Vulkan\" />
   </ItemGroup>
 
 </Project>
