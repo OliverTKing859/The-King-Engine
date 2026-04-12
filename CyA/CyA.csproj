@@ -7,4 +7,36 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Folder Include="assets\base\audio\musics\" />
+    <Folder Include="assets\base\audio\sounds\" />
+    <Folder Include="assets\base\models\" />
+    <Folder Include="assets\base\shaders\vulkan\" />
+    <Folder Include="assets\modded\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="assets\base\shaders\opengl\basic.frag">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="assets\base\shaders\opengl\basic.vert">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="assets\base\textures\blocks\debug_block.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="assets\base\textures\blocks\dirt.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="assets\base\textures\blocks\stone.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="assets\base\textures\blocks\unused\debug.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="assets\base\textures\blocks\unused\stone1.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>
