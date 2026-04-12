@@ -1,8 +1,8 @@
-﻿using Create_your_Adventure.Source.CyA.GameLogic.World.Chunk;
+﻿using Create_your_Adventure.Source.CyA.Gameplay.World.Chunk;
 using Create_your_Adventure.Source.KingsEngine.Core;
 using Silk.NET.Maths;
 
-namespace Create_your_Adventure.Source.CyA.GameLogic.World.Camera
+namespace Create_your_Adventure.Source.CyA.Gameplay.World.Camera
 {
     /// <summary>
     /// Manages camera position in a chunked infinite world using floating-point origin shifting.

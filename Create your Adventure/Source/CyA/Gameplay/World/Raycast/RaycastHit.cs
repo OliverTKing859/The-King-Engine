@@ -1,7 +1,7 @@
-﻿using Create_your_Adventure.Source.CyA.GameLogic.World.Block;
+﻿using Create_your_Adventure.Source.CyA.Gameplay.World.Block;
 using Silk.NET.Maths;
 
-namespace Create_your_Adventure.Source.CyA.GameLogic.World.Raycast
+namespace Create_your_Adventure.Source.CyA.Gameplay.World.Raycast
 {
     /// <summary>
     /// Immutable result of a single raycast operation.
@@ -71,16 +71,16 @@ namespace Create_your_Adventure.Source.CyA.GameLogic.World.Raycast
             IBlockDefinition? blockDefinition
             )
         {
-            Hit             = true;
-            HitPoint        = hitPoint;
-            BlockX          = blockX;
-            BlockY          = blockY;
-            BlockZ          = blockZ;
-            NormalX         = normalX;
-            NormalY         = normalY;
-            NormalZ         = normalZ;
-            Distance        = distance;
-            BlockId         = blockId;
+            Hit = true;
+            HitPoint = hitPoint;
+            BlockX = blockX;
+            BlockY = blockY;
+            BlockZ = blockZ;
+            NormalX = normalX;
+            NormalY = normalY;
+            NormalZ = normalZ;
+            Distance = distance;
+            BlockId = blockId;
             BlockDefinition = blockDefinition;
         }
 

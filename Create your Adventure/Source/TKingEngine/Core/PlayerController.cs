@@ -1,5 +1,4 @@
 using Create_your_Adventure.Source.DevDebug;
-using Create_your_Adventure.Source.KingsEngine.Core;
 using Create_your_Adventure.Source.KingsEngine.Core.Events;
 using Create_your_Adventure.Source.KingsEngine.Input;
 using Silk.NET.Maths;
@@ -39,12 +38,12 @@ namespace Create_your_Adventure.Source.KingsEngine.Core
             // ═══ Build movement vector from registered actions (not hardcoded keys)
             float moveX = 0f, moveY = 0f, moveZ = 0f;
 
-            if (inputManager.IsActionTriggered("MoveForward"))  moveZ += 1f;
+            if (inputManager.IsActionTriggered("MoveForward")) moveZ += 1f;
             if (inputManager.IsActionTriggered("MoveBackward")) moveZ -= 1f;
-            if (inputManager.IsActionTriggered("MoveLeft"))     moveX -= 1f;
-            if (inputManager.IsActionTriggered("MoveRight"))    moveX += 1f;
-            if (inputManager.IsActionTriggered("MoveUp"))       moveY += 1f;
-            if (inputManager.IsActionTriggered("MoveDown"))     moveY -= 1f;
+            if (inputManager.IsActionTriggered("MoveLeft")) moveX -= 1f;
+            if (inputManager.IsActionTriggered("MoveRight")) moveX += 1f;
+            if (inputManager.IsActionTriggered("MoveUp")) moveY += 1f;
+            if (inputManager.IsActionTriggered("MoveDown")) moveY -= 1f;
 
             bool sprint = inputManager.IsActionTriggered("Sprint");
 

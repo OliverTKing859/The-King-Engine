@@ -462,7 +462,7 @@ namespace Create_your_Adventure.Source.KingsEngine.Camera
             InvalidateCache();
         }
     }
-    
+
     /// <summary>
     /// Defines different camera motion modes with distinct control characteristics.
     /// Each mode uses a different motion preset optimized for specific gameplay scenarios.

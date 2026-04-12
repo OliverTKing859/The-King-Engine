@@ -1,9 +1,9 @@
 ﻿using Create_your_Adventure.Source.DevDebug;
 using Create_your_Adventure.Source.KingsEngine.Assets;
 using Create_your_Adventure.Source.KingsEngine.Core;
+using Create_your_Adventure.Source.KingsEngine.GraphicsContext.Texture.OpenGL;
 using Create_your_Adventure.Source.KingsEngine.Texture.Atlase;
 using Create_your_Adventure.Source.KingsEngine.Window;
-using Create_your_Adventure.Source.KingsEngine.GraphicsContext.Texture.OpenGL;
 
 namespace Create_your_Adventure.Source.KingsEngine.Texture
 {
@@ -117,7 +117,7 @@ namespace Create_your_Adventure.Source.KingsEngine.Texture
                 throw new InvalidOperationException("No supported Graphics API context found");
             }
         }
-        
+
         // ══════════════════════════════════════════════════
         // SINGEL TEXTURES (für UI, Skybox, etc.)
         // ══════════════════════════════════════════════════

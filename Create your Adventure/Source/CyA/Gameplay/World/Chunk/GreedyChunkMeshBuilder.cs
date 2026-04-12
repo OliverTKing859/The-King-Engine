@@ -1,9 +1,9 @@
-﻿using Create_your_Adventure.Source.KingsEngine.Mesh;
+﻿using Create_your_Adventure.Source.CyA.Gameplay.World.Block;
+using Create_your_Adventure.Source.KingsEngine.Mesh;
 using Create_your_Adventure.Source.KingsEngine.Texture;
 using Create_your_Adventure.Source.KingsEngine.Texture.Atlase;
-using Create_your_Adventure.Source.CyA.GameLogic.World.Block;
 
-namespace Create_your_Adventure.Source.CyA.GameLogic.World.Chunk
+namespace Create_your_Adventure.Source.CyA.Gameplay.World.Chunk
 {
     /// <summary>
     /// Generates optimized chunk meshes using a greedy meshing algorithm.
@@ -77,11 +77,11 @@ namespace Create_your_Adventure.Source.CyA.GameLogic.World.Chunk
 
             // ═══ Process all 6 faces with greedy meshing
             // ═══ Order: Top, Bottom, Front, Back, Right, Left
-            BuildFace(chunk, neighbours, 1,  1); // ═══ +Y Top
+            BuildFace(chunk, neighbours, 1, 1); // ═══ +Y Top
             BuildFace(chunk, neighbours, 1, -1); // ═══ -Y Bottom
-            BuildFace(chunk, neighbours, 2,  1); // ═══ +Z Front
+            BuildFace(chunk, neighbours, 2, 1); // ═══ +Z Front
             BuildFace(chunk, neighbours, 2, -1); // ═══ -Z Back
-            BuildFace(chunk, neighbours, 0,  1); // ═══ +X Right
+            BuildFace(chunk, neighbours, 0, 1); // ═══ +X Right
             BuildFace(chunk, neighbours, 0, -1); // ═══ -X Left
 
             // ═══ Create mesh and upload data to GPU
@@ -302,23 +302,23 @@ namespace Create_your_Adventure.Source.CyA.GameLogic.World.Chunk
             int offset = direction > 0 ? 1 : 0;
 
             // ═══ Corner 0: Origin
-            corners[0]        = (int[])pos.Clone();
+            corners[0] = (int[])pos.Clone();
             corners[0][axis] += offset;
 
             // ═══ Corner 1: Origin + width in U direction
-            corners[1]         = (int[])pos.Clone();
-            corners[1][axis]  += offset;
+            corners[1] = (int[])pos.Clone();
+            corners[1][axis] += offset;
             corners[1][uAxis] += width;
 
             // ═══ Corner 2: Origin + width in U + height in V
-            corners[2]         = (int[])pos.Clone();
-            corners[2][axis]  += offset;
+            corners[2] = (int[])pos.Clone();
+            corners[2][axis] += offset;
             corners[2][uAxis] += width;
             corners[2][vAxis] += height;
 
             // ═══ Corner 3: Origin + height in V
-            corners[3]         = (int[])pos.Clone();
-            corners[3][axis]  += offset;
+            corners[3] = (int[])pos.Clone();
+            corners[3][axis] += offset;
             corners[3][vAxis] += height;
 
             // ════════════════════════════════════════════════════════════
@@ -333,7 +333,7 @@ namespace Create_your_Adventure.Source.CyA.GameLogic.World.Chunk
                 // ═══ UV coordinate = distance from quad origin along UV axes
                 float uCoord = corners[i][uvUAxis] - pos[uvUAxis];
                 float vCoord = corners[i][uvVAxis] - pos[uvVAxis];
-                uvs[i]       = (uCoord, vCoord);
+                uvs[i] = (uCoord, vCoord);
             }
 
             // ════════════════════════════════════════════════════════════

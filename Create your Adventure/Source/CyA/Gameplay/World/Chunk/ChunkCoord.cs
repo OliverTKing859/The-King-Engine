@@ -1,4 +1,4 @@
-﻿namespace Create_your_Adventure.Source.CyA.GameLogic.World.Chunk
+﻿namespace Create_your_Adventure.Source.CyA.Gameplay.World.Chunk
 {
     public readonly struct ChunkCoord : IEquatable<ChunkCoord>
     {

@@ -1,6 +1,6 @@
 ﻿using Create_your_Adventure.Source.KingsEngine.Core.Resources;
 
-namespace Create_your_Adventure.Source.CyA.GameLogic.World.Block
+namespace Create_your_Adventure.Source.CyA.Gameplay.World.Block
 {
     /// <summary>
     /// Represents the immutable definition of a block type.
@@ -24,7 +24,7 @@ namespace Create_your_Adventure.Source.CyA.GameLogic.World.Block
         /// Auto-generated from ID: "block.{namespace}.{path}".
         /// Example: "block.cya.dirt" for dirt block.
         /// </summary>
-        public string LocalizationKey { get; private init; }
+        public required string LocalizationKey { get; init; }
 
         /// <summary>
         /// Gets the collision shape that defines physical interactions.

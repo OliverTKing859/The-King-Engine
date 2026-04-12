@@ -18,7 +18,7 @@ namespace Create_your_Adventure.Source.KingsEngine.Core
             // PHASE 1: CREATE ALL ENGINE SYSTEMS (Composition Root)
             // ════════════════════════════════════════════════════════════
             var engine = Bootstrapper.CreateSystems();
-            
+
             // ════════════════════════════════════════════════════════════
             // PHASE 2: WINDOW MANAGER INITIALIZATION
             // ════════════════════════════════════════════════════════════

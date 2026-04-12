@@ -1,9 +1,9 @@
-﻿using Create_your_Adventure.Source.CyA.GameLogic.World.Block;
+﻿using Create_your_Adventure.Source.CyA.Gameplay.World.Block;
 using System.Runtime.CompilerServices;
 
-using ChunkNs = Create_your_Adventure.Source.CyA.GameLogic.World.Chunk;
+using ChunkNs = Create_your_Adventure.Source.CyA.Gameplay.World.Chunk;
 
-namespace Create_your_Adventure.Source.CyA.GameLogic.World.Raycast
+namespace Create_your_Adventure.Source.CyA.Gameplay.World.Raycast
 {
     /// <summary>
     /// Concrete IWorldAccessor backed by IChunkProvider and IBlockRegistry.
@@ -43,12 +43,12 @@ namespace Create_your_Adventure.Source.CyA.GameLogic.World.Raycast
         {
             if (!TryResolve(worldX, worldY, worldZ, out var chunk, out int lx, out int ly, out int lz))
             {
-                blockId    = 0;
+                blockId = 0;
                 definition = null;
                 return false;
             }
 
-            blockId    = chunk!.GetBlock(lx, ly, lz);
+            blockId = chunk!.GetBlock(lx, ly, lz);
             definition = BlockRegistry.Get(blockId);
             return true;
         }

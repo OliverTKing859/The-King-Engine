@@ -1,7 +1,7 @@
-﻿using Create_your_Adventure.Source.KingsEngine.Core.Resources;
-using Create_your_Adventure.Source.CyA.GameLogic.World.Block;
+﻿using Create_your_Adventure.Source.CyA.Gameplay.World.Block;
+using Create_your_Adventure.Source.KingsEngine.Core.Resources;
 
-namespace Create_your_Adventure.Source.CyA.GameLogic.World.Chunk
+namespace Create_your_Adventure.Source.CyA.Gameplay.World.Chunk
 {
     /// <summary>
     /// Flat-world terrain populator for testing and early development.

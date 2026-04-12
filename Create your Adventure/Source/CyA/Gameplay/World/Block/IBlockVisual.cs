@@ -1,6 +1,6 @@
 ﻿using Create_your_Adventure.Source.KingsEngine.Core.Resources;
 
-namespace Create_your_Adventure.Source.CyA.GameLogic.World.Block
+namespace Create_your_Adventure.Source.CyA.Gameplay.World.Block
 {
     /// <summary>
     /// Defines the contract for a block's visual representation.

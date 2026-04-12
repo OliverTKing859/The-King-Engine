@@ -62,17 +62,17 @@ namespace Create_your_Adventure.Source.KingsEngine.Core
 
             return new EngineContext
             {
-                Window    = window,
-                Time      = time,
-                Renderer  = renderer,
-                Shader    = shader,
-                Texture   = texture,
-                Mesh      = mesh,
-                Input     = input,
-                Player    = playerController,
-                Camera    = camera,
+                Window = window,
+                Time = time,
+                Renderer = renderer,
+                Shader = shader,
+                Texture = texture,
+                Mesh = mesh,
+                Input = input,
+                Player = playerController,
+                Camera = camera,
                 Lifecycle = lifecycle,
-                Events    = eventBus,
+                Events = eventBus,
 
                 // ═══ IInitializable — called during OnLoad (order matters)
                 Initializables = [renderer, shader, texture, mesh, input]

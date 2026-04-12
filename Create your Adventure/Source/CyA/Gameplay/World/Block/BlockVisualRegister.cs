@@ -1,4 +1,4 @@
-﻿namespace Create_your_Adventure.Source.CyA.GameLogic.World.Block
+﻿namespace Create_your_Adventure.Source.CyA.Gameplay.World.Block
 {
     /// <summary>
     /// Provides static registration of core vanilla block visuals.

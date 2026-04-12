@@ -1,7 +1,7 @@
 ﻿using Create_your_Adventure.Source.DevDebug;
 using Create_your_Adventure.Source.KingsEngine.Core;
-using Create_your_Adventure.Source.KingsEngine.Window;
 using Create_your_Adventure.Source.KingsEngine.GraphicsContext.Shader.OpenGL;
+using Create_your_Adventure.Source.KingsEngine.Window;
 using System.Collections.Concurrent;
 
 namespace Create_your_Adventure.Source.KingsEngine.Shader
@@ -77,7 +77,7 @@ namespace Create_your_Adventure.Source.KingsEngine.Shader
                 throw new InvalidOperationException("No supported Graphics API context found");
             }
         }
-        
+
         // ══════════════════════════════════════════════════
         // LOAD / CREATE (API-agnostic)
         // ══════════════════════════════════════════════════
@@ -102,7 +102,7 @@ namespace Create_your_Adventure.Source.KingsEngine.Shader
             }
 
             // ═══ Create new shader program using the factory
-            var program = shaderFactory(name);
+            var program = shaderFactory!(name);
             program.Compile(vertexSource, fragmentSource);
 
             shaderCache[name] = program;

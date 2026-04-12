@@ -1,7 +1,7 @@
 ﻿using Create_your_Adventure.Source.DevDebug;
 using Create_your_Adventure.Source.KingsEngine.Core.Resources;
 
-namespace Create_your_Adventure.Source.CyA.GameLogic.World.Block
+namespace Create_your_Adventure.Source.CyA.Gameplay.World.Block
 {
     /// <summary>
     /// Central registry for all block visual representations.

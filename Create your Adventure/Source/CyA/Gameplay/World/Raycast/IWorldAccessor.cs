@@ -1,6 +1,6 @@
-﻿using Create_your_Adventure.Source.CyA.GameLogic.World.Block;
+﻿using Create_your_Adventure.Source.CyA.Gameplay.World.Block;
 
-namespace Create_your_Adventure.Source.CyA.GameLogic.World.Raycast
+namespace Create_your_Adventure.Source.CyA.Gameplay.World.Raycast
 {
     public interface IWorldAccessor
     {

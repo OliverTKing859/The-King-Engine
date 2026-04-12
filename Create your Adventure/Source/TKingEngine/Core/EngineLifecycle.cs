@@ -12,10 +12,10 @@ namespace Create_your_Adventure.Source.KingsEngine.Core
         // ══════════════════════════════════════════════════
         // STAGE LISTS (ordered — insertion order = execution order)
         // ══════════════════════════════════════════════════
-        private readonly List<ITickable> preUpdate  = [];
-        private readonly List<ITickable> update     = [];
+        private readonly List<ITickable> preUpdate = [];
+        private readonly List<ITickable> update = [];
         private readonly List<ITickable> postUpdate = [];
-        private readonly List<IRenderable> render   = [];
+        private readonly List<IRenderable> render = [];
 
         // ═══ All disposables in registration order (Dispose = reverse)
         private readonly List<IDisposable> disposables = [];

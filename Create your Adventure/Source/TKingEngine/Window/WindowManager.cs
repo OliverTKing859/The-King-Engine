@@ -82,7 +82,7 @@ namespace Create_your_Adventure.Source.KingsEngine.Window
         /// <summary>
         /// Private constructor to enforce singleton pattern.
         /// </summary>
-        public WindowManager() {}
+        public WindowManager() { }
 
         // ══════════════════════════════════════════════════
         // INITIALIZATION

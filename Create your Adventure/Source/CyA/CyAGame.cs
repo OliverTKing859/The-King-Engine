@@ -1,7 +1,7 @@
-using Create_your_Adventure.Source.CyA.GameLogic.World.Block;
-using Create_your_Adventure.Source.CyA.GameLogic.World.Camera;
-using Create_your_Adventure.Source.CyA.GameLogic.World.Chunk;
-using Create_your_Adventure.Source.CyA.GameLogic.World.Raycast;
+using Create_your_Adventure.Source.CyA.Gameplay.World.Block;
+using Create_your_Adventure.Source.CyA.Gameplay.World.Camera;
+using Create_your_Adventure.Source.CyA.Gameplay.World.Chunk;
+using Create_your_Adventure.Source.CyA.Gameplay.World.Raycast;
 using Create_your_Adventure.Source.DevDebug;
 using Create_your_Adventure.Source.KingsEngine.Assets;
 using Create_your_Adventure.Source.KingsEngine.Camera;

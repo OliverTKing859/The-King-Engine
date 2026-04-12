@@ -1,4 +1,4 @@
-﻿namespace Create_your_Adventure.Source.CyA.GameLogic.World.Chunk
+﻿namespace Create_your_Adventure.Source.CyA.Gameplay.World.Chunk
 {
     /// <summary>
     /// Pure data container: holds references to the 6 direct neighbours of a chunk.

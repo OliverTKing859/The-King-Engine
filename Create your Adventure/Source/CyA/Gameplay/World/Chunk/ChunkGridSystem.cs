@@ -1,6 +1,6 @@
 ﻿using Create_your_Adventure.Source.DevDebug;
 
-namespace Create_your_Adventure.Source.CyA.GameLogic.World.Chunk
+namespace Create_your_Adventure.Source.CyA.Gameplay.World.Chunk
 {
     /// <summary>
     /// Manages the set of active chunks in a fixed-radius grid around the player.

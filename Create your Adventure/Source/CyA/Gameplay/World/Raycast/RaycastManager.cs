@@ -1,6 +1,6 @@
 ﻿using Silk.NET.Maths;
 
-namespace Create_your_Adventure.Source.CyA.GameLogic.World.Raycast
+namespace Create_your_Adventure.Source.CyA.Gameplay.World.Raycast
 {
     /// <summary>
     /// Hybrid raycast manager: combines multiple IRaycaster instances (voxel, entity, physics)
@@ -18,7 +18,7 @@ namespace Create_your_Adventure.Source.CyA.GameLogic.World.Raycast
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
-        public RaycastManager() {}
+        public RaycastManager() { }
 
         // ════════════════════════════════════════════════════════════
         // REGISTRY

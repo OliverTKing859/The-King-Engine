@@ -1,10 +1,10 @@
-﻿using Create_your_Adventure.Source.DevDebug;
-using Create_your_Adventure.Source.CyA.GameLogic.World.Camera;
+﻿using Create_your_Adventure.Source.CyA.Gameplay.World.Camera;
+using Create_your_Adventure.Source.DevDebug;
 using Create_your_Adventure.Source.KingsEngine.Core;
 using Create_your_Adventure.Source.KingsEngine.Mesh;
 using Silk.NET.Maths;
 
-namespace Create_your_Adventure.Source.CyA.GameLogic.World.Chunk
+namespace Create_your_Adventure.Source.CyA.Gameplay.World.Chunk
 {
     /// <summary>
     /// Central registry for all active chunks in the world.
@@ -18,9 +18,9 @@ namespace Create_your_Adventure.Source.CyA.GameLogic.World.Chunk
         // DEPENDENCIES
         // ════════════════════════════════════════════════════════════
         private readonly IMeshService meshService;
-        
+
         private readonly OriginShift originShift;
-        
+
         private IChunkMeshBuilder? meshBuilder;
 
         /// <summary>
@@ -102,7 +102,7 @@ namespace Create_your_Adventure.Source.CyA.GameLogic.World.Chunk
         /// Pass 2: rebuilds meshes for every chunk marked as NeedsToMesh.
         /// Called from GameLoop.OnUpdate — keeps GameLoop clean.
         /// </summary>
-        public void Update() {}
+        public void Update() { }
 
         // ════════════════════════════════════════════════════════════
         // RENDER DATA — consumed per-frame by GameLoop.OnRender

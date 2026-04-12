@@ -1,4 +1,4 @@
-﻿namespace Create_your_Adventure.Source.CyA.GameLogic.World.Block
+﻿namespace Create_your_Adventure.Source.CyA.Gameplay.World.Block
 {
     /// <summary>
     /// Identifies the six faces of a cubic block.

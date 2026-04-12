@@ -1,6 +1,6 @@
 ﻿using Create_your_Adventure.Source.KingsEngine.Mesh;
 
-namespace Create_your_Adventure.Source.CyA.GameLogic.World.Chunk
+namespace Create_your_Adventure.Source.CyA.Gameplay.World.Chunk
 {
     /// <summary>
     /// Contract for all chunk mesh builder implementations.

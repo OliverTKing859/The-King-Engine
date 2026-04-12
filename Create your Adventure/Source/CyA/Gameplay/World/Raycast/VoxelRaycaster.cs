@@ -1,7 +1,7 @@
-﻿using Create_your_Adventure.Source.CyA.GameLogic.World.Block;
+﻿using Create_your_Adventure.Source.CyA.Gameplay.World.Block;
 using Silk.NET.Maths;
 
-namespace Create_your_Adventure.Source.CyA.GameLogic.World.Raycast
+namespace Create_your_Adventure.Source.CyA.Gameplay.World.Raycast
 {
     /// <summary>
     /// Voxel raycaster using the Amanatides & Woo DDA grid traversal algorithm.
@@ -114,15 +114,15 @@ namespace Create_your_Adventure.Source.CyA.GameLogic.World.Raycast
             // the axis-selection order and sends the ray in the wrong direction entirely.
 
             double tMaxX = stepX > 0 ? (bx + 1.0 - px) / dx
-                         : stepX < 0 ? (bx       - px) / dx
+                         : stepX < 0 ? (bx - px) / dx
                          : double.PositiveInfinity;
 
             double tMaxY = stepY > 0 ? (by + 1.0 - py) / dy
-                         : stepY < 0 ? (by       - py) / dy
+                         : stepY < 0 ? (by - py) / dy
                          : double.PositiveInfinity;
 
             double tMaxZ = stepZ > 0 ? (bz + 1.0 - pz) / dz
-                         : stepZ < 0 ? (bz       - pz) / dz
+                         : stepZ < 0 ? (bz - pz) / dz
                          : double.PositiveInfinity;
 
             // ════════════════════════════════════════════════════════════
@@ -151,8 +151,8 @@ namespace Create_your_Adventure.Source.CyA.GameLogic.World.Raycast
                     t = tMaxX;
                     if (t > maxDistance) break;
 
-                    bx     += stepX;
-                    tMaxX  += tDeltaX;
+                    bx += stepX;
+                    tMaxX += tDeltaX;
                     normalX = -stepX; normalY = 0; normalZ = 0;
                 }
 
@@ -162,8 +162,8 @@ namespace Create_your_Adventure.Source.CyA.GameLogic.World.Raycast
                     t = tMaxY;
                     if (t > maxDistance) break;
 
-                    by     += stepY;
-                    tMaxY  += tDeltaY;
+                    by += stepY;
+                    tMaxY += tDeltaY;
                     normalX = 0; normalY = -stepY; normalZ = 0;
                 }
                 else
@@ -172,8 +172,8 @@ namespace Create_your_Adventure.Source.CyA.GameLogic.World.Raycast
                     t = tMaxZ;
                     if (t > maxDistance) break;
 
-                    bz     += stepZ;
-                    tMaxZ  += tDeltaZ;
+                    bz += stepZ;
+                    tMaxZ += tDeltaZ;
                     normalX = 0; normalY = 0; normalZ = -stepZ;
                 }
 
