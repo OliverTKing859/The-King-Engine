@@ -2,7 +2,7 @@
 using StbImageSharp;
 using System;
 using System.IO;
-using TKingEngine.Abstractions.Core.EngineDebug;
+using TKingEngine.Abstractions.Engine.Core.EngineDebug;
 using TKingEngine.Abstractions.Graphics.Texture;
 
 namespace TKingEngine.Infrastructure.Graphics.OpenGL.Texture

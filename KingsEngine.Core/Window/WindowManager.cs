@@ -1,266 +1,64 @@
-﻿using Create_your_Adventure.Source.DevDebug;
+﻿using TKingEngine.Abstractions.Engine.Core.Window;
+using TKingEngine.Abstractions.Engine.Math;
 
-namespace Create_your_Adventure.Source.KingsEngine.Window
+namespace TKingEngine.Core.Window
 {
-    /// <summary>
-    /// Manages the application window and provides a singleton interface to window operations.
-    /// Handles window creation, OpenGL context initialization, input setup, and lifecycle events.
-    /// </summary>
-    public sealed class WindowManager : IDisposable
+    public sealed class WindowManager
     {
-        // ═══ The underlying Silk.NET window instance
-        private IWindow? window;
-        // ═══ Flag to track whether this instance has been disposed
-        private bool isDisposed;
+        // ════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════
+        private readonly IWindow window;
 
-        // ══════════════════════════════════════════════════
-        // PUBLIC PROPERTIES
-        // ══════════════════════════════════════════════════
-        /// <summary>
-        /// Gets the OpenGL context used for rendering operations.
-        /// Available after the window has been loaded.
-        /// </summary>
-        public GL? GlContext { get; private set; }
 
-        /// <summary>
-        /// Gets the input context for handling keyboard, mouse, and gamepad input.
-        /// Available after the window has been loaded.
-        /// </summary>
-        public IInputContext? InputContext { get; private set; }
+        public void Run() => window.Run();
 
-        /// <summary>
-        /// Gets the current size of the window in pixels.
-        /// Returns Vector2D.Zero if the window is not initialized.
-        /// </summary>
-        public Vector2D<int> Size => window?.Size ?? Vector2D<int>.Zero;
+        public void Close() => window.Close();
 
-        /// <summary>
-        /// Gets a value indicating whether the window is currently open and not closing.
-        /// </summary>
-        public bool IsOpen => window?.IsClosing == false;
+        public void Center() => window.Center();
 
-        // ══════════════════════════════════════════════════
-        // EVENTS
-        // ══════════════════════════════════════════════════
-        /// <summary>
-        /// Event raised when the window has finished loading and is ready for use.
-        /// OpenGL and input contexts are initialized at this point.
-        /// </summary>
-        public event Action? Loaded;
+        public bool IsOpen => window.IsOpen;
+        public Vec2D<int> Size => window.Size;
 
-        /// <summary>
-        /// Event raised every frame during the update phase.
-        /// Use this for game logic, physics, and input processing.
-        /// </summary>
-        public event Action<double>? Updated;
-
-        /// <summary>
-        /// Event raised every frame during the render phase.
-        /// Use this for all rendering operations.
-        /// </summary>
-        public event Action<double>? Rendered;
-
-        /// <summary>
-        /// Event raised when the window is closing.
-        /// Use this for cleanup operations before the window shuts down.
-        /// </summary>
-        public event Action? OnClose;
-
-        /// <summary>
-        /// Event raised when the window is resized.
-        /// Provides the new window size in pixels.
-        /// </summary>
-        public event Action<Vector2D<int>>? OnResize;
-
-        // ══════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ══════════════════════════════════════════════════
-        /// <summary>
-        /// Private constructor to enforce singleton pattern.
-        /// </summary>
-        public WindowManager() { }
-
-        // ══════════════════════════════════════════════════
-        // INITIALIZATION
-        // ══════════════════════════════════════════════════
-        /// <summary>
-        /// Initializes the window with the specified settings.
-        /// Creates the window, sets up OpenGL context, and subscribes to lifecycle events.
-        /// </summary>
-        /// <param name="settings">Window configuration settings. If null, uses default settings.</param>
-        public void Initialize(WindowSettings? settings = null)
+        // ════════════════════════════════════════════════════════════
+        public WindowManager(IWindow window)
         {
-            settings ??= new WindowSettings();
-
-            ConsoleLogger.Info("[WINDOW] Initializing window manager...");
-
-            // ═══ Configure window options with OpenGL API settings
-            var options = WindowOptions.Default with
-            {
-                Title = settings.Title,
-                Size = new Vector2D<int>(settings.Width, settings.Height),
-                VSync = settings.VSync,
-                WindowState = settings.Fullscreen ? WindowState.Fullscreen : WindowState.Normal,
-                API = new GraphicsAPI(
-                    ContextAPI.OpenGL,
-                    ContextProfile.Core,
-                    settings.DebugContext ? ContextFlags.Debug | ContextFlags.ForwardCompatible : ContextFlags.ForwardCompatible,
-                    new APIVersion(settings.GLMajorVersion, settings.GLMinorVersion)
-                    )
-            };
-
-            // ═══ Create the window instance
-            window = Silk.NET.Windowing.Window.Create(options);
-
-            // ═══ Event-Subscription
-            window.Load += HandleLoad;
-            window.Update += HandleUpdate;
-            window.Render += HandleRender;
-            window.Closing += HandleClose;
-            window.Resize += HandleResize;
-
-            ConsoleLogger.Info($"[WINDOW] Window created ({settings.Width}x{settings.Height}, OpenGL {settings.GLMajorVersion}.{settings.GLMinorVersion})");
+            this.window = window;
         }
 
-
-
-        // ══════════════════════════════════════════════════
-        // RUNNING
-        // ══════════════════════════════════════════════════
-        /// <summary>
-        /// Starts the main application loop.
-        /// This method blocks until the window is closed.
-        /// Must be called after Initialize().
-        /// </summary>
-        /// <exception cref="InvalidOperationException">Thrown when the window has not been initialized.</exception>
-        public void Run()
+        // ════════════════════════════════════════════════════════════
+        // EVENTS
+        // ════════════════════════════════════════════════════════════
+        public event Action? Loaded
         {
-            System.ObjectDisposedException.ThrowIf(isDisposed, this);
-
-            if (window is null)
-                throw new InvalidOperationException("WindowManager must be initialized before calling Run()");
-
-            ConsoleLogger.Info("[WINDOW] Starting main loop...");
-            window.Run();
+            add => window.Loaded += value;
+            remove => window.Loaded -= value;
         }
 
-        /// <summary>
-        /// Closes the window and exits the application loop.
-        /// Triggers the OnClose event before closing.
-        /// </summary>
-        public void Close()
+        public event Action<double>? Updated
         {
-            System.ObjectDisposedException.ThrowIf(isDisposed, this);
-
-            window?.Close();
+            add => window.Updated += value;
+            remove => window.Updated -= value;
         }
 
-
-        // ══════════════════════════════════════════════════
-        // CENTER WINDOW
-        // ══════════════════════════════════════════════════
-        /// <summary>
-        /// Centers the window on the primary monitor.
-        /// Called automatically after window loading, but can be called manually if needed.
-        /// </summary>
-        public void CenterWindow()
+        public event Action<double>? Rendered
         {
-            System.ObjectDisposedException.ThrowIf(isDisposed, this);
-
-            if (window?.Monitor is not { } monitor)
-            {
-                ConsoleLogger.Warn("[WINDOW] No monitor detected - cannot center window");
-                return;
-            }
-
-            var size = window.Size;
-            var bounds = monitor.Bounds.Size;
-
-            // ═══ Calculate centered position
-            window.Position = new Vector2D<int>(
-                (bounds.X - size.X) / 2,
-                (bounds.Y - size.Y) / 2
-                );
-
-            ConsoleLogger.Info("[WINDOW] Window centered on monitor");
+            add => window.Rendered += value;
+            remove => window.Rendered -= value;
         }
 
-        // ══════════════════════════════════════════════════
-        // EVENT HANDLER
-        // ══════════════════════════════════════════════════
-        /// <summary>
-        /// Internal handler for the window Load event.
-        /// Initializes OpenGL context, input context, centers the window, and raises the Loaded event.
-        /// </summary>
-        private void HandleLoad()
+        public event Action? OnClose
         {
-            // ═══ Initialize OpenGL context from the window
-            GlContext = Silk.NET.OpenGL.GL.GetApi(window!);
-
-            // ═══ Create input context for handling user input
-            InputContext = window!.CreateInput();
-
-            // ═══ Center the window on the screen
-            CenterWindow();
-
-            ConsoleLogger.Info("[WINDOW] GL context and input initialized");
-
-            // ═══ Notify subscribers that the window is ready
-            Loaded?.Invoke();
+            add => window.OnClose += value;
+            remove => window.OnClose -= value;
         }
 
-        /// <summary>
-        /// Internal handler for the window Update event. Forwards to subscribers.
-        /// </summary>
-        /// <param name="deltaTime">Time elapsed since last update in seconds.</param>
-        private void HandleUpdate(double deltaTime) => Updated?.Invoke(deltaTime);
-
-        /// <summary>
-        /// Internal handler for the window Render event. Forwards to subscribers.
-        /// </summary>
-        /// <param name="deltaTime">Time elapsed since last render in seconds.</param>
-        private void HandleRender(double deltaTime) => Rendered?.Invoke(deltaTime);
-
-        /// <summary>
-        /// Internal handler for the window Resize event. Forwards to subscribers.
-        /// </summary>
-        /// <param name="size">The new window size in pixels.</param>
-        private void HandleResize(Vector2D<int> size) => OnResize?.Invoke(size);
-
-        /// <summary>
-        /// Internal handler for the window Closing event. Logs and forwards to subscribers.
-        /// </summary>
-        private void HandleClose()
+        public event Action<Vec2D<int>>? OnResize
         {
-            ConsoleLogger.Info("[WINDOW] Window closing...");
-            OnClose?.Invoke();
-        }
-
-        // ══════════════════════════════════════════════════
-        // DISPOSE
-        // ══════════════════════════════════════════════════
-        /// <summary>
-        /// Releases all resources associated with the window.
-        /// Disposes of input context and window instance.
-        /// </summary>
-        public void Dispose()
-        {
-            if (isDisposed) return;
-
-            // ═══ Clear public events to avoid keeping external references
-            Loaded = null;
-            Updated = null;
-            Rendered = null;
-            OnClose = null;
-            OnResize = null;
-
-            InputContext?.Dispose();
-            GlContext?.Dispose();
-            window?.Dispose();
-
-            isDisposed = true;
-
-            ConsoleLogger.Info("[WINDOW] WindowManager disposed");
+            add => window.OnResize += value;
+            remove => window.OnResize -= value;
         }
     }
 }

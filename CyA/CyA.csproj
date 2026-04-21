@@ -16,6 +16,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\TKingEngine.Root\TKingEngine.Root.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Update="assets\base\shaders\opengl\basic.frag">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

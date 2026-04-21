@@ -1,4 +1,5 @@
-﻿namespace TKingEngine.Abstractions.World.Block
+﻿/*
+namespace TKingEngine.Abstractions.World.Block
 {
     /// <summary>
     /// Defines the contract for a block's visual representation.
@@ -44,3 +45,4 @@
         bool CullFace { get; }
     }
 }
+*/

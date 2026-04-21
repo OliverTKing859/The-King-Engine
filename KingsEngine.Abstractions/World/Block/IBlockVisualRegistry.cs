@@ -1,4 +1,5 @@
-﻿namespace TKingEngine.Abstractions.World.Block
+﻿/*
+namespace TKingEngine.Abstractions.World.Block
 {
     /// <summary>
     /// Defines a registry for managing block visual representations.
@@ -50,3 +51,4 @@
         bool HasVisual(ResourceId blockID);
     }
 }
+*/

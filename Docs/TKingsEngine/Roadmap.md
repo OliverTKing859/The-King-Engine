@@ -318,10 +318,322 @@ ALS NÄCHSTES COPILOT IM ERINNERUNGEN ALLES NÖTIGE ANGEBEN WAS ER ZUM GENERIERE
 12. Save/Load vorbereiten
 	1. 
 	
-```mermaid
-graph TD
-    A[OriginShift] --> B[Chunk Loading]
-    B --> C[Block Analysis]
-    C --> D[Raycasting]
-    D --> E[Mesh Generation]
+---
+
+---
+
+---
+
+---
+
+Perfekt – das ist genau der richtige Moment, dein altes CyA-Input-System **sauber zu entkoppeln und in deine neue Architektur zu überführen**.
+
+Ich gebe dir jetzt eine **klare Roadmap + Zielstruktur + konkrete Schritte**, damit du nicht wieder im Chaos landest.
+
+---
+
+# 🧠 ZIEL: Was wir bauen
+
+Am Ende hast du:
+
+```text
+[Infrastructure Devices]
+        ↓
+    (Events)
+        ↓
+[InputSystem (Module)]
+        ↓
+[InputState (Frame Snapshot)]
+        ↓
+[Game / Camera / etc.]
 ```
+
+👉 **Kein Device kennt mehr InputState**
+👉 **Alles läuft über Events / Sink**
+
+---
+
+# 🗺️ ROADMAP (Schritt für Schritt)
+
+---
+
+# 🔥 PHASE 1 – CLEANUP (WICHTIGSTER SCHRITT)
+
+## ❌ Entfernen / Entkoppeln
+
+Diese Dinge müssen aus Infrastructure raus:
+
+* `InputState` ❗
+* alles was `SetKeyDown`, `SetMouseDelta` etc. macht
+
+---
+
+## ✔ Ziel nach Phase 1
+
+Deine Devices machen NUR noch:
+
+```csharp
+sink.OnKeyDown(...)
+sink.OnMouseMove(...)
+```
+
+---
+
+# 🧩 PHASE 2 – NEUE ABSTRACTIONS
+
+## ➕ NEU erstellen
+
+### 1. IInputSink
+
+```csharp
+public interface IInputSink
+{
+    void OnKeyDown(KeyCode key);
+    void OnKeyUp(KeyCode key);
+
+    void OnMouseMove(Vec2D<float> pos, Vec2D<float> delta);
+    void OnMouseButtonDown(MouseButton btn);
+    void OnMouseButtonUp(MouseButton btn);
+    void OnScroll(float delta);
+
+    void OnGamepadAxis(GamepadAxis axis, float value);
+    void OnGamepadButtonDown(GamepadButton btn);
+    void OnGamepadButtonUp(GamepadButton btn);
+}
+```
+
+---
+
+### 2. IInputDevice anpassen
+
+```csharp
+void RegisterEvents(IInputSink sink);
+void Poll(IInputSink sink);
+```
+
+❌ kein InputState mehr
+
+---
+
+# 🧱 PHASE 3 – INFRASTRUCTURE FIX
+
+## Deine Klassen bleiben:
+
+* GamepadDevice ✅
+* KeyboardDevice ✅
+* MouseDevice ✅
+
+---
+
+## 🔧 Änderung
+
+Statt:
+
+```csharp
+state.SetKeyDown(...)
+```
+
+machst du:
+
+```csharp
+sink.OnKeyDown(...)
+```
+
+---
+
+## ✔ Converter bleiben
+
+* KeyConverter ✅
+* MouseConverter ✅
+* GamepadConverter ✅
+
+👉 perfekt für Infrastructure
+
+---
+
+# 🧠 PHASE 4 – INPUT SYSTEM (MODULE / CORE)
+
+Jetzt kommt das Herzstück:
+
+---
+
+## ➕ InputSystem erstellen
+
+```csharp
+public class InputSystem : IInputSink
+{
+    private readonly InputState state = new();
+
+    public void BeginFrame()
+    {
+        state.ResetFrame();
+    }
+
+    public InputState GetState() => state;
+
+    // Events kommen hier an ↓
+}
+```
+
+---
+
+## ➕ InputState (aus deinem alten Code)
+
+👉 bleibt, aber:
+
+* NUR intern genutzt
+* keine Dependencies nach außen
+
+---
+
+# 🧠 PHASE 5 – DEIN BESTEHENDER CODE EINORDNEN
+
+Jetzt kommt der wichtige Teil:
+
+---
+
+## 🎮 Was gehört wohin?
+
+---
+
+### 🧩 Abstractions
+
+* IInputDevice ✅
+* IInputSink ✅ (neu)
+* Enums:
+
+  * KeyCode
+  * MouseButton
+  * GamepadButton
+  * GamepadAxis
+  * CursorMode
+  * InputActionType
+
+---
+
+### ⚙️ Infrastructure
+
+* GamepadDevice ✅
+* KeyboardDevice ✅
+* MouseDevice ✅
+* Converter (alle) ✅
+
+---
+
+### 🧠 Modules / Core
+
+#### ✔ behalten & reinziehen:
+
+* InputState ✅
+* InputAnalyzer ✅
+* InputAction ✅
+* InputBinding ✅
+* InputRegistry ✅
+
+---
+
+# 🔥 WICHTIG: Neue Struktur
+
+---
+
+## 🧠 InputSystem Layer
+
+```text
+InputSystem
+ ├── InputState
+ ├── InputAnalyzer
+ ├── InputRegistry
+ ├── InputAction
+ └── InputBindings
+```
+
+---
+
+# 💥 PHASE 6 – ACTION SYSTEM (optional danach)
+
+Später:
+
+```text
+W → MoveForward
+MouseX → LookX
+```
+
+👉 über:
+
+* InputBinding
+* InputAction
+* InputRegistry
+
+---
+
+# 🚀 KONKRETE TODO LISTE (für dich)
+
+## 🔧 STEP 1
+
+* IInputSink erstellen
+
+---
+
+## 🔧 STEP 2
+
+* IInputDevice anpassen (Sink statt State)
+
+---
+
+## 🔧 STEP 3
+
+* Devices refactoren
+
+  * ❌ InputState entfernen
+  * ✔ sink verwenden
+
+---
+
+## 🔧 STEP 4
+
+* InputSystem bauen (implementiert IInputSink)
+
+---
+
+## 🔧 STEP 5
+
+* InputState reinziehen (aus CyA)
+
+---
+
+## 🔧 STEP 6
+
+* Poll + Events verbinden
+
+```csharp
+device.RegisterEvents(inputSystem);
+device.Poll(inputSystem);
+```
+
+---
+
+# 🧠 WICHTIGSTER ARCHITEKTUR-SATZ
+
+> Infrastructure erzeugt Input
+> Module interpretiert Input
+> Game benutzt Input
+
+---
+
+# 🔥 Was du NICHT mehr tun darfst
+
+❌ Device → Engine State schreiben
+❌ InputState global machen
+❌ Input direkt im Game lesen (ohne System)
+
+---
+
+# ⚡ Wenn du bereit bist
+
+👉 Nächster Schritt wäre:
+
+* Ich baue dir **InputSystem komplett fertig (inkl. Code)**
+* oder
+* wir bauen direkt **Camera Movement + Input Integration**
+
+Sag einfach, was du willst 😄

@@ -15,6 +15,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TKingEngine.Infrastructure"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TKingEngine.Modules", "KingsEngine.Modules\TKingEngine.Modules.csproj", "{0336A92D-8071-2971-69F4-3987C61BB5C9}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TKingEngine.Root", "TKingEngine.Root\TKingEngine.Root.csproj", "{D3713894-E34C-414C-9ACA-F69436845C79}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -45,6 +47,10 @@ Global
 		{0336A92D-8071-2971-69F4-3987C61BB5C9}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{0336A92D-8071-2971-69F4-3987C61BB5C9}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{0336A92D-8071-2971-69F4-3987C61BB5C9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D3713894-E34C-414C-9ACA-F69436845C79}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D3713894-E34C-414C-9ACA-F69436845C79}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D3713894-E34C-414C-9ACA-F69436845C79}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D3713894-E34C-414C-9ACA-F69436845C79}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

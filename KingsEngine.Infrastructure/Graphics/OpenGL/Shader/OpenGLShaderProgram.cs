@@ -2,10 +2,9 @@
 
 using System;
 using System.Collections.Generic;
-
-using TKingEngine.Abstractions.Core.EngineDebug;
+using TKingEngine.Abstractions.Engine.Core.EngineDebug;
+using TKingEngine.Abstractions.Engine.Math;
 using TKingEngine.Abstractions.Graphics.Shader;
-using TKingEngine.Abstractions.Math;
 using TKingEngine.Infrastructure.Helpers;
 
 namespace TKingEngine.Infrastructure.Graphics.OpenGL.Shader
@@ -219,7 +218,7 @@ namespace TKingEngine.Infrastructure.Graphics.OpenGL.Shader
         /// </summary>
         /// <param name="name">The name of the uniform variable.</param>
         /// <param name="value">The 2D vector value to set.</param>
-        public void SetUniform(string name, Vec2D value)
+        public void SetUniform(string name, Vec2D<float> value)
         {
             var location = GetUniformLocation(name);
             var silkVec = value.ToSilk();
@@ -232,7 +231,7 @@ namespace TKingEngine.Infrastructure.Graphics.OpenGL.Shader
         /// </summary>
         /// <param name="name">The name of the uniform variable.</param>
         /// <param name="value">The 3D vector value to set.</param>
-        public void SetUniform(string name, Vec3D value)
+        public void SetUniform(string name, Vec3D<float> value)
         {
             var location = GetUniformLocation(name);
             var silkVec = value.ToSilk();
@@ -245,7 +244,7 @@ namespace TKingEngine.Infrastructure.Graphics.OpenGL.Shader
         /// </summary>
         /// <param name="name">The name of the uniform variable.</param>
         /// <param name="value">The 4D vector value to set.</param>
-        public void SetUniform(string name, Vec4D value)
+        public void SetUniform(string name, Vec4D<float> value)
         {
             var location = GetUniformLocation(name);
             // Dank der Extension Method oben:

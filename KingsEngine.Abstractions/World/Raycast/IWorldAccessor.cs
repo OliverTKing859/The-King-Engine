@@ -1,5 +1,4 @@
-﻿using Create_your_Adventure.Source.CyA.Gameplay.World.Block;
-
+﻿/*
 namespace TKingEngine.Abstractions.World.Raycast
 {
     public interface IWorldAccessor
@@ -28,3 +27,4 @@ namespace TKingEngine.Abstractions.World.Raycast
         bool TrySetBlock(long worldX, long worldY, long worldZ, ushort blockId);
     }
 }
+*/

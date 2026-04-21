@@ -1,5 +1,5 @@
 ﻿using System;
-using TKingEngine.Abstractions.Core.EngineDebug;
+using TKingEngine.Abstractions.Engine.Core.EngineDebug;
 
 namespace TKingEngine.Infrastructure.Logger
 {

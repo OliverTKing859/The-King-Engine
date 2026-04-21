@@ -16,7 +16,6 @@
   <ItemGroup>
     <Folder Include="Graphics\DirectX12\" />
     <Folder Include="Graphics\Vulkan\" />
-    <Folder Include="Windowing\SilkNet\" />
   </ItemGroup>
 
   <ItemGroup>
@@ -26,6 +25,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\KingsEngine.Abstractions\TKingEngine.Abstractions.csproj" />
+    <ProjectReference Include="..\KingsEngine.Core\TKingEngine.Core.csproj" />
   </ItemGroup>
 
 </Project>

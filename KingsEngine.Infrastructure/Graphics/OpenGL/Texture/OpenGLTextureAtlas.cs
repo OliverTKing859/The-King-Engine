@@ -6,8 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-
-using TKingEngine.Abstractions.Core.EngineDebug;
+using TKingEngine.Abstractions.Engine.Core.EngineDebug;
 using TKingEngine.Abstractions.Graphics.Texture;
 using TKingEngine.Abstractions.Graphics.Texture.Atlas;
 

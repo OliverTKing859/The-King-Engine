@@ -1,5 +1,4 @@
-﻿using Silk.NET.Maths;
-
+﻿/*
 namespace TKingEngine.Abstractions.World.Raycast
 {
     /// <summary>
@@ -33,3 +32,4 @@ namespace TKingEngine.Abstractions.World.Raycast
             );
     }
 }
+*/

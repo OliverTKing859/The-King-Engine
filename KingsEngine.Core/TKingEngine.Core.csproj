@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\KingsEngine.Abstractions\TKingEngine.Abstractions.csproj" />
+  </ItemGroup>
+
 </Project>

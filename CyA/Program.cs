@@ -1,4 +1,5 @@
-﻿using TKingEngine.Core.Engine;
+﻿using TKingEngine.Abstractions.Game;
+using TKingEngine.Abstractions.Game.CyA;
 
 namespace CyA
 {
@@ -6,7 +7,7 @@ namespace CyA
     {
         static void Main()
         {
-            KingsEngine.Start(new CyAGame());
+            TKingEngine.Root.Engine.TKingEngine.Start(new CyAGame());
         }
     }
 }

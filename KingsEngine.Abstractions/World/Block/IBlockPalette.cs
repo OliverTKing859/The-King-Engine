@@ -1,4 +1,5 @@
-﻿namespace TKingEngine.Abstractions.World.Block
+﻿/*
+namespace TKingEngine.Abstractions.World.Block
 {
     /// <summary>
     /// Defines a palette that maps numeric block IDs to ResourceIds.
@@ -111,3 +112,4 @@
         IEnumerable<KeyValuePair<int, ResourceId>> GetAll();
     }
 }
+*/

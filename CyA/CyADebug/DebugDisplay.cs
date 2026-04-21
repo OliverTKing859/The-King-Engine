@@ -1,4 +1,4 @@
-﻿using ImGuiNET;
+﻿/*
 using System.Numerics;
 
 namespace Create_your_Adventure.Source.DevDebug
@@ -149,3 +149,4 @@ namespace Create_your_Adventure.Source.DevDebug
         }
     }
 }
+*/

@@ -1,4 +1,4 @@
-﻿namespace Create_your_Adventure.Source.KingsEngine.Core.Resources
+﻿namespace TKingEngine.Core.Resources
 {
     /// <summary>
     /// Represents a namespaced resource identifier for mod compatibility and resource organization.

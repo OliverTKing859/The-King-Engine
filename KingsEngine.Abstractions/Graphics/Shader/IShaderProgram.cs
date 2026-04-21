@@ -1,4 +1,4 @@
-﻿using TKingEngine.Abstractions.Math;
+﻿using TKingEngine.Abstractions.Engine.Math;
 
 namespace TKingEngine.Abstractions.Graphics.Shader
 {
@@ -59,7 +59,7 @@ namespace TKingEngine.Abstractions.Graphics.Shader
         /// </summary>
         /// <param name="name">The name of the uniform variable in the shader.</param>
         /// <param name="value">The 2D vector value to set.</param>
-        void SetUniform(string name, Vec2D value);
+        void SetUniform(string name, Vec2D<float> value);
 
         // ════════════════════════════════════════════════════════════
         /// <summary>
@@ -67,7 +67,7 @@ namespace TKingEngine.Abstractions.Graphics.Shader
         /// </summary>
         /// <param name="name">The name of the uniform variable in the shader.</param>
         /// <param name="value">The 3D vector value to set.</param>
-        void SetUniform(string name, Vec3D value);
+        void SetUniform(string name, Vec3D<float> value);
 
         // ════════════════════════════════════════════════════════════
         /// <summary>
@@ -75,7 +75,7 @@ namespace TKingEngine.Abstractions.Graphics.Shader
         /// </summary>
         /// <param name="name">The name of the uniform variable in the shader.</param>
         /// <param name="value">The 4D vector value to set.</param>
-        void SetUniform(string name, Vec4D value);
+        void SetUniform(string name, Vec4D<float> value);
 
         // ════════════════════════════════════════════════════════════
         /// <summary>

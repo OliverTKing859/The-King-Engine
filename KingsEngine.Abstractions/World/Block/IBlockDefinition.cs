@@ -1,4 +1,5 @@
-﻿namespace TKingEngine.Abstractions.World.Block
+﻿/*
+namespace TKingEngine.Abstractions.World.Block
 {
     /// <summary>
     /// Defines the contract for a block type, including its identity, localization, collision properties, and
@@ -64,3 +65,4 @@
         bool IsReplaceable { get; }
     }
 }
+*/

@@ -1,4 +1,5 @@
-﻿namespace TKingEngine.Abstractions.World.Chunk
+﻿/*
+namespace TKingEngine.Abstractions.World.Chunk
 {
     /// <summary>
     /// Contract for chunk terrain population strategies.
@@ -20,3 +21,4 @@
         void Populate(Chunk chunk);
     }
 }
+*/

@@ -1,6 +1,6 @@
-using Create_your_Adventure.Source.DevDebug;
+using TKingEngine.Abstractions.Engine.Core.Events;
 
-namespace Create_your_Adventure.Source.KingsEngine.Core.Events
+namespace TKingEngine.Core.Events
 {
     /// <summary>
     /// Concrete EventBus implementation using a type-keyed dictionary of handler lists.
@@ -9,65 +9,64 @@ namespace Create_your_Adventure.Source.KingsEngine.Core.Events
     /// </summary>
     public sealed class EventBus : IEventBus
     {
-        // ══════════════════════════════════════════════════
-        // HANDLER STORAGE
-        // ══════════════════════════════════════════════════
-        private readonly Dictionary<Type, List<Delegate>> handlers = [];
+        // ════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════
+        private readonly Dictionary<Type, object> handlers = [];
 
-        // ══════════════════════════════════════════════════
-        // SUBSCRIBE
-        // ══════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════
+        public EventBus() {}
 
-        /// <inheritdoc/>
-        public void Subscribe<T>(Action<T> handler) where T : struct
+        // ════════════════════════════════════════════════════════════
+        // PUBLISH
+        // ════════════════════════════════════════════════════════════
+        public void Publish<T>(T eventData) where T : struct
         {
-            var key = typeof(T);
+            if (!handlers.TryGetValue(typeof(T), out var obj))
+                return;
 
-            if (!handlers.TryGetValue(key, out var list))
-            {
-                list = [];
-                handlers[key] = list;
-            }
+            var list = (List<Action<T>>)obj;
+            var snapshot = list.ToArray();
 
-            list.Add(handler);
-            ConsoleLogger.Info($"[EVENTBUS] Subscribed {handler.Target?.GetType().Name ?? "static"} to {key.Name}");
+            for (int i = 0; i < list.Count; i++)
+                snapshot[i](eventData);
         }
 
-        // ══════════════════════════════════════════════════
-        // UNSUBSCRIBE
-        // ══════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════
+        // SUBSCRIBE
+        // ════════════════════════════════════════════════════════════
+        public void Subscribe<T>(Action<T> handler) where T : struct
+        {
+            if (!handlers.TryGetValue(typeof(T), out var obj))
+            {
+                obj = new List<Action<T>>();
+                handlers[typeof(T)] = obj;
+            }
 
-        /// <inheritdoc/>
+            var list = (List<Action<T>>)obj;
+
+            if (!list.Contains(handler))
+                list.Add(handler);
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // UNSUBSCRIBE
+        // ════════════════════════════════════════════════════════════
         public void Unsubscribe<T>(Action<T> handler) where T : struct
         {
-            var key = typeof(T);
-
-            if (!handlers.TryGetValue(key, out var list))
+            if (!handlers.TryGetValue(typeof(T), out var obj))
                 return;
+
+            var list = (List<Action<T>>)obj;
 
             list.Remove(handler);
 
             if (list.Count == 0)
-                handlers.Remove(key);
+                handlers.Remove(typeof(T));
         }
 
-        // ══════════════════════════════════════════════════
-        // PUBLISH
-        // ══════════════════════════════════════════════════
-
-        /// <inheritdoc/>
-        public void Publish<T>(T eventData) where T : struct
-        {
-            var key = typeof(T);
-
-            if (!handlers.TryGetValue(key, out var list))
-                return;
-
-            // ═══ Iterate by index to avoid allocating an enumerator
-            for (int i = 0; i < list.Count; i++)
-            {
-                ((Action<T>)list[i]).Invoke(eventData);
-            }
-        }
+        public void Clear() => handlers.Clear();
     }
 }

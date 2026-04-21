@@ -1,4 +1,5 @@
-﻿namespace TKingEngine.Abstractions.World.Block
+﻿/*
+namespace TKingEngine.Abstractions.World.Block
 {
     /// <summary>
     /// Defines a registry for managing and retrieving block definitions by their identifiers.
@@ -112,3 +113,4 @@
         IEnumerable<IBlockDefinition> GetAll();
     }
 }
+*/

@@ -10,4 +10,9 @@
     <Folder Include="Texture\Atlas\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\KingsEngine.Abstractions\TKingEngine.Abstractions.csproj" />
+    <ProjectReference Include="..\KingsEngine.Core\TKingEngine.Core.csproj" />
+  </ItemGroup>
+
 </Project>

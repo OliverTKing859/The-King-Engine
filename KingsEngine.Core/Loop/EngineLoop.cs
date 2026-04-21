@@ -1,132 +1,101 @@
-using Create_your_Adventure.Source.DevDebug;
+using TKingEngine.Abstractions.Engine.Math;
+using TKingEngine.Core.Engine;
 
 namespace TKingEngine.Core.Loop
 {
-    /// <summary>
-    /// Engine-only main loop. Manages the frame lifecycle:
-    /// Time → Input → Lifecycle Update → Game Update → Lifecycle PostUpdate → Render.
-    /// All game-specific logic is delegated to IGame.
-    /// </summary>
     public sealed class EngineLoop
     {
-        // ══════════════════════════════════════════════════
-        // DEPENDENCIES
-        // ══════════════════════════════════════════════════
-        private readonly EngineContext ctx;
-        private readonly IGame game;
+        // ════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════
+        private readonly EngineContext context;
 
-        // ══════════════════════════════════════════════════
+        public readonly EngineLifecycle Lifecycle;
+
+        // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ══════════════════════════════════════════════════
-        public EngineLoop(EngineContext ctx, IGame game)
+        // ════════════════════════════════════════════════════════════
+        public EngineLoop(EngineContext context)
         {
-            this.ctx = ctx;
-            this.game = game;
-
-            ctx.Window.Loaded += OnLoad;
-            ctx.Window.Updated += OnUpdate;
-            ctx.Window.Rendered += OnRender;
-            ctx.Window.OnResize += OnResize;
-            ctx.Window.OnClose += OnClose;
-
-            ConsoleLogger.Info("[ENGINELOOP] EngineLoop initialized and events wired");
+            this.context = context;
+            Lifecycle = new EngineLifecycle();
         }
 
-        // ══════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════
+        // RUN
+        // ════════════════════════════════════════════════════════════
+        public void Run()
+        {
+            context.Window.Loaded += OnLoad;
+            context.Window.Updated += OnUpdate;
+            context.Window.Rendered += OnRender;
+            context.Window.OnResize += OnResize;
+            context.Window.OnClose += OnClose;
+
+            context.Window.Run();
+        }
+
+        // ════════════════════════════════════════════════════════════
         // ONLOAD
-        // ══════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════
         private void OnLoad()
         {
-            ConsoleLogger.Info("[ENGINELOOP] Loading engine resources...");
-
-            // ═══ Initialize all engine managers in order
-            foreach (var init in ctx.Initializables)
-            {
-                init.Initialize();
-            }
-
-            // ═══ Delegate to game for game-specific loading
-            game.OnLoad(ctx);
-
-            ConsoleLogger.Info("[ENGINELOOP] All resources loaded successfully");
+            context.Window.Center();
+            Lifecycle.InitializeAll();
         }
 
-        // ══════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════
         // ONUPDATE
-        // ══════════════════════════════════════════════════
-        private void OnUpdate(double deltaTime)
+        // ════════════════════════════════════════════════════════════
+        private void OnUpdate(double delta)
         {
-            // ══════════════════════════════════════════════════
-            // PHASE 1: FRAME BEGIN (Time & Input)
-            // ══════════════════════════════════════════════════
-            ctx.Time.BeginFrame(deltaTime);
-            ctx.Input.BeginFrame();
+            context.Time.BeginFrame(delta);
 
-            // ══════════════════════════════════════════════════
-            // PHASE 2: FIXED SIMULATION TICKS
-            // ══════════════════════════════════════════════════
-            int ticksThisFrame = ctx.Time.ConsumeFixedTicks();
-            float fixedDt = (float)ctx.Time.FixedDeltaTime;
+            Lifecycle.TickPre(context.Time.DeltaTime);
 
-            for (int i = 0; i < ticksThisFrame; i++)
+            int ticks = context.FixedTime.ConsumeFixedTicks();
+
+            for (int i = 0; i < ticks; i++)
             {
-                // ═══ Future: Physics, fixed-rate simulation
+                Lifecycle.TickUpdate(context.FixedTime.FixedDeltaTime);
             }
 
-            // ══════════════════════════════════════════════════
-            // PHASE 3: VARIABLE UPDATE
-            // ══════════════════════════════════════════════════
-            float dt = (float)ctx.Time.FrameDeltaTime;
-
-            // ═══ Engine Lifecycle Update: PlayerController → Camera
-            ctx.Lifecycle.TickUpdate(dt);
-
-            // ═══ Game Logic (between Update and PostUpdate)
-            game.OnUpdate(ctx, dt);
-
-            // ═══ Engine Lifecycle PostUpdate: game-registered systems (e.g. ChunkManager)
-            ctx.Lifecycle.TickPostUpdate(dt);
-
-            // ══════════════════════════════════════════════════
-            // PHASE 4: FRAME END
-            // ══════════════════════════════════════════════════
-            ctx.Input.EndFrame(dt);
+            Lifecycle.TickPost(context.Time.DeltaTime);
         }
 
-        // ══════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════
         // ONRENDER
-        // ══════════════════════════════════════════════════
-        private void OnRender(double rawDeltaTime)
+        // ════════════════════════════════════════════════════════════
+        private void OnRender(double delta)
         {
-            ctx.Renderer.BeginFrame();
+            double alpha = context.FixedTime.GetInterpolationAlpha();
 
-            game.OnRender(ctx, rawDeltaTime);
-
-            ctx.Renderer.EndFrame();
+            Lifecycle.Render(alpha);
         }
 
-        // ══════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════
         // ONRESIZE
-        // ══════════════════════════════════════════════════
-        private void OnResize(Vector2D<int> size)
+        // ════════════════════════════════════════════════════════════
+        private void OnResize(Vec2D<int> size)
         {
-            ctx.Camera.UpdateAspectRatio(size.X, size.Y);
+            //context.Events.Publish(new WindowResizedEvent
+            //{
+            //    Width = size.X,
+            //    Height = size.Y
+            //});
         }
 
-        // ══════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════
         // ONCLOSE
-        // ══════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════
         private void OnClose()
         {
-            ConsoleLogger.Info("[ENGINELOOP] Shutting down...");
+            // ═══ Cleanup / Shutdown Trigger / Dispose
 
-            // ═══ Game cleanup first
-            game.OnClose();
+            // ═══ e.g., trigger the Lifecycle Dispose handler
+            // ═══ context.Lifecycle.DisposeAll(); (if you include it)
 
-            // ═══ Engine systems via lifecycle (LIFO)
-            ctx.Lifecycle.DisposeAll();
-
-            ConsoleLogger.Info("[ENGINELOOP] All systems disposed");
+            Lifecycle.DisposeAll();
         }
     }
 }

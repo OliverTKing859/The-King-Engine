@@ -1,3 +1,4 @@
+/*
 using Create_your_Adventure.Source.DevDebug;
 
 namespace Create_your_Adventure.Source.KingsEngine.Core
@@ -67,3 +68,4 @@ namespace Create_your_Adventure.Source.KingsEngine.Core
         }
     }
 }
+*/

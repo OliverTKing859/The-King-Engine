@@ -1,29 +1,33 @@
+using TKingEngine.Abstractions.Engine.Core.Events;
+using TKingEngine.Abstractions.Engine.Core.Time;
+using TKingEngine.Core.Window;
 
-
-namespace Create_your_Adventure.Source.KingsEngine.Core
+namespace TKingEngine.Core.Engine
 {
-    // ══════════════════════════════════════════════════
-    // ENGINE CONTEXT — holds only engine manager references
-    // ══════════════════════════════════════════════════
     public sealed class EngineContext
     {
-        public required WindowManager Window { get; init; }
-        public required TimeManager Time { get; init; }
-        public required RendererManager Renderer { get; init; }
-        public required ShaderManager Shader { get; init; }
-        public required TextureManager Texture { get; init; }
-        public required MeshManager Mesh { get; init; }
-        public required InputManager Input { get; init; }
-        public required CameraManager Camera { get; init; }
-        public required PlayerController Player { get; init; }
+        // ════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════
+        public IEventBus Events { get; }
+        public ITime Time { get; }
+        public IFixedTime FixedTime { get; }
+        public WindowManager Window { get; }
 
-        // ═══ Engine lifecycle pipeline
-        public required EngineLifecycle Lifecycle { get; init; }
-
-        // ═══ Event system
-        public required IEventBus Events { get; init; }
-
-        // ═══ Granular lifecycle lists (ordered)
-        public List<IInitializable> Initializables { get; init; } = [];
+        // ════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════
+        public EngineContext(
+            IEventBus events,
+            ITime time,
+            IFixedTime fixedTime,
+            WindowManager window
+            )
+        {
+            Events = events;
+            Time = time;
+            FixedTime = fixedTime;
+            Window = window;
+        }
     }
 }

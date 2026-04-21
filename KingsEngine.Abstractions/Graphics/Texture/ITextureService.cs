@@ -1,3 +1,4 @@
+/*
 namespace TKingEngine.Abstractions.Graphics.Texture
 {
     /// <summary>
@@ -16,3 +17,4 @@ namespace TKingEngine.Abstractions.Graphics.Texture
         AtlasRegion GetBlockUV(string textureName);
     }
 }
+*/

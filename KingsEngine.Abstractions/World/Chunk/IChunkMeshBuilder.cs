@@ -1,4 +1,5 @@
-﻿namespace TKingEngine.Abstractions.World.Chunk
+﻿/*
+namespace TKingEngine.Abstractions.World.Chunk
 {
     /// <summary>
     /// Contract for all chunk mesh builder implementations.
@@ -17,3 +18,4 @@
         IMesh Build(Chunk chunk, ChunkNeighborContext neighbours, string meshName);
     }
 }
+*/

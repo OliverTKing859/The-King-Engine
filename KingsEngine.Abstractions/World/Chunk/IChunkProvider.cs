@@ -1,4 +1,5 @@
-﻿namespace TKingEngine.Abstractions.World.Chunk
+﻿/*
+namespace TKingEngine.Abstractions.World.Chunk
 {
     /// <summary>
     /// Abstraction for chunk lookup by coordinate.
@@ -16,3 +17,4 @@
         Chunk? GetChunk(ChunkCoord coord);
     }
 }
+*/
