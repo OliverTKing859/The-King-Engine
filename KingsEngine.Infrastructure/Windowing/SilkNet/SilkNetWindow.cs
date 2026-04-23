@@ -1,4 +1,5 @@
-﻿using Silk.NET.Windowing;
+﻿using Silk.NET.Input;
+using Silk.NET.Windowing;
 
 using System;
 using TKingEngine.Abstractions.Engine.Core.EngineDebug;
@@ -21,6 +22,10 @@ namespace TKingEngine.Infrastructure.Windowing.SilkNet
 
         private readonly ILogger logger;
 
+        // ════════════════════════════════════════════════════════════
+        // INPUT CONTEXT
+        // ════════════════════════════════════════════════════════════
+        public IInputContext CreateInput() => window.CreateInput();
         // ════════════════════════════════════════════════════════════
         // EVENTS
         // ════════════════════════════════════════════════════════════
@@ -91,6 +96,7 @@ namespace TKingEngine.Infrastructure.Windowing.SilkNet
         }
 
         public Vec2D<int> Size => window.Size.ToAbstraction();
+
         public bool IsOpen => !window.IsClosing;
     }
 }

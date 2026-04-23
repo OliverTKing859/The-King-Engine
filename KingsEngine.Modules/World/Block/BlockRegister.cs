@@ -1,4 +1,5 @@
-﻿namespace TKingEngine.Modules.Block
+﻿/*
+namespace TKingEngine.Modules.Block
 {
     /// <summary>
     /// Provides static definitions for core vanilla blocks and registration methods.
@@ -74,3 +75,4 @@
         }
     }
 }
+*/

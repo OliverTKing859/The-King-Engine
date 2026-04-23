@@ -1,7 +1,4 @@
-﻿using TKingEngine.Abstractions.Game;
-using TKingEngine.Abstractions.Game.CyA;
-
-namespace CyA
+﻿namespace CyA
 {
     internal class Program
     {

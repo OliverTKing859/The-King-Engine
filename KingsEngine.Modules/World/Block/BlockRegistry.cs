@@ -1,4 +1,5 @@
-﻿using Create_your_Adventure.Source.DevDebug;
+﻿/*
+using Create_your_Adventure.Source.DevDebug;
 using Create_your_Adventure.Source.KingsEngine.Core.Resources;
 
 namespace TKingEngine.Modules.Block
@@ -131,3 +132,4 @@ namespace TKingEngine.Modules.Block
         public IEnumerable<IBlockDefinition> GetAll() => byLocation.Values;
     }
 }
+*/

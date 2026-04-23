@@ -1,4 +1,4 @@
-﻿using TKingEngine.Abstractions.Input;
+﻿using TKingEngine.Abstractions.Input.Enums.ActionType;
 using TKingEngine.Abstractions.Input.Enums.Gamepad;
 using TKingEngine.Abstractions.Input.Enums.Keyboard;
 using TKingEngine.Abstractions.Input.Enums.Mouse;

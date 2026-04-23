@@ -1,11 +1,12 @@
 ﻿using TKingEngine.Abstractions.Engine.Math;
+using TKingEngine.Abstractions.Input.Core;
 using TKingEngine.Abstractions.Input.Enums.Gamepad;
 using TKingEngine.Abstractions.Input.Enums.Keyboard;
 using TKingEngine.Abstractions.Input.Enums.Mouse;
 
 namespace TKingEngine.Modules.Input
 {
-    public sealed class InputState
+    public sealed class InputState : IInputSink
     {
         // ════════════════════════════════════════════════════════════
         // KEYBOARD STATE TRACKING
@@ -51,5 +52,39 @@ namespace TKingEngine.Modules.Input
         }
 
         public void EndFrame() { }
+
+        // ════════════════════════════════════════════════════════════
+        // IINPUTSINK – KEYBOARD
+        // ════════════════════════════════════════════════════════════
+        public void OnKeyDown(KeyCode key) => CurrentKeys.Add(key);
+
+        public void OnKeyUp(KeyCode key) => CurrentKeys.Remove(key);
+
+        // ════════════════════════════════════════════════════════════
+        // IINPUTSINK – MOUSE
+        // ════════════════════════════════════════════════════════════
+        public void OnMouseButtonDown(MouseButton button) => CurrentMouseButtons.Add(button);
+
+        public void OnMouseButtonUp(MouseButton button) => CurrentMouseButtons.Remove(button);
+
+        public void OnMouseMove(Vec2D<float> position, Vec2D<float> delta)
+        {
+            MousePosition = position;
+            MouseDelta = new Vec2D<float>(
+                MouseDelta.X + delta.X,
+                MouseDelta.Y + delta.Y
+            );
+        }
+
+        public void OnScroll(float delta) => ScrollDelta += delta;
+
+        // ════════════════════════════════════════════════════════════
+        // IINPUTSINK – GAMEPAD
+        // ════════════════════════════════════════════════════════════
+        public void OnGamepadButtonDown(GamepadButton button) => CurrentGamepadButtons.Add(button);
+
+        public void OnGamepadButtonUp(GamepadButton button) => CurrentGamepadButtons.Remove(button);
+
+        public void OnGamepadAxis(GamepadAxis axis, float value) => Axes[axis] = value;
     }
 }

@@ -1,4 +1,5 @@
-﻿namespace TKingEngine.Modules.Block
+﻿/*
+namespace TKingEngine.Modules.Block
 {
     /// <summary>
     /// Provides static registration of core vanilla block visuals.
@@ -35,3 +36,4 @@
         }
     }
 }
+*/

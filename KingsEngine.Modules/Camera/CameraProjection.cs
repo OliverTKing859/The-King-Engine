@@ -1,4 +1,5 @@
-﻿using Silk.NET.Maths;
+﻿/*
+using Silk.NET.Maths;
 
 namespace TKingEngine.Modules.Camera
 {
@@ -177,3 +178,4 @@ namespace TKingEngine.Modules.Camera
         }
     }
 }
+*/

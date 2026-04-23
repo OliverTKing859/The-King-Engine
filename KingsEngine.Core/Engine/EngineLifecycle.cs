@@ -1,4 +1,5 @@
 using TKingEngine.Abstractions.Engine.Core;
+using TKingEngine.Abstractions.Engine.Core.Tick;
 
 namespace TKingEngine.Core.Engine
 {
@@ -9,9 +10,9 @@ namespace TKingEngine.Core.Engine
         // ════════════════════════════════════════════════════════════
         private readonly List<IInitializable> initializables = [];
         private readonly List<IDisposable> disposables = [];
-        private readonly List<ITickable> preUpdate = [];
-        private readonly List<ITickable> update = [];
-        private readonly List<ITickable> postUpdate = [];
+        private readonly List<IPreTickable> preTickable = [];
+        private readonly List<ITickable> tickable = [];
+        private readonly List<IPostTickable> postTickable = [];
         private readonly List<IRenderable> render = [];
 
         // ════════════════════════════════════════════════════════════
@@ -28,14 +29,14 @@ namespace TKingEngine.Core.Engine
         public void Register(IDisposable system)
             => disposables.Add(system);
 
-        public void RegisterPreUpdate(ITickable system)
-            => preUpdate.Add(system);
+        public void RegisterPreUpdate(IPreTickable system)
+            => preTickable.Add(system);
 
         public void RegisterUpdate(ITickable system)
-            => update.Add(system);
+            => tickable.Add(system);
 
-        public void RegisterPostUpdate(ITickable system)
-            => postUpdate.Add(system);
+        public void RegisterPostUpdate(IPostTickable system)
+            => postTickable.Add(system);
 
         public void RegisterRender(IRenderable system)
             => render.Add(system);
@@ -60,22 +61,22 @@ namespace TKingEngine.Core.Engine
         // ═══ PreUpdate   → Input, Time
         public void TickPre(double delta)
         {
-            for (int i = 0; i < preUpdate.Count; i++)
-                preUpdate[i].Tick(delta);
+            for (int i = 0; i < preTickable.Count; i++)
+                preTickable[i].TickPre(delta);
         }
 
         // ═══ Update      → Gameplay, Camera
         public void TickUpdate(double delta)
         {
-            for (int i = 0; i < update.Count; i++)
-                update[i].Tick(delta);
+            for (int i = 0; i < tickable.Count; i++)
+                tickable[i].Tick(delta);
         }
 
         // ═══ PostUpdate  → Cleanup, Mesh rebuild
         public void TickPost(double delta)
         {
-            for (int i = 0; i < postUpdate.Count; i++)
-                postUpdate[i].Tick(delta);
+            for (int i = 0; i < postTickable.Count; i++)
+                postTickable[i].TickPost(delta);
         }
 
         // ═══ Render      → Rendering

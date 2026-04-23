@@ -1,4 +1,5 @@
-﻿using Silk.NET.Maths;
+﻿/*
+using Silk.NET.Maths;
 
 namespace TKingEngine.Modules.World.Raycast
 {
@@ -95,3 +96,4 @@ namespace TKingEngine.Modules.World.Raycast
         }
     }
 }
+*/

@@ -1,4 +1,5 @@
-﻿using Create_your_Adventure.Source.KingsEngine.Core;
+﻿/*
+using Create_your_Adventure.Source.KingsEngine.Core;
 using Silk.NET.Maths;
 
 namespace TKingEngine.Modules.World.OriginShift
@@ -342,3 +343,4 @@ namespace TKingEngine.Modules.World.OriginShift
         }
     }
 }
+*/

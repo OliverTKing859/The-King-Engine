@@ -1,4 +1,5 @@
-﻿using Create_your_Adventure.Source.KingsEngine.Core.Resources;
+﻿/*
+using Create_your_Adventure.Source.KingsEngine.Core.Resources;
 
 namespace TKingEngine.Modules.Block
 {
@@ -100,3 +101,4 @@ namespace TKingEngine.Modules.Block
         public override string ToString() => Id.FullName;
     }
 }
+*/

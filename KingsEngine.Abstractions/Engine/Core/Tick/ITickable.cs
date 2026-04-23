@@ -1,4 +1,4 @@
-namespace TKingEngine.Abstractions.Engine.Core
+namespace TKingEngine.Abstractions.Engine.Core.Tick
 {
     public interface ITickable
     {

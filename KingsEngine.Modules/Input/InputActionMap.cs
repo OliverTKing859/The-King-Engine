@@ -1,5 +1,5 @@
 ﻿using TKingEngine.Abstractions.Engine.Core.EngineDebug;
-using TKingEngine.Abstractions.Input;
+using TKingEngine.Abstractions.Input.Enums.ActionType;
 
 namespace TKingEngine.Modules.Input
 {

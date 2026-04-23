@@ -26,6 +26,8 @@
 - `IFixedTime`
 - `ITime`
 - `ITickable`
+- `IPostTickable`
+- `IPreTickable`
 - `IRenderable`
 - `GamepadAxis`
 - `IInputDevice`

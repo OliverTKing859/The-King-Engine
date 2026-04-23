@@ -1,4 +1,5 @@
-﻿using Create_your_Adventure.Source.DevDebug;
+﻿/*
+using Create_your_Adventure.Source.DevDebug;
 using Create_your_Adventure.Source.KingsEngine.Core;
 using Create_your_Adventure.Source.KingsEngine.GraphicsContext.Shader.OpenGL;
 using Create_your_Adventure.Source.KingsEngine.Window;
@@ -234,3 +235,4 @@ namespace TKingEngine.Modules.Shader
         }
     }
 }
+*/

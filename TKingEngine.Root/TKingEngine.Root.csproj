@@ -10,6 +10,7 @@
     <ProjectReference Include="..\KingsEngine.Abstractions\TKingEngine.Abstractions.csproj" />
     <ProjectReference Include="..\KingsEngine.Core\TKingEngine.Core.csproj" />
     <ProjectReference Include="..\KingsEngine.Infrastructure\TKingEngine.Infrastructure.csproj" />
+    <ProjectReference Include="..\KingsEngine.Modules\TKingEngine.Modules.csproj" />
   </ItemGroup>
 
 </Project>

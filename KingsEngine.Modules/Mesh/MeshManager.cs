@@ -1,4 +1,5 @@
-﻿using Create_your_Adventure.Source.DevDebug;
+﻿/*
+using Create_your_Adventure.Source.DevDebug;
 using Create_your_Adventure.Source.KingsEngine.Core;
 using Create_your_Adventure.Source.KingsEngine.GraphicsContext.Mesh.OpenGL;
 using Create_your_Adventure.Source.KingsEngine.Texture.Atlase;
@@ -288,3 +289,4 @@ namespace TKingEngine.Modules.Mesh
         }
     }
 }
+*/
