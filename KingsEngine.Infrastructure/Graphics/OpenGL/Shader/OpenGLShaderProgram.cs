@@ -2,7 +2,7 @@
 
 using System;
 using System.Collections.Generic;
-using TKingEngine.Abstractions.Engine.Core.EngineDebug;
+using TKingEngine.Abstractions.Engine.Core.Logger;
 using TKingEngine.Abstractions.Engine.Math;
 using TKingEngine.Abstractions.Graphics.Shader;
 using TKingEngine.Infrastructure.Helpers;

@@ -4,7 +4,7 @@ using TKingEngine.Abstractions.Input.Core;
 using TKingEngine.Infrastructure.Input.SilkNet.Converter.Keyboard;
 
 using EngineInputDevice = TKingEngine.Abstractions.Input.Devices.IInputDevice;
-using TKingEngine.Abstractions.Engine.Core.EngineDebug;
+using TKingEngine.Abstractions.Engine.Core.Logger;
 
 namespace TKingEngine.Infrastructure.Input.SilkNet.Devices
 {

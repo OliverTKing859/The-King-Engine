@@ -1,4 +1,4 @@
-﻿using TKingEngine.Abstractions.Engine.Core.EngineDebug;
+﻿using TKingEngine.Abstractions.Engine.Core.Logger;
 using TKingEngine.Abstractions.Input.Enums.ActionType;
 
 namespace TKingEngine.Modules.Input
@@ -44,7 +44,7 @@ namespace TKingEngine.Modules.Input
             return this;
         }
 
-        public InputAction? Get(string name)
+        public InputAction? GetAction(string name)
             => actions.FirstOrDefault(a => a.Name == name);
 
         // ════════════════════════════════════════════════════════════

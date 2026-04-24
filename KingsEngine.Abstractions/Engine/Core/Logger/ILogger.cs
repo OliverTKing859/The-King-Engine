@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Abstractions.Engine.Core.EngineDebug
+﻿namespace TKingEngine.Abstractions.Engine.Core.Logger
 {
     public interface ILogger
     {

@@ -1,4 +1,8 @@
 namespace TKingEngine.Abstractions.Game
 {
-    public interface IGame { }
+    public interface IGame
+    {
+        void Initialize(IGameContext context);
+        void Update(float deltaTime);
+    }
 }

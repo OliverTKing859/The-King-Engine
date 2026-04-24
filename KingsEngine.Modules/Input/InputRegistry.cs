@@ -1,4 +1,4 @@
-﻿using TKingEngine.Abstractions.Engine.Core.EngineDebug;
+﻿using TKingEngine.Abstractions.Engine.Core.Logger;
 using TKingEngine.Abstractions.Input;
 using TKingEngine.Abstractions.Input.Enums.ActionType;
 using TKingEngine.Abstractions.Input.Enums.Gamepad;
@@ -96,6 +96,21 @@ namespace TKingEngine.Modules.Input
                 .AddGamepad(GamepadButton.LeftBumper);
 
             logger.Info("[INPUT] Engine default map registered");
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // GET ACTION
+        // ════════════════════════════════════════════════════════════
+        public InputAction? GetAction(string name)
+        {
+            foreach (var map in maps.Values)
+            {
+                var action = map.GetAction(name);
+                if (action != null)
+                    return action;
+            }
+
+            return null;
         }
     }
 }

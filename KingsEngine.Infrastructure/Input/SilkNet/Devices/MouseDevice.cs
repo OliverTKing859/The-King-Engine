@@ -12,7 +12,7 @@ using SilkCursorMode = Silk.NET.Input.CursorMode;
 using EngineCursorMode = TKingEngine.Abstractions.Input.Enums.Mouse.CursorMode;
 
 using EngineInputDevice = TKingEngine.Abstractions.Input.Devices.IInputDevice;
-using TKingEngine.Abstractions.Engine.Core.EngineDebug;
+using TKingEngine.Abstractions.Engine.Core.Logger;
 
 namespace TKingEngine.Infrastructure.Input.SilkNet.Devices
 {

@@ -1,5 +1,5 @@
 ﻿using Silk.NET.Input;
-using TKingEngine.Abstractions.Engine.Core.EngineDebug;
+using TKingEngine.Abstractions.Engine.Core.Logger;
 using TKingEngine.Abstractions.Input.Core;
 using TKingEngine.Abstractions.Input.Enums.Gamepad;
 using TKingEngine.Infrastructure.Input.SilkNet.Converter.Gamepad;

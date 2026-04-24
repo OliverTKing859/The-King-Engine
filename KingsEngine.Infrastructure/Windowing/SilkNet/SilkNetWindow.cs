@@ -2,7 +2,7 @@
 using Silk.NET.Windowing;
 
 using System;
-using TKingEngine.Abstractions.Engine.Core.EngineDebug;
+using TKingEngine.Abstractions.Engine.Core.Logger;
 using TKingEngine.Abstractions.Engine.Core.Window;
 using TKingEngine.Abstractions.Engine.Math;
 using TKingEngine.Infrastructure.Helpers;

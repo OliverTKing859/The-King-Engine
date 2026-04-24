@@ -1,6 +1,7 @@
 ﻿using TKingEngine.Abstractions.Engine.Core;
-using TKingEngine.Abstractions.Engine.Core.EngineDebug;
+using TKingEngine.Abstractions.Engine.Core.Logger;
 using TKingEngine.Abstractions.Engine.Core.Tick;
+using TKingEngine.Abstractions.Input;
 using TKingEngine.Abstractions.Input.Devices;
 
 namespace TKingEngine.Modules.Input
@@ -8,7 +9,7 @@ namespace TKingEngine.Modules.Input
     /// <summary>
     /// 
     /// </summary>
-    public sealed class InputManager : IInitializable, IPreTickable, IPostTickable, IDisposable
+    public sealed class InputManager : IInput, IInitializable, IPreTickable, IPostTickable, IDisposable
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
@@ -58,8 +59,11 @@ namespace TKingEngine.Modules.Input
                 device.RegisterEvents(state);
             }
 
+            Registry.RegisterEngineDefault();
+
             logger.Info("[INPUT] InputManager initialized");
         }
+
         // ════════════════════════════════════════════════════════════
         // PRE TICKABLE  →  BeginFrame
         // ════════════════════════════════════════════════════════════
@@ -97,5 +101,17 @@ namespace TKingEngine.Modules.Input
 
             logger.Info("[INPUT] InputManager disposed");
         }
+
+        // ════════════════════════════════════════════════════════════
+        // FACADE
+        // ════════════════════════════════════════════════════════════
+        public bool IsActionPressed(string name)
+            => Registry.GetAction(name)?.IsActive == true;
+
+        public bool IsActionHeld(string name)
+            => Registry.GetAction(name)?.IsActive == true;
+
+        public bool IsActionReleased(string name)
+            => false;
     }
 }

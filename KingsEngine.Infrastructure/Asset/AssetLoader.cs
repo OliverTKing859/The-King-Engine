@@ -3,7 +3,7 @@ using System.IO;
 using System.Linq;
 
 using TKingEngine.Abstractions.Asset;
-using TKingEngine.Abstractions.Engine.Core.EngineDebug;
+using TKingEngine.Abstractions.Engine.Core.Logger;
 
 namespace TKingEngine.Infrastructure.Asset
 {

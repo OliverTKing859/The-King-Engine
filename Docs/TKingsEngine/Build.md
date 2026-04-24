@@ -22,13 +22,16 @@
 - KEINE Abhängigkeiten
 - KEINE konkreten Klassen
 
+- DARF GARNIX VON DEN ANDEREN EBENEN WISSEN
+
 *Abstractions = Verträge (Contracts)*
 
 ## Core
 
-- kennt Abstractions
+- kennt NUR Abstractions
 - enthält Engine Logik (aber generisch!)
-- darf keine Infrastruktur kennen
+
+- DARF NIX VON DEN ANDEREN KENNEN AUßER ABSTRACTION
 
 **WICHTIG** Core darf Nicht:
 
@@ -48,8 +51,10 @@
 
 ## Modules
 
-- kennt Core
-- kennt Abstractions
+- KENNT Core
+- KENNT Abstractions
+
+- SONST NIX WEITER
 
 Modules dürfen NICHT:
 - OpenGL
@@ -62,7 +67,8 @@ Modules dürfen NICHT:
 
 ## Infrastructure
 
-- kennt Abstraction
+- KENNT NUR Abstraction
+- UND WRAPPER ODER GRAPHIC APIs
 
 Infrastructure implementiert
 
@@ -81,16 +87,15 @@ class OpenGLShaderProgram : IShaderprogram
 
 ## Root
 
-- Darf nix von Wrappern wissen
+- DARF NIX VON WRAPPER ODER GRAPHIC APIs WISSEN
+- Kennt nicht Infrastructure
 
 Ist der Start der Engine
 
 ## Game (CyA, ...)
 
-- kennt Abstractions
-- Core
-- Modules
-- Infrastructure
+- kennt NUR Abstractions
+- CORE / MODULE als Facade
 
 Engine kennt Nicht:
 
@@ -105,14 +110,24 @@ Engine kennt Nicht:
 
 ```mermaid
 graph TD
-	A{CyA} --> B(TKingEngine.Root) --> C(TKingEngine.Modules) --> D(TKingEngine.Core) --> E[TKingEngine.Abstraction]
-	F([TKingEngine.Infrastructure]) --implementiert--> E
-	C --> E
+    TKEA[TKingEngine.Abstraction] 
+    --> TKEC(TKingEngine.Core) 
+    --> TKEM(TKingEngine.Modules) 
+    --> TKMR(TKingEngine.Root) 
+    --> G{CyA / GAME}
+
+    TKEA --> TKEM
+    TKEA --> TKMR
+    TKEC --> TKMR
+
+    TKEA --> G
+
+    TKEI([TKingEngine.Infrastructure]) --implementiert--> TKEA
     
-    style A fill:#0F6E56,stroke:#5DCAA5,color:#5DCAA5
-    style B fill:#3d1f0f,stroke:#a0522d,color:#c8845a
-    style C fill:#185FA5,stroke:#85B7EB,color:#85B7EB
-    style D fill:#3C3489,stroke:#AFA9EC,color:#AFA9EC
-    style E fill:#7a0000,stroke:#E24B4A,color:#F88B8A
-    style F fill:#993C1D,stroke:#F0997B,color:#F0997B
+    style G     fill:#0F6E56,stroke:#5DCAA5,color:#5DCAA5
+    style TKMR  fill:#3d1f0f,stroke:#a0522d,color:#c8845a
+    style TKEM  fill:#185FA5,stroke:#85B7EB,color:#85B7EB
+    style TKEC  fill:#3C3489,stroke:#AFA9EC,color:#AFA9EC
+    style TKEA  fill:#7a0000,stroke:#E24B4A,color:#F88B8A
+    style TKEI  fill:#993C1D,stroke:#F0997B,color:#F0997B
 ```

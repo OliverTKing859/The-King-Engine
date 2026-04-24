@@ -1,4 +1,5 @@
 using TKingEngine.Abstractions.Engine.Math;
+using TKingEngine.Abstractions.Game;
 using TKingEngine.Core.Engine;
 
 namespace TKingEngine.Core.Loop
@@ -10,14 +11,17 @@ namespace TKingEngine.Core.Loop
         // ════════════════════════════════════════════════════════════
         private readonly EngineContext context;
 
+        private readonly IGame game;
+
         public readonly EngineLifecycle Lifecycle;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
-        public EngineLoop(EngineContext context)
+        public EngineLoop(EngineContext context, IGame game)
         {
             this.context = context;
+            this.game = game;
             Lifecycle = new EngineLifecycle();
         }
 
@@ -50,17 +54,20 @@ namespace TKingEngine.Core.Loop
         private void OnUpdate(double delta)
         {
             context.Time.BeginFrame(delta);
+            var dt = (float)context.Time.DeltaTime;
 
-            Lifecycle.TickPre(context.Time.DeltaTime);
+            Lifecycle.TickPre(dt);
 
             int ticks = context.FixedTime.ConsumeFixedTicks();
+
+            game.Update(dt);
 
             for (int i = 0; i < ticks; i++)
             {
                 Lifecycle.TickUpdate(context.FixedTime.FixedDeltaTime);
             }
 
-            Lifecycle.TickPost(context.Time.DeltaTime);
+            Lifecycle.TickPost(dt);
         }
 
         // ════════════════════════════════════════════════════════════

@@ -2,7 +2,7 @@
 
 using System.Collections.Generic;
 
-using TKingEngine.Abstractions.Engine.Core.EngineDebug;
+using TKingEngine.Abstractions.Engine.Core.Logger;
 using TKingEngine.Infrastructure.Input.SilkNet.Devices;
 
 using IInputDevice = TKingEngine.Abstractions.Input.Devices.IInputDevice;
