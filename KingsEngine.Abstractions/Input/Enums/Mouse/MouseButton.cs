@@ -1,24 +1,29 @@
 ﻿namespace TKingEngine.Abstractions.Input.Enums.Mouse
 {
     /// <summary>
-    /// Defines mouse button identifiers.
-    /// Covers standard buttons (left, right, middle) and additional side buttons commonly found on gaming mice.
+    /// Represents mouse button identifiers.
     /// </summary>
+    /// <remarks>
+    /// This enumeration defines standard mouse buttons supported by the engine.
+    /// Additional buttons (e.g. Button4, Button5) typically correspond to side buttons.
+    ///
+    /// Part of the Abstraction Layer (<see cref="TKingEngine.Abstractions"/>).
+    /// </remarks>
     public enum MouseButton
     {
-        /// <summary>Primary mouse button (typically left-click).</summary>
+        /// <summary>Primary (left) mouse button.</summary>
         Left,
 
-        /// <summary>Secondary mouse button (typically right-click for context menus).</summary>
+        /// <summary>Secondary (right) mouse button.</summary>
         Right,
 
-        /// <summary>Middle mouse button (scroll wheel click).</summary>
+        /// <summary>Middle mouse button (usually scroll wheel click).</summary>
         Middle,
 
-        /// <summary>Additional side button 4 (often used as "back" in browsers).</summary>
+        /// <summary>Additional mouse button (typically side button).</summary>
         Button4,
 
-        /// <summary>Additional side button 5 (often used as "forward" in browsers).</summary>
+        /// <summary>Additional mouse button (typically side button).</summary>
         Button5
     }
 }

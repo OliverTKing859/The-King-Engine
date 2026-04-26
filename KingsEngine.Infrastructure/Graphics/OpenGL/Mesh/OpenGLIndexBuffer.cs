@@ -1,7 +1,7 @@
 ﻿using Silk.NET.OpenGL;
 
 using System;
-using TKingEngine.Abstractions.Engine.Core.Logger;
+using TKingEngine.Abstractions.Core.Engine.Logger;
 using TKingEngine.Abstractions.Graphics.Mesh;
 
 namespace TKingEngine.Infrastructure.Graphics.OpenGL.Mesh

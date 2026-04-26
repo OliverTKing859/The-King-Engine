@@ -1,30 +1,65 @@
 ﻿namespace TKingEngine.Abstractions.Input.Enums.Gamepad
 {
     /// <summary>
-    /// Defines gamepad button identifiers following Xbox controller layout.
-    /// Includes face buttons, bumpers, triggers (as digital buttons), stick presses, d-pad, and menu buttons.
+    /// Represents digital gamepad button inputs.
     /// </summary>
+    /// <remarks>
+    /// Layout follows a standardized Xbox-style controller mapping.
+    /// Platform-specific differences are normalized in the Infrastructure Layer.
+    ///
+    /// Part of the Abstraction Layer (<see cref="TKingEngine.Abstractions"/>).
+    /// </remarks>
     public enum GamepadButton
     {
-        // ═══ Face buttons (Xbox layout: A bottom, B right, X left, Y top)
-        A, B, Y, X,
+        /// <summary>Bottom face button.</summary>
+        A,
 
-        // ═══ Shoulder buttons (bumpers)
-        LeftBumper, RightBumper,
+        /// <summary>Right face button.</summary>
+        B,
 
-        // ═══ Triggers treated as digital buttons (analog values available separately)
-        // ═══ Become "pressed" when trigger position exceeds threshold
-        LeftTrigger, RightTrigger,
+        /// <summary>Top face button.</summary>
+        Y,
 
-        // ═══ Analog stick click buttons (pressing down on the sticks)
-        LeftStick, RightStick,
+        /// <summary>Left face button.</summary>
+        X,
 
-        // ═══ D-Pad directional buttons
-        DPadUp, DPadDown, DPadLeft, DPadRight,
+        /// <summary>Left shoulder (bumper).</summary>
+        LeftBumper,
 
-        // ═══ Menu/system buttons
-        Start,  // ═══ Menu/options button
-        Back,   // ═══ View/select button
-        Guide   // ═══ Home/Xbox/PlayStation button
+        /// <summary>Right shoulder (bumper).</summary>
+        RightBumper,
+
+        /// <summary>Left trigger (digital threshold).</summary>
+        LeftTrigger,
+
+        /// <summary>Right trigger (digital threshold).</summary>
+        RightTrigger,
+
+        /// <summary>Left stick press.</summary>
+        LeftStick,
+
+        /// <summary>Right stick press.</summary>
+        RightStick,
+
+        /// <summary>D-Pad up.</summary>
+        DPadUp,
+
+        /// <summary>D-Pad down.</summary>
+        DPadDown,
+
+        /// <summary>D-Pad left.</summary>
+        DPadLeft,
+
+        /// <summary>D-Pad right.</summary>
+        DPadRight,
+
+        /// <summary>Menu / Start button.</summary>
+        Start,
+
+        /// <summary>Back / Select button.</summary>
+        Back,
+
+        /// <summary>System / Guide button.</summary>
+        Guide
     }
 }

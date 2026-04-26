@@ -1,32 +1,30 @@
 ﻿using System;
-using TKingEngine.Abstractions.Engine.Core.Logger;
+using TKingEngine.Abstractions.Core.Engine.Logger;
 
 namespace TKingEngine.Infrastructure.Logger
 {
     /// <summary>
-    /// Provides logging functionality with color-coded console output for different log levels.
-    /// Supports informational messages, warnings, errors, and debug output for data inspection.
+    /// Provides console-based logging functionality for the TKingEngine.
+    /// Implements the <see cref="ILogger"/> interface to output log messages to the console.
     /// </summary>
+    /// <remarks>
+    /// This logger supports four log levels: Info, Warn, Error, and Debug.
+    /// The Debug level can be enabled/disabled via the <see cref="IsEnableDebug"/> property.
+    /// </remarks>
+    /// <seealso cref="TKingEngine.Abstractions.Core.Engine.Logger.ILogger"/>
     public class ConsoleLogger : ILogger
     {
-        // ════════════════════════════════════════════════════════════
-        // MESSAGE METHODS
-        // ════════════════════════════════════════════════════════════
-        // ═══ Enable Debug Messages
-        /// <summary>
-        /// Gets or sets a value indicating whether debug messages are enabled.
-        /// Set to <c>false</c> to suppress debug output.
-        /// </summary>
+        // ═════════════════════════════════════════════════════════════
+        // LOGGER CONFIGURATION
+        // ═════════════════════════════════════════════════════════════
+        /// <inheritdoc />
         public bool IsEnableDebug { get; set; } = true;
 
-        // ════════════════════════════════════════════════════════════
+        // ═════════════════════════════════════════════════════════════
+        // MESSAGE METHODS
         // INFO MESSAGE
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Logs an informational message in white.
-        /// Use for normal operational information such as initialization status or successful file loading.
-        /// </summary>
-        /// <param name="message">The informational message to log.</param>
+        // ═════════════════════════════════════════════════════════════
+        /// <inheritdoc />
         public void Info(string message)
         {
             Console.ForegroundColor = ConsoleColor.White;
@@ -37,11 +35,7 @@ namespace TKingEngine.Infrastructure.Logger
         // ════════════════════════════════════════════════════════════
         // WARN MESSAGE
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Logs a warning message in yellow.
-        /// Use for warning conditions such as connection loss or deprecated API usage.
-        /// </summary>
-        /// <param name="message">The warning message to log.</param>
+        /// <inheritdoc />
         public void Warn(string message)
         {
             Console.ForegroundColor = ConsoleColor.Yellow;
@@ -52,11 +46,7 @@ namespace TKingEngine.Infrastructure.Logger
         // ════════════════════════════════════════════════════════════
         // ERROR MESSAGE
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Logs an error message in red.
-        /// Use for error conditions such as exceptions, missing files, or shader loading failures.
-        /// </summary>
-        /// <param name="message">The error message to log.</param>
+        /// <inheritdoc />
         public void Error(string message)
         {
             Console.ForegroundColor = ConsoleColor.Red;
@@ -67,11 +57,7 @@ namespace TKingEngine.Infrastructure.Logger
         // ════════════════════════════════════════════════════════════
         // DEBUG MESSAGE
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Logs a debug message in gray when debug mode is enabled.
-        /// Use as a tool for inspecting data such as camera position, FPS, tick values, and chunk positions.
-        /// </summary>
-        /// <param name="message">The debug message to log.</param>
+        /// <inheritdoc />
         public void Debug(string message)
         {
             if (!IsEnableDebug) return;

@@ -153,8 +153,11 @@ graph TD
 
 ---
 
+## Lange Beschreibung (was genau macht mein System da)
+
+---
+
 ## Erstellung / Aktualisierung der Dokumentation
 | Version | Datum | Kurze Beschreibung |
 |---|---|---|
 | 1.0 | 01-01-2026 | Beispiel wurde hinzugefügt |
-

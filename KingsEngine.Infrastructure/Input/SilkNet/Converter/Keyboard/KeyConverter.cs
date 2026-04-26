@@ -5,17 +5,22 @@ using TKingEngine.Abstractions.Input.Enums.Keyboard;
 namespace TKingEngine.Infrastructure.Input.SilkNet.Converter.Keyboard
 {
     /// <summary>
-    /// Converts Silk.NET keyboard keys to engine KeyCode enum.
-    /// Handles all standard keys including letters, numbers, function keys, modifiers, and special keys.
+    /// Converts Silk.NET keyboard keys into engine-specific key codes.
     /// </summary>
+    /// <remarks>
+    /// This converter ensures full abstraction between the rendering/input backend
+    /// (<see cref="Silk.NET.Input"/>) and the engine abstraction layer
+    /// (<see cref="TKingEngine.Abstractions.Input.Enums.Keyboard.KeyCode"/>).
+    /// </remarks>
     public static class KeyConverter
     {
         /// <summary>
-        /// Converts a Silk.NET Key to an engine KeyCode.
-        /// Returns null if the key is not mapped (unknown or unsupported key).
+        /// Converts a Silk.NET key into the internal engine key code representation.
         /// </summary>
-        /// <param name="key">The Silk.NET key to convert.</param>
-        /// <returns>The corresponding KeyCode, or null if no mapping exists.</returns>
+        /// <param name="key">The Silk.NET key input.</param>
+        /// <returns>
+        /// Engine <see cref="KeyCode"/> if mapping exists, otherwise null.
+        /// </returns>
         public static KeyCode? Convert(Key key) => key switch
         {
             // ═══ Letters A-Z
@@ -135,7 +140,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Converter.Keyboard
             Key.Period => KeyCode.Period,
             Key.Slash => KeyCode.Slash,
 
-            _ => null // ═══ Unknown or unsupported key
+            _ => null // ═══ Unsupported key
         };
     }
 }

@@ -1,57 +1,133 @@
-﻿using TKingEngine.Abstractions.Engine.Core;
-using TKingEngine.Abstractions.Engine.Core.Logger;
-using TKingEngine.Abstractions.Engine.Core.Tick;
-using TKingEngine.Abstractions.Input;
+﻿using TKingEngine.Abstractions.Core.Engine.Lifecycle;
+using TKingEngine.Abstractions.Core.Engine.Logger;
 using TKingEngine.Abstractions.Input.Devices;
+using TKingEngine.Abstractions.Input.Facade;
 
 namespace TKingEngine.Modules.Input
 {
     /// <summary>
-    /// 
+    /// Central input management system responsible for orchestrating input devices,
+    /// state tracking, analysis, and action evaluation.
     /// </summary>
+    /// <remarks>
+    /// This class represents the main entry point for the input pipeline and integrates
+    /// multiple engine layers:
+    ///
+    /// <list type="bullet">
+    /// <item><see cref="InputState"/> → Raw input state buffering</item>
+    /// <item><see cref="InputAnalyzer"/> → Input interpretation and processing</item>
+    /// <item><see cref="InputRegistry"/> → Action mapping and execution</item>
+    /// </list>
+    ///
+    /// Lifecycle integration:
+    /// <list type="bullet">
+    /// <item><see cref="IInitializable"/></item>
+    /// <item><see cref="IPreTickable"/></item>
+    /// <item><see cref="IPostTickable"/></item>
+    /// </list>
+    ///
+    /// This system must be initialized after devices are attached and is updated once per frame.
+    /// </remarks>
     public sealed class InputManager : IInput, IInitializable, IPreTickable, IPostTickable, IDisposable
     {
         // ════════════════════════════════════════════════════════════
-        // FIELDS
+        // LOGGER (ENGINE DI)
         // ════════════════════════════════════════════════════════════
-        private readonly InputState state;
-        private readonly InputAnalyzer analyzer;
+        /// <summary>
+        /// Logger instance for input-related messages.
+        /// </summary>
         private readonly ILogger logger;
 
+        // ════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Internal state tracking for input devices and actions.
+        /// </summary>
+        private readonly InputState state;
+
+        /// <summary>
+        /// Analyzes input state changes and maps them to registered actions.
+        /// </summary>
+        private readonly InputAnalyzer analyzer;
+
+
+        // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Collection of input devices attached to this manager.
+        /// </summary>
         private IReadOnlyList<IInputDevice> devices = [];
+
+        /// <summary>
+        /// Tracks elapsed time for input processing.
+        /// </summary>
         private float elapsedTime;
 
+        // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Global input registry containing all action maps.
+        /// </summary>
         public InputRegistry Registry { get; }
+
+        /// <summary>
+        /// Provides access to the current <see cref="InputAnalyzer"/>.
+        /// </summary>
         public InputAnalyzer Analyzer => analyzer;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Initializes a new instance of the <see cref="InputManager"/> class with the provided logger.
+        /// Sets up internal state, analyzer, and input registry.
+        /// </summary>
+        /// <param name="logger">Engine logger instance.</param>
         public InputManager(ILogger logger)
         {
-            state = new InputState();
-            analyzer = new InputAnalyzer(state);
+            state = new InputState(logger);
+            analyzer = new InputAnalyzer(state, logger);
             Registry = new InputRegistry(logger);
 
             this.logger = logger;
+
+            logger.Info("[INPUT] InputManager created");
         }
 
         // ════════════════════════════════════════════════════════════
-        // ATTACH  (before Initialize, after Window.Load)
+        // DEVICE ATTACHMENT
         // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Attaches input devices to the manager.
+        /// </summary>
+        /// <param name="inputDevices">Collection of input devices.</param>
+        /// <remarks>
+        /// Must be called before <see cref="Initialize"/>.
+        /// Typically executed after window/context creation.
+        /// </remarks>
         public void AttachDevices(IReadOnlyList<IInputDevice> inputDevices)
         {
             devices = inputDevices;
+
+            logger.Info($"[INPUT] {devices.Count} input device(s) attached");
         }
 
         // ════════════════════════════════════════════════════════════
         // INITIALIZION
         // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Initializes all input devices and registers default input mappings.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">
+        /// Thrown if no devices were attached prior to initialization.
+        /// </exception>
         public void Initialize()
         {
             if (devices.Count == 0)
+            {
+                logger.Error("[INPUT] Initialize failed: no devices attached");
                 throw new InvalidOperationException(
                     "[INPUT] AttachDevices() must be called before Initialize()");
+            }
 
             foreach (var device in devices)
             {
@@ -67,22 +143,47 @@ namespace TKingEngine.Modules.Input
         // ════════════════════════════════════════════════════════════
         // PRE TICKABLE  →  BeginFrame
         // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Updates input state before the main simulation step.
+        /// </summary>
+        /// <param name="delta">Frame delta time.</param>
+        /// <remarks>
+        /// Execution order:
+        /// <list type="number">
+        /// <item>Begin frame state reset</item>
+        /// <item>Poll devices</item>
+        /// <item>Analyze input</item>
+        /// <item>Process action registry</item>
+        /// </list>
+        ///
+        /// ⚠ Performance critical path – no logging inside this method.
+        /// </remarks>
         public void TickPre(double delta)
         {
             elapsedTime += (float)delta;
 
+            // ═══ Begin new frame input state
             state.BeginFrame();
 
+            // ═══ Poll all devices
             foreach (var device in devices)
                 device.Poll(state);
 
+            // ═══ Analyze processed input
             analyzer.Update((float)delta, elapsedTime);
+
+            // ═══ Evaluate action maps
             Registry.Process(analyzer);
         }
 
         // ════════════════════════════════════════════════════════════
-        // POST TICKABLE
+        // POST TICKABLE → END FRAME
         // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Finalizes input processing after the main game tick.
+        /// Ends the current frame processing for input state tracking.
+        /// </summary>
+        /// <param name="delta">Frame delta time.</param>
         public void TickPost(double delta)
         {
             state.EndFrame();
@@ -91,6 +192,9 @@ namespace TKingEngine.Modules.Input
         // ════════════════════════════════════════════════════════════
         // DISPOSE
         // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Releases all input devices and unregisters their events.
+        /// </summary>
         public void Dispose()
         {
             foreach (var device in devices)
@@ -105,12 +209,15 @@ namespace TKingEngine.Modules.Input
         // ════════════════════════════════════════════════════════════
         // FACADE
         // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
         public bool IsActionPressed(string name)
             => Registry.GetAction(name)?.IsActive == true;
 
+        /// <inheritdoc />
         public bool IsActionHeld(string name)
             => Registry.GetAction(name)?.IsActive == true;
 
+        /// <inheritdoc />
         public bool IsActionReleased(string name)
             => false;
     }

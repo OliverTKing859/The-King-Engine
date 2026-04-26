@@ -18,35 +18,9 @@
 
 ### Abstraction
 - `IAssetLoader`
-- `Mathematics`
 - `Geometry`
-- `IWindow`
-- `OpenGLSettings`
-- `SilkNetWindow`
-- `IFixedTime`
-- `ITime`
-- `ITickable`
-- `IPostTickable`
-- `IPreTickable`
-- `IRenderable`
-- `GamepadAxis`
-- `IInputDevice`
-- `KeyboardDevice`
-- `MouseDevice`
-- `GamepadDevice`
-- `GamepadAxisConverter`
-- `InputDeviceType`
-- `InputChord`
-- `InputToken`
 
 ### Core
-- `WindowManager`
-- `TimeManager`
-- `EventBus`
-- `EngineContext`
-- `EngineLoop`
-- `EngineLifecycle`
-- `TKingEngine`
 
 ### Infra
 - `AssetLoader`
@@ -56,26 +30,8 @@
 - `OpenGLIndexBuffer`
 - `OpenGLTexture2D`
 - `OpenGLTextureAtlas`
-- `SilkMappingExtensions`
-- `Bootstrapper`
-- `SilkNetWindow`
 
 ### Modules
-- `InputState`
-- `InputConstants`
-- `InputAnalyzer`
-- `GamepadAxisBinding`
-- `GamepadButtonBinding`
-- `KeyBinding`
-- `MouseButtonBinding`
-- `InputAction`
-- `InputBinding`
-- `InputRegistry`
-- `InputManager`
-
-## Fehlen Summarys / Kommentare überarbeitet werden
-
-- `ConsoleLogger`
 
 ## Tausch
 

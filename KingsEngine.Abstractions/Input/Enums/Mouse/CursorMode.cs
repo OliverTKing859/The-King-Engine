@@ -1,40 +1,32 @@
 ﻿namespace TKingEngine.Abstractions.Input.Enums.Mouse
 {
     /// <summary>
-    /// Defines cursor display and behavior modes.
-    /// Used to control cursor visibility and movement constraints for different game scenarios.
+    /// Defines cursor visibility and confinement behavior.
     /// </summary>
+    /// <remarks>
+    /// Used to control how the OS cursor behaves within the game window.
+    ///
+    /// Typical usage:
+    /// - <see cref="Locked"/> for FPS camera control
+    /// - <see cref="Visible"/> for UI interaction
+    ///
+    /// Platform-specific implementations are handled in the Infrastructure Layer.
+    /// </remarks>
     public enum CursorMode
     {
-        /// <summary>
-        /// Cursor is visible and moves freely across the screen.
-        /// Standard mode for UI interaction and menus.
-        /// </summary>
+        /// <summary>Cursor is visible and unrestricted.</summary>
         Visible,
 
-        /// <summary>
-        /// Cursor is hidden but still moves freely.
-        /// Useful for cinematic sequences or fullscreen video playback.
-        /// </summary>
+        /// <summary>Cursor is hidden but not locked.</summary>
         Hidden,
 
-        /// <summary>
-        /// Cursor is locked to the center of the window and hidden.
-        /// Ideal for first-person camera control where mouse movement rotates the view.
-        /// Provides infinite mouse movement by continuously recentering the cursor.
-        /// </summary>
+        /// <summary>Cursor is hidden and locked to the window center.</summary>
         Locked,
 
-        /// <summary>
-        /// Cursor is visible but cannot leave the window bounds.
-        /// Prevents accidental clicks outside the game window.
-        /// </summary>
+        /// <summary>Cursor is confined within the window bounds.</summary>
         Confined,
 
-        /// <summary>
-        /// Cursor is hidden and cannot leave the window bounds.
-        /// Combines hidden and confined modes.
-        /// </summary>
+        /// <summary>Cursor is confined and hidden.</summary>
         ConfinedHidden
     }
 }
