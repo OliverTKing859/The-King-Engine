@@ -34,7 +34,7 @@
 *
 
 ---
-
+ 
 ## Architektur
 
 // High-Level Aufbau:

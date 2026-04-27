@@ -68,9 +68,9 @@ namespace TKingEngine.Root.Engine
             // ════════════════════════════════════════════════════════════
             // CORE DEPENDENCIES
             // ════════════════════════════════════════════════════════════
-            var services   = new EngineServices();
-            var eventBus   = new EventBus();
-            var time       = new TimeManager();
+            var services = new EngineServices();
+            var eventBus = new EventBus();
+            var time = new TimeManager();
 
             ILogger logger = new ConsoleLogger();
 
@@ -80,9 +80,9 @@ namespace TKingEngine.Root.Engine
             // WINDOW
             // ════════════════════════════════════════════════════════════
             var windowSettings = new WindowSettings();
-            var glSettings     = new OpenGLSettings();
-            var window         = new SilkNetWindow(windowSettings, glSettings, logger);
-            var windowManager  = new WindowManager(window);
+            var glSettings = new OpenGLSettings();
+            var window = new SilkNetWindow(windowSettings, glSettings, logger);
+            var windowManager = new WindowManager(window);
 
             // ════════════════════════════════════════════════════════
             // CONTEXT + LOOP

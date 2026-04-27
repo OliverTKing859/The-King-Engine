@@ -59,7 +59,7 @@ namespace CyA
         {
             logger = context.Logger;
             input = context.Input;
-            
+
             logger.Info("[Create your Adventure] CyA Game has been successfully initialized with Engine Logger!");
         }
 
