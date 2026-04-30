@@ -1,8 +1,8 @@
-# Changelog
+# Changelog Indev
 
 ---
 
-## 0.0.0.0 Alpha | Projekt Start - 10.01.2026
+## 0.0.0.0 Indev | Projekt Start - 10.01.2026
 
 Initialer Projekt-Start. Repository angelegt, Grundstruktur erstellt.
 
@@ -12,7 +12,7 @@ Initialer Projekt-Start. Repository angelegt, Grundstruktur erstellt.
 
 ---
 
-## 0.1.0.0 Alpha | Hello World - 20.01.2026
+## 0.1.0.0 Indev | Hello World - 20.01.2026
 
 Erster lauffähiger Code.
 
@@ -21,7 +21,7 @@ Erster lauffähiger Code.
 
 ---
 
-## 0.1.1.0 Alpha | Create Window - 20.01.2026
+## 0.1.1.0 Indev | Create Window - 20.01.2026
 
 Erstellt ein Fenster in C# mit Silk.NET auf OpenGL-Basis.
 
@@ -32,7 +32,7 @@ Erstellt ein Fenster in C# mit Silk.NET auf OpenGL-Basis.
 
 ---
 
-## 0.1.2.0 Alpha | KHR Debug - 24.01.2026
+## 0.1.2.0 Indev | KHR Debug - 24.01.2026
 
 Debug-Unterstützung für OpenGL hinzugefügt.
 
@@ -42,7 +42,7 @@ Debug-Unterstützung für OpenGL hinzugefügt.
 
 ---
 
-## 0.1.3.0 Alpha | Create Triangle - 30.01.2026
+## 0.1.3.0 Indev | Create Triangle - 30.01.2026
 
 Erstes gerendetes Objekt: ein farbiges Dreieck.
 
@@ -53,7 +53,7 @@ Erstes gerendetes Objekt: ein farbiges Dreieck.
 
 ---
 
-## 0.1.4.0 Alpha | Create Cube - 26.01.2026
+## 0.1.4.0 Indev | Create Cube - 26.01.2026
 
 Erweiterung des Renderings auf einen Würfel.
 
@@ -64,7 +64,7 @@ Erweiterung des Renderings auf einen Würfel.
 
 ---
 
-## 0.1.5.0 Alpha | Create Camera - 26.01.2026
+## 0.1.5.0 Indev | Create Camera - 26.01.2026
 
 Erste Kamera mit Matrix-Transformationen.
 
@@ -74,7 +74,7 @@ Erste Kamera mit Matrix-Transformationen.
 
 ---
 
-## 0.1.6.0 Alpha | Camera Controls - 27.01.2026
+## 0.1.6.0 Indev | Camera Controls - 27.01.2026
 
 Interaktive Kamerasteuerung über Maus und Tastatur.
 
@@ -85,7 +85,7 @@ Interaktive Kamerasteuerung über Maus und Tastatur.
 
 ---
 
-## 0.1.7.0 Alpha | Acceleration / Deceleration, Smooth - 29.01.2026
+## 0.1.7.0 Indev | Acceleration / Deceleration, Smooth - 29.01.2026
 
 Flüssigere Kamerabewegung durch Beschleunigung und Glättung.
 
@@ -96,7 +96,7 @@ Flüssigere Kamerabewegung durch Beschleunigung und Glättung.
 
 ---
 
-## 0.1.8.0 Alpha | Mouse Sensitivity / Smoothing Factor - 29.01.2026
+## 0.1.8.0 Indev | Mouse Sensitivity / Smoothing Factor - 29.01.2026
 
 Feinabstimmung der Maussteuerung.
 
@@ -109,7 +109,7 @@ Feinabstimmung der Maussteuerung.
 
 ---
 
-## 0.1.9.0 Alpha | Revision of Camera Functions - 30.01.2026
+## 0.1.9.0 Indev | Revision of Camera Functions - 30.01.2026
 
 Überarbeitung der Kamerabewegungslogik für horizontale und vertikale Trennung.
 
@@ -120,7 +120,7 @@ Feinabstimmung der Maussteuerung.
 
 ---
 
-## 0.1.10.0 Alpha | Fine-tuning the Camera - 30.01.2026
+## 0.1.10.0 Indev | Fine-tuning the Camera - 30.01.2026
 
 Code-Qualität und Vorbereitung auf Abstraktion verbessert.
 
@@ -131,7 +131,7 @@ Code-Qualität und Vorbereitung auf Abstraktion verbessert.
 
 ---
 
-## 0.1.11.0 Alpha | Smoothing Reworked Again - 30.01.2026
+## 0.1.11.0 Indev | Smoothing Reworked Again - 30.01.2026
 
 Weiterer Durchgang der Smoothing-Implementierung.
 
@@ -140,7 +140,7 @@ Weiterer Durchgang der Smoothing-Implementierung.
 
 ---
 
-## 0.1.12.0 Alpha | Abstraction Camera To Camera Class - 01.02.2026
+## 0.1.12.0 Indev | Abstraction Camera To Camera Class - 01.02.2026
 
 Kamera in eine eigene Klasse ausgelagert.
 
@@ -149,7 +149,7 @@ Kamera in eine eigene Klasse ausgelagert.
 
 ---
 
-## 0.1.13.0 Alpha | Added Commentary Improvements - 01.02.2026
+## 0.1.13.0 Indev | Added Commentary Improvements - 01.02.2026
 
 Dokumentation der Kamera-Klasse verbessert.
 
@@ -158,7 +158,7 @@ Dokumentation der Kamera-Klasse verbessert.
 
 ---
 
-## 0.1.14.0 Alpha | Texture Support - 02.02.2026
+## 0.1.14.0 Indev | Texture Support - 02.02.2026
 
 Textur-Unterstützung für den Würfel implementiert.
 
@@ -170,7 +170,7 @@ Textur-Unterstützung für den Würfel implementiert.
 
 ---
 
-## 0.1.15.0 Alpha | GPU Instancing - 02.02.2026
+## 0.1.15.0 Indev | GPU Instancing - 02.02.2026
 
 Performantes Rendering vieler Blöcke durch GPU-Instancing.
 
@@ -190,7 +190,7 @@ Performantes Rendering vieler Blöcke durch GPU-Instancing.
 
 ---
 
-## 0.1.16.0 Alpha | Chunk Coordinate System - 03.02.2026
+## 0.1.16.0 Indev | Chunk Coordinate System - 03.02.2026
 
 Grundlegendes Koordinatensystem für Chunks implementiert.
 
@@ -203,7 +203,7 @@ Grundlegendes Koordinatensystem für Chunks implementiert.
 
 ---
 
-## 0.1.17.0 Alpha | Chunk Class Abstraction & Naming Conventions - 04.02.2026
+## 0.1.17.0 Indev | Chunk Class Abstraction & Naming Conventions - 04.02.2026
 
 Chunk-Logik in eine eigene Klasse abstrahiert, Naming Conventions eingeführt.
 
@@ -219,7 +219,7 @@ Chunk-Logik in eine eigene Klasse abstrahiert, Naming Conventions eingeführt.
 
 ---
 
-## 0.2.0.0 Alpha | XML Documentation & AssetLoader - 04.02.2026
+## 0.2.0.0 Indev | XML Documentation & AssetLoader - 04.02.2026
 
 Dokumentation und Asset-Verwaltung eingeführt.
 
@@ -235,7 +235,7 @@ Dokumentation und Asset-Verwaltung eingeführt.
 
 ---
 
-## 0.2.1.0 Alpha | Logger System Implementation - 05.02.2026
+## 0.2.1.0 Indev | Logger System Implementation - 05.02.2026
 
 Strukturiertes Logging-System für alle Hauptklassen implementiert.
 
@@ -251,7 +251,7 @@ Strukturiertes Logging-System für alle Hauptklassen implementiert.
 
 ---
 
-## 0.2.2.0 Alpha | Infinite World Architecture - 06.02.2026
+## 0.2.2.0 Indev | Infinite World Architecture - 06.02.2026
 
 Architektur für eine unendliche Welt vorbereitet.
 
@@ -269,7 +269,7 @@ Architektur für eine unendliche Welt vorbereitet.
 
 ---
 
-## 0.2.3.0 Alpha | ImGui Debug Display - 08.02.2026
+## 0.2.3.0 Indev | ImGui Debug Display - 08.02.2026
 
 Debug-Overlay mit FPS-Anzeige und Performance-Statistiken.
 
@@ -282,7 +282,7 @@ Debug-Overlay mit FPS-Anzeige und Performance-Statistiken.
 
 ---
 
-## 0.2.3.1 Alpha | Fix: DebugDisplay General Fixes - 08.02.2026
+## 0.2.3.1 Indev | Fix: DebugDisplay General Fixes - 08.02.2026
 
 Allgemeine Bugfixes und Verbesserungen am Debug-Display.
 
@@ -296,7 +296,7 @@ Allgemeine Bugfixes und Verbesserungen am Debug-Display.
 
 ---
 
-## 0.2.4.0 Alpha | ImGui Debug Display Improvements - 08.02.2026
+## 0.2.4.0 Indev | ImGui Debug Display Improvements - 08.02.2026
 
 Stabilitäts- und Layout-Verbesserungen am Debug-Display.
 
@@ -310,7 +310,7 @@ Stabilitäts- und Layout-Verbesserungen am Debug-Display.
 
 ---
 
-## 0.3.0.0 Alpha | Refactor: WindowManager Abstraction - 08.02.2026 ⚠️ BROKEN
+## 0.3.0.0 Indev | Refactor: WindowManager Abstraction - 08.02.2026 ⚠️ BROKEN
 
 Beginn der Architektur-Refaktorierung. Programm läuft aktuell nicht.
 
@@ -325,7 +325,7 @@ Beginn der Architektur-Refaktorierung. Programm läuft aktuell nicht.
 
 ---
 
-## 0.3.1.0 Alpha | Refactor: RenderManager Abstraction - 09.02.2026
+## 0.3.1.0 Indev | Refactor: RenderManager Abstraction - 09.02.2026
 
 Zentrale Render-Verwaltung implementiert, Integration ausstehend.
 
@@ -337,7 +337,7 @@ Zentrale Render-Verwaltung implementiert, Integration ausstehend.
 
 ---
 
-## 0.3.2.0 Alpha | ShaderProgram Class Finalization - 13.02.2026
+## 0.3.2.0 Indev | ShaderProgram Class Finalization - 13.02.2026
 
 Vollständige `ShaderProgram`-Klasse mit Compile-, Link- und Uniform-Management.
 
@@ -350,7 +350,7 @@ Vollständige `ShaderProgram`-Klasse mit Compile-, Link- und Uniform-Management.
 
 ---
 
-## 0.3.3.0 Alpha | ShaderManager Implementation & Documentation - 15.02.2026
+## 0.3.3.0 Indev | ShaderManager Implementation & Documentation - 15.02.2026
 
 Zentrale Shader-Verwaltung als Singleton implementiert.
 
@@ -366,7 +366,7 @@ Zentrale Shader-Verwaltung als Singleton implementiert.
 
 ---
 
-## 0.3.4.0 Alpha | API Abstraction: Graphics API Agnostic Shader System - 15.02.2026
+## 0.3.4.0 Indev | API Abstraction: Graphics API Agnostic Shader System - 15.02.2026
 
 Vollständige Graphics-API-Abstraktionsschicht für Shader.
 
@@ -380,7 +380,7 @@ Vollständige Graphics-API-Abstraktionsschicht für Shader.
 
 ---
 
-## 0.3.5.0 Alpha | Shader System Abstraction & File Loading - 15.02.2026
+## 0.3.5.0 Indev | Shader System Abstraction & File Loading - 15.02.2026
 
 Shader-System vollständig funktional mit Datei-Loading und Performance-Optimierungen.
 
@@ -396,7 +396,7 @@ Shader-System vollständig funktional mit Datei-Loading und Performance-Optimier
 
 ---
 
-## 0.4.0.0 Alpha | Texture System Part 1: API Abstraction - 16.02.2026 ⚠️ IN ENTWICKLUNG
+## 0.4.0.0 Indev | Texture System Part 1: API Abstraction - 16.02.2026 ⚠️ IN ENTWICKLUNG
 
 Interfaces und Manager für das Textur-System fertig, noch nicht startbereit.
 
@@ -409,7 +409,7 @@ Interfaces und Manager für das Textur-System fertig, noch nicht startbereit.
 
 ---
 
-## 0.4.1.0 Alpha | Texture System Part 2: Implementation - 16.02.2026
+## 0.4.1.0 Indev | Texture System Part 2: Implementation - 16.02.2026
 
 Textur-Management vollständig implementiert und getestet.
 
@@ -425,7 +425,7 @@ Textur-Management vollständig implementiert und getestet.
 
 ---
 
-## 0.5.0.0 Alpha | Mesh System Part 1: VAO/VBO/EBO Abstraction - 20.02.2026 🔄 IN ARBEIT
+## 0.5.0.0 Indev | Mesh System Part 1: VAO/VBO/EBO Abstraction - 20.02.2026 🔄 IN ARBEIT
 
 Interfaces und OpenGL-Implementierung abgeschlossen, Integration ausstehend.
 
@@ -442,7 +442,7 @@ Interfaces und OpenGL-Implementierung abgeschlossen, Integration ausstehend.
 
 ---
 
-## 0.5.1.0 Alpha | Project Documentation: LICENSE & README - 20.02.2026
+## 0.5.1.0 Indev | Project Documentation: LICENSE & README - 20.02.2026
 
 Projekt-Dokumentation für Open-Source-Veröffentlichung erstellt.
 
@@ -452,7 +452,7 @@ Projekt-Dokumentation für Open-Source-Veröffentlichung erstellt.
 
 ---
 
-## 0.5.2.0 Alpha | Mesh System Part 2: Complete Implementation - 22.02.2026
+## 0.5.2.0 Indev | Mesh System Part 2: Complete Implementation - 22.02.2026
 
 Mesh-Abstraktionssystem vollständig implementiert und validiert.
 
@@ -466,7 +466,7 @@ Mesh-Abstraktionssystem vollständig implementiert und validiert.
 
 ---
 
-## 0.6.0.0 Alpha | Input System Part 1: Enums, State & Bindings - 24.02.2026 🔄 IN ENTWICKLUNG
+## 0.6.0.0 Indev | Input System Part 1: Enums, State & Bindings - 24.02.2026 🔄 IN ENTWICKLUNG
 
 Vollständiges Input-Abstraktionssystem mit Enums, State-Management und Binding-System.
 
@@ -483,7 +483,7 @@ Vollständiges Input-Abstraktionssystem mit Enums, State-Management und Binding-
 
 ---
 
-## 0.6.1.0 Alpha | Input System Part 2: InputManager & Silk.NET Integration - 25.02.2026 🔄 IN ENTWICKLUNG
+## 0.6.1.0 Indev | Input System Part 2: InputManager & Silk.NET Integration - 25.02.2026 🔄 IN ENTWICKLUNG
 
 `InputManager` implementiert, Integration in `Program.cs` ausstehend.
 
@@ -500,7 +500,7 @@ Vollständiges Input-Abstraktionssystem mit Enums, State-Management und Binding-
 
 ---
 
-## 0.6.2.0 Alpha | Input System Part 3: Device Abstraction & Converters - 26.02.2026 🔄 IN ENTWICKLUNG
+## 0.6.2.0 Indev | Input System Part 3: Device Abstraction & Converters - 26.02.2026 🔄 IN ENTWICKLUNG
 
 Device-Abstraktionsschicht implementiert, Finalisierung ausstehend.
 
@@ -518,7 +518,7 @@ Device-Abstraktionsschicht implementiert, Finalisierung ausstehend.
 
 ---
 
-## 0.6.3.0 Alpha | Input System Part 4: Complete Implementation - 28.02.2026
+## 0.6.3.0 Indev | Input System Part 4: Complete Implementation - 28.02.2026
 
 Input-System vollständig implementiert und validiert.
 
@@ -539,7 +539,7 @@ Input-System vollständig implementiert und validiert.
 
 ---
 
-## 0.6.3.1 Alpha | Bugfix: Rendering Pipeline & Input Integration - 28.02.2026
+## 0.6.3.1 Indev | Bugfix: Rendering Pipeline & Input Integration - 28.02.2026
 
 Kritische Rendering- und Input-Bugs behoben.
 
@@ -553,7 +553,7 @@ Kritische Rendering- und Input-Bugs behoben.
 
 ---
 
-## 0.6.3.2 Alpha | Input System: Documentation & Code Comments - 01.03.2026
+## 0.6.3.2 Indev | Input System: Documentation & Code Comments - 01.03.2026
 
 Vollständige XML-Dokumentation für das gesamte Input-System.
 
@@ -564,7 +564,7 @@ Vollständige XML-Dokumentation für das gesamte Input-System.
 
 ---
 
-## 0.7.0.0 Alpha | Game Loop Architecture: Camera & Chunk System Part 1 (Skeleton) - 02.03.2026 🔄 IN ENTWICKLUNG
+## 0.7.0.0 Indev | Game Loop Architecture: Camera & Chunk System Part 1 (Skeleton) - 02.03.2026 🔄 IN ENTWICKLUNG
 
 Architektur-Skelett implementiert, keine Funktionalität vorhanden.
 
@@ -582,7 +582,7 @@ Architektur-Skelett implementiert, keine Funktionalität vorhanden.
 
 ---
 
-## 0.7.1.0 Alpha | Camera Manager System Part 2: Complete Camera Implementation - 03.03.2026 🔄 IN ENTWICKLUNG
+## 0.7.1.0 Indev | Camera Manager System Part 2: Complete Camera Implementation - 03.03.2026 🔄 IN ENTWICKLUNG
 
 Vollständiges modulares Camera-Management-System implementiert.
 
@@ -602,7 +602,7 @@ Vollständiges modulares Camera-Management-System implementiert.
 
 ---
 
-## 0.7.1.1 Alpha | Bugfix: Camera & Frustum Culling Critical Fixes - 03.03.2026
+## 0.7.1.1 Indev | Bugfix: Camera & Frustum Culling Critical Fixes - 03.03.2026
 
 Kritische Matrix- und Frustum-Bugs behoben.
 
@@ -615,7 +615,7 @@ Kritische Matrix- und Frustum-Bugs behoben.
 
 ---
 
-## 0.7.2.0 Alpha | GameLoop Integration & Camera System Refinement - 05.03.2026 🔄 IN ENTWICKLUNG
+## 0.7.2.0 Indev | GameLoop Integration & Camera System Refinement - 05.03.2026 🔄 IN ENTWICKLUNG
 
 GameLoop-Architektur nahezu vollständig integriert (~95%).
 
@@ -630,7 +630,7 @@ GameLoop-Architektur nahezu vollständig integriert (~95%).
 
 ---
 
-## 0.7.2.1 Alpha | Bugfix: Camera Rotation Axis - 08.03.2026
+## 0.7.2.1 Indev | Bugfix: Camera Rotation Axis - 08.03.2026
 
 Kritische Kamera-Rotationsfehler behoben.
 
@@ -646,7 +646,7 @@ Kritische Kamera-Rotationsfehler behoben.
 
 ---
 
-## 0.7.2.2 Alpha | Mini-Fix: Yaw Positive Direction Clarification - 08.03.2026
+## 0.7.2.2 Indev | Mini-Fix: Yaw Positive Direction Clarification - 08.03.2026
 
 Yaw-Konventionen dokumentiert.
 
@@ -655,7 +655,7 @@ Yaw-Konventionen dokumentiert.
 
 ---
 
-## 0.7.3.0 Alpha | Documentation Restructure & Changelog Rewrite - 15.03.2026
+## 0.7.3.0 Indev | Documentation Restructure & Changelog Rewrite - 15.03.2026
 
 Dokumentationsstruktur komplett überarbeitet und neu organisiert.
 
@@ -677,14 +677,14 @@ Dokumentationsstruktur komplett überarbeitet und neu organisiert.
 
 ---
 
-## 0.7.3.1 Alpha | Kamera XML-Summaries - 16.03.2026
+## 0.7.3.1 Indev | Kamera XML-Summaries - 16.03.2026
 
 ### Hinzugefügt:
 + XML-Summary-Kommentare für das Kamera-System zur Verbesserung der Intellisense- und Dokumentationsqualität (z. B. `CameraManager`, `CameraTransform`, `MotionModel`, `WorldBinding`, `VisibilityContext`, `ViewFrustum`)
 
 ---
 
-## 0.7.3.2 Alpha | Input System Bugfixes - 16.03.2026
+## 0.7.3.2 Indev | Input System Bugfixes - 16.03.2026
 
 ### Gefixt:
 * `MouseDevice.OnMouseMove` überspringte vorher gesetztes `skipNextDelta` nicht — jetzt wird bei gesetztem Flag `lastPosition` aktualisiert, `skipNextDelta` zurückgesetzt, Position gesetzt und ohne Delta zurückgegeben (`MouseDevice.cs`).
@@ -697,7 +697,7 @@ Dokumentationsstruktur komplett überarbeitet und neu organisiert.
 
 ---
 
-## 0.7.3.2 Alpha | Window Manager & Window Settings Bugfixes - 17.03.2026
+## 0.7.3.2 Indev | Window Manager & Window Settings Bugfixes - 17.03.2026
 
 ### Gefixt:
 * `GlContext?.Dispose()` in `Dispose()` ergänzt (verhindert GPU-Leak).
@@ -708,7 +708,7 @@ Dokumentationsstruktur komplett überarbeitet und neu organisiert.
 
 ---
 
-## 0.7.3.3 Alpha | AssetLoader: Modded precedence & thread-safe cache - 17.03.2026
+## 0.7.3.3 Indev | AssetLoader: Modded precedence & thread-safe cache - 17.03.2026
 
 ### Verändert:
 ~ Suchreihenfolge für Assets geändert: Suche zuerst in `assets/modded/{subfolder}`, danach in `assets/base/{subfolder}` — Mods überschreiben nun Basis-Assets.  
@@ -720,7 +720,7 @@ Dokumentationsstruktur komplett überarbeitet und neu organisiert.
 
 ---
 
-## 0.7.3.4 Alpha | Renderer Safety & Debug - 17.03.2026
+## 0.7.3.4 Indev | Renderer Safety & Debug - 17.03.2026
 
 ### Verändert:
 ~ OpenGL: Aktivierung von Debug-Output (`gl.Enable(EnableCap.DebugOutput)` / `gl.Enable(EnableCap.DebugOutputSynchronous)`) nun nur in Debug-Builds (`#if DEBUG`).
@@ -730,7 +730,7 @@ Dokumentationsstruktur komplett überarbeitet und neu organisiert.
 
 ---
 
-## 0.7.3.5 Alpha | Shader-Fehlerbehebungen - 17.03.2026
+## 0.7.3.5 Indev | Shader-Fehlerbehebungen - 17.03.2026
 
 ### Verändert:
 ~ `ShaderManager`: `shaderCache` ersetzt durch `ConcurrentDictionary<string, IShaderProgram>`; alle relevanten Verwendungen (`TryGetValue`, Indexer-Zuweisung) angepasst.
@@ -742,7 +742,7 @@ Dokumentationsstruktur komplett überarbeitet und neu organisiert.
 
 ---
 
-## 0.7.3.6 Alpha | TextureManager: Binding & Safety Fixes - 17.03.2026
+## 0.7.3.6 Indev | TextureManager: Binding & Safety Fixes - 17.03.2026
 
 Kleinere Stabilitäts- und Korrekturarbeiten am `TextureManager` bzgl. Bind-State, Dispose-Guards und Atlas-Building.
 
@@ -762,7 +762,7 @@ Kleinere Stabilitäts- und Korrekturarbeiten am `TextureManager` bzgl. Bind-Stat
 
 ---
 
-## 0.7.3.7 Alpha | AssetLoader: Texture folder helper - 17.03.2026
+## 0.7.3.7 Indev | AssetLoader: Texture folder helper - 17.03.2026
 
 Kleine Ergänzung zur Asset-Verwaltung und Anpassung am `TextureManager`.
 
@@ -777,7 +777,7 @@ Kleine Ergänzung zur Asset-Verwaltung und Anpassung am `TextureManager`.
 
 ---
 
-## 0.7.3.8 Alpha | Mesh: Fixes und Verbesserungen - 18.03.2026
+## 0.7.3.8 Indev | Mesh: Fixes und Verbesserungen - 18.03.2026
 
 Verbesserungen und Fehlerbehebungen im Mesh-Subsystem (Vertex-Buffer, MeshManager, Primitive-Erzeugung).
 
@@ -796,7 +796,7 @@ Verbesserungen und Fehlerbehebungen im Mesh-Subsystem (Vertex-Buffer, MeshManage
 
 ---
 
-## 0.7.3.9 Alpha | TimeManager: Clamp für TimeScale, MaxTicksPerFrame & Reset - 18.03.2026
+## 0.7.3.9 Indev | TimeManager: Clamp für TimeScale, MaxTicksPerFrame & Reset - 18.03.2026
 
 Kurz: Verbesserte Stabilität der Game-Loop durch TimeScale-Clamping, Entfernen einer hardcodierten Grenz-Variable und Hinzufügen einer Reset-Utility.
 
@@ -810,7 +810,7 @@ Kurz: Verbesserte Stabilität der Game-Loop durch TimeScale-Clamping, Entfernen 
 
 ---
 
-## 0.7.3.10 Alpha | Engine Startup & Shader-Caching Fixes - 18.03.2026
+## 0.7.3.10 Indev | Engine Startup & Shader-Caching Fixes - 18.03.2026
 
 ### Hinzugefügt:
 + `GameLoop`: privates Feld `activeShader` vom Typ `IShaderProgram?` zur Zwischenspeicherung des geladenen Shader-Programms
@@ -826,7 +826,7 @@ Kurz: Verbesserte Stabilität der Game-Loop durch TimeScale-Clamping, Entfernen 
 
 ---
 
-## 0.8.0.0 Alpha | 'Chunk System Foundation' - 21.03.2026
+## 0.8.0.0 Indev | 'Chunk System Foundation' - 21.03.2026
 
 Erste Implementation des Chunk-Datensystems sowie eines naiven Mesh-Builders.
 Ein einzelner 16x16x16 Chunk wird korrekt als Mesh gebaut und über den
@@ -848,7 +848,7 @@ bestehenden Render-Pfad dargestellt. Grundlage für alle weiteren World-Systeme.
 
 ---
 
-## 0.8.1.0 Alpha | 'Chunk Face Culling' - 21.03.2026
+## 0.8.1.0 Indev | 'Chunk Face Culling' - 21.03.2026
 
 Face Culling im ChunkMeshBuilder implementiert. Faces zwischen zwei soliden
 Blöcken werden nicht mehr generiert. Vertex-Count um 62.5% reduziert.
@@ -863,7 +863,7 @@ Chunk-Grenz-Faces bleiben vorerst immer sichtbar.
 
 ---
 
-## 0.8.1.1 Alpha | 'Debug Visualizer & Input Fix' - 21.03.2026
+## 0.8.1.1 Indev | 'Debug Visualizer & Input Fix' - 21.03.2026
 
 `ChunkDebugVisualizer` implementiert mit Wireframe, Point Mode und Triangle Color.
 Kritischer Bug im Input-System behoben: `IsKeyPressed` und `InputActionType.Pressed`
@@ -886,7 +886,7 @@ funktionierten nicht weil der Frame-Snapshot zu früh gesetzt wurde.
 ---
 
 
-## 0.8.2.0 Alpha | 'Input System Completion' - 21.03.2026
+## 0.8.2.0 Indev | 'Input System Completion' - 21.03.2026
 
 Alle InputActionTypes vollständig implementiert und über alle Devices konsistent.
 DoublePress und LongPress funktionieren nun für Keyboard, Mouse und Gamepad.
@@ -919,7 +919,7 @@ Input System gilt ab dieser Version als feature-complete für den aktuellen Scop
 
 ---
 
-## 0.8.3.0 Alpha | 'Greedy Meshing' - 22.03.2026
+## 0.8.3.0 Indev | 'Greedy Meshing' - 22.03.2026
 
 Greedy Meshing implementiert — benachbarte gleichartige Faces werden zu einem
 einzigen großen Quad zusammengeführt. Drastische Reduktion der Vertex-Anzahl
@@ -937,7 +937,7 @@ Textur-Wiederholung auf großen Quads ohne Stretch-Artefakte.
 
 ---
 
-## 0.8.4.0 Alpha | 'BackFace Culling & Winding Fix' - 22.03.2026
+## 0.8.4.0 Indev | 'BackFace Culling & Winding Fix' - 22.03.2026
 
 BackFace Culling aktiviert und Winding Order für negative Face-Richtungen
 korrigiert. Alle 6 Seiten eines Chunks sind nun korrekt von allen Kamera-
@@ -957,7 +957,7 @@ Positionen aus sichtbar.
 
 ---
 
-## 0.8.5.0 Alpha | 'Block Registry Foundation' - 23.03.2026 🔄 IN ENTWICKLUNG
+## 0.8.5.0 Indev | 'Block Registry Foundation' - 23.03.2026 🔄 IN ENTWICKLUNG
 
 Erste Implementation des Block-Registry-Systems mit `ResourceLocation`, `BlockDefinition`,
 `BlockRenderType` und `CollisionShape`. Registry verwaltet Blöcke über namespaced String-IDs
@@ -997,7 +997,7 @@ damit verschiedene Blocktypen in einem Draw Call gerendert werden können.
 
 ---
 
-## 0.8.6.0 Alpha | 'Block Visual System' - 25.03.2026 🔄 IN ENTWICKLUNG 
+## 0.8.6.0 Indev | 'Block Visual System' - 25.03.2026 🔄 IN ENTWICKLUNG 
 
 Block Visual System implementiert — Rendering-Daten vollständig von Gameplay-Daten
 getrennt. BlockVisual verwaltet Texturen pro Face und RenderType. BlockVisualRegistry
@@ -1024,7 +1024,7 @@ ResourceLocation zu ResourceId umbenannt für Kompatibilität mit .NET Namespace
 
 ---
 
-## 0.8.7.0 Alpha | 'Block Palette & Visual System' - 26.03.2026
+## 0.8.7.0 Indev | 'Block Palette & Visual System' - 26.03.2026
 
 BlockPalette implementiert mit adaptiver ID-Breite (ushort → int automatisch).
 Block Visual System vollständig getrennt von Block-Definitionen. GreedyChunkMeshBuilder
@@ -1068,7 +1068,7 @@ Chunk auf ushort umgestellt. Asset-Blacklist für unused Ordner implementiert.
 
 ---
 
-## 0.8.8.0 Alpha | 'Texture & Mesh Fixes' - 27.03.2026
+## 0.8.8.0 Indev | 'Texture & Mesh Fixes' - 27.03.2026
 
 Texture Bleeding vollständig behoben durch Deaktivierung von Mipmaps im Atlas,
 Padding zwischen Texturen und UV-Inset. UV-Achsen im GreedyChunkMeshBuilder
@@ -1101,7 +1101,7 @@ korrekt auf XYZ-Koordinatensystem ausgerichtet — Texturen sind nun auf allen
 
 ---
 
-## 0.8.8.1 Alpha | XML Summaries added - 28.03.2026
+## 0.8.8.1 Indev | XML Summaries added - 28.03.2026
 
 ### Hinzugefügt:
 + XML-Summaries für Klassen in `Source/Engine/World/Block/` und für `Chunk.cs` / `GreedyChunkMeshBuilder.cs`.
@@ -1111,7 +1111,7 @@ korrekt auf XYZ-Koordinatensystem ausgerichtet — Texturen sind nun auf allen
 
 ---
 
-## 0.8.8.2 Alpha | Documentation Overhaul - 29.03.2026
+## 0.8.8.2 Indev | Documentation Overhaul - 29.03.2026
 
 ### Verändert:
 ~ Technische Dokumentation der KingsEngine vollständig überarbeitet und um `Block System` sowie `Chunk System` / `GreedyChunkMeshBuilder` erweitert.
@@ -1122,7 +1122,7 @@ korrekt auf XYZ-Koordinatensystem ausgerichtet — Texturen sind nun auf allen
 
 ---
 
-## 0.8.9.0 Alpha | 'Dirty Flag & Block Interaction' - 30.03.2026
+## 0.8.9.0 Indev | 'Dirty Flag & Block Interaction' - 30.03.2026
 
 Dirty Flag System implementiert — Chunks werden nur dann neu gerendert wenn sich
 ihr Inhalt verändert hat. Erster Block-Interaktionstest mit Maus-Input:
@@ -1147,7 +1147,7 @@ sich automatisch an veränderte Block-Daten an.
 
 ---
 
-## 0.8.10.0 Alpha | 'Chunk & Meshing Architecture' - 31.03.2026
+## 0.8.10.0 Indev | 'Chunk & Meshing Architecture' - 31.03.2026
 
 Vollständige Architektur-Überarbeitung des Chunk- und Meshing-Systems.
 Der `GameLoop` wurde von direkter Chunk-Verwaltung befreit — ein dedizierter
@@ -1185,7 +1185,7 @@ an Chunk-Grenzen über den neuen `ChunkNeighbourContext`.
 
 ---
 
-## 0.8.11.0 Alpha 🔄 | 'Pure World-Space & Chunk Grid Architecture' - 02.04.2026
+## 0.8.11.0 Indev 🔄 | 'Pure World-Space & Chunk Grid Architecture' - 02.04.2026
 
 Vollständige Architektur-Überarbeitung hin zu einem reinen World-Space-System.
 Alle Origin-Shifting-Mechanismen (`CameraWorldBinding`, `WorldCameraBinding`) wurden entfernt.
@@ -1232,7 +1232,7 @@ eigene Model-Matrix (`uModel`) gesetzt, damit Chunks korrekt im Weltkoordinatenr
 
 ---
 
-## 0.8.11.1 Alpha | 'Bugfix: Per-Chunk Model Matrix & Grid Radius' - 02.04.2026
+## 0.8.11.1 Indev | 'Bugfix: Per-Chunk Model Matrix & Grid Radius' - 02.04.2026
 
 Zwei kritische Rendering-Bugs aus `0.8.11.0` behoben.
 Alle 9 Chunks rendern nun an ihrer korrekten Welt-Position.
@@ -1253,7 +1253,7 @@ Der `ChunkGridSystem`-Radius ist ab sofort vollständig konfigurierbar.
 
 ---
 
-## 0.8.12.0 Alpha 🔄 | 'Voxel Raycasting Foundation (DDA)' - 03.04.2026
+## 0.8.12.0 Indev 🔄 | 'Voxel Raycasting Foundation (DDA)' - 03.04.2026
 
 Grundlegendes Raycasting-System für Block-Interaktion implementiert.
 Der `VoxelRaycaster` nutzt den Amanatides & Woo DDA-Algorithmus für präzises, Chunk-transparentes
@@ -1288,7 +1288,7 @@ Block-Abbauen (Links-Klick) und Hinbauen (Rechts-Klick) sind grundlegend in den 
 
 ---
 
-## 0.8.12.1 Alpha 🔄 | 'Bugfix: Block-ID Mapping (Registry vs. Palette)' - 03.04.2026
+## 0.8.12.1 Indev 🔄 | 'Bugfix: Block-ID Mapping (Registry vs. Palette)' - 03.04.2026
 
 Block-Platzierung und FlatWorld-Generierung verwendeten unterschiedliche ID-Systeme —
 `BlockPalette`-IDs wurden fälschlicherweise als `BlockRegistry`-IDs behandelt.
@@ -1317,7 +1317,7 @@ Block-Lookups. `FlatWorldPopulator` speichert korrekte Registry-IDs in Chunk-Dat
 
 ---
 
-## 0.8.12.2 Alpha | 'Bugfix: LocalToWorld Precision & Coordinate Cast' - 03.04.2026
+## 0.8.12.2 Indev | 'Bugfix: LocalToWorld Precision & Coordinate Cast' - 03.04.2026
 
 `OriginShift.LocalToWorld()` verlor durch implizite C# `long → float` Promotion
 die doppelte Präzision des `Vector3D<double>` Rückgabetyps vollständig —
@@ -1343,7 +1343,7 @@ um exakt einen Chunk auf der X-Achse verschob.
 
 ---
 
-## 0.8.13.0 Alpha | 'Engine Refactor: Manuelle DI & Architektur-Neustart' - 06.04.2026
+## 0.8.13.0 Indev | 'Engine Refactor: Manuelle DI & Architektur-Neustart' - 06.04.2026
 
 Komplette Überarbeitung der Engine-Architektur mit Einführung eines manuellen Dependency-Injection-Musters.
 Die `Manager`-Klassen wurden von `private` auf `public` geändert, um die explizite Initialisierung in `GameStartup.cs` zu ermöglichen.
@@ -1368,7 +1368,7 @@ Eine neue Ordnerstruktur mit eigenem `Docs`-Ordner für Header-Prompts und `OldE
 
 ---
 
-## 0.9.0.0 Alpha | 'KingsEngine Independence: Full Architecture Overhaul' - 09.04.2026
+## 0.9.0.0 Indev | 'KingsEngine Independence: Full Architecture Overhaul' - 09.04.2026
 
 Vollständige 6-Phasen-Architekturüberarbeitung der KingsEngine.
 Die Engine ist ab dieser Version ein **eigenständiges, spielunabhängiges Framework** —

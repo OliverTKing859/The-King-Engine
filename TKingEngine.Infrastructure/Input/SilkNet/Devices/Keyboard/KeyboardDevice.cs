@@ -1,7 +1,10 @@
-﻿using Silk.NET.Input;
+﻿using Infrastructure.Input.SilkNet.Devices;
+using Silk.NET.Input;
+
 using TKingEngine.Abstractions.Core.Engine.Logger;
 using TKingEngine.Abstractions.Input.Core;
 using TKingEngine.Infrastructure.Input.SilkNet.Converter.Keyboard;
+
 using EngineInputDevice = TKingEngine.Abstractions.Input.Devices.IInputDevice;
 
 namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard
@@ -20,26 +23,22 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard
     /// Design:
     /// This device is fully event-driven and does not require polling.
     /// </remarks>
-    public sealed class KeyboardDevice : EngineInputDevice
+    public sealed class KeyboardDevice : InputDevice
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
         // ═══ Silk.Net Device
         private readonly IKeyboard? keyboard;
-        // ═══ Eengine Input Pipeline
-        private IInputSink? sink;
-        // ═══ Engine Logger
-        private readonly ILogger logger;
 
         // ════════════════════════════════════════════════════════════
         // DEVICE PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public string Name => keyboard?.Name ?? "Unknown Keyboard";
+        public override string Name => keyboard?.Name ?? "Unknown Keyboard";
 
         /// <inheritdoc />
-        public bool IsConnected => keyboard is not null;
+        public override bool IsConnected => keyboard is not null;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -49,18 +48,18 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard
         /// </summary>
         /// <param name="context">Silk.NET input context providing hardware access.</param>
         /// <param name="logger">Engine logger instance.</param>
-        public KeyboardDevice(IInputContext context, ILogger logger)
+        public KeyboardDevice(IInputContext context, ILogger logger) : base(logger)
         {
-            keyboard = context.Keyboards.Count > 0 ? context.Keyboards[0] : null;
-
-            this.logger = logger;
+            keyboard = context.Keyboards.Count > 0 
+                ? context.Keyboards[0] 
+                : null;
         }
 
         // ════════════════════════════════════════════════════════════
         // INITIALIZE
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void Initialize()
+        public override void Initialize()
         {
             if (!IsConnected)
             {
@@ -75,7 +74,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard
         // REGISTER EVENTS
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void RegisterEvents(IInputSink sink)
+        public override void RegisterEvents(IInputSink sink)
         {
             if (keyboard is null)
             {
@@ -83,7 +82,8 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard
                 return;
             }
 
-            this.sink = sink;
+            if (!TryRegister(sink))
+                return;
 
             keyboard.KeyDown += OnKeyDown;
             keyboard.KeyUp += OnKeyUp;
@@ -92,9 +92,13 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard
         }
 
         /// <inheritdoc />
-        public void UnregisterEvents()
+        public override void UnregisterEvents()
         {
-            if (keyboard is null) return;
+            if (keyboard is null)
+                return;
+
+            if (!TryUnregister())
+                return;
 
             keyboard.KeyDown -= OnKeyDown;
             keyboard.KeyUp -= OnKeyUp;
@@ -106,7 +110,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard
         // INPUT POLLING (NOT USED)
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void Poll(IInputSink sink) { } // ═══ Keyboard uses event-driven input
+        public override void Poll(IInputSink sink) { } // ═══ Keyboard uses event-driven input
 
         // ════════════════════════════════════════════════════════════
         // INPUT EVENTS
@@ -125,17 +129,6 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard
             if (!keyCode.HasValue) return;
 
             sink?.OnKeyUp(keyCode.Value);
-        }
-
-        // ════════════════════════════════════════════════════════════
-        // DISPOSE
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Releases all event bindings and cleans up keyboard state.
-        /// </summary>
-        public void Dispose()
-        {
-            UnregisterEvents();
         }
     }
 }

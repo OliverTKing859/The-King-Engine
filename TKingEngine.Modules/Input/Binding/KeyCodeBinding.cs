@@ -13,7 +13,7 @@ namespace TKingEngine.Modules.Input.Binding
     /// Part of the Input Binding System inside <see cref="TKingEngine.Modules.Input.Binding"/>.
     /// Designed for deterministic input evaluation and future rebinding support.
     /// </remarks>
-    public sealed class KeyBinding : InputBinding
+    public sealed class KeyCodeBinding : InputBinding
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
@@ -36,7 +36,7 @@ namespace TKingEngine.Modules.Input.Binding
         /// </summary>
         /// <param name="key">Main trigger key.</param>
         /// <param name="modifiers">Optional modifier keys (CTRL, SHIFT, ALT, etc.).</param>
-        public KeyBinding(KeyCode key, params KeyCode[] modifiers)
+        public KeyCodeBinding(KeyCode key, params KeyCode[] modifiers)
         {
             Key = key;
             Modifiers = modifiers;

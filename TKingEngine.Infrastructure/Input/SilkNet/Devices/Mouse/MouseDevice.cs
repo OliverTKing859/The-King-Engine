@@ -1,11 +1,16 @@
-﻿using Silk.NET.Input;
+﻿using Infrastructure.Input.SilkNet.Devices;
+using Silk.NET.Input;
+
 using System.Numerics;
+
 using TKingEngine.Abstractions.Core.Engine.Logger;
 using TKingEngine.Abstractions.Core.Engine.Math;
 using TKingEngine.Abstractions.Input.Core;
 using TKingEngine.Infrastructure.Input.SilkNet.Converter.Mouse;
+
 using EngineCursorMode = TKingEngine.Abstractions.Input.Enums.Mouse.CursorMode;
 using EngineInputDevice = TKingEngine.Abstractions.Input.Devices.IInputDevice;
+
 using SilkCursorMode = Silk.NET.Input.CursorMode;
 using SilkMouseButton = Silk.NET.Input.MouseButton;
 
@@ -27,17 +32,13 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse
     /// Important:
     /// This class is event-driven and does not require polling.
     /// </remarks>
-    public sealed class MouseDevice : EngineInputDevice
+    public sealed class MouseDevice : InputDevice
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
         // ═══ Silk.Net Device
         private readonly IMouse? mouse;
-        // ═══ Eengine Input Pipeline
-        private IInputSink? sink;
-        // ═══ Engine Logger
-        private readonly ILogger logger;
 
         // ═══ INPUT STATE
         private Vector2 lastPosition;
@@ -47,10 +48,10 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse
         // DEVICE PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public string Name => mouse?.Name ?? "Unknown Mouse";
+        public override string Name => mouse?.Name ?? "Unknown Mouse";
 
         /// <inheritdoc />
-        public bool IsConnected => mouse is not null;
+        public override bool IsConnected => mouse is not null;
 
         /// <summary>
         /// Provides direct access to the raw Silk.NET mouse implementation.
@@ -65,18 +66,18 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse
         /// </summary>
         /// <param name="context">Silk.NET input context.</param>
         /// <param name="logger">Engine logger instance.</param>
-        public MouseDevice(IInputContext context, ILogger logger)
+        public MouseDevice(IInputContext context, ILogger logger) : base(logger)
         {
-            mouse = context.Mice.Count > 0 ? context.Mice[0] : null;
-
-            this.logger = logger;
+            mouse = context.Mice.Count > 0 
+                ? context.Mice[0] 
+                : null;
         }
 
         // ════════════════════════════════════════════════════════════
         // INITIALIZE
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void Initialize()
+        public override void Initialize()
         {
             if (!IsConnected)
             {
@@ -85,6 +86,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse
             }
 
             lastPosition = mouse!.Position;
+
             logger.Info($"[INPUT] Mouse initialized: {Name}");
         }
 
@@ -92,7 +94,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse
         // EVENT REGISTRATION
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void RegisterEvents(IInputSink sink)
+        public override void RegisterEvents(IInputSink sink)
         {
             if (mouse is null)
             {
@@ -100,7 +102,9 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse
                 return;
             }
 
-            this.sink = sink;
+            if (!TryRegister(sink))
+                return;
+
             mouse.MouseMove += OnMouseMove;
             mouse.MouseDown += OnMouseButtonDown;
             mouse.MouseUp += OnMouseButtonUp;
@@ -110,9 +114,13 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse
         }
 
         /// <inheritdoc />
-        public void UnregisterEvents()
+        public override void UnregisterEvents()
         {
-            if (mouse is null) return;
+            if (mouse is null)
+                return;
+
+            if (!TryUnregister())
+                return;
 
             mouse.MouseMove -= OnMouseMove;
             mouse.MouseDown -= OnMouseButtonDown;
@@ -126,10 +134,10 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse
         // INPUT POLLING (NOT USED)
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void Poll(IInputSink sink) { } // ═══ Mouse uses event-driven input
+        public override void Poll(IInputSink sink) { } // ═══ Mouse uses event-driven input
 
         // ════════════════════════════════════════════════════════════
-        // MOUSE EVENTS
+        // INPUT EVENTS
         // ════════════════════════════════════════════════════════════
         private void OnMouseButtonDown(IMouse mouse, SilkMouseButton mouseButton)
         {
@@ -206,17 +214,6 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse
             {
                 lastPosition = mouse.Position;
             }
-        }
-
-        // ════════════════════════════════════════════════════════════
-        // DISPOSE
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Releases all event bindings and cleans up device state.
-        /// </summary>
-        public void Dispose()
-        {
-            UnregisterEvents();
         }
     }
 }

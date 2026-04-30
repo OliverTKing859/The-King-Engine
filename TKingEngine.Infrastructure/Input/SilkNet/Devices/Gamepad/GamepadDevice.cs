@@ -1,8 +1,11 @@
-﻿using Silk.NET.Input;
+﻿using Infrastructure.Input.SilkNet.Devices;
+using Silk.NET.Input;
+
 using TKingEngine.Abstractions.Core.Engine.Logger;
 using TKingEngine.Abstractions.Input.Core;
 using TKingEngine.Abstractions.Input.Enums.Gamepad;
 using TKingEngine.Infrastructure.Input.SilkNet.Converter.Gamepad;
+
 using EngineInputDevice = TKingEngine.Abstractions.Input.Devices.IInputDevice;
 
 namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad
@@ -22,17 +25,13 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad
     /// Design:
     /// This device combines event-driven button input with polling-based analog input.
     /// </remarks>
-    public sealed class GamepadDevice : EngineInputDevice
+    public sealed class GamepadDevice : InputDevice
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
         // ═══ Silk.Net Device
         private readonly IGamepad? gamepad;
-        // ═══ Eengine Input Pipeline
-        private IInputSink? sink;
-        // ═══ Engine Logger
-        private readonly ILogger logger;
 
         // ════════════════════════════════════════════════════════════
         // DEVICE PROPERTIES
@@ -47,25 +46,26 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad
         public float TriggerThreshold { get; set; } = 0.5f;
 
         /// <inheritdoc />
-        public string Name => gamepad?.Name ?? "No Gamepad";
+        public override string Name => gamepad?.Name ?? "No Gamepad";
 
         /// <inheritdoc />
-        public bool IsConnected => gamepad is not null;
+        public override bool IsConnected => gamepad is not null;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
-        public GamepadDevice(IInputContext context, ILogger logger)
+        public GamepadDevice(IInputContext context, ILogger logger) : base(logger)
         {
-            gamepad = context.Gamepads.Count > 0 ? context.Gamepads[0] : null;
-            this.logger = logger;
+            gamepad = context.Gamepads.Count > 0 
+                ? context.Gamepads[0] 
+                : null;
         }
 
         // ════════════════════════════════════════════════════════════
         // INITIALIZE
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void Initialize()
+        public override void Initialize()
         {
             if (!IsConnected)
             {
@@ -80,7 +80,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad
         // EVENT REGISTRATION
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void RegisterEvents(IInputSink sink)
+        public override void RegisterEvents(IInputSink sink)
         {
             if (gamepad is null)
             {
@@ -88,7 +88,8 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad
                 return;
             }
 
-            this.sink = sink;
+            if (!TryRegister(sink))
+                return;
 
             gamepad.ButtonDown += OnButtonDown;
             gamepad.ButtonUp += OnButtonUp;
@@ -97,9 +98,13 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad
         }
 
         /// <inheritdoc />
-        public void UnregisterEvents()
+        public override void UnregisterEvents()
         {
-            if (gamepad is null) return;
+            if (gamepad is null)
+                return;
+
+            if (!TryUnregister())
+                return;
 
             gamepad.ButtonDown -= OnButtonDown;
             gamepad.ButtonUp -= OnButtonUp;
@@ -111,7 +116,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad
         // INPUT POLLING (ANALOG + TRIGGERS)
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void Poll(IInputSink sink)
+        public override void Poll(IInputSink sink)
         {
             if (gamepad is null) return;
 
@@ -172,17 +177,6 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad
             var buttonCode = GamepadConverter.Convert(button.Name);
             if (buttonCode.HasValue)
                 sink?.OnGamepadButtonUp(buttonCode.Value);
-        }
-
-        // ════════════════════════════════════════════════════════════
-        // DISPOSE
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Releases all gamepad event bindings and cleans up state.
-        /// </summary>
-        public void Dispose()
-        {
-            UnregisterEvents();
         }
     }
 }

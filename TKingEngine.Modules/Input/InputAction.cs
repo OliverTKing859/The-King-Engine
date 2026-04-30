@@ -109,7 +109,7 @@ namespace TKingEngine.Modules.Input
         /// <returns>The current instance for fluent API usage.</returns>
         public InputAction AddKey(KeyCode key, params KeyCode[] modifiers)
         {
-            Bindings.Add(new KeyBinding(key, modifiers));
+            Bindings.Add(new KeyCodeBinding(key, modifiers));
             return this;
         }
 
