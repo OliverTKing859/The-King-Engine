@@ -1,5 +1,4 @@
-﻿using Infrastructure.Input.SilkNet.Devices;
-using Silk.NET.Input;
+﻿using Silk.NET.Input;
 
 using TKingEngine.Abstractions.Core.Engine.Logger;
 using TKingEngine.Abstractions.Input.Core;

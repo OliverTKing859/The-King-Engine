@@ -1,6 +1,7 @@
 ﻿using TKingEngine.Abstractions.Core.Engine.Lifecycle;
 using TKingEngine.Abstractions.Core.Engine.Logger;
 using TKingEngine.Abstractions.Input.Devices;
+using TKingEngine.Abstractions.Input.Enums.Mouse;
 using TKingEngine.Abstractions.Input.Facade;
 
 namespace TKingEngine.Modules.Input
@@ -17,6 +18,7 @@ namespace TKingEngine.Modules.Input
     /// <item><see cref="InputState"/> → Raw input state buffering</item>
     /// <item><see cref="InputAnalyzer"/> → Input interpretation and processing</item>
     /// <item><see cref="InputRegistry"/> → Action mapping and execution</item>
+    /// <item><see cref="CursorManager"/> → Cursor state management and mode control</item>
     /// </list>
     ///
     /// Lifecycle integration:
@@ -63,6 +65,11 @@ namespace TKingEngine.Modules.Input
         /// </summary>
         private float elapsedTime;
 
+        /// <summary>
+        /// Gets the active cursor subsystem.
+        /// </summary>
+        private CursorManager? cursorManager;
+
         // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Global input registry containing all action maps.
@@ -73,6 +80,11 @@ namespace TKingEngine.Modules.Input
         /// Provides access to the current <see cref="InputAnalyzer"/>.
         /// </summary>
         public InputAnalyzer Analyzer => analyzer;
+
+        /// <summary>
+        /// Provides access to the active cursor subsystem if available.
+        /// </summary>
+        public CursorManager? Cursor => cursorManager;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -109,6 +121,21 @@ namespace TKingEngine.Modules.Input
             devices = inputDevices;
 
             logger.Info($"[INPUT] {devices.Count} input device(s) attached");
+        }
+
+        /// <summary>
+        /// Attaches the cursor subsystem to the input pipeline.
+        /// This enables cursor mode control via <see cref="IInput"/>.
+        /// </summary>
+        /// <param name="manager">Cursor manager instance provided by the Bootstrapper.</param>
+        /// <remarks>
+        /// Must be called during engine bootstrap after window and input context creation.
+        /// </remarks>
+        public void AttachCursor(CursorManager manager)
+        {
+            cursorManager = manager;
+
+            logger.Info("[INPUT] CursorManager attached");
         }
 
         // ════════════════════════════════════════════════════════════
@@ -165,6 +192,9 @@ namespace TKingEngine.Modules.Input
             // ═══ Begin new frame input state
             state.BeginFrame();
 
+            // ═══ Cursor Manager
+            cursorManager?.TickPre(delta);
+
             // ═══ Poll all devices
             foreach (var device in devices)
                 device.Poll(state);
@@ -220,5 +250,32 @@ namespace TKingEngine.Modules.Input
         /// <inheritdoc />
         public bool IsActionReleased(string name)
             => false;
+
+        // ════════════════════════════════════════════════════════════
+        // CURSOR API
+        // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Sets the global engine cursor mode.
+        /// </summary>
+        public void SetCursorMode(CursorMode mode)
+        {
+            if (cursorManager == null)
+                throw new InvalidOperationException("CursorManager not attached");
+
+            cursorManager.SetCursorMode(mode);
+        }
+
+        /// <summary>
+        /// Gets the current cursor mode.
+        /// </summary>
+        /// <returns>Active engine cursor mode.</returns>
+        public CursorMode GetCursorMode()
+        {
+            if (cursorManager is null)
+                throw new InvalidOperationException(
+                    "[INPUT] CursorManager is not attached. Call AttachCursor() in Bootstrapper before using cursor features.");
+
+            return cursorManager.CurrentMode;
+        }
     }
 }

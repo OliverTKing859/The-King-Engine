@@ -1,5 +1,6 @@
 ﻿using TKingEngine.Abstractions.Core.Engine.Game;
 using TKingEngine.Abstractions.Core.Engine.Logger;
+using TKingEngine.Abstractions.Input.Enums.Mouse;
 using TKingEngine.Abstractions.Input.Facade;
 
 namespace CyA
@@ -69,7 +70,7 @@ namespace CyA
         /// <inheritdoc />
         public void Update(float deltaTime)
         {
-            if (input.IsActionPressed("MoveUp"))
+            if (input.IsActionHeld("MoveUp"))
             {
                 logger.Info("Jump");
             }

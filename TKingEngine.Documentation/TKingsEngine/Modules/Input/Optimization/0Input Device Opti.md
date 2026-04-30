@@ -6,15 +6,15 @@
 
 | Betroffene Klasse     | Priorität  | Problem                                                             | Grund                                                                      |
 | --------------------- | ---------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `GamepadDevice`       | 🔴 HOCH    | Trigger senden jedes Frame dauerhaft `OnGamepadButtonDown`          | Kein Zustandsvergleich → Gameplay-Inputs können mehrfach feuern            |
-| `GamepadDevice`       | 🔴 HOCH    | Unterschiedliche `sink`-Verwendung zwischen `Poll()` und Events     | Poll nutzt Parameter, Events nutzen `this.sink` → Inkonsistentes Verhalten |
-| `MouseDevice`         | 🟡 MITTEL  | `RegisterEvents()` vor `Initialize()` erzeugt falsches erstes Delta | `lastPosition` wird erst in `Initialize()` gesetzt                         |
-| `KeyboardDevice`      | 🟡 MITTEL  | Mehrfaches `RegisterEvents()` möglich                               | Doppelte Event-Registrierungen verursachen doppelte Inputs                 |
-| `MouseDevice`         | 🟡 MITTEL  | Mehrfaches `RegisterEvents()` möglich                               | Event-Handler werden mehrfach hinzugefügt                                  |
-| `GamepadDevice`       | 🟡 MITTEL  | Mehrfaches `RegisterEvents()` möglich                               | Mehrfaches Button-Feuern möglich                                           |
-| `MouseDevice`         | 🟡 MITTEL  | `Confined` und `ConfinedHidden` nicht korrekt implementiert         | Kein echtes Cursor-Confinement vorhanden                                   |
-| `GamepadDevice`       | 🟢 NIEDRIG | Gamepad wird nur einmal bei Konstruktion erkannt                    | Gerät nach Start nicht nutzbar                                             |
-| `SilkNetInputFactory` | 🟢 NIEDRIG | Factory erstellt immer alle Geräte                                  | Keine Konfiguration / kein selektives Aktivieren möglich                   |
+| `GamepadDevice`       | 🔴 HOCH    | ~~Trigger senden jedes Frame dauerhaft `OnGamepadButtonDown`~~        | Kein Zustandsvergleich → Gameplay-Inputs können mehrfach feuern            |
+| `GamepadDevice`       | 🔴 HOCH    | ~~Unterschiedliche `sink`-Verwendung zwischen `Poll()` und Events~~   | Poll nutzt Parameter, Events nutzen `this.sink` → Inkonsistentes Verhalten |
+| `MouseDevice`         | 🟡 MITTEL  | ~~`RegisterEvents()` vor `Initialize()` erzeugt falsches erstes Delta~~   | `lastPosition` wird erst in `Initialize()` gesetzt                         |
+| `KeyboardDevice`      | 🟡 MITTEL  | ~~Mehrfaches `RegisterEvents()` möglich~~                              | Doppelte Event-Registrierungen verursachen doppelte Inputs                 |
+| `MouseDevice`         | 🟡 MITTEL  | ~~Mehrfaches `RegisterEvents()` möglich~~                              | Event-Handler werden mehrfach hinzugefügt                                  |
+| `GamepadDevice`       | 🟡 MITTEL  | ~~Mehrfaches `RegisterEvents()` möglich~~                              | Mehrfaches Button-Feuern möglich                                           |
+| `MouseDevice`         | 🟡 MITTEL  | ~~`Confined` und `ConfinedHidden` nicht korrekt implementiert~~        | Kein echtes Cursor-Confinement vorhanden                                   |
+| `GamepadDevice`       | 🟢 NIEDRIG | Gamepad wird nur einmal bei Konstruktion erkannt                       | Gerät nach Start nicht nutzbar                                             |
+| `SilkNetInputFactory` | 🟢 NIEDRIG | ~~Factory erstellt immer alle Geräte~~                                 | Keine Konfiguration / kein selektives Aktivieren möglich                   |
 
 ---
 
@@ -22,15 +22,15 @@
 
 | Betroffene Klasse  | Priorität  | Problem                                          | Lösung                                            |
 | ------------------ | ---------- | ------------------------------------------------ | ------------------------------------------------- |
-| `GamepadDevice`    | 🔴 HOCH    | Trigger-Events feuern permanent pro Frame        | Zustands-Cache (`bool previousPressed`) einführen |
-| `KeyboardDevice`   | 🟡 MITTEL  | Event-Registrierung kann mehrfach erfolgen       | `isRegistered`-Flag verwenden                     |
-| `MouseDevice`      | 🟡 MITTEL  | Event-Registrierung kann mehrfach erfolgen       | `isRegistered`-Flag verwenden                     |
-| `GamepadDevice`    | 🟡 MITTEL  | Event-Registrierung kann mehrfach erfolgen       | `isRegistered`-Flag verwenden                     |
-| `MouseDevice`      | 🟡 MITTEL  | Jeder Move erzeugt neue `Vec2D<float>` Instanzen | `readonly struct` prüfen / aggressive Inlining    |
-| `GamepadDevice`    | 🟡 MITTEL  | Poll sendet immer alle Axis-Werte                | Delta-/Threshold-basierte Axis-Updates senden     |
+| `GamepadDevice`    | 🔴 HOCH    | ~~Trigger-Events feuern permanent pro Frame~~        | Zustands-Cache (`bool previousPressed`) einführen |
+| `KeyboardDevice`   | 🟡 MITTEL  | ~~Event-Registrierung kann mehrfach erfolgen~~       | `isRegistered`-Flag verwenden                     |
+| `MouseDevice`      | 🟡 MITTEL  | ~~Event-Registrierung kann mehrfach erfolgen~~       | `isRegistered`-Flag verwenden                     |
+| `GamepadDevice`    | 🟡 MITTEL  | ~~Event-Registrierung kann mehrfach erfolgen~~       | `isRegistered`-Flag verwenden                     |
+| `MouseDevice`      | 🟡 MITTEL  | ~~Jeder Move erzeugt neue `Vec2D<float>` Instanzen~~ | `readonly struct` prüfen / aggressive Inlining    |
+| `GamepadDevice`    | 🟡 MITTEL  | ~~Poll sendet immer alle Axis-Werte~~                | Delta-/Threshold-basierte Axis-Updates senden     |
 | Gesamtes Subsystem | 🟡 MITTEL  | Keine Hot-Plug-Erkennung                         | Geräte dynamisch registrieren/unregistrieren      |
-| Gesamtes Subsystem | 🟢 NIEDRIG | Viele Logger-Calls bei Lifecycle                 | Conditional Debug Logging nutzen                  |
-| Gesamtes Subsystem | 🟢 NIEDRIG | Keine zentrale Dispose-Kontrolle                 | InputManager sollte alle Geräte zentral disposen  |
+| Gesamtes Subsystem | 🟢 NIEDRIG | ~~Viele Logger-Calls bei Lifecycle~~                 | Conditional Debug Logging nutzen                  |
+| Gesamtes Subsystem | 🟢 NIEDRIG | ~~Keine zentrale Dispose-Kontrolle~~                 | InputManager sollte alle Geräte zentral disposen  |
 
 ---
 
@@ -130,24 +130,28 @@ private void HandleTriggerButton(
 
 #### 🔴 Sofort
 
-* [ ] Trigger-Flankenerkennung implementieren
-* [ ] Sink-Inkonsistenz im `GamepadDevice` beheben
-* [ ] Mehrfach-Registrierung absichern
-* [ ] Erstes Mouse-Delta absichern
+* [X] Trigger-Flankenerkennung implementieren
+* [X] Sink-Inkonsistenz im `GamepadDevice` beheben
+* [X] Mehrfach-Registrierung absichern
+* [X] Erstes Mouse-Delta absichern
 
 #### 🟡 Später
 
 * [ ] Hot-Plug-System implementieren
 * [ ] Multi-Device-Support ergänzen
-* [ ] Event Queue zwischen Input und Gameplay
-* [ ] Delta-basiertes Axis-Polling
+* [ ] Event Queue zwischen Input und Gameplay*
+* [X] Delta-basiertes Axis-Polling
 
 #### 🟢 Nice to have
 
 * [ ] Config-System für Devices
-* [ ] Cursor-Confinement verbessern
-* [ ] Logging optimieren
+* [X] Cursor-Confinement verbessern
+* [ ] Logging optimieren ('IF DEBUG' später)
 * [ ] Converter auf `FrozenDictionary` umstellen
+
+---
+*
+- Wegen performance sollte man diesen Punkt nochmal überdenken.
 
 ---
 

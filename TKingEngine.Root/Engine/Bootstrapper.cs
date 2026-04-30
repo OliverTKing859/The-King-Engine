@@ -1,3 +1,5 @@
+using Infrastructure.Input.SilkNet.Devices;
+using Silk.NET.Input;
 using TKingEngine.Abstractions.Core.Engine.Game;
 using TKingEngine.Abstractions.Core.Engine.Lifecycle;
 using TKingEngine.Abstractions.Core.Engine.Logger;
@@ -9,11 +11,11 @@ using TKingEngine.Core.Game;
 using TKingEngine.Core.Loop;
 using TKingEngine.Core.Time;
 using TKingEngine.Core.Window;
-
 using TKingEngine.Infrastructure.Input.SilkNet;
+using TKingEngine.Infrastructure.Input.SilkNet.Cursor;
+using TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse;
 using TKingEngine.Infrastructure.Logger;
 using TKingEngine.Infrastructure.Windowing.SilkNet;
-
 using TKingEngine.Modules.Input;
 
 namespace TKingEngine.Root.Engine
@@ -84,18 +86,25 @@ namespace TKingEngine.Root.Engine
             var window = new SilkNetWindow(windowSettings, glSettings, logger);
             var windowManager = new WindowManager(window);
 
-            // ════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════
             // CONTEXT + LOOP
-            // ════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════
             // ═══ TimeManager implements both IClock and ITimeStep — passed once for both roles.
             var context = new EngineContext(services, eventBus, time, time, windowManager);
             var loop = new EngineLoop(context, game, logger);
 
 
-            // ════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════
             // INPUT
-            // ════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════
             var inputManager = new InputManager(logger);
+
+            var config = new InputDeviceConfig
+            {
+                EnableKeyboard = true,
+                EnableMouse = true,
+                EnableGamepad = false
+            };
 
             services.Add<IInput>(inputManager);
 
@@ -105,30 +114,49 @@ namespace TKingEngine.Root.Engine
                 time
             );
 
-            // ════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════
             // WINDOW
-            // ════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════
             // ═══ Deferred until the native window is ready — input context requires an active GL context.
             windowManager.Loaded += () =>
             {
                 logger.Info("[ENGINE] Window loaded — attaching input devices.");
                 var inputContext = window.CreateInput();
-                var devices = SilkNetInputFactory.Create(inputContext, logger);
+                var devices = SilkNetInputFactory.Create(inputContext, logger, config);
                 inputManager.AttachDevices(devices);
+
+                var mouseDevice = devices
+                .OfType<MouseDevice>()
+                .FirstOrDefault();
+
+                if (mouseDevice?.RawMouse is not null)
+                {
+                    var cursorController = new CursorController(
+                        window,
+                        mouseDevice.RawMouse,
+                        mouseDevice
+                    );
+
+                    var cursorManager = new CursorManager(cursorController, logger);
+
+                    inputManager.AttachCursor(cursorManager);
+
+                    logger.Info("[INPUT] Cursor system initialized");
+                }
             };
 
-            // ════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════
             // LIFECYCLE REGISTRATION
-            // ════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════
             // ═══ InputManager participates in Init, PreUpdate, PostUpdate, and Dispose phases.
             loop.Lifecycle.Register((IInitializable)inputManager);
             loop.Lifecycle.RegisterPreUpdate(inputManager);
             loop.Lifecycle.RegisterPostUpdate(inputManager);
             loop.Lifecycle.Register((IDisposable)inputManager);
 
-            // ════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════
             // GAME
-            // ════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════
             logger.Info("[ENGINE] Initializing game.");
             game.Initialize(gameContext);
 

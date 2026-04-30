@@ -1,4 +1,5 @@
-﻿using Silk.NET.Input;
+﻿using Infrastructure.Input.SilkNet.Devices;
+using Silk.NET.Input;
 
 using System.Collections.Generic;
 
@@ -32,17 +33,24 @@ namespace TKingEngine.Infrastructure.Input.SilkNet
         /// <returns>Read-only list of engine input devices.</returns>
         public static IReadOnlyList<IInputDevice> Create(
             IInputContext context,
-            ILogger logger
+            ILogger logger,
+            InputDeviceConfig config
             )
         {
             logger.Info("[INPUT] Creating Silk.NET input devices");
 
-            return new List<IInputDevice>
-            {
-                new KeyboardDevice(context, logger),
-                new MouseDevice(context, logger),
-                new GamepadDevice(context, logger)
-            };
+            var devices = new List<IInputDevice>();
+
+            if (config.EnableKeyboard)
+                devices.Add(new KeyboardDevice(context, logger));
+
+            if (config.EnableMouse)
+                devices.Add(new MouseDevice(context, logger));
+
+            if (config.EnableGamepad)
+                devices.Add(new GamepadDevice(context, logger));
+
+            return devices;
         }
     }
 }

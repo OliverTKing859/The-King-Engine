@@ -1,4 +1,6 @@
-﻿namespace TKingEngine.Abstractions.Input.Facade
+﻿using TKingEngine.Abstractions.Input.Enums.Mouse;
+
+namespace TKingEngine.Abstractions.Input.Facade
 {
     /// <summary>
     /// Provides a high-level input action system.
@@ -17,6 +19,9 @@
     /// </remarks>
     public interface IInput
     {
+        // ════════════════════════════════════════════════════════════
+        // ACTION QUERIES
+        // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Determines whether the specified action was pressed this frame.
         /// </summary>
@@ -39,5 +44,20 @@
         bool IsActionReleased(string name);
 
         // Future TODO: More Actions
+
+        // ════════════════════════════════════════════════════════════
+        // CURSOR CONTROL
+        // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Updates the current state of the mouse cursor.
+        /// </summary>
+        /// <param name="mode">The desired <see cref="CursorMode"/>.</param>
+        void SetCursorMode(CursorMode mode);
+
+        /// <summary>
+        /// Gets the current active <see cref="CursorMode"/>.
+        /// </summary>
+        /// <returns>The current <see cref="CursorMode"/> of the primary input device.</returns>
+        CursorMode GetCursorMode();
     }
 }

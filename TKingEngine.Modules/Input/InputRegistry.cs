@@ -132,7 +132,7 @@ namespace TKingEngine.Modules.Input
         {
             var map = CreateMap("Engine", priority: 100);
 
-            map.Register("ToggleCursorLock", InputActionType.Pressed)
+            map.Register("ToggleCursorLock", InputActionType.Held)
                 .AddKey(KeyCode.Escape);
 
             map.Register("MoveForward", InputActionType.Held)

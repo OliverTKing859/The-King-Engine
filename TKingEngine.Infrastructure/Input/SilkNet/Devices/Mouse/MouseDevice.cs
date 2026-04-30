@@ -1,5 +1,4 @@
-﻿using Infrastructure.Input.SilkNet.Devices;
-using Silk.NET.Input;
+﻿using Silk.NET.Input;
 
 using System.Numerics;
 
@@ -43,6 +42,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse
         // ═══ INPUT STATE
         private Vector2 lastPosition;
         private bool skipNextDelta;
+        private bool hasInitialPosition;
 
         // ════════════════════════════════════════════════════════════
         // DEVICE PROPERTIES
@@ -156,6 +156,18 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse
 
         private void OnMouseMove(IMouse mouse, Vector2 position)
         {
+            if (!hasInitialPosition)
+            {
+                lastPosition = position;
+                hasInitialPosition = true;
+
+                sink?.OnMouseMove(
+                    new Vec2D<float>(position.X, position.Y),
+                    new Vec2D<float>(0, 0));
+
+                return;
+            }
+
             var current = new Vec2D<float>(position.X, position.Y);
 
             // ═══ Skip delta once after cursor mode changes to prevent input spikes
@@ -192,28 +204,13 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse
         /// Used primarily for FPS-style locking or UI interaction modes.
         /// Automatically prevents input spikes by skipping the next delta frame.
         /// </remarks>
-        public void SetCursorMode(EngineCursorMode cursorMode)
+        public void ResetDelta()
         {
-            if (mouse is null) return;
+            if (mouse is null)
+                return;
 
-            // ═══ Prevent movement spike after mode switch
             skipNextDelta = true;
-
-            mouse.Cursor.CursorMode = cursorMode switch
-            {
-                EngineCursorMode.Visible => SilkCursorMode.Normal,
-                EngineCursorMode.Hidden => SilkCursorMode.Hidden,
-                EngineCursorMode.Locked => SilkCursorMode.Disabled,
-                EngineCursorMode.Confined => SilkCursorMode.Normal,
-                EngineCursorMode.ConfinedHidden => SilkCursorMode.Hidden,
-                _ => SilkCursorMode.Normal
-            };
-
-            // ═══ Re-sync position when entering locked mode
-            if (mouse.Cursor.CursorMode == SilkCursorMode.Disabled)
-            {
-                lastPosition = mouse.Position;
-            }
+            lastPosition = mouse.Position;
         }
     }
 }

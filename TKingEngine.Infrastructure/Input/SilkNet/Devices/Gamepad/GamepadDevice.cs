@@ -1,5 +1,6 @@
-﻿using Infrastructure.Input.SilkNet.Devices;
-using Silk.NET.Input;
+﻿using Silk.NET.Input;
+
+using System;
 
 using TKingEngine.Abstractions.Core.Engine.Logger;
 using TKingEngine.Abstractions.Input.Core;
@@ -50,6 +51,19 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad
 
         /// <inheritdoc />
         public override bool IsConnected => gamepad is not null;
+
+        // ═══ Trigger Left
+        private bool leftTriggerPressed;
+        // ═══ Trigger Right
+        private bool rightTriggerPressed;
+
+        // ════════════════════════════════════════════════════════════
+        // STATE CACHE
+        // ════════════════════════════════════════════════════════════
+        private float lastLX;
+        private float lastLY;
+        private float lastRX;
+        private float lastRY;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -118,16 +132,36 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad
         /// <inheritdoc />
         public override void Poll(IInputSink sink)
         {
-            if (gamepad is null) return;
+            if (gamepad is null)
+                return;
 
             // ═══ ANALOG STICKS
             var sticks = gamepad.Thumbsticks;
             if (sticks.Count >= 2)
             {
-                sink.OnGamepadAxis(GamepadAxis.LeftStickX, sticks[0].X);
-                sink.OnGamepadAxis(GamepadAxis.LeftStickY, sticks[0].Y);
-                sink.OnGamepadAxis(GamepadAxis.RightStickX, sticks[1].X);
-                sink.OnGamepadAxis(GamepadAxis.RightStickY, sticks[1].Y);
+                if (MathF.Abs(sticks[0].X - lastLX) > 0.001f)
+                {
+                    lastLX = sticks[0].X;
+                    sink.OnGamepadAxis(GamepadAxis.LeftStickX, lastLX);
+                }
+
+                if (MathF.Abs(sticks[0].Y - lastLY) > 0.001f)
+                {
+                    lastLY = sticks[0].Y;
+                    sink.OnGamepadAxis(GamepadAxis.LeftStickY, lastLY);
+                }
+
+                if (MathF.Abs(sticks[1].X - lastRX) > 0.001f)
+                {
+                    lastRX = sticks[1].X;
+                    sink.OnGamepadAxis(GamepadAxis.RightStickX, lastRX);
+                }
+
+                if (MathF.Abs(sticks[1].Y - lastRY) > 0.001f)
+                {
+                    lastRY = sticks[1].Y;
+                    sink.OnGamepadAxis(GamepadAxis.RightStickY, lastRY);
+                }
             }
 
             // ═══ TRIGGERS (ANALOG + DIGITAL MAPPING)
@@ -142,8 +176,17 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad
                 sink.OnGamepadAxis(GamepadAxis.RightTrigger, right);
 
                 // ═══ Digital threshold mapping (important for gameplay actions)
-                HandleTriggerButton(left, GamepadButton.LeftTrigger, sink);
-                HandleTriggerButton(right, GamepadButton.RightTrigger, sink);
+                HandleTriggerButton(
+                    left,
+                    ref leftTriggerPressed,
+                    GamepadButton.LeftTrigger,
+                    sink);
+
+                HandleTriggerButton(
+                    right,
+                    ref rightTriggerPressed,
+                    GamepadButton.RightTrigger,
+                    sink);
             }
         }
 
@@ -154,9 +197,25 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad
         /// <summary>
         /// Converts analog trigger input into digital button events using threshold logic.
         /// </summary>
-        private void HandleTriggerButton(float value, GamepadButton button, IInputSink sink)
+        /*private void HandleTriggerButton(float value, GamepadButton button, IInputSink sink)
         {
             if (value >= TriggerThreshold)
+        }*/
+
+        private void HandleTriggerButton(
+            float value,
+            ref bool previousState,
+            GamepadButton button,
+            IInputSink sink)
+        {
+            bool current = value >= TriggerThreshold;
+
+            if (current == previousState)
+                return;
+
+            previousState = current;
+
+            if (current)
                 sink.OnGamepadButtonDown(button);
             else
                 sink.OnGamepadButtonUp(button);
