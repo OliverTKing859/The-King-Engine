@@ -3,7 +3,7 @@
 using System;
 
 using TKingEngine.Abstractions.Core.Engine.Logger;
-using TKingEngine.Abstractions.Input.Core;
+using TKingEngine.Abstractions.Input.Sink;
 using TKingEngine.Abstractions.Input.Enums.Gamepad;
 using TKingEngine.Infrastructure.Input.SilkNet.Converter.Gamepad;
 
@@ -16,7 +16,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad
     /// </summary>
     /// <remarks>
     /// This device converts raw <see cref="IGamepad"/> input into
-    /// engine-level input events defined in <see cref="Abstractions.Input.Core"/>.
+    /// engine-level input events defined in <see cref="Abstractions.Input.Sink"/>.
     /// 
     /// Responsibilities:
     /// - Button input mapping (A/B/X/Y, D-Pad, etc.)

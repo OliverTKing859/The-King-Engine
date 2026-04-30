@@ -1,9 +1,9 @@
-﻿using TKingEngine.Abstractions.Core.Engine.Math;
-using TKingEngine.Abstractions.Input.Enums.Gamepad;
+﻿using TKingEngine.Abstractions.Input.Enums.Gamepad;
 using TKingEngine.Abstractions.Input.Enums.Keyboard;
 using TKingEngine.Abstractions.Input.Enums.Mouse;
+using TKingEngine.Abstractions.Core.Engine.Math;
 
-namespace TKingEngine.Abstractions.Input.Core
+namespace TKingEngine.Abstractions.Input.Sink
 {
     /// <summary>
     /// Defines a sink for receiving low-level input events from input devices.

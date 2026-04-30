@@ -1,5 +1,8 @@
 ﻿using Silk.NET.Input;
 
+using System.Collections.Frozen;
+using System.Collections.Generic;
+
 using TKingEngine.Abstractions.Input.Enums.Keyboard;
 
 namespace TKingEngine.Infrastructure.Input.SilkNet.Converter.Keyboard
@@ -10,137 +13,160 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Converter.Keyboard
     /// <remarks>
     /// This converter ensures full abstraction between the rendering/input backend
     /// (<see cref="Silk.NET.Input"/>) and the engine abstraction layer
-    /// (<see cref="TKingEngine.Abstractions.Input.Enums.Keyboard.KeyCode"/>).
+    /// (<see cref="KeyCode"/>).
     /// </remarks>
     public static class KeyConverter
     {
+        // ════════════════════════════════════════════════════════════
+        // LOOKUP TABLE
+        // ════════════════════════════════════════════════════════════
+        private static readonly FrozenDictionary<Key, KeyCode> Map = Build();
+
         /// <summary>
-        /// Converts a Silk.NET key into the internal engine key code representation.
+        /// Converts a Silk.NET Key into a KeyCode.
+        /// Returns null if no mapping exists.
         /// </summary>
-        /// <param name="key">The Silk.NET key input.</param>
-        /// <returns>
-        /// Engine <see cref="KeyCode"/> if mapping exists, otherwise null.
-        /// </returns>
-        public static KeyCode? Convert(Key key) => key switch
+        public static KeyCode? Convert(Key key)
+        {
+            return Map.TryGetValue(key, out var value)
+                ? value
+                : null;
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // BUILD MAPPING
+        // ════════════════════════════════════════════════════════════
+        private static FrozenDictionary<Key, KeyCode> Build()
+        {
+            var dict = new Dictionary<Key, KeyCode>();
+
+            foreach (var (k, v) in GetMappings())
+                dict[k] = v;
+
+            return dict.ToFrozenDictionary();
+        }
+        
+        // ════════════════════════════════════════════════════════════
+        // CENTRALIZED MAPPING SOURCE
+        // ════════════════════════════════════════════════════════════
+        private static IEnumerable<(Key, KeyCode)> GetMappings()
         {
             // ═══ Letters A-Z
-            Key.A => KeyCode.A,
-            Key.B => KeyCode.B,
-            Key.C => KeyCode.C,
-            Key.D => KeyCode.D,
-            Key.E => KeyCode.E,
-            Key.F => KeyCode.F,
-            Key.G => KeyCode.G,
-            Key.H => KeyCode.H,
-            Key.I => KeyCode.I,
-            Key.J => KeyCode.J,
-            Key.K => KeyCode.K,
-            Key.L => KeyCode.L,
-            Key.M => KeyCode.M,
-            Key.N => KeyCode.N,
-            Key.O => KeyCode.O,
-            Key.P => KeyCode.P,
-            Key.Q => KeyCode.Q,
-            Key.R => KeyCode.R,
-            Key.S => KeyCode.S,
-            Key.T => KeyCode.T,
-            Key.U => KeyCode.U,
-            Key.V => KeyCode.V,
-            Key.W => KeyCode.W,
-            Key.X => KeyCode.X,
-            Key.Y => KeyCode.Y,
-            Key.Z => KeyCode.Z,
+            yield return (Key.A, KeyCode.A);
+            yield return (Key.B, KeyCode.B);
+            yield return (Key.C, KeyCode.C);
+            yield return (Key.D, KeyCode.D);
+            yield return (Key.E, KeyCode.E);
+            yield return (Key.F, KeyCode.F);
+            yield return (Key.G, KeyCode.G);
+            yield return (Key.H, KeyCode.H);
+            yield return (Key.I, KeyCode.I);
+            yield return (Key.J, KeyCode.J);
+            yield return (Key.K, KeyCode.K);
+            yield return (Key.L, KeyCode.L);
+            yield return (Key.M, KeyCode.M);
+            yield return (Key.N, KeyCode.N);
+            yield return (Key.O, KeyCode.O);
+            yield return (Key.P, KeyCode.P);
+            yield return (Key.Q, KeyCode.Q);
+            yield return (Key.R, KeyCode.R);
+            yield return (Key.S, KeyCode.S);
+            yield return (Key.T, KeyCode.T);
+            yield return (Key.U, KeyCode.U);
+            yield return (Key.V, KeyCode.V);
+            yield return (Key.W, KeyCode.W);
+            yield return (Key.X, KeyCode.X);
+            yield return (Key.Y, KeyCode.Y);
+            yield return (Key.Z, KeyCode.Z);
 
             // ═══ Number 0-9
-            Key.Number0 => KeyCode.Number0,
-            Key.Number1 => KeyCode.Number1,
-            Key.Number2 => KeyCode.Number2,
-            Key.Number3 => KeyCode.Number3,
-            Key.Number4 => KeyCode.Number4,
-            Key.Number5 => KeyCode.Number5,
-            Key.Number6 => KeyCode.Number6,
-            Key.Number7 => KeyCode.Number7,
-            Key.Number8 => KeyCode.Number8,
-            Key.Number9 => KeyCode.Number9,
+            yield return (Key.Number0, KeyCode.Number0);
+            yield return (Key.Number1, KeyCode.Number1);
+            yield return (Key.Number2, KeyCode.Number2);
+            yield return (Key.Number3, KeyCode.Number3);
+            yield return (Key.Number4, KeyCode.Number4);
+            yield return (Key.Number5, KeyCode.Number5);
+            yield return (Key.Number6, KeyCode.Number6);
+            yield return (Key.Number7, KeyCode.Number7);
+            yield return (Key.Number8, KeyCode.Number8);
+            yield return (Key.Number9, KeyCode.Number9);
 
             // ═══ Function Number F1-F12
-            Key.F1 => KeyCode.F1,
-            Key.F2 => KeyCode.F2,
-            Key.F3 => KeyCode.F3,
-            Key.F4 => KeyCode.F4,
-            Key.F5 => KeyCode.F5,
-            Key.F6 => KeyCode.F6,
-            Key.F7 => KeyCode.F7,
-            Key.F8 => KeyCode.F8,
-            Key.F9 => KeyCode.F9,
-            Key.F10 => KeyCode.F10,
-            Key.F11 => KeyCode.F11,
-            Key.F12 => KeyCode.F12,
+            yield return (Key.F1, KeyCode.F1);
+            yield return (Key.F2, KeyCode.F2);
+            yield return (Key.F3, KeyCode.F3);
+            yield return (Key.F4, KeyCode.F4);
+            yield return (Key.F5, KeyCode.F5);
+            yield return (Key.F6, KeyCode.F6);
+            yield return (Key.F7, KeyCode.F7);
+            yield return (Key.F8, KeyCode.F8);
+            yield return (Key.F9, KeyCode.F9);
+            yield return (Key.F10, KeyCode.F10);
+            yield return (Key.F11, KeyCode.F11);
+            yield return (Key.F12, KeyCode.F12);
 
             // ═══ Modifier keys
-            Key.ShiftLeft => KeyCode.LeftShift,
-            Key.ShiftRight => KeyCode.RightShift,
-            Key.ControlLeft => KeyCode.LeftControl,
-            Key.ControlRight => KeyCode.RightControl,
-            Key.AltLeft => KeyCode.LeftAlt,
-            Key.AltRight => KeyCode.RightAlt,
+            yield return (Key.ShiftLeft, KeyCode.LeftShift);
+            yield return (Key.ShiftRight, KeyCode.RightShift);
+            yield return (Key.ControlLeft, KeyCode.LeftControl);
+            yield return (Key.ControlRight, KeyCode.RightControl);
+            yield return (Key.AltLeft, KeyCode.LeftAlt);
+            yield return (Key.AltRight, KeyCode.RightAlt);
 
             // ═══ Navigation keys
-            Key.Up => KeyCode.Up,
-            Key.Down => KeyCode.Down,
-            Key.Left => KeyCode.Left,
-            Key.Right => KeyCode.Right,
-            Key.Home => KeyCode.Home,
-            Key.End => KeyCode.End,
-            Key.PageUp => KeyCode.PageUp,
-            Key.PageDown => KeyCode.PageDown,
-            Key.Insert => KeyCode.Insert,
-            Key.Delete => KeyCode.Delete,
+            yield return (Key.Up, KeyCode.Up);
+            yield return (Key.Down, KeyCode.Down);
+            yield return (Key.Left, KeyCode.Left);
+            yield return (Key.Right, KeyCode.Right);
+            yield return (Key.Home, KeyCode.Home);
+            yield return (Key.End, KeyCode.End);
+            yield return (Key.PageUp, KeyCode.PageUp);
+            yield return (Key.PageDown, KeyCode.PageDown);
+            yield return (Key.Insert, KeyCode.Insert);
+            yield return (Key.Delete, KeyCode.Delete);
 
             // ═══ Common special keys
-            Key.Space => KeyCode.Space,
-            Key.Enter => KeyCode.Enter,
-            Key.Escape => KeyCode.Escape,
-            Key.Tab => KeyCode.Tab,
-            Key.Backspace => KeyCode.Backspace,
-            Key.CapsLock => KeyCode.CapsLock,
-            Key.NumLock => KeyCode.NumLock,
-            Key.ScrollLock => KeyCode.ScrollLock,
-            Key.PrintScreen => KeyCode.PrintScreen,
-            Key.Pause => KeyCode.Pause,
+            yield return (Key.Space, KeyCode.Space);
+            yield return (Key.Enter, KeyCode.Enter);
+            yield return (Key.Escape, KeyCode.Escape);
+            yield return (Key.Tab, KeyCode.Tab);
+            yield return (Key.Backspace, KeyCode.Backspace);
+            yield return (Key.CapsLock, KeyCode.CapsLock);
+            yield return (Key.NumLock, KeyCode.NumLock);
+            yield return (Key.ScrollLock, KeyCode.ScrollLock);
+            yield return (Key.PrintScreen, KeyCode.PrintScreen);
+            yield return (Key.Pause, KeyCode.Pause);
 
             // ═══ Numpad keys
-            Key.Keypad0 => KeyCode.Numpad0,
-            Key.Keypad1 => KeyCode.Numpad1,
-            Key.Keypad2 => KeyCode.Numpad2,
-            Key.Keypad3 => KeyCode.Numpad3,
-            Key.Keypad4 => KeyCode.Numpad4,
-            Key.Keypad5 => KeyCode.Numpad5,
-            Key.Keypad6 => KeyCode.Numpad6,
-            Key.Keypad7 => KeyCode.Numpad7,
-            Key.Keypad8 => KeyCode.Numpad8,
-            Key.Keypad9 => KeyCode.Numpad9,
-            Key.KeypadAdd => KeyCode.NumpadAdd,
-            Key.KeypadSubtract => KeyCode.NumpadSubtract,
-            Key.KeypadMultiply => KeyCode.NumpadMultiply,
-            Key.KeypadDivide => KeyCode.NumpadDivide,
-            Key.KeypadEnter => KeyCode.NumpadEnter,
-            Key.KeypadDecimal => KeyCode.NumpadDecimal,
+            yield return (Key.Keypad0, KeyCode.Numpad0);
+            yield return (Key.Keypad1, KeyCode.Numpad1);
+            yield return (Key.Keypad2, KeyCode.Numpad2);
+            yield return (Key.Keypad3, KeyCode.Numpad3);
+            yield return (Key.Keypad4, KeyCode.Numpad4);
+            yield return (Key.Keypad5, KeyCode.Numpad5);
+            yield return (Key.Keypad6, KeyCode.Numpad6);
+            yield return (Key.Keypad7, KeyCode.Numpad7);
+            yield return (Key.Keypad8, KeyCode.Numpad8);
+            yield return (Key.Keypad9, KeyCode.Numpad9);
+            yield return (Key.KeypadAdd, KeyCode.NumpadAdd);
+            yield return (Key.KeypadSubtract, KeyCode.NumpadSubtract);
+            yield return (Key.KeypadMultiply, KeyCode.NumpadMultiply);
+            yield return (Key.KeypadDivide, KeyCode.NumpadDivide);
+            yield return (Key.KeypadEnter, KeyCode.NumpadEnter);
+            yield return (Key.KeypadDecimal, KeyCode.NumpadDecimal);
 
             // ═══ Symbol keys
-            Key.GraveAccent => KeyCode.Grave,
-            Key.Minus => KeyCode.Minus,
-            Key.Equal => KeyCode.Equals,
-            Key.LeftBracket => KeyCode.LeftBracket,
-            Key.RightBracket => KeyCode.RightBracket,
-            Key.BackSlash => KeyCode.Backslash,
-            Key.Semicolon => KeyCode.Semicolon,
-            Key.Apostrophe => KeyCode.Apostrophe,
-            Key.Comma => KeyCode.Comma,
-            Key.Period => KeyCode.Period,
-            Key.Slash => KeyCode.Slash,
-
-            _ => null // ═══ Unsupported key
-        };
+            yield return (Key.GraveAccent, KeyCode.Grave);
+            yield return (Key.Minus, KeyCode.Minus);
+            yield return (Key.Equal, KeyCode.Equals);
+            yield return (Key.LeftBracket, KeyCode.LeftBracket);
+            yield return (Key.RightBracket, KeyCode.RightBracket);
+            yield return (Key.BackSlash, KeyCode.Backslash);
+            yield return (Key.Semicolon, KeyCode.Semicolon);
+            yield return (Key.Apostrophe, KeyCode.Apostrophe);
+            yield return (Key.Comma, KeyCode.Comma);
+            yield return (Key.Period, KeyCode.Period);
+            yield return (Key.Slash, KeyCode.Slash);
+        }
     }
 }

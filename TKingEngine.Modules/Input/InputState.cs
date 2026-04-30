@@ -1,20 +1,22 @@
 ﻿using TKingEngine.Abstractions.Core.Engine.Logger;
-using TKingEngine.Abstractions.Core.Engine.Math;
-using TKingEngine.Abstractions.Input.Core;
+using TKingEngine.Abstractions.Input.Sink;
 using TKingEngine.Abstractions.Input.Enums.Gamepad;
 using TKingEngine.Abstractions.Input.Enums.Keyboard;
 using TKingEngine.Abstractions.Input.Enums.Mouse;
+using TKingEngine.Abstractions.Core.Engine.Math;
 
 namespace TKingEngine.Modules.Input
 {
     /// <summary>
     /// Central runtime state container for all input sources (Keyboard, Mouse, Gamepad).
     /// Part of the <see cref="TKingEngine.Modules.Input"/> layer and acts as a sink for
-    /// low-level input events defined in <see cref="TKingEngine.Abstractions.Input.Core"/>.
+    /// low-level input events defined in <see cref="TKingEngine.Abstractions.Input.Sink"/>.
     /// </summary>
     /// <remarks>
     /// This class is frame-driven and must be updated via <see cref="BeginFrame"/> and <see cref="EndFrame"/>.
     /// It is designed for high-performance polling in a voxel-based real-time engine.
+    /// 
+    /// ⚠️ NOT thread-safe. Must only be accessed from InputManager thread.
     /// </remarks>
     public sealed class InputState : IInputSink
     {
@@ -29,12 +31,12 @@ namespace TKingEngine.Modules.Input
         /// <summary>
         /// The set of currently pressed keyboard keys.
         /// </summary>
-        internal readonly HashSet<KeyCode> CurrentKeys = [];
+        internal ulong CurrentKeys;
 
         /// <summary>
         /// The set of keyboard keys pressed in the previous frame.
         /// </summary>
-        internal readonly HashSet<KeyCode> PreviousKeys = [];
+        internal ulong PreviousKeys;
 
         // ════════════════════════════════════════════════════════════
         // MOUSE STATE TRACKING
@@ -42,12 +44,12 @@ namespace TKingEngine.Modules.Input
         /// <summary>
         /// The set of currently pressed mouse buttons.
         /// </summary>
-        internal readonly HashSet<MouseButton> CurrentMouseButtons = [];
+        internal ulong CurrentMouseButtons;
 
         /// <summary>
         /// The set of mouse buttons pressed in the previous frame.
         /// </summary>
-        internal readonly HashSet<MouseButton> PreviousMouseButtons = [];
+        internal ulong PreviousMouseButtons;
 
         /// <summary>
         /// The current position of the mouse cursor.
@@ -70,22 +72,18 @@ namespace TKingEngine.Modules.Input
         /// <summary>
         /// The set of currently pressed gamepad buttons.
         /// </summary>
-        internal readonly HashSet<GamepadButton> CurrentGamepadButtons = [];
+        internal ulong CurrentGamepadButtons;
 
         /// <summary>
         /// The set of gamepad buttons pressed in the previous frame.
         /// </summary>
-        internal readonly HashSet<GamepadButton> PreviousGamepadButtons = [];
+        internal ulong PreviousGamepadButtons;
 
         /// <summary>
-        /// The current state of gamepad axes (e.g., left stick, right stick).
+        /// Fixed-size array for all GamepadAxis values.
+        /// No Dictionary lookup = faster + allocation-free.
         /// </summary>
-        internal readonly Dictionary<GamepadAxis, float> Axes = [];
-
-        /// <summary>
-        /// The current state of gamepad triggers (e.g., left trigger, right trigger).
-        /// </summary>
-        internal readonly Dictionary<GamepadButton, float> TriggerValues = [];
+        internal readonly float[] Axes = new float[Enum.GetValues<GamepadAxis>().Length];
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -100,6 +98,7 @@ namespace TKingEngine.Modules.Input
 
             logger.Info("[INPUT] InputState initialized");
         }
+
         // ════════════════════════════════════════════════════════════
         // FRAME MAGAGEMENT (called by InputManager)
         // ════════════════════════════════════════════════════════════
@@ -112,18 +111,14 @@ namespace TKingEngine.Modules.Input
         /// </remarks>
         internal void BeginFrame()
         {
-            // ═══ Keyboard snapshot
-            PreviousKeys.Clear();
-            PreviousKeys.UnionWith(CurrentKeys);
+            // ═══ Keyboard
+            PreviousKeys = CurrentKeys;
 
-            // ═══ Mouse snapshot
-            PreviousMouseButtons.Clear();
-            PreviousMouseButtons.UnionWith(CurrentMouseButtons);
+            // ═══ Mouse
+            PreviousMouseButtons = CurrentMouseButtons;
 
-            // ═══ Gamepad snapshot
-            PreviousGamepadButtons.Clear();
-            PreviousGamepadButtons.UnionWith(CurrentGamepadButtons);
-
+            // ═══ Gamepad
+            PreviousGamepadButtons = CurrentGamepadButtons;
 
             // ═══ Reset per-frame accumulators
             MouseDelta = Vec2D<float>.Zero;
@@ -139,35 +134,33 @@ namespace TKingEngine.Modules.Input
         public void EndFrame()
         {
             // Currently reserved for future pipeline hooks (input filtering, smoothing, etc.)
+            // For mouse smoothing – relevant later
         }
 
         // ════════════════════════════════════════════════════════════
         // IINPUTSINK – KEYBOARD
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void OnKeyDown(KeyCode key) => CurrentKeys.Add(key);
+        public void OnKeyDown(KeyCode key) => CurrentKeys |= Bit(key);
 
         /// <inheritdoc />
-        public void OnKeyUp(KeyCode key) => CurrentKeys.Remove(key);
+        public void OnKeyUp(KeyCode key) => CurrentKeys &= ~Bit(key);
 
         // ════════════════════════════════════════════════════════════
         // IINPUTSINK – MOUSE
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void OnMouseButtonDown(MouseButton button) => CurrentMouseButtons.Add(button);
+        public void OnMouseButtonDown(MouseButton button) => CurrentMouseButtons |= Bit(button);
 
         /// <inheritdoc />
-        public void OnMouseButtonUp(MouseButton button) => CurrentMouseButtons.Remove(button);
+        public void OnMouseButtonUp(MouseButton button) => CurrentMouseButtons &= ~Bit(button);
 
         /// <inheritdoc />
         public void OnMouseMove(Vec2D<float> position, Vec2D<float> delta)
         {
             MousePosition = position;
 
-            MouseDelta = new Vec2D<float>(
-                MouseDelta.X + delta.X,
-                MouseDelta.Y + delta.Y
-            );
+            MouseDelta = MouseDelta + delta;
         }
 
         /// <inheritdoc />
@@ -177,12 +170,38 @@ namespace TKingEngine.Modules.Input
         // IINPUTSINK – GAMEPAD
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void OnGamepadButtonDown(GamepadButton button) => CurrentGamepadButtons.Add(button);
+        public void OnGamepadButtonDown(GamepadButton button) => CurrentGamepadButtons |= Bit(button);
 
         /// <inheritdoc />
-        public void OnGamepadButtonUp(GamepadButton button) => CurrentGamepadButtons.Remove(button);
+        public void OnGamepadButtonUp(GamepadButton button) => CurrentGamepadButtons &= ~Bit(button);
 
         /// <inheritdoc />
-        public void OnGamepadAxis(GamepadAxis axis, float value) => Axes[axis] = value;
+        public void OnGamepadAxis(GamepadAxis axis, float value)
+        {
+            int index = (int)axis;
+
+            if ((uint)index >= (uint)Axes.Length)
+                return; // ═══ safety guard against invalid enum values
+
+            Axes[index] = value;
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // HELPER BIT METHOD
+        // ════════════════════════════════════════════════════════════
+        private static ulong Bit(KeyCode key)
+        {
+            return 1UL << (int)key;
+        }
+
+        private static ulong Bit(MouseButton mouseButton)
+        {
+            return 1UL << (int)mouseButton;
+        }
+
+        private static ulong Bit(GamepadButton gamepadButton)
+        {
+            return 1UL << (int)gamepadButton;
+        }
     }
 }

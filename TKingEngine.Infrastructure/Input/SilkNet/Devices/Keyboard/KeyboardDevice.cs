@@ -1,7 +1,7 @@
 ﻿using Silk.NET.Input;
 
 using TKingEngine.Abstractions.Core.Engine.Logger;
-using TKingEngine.Abstractions.Input.Core;
+using TKingEngine.Abstractions.Input.Sink;
 using TKingEngine.Infrastructure.Input.SilkNet.Converter.Keyboard;
 
 using EngineInputDevice = TKingEngine.Abstractions.Input.Devices.IInputDevice;
@@ -13,7 +13,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard
     /// </summary>
     /// <remarks>
     /// This device translates raw <see cref="IKeyboard"/> events into
-    /// engine-level input events defined in <see cref="Abstractions.Input.Core"/>.
+    /// engine-level input events defined in <see cref="Abstractions.Input.Sink"/>.
     /// 
     /// Responsibilities:
     /// - Key press and release handling

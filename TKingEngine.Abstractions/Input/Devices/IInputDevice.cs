@@ -1,4 +1,4 @@
-﻿using TKingEngine.Abstractions.Input.Core;
+﻿using TKingEngine.Abstractions.Input.Sink;
 
 namespace TKingEngine.Abstractions.Input.Devices
 {

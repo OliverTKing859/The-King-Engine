@@ -48,3 +48,8 @@
 #else
         public bool DebugContext { get; init; } = false;
 #endif
+
+---
+
+
+InputState hat aktuell 64-Bit, könnte an hand der Inputanzahl kritisch werden.

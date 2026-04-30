@@ -4,11 +4,8 @@ using System.Numerics;
 
 using TKingEngine.Abstractions.Core.Engine.Logger;
 using TKingEngine.Abstractions.Core.Engine.Math;
-using TKingEngine.Abstractions.Input.Core;
+using TKingEngine.Abstractions.Input.Sink;
 using TKingEngine.Infrastructure.Input.SilkNet.Converter.Mouse;
-
-using EngineCursorMode = TKingEngine.Abstractions.Input.Enums.Mouse.CursorMode;
-using EngineInputDevice = TKingEngine.Abstractions.Input.Devices.IInputDevice;
 
 using SilkCursorMode = Silk.NET.Input.CursorMode;
 using SilkMouseButton = Silk.NET.Input.MouseButton;
@@ -20,7 +17,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse
     /// </summary>
     /// <remarks>
     /// This device translates raw <see cref="IMouse"/> events into
-    /// engine-level input events defined in <see cref="Abstractions.Input.Core"/>.
+    /// engine-level input events defined in <see cref="Abstractions.Input.Sink"/>.
     /// 
     /// Responsibilities:
     /// - Mouse movement tracking with delta calculation

@@ -1,9 +1,9 @@
-﻿using Silk.NET.OpenGL;
+﻿using TKingEngine.Abstractions.Core.Engine.Math;
+using Silk.NET.OpenGL;
 
 using System;
 using System.Collections.Generic;
 using TKingEngine.Abstractions.Core.Engine.Logger;
-using TKingEngine.Abstractions.Core.Engine.Math;
 using TKingEngine.Abstractions.Graphics.Shader;
 using TKingEngine.Infrastructure.Helpers;
 

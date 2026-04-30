@@ -1,38 +1,17 @@
 # Todo / Bug / Optimierung Analyse Titel: 'Input Core Pipeline'
 
-## AI Information (nicht zur Doku hinzufügen)
-
-### Rolle
-
-Du bist mein technischer Sparring-Partner für CyA,
-einem großen Voxel-Game, in C# 14 / .NET 10 mit Silk.NET.
-
-### Deine Aufgabe
-
-Analysiere den bereitgestellten Code / Class / System / Subsystem
-und erstelle eine Todo / Bug Fix / Optimierungs-Dokumentation.
-
-### Architektur Problem und Vorschläge
-
-Gebe mir vorschläge wie man in dem System bereich sich auf DI und Events aufbauen kann.
-Und schreibe Explizit auf wo sich noch Abhängigkeiten zwischen Speicher, Mesh, Rendering aufhält.
-
-Warum? Um das Projekt als einer der besten, stabilsten und Performantesten Games zu erschaffen? 😉.
-
----
-
 ## Analyse Reihenfolge
 
 ### 1. BUGS & Kritische Probleme
 
 | Betroffene Klasse      | Priorität  | Problem                                                        | Grund                                             |
 | ---------------------- | ---------- | -------------------------------------------------------------- | ------------------------------------------------- |
-| `InputState`           | 🔴 HOCH    | `TriggerValues` wird niemals beschrieben                       | Toter Zustandsspeicher / inkonsistente Datenbasis |
-| `InputState`           | 🔴 HOCH    | `Axes` kann `KeyNotFoundException` erzeugen                    | Query-Layer könnte direkt indexieren              |
-| `InputState`           | 🟡 MITTEL  | `BeginFrame()` mehrfach pro Frame zerstört Snapshot-Konsistenz | JustPressed/Released wird unbrauchbar             |
-| `InputState`           | 🟡 MITTEL  | Keine Schutzmechanismen gegen falsche Thread-Nutzung           | Race Conditions bei zukünftigem Async-Input       |
-| `GamepadAxisConverter` | 🟢 NIEDRIG | Converter besitzt keine echte Funktionalität                   | Wartungsaufwand ohne Mehrwert                     |
-| `InputState`           | 🟢 NIEDRIG | `EndFrame()` leer                                              | Kann falsche Erwartungen im Lifecycle erzeugen    |
+| `InputState`           | 🔴 HOCH    | ~~`TriggerValues` wird niemals beschrieben~~                   | Toter Zustandsspeicher / inkonsistente Datenbasis |
+| `InputState`           | 🔴 HOCH    | ~~`Axes` kann `KeyNotFoundException` erzeugen~~                | Query-Layer könnte direkt indexieren              |
+| `InputState`           | 🟡 MITTEL  | ~~`BeginFrame()` mehrfach pro Frame zerstört Snapshot-Konsistenz~~ | Just Pressed/Released wird unbrauchbar             |
+| `InputState`           | 🟡 MITTEL  | Keine Schutzmechanismen gegen falsche Thread-Nutzung(später)   | Race Conditions bei zukünftigem Async-Input       |
+| `GamepadAxisConverter` | 🟢 NIEDRIG | ~~Converter besitzt keine echte Funktionalität~~                   | Wartungsaufwand ohne Mehrwert                     |
+| `InputState`           | 🟢 NIEDRIG | `EndFrame()` leer(später für Mouse Smoothing relevant)         | Kann falsche Erwartungen im Lifecycle erzeugen    |
 
 ---
 
@@ -40,13 +19,13 @@ Warum? Um das Projekt als einer der besten, stabilsten und Performantesten Games
 
 | Betroffene Klasse  | Priorität  | Problem                                                       | Lösung                                          |
 | ------------------ | ---------- | ------------------------------------------------------------- | ----------------------------------------------- |
-| `InputState`       | 🟡 MITTEL  | `HashSet.Clear + UnionWith` pro Frame erzeugt unnötige Arbeit | Double-Buffering oder Referenz-Swap nutzen      |
-| `InputState`       | 🟡 MITTEL  | `Dictionary<GamepadAxis,float>` für kleine feste Enum-Menge   | Enum-indexiertes Array verwenden                |
-| `InputState`       | 🟡 MITTEL  | `HashSet<T>` für kleine feste Inputs relativ teuer            | `BitMask` / `Span<bool>` prüfen                 |
-| `InputState`       | 🟡 MITTEL  | `MouseDelta` erzeugt neue Struct-Instanz bei jedem Move       | Direktes Feld-Update nutzen                     |
-| `KeyConverter`     | 🟢 NIEDRIG | Sehr großer `switch` wird schwer wartbar                      | `FrozenDictionary` oder SourceGenerator-Mapping |
-| `GamepadConverter` | 🟢 NIEDRIG | `Button.Name`-String-basierte Konvertierung im Device         | Direkte Enum-Mappings bevorzugen                |
-| Gesamtes Subsystem | 🟢 NIEDRIG | Keine Input-Event-Queue vorhanden                             | Event Burst kann direkt Game Logic treffen      |
+| `InputState`       | 🟡 MITTEL  | ~~`HashSet.Clear + UnionWith` pro Frame erzeugt unnötige Arbeit~~ | Double-Buffering oder Referenz-Swap nutzen      |
+| `InputState`       | 🟡 MITTEL  | ~~`Dictionary<GamepadAxis,float>` für kleine feste Enum-Menge~~   | Enum-indexiertes Array verwenden                |
+| `InputState`       | 🟡 MITTEL  | ~~`HashSet<T>` für kleine feste Inputs relativ teuer~~            | `BitMask` / `Span<bool>` prüfen                 |
+| `InputState`       | 🟡 MITTEL  | ~~`MouseDelta` erzeugt neue Struct-Instanz bei jedem Move~~       | Direktes Feld-Update nutzen                     |
+| `KeyConverter`     | 🟢 NIEDRIG | ~~Sehr großer `switch` wird schwer wartbar~~                      | `FrozenDictionary` oder SourceGenerator-Mapping |
+| `GamepadConverter` | 🟢 NIEDRIG | ~~`Button.Name`-String-basierte Konvertierung im Device~~         | Direkte Enum-Mappings bevorzugen                |
+| Gesamtes Subsystem | 🟢 NIEDRIG | ~~Keine Input-Event-Queue vorhanden~~                             | Event Burst kann direkt Game Logic treffen      |
 
 ---
 
@@ -143,24 +122,25 @@ internal void BeginFrame(ulong frameId)
 
 #### 🔴 Sofort
 
-* [ ] `TriggerValues` entfernen oder korrekt integrieren
-* [ ] Sicheren Axis-Zugriff implementieren
-* [ ] BeginFrame-Lifecycle absichern
-* [ ] Query-Layer von Speichercontainer trennen
+* [X] `TriggerValues` entfernen oder korrekt integrieren
+* [X] Sicheren Axis-Zugriff implementieren
+* [X] BeginFrame-Lifecycle absichern
+* [X] Query-Layer von Speichercontainer trennen
 
 #### 🟡 Später
 
-* [ ] Bitmask/Input-Arrays statt HashSets prüfen
-* [ ] Event Queue einführen
+* [X] Bitmask/Input-Arrays statt HashSets prüfen
+* [X] Event Queue einführen
 * [ ] Deadzone- und Smoothing-System ergänzen
 * [ ] Async-fähige Input-Pipeline vorbereiten
 
 #### 🟢 Nice to have
 
-* [ ] `GamepadAxisConverter` vereinfachen
-* [ ] FrozenDictionary für Converter testen
-* [ ] Query-Views mit `readonly ref struct`
+* [X] `GamepadAxisConverter` vereinfachen
+* [X] FrozenDictionary für Converter testen
+* [X] Query-Views mit `readonly ref struct`
 * [ ] Debug-Input-History ergänzen
+* [ ] Source Generator Mapping für Key Converter
 
 ---
 

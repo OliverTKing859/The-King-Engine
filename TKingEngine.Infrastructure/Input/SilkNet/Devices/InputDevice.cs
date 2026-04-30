@@ -1,5 +1,5 @@
 ﻿using TKingEngine.Abstractions.Core.Engine.Logger;
-using TKingEngine.Abstractions.Input.Core;
+using TKingEngine.Abstractions.Input.Sink;
 using TKingEngine.Abstractions.Input.Devices;
 
 namespace TKingEngine.Infrastructure.Input.SilkNet.Devices

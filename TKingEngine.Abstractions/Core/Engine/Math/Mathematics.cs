@@ -44,6 +44,9 @@ namespace TKingEngine.Abstractions.Core.Engine.Math
             Y = y;
         }
 
+        // ════════════════════════════════════════════════════════════
+        // STATIC CONSTANTS
+        // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Represents a vector with all components set to zero.
         /// </summary>
@@ -63,6 +66,45 @@ namespace TKingEngine.Abstractions.Core.Engine.Math
         /// Unit vector pointing along the Y-axis.
         /// </summary>
         public static Vec2D<T> UnitY => new(T.Zero, T.One);
+
+        // ════════════════════════════════════════════════════════════
+        // CORE OPERATIONS (IMMUTABLE STYLE)
+        // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Returns a new vector with added values.
+        /// </summary>
+        public Vec2D<T> Add(Vec2D<T> other)
+            => new(X + other.X, Y + other.Y);
+
+        /// <summary>
+        /// Returns a new vector with subtracted values.
+        /// </summary>
+        public Vec2D<T> Sub(Vec2D<T> other)
+            => new(X - other.X, Y - other.Y);
+
+        /// <summary>
+        /// Returns a scaled vector.
+        /// </summary>
+        public Vec2D<T> Scale(T scalar)
+            => new(X * scalar, Y * scalar);
+
+        /// <summary>
+        /// Adds two vectors component-wise.
+        /// </summary>
+        public static Vec2D<T> operator +(Vec2D<T> a, Vec2D<T> b)
+            => new(a.X + b.X, a.Y + b.Y);
+
+        /// <summary>
+        /// Subtracts two vectors component-wise.
+        /// </summary>
+        public static Vec2D<T> operator -(Vec2D<T> a, Vec2D<T> b)
+            => new(a.X - b.X, a.Y - b.Y);
+
+        /// <summary>
+        /// Multiplies a vector by a scalar.
+        /// </summary>
+        public static Vec2D<T> operator *(Vec2D<T> a, T scalar)
+            => new(a.X * scalar, a.Y * scalar);
     }
 
     // ════════════════════════════════════════════════════════════

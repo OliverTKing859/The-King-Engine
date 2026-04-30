@@ -13,7 +13,7 @@ namespace TKingEngine.Abstractions.Input.Facade
     /// "Jump" → Spacebar / Gamepad A
     ///
     /// This interface is typically implemented in the Core Layer and consumes
-    /// data from <see cref="Core.IInputSink"/>.
+    /// data from <see cref="Sink.IInputSink"/>.
     ///
     /// Part of the Abstraction Layer (<see cref="TKingEngine.Abstractions"/>).
     /// </remarks>

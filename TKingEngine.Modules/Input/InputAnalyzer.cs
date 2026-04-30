@@ -1,5 +1,5 @@
-﻿using TKingEngine.Abstractions.Core.Engine.Logger;
-using TKingEngine.Abstractions.Core.Engine.Math;
+﻿using TKingEngine.Abstractions.Core.Engine.Math;
+using TKingEngine.Abstractions.Core.Engine.Logger;
 using TKingEngine.Abstractions.Input.Chord;
 using TKingEngine.Abstractions.Input.Enums.Devices;
 using TKingEngine.Abstractions.Input.Enums.Gamepad;
@@ -89,24 +89,72 @@ namespace TKingEngine.Modules.Input
         /// <param name="currentTime">Absolute engine time.</param>
         public void Update(float delta, float currentTime)
         {
-            UpdateHold(state.CurrentKeys, keyHoldTimes, delta);
-            UpdateHold(state.CurrentMouseButtons, mouseButtonHoldTimes, delta);
-            UpdateHold(state.CurrentGamepadButtons, gamepadButtonHoldTimes, delta);
+            UpdateKeyboardHold(delta);
+            UpdateMouseHold(delta);
+            UpdateGamepadHold(delta);
         }
 
-        /// <summary>
-        /// Generic hold-time accumulator for any input type.
-        /// </summary>
-        private static void UpdateHold<T>(
-            HashSet<T> current,
-            Dictionary<T, float> hold,
-            float delta) where T : notnull
+        // ════════════════════════════════════════════════════════════
+        private void UpdateKeyboardHold(float delta)
         {
-            foreach (var key in current)
-                hold[key] = hold.GetValueOrDefault(key) + delta;
+            foreach (KeyCode key in Enum.GetValues<KeyCode>())
+            {
+                ulong mask = Bit(key);
 
-            foreach (var key in hold.Keys.Where(key => !current.Contains(key)).ToList())
-                hold.Remove(key);
+                bool isDown = (state.CurrentKeys & mask) != 0;
+
+                if (isDown)
+                {
+                    keyHoldTimes[key] =
+                        keyHoldTimes.GetValueOrDefault(key) + delta;
+                }
+                else
+                {
+                    keyHoldTimes.Remove(key);
+                }
+            }
+        }
+
+        // ════════════════════════════════════════════════════════════
+        private void UpdateMouseHold(float delta)
+        {
+            foreach (MouseButton button in Enum.GetValues<MouseButton>())
+            {
+                ulong mask = Bit(button);
+
+                bool isDown = (state.CurrentMouseButtons & mask) != 0;
+
+                if (isDown)
+                {
+                    mouseButtonHoldTimes[button] =
+                        mouseButtonHoldTimes.GetValueOrDefault(button) + delta;
+                }
+                else
+                {
+                    mouseButtonHoldTimes.Remove(button);
+                }
+            }
+        }
+
+        // ════════════════════════════════════════════════════════════
+        private void UpdateGamepadHold(float delta)
+        {
+            foreach (GamepadButton button in Enum.GetValues<GamepadButton>())
+            {
+                ulong mask = Bit(button);
+
+                bool isDown = (state.CurrentGamepadButtons & mask) != 0;
+
+                if (isDown)
+                {
+                    gamepadButtonHoldTimes[button] =
+                        gamepadButtonHoldTimes.GetValueOrDefault(button) + delta;
+                }
+                else
+                {
+                    gamepadButtonHoldTimes.Remove(button);
+                }
+            }
         }
 
         // ════════════════════════════════════════════════════════════
@@ -148,13 +196,13 @@ namespace TKingEngine.Modules.Input
             return token.Device switch
             {
                 InputDeviceType.Keyboard =>
-                state.CurrentKeys.Contains((KeyCode)token.Code),
+                (state.CurrentKeys & Bit((KeyCode)token.Code)) != 0,
 
                 InputDeviceType.Mouse =>
-                state.CurrentMouseButtons.Contains((MouseButton)token.Code),
+                (state.CurrentMouseButtons & Bit((MouseButton)token.Code)) != 0,
 
                 InputDeviceType.Gamepad =>
-                state.CurrentGamepadButtons.Contains((GamepadButton)token.Code),
+                (state.CurrentGamepadButtons & Bit((GamepadButton)token.Code)) != 0,
 
                 _ => false
             };
@@ -167,22 +215,35 @@ namespace TKingEngine.Modules.Input
         /// <returns><c>true</c> if the input was just pressed.</returns>
         public bool IsPressed(InputToken token)
         {
-            return token.Device switch
+            switch (token.Device)
             {
-                InputDeviceType.Keyboard =>
-                state.CurrentKeys.Contains((KeyCode)token.Code) &&
-                !state.PreviousKeys.Contains((KeyCode)token.Code),
+                case InputDeviceType.Keyboard:
+                    {
+                        ulong mask = Bit((KeyCode)token.Code);
 
-                InputDeviceType.Mouse =>
-                state.CurrentMouseButtons.Contains((MouseButton)token.Code) &&
-                !state.PreviousMouseButtons.Contains((MouseButton)token.Code),
+                            return (state.CurrentKeys & mask) != 0 &&
+                            (state.PreviousKeys & mask) == 0;
+                    }
 
-                InputDeviceType.Gamepad =>
-                state.CurrentGamepadButtons.Contains((GamepadButton)token.Code) &&
-                !state.PreviousGamepadButtons.Contains((GamepadButton)token.Code),
+                case InputDeviceType.Mouse:
+                    {
+                        ulong mask = Bit((MouseButton)token.Code);
 
-                _ => false
-            };
+                        return (state.CurrentMouseButtons & mask) != 0 &&
+                        (state.PreviousMouseButtons & mask) == 0;
+                    }
+
+                case InputDeviceType.Gamepad:
+                    {
+                        ulong mask = Bit((GamepadButton)token.Code);
+
+                        return (state.CurrentGamepadButtons & mask) != 0 &&
+                        (state.PreviousGamepadButtons & mask) == 0;
+                    }
+
+                default:
+                    return false;
+            }
         }
 
         // ════════════════════════════════════════════════════════════
@@ -194,7 +255,7 @@ namespace TKingEngine.Modules.Input
         /// <param name="key">The keyboard key to check.</param>
         /// <returns><c>true</c> if the key is currently being held down.</returns>
         public bool IsKeyDown(KeyCode key)
-            => state.CurrentKeys.Contains(key);
+            => (state.CurrentKeys & Bit(key)) != 0;
 
         /// <summary>
         /// Checks if a specific keyboard key was just pressed.
@@ -202,7 +263,12 @@ namespace TKingEngine.Modules.Input
         /// <param name="key">The keyboard key to check.</param>
         /// <returns><c>true</c> if the key was just pressed.</returns>
         public bool IsKeyPressed(KeyCode key)
-            => state.CurrentKeys.Contains(key) && !state.PreviousKeys.Contains(key);
+        {
+            ulong mask = Bit(key);
+
+            return (state.CurrentKeys & mask) != 0 &&
+                (state.PreviousKeys & mask) == 0;
+        }
 
         /// <summary>
         /// Checks if a specific keyboard key was just released.
@@ -210,7 +276,12 @@ namespace TKingEngine.Modules.Input
         /// <param name="key">The keyboard key to check.</param>
         /// <returns><c>true</c> if the key was just released.</returns>
         public bool IsKeyReleased(KeyCode key)
-            => !state.CurrentKeys.Contains(key) && state.PreviousKeys.Contains(key);
+        {
+            ulong mask = Bit(key);
+
+            return (state.CurrentKeys & mask) == 0 &&
+                (state.PreviousKeys & mask) != 0;
+        }
 
         /// <summary>
         /// Checks if a specific keyboard key has been held for a long time.
@@ -283,7 +354,7 @@ namespace TKingEngine.Modules.Input
         /// <param name="button">The mouse button to check.</param>
         /// <returns><c>true</c> if the button is currently being held down.</returns>
         public bool IsMouseDown(MouseButton button)
-            => state.CurrentMouseButtons.Contains(button);
+            => (state.CurrentMouseButtons & Bit(button)) != 0;
 
         /// <summary>
         /// Checks if a specific mouse button was just pressed.
@@ -291,7 +362,12 @@ namespace TKingEngine.Modules.Input
         /// <param name="button">The mouse button to check.</param>
         /// <returns><c>true</c> if the button was just pressed.</returns>
         public bool IsMousePressed(MouseButton button)
-            => state.CurrentMouseButtons.Contains(button) && !state.PreviousMouseButtons.Contains(button);
+        {
+            ulong mask = Bit(button);
+
+            return (state.CurrentMouseButtons & mask) != 0 &&
+                (state.PreviousMouseButtons & mask) == 0;
+        }
 
         /// <summary>
         /// Checks if a specific mouse button was just released.
@@ -299,7 +375,12 @@ namespace TKingEngine.Modules.Input
         /// <param name="button">The mouse button to check.</param>
         /// <returns><c>true</c> if the button was just released.</returns>
         public bool IsMouseReleased(MouseButton button)
-            => !state.CurrentMouseButtons.Contains(button) && state.PreviousMouseButtons.Contains(button);
+        {
+            ulong mask = Bit(button);
+
+            return (state.CurrentMouseButtons & mask) == 0 &&
+                (state.PreviousMouseButtons & mask) != 0;
+        }
 
         /// <summary>
         /// Checks if a specific mouse button has been held for a long time.
@@ -393,7 +474,7 @@ namespace TKingEngine.Modules.Input
         /// <param name="button">The gamepad button to check.</param>
         /// <returns><c>true</c> if the button is currently being held down.</returns>
         public bool IsGamepadDown(GamepadButton button)
-            => state.CurrentGamepadButtons.Contains(button);
+            => (state.CurrentGamepadButtons & Bit(button)) != 0;
 
         /// <summary>
         /// Checks if a specific gamepad button was just pressed.
@@ -401,7 +482,12 @@ namespace TKingEngine.Modules.Input
         /// <param name="button">The gamepad button to check.</param>
         /// <returns><c>true</c> if the button was just pressed.</returns>
         public bool IsGamepadPressed(GamepadButton button)
-            => state.CurrentGamepadButtons.Contains(button) && !state.PreviousGamepadButtons.Contains(button);
+        {
+            ulong mask = Bit(button);
+
+            return (state.CurrentGamepadButtons & mask) != 0 &&
+                (state.PreviousGamepadButtons & mask) == 0;
+        }
 
         /// <summary>
         /// Checks if a specific gamepad button was just released.
@@ -409,7 +495,13 @@ namespace TKingEngine.Modules.Input
         /// <param name="button">The gamepad button to check.</param>
         /// <returns><c>true</c> if the button was just released.</returns>
         public bool IsGamepadReleased(GamepadButton button)
-            => !state.CurrentGamepadButtons.Contains(button) && state.PreviousGamepadButtons.Contains(button);
+        {
+            ulong mask = Bit(button);
+
+            return (state.CurrentGamepadButtons & mask) == 0 &&
+                (state.PreviousGamepadButtons & mask) != 0;
+        }
+
 
         /// <summary>
         /// Checks if a specific gamepad button has been held for a long time.
@@ -484,8 +576,12 @@ namespace TKingEngine.Modules.Input
         /// <returns>The axis value with the deadzone applied.</returns>
         public float GetAxis(GamepadAxis axis, float deadzone = InputConstants.DefaultDeadzone)
         {
-            if (!state.Axes.TryGetValue(axis, out var value))
+            int index = (int)axis;
+
+            if ((uint)index >= (uint)state.Axes.Length)
                 return 0f;
+
+            var value = state.Axes[index];
 
             return MathF.Abs(value) < deadzone ? 0f : value;
         }
@@ -499,7 +595,7 @@ namespace TKingEngine.Modules.Input
             => new(
                 GetAxis(GamepadAxis.LeftStickX, deadzone),
                 GetAxis(GamepadAxis.LeftStickY, deadzone)
-            );
+        );
 
         /// <summary>
         /// Gets the right stick position of the gamepad with a deadzone.
@@ -510,6 +606,15 @@ namespace TKingEngine.Modules.Input
             => new(
                 GetAxis(GamepadAxis.RightStickX, deadzone),
                 GetAxis(GamepadAxis.RightStickY, deadzone)
-            );
+        );
+
+        // ════════════════════════════════════════════════════════════
+        // HELPER BIT METHODE
+        // ════════════════════════════════════════════════════════════
+        private static ulong Bit<T>(T value)
+            where T : Enum
+        {
+            return 1UL << Convert.ToInt32(value);
+        }
     }
 }
