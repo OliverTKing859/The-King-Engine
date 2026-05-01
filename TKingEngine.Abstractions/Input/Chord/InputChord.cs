@@ -20,7 +20,9 @@
         /// <summary>
         /// Gets the collection of modifier tokens required for this chord.
         /// </summary>
-        public IReadOnlyList<InputToken> Modifiers { get; }
+        public readonly InputToken[] modifiers;
+
+        public ReadOnlySpan<InputToken> Modifiers => modifiers;
 
         // ════════════════════════════════════════════════════════════
         // CONSTUCTOR
@@ -33,7 +35,20 @@
         public InputChord(InputToken main, params InputToken[] modifiers)
         {
             Main = main;
-            Modifiers = modifiers ?? Array.Empty<InputToken>();
+
+            if (modifiers is null || modifiers.Length == 0)
+            {
+                this.modifiers = Array.Empty<InputToken>();
+                return;
+            }
+
+            var copy = (InputToken[])modifiers.Clone();
+            Array.Sort(copy, Compare);
+
+            this.modifiers = copy;
         }
+
+        private static int Compare(InputToken a, InputToken b)
+            => a.Code.CompareTo(b.Code);
     }
 }

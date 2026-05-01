@@ -8,13 +8,13 @@
 
 | Betroffene Klasse | Priorität  | Problem                                                                      | Grund                                                                |
 | ----------------- | ---------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `InputAnalyzer`   | 🔴 HOCH    | `currentTime` in `Update(float delta, float currentTime)` wird nie verwendet | API suggeriert Zeitabhängigkeit, erzeugt unnötige Parameterkopplung  |
-| `InputAnalyzer`   | 🔴 HOCH    | Enum-Casts aus `InputToken.Code` ohne Validierung                            | `(KeyCode)token.Code` etc. können ungültige Enum-Werte erzeugen      |
-| `InputAnalyzer`   | 🟡 MITTEL  | `IsDoublePressed` akzeptiert identische `elapsed`-Werte                      | Bei Fixed-Timestep oder falscher Zeitquelle mögliches False-Positive |
-| `InputAnalyzer`   | 🟡 MITTEL  | `UpdateHold` nutzt LINQ + `ToList()` pro Frame                               | Zusätzliche Allocations im Hotpath                                   |
-| `InputAnalyzer`   | 🟡 MITTEL  | Modifier-Reihenfolge wird nicht validiert                                    | Combo feuert unabhängig von Eingabereihenfolge                       |
+| `InputAnalyzer`   | 🔴 HOCH    | ~~`currentTime` in `Update(float delta, float currentTime)` wird nie verwendet~~ | API suggeriert Zeitabhängigkeit, erzeugt unnötige Parameterkopplung  |
+| `InputAnalyzer`   | 🔴 HOCH    | ~~Enum-Casts aus `InputToken.Code` ohne Validierung~~                            | `(KeyCode)token.Code` etc. können ungültige Enum-Werte erzeugen      |
+| `InputAnalyzer`   | 🟡 MITTEL  | ~~`IsDoublePressed` akzeptiert identische `elapsed`-Werte                      | Bei Fixed-Timestep oder falscher Zeitquelle mögliches False-Positive |
+| `InputAnalyzer`   | 🟡 MITTEL  | ~~`UpdateHold` nutzt LINQ + `ToList()` pro Frame~~                               | Zusätzliche Allocations im Hotpath                                   |
+| `InputAnalyzer`   | 🟡 MITTEL  | ~~Modifier-Reihenfolge wird nicht validiert~~                                    | Combo feuert unabhängig von Eingabereihenfolge                       |
 | `InputAnalyzer`   | 🟢 NIEDRIG | `logger` Feld wird nur im Konstruktor genutzt                                | Dauerhafte Referenz ohne weiteren Nutzen                             |
-| `InputChord`      | 🟢 NIEDRIG | `Modifiers` speichert Array direkt als `IReadOnlyList`                       | Keine echte Immutable-Garantie bei extern weiterverwendetem Array    |
+| `InputChord`      | 🟢 NIEDRIG | ~~`Modifiers` speichert Array direkt als `IReadOnlyList`~~                       | Keine echte Immutable-Garantie bei extern weiterverwendetem Array    |
 
 ---
 
@@ -22,13 +22,13 @@
 
 | Betroffene Klasse | Priorität  | Problem                                                      | Lösung                                                |
 | ----------------- | ---------- | ------------------------------------------------------------ | ----------------------------------------------------- |
-| `InputAnalyzer`   | 🔴 HOCH    | `UpdateHold` erzeugt LINQ-Enumeratoren + temporäre `List<T>` | LINQ entfernen, manuelle Schleifen verwenden          |
-| `InputAnalyzer`   | 🔴 HOCH    | Mehrfaches `HashSet.Contains()` pro Query                    | Ergebnis lokal cachen oder Query-Pfade zentralisieren |
-| `InputAnalyzer`   | 🟡 MITTEL  | Jede Combo-Abfrage erzeugt neue `InputChord` + Arrays        | Statische gecachte Chords oder direkte Checks         |
-| `InputAnalyzer`   | 🟡 MITTEL  | `Modifiers.Select(...).ToArray()` erzeugt Allocations        | `Span<InputToken>` oder gecachte Modifier verwenden   |
-| `InputAnalyzer`   | 🟡 MITTEL  | Hold-Dictionaries wachsen dynamisch                          | Optional Initial-Capacity setzen                      |
-| `InputAnalyzer`   | 🟢 NIEDRIG | `GetValueOrDefault` mehrfach im Hotpath                      | `TryGetValue` lokal minimal effizienter               |
-| `InputAnalyzer`   | 🟢 NIEDRIG | Drei getrennte Hold-Dictionaries                             | Gemeinsames generisches Hold-System möglich           |
+| `InputAnalyzer`   | 🔴 HOCH    | ~~`UpdateHold` erzeugt LINQ-Enumeratoren + temporäre `List<T>`~~ | LINQ entfernen, manuelle Schleifen verwenden          |
+| `InputAnalyzer`   | 🔴 HOCH    | ~~Mehrfaches `HashSet.Contains()` pro Query~~                    | Ergebnis lokal cachen oder Query-Pfade zentralisieren |
+| `InputAnalyzer`   | 🟡 MITTEL  | ~~Jede Combo-Abfrage erzeugt neue `InputChord` + Arrays~~        | Statische gecachte Chords oder direkte Checks         |
+| `InputAnalyzer`   | 🟡 MITTEL  | ~~`Modifiers.Select(...).ToArray()` erzeugt Allocations~~        | `Span<InputToken>` oder gecachte Modifier verwenden   |
+| `InputAnalyzer`   | 🟡 MITTEL  | ~~Hold-Dictionaries wachsen dynamisch~~                          | Optional Initial-Capacity setzen                      |
+| `InputAnalyzer`   | 🟢 NIEDRIG | ~~`GetValueOrDefault` mehrfach im Hotpath~~                      | `TryGetValue` lokal minimal effizienter               |
+| `InputAnalyzer`   | 🟢 NIEDRIG | ~~Drei getrennte Hold-Dictionaries~~                             | Gemeinsames generisches Hold-System möglich           |
 
 ---
 
@@ -269,14 +269,14 @@ hinzukommt:
 
 #### 🔴 Sofort
 
-* [ ] LINQ + `ToList()` aus `UpdateHold()` entfernen
-* [ ] Enum-Casts absichern
-* [ ] Combo-Allocations reduzieren
-* [ ] `currentTime` entweder entfernen oder verwenden
+* [X] LINQ + `ToList()` aus `UpdateHold()` entfernen
+* [X] Enum-Casts absichern
+* [X] Combo-Allocations reduzieren
+* [X] `currentTime` entweder entfernen oder verwenden
 
 #### 🟡 Später
 
-* [ ] Radiale Deadzone implementieren
+* [X] Radiale Deadzone implementieren
 * [ ] Gemeinsame generische State-Utilities bauen
 * [ ] Repeat-Key-System ergänzen
 * [ ] Snapshot-/Readonly-Abstraktion für `InputState`
@@ -284,9 +284,9 @@ hinzukommt:
 #### 🟢 Nice to have
 
 * [ ] Event-System ergänzen
-* [ ] Mixed-Device-Chords testen
+* [ ] Mixed-Device-Chords testen (teilweise fertig)
 * [ ] Hold-Dictionary-Capacities vorkonfigurieren
-* [ ] Immutable-Modifier-Schutz verbessern
+* [X] Immutable-Modifier-Schutz verbessern
 
 ---
 

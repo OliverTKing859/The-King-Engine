@@ -200,7 +200,7 @@ namespace TKingEngine.Modules.Input
                 device.Poll(state);
 
             // ═══ Analyze processed input
-            analyzer.Update((float)delta, elapsedTime);
+            analyzer.Update((float)delta, (int)elapsedTime);
 
             // ═══ Evaluate action maps
             Registry.Process(analyzer);
