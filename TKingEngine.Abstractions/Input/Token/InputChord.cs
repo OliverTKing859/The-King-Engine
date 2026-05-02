@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Abstractions.Input.Chord
+﻿namespace Abstractions.Input.Token
 {
     /// <summary>
     /// Represents a composed input consisting of a main token and optional modifier tokens.
@@ -48,6 +48,7 @@
             this.modifiers = copy;
         }
 
+        // ════════════════════════════════════════════════════════════
         private static int Compare(InputToken a, InputToken b)
             => a.Code.CompareTo(b.Code);
     }

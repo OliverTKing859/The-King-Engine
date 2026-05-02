@@ -52,4 +52,8 @@
 ---
 
 
-InputState hat aktuell 64-Bit, könnte an hand der Inputanzahl kritisch werden.
+`InputState` hat aktuell 64-Bit, könnte an hand der Inputanzahl kritisch werden.
+
+`InputAnalyzer` Advanced Combo system
+
+`Input Binding` `Serialize` Data-driven Input System (JSON / config / editor)

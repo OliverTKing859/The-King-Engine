@@ -287,6 +287,7 @@ hinzukommt:
 * [ ] Mixed-Device-Chords testen (teilweise fertig)
 * [ ] Hold-Dictionary-Capacities vorkonfigurieren
 * [X] Immutable-Modifier-Schutz verbessern
+* [ ] Enum Iteration Optimierung
 
 ---
 

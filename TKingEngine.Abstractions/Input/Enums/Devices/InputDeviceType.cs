@@ -4,7 +4,7 @@
     /// Identifies the type of input device.
     /// </summary>
     /// <remarks>
-    /// Used by <see cref="Input.Chord.InputToken"/> to distinguish
+    /// Used by <see cref="Input.Token.Analyzer.InputToken"/> to distinguish
     /// between different input sources.
     ///
     /// Part of the Abstraction Layer (<see cref="TKingEngine.Abstractions"/>).

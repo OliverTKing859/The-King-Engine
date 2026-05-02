@@ -1,85 +1,108 @@
-﻿using TKingEngine.Abstractions.Input.Chord;
+﻿using Abstractions.Input.Token;
 using TKingEngine.Abstractions.Input.Enums.Devices;
 using TKingEngine.Abstractions.Input.Enums.Keyboard;
 
 namespace TKingEngine.Modules.Input.Binding
 {
-    /// <summary>
-    /// Represents a keyboard-based input binding consisting of a primary key and optional modifier keys.
-    /// This binding is evaluated through <see cref="InputAnalyzer"/> and acts as a high-level abstraction
-    /// for gameplay actions.
-    /// </summary>
-    /// <remarks>
-    /// Part of the Input Binding System inside <see cref="TKingEngine.Modules.Input.Binding"/>.
-    /// Designed for deterministic input evaluation and future rebinding support.
-    /// </remarks>
     public sealed class KeyCodeBinding : InputBinding
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Primary key of this binding.
-        /// </summary>
         public KeyCode Key { get; }
 
-        /// <summary>
-        /// Optional modifier keys required to activate this binding.
-        /// </summary>
         public KeyCode[] Modifiers { get; }
+
+
+        private readonly InputToken mainToken;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Creates a new keyboard binding with optional modifiers.
-        /// </summary>
-        /// <param name="key">Main trigger key.</param>
-        /// <param name="modifiers">Optional modifier keys (CTRL, SHIFT, ALT, etc.).</param>
         public KeyCodeBinding(KeyCode key, params KeyCode[] modifiers)
         {
             Key = key;
-            Modifiers = modifiers;
+            Modifiers = modifiers ?? Array.Empty<KeyCode>();
+
+            mainToken = new InputToken(
+                InputDeviceType.Keyboard,
+                (int)key
+            );
         }
 
         // ════════════════════════════════════════════════════════════
-        // INPUT EVALUATION
+        // DIGITAL
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public override bool IsPressed(InputAnalyzer analyzer)
-            => analyzer.IsPressed(MainToken()) && ModifiersDown(analyzer);
+        public override bool IsHeld(InputAnalyzer analyzer)
+            => analyzer.IsDown(mainToken) && ModifiersDown(analyzer);
 
         /// <inheritdoc />
-        public override bool IsHeld(InputAnalyzer analyzer)
-            => analyzer.IsDown(MainToken()) && ModifiersDown(analyzer);
+        public override bool IsPressed(InputAnalyzer analyzer)
+            => analyzer.IsPressed(mainToken) && ModifiersDown(analyzer);
 
         /// <inheritdoc />
         public override bool IsReleased(InputAnalyzer analyzer)
-            => analyzer.IsPressed(MainToken()) && ModifiersDown(analyzer);
+            => analyzer.IsReleased(mainToken) && ModifiersDown(analyzer);
+
+        // ════════════════════════════════════════════════════════════
+        // TIMING
+        // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public override float GetHoldTime(InputAnalyzer analyzer)
+            => analyzer.GetHoldTime(mainToken);
 
         /// <inheritdoc />
+        public override bool IsLongPressed(InputAnalyzer analyzer)
+            => analyzer.IsLongPressed(mainToken);
+
+        /// <inheritdoc />
+        public override bool IsDoublePressed(InputAnalyzer analyzer)
+            => analyzer.IsDoublePressed(mainToken);
+
+        // ════════════════════════════════════════════════════════════
+        // SERIALIZATION
+        // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
         public override string Serialize()
-            => $"Key:{string.Join("+", Modifiers.Append(Key))}";
+        {
+            if (Modifiers.Length == 0)
+                return $"Key:{(int)Key}";
+
+            var sb = new System.Text.StringBuilder();
+
+            sb.Append("Key:");
+            sb.Append((int)Key);
+            sb.Append("|Mods:");
+
+            for (int i = 0; i < Modifiers.Length; i++)
+            {
+                sb.Append((int)Modifiers[i]);
+
+                if (i < Modifiers.Length - 1)
+                    sb.Append(',');
+            }
+
+            return sb.ToString();
+        }
 
         // ════════════════════════════════════════════════════════════
         // HELPER
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Checks if all modifier keys are currently active.
-        /// </summary>
-        /// <param name="analyzer">The input analyzer to use for checking the state.</param>
-        /// <returns><c>true</c> if all modifier keys are active.</returns>
         private bool ModifiersDown(InputAnalyzer analyzer)
         {
-            return Modifiers.All(m =>
-                analyzer.IsDown(new InputToken(InputDeviceType.Keyboard, (int)m)));
-        }
+            for (int i = 0; i < Modifiers.Length; i++)
+            {
+                var m = Modifiers[i];
 
-        /// <summary>
-        /// Creates an <see cref="InputToken"/> representing the main key.
-        /// </summary>
-        /// <returns>The <see cref="InputToken"/> for the main key.</returns>
-        private InputToken MainToken()
-            => new(InputDeviceType.Keyboard, (int)Key);
+                if (!analyzer.IsDown(
+                    new InputToken(InputDeviceType.Keyboard, (int)m)))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
     }
 }

@@ -8,14 +8,14 @@
 
 | Betroffene Klasse      | Priorität  | Problem                                                   | Grund                                                   |
 | ---------------------- | ---------- | --------------------------------------------------------- | ------------------------------------------------------- |
-| `KeyCodeBinding`       | 🔴 HOCH    | `IsReleased()` ruft `analyzer.IsPressed()` auf            | Release-Events feuern beim Press statt beim Loslassen   |
-| `MouseButtonBinding`   | 🔴 HOCH    | `IsReleased()` ruft `analyzer.IsPressed()` auf            | Falsche Falling-Edge-Erkennung                          |
-| `GamepadButtonBinding` | 🔴 HOCH    | `IsReleased()` ruft `analyzer.IsPressed()` auf            | Release-State komplett falsch                           |
-| `GamepadAxisBinding`   | 🟡 MITTEL  | `IsPressed()` und `IsHeld()` identisch                    | Kein echter Rising-Edge für Achsen                      |
-| `GamepadAxisBinding`   | 🟡 MITTEL  | `IsReleased()` wird jedes Frame innerhalb Deadzone `true` | Kein echter Release-Impuls                              |
-| Alle ButtonBindings    | 🟡 MITTEL  | `Modifiers` können `null` sein                            | Konstruktor validiert Eingabe nicht                     |
-| Alle Binding-Klassen   | 🟢 NIEDRIG | Serialisierung nutzt rohe `Enum.ToString()`-Werte         | Rename eines Enum-Werts bricht Persistenz               |
-| Alle Binding-Klassen   | 🟢 NIEDRIG | Kein Bounds-Check bei Enum-Casts im `InputToken`          | Ungültige Werte können undefiniertes Verhalten erzeugen |
+| `KeyCodeBinding`       | 🔴 HOCH    | ~~`IsReleased()` ruft `analyzer.IsPressed()` auf~~            | Release-Events feuern beim Press statt beim Loslassen   |
+| `MouseButtonBinding`   | 🔴 HOCH    | ~~`IsReleased()` ruft `analyzer.IsPressed()` auf~~            | Falsche Falling-Edge-Erkennung                          |
+| `GamepadButtonBinding` | 🔴 HOCH    | ~~`IsReleased()` ruft `analyzer.IsPressed()` auf~~            | Release-State komplett falsch                           |
+| `GamepadAxisBinding`   | 🟡 MITTEL  | ~~`IsPressed()` und `IsHeld()` identisch~~                    | Kein echter Rising-Edge für Achsen                      |
+| `GamepadAxisBinding`   | 🟡 MITTEL  | ~~`IsReleased()` wird jedes Frame innerhalb Deadzone `true`~~ | Kein echter Release-Impuls                              |
+| Alle ButtonBindings    | 🟡 MITTEL  | ~~`Modifiers` können `null` sein~~                            | Konstruktor validiert Eingabe nicht                     |
+| Alle Binding-Klassen   | 🟢 NIEDRIG | ~~Serialisierung nutzt rohe `Enum.ToString()`-Werte~~         | Rename eines Enum-Werts bricht Persistenz               |
+| Alle Binding-Klassen   | 🟢 NIEDRIG | ~~Kein Bounds-Check bei Enum-Casts im `InputToken`~~          | Ungültige Werte können undefiniertes Verhalten erzeugen |
 
 ---
 
@@ -23,11 +23,11 @@
 
 | Betroffene Klasse                                                | Priorität  | Problem                                                        | Lösung                                                      |
 | ---------------------------------------------------------------- | ---------- | -------------------------------------------------------------- | ----------------------------------------------------------- |
-| `KeyCodeBinding` / `MouseButtonBinding` / `GamepadButtonBinding` | 🟡 MITTEL  | `MainToken()` erzeugt bei jedem Call neues Struct              | `readonly InputToken mainToken` im Konstruktor vorberechnen |
-| Alle ButtonBindings                                              | 🟡 MITTEL  | `Modifiers.All(...)` erzeugt Enumerator pro Query              | Klassische `for`-Loop nutzen                                |
-| Alle ButtonBindings                                              | 🟡 MITTEL  | `Serialize()` erzeugt jedes Mal neuen String + LINQ Allocation | Cache oder manuelle String-Erzeugung ohne LINQ              |
-| `GamepadAxisBinding`                                             | 🟢 NIEDRIG | `MathF.Abs(GetAxis(...))` ruft intern nochmals `GetAxis()`     | Wert lokal cachen                                           |
-| Alle Binding-Klassen                                             | 🟢 NIEDRIG | `Modifiers.Append(Button)` erzeugt Iterator                    | Manuelle String-Building-Logik verwenden                    |
+| `KeyCodeBinding` / `MouseButtonBinding` / `GamepadButtonBinding` | 🟡 MITTEL  | ~~`MainToken()` erzeugt bei jedem Call neues Struct~~              | `readonly InputToken mainToken` im Konstruktor vorberechnen |
+| Alle ButtonBindings                                              | 🟡 MITTEL  | ~~`Modifiers.All(...)` erzeugt Enumerator pro Query~~              | Klassische `for`-Loop nutzen                                |
+| Alle ButtonBindings                                              | 🟡 MITTEL  | ~~`Serialize()` erzeugt jedes Mal neuen String + LINQ Allocation~~ | Cache oder manuelle String-Erzeugung ohne LINQ              |
+| `GamepadAxisBinding`                                             | 🟢 NIEDRIG | ~~`MathF.Abs(GetAxis(...))` ruft intern nochmals `GetAxis()`~~     | Wert lokal cachen                                           |
+| Alle Binding-Klassen                                             | 🟢 NIEDRIG | ~~`Modifiers.Append(Button)` erzeugt Iterator~~                    | Manuelle String-Building-Logik verwenden                    |
 
 ---
 
@@ -220,7 +220,7 @@ Sehr gute Entkopplung.
 
 #### 🔴 Sofort
 
-* [ ] `IsReleased()` in allen drei Button-Bindings fixen
+* [X] `IsReleased()` in allen drei Button-Bindings fixen
 * [ ] LINQ aus Hotpaths entfernen
 * [ ] Cached `InputToken` verwenden
 * [ ] Null-Sicherheit für Modifier ergänzen
