@@ -33,10 +33,20 @@
         public const float LongPressThreshold = 0.5f;
 
         /// <summary>
+        /// Default analog deadzone used to filter small hardware noise
+        /// from gamepad sticks and triggers.
+        /// </summary>
+        /// <remarks>
+        /// Any analog input value with an absolute magnitude below this
+        /// threshold will be treated as zero.
+        /// </remarks>
+        public const float DefaultDeadzone = 0.15f;
+
+        /// <summary>
         /// Maximum allowed time window (in seconds) between two presses
         /// for an input to be recognized as a double press.
         /// </summary>
-        public const float DefaultDeadzone = 0.15f;
+        public const float DoublePressTime = 0.25f;
 
         /// <summary>
         /// Default frame window used for double press detection.
@@ -45,27 +55,17 @@
         /// Primarily used as a fallback or reference value for systems
         /// that rely on frame-based timing instead of delta-time.
         /// </remarks>
-        public const float DoublePressTime = 0.25f;
-
-        /// <summary>
-        /// Reference framerate used for timing normalization.
-        /// </summary>
-        /// <remarks>
-        /// Helps maintain consistent timing behavior across different
-        /// framerates and hardware configurations.
-        /// </remarks>
         public const int DoublePressFrameWindow = 10;
 
         // ════════════════════════════════════════════════════════════
         // ANALOG INPUT
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Default analog deadzone used to filter small hardware noise
-        /// from gamepad sticks and triggers.
+        /// Reference framerate used for timing normalization.
         /// </summary>
         /// <remarks>
-        /// Any analog input value with an absolute magnitude below this
-        /// threshold will be treated as zero.
+        /// Helps maintain consistent timing behavior across different
+        /// framerates and hardware configurations.
         /// </remarks>
         public const int RefereceFps = 60;
     }

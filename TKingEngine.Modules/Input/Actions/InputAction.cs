@@ -58,6 +58,7 @@ namespace TKingEngine.Modules.Input.Actions
         /// </summary>
         internal float lastAxisValue;
 
+
         // ══════════════════════════════════════════════════════════
         // CORE PROPERTIES
         // ══════════════════════════════════════════════════════════
@@ -71,6 +72,8 @@ namespace TKingEngine.Modules.Input.Actions
         /// (e.g. Pressed, Held, Axis).
         /// </summary>
         public InputActionType Type { get; }
+
+        public bool Consumed { get; private set; }
 
         /// <summary>
         /// Gets all registered input bindings (read-only).
@@ -118,6 +121,9 @@ namespace TKingEngine.Modules.Input.Actions
         /// </summary>
         public bool JustReleased => !IsActive && wasActive;
 
+        public bool IsDoublePressed { get; internal set; }
+        public bool IsLongPressed { get; internal set; }
+
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
@@ -126,7 +132,7 @@ namespace TKingEngine.Modules.Input.Actions
         /// </summary>
         /// <param name="name">Unique action name.</param>
         /// <param name="type">Defines input behavior model.</param>
-        public InputAction(string name, InputActionType type)
+        public InputAction(string name, InputActionType type = InputActionType.Held)
         {
             Name = name;
             Type = type;
@@ -191,6 +197,15 @@ namespace TKingEngine.Modules.Input.Actions
         }
 
         // ════════════════════════════════════════════════════════════
+        // CONSUMED
+        // ════════════════════════════════════════════════════════════
+        public void Consume()
+            => Consumed = true;
+
+        public void ResetConsumption()
+            => Consumed = false;
+
+        // ════════════════════════════════════════════════════════════
         // RESET
         // ════════════════════════════════════════════════════════════
         /// <summary>
@@ -245,36 +260,7 @@ namespace TKingEngine.Modules.Input.Actions
                             break;
                         }
                     }
-                    break;
-                }
 
-                // ════════════════════════════════════════════════════════════
-                case InputActionType.Released:
-                {
-                    foreach (var binding in Bindings)
-                    {
-                        if (binding.IsReleased(analyzer))
-                        {
-                            isActive = true;
-                            Triggered?.Invoke(this);
-                            break;
-                        }
-                    }
-                    break;
-                }
-
-                // ════════════════════════════════════════════════════════════
-                case InputActionType.DoublePress:
-                {
-                    foreach (var binding in Bindings)
-                    {
-                        if (binding.IsDoublePressed(analyzer))
-                        {
-                            isActive = true;
-                            Triggered?.Invoke(this);
-                            break;
-                        }
-                    }
                     break;
                 }
 
@@ -294,13 +280,48 @@ namespace TKingEngine.Modules.Input.Actions
                 }
 
                 // ════════════════════════════════════════════════════════════
+                case InputActionType.Released:
+                {
+                    foreach (var binding in Bindings)
+                    {
+                        if (binding.IsReleased(analyzer))
+                        {
+                            isActive = true;
+                            Triggered?.Invoke(this);
+                            break;
+                        }
+                    }
+
+                    break;
+                }
+
+                // ════════════════════════════════════════════════════════════
+                case InputActionType.DoublePress:
+                {
+                    IsDoublePressed = false;
+                    foreach (var binding in Bindings)
+                    {
+                        if (binding.IsDoublePressed(analyzer))
+                        {
+                            isActive = true;
+                            IsDoublePressed = true;
+                            break;
+                        }
+                    }
+
+                    break;
+                }
+
+                // ════════════════════════════════════════════════════════════
                 case InputActionType.LongPress:
                 {
+                    IsLongPressed = false;
                     foreach (var binding in Bindings)
                     {
                         if (binding.IsLongPressed(analyzer))
                         {
                             isActive = true;
+                            IsLongPressed = true;
                             break;
                         }
                     }
@@ -333,11 +354,11 @@ namespace TKingEngine.Modules.Input.Actions
             bool isActive = MathF.Abs(value) > AxisChangeEpsilon;
 
             // ═══ Start event
-            if (IsActive && !wasActive)
+            if (isActive && !wasActive)
                 AxisStarted?.Invoke(this);
 
             // ═══ Stop event
-            if (!IsActive && wasActive)
+            if (!isActive && wasActive)
                 AxisStopped?.Invoke(this);
 
             // ═══ Change event
@@ -346,6 +367,7 @@ namespace TKingEngine.Modules.Input.Actions
 
             wasActive = IsActive;
             IsActive = isActive;
+
             lastAxisValue = value;
         }
     }

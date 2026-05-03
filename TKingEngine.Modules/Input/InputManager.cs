@@ -8,6 +8,7 @@ using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Cursor;
 using TKingEngine.Modules.Input.Registry;
 using TKingEngine.Modules.Input.State;
+using TKingEngine.Abstractions.Input.Enums.ActionType;
 
 namespace TKingEngine.Modules.Input
 {
@@ -64,6 +65,9 @@ namespace TKingEngine.Modules.Input
         /// Collection of input devices attached to this manager.
         /// </summary>
         private IReadOnlyList<IInputDevice> devices = [];
+
+
+        private int frameCount;
 
         /// <summary>
         /// Tracks elapsed time for input processing.
@@ -193,9 +197,9 @@ namespace TKingEngine.Modules.Input
         public void TickPre(double delta)
         {
             elapsedTime += (float)delta;
+            frameCount++;
 
             // ═══ Begin new frame input state
-            state.BeginFrame();
 
             // ═══ Cursor Manager
             cursorManager?.TickPre(delta);
@@ -205,10 +209,12 @@ namespace TKingEngine.Modules.Input
                 device.Poll(state);
 
             // ═══ Analyze processed input
-            analyzer.Update((float)delta, (int)elapsedTime);
+            analyzer.Update((float)delta, frameCount, elapsedTime);
 
             // ═══ Evaluate action maps
             Registry.Process(analyzer);
+
+            state.BeginFrame();
         }
 
         // ════════════════════════════════════════════════════════════
@@ -247,16 +253,22 @@ namespace TKingEngine.Modules.Input
         // FACADE
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public bool IsActionPressed(string name)
-            => Registry.GetAction(name)?.IsActive == true;
+        public bool IsActionPressed(string mapName, string actionName)
+            => Registry.GetAction(mapName, actionName)?.JustPressed == true;
 
         /// <inheritdoc />
-        public bool IsActionHeld(string name)
-            => Registry.GetAction(name)?.IsActive == true;
+        public bool IsActionHeld(string mapName, string actionName)
+            => Registry.GetAction(mapName, actionName)?.IsHeld == true;
 
         /// <inheritdoc />
-        public bool IsActionReleased(string name)
-            => false;
+        public bool IsActionReleased(string mapName, string actionName)
+            => Registry.GetAction(mapName, actionName)?.JustReleased == true;
+
+        public bool IsActionDoublePressed(string mapName, string actionName)
+            => Registry.GetAction(mapName, actionName)?.IsDoublePressed == true;
+
+        public bool IsActionLongPressed(string mapName, string actionName)
+            => Registry.GetAction(mapName, actionName)?.IsLongPressed == true;
 
         // ════════════════════════════════════════════════════════════
         // CURSOR API

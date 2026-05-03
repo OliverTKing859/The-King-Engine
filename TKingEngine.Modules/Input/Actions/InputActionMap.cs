@@ -30,6 +30,10 @@ namespace TKingEngine.Modules.Input.Actions
         private readonly Dictionary<string, InputAction> actionLookup = new(16);
 
         // ════════════════════════════════════════════════════════════
+        // ═══ Deterministic creation order
+        internal ulong CreationIndex { get; }
+
+        // ════════════════════════════════════════════════════════════
         // CORE PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <summary>
@@ -49,6 +53,9 @@ namespace TKingEngine.Modules.Input.Actions
         /// </summary>
         public bool Enabled { get; private set; } = true;
 
+        public bool IsDestroyed { get; private set; }
+
+
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
@@ -58,14 +65,14 @@ namespace TKingEngine.Modules.Input.Actions
         /// <param name="name">Unique map identifier.</param>
         /// <param name="logger">Engine logger instance for diagnostics.</param>
         /// <param name="priority">Evaluation priority (lower = earlier execution).</param>
-        public InputActionMap(string name, ILogger logger, int priority = 0)
+        public InputActionMap(string name, ILogger logger, int priority, ulong creationIndex)
         {
             Name = name;
             Priority = priority;
+            CreationIndex = creationIndex;
 
             this.logger = logger;
 
-            // Log creation of the action map
             logger.Info($"[INPUT] ActionMap '{Name}' created with priority {Priority}");
         }
 
@@ -128,7 +135,7 @@ namespace TKingEngine.Modules.Input.Actions
         /// <remarks>
         /// This method guarantees uniqueness per map.
         /// </remarks>
-        public InputAction Register(string name, InputActionType type)
+        public InputAction Register(string name, InputActionType type = InputActionType.Held)
         {
             if (actionLookup.TryGetValue(name, out var existing))
             {
@@ -200,6 +207,18 @@ namespace TKingEngine.Modules.Input.Actions
             actionLookup.Clear();
         }
 
+        public void Destroy()
+        {
+            if (IsDestroyed)
+                return;
+
+            Clear();
+
+            IsDestroyed = true;
+
+            logger.Info($"[INPUT] ActionMap '{Name}' destroyed");
+        }
+
         // ════════════════════════════════════════════════════════════
         // ENGINE PIPELINE
         // ════════════════════════════════════════════════════════════
@@ -211,15 +230,23 @@ namespace TKingEngine.Modules.Input.Actions
         /// Called exclusively by <see cref="InputRegistry"/>.
         /// This method must remain allocation-free and deterministic.
         /// </remarks>
-        internal void Evaluate(InputAnalyzer analyzer)
+        internal bool Evaluate(InputAnalyzer analyzer)
         {
+            if (IsDestroyed)
+                return false;
+
             if (!Enabled)
-                return;
+                return false;
 
             for (int i = 0; i < actions.Count; i++)
             {
                 actions[i].Evaluate(analyzer);
+
+                if (actions[i].Consumed)
+                    return true;
             }
+
+            return false;
         }
     }
 }

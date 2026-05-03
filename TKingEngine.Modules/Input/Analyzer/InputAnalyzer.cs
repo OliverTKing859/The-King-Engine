@@ -59,17 +59,20 @@ namespace TKingEngine.Modules.Input.Analyzer
         // ═══ Current engine frame index
         private int currentFrame;
 
+
         // ════════════════════════════════════════════════════════════
         // UNIFIED STORAGE (Token-based)
         // ════════════════════════════════════════════════════════════
         // ═══ Maximum token storage capacity
         private const int MaxTokens = 4096;
-
         // ═══ Hold duration cache per token
         private readonly float[] holdTimes;
         // ═══ Last press frame cache per token
         private readonly int[] lastPressFrame;
-
+        // ═══ 
+        private readonly bool[] doublePressed;
+        // ═══ 
+        private float currentTime;
         // ════════════════════════════════════════════════════════════
         // ENUM CACHES
         // ════════════════════════════════════════════════════════════
@@ -99,6 +102,7 @@ namespace TKingEngine.Modules.Input.Analyzer
 
             holdTimes = new float[MaxTokens];
             lastPressFrame = new int[MaxTokens];
+            doublePressed = new bool[MaxTokens];
 
             logger.Info("[INPUT] InputAnalyzer initialized");
         }
@@ -115,10 +119,11 @@ namespace TKingEngine.Modules.Input.Analyzer
         /// <param name="currentFrame">
         /// Current engine frame index.
         /// </param>
-        public void Update(float delta, int currentFrame)
+        public void Update(float delta, int currentFrame, float time)
         {
             this.deltaTime = delta;
             this.currentFrame = currentFrame;
+            this.currentTime = time;
 
             UpdateAll();
         }
@@ -167,10 +172,25 @@ namespace TKingEngine.Modules.Input.Analyzer
         {
             int index = GetIndex(token);
 
+            doublePressed[index] = false;
+
             if (isDown)
                 holdTimes[index] += deltaTime;
             else
                 holdTimes[index] = 0f;
+            
+            if (IsPressed(token))
+            {
+                int window = GetDoublePressFrameWindow();
+
+                if (lastPressFrame[index] != 0 &&
+                    currentFrame - lastPressFrame[index] <= window)
+                {
+                    doublePressed[index] = true;
+                }
+
+                lastPressFrame[index] = currentFrame;
+            }
         }
 
         // ════════════════════════════════════════════════════════════
@@ -312,23 +332,14 @@ namespace TKingEngine.Modules.Input.Analyzer
         /// </returns>
         public bool IsDoublePressed(InputToken token)
         {
-            if (!IsPressed(token))
+            if (!IsValid(token))
                 return false;
 
-            int index = GetIndex(token);
-            int window = GetDoublePressFrameWindow();
-
-            bool isDouble =
-                lastPressFrame[index] != 0 &&
-                (currentFrame - lastPressFrame[index] <= window);
-
-            lastPressFrame[index] = currentFrame;
-
-            return isDouble;
+            return doublePressed[GetIndex(token)];
         }
 
         // ════════════════════════════════════════════════════════════
-        // COMBO API (Token based)
+        // MULTI KEY API (Token based)
         // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Checks whether a combo chord was pressed during the current frame.

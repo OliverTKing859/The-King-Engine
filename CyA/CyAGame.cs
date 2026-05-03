@@ -69,9 +69,24 @@ namespace CyA
         /// <inheritdoc />
         public void Update(float deltaTime)
         {
-            if (input.IsActionHeld("MoveUp"))
+            if (input.IsActionDoublePressed("Engine", "MoveUpDouble"))
             {
-                logger.Info("Jump");
+                logger.Info("Jump DOUBLE");
+            }
+
+            if (input.IsActionLongPressed("Engine", "MoveUpLong"))
+            {
+                logger.Info("Jump LONG");
+            }
+
+            if (input.IsActionPressed("Engine", "MoveForward"))
+            {
+                logger.Info("Go Go GO");
+            }
+
+            if (input.IsActionHeld("Engine", "MoveBackward"))
+            {
+                logger.Info("BACK");
             }
         }
     }

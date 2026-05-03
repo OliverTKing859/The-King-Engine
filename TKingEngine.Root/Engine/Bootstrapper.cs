@@ -19,7 +19,7 @@ using TKingEngine.Infrastructure.Logger;
 using TKingEngine.Infrastructure.Windowing.SilkNet;
 
 using TKingEngine.Modules.Input.Cursor;
-using TKingEngine.Modules.Input.Manager;
+using TKingEngine.Modules.Input;
 
 namespace TKingEngine.Root.Engine
 {

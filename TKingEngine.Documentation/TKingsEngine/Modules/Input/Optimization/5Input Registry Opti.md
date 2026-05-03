@@ -8,12 +8,12 @@
 
 | Betroffene Klasse | Priorität  | Problem                                                           | Grund                                                                             |
 | ----------------- | ---------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `InputRegistry`   | 🔴 HOCH    | `Process()` nutzt LINQ im Frame-Critical-Path                     | `Where()` + `OrderByDescending()` erzeugen Enumerator-/Sortier-Overhead pro Frame |
-| `InputRegistry`   | 🔴 HOCH    | Prioritätsreihenfolge bei gleicher Priority nicht deterministisch | `Dictionary.Values` garantiert keine stabile Reihenfolge                          |
-| `InputRegistry`   | 🟡 MITTEL  | `GetAction()` Verhalten bei doppelten Action-Namen undefiniert    | Erste gefundene Action hängt von Dictionary-Iteration ab                          |
-| `InputRegistry`   | 🟡 MITTEL  | `RegisterEngineDefault()` kann mehrfach aufgerufen werden         | Duplicate-Warnings + potenziell unerwartete Bindings                              |
-| `InputRegistry`   | 🟡 MITTEL  | `Clear()` invalidiert externe Action-Referenzen                   | Systeme können weiterhin Referenzen auf entfernte Actions halten                  |
-| `InputRegistry`   | 🟢 NIEDRIG | Keine Validierung für leere oder whitespace Map-Namen             | Kann Debugging und Logging erschweren                                             |
+| `InputRegistry`   | 🔴 HOCH    | ~~`Process()` nutzt LINQ im Frame-Critical-Path~~                     | `Where()` + `OrderByDescending()` erzeugen Enumerator-/Sortier-Overhead pro Frame |
+| `InputRegistry`   | 🔴 HOCH    | ~~Prioritätsreihenfolge bei gleicher Priority nicht deterministisch~~ | `Dictionary.Values` garantiert keine stabile Reihenfolge                          |
+| `InputRegistry`   | 🟡 MITTEL  | ~~`GetAction()` Verhalten bei doppelten Action-Namen undefiniert~~    | Erste gefundene Action hängt von Dictionary-Iteration ab                          |
+| `InputRegistry`   | 🟡 MITTEL  | ~~`RegisterEngineDefault()` kann mehrfach aufgerufen werden~~         | Duplicate-Warnings + potenziell unerwartete Bindings                              |
+| `InputRegistry`   | 🟡 MITTEL  | ~~`Clear()` invalidiert externe Action-Referenzen~~                   | Systeme können weiterhin Referenzen auf entfernte Actions halten                  |
+| `InputRegistry`   | 🟢 NIEDRIG | ~~Keine Validierung für leere oder whitespace Map-Namen~~             | Kann Debugging und Logging erschweren                                             |
 
 ---
 
@@ -21,11 +21,11 @@
 
 | Betroffene Klasse           | Priorität  | Problem                                                  | Lösung                                                   |
 | --------------------------- | ---------- | -------------------------------------------------------- | -------------------------------------------------------- |
-| `InputRegistry.Process()`   | 🔴 HOCH    | LINQ + Runtime-Sortierung pro Frame                      | Sortierte Liste bei `CreateMap()` pflegen                |
-| `InputRegistry.Process()`   | 🔴 HOCH    | `OrderByDescending()` allokiert intern Sortierstrukturen | Pre-Sorted `List<InputActionMap>` verwenden              |
-| `InputRegistry.GetAction()` | 🟡 MITTEL  | Globale Action-Suche ist O(Maps × Actions)               | Optionales Action-Lookup-Dictionary pflegen              |
-| `InputRegistry.Clear()`     | 🟡 MITTEL  | Event-Subscriber bleiben potenziell extern referenziert  | Maps/Actions aktiv entkoppeln oder Dispose-Pfad ergänzen |
-| `InputRegistry`             | 🟢 NIEDRIG | Sehr viele Logger-Aufrufe bei Runtime-State-Wechseln     | Optional Debug-Level oder Conditional Logging            |
+| `InputRegistry.Process()`   | 🔴 HOCH    | ~~LINQ + Runtime-Sortierung pro Frame~~                      | Sortierte Liste bei `CreateMap()` pflegen                |
+| `InputRegistry.Process()`   | 🔴 HOCH    | ~~`OrderByDescending()` allokiert intern Sortierstrukturen~~ | Pre-Sorted `List<InputActionMap>` verwenden              |
+| `InputRegistry.GetAction()` | 🟡 MITTEL  | ~~Globale Action-Suche ist O(Maps × Actions)~~               | Optionales Action-Lookup-Dictionary pflegen              |
+| `InputRegistry.Clear()`     | 🟡 MITTEL  | ~~Event-Subscriber bleiben potenziell extern referenziert  | Maps/Actions aktiv entkoppeln oder Dispose-Pfad ergänzen |
+| `InputRegistry`             | 🟢 NIEDRIG | ~~Sehr viele Logger-Aufrufe bei Runtime-State-Wechseln     | Optional Debug-Level oder Conditional Logging            |
 
 ---
 
@@ -239,7 +239,7 @@ for (int i = 0; i < sortedMaps.Count; i++)
 
 #### 🔴 Sofort
 
-* [ ] LINQ aus `Process()` entfernen
+* [X] LINQ aus `Process()` entfernen
 * [ ] Deterministische Prioritätsreihenfolge absichern
 * [ ] `LongPress` / `DoublePress` entweder implementieren oder blockieren
 * [ ] `RegisterEngineDefault()` gegen Mehrfachregistrierung absichern

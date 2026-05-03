@@ -27,23 +27,25 @@ namespace TKingEngine.Abstractions.Input.Facade
         /// </summary>
         /// <param name="name">The action name.</param>
         /// <returns><c>true</c> if the action was pressed; otherwise <c>false</c>.</returns>
-        bool IsActionPressed(string name);
+        bool IsActionPressed(string mapName, string actionName);
 
         /// <summary>
         /// Determines whether the specified action is currently held down.
         /// </summary>
         /// <param name="name">The action name.</param>
         /// <returns><c>true</c> if the action is held; otherwise <c>false</c>.</returns>
-        bool IsActionHeld(string name);
+        bool IsActionHeld(string mapName, string actionName);
 
         /// <summary>
         /// Determines whether the specified action was released this frame.
         /// </summary>
         /// <param name="name">The action name.</param>
         /// <returns><c>true</c> if the action was released; otherwise <c>false</c>.</returns>
-        bool IsActionReleased(string name);
+        bool IsActionReleased(string mapName, string actionName);
 
-        // Future TODO: More Actions
+        bool IsActionDoublePressed(string mapName, string actionName);
+
+        bool IsActionLongPressed(string mapName, string actionName);
 
         // ════════════════════════════════════════════════════════════
         // CURSOR CONTROL

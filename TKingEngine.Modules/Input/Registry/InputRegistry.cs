@@ -25,27 +25,20 @@ namespace TKingEngine.Modules.Input.Registry
     public sealed class InputRegistry
     {
         // ════════════════════════════════════════════════════════════
-        // LOGGER (ENGINE DI)
+        // FIELDS
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// The <see cref="ILogger"/> instance used for logging system events and warnings.
-        /// </summary>
+        // ═══ Engine logger
         private readonly ILogger logger;
-
-        // ════════════════════════════════════════════════════════════
-        // STORAGE
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Dictionary mapping action map names to their corresponding <see cref="InputActionMap"/> instances.
-        /// </summary>
+        // ═══ Dictionary mapping action map names to their corresponding
         private readonly Dictionary<string, InputActionMap> maps = new();
-
-        // ════════════════════════════════════════════════════════════
-        // CACHE (SORTED MAPS)
-        // ════════════════════════════════════════════════════════════
+        // ═══ Cache sorted Maps
         private List<InputActionMap> sortedMaps = new();
-
+        // ═══ 
         private bool dirty = true;
+        // ═══ 
+        private ulong creationCounter;
+        // ═══ 
+        private bool engineDefaultsRegistered;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -72,13 +65,25 @@ namespace TKingEngine.Modules.Input.Registry
         /// <returns>The newly created <see cref="InputActionMap"/> or the existing one if it already exists.</returns>
         public InputActionMap CreateMap(string name, int priority = 0)
         {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                logger.Error("[INPUT] Map name cannot be null, empty or whitespace");
+                throw new ArgumentException("Map name cannot be null or whitespace.", nameof(name));
+            }
+
             if (maps.ContainsKey(name))
             {
                 logger.Warn($"[INPUT] Map '{name}' already exists");
                 return maps[name];
             }
 
-            var map = new InputActionMap(name, logger, priority);
+            var map = new InputActionMap(
+                name,
+                logger,
+                priority,
+                creationCounter++
+                );
+
             maps[name] = map;
 
             dirty = true;
@@ -95,6 +100,26 @@ namespace TKingEngine.Modules.Input.Registry
         /// <returns>The map or null if not found.</returns>
         public InputActionMap? GetMap(string name)
             => maps.TryGetValue(name, out var map) ? map : null;
+
+        // ════════════════════════════════════════════════════════════
+        // GET ACTION
+        // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Searches for an action across all maps.
+        /// </summary>
+        /// <param name="name">Action name.</param>
+        /// <returns>The first matching <see cref="InputAction"/> or null.</returns>
+        /// <remarks>
+        /// This is a convenience method and not optimized for frequent use.
+        /// Prefer direct map access in performance-critical systems.
+        /// </remarks>
+        public InputAction? GetAction(string mapName, string actionName)
+        {
+            if (!maps.TryGetValue(mapName, out var map))
+                return null;
+
+            return map.GetAction(actionName);
+        }
 
         // ════════════════════════════════════════════════════════════
         // UPDATE LOOP (ENGINE CRITICAL PATH)
@@ -123,7 +148,10 @@ namespace TKingEngine.Modules.Input.Registry
                 if (!map.Enabled)
                     continue;
 
-                map.Evaluate(analyzer);
+                bool consumed = map.Evaluate(analyzer);
+
+                if (consumed)
+                    break;
             }
         }
 
@@ -132,8 +160,14 @@ namespace TKingEngine.Modules.Input.Registry
         /// </summary>
         public void Clear()
         {
+            foreach (var map in maps.Values)
+            {
+                map.Destroy();
+            }
+
             maps.Clear();
             sortedMaps.Clear();
+
             dirty = false;
 
             logger.Info("[INPUT] All input maps cleared");
@@ -151,6 +185,12 @@ namespace TKingEngine.Modules.Input.Registry
         /// </remarks>
         public void RegisterEngineDefault()
         {
+            if (engineDefaultsRegistered)
+            {
+                logger.Warn("[INPUT] Engine default already registered - skipping");
+                return;
+            }
+
             var map = CreateMap("Engine", priority: 100);
 
             map.Register("ToggleCursorLock", InputActionType.Held)
@@ -184,33 +224,21 @@ namespace TKingEngine.Modules.Input.Registry
                 .AddKey(KeyCode.LeftControl)
                 .AddGamepad(GamepadButton.LeftBumper);
 
+            map.Register("MoveUpDouble", InputActionType.DoublePress)
+                .AddKey(KeyCode.V);
+
+            map.Register("MoveUpLong", InputActionType.LongPress)
+                .AddKey(KeyCode.C);
+
+            map.Register("Debug", InputActionType.Held)
+                .AddKey(KeyCode.F3, KeyCode.G);
+
             logger.Info("[INPUT] Engine default map registered");
         }
 
         // ════════════════════════════════════════════════════════════
-        // GET ACTION
+        // HELPER
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Searches for an action across all maps.
-        /// </summary>
-        /// <param name="name">Action name.</param>
-        /// <returns>The first matching <see cref="InputAction"/> or null.</returns>
-        /// <remarks>
-        /// This is a convenience method and not optimized for frequent use.
-        /// Prefer direct map access in performance-critical systems.
-        /// </remarks>
-        public InputAction? GetAction(string name)
-        {
-            foreach (var map in maps.Values)
-            {
-                var action = map.GetAction(name);
-                if (action != null)
-                    return action;
-            }
-
-            return null;
-        }
-
         private void RebuildSortedMaps()
         {
             sortedMaps.Clear();
@@ -218,7 +246,15 @@ namespace TKingEngine.Modules.Input.Registry
             foreach (var map in maps.Values)
                 sortedMaps.Add(map);
 
-            sortedMaps.Sort((a, b) => b.Priority.CompareTo(a.Priority));
+            sortedMaps.Sort((a, b) =>
+            {
+                int priorityCompare = b.Priority.CompareTo(a.Priority);
+
+                if (priorityCompare != 0)
+                    return priorityCompare;
+
+                return a.CreationIndex.CompareTo(b.CreationIndex);
+            });
 
             dirty = false;
         }
