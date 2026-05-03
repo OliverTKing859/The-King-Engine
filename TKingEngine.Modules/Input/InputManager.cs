@@ -227,6 +227,8 @@ namespace TKingEngine.Modules.Input
         /// </summary>
         public void Dispose()
         {
+            Registry.Clear();
+
             foreach (var device in devices)
             {
                 device.UnregisterEvents();

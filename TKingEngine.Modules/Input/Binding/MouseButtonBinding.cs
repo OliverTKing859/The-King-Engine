@@ -1,25 +1,69 @@
-﻿using Abstractions.Input.Token;
+﻿using Abstractions.Input.Enums.binding;
+using Abstractions.Input.Token;
 using TKingEngine.Abstractions.Input.Enums.Devices;
 using TKingEngine.Abstractions.Input.Enums.Keyboard;
 using TKingEngine.Abstractions.Input.Enums.Mouse;
 
 namespace TKingEngine.Modules.Input.Binding
 {
+    /// <summary>
+    /// Represents a mouse-button-based input binding consisting of
+    /// a primary mouse button and optional modifier buttons.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This binding is evaluated through <see cref="InputAnalyzer"/>
+    /// and acts as a high-level abstraction for gameplay actions.
+    /// </para>
+    ///
+    /// <para>
+    /// Example bindings:
+    /// </para>
+    ///
+    /// <list type="bullet">
+    /// <item>
+    /// <description><c>Left Mouse Button</c></description>
+    /// </item>
+    /// <item>
+    /// <description><c>Right Mouse Button + Middle Mouse Button</c></description>
+    /// </item>
+    /// </list>
+    ///
+    /// <para>
+    /// This class is part of the high-level input binding layer
+    /// inside <see cref="TKingEngine.Modules.Input"/>.
+    /// </para>
+    /// </remarks>
     public sealed class MouseButtonBinding : InputBinding
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Gets the primary mouse button of this binding.
+        /// </summary>
         public MouseButton Button { get; }
 
+        /// <summary>
+        /// Gets the modifier mouse buttons required for activation.
+        /// </summary>
         public MouseButton[] Modifiers { get; }
 
-
+        // ═══ Cached main token for allocation-free evaluation
         private readonly InputToken mainToken;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Creates a new mouse button binding.
+        /// </summary>
+        /// <param name="button">
+        /// Primary mouse button.
+        /// </param>
+        /// <param name="modifiers">
+        /// Optional modifier mouse buttons.
+        /// </param>
         public MouseButtonBinding(MouseButton button, params MouseButton[] modifiers)
         {
             Button = button;
@@ -32,7 +76,13 @@ namespace TKingEngine.Modules.Input.Binding
         }
 
         // ════════════════════════════════════════════════════════════
-        // DIGITAL
+        // KIND
+        // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public override BindingKind Kind => BindingKind.Button;
+
+        // ════════════════════════════════════════════════════════════
+        // DIGITAL INPUT
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override bool IsHeld(InputAnalyzer analyzer)
@@ -88,8 +138,17 @@ namespace TKingEngine.Modules.Input.Binding
         }
 
         // ════════════════════════════════════════════════════════════
-        // HELPER
+        // INTERNAL HELPERS
         // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Checks whether all modifier buttons are currently held down.
+        /// </summary>
+        /// <param name="analyzer">
+        /// Active input analyzer used for evaluation.
+        /// </param>
+        /// <returns>
+        /// <c>true</c> if all modifier buttons are active.
+        /// </returns>
         private bool ModifiersDown(InputAnalyzer analyzer)
         {
             for (int i = 0; i < Modifiers.Length; i++)

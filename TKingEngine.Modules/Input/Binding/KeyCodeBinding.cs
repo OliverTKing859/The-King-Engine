@@ -1,24 +1,75 @@
-﻿using Abstractions.Input.Token;
+﻿using Abstractions.Input.Enums.binding;
+using Abstractions.Input.Token;
 using TKingEngine.Abstractions.Input.Enums.Devices;
 using TKingEngine.Abstractions.Input.Enums.Keyboard;
 
 namespace TKingEngine.Modules.Input.Binding
 {
+    /// <summary>
+    /// Represents a keyboard-based input binding consisting of
+    /// a primary key and optional modifier keys.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This binding is evaluated through <see cref="InputAnalyzer"/>
+    /// and acts as a high-level abstraction for gameplay actions.
+    /// </para>
+    ///
+    /// <para>
+    /// Example bindings:
+    /// </para>
+    ///
+    /// <list type="bullet">
+    /// <item>
+    /// <description><c>W</c></description>
+    /// </item>
+    /// <item>
+    /// <description><c>CTRL + C</c></description>
+    /// </item>
+    /// <item>
+    /// <description><c>SHIFT + SPACE</c></description>
+    /// </item>
+    /// </list>
+    ///
+    /// <para>
+    /// This class is part of the high-level input binding layer
+    /// inside <see cref="TKingEngine.Modules.Input"/>.
+    /// </para>
+    /// </remarks>
     public sealed class KeyCodeBinding : InputBinding
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Gets the primary key of this binding.
+        /// </summary>
         public KeyCode Key { get; }
 
+        /// <summary>
+        /// Gets the modifier keys required for activation.
+        /// </summary>
+        /// <remarks>
+        /// All modifiers must be held down simultaneously
+        /// for the binding to become active.
+        /// </remarks>
         public KeyCode[] Modifiers { get; }
 
-
+        // ═══ Cached main token for allocation-free evaluation
         private readonly InputToken mainToken;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Creates a new keyboard binding.
+        /// </summary>
+        /// <param name="key">
+        /// Primary keyboard key.
+        /// </param>
+        /// <param name="modifiers">
+        /// Optional modifier keys required for activation.
+        /// </param>
         public KeyCodeBinding(KeyCode key, params KeyCode[] modifiers)
         {
             Key = key;
@@ -30,8 +81,15 @@ namespace TKingEngine.Modules.Input.Binding
             );
         }
 
+        /// <inheritdoc />
         // ════════════════════════════════════════════════════════════
-        // DIGITAL
+        // KIND
+        // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public override BindingKind Kind => BindingKind.Button;
+
+        // ════════════════════════════════════════════════════════════
+        // DIGITAL INPUT
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override bool IsHeld(InputAnalyzer analyzer)
@@ -87,8 +145,17 @@ namespace TKingEngine.Modules.Input.Binding
         }
 
         // ════════════════════════════════════════════════════════════
-        // HELPER
+        // INTERNAL HELPERS
         // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Checks whether all modifier keys are currently held down.
+        /// </summary>
+        /// <param name="analyzer">
+        /// Active input analyzer used for evaluation.
+        /// </param>
+        /// <returns>
+        /// <c>true</c> if all modifier keys are active.
+        /// </returns>
         private bool ModifiersDown(InputAnalyzer analyzer)
         {
             for (int i = 0; i < Modifiers.Length; i++)

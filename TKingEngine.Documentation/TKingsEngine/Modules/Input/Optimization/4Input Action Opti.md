@@ -8,16 +8,16 @@
 
 | Betroffene Klasse | Priorität   | Problem                                                              | Grund                                                                                                           |
 | ----------------- | ----------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `InputAction`     | 🟣 KRITISCH | `InputActionType.LongPress` und `DoublePress` werden nie verarbeitet | Enum existiert, aber `EvaluateButton()` behandelt nur `Pressed`, `Held`, `Released` → Actions funktionieren nie |
-| `InputAction`     | 🔴 HOCH     | `AxisChanged` nutzt `float.Equals`                                   | Float-Vergleich erzeugt potenzielles Event-Flackern durch minimale Analog-Schwankungen                          |
-| `InputAction`     | 🔴 HOCH     | `EvaluateAxis()` setzt `IsActive` nie                                | Axis-Actions besitzen keinen konsistenten Aktiv-Zustand                                                         |
-| `InputAction`     | 🔴 HOCH     | `wasActive` ist für `Pressed`/`Released` logisch problematisch       | `binding.IsPressed()` liefert bereits Rising-Edge → zusätzlicher `wasActive`-Filter kann Trigger verschlucken   |
-| `InputActionMap`  | 🟡 MITTEL   | `Priority` wird nicht erzwungen                                      | Klasse besitzt Priorität, aber keine interne Sortierung/Evaluierungsreihenfolge sichtbar                        |
-| `InputActionMap`  | 🟡 MITTEL   | Doppelte Action-Namen nur in `Register()` geprüft                    | `Add()` erlaubt weiterhin doppelte Namen                                                                        |
-| `InputActionMap`  | 🟡 MITTEL   | `GetAction()` ist O(n)                                               | Bei vielen Actions unnötige lineare Suche                                                                       |
-| `InputAction`     | 🟡 MITTEL   | `Bindings` öffentlich mutierbar                                      | Externer Code kann zur Laufzeit Bindings verändern                                                              |
-| `InputAction`     | 🟢 NIEDRIG  | `Triggered` feuert nie dauerhaft bei `Held`                          | Event feuert nur Rising-Edge-artig über `wasActive`                                                             |
-| `InputAction`     | 🟢 NIEDRIG  | `AxisChanged` feuert nur bei numerischer Änderung                    | Kein "Axis stopped" Event oder Threshold-State                                                                  |
+| `InputAction`     | 🟣 KRITISCH | ~~`InputActionType.LongPress` und `DoublePress` werden nie verarbeitet~~ | Enum existiert, aber `EvaluateButton()` behandelt nur `Pressed`, `Held`, `Released` → Actions funktionieren nie |
+| `InputAction`     | 🔴 HOCH     | ~~`AxisChanged` nutzt `float.Equals`~~                                   | Float-Vergleich erzeugt potenzielles Event-Flackern durch minimale Analog-Schwankungen                          |
+| `InputAction`     | 🔴 HOCH     | ~~`EvaluateAxis()` setzt `IsActive` nie~~                                | Axis-Actions besitzen keinen konsistenten Aktiv-Zustand                                                         |
+| `InputAction`     | 🔴 HOCH     | ~~`wasActive` ist für `Pressed`/`Released` logisch problematisch~~       | `binding.IsPressed()` liefert bereits Rising-Edge → zusätzlicher `wasActive`-Filter kann Trigger verschlucken   |
+| `InputActionMap`  | 🟡 MITTEL   | ~~`Priority` wird nicht erzwungen~~                                      | Klasse besitzt Priorität, aber keine interne Sortierung/Evaluierungsreihenfolge sichtbar                        |
+| `InputActionMap`  | 🟡 MITTEL   | ~~Doppelte Action-Namen nur in `Register()` geprüft~~                    | `Add()` erlaubt weiterhin doppelte Namen                                                                        |
+| `InputActionMap`  | 🟡 MITTEL   | ~~`GetAction()` ist O(n)~~                                               | Bei vielen Actions unnötige lineare Suche                                                                       |
+| `InputAction`     | 🟡 MITTEL   | ~~`Bindings` öffentlich mutierbar~~                                      | Externer Code kann zur Laufzeit Bindings verändern                                                              |
+| `InputAction`     | 🟢 NIEDRIG  | ~~`Triggered` feuert nie dauerhaft bei `Held`~~                          | Event feuert nur Rising-Edge-artig über `wasActive`                                                             |
+| `InputAction`     | 🟢 NIEDRIG  | ~~`AxisChanged` feuert nur bei numerischer Änderung~~                    | Kein "Axis stopped" Event oder Threshold-State                                                                  |
 
 ---
 
@@ -25,14 +25,14 @@
 
 | Betroffene Klasse | Priorität  | Problem                                                    | Lösung                                                          |
 | ----------------- | ---------- | ---------------------------------------------------------- | --------------------------------------------------------------- |
-| `InputActionMap`  | 🔴 HOCH    | `GetAction()` verwendet `FirstOrDefault()`                 | `Dictionary<string, InputAction>` parallel verwenden            |
-| `InputAction`     | 🔴 HOCH    | `Bindings` als `List<InputBinding>` ohne Capacity          | Optional initiale Capacity setzen                               |
-| `InputAction`     | 🔴 HOCH    | Axis-Summenbildung iteriert jedes Binding pro Frame        | Axis-Bindings getrennt speichern/cachen                         |
-| `InputAction`     | 🟡 MITTEL  | `foreach` über polymorphe Bindings erzeugt virtuelle Calls | Hotpath könnte durch spezialisierte Listen optimiert werden     |
+| `InputActionMap`  | 🔴 HOCH    | ~~`GetAction()` verwendet `FirstOrDefault()`~~                 | `Dictionary<string, InputAction>` parallel verwenden            |
+| `InputAction`     | 🔴 HOCH    | ~~`Bindings` als `List<InputBinding>` ohne Capacity~~          | Optional initiale Capacity setzen                               |
+| `InputAction`     | 🔴 HOCH    | ~~Axis-Summenbildung iteriert jedes Binding pro Frame~~        | Axis-Bindings getrennt speichern/cachen                         |
+| `InputAction`     | 🟡 MITTEL  | ~~`foreach` über polymorphe Bindings erzeugt virtuelle Calls~~ | Hotpath könnte durch spezialisierte Listen optimiert werden     |
 | `InputActionMap`  | 🟡 MITTEL  | Logging bei jedem Enable/Disable                           | Spam bei häufigem State-Wechsel                                 |
-| `InputAction`     | 🟡 MITTEL  | Events halten starke Referenzen                            | Ohne Deregistrierung potenzielle Lifetime-Probleme              |
-| `InputAction`     | 🟢 NIEDRIG | `Math.Clamp()` pro Axis-Frame                              | Für wenige Inputs irrelevant, bei Tausenden Axis-Inputs messbar |
-| `InputActionMap`  | 🟢 NIEDRIG | `actions` nicht readonly exponierbar                       | Keine effiziente readonly Iteration möglich                     |
+| `InputAction`     | 🟡 MITTEL  | ~~Events halten starke Referenzen~~                            | Ohne Deregistrierung potenzielle Lifetime-Probleme              |
+| `InputAction`     | 🟢 NIEDRIG | ~~`Math.Clamp()` pro Axis-Frame~~                              | Für wenige Inputs irrelevant, bei Tausenden Axis-Inputs messbar |
+| `InputActionMap`  | 🟢 NIEDRIG | ~~`actions` nicht readonly exponierbar~~                       | Keine effiziente readonly Iteration möglich                     |
 
 ---
 
@@ -233,17 +233,17 @@ Dadurch:
 
 ### 🔴 Sofort
 
-* [ ] `LongPress` implementieren oder Enum entfernen
-* [ ] `DoublePress` implementieren oder Enum entfernen
-* [ ] Float-Vergleich in `AxisChanged` ersetzen
-* [ ] `GetAction()` auf Dictionary umstellen
-* [ ] `Bindings` nicht öffentlich mutierbar lassen
+* [X] `LongPress` implementieren oder Enum entfernen
+* [X] `DoublePress` implementieren oder Enum entfernen
+* [X] Float-Vergleich in `AxisChanged` ersetzen
+* [X] `GetAction()` auf Dictionary umstellen
+* [X] `Bindings` nicht öffentlich mutierbar lassen
 
 ---
 
 ### 🟡 Später
 
-* [ ] Axis-State (`IsActive`) korrekt setzen
+* [X] Axis-State (`IsActive`) korrekt setzen
 * [ ] Priority-Sortierung absichern
 * [ ] EventBus/EventDispatcher evaluieren
 * [ ] Axis-Bindings separat optimieren
@@ -254,7 +254,7 @@ Dadurch:
 ### 🟢 Nice to have
 
 * [ ] Readonly Collections exponieren
-* [ ] Held-Event-Modi erweitern
+* [X] Held-Event-Modi erweitern
 * [ ] Input Recording vorbereiten
 * [ ] Replay-fähige Action-Events vorbereiten
 * [ ] Deterministische Input-Snapshots evaluieren

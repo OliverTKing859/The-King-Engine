@@ -2,160 +2,213 @@
 using TKingEngine.Abstractions.Input.Enums.Gamepad;
 using TKingEngine.Abstractions.Input.Enums.Keyboard;
 using TKingEngine.Abstractions.Input.Enums.Mouse;
+using TKingEngine.Abstractions.Input.Facade;
 using TKingEngine.Modules.Input.Binding;
 
 namespace TKingEngine.Modules.Input
 {
     /// <summary>
-    /// Represents a high-level input action that can be triggered by one or more <see cref="InputBinding"/> instances.
+    /// Represents a high-level input abstraction that aggregates multiple
+    /// <see cref="InputBinding"/> sources into a semantic gameplay action.
     /// </summary>
     /// <remarks>
-    /// This class is part of the input abstraction layer and is evaluated by the <see cref="InputRegistry"/>.
-    /// It translates raw device input into semantic gameplay actions.
-    ///
-    /// Supports multiple input sources such as keyboard, mouse, and gamepad.
+    /// This class belongs to the input abstraction layer and is evaluated by
+    /// <see cref="InputRegistry"/>.
     /// 
-    /// Action types include:
+    /// It converts raw device input (keyboard, mouse, gamepad) into engine-level
+    /// actions that can be consumed by gameplay systems.
+    /// 
+    /// Supports multiple input types:
     /// <list type="bullet">
-    /// <item><see cref="InputActionType.Pressed"/></item>
-    /// <item><see cref="InputActionType.Held"/></item>
-    /// <item><see cref="InputActionType.Released"/></item>
-    /// <item><see cref="InputActionType.Axis"/></item>
+    /// <item>Keyboard input</item>
+    /// <item>Mouse input</item>
+    /// <item>Gamepad buttons</item>
+    /// <item>Gamepad axes</item>
     /// </list>
     /// </remarks>
     public class InputAction
     {
         // ════════════════════════════════════════════════════════════
-        // CORE
+        // FIELDS
         // ════════════════════════════════════════════════════════════
+        // ═══ Threshold used to filter small floating-point noise from axis input
+        private const float AxisChangeEpsilon = 0.001f;
+        // ═══ Stores all digital(button - based) input bindings
+        private readonly List<InputBinding> buttonBindings = new(4);
+        // ═══ Stores all analog (axis-based) input bindings
+        private readonly List<GamepadAxisBinding> axisBindings = new(2);
+
+        // ══════════════════════════════════════════════════════════
+        // STATE CACHE (FRAME DATA)
+        // ══════════════════════════════════════════════════════════
         /// <summary>
-        /// Unique identifier of the input action.
+        /// Previous frame state used for edge detection (pressed/released).
+        /// </summary>
+        internal bool wasActive;
+
+        /// <summary>
+        /// Current evaluated active state of this input action.
+        /// </summary>
+        internal bool IsActive { get; private set; }
+
+        /// <summary>
+        /// Last evaluated axis value for change detection.
+        /// </summary>
+        internal float lastAxisValue;
+
+        // ══════════════════════════════════════════════════════════
+        // CORE PROPERTIES
+        // ══════════════════════════════════════════════════════════
+        /// <summary>
+        /// Unique identifier of this input action.
         /// </summary>
         public string Name { get; }
 
         /// <summary>
-        /// Defines how this action behaves during evaluation.
+        /// Defines how this action behaves during evaluation
+        /// (e.g. Pressed, Held, Axis).
         /// </summary>
         public InputActionType Type { get; }
 
         /// <summary>
-        /// List of <see cref="InputBinding"/> instances that can trigger this action.
+        /// Gets all registered input bindings (read-only).
         /// </summary>
-        public List<InputBinding> Bindings { get; } = new();
+        public IReadOnlyList<InputBinding> Bindings => buttonBindings;
 
         // ════════════════════════════════════════════════════════════
         // EVENTS
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Fired when the action is triggered (Pressed / Held transition).
+        /// Triggered when the action becomes active (Pressed/Held transition).
         /// </summary>
         public event Action<InputAction>? Triggered;
 
         /// <summary>
-        /// Event triggered when the axis value of the action changes (only for <see cref="InputActionType.Axis"/>).
+        /// Triggered when axis input becomes active.
+        /// </summary>
+        public event Action<InputAction>? AxisStarted;
+
+        /// <summary>
+        /// Triggered when axis input becomes inactive.
+        /// </summary>
+        public event Action<InputAction>? AxisStopped;
+
+        /// <summary>
+        /// Triggered when axis value changes significantly.
         /// </summary>
         public event Action<InputAction, float>? AxisChanged;
 
         // ════════════════════════════════════════════════════════════
-        // ═══ Internal state caching (Important for performance)
+        // STATE PROPERTIES
+        // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Current evaluated state of the action.
+        /// Returns true while the action is active.
         /// </summary>
-        internal bool IsActive { get; private set; }
+        public bool IsHeld => IsActive;
 
         /// <summary>
-        /// Previous frame state cache (used for edge detection).
+        /// Returns true only on the frame the action becomes active.
         /// </summary>
-        internal bool wasActive;
+        public bool JustPressed => IsActive && !wasActive;
 
         /// <summary>
-        /// Cached last axis value to prevent redundant event firing.
+        /// Returns true only on the frame the action becomes inactive.
         /// </summary>
-        internal float lastAxisValue;
+        public bool JustReleased => !IsActive && wasActive;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Initializes a new instance of the <see cref="InputAction"/> class.
+        /// Creates a new input action instance.
         /// </summary>
-        /// <param name="name">The unique name of the action.</param>
-        /// <param name="type">The type of the action (e.g., Pressed, Held, Axis).</param>
+        /// <param name="name">Unique action name.</param>
+        /// <param name="type">Defines input behavior model.</param>
         public InputAction(string name, InputActionType type)
         {
             Name = name;
             Type = type;
         }
 
-        // ════════════════════════════════════════════════════════════
-        // BINDING API (FLUENT)
-        // ════════════════════════════════════════════════════════════
+        // ══════════════════════════════════════════════════════════
+        // PUBLIC BINDING API
+        // ══════════════════════════════════════════════════════════
         /// <summary>
-        /// Adds a new <see cref="InputBinding"/> to this action.
+        /// Adds a generic input binding.
         /// </summary>
-        /// <param name="binding">The binding to add.</param>
-        /// <returns>The current instance for fluent API usage.</returns>
+        /// <param name="binding">Binding to add.</param>
+        /// <returns>Self for fluent chaining.</returns>
         public InputAction Add(InputBinding binding)
         {
-            Bindings.Add(binding);
+            if (binding is GamepadAxisBinding axis)
+                axisBindings.Add(axis);
+            else
+                buttonBindings.Add(binding);
+
             return this;
         }
 
         /// <summary>
-        /// Adds a keyboard key binding to this action.
+        /// Adds a keyboard binding.
         /// </summary>
-        /// <param name="key">The primary key to bind.</param>
-        /// <param name="modifiers">Optional modifier keys.</param>
-        /// <returns>The current instance for fluent API usage.</returns>
         public InputAction AddKey(KeyCode key, params KeyCode[] modifiers)
         {
-            Bindings.Add(new KeyCodeBinding(key, modifiers));
+            buttonBindings.Add(new KeyCodeBinding(key, modifiers));
             return this;
         }
 
         /// <summary>
-        /// Adds a mouse button binding to this action.
+        /// Adds a mouse binding.
         /// </summary>
-        /// <param name="button">The primary mouse button to bind.</param>
-        /// <param name="modifiers">Optional modifier mouse buttons.</param>
-        /// <returns>The current instance for fluent API usage.</returns>
         public InputAction AddMouse(MouseButton button, params MouseButton[] modifiers)
         {
-            Bindings.Add(new MouseButtonBinding(button, modifiers));
+            buttonBindings.Add(new MouseButtonBinding(button, modifiers));
             return this;
         }
 
         /// <summary>
-        /// Adds a gamepad button binding to this action.
+        /// Adds a gamepad button binding.
         /// </summary>
-        /// <param name="button">The primary gamepad button to bind.</param>
-        /// <param name="modifiers">Optional modifier gamepad buttons.</param>
-        /// <returns>The current instance for fluent API usage.</returns>
         public InputAction AddGamepad(GamepadButton button, params GamepadButton[] modifiers)
         {
-            Bindings.Add(new GamepadButtonBinding(button, modifiers));
+            buttonBindings.Add(new GamepadButtonBinding(button, modifiers));
             return this;
         }
 
         /// <summary>
-        /// Adds a gamepad axis binding to this action.
+        /// Adds a gamepad axis binding.
         /// </summary>
-        /// <param name="axis">The target gamepad axis.</param>
-        /// <returns>The current instance for fluent API usage.</returns>
         public InputAction AddAxis(GamepadAxis axis)
         {
-            Bindings.Add(new GamepadAxisBinding(axis));
+            var binding = new GamepadAxisBinding(axis);
+
+            buttonBindings.Add(binding);
+            axisBindings.Add(binding);
+
             return this;
         }
 
         // ════════════════════════════════════════════════════════════
-        // INTERNAL EVALUATION (Called by InputRegistry)
+        // RESET
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Evaluates the input bindings to determine if the action is active.
-        /// This method is called by the <see cref="InputRegistry"/> and should not be called manually.
+        /// Resets all event subscriptions.
         /// </summary>
-        /// <param name="analyzer">The <see cref="InputAnalyzer"/> to use for evaluating input states.</param>
+        public void Reset()
+        {
+            Triggered = null;
+            AxisChanged = null;
+            AxisStarted = null;
+            AxisStopped = null;
+        }
+
+        // ══════════════════════════════════════════════════════════
+        // INTERNAL EVALUATION
+        // ══════════════════════════════════════════════════════════
+        /// <summary>
+        /// Evaluates the action using the current input state.
+        /// Called by <see cref="InputRegistry"/>.
+        /// </summary>
         internal void Evaluate(InputAnalyzer analyzer)
         {
             switch (Type)
@@ -170,58 +223,127 @@ namespace TKingEngine.Modules.Input
             }
         }
 
-        // ════════════════════════════════════════════════════════════
-        // BUTTON LOGIC
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Evaluates the button bindings to determine if the action is active.
-        /// </summary>
-        /// <param name="analyzer">The <see cref="InputAnalyzer"/> to use for evaluating input states.</param>
+        // ══════════════════════════════════════════════════════════
+        // PRIVATE: BUTTON LOGIC
+        // ══════════════════════════════════════════════════════════
         private void EvaluateButton(InputAnalyzer analyzer)
         {
             bool isActive = false;
 
-            foreach (var binding in Bindings)
+            switch (Type)
             {
-                if (Type switch
+                case InputActionType.Pressed:
                 {
-                    InputActionType.Pressed => binding.IsPressed(analyzer),
-                    InputActionType.Held => binding.IsHeld(analyzer),
-                    InputActionType.Released => binding.IsReleased(analyzer),
-                    _ => false
-                })
-                {
-                    isActive = true;
+                    foreach (var binding in Bindings)
+                    {
+                        if (binding.IsPressed(analyzer))
+                        {
+                            isActive = true;
+                            Triggered?.Invoke(this);
+                            break;
+                        }
+                    }
                     break;
                 }
+
+                // ════════════════════════════════════════════════════════════
+                case InputActionType.Released:
+                {
+                    foreach (var binding in Bindings)
+                    {
+                        if (binding.IsReleased(analyzer))
+                        {
+                            isActive = true;
+                            Triggered?.Invoke(this);
+                            break;
+                        }
+                    }
+                    break;
+                }
+
+                // ════════════════════════════════════════════════════════════
+                case InputActionType.DoublePress:
+                {
+                    foreach (var binding in Bindings)
+                    {
+                        if (binding.IsDoublePressed(analyzer))
+                        {
+                            isActive = true;
+                            Triggered?.Invoke(this);
+                            break;
+                        }
+                    }
+                    break;
+                }
+
+                // ════════════════════════════════════════════════════════════
+                case InputActionType.Held:
+                {
+                    foreach (var binding in Bindings)
+                    {
+                        if (binding.IsHeld(analyzer))
+                        {
+                            isActive = true;
+                            break;
+                        }
+                    }
+
+                    break;
+                }
+
+                // ════════════════════════════════════════════════════════════
+                case InputActionType.LongPress:
+                {
+                    foreach (var binding in Bindings)
+                    {
+                        if (binding.IsLongPressed(analyzer))
+                        {
+                            isActive = true;
+                            break;
+                        }
+                    }
+
+                    break;
+                }
+
+                // ════════════════════════════════════════════════════════════
+                default:
+                    isActive = false;
+                    break;
             }
 
-            if (isActive && !wasActive)
-                Triggered?.Invoke(this);
-
+            wasActive = IsActive;
             IsActive = isActive;
-            wasActive = isActive;
         }
 
-        // ════════════════════════════════════════════════════════════
-        // AXIS LOGIC
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Evaluates the axis bindings to determine the current axis value.
-        /// </summary>
-        /// <param name="analyzer">The <see cref="InputAnalyzer"/> to use for evaluating input states.</param>
+        // ══════════════════════════════════════════════════════════
+        // PRIVATE: AXIS LOGIC
+        // ══════════════════════════════════════════════════════════
         private void EvaluateAxis(InputAnalyzer analyzer)
         {
             float value = 0f;
 
-            foreach (var binding in Bindings)
-                value += binding.GetAxis(analyzer);
+            for (int i = 0; i < axisBindings.Count; i++)
+                value += axisBindings[i].GetAxis(analyzer);
 
             value = Math.Clamp(value, -1f, 1f);
 
-            if (!value.Equals(lastAxisValue))
+            bool isActive = MathF.Abs(value) > AxisChangeEpsilon;
+
+            // ═══ Start event
+            if (IsActive && !wasActive)
+                AxisStarted?.Invoke(this);
+
+            // ═══ Stop event
+            if (!IsActive && wasActive)
+                AxisStopped?.Invoke(this);
+
+            // ═══ Change event
+            if (MathF.Abs(value - lastAxisValue) > AxisChangeEpsilon)
                 AxisChanged?.Invoke(this, value);
 
+            wasActive = IsActive;
+            IsActive = isActive;
             lastAxisValue = value;
         }
     }

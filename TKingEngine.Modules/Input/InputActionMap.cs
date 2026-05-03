@@ -1,59 +1,61 @@
-﻿using TKingEngine.Abstractions.Core.Engine.Logger;
+﻿using System.Xml.Linq;
+using TKingEngine.Abstractions.Core.Engine.Logger;
 using TKingEngine.Abstractions.Input.Enums.ActionType;
 
 namespace TKingEngine.Modules.Input
 {
     /// <summary>
-    /// Manages a collection of <see cref="InputAction"/> instances with a defined priority and name.
-    /// This class is used by the <see cref="InputRegistry"/> to organize and prioritize input actions.
+    /// Manages a grouped collection of <see cref="InputAction"/> instances with priority-based execution order.
     /// </summary>
     /// <remarks>
-    /// InputActionMaps allow grouping of related input actions (e.g., movement, interaction) and define their evaluation order.
-    /// Each map can be enabled/disabled independently for fine-grained control over input behavior.
+    /// The <see cref="InputActionMap"/> is a structural container inside the input pipeline.
+    /// It groups related actions (e.g. movement, combat, UI) and controls their evaluation order
+    /// through a deterministic priority system.
+    /// 
+    /// This class is evaluated by <see cref="InputRegistry"/> and does not contain any raw input logic itself.
+    /// It is purely responsible for organization, lookup and lifecycle control.
     /// </remarks>
     public sealed class InputActionMap
     {
         // ════════════════════════════════════════════════════════════
-        // LOGGER (ENGINE DI)
+        // FIELDS
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// The <see cref="ILogger"/> instance used for logging.
-        /// </summary>
+        // ═══ Engine logger
         private readonly ILogger logger;
+        // ═══ Internal storage for all registered input actions
+        private readonly List<InputAction> actions = new(16);
+        // Fast lookup table for O(1) access by action name
+        private readonly Dictionary<string, InputAction> actionLookup = new(16);
 
         // ════════════════════════════════════════════════════════════
-        // CORE
+        // CORE PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Unique name of the input action map.
+        /// Unique name identifier of this action map.
         /// </summary>
         public string Name { get; }
 
         /// <summary>
-        /// Whether this action map is currently enabled and will be processed by the <see cref="InputRegistry"/>.
-        /// </summary>
-        public bool Enabled { get; private set; } = true;
-
-        /// <summary>
-        /// Priority of the action map (lower values are processed first).
+        /// Determines execution order in the input pipeline.
+        /// Lower values are evaluated first.
         /// </summary>
         public int Priority { get; }
 
         /// <summary>
-        /// Internal list of <see cref="InputAction"/> instances managed by this map.
+        /// Indicates whether this action map is currently active.
+        /// Disabled maps are skipped during evaluation.
         /// </summary>
-        private readonly List<InputAction> actions = new();
-
+        public bool Enabled { get; private set; } = true;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Initializes a new instance of the <see cref="InputActionMap"/> class.
+        /// Creates a new instance of <see cref="InputActionMap"/>.
         /// </summary>
-        /// <param name="name">The unique name of the action map.</param>
-        /// <param name="logger">The <see cref="ILogger"/> instance used for logging.</param>
-        /// <param name="priority">The priority of the action map (lower values are processed first).</param>
+        /// <param name="name">Unique map identifier.</param>
+        /// <param name="logger">Engine logger instance for diagnostics.</param>
+        /// <param name="priority">Evaluation priority (lower = earlier execution).</param>
         public InputActionMap(string name, ILogger logger, int priority = 0)
         {
             Name = name;
@@ -66,43 +68,85 @@ namespace TKingEngine.Modules.Input
         }
 
         // ════════════════════════════════════════════════════════════
-        // ACTION MANAGEMENT
+        // PUBLIC API - ACTION MANAGEMENT
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Adds an <see cref="InputAction"/> to this map.
+        /// Adds a new <see cref="InputAction"/> to this map.
         /// </summary>
-        /// <param name="action">The action to add.</param>
-        /// <returns>The current instance for fluent API usage.</returns>
+        /// <param name="action">Action instance to register.</param>
+        /// <returns>The current map instance for fluent chaining.</returns>
+        /// <remarks>
+        /// Duplicate names are ignored to ensure deterministic lookup behavior.
+        /// </remarks>
         public InputActionMap Add(InputAction action)
         {
+            if (actionLookup.ContainsKey(action.Name))
+            {
+                logger.Warn($"[INPUT] Duplicate Action '{action.Name}' in Map '{Name}' ignored");
+                return this;
+            }
+
             actions.Add(action);
+            actionLookup[action.Name] = action;
+
             return this;
         }
 
         /// <summary>
-        /// Adds a collection of <see cref="InputAction"/> instances to this map.
+        /// Adds multiple <see cref="InputAction"/> instances.
         /// </summary>
-        /// <param name="inputActions">The collection of actions to add.</param>
-        /// <returns>The current instance for fluent API usage.</returns>
+        /// <param name="inputActions">Collection of actions to register.</param>
+        /// <returns>The current map instance.</returns>
         public InputActionMap AddRange(IEnumerable<InputAction> inputActions)
         {
-            actions.AddRange(inputActions);
+            foreach (var action in inputActions)
+            {
+                Add(action);
+            }
+
             return this;
         }
 
         /// <summary>
-        /// Retrieves an <see cref="InputAction"/> by its name.
+        /// Retrieves an action by its unique name.
         /// </summary>
-        /// <param name="name">The name of the action to find.</param>
-        /// <returns>The found action, or <c>null</c> if not found.</returns>
+        /// <param name="name">Action identifier.</param>
+        /// <returns>The found <see cref="InputAction"/> or null if not found.</returns>
         public InputAction? GetAction(string name)
-            => actions.FirstOrDefault(a => a.Name == name);
+            => actionLookup.TryGetValue(name, out var action)
+                ? action
+                : null;
+
+        /// <summary>
+        /// Registers a new action or returns an existing one if already present.
+        /// </summary>
+        /// <param name="name">Unique action name.</param>
+        /// <param name="type">Behavior type of the action.</param>
+        /// <returns>The existing or newly created <see cref="InputAction"/>.</returns>
+        /// <remarks>
+        /// This method guarantees uniqueness per map.
+        /// </remarks>
+        public InputAction Register(string name, InputActionType type)
+        {
+            if (actionLookup.TryGetValue(name, out var existing))
+            {
+                logger.Warn($"[INPUT] Action '{name}' already exists in map '{Name}'");
+                return existing;
+            }
+
+            var action = new InputAction(name, type);
+
+            actions.Add(action);
+            actionLookup[name] = action;
+
+            return action;
+        }
 
         // ════════════════════════════════════════════════════════════
         // STATE CONTROL
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Enables this action map, allowing it to be processed by the <see cref="InputRegistry"/>.
+        /// Enables this action map for evaluation in the input pipeline.
         /// </summary>
         public void Enable()
         {
@@ -114,7 +158,7 @@ namespace TKingEngine.Modules.Input
         }
 
         /// <summary>
-        /// Disables this action map, preventing it from being processed by the <see cref="InputRegistry"/>.
+        /// Disables this action map, excluding it from evaluation.
         /// </summary>
         public void Disable()
         {
@@ -126,9 +170,9 @@ namespace TKingEngine.Modules.Input
         }
 
         /// <summary>
-        /// Sets the enabled state of this action map.
+        /// Explicitly sets the enabled state of this map.
         /// </summary>
-        /// <param name="value">The new enabled state.</param>
+        /// <param name="value">New state value.</param>
         public void SetEnabled(bool value)
         {
             if (Enabled == value)
@@ -139,50 +183,41 @@ namespace TKingEngine.Modules.Input
             logger.Info($"[INPUT] ActionMap '{Name}' state changed to {(Enabled ? "ENABLED" : "DISABLED")}");
         }
 
+        /// <summary>
+        /// Clears all registered actions and resets their internal state.
+        /// </summary>
+        /// <remarks>
+        /// This is typically used during engine shutdown or scene reload.
+        /// </remarks>
+        public void Clear()
+        {
+            foreach (var action in actions)
+                action.Reset();
+
+            actions.Clear();
+            actionLookup.Clear();
+        }
+
         // ════════════════════════════════════════════════════════════
-        // UPDATE (ENGINE PIPELINE)
+        // ENGINE PIPELINE
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Evaluates all registered <see cref="InputAction"/> instances in this map.
-        /// This method is called by the <see cref="InputRegistry"/> and should not be invoked manually.
+        /// Evaluates all actions in this map using the provided input analyzer.
         /// </summary>
-        /// <param name="analyzer">The <see cref="InputAnalyzer"/> to use for evaluating input states.</param>
+        /// <param name="analyzer">Input analysis context.</param>
+        /// <remarks>
+        /// Called exclusively by <see cref="InputRegistry"/>.
+        /// This method must remain allocation-free and deterministic.
+        /// </remarks>
         internal void Evaluate(InputAnalyzer analyzer)
         {
             if (!Enabled)
                 return;
 
-            foreach (var action in actions)
+            for (int i = 0; i < actions.Count; i++)
             {
-                action.Evaluate(analyzer);
+                actions[i].Evaluate(analyzer);
             }
-        }
-
-        // ════════════════════════════════════════════════════════════
-        // REGISTER API
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Registers a new <see cref="InputAction"/> in this map.
-        /// </summary>
-        /// <param name="name">Unique action name.</param>
-        /// <param name="type">Type of the action.</param>
-        /// <returns>The created or existing <see cref="InputAction"/>.</returns>
-        /// <remarks>
-        /// If an action with the same name already exists, the existing instance is returned.
-        /// </remarks>
-        public InputAction Register(string name, InputActionType type)
-        {
-            var existing = actions.FirstOrDefault(a => a.Name == name);
-
-            if (existing != null)
-            {
-                logger.Warn($"[INPUT] Action '{name}' already exists in map '{Name}'");
-                return existing;
-            }
-
-            var action = new InputAction(name, type);
-            actions.Add(action);
-            return action;
         }
     }
 }

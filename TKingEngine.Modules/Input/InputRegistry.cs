@@ -38,6 +38,13 @@ namespace TKingEngine.Modules.Input
         private readonly Dictionary<string, InputActionMap> maps = new();
 
         // ════════════════════════════════════════════════════════════
+        // CACHE (SORTED MAPS)
+        // ════════════════════════════════════════════════════════════
+        private List<InputActionMap> sortedMaps = new();
+
+        private bool dirty = true;
+
+        // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
@@ -71,6 +78,8 @@ namespace TKingEngine.Modules.Input
             var map = new InputActionMap(name, logger, priority);
             maps[name] = map;
 
+            dirty = true;
+
             logger.Info($"[INPUT] Map '{name}' created with priority {priority}");
 
             return map;
@@ -101,10 +110,16 @@ namespace TKingEngine.Modules.Input
         /// </remarks>
         internal void Process(InputAnalyzer analyzer)
         {
-            foreach (var map in maps.Values
-                .Where(m => m.Enabled)
-                    .OrderByDescending(m => m.Priority))
+            if (dirty)
+                RebuildSortedMaps();
+
+            for (int i = 0; i < sortedMaps.Count; i++)
             {
+                var map = sortedMaps[i];
+
+                if (!map.Enabled)
+                    continue;
+
                 map.Evaluate(analyzer);
             }
         }
@@ -115,7 +130,10 @@ namespace TKingEngine.Modules.Input
         public void Clear()
         {
             maps.Clear();
-            logger.Warn("[INPUT] All input maps cleared");
+            sortedMaps.Clear();
+            dirty = false;
+
+            logger.Info("[INPUT] All input maps cleared");
         }
 
         // ════════════════════════════════════════════════════════════
@@ -188,6 +206,18 @@ namespace TKingEngine.Modules.Input
             }
 
             return null;
+        }
+
+        private void RebuildSortedMaps()
+        {
+            sortedMaps.Clear();
+
+            foreach (var map in maps.Values)
+                sortedMaps.Add(map);
+
+            sortedMaps.Sort((a, b) => b.Priority.CompareTo(a.Priority));
+
+            dirty = false;
         }
     }
 }

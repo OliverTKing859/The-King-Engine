@@ -1,42 +1,116 @@
-﻿using TKingEngine.Abstractions.Input.Enums.Gamepad;
+﻿using Abstractions.Input.Enums.binding;
+using TKingEngine.Abstractions.Input.Enums.Gamepad;
 
 namespace TKingEngine.Modules.Input.Binding
 {
+    /// <summary>
+    /// Represents an analog gamepad axis binding.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Axis bindings provide continuous analog input values
+    /// instead of discrete button states.
+    /// </para>
+    ///
+    /// <para>
+    /// Typical examples include:
+    /// </para>
+    ///
+    /// <list type="bullet">
+    /// <item>
+    /// <description>Left analog stick</description>
+    /// </item>
+    /// <item>
+    /// <description>Right analog stick</description>
+    /// </item>
+    /// <item>
+    /// <description>Analog triggers</description>
+    /// </item>
+    /// </list>
+    ///
+    /// <para>
+    /// Unlike button bindings, axis bindings primarily expose
+    /// analog values through <see cref="GetAxis(InputAnalyzer)"/>.
+    /// </para>
+    /// </remarks>
     public sealed class GamepadAxisBinding : InputBinding
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Gets the target gamepad axis.
+        /// </summary>
         public GamepadAxis Axis { get; }
 
+        /// <summary>
+        /// Gets the deadzone threshold used for filtering
+        /// small analog hardware noise.
+        /// </summary>
         public float Deadzone { get; }
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
-        public GamepadAxisBinding(GamepadAxis axis, float deadzone = InputConstants.DefaultDeadzone)
+        /// <summary>
+        /// Creates a new gamepad axis binding.
+        /// </summary>
+        /// <param name="axis">
+        /// Target gamepad axis.
+        /// </param>
+        /// <param name="deadzone">
+        /// Deadzone threshold used for analog filtering.
+        /// </param>
+        public GamepadAxisBinding(
+            GamepadAxis axis,
+            float deadzone = InputConstants.DefaultDeadzone
+            )
         {
             Axis = axis;
             Deadzone = deadzone;
         }
 
         // ════════════════════════════════════════════════════════════
-        // DIGITAL
+        // KIND
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
+        /// <remarks>
+        /// Represents an analog input binding (Axis type).
+        /// This binding contributes to continuous input values
+        /// (e.g. movement sticks, triggers).
+        ///
+        /// Unlike Button bindings, Axis bindings are evaluated as
+        /// floating-point contributions and are processed in a dedicated
+        /// axis evaluation pipeline to avoid mixed-type iteration overhead.
+        /// </remarks>
+        public override BindingKind Kind => BindingKind.Axis;
+
+        // ════════════════════════════════════════════════════════════
+        // DIGITAL INPUT
+        // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        /// <remarks>
+        /// Raw axis bindings do not expose digital hold states directly.
+        /// </remarks>
         public override bool IsHeld(InputAnalyzer analyzer)
             => false;
 
         /// <inheritdoc />
+        /// <remarks>
+        /// Raw axis bindings do not expose digital press states directly.
+        /// </remarks>
         public override bool IsPressed(InputAnalyzer analyzer)
             => false;
 
         /// <inheritdoc />
+        /// <remarks>
+        /// Raw axis bindings do not expose digital release states directly.
+        /// </remarks>
         public override bool IsReleased(InputAnalyzer analyzer)
             => false;
 
         // ════════════════════════════════════════════════════════════
-        // ANALOG CORE
+        // ANALOG INPUT
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override float GetAxis(InputAnalyzer analyzer)
@@ -45,12 +119,24 @@ namespace TKingEngine.Modules.Input.Binding
         // ════════════════════════════════════════════════════════════
         // TIMING (not meaningful for raw axis)
         // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        /// <remarks>
+        /// Raw axis bindings do not track hold durations.
+        /// </remarks>
         public override float GetHoldTime(InputAnalyzer analyzer)
             => 0f;
 
+        /// <inheritdoc />
+        /// <remarks>
+        /// Raw axis bindings do not support long-press detection.
+        /// </remarks>
         public override bool IsLongPressed(InputAnalyzer analyzer)
             => false;
 
+        /// <inheritdoc />
+        /// <remarks>
+        /// Raw axis bindings do not support double-press detection.
+        /// </remarks>
         public override bool IsDoublePressed(InputAnalyzer analyzer)
             => false;
 
@@ -59,6 +145,6 @@ namespace TKingEngine.Modules.Input.Binding
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override string Serialize()
-            => $"Axis:{Axis}";
+            => $"Axis:{(int)Axis}|Deadzone:{Deadzone}";
     }
 }

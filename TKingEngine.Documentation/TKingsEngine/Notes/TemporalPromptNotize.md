@@ -56,4 +56,10 @@
 
 `InputAnalyzer` Advanced Combo system
 
-`Input Binding` `Serialize` Data-driven Input System (JSON / config / editor)
+`InputBinding` `Serialize` Data-driven Input System (JSON / config / editor)
+
+`InputConstant` LongThreshold als Konfigurierbarkeit und nicht Global statisch
+
+`InputAction` - AxisStarted → Stick bewegt sich aus Deadzone raus
+              - AxisStopped → Stick zurück in Deadzone
+              - AxisChanged → laufende Bewegung
