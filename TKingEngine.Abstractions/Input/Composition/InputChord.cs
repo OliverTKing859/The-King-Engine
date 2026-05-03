@@ -1,4 +1,4 @@
-﻿namespace Abstractions.Input.Token
+﻿namespace TKingEngine.Abstractions.Input.Composition
 {
     /// <summary>
     /// Represents a composed input consisting of a main token and optional modifier tokens.

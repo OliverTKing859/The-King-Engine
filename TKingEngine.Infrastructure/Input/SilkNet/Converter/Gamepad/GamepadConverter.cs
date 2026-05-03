@@ -3,7 +3,7 @@
 using System.Collections.Frozen;
 using System.Collections.Generic;
 
-using TKingEngine.Abstractions.Input.Enums.Gamepad;
+using TKingEngine.Abstractions.Input.Enums.Control.Gamepad;
 
 namespace TKingEngine.Infrastructure.Input.SilkNet.Converter.Gamepad
 {

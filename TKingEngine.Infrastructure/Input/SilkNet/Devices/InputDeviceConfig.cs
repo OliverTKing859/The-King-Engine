@@ -1,4 +1,4 @@
-﻿namespace Infrastructure.Input.SilkNet.Devices
+﻿namespace TKingEngine.Infrastructure.Input.SilkNet.Devices
 {
     /// <summary>
     /// Defines configuration flags for enabling or disabling specific input device types

@@ -1,9 +1,12 @@
-﻿using Abstractions.Input.Enums.binding;
-using Abstractions.Input.Token;
-using TKingEngine.Abstractions.Input.Enums.Devices;
-using TKingEngine.Abstractions.Input.Enums.Keyboard;
+﻿using TKingEngine.Abstractions.Input.Enums.Binding;
+using TKingEngine.Abstractions.Input.Enums.Control.Keyboard;
+using TKingEngine.Abstractions.Input.Composition;
 
-namespace TKingEngine.Modules.Input.Binding
+using TKingEngine.Modules.Input.Analyzer;
+using TKingEngine.Modules.Input.Bindings;
+using TKingEngine.Abstractions.Input.Enums.Devices;
+
+namespace TKingEngine.Modules.Input.Bindings
 {
     /// <summary>
     /// Represents a keyboard-based input binding consisting of

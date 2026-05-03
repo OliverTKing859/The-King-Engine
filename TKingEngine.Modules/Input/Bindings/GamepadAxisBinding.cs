@@ -1,7 +1,11 @@
-﻿using Abstractions.Input.Enums.binding;
-using TKingEngine.Abstractions.Input.Enums.Gamepad;
+﻿using TKingEngine.Abstractions.Input.Enums.Binding;
+using TKingEngine.Abstractions.Input.Enums.Control.Gamepad;
 
-namespace TKingEngine.Modules.Input.Binding
+using TKingEngine.Modules.Input.Analyzer;
+using TKingEngine.Modules.Input.Bindings;
+using TKingEngine.Modules.Input.Constants;
+
+namespace TKingEngine.Modules.Input.Bindings
 {
     /// <summary>
     /// Represents an analog gamepad axis binding.

@@ -1,4 +1,4 @@
-﻿namespace Abstractions.Input.Enums.binding
+﻿namespace TKingEngine.Abstractions.Input.Enums.Binding
 {
     /// <summary>
     /// Defines the classification of an input binding inside the input system.

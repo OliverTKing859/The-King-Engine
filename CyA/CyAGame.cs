@@ -1,6 +1,5 @@
 ﻿using TKingEngine.Abstractions.Core.Engine.Game;
 using TKingEngine.Abstractions.Core.Engine.Logger;
-using TKingEngine.Abstractions.Input.Enums.Mouse;
 using TKingEngine.Abstractions.Input.Facade;
 
 namespace CyA

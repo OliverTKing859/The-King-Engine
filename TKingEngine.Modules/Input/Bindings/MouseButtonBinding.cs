@@ -1,14 +1,14 @@
-﻿using Abstractions.Input.Enums.binding;
-using Abstractions.Input.Token;
+﻿using TKingEngine.Modules.Input.Analyzer;
+using TKingEngine.Abstractions.Input.Enums.Binding;
+using TKingEngine.Abstractions.Input.Enums.Control.Mouse;
 using TKingEngine.Abstractions.Input.Enums.Devices;
-using TKingEngine.Abstractions.Input.Enums.Gamepad;
-using TKingEngine.Abstractions.Input.Enums.Keyboard;
+using TKingEngine.Abstractions.Input.Composition;
 
-namespace TKingEngine.Modules.Input.Binding
+namespace TKingEngine.Modules.Input.Bindings
 {
     /// <summary>
-    /// Represents a gamepad-button-based input binding consisting of
-    /// a primary button and optional modifier buttons.
+    /// Represents a mouse-button-based input binding consisting of
+    /// a primary mouse button and optional modifier buttons.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -22,10 +22,10 @@ namespace TKingEngine.Modules.Input.Binding
     ///
     /// <list type="bullet">
     /// <item>
-    /// <description><c>A Button</c></description>
+    /// <description><c>Left Mouse Button</c></description>
     /// </item>
     /// <item>
-    /// <description><c>LT + RB</c></description>
+    /// <description><c>Right Mouse Button + Middle Mouse Button</c></description>
     /// </item>
     /// </list>
     ///
@@ -34,20 +34,20 @@ namespace TKingEngine.Modules.Input.Binding
     /// inside <see cref="TKingEngine.Modules.Input"/>.
     /// </para>
     /// </remarks>
-    public sealed class GamepadButtonBinding : InputBinding
+    public sealed class MouseButtonBinding : InputBinding
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Gets the primary gamepad button of this binding.
+        /// Gets the primary mouse button of this binding.
         /// </summary>
-        public GamepadButton Button { get; }
+        public MouseButton Button { get; }
 
         /// <summary>
-        /// Gets the modifier buttons required for activation.
+        /// Gets the modifier mouse buttons required for activation.
         /// </summary>
-        public GamepadButton[] Modifiers { get; }
+        public MouseButton[] Modifiers { get; }
 
         // ═══ Cached main token for allocation-free evaluation
         private readonly InputToken mainToken;
@@ -56,18 +56,18 @@ namespace TKingEngine.Modules.Input.Binding
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Creates a new gamepad button binding.
+        /// Creates a new mouse button binding.
         /// </summary>
         /// <param name="button">
-        /// Primary gamepad button.
+        /// Primary mouse button.
         /// </param>
         /// <param name="modifiers">
-        /// Optional modifier buttons required for activation.
+        /// Optional modifier mouse buttons.
         /// </param>
-        public GamepadButtonBinding(GamepadButton button, params GamepadButton[] modifiers)
+        public MouseButtonBinding(MouseButton button, params MouseButton[] modifiers)
         {
             Button = button;
-            Modifiers = modifiers ?? Array.Empty<GamepadButton>();
+            Modifiers = modifiers ?? Array.Empty<MouseButton>();
 
             mainToken = new InputToken(
                 InputDeviceType.Keyboard,
@@ -118,11 +118,11 @@ namespace TKingEngine.Modules.Input.Binding
         public override string Serialize()
         {
             if (Modifiers.Length == 0)
-                return $"Gamepad:{(int)Button}";
+                return $"Mouse:{(int)Button}";
 
             var sb = new System.Text.StringBuilder();
 
-            sb.Append("Gamepad:");
+            sb.Append("Mouse:");
             sb.Append((int)Button);
             sb.Append("|Mods:");
 
@@ -156,7 +156,7 @@ namespace TKingEngine.Modules.Input.Binding
                 var m = Modifiers[i];
 
                 if (!analyzer.IsDown(
-                    new InputToken(InputDeviceType.Gamepad, (int)m)))
+                    new InputToken(InputDeviceType.Mouse, (int)m)))
                 {
                     return false;
                 }

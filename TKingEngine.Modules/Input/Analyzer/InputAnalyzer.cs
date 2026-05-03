@@ -1,12 +1,16 @@
 ﻿using TKingEngine.Abstractions.Core.Engine.Math;
 using TKingEngine.Abstractions.Core.Engine.Logger;
 using TKingEngine.Abstractions.Input.Enums.Devices;
-using TKingEngine.Abstractions.Input.Enums.Gamepad;
-using TKingEngine.Abstractions.Input.Enums.Keyboard;
-using TKingEngine.Abstractions.Input.Enums.Mouse;
-using Abstractions.Input.Token;
+using TKingEngine.Abstractions.Input.Composition;
 
-namespace TKingEngine.Modules.Input
+using TKingEngine.Modules.Input.State;
+using TKingEngine.Modules.Input.Constants;
+
+using TKingEngine.Abstractions.Input.Enums.Control.Gamepad;
+using TKingEngine.Abstractions.Input.Enums.Control.Mouse;
+using TKingEngine.Abstractions.Input.Enums.Control.Keyboard;
+
+namespace TKingEngine.Modules.Input.Analyzer
 {
     /// <summary>
     /// Central high-level input analysis system of the engine.

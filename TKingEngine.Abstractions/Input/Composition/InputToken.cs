@@ -1,6 +1,6 @@
 ﻿using TKingEngine.Abstractions.Input.Enums.Devices;
 
-namespace Abstractions.Input.Token
+namespace TKingEngine.Abstractions.Input.Composition
 {
     /// <summary>
     /// Represents a single atomic input unit coming from a specific device.

@@ -2,9 +2,9 @@
 using TKingEngine.Abstractions.Core.Engine.Logger;
 using TKingEngine.Abstractions.Input.Cursor;
 
-using EngineCursorMode = TKingEngine.Abstractions.Input.Enums.Mouse.CursorMode;
+using EngineCursorMode = TKingEngine.Abstractions.Input.Enums.Cursor.CursorMode;
 
-namespace TKingEngine.Modules.Input
+namespace TKingEngine.Modules.Input.Cursor
 {
     /// <summary>
     /// Module-level manager responsible for coordinating cursor state during the engine lifecycle.

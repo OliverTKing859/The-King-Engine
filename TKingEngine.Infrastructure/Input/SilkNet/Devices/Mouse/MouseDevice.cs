@@ -5,9 +5,9 @@ using System.Numerics;
 using TKingEngine.Abstractions.Core.Engine.Logger;
 using TKingEngine.Abstractions.Core.Engine.Math;
 using TKingEngine.Abstractions.Input.Sink;
+
 using TKingEngine.Infrastructure.Input.SilkNet.Converter.Mouse;
 
-using SilkCursorMode = Silk.NET.Input.CursorMode;
 using SilkMouseButton = Silk.NET.Input.MouseButton;
 
 namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse

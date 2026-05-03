@@ -1,4 +1,4 @@
-﻿using TKingEngine.Abstractions.Input.Enums.Mouse;
+﻿using TKingEngine.Abstractions.Input.Enums.Cursor;
 
 namespace TKingEngine.Abstractions.Input.Facade
 {

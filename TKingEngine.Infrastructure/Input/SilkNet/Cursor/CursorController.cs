@@ -7,7 +7,7 @@ using TKingEngine.Abstractions.Core.Engine.Window;
 using TKingEngine.Abstractions.Input.Cursor;
 using TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse;
 
-using EngineCursorMode = TKingEngine.Abstractions.Input.Enums.Mouse.CursorMode;
+using EngineCursorMode = TKingEngine.Abstractions.Input.Enums.Cursor.CursorMode;
 using SilkCursorMode = Silk.NET.Input.CursorMode;
 
 namespace TKingEngine.Infrastructure.Input.SilkNet.Cursor

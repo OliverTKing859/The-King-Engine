@@ -1,4 +1,4 @@
-﻿using EngineCursorMode = TKingEngine.Abstractions.Input.Enums.Mouse.CursorMode;
+﻿using EngineCursorMode = TKingEngine.Abstractions.Input.Enums.Cursor.CursorMode;
 
 namespace TKingEngine.Abstractions.Input.Cursor
 {

@@ -4,10 +4,10 @@ using System;
 
 using TKingEngine.Abstractions.Core.Engine.Logger;
 using TKingEngine.Abstractions.Input.Sink;
-using TKingEngine.Abstractions.Input.Enums.Gamepad;
+using TKingEngine.Abstractions.Input.Enums.Control.Gamepad;
+
 using TKingEngine.Infrastructure.Input.SilkNet.Converter.Gamepad;
 
-using EngineInputDevice = TKingEngine.Abstractions.Input.Devices.IInputDevice;
 
 namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad
 {

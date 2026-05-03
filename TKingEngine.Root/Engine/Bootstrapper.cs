@@ -1,22 +1,25 @@
-using Infrastructure.Input.SilkNet.Devices;
-using Silk.NET.Input;
 using TKingEngine.Abstractions.Core.Engine.Game;
 using TKingEngine.Abstractions.Core.Engine.Lifecycle;
 using TKingEngine.Abstractions.Core.Engine.Logger;
 using TKingEngine.Abstractions.Core.Engine.Window;
 using TKingEngine.Abstractions.Input.Facade;
+
 using TKingEngine.Core.Engine;
 using TKingEngine.Core.Events;
 using TKingEngine.Core.Game;
 using TKingEngine.Core.Loop;
 using TKingEngine.Core.Time;
 using TKingEngine.Core.Window;
+
 using TKingEngine.Infrastructure.Input.SilkNet;
 using TKingEngine.Infrastructure.Input.SilkNet.Cursor;
+using TKingEngine.Infrastructure.Input.SilkNet.Devices;
 using TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse;
 using TKingEngine.Infrastructure.Logger;
 using TKingEngine.Infrastructure.Windowing.SilkNet;
-using TKingEngine.Modules.Input;
+
+using TKingEngine.Modules.Input.Cursor;
+using TKingEngine.Modules.Input.Manager;
 
 namespace TKingEngine.Root.Engine
 {

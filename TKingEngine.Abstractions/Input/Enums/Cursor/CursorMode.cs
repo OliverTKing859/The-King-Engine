@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Abstractions.Input.Enums.Mouse
+﻿namespace TKingEngine.Abstractions.Input.Enums.Cursor
 {
     /// <summary>
     /// Defines cursor visibility and confinement behavior.

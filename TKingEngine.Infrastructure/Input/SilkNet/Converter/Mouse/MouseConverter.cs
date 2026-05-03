@@ -1,7 +1,7 @@
 ﻿using System.Collections.Frozen;
 using System.Collections.Generic;
 
-using EngineMouseButton = TKingEngine.Abstractions.Input.Enums.Mouse.MouseButton;
+using EngineMouseButton = TKingEngine.Abstractions.Input.Enums.Control.Mouse.MouseButton;
 using SilkMouseButton = Silk.NET.Input.MouseButton;
 
 namespace TKingEngine.Infrastructure.Input.SilkNet.Converter.Mouse
@@ -11,7 +11,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Converter.Mouse
     /// </summary>
     /// <remarks>
     /// This class acts as a pure mapping layer between <see cref="Silk.NET.Input.MouseButton"/>
-    /// and <see cref="TKingEngine.Abstractions.Input.Enums.Mouse.MouseButton"/>.
+    /// and <see cref="Enums.Buttons.Mouse.MouseButton"/>.
     /// 
     /// Provides a deterministic mapping layer between Silk.NET mouse input
     /// and engine-specific MouseButton values.

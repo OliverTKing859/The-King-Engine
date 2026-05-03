@@ -1,6 +1,8 @@
-﻿using Abstractions.Input.Enums.binding;
+﻿using TKingEngine.Abstractions.Input.Enums.Binding;
 
-namespace TKingEngine.Modules.Input
+using TKingEngine.Modules.Input.Analyzer;
+
+namespace TKingEngine.Modules.Input.Bindings
 {
     /// <summary>
     /// Base abstraction for all input bindings inside the

@@ -1,11 +1,13 @@
-﻿using TKingEngine.Abstractions.Input.Enums.ActionType;
-using TKingEngine.Abstractions.Input.Enums.Gamepad;
-using TKingEngine.Abstractions.Input.Enums.Keyboard;
-using TKingEngine.Abstractions.Input.Enums.Mouse;
-using TKingEngine.Abstractions.Input.Facade;
-using TKingEngine.Modules.Input.Binding;
+﻿using TKingEngine.Abstractions.Input.Enums.Control.Gamepad;
+using TKingEngine.Abstractions.Input.Enums.Control.Keyboard;
+using TKingEngine.Abstractions.Input.Enums.Control.Mouse;
+using TKingEngine.Abstractions.Input.Enums.ActionType;
 
-namespace TKingEngine.Modules.Input
+using TKingEngine.Modules.Input.Analyzer;
+using TKingEngine.Modules.Input.Bindings;
+using TKingEngine.Modules.Input.Registry;
+
+namespace TKingEngine.Modules.Input.Actions
 {
     /// <summary>
     /// Represents a high-level input abstraction that aggregates multiple

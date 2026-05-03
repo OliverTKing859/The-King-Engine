@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Abstractions.Input.Enums.Keyboard
+﻿namespace TKingEngine.Abstractions.Input.Enums.Control.Keyboard
 {
     /// <summary>
     /// Represents keyboard key identifiers.

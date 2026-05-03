@@ -3,7 +3,7 @@
 using System.Collections.Frozen;
 using System.Collections.Generic;
 
-using TKingEngine.Abstractions.Input.Enums.Keyboard;
+using TKingEngine.Abstractions.Input.Enums.Control.Keyboard;
 
 namespace TKingEngine.Infrastructure.Input.SilkNet.Converter.Keyboard
 {

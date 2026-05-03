@@ -1,8 +1,10 @@
-﻿using System.Xml.Linq;
+﻿using TKingEngine.Modules.Input.Analyzer;
+using TKingEngine.Modules.Input.Registry;
+
 using TKingEngine.Abstractions.Core.Engine.Logger;
 using TKingEngine.Abstractions.Input.Enums.ActionType;
 
-namespace TKingEngine.Modules.Input
+namespace TKingEngine.Modules.Input.Actions
 {
     /// <summary>
     /// Manages a grouped collection of <see cref="InputAction"/> instances with priority-based execution order.

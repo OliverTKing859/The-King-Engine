@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Modules.Input
+﻿namespace TKingEngine.Modules.Input.Constants
 {
     /// <summary>
     /// Provides shared constant values used throughout the

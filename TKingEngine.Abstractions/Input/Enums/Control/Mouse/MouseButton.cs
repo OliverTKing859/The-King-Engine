@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Abstractions.Input.Enums.Mouse
+﻿namespace TKingEngine.Abstractions.Input.Enums.Control.Mouse
 {
     /// <summary>
     /// Represents mouse button identifiers.

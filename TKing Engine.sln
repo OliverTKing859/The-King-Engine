@@ -7,17 +7,17 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Create your Adventure", "Cr
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CyA", "CyA\CyA.csproj", "{2344C40D-4EDA-FA5B-F3BE-384485CD2EED}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Root", "TKingEngine.Root\Root.csproj", "{D3713894-E34C-414C-9ACA-F69436845C79}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TKingEngine.Root", "TKingEngine.Root\TKingEngine.Root.csproj", "{D3713894-E34C-414C-9ACA-F69436845C79}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Documentation", "TKingEngine.Documentation\Documentation.csproj", "{4AEFEA63-A777-4A3C-9856-19A878F45EAE}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TKingEngine.Documentation", "TKingEngine.Documentation\TKingEngine.Documentation.csproj", "{4AEFEA63-A777-4A3C-9856-19A878F45EAE}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Abstractions", "TKingEngine.Abstractions\Abstractions.csproj", "{19FAE59E-57B5-F1E1-9970-BFF0C4FC403E}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TKingEngine.Abstractions", "TKingEngine.Abstractions\TKingEngine.Abstractions.csproj", "{19FAE59E-57B5-F1E1-9970-BFF0C4FC403E}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Core", "TKingEngine.Core\Core.csproj", "{2FF4EBC1-3CAF-3AD4-B680-DB1B14877ECA}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Modules", "TKingEngine.Modules\Modules.csproj", "{839E3E44-A10E-115C-E7D8-3F6692B93C75}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TKingEngine.Modules", "TKingEngine.Modules\TKingEngine.Modules.csproj", "{839E3E44-A10E-115C-E7D8-3F6692B93C75}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Infrastructure", "TKingEngine.Infrastructure\Infrastructure.csproj", "{EC541A20-E4C5-6C26-83BB-AE0100D6381E}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TKingEngine.Infrastructure", "TKingEngine.Infrastructure\TKingEngine.Infrastructure.csproj", "{EC541A20-E4C5-6C26-83BB-AE0100D6381E}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

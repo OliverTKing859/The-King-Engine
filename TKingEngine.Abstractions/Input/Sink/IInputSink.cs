@@ -1,7 +1,8 @@
-﻿using TKingEngine.Abstractions.Input.Enums.Gamepad;
-using TKingEngine.Abstractions.Input.Enums.Keyboard;
-using TKingEngine.Abstractions.Input.Enums.Mouse;
-using TKingEngine.Abstractions.Core.Engine.Math;
+﻿using TKingEngine.Abstractions.Core.Engine.Math;
+
+using TKingEngine.Abstractions.Input.Enums.Control.Gamepad;
+using TKingEngine.Abstractions.Input.Enums.Control.Mouse;
+using TKingEngine.Abstractions.Input.Enums.Control.Keyboard;
 
 namespace TKingEngine.Abstractions.Input.Sink
 {

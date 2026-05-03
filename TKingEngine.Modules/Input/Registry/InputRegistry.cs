@@ -1,9 +1,12 @@
 ﻿using TKingEngine.Abstractions.Core.Engine.Logger;
+using TKingEngine.Abstractions.Input.Enums.Control.Gamepad;
+using TKingEngine.Abstractions.Input.Enums.Control.Keyboard;
 using TKingEngine.Abstractions.Input.Enums.ActionType;
-using TKingEngine.Abstractions.Input.Enums.Gamepad;
-using TKingEngine.Abstractions.Input.Enums.Keyboard;
 
-namespace TKingEngine.Modules.Input
+using TKingEngine.Modules.Input.Actions;
+using TKingEngine.Modules.Input.Analyzer;
+
+namespace TKingEngine.Modules.Input.Registry
 {
     /// <summary>
     /// Central registry responsible for managing all <see cref="InputActionMap"/> instances.

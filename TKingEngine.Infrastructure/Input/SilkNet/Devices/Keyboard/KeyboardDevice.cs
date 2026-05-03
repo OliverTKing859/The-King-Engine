@@ -2,9 +2,8 @@
 
 using TKingEngine.Abstractions.Core.Engine.Logger;
 using TKingEngine.Abstractions.Input.Sink;
-using TKingEngine.Infrastructure.Input.SilkNet.Converter.Keyboard;
 
-using EngineInputDevice = TKingEngine.Abstractions.Input.Devices.IInputDevice;
+using TKingEngine.Infrastructure.Input.SilkNet.Converter.Keyboard;
 
 namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard
 {

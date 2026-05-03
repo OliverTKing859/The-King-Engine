@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Abstractions.Input.Enums.Gamepad
+﻿namespace TKingEngine.Abstractions.Input.Enums.Control.Gamepad
 {
     /// <summary>
     /// Represents digital gamepad button inputs.
