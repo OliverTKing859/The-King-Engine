@@ -84,7 +84,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse
 
             lastPosition = mouse!.Position;
 
-            logger.Info($"[INPUT] Mouse initialized: {Name}");
+            logger.Info($"[INPUT] Mouse initialized: (backend attached)");
         }
 
         // ════════════════════════════════════════════════════════════

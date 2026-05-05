@@ -73,7 +73,7 @@ namespace TKingEngine.Modules.Input.Bindings
             Modifiers = modifiers ?? Array.Empty<GamepadButton>();
 
             mainToken = new InputToken(
-                InputDeviceType.Keyboard,
+                InputDeviceType.Gamepad,
                 (int)button
             );
         }

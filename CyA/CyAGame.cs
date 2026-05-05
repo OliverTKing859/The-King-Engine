@@ -1,6 +1,6 @@
 ﻿using TKingEngine.Abstractions.Core.Engine.Game;
 using TKingEngine.Abstractions.Core.Engine.Logger;
-using TKingEngine.Abstractions.Input.Facade;
+using TKingEngine.Abstractions.Input;
 
 namespace CyA
 {
@@ -60,7 +60,7 @@ namespace CyA
             logger = context.Logger;
             input = context.Input;
 
-            logger.Info("[Create your Adventure] CyA Game has been successfully initialized with Engine Logger!");
+            logger.Info("[GAME] Initialized successfully");
         }
 
         // ════════════════════════════════════════════════════════════
@@ -87,6 +87,11 @@ namespace CyA
             if (input.IsActionHeld("Engine", "MoveBackward"))
             {
                 logger.Info("BACK");
+            }
+
+            if (input.IsActionHeld("Engine", "Debug"))
+            {
+                logger.Info("F3");
             }
         }
     }

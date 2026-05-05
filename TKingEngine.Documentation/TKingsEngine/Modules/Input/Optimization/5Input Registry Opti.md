@@ -24,8 +24,8 @@
 | `InputRegistry.Process()`   | 🔴 HOCH    | ~~LINQ + Runtime-Sortierung pro Frame~~                      | Sortierte Liste bei `CreateMap()` pflegen                |
 | `InputRegistry.Process()`   | 🔴 HOCH    | ~~`OrderByDescending()` allokiert intern Sortierstrukturen~~ | Pre-Sorted `List<InputActionMap>` verwenden              |
 | `InputRegistry.GetAction()` | 🟡 MITTEL  | ~~Globale Action-Suche ist O(Maps × Actions)~~               | Optionales Action-Lookup-Dictionary pflegen              |
-| `InputRegistry.Clear()`     | 🟡 MITTEL  | ~~Event-Subscriber bleiben potenziell extern referenziert  | Maps/Actions aktiv entkoppeln oder Dispose-Pfad ergänzen |
-| `InputRegistry`             | 🟢 NIEDRIG | ~~Sehr viele Logger-Aufrufe bei Runtime-State-Wechseln     | Optional Debug-Level oder Conditional Logging            |
+| `InputRegistry.Clear()`     | 🟡 MITTEL  | ~~Event-Subscriber bleiben potenziell extern referenziert~~  | Maps/Actions aktiv entkoppeln oder Dispose-Pfad ergänzen |
+| `InputRegistry`             | 🟢 NIEDRIG | ~~Sehr viele Logger-Aufrufe bei Runtime-State-Wechseln~~     | Optional Debug-Level oder Conditional Logging            |
 
 ---
 

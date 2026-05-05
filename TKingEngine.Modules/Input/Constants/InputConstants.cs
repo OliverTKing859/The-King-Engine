@@ -33,32 +33,13 @@
         public const float LongPressThreshold = 0.5f;
 
         /// <summary>
-        /// Default analog deadzone used to filter small hardware noise
-        /// from gamepad sticks and triggers.
-        /// </summary>
-        /// <remarks>
-        /// Any analog input value with an absolute magnitude below this
-        /// threshold will be treated as zero.
-        /// </remarks>
-        public const float DefaultDeadzone = 0.15f;
-
-        /// <summary>
         /// Maximum allowed time window (in seconds) between two presses
         /// for an input to be recognized as a double press.
         /// </summary>
         public const float DoublePressTime = 0.25f;
 
-        /// <summary>
-        /// Default frame window used for double press detection.
-        /// </summary>
-        /// <remarks>
-        /// Primarily used as a fallback or reference value for systems
-        /// that rely on frame-based timing instead of delta-time.
-        /// </remarks>
-        public const int DoublePressFrameWindow = 10;
-
         // ════════════════════════════════════════════════════════════
-        // ANALOG INPUT
+        // FRAMERATE & DELTA CLAMPING
         // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Reference framerate used for timing normalization.
@@ -67,6 +48,33 @@
         /// Helps maintain consistent timing behavior across different
         /// framerates and hardware configurations.
         /// </remarks>
-        public const int RefereceFps = 60;
+        public const int ReferenceFps = 60;
+
+        /// <summary>
+        /// Maximum allowed delta time (in seconds) passed into the input analyzer.
+        /// Derived from <see cref="ReferenceFps"/> to stay conceptually consistent.
+        /// </summary>
+        /// <remarks>
+        /// Protects all time-based input logic (hold times, double press windows)
+        /// against lag spikes. Any frame longer than this threshold is clamped,
+        /// preventing false long-press triggers and missed double-press windows.
+        ///
+        /// Example: a 2-second freeze would otherwise accumulate 2s of hold time
+        /// and blow past the 0.25s double-press window entirely.
+        /// </remarks>
+        public const float MaxDeltaTime = 1f / ReferenceFps; // ≈ 0.01667s
+
+        // ════════════════════════════════════════════════════════════
+        // ANALOG INPUT
+        // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Default analog deadzone used to filter small hardware noise
+        /// from gamepad sticks and triggers.
+        /// </summary>
+        /// <remarks>
+        /// Any analog input value with an absolute magnitude below this
+        /// threshold will be treated as zero.
+        /// </remarks>
+        public const float DefaultDeadzone = 0.15f;
     }
 }

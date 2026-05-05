@@ -1,9 +1,11 @@
-﻿using TKingEngine.Abstractions.Core.Engine.Logger;
+﻿using TKingEngine.Abstractions.Core.Engine.Math;
+using TKingEngine.Abstractions.Core.Engine.Logger;
 using TKingEngine.Abstractions.Input.Sink;
-using TKingEngine.Abstractions.Core.Engine.Math;
 using TKingEngine.Abstractions.Input.Enums.Control.Gamepad;
 using TKingEngine.Abstractions.Input.Enums.Control.Mouse;
 using TKingEngine.Abstractions.Input.Enums.Control.Keyboard;
+
+using System.Runtime.CompilerServices;
 
 namespace TKingEngine.Modules.Input.State
 {
@@ -13,7 +15,7 @@ namespace TKingEngine.Modules.Input.State
     /// low-level input events defined in <see cref="TKingEngine.Abstractions.Input.Sink"/>.
     /// </summary>
     /// <remarks>
-    /// This class is frame-driven and must be updated via <see cref="BeginFrame"/> and <see cref="EndFrame"/>.
+    /// This class is frame-driven and must be updated via <see cref="CommitFrame"/> and <see cref="EndFrame"/>.
     /// It is designed for high-performance polling in a voxel-based real-time engine.
     /// 
     /// ⚠️ NOT thread-safe. Must only be accessed from InputManager thread.
@@ -26,17 +28,27 @@ namespace TKingEngine.Modules.Input.State
         private readonly ILogger logger;
 
         // ════════════════════════════════════════════════════════════
-        // KEYBOARD STATE TRACKING
+        // KEYBOARD STATE TRACKING (128 BIT)
         // ════════════════════════════════════════════════════════════
         /// <summary>
         /// The set of currently pressed keyboard keys.
         /// </summary>
-        internal ulong CurrentKeys;
+        internal ulong CurrentKeysLow;
+
+        /// <summary>
+        /// 
+        /// </summary>
+        internal ulong CurrentKeysHigh;
 
         /// <summary>
         /// The set of keyboard keys pressed in the previous frame.
         /// </summary>
-        internal ulong PreviousKeys;
+        internal ulong PreviousKeysLow;
+
+        /// <summary>
+        /// 
+        /// </summary>
+        internal ulong PreviousKeysHigh;
 
         // ════════════════════════════════════════════════════════════
         // MOUSE STATE TRACKING
@@ -109,10 +121,11 @@ namespace TKingEngine.Modules.Input.State
         /// Called once per frame by the InputManager in the engine update loop.
         /// Must not be called multiple times per frame.
         /// </remarks>
-        internal void BeginFrame()
+        internal void CommitFrame()
         {
             // ═══ Keyboard
-            PreviousKeys = CurrentKeys;
+            PreviousKeysLow  = CurrentKeysLow;
+            PreviousKeysHigh = CurrentKeysHigh;
 
             // ═══ Mouse
             PreviousMouseButtons = CurrentMouseButtons;
@@ -135,25 +148,52 @@ namespace TKingEngine.Modules.Input.State
         {
             // Currently reserved for future pipeline hooks (input filtering, smoothing, etc.)
             // For mouse smoothing – relevant later
+
+            // Future:
+            // - Mouse smoothing!!!
+            // - Input filtering
+            // - Raw input post-processing
+            // - Gesture cleanup
+            // - Temporal buffering
         }
 
         // ════════════════════════════════════════════════════════════
         // IINPUTSINK – KEYBOARD
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void OnKeyDown(KeyCode key) => CurrentKeys |= Bit(key);
+        public void OnKeyDown(KeyCode key)
+        {
+            int index = (int)key;
+            ulong bit = Bit(index, out bool high);
+
+            if (high)
+                CurrentKeysHigh |= bit;
+            else
+                CurrentKeysLow |= bit;
+        }
 
         /// <inheritdoc />
-        public void OnKeyUp(KeyCode key) => CurrentKeys &= ~Bit(key);
+        public void OnKeyUp(KeyCode key)
+        {
+            int index = (int)key;
+            ulong bit = Bit(index, out bool high);
+
+            if (high)
+                CurrentKeysHigh &= ~bit;
+            else
+                CurrentKeysLow &= ~bit;
+        }
 
         // ════════════════════════════════════════════════════════════
         // IINPUTSINK – MOUSE
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void OnMouseButtonDown(MouseButton button) => CurrentMouseButtons |= Bit(button);
+        public void OnMouseButtonDown(MouseButton button)
+            => CurrentMouseButtons |= 1UL << (int)button;
 
         /// <inheritdoc />
-        public void OnMouseButtonUp(MouseButton button) => CurrentMouseButtons &= ~Bit(button);
+        public void OnMouseButtonUp(MouseButton button)
+            => CurrentMouseButtons &= ~(1UL << (int)button);
 
         /// <inheritdoc />
         public void OnMouseMove(Vec2D<float> position, Vec2D<float> delta)
@@ -170,10 +210,12 @@ namespace TKingEngine.Modules.Input.State
         // IINPUTSINK – GAMEPAD
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void OnGamepadButtonDown(GamepadButton button) => CurrentGamepadButtons |= Bit(button);
+        public void OnGamepadButtonDown(GamepadButton button)
+            => CurrentGamepadButtons |= 1UL << (int)button;
 
         /// <inheritdoc />
-        public void OnGamepadButtonUp(GamepadButton button) => CurrentGamepadButtons &= ~Bit(button);
+        public void OnGamepadButtonUp(GamepadButton button)
+            => CurrentGamepadButtons &= ~(1UL << (int)button);
 
         /// <inheritdoc />
         public void OnGamepadAxis(GamepadAxis axis, float value)
@@ -187,21 +229,35 @@ namespace TKingEngine.Modules.Input.State
         }
 
         // ════════════════════════════════════════════════════════════
-        // HELPER BIT METHOD
+        // INTERNAL CHECK
         // ════════════════════════════════════════════════════════════
-        private static ulong Bit(KeyCode key)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        internal bool GetCurrentKey(int index)
         {
-            return 1UL << (int)key;
+            ulong bit = Bit(index, out bool high);
+
+            return high
+                ? (CurrentKeysHigh & bit) != 0
+                : (CurrentKeysLow  & bit) != 0;
         }
 
-        private static ulong Bit(MouseButton mouseButton)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        internal bool GetPreviousKey(int index)
         {
-            return 1UL << (int)mouseButton;
+            ulong bit = Bit(index, out bool high);
+
+            return high
+                ? (PreviousKeysHigh & bit) != 0
+                : (PreviousKeysLow  & bit) != 0;
         }
 
-        private static ulong Bit(GamepadButton gamepadButton)
+        // ════════════════════════════════════════════════════════════
+        // HELPER BIT
+        // ════════════════════════════════════════════════════════════
+        private static ulong Bit(int index, out bool high)
         {
-            return 1UL << (int)gamepadButton;
+            high = index >= 64;
+            return 1UL << (index & 63);
         }
     }
 }

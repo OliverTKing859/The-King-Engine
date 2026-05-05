@@ -37,8 +37,6 @@ namespace TKingEngine.Infrastructure.Input.SilkNet
             InputDeviceConfig config
             )
         {
-            logger.Info("[INPUT] Creating Silk.NET input devices");
-
             var devices = new List<IInputDevice>();
 
             if (config.EnableKeyboard)

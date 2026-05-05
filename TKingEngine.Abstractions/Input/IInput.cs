@@ -1,6 +1,6 @@
 ﻿using TKingEngine.Abstractions.Input.Enums.Cursor;
 
-namespace TKingEngine.Abstractions.Input.Facade
+namespace TKingEngine.Abstractions.Input
 {
     /// <summary>
     /// Provides a high-level input action system.

@@ -6,4 +6,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Folder Include="Input\Facade\" />
+    <Folder Include="Input\Handle\" />
+  </ItemGroup>
+
 </Project>

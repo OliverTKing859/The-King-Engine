@@ -12,7 +12,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TKingEngine.Abstractions\TKingEngine.Abstractions.csproj" />
-    <ProjectReference Include="..\TKingEngine.Core\Core.csproj" />
+    <ProjectReference Include="..\TKingEngine.Core\TKingEngine.Core.csproj" />
   </ItemGroup>
 
 </Project>

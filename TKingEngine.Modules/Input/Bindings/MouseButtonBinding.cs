@@ -70,7 +70,7 @@ namespace TKingEngine.Modules.Input.Bindings
             Modifiers = modifiers ?? Array.Empty<MouseButton>();
 
             mainToken = new InputToken(
-                InputDeviceType.Keyboard,
+                InputDeviceType.Mouse,
                 (int)button
             );
         }

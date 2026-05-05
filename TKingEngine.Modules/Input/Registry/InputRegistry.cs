@@ -33,12 +33,12 @@ namespace TKingEngine.Modules.Input.Registry
         private readonly Dictionary<string, InputActionMap> maps = new();
         // ═══ Cache sorted Maps
         private List<InputActionMap> sortedMaps = new();
-        // ═══ 
+        // ═══ Marks the sorted map cache as outdated.
         private bool dirty = true;
-        // ═══ 
-        private ulong creationCounter;
-        // ═══ 
+        // ═══ Indicates whether the engine default input map ("Engine") has already been registered.
         private bool engineDefaultsRegistered;
+        // ═══ Global creation counter used to preserve deterministic ordering of input maps.
+        private ulong creationCounter;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -161,13 +161,12 @@ namespace TKingEngine.Modules.Input.Registry
         public void Clear()
         {
             foreach (var map in maps.Values)
-            {
                 map.Destroy();
-            }
 
             maps.Clear();
             sortedMaps.Clear();
 
+            engineDefaultsRegistered = false;
             dirty = false;
 
             logger.Info("[INPUT] All input maps cleared");
@@ -178,6 +177,7 @@ namespace TKingEngine.Modules.Input.Registry
         // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Registers the default engine input configuration.
+        /// FOR DEBUGGEN, NOT GAMEPLAY OR GAME ONLY
         /// </summary>
         /// <remarks>
         /// This method defines baseline controls such as movement and system actions.
@@ -233,6 +233,7 @@ namespace TKingEngine.Modules.Input.Registry
             map.Register("Debug", InputActionType.Held)
                 .AddKey(KeyCode.F3, KeyCode.G);
 
+            engineDefaultsRegistered = true;
             logger.Info("[INPUT] Engine default map registered");
         }
 
@@ -242,10 +243,7 @@ namespace TKingEngine.Modules.Input.Registry
         private void RebuildSortedMaps()
         {
             sortedMaps.Clear();
-
-            foreach (var map in maps.Values)
-                sortedMaps.Add(map);
-
+            sortedMaps.AddRange(maps.Values);
             sortedMaps.Sort((a, b) =>
             {
                 int priorityCompare = b.Priority.CompareTo(a.Priority);

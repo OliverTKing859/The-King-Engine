@@ -42,8 +42,6 @@ namespace TKingEngine.Modules.Input.Cursor
         {
             this.controller = controller;
             this.logger = logger;
-
-            logger.Info("[INPUT] CursorManager created");
         }
 
         // ════════════════════════════════════════════════════════════

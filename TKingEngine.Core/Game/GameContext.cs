@@ -1,7 +1,7 @@
 ﻿using TKingEngine.Abstractions.Core.Engine.Game;
 using TKingEngine.Abstractions.Core.Engine.Logger;
 using TKingEngine.Abstractions.Core.Engine.Time;
-using TKingEngine.Abstractions.Input.Facade;
+using TKingEngine.Abstractions.Input;
 
 namespace TKingEngine.Core.Game
 {

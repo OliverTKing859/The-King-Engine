@@ -12,9 +12,9 @@ ZIEL: Eines der besten, stabilsten und performantesten Voxel-Games of all Time.
 
 ### Logger Format
 ```Csharp
-Logger.Info("[SYSTEM] Nachricht");
-Logger.Warn("[SYSTEM] Warnung");
-Logger.Error("[SYSTEM] Fehler");
+Logger.Info("[SYSTEM] [PREFIX + SUBSYSTEM + PHASE] Nachricht");
+Logger.Warn("[SYSTEM] [PREFIX + SUBSYSTEM + PHASE] Warnung");
+Logger.Error("[SYSTEM] [PREFIX + SUBSYSTEM + PHASE] Fehler");
 ```
 // System immer in Caps: CHUNK, CAMERA, RENDER, TEXTURE
 

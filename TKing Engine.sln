@@ -13,7 +13,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TKingEngine.Documentation",
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TKingEngine.Abstractions", "TKingEngine.Abstractions\TKingEngine.Abstractions.csproj", "{19FAE59E-57B5-F1E1-9970-BFF0C4FC403E}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Core", "TKingEngine.Core\Core.csproj", "{2FF4EBC1-3CAF-3AD4-B680-DB1B14877ECA}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TKingEngine.Core", "TKingEngine.Core\TKingEngine.Core.csproj", "{2FF4EBC1-3CAF-3AD4-B680-DB1B14877ECA}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TKingEngine.Modules", "TKingEngine.Modules\TKingEngine.Modules.csproj", "{839E3E44-A10E-115C-E7D8-3F6692B93C75}"
 EndProject

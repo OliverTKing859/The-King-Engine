@@ -87,7 +87,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad
                 return;
             }
 
-            logger.Info($"[INPUT] Gamepad initialized: {Name}");
+            logger.Info($"[INPUT] Gamepad initialized: (backend attached)");
         }
 
         // ════════════════════════════════════════════════════════════

@@ -1,14 +1,13 @@
 ﻿using TKingEngine.Abstractions.Core.Engine.Math;
 using TKingEngine.Abstractions.Core.Engine.Logger;
-using TKingEngine.Abstractions.Input.Enums.Devices;
 using TKingEngine.Abstractions.Input.Composition;
-
-using TKingEngine.Modules.Input.State;
-using TKingEngine.Modules.Input.Constants;
-
+using TKingEngine.Abstractions.Input.Enums.Devices;
 using TKingEngine.Abstractions.Input.Enums.Control.Gamepad;
 using TKingEngine.Abstractions.Input.Enums.Control.Mouse;
 using TKingEngine.Abstractions.Input.Enums.Control.Keyboard;
+
+using TKingEngine.Modules.Input.State;
+using TKingEngine.Modules.Input.Constants;
 
 namespace TKingEngine.Modules.Input.Analyzer
 {
@@ -50,38 +49,55 @@ namespace TKingEngine.Modules.Input.Analyzer
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
-        // ═══ Engine logger
-        private readonly ILogger logger;
         // ═══ Shared input state snapshot
         private readonly InputState state;
-        // ═══ Current frame delta time
+        // ═══ Current frame delta time (clamped)
         private float deltaTime;
-        // ═══ Current engine frame index
-        private int currentFrame;
+        // ═══ Accumulated engine time in seconds
+        private float currentTime;
 
+        // ════════════════════════════════════════════════════════════
+        // TOKEN INDEX OFFSETS
+        // ════════════════════════════════════════════════════════════
+        // ═══ Offsets derived from actual enum sizes → no magic numbers
+        private static readonly int MouseOffset   = Enum.GetValues<KeyCode>().Length;
+        private static readonly int GamepadOffset = MouseOffset   + Enum.GetValues<MouseButton>().Length;
+        private static readonly int TotalTokens   = GamepadOffset + Enum.GetValues<GamepadButton>().Length;
 
         // ════════════════════════════════════════════════════════════
         // UNIFIED STORAGE (Token-based)
         // ════════════════════════════════════════════════════════════
-        // ═══ Maximum token storage capacity
-        private const int MaxTokens = 4096;
-        // ═══ Hold duration cache per token
+        // ═══ Hold duration cache per token (seconds)
         private readonly float[] holdTimes;
-        // ═══ Last press frame cache per token
-        private readonly int[] lastPressFrame;
-        // ═══ 
+        // ═══ Timestamp (engine time) of the last press per token
+        private readonly float[] lastPressTime;
+        // ═══ Tracks whether a token has ever been pressed (safe guard for time = 0 edge case)
+        private readonly bool[] everPressed;
+        // ═══ Double-press flag, valid for the current frame only
         private readonly bool[] doublePressed;
-        // ═══ 
-        private float currentTime;
+
         // ════════════════════════════════════════════════════════════
-        // ENUM CACHES
+        // CACHES – ENUM VALUES
         // ════════════════════════════════════════════════════════════
         // ═══ Cached keyboard enum values
-        private static readonly KeyCode[] KeyboardKeys = Enum.GetValues<KeyCode>();
+        private static readonly KeyCode[]       KeyboardKeys   = Enum.GetValues<KeyCode>();
         // ═══ Cached mouse enum values
-        private static readonly MouseButton[] MouseButtons = Enum.GetValues<MouseButton>();
+        private static readonly MouseButton[]   MouseButtons   = Enum.GetValues<MouseButton>();
         // ═══ Cached gamepad button enum values
         private static readonly GamepadButton[] GamepadButtons = Enum.GetValues<GamepadButton>();
+
+        // ════════════════════════════════════════════════════════════
+        // CACHES - TOKENS
+        // ════════════════════════════════════════════════════════════
+        // ═══ Cached keyboard Tokens
+        private static readonly InputToken[] KeyboardTokens =
+            KeyboardKeys.Select(k => new InputToken(InputDeviceType.Keyboard, (int)k)).ToArray();
+        // ═══ Cached Mouse Tokens
+        private static readonly InputToken[] MouseTokens =
+            MouseButtons.Select(k => new InputToken(InputDeviceType.Mouse, (int)k)).ToArray();
+        // ═══ Cached Gamepad Tokens
+        private static readonly InputToken[] GamepadTokens =
+            GamepadButtons.Select(k => new InputToken(InputDeviceType.Gamepad, (int)k)).ToArray();
 
         // ════════════════════════════════════════════════════════════
         // CONSTUCTOR
@@ -89,22 +105,18 @@ namespace TKingEngine.Modules.Input.Analyzer
         /// <summary>
         /// Initializes a new instance of the <see cref="InputAnalyzer"/> class.
         /// </summary>
-        /// <param name="state">
-        /// Shared input state snapshot containing raw device data.
-        /// </param>
-        /// <param name="logger">
-        /// Engine logger instance used for lifecycle diagnostics.
-        /// </param>
+        /// <param name="state">Shared input state snapshot containing raw device data.</param>
+        /// <param name="logger">Engine logger instance used for lifecycle diagnostics.</param>
         public InputAnalyzer(InputState state, ILogger logger)
         {
             this.state = state;
-            this.logger = logger;
 
-            holdTimes = new float[MaxTokens];
-            lastPressFrame = new int[MaxTokens];
-            doublePressed = new bool[MaxTokens];
+            holdTimes     = new float[TotalTokens];
+            lastPressTime = new float[TotalTokens];
+            everPressed   = new bool[TotalTokens];
+            doublePressed = new bool[TotalTokens];
 
-            logger.Info("[INPUT] InputAnalyzer initialized");
+            logger.Info($"[INPUT] InputAnalyzer initialized (token slots: {TotalTokens})");
         }
 
         // ════════════════════════════════════════════════════════════
@@ -115,81 +127,70 @@ namespace TKingEngine.Modules.Input.Analyzer
         /// </summary>
         /// <param name="delta">
         /// Delta time of the current frame in seconds.
+        /// Clamped internally to <see cref="InputConstants.MaxDeltaTime"/> to guard
+        /// against lag spikes corrupting hold times and double-press windows.
         /// </param>
-        /// <param name="currentFrame">
-        /// Current engine frame index.
-        /// </param>
-        public void Update(float delta, int currentFrame, float time)
+        /// <param name="time">Accumulated engine time in seconds.</param>
+        public void Update(float delta, float time)
         {
-            this.deltaTime = delta;
-            this.currentFrame = currentFrame;
-            this.currentTime = time;
+            // ═══ Clamp delta to protect timing logic against lag spikes
+            deltaTime = MathF.Min(delta, InputConstants.MaxDeltaTime);
+            currentTime = time;
 
             UpdateAll();
         }
 
-        /// <summary>
-        /// Updates all cached token timing information.
-        /// </summary>
-        /// <remarks>
-        /// Iterates through all supported device enums and updates
-        /// hold duration tracking for each token.
-        /// </remarks>
         private void UpdateAll()
         {
             // ═══ Keyboard
             for (int i = 0; i < KeyboardKeys.Length; i++)
-            {
-                var token = new InputToken(InputDeviceType.Keyboard, (int)KeyboardKeys[i]);
-                UpdateToken(token, IsDown(token));
-            }
+                UpdateToken(KeyboardTokens[i], IsDown(KeyboardTokens[i]));
 
             // ═══ Mouse
             for (int i = 0; i  < MouseButtons.Length; i++)
-            {
-                var token = new InputToken(InputDeviceType.Mouse, (int)MouseButtons[i]);
-                UpdateToken(token, IsDown(token));
-            }
+                UpdateToken(MouseTokens[i], IsDown(MouseTokens[i]));
 
             // ═══ Gamepad
             for (int i = 0; i < GamepadButtons.Length; i++)
-            {
-                var token = new InputToken(InputDeviceType.Gamepad, (int)GamepadButtons[i]);
-                UpdateToken(token, IsDown(token));
-            }
+                UpdateToken(GamepadTokens[i], IsDown(GamepadTokens[i]));
         }
 
         /// <summary>
         /// Updates cached timing data for a specific token.
         /// </summary>
-        /// <param name="token">
-        /// Token to update.
-        /// </param>
-        /// <param name="isDown">
-        /// Current pressed state of the token.
-        /// </param>
+        /// <param name="token">Token to update.</param>
+        /// <param name="isDown">Current pressed state of the token.</param>
         private void UpdateToken(InputToken token, bool isDown)
         {
             int index = GetIndex(token);
 
+            // ═══ Reset double-press flag at the start of every frame
             doublePressed[index] = false;
 
+            // ═══ Accumulate hold time while pressed, reset on release
             if (isDown)
                 holdTimes[index] += deltaTime;
             else
                 holdTimes[index] = 0f;
-            
+
+            // ═══ Double-press detection – fully time-based, framerate-independent
             if (IsPressed(token))
             {
-                int window = GetDoublePressFrameWindow();
-
-                if (lastPressFrame[index] != 0 &&
-                    currentFrame - lastPressFrame[index] <= window)
+                if (everPressed[index])
                 {
-                    doublePressed[index] = true;
+                    float timeSinceLast = currentTime - lastPressTime[index];
+
+                    if (timeSinceLast <= InputConstants.DoublePressTime)
+                    {
+                        doublePressed[index] = true;
+                        lastPressTime[index] = 0f;
+                        everPressed[index] = false;
+                        return;
+                    }
                 }
 
-                lastPressFrame[index] = currentFrame;
+                everPressed[index] = true;
+                lastPressTime[index] = currentTime;
             }
         }
 
@@ -197,94 +198,66 @@ namespace TKingEngine.Modules.Input.Analyzer
         // CORE INPUT API (Token only)
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Checks whether a token is currently active.
+        /// Checks whether a token is currently active (held down).
         /// </summary>
-        /// <param name="token">
-        /// Token to evaluate.
-        /// </param>
-        /// <returns>
-        /// <c>true</c> if the token is currently pressed;
-        /// otherwise <c>false</c>.
-        /// </returns>
         public bool IsDown(InputToken token)
         {
-            if (!IsValid(token))
-                return false;
-
             return token.Device switch
             {
                 InputDeviceType.Keyboard =>
-                (state.CurrentKeys & Bit((KeyCode)token.Code)) != 0,
+                    state.GetCurrentKey(token.Code),
 
                 InputDeviceType.Mouse =>
-                (state.CurrentMouseButtons & Bit((MouseButton)token.Code)) != 0,
+                    (state.CurrentMouseButtons & (1UL << token.Code)) != 0,
 
                 InputDeviceType.Gamepad =>
-                (state.CurrentGamepadButtons & Bit((GamepadButton)token.Code)) != 0,
+                    (state.CurrentGamepadButtons & (1UL << token.Code)) != 0,
 
                 _ => false
             };
         }
 
         /// <summary>
-        /// Checks whether a token was pressed during the current frame.
+        /// Checks whether a token was pressed during the current frame (rising edge).
         /// </summary>
-        /// <param name="token">
-        /// Token to evaluate.
-        /// </param>
-        /// <returns>
-        /// <c>true</c> if the token transitioned from released to pressed.
-        /// </returns>
         public bool IsPressed(InputToken token)
         {
-            if (!IsValid(token))
-                return false;
-
             return token.Device switch
             {
                 InputDeviceType.Keyboard =>
-                (state.CurrentKeys & Bit((KeyCode)token.Code)) != 0 &&
-                (state.PreviousKeys & Bit((KeyCode)token.Code)) == 0,
+                    state.GetCurrentKey(token.Code) &&
+                    !state.GetPreviousKey(token.Code),
 
                 InputDeviceType.Mouse =>
-                (state.CurrentMouseButtons & Bit((MouseButton)token.Code)) != 0 &&
-                (state.PreviousMouseButtons & Bit((MouseButton)token.Code)) == 0,
+                    (state.CurrentMouseButtons & (1UL << token.Code)) != 0 &&
+                    (state.PreviousMouseButtons & (1UL << token.Code)) == 0,
 
                 InputDeviceType.Gamepad =>
-                (state.CurrentGamepadButtons & Bit((GamepadButton)token.Code)) != 0 &&
-                (state.PreviousGamepadButtons & Bit((GamepadButton)token.Code)) == 0,
+                    (state.CurrentGamepadButtons & (1UL << token.Code)) != 0 &&
+                    (state.PreviousGamepadButtons & (1UL << token.Code)) == 0,
 
                 _ => false
             };
         }
 
         /// <summary>
-        /// Checks whether a token was released during the current frame.
+        /// Checks whether a token was released during the current frame (falling edge).
         /// </summary>
-        /// <param name="token">
-        /// Token to evaluate.
-        /// </param>
-        /// <returns>
-        /// <c>true</c> if the token transitioned from pressed to released.
-        /// </returns>
         public bool IsReleased(InputToken token)
         {
-            if (!IsValid(token))
-                return false;
-
             return token.Device switch
             {
                 InputDeviceType.Keyboard =>
-                (state.CurrentKeys & Bit((KeyCode)token.Code)) == 0 &&
-                (state.PreviousKeys & Bit((KeyCode)token.Code)) != 0,
+                    !state.GetCurrentKey(token.Code) &&
+                    state.GetPreviousKey(token.Code),
 
                 InputDeviceType.Mouse =>
-                (state.CurrentMouseButtons & Bit((MouseButton)token.Code)) == 0 &&
-                (state.PreviousMouseButtons & Bit((MouseButton)token.Code)) != 0,
+                    (state.CurrentMouseButtons & (1UL << token.Code)) == 0 &&
+                    (state.PreviousMouseButtons & (1UL << token.Code)) != 0,
 
                 InputDeviceType.Gamepad =>
-                (state.CurrentGamepadButtons & Bit((GamepadButton)token.Code)) == 0 &&
-                (state.PreviousGamepadButtons & Bit((GamepadButton)token.Code)) != 0,
+                    (state.CurrentGamepadButtons & (1UL << token.Code)) == 0 &&
+                    (state.PreviousGamepadButtons & (1UL << token.Code)) != 0,
 
                 _ => false
             };
@@ -294,67 +267,36 @@ namespace TKingEngine.Modules.Input.Analyzer
         // TIMING API
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Gets the accumulated hold duration of a token.
+        /// Gets the accumulated hold duration of a token in seconds.
         /// </summary>
-        /// <param name="token">
-        /// Token to evaluate.
-        /// </param>
-        /// <returns>
-        /// Hold duration in seconds.
-        /// </returns>
         public float GetHoldTime(InputToken token)
-        {
-            return holdTimes[GetIndex(token)];
-        }
+            => holdTimes[GetIndex(token)];
 
         /// <summary>
         /// Checks whether a token exceeded the configured long-press threshold.
         /// </summary>
-        /// <param name="token">
-        /// Token to evaluate.
-        /// </param>
-        /// <returns>
-        /// <c>true</c> if the token is considered long-pressed.
-        /// </returns>
         public bool IsLongPressed(InputToken token)
-        {
-            return GetHoldTime(token) >= InputConstants.LongPressThreshold;
-        }
+            => GetHoldTime(token) >= InputConstants.LongPressThreshold;
 
         /// <summary>
         /// Checks whether a token was double-pressed within the configured timing window.
         /// </summary>
-        /// <param name="token">
-        /// Token to evaluate.
-        /// </param>
-        /// <returns>
-        /// <c>true</c> if the token was pressed twice rapidly.
-        /// </returns>
         public bool IsDoublePressed(InputToken token)
-        {
-            if (!IsValid(token))
-                return false;
-
-            return doublePressed[GetIndex(token)];
-        }
+            => doublePressed[GetIndex(token)];
 
         // ════════════════════════════════════════════════════════════
-        // MULTI KEY API (Token based)
+        // MULTI KEY API (Chord based)
         // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Checks whether a combo chord was pressed during the current frame.
+        /// Main token must have a rising edge; all modifiers must be held.
         /// </summary>
-        /// <param name="chord">
-        /// Chord definition to evaluate.
-        /// </param>
-        /// <returns>
-        /// <c>true</c> if the main token was pressed while all modifiers are held.
-        /// </returns>
         public bool IsComboPressed(InputChord chord)
         {
             if (!IsPressed(chord.Main))
                 return false;
 
+            // ═══ ReadOnlySpan<InputToken> – no allocation, no enumerator boxing
             foreach (var mod in chord.Modifiers)
                 if (!IsDown(mod))
                     return false;
@@ -363,14 +305,8 @@ namespace TKingEngine.Modules.Input.Analyzer
         }
 
         /// <summary>
-        /// Checks whether a combo chord is currently held.
+        /// Checks whether a combo chord is currently held (all tokens active).
         /// </summary>
-        /// <param name="chord">
-        /// Chord definition to evaluate.
-        /// </param>
-        /// <returns>
-        /// <c>true</c> if all chord tokens are currently active.
-        /// </returns>
         public bool IsComboHeld(InputChord chord)
         {
             if (!IsDown(chord.Main))
@@ -387,17 +323,11 @@ namespace TKingEngine.Modules.Input.Analyzer
         // AXIS API
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Gets the processed value of a gamepad axis.
+        /// Gets the processed value of a gamepad axis with deadzone filtering.
         /// </summary>
-        /// <param name="axis">
-        /// Target gamepad axis.
-        /// </param>
-        /// <param name="deadzone">
-        /// Deadzone threshold used to suppress small analog noise.
-        /// </param>
-        /// <returns>
-        /// Filtered axis value in the range [-1, 1].
-        /// </returns>
+        /// <param name="axis">Target gamepad axis.</param>
+        /// <param name="deadzone">Deadzone threshold used to suppress small analog noise.</param>
+        /// <returns>Filtered axis value in the range [-1, 1].</returns>
         public float GetAxis(GamepadAxis axis, float deadzone = InputConstants.DefaultDeadzone)
         {
             int index = (int)axis;
@@ -414,20 +344,8 @@ namespace TKingEngine.Modules.Input.Analyzer
         // STICK API
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Gets the processed left analog stick input.
+        /// Gets the processed left analog stick input with radial deadzone and response curve.
         /// </summary>
-        /// <param name="deadzone">
-        /// Radial deadzone threshold.
-        /// </param>
-        /// <param name="curve">
-        /// Response curve exponent.
-        /// </param>
-        /// <returns>
-        /// Filtered and curved left stick vector.
-        /// </returns>
-        /// <remarks>
-        /// Applies radial deadzone filtering and response curve shaping.
-        /// </remarks>
         public Vec2D<float> GetLeftStick(
             float deadzone = InputConstants.DefaultDeadzone,
             float curve = 1.8f
@@ -446,20 +364,8 @@ namespace TKingEngine.Modules.Input.Analyzer
 
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Gets the processed right analog stick input.
+        /// Gets the processed right analog stick input with radial deadzone and response curve.
         /// </summary>
-        /// <param name="deadzone">
-        /// Radial deadzone threshold.
-        /// </param>
-        /// <param name="curve">
-        /// Response curve exponent.
-        /// </param>
-        /// <returns>
-        /// Filtered and curved right stick vector.
-        /// </returns>
-        /// <remarks>
-        /// Applies radial deadzone filtering and response curve shaping.
-        /// </remarks>
         public Vec2D<float> GetRightStick(
             float deadzone = InputConstants.DefaultDeadzone,
             float curve = 1.8f
@@ -477,116 +383,23 @@ namespace TKingEngine.Modules.Input.Analyzer
         }
 
         // ════════════════════════════════════════════════════════════
-        // INTERNAL HELPERS
+        // HELPER
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Converts a token into a unified storage index.
-        /// </summary>
-        /// <param name="token">
-        /// Token to convert.
-        /// </param>
-        /// <returns>
-        /// Internal token storage index.
-        /// </returns>
         private int GetIndex(InputToken token)
         {
             return token.Device switch
             {
                 InputDeviceType.Keyboard => token.Code,
-                InputDeviceType.Mouse => 1000 + token.Code,
-                InputDeviceType.Gamepad => 2000 + token.Code,
+                InputDeviceType.Mouse    => MouseOffset   + token.Code,
+                InputDeviceType.Gamepad  => GamepadOffset + token.Code,
                 _ => 0
             };
         }
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Validates whether a token references a valid enum value.
-        /// </summary>
-        /// <param name="token">
-        /// Token to validate.
-        /// </param>
-        /// <returns>
-        /// <c>true</c> if the token contains a valid device/code combination.
-        /// </returns>
-        /// <remarks>
-        /// Prevents undefined behavior caused by invalid enum casts,
-        /// corrupted save files, or malformed external data.
-        /// </remarks>
-        private static bool IsValid(InputToken token)
-        {
-            return token.Device switch
-            {
-                InputDeviceType.Keyboard =>
-                Enum.IsDefined(typeof(KeyCode), token.Code),
-
-                InputDeviceType.Mouse =>
-                Enum.IsDefined(typeof(MouseButton), token.Code),
-
-                InputDeviceType.Gamepad =>
-                Enum.IsDefined(typeof(GamepadButton), token.Code),
-
-                _ => false
-            };
-        }
-
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Converts an enum value into a bitmask representation.
-        /// </summary>
-        /// <typeparam name="T">
-        /// Enum type.
-        /// </typeparam>
-        /// <param name="value">
-        /// Enum value to convert.
-        /// </param>
-        /// <returns>
-        /// Bitmask representation of the enum value.
-        /// </returns>
-        private static ulong Bit<T>(T value) where T : Enum
-            => 1UL << Convert.ToInt32(value);
-
-        /// <summary>
-        /// Calculates the double press detection window in frames.
-        /// </summary>
-        /// <returns>
-        /// Frame window used for double press detection.
-        /// </returns>
-        private int GetDoublePressFrameWindow()
-            => (int)MathF.Ceiling(InputConstants.DoublePressTime / deltaTime);
-
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Applies a non-linear response curve to an analog value.
-        /// </summary>
-        /// <param name="value">
-        /// Raw analog value.
-        /// </param>
-        /// <param name="curve">
-        /// Response curve exponent.
-        /// </param>
-        /// <returns>
-        /// Curved analog value.
-        /// </returns>
         private static float ApplyCurve(float value, float curve)
             => MathF.Pow(MathF.Abs(value), curve) * MathF.Sign(value);
 
-        /// <summary>
-        /// Applies radial deadzone filtering to analog stick input.
-        /// </summary>
-        /// <param name="x">
-        /// Horizontal axis value.
-        /// </param>
-        /// <param name="y">
-        /// Vertical axis value.
-        /// </param>
-        /// <param name="deadzone">
-        /// Deadzone threshold.
-        /// </param>
-        /// <returns>
-        /// Normalized stick vector after deadzone filtering.
-        /// </returns>
-        private Vec2D<float> ApplyRadialDeadzone(float x, float y, float deadzone)
+        private static Vec2D<float> ApplyRadialDeadzone(float x, float y, float deadzone)
         {
             float magnitude = MathF.Sqrt(x * x + y * y);
 

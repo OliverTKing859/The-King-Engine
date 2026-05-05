@@ -6,10 +6,10 @@
 
 | Betroffene Klasse | Priorität   | Problem                                                              | Grund                                                                                 |
 | ----------------- | ----------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| InputManager      | 🟣 KRITISCH | `IsActionReleased()` gibt immer `false` zurück                       | Funktion ist komplett nicht implementiert → Gameplay kann Release-Events nicht nutzen |
-| InputManager      | 🟣 KRITISCH | `IsActionHeld()` und `IsActionPressed()` identisch (`IsActive`)      | Semantik kaputt: Held/Pressed sind logisch unterschiedliche Zustände                  |
-| InputManager      | 🔴 HOCH     | `Registry.GetAction(name)` wird doppelt aufgerufen (Facade Methoden) | unnötige doppelte Dictionary-Suche pro Query                                          |
-| InputManager      | 🟡 MITTEL   | `devices` kann leer bleiben ohne Guard in `TickPre()`                | führt zu stiller No-Input-Situation ohne Fehlerlog                                    |
+| InputManager      | 🟣 KRITISCH | ~~`IsActionReleased()` gibt immer `false` zurück~~                       | Funktion ist komplett nicht implementiert → Gameplay kann Release-Events nicht nutzen |
+| InputManager      | 🟣 KRITISCH | ~~`IsActionHeld()` und `IsActionPressed()` identisch (`IsActive`)~~      | Semantik kaputt: Held/Pressed sind logisch unterschiedliche Zustände                  |
+| InputManager      | 🔴 HOCH     | ~~`Registry.GetAction(name)` wird doppelt aufgerufen (Facade Methoden)~~ | unnötige doppelte Dictionary-Suche pro Query                                          |
+| InputManager      | 🟡 MITTEL   | ~~`devices` kann leer bleiben ohne Guard in `TickPre()`~~                | führt zu stiller No-Input-Situation ohne Fehlerlog                                    |
 
 ---
 
@@ -18,9 +18,9 @@
 | Betroffene Klasse                         | Priorität  | Problem                                                         | Lösung                                                                         |
 | ----------------------------------------- | ---------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | InputRegistry (indirekt via InputManager) | 🟡 MITTEL  | wiederholte `GetAction()` Lookups im Facade Layer               | Action-Caching pro Frame oder Dictionary-Handle statt String Lookup            |
-| InputManager                              | 🟡 MITTEL  | LINQ in Registry.Process (indirekt kritisch für Frame Pipeline) | vermeiden bzw. durch for-loop ersetzen (bereits erkannt im Registry Kommentar) |
-| InputManager                              | 🟢 NIEDRIG | `elapsedTime` float accumulation aus double delta               | optional auf double umstellen für Präzision bei langen Sessions                |
-| InputManager                              | 🟢 NIEDRIG | Geräte-Iteration ohne strukturelle Pooling-Optimierung          | minimaler Overhead pro Frame, aber aktuell akzeptabel                          |
+| InputManager                              | 🟡 MITTEL  | ~~LINQ in Registry.Process (indirekt kritisch für Frame Pipeline)~~ | vermeiden bzw. durch for-loop ersetzen (bereits erkannt im Registry Kommentar) |
+| InputManager                              | 🟢 NIEDRIG | ~~`elapsedTime` float accumulation aus double delta~~               | optional auf double umstellen für Präzision bei langen Sessions                |
+| InputManager                              | 🟢 NIEDRIG | ~~Geräte-Iteration ohne strukturelle Pooling-Optimierung~~          | minimaler Overhead pro Frame, aber aktuell akzeptabel                          |
 
 ---
 

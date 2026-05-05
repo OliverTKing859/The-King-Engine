@@ -2,7 +2,6 @@ using TKingEngine.Abstractions.Core.Engine.Game;
 using TKingEngine.Abstractions.Core.Engine.Lifecycle;
 using TKingEngine.Abstractions.Core.Engine.Logger;
 using TKingEngine.Abstractions.Core.Engine.Window;
-using TKingEngine.Abstractions.Input.Facade;
 
 using TKingEngine.Core.Engine;
 using TKingEngine.Core.Events;
@@ -20,6 +19,7 @@ using TKingEngine.Infrastructure.Windowing.SilkNet;
 
 using TKingEngine.Modules.Input.Cursor;
 using TKingEngine.Modules.Input;
+using TKingEngine.Abstractions.Input;
 
 namespace TKingEngine.Root.Engine
 {
@@ -144,7 +144,7 @@ namespace TKingEngine.Root.Engine
 
                     inputManager.AttachCursor(cursorManager);
 
-                    logger.Info("[INPUT] Cursor system initialized");
+                    logger.Info("[INPUT] CursorManager initialized (attached to window)");
                 }
             };
 

@@ -2,13 +2,13 @@
 using TKingEngine.Abstractions.Core.Engine.Lifecycle;
 using TKingEngine.Abstractions.Core.Engine.Logger;
 using TKingEngine.Abstractions.Input.Devices;
-using TKingEngine.Abstractions.Input.Facade;
+using TKingEngine.Abstractions.Input;
 
 using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Cursor;
 using TKingEngine.Modules.Input.Registry;
 using TKingEngine.Modules.Input.State;
-using TKingEngine.Abstractions.Input.Enums.ActionType;
+using TKingEngine.Modules.Input.Actions;
 
 namespace TKingEngine.Modules.Input
 {
@@ -39,52 +39,34 @@ namespace TKingEngine.Modules.Input
     public sealed class InputManager : IInput, IInitializable, IPreTickable, IPostTickable, IDisposable
     {
         // ════════════════════════════════════════════════════════════
-        // LOGGER (ENGINE DI)
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Logger instance for input-related messages.
-        /// </summary>
-        private readonly ILogger logger;
-
-        // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Internal state tracking for input devices and actions.
-        /// </summary>
+        // ═══ Engine Logger
+        private readonly ILogger logger;
+
+        // ═══ Engine Input State
         private readonly InputState state;
-
-        /// <summary>
-        /// Analyzes input state changes and maps them to registered actions.
-        /// </summary>
+        // ═══ Engine Input Analyzer
         private readonly InputAnalyzer analyzer;
+        // ═══ Engine Input Registry
+        private readonly InputRegistry registry;
 
+        // ═══ Persistent action lookup cache – filled lazily, never cleared during gameplay.
+        private readonly Dictionary<(string map, string action), InputAction> actionCache = new();
 
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Collection of input devices attached to this manager.
-        /// </summary>
+        // ═══ Collection of all active input devices registered with the engine.
         private IReadOnlyList<IInputDevice> devices = [];
-
-
-        private int frameCount;
-
-        /// <summary>
-        /// Tracks elapsed time for input processing.
-        /// </summary>
-        private float elapsedTime;
-
-        /// <summary>
-        /// Gets the active cursor subsystem.
-        /// </summary>
+        // ═══ Optional cursor subsystem for handling cursor locking, visibility and mode switching.
         private CursorManager? cursorManager;
 
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Global input registry containing all action maps.
-        /// </summary>
-        public InputRegistry Registry { get; }
+        // ═══ Accumulated engine time in seconds – passed to analyzer for time-based detection
+        private float elapsedTime;
+        // ═══ One-shot warning flag for missing devices
+        private bool warnedNoDevices;
 
+        // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Provides access to the current <see cref="InputAnalyzer"/>.
         /// </summary>
@@ -105,9 +87,9 @@ namespace TKingEngine.Modules.Input
         /// <param name="logger">Engine logger instance.</param>
         public InputManager(ILogger logger)
         {
-            state = new InputState(logger);
+            state    = new InputState(logger);
             analyzer = new InputAnalyzer(state, logger);
-            Registry = new InputRegistry(logger);
+            registry = new InputRegistry(logger);
 
             this.logger = logger;
 
@@ -119,32 +101,23 @@ namespace TKingEngine.Modules.Input
         // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Attaches input devices to the manager.
-        /// </summary>
-        /// <param name="inputDevices">Collection of input devices.</param>
-        /// <remarks>
         /// Must be called before <see cref="Initialize"/>.
-        /// Typically executed after window/context creation.
-        /// </remarks>
+        /// </summary>
         public void AttachDevices(IReadOnlyList<IInputDevice> inputDevices)
         {
             devices = inputDevices;
+            warnedNoDevices = false;
 
             logger.Info($"[INPUT] {devices.Count} input device(s) attached");
         }
 
         /// <summary>
         /// Attaches the cursor subsystem to the input pipeline.
-        /// This enables cursor mode control via <see cref="IInput"/>.
-        /// </summary>
-        /// <param name="manager">Cursor manager instance provided by the Bootstrapper.</param>
-        /// <remarks>
         /// Must be called during engine bootstrap after window and input context creation.
-        /// </remarks>
+        /// </summary>
         public void AttachCursor(CursorManager manager)
         {
             cursorManager = manager;
-
-            logger.Info("[INPUT] CursorManager attached");
         }
 
         // ════════════════════════════════════════════════════════════
@@ -165,13 +138,13 @@ namespace TKingEngine.Modules.Input
                     "[INPUT] AttachDevices() must be called before Initialize()");
             }
 
-            foreach (var device in devices)
+            for (int i = 0; i < devices.Count; i++)
             {
-                device.Initialize();
-                device.RegisterEvents(state);
+                devices[i].Initialize();
+                devices[i].RegisterEvents(state);
             }
 
-            Registry.RegisterEngineDefault();
+            registry.RegisterEngineDefault();
 
             logger.Info("[INPUT] InputManager initialized");
         }
@@ -182,39 +155,49 @@ namespace TKingEngine.Modules.Input
         /// <summary>
         /// Updates input state before the main simulation step.
         /// </summary>
-        /// <param name="delta">Frame delta time.</param>
+        /// <param name="delta">Frame delta time in seconds.</param>
         /// <remarks>
         /// Execution order:
         /// <list type="number">
-        /// <item>Begin frame state reset</item>
+        /// <item>Accumulate elapsed time</item>
         /// <item>Poll devices</item>
         /// <item>Analyze input</item>
         /// <item>Process action registry</item>
+        /// <item>Commit frame state</item>
         /// </list>
-        ///
         /// ⚠ Performance critical path – no logging inside this method.
         /// </remarks>
         public void TickPre(double delta)
         {
-            elapsedTime += (float)delta;
-            frameCount++;
+            if (devices.Count == 0)
+            {
+                if (!warnedNoDevices)
+                {
+                    logger.Warn("[INPUT] No input devices attached. Input system is inactive.");
+                    warnedNoDevices = true;
+                }
 
-            // ═══ Begin new frame input state
+                return;
+            }
+
+            // ═══ Accumulate engine time – required for time-based input detection
+            elapsedTime += (float)delta;
 
             // ═══ Cursor Manager
             cursorManager?.TickPre(delta);
 
-            // ═══ Poll all devices
-            foreach (var device in devices)
-                device.Poll(state);
+            // ═══ Poll all devices – index loop avoids IReadOnlyList enumerator allocation
+            for (int i = 0; i < devices.Count; i++)
+                devices[i].Poll(state);
 
             // ═══ Analyze processed input
-            analyzer.Update((float)delta, frameCount, elapsedTime);
+            analyzer.Update((float)delta, elapsedTime);
 
             // ═══ Evaluate action maps
-            Registry.Process(analyzer);
+            registry.Process(analyzer);
 
-            state.BeginFrame();
+            // ═══ Snapshot current → previous for next frame edge detection
+            state.CommitFrame();
         }
 
         // ════════════════════════════════════════════════════════════
@@ -222,9 +205,7 @@ namespace TKingEngine.Modules.Input
         // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Finalizes input processing after the main game tick.
-        /// Ends the current frame processing for input state tracking.
         /// </summary>
-        /// <param name="delta">Frame delta time.</param>
         public void TickPost(double delta)
         {
             state.EndFrame();
@@ -238,15 +219,34 @@ namespace TKingEngine.Modules.Input
         /// </summary>
         public void Dispose()
         {
-            Registry.Clear();
+            registry.Clear();
+            actionCache.Clear();
 
-            foreach (var device in devices)
+            for (int i = 0; i < devices.Count; i++)
             {
-                device.UnregisterEvents();
-                device.Dispose();
+                devices[i].UnregisterEvents();
+                devices[i].Dispose();
             }
 
             logger.Info("[INPUT] InputManager disposed");
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // CACHE RESOLVER
+        // ════════════════════════════════════════════════════════════
+        private InputAction? ResolveAction(string mapName, string actionName)
+        {
+            var key = (mapName, actionName);
+
+            if (actionCache.TryGetValue(key, out var cached))
+                return cached;
+
+            var action = registry.GetAction(mapName, actionName);
+
+            if (action != null)
+                actionCache[key] = action;
+
+            return action;
         }
 
         // ════════════════════════════════════════════════════════════
@@ -254,21 +254,21 @@ namespace TKingEngine.Modules.Input
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public bool IsActionPressed(string mapName, string actionName)
-            => Registry.GetAction(mapName, actionName)?.JustPressed == true;
+            => ResolveAction(mapName, actionName)?.JustPressed == true;
 
         /// <inheritdoc />
         public bool IsActionHeld(string mapName, string actionName)
-            => Registry.GetAction(mapName, actionName)?.IsHeld == true;
+            => ResolveAction(mapName, actionName)?.IsHeld == true;
 
         /// <inheritdoc />
         public bool IsActionReleased(string mapName, string actionName)
-            => Registry.GetAction(mapName, actionName)?.JustReleased == true;
+            => ResolveAction(mapName, actionName)?.JustReleased == true;
 
         public bool IsActionDoublePressed(string mapName, string actionName)
-            => Registry.GetAction(mapName, actionName)?.IsDoublePressed == true;
+            => ResolveAction(mapName, actionName)?.IsDoublePressed == true;
 
         public bool IsActionLongPressed(string mapName, string actionName)
-            => Registry.GetAction(mapName, actionName)?.IsLongPressed == true;
+            => ResolveAction(mapName, actionName)?.IsLongPressed == true;
 
         // ════════════════════════════════════════════════════════════
         // CURSOR API
@@ -276,10 +276,11 @@ namespace TKingEngine.Modules.Input
         /// <summary>
         /// Sets the global engine cursor mode.
         /// </summary>
+        /// <exception cref="InvalidOperationException">Thrown if no CursorManager is attached.</exception>
         public void SetCursorMode(CursorMode mode)
         {
             if (cursorManager == null)
-                throw new InvalidOperationException("CursorManager not attached");
+                throw new InvalidOperationException("[INPUT] CursorManager is not attached. Call AttachCursor() before using cursor features.");
 
             cursorManager.SetCursorMode(mode);
         }
@@ -292,7 +293,7 @@ namespace TKingEngine.Modules.Input
         {
             if (cursorManager is null)
                 throw new InvalidOperationException(
-                    "[INPUT] CursorManager is not attached. Call AttachCursor() in Bootstrapper before using cursor features.");
+                    "[INPUT] CursorManager is not attached. Call AttachCursor() before using cursor features.");
 
             return cursorManager.CurrentMode;
         }

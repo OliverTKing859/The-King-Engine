@@ -5,7 +5,6 @@ using TKingEngine.Abstractions.Input.Enums.ActionType;
 
 using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Bindings;
-using TKingEngine.Modules.Input.Registry;
 
 namespace TKingEngine.Modules.Input.Actions
 {
@@ -16,10 +15,10 @@ namespace TKingEngine.Modules.Input.Actions
     /// <remarks>
     /// This class belongs to the input abstraction layer and is evaluated by
     /// <see cref="InputRegistry"/>.
-    /// 
+    ///
     /// It converts raw device input (keyboard, mouse, gamepad) into engine-level
     /// actions that can be consumed by gameplay systems.
-    /// 
+    ///
     /// Supports multiple input types:
     /// <list type="bullet">
     /// <item>Keyboard input</item>
@@ -40,12 +39,10 @@ namespace TKingEngine.Modules.Input.Actions
         // ═══ Stores all analog (axis-based) input bindings
         private readonly List<GamepadAxisBinding> axisBindings = new(2);
 
-        // ══════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════
         // STATE CACHE (FRAME DATA)
-        // ══════════════════════════════════════════════════════════
-        /// <summary>
-        /// Previous frame state used for edge detection (pressed/released).
-        /// </summary>
+        // ════════════════════════════════════════════════════════════
+        // ═══ Previous frame state used for edge detection (pressed/released)
         internal bool wasActive;
 
         /// <summary>
@@ -59,9 +56,9 @@ namespace TKingEngine.Modules.Input.Actions
         internal float lastAxisValue;
 
 
-        // ══════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════
         // CORE PROPERTIES
-        // ══════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Unique identifier of this input action.
         /// </summary>
@@ -121,8 +118,8 @@ namespace TKingEngine.Modules.Input.Actions
         /// </summary>
         public bool JustReleased => !IsActive && wasActive;
 
-        public bool IsDoublePressed { get; internal set; }
-        public bool IsLongPressed { get; internal set; }
+        public bool IsDoublePressed { get; private set; }
+        public bool IsLongPressed { get; private set; }
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -130,17 +127,17 @@ namespace TKingEngine.Modules.Input.Actions
         /// <summary>
         /// Creates a new input action instance.
         /// </summary>
-        /// <param name="name">Unique action name.</param>
-        /// <param name="type">Defines input behavior model.</param>
-        public InputAction(string name, InputActionType type = InputActionType.Held)
+        /// <param name="actionName">Unique action name.</param>
+        /// <param name="actionType">Defines input behavior model.</param>
+        public InputAction(string actionName, InputActionType actionType)
         {
-            Name = name;
-            Type = type;
+            Name = actionName;
+            Type = actionType;
         }
 
-        // ══════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════
         // PUBLIC BINDING API
-        // ══════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Adds a generic input binding.
         /// </summary>
@@ -197,7 +194,7 @@ namespace TKingEngine.Modules.Input.Actions
         }
 
         // ════════════════════════════════════════════════════════════
-        // CONSUMED
+        // CONSUMPTION
         // ════════════════════════════════════════════════════════════
         public void Consume()
             => Consumed = true;
@@ -219,15 +216,17 @@ namespace TKingEngine.Modules.Input.Actions
             AxisStopped = null;
         }
 
-        // ══════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════
         // INTERNAL EVALUATION
-        // ══════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Evaluates the action using the current input state.
         /// Called by <see cref="InputRegistry"/>.
         /// </summary>
         internal void Evaluate(InputAnalyzer analyzer)
         {
+            Consumed = false;
+
             switch (Type)
             {
                 case InputActionType.Axis:
@@ -240,23 +239,32 @@ namespace TKingEngine.Modules.Input.Actions
             }
         }
 
-        // ══════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════
         // PRIVATE: BUTTON LOGIC
-        // ══════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════
         private void EvaluateButton(InputAnalyzer analyzer)
         {
             bool isActive = false;
 
+            // ═══ Reset per-frame timing flags before evaluation
+            IsDoublePressed = false;
+            IsLongPressed   = false;
+
+            var bindings = buttonBindings;
+
             switch (Type)
             {
+                // ════════════════════════════════════════════════════════════
                 case InputActionType.Pressed:
                 {
-                    foreach (var binding in Bindings)
+                    for (int i = 0, count = bindings.Count; i < count; i++)
                     {
-                        if (binding.IsPressed(analyzer))
+                        if (bindings[i].IsPressed(analyzer))
                         {
                             isActive = true;
+
                             Triggered?.Invoke(this);
+
                             break;
                         }
                     }
@@ -267,9 +275,9 @@ namespace TKingEngine.Modules.Input.Actions
                 // ════════════════════════════════════════════════════════════
                 case InputActionType.Held:
                 {
-                    foreach (var binding in Bindings)
+                    for (int i = 0, count = bindings.Count; i < count; i++)
                     {
-                        if (binding.IsHeld(analyzer))
+                        if (bindings[i].IsHeld(analyzer))
                         {
                             isActive = true;
                             break;
@@ -282,12 +290,14 @@ namespace TKingEngine.Modules.Input.Actions
                 // ════════════════════════════════════════════════════════════
                 case InputActionType.Released:
                 {
-                    foreach (var binding in Bindings)
+                    for (int i = 0, count = bindings.Count; i < count; i++)
                     {
-                        if (binding.IsReleased(analyzer))
+                        if (bindings[i].IsReleased(analyzer))
                         {
                             isActive = true;
+
                             Triggered?.Invoke(this);
+
                             break;
                         }
                     }
@@ -299,9 +309,10 @@ namespace TKingEngine.Modules.Input.Actions
                 case InputActionType.DoublePress:
                 {
                     IsDoublePressed = false;
-                    foreach (var binding in Bindings)
+
+                    for (int i = 0, count = bindings.Count; i < count; i++)
                     {
-                        if (binding.IsDoublePressed(analyzer))
+                        if (bindings[i].IsDoublePressed(analyzer))
                         {
                             isActive = true;
                             IsDoublePressed = true;
@@ -316,9 +327,10 @@ namespace TKingEngine.Modules.Input.Actions
                 case InputActionType.LongPress:
                 {
                     IsLongPressed = false;
-                    foreach (var binding in Bindings)
+
+                    for (int i = 0, count = bindings.Count; i < count; i++)
                     {
-                        if (binding.IsLongPressed(analyzer))
+                        if (bindings[i].IsLongPressed(analyzer))
                         {
                             isActive = true;
                             IsLongPressed = true;
@@ -339,15 +351,17 @@ namespace TKingEngine.Modules.Input.Actions
             IsActive = isActive;
         }
 
-        // ══════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════
         // PRIVATE: AXIS LOGIC
-        // ══════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════
         private void EvaluateAxis(InputAnalyzer analyzer)
         {
             float value = 0f;
 
-            for (int i = 0; i < axisBindings.Count; i++)
-                value += axisBindings[i].GetAxis(analyzer);
+            var axes = axisBindings;
+
+            for (int i = 0, count = axes.Count; i < count; i++)
+                value += axes[i].GetAxis(analyzer);
 
             value = Math.Clamp(value, -1f, 1f);
 

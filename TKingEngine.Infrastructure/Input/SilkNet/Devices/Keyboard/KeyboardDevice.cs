@@ -65,7 +65,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard
                 return;
             }
 
-            logger.Info($"[INPUT] Keyboard initialized: {Name}");
+            logger.Info($"[INPUT] Keyboard initialized: (backend attached)");
         }
 
         // ════════════════════════════════════════════════════════════

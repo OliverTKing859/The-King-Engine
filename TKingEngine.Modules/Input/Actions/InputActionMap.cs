@@ -62,12 +62,12 @@ namespace TKingEngine.Modules.Input.Actions
         /// <summary>
         /// Creates a new instance of <see cref="InputActionMap"/>.
         /// </summary>
-        /// <param name="name">Unique map identifier.</param>
+        /// <param name="mapName">Unique map identifier.</param>
         /// <param name="logger">Engine logger instance for diagnostics.</param>
         /// <param name="priority">Evaluation priority (lower = earlier execution).</param>
-        public InputActionMap(string name, ILogger logger, int priority, ulong creationIndex)
+        public InputActionMap(string mapName, ILogger logger, int priority, ulong creationIndex)
         {
-            Name = name;
+            Name = mapName;
             Priority = priority;
             CreationIndex = creationIndex;
 
@@ -119,34 +119,34 @@ namespace TKingEngine.Modules.Input.Actions
         /// <summary>
         /// Retrieves an action by its unique name.
         /// </summary>
-        /// <param name="name">Action identifier.</param>
+        /// <param name="mapName">Action identifier.</param>
         /// <returns>The found <see cref="InputAction"/> or null if not found.</returns>
-        public InputAction? GetAction(string name)
-            => actionLookup.TryGetValue(name, out var action)
+        public InputAction? GetAction(string mapName)
+            => actionLookup.TryGetValue(mapName, out var action)
                 ? action
                 : null;
 
         /// <summary>
         /// Registers a new action or returns an existing one if already present.
         /// </summary>
-        /// <param name="name">Unique action name.</param>
-        /// <param name="type">Behavior type of the action.</param>
+        /// <param name="mapName">Unique action name.</param>
+        /// <param name="actionType">Behavior type of the action.</param>
         /// <returns>The existing or newly created <see cref="InputAction"/>.</returns>
         /// <remarks>
         /// This method guarantees uniqueness per map.
         /// </remarks>
-        public InputAction Register(string name, InputActionType type = InputActionType.Held)
+        public InputAction Register(string mapName, InputActionType actionType)
         {
-            if (actionLookup.TryGetValue(name, out var existing))
+            if (actionLookup.TryGetValue(mapName, out var existing))
             {
-                logger.Warn($"[INPUT] Action '{name}' already exists in map '{Name}'");
+                logger.Warn($"[INPUT] Action '{mapName}' already exists in map '{Name}'");
                 return existing;
             }
 
-            var action = new InputAction(name, type);
+            var action = new InputAction(mapName, actionType);
 
             actions.Add(action);
-            actionLookup[name] = action;
+            actionLookup[mapName] = action;
 
             return action;
         }
@@ -235,14 +235,13 @@ namespace TKingEngine.Modules.Input.Actions
             if (IsDestroyed)
                 return false;
 
-            if (!Enabled)
-                return false;
-
-            for (int i = 0; i < actions.Count; i++)
+            for (int i = 0, count = actions.Count; i < count; i++)
             {
-                actions[i].Evaluate(analyzer);
+                var action = actions[i];
 
-                if (actions[i].Consumed)
+                action.Evaluate(analyzer);
+
+                if (action.Consumed)
                     return true;
             }
 
