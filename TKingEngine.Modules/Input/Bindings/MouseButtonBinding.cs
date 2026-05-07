@@ -1,0 +1,168 @@
+﻿using TKingEngine.Modules.Input.Analyzer;
+using TKingEngine.Abstractions.Input.Enums.Binding;
+using TKingEngine.Abstractions.Input.Enums.Control.Mouse;
+using TKingEngine.Abstractions.Input.Enums.Devices;
+using TKingEngine.Abstractions.Input.Composition;
+
+namespace TKingEngine.Modules.Input.Bindings
+{
+    /// <summary>
+    /// Represents a mouse-button-based input binding consisting of
+    /// a primary mouse button and optional modifier buttons.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This binding is evaluated through <see cref="InputAnalyzer"/>
+    /// and acts as a high-level abstraction for gameplay actions.
+    /// </para>
+    ///
+    /// <para>
+    /// Example bindings:
+    /// </para>
+    ///
+    /// <list type="bullet">
+    /// <item>
+    /// <description><c>Left Mouse Button</c></description>
+    /// </item>
+    /// <item>
+    /// <description><c>Right Mouse Button + Middle Mouse Button</c></description>
+    /// </item>
+    /// </list>
+    ///
+    /// <para>
+    /// This class is part of the high-level input binding layer
+    /// inside <see cref="TKingEngine.Modules.Input"/>.
+    /// </para>
+    /// </remarks>
+    public sealed class MouseButtonBinding : InputBinding
+    {
+        // ════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Gets the primary mouse button of this binding.
+        /// </summary>
+        public MouseButton Button { get; }
+
+        /// <summary>
+        /// Gets the modifier mouse buttons required for activation.
+        /// </summary>
+        public MouseButton[] Modifiers { get; }
+
+        // ═══ Cached main token for allocation-free evaluation
+        private readonly InputToken mainToken;
+
+        // ════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Creates a new mouse button binding.
+        /// </summary>
+        /// <param name="button">
+        /// Primary mouse button.
+        /// </param>
+        /// <param name="modifiers">
+        /// Optional modifier mouse buttons.
+        /// </param>
+        public MouseButtonBinding(MouseButton button, params MouseButton[] modifiers)
+        {
+            Button = button;
+            Modifiers = modifiers ?? Array.Empty<MouseButton>();
+
+            mainToken = new InputToken(
+                InputDeviceType.Mouse,
+                (int)button
+            );
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // KIND
+        // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public override BindingKind Kind => BindingKind.Button;
+
+        // ════════════════════════════════════════════════════════════
+        // DIGITAL INPUT
+        // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public override bool IsHeld(InputAnalyzer analyzer)
+            => analyzer.IsDown(mainToken) && ModifiersDown(analyzer);
+
+        /// <inheritdoc />
+        public override bool IsPressed(InputAnalyzer analyzer)
+            => analyzer.IsPressed(mainToken) && ModifiersDown(analyzer);
+
+        /// <inheritdoc />
+        public override bool IsReleased(InputAnalyzer analyzer)
+            => analyzer.IsReleased(mainToken) && ModifiersDown(analyzer);
+
+        // ════════════════════════════════════════════════════════════
+        // TIMING
+        // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public override float GetHoldTime(InputAnalyzer analyzer)
+            => analyzer.GetHoldTime(mainToken);
+
+        /// <inheritdoc />
+        public override bool IsLongPressed(InputAnalyzer analyzer)
+            => analyzer.IsLongPressed(mainToken);
+
+        /// <inheritdoc />
+        public override bool IsDoublePressed(InputAnalyzer analyzer)
+            => analyzer.IsDoublePressed(mainToken);
+
+        // ════════════════════════════════════════════════════════════
+        // SERIALIZATION
+        // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public override string Serialize()
+        {
+            if (Modifiers.Length == 0)
+                return $"Mouse:{(int)Button}";
+
+            var sb = new System.Text.StringBuilder();
+
+            sb.Append("Mouse:");
+            sb.Append((int)Button);
+            sb.Append("|Mods:");
+
+            for (int i = 0; i < Modifiers.Length; i++)
+            {
+                sb.Append((int)Modifiers[i]);
+
+                if (i < Modifiers.Length - 1)
+                    sb.Append(',');
+            }
+
+            return sb.ToString();
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // INTERNAL HELPERS
+        // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Checks whether all modifier buttons are currently held down.
+        /// </summary>
+        /// <param name="analyzer">
+        /// Active input analyzer used for evaluation.
+        /// </param>
+        /// <returns>
+        /// <c>true</c> if all modifier buttons are active.
+        /// </returns>
+        private bool ModifiersDown(InputAnalyzer analyzer)
+        {
+            for (int i = 0; i < Modifiers.Length; i++)
+            {
+                var m = Modifiers[i];
+
+                if (!analyzer.IsDown(
+                    new InputToken(InputDeviceType.Mouse, (int)m)))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+    }
+}

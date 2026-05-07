@@ -1,0 +1,21 @@
+(Commit Pattern)
+
+"Titel" --- DD - MM - YYYY
+
+Added:
+
++ [text]
+
+Changes:
+
+~ [text]
+
+Fixed:
+
+* [text]
+
+Removed:
+
+- [text]
+
+(All please write Commits on English)
