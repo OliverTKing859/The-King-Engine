@@ -9,6 +9,7 @@ using TKingEngine.Modules.Input.Cursor;
 using TKingEngine.Modules.Input.Registry;
 using TKingEngine.Modules.Input.State;
 using TKingEngine.Modules.Input.Actions;
+using TKingEngine.Abstractions.Input.Handle;
 
 namespace TKingEngine.Modules.Input
 {
@@ -36,23 +37,25 @@ namespace TKingEngine.Modules.Input
     ///
     /// This system must be initialized after devices are attached and is updated once per frame.
     /// </remarks>
-    public sealed class InputManager : IInput, IInitializable, IPreTickable, IPostTickable, IDisposable
+    public sealed class InputManager : IInput, IInputRegistry, IInitializable, IPreTickable, IPostTickable, IDisposable
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
         // ═══ Engine Logger
-        private readonly ILogger logger;
-
+        private readonly ILogger       logger;
         // ═══ Engine Input State
-        private readonly InputState state;
+        private readonly InputState    state;
         // ═══ Engine Input Analyzer
         private readonly InputAnalyzer analyzer;
         // ═══ Engine Input Registry
         private readonly InputRegistry registry;
 
-        // ═══ Persistent action lookup cache – filled lazily, never cleared during gameplay.
-        private readonly Dictionary<(string map, string action), InputAction> actionCache = new();
+        // ═══ Handle-based cache – keyed by InputActionHandle (struct, no string alloc per lookup)
+        private readonly Dictionary<InputActionHandle, InputAction> handleCache = new();
+
+        // ═══ String-based cache – fallback for tooling / dynamic bindings
+        private readonly Dictionary<(string map, string action), InputAction> stringCache = new();
 
         // ════════════════════════════════════════════════════════════
         // ═══ Collection of all active input devices registered with the engine.
@@ -67,6 +70,8 @@ namespace TKingEngine.Modules.Input
         private bool warnedNoDevices;
 
         // ════════════════════════════════════════════════════════════
+        // PUBLIC
+        // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Provides access to the current <see cref="InputAnalyzer"/>.
         /// </summary>
@@ -76,6 +81,11 @@ namespace TKingEngine.Modules.Input
         /// Provides access to the active cursor subsystem if available.
         /// </summary>
         public CursorManager? Cursor => cursorManager;
+
+        /// <summary>
+        /// Provides direct access to the input registry for map creation.
+        /// </summary>
+        public InputRegistry Registry => registry;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -87,11 +97,11 @@ namespace TKingEngine.Modules.Input
         /// <param name="logger">Engine logger instance.</param>
         public InputManager(ILogger logger)
         {
+            this.logger = logger;
+
             state    = new InputState(logger);
             analyzer = new InputAnalyzer(state, logger);
             registry = new InputRegistry(logger);
-
-            this.logger = logger;
 
             logger.Info("[INPUT] InputManager created");
         }
@@ -220,7 +230,8 @@ namespace TKingEngine.Modules.Input
         public void Dispose()
         {
             registry.Clear();
-            actionCache.Clear();
+            handleCache.Clear();
+            stringCache.Clear();
 
             for (int i = 0; i < devices.Count; i++)
             {
@@ -234,23 +245,76 @@ namespace TKingEngine.Modules.Input
         // ════════════════════════════════════════════════════════════
         // CACHE RESOLVER
         // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Resolves an action by handle.
+        /// Results are cached permanently – InputAction instances are stable.
+        /// </summary>
+        private InputAction? ResolveAction(InputActionHandle handle)
+        {
+            if (handleCache.TryGetValue(handle, out var cached))
+                return cached;
+
+            var action = registry.GetAction(handle.Map, handle.Action);
+
+            if (action != null)
+                handleCache[handle] = action;
+
+            return action;
+        }
+
+        /// <summary>
+        /// Resolves an action by string map and action name.
+        /// Prefer handle-based overload in gameplay code.
+        /// </summary>
         private InputAction? ResolveAction(string mapName, string actionName)
         {
             var key = (mapName, actionName);
 
-            if (actionCache.TryGetValue(key, out var cached))
+            if (stringCache.TryGetValue(key, out var cached))
                 return cached;
 
             var action = registry.GetAction(mapName, actionName);
 
             if (action != null)
-                actionCache[key] = action;
+                stringCache[key] = action;
 
             return action;
         }
 
         // ════════════════════════════════════════════════════════════
-        // FACADE
+        // FACADE - INPUT MAPS
+        // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public IInputActionMap CreateMap(string name, int priority = 0)
+            => registry.CreateMap(name, priority);
+
+        /// <inheritdoc />
+        public IInputActionMap? GetMap(string name)
+            => registry.GetMap(name);
+
+        // ════════════════════════════════════════════════════════════
+        // FACADE – HANDLE BASED (preferred)
+        // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public bool IsActionPressed(InputActionHandle handle)
+            => ResolveAction(handle)?.JustPressed == true;
+
+        /// <inheritdoc />
+        public bool IsActionHeld(InputActionHandle handle)
+            => ResolveAction(handle)?.IsHeld == true;
+
+        /// <inheritdoc />
+        public bool IsActionReleased(InputActionHandle handle)
+            => ResolveAction(handle)?.JustReleased == true;
+
+        public bool IsActionDoublePressed(InputActionHandle handle)
+            => ResolveAction(handle)?.IsDoublePressed == true;
+
+        public bool IsActionLongPressed(InputActionHandle handle)
+            => ResolveAction(handle)?.IsLongPressed == true;
+
+        // ════════════════════════════════════════════════════════════
+        // FACADE – STRING BASED (fallback / tooling)
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public bool IsActionPressed(string mapName, string actionName)

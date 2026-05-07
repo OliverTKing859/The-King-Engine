@@ -3,6 +3,7 @@ using TKingEngine.Modules.Input.Registry;
 
 using TKingEngine.Abstractions.Core.Engine.Logger;
 using TKingEngine.Abstractions.Input.Enums.ActionType;
+using TKingEngine.Abstractions.Input;
 
 namespace TKingEngine.Modules.Input.Actions
 {
@@ -17,7 +18,7 @@ namespace TKingEngine.Modules.Input.Actions
     /// This class is evaluated by <see cref="InputRegistry"/> and does not contain any raw input logic itself.
     /// It is purely responsible for organization, lookup and lifecycle control.
     /// </remarks>
-    public sealed class InputActionMap
+    public sealed class InputActionMap : IInputActionMap
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
@@ -135,7 +136,7 @@ namespace TKingEngine.Modules.Input.Actions
         /// <remarks>
         /// This method guarantees uniqueness per map.
         /// </remarks>
-        public InputAction Register(string mapName, InputActionType actionType)
+        public IInputAction Register(string mapName, InputActionType actionType)
         {
             if (actionLookup.TryGetValue(mapName, out var existing))
             {

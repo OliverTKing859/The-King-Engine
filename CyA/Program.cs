@@ -1,4 +1,6 @@
-﻿namespace CyA
+﻿using CyA.Source;
+
+namespace CyA
 {
     /// <summary>
     /// Application entry point responsible for bootstrapping the TKingEngine runtime.

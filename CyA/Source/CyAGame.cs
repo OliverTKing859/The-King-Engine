@@ -1,8 +1,12 @@
-﻿using TKingEngine.Abstractions.Core.Engine.Game;
+﻿using CyA.Source.Module.Input.Handle;
+using TKingEngine.Abstractions.Core.Engine.Game;
 using TKingEngine.Abstractions.Core.Engine.Logger;
 using TKingEngine.Abstractions.Input;
+using TKingEngine.Abstractions.Input.Enums.ActionType;
+using TKingEngine.Abstractions.Input.Enums.Control.Keyboard;
+using TKingEngine.Abstractions.Input.Enums.Control.Mouse;
 
-namespace CyA
+namespace CyA.Source
 {
     /// <summary>
     /// Main game implementation for "Create your Adventure".
@@ -60,6 +64,14 @@ namespace CyA
             logger = context.Logger;
             input = context.Input;
 
+            var map = context.InputRegistry.CreateMap("Gameplay", priority: 50);
+
+            map.Register("Jump", InputActionType.Pressed)
+                .AddKey(KeyCode.Space);
+
+            map.Register("Attack", InputActionType.Pressed)
+                .AddMouse(MouseButton.Left);
+
             logger.Info("[GAME] Initialized successfully");
         }
 
@@ -69,30 +81,32 @@ namespace CyA
         /// <inheritdoc />
         public void Update(float deltaTime)
         {
-            if (input.IsActionDoublePressed("Engine", "MoveUpDouble"))
-            {
-                logger.Info("Jump DOUBLE");
-            }
+            if (input.IsActionHeld(EngineHandles.MoveForward))
+                logger.Info("GO");
 
-            if (input.IsActionLongPressed("Engine", "MoveUpLong"))
-            {
-                logger.Info("Jump LONG");
-            }
+            if (input.IsActionHeld(EngineHandles.MoveBackward))
+                logger.Info("Back");
 
-            if (input.IsActionPressed("Engine", "MoveForward"))
-            {
-                logger.Info("Go Go GO");
-            }
+            if (input.IsActionHeld(EngineHandles.MoveLeft))
+                logger.Info("Left");
 
-            if (input.IsActionHeld("Engine", "MoveBackward"))
-            {
-                logger.Info("BACK");
-            }
+            if (input.IsActionHeld(EngineHandles.MoveRight))
+                logger.Info("Right");
 
-            if (input.IsActionHeld("Engine", "Debug"))
-            {
+            if (input.IsActionPressed(GameplayHandles.Jump))
+                logger.Info("Jump");
+
+            if (input.IsActionPressed(GameplayHandles.Attack))
+                logger.Info("Attack");
+
+            if (input.IsActionDoublePressed(EngineHandles.MoveUpDouble))
+                logger.Info("DOUBLE JUMP");
+
+            if (input.IsActionLongPressed(EngineHandles.MoveUpLong))
+                logger.Info("LONG JUMP");
+
+            if (input.IsActionHeld(EngineHandles.Debug))
                 logger.Info("F3");
-            }
         }
     }
 }

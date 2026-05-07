@@ -8,7 +8,6 @@
 
   <ItemGroup>
     <Folder Include="Input\Facade\" />
-    <Folder Include="Input\Handle\" />
   </ItemGroup>
 
 </Project>

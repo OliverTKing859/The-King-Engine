@@ -5,6 +5,7 @@ using TKingEngine.Abstractions.Input.Enums.ActionType;
 
 using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Bindings;
+using TKingEngine.Abstractions.Input;
 
 namespace TKingEngine.Modules.Input.Actions
 {
@@ -27,7 +28,7 @@ namespace TKingEngine.Modules.Input.Actions
     /// <item>Gamepad axes</item>
     /// </list>
     /// </remarks>
-    public class InputAction
+    public class InputAction : IInputAction
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
@@ -156,7 +157,7 @@ namespace TKingEngine.Modules.Input.Actions
         /// <summary>
         /// Adds a keyboard binding.
         /// </summary>
-        public InputAction AddKey(KeyCode key, params KeyCode[] modifiers)
+        public IInputAction AddKey(KeyCode key, params KeyCode[] modifiers)
         {
             buttonBindings.Add(new KeyCodeBinding(key, modifiers));
             return this;
@@ -165,7 +166,7 @@ namespace TKingEngine.Modules.Input.Actions
         /// <summary>
         /// Adds a mouse binding.
         /// </summary>
-        public InputAction AddMouse(MouseButton button, params MouseButton[] modifiers)
+        public IInputAction AddMouse(MouseButton button, params MouseButton[] modifiers)
         {
             buttonBindings.Add(new MouseButtonBinding(button, modifiers));
             return this;
@@ -174,7 +175,7 @@ namespace TKingEngine.Modules.Input.Actions
         /// <summary>
         /// Adds a gamepad button binding.
         /// </summary>
-        public InputAction AddGamepad(GamepadButton button, params GamepadButton[] modifiers)
+        public IInputAction AddGamepad(GamepadButton button, params GamepadButton[] modifiers)
         {
             buttonBindings.Add(new GamepadButtonBinding(button, modifiers));
             return this;
@@ -183,7 +184,7 @@ namespace TKingEngine.Modules.Input.Actions
         /// <summary>
         /// Adds a gamepad axis binding.
         /// </summary>
-        public InputAction AddAxis(GamepadAxis axis)
+        public IInputAction AddAxis(GamepadAxis axis)
         {
             var binding = new GamepadAxisBinding(axis);
 

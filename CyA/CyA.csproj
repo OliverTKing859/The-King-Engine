@@ -13,6 +13,7 @@
     <Folder Include="assets\base\models\" />
     <Folder Include="assets\base\shaders\vulkan\" />
     <Folder Include="assets\modded\" />
+    <Folder Include="Source\Core\" />
   </ItemGroup>
 
   <ItemGroup>

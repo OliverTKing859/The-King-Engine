@@ -51,15 +51,12 @@
 
 ---
 
-
-`InputState` hat aktuell 64-Bit, könnte an hand der Inputanzahl kritisch werden.
-
 `InputAnalyzer` Advanced Combo system
 
 `InputBinding` `Serialize` Data-driven Input System (JSON / config / editor)
 
 `InputConstant` LongThreshold als Konfigurierbarkeit und nicht Global statisch
 
-`InputAction` - AxisStarted → Stick bewegt sich aus Deadzone raus
-              - AxisStopped → Stick zurück in Deadzone
-              - AxisChanged → laufende Bewegung
+`InputActionMap` - PushContext = „lege neuen Input-Layer oben drauf“
+                 - PopContext = „entferne obersten Layer“
+                 - Stack = automatisches State-Management

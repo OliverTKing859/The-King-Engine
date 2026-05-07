@@ -114,6 +114,7 @@ namespace TKingEngine.Root.Engine
             var gameContext = new GameContext(
                 logger,
                 inputManager,
+                inputManager,
                 time
             );
 

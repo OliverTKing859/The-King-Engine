@@ -38,6 +38,9 @@ namespace TKingEngine.Core.Game
         public IInput Input { get; }
 
         /// <inheritdoc />
+        public IInputRegistry InputRegistry { get; }
+
+        /// <inheritdoc />
         public ITime Time { get; }
 
         // ════════════════════════════════════════════════════════════
@@ -49,10 +52,11 @@ namespace TKingEngine.Core.Game
         /// <param name="logger">Engine logger forwarded to the game layer.</param>
         /// <param name="input">Input abstraction polled each pre-tick phase.</param>
         /// <param name="time">Variable-step frame timing for the current session.</param>
-        public GameContext(ILogger logger, IInput input, ITime time)
+        public GameContext(ILogger logger, IInput input, IInputRegistry inputRegistry, ITime time)
         {
             Logger = logger;
             Input = input;
+            InputRegistry = inputRegistry;
             Time = time;
         }
     }
