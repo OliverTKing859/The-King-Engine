@@ -1,4 +1,6 @@
-﻿namespace TKingEngine.Abstractions.Input
+﻿using TKingEngine.Abstractions.Input.Handle;
+
+namespace TKingEngine.Abstractions.Input
 {
     /// <summary>
     /// Provides the registration API for input action maps and actions.
@@ -70,5 +72,18 @@
         /// <param name="name">Map identifier.</param>
         /// <returns>The map or <c>null</c> if not found.</returns>
         IInputActionMap? GetMap(string name);
+
+        // ════════════════════════════════════════════════════════════
+        // CONTEXT REGISTRATION
+        // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Registers a context that controls a set of action maps.
+        /// All listed maps are activated/deactivated together when the context
+        /// is enabled or disabled via <see cref="IInput.EnableContext"/> /
+        /// <see cref="IInput.DisableContext"/>.
+        /// </summary>
+        /// <param name="handle">Handle identifying this context.</param>
+        /// <param name="mapNames">Map names this context controls.</param>
+        void RegisterContext(InputContextHandle handle, params string[] mapnames);
     }
 }

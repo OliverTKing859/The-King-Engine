@@ -49,5 +49,21 @@ namespace TKingEngine.Abstractions.Input
         /// A fluent <see cref="IInputAction"/> for chaining binding calls.
         /// </returns>
         IInputAction Register(string actionName, InputActionType actionType);
+
+        /// <summary>
+        /// Enables this action map for evaluation in the input pipeline.
+        /// </summary>
+        void Enable();
+
+        /// <summary>
+        /// Disables this action map, excluding it from evaluation.
+        /// </summary>
+        void Disable();
+
+        /// <summary>
+        /// Explicitly sets the enabled state of this map.
+        /// </summary>
+        /// <param name="value">New state value.</param>
+        void SetEnabled(bool value);
     }
 }

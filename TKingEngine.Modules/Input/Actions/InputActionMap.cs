@@ -155,9 +155,7 @@ namespace TKingEngine.Modules.Input.Actions
         // ════════════════════════════════════════════════════════════
         // STATE CONTROL
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Enables this action map for evaluation in the input pipeline.
-        /// </summary>
+        /// <inheritdoc />
         public void Enable()
         {
             if (Enabled)
@@ -167,9 +165,7 @@ namespace TKingEngine.Modules.Input.Actions
             logger.Info($"[INPUT] ActionMap '{Name}' enabled");
         }
 
-        /// <summary>
-        /// Disables this action map, excluding it from evaluation.
-        /// </summary>
+        /// <inheritdoc />
         public void Disable()
         {
             if (!Enabled)
@@ -179,10 +175,7 @@ namespace TKingEngine.Modules.Input.Actions
             logger.Info($"[INPUT] ActionMap '{Name}' disabled");
         }
 
-        /// <summary>
-        /// Explicitly sets the enabled state of this map.
-        /// </summary>
-        /// <param name="value">New state value.</param>
+        /// <inheritdoc />
         public void SetEnabled(bool value)
         {
             if (Enabled == value)

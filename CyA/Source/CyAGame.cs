@@ -1,4 +1,5 @@
-﻿using CyA.Source.Module.Input.Handle;
+﻿using CyA.Source.Module.Input.Context;
+using CyA.Source.Module.Input.Handle;
 using TKingEngine.Abstractions.Core.Engine.Game;
 using TKingEngine.Abstractions.Core.Engine.Logger;
 using TKingEngine.Abstractions.Input;
@@ -44,6 +45,8 @@ namespace CyA.Source
         /// </summary>
         private IInput input = null!;
 
+        private IInputRegistry registry = null!;
+
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
@@ -63,14 +66,25 @@ namespace CyA.Source
         {
             logger = context.Logger;
             input = context.Input;
+            registry = context.InputRegistry;
 
-            var map = context.InputRegistry.CreateMap("Gameplay", priority: 50);
+            var map = registry.CreateMap("Gameplay", priority: 50);
 
             map.Register("Jump", InputActionType.Pressed)
                 .AddKey(KeyCode.Space);
 
             map.Register("Attack", InputActionType.Pressed)
                 .AddMouse(MouseButton.Left);
+
+            registry.RegisterContext(InputContexts.Gameplay, "Gameplay", "Camera");
+            registry.RegisterContext(InputContexts.Inventory, "Gameplay", "Inventory");
+            registry.RegisterContext(InputContexts.Menu, "Menu");
+
+            input.EnableContext(InputContexts.Gameplay);
+
+            // Example for Future Context Input Layer
+            // input.DisableContext(InputContexts.Gameplay);
+            // input.EnableContext(InputContexts.Menu);
 
             logger.Info("[GAME] Initialized successfully");
         }
@@ -81,6 +95,7 @@ namespace CyA.Source
         /// <inheritdoc />
         public void Update(float deltaTime)
         {
+
             if (input.IsActionHeld(EngineHandles.MoveForward))
                 logger.Info("GO");
 
