@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Abstractions.Input.Enums.Control.Mouse
+﻿namespace TKingEngine.Abstractions.Input.Converter.Enum.Mouse
 {
     /// <summary>
     /// Represents mouse button identifiers.
@@ -7,7 +7,7 @@
     /// This enumeration defines standard mouse buttons supported by the engine.
     /// Additional buttons (e.g. Button4, Button5) typically correspond to side buttons.
     ///
-    /// Part of the Abstraction Layer (<see cref="TKingEngine.Abstractions"/>).
+    /// Part of the Abstraction Layer (<see cref="Abstractions"/>).
     /// </remarks>
     public enum MouseButton
     {

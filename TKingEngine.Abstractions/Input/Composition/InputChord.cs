@@ -8,7 +8,7 @@
     /// key combinations (e.g. CTRL + C) or multi-device interactions.
     ///
     /// This structure is immutable and optimized for value-type comparisons.
-    /// Part of the Abstraction Layer (<see cref="TKingEngine.Abstractions"/>).
+    /// Part of the Abstraction Layer (<see cref="Abstractions"/>).
     /// </remarks>
     public readonly record struct InputChord
     {

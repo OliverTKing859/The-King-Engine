@@ -1,10 +1,9 @@
 ﻿using TKingEngine.Abstractions.Core.Engine.Math;
+using TKingEngine.Abstractions.Input.Converter.Enum.Gamepad;
+using TKingEngine.Abstractions.Input.Converter.Enum.Keyboard;
+using TKingEngine.Abstractions.Input.Converter.Enum.Mouse;
 
-using TKingEngine.Abstractions.Input.Enums.Control.Gamepad;
-using TKingEngine.Abstractions.Input.Enums.Control.Mouse;
-using TKingEngine.Abstractions.Input.Enums.Control.Keyboard;
-
-namespace TKingEngine.Abstractions.Input.Sink
+namespace TKingEngine.Abstractions.Input.State
 {
     /// <summary>
     /// Defines a sink for receiving low-level input events from input devices.
@@ -13,7 +12,7 @@ namespace TKingEngine.Abstractions.Input.Sink
     /// Implementations of <see cref="IInputSink"/> act as receivers for raw input events
     /// emitted by <see cref="Devices.IInputDevice"/> implementations.
     ///
-    /// This interface is part of the Abstraction Layer (<see cref="TKingEngine.Abstractions"/>)
+    /// This interface is part of the Abstraction Layer (<see cref="Abstractions"/>)
     /// and is designed to decouple platform-specific input handling from engine logic.
     /// </remarks>
     public interface IInputSink

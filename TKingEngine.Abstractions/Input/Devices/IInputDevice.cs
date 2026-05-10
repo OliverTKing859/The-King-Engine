@@ -1,4 +1,4 @@
-﻿using TKingEngine.Abstractions.Input.Sink;
+﻿using TKingEngine.Abstractions.Input.State;
 
 namespace TKingEngine.Abstractions.Input.Devices
 {
@@ -15,7 +15,7 @@ namespace TKingEngine.Abstractions.Input.Devices
     /// - <see cref="Poll"/> is used for manual input updates (if required)
     /// - <see cref="Dispose"/> cleans up unmanaged resources
     ///
-    /// Part of the Abstraction Layer (<see cref="TKingEngine.Abstractions"/>).
+    /// Part of the Abstraction Layer (<see cref="Abstractions"/>).
     /// </remarks>
     public interface IInputDevice : IDisposable
     {

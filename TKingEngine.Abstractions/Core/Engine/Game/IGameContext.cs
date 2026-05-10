@@ -1,5 +1,6 @@
 ﻿using TKingEngine.Abstractions.Core.Engine.Logger;
 using TKingEngine.Abstractions.Core.Engine.Time;
+using TKingEngine.Abstractions.Cursor;
 using TKingEngine.Abstractions.Input;
 
 namespace TKingEngine.Abstractions.Core.Engine.Game
@@ -75,6 +76,8 @@ namespace TKingEngine.Abstractions.Core.Engine.Game
         /// </para>
         /// </summary>
         IInputRegistry InputRegistry { get; }
+
+        ICursor? Cursor { get; }
 
         /// <summary>
         /// Variable-step frame timing: <c>DeltaTime</c>, <c>UnscaledDeltaTime</c>,

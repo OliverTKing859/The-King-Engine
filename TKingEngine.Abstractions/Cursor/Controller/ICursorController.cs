@@ -1,6 +1,6 @@
-﻿using EngineCursorMode = TKingEngine.Abstractions.Input.Enums.Cursor.CursorMode;
+﻿using EngineCursorMode = TKingEngine.Abstractions.Cursor.Enum.CursorMode;
 
-namespace TKingEngine.Abstractions.Input.Cursor
+namespace TKingEngine.Abstractions.Cursor.Controller
 {
     /// <summary>
     /// Defines the low-level contract for controlling the platform-specific cursor.

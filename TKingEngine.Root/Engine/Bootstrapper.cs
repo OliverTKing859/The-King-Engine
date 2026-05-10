@@ -1,25 +1,23 @@
+using Silk.NET.GLFW;
 using TKingEngine.Abstractions.Core.Engine.Game;
 using TKingEngine.Abstractions.Core.Engine.Lifecycle;
 using TKingEngine.Abstractions.Core.Engine.Logger;
 using TKingEngine.Abstractions.Core.Engine.Window;
-
+using TKingEngine.Abstractions.Input;
 using TKingEngine.Core.Engine;
 using TKingEngine.Core.Events;
 using TKingEngine.Core.Game;
 using TKingEngine.Core.Loop;
 using TKingEngine.Core.Time;
 using TKingEngine.Core.Window;
-
+using TKingEngine.Infrastructure.Cursor;
 using TKingEngine.Infrastructure.Input.SilkNet;
-using TKingEngine.Infrastructure.Input.SilkNet.Cursor;
 using TKingEngine.Infrastructure.Input.SilkNet.Devices;
 using TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse;
 using TKingEngine.Infrastructure.Logger;
 using TKingEngine.Infrastructure.Windowing.SilkNet;
-
-using TKingEngine.Modules.Input.Cursor;
+using TKingEngine.Modules.Cursor;
 using TKingEngine.Modules.Input;
-using TKingEngine.Abstractions.Input;
 
 namespace TKingEngine.Root.Engine
 {
@@ -86,22 +84,49 @@ namespace TKingEngine.Root.Engine
             // ════════════════════════════════════════════════════════════
             var windowSettings = new WindowSettings();
             var glSettings = new OpenGLSettings();
-            var window = new SilkNetWindow(windowSettings, glSettings, logger);
+
+            var window = new SilkNetWindow(
+                windowSettings,
+                glSettings,
+                logger
+            );
+
             var windowManager = new WindowManager(window);
 
             // ════════════════════════════════════════════════════════════
             // CONTEXT + LOOP
             // ════════════════════════════════════════════════════════════
             // ═══ TimeManager implements both IClock and ITimeStep — passed once for both roles.
-            var context = new EngineContext(services, eventBus, time, time, windowManager);
-            var loop = new EngineLoop(context, game, logger);
+            var engineContext = new EngineContext(
+                services,
+                eventBus,
+                time,
+                time,
+                windowManager
+            );
 
+            var loop = new EngineLoop(
+                engineContext,
+                game,
+                logger
+            );
 
             // ════════════════════════════════════════════════════════════
             // INPUT
             // ════════════════════════════════════════════════════════════
             var inputManager = new InputManager(logger);
 
+            services.Add<IInput>(inputManager);
+            services.Add<IInputRegistry>(inputManager);
+
+            // ════════════════════════════════════════════════════════════
+            // CURSOR
+            // ════════════════════════════════════════════════════════════
+            CursorManager? cursorManager = null;
+
+            // ════════════════════════════════════════════════════════════
+            // INPUT CONFIG
+            // ════════════════════════════════════════════════════════════
             var config = new InputDeviceConfig
             {
                 EnableKeyboard = true,
@@ -109,26 +134,29 @@ namespace TKingEngine.Root.Engine
                 EnableGamepad = false
             };
 
-            services.Add<IInput>(inputManager);
 
-            var gameContext = new GameContext(
-                logger,
-                inputManager,
-                inputManager,
-                time
-            );
 
             // ════════════════════════════════════════════════════════════
-            // WINDOW
+            // WINDOW LOADED
             // ════════════════════════════════════════════════════════════
             // ═══ Deferred until the native window is ready — input context requires an active GL context.
             windowManager.Loaded += () =>
             {
                 logger.Info("[ENGINE] Window loaded — attaching input devices.");
+
                 var inputContext = window.CreateInput();
-                var devices = SilkNetInputFactory.Create(inputContext, logger, config);
+
+                var devices = SilkNetInputFactory.Create(
+                    inputContext,
+                    logger,
+                    config
+                );
+
                 inputManager.AttachDevices(devices);
 
+                // ════════════════════════════════════════════════════════════
+                // CURSOR CREATION
+                // ════════════════════════════════════════════════════════════
                 var mouseDevice = devices
                 .OfType<MouseDevice>()
                 .FirstOrDefault();
@@ -141,9 +169,25 @@ namespace TKingEngine.Root.Engine
                         mouseDevice
                     );
 
-                    var cursorManager = new CursorManager(cursorController, logger);
+                    cursorManager = new CursorManager(
+                        cursorController,
+                        logger
+                    );
 
-                    inputManager.AttachCursor(cursorManager);
+                    // ════════════════════════════════════════════════════════════
+                    // GAME CONTEXT
+                    // ════════════════════════════════════════════════════════════
+                    var gameContext = new GameContext(
+                        logger,
+                        inputManager,
+                        inputManager,
+                        cursorManager,
+                        time
+                    );
+
+                    logger.Info("[ENGINE] Initializing game.");
+
+                    game.Initialize(gameContext);
 
                     logger.Info("[INPUT] CursorManager initialized (attached to window)");
                 }
@@ -158,13 +202,17 @@ namespace TKingEngine.Root.Engine
             loop.Lifecycle.RegisterPostUpdate(inputManager);
             loop.Lifecycle.Register((IDisposable)inputManager);
 
+            if (cursorManager is not null)
+            {
+                loop.Lifecycle.RegisterPreUpdate(cursorManager);
+            }
+
             // ════════════════════════════════════════════════════════════
-            // GAME
+            // GAME INIT
             // ════════════════════════════════════════════════════════════
-            logger.Info("[ENGINE] Initializing game.");
-            game.Initialize(gameContext);
 
             logger.Info("[ENGINE] Bootstrap complete — engine ready.");
+
             return new TKingEngine(loop);
         }
     }

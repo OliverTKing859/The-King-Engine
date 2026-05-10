@@ -4,13 +4,13 @@ using System;
 using System.Numerics;
 
 using TKingEngine.Abstractions.Core.Engine.Window;
-using TKingEngine.Abstractions.Input.Cursor;
+using TKingEngine.Abstractions.Cursor.Controller;
 using TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse;
 
-using EngineCursorMode = TKingEngine.Abstractions.Input.Enums.Cursor.CursorMode;
+using EngineCursorMode = TKingEngine.Abstractions.Cursor.Enum.CursorMode;
 using SilkCursorMode = Silk.NET.Input.CursorMode;
 
-namespace TKingEngine.Infrastructure.Input.SilkNet.Cursor
+namespace TKingEngine.Infrastructure.Cursor
 {
     /// <summary>
     /// Silk.NET based implementation of <see cref="ICursorController"/>.

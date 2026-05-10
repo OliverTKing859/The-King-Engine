@@ -1,10 +1,9 @@
-﻿using TKingEngine.Abstractions.Input.Enums.Control.Gamepad;
-using TKingEngine.Abstractions.Input.Enums.Control.Keyboard;
-using TKingEngine.Abstractions.Input.Enums.Control.Mouse;
-using TKingEngine.Abstractions.Input.Enums.ActionType;
-
-using TKingEngine.Modules.Input.Analyzer;
+﻿using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Bindings;
+using TKingEngine.Abstractions.Input.Converter.Enum.Gamepad;
+using TKingEngine.Abstractions.Input.Converter.Enum.Keyboard;
+using TKingEngine.Abstractions.Input.Converter.Enum.Mouse;
+using TKingEngine.Abstractions.Input.Action.Type;
 using TKingEngine.Abstractions.Input;
 
 namespace TKingEngine.Modules.Input.Actions

@@ -1,16 +1,16 @@
-﻿using TKingEngine.Abstractions.Input.Enums.Cursor;
-using TKingEngine.Abstractions.Core.Engine.Lifecycle;
+﻿using TKingEngine.Abstractions.Core.Engine.Lifecycle;
 using TKingEngine.Abstractions.Core.Engine.Logger;
-using TKingEngine.Abstractions.Input.Devices;
-using TKingEngine.Abstractions.Input;
 
 using TKingEngine.Modules.Input.Analyzer;
-using TKingEngine.Modules.Input.Cursor;
 using TKingEngine.Modules.Input.Registry;
 using TKingEngine.Modules.Input.State;
 using TKingEngine.Modules.Input.Actions;
-using TKingEngine.Abstractions.Input.Handle;
 using TKingEngine.Modules.Input.Context;
+using TKingEngine.Modules.Cursor;
+using TKingEngine.Abstractions.Input.Devices;
+using TKingEngine.Abstractions.Input.Action.Handle;
+using TKingEngine.Abstractions.Input.Context.Handle;
+using TKingEngine.Abstractions.Input;
 
 namespace TKingEngine.Modules.Input
 {
@@ -64,8 +64,6 @@ namespace TKingEngine.Modules.Input
         // ════════════════════════════════════════════════════════════
         // ═══ Collection of all active input devices registered with the engine.
         private IReadOnlyList<IInputDevice> devices = [];
-        // ═══ Optional cursor subsystem for handling cursor locking, visibility and mode switching.
-        private CursorManager? cursorManager;
 
         // ════════════════════════════════════════════════════════════
         // ═══ Accumulated engine time in seconds – passed to analyzer for time-based detection
@@ -80,11 +78,6 @@ namespace TKingEngine.Modules.Input
         /// Provides access to the current <see cref="InputAnalyzer"/>.
         /// </summary>
         public InputAnalyzer Analyzer => analyzer;
-
-        /// <summary>
-        /// Provides access to the active cursor subsystem if available.
-        /// </summary>
-        public CursorManager? Cursor => cursorManager;
 
         /// <summary>
         /// Provides direct access to the input registry for map creation.
@@ -123,15 +116,6 @@ namespace TKingEngine.Modules.Input
             warnedNoDevices = false;
 
             logger.Info($"[INPUT] {devices.Count} input device(s) attached");
-        }
-
-        /// <summary>
-        /// Attaches the cursor subsystem to the input pipeline.
-        /// Must be called during engine bootstrap after window and input context creation.
-        /// </summary>
-        public void AttachCursor(CursorManager manager)
-        {
-            cursorManager = manager;
         }
 
         // ════════════════════════════════════════════════════════════
@@ -196,9 +180,6 @@ namespace TKingEngine.Modules.Input
 
             // ═══ Accumulate engine time – required for time-based input detection
             elapsedTime += (float)delta;
-
-            // ═══ Cursor Manager
-            cursorManager?.TickPre(delta);
 
             // ═══ Poll all devices – index loop avoids IReadOnlyList enumerator allocation
             for (int i = 0; i < devices.Count; i++)
@@ -412,33 +393,5 @@ namespace TKingEngine.Modules.Input
 
         public bool IsActionLongPressed(string mapName, string actionName)
             => ResolveAction(mapName, actionName)?.IsLongPressed == true;
-
-        // ════════════════════════════════════════════════════════════
-        // CURSOR API
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Sets the global engine cursor mode.
-        /// </summary>
-        /// <exception cref="InvalidOperationException">Thrown if no CursorManager is attached.</exception>
-        public void SetCursorMode(CursorMode mode)
-        {
-            if (cursorManager == null)
-                throw new InvalidOperationException("[INPUT] CursorManager is not attached. Call AttachCursor() before using cursor features.");
-
-            cursorManager.SetCursorMode(mode);
-        }
-
-        /// <summary>
-        /// Gets the current cursor mode.
-        /// </summary>
-        /// <returns>Active engine cursor mode.</returns>
-        public CursorMode GetCursorMode()
-        {
-            if (cursorManager is null)
-                throw new InvalidOperationException(
-                    "[INPUT] CursorManager is not attached. Call AttachCursor() before using cursor features.");
-
-            return cursorManager.CurrentMode;
-        }
     }
 }

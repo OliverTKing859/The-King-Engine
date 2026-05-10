@@ -1,11 +1,11 @@
 ﻿using TKingEngine.Abstractions.Core.Engine.Math;
 using TKingEngine.Abstractions.Core.Engine.Logger;
-using TKingEngine.Abstractions.Input.Sink;
-using TKingEngine.Abstractions.Input.Enums.Control.Gamepad;
-using TKingEngine.Abstractions.Input.Enums.Control.Mouse;
-using TKingEngine.Abstractions.Input.Enums.Control.Keyboard;
 
 using System.Runtime.CompilerServices;
+using TKingEngine.Abstractions.Input.Converter.Enum.Gamepad;
+using TKingEngine.Abstractions.Input.Converter.Enum.Keyboard;
+using TKingEngine.Abstractions.Input.Converter.Enum.Mouse;
+using TKingEngine.Abstractions.Input.State;
 
 namespace TKingEngine.Modules.Input.State
 {

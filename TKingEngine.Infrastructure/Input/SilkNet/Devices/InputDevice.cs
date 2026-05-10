@@ -1,6 +1,6 @@
 ﻿using TKingEngine.Abstractions.Core.Engine.Logger;
-using TKingEngine.Abstractions.Input.Sink;
 using TKingEngine.Abstractions.Input.Devices;
+using TKingEngine.Abstractions.Input.State;
 
 namespace TKingEngine.Infrastructure.Input.SilkNet.Devices
 {

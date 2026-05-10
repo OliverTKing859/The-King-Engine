@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Abstractions.Input.Enums.ActionType
+﻿namespace TKingEngine.Abstractions.Input.Action.Type
 {
     /// <summary>
     /// Defines how an input action is interpreted.
@@ -12,7 +12,7 @@
     /// - <see cref="Held"/> → Continuous while active
     /// - <see cref="Axis"/> → Analog input (e.g. movement)
     ///
-    /// Part of the Abstraction Layer (<see cref="TKingEngine.Abstractions"/>).
+    /// Part of the Abstraction Layer (<see cref="Abstractions"/>).
     /// </remarks>
     public enum InputActionType
     {

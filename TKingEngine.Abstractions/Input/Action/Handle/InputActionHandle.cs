@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Abstractions.Input.Handle
+﻿namespace TKingEngine.Abstractions.Input.Action.Handle
 {
     /// <summary>
     /// Represents a compile-time-safe, allocation-free reference to a registered input action.

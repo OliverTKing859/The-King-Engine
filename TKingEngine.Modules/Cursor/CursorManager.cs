@@ -1,10 +1,11 @@
 ﻿using TKingEngine.Abstractions.Core.Engine.Lifecycle;
 using TKingEngine.Abstractions.Core.Engine.Logger;
-using TKingEngine.Abstractions.Input.Cursor;
+using TKingEngine.Abstractions.Cursor;
+using TKingEngine.Abstractions.Cursor.Controller;
+using TKingEngine.Abstractions.Cursor.Enum;
+using EngineCursorMode = TKingEngine.Abstractions.Cursor.Enum.CursorMode;
 
-using EngineCursorMode = TKingEngine.Abstractions.Input.Enums.Cursor.CursorMode;
-
-namespace TKingEngine.Modules.Input.Cursor
+namespace TKingEngine.Modules.Cursor
 {
     /// <summary>
     /// Module-level manager responsible for coordinating cursor state during the engine lifecycle.
@@ -14,15 +15,15 @@ namespace TKingEngine.Modules.Input.Cursor
     /// This manager runs inside the <see cref="IPreTickable"/> phase to ensure cursor constraints
     /// are applied before gameplay logic executes.
     /// </remarks>
-    public sealed class CursorManager : IPreTickable
+    public sealed class CursorManager : ICursor ,IPreTickable
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
-        // ═══ Infrastructure cursor controller (Silk.NET abstraction)
-        private readonly ICursorController controller;
         // ═══ Engine logger for debug and lifecycle tracing
         private readonly ILogger logger;
+        // ═══ Infrastructure cursor controller (Silk.NET abstraction)
+        private readonly ICursorController controller;
 
         /// <summary>
         /// Gets the current active cursor mode.
@@ -47,6 +48,13 @@ namespace TKingEngine.Modules.Input.Cursor
         // ════════════════════════════════════════════════════════════
         // PUBLIC API
         // ════════════════════════════════════════════════════════════
+
+        /// <inheritdoc />
+        public void TickPre(double delta)
+        {
+            controller.Update();
+        }
+
         /// <summary>
         /// Sets the engine cursor mode.
         /// </summary>
@@ -54,13 +62,21 @@ namespace TKingEngine.Modules.Input.Cursor
         public void SetCursorMode(EngineCursorMode cursorMode)
         {
             controller.SetCursorMode(cursorMode);
+
             logger.Info($"[INPUT] CursorManager set mode to {cursorMode}");
         }
 
-        /// <inheritdoc />
-        public void TickPre(double delta)
+        /// <summary>
+        /// Gets the current cursor mode.
+        /// </summary>
+        /// <returns>Active engine cursor mode.</returns>
+        public CursorMode GetCursorMode()
         {
-            controller.Update();
+            if (controller is null)
+                throw new InvalidOperationException(
+                    "[INPUT] CursorManager is not attached. Call AttachCursor() before using cursor features.");
+
+            return controller.CurrentMode;
         }
     }
 }

@@ -2,7 +2,7 @@
 using TKingEngine.Modules.Input.Registry;
 
 using TKingEngine.Abstractions.Core.Engine.Logger;
-using TKingEngine.Abstractions.Input.Enums.ActionType;
+using TKingEngine.Abstractions.Input.Action.Type;
 using TKingEngine.Abstractions.Input;
 
 namespace TKingEngine.Modules.Input.Actions

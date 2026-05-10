@@ -1,8 +1,7 @@
 ﻿using Silk.NET.Input;
 
 using TKingEngine.Abstractions.Core.Engine.Logger;
-using TKingEngine.Abstractions.Input.Sink;
-
+using TKingEngine.Abstractions.Input.State;
 using TKingEngine.Infrastructure.Input.SilkNet.Converter.Keyboard;
 
 namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard

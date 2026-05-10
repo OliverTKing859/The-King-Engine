@@ -60,3 +60,21 @@
 `InputActionMap` - PushContext = „lege neuen Input-Layer oben drauf“
                  - PopContext = „entferne obersten Layer“
                  - Stack = automatisches State-Management
+
+Phase 1 — Cleanup
+- [X] Cursor rausziehen
+- [X] Interfaces splitten
+- [ ] Manager entschlacken
+
+Phase 2 — Intern optimieren
+- [ ] Registry
+- [ ] ActionMap
+- [ ] InputAction
+- [ ] Resolver
+- [ ] eventuell ContextManager
+- [ ] Doku verbessern
+
+Phase 3 — Bootstrap verbessern
+- [ ] Modulregistrierung
+- [ ] bessere Engine Composition
+- [ ] weniger God Bootstrap

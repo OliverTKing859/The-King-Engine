@@ -1,4 +1,4 @@
-﻿using TKingEngine.Abstractions.Input.Handle;
+﻿using TKingEngine.Abstractions.Input.Context.Handle;
 
 namespace TKingEngine.Abstractions.Input
 {
@@ -21,7 +21,7 @@ namespace TKingEngine.Abstractions.Input
     /// <description>
     /// <see cref="IInputRegistry"/> is for <b>registering</b> maps and actions.
     /// Use this only inside
-    /// <see cref="TKingEngine.Abstractions.Core.Engine.Game.IGame.Initialize"/>.
+    /// <see cref="Core.Engine.Game.IGame.Initialize"/>.
     /// Do not store or pass this to gameplay systems.
     /// </description>
     /// </item>

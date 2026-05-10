@@ -1,12 +1,12 @@
 ﻿using TKingEngine.Abstractions.Core.Engine.Logger;
-using TKingEngine.Abstractions.Input.Enums.Control.Gamepad;
-using TKingEngine.Abstractions.Input.Enums.Control.Keyboard;
-using TKingEngine.Abstractions.Input.Enums.ActionType;
 
 using TKingEngine.Modules.Input.Actions;
 using TKingEngine.Modules.Input.Analyzer;
+using TKingEngine.Abstractions.Input.Converter.Enum.Gamepad;
+using TKingEngine.Abstractions.Input.Converter.Enum.Keyboard;
+using TKingEngine.Abstractions.Input.Action.Type;
+using TKingEngine.Abstractions.Input.Context.Handle;
 using TKingEngine.Abstractions.Input;
-using TKingEngine.Abstractions.Input.Handle;
 
 namespace TKingEngine.Modules.Input.Registry
 {

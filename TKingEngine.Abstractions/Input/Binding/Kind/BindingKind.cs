@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Abstractions.Input.Enums.Binding
+﻿namespace TKingEngine.Abstractions.Input.Binding.Kind
 {
     /// <summary>
     /// Defines the classification of an input binding inside the input system.

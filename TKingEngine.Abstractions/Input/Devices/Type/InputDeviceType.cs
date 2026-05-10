@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Abstractions.Input.Enums.Devices
+﻿namespace TKingEngine.Abstractions.Input.Devices.Type
 {
     /// <summary>
     /// Identifies the type of input device.
@@ -7,7 +7,7 @@
     /// Used by <see cref="Input.Composition.Analyzer.InputToken"/> to distinguish
     /// between different input sources.
     ///
-    /// Part of the Abstraction Layer (<see cref="TKingEngine.Abstractions"/>).
+    /// Part of the Abstraction Layer (<see cref="Abstractions"/>).
     /// </remarks>
     public enum InputDeviceType
     {

@@ -1,5 +1,4 @@
-﻿using TKingEngine.Abstractions.Input.Enums.Binding;
-
+﻿using TKingEngine.Abstractions.Input.Binding.Kind;
 using TKingEngine.Modules.Input.Analyzer;
 
 namespace TKingEngine.Modules.Input.Bindings

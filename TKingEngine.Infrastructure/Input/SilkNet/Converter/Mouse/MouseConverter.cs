@@ -1,7 +1,6 @@
 ﻿using System.Collections.Frozen;
 using System.Collections.Generic;
-
-using EngineMouseButton = TKingEngine.Abstractions.Input.Enums.Control.Mouse.MouseButton;
+using EngineMouseButton = TKingEngine.Abstractions.Input.Converter.Enum.Mouse.MouseButton;
 using SilkMouseButton = Silk.NET.Input.MouseButton;
 
 namespace TKingEngine.Infrastructure.Input.SilkNet.Converter.Mouse

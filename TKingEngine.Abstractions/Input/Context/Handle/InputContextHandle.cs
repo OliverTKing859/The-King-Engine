@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Abstractions.Input.Handle
+﻿namespace TKingEngine.Abstractions.Input.Context.Handle
 {
     /// <summary>
     /// Compile-time-safe reference to a registered input context.

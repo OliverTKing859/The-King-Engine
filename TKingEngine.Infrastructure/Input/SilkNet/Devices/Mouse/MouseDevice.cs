@@ -4,8 +4,7 @@ using System.Numerics;
 
 using TKingEngine.Abstractions.Core.Engine.Logger;
 using TKingEngine.Abstractions.Core.Engine.Math;
-using TKingEngine.Abstractions.Input.Sink;
-
+using TKingEngine.Abstractions.Input.State;
 using TKingEngine.Infrastructure.Input.SilkNet.Converter.Mouse;
 
 using SilkMouseButton = Silk.NET.Input.MouseButton;

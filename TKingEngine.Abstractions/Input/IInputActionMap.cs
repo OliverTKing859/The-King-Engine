@@ -1,4 +1,4 @@
-﻿using TKingEngine.Abstractions.Input.Enums.ActionType;
+﻿using TKingEngine.Abstractions.Input.Action.Type;
 
 namespace TKingEngine.Abstractions.Input
 {

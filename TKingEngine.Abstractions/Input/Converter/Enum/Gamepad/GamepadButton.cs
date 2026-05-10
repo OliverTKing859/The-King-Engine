@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Abstractions.Input.Enums.Control.Gamepad
+﻿namespace TKingEngine.Abstractions.Input.Converter.Enum.Gamepad
 {
     /// <summary>
     /// Represents digital gamepad button inputs.
@@ -7,7 +7,7 @@
     /// Layout follows a standardized Xbox-style controller mapping.
     /// Platform-specific differences are normalized in the Infrastructure Layer.
     ///
-    /// Part of the Abstraction Layer (<see cref="TKingEngine.Abstractions"/>).
+    /// Part of the Abstraction Layer (<see cref="Abstractions"/>).
     /// </remarks>
     public enum GamepadButton
     {

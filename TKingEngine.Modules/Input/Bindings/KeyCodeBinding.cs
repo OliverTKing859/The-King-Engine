@@ -1,10 +1,9 @@
-﻿using TKingEngine.Abstractions.Input.Enums.Binding;
-using TKingEngine.Abstractions.Input.Enums.Control.Keyboard;
-using TKingEngine.Abstractions.Input.Composition;
-
-using TKingEngine.Modules.Input.Analyzer;
+﻿using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Bindings;
-using TKingEngine.Abstractions.Input.Enums.Devices;
+using TKingEngine.Abstractions.Input.Converter.Enum.Keyboard;
+using TKingEngine.Abstractions.Input.Devices.Type;
+using TKingEngine.Abstractions.Input.Binding.Kind;
+using TKingEngine.Abstractions.Input.Composition;
 
 namespace TKingEngine.Modules.Input.Bindings
 {

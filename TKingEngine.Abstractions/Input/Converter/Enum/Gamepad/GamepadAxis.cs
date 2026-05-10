@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Abstractions.Input.Enums.Control.Gamepad
+﻿namespace TKingEngine.Abstractions.Input.Converter.Enum.Gamepad
 {
     /// <summary>
     /// Represents analog gamepad input axes.
@@ -7,7 +7,7 @@
     /// Axis values are typically normalized to the range [-1, 1] for sticks
     /// and [0, 1] for triggers.
     ///
-    /// Part of the Abstraction Layer (<see cref="TKingEngine.Abstractions"/>).
+    /// Part of the Abstraction Layer (<see cref="Abstractions"/>).
     /// </remarks>
     public enum GamepadAxis
     {

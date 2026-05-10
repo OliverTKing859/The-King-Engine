@@ -3,7 +3,6 @@
 using System.Collections.Generic;
 
 using TKingEngine.Abstractions.Core.Engine.Logger;
-
 using TKingEngine.Infrastructure.Input.SilkNet.Devices;
 using TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad;
 using TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard;

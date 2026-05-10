@@ -1,6 +1,7 @@
 ﻿using TKingEngine.Abstractions.Core.Engine.Game;
 using TKingEngine.Abstractions.Core.Engine.Logger;
 using TKingEngine.Abstractions.Core.Engine.Time;
+using TKingEngine.Abstractions.Cursor;
 using TKingEngine.Abstractions.Input;
 
 namespace TKingEngine.Core.Game
@@ -41,6 +42,9 @@ namespace TKingEngine.Core.Game
         public IInputRegistry InputRegistry { get; }
 
         /// <inheritdoc />
+        public ICursor? Cursor { get; }
+
+        /// <inheritdoc />
         public ITime Time { get; }
 
         // ════════════════════════════════════════════════════════════
@@ -52,11 +56,21 @@ namespace TKingEngine.Core.Game
         /// <param name="logger">Engine logger forwarded to the game layer.</param>
         /// <param name="input">Input abstraction polled each pre-tick phase.</param>
         /// <param name="time">Variable-step frame timing for the current session.</param>
-        public GameContext(ILogger logger, IInput input, IInputRegistry inputRegistry, ITime time)
+        public GameContext(
+            ILogger logger,
+            IInput input,
+            IInputRegistry inputRegistry,
+            ICursor? cursor,
+            ITime time
+            )
         {
             Logger = logger;
+
             Input = input;
             InputRegistry = inputRegistry;
+
+            Cursor = cursor;
+
             Time = time;
         }
     }

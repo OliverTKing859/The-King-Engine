@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Abstractions.Input.Enums.Control.Keyboard
+﻿namespace TKingEngine.Abstractions.Input.Converter.Enum.Keyboard
 {
     /// <summary>
     /// Represents keyboard key identifiers.
@@ -10,7 +10,7 @@
     /// IMPORTANT:
     /// Values should remain stable to avoid breaking input bindings.
     ///
-    /// Part of the Abstraction Layer (<see cref="TKingEngine.Abstractions"/>).
+    /// Part of the Abstraction Layer (<see cref="Abstractions"/>).
     /// </remarks>
     public enum KeyCode
     {
