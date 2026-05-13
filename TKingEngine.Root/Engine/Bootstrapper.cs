@@ -181,6 +181,7 @@ namespace TKingEngine.Root.Engine
                         logger,
                         inputManager,
                         inputManager,
+                        inputManager,
                         cursorManager,
                         time
                     );

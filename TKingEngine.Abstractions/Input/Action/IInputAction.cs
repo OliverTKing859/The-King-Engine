@@ -2,7 +2,7 @@
 using TKingEngine.Abstractions.Input.Converter.Enum.Keyboard;
 using TKingEngine.Abstractions.Input.Converter.Enum.Mouse;
 
-namespace TKingEngine.Abstractions.Input
+namespace TKingEngine.Abstractions.Input.Action
 {
     /// <summary>
     /// Fluent binding builder returned by <see cref="IInputActionMap.Register"/>.

@@ -3,7 +3,7 @@ using TKingEngine.Modules.Input.Registry;
 
 using TKingEngine.Abstractions.Core.Engine.Logger;
 using TKingEngine.Abstractions.Input.Action.Type;
-using TKingEngine.Abstractions.Input;
+using TKingEngine.Abstractions.Input.Action;
 
 namespace TKingEngine.Modules.Input.Actions
 {

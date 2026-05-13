@@ -42,6 +42,9 @@ namespace TKingEngine.Core.Game
         public IInputRegistry InputRegistry { get; }
 
         /// <inheritdoc />
+        public IInputContextService InputContextService { get; }
+
+        /// <inheritdoc />
         public ICursor? Cursor { get; }
 
         /// <inheritdoc />
@@ -60,6 +63,7 @@ namespace TKingEngine.Core.Game
             ILogger logger,
             IInput input,
             IInputRegistry inputRegistry,
+            IInputContextService inputContextService,
             ICursor? cursor,
             ITime time
             )
@@ -68,6 +72,7 @@ namespace TKingEngine.Core.Game
 
             Input = input;
             InputRegistry = inputRegistry;
+            InputContextService = inputContextService;
 
             Cursor = cursor;
 

@@ -4,7 +4,7 @@ using TKingEngine.Abstractions.Input.Converter.Enum.Gamepad;
 using TKingEngine.Abstractions.Input.Converter.Enum.Keyboard;
 using TKingEngine.Abstractions.Input.Converter.Enum.Mouse;
 using TKingEngine.Abstractions.Input.Action.Type;
-using TKingEngine.Abstractions.Input;
+using TKingEngine.Abstractions.Input.Action;
 
 namespace TKingEngine.Modules.Input.Actions
 {

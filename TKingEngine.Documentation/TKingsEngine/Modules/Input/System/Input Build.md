@@ -183,3 +183,146 @@ graph TB
     GAMEHANDLES --> GAMEINPUT
     GAMECONTEXTS --> GAMEINPUT
 ```
+
+Phase 2
+
+Extrahiere:
+
+InputQueryService
+
+Testen.
+
+Commit.
+
+Phase 3
+
+Dokumentation neu schreiben.
+
+Denn jetzt stimmt die Architektur.
+
+---
+---
+---
+
+Neuer Plan
+Neue Klasse
+InputContextManager
+
+Diese Klasse bekommt:
+
+private readonly InputRegistry registry;
+private readonly ILogger logger;
+
+und enthält:
+
+RegisterContext
+EnableContext
+DisableContext
+contexts Dictionary
+
+Dann wird im Manager:
+
+private readonly InputContextManager contextManager;
+
+und nur noch delegiert:
+
+public void EnableContext(InputContextHandle handle)
+    => contextManager.EnableContext(handle);
+Ergebnis
+
+Sofort verschwinden aus dem Manager:
+
+100+ Zeilen
+Context Dictionary
+Context Logik
+
+UND:
+
+Gameplay Context Layer wird unabhängig vom Input Pipeline Layer.
+
+Das ist riesig.
+
+2. Action Query API extrahieren
+
+Das hier:
+
+IsActionPressed
+IsActionHeld
+ResolveAction
+Caches
+
+ist eigentlich keine „Manager“-Logik.
+
+Das ist:
+
+Input Query Layer
+Neue Klasse
+InputActionResolver
+
+oder
+
+InputQueryService
+
+enthält:
+
+handleCache
+stringCache
+ResolveAction
+Query Funktionen
+
+Dann wird der Manager:
+
+public bool IsActionPressed(InputActionHandle handle)
+    => queryService.IsPressed(handle);
+Danach bleibt im Manager nur noch:
+- Devices
+- Analyzer
+- Registry Processing
+- Lifecycle
+
+UND DAS ist perfekt.
+
+Dann ist der Manager wirklich nur noch:
+
+INPUT PIPELINE COORDINATOR
+
+Das willst du.
+
+So sieht eine saubere Architektur aus
+InputManager
+ ├── DeviceSystem
+ ├── InputAnalyzer
+ ├── InputRegistry
+ ├── InputContextManager
+ └── InputQueryService
+
+Und später eventuell:
+
+InputRebindingService
+InputSerializationService
+InputReplayService
+InputRecordingService
+
+Jetzt bist du plötzlich auf Unreal/Unity Architektur-Level unterwegs.
+
+Das WICHTIGSTE:
+
+Du darfst jetzt NICHT anfangen:
+
+20 Interfaces zu bauen
+alles generisch zu machen
+40 Abstractions zu erzeugen
+
+Das ist der Anfängerfehler.
+
+Du bist gerade an einem Punkt, wo du lernen musst:
+
+„Was ist eine echte Verantwortungsgrenze?“
+
+Und die erkennst du mittlerweile ziemlich gut.
+
+---
+
+---
+
+---

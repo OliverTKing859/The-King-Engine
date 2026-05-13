@@ -20,6 +20,9 @@
 - `IAssetLoader`
 - `Geometry`
 
+- `IInputContextService`
+- `ICursor`
+
 ### Core
 
 ### Infra
@@ -32,6 +35,8 @@
 - `OpenGLTextureAtlas`
 
 ### Modules
+- `IGameContext`
+- `InputContextManager`
 
 ## Tausch
 

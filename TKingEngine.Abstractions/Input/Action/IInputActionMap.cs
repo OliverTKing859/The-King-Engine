@@ -1,6 +1,6 @@
 ﻿using TKingEngine.Abstractions.Input.Action.Type;
 
-namespace TKingEngine.Abstractions.Input
+namespace TKingEngine.Abstractions.Input.Action
 {
     /// <summary>
     /// Represents a named group of input actions used for registration.

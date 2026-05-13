@@ -39,6 +39,8 @@ namespace CyA.Source
         private IInput input = null!;
         // ═══ Input Map
         private IInputRegistry registry = null!;
+        // ═══ Input Context
+        private IInputContextService inputContext = null!;
         // ═══ Cursor
         private ICursor? cursor;
 
@@ -62,6 +64,8 @@ namespace CyA.Source
             logger   = context.Logger;
             input    = context.Input;
             registry = context.InputRegistry;
+            inputContext = context.InputContextService;
+
             cursor   = context.Cursor;
 
             // ════════════════════════════════════════════════════════════
@@ -78,24 +82,24 @@ namespace CyA.Source
             // ════════════════════════════════════════════════════════════
             // CONTEXT
             // ════════════════════════════════════════════════════════════
-            registry.RegisterContext(
+            inputContext.RegisterContext(
                 InputContexts.Gameplay,
                 "Gameplay",
                 "Camera"
             );
 
-            registry.RegisterContext(
+            inputContext.RegisterContext(
                 InputContexts.Inventory,
                 "Gameplay",
                 "Inventory"
             );
 
-            registry.RegisterContext(
+            inputContext.RegisterContext(
                 InputContexts.Menu,
                 "Menu"
             );
 
-            input.EnableContext(InputContexts.Gameplay);
+            inputContext.EnableContext(InputContexts.Gameplay);
 
             // Example for Future Context Input Layer
             // input.DisableContext(InputContexts.Gameplay);

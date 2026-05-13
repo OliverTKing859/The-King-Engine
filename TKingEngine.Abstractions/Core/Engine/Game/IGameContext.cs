@@ -77,6 +77,8 @@ namespace TKingEngine.Abstractions.Core.Engine.Game
         /// </summary>
         IInputRegistry InputRegistry { get; }
 
+        IInputContextService InputContextService { get; }
+
         ICursor? Cursor { get; }
 
         /// <summary>

@@ -1,16 +1,17 @@
-﻿using TKingEngine.Abstractions.Core.Engine.Lifecycle;
-using TKingEngine.Abstractions.Core.Engine.Logger;
-
-using TKingEngine.Modules.Input.Analyzer;
+﻿using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Registry;
 using TKingEngine.Modules.Input.State;
 using TKingEngine.Modules.Input.Actions;
 using TKingEngine.Modules.Input.Context;
 using TKingEngine.Modules.Cursor;
+
+using TKingEngine.Abstractions.Core.Engine.Logger;
+using TKingEngine.Abstractions.Core.Engine.Lifecycle;
 using TKingEngine.Abstractions.Input.Devices;
 using TKingEngine.Abstractions.Input.Action.Handle;
 using TKingEngine.Abstractions.Input.Context.Handle;
 using TKingEngine.Abstractions.Input;
+using TKingEngine.Abstractions.Input.Action;
 
 namespace TKingEngine.Modules.Input
 {
@@ -38,7 +39,7 @@ namespace TKingEngine.Modules.Input
     ///
     /// This system must be initialized after devices are attached and is updated once per frame.
     /// </remarks>
-    public sealed class InputManager : IInput, IInputRegistry, IInitializable, IPreTickable, IPostTickable, IDisposable
+    public sealed class InputManager : IInput, IInputRegistry, IInputContextService, IInitializable, IPreTickable, IPostTickable, IDisposable
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
@@ -51,15 +52,14 @@ namespace TKingEngine.Modules.Input
         private readonly InputAnalyzer analyzer;
         // ═══ Engine Input Registry
         private readonly InputRegistry registry;
+        // ═══ Engine Input Context
+        private readonly InputContextManager contextManager;
 
         // ═══ Handle-based cache – keyed by InputActionHandle (struct, no string alloc per lookup)
         private readonly Dictionary<InputActionHandle, InputAction> handleCache = new();
 
         // ═══ String-based cache – fallback for tooling / dynamic bindings
         private readonly Dictionary<(string map, string action), InputAction> stringCache = new();
-
-        // ═══ Field (add to fields section)
-        private readonly Dictionary<InputContextHandle, InputContext> contexts = new();
 
         // ════════════════════════════════════════════════════════════
         // ═══ Collection of all active input devices registered with the engine.
@@ -99,6 +99,7 @@ namespace TKingEngine.Modules.Input
             state    = new InputState(logger);
             analyzer = new InputAnalyzer(state, logger);
             registry = new InputRegistry(logger);
+            contextManager = new InputContextManager(registry, logger);
 
             logger.Info("[INPUT] InputManager created");
         }
@@ -267,79 +268,20 @@ namespace TKingEngine.Modules.Input
         }
 
         // ════════════════════════════════════════════════════════════
-        // IINPUTREGISTRY - CONTEXT SYSTEM
+        // CONTEXT SYSTEM
         // ════════════════════════════════════════════════════════════
-        /// <inheritdoc />
-        public void RegisterContext(InputContextHandle handle, params string[] mapNames)
+        public void RegisterContext(
+            InputContextHandle handle,
+            params string[] mapNames)
         {
-            if (contexts.ContainsKey(handle))
-            {
-                logger.Warn($"[INPUT] Context '{handle.Name}' already registered – skipping");
-                return;
-            }
-
-            var context = new InputContext(handle.Name, mapNames);
-            contexts[handle] = context;
-
-            logger.Info($"[INPUT] Context '{handle.Name}' registered with maps: [{string.Join(", ", mapNames)}]");
+            contextManager.RegisterContext(handle, mapNames);
         }
 
-        // ════════════════════════════════════════════════════════════
-        // IINPUT – CONTEXT SWITCHING
-        // ════════════════════════════════════════════════════════════
-        /// <inheritdoc />
         public void EnableContext(InputContextHandle handle)
-        {
-            if (!contexts.TryGetValue(handle, out var context))
-            {
-                logger.Warn($"[INPUT] EnableContext: context '{handle.Name}' not found");
-                return;
-            }
+            => contextManager.EnableContext(handle);
 
-            var mapNames = context.MapNames;
-
-            for (int i = 0; i < mapNames.Count; i++)
-            {
-                var map = registry.GetMap(mapNames[i]);
-
-                if (map is null)
-                {
-                    logger.Warn($"[INPUT] EnableContext '{handle.Name}': map '{mapNames[i]}' not found");
-                    continue;
-                }
-
-                map.Enable();
-            }
-
-            logger.Info($"[INPUT] Context '{handle.Name}' enabled");
-        }
-
-        /// <inheritdoc />
         public void DisableContext(InputContextHandle handle)
-        {
-            if (!contexts.TryGetValue(handle, out var context))
-            {
-                logger.Warn($"[INPUT] DisableContext: context '{handle.Name}' not found");
-                return;
-            }
-
-            var mapNames = context.MapNames;
-
-            for (int i = 0; i < mapNames.Count; i++)
-            {
-                var map = registry.GetMap(mapNames[i]);
-
-                if (map is null)
-                {
-                    logger.Warn($"[INPUT] DisableContext '{handle.Name}': map '{mapNames[i]}' not found");
-                    continue;
-                }
-
-                map.Disable();
-            }
-
-            logger.Info($"[INPUT] Context '{handle.Name}' disabled");
-        }
+            => contextManager.DisableContext(handle);
 
         // ════════════════════════════════════════════════════════════
         // FACADE - INPUT MAPS
