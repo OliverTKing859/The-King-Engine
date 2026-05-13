@@ -6,7 +6,7 @@ using TKingEngine.Modules.Input.Registry;
 
 namespace TKingEngine.Modules.Input.Context
 {
-    public class InputContextManager : IInputContextService
+    public sealed class InputContextManager : IInputContextService
     {
         // ═══ Engine Logger
         private readonly ILogger logger;
