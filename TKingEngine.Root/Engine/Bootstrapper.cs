@@ -43,7 +43,7 @@ namespace TKingEngine.Root.Engine
     ///     </para>
     /// </remarks>
     public static class Bootstrapper
-    {
+    {/*
         // ════════════════════════════════════════════════════════════
         // FACTORY
         // ════════════════════════════════════════════════════════════
@@ -211,5 +211,6 @@ namespace TKingEngine.Root.Engine
 
             return new TKingEngine(loop);
         }
+    */
     }
 }

@@ -8,6 +8,7 @@
 | *Core*		   | **WANN**		|
 | *Modules*		   | **WIE**		|
 | *Infrastructure* | **WOMIT**		|
+| *Root*           | **WER**		|
 | *CyA*			   | **WARUM**		|
 
 ## Abstractions

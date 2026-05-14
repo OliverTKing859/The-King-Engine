@@ -73,7 +73,7 @@ namespace TKingEngine.Root.Engine
         /// </remarks>
         public static void Start(IGame game)
         {
-            var engine = new EngineComposition().Build(game);
+            var engine = new EngineOrchestrator().Build(game);
 
             engine.Run();
         }

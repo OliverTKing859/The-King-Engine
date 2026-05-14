@@ -57,6 +57,11 @@ namespace TKingEngine.Modules.Input
         private bool warnedNoDevices;
 
         // ════════════════════════════════════════════════════════════
+        // PUBLIC
+        // ════════════════════════════════════════════════════════════
+        public IReadOnlyList<IInputDevice> Devices => devices;
+
+        // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>

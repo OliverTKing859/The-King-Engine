@@ -23,12 +23,11 @@ using TKingEngine.Modules.Input.Context;
 using TKingEngine.Modules.Input.Registry;
 using TKingEngine.Modules.Input.State;
 
-using TKingEngine.Root.Engine.Bundle;
 
 namespace TKingEngine.Root.Engine
 {
     public sealed class EngineComposition
-    {
+    {/*
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
@@ -154,6 +153,9 @@ namespace TKingEngine.Root.Engine
             };
         }
 
+        // ════════════════════════════════════════════════════════════
+        // RUNTIME INPUT
+        // ════════════════════════════════════════════════════════════
         private void InitializeRuntimeInput()
         {
             var inputContext = Window.Window.CreateInput();
@@ -176,6 +178,9 @@ namespace TKingEngine.Root.Engine
             Core.Logger.Info("[ENGINE][Composition] Input devices attached");
         }
 
+        // ════════════════════════════════════════════════════════════
+        // CURSOR
+        // ════════════════════════════════════════════════════════════
         private void InitializeCursor(IEnumerable<Abstractions.Input.Devices.IInputDevice> devices)
         {
             var mouse = devices
@@ -197,7 +202,9 @@ namespace TKingEngine.Root.Engine
             );
         }
 
-
+        // ════════════════════════════════════════════════════════════
+        // GAME CONTEXT
+        // ════════════════════════════════════════════════════════════
         private GameContext BuildGameContext()
         {
             return new GameContext(
@@ -210,6 +217,9 @@ namespace TKingEngine.Root.Engine
             );
         }
 
+        // ════════════════════════════════════════════════════════════
+        // START
+        // ════════════════════════════════════════════════════════════
         private TKingEngine Start(IGame game)
         {
             var context = new EngineContext(
@@ -239,5 +249,6 @@ namespace TKingEngine.Root.Engine
 
             return new TKingEngine(loop);
         }
+    */
     }
 }
