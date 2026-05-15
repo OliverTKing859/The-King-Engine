@@ -1,4 +1,5 @@
-﻿using TKingEngine.Abstractions.Core.Engine.Loop;
+﻿using TKingEngine.Abstractions.Core.Engine.Logger;
+using TKingEngine.Abstractions.Core.Engine.Loop;
 using TKingEngine.Abstractions.Core.Engine.Module;
 
 using TKingEngine.Core.Events;
@@ -28,10 +29,18 @@ namespace TKingEngine.Root.Engine.Modules
         public void Build()
         {
             Logger   = new ConsoleLogger();
+
+            Logger.MinimumLevel = LogLevel.Debug;
+
+            Logger.Disable("ROOT", LogLevel.Debug);
+            Logger.DisableCategory("INPUT");
+            Logger.DisableCategory("WINDOW");
+            Logger.DisableCategory("LIFECYCLE");
+
             EventBus = new EventBus();
             Time     = new TimeManager();
 
-            Logger.Info("[ENGINE][ROOT] Core Build");
+            Logger.Info("ROOT", "Core Build");
         }
 
         // ════════════════════════════════════════════════════════════

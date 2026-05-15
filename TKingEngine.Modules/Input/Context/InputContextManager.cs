@@ -35,14 +35,14 @@ namespace TKingEngine.Modules.Input.Context
         {
             if (contexts.ContainsKey(handle))
             {
-                logger.Warn($"[INPUT] Context '{handle.Name}' already registered – skipping");
+                logger.Warn("INPUT", $"Context '{handle.Name}' already registered – skipping");
                 return;
             }
 
             var context = new InputContext(handle.Name, mapNames);
             contexts[handle] = context;
 
-            logger.Info($"[INPUT] Context '{handle.Name}' registered with maps: [{string.Join(", ", mapNames)}]");
+            logger.Debug("INPUT", $"Context '{handle.Name}' registered with maps: [{string.Join(", ", mapNames)}]");
         }
 
         // ════════════════════════════════════════════════════════════
@@ -53,7 +53,7 @@ namespace TKingEngine.Modules.Input.Context
         {
             if (!contexts.TryGetValue(handle, out var context))
             {
-                logger.Warn($"[INPUT] EnableContext: context '{handle.Name}' not found");
+                logger.Warn("INPUT", $"EnableContext: context '{handle.Name}' not found");
                 return;
             }
 
@@ -65,14 +65,14 @@ namespace TKingEngine.Modules.Input.Context
 
                 if (map is null)
                 {
-                    logger.Warn($"[INPUT] EnableContext '{handle.Name}': map '{mapNames[i]}' not found");
+                    logger.Warn("INPUT", $"EnableContext '{handle.Name}': map '{mapNames[i]}' not found");
                     continue;
                 }
 
                 map.Enable();
             }
 
-            logger.Info($"[INPUT] Context '{handle.Name}' enabled");
+            logger.Debug("INPUT", $"Context '{handle.Name}' enabled");
         }
 
         /// <inheritdoc />
@@ -80,7 +80,7 @@ namespace TKingEngine.Modules.Input.Context
         {
             if (!contexts.TryGetValue(handle, out var context))
             {
-                logger.Warn($"[INPUT] DisableContext: context '{handle.Name}' not found");
+                logger.Warn("INPUT", $"DisableContext: context '{handle.Name}' not found");
                 return;
             }
 
@@ -92,14 +92,14 @@ namespace TKingEngine.Modules.Input.Context
 
                 if (map is null)
                 {
-                    logger.Warn($"[INPUT] DisableContext '{handle.Name}': map '{mapNames[i]}' not found");
+                    logger.Warn("INPUT", $"DisableContext '{handle.Name}': map '{mapNames[i]}' not found");
                     continue;
                 }
 
                 map.Disable();
             }
 
-            logger.Info($"[INPUT] Context '{handle.Name}' disabled");
+            logger.Debug("INPUT", $"Context '{handle.Name}' disabled");
         }
     }
 }

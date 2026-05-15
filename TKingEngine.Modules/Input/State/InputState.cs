@@ -107,8 +107,6 @@ namespace TKingEngine.Modules.Input.State
         public InputState(ILogger logger)
         {
             this.logger = logger;
-
-            logger.Info("[INPUT] InputState initialized");
         }
 
         // ════════════════════════════════════════════════════════════

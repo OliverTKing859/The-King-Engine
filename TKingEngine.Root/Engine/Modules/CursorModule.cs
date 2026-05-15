@@ -38,6 +38,8 @@ namespace TKingEngine.Root.Engine.Modules
             core   = context.Get<CoreModule>();
             window = context.Get<WindowModule>();
             input  = context.Get<InputModule>();
+
+            core.Logger.Info("ROOT", "Cursor Wired");
         }
 
         // ════════════════════════════════════════════════════════════
@@ -57,7 +59,7 @@ namespace TKingEngine.Root.Engine.Modules
 
             if (mouse?.RawMouse is null)
             {
-                core.Logger.Info("[ENGINE][ROOT] No Mouse — skipped");
+                core.Logger.Info("ROOT", "No Mouse — skipped");
                 return;
             }
 
@@ -66,7 +68,7 @@ namespace TKingEngine.Root.Engine.Modules
                 core.Logger
             );
 
-            core.Logger.Info("[ENGINE][ROOT] Cursor Activated");
+            core.Logger.Info("ROOT", "Cursor Activated");
         }
 
         // ════════════════════════════════════════════════════════════

@@ -115,8 +115,6 @@ namespace TKingEngine.Modules.Input.Analyzer
             lastPressTime = new float[TotalTokens];
             everPressed   = new bool[TotalTokens];
             doublePressed = new bool[TotalTokens];
-
-            logger.Info($"[INPUT] InputAnalyzer initialized (token slots: {TotalTokens})");
         }
 
         // ════════════════════════════════════════════════════════════

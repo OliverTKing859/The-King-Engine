@@ -83,11 +83,11 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad
         {
             if (!IsConnected)
             {
-                logger.Info("[INPUT] No gamepad detected (optional device)");
+                logger.Debug("INPUT", "No gamepad detected (optional device)");
                 return;
             }
 
-            logger.Info($"[INPUT] Gamepad initialized: (backend attached)");
+            logger.Debug("INPUT", $"Gamepad initialized: (backend attached)");
         }
 
         // ════════════════════════════════════════════════════════════
@@ -98,7 +98,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad
         {
             if (gamepad is null)
             {
-                logger.Warn("[INPUT] Gamepad event registration skipped");
+                logger.Warn("INPUT", "Gamepad event registration skipped");
                 return;
             }
 
@@ -108,7 +108,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad
             gamepad.ButtonDown += OnButtonDown;
             gamepad.ButtonUp += OnButtonUp;
 
-            logger.Info("[INPUT] Gamepad events registered");
+            logger.Debug("INPUT", "Gamepad events registered");
         }
 
         /// <inheritdoc />
@@ -123,7 +123,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad
             gamepad.ButtonDown -= OnButtonDown;
             gamepad.ButtonUp -= OnButtonUp;
 
-            logger.Info("[INPUT] Gamepad events unregistered");
+            logger.Debug("INPUT", "Gamepad events unregistered");
         }
 
         // ════════════════════════════════════════════════════════════
@@ -193,15 +193,9 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad
         // ════════════════════════════════════════════════════════════
         // INTERNAL HELPERS
         // ════════════════════════════════════════════════════════════
-
         /// <summary>
         /// Converts analog trigger input into digital button events using threshold logic.
         /// </summary>
-        /*private void HandleTriggerButton(float value, GamepadButton button, IInputSink sink)
-        {
-            if (value >= TriggerThreshold)
-        }*/
-
         private void HandleTriggerButton(
             float value,
             ref bool previousState,

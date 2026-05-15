@@ -53,8 +53,6 @@ namespace TKingEngine.Modules.Input.Registry
         public InputRegistry(ILogger logger)
         {
             this.logger = logger;
-
-            logger.Info("[INPUT] InputRegistry initialized");
         }
 
         // ════════════════════════════════════════════════════════════
@@ -70,13 +68,13 @@ namespace TKingEngine.Modules.Input.Registry
         {
             if (string.IsNullOrWhiteSpace(name))
             {
-                logger.Error("[INPUT] Map name cannot be null, empty or whitespace");
+                logger.Error("INPUT", "Map name cannot be null, empty or whitespace");
                 throw new ArgumentException("Map name cannot be null or whitespace.", nameof(name));
             }
 
             if (maps.ContainsKey(name))
             {
-                logger.Warn($"[INPUT] Map '{name}' already exists");
+                logger.Warn("INPUT", $"Map '{name}' already exists");
                 return maps[name];
             }
 
@@ -91,7 +89,7 @@ namespace TKingEngine.Modules.Input.Registry
 
             dirty = true;
 
-            logger.Info($"[INPUT] Map '{name}' created with priority {priority}");
+            logger.Debug("INPUT", $"Map '{name}' created with priority {priority}");
 
             return map;
         }
@@ -175,7 +173,7 @@ namespace TKingEngine.Modules.Input.Registry
             engineDefaultsRegistered = false;
             dirty = false;
 
-            logger.Info("[INPUT] All input maps cleared");
+            logger.Debug("INPUT", "All input maps cleared");
         }
 
         // ════════════════════════════════════════════════════════════
@@ -193,7 +191,7 @@ namespace TKingEngine.Modules.Input.Registry
         {
             if (engineDefaultsRegistered)
             {
-                logger.Warn("[INPUT] Engine default already registered - skipping");
+                logger.Warn("INPUT", "Engine default already registered - skipping");
                 return;
             }
 
@@ -240,7 +238,7 @@ namespace TKingEngine.Modules.Input.Registry
                 .AddKey(KeyCode.F3, KeyCode.G);
 
             engineDefaultsRegistered = true;
-            logger.Info("[INPUT] Engine default map registered");
+            logger.Debug("INPUT", "Engine default map registered");
         }
 
         // ════════════════════════════════════════════════════════════

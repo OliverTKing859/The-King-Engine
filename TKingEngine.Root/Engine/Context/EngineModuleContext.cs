@@ -18,7 +18,7 @@ namespace TKingEngine.Core.Engine
                 return (TModule)m;
 
             throw new InvalidOperationException(
-                $"[ENGINE][MODULECONTEXT] '{typeof(TModule).Name}' nicht registriert."
+                $"[ENGINE.CORE][MODULE] '{typeof(TModule).Name}' Not registered."
             );
         }
 

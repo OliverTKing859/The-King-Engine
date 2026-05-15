@@ -81,8 +81,6 @@ namespace TKingEngine.Modules.Input
             this.state = state;
             this.analyzer = analyzer;
             this.registry = registry;
-
-            logger.Info("[INPUT] InputManager created");
         }
 
         // ════════════════════════════════════════════════════════════
@@ -97,7 +95,7 @@ namespace TKingEngine.Modules.Input
             devices = inputDevices;
             warnedNoDevices = false;
 
-            logger.Info($"[INPUT] {devices.Count} input device(s) attached");
+            logger.Info("INPUT", $"{devices.Count} input device(s) attached");
         }
 
         // ════════════════════════════════════════════════════════════
@@ -113,9 +111,9 @@ namespace TKingEngine.Modules.Input
         {
             if (devices.Count == 0)
             {
-                logger.Error("[INPUT] Initialize failed: no devices attached");
+                logger.Error("INPUT", "Initialize failed: no devices attached");
                 throw new InvalidOperationException(
-                    "[INPUT] AttachDevices() must be called before Initialize()");
+                    "AttachDevices() must be called before Initialize()");
             }
 
             for (int i = 0; i < devices.Count; i++)
@@ -125,8 +123,6 @@ namespace TKingEngine.Modules.Input
             }
 
             registry.RegisterEngineDefault();
-
-            logger.Info("[INPUT] InputManager initialized");
         }
 
         // ════════════════════════════════════════════════════════════
@@ -153,7 +149,7 @@ namespace TKingEngine.Modules.Input
             {
                 if (!warnedNoDevices)
                 {
-                    logger.Warn("[INPUT] No input devices attached. Input system is inactive.");
+                    logger.Warn("INPUT", "No input devices attached. Input system is inactive.");
                     warnedNoDevices = true;
                 }
 
@@ -203,8 +199,6 @@ namespace TKingEngine.Modules.Input
                 devices[i].UnregisterEvents();
                 devices[i].Dispose();
             }
-
-            logger.Info("[INPUT] InputManager disposed");
         }
     }
 }

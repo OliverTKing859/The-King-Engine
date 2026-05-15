@@ -44,7 +44,7 @@ namespace TKingEngine.Root.Engine.Modules
 
             Manager = new WindowManager(Window);
 
-            core.Logger.Info("[ENGINE][ROOT] Window Wired");
+            core.Logger.Info("ROOT", "Window Wired");
         }
 
         // ════════════════════════════════════════════════════════════
@@ -65,7 +65,7 @@ namespace TKingEngine.Root.Engine.Modules
             // ═══ Window does not register a lifecycle slot itself —
             // ═══ the EngineLoop subscribes to Window.Manager.Loaded externally
             // ═══ (in EngineOrchestrator.CreateEngine)
-            core.Logger.Info("[ENGINE][ROOT] Window Activated");
+            core.Logger.Info("ROOT", "Window Activated");
         }
 
         // ════════════════════════════════════════════════════════════
@@ -74,7 +74,7 @@ namespace TKingEngine.Root.Engine.Modules
         public void Dispose()
         {
             Window?.Close();
-            core.Logger.Info("[ENGINE][ROOT] Window Disposed");
+            core.Logger.Info("ROOT", "Window Disposed");
         }
     }
 }

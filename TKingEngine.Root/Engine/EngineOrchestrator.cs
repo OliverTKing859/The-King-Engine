@@ -1,4 +1,5 @@
 ﻿using TKingEngine.Abstractions.Core.Engine.Game;
+using TKingEngine.Abstractions.Core.Engine.Logger;
 using TKingEngine.Abstractions.Core.Engine.Module;
 using TKingEngine.Core.Engine;
 using TKingEngine.Core.Game;
@@ -68,11 +69,11 @@ namespace TKingEngine.Root.Engine
                 RunPhase("Activate", m => m.Activate(builder));
 
                 var gameContext = BuildGameContext(game);
-                core.Logger.Info("[ENGINE][ROOT] Initializing game");
+                core.Logger.Info("ROOT", "Initializing game");
                 game.Initialize(gameContext);
             };
 
-            core.Logger.Info("[ENGINE][ROOT] Engine ready");
+            core.Logger.Info("ROOT", "Engine ready");
             return new TKingEngine(loop);
         }
 
@@ -106,22 +107,26 @@ namespace TKingEngine.Root.Engine
 
         private void RunPhase(string name, Action<IEngineModule> phase)
         {
-            Console.WriteLine($"[ENGINE][ROOT] Phase: {name}");
+            ILogger? logger = null;
+
+            if (context.TryGet<CoreModule>(out var core))
+                logger = core!.Logger;
+
+            logger?.Info("ROOT", $"Phase: {name}");
 
             foreach (var module in order)
             {
                 try
                 {
-                    Console.WriteLine($"[ENGINE][ROOT] -> {module.Name}");
-
+                    logger?.Debug("ROOT", $"-> {module.Name}");
                     phase(module);
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine(
-                        $"[ENGINE][ROOT][ERROR] Module '{module.Name}' failed during '{name}'\n{ex}"
+                    logger?.Error(
+                        "ROOT",
+                        $"Module '{module.Name}' failed during '{name}'\n{ex}"
                     );
-
                     throw;
                 }
             }

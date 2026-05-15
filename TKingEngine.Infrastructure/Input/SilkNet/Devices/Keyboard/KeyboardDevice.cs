@@ -60,11 +60,11 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard
         {
             if (!IsConnected)
             {
-                logger.Warn("[INPUT] Keyboard not detected");
+                logger.Warn("INPUT", "Keyboard not detected");
                 return;
             }
 
-            logger.Info($"[INPUT] Keyboard initialized: (backend attached)");
+            logger.Debug("INPUT", $"Keyboard initialized: (backend attached)");
         }
 
         // ════════════════════════════════════════════════════════════
@@ -75,7 +75,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard
         {
             if (keyboard is null)
             {
-                logger.Warn("[INPUT] Keyboard event registration skipped");
+                logger.Warn("INPUT", "Keyboard event registration skipped");
                 return;
             }
 
@@ -85,7 +85,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard
             keyboard.KeyDown += OnKeyDown;
             keyboard.KeyUp += OnKeyUp;
 
-            logger.Info("[INPUT] Keyboard events registered");
+            logger.Debug("INPUT", "Keyboard events registered");
         }
 
         /// <inheritdoc />
@@ -100,7 +100,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard
             keyboard.KeyDown -= OnKeyDown;
             keyboard.KeyUp -= OnKeyUp;
 
-            logger.Info("[INPUT] Keyboard events unregistered");
+            logger.Debug("INPUT", "Keyboard events unregistered");
         }
 
         // ════════════════════════════════════════════════════════════

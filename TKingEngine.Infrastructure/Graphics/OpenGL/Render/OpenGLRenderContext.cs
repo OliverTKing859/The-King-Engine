@@ -1,4 +1,4 @@
-﻿using Silk.NET.OpenGL;
+﻿/*using Silk.NET.OpenGL;
 
 using System;
 using TKingEngine.Abstractions.Core.Engine.Logger;
@@ -200,4 +200,4 @@ namespace TKingEngine.Infrastructure.Graphics.OpenGL.Render
             // ═══       disposed when the window is closed. We only track our disposal state here.
         }
     }
-}
+}*/

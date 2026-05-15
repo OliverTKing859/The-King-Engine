@@ -1,4 +1,4 @@
-﻿using Silk.NET.OpenGL;
+﻿/*using Silk.NET.OpenGL;
 using StbImageSharp;
 using System;
 using System.IO;
@@ -260,4 +260,4 @@ namespace TKingEngine.Infrastructure.Graphics.OpenGL.Texture
             _ => GLEnum.Nearest
         };
     }
-}
+}*/

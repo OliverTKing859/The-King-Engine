@@ -99,8 +99,6 @@ namespace TKingEngine.Infrastructure.Windowing.SilkNet
             window.Render += deltaTime => Rendered?.Invoke(deltaTime);
             window.Closing += () => OnClose?.Invoke();
             window.Resize += size => OnResize?.Invoke(size.ToAbstraction());
-
-            logger.Info($"[SYSTEM] WINDOW initialized successfully");
         }
 
         // ════════════════════════════════════════════════════════════
@@ -117,7 +115,7 @@ namespace TKingEngine.Infrastructure.Windowing.SilkNet
         {
             if (window.Monitor is not { } monitor)
             {
-                logger.Warn("[WINDOW] Cannot center window - no monitor found");
+                logger.Warn("WINDOW", "Cannot center window - no monitor found");
                 return;
             }
 
@@ -131,7 +129,7 @@ namespace TKingEngine.Infrastructure.Windowing.SilkNet
 
             window.Position = centered.ToSilk();
 
-            logger.Debug("[WINDOW] Window centered");
+            logger.Debug("WINDOW", "Window centered");
         }
 
         // ════════════════════════════════════════════════════════════

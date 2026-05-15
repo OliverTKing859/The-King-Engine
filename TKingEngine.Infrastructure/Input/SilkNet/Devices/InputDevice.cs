@@ -82,7 +82,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices
         {
             if (isRegistered)
             {
-                logger.Warn($"[INPUT] {Name} already registered");
+                logger.Warn("INPUT", $"{Name} already registered");
                 return false;
             }
 

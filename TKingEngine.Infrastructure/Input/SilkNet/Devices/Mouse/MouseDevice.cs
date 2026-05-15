@@ -77,13 +77,13 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse
         {
             if (!IsConnected)
             {
-                logger.Warn("[INPUT] Mouse not detected");
+                logger.Warn("INPUT", "Mouse not detected");
                 return;
             }
 
             lastPosition = mouse!.Position;
 
-            logger.Info($"[INPUT] Mouse initialized: (backend attached)");
+            logger.Debug("INPUT", $"Mouse initialized: (backend attached)");
         }
 
         // ════════════════════════════════════════════════════════════
@@ -94,7 +94,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse
         {
             if (mouse is null)
             {
-                logger.Warn("[INPUT] Mouse event registration skipped (no device)");
+                logger.Warn("INPUT", "Mouse event registration skipped (no device)");
                 return;
             }
 
@@ -106,7 +106,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse
             mouse.MouseUp += OnMouseButtonUp;
             mouse.Scroll += OnScroll;
 
-            logger.Info("[INPUT] Mouse events registered");
+            logger.Debug("INPUT", "Mouse events registered");
         }
 
         /// <inheritdoc />
@@ -123,7 +123,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse
             mouse.MouseUp -= OnMouseButtonUp;
             mouse.Scroll -= OnScroll;
 
-            logger.Info("[INPUT] Mouse events unregistered");
+            logger.Debug("INPUT", "Mouse events unregistered");
         }
 
         // ════════════════════════════════════════════════════════════

@@ -54,7 +54,7 @@ namespace TKingEngine.Root.Engine.Modules
             Manager        = new InputManager(core.Logger, State, Analyzer, Registry);
             QueryService   = new InputQueryService(Registry, ContextManager);
 
-            core.Logger.Info("[ENGINE][ROOT] Input Wired");
+            core.Logger.Info("ROOT", "Input Wired");
         }
 
         // ════════════════════════════════════════════════════════════
@@ -94,12 +94,17 @@ namespace TKingEngine.Root.Engine.Modules
             loop.RegisterDisposable((IDisposable)Manager);
             loop.RegisterDisposable((IDisposable)QueryService);
 
-            core.Logger.Info("[ENGINE][ROOT] Input Activated");
+            core.Logger.Info("ROOT", "Input Activated");
         }
 
         // ════════════════════════════════════════════════════════════
         // DISPOSE
         // ════════════════════════════════════════════════════════════
-        public void Dispose() { }
+        public void Dispose()
+        {
+            Manager.Dispose();
+            QueryService.Dispose();
+            core.Logger.Info("ROOT", "Input Disposed");
+        }
     }
 }

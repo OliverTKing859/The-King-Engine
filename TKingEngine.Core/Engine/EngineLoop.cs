@@ -87,7 +87,6 @@ namespace TKingEngine.Core.Loop
         /// </summary>
         private void OnLoad()
         {
-            logger.Info("[ENGINE] Window loaded — initializing all lifecycle systems.");
             context.Window.Center();
 
             Lifecycle.InitializeAll();
@@ -173,7 +172,6 @@ namespace TKingEngine.Core.Loop
             // ═══ e.g., trigger the Lifecycle Dispose handler
             // ═══ context.Lifecycle.DisposeAll(); (if you include it)
 
-            logger.Info("[ENGINE] Window closing — disposing all lifecycle systems.");
             Lifecycle.DisposeAll();
         }
     }

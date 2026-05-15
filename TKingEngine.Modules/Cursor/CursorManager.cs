@@ -63,7 +63,7 @@ namespace TKingEngine.Modules.Cursor
         {
             controller.SetCursorMode(cursorMode);
 
-            logger.Info($"[INPUT] CursorManager set mode to {cursorMode}");
+            logger.Debug("CURSOR", $"CursorManager set mode to {cursorMode}");
         }
 
         /// <summary>
@@ -74,7 +74,7 @@ namespace TKingEngine.Modules.Cursor
         {
             if (controller is null)
                 throw new InvalidOperationException(
-                    "[INPUT] CursorManager is not attached. Call AttachCursor() before using cursor features.");
+                    "CursorManager is not attached. Call AttachCursor() before using cursor features.");
 
             return controller.CurrentMode;
         }

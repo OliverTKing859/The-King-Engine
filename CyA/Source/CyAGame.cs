@@ -105,7 +105,7 @@ namespace CyA.Source
             // input.DisableContext(InputContexts.Gameplay);
             // input.EnableContext(InputContexts.Menu);
 
-            logger.Info("[GAME] Initialized successfully");
+            logger.Info("GAME", "Initialized successfully");
         }
 
         // ════════════════════════════════════════════════════════════
@@ -115,54 +115,54 @@ namespace CyA.Source
         public void Update(float deltaTime)
         {
             if (input.IsActionHeld(EngineHandles.ToggleCursorLock))
-                logger.Info("Cursor Mode");
+                logger.Info("GAME", "Cursor Mode");
 
             if (input.IsActionHeld(EngineHandles.MoveForward))
-                logger.Info("GO");
+                logger.Info("GAME", "GO");
 
             if (input.IsActionHeld(EngineHandles.MoveForward))
-                logger.Info("GO");
+                logger.Info("GAME", "GO");
 
             if (input.IsActionHeld(EngineHandles.MoveBackward))
-                logger.Info("Back");
+                logger.Info("GAME", "Back");
 
             if (input.IsActionHeld(EngineHandles.MoveLeft))
-                logger.Info("Left");
+                logger.Info("GAME", "Left");
 
             if (input.IsActionHeld(EngineHandles.MoveRight))
-                logger.Info("Right");
+                logger.Info("GAME", "Right");
 
             if (input.IsActionPressed(GameplayHandles.Jump))
-                logger.Info("Jump");
+                logger.Info("GAME", "Jump");
 
             if (input.IsActionPressed(GameplayHandles.Attack))
             {
-                logger.Info("Attack");
+                logger.Info("GAME", "Attack");
 
                 if (cursor is not null)
                 {
                     if (cursor.GetCursorMode() == CursorMode.Locked)
                     {
                         cursor.SetCursorMode(CursorMode.Visible);
-                        logger.Info("Cursor NORMAL");
+                        logger.Info("GAME", "Cursor NORMAL");
                     }
                     else
                     {
                         cursor.SetCursorMode(CursorMode.Locked);
-                        logger.Info("Cursor LOCKED");
+                        logger.Info("GAME", "Cursor LOCKED");
                     }
                 }
             }
 
             if (input.IsActionDoublePressed(EngineHandles.MoveUpDouble))
-                logger.Info("DOUBLE JUMP");
+                logger.Info("GAME", "DOUBLE JUMP");
 
             if (input.IsActionLongPressed(EngineHandles.MoveUpLong))
-                logger.Info("LONG JUMP");
+                logger.Info("GAME", "LONG JUMP");
 
             if (input.IsActionHeld(EngineHandles.Debug))
             {
-                logger.Info("F3");
+                logger.Info("GAME", "F3");
             }
         }
     }

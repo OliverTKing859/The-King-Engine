@@ -74,7 +74,7 @@ namespace TKingEngine.Modules.Input.Actions
 
             this.logger = logger;
 
-            logger.Info($"[INPUT] ActionMap '{Name}' created with priority {Priority}");
+            logger.Debug("INPUT", $"ActionMap '{Name}' created with priority {Priority}");
         }
 
         // ════════════════════════════════════════════════════════════
@@ -92,7 +92,7 @@ namespace TKingEngine.Modules.Input.Actions
         {
             if (actionLookup.ContainsKey(action.Name))
             {
-                logger.Warn($"[INPUT] Duplicate Action '{action.Name}' in Map '{Name}' ignored");
+                logger.Warn("INPUT", $"Duplicate Action '{action.Name}' in Map '{Name}' ignored");
                 return this;
             }
 
@@ -140,7 +140,7 @@ namespace TKingEngine.Modules.Input.Actions
         {
             if (actionLookup.TryGetValue(mapName, out var existing))
             {
-                logger.Warn($"[INPUT] Action '{mapName}' already exists in map '{Name}'");
+                logger.Warn("INPUT", $"Action '{mapName}' already exists in map '{Name}'");
                 return existing;
             }
 
@@ -162,7 +162,7 @@ namespace TKingEngine.Modules.Input.Actions
                 return;
 
             Enabled = true;
-            logger.Info($"[INPUT] ActionMap '{Name}' enabled");
+            logger.Debug("INPUT", $"ActionMap '{Name}' enabled");
         }
 
         /// <inheritdoc />
@@ -172,7 +172,7 @@ namespace TKingEngine.Modules.Input.Actions
                 return;
 
             Enabled = false;
-            logger.Info($"[INPUT] ActionMap '{Name}' disabled");
+            logger.Debug("INPUT", $"ActionMap '{Name}' disabled");
         }
 
         /// <inheritdoc />
@@ -183,7 +183,7 @@ namespace TKingEngine.Modules.Input.Actions
 
             Enabled = value;
 
-            logger.Info($"[INPUT] ActionMap '{Name}' state changed to {(Enabled ? "ENABLED" : "DISABLED")}");
+            logger.Debug("INPUT", $"ActionMap '{Name}' state changed to {(Enabled ? "ENABLED" : "DISABLED")}");
         }
 
         /// <summary>
@@ -210,7 +210,7 @@ namespace TKingEngine.Modules.Input.Actions
 
             IsDestroyed = true;
 
-            logger.Info($"[INPUT] ActionMap '{Name}' destroyed");
+            logger.Debug("INPUT", $"ActionMap '{Name}' destroyed");
         }
 
         // ════════════════════════════════════════════════════════════
