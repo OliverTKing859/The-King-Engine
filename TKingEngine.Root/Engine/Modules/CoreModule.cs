@@ -1,7 +1,8 @@
 ﻿using TKingEngine.Abstractions.Core.Engine.Logger;
 using TKingEngine.Abstractions.Core.Engine.Loop;
 using TKingEngine.Abstractions.Core.Engine.Module;
-
+using TKingEngine.Abstractions.Core.Engine.Module.Context;
+using TKingEngine.Abstractions.Core.Engine.Module.Lifecycle;
 using TKingEngine.Core.Events;
 using TKingEngine.Core.Time;
 
@@ -9,7 +10,7 @@ using TKingEngine.Infrastructure.Logger;
 
 namespace TKingEngine.Root.Engine.Modules
 {
-    public sealed class CoreModule : IEngineModule
+    public sealed class CoreModule : IEngineModule, IBuildableModule, IWireableModule, IValidatableModule, IActivateableModule
     {
         // ════════════════════════════════════════════════════════════
         // PUBLIC API
@@ -62,10 +63,5 @@ namespace TKingEngine.Root.Engine.Modules
         // ACTIVATE
         // ════════════════════════════════════════════════════════════
         public void Activate(IEngineLoopBuilder loop) { }
-
-        // ════════════════════════════════════════════════════════════
-        // DISPOSE
-        // ════════════════════════════════════════════════════════════
-        public void Dispose() { }
     }
 }

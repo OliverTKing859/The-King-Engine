@@ -1,6 +1,8 @@
 ﻿using TKingEngine.Abstractions.Core.Engine.Game;
-using TKingEngine.Abstractions.Core.Engine.Logger;
+using TKingEngine.Abstractions.Core.Engine.Loop;
 using TKingEngine.Abstractions.Core.Engine.Module;
+using TKingEngine.Abstractions.Core.Engine.Module.Lifecycle;
+
 using TKingEngine.Core.Engine;
 using TKingEngine.Core.Game;
 using TKingEngine.Core.Loop;
@@ -21,13 +23,13 @@ namespace TKingEngine.Root.Engine
         // ════════════════════════════════════════════════════════════
         public TKingEngine Build(IGame game)
         {
-            RegisterModules();          // ═══ einzige Stelle mit Typwissen
+            RegisterModules();          // ═══ the only place with expert knowledge
 
-            RunPhase("Build", m => m.Build());
-            RunPhase("Wire", m => m.Wire(context));
-            RunPhase("Validate", m => m.Validate());
+            RunBuildPhase();
+            RunWirePhase();
+            RunValidatePhase();
 
-            return CreateEngine(game);  // ═══ Activate kommt nach Window-Loaded
+            return CreateEngine(game);  // ═══ “Activate” comes after “Window-Loaded”
         }
 
         private void RegisterModules()
@@ -66,14 +68,16 @@ namespace TKingEngine.Root.Engine
 
             window.Manager.Loaded += () =>
             {
-                RunPhase("Activate", m => m.Activate(builder));
+                RunActivatePhase(builder);
 
                 var gameContext = BuildGameContext(game);
+
                 core.Logger.Info("ROOT", "Initializing game");
                 game.Initialize(gameContext);
             };
 
             core.Logger.Info("ROOT", "Engine ready");
+
             return new TKingEngine(loop);
         }
 
@@ -105,29 +109,49 @@ namespace TKingEngine.Root.Engine
             order.Add(module);
         }
 
-        private void RunPhase(string name, Action<IEngineModule> phase)
+        // ════════════════════════════════════════════════════════════
+        // RUN LIFECYCLE PHASES
+        // ════════════════════════════════════════════════════════════
+        private void RunBuildPhase()
         {
-            ILogger? logger = null;
-
-            if (context.TryGet<CoreModule>(out var core))
-                logger = core!.Logger;
-
-            logger?.Info("ROOT", $"Phase: {name}");
-
             foreach (var module in order)
             {
-                try
+                if (module is IBuildableModule buildable)
                 {
-                    logger?.Debug("ROOT", $"-> {module.Name}");
-                    phase(module);
+                    buildable.Build();
                 }
-                catch (Exception ex)
+            }
+        }
+
+        private void RunWirePhase()
+        {
+            foreach (var module in order)
+            {
+                if (module is IWireableModule wireable)
                 {
-                    logger?.Error(
-                        "ROOT",
-                        $"Module '{module.Name}' failed during '{name}'\n{ex}"
-                    );
-                    throw;
+                    wireable.Wire(context);
+                }
+            }
+        }
+
+        private void RunValidatePhase()
+        {
+            foreach (var module in order)
+            {
+                if (module is IValidatableModule validatable)
+                {
+                    validatable.Validate();
+                }
+            }
+        }
+
+        private void RunActivatePhase(IEngineLoopBuilder builder)
+        {
+            foreach (var module in order)
+            {
+                if (module is IActivateableModule activateable)
+                {
+                    activateable.Activate(builder);
                 }
             }
         }

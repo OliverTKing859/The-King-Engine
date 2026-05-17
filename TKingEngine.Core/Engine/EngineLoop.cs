@@ -36,11 +36,19 @@ namespace TKingEngine.Core.Loop
         private readonly IGame game;
         private readonly ILogger logger;
 
+        // ════════════════════════════════════════════════════════════
+        // PUBLIC API
+        // ════════════════════════════════════════════════════════════
         /// <summary>
         ///     The lifecycle registry that systems register with to participate
         ///     in init, tick, render, and dispose phases.
         /// </summary>
         public readonly EngineLifecycle Lifecycle;
+
+        // ════════════════════════════════════════════════════════════
+        // EVENT
+        // ════════════════════════════════════════════════════════════
+        public event Action? Closing;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR

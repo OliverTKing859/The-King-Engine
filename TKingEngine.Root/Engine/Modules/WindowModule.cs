@@ -1,12 +1,14 @@
 ﻿using TKingEngine.Abstractions.Core.Engine.Loop;
 using TKingEngine.Abstractions.Core.Engine.Module;
+using TKingEngine.Abstractions.Core.Engine.Module.Context;
+using TKingEngine.Abstractions.Core.Engine.Module.Lifecycle;
 using TKingEngine.Abstractions.Core.Engine.Window;
 using TKingEngine.Core.Window;
 using TKingEngine.Infrastructure.Windowing.SilkNet;
 
 namespace TKingEngine.Root.Engine.Modules
 {
-    public sealed class WindowModule : IEngineModule
+    public sealed class WindowModule : IEngineModule, IWireableModule, IValidatableModule, IActivateableModule
     {
         // ════════════════════════════════════════════════════════════
         // WIRED DEPENDENCY
@@ -24,11 +26,6 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════
         // LIFECYCLE
         // ════════════════════════════════════════════════════════════
-        // ════════════════════════════════════════════════════════════
-        // BUILD
-        // ════════════════════════════════════════════════════════════
-        public void Build() { }
-
         // ════════════════════════════════════════════════════════════
         // WIRE
         // ════════════════════════════════════════════════════════════
@@ -66,15 +63,6 @@ namespace TKingEngine.Root.Engine.Modules
             // ═══ the EngineLoop subscribes to Window.Manager.Loaded externally
             // ═══ (in EngineOrchestrator.CreateEngine)
             core.Logger.Info("ROOT", "Window Activated");
-        }
-
-        // ════════════════════════════════════════════════════════════
-        // DISPOSE
-        // ════════════════════════════════════════════════════════════
-        public void Dispose()
-        {
-            Window?.Close();
-            core.Logger.Info("ROOT", "Window Disposed");
         }
     }
 }

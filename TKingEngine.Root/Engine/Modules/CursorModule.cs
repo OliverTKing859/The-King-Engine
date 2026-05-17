@@ -1,5 +1,7 @@
 ﻿using TKingEngine.Abstractions.Core.Engine.Loop;
 using TKingEngine.Abstractions.Core.Engine.Module;
+using TKingEngine.Abstractions.Core.Engine.Module.Context;
+using TKingEngine.Abstractions.Core.Engine.Module.Lifecycle;
 using TKingEngine.Abstractions.Cursor;
 using TKingEngine.Infrastructure.Cursor;
 using TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse;
@@ -7,7 +9,7 @@ using TKingEngine.Modules.Cursor;
 
 namespace TKingEngine.Root.Engine.Modules
 {
-    public sealed class CursorModule : IEngineModule
+    public sealed class CursorModule : IEngineModule, IWireableModule, IActivateableModule
     {
         // ════════════════════════════════════════════════════════════
         // WIRED DEPENDENCY
@@ -26,11 +28,6 @@ namespace TKingEngine.Root.Engine.Modules
         // LIFECYCLE
         // ════════════════════════════════════════════════════════════
         // ════════════════════════════════════════════════════════════
-        // BUILD
-        // ════════════════════════════════════════════════════════════
-        public void Build() { }
-
-        // ════════════════════════════════════════════════════════════
         // WIRE
         // ════════════════════════════════════════════════════════════
         public void Wire(IEngineModuleContext context)
@@ -41,11 +38,6 @@ namespace TKingEngine.Root.Engine.Modules
 
             core.Logger.Info("ROOT", "Cursor Wired");
         }
-
-        // ════════════════════════════════════════════════════════════
-        // VALIDATE
-        // ════════════════════════════════════════════════════════════
-        public void Validate() { }
 
         // ════════════════════════════════════════════════════════════
         // ACTIVATE
@@ -70,10 +62,5 @@ namespace TKingEngine.Root.Engine.Modules
 
             core.Logger.Info("ROOT", "Cursor Activated");
         }
-
-        // ════════════════════════════════════════════════════════════
-        // DISPOSE
-        // ════════════════════════════════════════════════════════════
-        public void Dispose() { }
     }
 }

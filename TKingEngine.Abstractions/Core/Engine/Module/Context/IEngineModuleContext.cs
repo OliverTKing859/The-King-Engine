@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Abstractions.Core.Engine.Module
+﻿namespace TKingEngine.Abstractions.Core.Engine.Module.Context
 {
     public interface IEngineModuleContext
     {

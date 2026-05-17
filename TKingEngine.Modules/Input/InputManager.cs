@@ -192,13 +192,24 @@ namespace TKingEngine.Modules.Input
         /// </summary>
         public void Dispose()
         {
+            logger.Debug("INPUT", $"Disposing InputManager ({devices.Count} devices)");
+
             registry.Clear();
 
             for (int i = 0; i < devices.Count; i++)
             {
-                devices[i].UnregisterEvents();
-                devices[i].Dispose();
+                try
+                {
+                    devices[i].UnregisterEvents();
+                    devices[i].Dispose();
+                }
+                catch (Exception ex)
+                {
+                    logger?.Error("INPUT", $"Device dispose failed: {ex}");
+                }
             }
+
+            logger?.Debug("INPUT", "InputManager disposed");
         }
     }
 }

@@ -1,6 +1,8 @@
 ﻿using TKingEngine.Abstractions.Core.Engine.Lifecycle;
 using TKingEngine.Abstractions.Core.Engine.Loop;
 using TKingEngine.Abstractions.Core.Engine.Module;
+using TKingEngine.Abstractions.Core.Engine.Module.Context;
+using TKingEngine.Abstractions.Core.Engine.Module.Lifecycle;
 using TKingEngine.Infrastructure.Input.SilkNet;
 using TKingEngine.Infrastructure.Input.SilkNet.Devices;
 using TKingEngine.Modules.Input;
@@ -11,7 +13,7 @@ using TKingEngine.Modules.Input.State;
 
 namespace TKingEngine.Root.Engine.Modules
 {
-    public sealed class InputModule : IEngineModule
+    public sealed class InputModule : IEngineModule, IWireableModule, IValidatableModule, IActivateableModule
     {
         // ════════════════════════════════════════════════════════════
         // WIRED DEPENDENCY
@@ -34,11 +36,6 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════
         // LIFECYCLE
         // ════════════════════════════════════════════════════════════
-        // ════════════════════════════════════════════════════════════
-        // BUILD
-        // ════════════════════════════════════════════════════════════
-        public void Build() { }
-
         // ════════════════════════════════════════════════════════════
         // WIRE
         // ════════════════════════════════════════════════════════════
@@ -88,11 +85,11 @@ namespace TKingEngine.Root.Engine.Modules
             // ════════════════════════════════════════════════════════════
             // SELF-REGISTRATION (Root never sees this)
             // ════════════════════════════════════════════════════════════
-            loop.RegisterInitializable((IInitializable)Manager);
+            loop.RegisterInitializable(Manager);
             loop.RegisterPreUpdate(Manager);
             loop.RegisterPostUpdate(Manager);
-            loop.RegisterDisposable((IDisposable)Manager);
-            loop.RegisterDisposable((IDisposable)QueryService);
+            loop.RegisterDisposable(Manager);
+            loop.RegisterDisposable(QueryService);
 
             core.Logger.Info("ROOT", "Input Activated");
         }
@@ -102,9 +99,9 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════
         public void Dispose()
         {
-            Manager.Dispose();
-            QueryService.Dispose();
-            core.Logger.Info("ROOT", "Input Disposed");
+            // Manager.Dispose();
+            // QueryService.Dispose();
+            // core.Logger.Info("ROOT", "Input Disposed");
         }
     }
 }

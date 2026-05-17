@@ -34,6 +34,8 @@
 ### Modules
 - `IGameContext`
 - `InputContextManager`
+- `InputAction`
+- `IInputContext`
 
 ## Tausch
 
@@ -68,15 +70,16 @@ Phase 1 — Cleanup
 - [X] Interfaces splitten
 - [X] Manager entschlacken
 
-Phase 2 — Intern optimieren
-- [ ] Registry
-- [ ] ActionMap
-- [ ] InputAction
-- [ ] Resolver
-- [ ] eventuell ContextManager
-- [ ] Doku verbessern
-
-Phase 3 — Bootstrap verbessern
+Phase 2 — Bootstrap verbessern
 - [X] Modulregistrierung
 - [X] bessere Engine Composition
 - [X] weniger God Bootstrap
+- [X] Root Scope Rules
+- [ ] Abstractionen.Core.Engine Namespace optimierungen
+- [ ] Logger - gehört es zu Infra oder zu Core?
+
+Phase 3 — Optimieren
+- [ ] TKingEngine.Root (Logger, Summarys, Commentarys und noch andere Code Optimierungen)
+- [ ] TKingEngine.Modules.Input (Logger, Summarys, Commentarys und noch andere Code Optimierungen)
+
+Phase 4 - Vulkan Renderer
