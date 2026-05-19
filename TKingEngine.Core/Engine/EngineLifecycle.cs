@@ -1,5 +1,5 @@
-using TKingEngine.Abstractions.Core.Engine.Lifecycle;
-using TKingEngine.Abstractions.Core.Engine.Logger;
+using TKingEngine.Abstractions.Engine.Core.Lifecycle;
+using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 
 namespace TKingEngine.Core.Engine
 {
@@ -104,7 +104,7 @@ namespace TKingEngine.Core.Engine
         /// <remarks>Should be called exactly once, during the window-loaded callback.</remarks>
         public void InitializeAll()
         {
-            logger.Info("[LIFECYCLE] Initializing all systems.");
+            logger.Debug("LIFECYCLE", "Initializing all systems.");
             for (int i = 0; i < initializables.Count; i++)
                 initializables[i].Initialize();
         }
@@ -118,7 +118,7 @@ namespace TKingEngine.Core.Engine
         /// <remarks>Should be called exactly once, during the window-close callback.</remarks>
         public void DisposeAll()
         {
-            logger.Info("[LIFECYCLE] Disposing all systems.");
+            logger.Debug("LIFECYCLE", "Disposing all systems.");
             for (int i = disposables.Count - 1; i >= 0; i--)
                 disposables[i].Dispose();
         }

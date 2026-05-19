@@ -1,5 +1,5 @@
-﻿using TKingEngine.Abstractions.Input.Enums.Cursor;
-using TKingEngine.Abstractions.Input.Handle;
+﻿using TKingEngine.Abstractions.Input.Action.Handle;
+using TKingEngine.Abstractions.Input.Context.Handle;
 
 namespace TKingEngine.Abstractions.Input
 {
@@ -31,27 +31,10 @@ namespace TKingEngine.Abstractions.Input
     /// </item>
     /// </list>
     ///
-    /// Part of the Abstraction Layer (<see cref="TKingEngine.Abstractions"/>).
+    /// Part of the Abstraction Layer (<see cref="Abstractions"/>).
     /// </remarks>
     public interface IInput
     {
-        // ════════════════════════════════════════════════════════════
-        // CONTEXT SWITCHING
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Enables the specified context, activating all its associated maps.
-        /// The system is additive – other active contexts are not affected.
-        /// </summary>
-        /// <param name="handle">The context to enable.</param>
-        void EnableContext(InputContextHandle handle);
-
-        /// <summary>
-        /// Disables the specified context, deactivating all its associated maps.
-        /// </summary>
-        /// <param name="handle">The context to disable.</param>
-        void DisableContext(InputContextHandle handle);
-
-
         // ════════════════════════════════════════════════════════════
         // ACTION QUERIES – HANDLE BASED (preferred)
         // ════════════════════════════════════════════════════════════
@@ -122,20 +105,5 @@ namespace TKingEngine.Abstractions.Input
         /// <param name="mapName">The action map name.</param>
         /// <param name="actionName">The action name.</param>
         bool IsActionLongPressed(string mapName, string actionName);
-
-        // ════════════════════════════════════════════════════════════
-        // CURSOR CONTROL
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Updates the current state of the mouse cursor.
-        /// </summary>
-        /// <param name="mode">The desired <see cref="CursorMode"/>.</param>
-        void SetCursorMode(CursorMode mode);
-
-        /// <summary>
-        /// Gets the current active <see cref="CursorMode"/>.
-        /// </summary>
-        /// <returns>The current <see cref="CursorMode"/> of the primary input device.</returns>
-        CursorMode GetCursorMode();
     }
 }

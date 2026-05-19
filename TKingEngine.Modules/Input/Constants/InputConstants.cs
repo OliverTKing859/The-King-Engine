@@ -42,15 +42,6 @@
         // FRAMERATE & DELTA CLAMPING
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Reference framerate used for timing normalization.
-        /// </summary>
-        /// <remarks>
-        /// Helps maintain consistent timing behavior across different
-        /// framerates and hardware configurations.
-        /// </remarks>
-        public const int ReferenceFps = 60;
-
-        /// <summary>
         /// Maximum allowed delta time (in seconds) passed into the input analyzer.
         /// Derived from <see cref="ReferenceFps"/> to stay conceptually consistent.
         /// </summary>
@@ -62,7 +53,7 @@
         /// Example: a 2-second freeze would otherwise accumulate 2s of hold time
         /// and blow past the 0.25s double-press window entirely.
         /// </remarks>
-        public const float MaxDeltaTime = 1f / ReferenceFps; // ≈ 0.01667s
+        public const float MaxDeltaTime = 0.05f;
 
         // ════════════════════════════════════════════════════════════
         // ANALOG INPUT

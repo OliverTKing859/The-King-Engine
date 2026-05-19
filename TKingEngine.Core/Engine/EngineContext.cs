@@ -1,6 +1,5 @@
-using TKingEngine.Abstractions.Core.Engine.Events;
-using TKingEngine.Abstractions.Core.Engine.Services;
-using TKingEngine.Abstractions.Core.Engine.Time;
+using TKingEngine.Abstractions.Engine.Core.Event;
+using TKingEngine.Abstractions.Engine.Core.Time;
 using TKingEngine.Core.Window;
 
 namespace TKingEngine.Core.Engine
@@ -29,15 +28,6 @@ namespace TKingEngine.Core.Engine
     /// </remarks>
     public sealed class EngineContext
     {
-        // ════════════════════════════════════════════════════════════
-        // ENGINE SERVICES
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Type-keyed service locator for engine-wide singletons.
-        ///     See <see cref="EngineServices"/>.
-        /// </summary>
-        public IEngineServices Services { get; }
-
         // ════════════════════════════════════════════════════════════
         // SUBSYSTEMS
         // ════════════════════════════════════════════════════════════
@@ -77,14 +67,12 @@ namespace TKingEngine.Core.Engine
         /// <param name="fixedTime">Fixed-step simulation timing.</param>
         /// <param name="window">Window and platform-event surface.</param>
         public EngineContext(
-            IEngineServices services,
             IEventBus events,
             ITime time,
             IFixedTime fixedTime,
             WindowManager window
             )
         {
-            Services = services;
             Events = events;
             Time = time;
             FixedTime = fixedTime;

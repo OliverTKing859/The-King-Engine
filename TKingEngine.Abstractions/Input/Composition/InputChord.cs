@@ -8,19 +8,20 @@
     /// key combinations (e.g. CTRL + C) or multi-device interactions.
     ///
     /// This structure is immutable and optimized for value-type comparisons.
-    /// Part of the Abstraction Layer (<see cref="TKingEngine.Abstractions"/>).
+    /// Part of the Abstraction Layer (<see cref="Abstractions"/>).
     /// </remarks>
     public readonly record struct InputChord
     {
+        /// <summary>
+        /// Gets the collection of modifier tokens required for this chord.
+        /// </summary>
+        private readonly InputToken[] modifiers;
+
         /// <summary>
         /// Gets the primary input token that triggers the chord.
         /// </summary>
         public InputToken Main { get; }
 
-        /// <summary>
-        /// Gets the collection of modifier tokens required for this chord.
-        /// </summary>
-        public readonly InputToken[] modifiers;
 
         public ReadOnlySpan<InputToken> Modifiers => modifiers;
 
@@ -50,6 +51,12 @@
 
         // ════════════════════════════════════════════════════════════
         private static int Compare(InputToken a, InputToken b)
-            => a.Code.CompareTo(b.Code);
+        {
+            int deviceCompare = a.Device.CompareTo(b.Device);
+
+            return deviceCompare != 0
+                ? deviceCompare
+                : a.Code.CompareTo(b.Code);
+        }
     }
 }

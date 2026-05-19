@@ -3,12 +3,12 @@
 using System.Collections.Frozen;
 using System.Collections.Generic;
 
-using TKingEngine.Abstractions.Input.Enums.Control.Gamepad;
+using TKingEngine.Abstractions.Input.Converter.Enum.Gamepad;
 
 namespace TKingEngine.Infrastructure.Input.SilkNet.Converter.Gamepad
 {
     /// <summary>
-    /// Provides a unified abstraction layer for all supported controller layouts
+    /// Provides a unified abstraction layer for all supported controller layouts independent of vendor-specific button naming.
     /// (Xbox, PlayStation, generic HID devices).
     /// </summary>
     /// <remarks>

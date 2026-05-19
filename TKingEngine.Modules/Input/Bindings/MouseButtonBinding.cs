@@ -1,8 +1,9 @@
-﻿using TKingEngine.Modules.Input.Analyzer;
-using TKingEngine.Abstractions.Input.Enums.Binding;
-using TKingEngine.Abstractions.Input.Enums.Control.Mouse;
-using TKingEngine.Abstractions.Input.Enums.Devices;
+﻿using TKingEngine.Abstractions.Input.Converter.Enum.Mouse;
+using TKingEngine.Abstractions.Input.Devices.Type;
+using TKingEngine.Abstractions.Input.Binding.Kind;
 using TKingEngine.Abstractions.Input.Composition;
+
+using TKingEngine.Modules.Input.Analyzer;
 
 namespace TKingEngine.Modules.Input.Bindings
 {
@@ -39,6 +40,9 @@ namespace TKingEngine.Modules.Input.Bindings
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
+        // ═══ Cached main token for allocation-free evaluation
+        private readonly InputToken mainToken;
+
         /// <summary>
         /// Gets the primary mouse button of this binding.
         /// </summary>
@@ -48,9 +52,6 @@ namespace TKingEngine.Modules.Input.Bindings
         /// Gets the modifier mouse buttons required for activation.
         /// </summary>
         public MouseButton[] Modifiers { get; }
-
-        // ═══ Cached main token for allocation-free evaluation
-        private readonly InputToken mainToken;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR

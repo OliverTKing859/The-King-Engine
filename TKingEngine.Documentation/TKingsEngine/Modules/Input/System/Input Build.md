@@ -1,27 +1,184 @@
 ```mermaid
 graph TB
 
-	OS{OS} --Silk.NET--> De[Devices]
-    
-    subgraph DE[Devices]
-    De --Silk.NET.Input--> DK([Keyboard])       --KeyConverter     -->IS[Input State]
-    De --Silk.NET.Input--> DM([Mouse])          --MouseConverter   -->IS
-    De --Silk.NET.Input--> DG([Gamepad])        --GamepadConverter -->IS
-    De --Silk.NET.Input--> DAG([Gamepad Axis])  --GamepadConverter -->IS
+    %% ════════════════════════════════════════════════════════════
+    %% PLATFORM / OS LAYER
+    %% ════════════════════════════════════════════════════════════
+
+    OS{Operating System}
+
+    OS --> SILK[Silk.NET]
+
+    subgraph PLATFORM[Platform / Device Layer]
+
+        SILK --> FACTORY[SilkNetInputFactory]
+
+        FACTORY --> IDEVICE[InputDevice]
+
+        IDEVICE --> KEYBOARD[Keyboard]
+        IDEVICE --> MOUSE[Mouse]
+        IDEVICE --> GAMEPAD[Gamepad]
+
+        IDEVICE --> DEVICECONFIG[InputDeviceConfig]
+        IDEVICE --> DEVICETYPE[InputDeviceType]
+
     end
 
-    DE --> IAN(Input Analyzer) --> BD
+    %% ════════════════════════════════════════════════════════════
+    %% CONVERSION LAYER
+    %% ════════════════════════════════════════════════════════════
 
+    subgraph CONVERSION[Input Conversion Layer]
 
-    subgraph BD[Bindings]
-        KB(Key Binding)           --> IB(Input Binding)
-        MB(Mouse Binding)         --> IB
-        GB(Gamepad Binding)       --> IB
-        GAB(Gamepad Axis Binding) --> IB
+        KEYBOARD --> KEYCONVERTER[KeyConverter]
+        MOUSE --> MOUSECONVERTER[MouseConverter]
+        GAMEPAD --> GAMEPADCONVERTER[GamepadConverter]
+
     end
-    
-    BD --> IA(Input Action)
-    IA --> IAM(Input Action Maps)
-    IAM --> IR(Input Registry)
-    IR --> IM(Input Manager)
+
+    %% ════════════════════════════════════════════════════════════
+    %% RAW INPUT STATE
+    %% ════════════════════════════════════════════════════════════
+
+    subgraph STATE[Raw Input State Layer]
+
+        IINPUTSINK[IInputSink]
+
+        INPUTSTATE[InputState]
+
+    end
+
+    KEYCONVERTER --> INPUTSTATE
+    MOUSECONVERTER --> INPUTSTATE
+    GAMEPADCONVERTER --> INPUTSTATE
+
+    IINPUTSINK --> INPUTSTATE
+
+    %% ════════════════════════════════════════════════════════════
+    %% ANALYZER
+    %% ════════════════════════════════════════════════════════════
+
+    subgraph ANALYZER[Input Analysis Layer]
+
+        INPUTANALYZER[InputAnalyzer]
+
+        INPUTTOKEN[InputToken]
+        INPUTCHORD[InputChord]
+        INPUTCONSTANT[InputConstant]
+
+    end
+
+    INPUTSTATE --> INPUTANALYZER
+
+    INPUTTOKEN --> INPUTANALYZER
+    INPUTCHORD --> INPUTANALYZER
+    INPUTCONSTANT --> INPUTANALYZER
+
+    %% ════════════════════════════════════════════════════════════
+    %% BINDINGS
+    %% ════════════════════════════════════════════════════════════
+
+    subgraph BINDINGS[Binding Layer]
+
+        KEYBINDING[KeyBinding]
+        MOUSEBINDING[MouseBinding]
+        GAMEPADBINDING[GamepadBinding]
+        AXISBINDING[AxisBinding]
+
+        IINPUTBINDING[IInputBinding]
+
+    end
+
+    KEYBINDING --> IINPUTBINDING
+    MOUSEBINDING --> IINPUTBINDING
+    GAMEPADBINDING --> IINPUTBINDING
+    AXISBINDING --> IINPUTBINDING
+
+    INPUTANALYZER --> IINPUTBINDING
+
+    %% ════════════════════════════════════════════════════════════
+    %% ACTION SYSTEM
+    %% ════════════════════════════════════════════════════════════
+
+    subgraph ACTIONS[Action Layer]
+
+        IINPUTACTION[IInputAction]
+        INPUTACTION[InputAction]
+
+        IINPUTACTIONMAP[IInputActionMap]
+        INPUTACTIONMAP[InputActionMap]
+
+        IINPUTREGISTRY[IInputRegistry]
+        INPUTREGISTRY[InputRegistry]
+
+    end
+
+    IINPUTBINDING --> INPUTACTION
+
+    IINPUTACTION --> INPUTACTION
+    INPUTACTION --> INPUTACTIONMAP
+
+    IINPUTACTIONMAP --> INPUTACTIONMAP
+    INPUTACTIONMAP --> INPUTREGISTRY
+
+    IINPUTREGISTRY --> INPUTREGISTRY
+
+    %% ════════════════════════════════════════════════════════════
+    %% CONTEXT SYSTEM
+    %% ════════════════════════════════════════════════════════════
+
+    subgraph CONTEXTS[Context Layer]
+
+        IINPUTCONTEXT[IInputContext]
+
+        INPUTCONTEXT[InputContext]
+        INPUTCONTEXTHANDLE[InputContextHandle]
+
+    end
+
+    IINPUTCONTEXT --> INPUTCONTEXT
+
+    INPUTCONTEXTHANDLE --> INPUTCONTEXT
+    INPUTCONTEXT --> INPUTREGISTRY
+
+    %% ════════════════════════════════════════════════════════════
+    %% INPUT MANAGER / FACADE
+    %% ════════════════════════════════════════════════════════════
+
+    subgraph MANAGER[Input Management Layer]
+
+        IINPUT[IInput]
+
+        INPUTMANAGER[InputManager]
+
+        INPUTACTIONHANDLE[InputActionHandle]
+
+    end
+
+    INPUTREGISTRY --> INPUTMANAGER
+
+    INPUTACTIONHANDLE --> INPUTMANAGER
+
+    IINPUT --> INPUTMANAGER
+
+    %% ════════════════════════════════════════════════════════════
+    %% GAMEPLAY API
+    %% ════════════════════════════════════════════════════════════
+
+    subgraph GAMEPLAY[Gameplay Layer]
+
+        BOOTSTRAPPER[Bootstrapper]
+
+        GAMEINPUT[Gameplay Input]
+        GAMEHANDLES[Gameplay Handles]
+        GAMECONTEXTS[Gameplay Contexts]
+
+    end
+
+    INPUTMANAGER --> BOOTSTRAPPER
+
+    BOOTSTRAPPER --> GAMEINPUT
+
+    GAMEHANDLES --> GAMEINPUT
+    GAMECONTEXTS --> GAMEINPUT
 ```

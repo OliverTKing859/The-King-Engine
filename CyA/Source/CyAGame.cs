@@ -1,11 +1,14 @@
 ﻿using CyA.Source.Module.Input.Context;
 using CyA.Source.Module.Input.Handle;
-using TKingEngine.Abstractions.Core.Engine.Game;
-using TKingEngine.Abstractions.Core.Engine.Logger;
+using TKingEngine.Abstractions.Cursor;
+using TKingEngine.Abstractions.Cursor.Enum;
+using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+using TKingEngine.Abstractions.Engine.Runtime.Game;
 using TKingEngine.Abstractions.Input;
-using TKingEngine.Abstractions.Input.Enums.ActionType;
-using TKingEngine.Abstractions.Input.Enums.Control.Keyboard;
-using TKingEngine.Abstractions.Input.Enums.Control.Mouse;
+using TKingEngine.Abstractions.Input.Action.Type;
+using TKingEngine.Abstractions.Input.Converter.Enum.Gamepad;
+using TKingEngine.Abstractions.Input.Converter.Enum.Keyboard;
+using TKingEngine.Abstractions.Input.Converter.Enum.Mouse;
 
 namespace CyA.Source
 {
@@ -28,24 +31,18 @@ namespace CyA.Source
     public sealed class CyAGame : IGame
     {
         // ════════════════════════════════════════════════════════════
-        // LOGGER (ENGINE DI)
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Logger instance for engine-level messages related to this game.
-        /// Injected via <see cref="Initialize(IGameContext)"/> during initialization.
-        /// </summary>
-        private ILogger logger = null!;
-
-        // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Input system facade for querying input states and actions.
-        /// Injected via <see cref="Initialize(IGameContext)"/> during initialization.
-        /// </summary>
+        // ═══ LOGGER (ENGINE DI)
+        private ILogger logger = null!;
+        // ═══ Input
         private IInput input = null!;
-
+        // ═══ Input Map
         private IInputRegistry registry = null!;
+        // ═══ Input Context
+        private IInputContextService inputContext = null!;
+        // ═══ Cursor
+        private ICursor? cursor;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -64,29 +61,94 @@ namespace CyA.Source
         /// <inheritdoc />
         public void Initialize(IGameContext context)
         {
-            logger = context.Logger;
-            input = context.Input;
+            logger   = context.Logger;
+            input    = context.Input;
             registry = context.InputRegistry;
+            inputContext = context.InputContextService;
 
+            cursor   = context.Cursor;
+
+            // ════════════════════════════════════════════════════════════
+            // GAMEPLAY MAP
+            // ════════════════════════════════════════════════════════════
             var map = registry.CreateMap("Gameplay", priority: 50);
 
+            map.Register("MoveForward", InputActionType.Held)
+                .AddKey(KeyCode.W)
+                .AddAxis(GamepadAxis.LeftStickY);
+
+            map.Register("MoveBackward", InputActionType.Held)
+                .AddKey(KeyCode.S)
+                .AddAxis(GamepadAxis.LeftStickY);
+
+            map.Register("MoveLeft", InputActionType.Held)
+                .AddKey(KeyCode.A)
+                .AddAxis(GamepadAxis.LeftStickX);
+
+            map.Register("MoveRight", InputActionType.Held)
+                .AddKey(KeyCode.D)
+                .AddAxis(GamepadAxis.LeftStickX);
+
+            map.Register("Sprint", InputActionType.Held)
+                .AddKey(KeyCode.LeftShift)
+                .AddGamepad(GamepadButton.Y);
+
+            map.Register("MoveUp", InputActionType.Held)
+                .AddKey(KeyCode.Space)
+                .AddGamepad(GamepadButton.RightBumper);
+
+            map.Register("MoveDown", InputActionType.Held)
+                .AddKey(KeyCode.LeftControl)
+                .AddGamepad(GamepadButton.LeftBumper);
+
+            // ════════════════════════════════════════════════════════════
             map.Register("Jump", InputActionType.Pressed)
                 .AddKey(KeyCode.Space);
 
             map.Register("Attack", InputActionType.Pressed)
                 .AddMouse(MouseButton.Left);
 
-            registry.RegisterContext(InputContexts.Gameplay, "Gameplay", "Camera");
-            registry.RegisterContext(InputContexts.Inventory, "Gameplay", "Inventory");
-            registry.RegisterContext(InputContexts.Menu, "Menu");
+            // ════════════════════════════════════════════════════════════
+            map.Register("MoveUpDouble", InputActionType.DoublePress)
+                .AddKey(KeyCode.V);
 
-            input.EnableContext(InputContexts.Gameplay);
+            map.Register("MoveUpLong", InputActionType.LongPress)
+                .AddKey(KeyCode.C);
+
+            // ════════════════════════════════════════════════════════════
+            map.Register("ToggleCursorLock", InputActionType.Held)
+                .AddKey(KeyCode.Escape);
+
+            map.Register("Debug", InputActionType.Held)
+                .AddKey(KeyCode.F3, KeyCode.G);
+
+            // ════════════════════════════════════════════════════════════
+            // CONTEXT
+            // ════════════════════════════════════════════════════════════
+            inputContext.RegisterContext(
+                InputContexts.Gameplay,
+                "Gameplay",
+                "Camera"
+            );
+
+            inputContext.RegisterContext(
+                InputContexts.Inventory,
+                "Gameplay",
+                "Inventory"
+            );
+
+            inputContext.RegisterContext(
+                InputContexts.Menu,
+                "Menu"
+            );
+
+            inputContext.EnableContext(InputContexts.Gameplay);
 
             // Example for Future Context Input Layer
             // input.DisableContext(InputContexts.Gameplay);
             // input.EnableContext(InputContexts.Menu);
 
-            logger.Info("[GAME] Initialized successfully");
+            logger.Info("GAME", "Initialized successfully");
         }
 
         // ════════════════════════════════════════════════════════════
@@ -95,33 +157,56 @@ namespace CyA.Source
         /// <inheritdoc />
         public void Update(float deltaTime)
         {
+            if (input.IsActionHeld(GameplayHandles.ToggleCursorLock))
+                logger.Info("GAME", "Cursor Mode");
 
-            if (input.IsActionHeld(EngineHandles.MoveForward))
-                logger.Info("GO");
+            if (input.IsActionHeld(GameplayHandles.MoveForward))
+                logger.Info("GAME", "GO");
 
-            if (input.IsActionHeld(EngineHandles.MoveBackward))
-                logger.Info("Back");
+            if (input.IsActionHeld(GameplayHandles.MoveForward))
+                logger.Info("GAME", "GO");
 
-            if (input.IsActionHeld(EngineHandles.MoveLeft))
-                logger.Info("Left");
+            if (input.IsActionHeld(GameplayHandles.MoveBackward))
+                logger.Info("GAME", "Back");
 
-            if (input.IsActionHeld(EngineHandles.MoveRight))
-                logger.Info("Right");
+            if (input.IsActionHeld(GameplayHandles.MoveLeft))
+                logger.Info("GAME", "Left");
+
+            if (input.IsActionHeld(GameplayHandles.MoveRight))
+                logger.Info("GAME", "Right");
 
             if (input.IsActionPressed(GameplayHandles.Jump))
-                logger.Info("Jump");
+                logger.Info("GAME", "Jump");
 
             if (input.IsActionPressed(GameplayHandles.Attack))
-                logger.Info("Attack");
+            {
+                logger.Info("GAME", "Attack");
 
-            if (input.IsActionDoublePressed(EngineHandles.MoveUpDouble))
-                logger.Info("DOUBLE JUMP");
+                if (cursor is not null)
+                {
+                    if (cursor.GetCursorMode() == CursorMode.Locked)
+                    {
+                        cursor.SetCursorMode(CursorMode.Visible);
+                        logger.Info("GAME", "Cursor NORMAL");
+                    }
+                    else
+                    {
+                        cursor.SetCursorMode(CursorMode.Locked);
+                        logger.Info("GAME", "Cursor LOCKED");
+                    }
+                }
+            }
 
-            if (input.IsActionLongPressed(EngineHandles.MoveUpLong))
-                logger.Info("LONG JUMP");
+            if (input.IsActionDoublePressed(GameplayHandles.MoveUpDouble))
+                logger.Info("GAME", "DOUBLE JUMP");
 
-            if (input.IsActionHeld(EngineHandles.Debug))
-                logger.Info("F3");
+            if (input.IsActionLongPressed(GameplayHandles.MoveUpLong))
+                logger.Info("GAME", "LONG JUMP");
+
+            if (input.IsActionHeld(GameplayHandles.Debug))
+            {
+                logger.Info("GAME", "F3");
+            }
         }
     }
 }

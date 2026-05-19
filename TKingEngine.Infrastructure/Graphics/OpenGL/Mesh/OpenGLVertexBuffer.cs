@@ -1,4 +1,4 @@
-﻿using Silk.NET.OpenGL;
+﻿/*using Silk.NET.OpenGL;
 
 using System;
 using TKingEngine.Abstractions.Core.Engine.Logger;
@@ -160,4 +160,4 @@ namespace TKingEngine.Infrastructure.Graphics.OpenGL.Mesh
             isDisposed = true;
         }
     }
-}
+}*/

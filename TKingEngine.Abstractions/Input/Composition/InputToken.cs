@@ -1,4 +1,4 @@
-﻿using TKingEngine.Abstractions.Input.Enums.Devices;
+﻿using TKingEngine.Abstractions.Input.Devices.Type;
 
 namespace TKingEngine.Abstractions.Input.Composition
 {
@@ -10,7 +10,7 @@ namespace TKingEngine.Abstractions.Input.Composition
     /// allowing the engine to process keyboard, mouse, and gamepad input consistently.
     ///
     /// This structure is immutable and designed for high-performance comparisons.
-    /// Part of the Abstraction Layer (<see cref="TKingEngine.Abstractions"/>).
+    /// Part of the Abstraction Layer (<see cref="Abstractions"/>).
     /// </remarks>
     public readonly record struct InputToken
     {

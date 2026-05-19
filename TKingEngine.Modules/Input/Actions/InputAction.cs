@@ -1,11 +1,11 @@
-﻿using TKingEngine.Abstractions.Input.Enums.Control.Gamepad;
-using TKingEngine.Abstractions.Input.Enums.Control.Keyboard;
-using TKingEngine.Abstractions.Input.Enums.Control.Mouse;
-using TKingEngine.Abstractions.Input.Enums.ActionType;
+﻿using TKingEngine.Abstractions.Input.Converter.Enum.Gamepad;
+using TKingEngine.Abstractions.Input.Converter.Enum.Keyboard;
+using TKingEngine.Abstractions.Input.Converter.Enum.Mouse;
+using TKingEngine.Abstractions.Input.Action.Type;
+using TKingEngine.Abstractions.Input.Action;
 
 using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Bindings;
-using TKingEngine.Abstractions.Input;
 
 namespace TKingEngine.Modules.Input.Actions
 {
@@ -28,7 +28,7 @@ namespace TKingEngine.Modules.Input.Actions
     /// <item>Gamepad axes</item>
     /// </list>
     /// </remarks>
-    public class InputAction : IInputAction
+    public sealed class InputAction : IInputAction
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
@@ -56,7 +56,6 @@ namespace TKingEngine.Modules.Input.Actions
         /// </summary>
         internal float lastAxisValue;
 
-
         // ════════════════════════════════════════════════════════════
         // CORE PROPERTIES
         // ════════════════════════════════════════════════════════════
@@ -71,12 +70,21 @@ namespace TKingEngine.Modules.Input.Actions
         /// </summary>
         public InputActionType Type { get; }
 
+        /// <summary>
+        /// Indicates whether this action has already been consumed
+        /// during the current input evaluation pass.
+        /// </summary>
         public bool Consumed { get; private set; }
 
         /// <summary>
-        /// Gets all registered input bindings (read-only).
+        /// Gets all registered button input bindings (read-only).
         /// </summary>
-        public IReadOnlyList<InputBinding> Bindings => buttonBindings;
+        public IReadOnlyList<InputBinding> ButtonBindings => buttonBindings;
+
+        /// <summary>
+        /// Gets all registered axis input bindings (read-only).
+        /// </summary>
+        public IReadOnlyList<GamepadAxisBinding> AxisBindings => axisBindings;
 
         // ════════════════════════════════════════════════════════════
         // EVENTS
@@ -119,7 +127,16 @@ namespace TKingEngine.Modules.Input.Actions
         /// </summary>
         public bool JustReleased => !IsActive && wasActive;
 
+        /// <summary>
+        /// Indicates whether this action triggered a valid
+        /// double-press event during the current frame.
+        /// </summary>
         public bool IsDoublePressed { get; private set; }
+
+        /// <summary>
+        /// Indicates whether this action triggered a valid
+        /// long-press event during the current frame.
+        /// </summary>
         public bool IsLongPressed { get; private set; }
 
         // ════════════════════════════════════════════════════════════
@@ -188,7 +205,6 @@ namespace TKingEngine.Modules.Input.Actions
         {
             var binding = new GamepadAxisBinding(axis);
 
-            buttonBindings.Add(binding);
             axisBindings.Add(binding);
 
             return this;

@@ -1,9 +1,9 @@
-﻿using TKingEngine.Modules.Input.Analyzer;
-using TKingEngine.Modules.Input.Registry;
+﻿using TKingEngine.Abstractions.Input.Action.Type;
+using TKingEngine.Abstractions.Input.Action;
+using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 
-using TKingEngine.Abstractions.Core.Engine.Logger;
-using TKingEngine.Abstractions.Input.Enums.ActionType;
-using TKingEngine.Abstractions.Input;
+using TKingEngine.Modules.Input.Analyzer;
+using TKingEngine.Modules.Input.Registry;
 
 namespace TKingEngine.Modules.Input.Actions
 {
@@ -54,6 +54,9 @@ namespace TKingEngine.Modules.Input.Actions
         /// </summary>
         public bool Enabled { get; private set; } = true;
 
+        /// <summary>
+        /// Indicates whether this action map has been permanently destroyed.
+        /// </summary>
         public bool IsDestroyed { get; private set; }
 
 
@@ -74,7 +77,7 @@ namespace TKingEngine.Modules.Input.Actions
 
             this.logger = logger;
 
-            logger.Info($"[INPUT] ActionMap '{Name}' created with priority {Priority}");
+            logger.Debug("INPUT", $"ActionMap '{Name}' created with priority {Priority}");
         }
 
         // ════════════════════════════════════════════════════════════
@@ -92,7 +95,7 @@ namespace TKingEngine.Modules.Input.Actions
         {
             if (actionLookup.ContainsKey(action.Name))
             {
-                logger.Warn($"[INPUT] Duplicate Action '{action.Name}' in Map '{Name}' ignored");
+                logger.Warn("INPUT", $"Duplicate Action '{action.Name}' in Map '{Name}' ignored");
                 return this;
             }
 
@@ -120,10 +123,10 @@ namespace TKingEngine.Modules.Input.Actions
         /// <summary>
         /// Retrieves an action by its unique name.
         /// </summary>
-        /// <param name="mapName">Action identifier.</param>
+        /// <param name="actionName">Action identifier.</param>
         /// <returns>The found <see cref="InputAction"/> or null if not found.</returns>
-        public InputAction? GetAction(string mapName)
-            => actionLookup.TryGetValue(mapName, out var action)
+        public InputAction? GetAction(string actionName)
+            => actionLookup.TryGetValue(actionName, out var action)
                 ? action
                 : null;
 
@@ -140,7 +143,7 @@ namespace TKingEngine.Modules.Input.Actions
         {
             if (actionLookup.TryGetValue(mapName, out var existing))
             {
-                logger.Warn($"[INPUT] Action '{mapName}' already exists in map '{Name}'");
+                logger.Warn("INPUT", $"Action '{mapName}' already exists in map '{Name}'");
                 return existing;
             }
 
@@ -162,7 +165,7 @@ namespace TKingEngine.Modules.Input.Actions
                 return;
 
             Enabled = true;
-            logger.Info($"[INPUT] ActionMap '{Name}' enabled");
+            logger.Debug("INPUT", $"ActionMap '{Name}' enabled");
         }
 
         /// <inheritdoc />
@@ -172,7 +175,7 @@ namespace TKingEngine.Modules.Input.Actions
                 return;
 
             Enabled = false;
-            logger.Info($"[INPUT] ActionMap '{Name}' disabled");
+            logger.Debug("INPUT", $"ActionMap '{Name}' disabled");
         }
 
         /// <inheritdoc />
@@ -183,7 +186,7 @@ namespace TKingEngine.Modules.Input.Actions
 
             Enabled = value;
 
-            logger.Info($"[INPUT] ActionMap '{Name}' state changed to {(Enabled ? "ENABLED" : "DISABLED")}");
+            logger.Debug("INPUT", $"ActionMap '{Name}' state changed to {(Enabled ? "ENABLED" : "DISABLED")}");
         }
 
         /// <summary>
@@ -194,8 +197,8 @@ namespace TKingEngine.Modules.Input.Actions
         /// </remarks>
         public void Clear()
         {
-            foreach (var action in actions)
-                action.Reset();
+            for (int i = 0; i < actions.Count; i++)
+                actions[i].Reset();
 
             actions.Clear();
             actionLookup.Clear();
@@ -210,7 +213,7 @@ namespace TKingEngine.Modules.Input.Actions
 
             IsDestroyed = true;
 
-            logger.Info($"[INPUT] ActionMap '{Name}' destroyed");
+            logger.Debug("INPUT", $"ActionMap '{Name}' destroyed");
         }
 
         // ════════════════════════════════════════════════════════════

@@ -2,13 +2,12 @@
 using Silk.NET.Windowing;
 
 using System;
-
-using TKingEngine.Abstractions.Core.Engine.Logger;
-using TKingEngine.Abstractions.Core.Engine.Math;
-using TKingEngine.Abstractions.Core.Engine.Window;
+using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings;
+using TKingEngine.Abstractions.Engine.Math;
 using TKingEngine.Infrastructure.Helpers;
 
-using EngineWindow = TKingEngine.Abstractions.Core.Engine.Window.IWindow;
+using EngineWindow = TKingEngine.Abstractions.Engine.Infrastructure.Window.IWindow;
 using SilkWindow = Silk.NET.Windowing.IWindow;
 
 
@@ -19,7 +18,7 @@ namespace TKingEngine.Infrastructure.Windowing.SilkNet
     /// Handles lifecycle, rendering loop and input context bridging.
     /// </summary>
     /// <remarks>
-    /// Infrastructure layer implementation for <see cref="TKingEngine.Abstractions.Core.Engine.Window.IWindow"/>.
+    /// Infrastructure layer implementation for <see cref="Abstractions.Engine.Infrastructure.Window.IWindow"/>.
     /// Responsible for translating engine window settings into Silk.NET runtime configuration.
     /// </remarks>
     public class SilkNetWindow : EngineWindow
@@ -99,8 +98,6 @@ namespace TKingEngine.Infrastructure.Windowing.SilkNet
             window.Render += deltaTime => Rendered?.Invoke(deltaTime);
             window.Closing += () => OnClose?.Invoke();
             window.Resize += size => OnResize?.Invoke(size.ToAbstraction());
-
-            logger.Info($"[SYSTEM] WINDOW initialized successfully");
         }
 
         // ════════════════════════════════════════════════════════════
@@ -117,7 +114,7 @@ namespace TKingEngine.Infrastructure.Windowing.SilkNet
         {
             if (window.Monitor is not { } monitor)
             {
-                logger.Warn("[WINDOW] Cannot center window - no monitor found");
+                logger.Warn("WINDOW", "Cannot center window - no monitor found");
                 return;
             }
 
@@ -131,7 +128,7 @@ namespace TKingEngine.Infrastructure.Windowing.SilkNet
 
             window.Position = centered.ToSilk();
 
-            logger.Debug("[WINDOW] Window centered");
+            logger.Debug("WINDOW", "Window centered");
         }
 
         // ════════════════════════════════════════════════════════════

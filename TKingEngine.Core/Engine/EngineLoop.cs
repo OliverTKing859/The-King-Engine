@@ -1,9 +1,8 @@
-using TKingEngine.Abstractions.Core.Engine.Game;
-using TKingEngine.Abstractions.Core.Engine.Logger;
-using TKingEngine.Abstractions.Core.Engine.Math;
-using TKingEngine.Core.Engine;
+using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+using TKingEngine.Abstractions.Engine.Math;
+using TKingEngine.Abstractions.Engine.Runtime.Game;
 
-namespace TKingEngine.Core.Loop
+namespace TKingEngine.Core.Engine
 {
     /// <summary>
     ///     Drives the engine's main loop by subscribing to window platform events
@@ -36,6 +35,9 @@ namespace TKingEngine.Core.Loop
         private readonly IGame game;
         private readonly ILogger logger;
 
+        // ════════════════════════════════════════════════════════════
+        // PUBLIC API
+        // ════════════════════════════════════════════════════════════
         /// <summary>
         ///     The lifecycle registry that systems register with to participate
         ///     in init, tick, render, and dispose phases.
@@ -87,7 +89,6 @@ namespace TKingEngine.Core.Loop
         /// </summary>
         private void OnLoad()
         {
-            logger.Info("[ENGINE] Window loaded — initializing all lifecycle systems.");
             context.Window.Center();
 
             Lifecycle.InitializeAll();
@@ -173,7 +174,6 @@ namespace TKingEngine.Core.Loop
             // ═══ e.g., trigger the Lifecycle Dispose handler
             // ═══ context.Lifecycle.DisposeAll(); (if you include it)
 
-            logger.Info("[ENGINE] Window closing — disposing all lifecycle systems.");
             Lifecycle.DisposeAll();
         }
     }

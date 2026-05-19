@@ -1,4 +1,4 @@
-﻿using TKingEngine.Abstractions.Core.Engine.Math;
+﻿/*using TKingEngine.Abstractions.Core.Engine.Math;
 using Silk.NET.OpenGL;
 
 using System;
@@ -337,4 +337,4 @@ namespace TKingEngine.Infrastructure.Graphics.OpenGL.Shader
             isDisposed = true;
         }
     }
-}
+}*/

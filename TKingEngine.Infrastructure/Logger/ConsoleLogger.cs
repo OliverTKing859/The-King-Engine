@@ -1,69 +1,174 @@
 ﻿using System;
-using TKingEngine.Abstractions.Core.Engine.Logger;
+using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 
 namespace TKingEngine.Infrastructure.Logger
 {
-    /// <summary>
-    /// Provides console-based logging functionality for the TKingEngine.
-    /// Implements the <see cref="ILogger"/> interface to output log messages to the console.
-    /// </summary>
-    /// <remarks>
-    /// This logger supports four log levels: Info, Warn, Error, and Debug.
-    /// The Debug level can be enabled/disabled via the <see cref="IsEnableDebug"/> property.
-    /// </remarks>
-    /// <seealso cref="TKingEngine.Abstractions.Core.Engine.Logger.ILogger"/>
     public class ConsoleLogger : ILogger
     {
         // ═════════════════════════════════════════════════════════════
-        // LOGGER CONFIGURATION
+        // FIELDS
         // ═════════════════════════════════════════════════════════════
-        /// <inheritdoc />
-        public bool IsEnableDebug { get; set; } = true;
+        private readonly LoggerConfig config = new();
 
         // ═════════════════════════════════════════════════════════════
-        // MESSAGE METHODS
-        // INFO MESSAGE
+        // CONFIGURATION
         // ═════════════════════════════════════════════════════════════
-        /// <inheritdoc />
-        public void Info(string message)
+        public bool IsEnableDebug
         {
-            Console.ForegroundColor = ConsoleColor.White;
-            Console.WriteLine(message);
+            get => config.IsEnableDebug;
+            set => config.IsEnableDebug = value;
+        }
+
+        public LogLevel MinimumLevel
+        {
+            get => config.MinimumLevel;
+            set => config.MinimumLevel = value;
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // RULE CONTROL
+        // ════════════════════════════════════════════════════════════
+        public void DisableCategory(string category)
+        {
+            config.DisabledRules.Add(
+                (category.ToUpper(), null)
+            );
+        }
+
+        public void EnableCategory(string category)
+        {
+            config.DisabledRules.Remove(
+                (category.ToUpper(), null)
+            );
+        }
+        public void Disable(string category, LogLevel level)
+        {
+            config.DisabledRules.Add(
+                (category.ToUpper(), level)
+            );
+        }
+
+        public void Enable(string category, LogLevel level)
+        {
+            config.DisabledRules.Remove(
+                (category.ToUpper(), level)
+            );
+        }
+
+        // ═════════════════════════════════════════════════════════════
+        // RULE CHECK
+        // ═════════════════════════════════════════════════════════════
+        private bool IsBlocked(string category, LogLevel level)
+        {
+            category = category.ToUpper();
+
+            // Entire category disabled
+            if (config.DisabledRules.Contains((category, null)))
+                return true;
+
+            // Specific level disabled
+            if (config.DisabledRules.Contains((category, level)))
+                return true;
+
+            return false;
+        }
+
+        // ═════════════════════════════════════════════════════════════
+        // INTERNAL LOG METHOD
+        // ═════════════════════════════════════════════════════════════
+        private void Log(
+            LogLevel level,
+            string category,
+            string message,
+            ConsoleColor color
+            )
+        {
+            // ═══ Global debug switch
+            if (level == LogLevel.Debug && !IsEnableDebug)
+                return;
+
+            // ═══ Minimum level filter
+            if (level < config.MinimumLevel)
+                return;
+
+            // ═══ Rule-based filter
+            if (IsBlocked(category, level))
+                return;
+
+            Console.ForegroundColor = color;
+
+            Console.WriteLine($"[{level.ToString().ToUpper()}][{category}] {message}");
+
             Console.ResetColor();
         }
 
         // ════════════════════════════════════════════════════════════
-        // WARN MESSAGE
+        // TRACE MESSAGE
         // ════════════════════════════════════════════════════════════
-        /// <inheritdoc />
-        public void Warn(string message)
+        public void Trace(string category, string message)
         {
-            Console.ForegroundColor = ConsoleColor.Yellow;
-            Console.WriteLine(message);
-            Console.ResetColor();
-        }
-
-        // ════════════════════════════════════════════════════════════
-        // ERROR MESSAGE
-        // ════════════════════════════════════════════════════════════
-        /// <inheritdoc />
-        public void Error(string message)
-        {
-            Console.ForegroundColor = ConsoleColor.Red;
-            Console.WriteLine(message);
-            Console.ResetColor();
+            Log(LogLevel.Trace, category, message, ConsoleColor.DarkGray);
         }
 
         // ════════════════════════════════════════════════════════════
         // DEBUG MESSAGE
         // ════════════════════════════════════════════════════════════
-        /// <inheritdoc />
-        public void Debug(string message)
+        public void Debug(string category, string message)
         {
-            if (!IsEnableDebug) return;
-            Console.ForegroundColor = ConsoleColor.Gray;
-            Console.WriteLine(message);
-            Console.ResetColor();
+            Log(LogLevel.Debug, category, message, ConsoleColor.Gray);
+        }
+
+        // ═════════════════════════════════════════════════════════════
+        // INFO MESSAGE
+        // ═════════════════════════════════════════════════════════════
+
+        public void Info(string category, string message)
+        {
+            Log(LogLevel.Info, category, message, ConsoleColor.White);
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // WARN MESSAGE
+        // ════════════════════════════════════════════════════════════
+
+        public void Warn(string category, string message)
+        {
+            Log(LogLevel.Warn, category, message, ConsoleColor.Yellow);
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // ERROR MESSAGE
+        // ════════════════════════════════════════════════════════════
+        public void Error(string category, string message)
+        {
+            Log(LogLevel.Error, category, message, ConsoleColor.Red);
+        }
+        public void Error(string category, string message, Exception ex)
+        {
+            Log(
+                LogLevel.Error,
+                category,
+                $"{message}\n{ex}",
+                ConsoleColor.Red
+            );
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // FATAL MESSAGE
+        // ════════════════════════════════════════════════════════════
+        public void Fatal(string category, string message)
+        {
+            Log(LogLevel.Fatal, category, message, ConsoleColor.DarkRed);
+        }
+
+        public void Fatal(string category, string message, Exception ex)
+        {
+            Log(
+                LogLevel.Fatal,
+                category,
+                $"{message}\n{ex}",
+                ConsoleColor.DarkRed
+            );
         }
     }
 }

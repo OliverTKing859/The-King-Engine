@@ -1,4 +1,5 @@
-﻿using TKingEngine.Abstractions.Input.Handle;
+﻿using TKingEngine.Abstractions.Engine.Runtime.Game;
+using TKingEngine.Abstractions.Input.Action;
 
 namespace TKingEngine.Abstractions.Input
 {
@@ -21,7 +22,7 @@ namespace TKingEngine.Abstractions.Input
     /// <description>
     /// <see cref="IInputRegistry"/> is for <b>registering</b> maps and actions.
     /// Use this only inside
-    /// <see cref="TKingEngine.Abstractions.Core.Engine.Game.IGame.Initialize"/>.
+    /// <see cref="IGame.Initialize"/>.
     /// Do not store or pass this to gameplay systems.
     /// </description>
     /// </item>
@@ -72,18 +73,5 @@ namespace TKingEngine.Abstractions.Input
         /// <param name="name">Map identifier.</param>
         /// <returns>The map or <c>null</c> if not found.</returns>
         IInputActionMap? GetMap(string name);
-
-        // ════════════════════════════════════════════════════════════
-        // CONTEXT REGISTRATION
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Registers a context that controls a set of action maps.
-        /// All listed maps are activated/deactivated together when the context
-        /// is enabled or disabled via <see cref="IInput.EnableContext"/> /
-        /// <see cref="IInput.DisableContext"/>.
-        /// </summary>
-        /// <param name="handle">Handle identifying this context.</param>
-        /// <param name="mapNames">Map names this context controls.</param>
-        void RegisterContext(InputContextHandle handle, params string[] mapnames);
     }
 }

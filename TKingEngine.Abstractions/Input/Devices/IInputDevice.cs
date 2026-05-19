@@ -1,4 +1,4 @@
-﻿using TKingEngine.Abstractions.Input.Sink;
+﻿using TKingEngine.Abstractions.Input.State;
 
 namespace TKingEngine.Abstractions.Input.Devices
 {
@@ -8,14 +8,16 @@ namespace TKingEngine.Abstractions.Input.Devices
     /// <remarks>
     /// Implementations of <see cref="IInputDevice"/> encapsulate platform-specific input systems
     /// (e.g. keyboard, mouse, gamepad) and forward events to an <see cref="IInputSink"/>.
+    /// Devices may use either event-driven input,
+    /// polling-based input, or a hybrid approach.
     ///
     /// Lifecycle:
     /// - <see cref="Initialize"/> must be called before usage
     /// - <see cref="RegisterEvents"/> connects the device to an input sink
-    /// - <see cref="Poll"/> is used for manual input updates (if required)
+    /// - <see cref="Poll"/> is used for manual or high-frequency analog input updates
     /// - <see cref="Dispose"/> cleans up unmanaged resources
     ///
-    /// Part of the Abstraction Layer (<see cref="TKingEngine.Abstractions"/>).
+    /// Part of the Abstraction Layer (<see cref="Abstractions"/>).
     /// </remarks>
     public interface IInputDevice : IDisposable
     {

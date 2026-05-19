@@ -1,8 +1,6 @@
 ﻿using Silk.NET.Input;
-
-using TKingEngine.Abstractions.Core.Engine.Logger;
-using TKingEngine.Abstractions.Input.Sink;
-
+using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+using TKingEngine.Abstractions.Input.State;
 using TKingEngine.Infrastructure.Input.SilkNet.Converter.Keyboard;
 
 namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard
@@ -61,11 +59,11 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard
         {
             if (!IsConnected)
             {
-                logger.Warn("[INPUT] Keyboard not detected");
+                logger.Warn("INPUT", "Keyboard not detected");
                 return;
             }
 
-            logger.Info($"[INPUT] Keyboard initialized: (backend attached)");
+            logger.Debug("INPUT", $"Keyboard initialized: (backend attached)");
         }
 
         // ════════════════════════════════════════════════════════════
@@ -76,7 +74,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard
         {
             if (keyboard is null)
             {
-                logger.Warn("[INPUT] Keyboard event registration skipped");
+                logger.Warn("INPUT", "Keyboard event registration skipped (no device)");
                 return;
             }
 
@@ -86,7 +84,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard
             keyboard.KeyDown += OnKeyDown;
             keyboard.KeyUp += OnKeyUp;
 
-            logger.Info("[INPUT] Keyboard events registered");
+            logger.Debug("INPUT", "Keyboard events registered");
         }
 
         /// <inheritdoc />
@@ -101,7 +99,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard
             keyboard.KeyDown -= OnKeyDown;
             keyboard.KeyUp -= OnKeyUp;
 
-            logger.Info("[INPUT] Keyboard events unregistered");
+            logger.Debug("INPUT", "Keyboard events unregistered");
         }
 
         // ════════════════════════════════════════════════════════════
@@ -113,6 +111,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard
         // ════════════════════════════════════════════════════════════
         // INPUT EVENTS
         // ════════════════════════════════════════════════════════════
+        // ═══ Keyboard button input
         private void OnKeyDown(IKeyboard keyboard, Key key, int scancode)
         {
             var keyCode = KeyConverter.Convert(key);
