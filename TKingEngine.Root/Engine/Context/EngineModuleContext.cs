@@ -1,5 +1,5 @@
-﻿using TKingEngine.Abstractions.Core.Engine.Module;
-using TKingEngine.Abstractions.Core.Engine.Module.Context;
+﻿using TKingEngine.Abstractions.Engine.Modules;
+using TKingEngine.Abstractions.Engine.Modules.Context;
 
 namespace TKingEngine.Core.Engine
 {

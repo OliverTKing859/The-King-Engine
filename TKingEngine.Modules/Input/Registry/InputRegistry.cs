@@ -1,13 +1,10 @@
-﻿using TKingEngine.Abstractions.Core.Engine.Logger;
+﻿using TKingEngine.Abstractions.Input.Context.Handle;
+using TKingEngine.Abstractions.Input;
+using TKingEngine.Abstractions.Input.Action;
+using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 
 using TKingEngine.Modules.Input.Actions;
 using TKingEngine.Modules.Input.Analyzer;
-using TKingEngine.Abstractions.Input.Converter.Enum.Gamepad;
-using TKingEngine.Abstractions.Input.Converter.Enum.Keyboard;
-using TKingEngine.Abstractions.Input.Action.Type;
-using TKingEngine.Abstractions.Input.Context.Handle;
-using TKingEngine.Abstractions.Input;
-using TKingEngine.Abstractions.Input.Action;
 
 namespace TKingEngine.Modules.Input.Registry
 {
@@ -38,8 +35,6 @@ namespace TKingEngine.Modules.Input.Registry
         private List<InputActionMap> sortedMaps = new();
         // ═══ Marks the sorted map cache as outdated.
         private bool dirty = true;
-        // ═══ Indicates whether the engine default input map ("Engine") has already been registered.
-        private bool engineDefaultsRegistered;
         // ═══ Global creation counter used to preserve deterministic ordering of input maps.
         private ulong creationCounter;
 
@@ -63,7 +58,7 @@ namespace TKingEngine.Modules.Input.Registry
         /// </summary>
         /// <param name="name">Unique map name.</param>
         /// <param name="priority">Evaluation priority.</param>
-        /// <returns>The newly created <see cref="InputActionMap"/> or the existing one if it already exists.</returns>
+        /// <returns>The newly created <see cref="IInputActionMap"/> or the existing one if it already exists.</returns>
         public IInputActionMap CreateMap(string name, int priority = 0)
         {
             if (string.IsNullOrWhiteSpace(name))
@@ -102,6 +97,15 @@ namespace TKingEngine.Modules.Input.Registry
         public IInputActionMap? GetMap(string name)
             => maps.TryGetValue(name, out var map) ? map : null;
 
+        /// <summary>
+        /// Registers one or more input action maps to a specific input context.
+        /// </summary>
+        /// <param name="handle">
+        /// Target input context handle used for grouping and activation control.
+        /// </param>
+        /// <param name="mapnames">
+        /// Collection of map names that should belong to the specified context.
+        /// </param>
         public void RegisterContext(InputContextHandle handle, params string[] mapnames)
         { }
 
@@ -160,7 +164,7 @@ namespace TKingEngine.Modules.Input.Registry
         }
 
         /// <summary>
-        /// Clears all registered <see cref="InputActionMap"/> instances from the registry.
+        /// Clears all registered <see cref="IInputActionMap"/> instances from the registry.
         /// </summary>
         public void Clear()
         {
@@ -170,75 +174,9 @@ namespace TKingEngine.Modules.Input.Registry
             maps.Clear();
             sortedMaps.Clear();
 
-            engineDefaultsRegistered = false;
             dirty = false;
 
             logger.Debug("INPUT", "All input maps cleared");
-        }
-
-        // ════════════════════════════════════════════════════════════
-        // ENGINE DEFAULTS (CLEANED)
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Registers the default engine input configuration.
-        /// FOR DEBUGGEN, NOT GAMEPLAY OR GAME ONLY
-        /// </summary>
-        /// <remarks>
-        /// This method defines baseline controls such as movement and system actions.
-        /// Should be called during engine initialization.
-        /// </remarks>
-        public void RegisterEngineDefault()
-        {
-            if (engineDefaultsRegistered)
-            {
-                logger.Warn("INPUT", "Engine default already registered - skipping");
-                return;
-            }
-
-            var map = CreateMap("Engine", priority: 100);
-
-            map.Register("ToggleCursorLock", InputActionType.Held)
-                .AddKey(KeyCode.Escape);
-
-            map.Register("MoveForward", InputActionType.Held)
-                .AddKey(KeyCode.W)
-                .AddAxis(GamepadAxis.LeftStickY);
-
-            map.Register("MoveBackward", InputActionType.Held)
-                .AddKey(KeyCode.S)
-                .AddAxis(GamepadAxis.LeftStickY);
-
-            map.Register("MoveLeft", InputActionType.Held)
-                .AddKey(KeyCode.A)
-                .AddAxis(GamepadAxis.LeftStickX);
-
-            map.Register("MoveRight", InputActionType.Held)
-                .AddKey(KeyCode.D)
-                .AddAxis(GamepadAxis.LeftStickX);
-
-            map.Register("Sprint", InputActionType.Held)
-                .AddKey(KeyCode.LeftShift)
-                .AddGamepad(GamepadButton.Y);
-
-            map.Register("MoveUp", InputActionType.Held)
-                .AddKey(KeyCode.Space)
-                .AddGamepad(GamepadButton.RightBumper);
-
-            map.Register("MoveDown", InputActionType.Held)
-                .AddKey(KeyCode.LeftControl)
-                .AddGamepad(GamepadButton.LeftBumper);
-
-            map.Register("MoveUpDouble", InputActionType.DoublePress)
-                .AddKey(KeyCode.V);
-
-            map.Register("MoveUpLong", InputActionType.LongPress)
-                .AddKey(KeyCode.C);
-
-            map.Register("Debug", InputActionType.Held)
-                .AddKey(KeyCode.F3, KeyCode.G);
-
-            engineDefaultsRegistered = true;
-            logger.Debug("INPUT", "Engine default map registered");
         }
 
         // ════════════════════════════════════════════════════════════

@@ -4,6 +4,4 @@
 
 ## NOT Thread Safe
 
-- `InputState` - `InputManager`
-
 ## MultiThreads

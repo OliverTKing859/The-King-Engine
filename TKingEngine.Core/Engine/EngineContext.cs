@@ -1,5 +1,5 @@
-using TKingEngine.Abstractions.Core.Engine.Events;
-using TKingEngine.Abstractions.Core.Engine.Time;
+using TKingEngine.Abstractions.Engine.Core.Event;
+using TKingEngine.Abstractions.Engine.Core.Time;
 using TKingEngine.Core.Window;
 
 namespace TKingEngine.Core.Engine

@@ -1,13 +1,13 @@
-﻿using TKingEngine.Abstractions.Core.Engine.Math;
-using TKingEngine.Abstractions.Core.Engine.Logger;
-
-using TKingEngine.Modules.Input.State;
+﻿using TKingEngine.Modules.Input.State;
 using TKingEngine.Modules.Input.Constants;
+
 using TKingEngine.Abstractions.Input.Converter.Enum.Gamepad;
 using TKingEngine.Abstractions.Input.Converter.Enum.Keyboard;
 using TKingEngine.Abstractions.Input.Converter.Enum.Mouse;
 using TKingEngine.Abstractions.Input.Devices.Type;
 using TKingEngine.Abstractions.Input.Composition;
+using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+using TKingEngine.Abstractions.Engine.Math;
 
 namespace TKingEngine.Modules.Input.Analyzer
 {
@@ -49,12 +49,14 @@ namespace TKingEngine.Modules.Input.Analyzer
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
+        // ═══ Engine Logger
+        private readonly ILogger logger;
         // ═══ Shared input state snapshot
         private readonly InputState state;
         // ═══ Current frame delta time (clamped)
         private float deltaTime;
         // ═══ Accumulated engine time in seconds
-        private float currentTime;
+        private double currentTime;
 
         // ════════════════════════════════════════════════════════════
         // TOKEN INDEX OFFSETS
@@ -70,7 +72,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         // ═══ Hold duration cache per token (seconds)
         private readonly float[] holdTimes;
         // ═══ Timestamp (engine time) of the last press per token
-        private readonly float[] lastPressTime;
+        private readonly double[] lastPressTime;
         // ═══ Tracks whether a token has ever been pressed (safe guard for time = 0 edge case)
         private readonly bool[] everPressed;
         // ═══ Double-press flag, valid for the current frame only
@@ -100,7 +102,7 @@ namespace TKingEngine.Modules.Input.Analyzer
             GamepadButtons.Select(k => new InputToken(InputDeviceType.Gamepad, (int)k)).ToArray();
 
         // ════════════════════════════════════════════════════════════
-        // CONSTUCTOR
+        // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Initializes a new instance of the <see cref="InputAnalyzer"/> class.
@@ -110,11 +112,14 @@ namespace TKingEngine.Modules.Input.Analyzer
         public InputAnalyzer(InputState state, ILogger logger)
         {
             this.state = state;
+            this.logger = logger;
 
             holdTimes     = new float[TotalTokens];
-            lastPressTime = new float[TotalTokens];
+            lastPressTime = new double[TotalTokens];
             everPressed   = new bool[TotalTokens];
             doublePressed = new bool[TotalTokens];
+
+            logger.Debug("INPUT", "InputAnalyzer initialized");
         }
 
         // ════════════════════════════════════════════════════════════
@@ -129,7 +134,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         /// against lag spikes corrupting hold times and double-press windows.
         /// </param>
         /// <param name="time">Accumulated engine time in seconds.</param>
-        public void Update(float delta, float time)
+        public void Update(float delta, double time)
         {
             // ═══ Clamp delta to protect timing logic against lag spikes
             deltaTime = MathF.Min(delta, InputConstants.MaxDeltaTime);
@@ -162,7 +167,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         {
             int index = GetIndex(token);
 
-            // ═══ Reset double-press flag at the start of every frame
+            // ═══ Double-press state is valid for one frame only
             doublePressed[index] = false;
 
             // ═══ Accumulate hold time while pressed, reset on release
@@ -176,13 +181,16 @@ namespace TKingEngine.Modules.Input.Analyzer
             {
                 if (everPressed[index])
                 {
-                    float timeSinceLast = currentTime - lastPressTime[index];
+                    double timeSinceLast = currentTime - lastPressTime[index];
 
                     if (timeSinceLast <= InputConstants.DoublePressTime)
                     {
                         doublePressed[index] = true;
                         lastPressTime[index] = 0f;
                         everPressed[index] = false;
+
+                        logger.Trace("INPUT", $"Double press detected: {token}");
+
                         return;
                     }
                 }
@@ -349,6 +357,8 @@ namespace TKingEngine.Modules.Input.Analyzer
             float curve = 1.8f
             )
         {
+            curve = MathF.Max(0.01f, curve);
+
             float x = GetAxis(GamepadAxis.LeftStickX);
             float y = GetAxis(GamepadAxis.LeftStickY);
 
@@ -369,6 +379,8 @@ namespace TKingEngine.Modules.Input.Analyzer
             float curve = 1.8f
             )
         {
+            curve = MathF.Max(0.01f, curve);
+
             float x = GetAxis(GamepadAxis.RightStickX);
             float y = GetAxis(GamepadAxis.RightStickY);
 

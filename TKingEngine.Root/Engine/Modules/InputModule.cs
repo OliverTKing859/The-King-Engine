@@ -1,10 +1,11 @@
-﻿using TKingEngine.Abstractions.Core.Engine.Lifecycle;
-using TKingEngine.Abstractions.Core.Engine.Loop;
-using TKingEngine.Abstractions.Core.Engine.Module;
-using TKingEngine.Abstractions.Core.Engine.Module.Context;
-using TKingEngine.Abstractions.Core.Engine.Module.Lifecycle;
+﻿using TKingEngine.Abstractions.Engine.Core.Loop;
+using TKingEngine.Abstractions.Engine.Modules;
+using TKingEngine.Abstractions.Engine.Modules.Context;
+using TKingEngine.Abstractions.Engine.Modules.Lifecycle;
+
 using TKingEngine.Infrastructure.Input.SilkNet;
 using TKingEngine.Infrastructure.Input.SilkNet.Devices;
+
 using TKingEngine.Modules.Input;
 using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Context;

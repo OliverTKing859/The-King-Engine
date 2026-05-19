@@ -1,14 +1,27 @@
-﻿using TKingEngine.Abstractions.Core.Engine.Logger;
-using TKingEngine.Abstractions.Input;
+﻿using TKingEngine.Abstractions.Input;
 using TKingEngine.Abstractions.Input.Action;
 using TKingEngine.Abstractions.Input.Action.Handle;
 using TKingEngine.Abstractions.Input.Context.Handle;
+
 using TKingEngine.Modules.Input.Actions;
 using TKingEngine.Modules.Input.Context;
 using TKingEngine.Modules.Input.Registry;
 
 namespace TKingEngine.Modules.Input
 {
+    /// <summary>
+    /// Provides a high-level query and control facade for the input system.
+    /// </summary>
+    /// <remarks>
+    /// This service exposes:
+    ///
+    /// - Input action queries (handle + string based)
+    /// - Action map access (via <see cref="InputRegistry"/>)
+    /// - Context control via <see cref="InputContextManager"/>
+    ///
+    /// It acts as the main API layer for gameplay systems and replaces
+    /// direct access to the registry or context system.
+    /// </remarks>
     public sealed class InputQueryService : IInput, IInputRegistry, IDisposable
     {
         // ════════════════════════════════════════════════════════════
@@ -28,6 +41,11 @@ namespace TKingEngine.Modules.Input
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="registry"></param>
+        /// <param name="contextManager"></param>
         public InputQueryService(
             InputRegistry registry,
             InputContextManager contextManager
@@ -40,6 +58,11 @@ namespace TKingEngine.Modules.Input
         // ════════════════════════════════════════════════════════════
         // CONTEXT SYSTEM
         // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="handle"></param>
+        /// <param name="mapNames"></param>
         public void RegisterContext(
             InputContextHandle handle,
             params string[] mapNames)
@@ -47,9 +70,17 @@ namespace TKingEngine.Modules.Input
             contextManager.RegisterContext(handle, mapNames);
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="handle"></param>
         public void EnableContext(InputContextHandle handle)
             => contextManager.EnableContext(handle);
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="handle"></param>
         public void DisableContext(InputContextHandle handle)
             => contextManager.DisableContext(handle);
 
@@ -149,6 +180,9 @@ namespace TKingEngine.Modules.Input
         public bool IsActionLongPressed(string mapName, string actionName)
             => ResolveAction(mapName, actionName)?.IsLongPressed == true;
 
+        /// <summary>
+        /// 
+        /// </summary>
         public void Dispose()
         {
             handleCache.Clear();

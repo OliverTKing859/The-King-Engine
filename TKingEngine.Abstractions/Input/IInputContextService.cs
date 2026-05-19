@@ -2,6 +2,16 @@
 
 namespace TKingEngine.Abstractions.Input
 {
+    /// <summary>
+    /// Provides registration and runtime control for input contexts.
+    /// </summary>
+    /// <remarks>
+    /// Input contexts group multiple <see cref="IInputActionMap"/> instances
+    /// and allow enabling or disabling them as a single logical unit.
+    /// 
+    /// This service is part of the engine input layer and is used to
+    /// manage gameplay state transitions (e.g. Gameplay → UI → Menu).
+    /// </remarks>
     public interface IInputContextService
     {
         // ════════════════════════════════════════════════════════════
@@ -15,7 +25,7 @@ namespace TKingEngine.Abstractions.Input
         /// </summary>
         /// <param name="handle">Handle identifying this context.</param>
         /// <param name="mapNames">Map names this context controls.</param>
-        void RegisterContext(InputContextHandle handle, params string[] mapnames);
+        void RegisterContext(InputContextHandle handle, params string[] mapNames);
 
         // ════════════════════════════════════════════════════════════
         // CONTEXT SWITCHING

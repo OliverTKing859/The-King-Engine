@@ -1,9 +1,9 @@
-﻿using TKingEngine.Modules.Input.Analyzer;
-using TKingEngine.Modules.Input.Bindings;
-using TKingEngine.Abstractions.Input.Converter.Enum.Keyboard;
+﻿using TKingEngine.Abstractions.Input.Converter.Enum.Keyboard;
 using TKingEngine.Abstractions.Input.Devices.Type;
 using TKingEngine.Abstractions.Input.Binding.Kind;
 using TKingEngine.Abstractions.Input.Composition;
+
+using TKingEngine.Modules.Input.Analyzer;
 
 namespace TKingEngine.Modules.Input.Bindings
 {
@@ -43,6 +43,9 @@ namespace TKingEngine.Modules.Input.Bindings
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
+        // ═══ Cached main token for allocation-free evaluation
+        private readonly InputToken mainToken;
+
         /// <summary>
         /// Gets the primary key of this binding.
         /// </summary>
@@ -56,9 +59,6 @@ namespace TKingEngine.Modules.Input.Bindings
         /// for the binding to become active.
         /// </remarks>
         public KeyCode[] Modifiers { get; }
-
-        // ═══ Cached main token for allocation-free evaluation
-        private readonly InputToken mainToken;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR

@@ -2,6 +2,7 @@
 
 using System.Collections.Frozen;
 using System.Collections.Generic;
+
 using TKingEngine.Abstractions.Input.Converter.Enum.Keyboard;
 
 namespace TKingEngine.Infrastructure.Input.SilkNet.Converter.Keyboard
@@ -19,12 +20,15 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Converter.Keyboard
         // ════════════════════════════════════════════════════════════
         // LOOKUP TABLE
         // ════════════════════════════════════════════════════════════
+        // ═══ FrozenDictionary avoids runtime allocations and improves lookup locality
         private static readonly FrozenDictionary<Key, KeyCode> Map = Build();
 
         /// <summary>
         /// Converts a Silk.NET Key into a KeyCode.
-        /// Returns null if no mapping exists.
         /// </summary>
+        /// <remarks>
+        /// Unsupported or backend-specific keys return null.
+        /// </remarks>
         public static KeyCode? Convert(Key key)
         {
             return Map.TryGetValue(key, out var value)
@@ -33,7 +37,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Converter.Keyboard
         }
 
         // ════════════════════════════════════════════════════════════
-        // BUILD MAPPING
+        // BUILD IMMUTABLE LOOKUP TABLE
         // ════════════════════════════════════════════════════════════
         private static FrozenDictionary<Key, KeyCode> Build()
         {

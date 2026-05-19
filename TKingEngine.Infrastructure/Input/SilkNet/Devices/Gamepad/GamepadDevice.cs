@@ -2,11 +2,10 @@
 
 using System;
 
-using TKingEngine.Abstractions.Core.Engine.Logger;
-
 using TKingEngine.Infrastructure.Input.SilkNet.Converter.Gamepad;
 using TKingEngine.Abstractions.Input.Converter.Enum.Gamepad;
 using TKingEngine.Abstractions.Input.State;
+using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 
 
 namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad
@@ -68,6 +67,15 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Creates a new gamepad device from the Silk.NET input context.
+        /// </summary>
+        /// <param name="context">
+        /// Silk.NET input context providing access to connected gamepads.
+        /// </param>
+        /// <param name="logger">
+        /// Engine logger instance.
+        /// </param>
         public GamepadDevice(IInputContext context, ILogger logger) : base(logger)
         {
             gamepad = context.Gamepads.Count > 0 
@@ -202,6 +210,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad
             GamepadButton button,
             IInputSink sink)
         {
+            // ═══ Convert analog trigger pressure into digital pressed state
             bool current = value >= TriggerThreshold;
 
             if (current == previousState)

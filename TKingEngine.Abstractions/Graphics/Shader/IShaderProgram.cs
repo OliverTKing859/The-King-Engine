@@ -1,4 +1,4 @@
-﻿using TKingEngine.Abstractions.Core.Engine.Math;
+﻿using TKingEngine.Abstractions.Engine.Math;
 
 namespace TKingEngine.Abstractions.Graphics.Shader
 {

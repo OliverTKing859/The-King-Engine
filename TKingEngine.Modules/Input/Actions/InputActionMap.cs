@@ -1,9 +1,9 @@
-﻿using TKingEngine.Modules.Input.Analyzer;
-using TKingEngine.Modules.Input.Registry;
-
-using TKingEngine.Abstractions.Core.Engine.Logger;
-using TKingEngine.Abstractions.Input.Action.Type;
+﻿using TKingEngine.Abstractions.Input.Action.Type;
 using TKingEngine.Abstractions.Input.Action;
+using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+
+using TKingEngine.Modules.Input.Analyzer;
+using TKingEngine.Modules.Input.Registry;
 
 namespace TKingEngine.Modules.Input.Actions
 {
@@ -54,6 +54,9 @@ namespace TKingEngine.Modules.Input.Actions
         /// </summary>
         public bool Enabled { get; private set; } = true;
 
+        /// <summary>
+        /// Indicates whether this action map has been permanently destroyed.
+        /// </summary>
         public bool IsDestroyed { get; private set; }
 
 
@@ -120,10 +123,10 @@ namespace TKingEngine.Modules.Input.Actions
         /// <summary>
         /// Retrieves an action by its unique name.
         /// </summary>
-        /// <param name="mapName">Action identifier.</param>
+        /// <param name="actionName">Action identifier.</param>
         /// <returns>The found <see cref="InputAction"/> or null if not found.</returns>
-        public InputAction? GetAction(string mapName)
-            => actionLookup.TryGetValue(mapName, out var action)
+        public InputAction? GetAction(string actionName)
+            => actionLookup.TryGetValue(actionName, out var action)
                 ? action
                 : null;
 
@@ -194,8 +197,8 @@ namespace TKingEngine.Modules.Input.Actions
         /// </remarks>
         public void Clear()
         {
-            foreach (var action in actions)
-                action.Reset();
+            for (int i = 0; i < actions.Count; i++)
+                actions[i].Reset();
 
             actions.Clear();
             actionLookup.Clear();

@@ -1,7 +1,7 @@
-﻿using TKingEngine.Abstractions.Core.Engine.Game;
-using TKingEngine.Abstractions.Core.Engine.Logger;
-using TKingEngine.Abstractions.Core.Engine.Time;
-using TKingEngine.Abstractions.Cursor;
+﻿using TKingEngine.Abstractions.Cursor;
+using TKingEngine.Abstractions.Engine.Core.Time;
+using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+using TKingEngine.Abstractions.Engine.Runtime.Game;
 using TKingEngine.Abstractions.Input;
 
 namespace TKingEngine.Core.Game
@@ -13,7 +13,7 @@ namespace TKingEngine.Core.Game
     /// <remarks>
     ///     <para>
     ///         <see cref="GameContext"/> is deliberately narrower than
-    ///         <see cref="TKingEngine.Core.Engine.EngineContext"/>: it exposes only the services
+    ///         <see cref="Engine.EngineContext"/>: it exposes only the services
     ///         that game code should interact with (<see cref="Logger"/>, <see cref="Input"/>,
     ///         <see cref="Time"/>), keeping the game layer decoupled from window management,
     ///         the event bus, and internal engine services.

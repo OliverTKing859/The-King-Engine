@@ -2,7 +2,8 @@
 
 using System.Collections.Generic;
 
-using TKingEngine.Abstractions.Core.Engine.Logger;
+using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+
 using TKingEngine.Infrastructure.Input.SilkNet.Devices;
 using TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad;
 using TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard;
@@ -24,11 +25,15 @@ namespace TKingEngine.Infrastructure.Input.SilkNet
     /// </remarks>
     public static class SilkNetInputFactory
     {
+        // ════════════════════════════════════════════════════════════
+        // DEVICE CREATION
+        // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Creates all available input devices from Silk.NET context.
         /// </summary>
         /// <param name="context">Silk.NET input context.</param>
         /// <param name="logger">Engine logger instance.</param>
+        /// <param name="config">Input device configuration defining which hardware devices should be created./// </param>
         /// <returns>Read-only list of engine input devices.</returns>
         public static IReadOnlyList<IInputDevice> Create(
             IInputContext context,
@@ -36,16 +41,27 @@ namespace TKingEngine.Infrastructure.Input.SilkNet
             InputDeviceConfig config
             )
         {
+            logger.Debug("INPUT", "Creating Silk.NET input devices");
+
             var devices = new List<IInputDevice>();
 
             if (config.EnableKeyboard)
+            {
                 devices.Add(new KeyboardDevice(context, logger));
+                logger.Debug("INPUT", "Keyboard device enabled");
+            }
 
             if (config.EnableMouse)
+            {
                 devices.Add(new MouseDevice(context, logger));
+                logger.Debug("INPUT", "Mouse device enabled");
+            }
 
             if (config.EnableGamepad)
+            {
                 devices.Add(new GamepadDevice(context, logger));
+                logger.Debug("INPUT", "Gamepad device enabled");
+            }
 
             return devices;
         }

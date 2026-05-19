@@ -1,4 +1,4 @@
-﻿using TKingEngine.Abstractions.Core.Engine.Time;
+﻿using TKingEngine.Abstractions.Engine.Core.Time;
 
 namespace TKingEngine.Core.Time
 {
@@ -6,7 +6,7 @@ namespace TKingEngine.Core.Time
     ///     Unified time authority for the engine runtime.
     ///     Implements both <see cref="ITime"/> (variable-step frame timing) and
     ///     <see cref="IFixedTime"/> (fixed-step simulation timing) so a single instance
-    ///     can be passed to <see cref="TKingEngine.Core.Engine.EngineContext"/> in both roles.
+    ///     can be passed to <see cref="Engine.EngineContext"/> in both roles.
     /// </summary>
     /// <remarks>
     ///     <para>

@@ -1,11 +1,11 @@
-﻿using TKingEngine.Abstractions.Core.Engine.Math;
-using TKingEngine.Abstractions.Core.Engine.Logger;
+﻿using System.Runtime.CompilerServices;
 
-using System.Runtime.CompilerServices;
 using TKingEngine.Abstractions.Input.Converter.Enum.Gamepad;
 using TKingEngine.Abstractions.Input.Converter.Enum.Keyboard;
 using TKingEngine.Abstractions.Input.Converter.Enum.Mouse;
 using TKingEngine.Abstractions.Input.State;
+using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+using TKingEngine.Abstractions.Engine.Math;
 
 namespace TKingEngine.Modules.Input.State
 {
@@ -23,9 +23,12 @@ namespace TKingEngine.Modules.Input.State
     public sealed class InputState : IInputSink
     {
         // ════════════════════════════════════════════════════════════
-        // LOGGER (ENGINE DI)
+        // FIELDS
         // ════════════════════════════════════════════════════════════
+        // ═══ Logger Engine
         private readonly ILogger logger;
+        // ═══ Bit Size
+        private const int BitSegmentSize = 64;
 
         // ════════════════════════════════════════════════════════════
         // KEYBOARD STATE TRACKING (128 BIT)
@@ -36,7 +39,7 @@ namespace TKingEngine.Modules.Input.State
         internal ulong CurrentKeysLow;
 
         /// <summary>
-        /// 
+        /// Upper 64-bit segment of the currently pressed keyboard key set.
         /// </summary>
         internal ulong CurrentKeysHigh;
 
@@ -46,7 +49,7 @@ namespace TKingEngine.Modules.Input.State
         internal ulong PreviousKeysLow;
 
         /// <summary>
-        /// 
+        /// Upper 64-bit segment of the previous keyboard frame state.
         /// </summary>
         internal ulong PreviousKeysHigh;
 
@@ -107,10 +110,12 @@ namespace TKingEngine.Modules.Input.State
         public InputState(ILogger logger)
         {
             this.logger = logger;
+
+            logger.Debug("INPUT", "InputState initialized");
         }
 
         // ════════════════════════════════════════════════════════════
-        // FRAME MAGAGEMENT (called by InputManager)
+        // FRAME MANAGEMENT (called by InputManager)
         // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Prepares input state for a new frame by snapshotting previous input state.
@@ -142,7 +147,7 @@ namespace TKingEngine.Modules.Input.State
         /// This method is called at the end of each frame by the <see cref="InputManager"/>.
         /// </para>
         /// </summary>
-        public void EndFrame()
+        internal void EndFrame()
         {
             // Currently reserved for future pipeline hooks (input filtering, smoothing, etc.)
             // For mouse smoothing – relevant later
@@ -198,6 +203,7 @@ namespace TKingEngine.Modules.Input.State
         {
             MousePosition = position;
 
+            // ═══ Accumulate multiple mouse events within the same frame
             MouseDelta = MouseDelta + delta;
         }
 
@@ -221,9 +227,13 @@ namespace TKingEngine.Modules.Input.State
             int index = (int)axis;
 
             if ((uint)index >= (uint)Axes.Length)
+            {
+                logger.Warn("INPUT", $"Invalid gamepad axis index: {index}");
                 return; // ═══ safety guard against invalid enum values
+            }
 
             Axes[index] = value;
+
         }
 
         // ════════════════════════════════════════════════════════════
@@ -252,9 +262,12 @@ namespace TKingEngine.Modules.Input.State
         // ════════════════════════════════════════════════════════════
         // HELPER BIT
         // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Computes the bitmask and storage segment for a keyboard key index.
+        /// </summary>
         private static ulong Bit(int index, out bool high)
         {
-            high = index >= 64;
+            high = index >= BitSegmentSize;
             return 1UL << (index & 63);
         }
     }

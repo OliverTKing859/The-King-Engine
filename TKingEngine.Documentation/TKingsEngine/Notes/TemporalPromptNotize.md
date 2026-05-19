@@ -75,11 +75,18 @@ Phase 2 — Bootstrap verbessern
 - [X] bessere Engine Composition
 - [X] weniger God Bootstrap
 - [X] Root Scope Rules
-- [ ] Abstractionen.Core.Engine Namespace optimierungen
-- [ ] Logger - gehört es zu Infra oder zu Core?
+- [X] Abstractionen.Core.Engine Namespace optimierungen
+- [X] Logger - gehört es zu Infra oder zu Core?
 
 Phase 3 — Optimieren
 - [ ] TKingEngine.Root (Logger, Summarys, Commentarys und noch andere Code Optimierungen)
-- [ ] TKingEngine.Modules.Input (Logger, Summarys, Commentarys und noch andere Code Optimierungen)
+- [X] TKingEngine.Modules.Input (Logger, Summarys, Commentarys und noch andere Code Optimierungen)
+- [ ] TKingEngine.Core (Logger, Summarys, Commentarys und noch andere Code Optimierungen)
 
-Phase 4 - Vulkan Renderer
+Phase 4 - Dokumentationen
+- [ ] TKingEngine.Root 
+- [X] TKingEngine.Modules.Input
+- [ ] TKingEngine.Core
+- [ ] CyaGame (Input Gameplay Dokumentation, Benutzung)
+
+Phase 5 - Vulkan Renderer

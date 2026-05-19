@@ -1,4 +1,4 @@
-﻿using TKingEngine.Abstractions.Core.Engine.Logger;
+﻿using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Abstractions.Input.Devices;
 using TKingEngine.Abstractions.Input.State;
 
@@ -89,6 +89,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices
             this.sink = sink;
             isRegistered = true;
 
+            logger.Trace("INPUT", $"{Name} sink attached");
             return true;
         }
 
@@ -101,11 +102,15 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices
         protected bool TryUnregister()
         {
             if (!isRegistered)
+            {
+                logger.Warn("INPUT", $"{Name} unregister skipped (not registered)");
                 return false;
+            }
 
             isRegistered = false;
             sink = null;
 
+            logger.Trace("INPUT", $"{Name} sink detached");
             return true;
         }
 
@@ -136,7 +141,10 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices
         /// </remarks>
         public virtual void Dispose()
         {
+            // ═══ Ensure all event bindings are released during shutdown
             UnregisterEvents();
+
+            logger.Debug("INPUT", $"{Name} disposed");
         }
     }
 }

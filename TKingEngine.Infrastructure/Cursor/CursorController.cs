@@ -2,9 +2,8 @@
 
 using System;
 using System.Numerics;
-
-using TKingEngine.Abstractions.Core.Engine.Window;
 using TKingEngine.Abstractions.Cursor.Controller;
+using TKingEngine.Abstractions.Engine.Infrastructure.Window;
 using TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse;
 
 using EngineCursorMode = TKingEngine.Abstractions.Cursor.Enum.CursorMode;

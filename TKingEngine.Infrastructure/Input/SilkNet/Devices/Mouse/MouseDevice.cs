@@ -2,9 +2,10 @@
 
 using System.Numerics;
 
-using TKingEngine.Abstractions.Core.Engine.Logger;
-using TKingEngine.Abstractions.Core.Engine.Math;
+using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+using TKingEngine.Abstractions.Engine.Math;
 using TKingEngine.Abstractions.Input.State;
+
 using TKingEngine.Infrastructure.Input.SilkNet.Converter.Mouse;
 
 using SilkMouseButton = Silk.NET.Input.MouseButton;
@@ -135,21 +136,27 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse
         // ════════════════════════════════════════════════════════════
         // INPUT EVENTS
         // ════════════════════════════════════════════════════════════
+        // ═══ Mouse button input
         private void OnMouseButtonDown(IMouse mouse, SilkMouseButton mouseButton)
         {
             var buttonCode = MouseConverter.Convert(mouseButton);
-            if (!buttonCode.HasValue) return;
+            if (!buttonCode.HasValue)
+                return;
 
             sink?.OnMouseButtonDown(buttonCode.Value);
         }
+
         private void OnMouseButtonUp(IMouse mouse, SilkMouseButton mouseButton)
         {
             var buttonCode = MouseConverter.Convert(mouseButton);
-            if (!buttonCode.HasValue) return;
+            if (!buttonCode.HasValue)
+                return;
 
             sink?.OnMouseButtonUp(buttonCode.Value);
         }
 
+        // ════════════════════════════════════════════════════════════
+        // ═══ Cursor movement
         private void OnMouseMove(IMouse mouse, Vector2 position)
         {
             if (!hasInitialPosition)
@@ -176,6 +183,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse
                 return;
             }
 
+            // ═══ Calculate relative cursor movement for frame-independent input
             var deltaVector = position - lastPosition;
             lastPosition = position;
 
@@ -184,21 +192,22 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse
             sink?.OnMouseMove(current, delta);
         }
 
+        // ════════════════════════════════════════════════════════════
+        // ═══ Scroll wheel input
         private void OnScroll(IMouse mouse, ScrollWheel scroll)
         {
             sink?.OnScroll(scroll.Y);
         }
 
         // ════════════════════════════════════════════════════════════
-        // CURSOR CONTROL SYSTEM
+        // RESET MOUSE DELTA
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Changes the cursor mode for the active mouse device.
+        /// Resets the internal mouse delta tracking state.
         /// </summary>
-        /// <param name="cursorMode">Engine cursor mode definition.</param>
         /// <remarks>
-        /// Used primarily for FPS-style locking or UI interaction modes.
-        /// Automatically prevents input spikes by skipping the next delta frame.
+        /// Used after cursor repositioning or cursor mode transitions
+        /// to prevent artificial movement spikes.
         /// </remarks>
         public void ResetDelta()
         {

@@ -1,5 +1,6 @@
 ﻿using System.Collections.Frozen;
 using System.Collections.Generic;
+
 using EngineMouseButton = TKingEngine.Abstractions.Input.Converter.Enum.Mouse.MouseButton;
 using SilkMouseButton = Silk.NET.Input.MouseButton;
 
@@ -10,7 +11,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Converter.Mouse
     /// </summary>
     /// <remarks>
     /// This class acts as a pure mapping layer between <see cref="Silk.NET.Input.MouseButton"/>
-    /// and <see cref="Enums.Buttons.Mouse.MouseButton"/>.
+    /// and <see cref="EngineMouseButton"/>.
     /// 
     /// Provides a deterministic mapping layer between Silk.NET mouse input
     /// and engine-specific MouseButton values.
@@ -58,8 +59,8 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Converter.Mouse
             yield return (SilkMouseButton.Left, EngineMouseButton.Left);
             yield return (SilkMouseButton.Right, EngineMouseButton.Right);
             yield return (SilkMouseButton.Middle, EngineMouseButton.Middle);
-            yield return (SilkMouseButton.Button4, EngineMouseButton.Button4); // ═══ Side button (back navigation)
-            yield return (SilkMouseButton.Button5, EngineMouseButton.Button5); // ═══ Side button (forward navigation)
+            yield return (SilkMouseButton.Button4, EngineMouseButton.Button4); // ═══ Extended mouse side buttons
+            yield return (SilkMouseButton.Button5, EngineMouseButton.Button5); // ═══ Extended mouse side buttons
         }
     }
 }

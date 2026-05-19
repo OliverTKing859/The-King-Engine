@@ -1,5 +1,6 @@
-﻿using TKingEngine.Abstractions.Core.Engine.Math;
-using TKingEngine.Abstractions.Core.Engine.Window;
+﻿using TKingEngine.Abstractions.Engine.Infrastructure.Window;
+using TKingEngine.Abstractions.Engine.Math;
+using TKingEngine.Core.Engine;
 
 namespace TKingEngine.Core.Window
 {
@@ -66,7 +67,7 @@ namespace TKingEngine.Core.Window
         // ════════════════════════════════════════════════════════════
         /// <summary>
         ///     Starts the platform event loop and blocks until the window is closed.
-        ///     Should be called exactly once, by <see cref="TKingEngine.Core.Loop.EngineLoop.Run"/>.
+        ///     Should be called exactly once, by <see cref="EngineLoop.Run"/>.
         /// </summary>
         public void Run() => window.Run();
 

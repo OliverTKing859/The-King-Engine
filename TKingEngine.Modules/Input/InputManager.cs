@@ -1,5 +1,5 @@
-﻿using TKingEngine.Abstractions.Core.Engine.Lifecycle;
-using TKingEngine.Abstractions.Core.Engine.Logger;
+﻿using TKingEngine.Abstractions.Engine.Core.Lifecycle;
+using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Abstractions.Input.Devices;
 
 using TKingEngine.Modules.Input.Analyzer;
@@ -9,28 +9,22 @@ using TKingEngine.Modules.Input.State;
 namespace TKingEngine.Modules.Input
 {
     /// <summary>
-    /// Central input management system responsible for orchestrating input devices,
-    /// state tracking, analysis, and action evaluation.
+    /// Central input system that orchestrates device polling, input state tracking,
+    /// action evaluation, and registry execution in a frame-based pipeline.
     /// </summary>
     /// <remarks>
-    /// This class represents the main entry point for the input pipeline and integrates
-    /// multiple engine layers:
+    /// This class is the main runtime entry point of the input subsystem.
+    /// It connects low-level device input with high-level action evaluation:
     ///
-    /// <list type="bullet">
-    /// <item><see cref="InputState"/> → Raw input state buffering</item>
-    /// <item><see cref="InputAnalyzer"/> → Input interpretation and processing</item>
-    /// <item><see cref="InputRegistry"/> → Action mapping and execution</item>
-    /// <item><see cref="CursorManager"/> → Cursor state management and mode control</item>
-    /// </list>
+    /// - Polling of <see cref="IInputDevice"/> instances
+    /// - State buffering via <see cref="InputState"/>
+    /// - Input interpretation via <see cref="InputAnalyzer"/>
+    /// - Action execution via <see cref="InputRegistry"/>
     ///
-    /// Lifecycle integration:
-    /// <list type="bullet">
-    /// <item><see cref="IInitializable"/></item>
-    /// <item><see cref="IPreTickable"/></item>
-    /// <item><see cref="IPostTickable"/></item>
-    /// </list>
-    ///
-    /// This system must be initialized after devices are attached and is updated once per frame.
+    /// Lifecycle:
+    /// - Initialize() must be called after devices are attached
+    /// - TickPre() performs per-frame input processing
+    /// - TickPost() finalizes frame state
     /// </remarks>
     public sealed class InputManager : IInitializable, IPreTickable, IPostTickable, IDisposable
     {
@@ -52,7 +46,7 @@ namespace TKingEngine.Modules.Input
 
         // ════════════════════════════════════════════════════════════
         // ═══ Accumulated engine time in seconds – passed to analyzer for time-based detection
-        private float elapsedTime;
+        private double elapsedTime;
         // ═══ One-shot warning flag for missing devices
         private bool warnedNoDevices;
 
@@ -121,8 +115,6 @@ namespace TKingEngine.Modules.Input
                 devices[i].Initialize();
                 devices[i].RegisterEvents(state);
             }
-
-            registry.RegisterEngineDefault();
         }
 
         // ════════════════════════════════════════════════════════════
@@ -192,7 +184,7 @@ namespace TKingEngine.Modules.Input
         /// </summary>
         public void Dispose()
         {
-            logger.Debug("INPUT", $"Disposing InputManager ({devices.Count} devices)");
+            logger.Debug("INPUT", $"InputManager disposing: {devices.Count} device(s)");
 
             registry.Clear();
 
@@ -205,11 +197,11 @@ namespace TKingEngine.Modules.Input
                 }
                 catch (Exception ex)
                 {
-                    logger?.Error("INPUT", $"Device dispose failed: {ex}");
+                    logger.Error("INPUT", $"Device dispose failed: {ex}");
                 }
             }
 
-            logger?.Debug("INPUT", "InputManager disposed");
+            logger.Debug("INPUT", "InputManager disposed");
         }
     }
 }

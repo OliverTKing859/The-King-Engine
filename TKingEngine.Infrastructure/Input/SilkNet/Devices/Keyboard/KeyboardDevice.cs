@@ -1,6 +1,5 @@
 ﻿using Silk.NET.Input;
-
-using TKingEngine.Abstractions.Core.Engine.Logger;
+using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Abstractions.Input.State;
 using TKingEngine.Infrastructure.Input.SilkNet.Converter.Keyboard;
 
@@ -75,7 +74,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard
         {
             if (keyboard is null)
             {
-                logger.Warn("INPUT", "Keyboard event registration skipped");
+                logger.Warn("INPUT", "Keyboard event registration skipped (no device)");
                 return;
             }
 
@@ -112,6 +111,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard
         // ════════════════════════════════════════════════════════════
         // INPUT EVENTS
         // ════════════════════════════════════════════════════════════
+        // ═══ Keyboard button input
         private void OnKeyDown(IKeyboard keyboard, Key key, int scancode)
         {
             var keyCode = KeyConverter.Convert(key);

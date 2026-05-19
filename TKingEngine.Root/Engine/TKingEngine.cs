@@ -1,5 +1,5 @@
-﻿using TKingEngine.Abstractions.Core.Engine.Game;
-using TKingEngine.Core.Loop;
+﻿using TKingEngine.Abstractions.Engine.Runtime.Game;
+using TKingEngine.Core.Engine;
 
 namespace TKingEngine.Root.Engine
 {

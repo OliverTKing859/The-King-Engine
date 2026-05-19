@@ -1,4 +1,4 @@
-﻿using TKingEngine.Abstractions.Core.Engine.Math;
+﻿using TKingEngine.Abstractions.Engine.Math;
 using TKingEngine.Abstractions.Input.Converter.Enum.Gamepad;
 using TKingEngine.Abstractions.Input.Converter.Enum.Keyboard;
 using TKingEngine.Abstractions.Input.Converter.Enum.Mouse;
@@ -14,6 +14,8 @@ namespace TKingEngine.Abstractions.Input.State
     ///
     /// This interface is part of the Abstraction Layer (<see cref="Abstractions"/>)
     /// and is designed to decouple platform-specific input handling from engine logic.
+    /// Input sinks are expected to be allocation-free and optimized
+    /// for high-frequency event dispatching.
     /// </remarks>
     public interface IInputSink
     {

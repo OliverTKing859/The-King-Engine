@@ -1,5 +1,5 @@
-﻿using TKingEngine.Abstractions.Core.Engine.Lifecycle;
-using TKingEngine.Abstractions.Core.Engine.Loop;
+﻿using TKingEngine.Abstractions.Engine.Core.Lifecycle;
+using TKingEngine.Abstractions.Engine.Core.Loop;
 
 namespace TKingEngine.Core.Engine
 {

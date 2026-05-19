@@ -1,9 +1,8 @@
-using TKingEngine.Abstractions.Core.Engine.Game;
-using TKingEngine.Abstractions.Core.Engine.Logger;
-using TKingEngine.Abstractions.Core.Engine.Math;
-using TKingEngine.Core.Engine;
+using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+using TKingEngine.Abstractions.Engine.Math;
+using TKingEngine.Abstractions.Engine.Runtime.Game;
 
-namespace TKingEngine.Core.Loop
+namespace TKingEngine.Core.Engine
 {
     /// <summary>
     ///     Drives the engine's main loop by subscribing to window platform events
@@ -44,11 +43,6 @@ namespace TKingEngine.Core.Loop
         ///     in init, tick, render, and dispose phases.
         /// </summary>
         public readonly EngineLifecycle Lifecycle;
-
-        // ════════════════════════════════════════════════════════════
-        // EVENT
-        // ════════════════════════════════════════════════════════════
-        public event Action? Closing;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
