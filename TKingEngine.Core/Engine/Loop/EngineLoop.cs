@@ -2,7 +2,10 @@ using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Abstractions.Engine.Math;
 using TKingEngine.Abstractions.Engine.Runtime.Game;
 
-namespace TKingEngine.Core.Engine
+using TKingEngine.Core.Engine.Context;
+using TKingEngine.Core.Engine.Lifecycle;
+
+namespace TKingEngine.Core.Engine.Loop
 {
     /// <summary>
     ///     Drives the engine's main loop by subscribing to window platform events
@@ -39,10 +42,9 @@ namespace TKingEngine.Core.Engine
         // PUBLIC API
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     The lifecycle registry that systems register with to participate
-        ///     in init, tick, render, and dispose phases.
+        /// Gets the engine lifecycle registry.
         /// </summary>
-        public readonly EngineLifecycle Lifecycle;
+        public EngineLifecycle Lifecycle { get; }
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -77,6 +79,9 @@ namespace TKingEngine.Core.Engine
             context.Window.OnResize += OnResize;
             context.Window.OnClose += OnClose;
 
+            logger.Info("LOOP", "Starting engine runtime loop.");
+
+            // ═══ Enter platform message loop
             context.Window.Run();
         }
 
@@ -89,9 +94,15 @@ namespace TKingEngine.Core.Engine
         /// </summary>
         private void OnLoad()
         {
+            logger.Debug("LOOP", "Initializing engine runtime.");
+
+            // ═══ Center the window before initialization
             context.Window.Center();
 
+            // ═══ Initialize all registered lifecycle systems
             Lifecycle.InitializeAll();
+
+            logger.Info("LOOP", "Engine runtime initialized.");
         }
 
         // ════════════════════════════════════════════════════════════
@@ -169,12 +180,12 @@ namespace TKingEngine.Core.Engine
         /// </summary>
         private void OnClose()
         {
-            // ═══ Cleanup / Shutdown Trigger / Dispose
+            logger.Info("LOOP", "Engine shutdown initiated.");
 
-            // ═══ e.g., trigger the Lifecycle Dispose handler
-            // ═══ context.Lifecycle.DisposeAll(); (if you include it)
-
+            // ═══ Dispose lifecycle systems in reverse registration order
             Lifecycle.DisposeAll();
+
+            logger.Info("LOOP", "Engine shutdown completed.");
         }
     }
 }

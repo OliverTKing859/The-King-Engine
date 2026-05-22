@@ -35,8 +35,8 @@ namespace TKingEngine.Root.Engine.Modules
 
             Logger.Disable("ROOT", LogLevel.Debug);
             Logger.DisableCategory("INPUT");
-            Logger.DisableCategory("WINDOW");
-            Logger.DisableCategory("LIFECYCLE");
+            Logger.Disable("WINDOW", LogLevel.Debug);
+            Logger.Disable("LIFECYCLE", LogLevel.Debug);
 
             EventBus = new EventBus();
             Time     = new TimeManager();

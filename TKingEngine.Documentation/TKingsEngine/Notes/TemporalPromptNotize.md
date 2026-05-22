@@ -20,22 +20,11 @@
 - `IAssetLoader`
 - `Geometry`
 
-- `IInputContextService`
-- `ICursor`
-- `ILogger`
-- `LogLevel`
-
 ### Core
 
 ### Infra
-- `LoggerConfig`
-- `ConsoleLogger`
 
 ### Modules
-- `IGameContext`
-- `InputContextManager`
-- `InputAction`
-- `IInputContext`
 
 ## Tausch
 
@@ -81,12 +70,13 @@ Phase 2 — Bootstrap verbessern
 Phase 3 — Optimieren
 - [ ] TKingEngine.Root (Logger, Summarys, Commentarys und noch andere Code Optimierungen)
 - [X] TKingEngine.Modules.Input (Logger, Summarys, Commentarys und noch andere Code Optimierungen)
-- [ ] TKingEngine.Core (Logger, Summarys, Commentarys und noch andere Code Optimierungen)
+- [X] TKingEngine.Core (Logger, Summarys, Commentarys und noch andere Code Optimierungen)
 
 Phase 4 - Dokumentationen
 - [ ] TKingEngine.Root 
 - [X] TKingEngine.Modules.Input
-- [ ] TKingEngine.Core
+- [X] TKingEngine.Core
 - [ ] CyaGame (Input Gameplay Dokumentation, Benutzung)
+- [ ] Execution Model
 
 Phase 5 - Vulkan Renderer

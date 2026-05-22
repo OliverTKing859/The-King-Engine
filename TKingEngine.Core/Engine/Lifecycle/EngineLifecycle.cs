@@ -1,52 +1,32 @@
 using TKingEngine.Abstractions.Engine.Core.Lifecycle;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 
-namespace TKingEngine.Core.Engine
+namespace TKingEngine.Core.Engine.Lifecycle
 {
     /// <summary>
-    ///     Maintains ordered registries for each engine phase and dispatches
-    ///     calls to registered systems at the appropriate point in the frame.
+    ///     Core runtime lifecycle dispatcher that manages all engine execution phases
+    ///     including initialization, fixed update, variable update, rendering, and disposal.
     /// </summary>
     /// <remarks>
-    ///     <para>
-    ///         Systems opt in to individual phases by registering with the corresponding
-    ///         <c>Register*</c> method. A system may register for multiple phases
-    ///         (e.g. both <see cref="RegisterPreUpdate"/> and <see cref="Register(IDisposable)"/>).
-    ///     </para>
-    ///     <para>
-    ///         Execution order within each phase matches registration order, except for
-    ///         <see cref="DisposeAll"/>, which iterates in reverse to mirror a stack-unwind pattern.
-    ///     </para>
-    ///     <para>
-    ///         Phase summary:
-    ///         <list type="table">
-    ///             <listheader><term>Phase</term><description>Typical participants</description></listheader>
-    ///             <item><term>Init</term><description>All systems — GPU resources, audio, input.</description></item>
-    ///             <item><term>PreUpdate</term><description>Input polling, time sync.</description></item>
-    ///             <item><term>Update (fixed)</term><description>Physics, deterministic simulation.</description></item>
-    ///             <item><term>PostUpdate</term><description>Dirty-flag flush, mesh rebuild.</description></item>
-    ///             <item><term>Render</term><description>Draw calls, UI overlay.</description></item>
-    ///             <item><term>Dispose</term><description>All systems — GPU cleanup, file handles.</description></item>
-    ///         </list>
-    ///     </para>
-    ///     <para>
-    ///         Layer: <c>TKingEngine.Core</c>.
-    ///         Depends only on interfaces from <c>TKingEngine.Abstractions</c>.
-    ///     </para>
+    ///     The lifecycle acts as a central execution hub for all engine systems.
+    ///     Systems register themselves into phase-specific lists and are executed
+    ///     in deterministic order during the engine loop.
     /// </remarks>
     public sealed class EngineLifecycle
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
+        // ═══ Engine logger for lifecycle diagnostics
         private readonly ILogger logger;
 
+        // ═══ Registered systems per execution phase
         private readonly List<IInitializable> initializables = [];
-        private readonly List<IDisposable> disposables = [];
         private readonly List<IPreTickable> preTickable = [];
         private readonly List<ITickable> tickable = [];
         private readonly List<IPostTickable> postTickable = [];
         private readonly List<IRenderable> render = [];
+        private readonly List<IDisposable> disposables = [];
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -63,35 +43,47 @@ namespace TKingEngine.Core.Engine
         // ════════════════════════════════════════════════════════════
         // REGISTRIERUNG
         // ════════════════════════════════════════════════════════════
-        /// <summary>Registers <paramref name="system"/> to receive an <c>Initialize</c> call during <see cref="InitializeAll"/>.</summary>
-        /// <param name="system">The system to initialise.</param>
+        /// <summary>
+        /// Registers a system for initialization phase execution.
+        /// </summary>
+        /// <param name="system">System that will receive Initialize call.</param>
         public void Register(IInitializable system)
             => initializables.Add(system);
 
-        /// <summary>Registers <paramref name="system"/> to receive a <c>Dispose</c> call during <see cref="DisposeAll"/>.</summary>
-        /// <param name="system">The system to dispose.</param>
-        public void Register(IDisposable system)
-            => disposables.Add(system);
-
-        /// <summary>Registers <paramref name="system"/> to receive a pre-tick call each frame (e.g. input polling).</summary>
+        /// <summary>
+        /// Registers <paramref name="system"/> to receive a pre-tick call each frame (e.g. input polling).
+        /// </summary>
         /// <param name="system">The system to pre-tick.</param>
         public void RegisterPreUpdate(IPreTickable system)
             => preTickable.Add(system);
 
-        /// <summary>Registers <paramref name="system"/> to receive a fixed-step tick (e.g. physics).</summary>
+        /// <summary>
+        /// Registers <paramref name="system"/> to receive a fixed-step tick (e.g. physics).
+        /// </summary>
         /// <param name="system">The system to tick.</param>
         public void RegisterUpdate(ITickable system)
             => tickable.Add(system);
 
-        /// <summary>Registers <paramref name="system"/> to receive a post-tick call each frame (e.g. dirty-flag flush).</summary>
+        /// <summary>
+        /// Registers <paramref name="system"/> to receive a post-tick call each frame (e.g. dirty-flag flush).
+        /// </summary>
         /// <param name="system">The system to post-tick.</param>
         public void RegisterPostUpdate(IPostTickable system)
             => postTickable.Add(system);
 
-        /// <summary>Registers <paramref name="system"/> to receive a render call each frame.</summary>
+        /// <summary>
+        /// Registers <paramref name="system"/> to receive a render call each frame.
+        /// </summary>
         /// <param name="system">The system to render.</param>
         public void RegisterRender(IRenderable system)
             => render.Add(system);
+
+        /// <summary>
+        /// Registers a system for disposal phase execution.
+        /// </summary>
+        /// <param name="system">System that will be disposed on engine shutdown.</param>
+        public void Register(IDisposable system)
+            => disposables.Add(system);
 
         // ════════════════════════════════════════════════════════════
         // EXECUTION
@@ -104,23 +96,12 @@ namespace TKingEngine.Core.Engine
         /// <remarks>Should be called exactly once, during the window-loaded callback.</remarks>
         public void InitializeAll()
         {
-            logger.Debug("LIFECYCLE", "Initializing all systems.");
+            logger.Debug("LIFECYCLE", $"Initializing systems: {initializables.Count}");
+
             for (int i = 0; i < initializables.Count; i++)
                 initializables[i].Initialize();
-        }
 
-        // ════════════════════════════════════════════════════════════
-        // ═══ Dispose
-        /// <summary>
-        ///     Calls <c>Dispose</c> on every registered <see cref="IDisposable"/>
-        ///     in reverse registration order (stack-unwind semantics).
-        /// </summary>
-        /// <remarks>Should be called exactly once, during the window-close callback.</remarks>
-        public void DisposeAll()
-        {
-            logger.Debug("LIFECYCLE", "Disposing all systems.");
-            for (int i = disposables.Count - 1; i >= 0; i--)
-                disposables[i].Dispose();
+            logger.Info("LIFECYCLE", "All systems initialized.");
         }
 
         // ════════════════════════════════════════════════════════════
@@ -173,6 +154,23 @@ namespace TKingEngine.Core.Engine
         {
             for (int i = 0; i < render.Count; i++)
                 render[i].Render(alpha);
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // ═══ Dispose
+        /// <summary>
+        ///     Calls <c>Dispose</c> on every registered <see cref="IDisposable"/>
+        ///     in reverse registration order (stack-unwind semantics).
+        /// </summary>
+        /// <remarks>Should be called exactly once, during the window-close callback.</remarks>
+        public void DisposeAll()
+        {
+            logger.Debug("LIFECYCLE", $"Disposing systems: {disposables.Count}");
+
+            for (int i = disposables.Count - 1; i >= 0; i--)
+                disposables[i].Dispose();
+
+            logger.Info("LIFECYCLE", "All systems disposed.");
         }
     }
 }

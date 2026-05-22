@@ -1,30 +1,18 @@
 using TKingEngine.Abstractions.Engine.Core.Event;
 using TKingEngine.Abstractions.Engine.Core.Time;
+using TKingEngine.Core.Engine.Loop;
 using TKingEngine.Core.Window;
 
-namespace TKingEngine.Core.Engine
+namespace TKingEngine.Core.Engine.Context
 {
     /// <summary>
-    ///     Immutable runtime context that aggregates all cross-cutting engine services
-    ///     and passes them into systems that participate in the <see cref="EngineLoop"/>.
+    ///     Central runtime context that aggregates all engine-wide services
+    ///     required during the execution of the <see cref="EngineLoop"/>.
     /// </summary>
     /// <remarks>
-    ///     <para>
-    ///         <see cref="EngineContext"/> is the single object threaded through the loop
-    ///         and lifecycle — systems receive only what they need by accessing the
-    ///         relevant property rather than the entire context.
-    ///     </para>
-    ///     <para>
-    ///         The <see cref="Time"/> and <see cref="FixedTime"/> properties may reference
-    ///         the same underlying object (e.g. <c>TimeManager</c> implementing both
-    ///         <see cref="ITime"/> and <see cref="IFixedTime"/>); this is intentional.
-    ///     </para>
-    ///     <para>
-    ///         Layer: <c>TKingEngine.Core</c>.
-    ///         References <see cref="IEngineServices"/>, <see cref="IEventBus"/>,
-    ///         <see cref="ITime"/>, <see cref="IFixedTime"/>, and <see cref="WindowManager"/>
-    ///         from <c>TKingEngine.Abstractions</c> and <c>TKingEngine.Core</c>.
-    ///     </para>
+    ///     The context acts as a lightweight dependency container for runtime systems.
+    ///     It does not manage lifetimes but provides access to shared engine services
+    ///     such as time, events, and platform windowing.
     /// </remarks>
     public sealed class EngineContext
     {

@@ -6,9 +6,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Folder Include="Architecture\Engine Layer\Core\Build\" />
     <Folder Include="Architecture\Engine Layer\Input\Build\" />
     <Folder Include="Architecture\Gameplay Layer\Input\" />
     <Folder Include="Header\Commit\" />
+    <Folder Include="Personal Notes\Engine Layer\Core\Notes Optimization\" />
     <Folder Include="Personal Notes\Gameplay Layer\" />
   </ItemGroup>
 
