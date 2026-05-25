@@ -103,8 +103,8 @@ No external libraries required. No EventBus coupling. No Silk.NET dependency.
 
 ## Notes
 
+- `TimeManager` is designed for single-threaded execution on the engine **main loop thread**.
 - **Spiral-of-death protection:** `MaxTicksPerFrame = 5` caps tick drain. Residual accumulator time is carried to the next frame, not discarded.
 - **Delta time clamping:** `MaxDeltaTime = 0.25` s prevents large time jumps caused by debugger breaks or OS scheduling delays.
 - **Interpolation ownership:** `GetInterpolationAlpha()` is purely read-only. The render system is responsible for applying the alpha to entity states.
-- **Thread safety:** `TimeManager` is not thread-safe. It is designed for single-threaded execution on the main engine loop thread.
 - **Reset behavior:** `Reset()` does not alter `FixedDeltaTime`. It is safe to call across scene transitions for deterministic replay scenarios.

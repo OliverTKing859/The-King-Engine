@@ -101,6 +101,7 @@ Execution order per frame:
 
 ## Notes
 
+- The core loop is designed to run exclusively on the engine **main thread**.
 - Fixed ticks per variable frame can be **0 or more** — systems must tolerate skipped fixed frames.
 - `DisposeAll` iterates in **reverse registration order** to mirror a stack-unwind pattern and respect system dependencies.
 - `OnResize` is a no-op pending EventBus integration (`WindowResizedEvent`).

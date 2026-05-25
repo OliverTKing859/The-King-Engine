@@ -75,6 +75,7 @@ Not applicable — both classes are passive data/service containers with no mult
 
 ## Notes
 
+- The engine context system is designed for access from the main engine **thread only**.
 - `EngineContext` is `sealed` — not designed for inheritance.
 - `EngineModuleContext` uses a `Dictionary<Type, IEngineModule>` — O(1) lookup by type key.
 - `EngineModuleContext.Get<T>()` throws `InvalidOperationException` on missing modules; prefer `TryGet<T>()` in non-critical paths.

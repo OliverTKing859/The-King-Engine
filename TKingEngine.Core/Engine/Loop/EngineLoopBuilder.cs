@@ -13,6 +13,9 @@ namespace TKingEngine.Core.Engine.Loop
     ///     The loop builder acts as a lightweight forwarding layer
     ///     between engine runtime systems and the internal
     ///     <see cref="EngineLifecycle"/> registry.
+    ///     
+    ///     ⚠️ Main-thread only.
+    ///     Coordinates the engine execution pipeline and lifecycle dispatch.
     /// </remarks>
     public sealed class EngineLoopBuilder : IEngineLoopBuilder
     {

@@ -82,7 +82,7 @@ It solves the problem of uncontrolled system execution order and scattered lifec
 
 ## Notes
 
+- Lifecycle phase dispatching is intended to execute exclusively on the engine **main thread**.
 - `DisposeAll` iterates in **reverse** to respect dependency ownership — last registered is first disposed.
 - `InitializeAll` and `DisposeAll` must each be called **exactly once**.
-- No thread-safety guarantees — all phase dispatches are assumed to run on the **main thread**.
 - Systems added after `InitializeAll` has been called will **not** receive an `Initialize` call.

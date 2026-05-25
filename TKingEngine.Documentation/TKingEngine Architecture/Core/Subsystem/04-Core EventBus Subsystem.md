@@ -74,7 +74,7 @@ No external libraries required.
 
 ## Notes
 
-- **Single-threaded only** — No locking or thread-safe access. Must be called from the main engine thread exclusively.
+- The event bus operates exclusively on the engine **main thread** and does not provide concurrent access handling.
 - **Allocation concern:** `Publish<T>` calls `ToArray()` on every dispatch, creating a short-lived heap allocation per publish. Acceptable outside the hot-path; review if called every frame per chunk or per entity.
 - **Ownership:** The `EventBus` instance is owned and wired via `GameStartup.cs`. Passed by constructor injection via `IEventBus`.
 - **Disposal:** `Clear()` must be called on engine shutdown to release all handler references and avoid memory leaks.

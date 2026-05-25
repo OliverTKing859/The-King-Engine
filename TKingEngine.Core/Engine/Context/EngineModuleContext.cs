@@ -10,6 +10,9 @@ namespace TKingEngine.Core.Engine
     /// <remarks>
     ///     Modules are registered during engine bootstrap and accessed
     ///     during runtime via generic lookup methods.
+    ///     
+    ///     ⚠️ Main-thread only.
+    ///     Coordinates the engine execution pipeline and lifecycle dispatch.
     /// </remarks>
     public class EngineModuleContext : IEngineModuleContext
     {
@@ -43,7 +46,7 @@ namespace TKingEngine.Core.Engine
                 return (TModule)m;
 
             throw new InvalidOperationException(
-                $"[ENGINE.CORE][MODULE] '{typeof(TModule).Name}' Not registered."
+                $"CORE:ModuleContext '{typeof(TModule).Name}' Not registered."
             );
         }
 

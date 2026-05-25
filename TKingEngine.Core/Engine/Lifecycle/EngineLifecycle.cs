@@ -11,6 +11,9 @@ namespace TKingEngine.Core.Engine.Lifecycle
     ///     The lifecycle acts as a central execution hub for all engine systems.
     ///     Systems register themselves into phase-specific lists and are executed
     ///     in deterministic order during the engine loop.
+    ///     
+    ///     ⚠️ Main-thread only.
+    ///     Coordinates the engine execution pipeline and lifecycle dispatch.
     /// </remarks>
     public sealed class EngineLifecycle
     {
@@ -96,12 +99,12 @@ namespace TKingEngine.Core.Engine.Lifecycle
         /// <remarks>Should be called exactly once, during the window-loaded callback.</remarks>
         public void InitializeAll()
         {
-            logger.Debug("LIFECYCLE", $"Initializing systems: {initializables.Count}");
+            logger.Debug("CORE:Lifecycle", $"Initializing systems: {initializables.Count}");
 
             for (int i = 0; i < initializables.Count; i++)
                 initializables[i].Initialize();
 
-            logger.Info("LIFECYCLE", "All systems initialized.");
+            logger.Info("CORE:Lifecycle", "All systems initialized.");
         }
 
         // ════════════════════════════════════════════════════════════
@@ -165,12 +168,12 @@ namespace TKingEngine.Core.Engine.Lifecycle
         /// <remarks>Should be called exactly once, during the window-close callback.</remarks>
         public void DisposeAll()
         {
-            logger.Debug("LIFECYCLE", $"Disposing systems: {disposables.Count}");
+            logger.Debug("CORE:Lifecycle", $"Disposing systems: {disposables.Count}");
 
             for (int i = disposables.Count - 1; i >= 0; i--)
                 disposables[i].Dispose();
 
-            logger.Info("LIFECYCLE", "All systems disposed.");
+            logger.Info("CORE:Lifecycle", "All systems disposed.");
         }
     }
 }

@@ -9,6 +9,9 @@ namespace TKingEngine.Core.Time
     /// <remarks>
     ///     The time manager combines frame-based delta time with a fixed timestep
     ///     simulation model and provides interpolation support for smooth rendering.
+    ///     
+    ///     ⚠️ Main-thread only.
+    ///     Timing state is mutated by the engine loop during frame execution.
     /// </remarks>
     public sealed class TimeManager : ITime, IFixedTime
     {

@@ -26,6 +26,9 @@ namespace TKingEngine.Core.Game
     ///         Layer: <c>TKingEngine.Core</c>.
     ///         Depends on interfaces from <c>TKingEngine.Abstractions</c> only.
     ///     </para>
+    ///     
+    ///     ⚠️ Main-thread only.
+    ///     Exposes runtime services intended for gameplay execution on the engine thread.
     /// </remarks>
     public sealed class GameContext : IGameContext
     {
@@ -54,11 +57,34 @@ namespace TKingEngine.Core.Game
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Initialises the game context with all required engine services.
+        ///     Initialises the game context with all runtime services exposed
+        ///     to the game layer.
         /// </summary>
-        /// <param name="logger">Engine logger forwarded to the game layer.</param>
-        /// <param name="input">Input abstraction polled each pre-tick phase.</param>
-        /// <param name="time">Variable-step frame timing for the current session.</param>
+        /// <param name="logger">
+        ///     Engine logger used for gameplay diagnostics, warnings,
+        ///     and runtime information.
+        /// </param>
+        /// <param name="input">
+        ///     Query-only input interface for reading keyboard, mouse,
+        ///     and gamepad state during gameplay execution.
+        /// </param>
+        /// <param name="inputRegistry">
+        ///     Registration interface used during
+        ///     <see cref="IGame.Initialize"/> to create bindings,
+        ///     maps, and input actions.
+        /// </param>
+        /// <param name="inputContextService">
+        ///     Runtime input-context controller used to switch between
+        ///     gameplay, UI, inventory, and other active input layers.
+        /// </param>
+        /// <param name="cursor">
+        ///     Optional cursor control service for visibility and lock-state
+        ///     management.
+        /// </param>
+        /// <param name="time">
+        ///     Variable-step frame timing service providing delta time
+        ///     and frame counters for the current runtime session.
+        /// </param>
         public GameContext(
             ILogger logger,
             IInput input,

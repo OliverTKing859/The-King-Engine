@@ -90,7 +90,7 @@ The Input State Subsystem manages the runtime state of all input devices (Keyboa
 
 ## Notes
 
-- **Thread safety:** `InputState` is **not thread-safe**. Must only be accessed from the `InputManager` thread.
+- **Main thread usage:** `InputState` is intended to be accessed only from the engine main thread through the `InputManager`.
 - **Performance:** Keyboard state uses a 128-bit bitmask split across two `ulong` fields (`Low` / `High`) — zero heap allocation per frame.
 - **Gamepad axes:** Stored in a fixed-size `float[]` indexed by `GamepadAxis` enum value — avoids dictionary lookup in the hot path.
 - **Mouse delta:** Accumulated across multiple `OnMouseMove` events within a single frame; reset on `CommitFrame`.

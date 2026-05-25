@@ -28,8 +28,6 @@
 
 ## Tausch
 
-
-
         /// <summary>
         /// Gets or initializes whether to create an OpenGL debug context.
         /// Debug contexts provide additional error checking and validation, useful during development.
@@ -68,15 +66,15 @@ Phase 2 — Bootstrap verbessern
 - [X] Logger - gehört es zu Infra oder zu Core?
 
 Phase 3 — Optimieren
-- [ ] TKingEngine.Root (Logger, Summarys, Commentarys und noch andere Code Optimierungen)
+- [X] TKingEngine.Root (Logger, Summarys, Commentarys und noch andere Code Optimierungen)
 - [X] TKingEngine.Modules.Input (Logger, Summarys, Commentarys und noch andere Code Optimierungen)
 - [X] TKingEngine.Core (Logger, Summarys, Commentarys und noch andere Code Optimierungen)
 
 Phase 4 - Dokumentationen
-- [ ] TKingEngine.Root 
+- [X] TKingEngine.Root 
 - [X] TKingEngine.Modules.Input
 - [X] TKingEngine.Core
-- [ ] CyaGame (Input Gameplay Dokumentation, Benutzung)
+- [X] CyaGame (Input Gameplay Dokumentation, Benutzung)
 - [ ] Execution Model
 
 Phase 5 - Vulkan Renderer

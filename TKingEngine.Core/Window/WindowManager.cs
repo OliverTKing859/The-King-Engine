@@ -25,6 +25,9 @@ namespace TKingEngine.Core.Window
     ///         Layer: <c>TKingEngine.Core</c>.
     ///         Wraps <see cref="IWindow"/> from <c>TKingEngine.Abstractions</c>.
     ///     </para>
+    ///     
+    ///     ⚠️ Main-thread only.
+    ///     Window operations and platform callbacks must execute on the engine thread.
     /// </remarks>
     public sealed class WindowManager
     {

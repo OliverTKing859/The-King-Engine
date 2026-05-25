@@ -27,6 +27,9 @@ namespace TKingEngine.Core.Engine.Loop
     ///         Depends on <see cref="EngineContext"/>, <see cref="EngineLifecycle"/>,
     ///         and the <see cref="IGame"/> abstraction from <c>TKingEngine.Abstractions</c>.
     ///     </para>
+    ///     
+    ///     ⚠️ Main-thread only.
+    ///     Coordinates the engine execution pipeline and lifecycle dispatch.
     /// </remarks>
     public sealed class EngineLoop
     {
@@ -79,7 +82,7 @@ namespace TKingEngine.Core.Engine.Loop
             context.Window.OnResize += OnResize;
             context.Window.OnClose += OnClose;
 
-            logger.Info("LOOP", "Starting engine runtime loop.");
+            logger.Info("CORE:Loop", "Starting engine runtime loop.");
 
             // ═══ Enter platform message loop
             context.Window.Run();
@@ -94,7 +97,7 @@ namespace TKingEngine.Core.Engine.Loop
         /// </summary>
         private void OnLoad()
         {
-            logger.Debug("LOOP", "Initializing engine runtime.");
+            logger.Debug("CORE:Loop", "Initializing engine runtime.");
 
             // ═══ Center the window before initialization
             context.Window.Center();
@@ -102,7 +105,7 @@ namespace TKingEngine.Core.Engine.Loop
             // ═══ Initialize all registered lifecycle systems
             Lifecycle.InitializeAll();
 
-            logger.Info("LOOP", "Engine runtime initialized.");
+            logger.Info("CORE:Loop", "Engine runtime initialized.");
         }
 
         // ════════════════════════════════════════════════════════════
@@ -180,12 +183,12 @@ namespace TKingEngine.Core.Engine.Loop
         /// </summary>
         private void OnClose()
         {
-            logger.Info("LOOP", "Engine shutdown initiated.");
+            logger.Info("CORE:Loop", "Engine shutdown initiated.");
 
             // ═══ Dispose lifecycle systems in reverse registration order
             Lifecycle.DisposeAll();
 
-            logger.Info("LOOP", "Engine shutdown completed.");
+            logger.Info("CORE:Loop", "Engine shutdown completed.");
         }
     }
 }

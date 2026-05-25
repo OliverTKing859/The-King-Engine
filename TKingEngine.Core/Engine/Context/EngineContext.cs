@@ -13,6 +13,9 @@ namespace TKingEngine.Core.Engine.Context
     ///     The context acts as a lightweight dependency container for runtime systems.
     ///     It does not manage lifetimes but provides access to shared engine services
     ///     such as time, events, and platform windowing.
+    ///     
+    ///     ⚠️ Main-thread only.
+    ///     Coordinates the engine execution pipeline and lifecycle dispatch.
     /// </remarks>
     public sealed class EngineContext
     {

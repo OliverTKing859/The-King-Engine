@@ -8,6 +8,9 @@ namespace TKingEngine.Core.Events
     /// <remarks>
     ///     The event bus provides a lightweight publish/subscribe system optimized
     ///     for low allocation runtime usage.
+    ///     
+    ///     ⚠️ Main-thread only.
+    ///     This event bus is not designed for concurrent publish or subscription access.
     /// </remarks>
     public sealed class EventBus : IEventBus
     {
