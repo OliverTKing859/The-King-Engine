@@ -76,5 +76,7 @@ Phase 4 - Dokumentationen
 - [X] TKingEngine.Core
 - [X] CyaGame (Input Gameplay Dokumentation, Benutzung)
 - [ ] Execution Model
+- [X] EngineLoop Update Fix, vorbereitung auf Multiplayer Architektur
+- [ ] Changelog neue Phase (Engine und Gameplay)
 
 Phase 5 - Vulkan Renderer

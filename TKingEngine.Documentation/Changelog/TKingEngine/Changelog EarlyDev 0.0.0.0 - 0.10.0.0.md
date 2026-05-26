@@ -1,8 +1,8 @@
-# Engine Development / TKingEngine 0.0.0.0 - 0.10.0.0
+# Early Development / TKingEngine 0.0.0.0 - 0.10.0.0
 
 ---
 
-## 0.0.0.0 EDev | Projekt Start - 10.01.2026
+## 0.0.0.0 EarlyDev | Projekt Start - 10.01.2026
 
 Initialer Projekt-Start. Repository angelegt, Grundstruktur erstellt.
 
@@ -1441,3 +1441,120 @@ Die Architektur folgt dem gleichen Prinzip wie professionelle Game Engines:
 - `CameraWorldBinding` / `WorldCameraBinding` — OriginShift lebt im Game-Layer
 - Alle `using Create_your_Adventure.Source.CyA.*` Imports aus der Engine (verifiziert: 0 Treffer)
 - Direkte `InputManager`-Abhängigkeit in `CameraManager` — ersetzt durch EventBus-Subscriptions
+
+---
+
+## 0.10.0.0 EDev ✅ | 'TKingEngine Independence: Full Architecture Overhaul' - 26.06.2026
+
+Grundlegende Architektur der `TKingEngine` vollständig restrukturiert und in eigenständige Layer aufgeteilt.
+Die Engine wurde von projektspezifischer Spiellogik getrennt, wodurch `CyA` nun unabhängig auf der Engine aufbaut.
+Der Fokus dieser Generation liegt auf klarer Verantwortlichkeit, modularer Erweiterbarkeit und langfristiger Wartbarkeit der gesamten Runtime-Struktur.
+
+> **Für nächste Schritte**
+>
+> * Vulkan Rendering Backend in `Infrastructure`
+> * Modul-Lifecycle weiter vereinheitlichen
+> * Service-Kommunikation zwischen Engine und Game abstrahieren
+
+---
+
+### TKingEngine.Abstraction
+
+Die `Abstraction`-Ebene definiert zentrale Verträge, Datenstrukturen und gemeinsame Typdefinitionen der Engine.
+Sie bildet die technische Verbindung zwischen Public API, Runtime-Systemen und internen Engine-Komponenten.
+
+#### Hinzugefügt:
+
+* Gemeinsame Interfaces für modulübergreifende Kommunikation
+* Zentrale Enums und Datenstrukturen für Engine-interne Verträge
+* Öffentliche API-Grundlage zur Entkopplung von `Core` und `Infrastructure`
+
+---
+
+### TKingEngine.Core
+
+`Core` dient als zentrale Runtime-Schicht der Engine und verwaltet Lifecycle, Timing, Eventverarbeitung und globale Kontexte.
+
+#### Hinzugefügt:
+
+* `EngineContext` — zentraler Laufzeitkontext der Engine
+* `GameContext` — getrennte Spielkontext-Verwaltung
+* `EngineLifecycle` — kontrollierter Engine-Start- und Shutdown-Prozess
+* `EngineLoop` — zentrale Hauptschleife der Runtime
+* `EventBus` — internes Event-Kommunikationssystem
+* `TimeManager` — globale Zeit- und Tickverwaltung
+
+---
+
+### TKingEngine.Infrastructure
+
+`Infrastructure` bildet die Kommunikationsschicht zwischen externen Wrappern und der eigentlichen Engine-Runtime.
+Die Ebene übernimmt die Übersetzung mathematischer, grafischer und systemnaher Strukturen.
+
+#### Verändert:
+
+~ Einführung einer klaren Trennung zwischen Wrapper-Implementierungen und Engine-Datentypen
+~ Mathematische Typen werden nun kontrolliert zwischen `Silk.NET` und Engine-Strukturen konvertiert
+~ `Vector3D` (`Silk.NET`) → `Vec3D` (`TKingEngine`)
+
+#### Verwendete Technologien:
+
+* [Silk.NET](https://github.com/dotnet/Silk.NET?utm_source=chatgpt.com)
+
+---
+
+### TKingEngine.Module
+
+Die `Module`-Ebene enthält unabhängige Engine-Systeme sowie gameplayrelevante Runtime-Komponenten.
+
+#### Verändert:
+
+~ Das komplette Input-System wurde neu strukturiert und modularisiert
+~ Einführung eines kontextbasierten Action- und Binding-Systems
+~ Interne Zustandsverwaltung des Inputs vollständig abstrahiert
+
+#### Hinzugefügt:
+
+* `InputAction`
+* `InputAnalyzer`
+* `InputBinding`
+* `InputContext`
+* `InputConstant`
+* `InputHandle`
+* `InputMap`
+* `InputRegistry`
+* `InputState`
+* `InputServiceQuery`
+
+#### Entfernt:
+
+* Cursor-Verarbeitung aus dem ursprünglichen `InputManager`
+* Cursor-System in eigenständiges Modul ausgelagert
+
+---
+
+### TKingEngine.Root
+
+`Root` fungiert als zentraler Einstiegspunkt der Engine und verwaltet die Registrierung aller Runtime-Module.
+
+Die Root-Schicht kennt ausschließlich die Existenz der Module, jedoch nicht deren interne Implementierung.
+Module verwalten ihren eigenen Lifecycle unabhängig innerhalb der Engine.
+
+#### Hinzugefügt:
+
+* `EngineOrchestrator` — zentrale Modul- und Runtime-Orchestrierung
+* `EngineLogging` — globale Logging-Infrastruktur
+
+---
+
+### Game - CyA
+
+`CyA` wurde vollständig von der eigentlichen Engine getrennt.
+Die Spiellogik baut nun unabhängig auf der `TKingEngine` auf, wodurch Engine und Game separat entwickelt, getestet und erweitert werden können.
+
+#### Verändert:
+
+~ Trennung von Game-spezifischen Systemen aus der Engine-Runtime
+~ Vorbereitung für eigenständige Projekt- und Build-Strukturen
+
+---

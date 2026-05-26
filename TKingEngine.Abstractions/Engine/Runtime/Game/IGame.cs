@@ -37,13 +37,15 @@ namespace TKingEngine.Abstractions.Engine.Runtime.Game
         void Initialize(IGameContext context);
 
         /// <summary>
-        ///     Called once per variable-step frame by <see cref="TKingEngine.Core.Loop.EngineLoop"/>
-        ///     after the pre-tick phase and before the fixed simulation ticks.
+        ///     Called once per variable-step frame.
+        ///     Use for: UI, camera, non-deterministic visual effects.
         /// </summary>
-        /// <param name="deltaTime">
-        ///     Elapsed time in seconds since the previous frame, already clamped
-        ///     by <see cref="TKingEngine.Core.Time.TimeManager"/> to prevent spiral-of-death.
-        /// </param>
         void Update(float deltaTime);
+
+        /// <summary>
+        ///     Called zero or more times per frame at a fixed timestep.
+        ///     Use for: gameplay logic, collision, anything Multiplayer-relevant.
+        /// </summary>
+        void FixedUpdate(float fixedDeltaTime);
     }
 }

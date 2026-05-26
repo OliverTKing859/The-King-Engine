@@ -127,16 +127,15 @@ namespace TKingEngine.Core.Engine.Loop
             var dt = (float)context.Time.DeltaTime;
 
             Lifecycle.TickPre(dt);
-
             int ticks = context.FixedTime.ConsumeFixedTicks();
-
-            game.Update(dt);
 
             for (int i = 0; i < ticks; i++)
             {
+                game.FixedUpdate((float)context.FixedTime.FixedDeltaTime);
                 Lifecycle.TickUpdate(context.FixedTime.FixedDeltaTime);
             }
 
+            game.Update(dt);
             Lifecycle.TickPost(dt);
         }
 

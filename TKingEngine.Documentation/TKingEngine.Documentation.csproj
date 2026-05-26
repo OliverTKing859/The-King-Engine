@@ -9,6 +9,7 @@
     <Folder Include="Header\Commit\" />
     <Folder Include="Personal Notes\TKingEngine\Root\" />
     <Folder Include="Personal Notes\Gameplay Layer\" />
+    <Folder Include="TKingEngine Architecture\Execute\" />
     <Folder Include="TKingEngine Public API\Input\" />
   </ItemGroup>
 
