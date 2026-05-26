@@ -1,6 +1,6 @@
 ﻿using TKingEngine.Abstractions.Engine.Core.Loop;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings;
+using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings.Window;
 using TKingEngine.Abstractions.Engine.Modules;
 using TKingEngine.Abstractions.Engine.Modules.Context;
 using TKingEngine.Abstractions.Engine.Modules.Lifecycle;
@@ -8,6 +8,7 @@ using TKingEngine.Abstractions.Engine.Modules.Lifecycle;
 using TKingEngine.Core.Window;
 
 using TKingEngine.Infrastructure.Windowing.SilkNet;
+using TKingEngine.Root.Engine.Config;
 
 namespace TKingEngine.Root.Engine.Modules
 {
@@ -82,7 +83,7 @@ namespace TKingEngine.Root.Engine.Modules
 
             Window = new SilkNetWindow(
                 new WindowSettings(),
-                new OpenGLSettings(),
+                EngineConfig.Graphics,
                 core.Logger
             );
 

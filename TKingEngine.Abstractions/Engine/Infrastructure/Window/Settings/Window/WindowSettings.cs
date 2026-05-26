@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings
+﻿namespace TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings.Window
 {
     /// <summary>
     /// Represents configuration settings used to initialize a window instance.
