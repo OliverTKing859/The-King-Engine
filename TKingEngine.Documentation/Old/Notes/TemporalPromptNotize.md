@@ -52,31 +52,6 @@
                  - PopContext = „entferne obersten Layer“
                  - Stack = automatisches State-Management
 
-Phase 1 — Cleanup
-- [X] Cursor rausziehen
-- [X] Interfaces splitten
-- [X] Manager entschlacken
-
-Phase 2 — Bootstrap verbessern
-- [X] Modulregistrierung
-- [X] bessere Engine Composition
-- [X] weniger God Bootstrap
-- [X] Root Scope Rules
-- [X] Abstractionen.Core.Engine Namespace optimierungen
-- [X] Logger - gehört es zu Infra oder zu Core?
-
-Phase 3 — Optimieren
-- [X] TKingEngine.Root (Logger, Summarys, Commentarys und noch andere Code Optimierungen)
-- [X] TKingEngine.Modules.Input (Logger, Summarys, Commentarys und noch andere Code Optimierungen)
-- [X] TKingEngine.Core (Logger, Summarys, Commentarys und noch andere Code Optimierungen)
-
-Phase 4 - Dokumentationen
-- [X] TKingEngine.Root 
-- [X] TKingEngine.Modules.Input
-- [X] TKingEngine.Core
-- [X] CyaGame (Input Gameplay Dokumentation, Benutzung)
-- [ ] Execution Model
-- [X] EngineLoop Update Fix, vorbereitung auf Multiplayer Architektur
-- [ ] Changelog neue Phase (Engine und Gameplay)
+⚠️ ENGINE LOOP hat ein Bug im OnUpdate
 
 Phase 5 - Vulkan Renderer

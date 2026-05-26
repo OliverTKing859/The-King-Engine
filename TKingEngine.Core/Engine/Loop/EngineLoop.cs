@@ -131,7 +131,8 @@ namespace TKingEngine.Core.Engine.Loop
 
             for (int i = 0; i < ticks; i++)
             {
-                game.FixedUpdate((float)context.FixedTime.FixedDeltaTime);
+                // BUGGY
+                //game.FixedUpdate((float)context.FixedTime.FixedDeltaTime);
                 Lifecycle.TickUpdate(context.FixedTime.FixedDeltaTime);
             }
 
