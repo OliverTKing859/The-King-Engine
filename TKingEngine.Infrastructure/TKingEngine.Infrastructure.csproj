@@ -3,7 +3,7 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
 	<Nullable>enable</Nullable>
-	  
+
 	<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
@@ -15,15 +15,6 @@
 
   <ItemGroup>
     <Folder Include="Graphics\DirectX12\" />
-    <Folder Include="Graphics\Vulkan\Abstractions\" />
-    <Folder Include="Graphics\Vulkan\Core\" />
-    <Folder Include="Graphics\Vulkan\Debug\" />
-    <Folder Include="Graphics\Vulkan\Memory\" />
-    <Folder Include="Graphics\Vulkan\Commands\" />
-    <Folder Include="Graphics\Vulkan\Extensions\" />
-    <Folder Include="Graphics\Vulkan\Utils\" />
-    <Folder Include="Graphics\Vulkan\Synchronization\" />
-    <Folder Include="Graphics\Vulkan\Pipeline\" />
   </ItemGroup>
 
   <ItemGroup>

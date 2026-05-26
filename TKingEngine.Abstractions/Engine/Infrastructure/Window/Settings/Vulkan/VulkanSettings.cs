@@ -15,7 +15,7 @@
         /// Gets the requested minor Vulkan version.
         /// </summary>
         /// <example>4 for Vulkan 1.4</example>
-        public int VulkanMinorVersion { get; init; } = 4;
+        public int VulkanMinorVersion { get; init; } = 3;
 
         public bool EnableValidateLayers { get; init; } = true;
     }
