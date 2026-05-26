@@ -3,22 +3,37 @@ using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 
 namespace TKingEngine.Infrastructure.Logger
 {
+    /// <summary>
+    ///     Console-based implementation of the engine logger.
+    /// </summary>
+    /// <remarks>
+    ///     Provides real-time logging output to the system console using colored
+    ///     formatting, severity filtering, and category-based rules.
+    ///     
+    ///     This logger is intended for development and debugging environments.
+    ///     It is not designed for production-grade file or remote logging.
+    /// </remarks>
     public class ConsoleLogger : ILogger
     {
         // ═════════════════════════════════════════════════════════════
         // FIELDS
         // ═════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     Internal configuration object controlling filtering and output behavior.
+        /// </summary>
         private readonly LoggerConfig config = new();
 
         // ═════════════════════════════════════════════════════════════
         // CONFIGURATION
         // ═════════════════════════════════════════════════════════════
+        /// <inheritdoc />
         public bool IsEnableDebug
         {
             get => config.IsEnableDebug;
             set => config.IsEnableDebug = value;
         }
 
+        /// <inheritdoc />
         public LogLevel MinimumLevel
         {
             get => config.MinimumLevel;
@@ -28,6 +43,9 @@ namespace TKingEngine.Infrastructure.Logger
         // ════════════════════════════════════════════════════════════
         // RULE CONTROL
         // ════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     Disables logging output for an entire category.
+        /// </summary>
         public void DisableCategory(string category)
         {
             config.DisabledRules.Add(
@@ -35,12 +53,19 @@ namespace TKingEngine.Infrastructure.Logger
             );
         }
 
+        /// <summary>
+        ///     Re-enables logging output for an entire category.
+        /// </summary>
         public void EnableCategory(string category)
         {
             config.DisabledRules.Remove(
                 (category.ToUpper(), null)
             );
         }
+
+        /// <summary>
+        ///     Disables logging for a specific category and log level combination.
+        /// </summary>
         public void Disable(string category, LogLevel level)
         {
             config.DisabledRules.Add(
@@ -48,6 +73,9 @@ namespace TKingEngine.Infrastructure.Logger
             );
         }
 
+        /// <summary>
+        ///     Re-enables logging for a specific category and log level combination.
+        /// </summary>
         public void Enable(string category, LogLevel level)
         {
             config.DisabledRules.Remove(
@@ -58,6 +86,9 @@ namespace TKingEngine.Infrastructure.Logger
         // ═════════════════════════════════════════════════════════════
         // RULE CHECK
         // ═════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     Determines whether a log entry is blocked by category or level rules.
+        /// </summary>
         private bool IsBlocked(string category, LogLevel level)
         {
             category = category.ToUpper();
@@ -76,6 +107,9 @@ namespace TKingEngine.Infrastructure.Logger
         // ═════════════════════════════════════════════════════════════
         // INTERNAL LOG METHOD
         // ═════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     Internal logging pipeline that applies filtering and outputs to console.
+        /// </summary>
         private void Log(
             LogLevel level,
             string category,
@@ -103,46 +137,39 @@ namespace TKingEngine.Infrastructure.Logger
         }
 
         // ════════════════════════════════════════════════════════════
-        // TRACE MESSAGE
+        // LOG METHODS
         // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
         public void Trace(string category, string message)
         {
             Log(LogLevel.Trace, category, message, ConsoleColor.DarkGray);
         }
 
-        // ════════════════════════════════════════════════════════════
-        // DEBUG MESSAGE
-        // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
         public void Debug(string category, string message)
         {
             Log(LogLevel.Debug, category, message, ConsoleColor.Gray);
         }
 
-        // ═════════════════════════════════════════════════════════════
-        // INFO MESSAGE
-        // ═════════════════════════════════════════════════════════════
-
+        /// <inheritdoc />
         public void Info(string category, string message)
         {
             Log(LogLevel.Info, category, message, ConsoleColor.White);
         }
 
-        // ════════════════════════════════════════════════════════════
-        // WARN MESSAGE
-        // ════════════════════════════════════════════════════════════
-
+        /// <inheritdoc />
         public void Warn(string category, string message)
         {
             Log(LogLevel.Warn, category, message, ConsoleColor.Yellow);
         }
 
-        // ════════════════════════════════════════════════════════════
-        // ERROR MESSAGE
-        // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
         public void Error(string category, string message)
         {
             Log(LogLevel.Error, category, message, ConsoleColor.Red);
         }
+
+        /// <inheritdoc />
         public void Error(string category, string message, Exception ex)
         {
             Log(
@@ -153,14 +180,13 @@ namespace TKingEngine.Infrastructure.Logger
             );
         }
 
-        // ════════════════════════════════════════════════════════════
-        // FATAL MESSAGE
-        // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
         public void Fatal(string category, string message)
         {
             Log(LogLevel.Fatal, category, message, ConsoleColor.DarkRed);
         }
 
+        /// <inheritdoc />
         public void Fatal(string category, string message, Exception ex)
         {
             Log(

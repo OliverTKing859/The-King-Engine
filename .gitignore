@@ -362,3 +362,9 @@ MigrationBackup/
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 /Create your Adventure/assets/base/textures/blocks/#multitexture.xcf
+
+# IDE-specific folders and settings
+.github/copilot-instructions.md
+.continue/
+.vscode/
+.vs/

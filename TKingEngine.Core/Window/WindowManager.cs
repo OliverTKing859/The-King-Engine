@@ -1,6 +1,6 @@
 ﻿using TKingEngine.Abstractions.Engine.Infrastructure.Window;
 using TKingEngine.Abstractions.Engine.Math;
-using TKingEngine.Core.Engine;
+using TKingEngine.Core.Engine.Loop;
 
 namespace TKingEngine.Core.Window
 {
@@ -25,6 +25,9 @@ namespace TKingEngine.Core.Window
     ///         Layer: <c>TKingEngine.Core</c>.
     ///         Wraps <see cref="IWindow"/> from <c>TKingEngine.Abstractions</c>.
     ///     </para>
+    ///     
+    ///     ⚠️ Main-thread only.
+    ///     Window operations and platform callbacks must execute on the engine thread.
     /// </remarks>
     public sealed class WindowManager
     {

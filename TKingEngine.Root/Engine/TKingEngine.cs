@@ -1,5 +1,8 @@
-﻿using TKingEngine.Abstractions.Engine.Runtime.Game;
-using TKingEngine.Core.Engine;
+﻿using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+using TKingEngine.Abstractions.Engine.Runtime.Game;
+using TKingEngine.Core.Engine.Loop;
+using TKingEngine.Infrastructure.Logger;
+using TKingEngine.Root.Engine.Logging;
 
 namespace TKingEngine.Root.Engine
 {
@@ -73,7 +76,13 @@ namespace TKingEngine.Root.Engine
         /// </remarks>
         public static void Start(IGame game)
         {
-            var engine = new EngineOrchestrator().Build(game);
+            ILogger logger = EngineLogging.CreateDevelopmentLogger();
+
+            var engine = new EngineOrchestrator(logger).Build(game);
+
+            // ═══ Future
+            // ═══ optional hooks
+            // ═══ engine.DebugMode
 
             engine.Run();
         }

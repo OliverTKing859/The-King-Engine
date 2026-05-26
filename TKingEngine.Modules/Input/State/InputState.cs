@@ -15,10 +15,14 @@ namespace TKingEngine.Modules.Input.State
     /// low-level input events defined in <see cref="TKingEngine.Abstractions.Input.Sink"/>.
     /// </summary>
     /// <remarks>
-    /// This class is frame-driven and must be updated via <see cref="CommitFrame"/> and <see cref="EndFrame"/>.
+    /// This class is frame-driven and must be updated via
+    /// <see cref="CommitFrame"/> and <see cref="EndFrame"/>.
+    ///
     /// It is designed for high-performance polling in a voxel-based real-time engine.
-    /// 
-    /// ⚠️ NOT thread-safe. Must only be accessed from InputManager thread.
+    ///
+    /// ⚠️ Main-thread only.
+    /// Input state mutation and polling must occur on the engine input/update thread.
+    /// Worker threads must not directly modify input state.
     /// </remarks>
     public sealed class InputState : IInputSink
     {

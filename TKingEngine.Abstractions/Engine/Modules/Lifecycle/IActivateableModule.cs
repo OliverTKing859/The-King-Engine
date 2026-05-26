@@ -2,8 +2,23 @@
 
 namespace TKingEngine.Abstractions.Engine.Modules.Lifecycle
 {
+    /// <summary>
+    /// Defines a module that supports runtime activation
+    /// during the engine startup sequence.
+    /// </summary>
     public interface IActivateableModule
     {
+        // ════════════════════════════════════════════════════════════
+        // PUBLIC
+        // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Activates the module and registers
+        /// runtime execution behavior.
+        /// </summary>
+        /// <param name="loop">
+        /// The engine loop builder used to register
+        /// execution callbacks and runtime systems.
+        /// </param>
         void Activate(IEngineLoopBuilder loop);
     }
 }

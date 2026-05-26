@@ -2,21 +2,32 @@
 
 namespace TKingEngine.Abstractions.Cursor
 {
+    /// <summary>
+    ///     Provides control over the system cursor state within the engine runtime.
+    /// </summary>
+    /// <remarks>
+    ///     The cursor system abstracts platform-specific mouse cursor behavior
+    ///     and exposes a unified API for changing visibility, lock state, and mode.
+    /// </remarks>
     public interface ICursor
     {
         // ════════════════════════════════════════════════════════════
         // CURSOR CONTROL
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Updates the current state of the mouse cursor.
+        ///     Sets the current cursor mode (e.g. visible, hidden, locked).
         /// </summary>
-        /// <param name="mode">The desired <see cref="CursorMode"/>.</param>
+        /// <param name="mode">
+        ///     The desired cursor mode to apply.
+        /// </param>
         void SetCursorMode(CursorMode mode);
 
         /// <summary>
-        /// Gets the current active <see cref="CursorMode"/>.
+        ///     Returns the currently active cursor mode.
         /// </summary>
-        /// <returns>The current <see cref="CursorMode"/> of the primary input device.</returns>
+        /// <returns>
+        ///     The active <see cref="CursorMode"/> state.
+        /// </returns>
         CursorMode GetCursorMode();
     }
 }

@@ -1,10 +1,14 @@
 ﻿namespace TKingEngine.Abstractions.Input.Context.Handle
 {
     /// <summary>
-    /// Compile-time-safe reference to a registered input context.
+    ///     Strongly-typed identifier for an input context.
     /// </summary>
     /// <remarks>
-    /// Define contexts once in a static class:
+    ///     Input context handles are used to reference registered input modes
+    ///     (e.g. gameplay, UI, inventory) without relying on raw string values.
+    ///     
+    ///     They are typically defined once in a centralized static context registry
+    ///     and reused throughout the engine.
     /// <code>
     /// public static class InputContexts
     /// {
@@ -13,15 +17,22 @@
     ///     public static readonly InputContextHandle Menu      = new("Menu");
     /// }
     /// </code>
-    /// Layer: TKingEngine.Abstractions.
     /// </remarks>
     public readonly record struct InputContextHandle
     {
-        /// <summary>The unique name of this context.</summary>
+        /// <summary>
+        ///     The unique name of the input context.
+        /// </summary>
         public string Name { get; }
 
+        /// <summary>
+        ///     Initializes a new input context handle with the specified name.
+        /// </summary>
         public InputContextHandle(string name) => Name = name;
 
+        /// <summary>
+        ///     Returns a debug-friendly string representation of the handle.
+        /// </summary>
         public override string ToString()
             => $"Context:{Name}";
     }

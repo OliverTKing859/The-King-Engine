@@ -3,41 +3,29 @@ using TKingEngine.Abstractions.Engine.Core.Event;
 namespace TKingEngine.Core.Events
 {
     /// <summary>
-    ///     Synchronous, single-threaded publish/subscribe event bus keyed by event struct type.
+    ///     Single-threaded synchronous event dispatcher based on struct-keyed event types.
     /// </summary>
     /// <remarks>
-    ///     <para>
-    ///         Events must be <see langword="struct"/> types. Value-type events avoid heap
-    ///         allocations on the publish path — the generic <see cref="Publish{T}"/> call
-    ///         boxes only if the handler list lookup misses, which is a no-op return.
-    ///     </para>
-    ///     <para>
-    ///         Handlers execute in registration order. <see cref="Publish{T}"/> takes a
-    ///         snapshot of the handler list before iteration so handlers may safely call
-    ///         <see cref="Unsubscribe{T}"/> from within their body without causing
-    ///         collection-mutation exceptions.
-    ///     </para>
-    ///     <para>
-    ///         This implementation is not thread-safe. All calls must originate from the
-    ///         main engine thread.
-    ///     </para>
-    ///     <para>
-    ///         Implements <see cref="IEventBus"/> from <c>TKingEngine.Abstractions</c>.
-    ///         Layer: <c>TKingEngine.Core</c>.
-    ///     </para>
+    ///     The event bus provides a lightweight publish/subscribe system optimized
+    ///     for low allocation runtime usage.
+    ///     
+    ///     ⚠️ Main-thread only.
+    ///     This event bus is not designed for concurrent publish or subscription access.
     /// </remarks>
     public sealed class EventBus : IEventBus
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
-        // ═══ Type-keyed registry; values are List<Action<T>> erased to object.
+        // ═══ Type-based handler registry (erased to object for generic storage)
         private readonly Dictionary<Type, object> handlers = [];
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
-        /// <summary>Initialises an empty <see cref="EventBus"/> with no registered handlers.</summary>
+        /// <summary>
+        ///     Initializes an empty event bus.
+        /// </summary>
         public EventBus() { }
 
         // ════════════════════════════════════════════════════════════
@@ -52,7 +40,7 @@ namespace TKingEngine.Core.Events
             var list = (List<Action<T>>)obj;
             var snapshot = list.ToArray();
 
-            for (int i = 0; i < list.Count; i++)
+            for (int i = 0; i < snapshot.Length; i++)
                 snapshot[i](eventData);
         }
 
@@ -92,9 +80,11 @@ namespace TKingEngine.Core.Events
                 handlers.Remove(typeof(T));
         }
 
+        // ════════════════════════════════════════════════════════════
+        // CLEAR
+        // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Removes all subscriptions for all event types.
-        ///     Useful during scene unloads or full engine shutdown.
+        ///     Clears all registered event subscriptions.
         /// </summary>
         public void Clear() => handlers.Clear();
     }
