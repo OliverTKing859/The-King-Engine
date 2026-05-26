@@ -1444,7 +1444,7 @@ Die Architektur folgt dem gleichen Prinzip wie professionelle Game Engines:
 
 ---
 
-## 0.10.0.0 EDev ✅ | 'TKingEngine Independence: Full Architecture Overhaul' - 26.06.2026
+## 0.10.0.0 EDev ✅ | 'TKingEngine Independence: Full Architecture Overhaul' - 26.05.2026
 
 Grundlegende Architektur der `TKingEngine` vollständig restrukturiert und in eigenständige Layer aufgeteilt.
 Die Engine wurde von projektspezifischer Spiellogik getrennt, wodurch `CyA` nun unabhängig auf der Engine aufbaut.
@@ -1556,5 +1556,54 @@ Die Spiellogik baut nun unabhängig auf der `TKingEngine` auf, wodurch Engine un
 
 ~ Trennung von Game-spezifischen Systemen aus der Engine-Runtime
 ~ Vorbereitung für eigenständige Projekt- und Build-Strukturen
+
+---
+
+## 0.10.1.0 EDev ✅ | 'Graphics Backend Abstraction & Vulkan Support Foundation' - 26.05.2026
+
+Das Fenstersystem wurde vollständig von der festen OpenGL-Bindung entkoppelt, um eine hersteller- und API-agnostische Rendering-Infrastruktur zu etablieren.
+Durch die Einführung einer abstrakten Backend-Konfiguration unterstützt die Engine nun den dynamischen Wechsel zwischen OpenGL und Vulkan bei der Initialisierung.
+Der runtime-seitige API-Kontext wird flexibel über den globalen `EngineConfig` eingespeist und evaluiert.
+
+> **Für nächste Schritte**
+> * Vulkan-spezifische Vulkan Instance
+> * Validierungsschichten für Vulkan-Kontexte
+
+---
+
+### TKingEngine.Abstraction
+
+Die `Abstraction`-Ebene definiert zentrale Verträge, Datenstrukturen und gemeinsame Typdefinitionen der Engine.
+
+#### Hinzugefügt:
+
+* `GraphicsBackendSettings` — Basisklasse zur Abstraktion von Grafik-API-Konfigurationen für die Fenstererstellung
+* `VulkanSettings` — Versiegelte Konfigurationsklasse für die spezifischen Anforderungen des Vulkan-Backends (Versionierung, Validierungsschichten)
+
+#### Verändert:
+
+~ `OpenGLSettings` — Namespace auf `TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings.OpenGL` verschoben zur Erhöhung der Modularität
+~ `WindowSettings` — Namespace auf `TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings.Window` verschoben
+
+---
+
+### TKingEngine.Infrastructure
+
+`Infrastructure` bildet die Kommunikationsschicht zwischen externen Wrappern und der eigentlichen Engine-Runtime.
+
+#### Verändert:
+
+~ `SilkNetWindow` — Konstruktor akzeptiert nun `GraphicsBackendSettings` statt einer harten `OpenGLSettings`-Kopplung
+~ `SilkNetWindow` — Verwendet nun Pattern-Matching über einen `switch`-Ausdruck, um die `GraphicsAPI` von `Silk.NET` dynamisch für OpenGL oder Vulkan zu konfigurieren
+
+---
+
+### TKingEngine.Module
+
+Die `Module`-Ebene enthält unabhängige Engine-Systeme sowie gameplayrelevante Runtime-Komponenten.
+
+#### Verändert:
+
+~ `WindowModule` — Instanziierung des `SilkNetWindow` angepasst, um die plattformübergreifenden Grafik-Einstellungen via `EngineConfig.Graphics` zu übergeben
 
 ---

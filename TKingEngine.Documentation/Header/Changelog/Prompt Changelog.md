@@ -116,12 +116,14 @@ Spiel-spezifische Implementierungen außerhalb der Engine.
 
 - `🔄` verwenden wenn Entwicklung noch nicht abgeschlossen ist
 - `⚠️` verwenden wenn wichtige nächste Schritte dokumentiert werden müssen
+- `✅` verwenden wenn eine Subsystem abgeschlossen ist
+- `❌` verwenden wenn etwas komplett verbuggt oder sogar 'zerschreddert' werden muss
 - Phasen:
+  - EDev (Early Development)
   - Alpha
   - Beta
   - Release Candidate
   - Release
-  - EDev (Early Development)
 - Titel beschreibt das Hauptfeature kurz und technisch präzise
 - Allgemeiner Text maximal 3–4 Sätze
 - Keine unnötigen Erklärungen
