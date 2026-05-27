@@ -5,19 +5,35 @@ using TKingEngine.Infrastructure.Graphics.Vulkan.VKInstance;
 
 namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKContext
 {
+    /// <summary>
+    /// 
+    /// </summary>
     public sealed class VulkanContext
     {
         // ════════════════════════════════════════════════════════════
         // PUBLIC
         // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// 
+        /// </summary>
         public Vk Api { get; }
+        /// <summary>
+        /// 
+        /// </summary>
         public VulkanInstance Instance { get; }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public VulkanDebugMessenger DebugMessenger { get; }
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUKTOR
         // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="logger"></param>
         public VulkanContext(ILogger logger)
         {
             Api = Vk.GetApi();

@@ -34,10 +34,10 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKInstance
         /// <summary>
         /// 
         /// </summary>
-        /// <param name="vkApi"></param>
-        public VulkanInstance(Vk vkApi)
+        /// <param name="vulkanApi"></param>
+        public VulkanInstance(Vk vulkanApi)
         {
-            this.vulkanApi = vkApi;
+            this.vulkanApi = vulkanApi;
 
             CreateInstance();
         }

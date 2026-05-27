@@ -7,6 +7,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKExtensions
         public static readonly string[] InstanceExtensions =
         [
             "VK_KHR_surface",
+            "VK_KHR_win32_surface",
             "VK_EXT_debug_utils"
         ];
 

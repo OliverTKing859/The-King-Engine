@@ -1632,3 +1632,23 @@ Die Infrastructure-Ebene enthält Vulkan-Wrapper, Plattformcode und die Verbindu
 + `VulkanContext` — orchestriert `Vk`, `VulkanInstance` und `VulkanDebugMessenger` als konstruktorbasierter Einstiegspunkt
 
 ---
+
+## 0.10.3.0 EDev ✅ | 'Vulkan Surface Creation (Win32)' - 27.05.2026
+
+Die `VulkanSurface`-Klasse implementiert die plattformabhängige Erstellung einer `VkSurfaceKHR`
+über die Silk.NET KHR-Extensions. Die Architektur entkoppelt das Windowing vollständig vom
+Vulkan-Layer durch `INativeWindowHandle`. Die Plattformerkennung erfolgt zur Laufzeit via
+`RuntimeInformation` und ist für zukünftige Plattformen (X11, Wayland) strukturell vorbereitet.
+
+> **Für nächste Schritte**
+> - ⚠️ Swapchain-Implementierung (`VulkanSwapchain`) vorbereiten
+
+---
+
+### TKingEngine.Infrastructure
+
+Plattformspezifische Vulkan-Surface-Erstellung über native Window-Handles ohne Abhängigkeit auf die Windowing-Implementierung.
+
+#### Hinzugefügt:
++ `VulkanSurface` — erstellt und verwaltet `VkSurfaceKHR` über `KhrWin32Surface`; Plattformerkennung über `RuntimeInformation`; implementiert `IDisposable` zur geordneten Zerstörung des Surface-Handles
++ `INativeWindowHandle` — Abstraktion für plattformspezifische Window-Handles (`HWND`, `HINSTANCE`); entkoppelt Vulkan-Layer von Windowing-Implementierung
