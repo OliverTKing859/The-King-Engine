@@ -19,7 +19,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKDebug
         // ═══ Silk.NET Vulkan API reference
         private readonly Vk vulkanApi;
         // ═══ Native Vulkan instance handle
-        private readonly Instance instance;
+        private readonly Instance vulkanInstance;
         // ═══ Engine logger for routing validation output
         private readonly ILogger logger;
 
@@ -43,25 +43,25 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKDebug
         /// the debug callback with the Vulkan runtime.
         /// </summary>
         /// <param name="vulkanApi">The Silk.NET Vulkan API entry point.</param>
-        /// <param name="instance">The active Vulkan instance.</param>
+        /// <param name="vulkanInstance">The active Vulkan instance.</param>
         /// <param name="logger">The engine logger used to forward validation messages.</param>
         /// <exception cref="InvalidOperationException">
         /// Thrown when <c>VK_EXT_debug_utils</c> is not available or messenger creation fails.
         /// </exception>
-        public VulkanDebugMessenger(Vk vulkanApi, Instance instance, ILogger logger)
+        public VulkanDebugMessenger(Vk vulkanApi, Instance vulkanInstance, ILogger logger)
         {
             this.vulkanApi = vulkanApi;
-            this.instance = instance;
+            this.vulkanInstance = vulkanInstance;
 
             this.logger = logger;
 
             // ═══ Keep the delegate alive for the full lifetime of this object
             callbackDelegate = DebugCallback;
 
-            if (!vulkanApi.TryGetInstanceExtension(instance, out debugUtilsExtension!))
+            if (!vulkanApi.TryGetInstanceExtension(vulkanInstance, out debugUtilsExtension!))
             {
                 throw new InvalidOperationException(
-                "[DEBUG] VK_EXT_debug_utils extension is not available on this Vulkan instance.");
+                "VK_EXT_debug_utils extension is not available on this Vulkan instance.");
             }
 
             CreateMessenger();
@@ -93,7 +93,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKDebug
             };
 
             Result result = debugUtilsExtension.CreateDebugUtilsMessenger(
-                instance,
+                vulkanInstance,
                 in createInfo,
                 null,
                 out handle
@@ -102,10 +102,10 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKDebug
             if (result is not Result.Success)
             {
                 throw new InvalidOperationException(
-                    $"[DEBUG] Failed to create Vulkan debug messenger. Result: {result}");
+                    $"Failed to create Vulkan debug messenger. Result: {result}");
             }
 
-            logger.Debug("VULKAN", "Debug messenger created.");
+            logger.Debug("VULKAN:DMessenger", "Debug messenger created.");
         }
 
         // ════════════════════════════════════════════════════════════
@@ -176,7 +176,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKDebug
             if (handle.Handle != 0)
             {
                 debugUtilsExtension.DestroyDebugUtilsMessenger(
-                    instance,
+                    vulkanInstance,
                     handle,
                     null
                 );
@@ -187,7 +187,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKDebug
             handle = default;
             isDisposed = true;
 
-            logger.Debug("VULKAN", "Debug messenger destroyed.");
+            logger.Debug("VULKAN:DMessenger", "Debug messenger destroyed.");
         }
     }
 }

@@ -2,12 +2,14 @@
 using Silk.NET.Windowing;
 
 using System;
+
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings;
 using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings.OpenGL;
 using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings.Vulkan;
 using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings.Window;
 using TKingEngine.Abstractions.Engine.Math;
+
 using TKingEngine.Infrastructure.Helpers;
 
 using EngineWindow = TKingEngine.Abstractions.Engine.Infrastructure.Window.IWindow;

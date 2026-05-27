@@ -134,7 +134,7 @@ Spiel-spezifische Implementierungen außerhalb der Engine.
 
 # Beispiel Referenz
 
-## 0.8.12.0 Alpha 🔄 | 'Voxel Raycasting Foundation (DDA)' - 03.04.2026
+## 0.8.12.0 EDev 🔄 | 'Voxel Raycasting Foundation (DDA)' - 03.04.2026
 
 Grundlegendes Raycasting-System für Block-Interaktion implementiert.
 Der `VoxelRaycaster` basiert auf dem Amanatides & Woo DDA-Algorithmus zur effizienten Traversierung voxelbasierter Welten.
@@ -169,3 +169,4 @@ Die `Module`-Ebene enthält unabhängige Runtime-Systeme der Engine.
 
 ```txt
 Refactored voxel raycasting to support chunk provider abstraction
+```
