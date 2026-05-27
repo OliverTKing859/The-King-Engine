@@ -12,31 +12,37 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKValidation
 
         public static unsafe bool AreSupported(Vk api)
         {
-            uint count = 0;
-            api.EnumerateInstanceLayerProperties(&count, null);
+            uint layerCount = 0;
+            api.EnumerateInstanceLayerProperties(&layerCount, null);
 
-            LayerProperties* layers = stackalloc LayerProperties[(int)count];
-            api.EnumerateInstanceLayerProperties(&count, layers);
+            LayerProperties[] availableLayers = new LayerProperties[layerCount];
 
-            for (int i = 0; i < Enabled.Length; i++)
+            fixed (LayerProperties* availablePtr = availableLayers)
             {
-                string required = Enabled[i];
+                api.EnumerateInstanceLayerProperties(&layerCount, availablePtr);
 
-                bool found = false;
-
-                for (int j = 0; j < count; j++)
+                for (int i = 0; i < Enabled.Length; i++)
                 {
-                    string layerName = SilkMarshal.PtrToString((int)layers[j].LayerName) ?? string.Empty;
+                    string requiredLayer = Enabled[i];
 
-                    if (layerName == required)
+                    bool found = false;
+
+                    for (int j = 0; j < layerCount; j++)
                     {
-                        found = true;
-                        break;
-                    }
-                }
+                        string currentLayer =
+                            SilkMarshal.PtrToString((nint)availablePtr[j].LayerName)
+                            ?? string.Empty;
 
-                if (!found)
-                    return false;
+                        if (currentLayer == requiredLayer)
+                        {
+                            found = true;
+                            break;
+                        }
+                    }
+
+                    if (!found)
+                        return false;
+                }
             }
 
             return true;

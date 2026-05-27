@@ -1,5 +1,6 @@
 ﻿using Silk.NET.Vulkan;
-
+using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+using TKingEngine.Infrastructure.Graphics.Vulkan.VKDebug;
 using TKingEngine.Infrastructure.Graphics.Vulkan.VKInstance;
 
 namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKContext
@@ -12,14 +13,22 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKContext
         public Vk Api { get; }
         public VulkanInstance Instance { get; }
 
+        public VulkanDebugMessenger DebugMessenger { get; }
+
         // ════════════════════════════════════════════════════════════
         // CONSTRUKTOR
         // ════════════════════════════════════════════════════════════
-        public VulkanContext()
+        public VulkanContext(ILogger logger)
         {
             Api = Vk.GetApi();
 
             Instance = new VulkanInstance(Api);
+
+            DebugMessenger = new VulkanDebugMessenger(
+                Api,
+                Instance.Handle,
+                logger
+            );
         }
     }
 }

@@ -1607,3 +1607,28 @@ Die `Module`-Ebene enthält unabhängige Engine-Systeme sowie gameplayrelevante 
 ~ `WindowModule` — Instanziierung des `SilkNetWindow` angepasst, um die plattformübergreifenden Grafik-Einstellungen via `EngineConfig.Graphics` zu übergeben
 
 ---
+
+## 0.10.2.0 EDev ✅ | 'Vulkan Instance & Debug Infrastructure' - 27.05.2026
+
+> Grundlegende Vulkan-Infrastruktur für Instanz-Erstellung und Validierungsausgabe implementiert.
+> VulkanInstance kapselt den vollständigen Instanz-Lifecycle inklusive Extension- und Layer-Aktivierung.
+> VulkanDebugMessenger bindet den nativen VK_EXT_debug_utils-Callback an das Engine-Logger-System.
+> VulkanContext übernimmt die Orchestrierung der Subsysteme ohne eigene Lifecycle-Logik.
+> 
+> Für nächste Schritte
+> 
+> - VKSurface
+
+### TKingEngine.Infrastructure
+
+Die Infrastructure-Ebene enthält Vulkan-Wrapper, Plattformcode und die Verbindung zwischen nativer API und Engine-Systemen.
+
+#### Hinzugefügt:
+
++ `VulkanInstance` — kapselt `vkCreateInstance` mit Extension- und Validation-Layer-Aktivierung; gibt bei Fehlschlag eine typisierte Exception aus
++ `VulkanDebugMessenger` — registriert einen nativen Vulkan-Callback via `VK_EXT_debug_utils`; leitet Severity-gefilterte Nachrichten an `ILogger` weiter
++ `VulkanExtensions` — statischer Helfer für Extension-Namen und `Pointer-Array-Allokation` via `SilkMarshal`
++ `ValidationLayers` — prüft zur Laufzeit ob `VK_LAYER_KHRONOS_validation` auf dem System verfügbar ist
++ `VulkanContext` — orchestriert `Vk`, `VulkanInstance` und `VulkanDebugMessenger` als konstruktorbasierter Einstiegspunkt
+
+---

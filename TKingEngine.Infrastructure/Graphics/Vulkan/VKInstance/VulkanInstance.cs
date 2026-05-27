@@ -1,25 +1,40 @@
 ﻿using Silk.NET.Core.Native;
 using Silk.NET.Vulkan;
+
 using System;
+using TKingEngine.Infrastructure.Graphics.Vulkan.VKExtensions;
+using TKingEngine.Infrastructure.Graphics.Vulkan.VKValidation;
 
 namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKInstance
 {
+    /// <summary>
+    /// 
+    /// </summary>
     public sealed unsafe class VulkanInstance : IDisposable
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
+        // ═══
         private readonly Vk vulkanApi;
+        // ═══
         private bool isDisposed;
 
         // ════════════════════════════════════════════════════════════
         // PUBLIC
         // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// 
+        /// </summary>
         public Instance Handle { get; private set; }
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUKTOR
         // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="vkApi"></param>
         public VulkanInstance(Vk vkApi)
         {
             this.vulkanApi = vkApi;
@@ -35,6 +50,15 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKInstance
             nint appNamePtr = SilkMarshal.StringToPtr("Create your Adventure");
             nint engineNamePtr = SilkMarshal.StringToPtr("TKing Engine");
 
+            bool validationSupported = ValidationLayers.AreSupported(vulkanApi);
+
+            byte** extensionPtr = VulkanExtensions.ToPointerArray(
+                VulkanExtensions.InstanceExtensions);
+
+            byte** validatePtr = validationSupported
+                ? VulkanExtensions.ToPointerArray(ValidationLayers.Enabled)
+                : null;
+
             try
             {
                 ApplicationInfo appInfo = new()
@@ -49,14 +73,27 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKInstance
                 {
                     SType = StructureType.InstanceCreateInfo,
                     PApplicationInfo = &appInfo,
-                    EnabledExtensionCount = 0,
-                    PpEnabledExtensionNames = null
+
+                    EnabledExtensionCount =
+                        (uint)VulkanExtensions.InstanceExtensions.Length,
+
+                    PpEnabledExtensionNames = extensionPtr,
+
+                    EnabledLayerCount =
+                        validationSupported
+                        ? (uint)ValidationLayers.Enabled.Length
+                        : 0,
+
+                    PpEnabledLayerNames = validatePtr
                 };
 
                 Result result = vulkanApi.CreateInstance(in createInfo, null, out Instance instance);
 
                 if (result != Result.Success)
-                    throw new Exception($"VK Instance failed: {result}");
+                {
+                    throw new InvalidOperationException(
+                        $"Failed to create Vulkan instance: {result}");
+                }
 
                 Handle = instance;
             }
@@ -65,18 +102,34 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKInstance
             {
                 SilkMarshal.Free(appNamePtr);
                 SilkMarshal.Free(engineNamePtr);
+
+                VulkanExtensions.FreePointerArray(
+                    extensionPtr,
+                    VulkanExtensions.InstanceExtensions.Length);
+
+                if (validatePtr != null)
+                {
+                    VulkanExtensions.FreePointerArray(
+                        validatePtr,
+                        ValidationLayers.Enabled.Length
+                    );
+                }
             }
         }
 
         // ════════════════════════════════════════════════════════════
         // DISPOSE
         // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// 
+        /// </summary>
         public void Dispose()
         {
             if (isDisposed) return;
 
             vulkanApi.DestroyInstance(Handle, null);
             Handle = default;
+
             isDisposed = true;
         }
     }
