@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings
+﻿namespace TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings.OpenGL
 {
     /// <summary>
     /// Defines configuration settings for the OpenGL context.
@@ -7,7 +7,7 @@
     /// This configuration is consumed during window/context creation in the <see cref="TKingEngine.Infrastructure"/> layer.
     /// It allows fine-grained control over the graphics API version and debugging capabilities.
     /// </remarks>
-    public sealed class OpenGLSettings
+    public sealed class OpenGLSettings : GraphicsBackendSettings
     {
         // ════════════════════════════════════════════════════════════
         // PROPERTIES

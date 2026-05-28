@@ -2,9 +2,14 @@
 using Silk.NET.Windowing;
 
 using System;
+
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings;
+using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings.OpenGL;
+using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings.Vulkan;
+using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings.Window;
 using TKingEngine.Abstractions.Engine.Math;
+
 using TKingEngine.Infrastructure.Helpers;
 
 using EngineWindow = TKingEngine.Abstractions.Engine.Infrastructure.Window.IWindow;
@@ -68,11 +73,31 @@ namespace TKingEngine.Infrastructure.Windowing.SilkNet
         /// <param name="logger">The <see cref="ILogger"/> instance for logging.</param>
         public SilkNetWindow(
             WindowSettings windowSettings,
-            OpenGLSettings glSettings,
+            GraphicsBackendSettings backendSettings,
             ILogger logger
             )
         {
             this.logger = logger;
+
+            var api = backendSettings switch
+            {
+                OpenGLSettings gl => new GraphicsAPI(
+                    ContextAPI.OpenGL,
+                    ContextProfile.Core,
+                    gl.DebugContext
+                        ? ContextFlags.Debug | ContextFlags.ForwardCompatible
+                        : ContextFlags.ForwardCompatible,
+                    new APIVersion(gl.GLMajorVersion, gl.GLMinorVersion)
+                    ),
+
+                VulkanSettings vk => new GraphicsAPI(
+                    ContextAPI.Vulkan,
+                    new APIVersion(vk.VulkanMajorVersion, vk.VulkanMinorVersion)
+                    ),
+
+                _ => throw new ArgumentException("Unknown backend settings")
+            };
+
 
             var options = WindowOptions.Default with
             {
@@ -80,14 +105,7 @@ namespace TKingEngine.Infrastructure.Windowing.SilkNet
                 Size = new Vec2D<int>(windowSettings.Width, windowSettings.Height).ToSilk(),
                 VSync = windowSettings.VSync,
                 WindowState = windowSettings.Fullscreen ? WindowState.Fullscreen : WindowState.Normal,
-                API = new GraphicsAPI(
-                    ContextAPI.OpenGL,
-                    ContextProfile.Core,
-                    glSettings.DebugContext
-                        ? ContextFlags.Debug | ContextFlags.ForwardCompatible
-                        : ContextFlags.ForwardCompatible,
-                    new APIVersion(glSettings.GLMajorVersion, glSettings.GLMinorVersion)
-                )
+                API = api
             };
 
             window = Window.Create(options);

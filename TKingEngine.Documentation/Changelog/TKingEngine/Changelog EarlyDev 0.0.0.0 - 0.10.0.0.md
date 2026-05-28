@@ -1444,7 +1444,7 @@ Die Architektur folgt dem gleichen Prinzip wie professionelle Game Engines:
 
 ---
 
-## 0.10.0.0 EDev ✅ | 'TKingEngine Independence: Full Architecture Overhaul' - 26.06.2026
+## 0.10.0.0 EDev ✅ | 'TKingEngine Independence: Full Architecture Overhaul' - 26.05.2026
 
 Grundlegende Architektur der `TKingEngine` vollständig restrukturiert und in eigenständige Layer aufgeteilt.
 Die Engine wurde von projektspezifischer Spiellogik getrennt, wodurch `CyA` nun unabhängig auf der Engine aufbaut.
@@ -1558,3 +1558,97 @@ Die Spiellogik baut nun unabhängig auf der `TKingEngine` auf, wodurch Engine un
 ~ Vorbereitung für eigenständige Projekt- und Build-Strukturen
 
 ---
+
+## 0.10.1.0 EDev ✅ | 'Graphics Backend Abstraction & Vulkan Support Foundation' - 26.05.2026
+
+Das Fenstersystem wurde vollständig von der festen OpenGL-Bindung entkoppelt, um eine hersteller- und API-agnostische Rendering-Infrastruktur zu etablieren.
+Durch die Einführung einer abstrakten Backend-Konfiguration unterstützt die Engine nun den dynamischen Wechsel zwischen OpenGL und Vulkan bei der Initialisierung.
+Der runtime-seitige API-Kontext wird flexibel über den globalen `EngineConfig` eingespeist und evaluiert.
+
+> **Für nächste Schritte**
+> * Vulkan-spezifische Vulkan Instance
+> * Validierungsschichten für Vulkan-Kontexte
+
+---
+
+### TKingEngine.Abstraction
+
+Die `Abstraction`-Ebene definiert zentrale Verträge, Datenstrukturen und gemeinsame Typdefinitionen der Engine.
+
+#### Hinzugefügt:
+
+* `GraphicsBackendSettings` — Basisklasse zur Abstraktion von Grafik-API-Konfigurationen für die Fenstererstellung
+* `VulkanSettings` — Versiegelte Konfigurationsklasse für die spezifischen Anforderungen des Vulkan-Backends (Versionierung, Validierungsschichten)
+
+#### Verändert:
+
+~ `OpenGLSettings` — Namespace auf `TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings.OpenGL` verschoben zur Erhöhung der Modularität
+~ `WindowSettings` — Namespace auf `TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings.Window` verschoben
+
+---
+
+### TKingEngine.Infrastructure
+
+`Infrastructure` bildet die Kommunikationsschicht zwischen externen Wrappern und der eigentlichen Engine-Runtime.
+
+#### Verändert:
+
+~ `SilkNetWindow` — Konstruktor akzeptiert nun `GraphicsBackendSettings` statt einer harten `OpenGLSettings`-Kopplung
+~ `SilkNetWindow` — Verwendet nun Pattern-Matching über einen `switch`-Ausdruck, um die `GraphicsAPI` von `Silk.NET` dynamisch für OpenGL oder Vulkan zu konfigurieren
+
+---
+
+### TKingEngine.Module
+
+Die `Module`-Ebene enthält unabhängige Engine-Systeme sowie gameplayrelevante Runtime-Komponenten.
+
+#### Verändert:
+
+~ `WindowModule` — Instanziierung des `SilkNetWindow` angepasst, um die plattformübergreifenden Grafik-Einstellungen via `EngineConfig.Graphics` zu übergeben
+
+---
+
+## 0.10.2.0 EDev ✅ | 'Vulkan Instance & Debug Infrastructure' - 27.05.2026
+
+> Grundlegende Vulkan-Infrastruktur für Instanz-Erstellung und Validierungsausgabe implementiert.
+> VulkanInstance kapselt den vollständigen Instanz-Lifecycle inklusive Extension- und Layer-Aktivierung.
+> VulkanDebugMessenger bindet den nativen VK_EXT_debug_utils-Callback an das Engine-Logger-System.
+> VulkanContext übernimmt die Orchestrierung der Subsysteme ohne eigene Lifecycle-Logik.
+> 
+> Für nächste Schritte
+> 
+> - VKSurface
+
+### TKingEngine.Infrastructure
+
+Die Infrastructure-Ebene enthält Vulkan-Wrapper, Plattformcode und die Verbindung zwischen nativer API und Engine-Systemen.
+
+#### Hinzugefügt:
+
++ `VulkanInstance` — kapselt `vkCreateInstance` mit Extension- und Validation-Layer-Aktivierung; gibt bei Fehlschlag eine typisierte Exception aus
++ `VulkanDebugMessenger` — registriert einen nativen Vulkan-Callback via `VK_EXT_debug_utils`; leitet Severity-gefilterte Nachrichten an `ILogger` weiter
++ `VulkanExtensions` — statischer Helfer für Extension-Namen und `Pointer-Array-Allokation` via `SilkMarshal`
++ `ValidationLayers` — prüft zur Laufzeit ob `VK_LAYER_KHRONOS_validation` auf dem System verfügbar ist
++ `VulkanContext` — orchestriert `Vk`, `VulkanInstance` und `VulkanDebugMessenger` als konstruktorbasierter Einstiegspunkt
+
+---
+
+## 0.10.3.0 EDev ✅ | 'Vulkan Surface Creation (Win32)' - 27.05.2026
+
+Die `VulkanSurface`-Klasse implementiert die plattformabhängige Erstellung einer `VkSurfaceKHR`
+über die Silk.NET KHR-Extensions. Die Architektur entkoppelt das Windowing vollständig vom
+Vulkan-Layer durch `INativeWindowHandle`. Die Plattformerkennung erfolgt zur Laufzeit via
+`RuntimeInformation` und ist für zukünftige Plattformen (X11, Wayland) strukturell vorbereitet.
+
+> **Für nächste Schritte**
+> - ⚠️ Swapchain-Implementierung (`VulkanSwapchain`) vorbereiten
+
+---
+
+### TKingEngine.Infrastructure
+
+Plattformspezifische Vulkan-Surface-Erstellung über native Window-Handles ohne Abhängigkeit auf die Windowing-Implementierung.
+
+#### Hinzugefügt:
++ `VulkanSurface` — erstellt und verwaltet `VkSurfaceKHR` über `KhrWin32Surface`; Plattformerkennung über `RuntimeInformation`; implementiert `IDisposable` zur geordneten Zerstörung des Surface-Handles
++ `INativeWindowHandle` — Abstraktion für plattformspezifische Window-Handles (`HWND`, `HINSTANCE`); entkoppelt Vulkan-Layer von Windowing-Implementierung

@@ -1,4 +1,4 @@
-# Class Dokumentation
+# XML Class Dokumentation
 
 **AI Instructions**
 

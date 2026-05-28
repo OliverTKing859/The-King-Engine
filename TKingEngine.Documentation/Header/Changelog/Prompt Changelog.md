@@ -116,12 +116,14 @@ Spiel-spezifische Implementierungen außerhalb der Engine.
 
 - `🔄` verwenden wenn Entwicklung noch nicht abgeschlossen ist
 - `⚠️` verwenden wenn wichtige nächste Schritte dokumentiert werden müssen
+- `✅` verwenden wenn eine Subsystem abgeschlossen ist
+- `❌` verwenden wenn etwas komplett verbuggt oder sogar 'zerschreddert' werden muss
 - Phasen:
+  - EDev (Early Development)
   - Alpha
   - Beta
   - Release Candidate
   - Release
-  - EDev (Early Development)
 - Titel beschreibt das Hauptfeature kurz und technisch präzise
 - Allgemeiner Text maximal 3–4 Sätze
 - Keine unnötigen Erklärungen
@@ -132,7 +134,7 @@ Spiel-spezifische Implementierungen außerhalb der Engine.
 
 # Beispiel Referenz
 
-## 0.8.12.0 Alpha 🔄 | 'Voxel Raycasting Foundation (DDA)' - 03.04.2026
+## 0.8.12.0 EDev 🔄 | 'Voxel Raycasting Foundation (DDA)' - 03.04.2026
 
 Grundlegendes Raycasting-System für Block-Interaktion implementiert.
 Der `VoxelRaycaster` basiert auf dem Amanatides & Woo DDA-Algorithmus zur effizienten Traversierung voxelbasierter Welten.
@@ -167,3 +169,4 @@ Die `Module`-Ebene enthält unabhängige Runtime-Systeme der Engine.
 
 ```txt
 Refactored voxel raycasting to support chunk provider abstraction
+```
