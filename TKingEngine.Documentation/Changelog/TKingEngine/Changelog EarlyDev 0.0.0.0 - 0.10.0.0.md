@@ -1664,7 +1664,7 @@ Die Dispose-Reihenfolge wurde korrekt definiert:
 ImageViews werden vor dem Swapchain-Handle zerstört.
 
 > **Für nächste Schritte**
-> ⚠️ VulkanRenderPass implementieren — Farbattachment auf Basis von ImageFormat
+> ⚠️ `VulkanRenderPass` implementieren — Farbattachment auf Basis von ImageFormat
 > Swapchain-Rekreation bei Window-Resize vorbereiten
 
 ### TKingEngine.Infrastructure
@@ -1672,12 +1672,12 @@ ImageViews werden vor dem Swapchain-Handle zerstört.
 Die Infrastructure-Ebene kapselt plattformnahe Vulkan-Wrapper und deren Lebenszyklusverwaltung.
 
 #### Hinzugefügt:
-+ VulkanSwapchain.Images — öffentliche Property; hält alle vom Treiber allokierten VkImage-Handles
-+ VulkanSwapchain.ImageViews — öffentliche Property; hält einen VkImageView pro Swapchain-Image
-+ VulkanSwapchain.ImageFormat — öffentliche Property; exponiert das selektierte Format für nachfolgende Systeme
-+ VulkanSwapchain.Extent — öffentliche Property; exponiert den aufgelösten Extent2D
-+ VulkanSwapchain.RetrieveSwapchainImages() — zweistufige Treiberabfrage via GetSwapchainImages (count → fill)
-+ VulkanSwapchain.CreateImageViews() — erstellt VkImageView pro Image mit ColorBit-SubresourceRange und Identity-Swizzle
++ `VulkanSwapchain.Images` — öffentliche Property; hält alle vom Treiber allokierten VkImage-Handles
++ `VulkanSwapchain.ImageViews` — öffentliche Property; hält einen VkImageView pro Swapchain-Image
++ `VulkanSwapchain.ImageFormat` — öffentliche Property; exponiert das selektierte Format für nachfolgende Systeme
++ `VulkanSwapchain.Extent` — öffentliche Property; exponiert den aufgelösten Extent2D
++ `VulkanSwapchain.RetrieveSwapchainImages()` — zweistufige Treiberabfrage via GetSwapchainImages (count → fill)
++ `VulkanSwapchain.CreateImageViews()` — erstellt VkImageView pro Image mit ColorBit-SubresourceRange und Identity-Swizzle
 
 ---
 
