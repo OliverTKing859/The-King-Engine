@@ -1643,8 +1643,6 @@ Vulkan-Layer durch `INativeWindowHandle`. Die Plattformerkennung erfolgt zur Lau
 > **Für nächste Schritte**
 > - ⚠️ Swapchain-Implementierung (`VulkanSwapchain`) vorbereiten
 
----
-
 ### TKingEngine.Infrastructure
 
 Plattformspezifische Vulkan-Surface-Erstellung über native Window-Handles ohne Abhängigkeit auf die Windowing-Implementierung.
@@ -1652,3 +1650,34 @@ Plattformspezifische Vulkan-Surface-Erstellung über native Window-Handles ohne 
 #### Hinzugefügt:
 + `VulkanSurface` — erstellt und verwaltet `VkSurfaceKHR` über `KhrWin32Surface`; Plattformerkennung über `RuntimeInformation`; implementiert `IDisposable` zur geordneten Zerstörung des Surface-Handles
 + `INativeWindowHandle` — Abstraktion für plattformspezifische Window-Handles (`HWND`, `HINSTANCE`); entkoppelt Vulkan-Layer von Windowing-Implementierung
+
+---
+
+## 0.10.3.0 EDev ✅ | 'Vulkan Swapchain Images & ImageViews' - 28.05.2026
+
+Der VulkanSwapchain wurde um vollständige Image- und ImageView-Verwaltung erweitert
+und schließt damit die Swapchain-Subsystem-Verantwortung ab.
+RetrieveSwapchainImages übernimmt die zweistufige Treiberabfrage
+via GetSwapchainImages, CreateImageViews erzeugt einen VkImageView
+pro Image mit expliziter 2D-Konfiguration und Identity-Swizzle.
+Die Dispose-Reihenfolge wurde korrekt definiert:
+ImageViews werden vor dem Swapchain-Handle zerstört.
+
+> **Für nächste Schritte**
+> ⚠️ VulkanRenderPass implementieren — Farbattachment auf Basis von ImageFormat
+> Swapchain-Rekreation bei Window-Resize vorbereiten
+
+### TKingEngine.Infrastructure
+
+Die Infrastructure-Ebene kapselt plattformnahe Vulkan-Wrapper und deren Lebenszyklusverwaltung.
+
+#### Hinzugefügt:
++ VulkanSwapchain.Images — öffentliche Property; hält alle vom Treiber allokierten VkImage-Handles
++ VulkanSwapchain.ImageViews — öffentliche Property; hält einen VkImageView pro Swapchain-Image
++ VulkanSwapchain.ImageFormat — öffentliche Property; exponiert das selektierte Format für nachfolgende Systeme
++ VulkanSwapchain.Extent — öffentliche Property; exponiert den aufgelösten Extent2D
++ VulkanSwapchain.RetrieveSwapchainImages() — zweistufige Treiberabfrage via GetSwapchainImages (count → fill)
++ VulkanSwapchain.CreateImageViews() — erstellt VkImageView pro Image mit ColorBit-SubresourceRange und Identity-Swizzle
+
+---
+

@@ -22,13 +22,12 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKSurface
         // FIELDS
         // ════════════════════════════════════════════════════════════
         // ═══ Silk.NET Vulkan API reference
-        private readonly Vk vulkanApi;
+        private readonly Vk vkApi;
+        // ═══ Vulkan instance owning this surface
+        private readonly Instance vkInstance;
 
         // ═══ KHR surface extension for surface destruction
         private readonly KhrSurface khrSurface;
-
-        // ═══ Vulkan instance owning this surface
-        private readonly Instance vulkanInstance;
 
         // ═══ Engine logger
         private readonly ILogger logger;
@@ -51,8 +50,8 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKSurface
         /// Initializes a new instance of the <see cref="VulkanSurface"/> class
         /// and creates a <c>VkSurfaceKHR</c> from the provided native window handle.
         /// </summary>
-        /// <param name="vulkanApi">The active <see cref="Vk"/> API entry point.</param>
-        /// <param name="vulkanInstance">The Vulkan instance to associate the surface with.</param>
+        /// <param name="vkApi">The active <see cref="Vk"/> API entry point.</param>
+        /// <param name="vkInstance">The Vulkan instance to associate the surface with.</param>
         /// <param name="nativeWindow">The platform-specific native window handle.</param>
         /// <param name="logger">The engine logger for diagnostics.</param>
         /// <exception cref="PlatformNotSupportedException">
@@ -62,17 +61,17 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKSurface
         /// Thrown when the <c>VK_KHR_surface</c> extension is not available.
         /// </exception>
         public VulkanSurface(
-            Vk vulkanApi,
-            Instance vulkanInstance,
+            Vk vkApi,
+            Instance vkInstance,
             INativeWindowHandle nativeWindow,
             ILogger logger
             )
         {
-            this.vulkanApi = vulkanApi;
-            this.vulkanInstance = vulkanInstance;
+            this.vkApi = vkApi;
+            this.vkInstance = vkInstance;
             this.logger = logger;
 
-            if(!vulkanApi.TryGetInstanceExtension(vulkanInstance, out KhrSurface khrSurface))
+            if(!vkApi.TryGetInstanceExtension(vkInstance, out KhrSurface khrSurface))
             {
                 throw new InvalidOperationException(
                     "VK_KHR_surface extension is not available on this instance.");
@@ -82,7 +81,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKSurface
 
             Handle = CreateSurface(nativeWindow);
 
-            logger.Info("VULKAN:Surface", "Vulkan surface created successfully.");
+            logger.Info("VULKAN:Surface", "Vulkan Surface created successfully.");
         }
 
         // ════════════════════════════════════════════════════════════
@@ -116,7 +115,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKSurface
         /// </exception>
         private SurfaceKHR CreateWin32Surface(INativeWindowHandle nativeWindow)
         {
-            if (!vulkanApi.TryGetInstanceExtension(vulkanInstance, out KhrWin32Surface khrWin32Surface))
+            if (!vkApi.TryGetInstanceExtension(vkInstance, out KhrWin32Surface khrWin32Surface))
             {
                 throw new InvalidOperationException(
                     "VK_KHR_win32_surface extension is not available. " +
@@ -139,7 +138,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKSurface
             SurfaceKHR surface;
 
             Result result = khrWin32Surface.CreateWin32Surface(
-                vulkanInstance,
+                vkInstance,
                 in createInfoKHR,
                 null,
                 out surface);
@@ -167,12 +166,12 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKSurface
             if (Handle.Handle != 0)
             {
                 // ═══ Destroy the VkSurfaceKHR handle via the KHR extension
-                khrSurface.DestroySurface(vulkanInstance, Handle, null);
+                khrSurface.DestroySurface(vkInstance, Handle, null);
             }
 
-            logger.Debug("VULKAN:Surface", "Vulkan surface destroyed.");
-
             isDisposed = true;
+
+            logger.Debug("VULKAN:Surface", "Vulkan surface destroyed.");
         }
     }
 }

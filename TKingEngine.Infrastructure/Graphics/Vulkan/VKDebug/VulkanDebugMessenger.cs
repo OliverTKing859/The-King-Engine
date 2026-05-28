@@ -17,20 +17,21 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKDebug
         // FIELDS
         // ════════════════════════════════════════════════════════════
         // ═══ Silk.NET Vulkan API reference
-        private readonly Vk vulkanApi;
+        private readonly Vk vkApi;
         // ═══ Native Vulkan instance handle
-        private readonly Instance vulkanInstance;
-        // ═══ Engine logger for routing validation output
-        private readonly ILogger logger;
+        private readonly Instance vkInstance;
 
+        // ═══ Pinned delegate – must stay alive as long as the messenger exists
+        private readonly DebugUtilsMessengerCallbackFunctionEXT callbackDelegate;
         // ═══ Loaded EXT debug utils extension wrapper
         private readonly ExtDebugUtils debugUtilsExtension;
 
         // ═══ Native debug messenger handle
         private DebugUtilsMessengerEXT handle;
 
-        // ═══ Pinned delegate – must stay alive as long as the messenger exists
-        private readonly DebugUtilsMessengerCallbackFunctionEXT callbackDelegate;
+
+        // ═══ Engine logger for routing validation output
+        private readonly ILogger logger;
 
         // ═══ Disposed guard
         private bool isDisposed;
@@ -42,23 +43,23 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKDebug
         /// Initializes a new <see cref="VulkanDebugMessenger"/> and registers
         /// the debug callback with the Vulkan runtime.
         /// </summary>
-        /// <param name="vulkanApi">The Silk.NET Vulkan API entry point.</param>
-        /// <param name="vulkanInstance">The active Vulkan instance.</param>
+        /// <param name="vkApi">The Silk.NET Vulkan API entry point.</param>
+        /// <param name="vkInstance">The active Vulkan instance.</param>
         /// <param name="logger">The engine logger used to forward validation messages.</param>
         /// <exception cref="InvalidOperationException">
         /// Thrown when <c>VK_EXT_debug_utils</c> is not available or messenger creation fails.
         /// </exception>
-        public VulkanDebugMessenger(Vk vulkanApi, Instance vulkanInstance, ILogger logger)
+        public VulkanDebugMessenger(Vk vkApi, Instance vkInstance, ILogger logger)
         {
-            this.vulkanApi = vulkanApi;
-            this.vulkanInstance = vulkanInstance;
+            this.vkApi = vkApi;
+            this.vkInstance = vkInstance;
 
             this.logger = logger;
 
             // ═══ Keep the delegate alive for the full lifetime of this object
             callbackDelegate = DebugCallback;
 
-            if (!vulkanApi.TryGetInstanceExtension(vulkanInstance, out debugUtilsExtension!))
+            if (!vkApi.TryGetInstanceExtension(vkInstance, out debugUtilsExtension!))
             {
                 throw new InvalidOperationException(
                 "VK_EXT_debug_utils extension is not available on this Vulkan instance.");
@@ -93,7 +94,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKDebug
             };
 
             Result result = debugUtilsExtension.CreateDebugUtilsMessenger(
-                vulkanInstance,
+                vkInstance,
                 in createInfo,
                 null,
                 out handle
@@ -176,7 +177,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKDebug
             if (handle.Handle != 0)
             {
                 debugUtilsExtension.DestroyDebugUtilsMessenger(
-                    vulkanInstance,
+                    vkInstance,
                     handle,
                     null
                 );
