@@ -6,4 +6,10 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Folder Include="Engine\Infrastructure\Graphics\DirectX12\" />
+    <Folder Include="Engine\Infrastructure\Graphics\OpenGL\" />
+    <Folder Include="Engine\Infrastructure\Graphics\Vulkan\" />
+  </ItemGroup>
+
 </Project>
