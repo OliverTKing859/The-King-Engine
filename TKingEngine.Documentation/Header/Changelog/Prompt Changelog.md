@@ -134,6 +134,8 @@ Spiel-spezifische Implementierungen außerhalb der Engine.
 
 # Beispiel Referenz
 
+
+```md
 ## 0.8.12.0 EDev 🔄 | 'Voxel Raycasting Foundation (DDA)' - 03.04.2026
 
 Grundlegendes Raycasting-System für Block-Interaktion implementiert.
@@ -162,6 +164,7 @@ Die `Module`-Ebene enthält unabhängige Runtime-Systeme der Engine.
 
 #### Entfernt:
 - `ChunkManager.Render()` — Rendering vollständig in `GameLoop.OnRender()` verschoben
+```
 
 ---
 

@@ -2,29 +2,38 @@
 using Silk.NET.Vulkan;
 
 using System;
+
+using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Infrastructure.Graphics.Vulkan.VKExtensions;
 using TKingEngine.Infrastructure.Graphics.Vulkan.VKValidation;
 
 namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKInstance
 {
     /// <summary>
-    /// 
+    /// Creates and manages the native Vulkan instance (<c>VkInstance</c>).
+    /// Configures application metadata, enabled instance extensions, and optional
+    /// validation layers. Implements <see cref="IDisposable"/> to release the
+    /// instance handle when no longer needed.
     /// </summary>
     public sealed unsafe class VulkanInstance : IDisposable
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
-        // ═══
-        private readonly Vk vulkanApi;
-        // ═══
+        // ═══ Silk.NET Vulkan API reference
+        private readonly Vk vkApi;
+
+        // ═══ Engine logger
+        private readonly ILogger logger;
+
+        // ═══ Disposal guard
         private bool isDisposed;
 
         // ════════════════════════════════════════════════════════════
         // PUBLIC
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// 
+        /// Gets the native Vulkan instance handle.
         /// </summary>
         public Instance Handle { get; private set; }
 
@@ -32,14 +41,19 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKInstance
         // CONSTRUKTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// 
+        /// Initializes a new instance of the <see cref="VulkanInstance"/> class,
+        /// enabling all required extensions and validation layers if supported.
         /// </summary>
-        /// <param name="vulkanApi"></param>
-        public VulkanInstance(Vk vulkanApi)
+        /// <param name="vkApi">The Silk.NET Vulkan API entry point.</param>
+        /// <param name="logger">The engine logger used for diagnostics.</param>
+        public VulkanInstance(Vk vkApi, ILogger logger)
         {
-            this.vulkanApi = vulkanApi;
+            this.vkApi = vkApi;
+            this.logger = logger;
 
             CreateInstance();
+
+            logger.Info("VULKAN:Instance", "Vulkan Instance created successfully.");
         }
 
         // ════════════════════════════════════════════════════════════
@@ -50,7 +64,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKInstance
             nint appNamePtr = SilkMarshal.StringToPtr("Create your Adventure");
             nint engineNamePtr = SilkMarshal.StringToPtr("TKing Engine");
 
-            bool validationSupported = ValidationLayers.AreSupported(vulkanApi);
+            bool validationSupported = ValidationLayers.AreSupported(vkApi);
 
             byte** extensionPtr = VulkanExtensions.ToPointerArray(
                 VulkanExtensions.InstanceExtensions);
@@ -87,7 +101,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKInstance
                     PpEnabledLayerNames = validatePtr
                 };
 
-                Result result = vulkanApi.CreateInstance(in createInfo, null, out Instance instance);
+                Result result = vkApi.CreateInstance(in createInfo, null, out Instance instance);
 
                 if (result != Result.Success)
                 {
@@ -120,14 +134,12 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKInstance
         // ════════════════════════════════════════════════════════════
         // DISPOSE
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// 
-        /// </summary>
+        /// <inheritdoc />
         public void Dispose()
         {
             if (isDisposed) return;
 
-            vulkanApi.DestroyInstance(Handle, null);
+            vkApi.DestroyInstance(Handle, null);
             Handle = default;
 
             isDisposed = true;
