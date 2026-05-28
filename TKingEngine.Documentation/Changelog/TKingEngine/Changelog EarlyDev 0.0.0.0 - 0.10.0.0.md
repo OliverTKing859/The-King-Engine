@@ -1681,3 +1681,21 @@ Die Infrastructure-Ebene kapselt plattformnahe Vulkan-Wrapper und deren Lebenszy
 
 ---
 
+## 0.10.4.0 EDev 🔄 | 'Vulkan RenderPass & Framebuffer Infrastructure' - 28.05.2026
+
+Grundlegende Vulkan-Render-Infrastruktur für den Swapchain-basierten Renderpfad implementiert.
+`VulkanRenderPass` definiert die Attachment-Beschreibungen, Subpass-Layouts und externe Subpass-Dependencies für einen einzelnen Color-Output-Renderpass.
+`VulkanFrameBuffer` bindet je einen `ImageView` des Swapchains an den zugehörigen `RenderPass` und verwaltet den Framebuffer-Lebenszyklus vollständig über `IDisposable`.
+
+---
+
+### TKingEngine.Infrastructure
+
+Die `Infrastructure`-Ebene kapselt plattformnahe Vulkan-Wrapper und koordiniert die Kommunikation zwischen nativen API-Ressourcen und Engine-Systemen.
+
+#### Hinzugefügt:
+
++ `VulkanRenderPass` — erstellt und verwaltet den nativen `VkRenderPass`-Handle; definiert einen einzelnen Color-Attachment mit `LoadOp.Clear` / `StoreOp.Store`, `ImageLayout.Undefined` als `InitialLayout` und `ImageLayout.PresentSrcKhr` als `FinalLayout`; konfiguriert eine externe Subpass-Dependency zur Synchronisation der Presentation-Engine mit dem `ColorAttachmentOutputBit`-Stage
++ `VulkanFrameBuffer` — erstellt einen `VkFramebuffer` pro Swapchain-`ImageView`; bindet jeden Framebuffer an den übergebenen `RenderPass` und die gegebene `Extent2D`; verwaltet Allokation und Freigabe aller Handles im `Dispose`-Pfad
+
+---

@@ -31,8 +31,9 @@ namespace TKingEngine.Infrastructure.Windowing.SilkNet
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
+        // ═══ Silk.NET IWindow
         private readonly SilkWindow window;
-
+        // ═══ Logger Engine
         private readonly ILogger logger;
 
         // ════════════════════════════════════════════════════════════
