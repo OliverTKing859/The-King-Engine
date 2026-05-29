@@ -152,7 +152,9 @@ The logger improves debugging and runtime diagnostics throughout the engine.
 // ═══ Engine logger
 private readonly ILogger logger;
 
-logger.Debug("INPUT", "Input system initialized.");
+logger.Debug("INPUT",
+    "Input system initialized."
+);
 ```
 
 Avoid excessive logging in frame-based systems unless using Trace.

@@ -67,9 +67,9 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKSurface
             ILogger logger
             )
         {
-            this.vkApi = vkApi;
+            this.vkApi      = vkApi;
             this.vkInstance = vkInstance;
-            this.logger = logger;
+            this.logger     = logger;
 
             if(!vkApi.TryGetInstanceExtension(vkInstance, out KhrSurface khrSurface))
             {
@@ -141,12 +141,12 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKSurface
                 vkInstance,
                 in createInfoKHR,
                 null,
-                out surface);
+                out surface
+                );
 
             if (result is not Result.Success)
             {
-                throw new InvalidOperationException(
-                    $"Failed to create Win32 Vulkan surface. Vulkan result: {result}");
+                throw new InvalidOperationException($"Failed to create Win32 Vulkan surface. Vulkan result: {result}");
             }
 
             logger.Debug("VULKAN:Surface", "Win32 Vulkan surface created.");
