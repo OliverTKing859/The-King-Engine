@@ -1,15 +1,18 @@
 ﻿using Silk.NET.Vulkan;
-using Silk.NET.Vulkan.Extensions.KHR;
+
 using System;
+
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 
 namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKRenderPass
 {
     /// <summary>
     /// Creates and manages the native Vulkan render pass (<c>VkRenderPass</c>).
-    /// Defines attachment descriptions, subpass layouts, and subpass dependencies
-    /// required to drive the GPU through a single color-output render pass.
-    /// Implements <see cref="IDisposable"/> to release the handle when no longer needed.
+    /// Defines attachment descriptions, subpasses, and synchronization dependencies
+    /// required for swapchain rendering.
+    /// 
+    /// This class owns ONLY the Vulkan render pass handle.
+    /// Lifecycle orchestration is handled externally by the render system or swapchain manager.
     /// </summary>
     public sealed unsafe class VulkanRenderPass : IDisposable
     {
@@ -40,21 +43,23 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKRenderPass
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Initializes a new instance of <see cref="VulkanRenderPass"/>, creates the
-        /// <c>VkRenderPass</c> with a single color attachment configured for
-        /// swapchain presentation, and logs the result.
+        /// Initializes a new instance of <see cref="VulkanRenderPass"/>
+        /// and creates the native <c>VkRenderPass</c>.
         /// </summary>
-        /// <param name="vkApi">The Silk.NET Vulkan API entry point.</param>
-        /// <param name="vkDevice">The logical device used for render pass creation.</param>
-        /// <param name="swapchainImageFormat">
-        /// The pixel format of the swapchain images; used as the color attachment format.
+        /// <param name="vkApi">
+        /// The Vulkan API entry point.
         /// </param>
-        /// <param name="logger">The engine logger used for diagnostics.</param>
-        /// <exception cref="ArgumentNullException">
-        /// Thrown when <paramref name="vkApi"/> or <paramref name="logger"/> is null.
-        /// </exception>
+        /// <param name="vkDevice">
+        /// The logical Vulkan device used for render pass creation.
+        /// </param>
+        /// <param name="swapchainImageFormat">
+        /// The swapchain image format used for the color attachment.
+        /// </param>
+        /// <param name="logger">
+        /// The engine logger.
+        /// </param>
         /// <exception cref="InvalidOperationException">
-        /// Thrown when Vulkan reports a failure during render pass creation.
+        /// Thrown when Vulkan render pass creation fails.
         /// </exception>
         public VulkanRenderPass(
             Vk vkApi,
@@ -69,22 +74,57 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKRenderPass
 
             CreateRenderPass(swapchainImageFormat);
 
-            logger.Info("VULKAN:RenderPass", "Vulkan Render pass created successfully.");
+            logger.Info("VULKAN:RenderPass",
+                "Vulkan Render pass created successfully."
+            );
         }
 
         // ════════════════════════════════════════════════════════════
         // RENDER PASS CREATION
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Builds the <c>VkRenderPass</c> from a single color attachment, one graphics
-        /// subpass, and one external subpass dependency that synchronises the
-        /// presentation-engine → color-attachment-output pipeline transition.
+        /// Creates the Vulkan render pass with:
+        /// <list type="bullet">
+        /// <item>
+        /// <description>
+        /// One color attachment targeting the swapchain.
+        /// </description>
+        /// </item>
+        /// <item>
+        /// <description>
+        /// One graphics subpass.
+        /// </description>
+        /// </item>
+        /// <item>
+        /// <description>
+        /// One external dependency for presentation synchronization.
+        /// </description>
+        /// </item>
+        /// </list>
         /// </summary>
         /// <param name="swapchainImageFormat">
-        /// Pixel format forwarded into <see cref="AttachmentDescription.Format"/>.
+        /// The image format used by the swapchain color attachment.
         /// </param>
         private void CreateRenderPass(Format swapchainImageFormat)
         {
+            // ═══ TODO:
+            // ═══ Add depth attachment support
+
+            // ═══ TODO:
+            // ═══ Add multisampling (MSAA) support
+
+            // ═══ TODO:
+            // ═══ Add resolve attachment support
+
+            // ═══ TODO:
+            // ═══ Support multiple subpasses
+
+            // ═══ TODO:
+            // ═══ Support deferred rendering pipeline
+
+            // ═══ TODO:
+            // ═══ Support HDR render targets
+
             // ════════════════════════════════════════════════════════
             // STEP 1 — COLOR ATTACHMENT DESCRIPTION
             // ════════════════════════════════════════════════════════
@@ -184,12 +224,20 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKRenderPass
 
             if (result != Result.Success)
             {
-                throw new InvalidOperationException($"Failed to create Vulkan render pass. Vulkan result: {result}");
+                logger.Error("VULKAN:RenderPass",
+                    $"Failed to create render pass. Vulkan result: {result}"
+                );
+
+                throw new InvalidOperationException(
+                    $"Failed to create Vulkan render pass. Vulkan result: {result}"
+                );
             }
 
             Handle = renderPass;
 
-            logger.Debug("VULKAN:RenderPass", $"VkRenderPass created | Format: {swapchainImageFormat}");
+            logger.Debug("VULKAN:RenderPass",
+                $"VkRenderPass created | Format: {swapchainImageFormat}"
+            );
         }
 
         // ════════════════════════════════════════════════════════════
@@ -212,7 +260,9 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKRenderPass
 
             isDisposed = true;
 
-            logger.Debug("VULKAN:RenderPass", "Render pass destroyed.");
+            logger.Debug("VULKAN:RenderPass",
+                "Destroyed Vulkan render pass."
+            );
         }
     }
 }

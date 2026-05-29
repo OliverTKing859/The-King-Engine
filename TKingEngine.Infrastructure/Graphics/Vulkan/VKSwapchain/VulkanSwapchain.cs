@@ -1,52 +1,43 @@
 ﻿using Silk.NET.Vulkan;
-
 using Silk.NET.Vulkan.Extensions.KHR;
+
 using System;
+
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 
 namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKSwapchain
 {
     /// <summary>
-    /// Manages the creation and lifetime of a Vulkan swapchain (<c>VkSwapchainKHR</c>).
-    /// Selects optimal surface format, present mode, and image count for real-time rendering.
+    /// Pure Vulkan GPU resource.
     /// </summary>
-    public sealed unsafe class VulkanSwapchain : IDisposable
+    /// <remarks>
+    /// This class owns only native Vulkan swapchain-related resources such as:
+    /// <list type="bullet">
+    /// <item><description><c>VkSwapchainKHR</c></description></item>
+    /// <item><description><c>VkImage</c> handles</description></item>
+    /// <item><description><c>VkImageView</c> handles</description></item>
+    /// </list>
+    /// <para>
+    /// Swapchain orchestration, synchronization, recreation timing,
+    /// and lifecycle management are handled externally by
+    /// <see cref="VulkanSwapchainManager"/>.
+    /// </para>
+    /// </remarks>
+    public sealed unsafe class VulkanSwapchain
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
         // ═══ Silk.NET Vulkan API reference
         private readonly Vk vkApi;
-        // ═══ Vulkan instance owning this surface
-        private readonly Instance vkInstance;
-
-        // ═══ Physical device used for capability queries
-        private readonly PhysicalDevice vkPhysicalDevice;
-        // ═══ Logical device for swapchain creation
+        // ═══ Logical device for swapchain creation/destruction
         private readonly Device vkDevice;
 
-        // ═══ KHR swapchain extension
+        // ═══ VK_KHR_swapchain extension wrapper
         private readonly KhrSwapchain khrSwapchain;
-        // ═══ KHR surface extension for capability queries
-        private readonly KhrSurface khrSurface;
-        // ═══ Target presentation surface
-        private readonly SurfaceKHR vkSurface;
-
-        // ═══ Queue family index used for graphics commands
-        private readonly uint graphicsQueueFamilyIndex;
-        // ═══ Queue family index used for presentation
-        private readonly uint presentQueueFamilyIndex;
-
-        // ═══ Selected image format stored for image view creation
-        private Format selectedImageFormat;
-        // ═══ Resolved swapchain extent stored for external consumers
-        private Extent2D selectedExtent;
 
         // ═══ Engine logger
         private readonly ILogger logger;
-
-        // ═══ Disposal guard
-        private bool isDisposed;
 
         // ════════════════════════════════════════════════════════════
         // PUBLIC
@@ -57,8 +48,12 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKSwapchain
         public SwapchainKHR Handle { get; private set; }
 
         /// <summary>
-        /// Gets the swapchain images retrieved from the Vulkan driver.
+        /// Gets the Vulkan swapchain images retrieved from the driver.
         /// </summary>
+        /// <remarks>
+        /// These image handles are owned by the Vulkan driver and must not
+        /// be destroyed manually.
+        /// </remarks>
         public Image[] Images { get; private set; } = [];
 
         /// <summary>
@@ -69,255 +64,406 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKSwapchain
         /// <summary>
         /// Gets the pixel format selected for the swapchain images.
         /// </summary>
-        public Format ImageFormat => selectedImageFormat;
+        public Format ImageFormat { get; private set; }
 
         /// <summary>
         /// Gets the resolved render extent of the swapchain.
         /// </summary>
-        public Extent2D Extent => selectedExtent;
+        public Extent2D Extent { get; private set; }
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Initializes a new instance of <see cref="VulkanSwapchain"/> and creates the swapchain,
-        /// retrieves swapchain images, and creates one image view per image.
+        /// Initializes a new instance of the <see cref="VulkanSwapchain"/> class.
         /// </summary>
-        /// <param name="vkApi">The active <see cref="Vk"/> API entry point.</param>
-        /// <param name="vkInstance">The Vulkan instance.</param>
-        /// <param name="vkPhysicalDevice">The physical device for capability queries.</param>
-        /// <param name="vkDevice">The logical device for swapchain creation.</param>
-        /// <param name="vkSurface">The presentation surface.</param>
-        /// <param name="graphicsQueueFamilyIndex">Queue family index for graphics.</param>
-        /// <param name="presentQueueFamilyIndex">Queue family index for presentation.</param>
-        /// <param name="logger">The engine logger.</param>
-        /// <exception cref="InvalidOperationException">
-        /// Thrown when required extensions are missing, swapchain creation fails,
-        /// image retrieval fails, or image view creation fails.
-        /// </exception>
+        /// <param name="vkApi">
+        /// Global Vulkan API entry point.
+        /// </param>
+        /// <param name="vkDevice">
+        /// Logical Vulkan device.
+        /// </param>
+        /// <param name="khrSwapchain">
+        /// VK_KHR_swapchain extension wrapper.
+        /// </param>
+        /// <param name="logger">
+        /// Engine logger implementation.
+        /// </param>
         public VulkanSwapchain(
-            Vk             vkApi,
-            Instance       vkInstance,
-            PhysicalDevice vkPhysicalDevice,
-            Device         vkDevice,
-            SurfaceKHR     vkSurface,
-            uint           graphicsQueueFamilyIndex,
-            uint           presentQueueFamilyIndex,
-            ILogger        logger
+            Vk           vkApi,
+            Device       vkDevice,
+            KhrSwapchain khrSwapchain,
+            ILogger      logger
             )
         {
-            this.vkApi                    = vkApi;
-            this.vkInstance               = vkInstance;
-            this.vkPhysicalDevice         = vkPhysicalDevice;
-            this.vkDevice                 = vkDevice;
-            this.vkSurface                = vkSurface;
-            this.graphicsQueueFamilyIndex = graphicsQueueFamilyIndex;
-            this.presentQueueFamilyIndex  = presentQueueFamilyIndex;
-            this.logger                   = logger;
+            this.vkApi        = vkApi;
+            this.vkDevice     = vkDevice;
+            this.khrSwapchain = khrSwapchain;
+            this.logger       = logger;
+        }
 
-            if (!vkApi.TryGetDeviceExtension(vkInstance, vkDevice, out khrSwapchain!))
-            {
-                throw new InvalidOperationException("VK_KHR_swapchain not available.");
-            }
+        // ════════════════════════════════════════════════════════════
+        // BUILD
+        // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Builds the Vulkan swapchain and all dependent image views.
+        /// </summary>
+        /// <param name="buildInfo">
+        /// Immutable swapchain creation snapshot.
+        /// </param>
+        internal void Build(in SwapchainBuildInfo buildInfo)
+        {
+            logger.Info("VULKAN:Swapchain",
+                "Building Vulkan swapchain."
+            );
 
-            if (!vkApi.TryGetInstanceExtension(vkInstance, out KhrSurface khrSurfaceExt))
-            {
-                throw new InvalidOperationException("VK_KHR_surface extension is not available.");
-            }
-
-            khrSurface = khrSurfaceExt;
-
-            CreateSwapchain();
+            CreateSwapchain(buildInfo);
             RetrieveSwapchainImages();
             CreateImageViews();
 
-            logger.Info("VULKAN:Swapchain", "Vulkan Swapchain created successfully.");
+            logger.Info("VULKAN:Swapchain",
+                $"Built | Extent: {Extent.Width}x{Extent.Height} | Format: {ImageFormat}"
+            );
         }
 
-        private void CreateSwapchain()
+        // ════════════════════════════════════════════════════════════
+        // DESTROY PARTIAL
+        // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Destroys all Vulkan resources owned by this swapchain.
+        /// </summary>
+        /// <remarks>
+        /// This method must only be called by
+        /// <see cref="VulkanSwapchainManager"/>.
+        /// </remarks>
+        internal void Destroy()
         {
-            // ═══ Query surface capabilities
-            Result capResult = khrSurface.GetPhysicalDeviceSurfaceCapabilities(
-                vkPhysicalDevice, vkSurface, out SurfaceCapabilitiesKHR capabilitiesKHR);
+            logger.Debug("VULKAN:Swapchain",
+                "Destroying Vulkan swapchain resources."
+            );
 
-            if (capResult != Result.Success)
+            DestroyImageViews();
+            DestroyHandle();
+
+            logger.Info("VULKAN:Swapchain",
+                "Vulkan swapchain destroyed."
+            );
+        }
+
+        /// <summary>
+        /// Destroys all image views created for the swapchain images.
+        /// </summary>
+        /// <remarks>
+        /// The native swapchain handle itself remains alive so it may still be
+        /// passed into <c>OldSwapchain</c> during recreation.
+        /// </remarks>
+        internal void DestroyImageViews()
+        {
+            // ═══ Destroy all Vulkan image view handles
+            for (int i = 0; i < ImageViews.Length; i++)
             {
-                throw new InvalidOperationException($"Failed to query surface capabilities: {capResult}");
-            }
-
-            // ═══ Query available surface formats
-            uint formatCount = 0;
-            khrSurface.GetPhysicalDeviceSurfaceFormats(vkPhysicalDevice, vkSurface, ref formatCount, null);
-
-            if (formatCount == 0)
-            {
-                throw new InvalidOperationException("No Vulkan surface formats available.");
-            }
-
-            SurfaceFormatKHR[] formatKHR = new SurfaceFormatKHR[formatCount];
-            fixed (SurfaceFormatKHR* pFormatKHR = formatKHR)
-                khrSurface.GetPhysicalDeviceSurfaceFormats(vkPhysicalDevice, vkSurface, ref formatCount, pFormatKHR);
-
-            // ═══ Query available present modes
-            uint presentModeCount = 0;
-            khrSurface.GetPhysicalDeviceSurfacePresentModes(vkPhysicalDevice, vkSurface, ref presentModeCount, null);
-
-            if (presentModeCount == 0)
-            {
-                throw new InvalidOperationException("No Vulkan present modes available.");
-            }
-
-            PresentModeKHR[] presentModes = new PresentModeKHR[presentModeCount];
-            fixed (PresentModeKHR* pModes = presentModes)
-                khrSurface.GetPhysicalDeviceSurfacePresentModes(vkPhysicalDevice, vkSurface, ref presentModeCount, pModes);
-
-            // ═══ Select optimal surface format: prefer B8G8R8A8_UNORM + SRGB_NONLINEAR
-            SurfaceFormatKHR selectedFormat = formatKHR[0];
-            for (int i = 0; i < formatKHR.Length; i++)
-            {
-                if (formatKHR[i].Format == Format.B8G8R8A8Unorm &&
-                    formatKHR[i].ColorSpace == ColorSpaceKHR.SpaceSrgbNonlinearKhr)
+                if (ImageViews[i].Handle != 0)
                 {
-                    selectedFormat = formatKHR[i];
+                    vkApi.DestroyImageView(vkDevice, ImageViews[i], null);
+                    logger.Debug("VULKAN:Swapchain",
+                        $"ImageView [{i}] destroyed."
+                    );
+                }
+            }
+
+            ImageViews = [];
+
+            logger.Debug("VULKAN:Swapchain",
+                "All image views destroyed."
+            );
+        }
+
+        /// <summary>
+        /// Destroys the native <c>VkSwapchainKHR</c> handle.
+        /// </summary>
+        internal void DestroyHandle()
+        {
+            // ═══ Prevent duplicate destruction
+            if (Handle.Handle == 0)
+                return;
+
+            khrSwapchain.DestroySwapchain(
+                vkDevice,
+                Handle,
+                null
+                );
+
+            Handle = default;
+
+            logger.Debug("VULKAN:Swapchain",
+                "Destroyed Swapchain Handle"
+            );
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // PRIVATE — SWAPCHAIN CREATION
+        // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Creates the native Vulkan swapchain handle.
+        /// </summary>
+        /// <param name="info">
+        /// Immutable swapchain creation snapshot.
+        /// </param>
+        /// <exception cref="InvalidOperationException">
+        /// Thrown when Vulkan swapchain creation fails.
+        /// </exception>
+        private void CreateSwapchain(in SwapchainBuildInfo info)
+        {
+            logger.Debug("VULKAN:Swapchain",
+                "Creating native Vulkan swapchain."
+            );
+
+            // ═══ Select preferred surface format
+            SurfaceFormatKHR selectedFormat = info.Formats[0];
+
+            for (int i = 0; i < info.Formats.Length; i++)
+            {
+                if (info.Formats[i].Format == Format.B8G8R8A8Unorm &&
+                    info.Formats[i].ColorSpace == ColorSpaceKHR.SpaceSrgbNonlinearKhr)
+                {
+                    selectedFormat = info.Formats[i];
                     break;
                 }
             }
 
-            // ═══ Persist selected format and extent for image view creation
-            selectedImageFormat = selectedFormat.Format;
+            ImageFormat = selectedFormat.Format;
 
-            logger.Info("VULKAN:Swapchain", $"Selected surface format: {selectedFormat.Format} | ColorSpace: {selectedFormat.ColorSpace}");
-
-            // ═══ Select present mode: prefer MAILBOX, fallback to FIFO
+            // ═══ Prefer MAILBOX presentation mode when available
             PresentModeKHR selectedPresentMode = PresentModeKHR.FifoKhr;
-            for (int i = 0; i < presentModes.Length; i++)
+
+            for (int i = 0; i < info.PresentModes.Length; i++)
             {
-                if (presentModes[i] == PresentModeKHR.MailboxKhr)
+                if (info.PresentModes[i] == PresentModeKHR.MailboxKhr)
                 {
                     selectedPresentMode = PresentModeKHR.MailboxKhr;
                     break;
                 }
             }
 
-            logger.Info("VULKAN:Swapchain", $"Selected present mode: {selectedPresentMode}");
+            logger.Debug("VULKAN:Swapchain",
+                $"Selected present mode: {selectedPresentMode}"
+            );
 
-            // ═══ Resolve swapchain extent from surface capabilities
-            Extent2D extent2D = capabilitiesKHR.CurrentExtent.Width != uint.MaxValue
-                ? capabilitiesKHR.CurrentExtent
-                : new Extent2D(
-                    Math.Clamp(
-                        capabilitiesKHR.CurrentExtent.Width,
-                        capabilitiesKHR.MinImageExtent.Width,
-                        capabilitiesKHR.MaxImageExtent.Width),
-                    Math.Clamp(
-                        capabilitiesKHR.CurrentExtent.Height,
-                        capabilitiesKHR.MinImageExtent.Height,
-                        capabilitiesKHR.MaxImageExtent.Height
-                        )
-                    );
+            // ═══ Resolve swapchain extent
+            SurfaceCapabilitiesKHR caps = info.Capabilities;
 
-            selectedExtent = extent2D;
+            Extent2D extent;
 
-            // ═══ Determine image count: minImageCount + 1, clamped to maxImageCount
-            uint imageCount = capabilitiesKHR.MinImageCount + 1;
-            if (capabilitiesKHR.MaxImageCount > 0 && imageCount > capabilitiesKHR.MaxImageCount)
-                imageCount = capabilitiesKHR.MaxImageCount;
-
-            logger.Info("VULKAN:Swapchain", $"Swapchain image count: {imageCount}");
-
-            // ═══ Determine sharing mode based on queue family equality
-            bool singleFamily = graphicsQueueFamilyIndex == presentQueueFamilyIndex;
-            uint[] queueFamilyIndices = [graphicsQueueFamilyIndex, presentQueueFamilyIndex];
-
-            fixed (uint* pQueueFamilyIndices = queueFamilyIndices)
+            if (caps.CurrentExtent.Width != uint.MaxValue)
             {
-                SwapchainCreateInfoKHR createInfo = new()
+                extent = caps.CurrentExtent;
+            }
+            else
+            {
+                extent = new Extent2D(
+                    Math.Clamp(
+                        info.FallbackWidth,
+                        caps.MinImageExtent.Width,
+                        caps.MaxImageExtent.Width
+                    ),
+
+                    Math.Clamp(
+                        info.FallbackHeight,
+                        caps.MinImageExtent.Height,
+                        caps.MaxImageExtent.Height
+                    )
+                );
+            }
+
+            Extent = extent;
+
+            logger.Debug("VULKAN:Swapchain",
+                $"Resolved extent: {extent.Width}x{extent.Height}"
+            );
+
+            // ═══ Prefer one additional image beyond minimum
+            uint imageCount = caps.MinImageCount + 1;
+
+            if (caps.MaxImageCount > 0 &&
+                imageCount > caps.MaxImageCount)
+            {
+                imageCount = caps.MaxImageCount;
+            }
+
+            bool singleFamily = info.GraphicsFamily == info.PresentFamily;
+
+            uint[] queueFamilyIndices =
+            [
+                info.GraphicsFamily,
+                info.PresentFamily
+            ];
+
+            fixed (uint* pQueueFamilies = queueFamilyIndices)
+            {
+                SwapchainCreateInfoKHR createInfoKHR = new()
                 {
-                    SType = StructureType.SwapchainCreateInfoKhr,
-                    Surface = vkSurface,
-                    MinImageCount = imageCount,
-                    ImageFormat = selectedFormat.Format,
-                    ImageColorSpace = selectedFormat.ColorSpace,
-                    ImageExtent = extent2D,
+                    SType            = StructureType.SwapchainCreateInfoKhr,
+                    Surface          = info.Surface,
+
+                    MinImageCount    = imageCount,
+
+                    ImageFormat      = selectedFormat.Format,
+                    ImageColorSpace  = selectedFormat.ColorSpace,
+
+                    ImageExtent      = extent,
+
                     ImageArrayLayers = 1,
-                    ImageUsage = ImageUsageFlags.ColorAttachmentBit,
 
-                    // ═══ EXCLUSIVE when queues are identical, CONCURRENT otherwise
-                    ImageSharingMode      = singleFamily ? SharingMode.Exclusive : SharingMode.Concurrent,
-                    QueueFamilyIndexCount = singleFamily ? 0u : 2u,
-                    PQueueFamilyIndices   = singleFamily ? null : pQueueFamilyIndices,
+                    ImageUsage       = ImageUsageFlags.ColorAttachmentBit,
 
-                    PreTransform   = capabilitiesKHR.CurrentTransform,
+                    // ═══ Use EXCLUSIVE when queues are identical
+                    ImageSharingMode =
+                    singleFamily
+                        ? SharingMode.Exclusive
+                        : SharingMode.Concurrent,
+
+                    QueueFamilyIndexCount =
+                    singleFamily
+                        ? 0u
+                        : 2u,
+
+                    PQueueFamilyIndices =
+                    singleFamily
+                        ? null
+                        : pQueueFamilies,
+
+                    PreTransform   = caps.CurrentTransform,
+
                     CompositeAlpha = CompositeAlphaFlagsKHR.OpaqueBitKhr,
+
                     PresentMode    = selectedPresentMode,
+
                     Clipped        = Vk.True,
-                    OldSwapchain   = default
+
+                    // ═══ Allow driver-side swapchain recycling
+                    OldSwapchain = info.OldSwapchain
                 };
 
-                SwapchainKHR swapchainKHR;
-                Result result = khrSwapchain.CreateSwapchain(vkDevice, &createInfo, null, &swapchainKHR);
+                SwapchainKHR handle;
+
+                Result result = khrSwapchain.CreateSwapchain(
+                    vkDevice,
+                    &createInfoKHR,
+                    null,
+                    &handle
+                    );
 
                 if (result != Result.Success)
                 {
-                    throw new InvalidOperationException($"Swapchain creation failed: {result}");
+                    logger.Error("VULKAN:Swapchain",
+                        $"Swapchain creation failed: {result}"
+                    );
+
+                    throw new InvalidOperationException(
+                        $"Swapchain creation failed: {result}"
+                    );
                 }
 
-                Handle = swapchainKHR;
+                Handle = handle;
             }
+
+            logger.Info("VULKAN:Swapchain",
+                $"Created. Extent: {extent.Width}×{extent.Height} | Format: {selectedFormat.Format} | PresentMode: {selectedPresentMode} | Images: {imageCount}"
+            );
         }
 
         // ════════════════════════════════════════════════════════════
-        // IMAGE RETRIEVAL
+        // PRIVATE — IMAGE RETRIEVAL
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Retrieves all <c>VkImage</c> handles owned by the swapchain.
+        /// Retrieves all swapchain image handles from the Vulkan driver.
         /// </summary>
         /// <exception cref="InvalidOperationException">
-        /// Thrown when the driver returns no images or the query fails.
+        /// Thrown when image retrieval fails or no images are returned.
         /// </exception>
         private void RetrieveSwapchainImages()
         {
-            // ═══ First call: query the actual image count allocated by the driver
+            logger.Debug("VULKAN:Swapchain",
+                "Retrieving swapchain images."
+            );
+
+            // ═══ First query retrieves image count
             uint imageCount = 0;
-            Result countResult = khrSwapchain.GetSwapchainImages(vkDevice, Handle, ref imageCount, null);
+
+            Result countResult = khrSwapchain.GetSwapchainImages(
+                vkDevice,
+                Handle,
+                ref imageCount,
+                null
+                );
 
             if (countResult != Result.Success)
             {
-                throw new InvalidOperationException($"Failed to query swapchain image count: {countResult}");
+                logger.Error("VULKAN:Swapchain",
+                    $"Failed to query swapchain image count: {countResult}"
+                );
+
+                throw new InvalidOperationException(
+                    $"Failed to query swapchain image count: {countResult}"
+                );
             }
 
             if (imageCount == 0)
             {
-                throw new InvalidOperationException("Swapchain returned zero images.");
+                logger.Error("VULKAN:Swapchain",
+                    "Swapchain returned zero images."
+                );
+
+                throw new InvalidOperationException(
+                    "Swapchain returned zero images."
+                );
             }
 
-            // ═══ Second call: fill the managed array with the image handles
+            // ═══ Allocate managed image array
             Images = new Image[imageCount];
+
             fixed (Image* pImages = Images)
             {
-                Result retrieveResult = khrSwapchain.GetSwapchainImages(vkDevice, Handle, ref imageCount, pImages);
+                // ═══ Second query retrieves image handles
+                Result retrieveResult = khrSwapchain.GetSwapchainImages(
+                    vkDevice,
+                    Handle,
+                    ref imageCount,
+                    pImages
+                    );
 
                 if (retrieveResult != Result.Success)
                 {
-                    throw new InvalidOperationException($"Failed to retrieve swapchain images: {retrieveResult}");
+                    logger.Error("VULKAN:Swapchain",
+                        $"Failed to retrieve swapchain images: {retrieveResult}"
+                    );
+
+                    throw new InvalidOperationException(
+                        $"Failed to retrieve swapchain images: {retrieveResult}"
+                    );
                 }
             }
 
-            logger.Info("VULKAN:Swapchain", $"Retrieved {imageCount} swapchain images. Format: {selectedImageFormat}");
+            logger.Info("VULKAN:Swapchain",
+                $"Retrieved {Images.Length} swapchain images."
+            );
         }
 
         // ════════════════════════════════════════════════════════════
-        // IMAGE VIEW CREATION
+        // PRIVATE — IMAGE VIEW CREATION
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Creates one <c>VkImageView</c> per swapchain image with 2D view type,
-        /// identity component swizzles, and a color subresource range.
+        /// Creates one image view for every swapchain image.
         /// </summary>
         /// <exception cref="InvalidOperationException">
-        /// Thrown when any image view creation call fails.
+        /// Thrown when Vulkan image view creation fails.
         /// </exception>
         private void CreateImageViews()
         {
+            logger.Debug("VULKAN:Swapchain",
+                "Creating swapchain image views."
+            );
+
             ImageViews = new ImageView[Images.Length];
 
             for (int i = 0; i < Images.Length; i++)
@@ -325,11 +471,14 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKSwapchain
                 ImageViewCreateInfo createInfo = new()
                 {
                     SType    = StructureType.ImageViewCreateInfo,
-                    Image    = Images[i],
-                    ViewType = ImageViewType.Type2D,
-                    Format   = selectedImageFormat,
 
-                    // ═══ Identity swizzle for all channels
+                    Image    = Images[i],
+
+                    ViewType = ImageViewType.Type2D,
+
+                    Format   = ImageFormat,
+
+                    // ═══ Identity channel mapping
                     Components = new ComponentMapping
                     {
                         R = ComponentSwizzle.Identity,
@@ -338,60 +487,50 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKSwapchain
                         A = ComponentSwizzle.Identity
                     },
 
-                    // ═══ Single mip level, single array layer, color aspect
+                    // ═══ Single mip level and single array layer
                     SubresourceRange = new ImageSubresourceRange
                     {
                         AspectMask     = ImageAspectFlags.ColorBit,
+
                         BaseMipLevel   = 0,
                         LevelCount     = 1,
+
                         BaseArrayLayer = 0,
                         LayerCount     = 1
                     }
                 };
 
                 ImageView imageView;
-                Result result = vkApi.CreateImageView(vkDevice, &createInfo, null, &imageView);
+
+                Result result = vkApi.CreateImageView(
+                    vkDevice,
+                    &createInfo,
+                    null,
+                    &imageView
+                    );
 
                 if (result != Result.Success)
                 {
-                    throw new InvalidOperationException($"Failed to create image view [{i}]: {result}");
+                    logger.Error("VULKAN:Swapchain",
+                        $"Failed to create image view [{i}]: {result}"
+                    );
+
+
+                    throw new InvalidOperationException(
+                        $"Failed to create image view [{i}]: {result}"
+                    );
                 }
 
                 ImageViews[i] = imageView;
 
-                logger.Debug("VULKAN:Swapchain", $"Image view [{i}] created. Format: {selectedImageFormat}");
+                logger.Debug("VULKAN:Swapchain",
+                    $"Image view [{i}] created."
+                );
             }
 
-            logger.Info("VULKAN:Swapchain", $"Created {ImageViews.Length} image views.");
-        }
-
-        // ════════════════════════════════════════════════════════════
-        // DISPOSE
-        // ════════════════════════════════════════════════════════════
-        /// <inheritdoc />
-        public void Dispose()
-        {
-            if (isDisposed)
-                return;
-            
-            // ═══ Destroy image views before the swapchain that owns the images
-            for (int i = 0; i < ImageViews.Length; i++)
-            {
-                if (ImageViews[i].Handle != 0)
-                {
-                    vkApi.DestroyImageView(vkDevice, ImageViews[i], null);
-                    logger.Debug("VULKAN:Swapchain", $"Image view [{i}] destroyed.");
-                }
-            }
-
-            if (Handle.Handle != 0)
-            {
-                khrSwapchain.DestroySwapchain(vkDevice, Handle, null);
-            }
-
-            isDisposed = true;
-
-            logger.Debug("VULKAN:Swapchain", "Vulkan Swapchain destroyed.");
+            logger.Info("VULKAN:Swapchain",
+                $"Created {ImageViews.Length} image views."
+            );
         }
     }
 }

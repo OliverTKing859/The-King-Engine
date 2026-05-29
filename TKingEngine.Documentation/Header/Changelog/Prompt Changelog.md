@@ -146,7 +146,6 @@ Die Architektur wurde vorbereitet, um spätere hybride Raycasting-Systeme zwisch
 > - Chunk-Grenzübergänge optimieren
 > - GPU-basierte Picking-Experimente vorbereiten
 
----
 
 ### TKingEngine.Module
 
@@ -164,6 +163,12 @@ Die `Module`-Ebene enthält unabhängige Runtime-Systeme der Engine.
 
 #### Entfernt:
 - `ChunkManager.Render()` — Rendering vollständig in `GameLoop.OnRender()` verschoben
+
+
+### TKingEngine.Infrastructure
+
+#### Hinzugefügt:
+
 ```
 
 ---

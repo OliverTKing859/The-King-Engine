@@ -1,4 +1,5 @@
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+using TKingEngine.Abstractions.Engine.Infrastructure.Window.Event;
 using TKingEngine.Abstractions.Engine.Math;
 using TKingEngine.Abstractions.Engine.Runtime.Game;
 
@@ -36,9 +37,12 @@ namespace TKingEngine.Core.Engine.Loop
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
+        // ═══ Engine Context
         private readonly EngineContext context;
 
+        // ═══ IGame Engine
         private readonly IGame game;
+        // ═══ Logger Engine
         private readonly ILogger logger;
 
         // ════════════════════════════════════════════════════════════
@@ -160,18 +164,19 @@ namespace TKingEngine.Core.Engine.Loop
         // ONRESIZE
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Invoked when the window is resized.
-        ///     Reserved for future event-bus publishing of <c>WindowResizedEvent</c>.
+        /// Publishes a GPU-agnostic <see cref="WindowResizedEvent"/> on the engine event bus.
+        /// GPU-backend subscribers (e.g. VulkanSwapchainManager) react independently —
+        /// the window layer never references any graphics API.
         /// </summary>
-        /// <param name="size">New window size in pixels.</param>
         private void OnResize(Vec2D<int> size)
         {
-            // Future TODO
-            //context.Events.Publish(new WindowResizedEvent
-            //{
-            //    Width = size.X,
-            //    Height = size.Y
-            //});
+            context.Events.Publish(new WindowResizedEvent
+            {
+                Width = (uint)Math.Max(0, size.X),
+                Height = (uint)Math.Max(0, size.Y)
+            });
+
+            logger.Debug("CORE:Loop", $"Window resized: {size.X}×{size.Y} — publishing WindowResizedEvent.");
         }
 
         // ════════════════════════════════════════════════════════════

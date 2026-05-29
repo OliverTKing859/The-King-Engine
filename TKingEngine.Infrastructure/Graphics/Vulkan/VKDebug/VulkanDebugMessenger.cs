@@ -56,13 +56,18 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKDebug
 
             this.logger = logger;
 
-            // ═══ Keep the delegate alive for the full lifetime of this object
+            // ═══ Keep delegate alive for full lifetime
             callbackDelegate = DebugCallback;
 
             if (!vkApi.TryGetInstanceExtension(vkInstance, out debugUtilsExtension!))
             {
+                logger.Error("VULKAN:DebugMessenger",
+                    "VK_EXT_debug_utils extension is missing."
+                );
+
                 throw new InvalidOperationException(
-                "VK_EXT_debug_utils extension is not available on this Vulkan instance.");
+                "VK_EXT_debug_utils extension is not available on this Vulkan instance."
+                );
             }
 
             CreateMessenger();
@@ -102,11 +107,18 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKDebug
 
             if (result is not Result.Success)
             {
+                logger.Error("VULKAN:DebugMessenger",
+                    $"Failed to create debug messenger: {result}"
+                );
+
                 throw new InvalidOperationException(
-                    $"Failed to create Vulkan debug messenger. Result: {result}");
+                    $"Failed to create Vulkan debug messenger. Result: {result}"
+                );
             }
 
-            logger.Debug("VULKAN:DMessenger", "Debug messenger created.");
+            logger.Debug("VULKAN:DMessenger",
+                "Debug messenger created."
+            );
         }
 
         // ════════════════════════════════════════════════════════════
@@ -151,15 +163,21 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKDebug
             // ═══ Route to the appropriate log level based on Vulkan severity
             if (severity.HasFlag(DebugUtilsMessageSeverityFlagsEXT.ErrorBitExt))
             {
-                logger.Error($"VULKAN:{category}", message);
+                logger.Error($"VULKAN:{category}",
+                    message
+                );
             }
             else if (severity.HasFlag(DebugUtilsMessageSeverityFlagsEXT.WarningBitExt))
             {
-                logger.Warn($"VULKAN:{category}", message);
+                logger.Warn($"VULKAN:{category}",
+                    message
+                );
             }
             else
             {
-                logger.Info($"VULKAN:{category}", message);
+                logger.Info($"VULKAN:{category}",
+                    message
+                );
             }
 
             return Vk.False;
@@ -188,7 +206,9 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKDebug
             handle = default;
             isDisposed = true;
 
-            logger.Debug("VULKAN:DMessenger", "Debug messenger destroyed.");
+            logger.Debug("VULKAN:DMessenger",
+                "Debug messenger destroyed."
+            );
         }
     }
 }

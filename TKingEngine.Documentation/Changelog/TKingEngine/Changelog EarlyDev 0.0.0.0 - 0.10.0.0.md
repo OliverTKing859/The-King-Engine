@@ -1699,3 +1699,41 @@ Die `Infrastructure`-Ebene kapselt plattformnahe Vulkan-Wrapper und koordiniert 
 + `VulkanFrameBuffer` — erstellt einen `VkFramebuffer` pro Swapchain-`ImageView`; bindet jeden Framebuffer an den übergebenen `RenderPass` und die gegebene `Extent2D`; verwaltet Allokation und Freigabe aller Handles im `Dispose`-Pfad
 
 ---
+
+## 0.10.5.0 EDev 🔄 | 'Vulkan Swapchain Lifecycle & Resize Resilience' - 29.05.2026
+
+Die Vulkan-Swapchain-Architektur wurde grundlegend restrukturiert: Lifecycle, Recreation und Ressourcenverantwortung wurden vollständig in den neuen `VulkanSwapchainManager` ausgelagert.
+`VulkanSwapchain` agiert fortan als reines GPU-Ressourcenobjekt ohne orchestrierende Verantwortung.
+Resize- und Minimierungsereignisse werden über das Event-Bus-System entkoppelt verarbeitet — das Window-System referenziert die Vulkan-API niemals direkt.
+XML-Dokumentation und Logger-Texte mehrerer bestehender Infrastrukturklassen wurden überarbeitet und präzisiert.
+
+> **Für nächste Schritte**
+> ⚠️ `VulkanCommandBuffer` mit `RenderPass` Integration
+> ⚠️ Frames-in-Flight-Synchronisation im `VulkanSwapchainManager` noch nicht implementiert
+> ⚠️ `Re-Cording` von `VulkanCommandBuffer` in `RecreateSwapchain`
+
+### TKingEngine.Abstractions
+
+Abstrakte Verträge zur plattformunabhängigen Kommunikation zwischen Window-Layer und Grafik-Backend.
+
+#### Hinzugefügt:
++ `ISwapchainInvalidationHandler` — Interface zur Entkopplung von Swapchain-Invalidierung und Window-System; ermöglicht den Austausch des Grafik-Backends ohne Abhängigkeit auf Vulkan
++ `WindowResizedEvent` — GPU-agnostisches Event-DTO zur Übertragung neuer Framebuffer-Dimensionen über den Engine-Event-Bus
+
+
+### TKingEngine.Infrastructure
+
+Vulkan-Infrastrukturschicht für Swapchain-Lifecycle, Renderpass, Framebuffer, Surface, Instance und Debug-Messaging.
+
+#### Hinzugefügt:
++ `VulkanSwapchainManager` — zentraler Orchestrator für den vollständigen Vulkan-Swapchain-Lifecycle; besitzt `VulkanSwapchain`, `VulkanRenderPass` und `VulkanFrameBuffer`; empfängt `WindowResizedEvent` über den Event-Bus und verarbeitet Resize- sowie Minimierungsereignisse über ein Dirty-Flag-System mit sicherer Recreation an der nächsten Frame-Grenze via `EnsureSwapchain`
+
+#### Verändert:
+~ `VulkanSwapchain` — Lifecycle-Verantwortung vollständig an `VulkanSwapchainManager` abgegeben; agiert als reines GPU-Ressourcenobjekt (`VkSwapchainKHR`, `VkImage`, `VkImageView`)
+~ `VulkanDebugMessenger` — XML-Dokumentation und Logger-Nachrichten überarbeitet und technisch präzisiert
+~ `VulkanFrameBuffer` — XML-Dokumentation und Logger-Nachrichten überarbeitet und technisch präzisiert
+~ `VulkanInstance` — XML-Dokumentation und Logger-Nachrichten überarbeitet und technisch präzisiert
+~ `VulkanRenderPass` — XML-Dokumentation und Logger-Nachrichten überarbeitet und technisch präzisiert
+~ `VulkanSurface` — XML-Dokumentation und Logger-Nachrichten überarbeitet und technisch präzisiert
+
+---

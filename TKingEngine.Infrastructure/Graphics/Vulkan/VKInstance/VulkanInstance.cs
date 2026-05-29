@@ -53,7 +53,9 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKInstance
 
             CreateInstance();
 
-            logger.Info("VULKAN:Instance", "Vulkan Instance created successfully.");
+            logger.Info("VULKAN:Instance",
+                "Vulkan Instance created successfully."
+            );
         }
 
         // ════════════════════════════════════════════════════════════
@@ -67,7 +69,8 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKInstance
             bool validationSupported = ValidationLayers.AreSupported(vkApi);
 
             byte** extensionPtr = VulkanExtensions.ToPointerArray(
-                VulkanExtensions.InstanceExtensions);
+                VulkanExtensions.InstanceExtensions
+            );
 
             byte** validatePtr = validationSupported
                 ? VulkanExtensions.ToPointerArray(ValidationLayers.Enabled)
@@ -101,12 +104,21 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKInstance
                     PpEnabledLayerNames = validatePtr
                 };
 
-                Result result = vkApi.CreateInstance(in createInfo, null, out Instance instance);
+                Result result = vkApi.CreateInstance(
+                    in createInfo,
+                    null,
+                    out Instance instance
+                    );
 
                 if (result != Result.Success)
                 {
+                    logger.Error("VULKAN:Instance",
+                        $"Failed to create Vulkan instance. Result: {result}"
+                    );
+
                     throw new InvalidOperationException(
-                        $"Failed to create Vulkan instance: {result}");
+                        $"Failed to create Vulkan instance: {result}"
+                    );
                 }
 
                 Handle = instance;
@@ -143,6 +155,10 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKInstance
             Handle = default;
 
             isDisposed = true;
+
+            logger.Debug("VULKAN:Instance",
+                "Vulkan Instance destroyed."
+            );
         }
     }
 }

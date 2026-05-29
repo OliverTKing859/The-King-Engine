@@ -1,5 +1,7 @@
 ﻿using Silk.NET.Vulkan;
+
 using System;
+
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 
 namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKFrameBuffer
@@ -17,7 +19,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKFrameBuffer
         private readonly Vk vkApi;
         // ═══ Logical device for swapchain creation
         private readonly Device vkDevice;
-        // ═══ 
+        // ═══ Render pass the framebuffers are compatible with
         private readonly RenderPass renderPass;
 
         // ═══ Engine logger
@@ -67,14 +69,33 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKFrameBuffer
 
             CreateFramebuffers(imageViews, extent2D);
 
-            logger.Info("VULKAN:Framebuffer", "Vulkan Framebuffers created successfully.");
+            logger.Info("VULKAN:Framebuffer",
+                "Vulkan Framebuffers created successfully."
+            );
         }
 
         // ════════════════════════════════════════════════════════════
-        // CREATE FRAMEBUFFER
+        // FRAMEBUFFER CREATION
         // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Creates one framebuffer per swapchain image view.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">
+        /// Thrown when Vulkan fails to create a framebuffer.
+        /// </exception>
         private void CreateFramebuffers(ImageView[] imageViews, Extent2D extent2D)
         {
+            if (imageViews == null || imageViews.Length == 0)
+            {
+                logger.Error("VULKAN:Framebuffer",
+                    "No image views provided for framebuffer creation."
+                );
+
+                throw new InvalidOperationException(
+                    "ImageViews array is null or empty."
+                );
+            }
+
             Framebuffers = new Framebuffer[imageViews.Length];
 
             fixed (ImageView* pAttachment = imageViews)
@@ -82,7 +103,6 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKFrameBuffer
                 for (int i = 0; i < imageViews.Length; i++)
                 {
                     // ═══ Pin the current ImageView so its address is stable during the Vulkan call
-                    
                     FramebufferCreateInfo createInfo = new()
                     {
                         SType           = StructureType.FramebufferCreateInfo,
@@ -94,12 +114,23 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKFrameBuffer
                         Layers          = 1
                     };
 
-                   Result result = vkApi.CreateFramebuffer(vkDevice, &createInfo, null, out Framebuffers[i]);
+                    Result result = vkApi.CreateFramebuffer(
+                        vkDevice,
+                        &createInfo,
+                        null,
+                        out Framebuffers[i]
+                        );
 
-                   if (result != Result.Success)
-                   {
-                       throw new InvalidOperationException(
-                            $"VULKAN:Framebuffer — vkCreateFramebuffer failed for image view [{i}]. ");
+                    if (result != Result.Success)
+                    {
+                        logger.Error(
+                            "VULKAN:Framebuffer",
+                            $"vkCreateFramebuffer failed for image view [{i}] with result: {result}"
+                        );
+
+                        throw new InvalidOperationException(
+                            $"VULKAN:Framebuffer — vkCreateFramebuffer failed for image view [{i}]. "
+                        );
                     }
                 }
             }
