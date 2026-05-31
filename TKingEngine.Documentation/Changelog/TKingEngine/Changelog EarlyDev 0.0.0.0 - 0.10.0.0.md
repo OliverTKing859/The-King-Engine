@@ -1782,3 +1782,28 @@ Die `Infrastructure`-Ebene enthält plattformnahe Vulkan-Wrapper mit klar defini
 + `CreateInFlightFence()` — private Hilfsmethode; erstellt den `inFlightFence` via `vkCreateFence` mit `FenceCreateFlags.SignaledBit`, validiert das Vulkan-Ergebnis und wirft `InvalidOperationException` bei Fehler
 
 ---
+
+## 0.10.8.0 EDev 🔄 | 'Vulkan Frame Orchestration — Acquire → Record → Submit → Present' - 31.06.2026
+
+Der `VulkanRenderer` implementiert den vollständigen Vulkan-Frame-Loop als reines Orchestrierungssystem ohne eigene Ressourcenverantwortung.
+Alle nativen Vulkan-Handles (Swapchain, RenderPass, Framebuffer, CommandBuffer, Synchronisierungsprimitive) werden per Constructor Injection eingebunden und verbleiben im Besitz ihrer jeweiligen dedizierten Klassen.
+Der `VulkanSwapchainManager` wurde um die öffentlichen Properties `RenderPass` und `FrameBuffer` erweitert, um dem Renderer lesenden Zugriff auf die aktiven swapchain-abhängigen Ressourcen zu ermöglichen, ohne deren Ownership zu übertragen.
+Die Fence-Reset-Reihenfolge (nach erfolgreicher Akquisition, vor Submission) ist architekturell erzwungen und verhindert Race Conditions beim ersten Frame.
+
+> **⚠️ Für nächste Schritte**
+> - `RendererManager` in `TKingEngine.Module` implementieren — API-agnostisch (Vulkan / OpenGL), kapselt den aktiven Renderer hinter einem gemeinsamen Interface
+> - `IRenderer`-Interface in `TKingEngine.Abstractions` definieren, das `RenderFrame()` als Vertrag vorschreibt
+> - `TKingEngine.Root` verkabelt den `RendererManager` mit dem Engine-Lifecycle und injiziert den konkreten Renderer (z. B. `VulkanRenderer`) zur Laufzeit
+
+
+### TKingEngine.Infrastructure
+
+Plattform- und API-spezifische Implementierungen. Diese Ebene kapselt alle Vulkan-nativen Operationen und stellt dem Rest der Engine ausschließlich typisierte Wrapper-Objekte zur Verfügung.
+
+#### Hinzugefügt:
++ `VulkanRenderer` — Orchestriert den vollständigen Vulkan-Frame-Loop (`Acquire → Record → Submit → Present`) als `sealed` Klasse ohne eigene Ressourcenverantwortung. Besitzt keine Vulkan-Handles, koordiniert ausschließlich die Aufrufreihenfolge der injizierten Subsysteme.
++ `VulkanRenderer.RenderFrame()` — Öffentliche Frame-Methode mit zehn definierten Schritten: Swapchain-Guard via `EnsureSwapchain()`, CPU–GPU-Fence-Wait, Image-Akquisition via `vkAcquireNextImageKHR`, Fence-Reset, CommandBuffer-Reset, Recording-Begin, RenderPass-Aufzeichnung (nur Clear), Recording-End, `vkQueueSubmit` mit vollständiger Semaphore-Verkabelung, `vkQueuePresentKHR` mit Ergebnisbehandlung.
++ `VulkanRenderer.FenceTimeoutInfinite` / `ImageAcquireTimeoutInfinite` — Benannte Konstanten für `ulong.MaxValue`-Timeouts, eliminieren Magic Numbers in der Frame-Hot-Path.
+
+#### Verändert:
+~ `VulkanSwapchainManager` — Erhält zwei neue öffentliche read-only Properties `RenderPass` und `FrameBuffer`, die die bisher privaten Felder `renderPass` und `frameBuffer` nach außen exponieren. Ownership und Lebenszyklusverantwortung verbleiben vollständig beim Manager.

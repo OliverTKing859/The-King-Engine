@@ -53,7 +53,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKCommand.VKCommandRecorder
         /// <param name="framebuffer">
         /// The framebuffer compatible with <paramref name="renderPass"/> for this frame.
         /// </param>
-        /// <param name="extent">
+        /// <param name="extent2D">
         /// The render area extent (width × height) — typically the swapchain extent.
         /// </param>
         /// <param name="clearValue">

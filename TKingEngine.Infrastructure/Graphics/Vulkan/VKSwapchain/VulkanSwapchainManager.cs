@@ -96,6 +96,28 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKSwapchain
         public VulkanSwapchain? Swapchain => swapchain;
 
         /// <summary>
+        /// Gets the currently active Vulkan render pass, or <see langword="null"/>
+        /// before the first swapchain build.
+        /// </summary>
+        /// <remarks>
+        /// The render pass is owned and managed exclusively by this manager.
+        /// Callers must treat the returned reference as read-only and must not
+        /// dispose it manually.
+        /// </remarks>
+        public VulkanRenderPass? RenderPass => renderPass;
+
+        /// <summary>
+        /// Gets the currently active Vulkan framebuffer collection, or <see langword="null"/>
+        /// before the first swapchain build.
+        /// </summary>
+        /// <remarks>
+        /// One framebuffer per swapchain image. The collection is owned and managed
+        /// exclusively by this manager and is replaced on every swapchain recreation.
+        /// Callers must not dispose it manually.
+        /// </remarks>
+        public VulkanFrameBuffer? FrameBuffer => frameBuffer;
+
+        /// <summary>
         /// Gets whether the window is currently minimized.
         /// </summary>
         /// <remarks>
