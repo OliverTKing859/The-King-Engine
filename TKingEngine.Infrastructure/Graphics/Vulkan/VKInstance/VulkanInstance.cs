@@ -30,7 +30,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKInstance
         private bool isDisposed;
 
         // ════════════════════════════════════════════════════════════
-        // PUBLIC
+        // PUBLIC PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Gets the native Vulkan instance handle.

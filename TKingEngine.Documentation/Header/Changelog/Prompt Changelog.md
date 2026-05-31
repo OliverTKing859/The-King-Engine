@@ -70,7 +70,6 @@ Beschreibt Architekturentscheidungen, Runtime-Verhalten oder Systemverantwortung
 > - optional
 > - nur wenn relevant
 
----
 
 ### TKingEngine.[Layer]
 

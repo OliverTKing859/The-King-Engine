@@ -29,7 +29,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKFrameBuffer
         private bool isDisposed;
 
         // ════════════════════════════════════════════════════════════
-        // PUBLIC
+        // PUBLIC PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <summary>
         /// One framebuffer per swapchain image.

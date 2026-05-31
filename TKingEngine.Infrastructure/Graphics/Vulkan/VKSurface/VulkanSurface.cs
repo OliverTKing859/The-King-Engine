@@ -36,7 +36,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKSurface
         private bool isDisposed;
 
         // ════════════════════════════════════════════════════════════
-        // PUBLIC
+        // PUBLIC PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Gets the native <c>VkSurfaceKHR</c> handle created for the target window.

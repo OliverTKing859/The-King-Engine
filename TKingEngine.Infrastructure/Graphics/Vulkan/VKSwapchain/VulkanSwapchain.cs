@@ -40,7 +40,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKSwapchain
         private readonly ILogger logger;
 
         // ════════════════════════════════════════════════════════════
-        // PUBLIC
+        // PUBLIC PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Gets the native <c>VkSwapchainKHR</c> handle.

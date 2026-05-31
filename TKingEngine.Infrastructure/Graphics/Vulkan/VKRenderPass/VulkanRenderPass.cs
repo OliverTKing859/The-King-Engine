@@ -31,7 +31,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKRenderPass
         private bool isDisposed;
 
         // ════════════════════════════════════════════════════════════
-        // PUBLIC
+        // PUBLIC PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Gets the native <c>VkRenderPass</c> handle owned by this instance.
@@ -202,7 +202,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKRenderPass
             // ════════════════════════════════════════════════════════
             AttachmentDescription* pColorAttachment = &colorAttachment;
 
-            RenderPassCreateInfo renderPassInfo = new()
+            RenderPassCreateInfo renderPassCreateInfo = new()
             {
                 SType = StructureType.RenderPassCreateInfo,
 
@@ -220,7 +220,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKRenderPass
             };
 
             RenderPass renderPass;
-            Result result = vkApi.CreateRenderPass(vkDevice, &renderPassInfo, null, &renderPass);
+            Result result = vkApi.CreateRenderPass(vkDevice, &renderPassCreateInfo, null, &renderPass);
 
             if (result != Result.Success)
             {
