@@ -43,7 +43,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKCommand.VKCommandBuffer
         private bool isDisposed;
 
         // ════════════════════════════════════════════════════════════
-        // PUBLIC
+        // PUBLIC PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Gets the native <c>VkCommandBuffer</c> handle owned by this instance.

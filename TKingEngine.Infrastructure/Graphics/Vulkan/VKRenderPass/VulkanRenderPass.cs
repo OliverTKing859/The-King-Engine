@@ -31,7 +31,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKRenderPass
         private bool isDisposed;
 
         // ════════════════════════════════════════════════════════════
-        // PUBLIC
+        // PUBLIC PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Gets the native <c>VkRenderPass</c> handle owned by this instance.

@@ -73,7 +73,7 @@ private readonly ILogger logger;
 private bool dirty = true;
 ```
 
-#### PUBLIC
+#### PUBLIC PROPERTIES
 
 Contains public-facing properties, APIs, or state exposure.
 

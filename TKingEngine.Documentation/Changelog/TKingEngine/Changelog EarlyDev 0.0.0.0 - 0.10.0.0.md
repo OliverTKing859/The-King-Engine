@@ -1744,11 +1744,6 @@ Das Vulkan-Command-System wurde als dreischichtige Architektur implementiert, di
 `VulkanCommandPool` übernimmt ausschließlich die Verwaltung des `VkCommandPool`-Handles, `VulkanCommandBuffer` besitzt genau einen primären `VkCommandBuffer` und verwaltet dessen Aufzeichnungszustand, während `VulkanCommandRecorder` als zustandsloser Dienst Render-Kommandos in einen laufenden Buffer schreibt.
 Die Architektur ist kompatibel mit Swapchain-Rekreation und vorbereitet für eine Frames-In-Flight-Implementierung mit einem Buffer pro Swapchain-Image.
 
-> **Für nächste Schritte**
-> - ⚠️ `VulkanCommandRecorder` um `BindGraphicsPipeline`, `Draw` und `PushConstants` erweitern
-> - ⚠️ Frames-In-Flight: `VulkanCommandBuffer`-Array pro In-Flight-Frame einführen
-
----
 
 ### TKingEngine.Infrastructure
 
@@ -1762,3 +1757,28 @@ Das `VKCommand`-Subsystem kapselt die vollständige Lebenszyklus-Verwaltung von 
 
 ---
 
+## 0.10.7.0 EDev 🔄 | 'Vulkan Frame Synchronization Primitives' - 31.06.2026
+
+Die `VulkanSynchronization`-Klasse kapselt sämtliche nativen Vulkan-Synchronisationsobjekte,
+die für einen Single-Frame-in-Flight-Rendering-Loop erforderlich sind.
+Die Architektur folgt dem Single-Responsibility-Prinzip: Rendering-Logik, Queue-Submission,
+Präsentation und Swapchain-Verwaltung verbleiben vollständig außerhalb dieser Klasse.
+Der `inFlightFence` wird mit `FenceCreateFlags.SignaledBit` initialisiert, um einen CPU-Stall beim ersten Frame zu verhindern.
+
+
+### TKingEngine.Infrastructure
+
+Die `Infrastructure`-Ebene enthält plattformnahe Vulkan-Wrapper mit klar definierten Ressourcenverantwortlichkeiten.
+
+#### Hinzugefügt:
++ `VulkanSynchronization` — kapselt und verwaltet die drei nativen Vulkan-Synchronisationsprimitive (`VkSemaphore imageAvailableSemaphore`, `VkSemaphore renderFinishedSemaphore`, `VkFence inFlightFence`) für den Single-Frame-Rendering-Loop; implementiert `IDisposable` mit expliziter Zerstörungsreihenfolge in umgekehrter Erstellungsfolge
++ `ImageAvailableSemaphore` — `VkSemaphore`-Property; signalisiert der Rendering-Queue, dass ein Swapchain-Image zur Bearbeitung bereitsteht
++ `RenderFinishedSemaphore` — `VkSemaphore`-Property; signalisiert der Presentation-Engine, dass alle GPU-Rendering-Befehle abgeschlossen sind
++ `InFlightFence` — `VkFence`-Property; blockiert die CPU bis zur GPU-Fertigstellung des vorangegangenen Frames; wird mit `FenceCreateFlags.SignaledBit` erstellt
++ `WaitForFrameFence()` — ruft `vkWaitForFences` mit `timeout: ulong.MaxValue` auf; blockiert die CPU unbegrenzt bis zur GPU-Signalisierung
++ `ResetFrameFence()` — ruft `vkResetFences` auf und versetzt `inFlightFence` zurück in den unsignalisierten Zustand vor der nächsten Queue-Submission
++ `CreateImageAvailableSemaphore()` — private Hilfsmethode; erstellt den `imageAvailableSemaphore` via `vkCreateSemaphore`, validiert das Vulkan-Ergebnis und wirft `InvalidOperationException` bei Fehler
++ `CreateRenderFinishedSemaphore()` — private Hilfsmethode; erstellt den `renderFinishedSemaphore` via `vkCreateSemaphore`, validiert das Vulkan-Ergebnis und wirft `InvalidOperationException` bei Fehler
++ `CreateInFlightFence()` — private Hilfsmethode; erstellt den `inFlightFence` via `vkCreateFence` mit `FenceCreateFlags.SignaledBit`, validiert das Vulkan-Ergebnis und wirft `InvalidOperationException` bei Fehler
+
+---

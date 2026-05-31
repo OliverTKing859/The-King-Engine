@@ -31,7 +31,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKCommand.VKCommandPool
         private bool isDisposed;
 
         // ════════════════════════════════════════════════════════════
-        // PUBLIC
+        // PUBLIC PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Gets the native <c>VkCommandPool</c> handle owned by this instance.

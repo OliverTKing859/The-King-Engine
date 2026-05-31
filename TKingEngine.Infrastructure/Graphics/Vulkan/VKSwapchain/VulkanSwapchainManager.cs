@@ -85,7 +85,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKSwapchain
         private bool isDisposed;
 
         // ════════════════════════════════════════════════════════════
-        // PUBLIC
+        // PUBLIC PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Gets the currently active Vulkan swapchain resource.

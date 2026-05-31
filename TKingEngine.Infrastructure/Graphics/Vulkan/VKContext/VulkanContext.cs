@@ -14,7 +14,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKContext
     public sealed class VulkanContext
     {
         // ════════════════════════════════════════════════════════════
-        // PUBLIC
+        // PUBLIC PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Gets the Silk.NET Vulkan API entry point used to access all Vulkan commands.
