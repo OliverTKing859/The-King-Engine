@@ -30,4 +30,8 @@
     <ProjectReference Include="..\TKingEngine.Abstractions\TKingEngine.Abstractions.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Graphics\Vulkan\VKSynchronization\" />
+  </ItemGroup>
+
 </Project>

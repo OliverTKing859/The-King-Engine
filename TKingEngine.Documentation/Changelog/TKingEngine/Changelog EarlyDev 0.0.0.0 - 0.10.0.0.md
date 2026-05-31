@@ -1608,7 +1608,7 @@ Die `Module`-Ebene enthält unabhängige Engine-Systeme sowie gameplayrelevante 
 
 ---
 
-## 0.10.2.0 EDev ✅ | 'Vulkan Instance & Debug Infrastructure' - 27.05.2026
+## 0.10.2.0 EDev 🔄 | 'Vulkan Instance & Debug Infrastructure' - 27.05.2026
 
 > Grundlegende Vulkan-Infrastruktur für Instanz-Erstellung und Validierungsausgabe implementiert.
 > VulkanInstance kapselt den vollständigen Instanz-Lifecycle inklusive Extension- und Layer-Aktivierung.
@@ -1633,7 +1633,7 @@ Die Infrastructure-Ebene enthält Vulkan-Wrapper, Plattformcode und die Verbindu
 
 ---
 
-## 0.10.3.0 EDev ✅ | 'Vulkan Surface Creation (Win32)' - 27.05.2026
+## 0.10.3.0 EDev 🔄 | 'Vulkan Surface Creation (Win32)' - 27.05.2026
 
 Die `VulkanSurface`-Klasse implementiert die plattformabhängige Erstellung einer `VkSurfaceKHR`
 über die Silk.NET KHR-Extensions. Die Architektur entkoppelt das Windowing vollständig vom
@@ -1653,7 +1653,7 @@ Plattformspezifische Vulkan-Surface-Erstellung über native Window-Handles ohne 
 
 ---
 
-## 0.10.3.0 EDev ✅ | 'Vulkan Swapchain Images & ImageViews' - 28.05.2026
+## 0.10.3.0 EDev 🔄 | 'Vulkan Swapchain Images & ImageViews' - 28.05.2026
 
 Der VulkanSwapchain wurde um vollständige Image- und ImageView-Verwaltung erweitert
 und schließt damit die Swapchain-Subsystem-Verantwortung ab.
@@ -1737,3 +1737,28 @@ Vulkan-Infrastrukturschicht für Swapchain-Lifecycle, Renderpass, Framebuffer, S
 ~ `VulkanSurface` — XML-Dokumentation und Logger-Nachrichten überarbeitet und technisch präzisiert
 
 ---
+
+## 0.10.6.0 EDev 🔄 | 'Vulkan Command System Foundation' - 31.06.2026
+
+Das Vulkan-Command-System wurde als dreischichtige Architektur implementiert, die Allokation, Besitz und Aufzeichnung von GPU-Befehlen strikt trennt.
+`VulkanCommandPool` übernimmt ausschließlich die Verwaltung des `VkCommandPool`-Handles, `VulkanCommandBuffer` besitzt genau einen primären `VkCommandBuffer` und verwaltet dessen Aufzeichnungszustand, während `VulkanCommandRecorder` als zustandsloser Dienst Render-Kommandos in einen laufenden Buffer schreibt.
+Die Architektur ist kompatibel mit Swapchain-Rekreation und vorbereitet für eine Frames-In-Flight-Implementierung mit einem Buffer pro Swapchain-Image.
+
+> **Für nächste Schritte**
+> - ⚠️ `VulkanCommandRecorder` um `BindGraphicsPipeline`, `Draw` und `PushConstants` erweitern
+> - ⚠️ Frames-In-Flight: `VulkanCommandBuffer`-Array pro In-Flight-Frame einführen
+
+---
+
+### TKingEngine.Infrastructure
+
+Die `Infrastructure`-Ebene enthält den gesamten Vulkan-Plattformcode der Engine.
+Das `VKCommand`-Subsystem kapselt die vollständige Lebenszyklus-Verwaltung von Vulkan-Befehlsobjekten in drei klar verantwortlichen Klassen.
+
+#### Hinzugefügt:
++ `VulkanCommandPool` — erstellt und besitzt einen `VkCommandPool`, gebunden an einen Graphics-Queue-Family-Index; `CommandPoolCreateFlags.ResetCommandBufferBit` erlaubt individuelles Buffer-Reset ohne Pool-Reset
++ `VulkanCommandBuffer` — alloziert genau einen primären `VkCommandBuffer` aus einem `VulkanCommandPool`; verwaltet den Aufzeichnungszustand über `isRecording` und wirft `InvalidOperationException` bei ungültigen Zustandsübergängen in `Begin()`, `End()` und `Reset()`
++ `VulkanCommandRecorder` — zustandsloser Aufzeichnungsdienst ohne Ressourcenbesitz; implementiert `BeginRenderPass()` via `vkCmdBeginRenderPass` mit vollständiger `RenderPassBeginInfo`-Konfiguration und `EndRenderPass()` via `vkCmdEndRenderPass`
+
+---
+
