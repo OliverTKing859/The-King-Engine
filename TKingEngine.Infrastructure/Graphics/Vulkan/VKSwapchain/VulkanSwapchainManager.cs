@@ -264,8 +264,9 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKSwapchain
         private void BuildInitialSwapchain()
         {
             SwapchainBuildInfo buildInfo = QueryBuildInfo(previousSwapchain: default);
-
             swapchain = CreateSwapchain(buildInfo);
+
+            CreateDependentResource();
         }
 
         // ════════════════════════════════════════════════════════════
@@ -326,23 +327,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKSwapchain
             SwapchainBuildInfo buildInfo = QueryBuildInfo(oldHandle);
             swapchain = CreateSwapchain(buildInfo);
 
-            // ═══ Recreate render pass
-            renderPass = new VulkanRenderPass(
-                vkApi,
-                vkDevice,
-                swapchain.ImageFormat,
-                logger
-                );
-
-            // ═══ Recreate framebuffers
-            frameBuffer = new VulkanFrameBuffer(
-                vkApi,
-                vkDevice,
-                renderPass.Handle,
-                swapchain.ImageViews,
-                swapchain.Extent,
-                logger
-            );
+            CreateDependentResource();
 
             // ═══ Destroy old swapchain handle last
             if (oldHandle.Handle != 0)
@@ -360,6 +345,25 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKSwapchain
 
             logger.Info("VULKAN:Swapchain",
                 "Swapchain recreation completed successfully."
+            );
+        }
+
+        private void CreateDependentResource()
+        {
+            renderPass = new VulkanRenderPass(
+                vkApi,
+                vkDevice,
+                swapchain!.ImageFormat,
+                logger
+            );
+
+            frameBuffer = new VulkanFrameBuffer(
+                vkApi,
+                vkDevice,
+                renderPass.Handle,
+                swapchain.ImageViews,
+                swapchain.Extent,
+                logger
             );
         }
 

@@ -3,7 +3,7 @@ using Silk.NET.Vulkan.Extensions.KHR;
 using System;
 using System.Runtime.InteropServices;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-using TKingEngine.Core.Window.Handle;
+using TKingEngine.Abstractions.Engine.Infrastructure.Window.Handle;
 
 namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKSurface
 {
