@@ -28,7 +28,7 @@ Keine allgemeinen Aussagen ohne technische Grundlage.
 - Changelog beschreibt Architektur + technische Verantwortung
 - Commit beschreibt nur die konkrete Änderung
 - Technische Sprache verwenden, keine Fülltexte
-- Methoden, Klassen, Dateien, Interfaces und Structs immer in Backticks
+- Methoden, Klassen, Dateien, Interfaces und Structs immer in **Backticks**
 - Symbolsprache exakt einhalten:
   - `+` Hinzugefügt
   - `~` Verändert
@@ -38,6 +38,8 @@ Keine allgemeinen Aussagen ohne technische Grundlage.
 - Keine langen Einleitungen oder Abschweifungen
 - Keine Wiederholungen
 - Fokus auf WHY + WHAT, nicht nur WHAT
+
+- HARTE REGEL, bitte schreibe es IMMER in .md datei format aus, und nicht so im Chatbot Text
 
 ---
 
@@ -70,7 +72,6 @@ Beschreibt Architekturentscheidungen, Runtime-Verhalten oder Systemverantwortung
 > - optional
 > - nur wenn relevant
 
----
 
 ### TKingEngine.[Layer]
 
@@ -134,6 +135,8 @@ Spiel-spezifische Implementierungen außerhalb der Engine.
 
 # Beispiel Referenz
 
+
+```md
 ## 0.8.12.0 EDev 🔄 | 'Voxel Raycasting Foundation (DDA)' - 03.04.2026
 
 Grundlegendes Raycasting-System für Block-Interaktion implementiert.
@@ -144,7 +147,6 @@ Die Architektur wurde vorbereitet, um spätere hybride Raycasting-Systeme zwisch
 > - Chunk-Grenzübergänge optimieren
 > - GPU-basierte Picking-Experimente vorbereiten
 
----
 
 ### TKingEngine.Module
 
@@ -162,6 +164,13 @@ Die `Module`-Ebene enthält unabhängige Runtime-Systeme der Engine.
 
 #### Entfernt:
 - `ChunkManager.Render()` — Rendering vollständig in `GameLoop.OnRender()` verschoben
+
+
+### TKingEngine.Infrastructure
+
+#### Hinzugefügt:
+
+```
 
 ---
 

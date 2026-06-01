@@ -4,6 +4,7 @@ using Silk.NET.Windowing;
 using System;
 
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+using TKingEngine.Abstractions.Engine.Infrastructure.Window.Handle;
 using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings;
 using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings.OpenGL;
 using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings.Vulkan;
@@ -31,8 +32,9 @@ namespace TKingEngine.Infrastructure.Windowing.SilkNet
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
+        // ═══ Silk.NET IWindow
         private readonly SilkWindow window;
-
+        // ═══ Logger Engine
         private readonly ILogger logger;
 
         // ════════════════════════════════════════════════════════════
@@ -101,21 +103,21 @@ namespace TKingEngine.Infrastructure.Windowing.SilkNet
 
             var options = WindowOptions.Default with
             {
-                Title = windowSettings.Title,
-                Size = new Vec2D<int>(windowSettings.Width, windowSettings.Height).ToSilk(),
-                VSync = windowSettings.VSync,
+                Title       = windowSettings.Title,
+                Size        = new Vec2D<int>(windowSettings.Width, windowSettings.Height).ToSilk(),
+                VSync       = windowSettings.VSync,
                 WindowState = windowSettings.Fullscreen ? WindowState.Fullscreen : WindowState.Normal,
-                API = api
+                API         = api
             };
 
             window = Window.Create(options);
 
             // ═══ Lifecycle bindings
-            window.Load += () => Loaded?.Invoke();
-            window.Update += deltaTime => Updated?.Invoke(deltaTime);
-            window.Render += deltaTime => Rendered?.Invoke(deltaTime);
-            window.Closing += () => OnClose?.Invoke();
-            window.Resize += size => OnResize?.Invoke(size.ToAbstraction());
+            window.Load    += () =>        Loaded?.Invoke();
+            window.Update  += deltaTime => Updated?.Invoke(deltaTime);
+            window.Render  += deltaTime => Rendered?.Invoke(deltaTime);
+            window.Closing += () =>        OnClose?.Invoke();
+            window.Resize  += size =>      OnResize?.Invoke(size.ToAbstraction());
         }
 
         // ════════════════════════════════════════════════════════════
@@ -155,5 +157,39 @@ namespace TKingEngine.Infrastructure.Windowing.SilkNet
         /// </summary>
         /// <returns>The <see cref="IInputContext"/> for the window.</returns>
         public IInputContext CreateInput() => window.CreateInput();
+
+        // ════════════════════════════════════════════════════════════
+        // NATIVE HANDLE
+        // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Returns the platform-specific native window handle as a backend-agnostic abstraction.
+        /// </summary>
+        /// <remarks>
+        /// Must be called <b>after</b> the Silk.NET window has been initialised
+        /// (i.e. inside or after the <c>window.Load</c> event), because
+        /// <c>window.Native</c> is <see langword="null"/> before that point.
+        /// In the engine lifecycle this is satisfied because <c>WindowModule.Wire()</c>
+        /// is called before the render loop starts and the factory is invoked inside
+        /// <c>RendererModule.Wire()</c>, which runs after the window is loaded.
+        /// </remarks>
+        /// <returns>
+        /// An <see cref="INativeWindowHandle"/> wrapping the Silk.NET native window handles.
+        /// </returns>
+        /// <exception cref="InvalidOperationException">
+        /// Thrown when <c>window.Native</c> is <see langword="null"/>,
+        /// indicating the window has not been initialised yet.
+        /// </exception>
+        public INativeWindowHandle GetNativeHandle()
+        {
+            if (window.Native is not { } native)
+            {
+                throw new InvalidOperationException(
+                    "[SilkNetWindow] Cannot retrieve native handle before the window is initialised. " +
+                    "Call GetNativeHandle() only after the window.Load event has fired."
+                );
+            }
+
+            return new SilkNetNativeWindowHandle(native);
+        }
     }
 }

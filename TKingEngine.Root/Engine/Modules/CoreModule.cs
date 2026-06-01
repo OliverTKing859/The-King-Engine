@@ -17,7 +17,7 @@ namespace TKingEngine.Root.Engine.Modules
     /// This module belongs to the ROOT bootstrap layer and is initialized
     /// during engine startup before the main runtime loop begins.
     /// </remarks>
-    public sealed class CoreModule : IEngineModule, IBuildableModule, IWireableModule, IValidatableModule, IActivateableModule
+    internal sealed class CoreModule : IEngineModule, IBuildableModule, IWireableModule, IValidatableModule, IActivateableModule
     {
         // ════════════════════════════════════════════════════════════
         // PUBLIC API

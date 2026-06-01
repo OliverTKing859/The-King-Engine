@@ -35,11 +35,12 @@ namespace TKingEngine.Root.Engine.Logging
             //logger.Disable("ROOT:Input", LogLevel.Debug);
             //logger.Disable("ROOT:Cursor", LogLevel.Debug);
 
-            logger.Disable("LOOP", LogLevel.Debug);
-            logger.Disable("LIFECYCLE", LogLevel.Debug);
-            logger.Disable("WINDOW", LogLevel.Debug);
+            //logger.Disable("CORE", LogLevel.Debug);
+            //logger.Disable("CORE:Loop", LogLevel.Debug);
 
-            logger.DisableCategory("INPUT");
+            //logger.Disable("WINDOW", LogLevel.Debug);
+
+            //logger.DisableCategory("INPUT");
 
             return logger;
         }

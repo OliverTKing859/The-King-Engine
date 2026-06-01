@@ -16,7 +16,7 @@ improve readability and navigation inside large systems.
 
 ### Inline Comment Style
 
-```Csharp
+```csharp
 // ═══ Comment
 ```
 
@@ -27,7 +27,7 @@ Use them only when the intent of the code is not immediately obvious.
 
 #### Example
 
-```Csharp
+```csharp
 // ═══ Accumulate engine time for time-based input detection
 elapsedTime += (float)delta;
 
@@ -40,7 +40,7 @@ for (int i = 0; i < devices.Count; i++)
 
 TKingEngine uses large visual section headers to separate logical areas inside a class.
 
-```Csharp
+```csharp
 // ════════════════════════════════════════════════════════════
 // ABSCHNITTS-HEADER
 // ════════════════════════════════════════════════════════════
@@ -50,7 +50,7 @@ These headers improve navigation and maintain consistent structure across the en
 
 #### Common Section Layout
 
-```Csharp
+```csharp
 // FIELDS
 // PUBLIC
 // CONSTRUCTOR
@@ -65,7 +65,7 @@ The structure depends on the responsibility of the class.
 
 Contains private, readonly, and internal state fields.
 
-```Csharp
+```csharp
 // ═══ Engine logger
 private readonly ILogger logger;
 
@@ -73,11 +73,11 @@ private readonly ILogger logger;
 private bool dirty = true;
 ```
 
-#### PUBLIC
+#### PUBLIC PROPERTIES
 
 Contains public-facing properties, APIs, or state exposure.
 
-```Csharp
+```csharp
 /// <summary>
 /// Gets the currently active cursor mode.
 /// </summary>
@@ -89,7 +89,7 @@ public EngineCursorMode CurrentMode
 
 Used when the class requires dependency injection or runtime initialization.
 
-```Csharp
+```csharp
 /// <summary>
 /// Initializes a new instance of the InputManager class.
 /// </summary>
@@ -106,7 +106,7 @@ public InputManager(
 
 Used to group related functionality into readable systems.
 
-```Csharp
+```csharp
 // ════════════════════════════════════════════════════════════
 // CONTEXT SYSTEM
 // ════════════════════════════════════════════════════════════
@@ -114,7 +114,7 @@ Used to group related functionality into readable systems.
 
 ##### Example
 
-```Csharp
+```csharp
 public void EnableContext(InputContextHandle handle)
     => contextManager.EnableContext(handle);
 ```
@@ -123,7 +123,7 @@ public void EnableContext(InputContextHandle handle)
 
 Contains internal utility methods used to reduce duplication or simplify logic flow.
 
-```Csharp
+```csharp
 // ════════════════════════════════════════════════════════════
 // HELPER
 // ════════════════════════════════════════════════════════════
@@ -148,11 +148,13 @@ The logger improves debugging and runtime diagnostics throughout the engine.
 
 #### Logger Example
 
-```Csharp
+```csharp
 // ═══ Engine logger
 private readonly ILogger logger;
 
-logger.Debug("INPUT", "Input system initialized.");
+logger.Debug("INPUT",
+    "Input system initialized."
+);
 ```
 
 Avoid excessive logging in frame-based systems unless using Trace.
@@ -173,7 +175,7 @@ Use XML tags only when relevant to the subsystem or API design.
 
 Supported tags include:
 
-```Csharp
+```csharp
 <summary>
 <remarks>
 <param>
@@ -189,7 +191,7 @@ Supported tags include:
 
 Use inheritdoc when documentation is identical to the implemented interface or base member.
 
-```Csharp
+```csharp
 <inheritdoc />
 ```
 

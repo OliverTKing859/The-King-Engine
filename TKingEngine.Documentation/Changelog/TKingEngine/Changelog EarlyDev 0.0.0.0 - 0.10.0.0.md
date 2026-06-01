@@ -1608,7 +1608,7 @@ Die `Module`-Ebene enthält unabhängige Engine-Systeme sowie gameplayrelevante 
 
 ---
 
-## 0.10.2.0 EDev ✅ | 'Vulkan Instance & Debug Infrastructure' - 27.05.2026
+## 0.10.2.0 EDev 🔄 | 'Vulkan Instance & Debug Infrastructure' - 27.05.2026
 
 > Grundlegende Vulkan-Infrastruktur für Instanz-Erstellung und Validierungsausgabe implementiert.
 > VulkanInstance kapselt den vollständigen Instanz-Lifecycle inklusive Extension- und Layer-Aktivierung.
@@ -1633,7 +1633,7 @@ Die Infrastructure-Ebene enthält Vulkan-Wrapper, Plattformcode und die Verbindu
 
 ---
 
-## 0.10.3.0 EDev ✅ | 'Vulkan Surface Creation (Win32)' - 27.05.2026
+## 0.10.3.0 EDev 🔄 | 'Vulkan Surface Creation (Win32)' - 27.05.2026
 
 Die `VulkanSurface`-Klasse implementiert die plattformabhängige Erstellung einer `VkSurfaceKHR`
 über die Silk.NET KHR-Extensions. Die Architektur entkoppelt das Windowing vollständig vom
@@ -1643,8 +1643,6 @@ Vulkan-Layer durch `INativeWindowHandle`. Die Plattformerkennung erfolgt zur Lau
 > **Für nächste Schritte**
 > - ⚠️ Swapchain-Implementierung (`VulkanSwapchain`) vorbereiten
 
----
-
 ### TKingEngine.Infrastructure
 
 Plattformspezifische Vulkan-Surface-Erstellung über native Window-Handles ohne Abhängigkeit auf die Windowing-Implementierung.
@@ -1652,3 +1650,160 @@ Plattformspezifische Vulkan-Surface-Erstellung über native Window-Handles ohne 
 #### Hinzugefügt:
 + `VulkanSurface` — erstellt und verwaltet `VkSurfaceKHR` über `KhrWin32Surface`; Plattformerkennung über `RuntimeInformation`; implementiert `IDisposable` zur geordneten Zerstörung des Surface-Handles
 + `INativeWindowHandle` — Abstraktion für plattformspezifische Window-Handles (`HWND`, `HINSTANCE`); entkoppelt Vulkan-Layer von Windowing-Implementierung
+
+---
+
+## 0.10.3.0 EDev 🔄 | 'Vulkan Swapchain Images & ImageViews' - 28.05.2026
+
+Der VulkanSwapchain wurde um vollständige Image- und ImageView-Verwaltung erweitert
+und schließt damit die Swapchain-Subsystem-Verantwortung ab.
+RetrieveSwapchainImages übernimmt die zweistufige Treiberabfrage
+via GetSwapchainImages, CreateImageViews erzeugt einen VkImageView
+pro Image mit expliziter 2D-Konfiguration und Identity-Swizzle.
+Die Dispose-Reihenfolge wurde korrekt definiert:
+ImageViews werden vor dem Swapchain-Handle zerstört.
+
+> **Für nächste Schritte**
+> ⚠️ `VulkanRenderPass` implementieren — Farbattachment auf Basis von ImageFormat
+> Swapchain-Rekreation bei Window-Resize vorbereiten
+
+### TKingEngine.Infrastructure
+
+Die Infrastructure-Ebene kapselt plattformnahe Vulkan-Wrapper und deren Lebenszyklusverwaltung.
+
+#### Hinzugefügt:
++ `VulkanSwapchain.Images` — öffentliche Property; hält alle vom Treiber allokierten VkImage-Handles
++ `VulkanSwapchain.ImageViews` — öffentliche Property; hält einen VkImageView pro Swapchain-Image
++ `VulkanSwapchain.ImageFormat` — öffentliche Property; exponiert das selektierte Format für nachfolgende Systeme
++ `VulkanSwapchain.Extent` — öffentliche Property; exponiert den aufgelösten Extent2D
++ `VulkanSwapchain.RetrieveSwapchainImages()` — zweistufige Treiberabfrage via GetSwapchainImages (count → fill)
++ `VulkanSwapchain.CreateImageViews()` — erstellt VkImageView pro Image mit ColorBit-SubresourceRange und Identity-Swizzle
+
+---
+
+## 0.10.4.0 EDev 🔄 | 'Vulkan RenderPass & Framebuffer Infrastructure' - 28.05.2026
+
+Grundlegende Vulkan-Render-Infrastruktur für den Swapchain-basierten Renderpfad implementiert.
+`VulkanRenderPass` definiert die Attachment-Beschreibungen, Subpass-Layouts und externe Subpass-Dependencies für einen einzelnen Color-Output-Renderpass.
+`VulkanFrameBuffer` bindet je einen `ImageView` des Swapchains an den zugehörigen `RenderPass` und verwaltet den Framebuffer-Lebenszyklus vollständig über `IDisposable`.
+
+---
+
+### TKingEngine.Infrastructure
+
+Die `Infrastructure`-Ebene kapselt plattformnahe Vulkan-Wrapper und koordiniert die Kommunikation zwischen nativen API-Ressourcen und Engine-Systemen.
+
+#### Hinzugefügt:
+
++ `VulkanRenderPass` — erstellt und verwaltet den nativen `VkRenderPass`-Handle; definiert einen einzelnen Color-Attachment mit `LoadOp.Clear` / `StoreOp.Store`, `ImageLayout.Undefined` als `InitialLayout` und `ImageLayout.PresentSrcKhr` als `FinalLayout`; konfiguriert eine externe Subpass-Dependency zur Synchronisation der Presentation-Engine mit dem `ColorAttachmentOutputBit`-Stage
++ `VulkanFrameBuffer` — erstellt einen `VkFramebuffer` pro Swapchain-`ImageView`; bindet jeden Framebuffer an den übergebenen `RenderPass` und die gegebene `Extent2D`; verwaltet Allokation und Freigabe aller Handles im `Dispose`-Pfad
+
+---
+
+## 0.10.5.0 EDev 🔄 | 'Vulkan Swapchain Lifecycle & Resize Resilience' - 29.05.2026
+
+Die Vulkan-Swapchain-Architektur wurde grundlegend restrukturiert: Lifecycle, Recreation und Ressourcenverantwortung wurden vollständig in den neuen `VulkanSwapchainManager` ausgelagert.
+`VulkanSwapchain` agiert fortan als reines GPU-Ressourcenobjekt ohne orchestrierende Verantwortung.
+Resize- und Minimierungsereignisse werden über das Event-Bus-System entkoppelt verarbeitet — das Window-System referenziert die Vulkan-API niemals direkt.
+XML-Dokumentation und Logger-Texte mehrerer bestehender Infrastrukturklassen wurden überarbeitet und präzisiert.
+
+> **Für nächste Schritte**
+> ⚠️ `VulkanCommandBuffer` mit `RenderPass` Integration
+> ⚠️ Frames-in-Flight-Synchronisation im `VulkanSwapchainManager` noch nicht implementiert
+> ⚠️ `Re-Cording` von `VulkanCommandBuffer` in `RecreateSwapchain`
+
+### TKingEngine.Abstractions
+
+Abstrakte Verträge zur plattformunabhängigen Kommunikation zwischen Window-Layer und Grafik-Backend.
+
+#### Hinzugefügt:
++ `ISwapchainInvalidationHandler` — Interface zur Entkopplung von Swapchain-Invalidierung und Window-System; ermöglicht den Austausch des Grafik-Backends ohne Abhängigkeit auf Vulkan
++ `WindowResizedEvent` — GPU-agnostisches Event-DTO zur Übertragung neuer Framebuffer-Dimensionen über den Engine-Event-Bus
+
+
+### TKingEngine.Infrastructure
+
+Vulkan-Infrastrukturschicht für Swapchain-Lifecycle, Renderpass, Framebuffer, Surface, Instance und Debug-Messaging.
+
+#### Hinzugefügt:
++ `VulkanSwapchainManager` — zentraler Orchestrator für den vollständigen Vulkan-Swapchain-Lifecycle; besitzt `VulkanSwapchain`, `VulkanRenderPass` und `VulkanFrameBuffer`; empfängt `WindowResizedEvent` über den Event-Bus und verarbeitet Resize- sowie Minimierungsereignisse über ein Dirty-Flag-System mit sicherer Recreation an der nächsten Frame-Grenze via `EnsureSwapchain`
+
+#### Verändert:
+~ `VulkanSwapchain` — Lifecycle-Verantwortung vollständig an `VulkanSwapchainManager` abgegeben; agiert als reines GPU-Ressourcenobjekt (`VkSwapchainKHR`, `VkImage`, `VkImageView`)
+~ `VulkanDebugMessenger` — XML-Dokumentation und Logger-Nachrichten überarbeitet und technisch präzisiert
+~ `VulkanFrameBuffer` — XML-Dokumentation und Logger-Nachrichten überarbeitet und technisch präzisiert
+~ `VulkanInstance` — XML-Dokumentation und Logger-Nachrichten überarbeitet und technisch präzisiert
+~ `VulkanRenderPass` — XML-Dokumentation und Logger-Nachrichten überarbeitet und technisch präzisiert
+~ `VulkanSurface` — XML-Dokumentation und Logger-Nachrichten überarbeitet und technisch präzisiert
+
+---
+
+## 0.10.6.0 EDev 🔄 | 'Vulkan Command System Foundation' - 31.06.2026
+
+Das Vulkan-Command-System wurde als dreischichtige Architektur implementiert, die Allokation, Besitz und Aufzeichnung von GPU-Befehlen strikt trennt.
+`VulkanCommandPool` übernimmt ausschließlich die Verwaltung des `VkCommandPool`-Handles, `VulkanCommandBuffer` besitzt genau einen primären `VkCommandBuffer` und verwaltet dessen Aufzeichnungszustand, während `VulkanCommandRecorder` als zustandsloser Dienst Render-Kommandos in einen laufenden Buffer schreibt.
+Die Architektur ist kompatibel mit Swapchain-Rekreation und vorbereitet für eine Frames-In-Flight-Implementierung mit einem Buffer pro Swapchain-Image.
+
+
+### TKingEngine.Infrastructure
+
+Die `Infrastructure`-Ebene enthält den gesamten Vulkan-Plattformcode der Engine.
+Das `VKCommand`-Subsystem kapselt die vollständige Lebenszyklus-Verwaltung von Vulkan-Befehlsobjekten in drei klar verantwortlichen Klassen.
+
+#### Hinzugefügt:
++ `VulkanCommandPool` — erstellt und besitzt einen `VkCommandPool`, gebunden an einen Graphics-Queue-Family-Index; `CommandPoolCreateFlags.ResetCommandBufferBit` erlaubt individuelles Buffer-Reset ohne Pool-Reset
++ `VulkanCommandBuffer` — alloziert genau einen primären `VkCommandBuffer` aus einem `VulkanCommandPool`; verwaltet den Aufzeichnungszustand über `isRecording` und wirft `InvalidOperationException` bei ungültigen Zustandsübergängen in `Begin()`, `End()` und `Reset()`
++ `VulkanCommandRecorder` — zustandsloser Aufzeichnungsdienst ohne Ressourcenbesitz; implementiert `BeginRenderPass()` via `vkCmdBeginRenderPass` mit vollständiger `RenderPassBeginInfo`-Konfiguration und `EndRenderPass()` via `vkCmdEndRenderPass`
+
+---
+
+## 0.10.7.0 EDev 🔄 | 'Vulkan Frame Synchronization Primitives' - 31.06.2026
+
+Die `VulkanSynchronization`-Klasse kapselt sämtliche nativen Vulkan-Synchronisationsobjekte,
+die für einen Single-Frame-in-Flight-Rendering-Loop erforderlich sind.
+Die Architektur folgt dem Single-Responsibility-Prinzip: Rendering-Logik, Queue-Submission,
+Präsentation und Swapchain-Verwaltung verbleiben vollständig außerhalb dieser Klasse.
+Der `inFlightFence` wird mit `FenceCreateFlags.SignaledBit` initialisiert, um einen CPU-Stall beim ersten Frame zu verhindern.
+
+
+### TKingEngine.Infrastructure
+
+Die `Infrastructure`-Ebene enthält plattformnahe Vulkan-Wrapper mit klar definierten Ressourcenverantwortlichkeiten.
+
+#### Hinzugefügt:
++ `VulkanSynchronization` — kapselt und verwaltet die drei nativen Vulkan-Synchronisationsprimitive (`VkSemaphore imageAvailableSemaphore`, `VkSemaphore renderFinishedSemaphore`, `VkFence inFlightFence`) für den Single-Frame-Rendering-Loop; implementiert `IDisposable` mit expliziter Zerstörungsreihenfolge in umgekehrter Erstellungsfolge
++ `ImageAvailableSemaphore` — `VkSemaphore`-Property; signalisiert der Rendering-Queue, dass ein Swapchain-Image zur Bearbeitung bereitsteht
++ `RenderFinishedSemaphore` — `VkSemaphore`-Property; signalisiert der Presentation-Engine, dass alle GPU-Rendering-Befehle abgeschlossen sind
++ `InFlightFence` — `VkFence`-Property; blockiert die CPU bis zur GPU-Fertigstellung des vorangegangenen Frames; wird mit `FenceCreateFlags.SignaledBit` erstellt
++ `WaitForFrameFence()` — ruft `vkWaitForFences` mit `timeout: ulong.MaxValue` auf; blockiert die CPU unbegrenzt bis zur GPU-Signalisierung
++ `ResetFrameFence()` — ruft `vkResetFences` auf und versetzt `inFlightFence` zurück in den unsignalisierten Zustand vor der nächsten Queue-Submission
++ `CreateImageAvailableSemaphore()` — private Hilfsmethode; erstellt den `imageAvailableSemaphore` via `vkCreateSemaphore`, validiert das Vulkan-Ergebnis und wirft `InvalidOperationException` bei Fehler
++ `CreateRenderFinishedSemaphore()` — private Hilfsmethode; erstellt den `renderFinishedSemaphore` via `vkCreateSemaphore`, validiert das Vulkan-Ergebnis und wirft `InvalidOperationException` bei Fehler
++ `CreateInFlightFence()` — private Hilfsmethode; erstellt den `inFlightFence` via `vkCreateFence` mit `FenceCreateFlags.SignaledBit`, validiert das Vulkan-Ergebnis und wirft `InvalidOperationException` bei Fehler
+
+---
+
+## 0.10.8.0 EDev 🔄 | 'Vulkan Frame Orchestration — Acquire → Record → Submit → Present' - 31.06.2026
+
+Der `VulkanRenderer` implementiert den vollständigen Vulkan-Frame-Loop als reines Orchestrierungssystem ohne eigene Ressourcenverantwortung.
+Alle nativen Vulkan-Handles (Swapchain, RenderPass, Framebuffer, CommandBuffer, Synchronisierungsprimitive) werden per Constructor Injection eingebunden und verbleiben im Besitz ihrer jeweiligen dedizierten Klassen.
+Der `VulkanSwapchainManager` wurde um die öffentlichen Properties `RenderPass` und `FrameBuffer` erweitert, um dem Renderer lesenden Zugriff auf die aktiven swapchain-abhängigen Ressourcen zu ermöglichen, ohne deren Ownership zu übertragen.
+Die Fence-Reset-Reihenfolge (nach erfolgreicher Akquisition, vor Submission) ist architekturell erzwungen und verhindert Race Conditions beim ersten Frame.
+
+> **⚠️ Für nächste Schritte**
+> - `RendererManager` in `TKingEngine.Module` implementieren — API-agnostisch (Vulkan / OpenGL), kapselt den aktiven Renderer hinter einem gemeinsamen Interface
+> - `IRenderer`-Interface in `TKingEngine.Abstractions` definieren, das `RenderFrame()` als Vertrag vorschreibt
+> - `TKingEngine.Root` verkabelt den `RendererManager` mit dem Engine-Lifecycle und injiziert den konkreten Renderer (z. B. `VulkanRenderer`) zur Laufzeit
+
+
+### TKingEngine.Infrastructure
+
+Plattform- und API-spezifische Implementierungen. Diese Ebene kapselt alle Vulkan-nativen Operationen und stellt dem Rest der Engine ausschließlich typisierte Wrapper-Objekte zur Verfügung.
+
+#### Hinzugefügt:
++ `VulkanRenderer` — Orchestriert den vollständigen Vulkan-Frame-Loop (`Acquire → Record → Submit → Present`) als `sealed` Klasse ohne eigene Ressourcenverantwortung. Besitzt keine Vulkan-Handles, koordiniert ausschließlich die Aufrufreihenfolge der injizierten Subsysteme.
++ `VulkanRenderer.RenderFrame()` — Öffentliche Frame-Methode mit zehn definierten Schritten: Swapchain-Guard via `EnsureSwapchain()`, CPU–GPU-Fence-Wait, Image-Akquisition via `vkAcquireNextImageKHR`, Fence-Reset, CommandBuffer-Reset, Recording-Begin, RenderPass-Aufzeichnung (nur Clear), Recording-End, `vkQueueSubmit` mit vollständiger Semaphore-Verkabelung, `vkQueuePresentKHR` mit Ergebnisbehandlung.
++ `VulkanRenderer.FenceTimeoutInfinite` / `ImageAcquireTimeoutInfinite` — Benannte Konstanten für `ulong.MaxValue`-Timeouts, eliminieren Magic Numbers in der Frame-Hot-Path.
+
+#### Verändert:
+~ `VulkanSwapchainManager` — Erhält zwei neue öffentliche read-only Properties `RenderPass` und `FrameBuffer`, die die bisher privaten Felder `renderPass` und `frameBuffer` nach außen exponieren. Ownership und Lebenszyklusverantwortung verbleiben vollständig beim Manager.

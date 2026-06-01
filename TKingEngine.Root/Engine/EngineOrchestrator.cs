@@ -1,4 +1,5 @@
-﻿using TKingEngine.Abstractions.Engine.Core.Loop;
+﻿using Silk.NET.Windowing;
+using TKingEngine.Abstractions.Engine.Core.Loop;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Abstractions.Engine.Modules;
 using TKingEngine.Abstractions.Engine.Modules.Lifecycle;
@@ -134,6 +135,7 @@ namespace TKingEngine.Root.Engine
             Add(new WindowModule(logger));
             Add(new InputModule(logger));
             Add(new CursorModule(logger));
+            Add(new RendererModule(logger));
             // ═══ Add(new RendererModule());
             // ═══ Add(new PhysicsModule());
             // ═══ Add(new AudioModule());
@@ -169,7 +171,7 @@ namespace TKingEngine.Root.Engine
             loadedHandler = () =>
             {
                 window.Manager.Loaded -= loadedHandler;
-                
+
                 logger.Info("ROOT", "Window loaded → activating engine");
 
                 RunActivatePhase(builder);
