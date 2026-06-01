@@ -1,5 +1,6 @@
 ﻿using TKingEngine.Abstractions.Engine.Core.Loop;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+using TKingEngine.Abstractions.Engine.Infrastructure.Window.Handle;
 using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings.Window;
 using TKingEngine.Abstractions.Engine.Modules;
 using TKingEngine.Abstractions.Engine.Modules.Context;
@@ -12,7 +13,7 @@ using TKingEngine.Root.Engine.Config;
 
 namespace TKingEngine.Root.Engine.Modules
 {
-    public sealed class WindowModule : IEngineModule, IWireableModule, IValidatableModule, IActivateableModule
+    internal sealed class WindowModule : IEngineModule, IWireableModule, IValidatableModule, IActivateableModule
     {
         /// <summary>
         /// Engine module responsible for creating and managing the native window
@@ -39,6 +40,12 @@ namespace TKingEngine.Root.Engine.Modules
         public ILogger Logger { get; }
 
         /// <summary>
+        /// Platform-agnostic native window handle.
+        /// Used by graphics backends to create GPU surfaces without knowing the windowing library.
+        /// </summary>
+        public INativeWindowHandle NativeHandle { get; private set; } = null!;
+
+        /// <summary>
         /// Low-level platform window implementation (Silk.NET backend).
         /// </summary>
         public SilkNetWindow Window { get; private set; } = null!;
@@ -47,6 +54,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// High-level abstraction over the native window lifecycle.
         /// </summary>
         public WindowManager Manager { get; private set; } = null!;
+
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -87,7 +95,7 @@ namespace TKingEngine.Root.Engine.Modules
                 core.Logger
             );
 
-            Manager = new WindowManager(Window);
+            Manager      = new WindowManager(Window);
 
             Logger.Info($"ROOT:{Name}", "Wire phase completed");
         }
@@ -102,9 +110,10 @@ namespace TKingEngine.Root.Engine.Modules
         {
             Logger.Debug($"ROOT:{Name}", "Validate phase started");
 
-            ArgumentNullException.ThrowIfNull(Window,  nameof(Window));
-            ArgumentNullException.ThrowIfNull(Manager, nameof(Manager));
-            ArgumentNullException.ThrowIfNull(core,    nameof(core));
+            ArgumentNullException.ThrowIfNull(Window,       nameof(Window));
+            ArgumentNullException.ThrowIfNull(Manager,      nameof(Manager));
+            //ArgumentNullException.ThrowIfNull(NativeHandle, nameof(NativeHandle));
+            ArgumentNullException.ThrowIfNull(core,         nameof(core));
 
             Logger.Info($"ROOT:{Name}", "Validate phase completed");
         }
@@ -121,6 +130,12 @@ namespace TKingEngine.Root.Engine.Modules
             // ═══ NOTE:
             // ═══ Window does not own runtime loop logic.
             // ═══ Activation is handled via WindowManager.Loaded event in ROOT layer.
+            Logger.Info(
+                "WINDOW",
+                $"NativeHandle valid = {NativeHandle != null}"
+            );
+
+            NativeHandle = Window.GetNativeHandle();
 
             Logger.Debug($"ROOT:{Name}", "Activate phase skipped (Handled via Window.Loaded event in ROOT Layer)");
         }

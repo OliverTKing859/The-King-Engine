@@ -29,18 +29,18 @@ namespace TKingEngine.Root.Engine.Logging
 
             logger.MinimumLevel = LogLevel.Debug;
 
-            logger.Disable("ROOT", LogLevel.Debug);
-            logger.Disable("ROOT:Core", LogLevel.Debug);
-            logger.Disable("ROOT:Window", LogLevel.Debug);
-            logger.Disable("ROOT:Input", LogLevel.Debug);
-            logger.Disable("ROOT:Cursor", LogLevel.Debug);
+            //logger.Disable("ROOT", LogLevel.Debug);
+            //logger.Disable("ROOT:Core", LogLevel.Debug);
+            //logger.Disable("ROOT:Window", LogLevel.Debug);
+            //logger.Disable("ROOT:Input", LogLevel.Debug);
+            //logger.Disable("ROOT:Cursor", LogLevel.Debug);
 
-            logger.Disable("CORE", LogLevel.Debug);
-            logger.Disable("CORE:Loop", LogLevel.Debug);
+            //logger.Disable("CORE", LogLevel.Debug);
+            //logger.Disable("CORE:Loop", LogLevel.Debug);
 
-            logger.Disable("WINDOW", LogLevel.Debug);
+            //logger.Disable("WINDOW", LogLevel.Debug);
 
-            logger.DisableCategory("INPUT");
+            //logger.DisableCategory("INPUT");
 
             return logger;
         }

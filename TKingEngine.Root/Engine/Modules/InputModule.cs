@@ -25,7 +25,7 @@ namespace TKingEngine.Root.Engine.Modules
     /// 
     /// Layer: TKingEngine.Root → TKingEngine.Modules.Input
     /// </remarks>
-    public sealed class InputModule : IEngineModule, IWireableModule, IValidatableModule, IActivateableModule
+    internal sealed class InputModule : IEngineModule, IWireableModule, IValidatableModule, IActivateableModule
     {
         // ════════════════════════════════════════════════════════════
         // WIRED DEPENDENCY

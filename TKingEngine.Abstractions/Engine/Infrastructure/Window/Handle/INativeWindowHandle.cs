@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Core.Window.Handle
+﻿namespace TKingEngine.Abstractions.Engine.Infrastructure.Window.Handle
 {
     /// <summary>
     /// Represents a platform-specific native window handle.
@@ -16,10 +16,29 @@
         /// </summary>
         nint? HInstance { get; }
 
-        nint Display { get; }
-        nint XWindow { get; }
-        nint WaylandDisplay { get; }
-        nint WaylandSurface { get; }
-        nint NSWindow { get; }
+        /// <summary>
+        /// Gets the X11 Display pointer on Linux platforms.
+        /// </summary>
+        nint? Display { get; }
+
+        /// <summary>
+        /// Gets the X11 Window ID on Linux platforms.
+        /// </summary>
+        nint? XWindow { get; }
+
+        /// <summary>
+        /// Gets the Wayland wl_display pointer on Linux platforms.
+        /// </summary>
+        nint? WaylandDisplay { get; }
+
+        /// <summary>
+        /// Gets the Wayland wl_surface pointer on Linux platforms.
+        /// </summary>
+        nint? WaylandSurface { get; }
+
+        /// <summary>
+        /// Gets the Cocoa NSWindow pointer on macOS platforms.
+        /// </summary>
+        nint? NSWindow { get; }
     }
 }

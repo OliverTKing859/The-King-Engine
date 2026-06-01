@@ -19,7 +19,7 @@ namespace TKingEngine.Root.Engine.Modules
     /// Bridges the engine window system and the input layer to provide
     /// a unified cursor abstraction for gameplay and UI systems.
     /// </remarks>
-    public sealed class CursorModule : IEngineModule, IWireableModule, IActivateableModule
+    internal sealed class CursorModule : IEngineModule, IWireableModule, IActivateableModule
     {
         // ════════════════════════════════════════════════════════════
         // WIRED DEPENDENCY

@@ -28,7 +28,7 @@ Keine allgemeinen Aussagen ohne technische Grundlage.
 - Changelog beschreibt Architektur + technische Verantwortung
 - Commit beschreibt nur die konkrete Änderung
 - Technische Sprache verwenden, keine Fülltexte
-- Methoden, Klassen, Dateien, Interfaces und Structs immer in Backticks
+- Methoden, Klassen, Dateien, Interfaces und Structs immer in **Backticks**
 - Symbolsprache exakt einhalten:
   - `+` Hinzugefügt
   - `~` Verändert
@@ -38,6 +38,8 @@ Keine allgemeinen Aussagen ohne technische Grundlage.
 - Keine langen Einleitungen oder Abschweifungen
 - Keine Wiederholungen
 - Fokus auf WHY + WHAT, nicht nur WHAT
+
+- HARTE REGEL, bitte schreibe es IMMER in .md datei format aus, und nicht so im Chatbot Text
 
 ---
 

@@ -127,6 +127,8 @@ namespace TKingEngine.Core.Engine.Loop
         /// </remarks>
         private void OnUpdate(double delta)
         {
+            logger.Debug("CORE:Loop", "OnUpdate");
+
             context.Time.BeginFrame(delta);
             var dt = (float)context.Time.DeltaTime;
 
@@ -155,6 +157,8 @@ namespace TKingEngine.Core.Engine.Loop
         /// <param name="delta">Elapsed time in seconds since the previous render frame.</param>
         private void OnRender(double delta)
         {
+            logger.Debug("CORE:Loop", "OnRender");
+
             double alpha = context.FixedTime.GetInterpolationAlpha();
 
             Lifecycle.Render(alpha);
