@@ -1,6 +1,5 @@
 ﻿using TKingEngine.Abstractions.Engine.Core.Loop;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-using TKingEngine.Abstractions.Engine.Infrastructure.Window.Handle;
 using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings.Window;
 using TKingEngine.Abstractions.Engine.Modules;
 using TKingEngine.Abstractions.Engine.Modules.Context;
@@ -38,12 +37,6 @@ namespace TKingEngine.Root.Engine.Modules
         /// Engine logger used for window lifecycle diagnostics.
         /// </summary>
         public ILogger Logger { get; }
-
-        /// <summary>
-        /// Platform-agnostic native window handle.
-        /// Used by graphics backends to create GPU surfaces without knowing the windowing library.
-        /// </summary>
-        public INativeWindowHandle NativeHandle { get; private set; } = null!;
 
         /// <summary>
         /// Low-level platform window implementation (Silk.NET backend).
@@ -112,7 +105,6 @@ namespace TKingEngine.Root.Engine.Modules
 
             ArgumentNullException.ThrowIfNull(Window,       nameof(Window));
             ArgumentNullException.ThrowIfNull(Manager,      nameof(Manager));
-            //ArgumentNullException.ThrowIfNull(NativeHandle, nameof(NativeHandle));
             ArgumentNullException.ThrowIfNull(core,         nameof(core));
 
             Logger.Info($"ROOT:{Name}", "Validate phase completed");
@@ -130,12 +122,6 @@ namespace TKingEngine.Root.Engine.Modules
             // ═══ NOTE:
             // ═══ Window does not own runtime loop logic.
             // ═══ Activation is handled via WindowManager.Loaded event in ROOT layer.
-            Logger.Info(
-                "WINDOW",
-                $"NativeHandle valid = {NativeHandle != null}"
-            );
-
-            NativeHandle = Window.GetNativeHandle();
 
             Logger.Debug($"ROOT:{Name}", "Activate phase skipped (Handled via Window.Loaded event in ROOT Layer)");
         }

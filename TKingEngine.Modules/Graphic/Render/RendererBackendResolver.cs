@@ -1,0 +1,96 @@
+﻿using TKingEngine.Abstractions.Engine.Infrastructure.Graphics;
+using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings;
+using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings.Vulkan;
+
+using TKingEngine.Infrastructure.Graphics.Vulkan.VKRenderer;
+
+namespace TKingEngine.Modules.Graphic.Render
+{
+    /// <summary>
+    /// Maps <see cref="GraphicsBackendSettings"/> to the correct
+    /// <see cref="IRendererBackendFactory"/> and produces a fully
+    /// wired <see cref="IRendererBackend"/>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <see cref="RendererBackendResolver"/> is the <b>single intentional seam</b>
+    /// between <c>TKingEngine.Modules.Graphic</c> and
+    /// <c>TKingEngine.Infrastructure</c>. It is the ONLY class in the
+    /// Modules layer permitted to reference Infrastructure types.
+    /// </para>
+    /// <para>
+    /// All context required for backend construction (window handle, event bus,
+    /// logger, config) is captured at construction time via
+    /// <see cref="RendererContext"/>. <see cref="Resolve"/> therefore exposes
+    /// a minimal one-parameter API to callers.
+    /// </para>
+    ///
+    /// Layer: TKingEngine.Modules.Graphic (composition seam → Infrastructure)
+    /// </remarks>
+    public sealed class RendererBackendResolver : IRendererBackendResolver
+    {
+        // ════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════
+        // ═══ All construction-time context — evaluated lazily on Resolve()
+        private readonly RendererContext context;
+
+        // ════════════════════════════════════════════════════════════
+        // CONSTANTS
+        // ════════════════════════════════════════════════════════════
+        private const string LogCategory = "RENDER:BackendResolver";
+
+        // ════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Initializes the resolver with all pre-captured backend context.
+        /// No GPU resources are allocated here.
+        /// </summary>
+        /// <param name="context">
+        /// Carries the deferred window handle, event bus, logger, and
+        /// renderer config needed to construct any backend.
+        /// </param>
+        public RendererBackendResolver (RendererContext context)
+        {
+            this.context = context;
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // IRendererBackendResolver
+        // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public IRendererBackend Resolve(GraphicsBackendSettings settings)
+        {
+            context.Logger.Debug(LogCategory,
+                $"Resolving backend factory for settings type: '{settings.GetType().Name}'"
+            );
+
+            // ═══ Evaluate deferred providers — safe because Resolve() is called
+            // ═══ during the Activate phase, after the window is fully loaded.
+            var windowHandle = context.WindowHandleProvider();
+            var eventBus = context.EventBusProvider();
+
+            IRendererBackendFactory factory = settings switch
+            {
+                VulkanSettings =>
+                    new VulkanRendererBackendFactory(() => eventBus),
+
+                // OpenGLSettings =>
+                //     new OpenGLRendererBackendFactory(),
+
+                _ => throw new NotSupportedException(
+                    $"No backend factory registered for settings type " +
+                    $"'{settings.GetType().Name}'. " +
+                    $"Add the corresponding case to RendererBackendResolver."
+                )
+            };
+
+            context.Logger.Info(LogCategory,
+                $"Backend factory resolved: '{factory.GetType().Name}'"
+            );
+
+            return factory.Create(context.Config, windowHandle, context.Logger);
+        }
+    }
+}

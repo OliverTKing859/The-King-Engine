@@ -1,5 +1,5 @@
-﻿using Silk.NET.Windowing;
-using TKingEngine.Abstractions.Engine.Core.Loop;
+﻿using TKingEngine.Abstractions.Engine.Core.Loop;
+using TKingEngine.Abstractions.Engine.Infrastructure.Graphics;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Abstractions.Engine.Modules;
 using TKingEngine.Abstractions.Engine.Modules.Lifecycle;
@@ -9,6 +9,8 @@ using TKingEngine.Core.Engine;
 using TKingEngine.Core.Engine.Context;
 using TKingEngine.Core.Engine.Loop;
 using TKingEngine.Core.Game;
+
+using TKingEngine.Modules.Graphic.Render;
 
 using TKingEngine.Root.Engine.Modules;
 
@@ -93,7 +95,6 @@ namespace TKingEngine.Root.Engine
             this.logger = logger;
         }
 
-
         // ════════════════════════════════════════════════════════════
         // ENTRY POINT
         // ════════════════════════════════════════════════════════════
@@ -131,11 +132,19 @@ namespace TKingEngine.Root.Engine
         {
             logger.Debug("ROOT", "Registering engine modules");
 
+            var rendererContext = new RendererContext(
+                windowHandleProvider: () => context.Get<WindowModule>().Manager.GetNativeHandle(),
+                eventBusProvider: () => context.Get<CoreModule>().EventBus,
+                logger: logger
+                );
+
+            IRendererBackendResolver resolver = new RendererBackendResolver(rendererContext);
+
             Add(new CoreModule(logger));
             Add(new WindowModule(logger));
             Add(new InputModule(logger));
             Add(new CursorModule(logger));
-            Add(new RendererModule(logger));
+            Add(new RendererModule(logger, resolver));
             // ═══ Add(new RendererModule());
             // ═══ Add(new PhysicsModule());
             // ═══ Add(new AudioModule());

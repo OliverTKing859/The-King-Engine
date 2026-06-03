@@ -14,7 +14,7 @@
 ## Abstractions
 
 - Interfaces (IRenderer, IMesh, ...)
-- Enums (KeyCode, MouseBottun, ...)
+- Enums (KeyCode, MouseButton, ...)
 - kleine pure Datenstrukturen (DTOs / Records)
 
 **WICHTIG**
@@ -68,13 +68,16 @@ Modules dürfen NICHT:
 
 ## Infrastructure
 
-- KENNT NUR Abstraction
-- UND WRAPPER ODER GRAPHIC APIs
+- kennt Abstractions
+- kennt externe Libraries
+- implementiert Engine Contracts
 
-Infrastructure implementiert
-
-- Interfaces aus Abstractions
-- Hat einen Wrapper für Silk.Net.Math
+Beispiele:
+- Vulkan
+- OpenGL
+- Silk.NET
+- Dateisystem
+- Audio API
 
 ### Beispiel
 
@@ -87,11 +90,34 @@ class OpenGLShaderProgram : IShaderprogram
 *Infrastructure = "Wie wird etwas umgesetzt"*
 
 ## Root
+Root ist der Composition Root der Engine.
 
-- DARF NIX VON WRAPPER ODER GRAPHIC APIs WISSEN
-- Kennt nicht Infrastructure
+Aufgaben:
 
-Ist der Start der Engine
+- Module registrieren
+- konkrete Implementierungen erzeugen
+- Abhängigkeiten verdrahten
+- Engine Startup koordinieren
+
+Root darf kennen:
+
+- Abstractions
+- Core
+- Modules
+- Infrastructure
+
+Root ist die EINZIGE Schicht,
+die konkrete Infrastructure-Implementierungen
+direkt erzeugen darf.
+
+Beispiele:
+
+✔ VulkanRendererBackendFactory
+✔ SilkNetWindow
+✔ SilkNetInputContext
+
+Root gibt danach nur Interfaces oder Manager
+an die restliche Engine weiter.
 
 ## Game (CyA, ...)
 
@@ -111,20 +137,33 @@ Engine kennt Nicht:
 
 ```mermaid
 graph TD
-    TKEA[TKingEngine.Abstraction] 
-    --> TKEC(TKingEngine.Core) 
-    --> TKEM(TKingEngine.Modules) 
-    --> TKMR(TKingEngine.Root) 
-    --> G{CyA / GAME}
 
-    TKEA --> TKEM
+    G[CyA / GAME]
+
+    TKMR[TKingEngine.Root]
+
+    TKEC[TKingEngine.Core]
+    TKEM[TKingEngine.Modules]
+    TKEI[TKingEngine.Infrastructure]
+
+    TKEA[TKingEngine.Abstractions]
+
+    %% Game startet Engine
+    G --> TKMR
+
+    %% Root verdrahtet alles
     TKEA --> TKMR
     TKEC --> TKMR
+    TKEM --> TKMR
+    TKEI --> TKMR
 
-    TKEA --> G
+    %% Interne Engine-Abhängigkeiten
+    TKEA --> TKEC
+    TKEA --> TKEM
+    TKEA --> TKEI
 
-    TKEI([TKingEngine.Infrastructure]) --implementiert--> TKEA
-    
+    TKEC --> TKEM
+
     style G     fill:#0F6E56,stroke:#5DCAA5,color:#5DCAA5
     style TKMR  fill:#3d1f0f,stroke:#a0522d,color:#c8845a
     style TKEM  fill:#185FA5,stroke:#85B7EB,color:#85B7EB

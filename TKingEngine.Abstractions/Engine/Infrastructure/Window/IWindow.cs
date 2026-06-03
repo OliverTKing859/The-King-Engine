@@ -1,4 +1,5 @@
-﻿using TKingEngine.Abstractions.Engine.Math;
+﻿using TKingEngine.Abstractions.Engine.Infrastructure.Window.Handle;
+using TKingEngine.Abstractions.Engine.Math;
 
 namespace TKingEngine.Abstractions.Engine.Infrastructure.Window
 {
@@ -80,5 +81,23 @@ namespace TKingEngine.Abstractions.Engine.Infrastructure.Window
         /// Centers the window on the primary display.
         /// </summary>
         void Center();
+
+        // ════════════════════════════════════════════════════════════
+        // NATIVE HANDLE
+        // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Returns the platform-specific native window handle as a backend-agnostic abstraction.
+        /// </summary>
+        /// <remarks>
+        /// Must be called <b>after</b> the window's <c>Load</c> event has fired.
+        /// The handle is not available before the native window is fully initialised.
+        /// </remarks>
+        /// <returns>
+        /// An <see cref="INativeWindowHandle"/> wrapping the underlying platform handles.
+        /// </returns>
+        /// <exception cref="InvalidOperationException">
+        /// Thrown when the window has not been initialised yet.
+        /// </exception>
+        INativeWindowHandle GetNativeHandle();
     }
 }

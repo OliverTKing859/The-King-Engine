@@ -1,4 +1,5 @@
 ﻿using TKingEngine.Abstractions.Engine.Infrastructure.Window;
+using TKingEngine.Abstractions.Engine.Infrastructure.Window.Handle;
 using TKingEngine.Abstractions.Engine.Math;
 
 using TKingEngine.Core.Engine.Loop;
@@ -65,6 +66,24 @@ namespace TKingEngine.Core.Window
         ///     Current window size in pixels.
         /// </summary>
         public Vec2D<int> Size => window.Size;
+
+        // ════════════════════════════════════════════════════════════
+        // NATIVE HANDLE
+        // ════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     Returns the platform-specific native window handle.
+        /// </summary>
+        /// <remarks>
+        ///     Delegates to the underlying <see cref="IWindow.GetNativeHandle()"/> implementation.
+        ///     Must only be accessed after the <see cref="Loaded"/> event has fired.
+        /// </remarks>
+        /// <returns>
+        ///     An <see cref="INativeWindowHandle"/> wrapping the platform handles needed by graphics backends.
+        /// </returns>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown when called before the window is fully initialised.
+        /// </exception>
+        public INativeWindowHandle GetNativeHandle() => window.GetNativeHandle();
 
         // ════════════════════════════════════════════════════════════
         // OPERATIONS

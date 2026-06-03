@@ -58,48 +58,11 @@
 
 Das ist genau dein aktueller Schmerzpunkt.
 
-1.1 Window Ownership fixen
-
-Ziel: Kein direkter Zugriff Renderer → SilkNetWindow
-
-✔ WindowModule:
-
-besitzt IWindow
-besitzt INativeWindowHandle
-stellt sie bereit über Context/Core
-
-✔ Core:
-
-hält WindowContext
-
-❌ Entfernen:
-
-Renderer ruft NICHT mehr Window.GetNativeHandle()
-`RendererModule`
+~~1.1 Window Ownership fixen~~
 
 ---
 
-1.2 NativeHandle Pipeline sauber machen
-
-Aktuell Problem:
-
-Renderer zieht Handle indirekt aus Infrastructure
-
-✔ Ziel:
-
-SilkNetWindow
-   ↓
-WindowModule.NativeHandle
-   ↓
-CoreContext
-   ↓
-RendererModule
-
-👉 Renderer kennt nur:
-
-context.Window.NativeHandle
-
-`SilkNetWindow` -> `WindowManager`
+~~1.2 NativeHandle Pipeline sauber machen~~
 
 ---
 

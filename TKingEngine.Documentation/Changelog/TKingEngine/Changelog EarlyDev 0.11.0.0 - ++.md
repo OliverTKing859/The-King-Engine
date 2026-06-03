@@ -56,3 +56,68 @@ Kompositions-Root erhält `RendererModule` und `WindowModule` wird um den native
 ~ `RendererManager` — vollständig auskommentiert; Implementierung war OpenGL-spezifisch und inkompatibel mit der neuen backend-unabhängigen Architektur; wird in einem separaten Schritt durch `RenderManager` (`TKingEngine.Modules.Graphic.Render`) ersetzt
 
 ---
+
+## 0.11.1.0 EDev 🔄 | 'Renderer Backend Decoupling & Layer Architecture Enforcement' - 04.06.2026
+
+Der `RendererModule` wurde vollständig vom Infrastructure-Layer entkoppelt.
+Die Verantwortung für Backend-Konstruktion, Native-Handle-Zugriff und Factory-Selektion wurde aus dem ROOT-Layer entfernt und in dedizierte Abstraktionsschichten verschoben.
+Die Änderungen bilden die Grundlage für eine spätere einheitliche, bruchfreie Layer-Architektur mit verbindlichen Regeln für alle Schichten.
+
+> **Für nächste Schritte**
+> - ⚠️ Eine einheitliche, vollständige Architekturverfassung für die `TKingEngine` ausarbeiten
+> - ⚠️ Klare, schriftlich fixierte Layer-Regeln definieren — verbindlich für alle Entwickler und AI-Assistenten
+> - ⚠️ Alle bestehenden Layer auf Regelkonformität prüfen und bereinigen
+> - ⚠️ Sicherstellen, dass kein Layer seine definierten Abhängigkeitsgrenzen verletzt
+> - ⚠️ Architekturbrüche systematisch identifizieren und dokumentieren bevor neue Systeme entstehen
+
+
+---
+
+
+### TKingEngine.Abstractions
+
+Verträge und Interfaces für den Renderer-Backend-Resolver.
+
+#### Hinzugefügt:
++ `IRendererBackendResolver` — zentrales Interface für die Backend-Selektion; reduziert auf eine einzige Methode `Resolve(GraphicsBackendSettings)` um RendererModule vollständig von Konstruktionsdetails zu entkoppeln
+
+#### Verändert:
+~ `IRendererBackendResolver` — Signatur von `Resolve(GraphicsBackendSettings, RendererConfig, INativeWindowHandle, IEventBus, ILogger)` auf `Resolve(GraphicsBackendSettings)` vereinfacht; alle Kontextparameter wurden in `RendererContext` ausgelagert
+
+
+---
+
+
+### TKingEngine.Modules
+
+Eigenständige Engine-Systeme ohne Kenntnis über konkrete Backend-Implementierungen.
+
+#### Hinzugefügt:
++ `RendererContext` — kapselt alle deferred Abhängigkeiten (`INativeWindowHandle`, `IEventBus`, `ILogger`, `RendererConfig`) als `Func<T>`-Delegates; ermöglicht Konstruktion vor Window-Erstellung ohne Auswertung
++ `RendererBackendResolver` — einzige erlaubte Naht zwischen `Modules.Graphic` und `Infrastructure`; mappt `GraphicsBackendSettings`-Typen via `switch`-Expression auf konkrete `IRendererBackendFactory`-Implementierungen
+
+#### Verändert:
+~ `RenderManager` — Konstruktor zurück auf `(IRendererBackend, ILogger)` reduziert; keine Backend-Auflösung mehr intern; empfängt ausschließlich fertig konstruiertes Backend
+~ `RendererBackendResolver` — Konstruktor nimmt `RendererContext` statt einzelner Parameter; `Resolve()`-Methode evaluiert deferred Delegates erst beim Aufruf in der Activate-Phase
+
+
+---
+
+
+### TKingEngine.Root
+
+Registrierung, Orchestrierung und Kompositionswurzel ohne Infrastructure-Referenzen.
+
+#### Verändert:
+~ `RendererModule` — vollständig auf reine Orchestrierungsverantwortung reduziert; kein `GetNativeHandle()`-Zugriff, kein `EventBus`-Zugriff für Backend-Konstruktion, kein `RendererConfig`-Aufbau; Activate-Phase ruft ausschließlich `resolver.Resolve(EngineConfig.Graphics)` auf
+~ `RendererModule` — Wire-Phase entfernt `WindowModule`-Abhängigkeit; nur noch `CoreModule` wird für `core.Logger` verdrahtet
+~ `EngineOrchestrator` — `RegisterModules()` baut `RendererContext` mit deferred Delegates auf und übergibt `IRendererBackendResolver` an `RendererModule`; kein Infrastructure-Typ wird in ROOT mehr referenziert
+
+#### Entfernt:
+- `RendererModule` — direkte Instantiierung von `VulkanRendererBackendFactory` entfernt
+- `RendererModule` — direkte Referenz auf `TKingEngine.Infrastructure.*` entfernt
+- `RendererModule` — `WindowModule`-Verdrahtung für Native-Handle-Zugriff entfernt
+
+
+---
+
