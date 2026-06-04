@@ -121,6 +121,17 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKRenderer
                 logger
             );
 
+            var vkResources = new VulkanRendererResources(
+                vkContext,
+                vkSurface,
+                vkDevice,
+                vkSwapchain,
+                vkCommandPool,
+                vkCommandBuffer,
+                vkCommandRecorder,
+                vkSynchronization
+            );
+
             // ═══ 7. Frame-loop renderer
             if (!vkContext.Api.TryGetDeviceExtension(
                 vkContext.Instance.Handle,
@@ -147,14 +158,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKRenderer
 
             // ═══ 8. Assemble backend (owns all resources above)
             var backend = new VulkanRendererBackend(
-                vkContext,
-                vkSurface,
-                vkDevice,
-                vkCommandPool,
-                vkSwapchain,
-                vkCommandBuffer,
-                vkCommandRecorder,
-                vkSynchronization,
+                vkResources,
                 vkRenderer,
                 logger
             );

@@ -1,6 +1,8 @@
 # Early Development / TKingEngine 0.11.0.0 - ++
 
 ---
+---
+---
 
 ## 0.11.0.0 EDev ✅ | 'Vulkan Renderer Backend — Single-Frame CPU-synchronisiert' - 31.05.2026 – 01.06.2026
 
@@ -55,6 +57,8 @@ Kompositions-Root erhält `RendererModule` und `WindowModule` wird um den native
 #### Verändert:
 ~ `RendererManager` — vollständig auskommentiert; Implementierung war OpenGL-spezifisch und inkompatibel mit der neuen backend-unabhängigen Architektur; wird in einem separaten Schritt durch `RenderManager` (`TKingEngine.Modules.Graphic.Render`) ersetzt
 
+---
+---
 ---
 
 ## 0.11.1.0 EDev 🔄 | 'Renderer Backend Decoupling & Layer Architecture Enforcement' - 04.06.2026
@@ -118,7 +122,8 @@ Registrierung, Orchestrierung und Kompositionswurzel ohne Infrastructure-Referen
 - `RendererModule` — direkte Referenz auf `TKingEngine.Infrastructure.*` entfernt
 - `RendererModule` — `WindowModule`-Verdrahtung für Native-Handle-Zugriff entfernt
 
-
+---
+---
 ---
 
 ## 0.11.2.00 EDev ✅ | 'Renderer Dependency Decoupling + Clean Root Orchestration' - 04.06.2026
@@ -161,5 +166,75 @@ Infrastructure übernimmt nun explizit die technische Vermittlung zwischen Engin
 #### Hinzugefügt:
 + `RendererBackendResolver` — zentraler Backend-Dispatcher für Vulkan/OpenGL Implementierungen
 + `RendererContext` — gekapselte, lazy evaluierte Provider-Struktur für Window/Event/Config Zugriff
+
+---
+---
+---
+
+## 0.11.2.00 EDev ✅ | 'Engine Frame Lifecycle Foundation' - 04.06.2026
+
+Einführung eines backend-agnostischen Frame-Lifecycle-Systems als Grundlage für die engineweite Frame-Verwaltung.
+Der `FrameContext` etabliert eine saubere Datenschicht zwischen Core-Logik und Rendering-Backend, ohne Grafik-API-Konzepte in höhere Schichten zu tragen.
+`RenderManager` übernimmt die Ownership des Frame-Zyklus und koordiniert `BeginFrame → RenderFrame → EndFrame` ohne Kenntnis über Vulkan-Interna.
+
+> **Für nächste Schritte**
+> - `DeltaTime` in `FrameContext` aus echtem Render-Delta statt Interpolations-Alpha speisen
+> - `EngineFrameLifecycle` für Multi-Frame-in-Flight vorbereiten
+
+
+### TKingEngine.Abstractions
+
+Verträge und gemeinsame Typdefinitionen der Frame-Lifecycle-Schicht. Kein Grafik-API-Bezug.
+
+#### Hinzugefügt:
++ `FrameContext` — immutabler `readonly struct` mit `FrameId` und `DeltaTime`; enthält keine Grafik- oder Plattformtypen
++ `IFrameLifecycle` — Interface mit `BeginFrame(float deltaTime) → FrameContext` und `EndFrame()`; vollständig backend-agnostisch
+
+#### Verändert:
+~ `IRendererBackend` — `RenderFrame()` auf `RenderFrame(FrameContext frameContext)` angepasst, um den engine-seitigen Frame-Kontext in das Backend durchzureichen
+
+
+---
+
+### TKingEngine.Core
+
+Enthält die Default-Implementierung des Frame-Lifecycle ohne Abhängigkeit zu Grafik-Systemen.
+
+#### Hinzugefügt:
++ `EngineFrameLifecycle` — konkretes `IFrameLifecycle`; verwaltet monoton steigenden `FrameId`-Zähler und produziert `FrameContext` je Frame
+
+
+---
+
+### TKingEngine.Infrastructure
+
+Vulkan-Infrastruktur erhält `FrameContext` als Eingangsparameter; Vulkan-interne Synchronisation bleibt unverändert.
+
+#### Hinzugefügt:
++ `VulkanRendererResources` — kapselt Vulkan-Ressourcen zur klareren Trennung von Lebenszyklus-Ownership und Frame-Loop-Logik
+
+#### Verändert:
+~ `VulkanRendererBackend` — `RenderFrame(FrameContext)` implementiert; loggt `FrameId`, leitet intern an unverändertes `VulkanRenderer.RenderFrame()` weiter
+
+
+---
+
+### TKingEngine.Modules
+
+`RenderManager` wird zum Frame-Besitzer und koordiniert den vollständigen Frame-Zyklus.
+
+#### Verändert:
+~ `RenderManager` — `IFrameLifecycle` per Konstruktor injiziert; `Render(double alpha)` führt nun `BeginFrame → RenderFrame(frameContext) → EndFrame` aus
+
+
+---
+
+### TKingEngine.Root
+
+Orchestrierung der neuen Frame-Lifecycle-Abhängigkeit im Aktivierungspfad.
+
+#### Verändert:
+~ `RendererModule` — erstellt `EngineFrameLifecycle` in `Activate()` und übergibt es an `RenderManager`
+
 
 ---

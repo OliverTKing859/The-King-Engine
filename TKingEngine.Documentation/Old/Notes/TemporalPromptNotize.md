@@ -66,35 +66,11 @@ Das ist genau dein aktueller Schmerzpunkt.
 
 ---
 
-1.3 Backend Selection EINHEITLICH
-
-Aktuell:
-
-Window nutzt BackendSettings ✔
-Renderer ignoriert das ❌
-
-✔ Ziel:
-
-EngineConfig.GraphicsBackend
-   ↓
-CoreContext
-   ↓
-RendererFactory (entscheidet Vulkan/OpenGL)
-
-`RendererFactory` - `initialSize` ist nicht einheitlich zu SilkNetWindow, doppelte Auflösung Hardcoded
-`RendererModule`
+~~1.3 Backend Selection EINHEITLICH~~
 
 ---
 
-1.4 Renderer darf NICHT entscheiden
-
-❌ Entfernen:
-
-new VulkanRendererBackendFactory()
-
-✔ ersetzen durch:
-
-factory.Create(core.GraphicsBackend)
+~~1.4 Renderer darf NICHT entscheiden~~
 
 ---
 
@@ -114,12 +90,7 @@ Frame
 
 ---
 
-2.2 RenderManager wird “Frame Owner”
-
-RenderManager:
-
-darf Renderer aufrufen
-darf Backend NICHT konfigurieren
+~~2.2 RenderManager wird “Frame Owner”~~
 
 ---
 

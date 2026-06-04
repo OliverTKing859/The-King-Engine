@@ -6,7 +6,8 @@ namespace TKingEngine.Root.Engine.Config
 {
     public static class EngineConfig
     {
-        // public static GraphicsBackendSettings Graphics { get; } = new VulkanSettings();
-        public static GraphicsBackendSettings Graphics { get; } = new OpenGLSettings();
+        public static GraphicsBackendSettings Graphics { get; } = new VulkanSettings();
+
+        // public static GraphicsBackendSettings Graphics { get; } = new OpenGLSettings();
     }
 }

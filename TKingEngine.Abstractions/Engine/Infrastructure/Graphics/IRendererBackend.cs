@@ -1,4 +1,6 @@
-﻿namespace TKingEngine.Abstractions.Engine.Infrastructure.Graphics
+﻿using TKingEngine.Abstractions.Engine.Core.Frame;
+
+namespace TKingEngine.Abstractions.Engine.Infrastructure.Graphics
 {
     /// <summary>
     /// Represents a rendering backend responsible for initializing
@@ -12,8 +14,14 @@
         void Initialize();
 
         /// <summary>
-        /// Executes a single render frame using the current graphics state.
+        /// Executes a single render frame using the supplied engine-level
+        /// <paramref name="frameContext"/>.
         /// </summary>
-        void RenderFrame();
+        /// <param name="frameContext">
+        /// Immutable snapshot of the current frame produced by
+        /// <see cref="IFrameLifecycle.BeginFrame"/>.
+        /// Contains no graphics API types.
+        /// </param>
+        void RenderFrame(FrameContext frameContext);
     }
 }

@@ -4,6 +4,7 @@ using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Abstractions.Engine.Modules;
 using TKingEngine.Abstractions.Engine.Modules.Context;
 using TKingEngine.Abstractions.Engine.Modules.Lifecycle;
+using TKingEngine.Core.Engine.Frame;
 using TKingEngine.Infrastructure.Graphics;
 using TKingEngine.Modules.Graphics.Render;
 using TKingEngine.Root.Engine.Config;
@@ -167,7 +168,10 @@ namespace TKingEngine.Root.Engine.Modules
             // ═══ RendererModule has no knowledge of HOW the backend is built.
             Backend = resolver.Resolve(EngineConfig.Graphics);
 
-            Manager = new RenderManager(Backend, core.Logger);
+            // ═══ Engine-level frame lifecycle — backend-agnostic, no graphics types.
+            var frameLifecycle = new EngineFrameLifecycle();
+
+            Manager = new RenderManager(Backend, frameLifecycle, core.Logger);
 
             // ════════════════════════════════════════════════════════════
             // SELF-REGISTRATION (Root never sees this)

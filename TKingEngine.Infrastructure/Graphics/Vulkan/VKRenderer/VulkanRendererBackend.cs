@@ -1,4 +1,5 @@
-﻿using TKingEngine.Abstractions.Engine.Infrastructure.Graphics;
+﻿using TKingEngine.Abstractions.Engine.Core.Frame;
+using TKingEngine.Abstractions.Engine.Infrastructure.Graphics;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 
 using TKingEngine.Infrastructure.Graphics.Vulkan.VKCommand.VKCommandBuffer;
@@ -22,15 +23,8 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKRenderer
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
-        // ═══ Owned resources – disposed in reverse construction order
-        private readonly VulkanContext          vkContext;
-        private readonly VulkanSurface          vkSurface;
-        private readonly VulkanDeviceContext    vkDeviceContext;
-        private readonly VulkanCommandPool      vkCommandPool;
-        private readonly VulkanSwapchainManager vkSwapchainManager;
-        private readonly VulkanCommandBuffer    vkCommandBuffer;
-        private readonly VulkanCommandRecorder  vkCommandRecorder;
-        private readonly VulkanSynchronization  vkSynchronization;
+        // ═══ Owned resources
+        private readonly VulkanRendererResources vkResources;
 
         // ═══ Frame-loop orchestrator (does not own any resources)
         private readonly VulkanRenderer vkRenderer;
@@ -56,28 +50,14 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKRenderer
         /// <param name="vkRenderer"></param>
         /// <param name="logger"></param>
         public VulkanRendererBackend(
-            VulkanContext          vkContext,
-            VulkanSurface          vkSurface,
-            VulkanDeviceContext    vkDeviceContext,
-            VulkanCommandPool      vkCommandPool,
-            VulkanSwapchainManager vkSwapchainManager,
-            VulkanCommandBuffer    vkCommandBuffer,
-            VulkanCommandRecorder  vkCommandRecorder,
-            VulkanSynchronization  vkSynchronization,
-            VulkanRenderer         vkRenderer,
-            ILogger                logger
+            VulkanRendererResources vkResources,
+            VulkanRenderer          vkRenderer,
+            ILogger                 logger
             )
         {
-            this.vkContext          = vkContext;
-            this.vkSurface          = vkSurface;
-            this.vkDeviceContext    = vkDeviceContext;
-            this.vkCommandPool      = vkCommandPool;
-            this.vkSwapchainManager = vkSwapchainManager;
-            this.vkCommandBuffer    = vkCommandBuffer;
-            this.vkCommandRecorder  = vkCommandRecorder;
-            this.vkSynchronization  = vkSynchronization;
-            this.vkRenderer         = vkRenderer;
-            this.logger             = logger;
+            this.vkResources = vkResources;
+            this.vkRenderer  = vkRenderer;
+            this.logger      = logger;
         }
 
 
@@ -97,7 +77,13 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKRenderer
         // RENDERFRAME
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void RenderFrame()
+        /// <remarks>
+        /// The <paramref name="frameContext"/> carries engine-level frame data
+        /// (FrameId, DeltaTime). Vulkan-internal frame state (swapchain image
+        /// index, semaphores, fences) is managed entirely by
+        /// <see cref="VulkanRenderer"/> and is not exposed here.
+        /// </remarks>
+        public void RenderFrame(FrameContext frameContext)
         {
             logger.Debug("VULKAN", "RenderFrame");
 
@@ -115,12 +101,12 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VKRenderer
                 "VulkanRendererBackend disposing…"
             );
 
-            vkSynchronization.Dispose();
-            vkCommandBuffer.Dispose();
-            vkCommandPool.Dispose();
-            vkSwapchainManager.Dispose();
-            vkDeviceContext.Dispose();
-            vkSurface.Dispose();
+            vkResources.VKSynchronization.Dispose();
+            vkResources.VKCommandBuffer.Dispose();
+            vkResources.VKCommandPool.Dispose();
+            vkResources.VKSwapchain.Dispose();
+            vkResources.VKDevice.Dispose();
+            vkResources.VKSurface.Dispose();
 
             // VulkanContext (Instance + DebugMessenger) zuletzt
             // TODO: VulkanContext.Dispose() implementieren wenn VulkanDebugMessenger / VulkanInstance IDisposable erhalten
