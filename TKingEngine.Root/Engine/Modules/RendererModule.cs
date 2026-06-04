@@ -4,9 +4,8 @@ using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Abstractions.Engine.Modules;
 using TKingEngine.Abstractions.Engine.Modules.Context;
 using TKingEngine.Abstractions.Engine.Modules.Lifecycle;
-
-using TKingEngine.Modules.Graphic.Render;
-
+using TKingEngine.Infrastructure.Graphics;
+using TKingEngine.Modules.Graphics.Render;
 using TKingEngine.Root.Engine.Config;
 
 namespace TKingEngine.Root.Engine.Modules
@@ -41,13 +40,9 @@ namespace TKingEngine.Root.Engine.Modules
         // WIRED DEPENDENCY
         // ════════════════════════════════════════════════════════════
         // ═══ Core is needed only for the logger passed to RenderManager.
-        private CoreModule core = null!;
-
-        // ════════════════════════════════════════════════════════════
-        // INJECTED DEPENDENCIES
-        // ════════════════════════════════════════════════════════════
-        // ═══ Single backend decision point — ROOT never sees its internals.
-        private readonly IRendererBackendResolver resolver;
+        private CoreModule   core = null!;
+        // ═══ Window is needed only for Native Window.
+        private WindowModule window = null!;
 
         // ════════════════════════════════════════════════════════════
         // PUBLIC API
@@ -76,10 +71,9 @@ namespace TKingEngine.Root.Engine.Modules
         /// <see cref="EngineConfig.Graphics"/> without exposing
         /// any concrete factory type to ROOT.
         /// </param>
-        public RendererModule(ILogger logger, IRendererBackendResolver resolver)
+        public RendererModule(ILogger logger)
         {
             Logger        = logger;
-            this.resolver = resolver;
 
             Logger.Debug(
                 $"ROOT:{Name}", 
@@ -108,6 +102,7 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             core   = context.Get<CoreModule>();
+            window = context.Get<WindowModule>();
 
             Logger.Info(
                 $"ROOT:{Name}",
@@ -134,6 +129,7 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             ArgumentNullException.ThrowIfNull(core);
+            ArgumentNullException.ThrowIfNull(window);
 
             Logger.Info(
                 $"ROOT:{Name}",
@@ -158,6 +154,14 @@ namespace TKingEngine.Root.Engine.Modules
                 $"ROOT:{Name}",
                 "Activate phase started"
             );
+
+            var rendererContext = new RendererContext(
+                windowHandleProvider: () => window.Manager.GetNativeHandle(),
+                eventBusProvider: () => core.EventBus,
+                logger: Logger
+                );
+
+            IRendererBackendResolver resolver = new RendererBackendResolver(rendererContext);
 
             // ═══ Single-line backend acquisition.
             // ═══ RendererModule has no knowledge of HOW the backend is built.

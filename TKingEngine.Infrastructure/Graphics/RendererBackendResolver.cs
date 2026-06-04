@@ -1,10 +1,11 @@
-﻿using TKingEngine.Abstractions.Engine.Infrastructure.Graphics;
+﻿using System;
+
+using TKingEngine.Abstractions.Engine.Infrastructure.Graphics;
 using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings;
 using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings.Vulkan;
-
 using TKingEngine.Infrastructure.Graphics.Vulkan.VKRenderer;
 
-namespace TKingEngine.Modules.Graphic.Render
+namespace TKingEngine.Infrastructure.Graphics
 {
     /// <summary>
     /// Maps <see cref="GraphicsBackendSettings"/> to the correct

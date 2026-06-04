@@ -2,7 +2,7 @@
 using TKingEngine.Abstractions.Engine.Infrastructure.Graphics;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 
-namespace TKingEngine.Modules.Graphic.Render
+namespace TKingEngine.Modules.Graphics.Render
 {
     /// <summary>
     /// Drives the per-frame render lifecycle and delegates to

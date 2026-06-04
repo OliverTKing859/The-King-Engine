@@ -1,16 +1,18 @@
-﻿using TKingEngine.Abstractions.Engine.Core.Event;
+﻿using System;
+
+using TKingEngine.Abstractions.Engine.Core.Event;
 using TKingEngine.Abstractions.Engine.Infrastructure.Graphics;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Abstractions.Engine.Infrastructure.Window.Handle;
 
-namespace TKingEngine.Modules.Graphic.Render
+namespace TKingEngine.Infrastructure.Graphics
 {
     /// <summary>
     /// Carries all context the backend resolver needs to construct
     /// a fully wired <see cref="IRendererBackend"/>.
     /// </summary>
     /// <remarks>
-    /// <para>
+    /// <para> 
     /// All providers are stored as <see cref="Func{T}"/> delegates because
     /// <see cref="RendererContext"/> is built during the module-registration
     /// phase — before the window is created and before modules are wired.

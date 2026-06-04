@@ -121,3 +121,45 @@ Registrierung, Orchestrierung und Kompositionswurzel ohne Infrastructure-Referen
 
 ---
 
+## 0.11.2.00 EDev ✅ | 'Renderer Dependency Decoupling + Clean Root Orchestration' - 04.06.2026
+
+Die Verantwortung für `RendererBackendResolver` und `RendererContext` wurde aus der Root-Schicht entfernt und in die `Infrastructure`-Schicht verschoben. Dadurch wurde die Abhängigkeit des `RendererModule` von der Root-Orchestrierung eliminiert und die Renderer-Pipeline vollständig in die Module-/Infrastructure-Grenze verlagert.
+
+Der `EngineOrchestrator` wurde bereinigt und enthält keine direkten `Modules`-Abhängigkeiten mehr, sondern arbeitet ausschließlich mit `Core` und `Abstractions`. Die Architektur folgt nun konsequent der Regel, dass Root nur registriert und keine Systemlogik oder Infrastruktur-Entscheidungen mehr trifft.
+
+Der `RendererModule` ist dadurch vollständig unabhängig von der Orchestrator-Logik und kapselt die Erstellung des Render-Backends selbst über die Infrastructure-Seite.
+
+> **Für nächste Schritte**
+> - Vulkan Backend Stabilität verbessern (Swapchain / Synchronisation / Resize Handling)
+> - Render Pipeline intern strukturieren (Frame Lifecycle Konsistenz)
+> - Infrastructure Boundary weiter stabilisieren
+
+
+### TKingEngine.Root
+
+Die Root-Schicht ist ausschließlich für Orchestrierung und Modulregistrierung zuständig. Keine Module-Interna oder Infrastruktur-Logik ist hier erlaubt.
+
+#### Verändert:
+~ `EngineOrchestrator` — Entfernt direkte Modul-/Renderer-Kontext-Erzeugung; beschränkt auf Core/Abstractions-basierte Registrierung
+~ `RendererModule` — Entfernt Resolver-/Context-Initialisierung aus Root-Verantwortung; Infrastruktur übernimmt Backend-Auflösung
+
+---
+
+### TKingEngine.Modules
+
+Die Module-Schicht kapselt Engine-Systeme und bleibt unabhängig von Root-Orchestrierungslogik.
+
+#### Verändert:
+~ `RendererModule` — übernimmt vollständige Backend-Auflösung über Infrastructure-Layer, keine Root-Verkabelung mehr notwendig
+
+---
+
+### TKingEngine.Infrastructure
+
+Infrastructure übernimmt nun explizit die technische Vermittlung zwischen Engine-Verträgen und externen APIs.
+
+#### Hinzugefügt:
++ `RendererBackendResolver` — zentraler Backend-Dispatcher für Vulkan/OpenGL Implementierungen
++ `RendererContext` — gekapselte, lazy evaluierte Provider-Struktur für Window/Event/Config Zugriff
+
+---
