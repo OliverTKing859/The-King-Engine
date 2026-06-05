@@ -1,4 +1,5 @@
 ﻿using System.Numerics;
+using System.Runtime.InteropServices;
 
 namespace TKingEngine.Abstractions.Engine.Math
 {
@@ -6,21 +7,40 @@ namespace TKingEngine.Abstractions.Engine.Math
     // VECTOR 2D
     // ════════════════════════════════════════════════════════════
     /// <summary>
-    /// Represents a generic 2D vector using numeric types.
+    /// Represents a 2D vector using 32-bit floating point values,
+    /// designed for GPU memory layouts and Vulkan vertex data.
+    /// </summary>
+    /// <remarks>
+    /// This struct is used for rendering data such as:
+    /// - Vertex positions
+    /// - Texture coordinates (UVs)
+    /// - Screen-space coordinates
+    ///
+    /// It is a plain data structure (POD) and must remain
+    /// memory-layout compatible with GPU expectations.
+    /// </remarks>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct Vec2D
+    {
+        public float X;
+        public float Y;
+    }
+
+    /// <summary>
+    /// Represents a generic 2D vector with numeric components.
     /// </summary>
     /// <typeparam name="T">
     /// The numeric type of the vector components.
-    /// Must implement <see cref="INumber{T}"/>.
+    /// Must implement INumber&lt;T&gt;.
     /// </typeparam>
     /// <remarks>
-    /// This struct is immutable and optimized for performance-critical scenarios.
-    /// 
-    /// Common use cases:
-    /// - Screen coordinates
-    /// - Texture UVs
-    /// - 2D physics calculations
-    /// 
-    /// Prefer using <c>float</c> or <c>double</c> for best performance.
+    /// This type is used for CPU-side math operations such as:
+    /// - Physics calculations
+    /// - Gameplay logic
+    /// - Procedural generation
+    /// - General mathematical computations
+    ///
+    /// It is not intended for direct GPU usage.
     /// </remarks>
     public readonly struct Vec2D<T>
         where T : INumber<T>
@@ -111,18 +131,39 @@ namespace TKingEngine.Abstractions.Engine.Math
     // VECTOR 3D
     // ════════════════════════════════════════════════════════════
     /// <summary>
-    /// Represents a generic 3D vector.
+    /// Represents a 3D vector using 32-bit floating point values,
+    /// designed for GPU memory layouts and Vulkan vertex data.
+    /// </summary>
+    /// <remarks>
+    /// This struct is used for rendering data such as:
+    /// - Vertex colors
+    /// - World positions
+    /// - Normals and directions
+    ///
+    /// It is a plain data structure (POD) and must remain
+    /// memory-layout compatible with GPU expectations.
+    /// </remarks>
+    public struct Vec3D
+    {
+        public float X;
+        public float Y;
+        public float Z;
+    }
+
+    /// <summary>
+    /// Represents a generic 3D vector with numeric components.
     /// </summary>
     /// <typeparam name="T">
-    /// The component type of the vector.
+    /// The numeric type of the vector components.
     /// </typeparam>
     /// <remarks>
-    /// Used for:
-    /// - World positions
-    /// - Directions
-    /// - Normals
-    /// 
-    /// Note: This version does not enforce numeric constraints for flexibility.
+    /// This type is used for CPU-side calculations such as:
+    /// - World-space transformations
+    /// - Physics and simulation
+    /// - Directional math
+    /// - Procedural systems
+    ///
+    /// This structure is flexible and not restricted to GPU memory layout rules.
     /// </remarks>
     public readonly struct Vec3D<T>
         where T : struct

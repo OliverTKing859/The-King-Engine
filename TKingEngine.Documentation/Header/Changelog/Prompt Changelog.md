@@ -173,8 +173,6 @@ Die `Module`-Ebene enthält unabhängige Runtime-Systeme der Engine.
 ```
 
 ---
----
----
 
 # Beispiel Commit Message
 

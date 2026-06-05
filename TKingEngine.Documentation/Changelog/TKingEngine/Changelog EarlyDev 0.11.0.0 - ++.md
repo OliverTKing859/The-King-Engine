@@ -1,8 +1,6 @@
 # Early Development / TKingEngine 0.11.0.0 - ++
 
 ---
----
----
 
 ## 0.11.0.0 EDev ✅ | 'Vulkan Renderer Backend — Single-Frame CPU-synchronisiert' - 31.05.2026 – 01.06.2026
 
@@ -58,8 +56,6 @@ Kompositions-Root erhält `RendererModule` und `WindowModule` wird um den native
 ~ `RendererManager` — vollständig auskommentiert; Implementierung war OpenGL-spezifisch und inkompatibel mit der neuen backend-unabhängigen Architektur; wird in einem separaten Schritt durch `RenderManager` (`TKingEngine.Modules.Graphic.Render`) ersetzt
 
 ---
----
----
 
 ## 0.11.1.0 EDev 🔄 | 'Renderer Backend Decoupling & Layer Architecture Enforcement' - 04.06.2026
 
@@ -75,9 +71,6 @@ Die Änderungen bilden die Grundlage für eine spätere einheitliche, bruchfreie
 > - ⚠️ Architekturbrüche systematisch identifizieren und dokumentieren bevor neue Systeme entstehen
 
 
----
-
-
 ### TKingEngine.Abstractions
 
 Verträge und Interfaces für den Renderer-Backend-Resolver.
@@ -87,9 +80,6 @@ Verträge und Interfaces für den Renderer-Backend-Resolver.
 
 #### Verändert:
 ~ `IRendererBackendResolver` — Signatur von `Resolve(GraphicsBackendSettings, RendererConfig, INativeWindowHandle, IEventBus, ILogger)` auf `Resolve(GraphicsBackendSettings)` vereinfacht; alle Kontextparameter wurden in `RendererContext` ausgelagert
-
-
----
 
 
 ### TKingEngine.Modules
@@ -103,9 +93,6 @@ Eigenständige Engine-Systeme ohne Kenntnis über konkrete Backend-Implementieru
 #### Verändert:
 ~ `RenderManager` — Konstruktor zurück auf `(IRendererBackend, ILogger)` reduziert; keine Backend-Auflösung mehr intern; empfängt ausschließlich fertig konstruiertes Backend
 ~ `RendererBackendResolver` — Konstruktor nimmt `RendererContext` statt einzelner Parameter; `Resolve()`-Methode evaluiert deferred Delegates erst beim Aufruf in der Activate-Phase
-
-
----
 
 
 ### TKingEngine.Root
@@ -123,10 +110,8 @@ Registrierung, Orchestrierung und Kompositionswurzel ohne Infrastructure-Referen
 - `RendererModule` — `WindowModule`-Verdrahtung für Native-Handle-Zugriff entfernt
 
 ---
----
----
 
-## 0.11.2.00 EDev ✅ | 'Renderer Dependency Decoupling + Clean Root Orchestration' - 04.06.2026
+## 0.11.2.0 EDev ✅ | 'Renderer Dependency Decoupling + Clean Root Orchestration' - 04.06.2026
 
 Die Verantwortung für `RendererBackendResolver` und `RendererContext` wurde aus der Root-Schicht entfernt und in die `Infrastructure`-Schicht verschoben. Dadurch wurde die Abhängigkeit des `RendererModule` von der Root-Orchestrierung eliminiert und die Renderer-Pipeline vollständig in die Module-/Infrastructure-Grenze verlagert.
 
@@ -148,7 +133,6 @@ Die Root-Schicht ist ausschließlich für Orchestrierung und Modulregistrierung 
 ~ `EngineOrchestrator` — Entfernt direkte Modul-/Renderer-Kontext-Erzeugung; beschränkt auf Core/Abstractions-basierte Registrierung
 ~ `RendererModule` — Entfernt Resolver-/Context-Initialisierung aus Root-Verantwortung; Infrastruktur übernimmt Backend-Auflösung
 
----
 
 ### TKingEngine.Modules
 
@@ -157,7 +141,6 @@ Die Module-Schicht kapselt Engine-Systeme und bleibt unabhängig von Root-Orches
 #### Verändert:
 ~ `RendererModule` — übernimmt vollständige Backend-Auflösung über Infrastructure-Layer, keine Root-Verkabelung mehr notwendig
 
----
 
 ### TKingEngine.Infrastructure
 
@@ -168,10 +151,8 @@ Infrastructure übernimmt nun explizit die technische Vermittlung zwischen Engin
 + `RendererContext` — gekapselte, lazy evaluierte Provider-Struktur für Window/Event/Config Zugriff
 
 ---
----
----
 
-## 0.11.2.00 EDev ✅ | 'Engine Frame Lifecycle Foundation' - 04.06.2026
+## 0.11.2.0 EDev ✅ | 'Engine Frame Lifecycle Foundation' - 04.06.2026
 
 Einführung eines backend-agnostischen Frame-Lifecycle-Systems als Grundlage für die engineweite Frame-Verwaltung.
 Der `FrameContext` etabliert eine saubere Datenschicht zwischen Core-Logik und Rendering-Backend, ohne Grafik-API-Konzepte in höhere Schichten zu tragen.
@@ -194,8 +175,6 @@ Verträge und gemeinsame Typdefinitionen der Frame-Lifecycle-Schicht. Kein Grafi
 ~ `IRendererBackend` — `RenderFrame()` auf `RenderFrame(FrameContext frameContext)` angepasst, um den engine-seitigen Frame-Kontext in das Backend durchzureichen
 
 
----
-
 ### TKingEngine.Core
 
 Enthält die Default-Implementierung des Frame-Lifecycle ohne Abhängigkeit zu Grafik-Systemen.
@@ -203,8 +182,6 @@ Enthält die Default-Implementierung des Frame-Lifecycle ohne Abhängigkeit zu G
 #### Hinzugefügt:
 + `EngineFrameLifecycle` — konkretes `IFrameLifecycle`; verwaltet monoton steigenden `FrameId`-Zähler und produziert `FrameContext` je Frame
 
-
----
 
 ### TKingEngine.Infrastructure
 
@@ -217,8 +194,6 @@ Vulkan-Infrastruktur erhält `FrameContext` als Eingangsparameter; Vulkan-intern
 ~ `VulkanRendererBackend` — `RenderFrame(FrameContext)` implementiert; loggt `FrameId`, leitet intern an unverändertes `VulkanRenderer.RenderFrame()` weiter
 
 
----
-
 ### TKingEngine.Modules
 
 `RenderManager` wird zum Frame-Besitzer und koordiniert den vollständigen Frame-Zyklus.
@@ -227,8 +202,6 @@ Vulkan-Infrastruktur erhält `FrameContext` als Eingangsparameter; Vulkan-intern
 ~ `RenderManager` — `IFrameLifecycle` per Konstruktor injiziert; `Render(double alpha)` führt nun `BeginFrame → RenderFrame(frameContext) → EndFrame` aus
 
 
----
-
 ### TKingEngine.Root
 
 Orchestrierung der neuen Frame-Lifecycle-Abhängigkeit im Aktivierungspfad.
@@ -236,5 +209,25 @@ Orchestrierung der neuen Frame-Lifecycle-Abhängigkeit im Aktivierungspfad.
 #### Verändert:
 ~ `RendererModule` — erstellt `EngineFrameLifecycle` in `Activate()` und übergibt es an `RenderManager`
 
-
 ---
+
+## 0.11.3.0 EDev 🔄 | 'Vulkan Namespace Restructuring & Dispose Chain Completion' - 05.06.2026
+
+Die bisherigen God-Namespaces im Vulkan-Backend wurden in semantisch klare Unternamespaces aufgeteilt.
+Die neue Struktur trennt `Core`, `Command`, `DeviceServices`, `Rendering`, `Resources` und `Swapchain` als eigenständige Verantwortungsbereiche.
+Gleichzeitig wurden kritische `IDisposable`-Lücken in der gesamten Vulkan-Shutdown-Kette identifiziert und geschlossen — betroffen waren `VulkanApi`, `VulkanInstance`, `DebugMessenger`, `VulkanDeviceContext` und `VulkanRendererBackend`.
+
+
+### TKingEngine.Infrastructure
+
+Die `Infrastructure`-Ebene enthält den gesamten Vulkan-Backend-Code inklusive Lifecycle-Verwaltung, Device-Abstraktion und Renderer-Integration.
+
+#### Verändert:
+~ `TKingEngine.Infrastructure.Graphics.Vulkan` — God-Namespace aufgelöst; Verantwortungsbereiche in `Core`, `Command`, `DeviceServices`, `Rendering`, `Resources` und `Swapchain` überführt. Das `VK`-Präfix wurde konsequent aus allen Ordner- und Namespacenamen entfernt — der semantische Name des Subsystems wird direkt verwendet
+~ `VulkanDeviceContext` — `IDisposable` implementiert; `LogicalDevice` wird nun korrekt über `vkApi.DestroyDevice()` freigegeben. Zuvor fehlte jeglicher Dispose-Pfad
+
+#### Gefixt:
+* `VulkanRendererBackend` — `VulkanDeviceContext` (`Context`) wurde bei Shutdown nicht disposed; Lücke in der Teardown-Sequenz geschlossen
+* `VulkanApi` — wurde nicht disposed; fehlende Freigabe des Silk.NET API-Entry-Points ergänzt
+* `VulkanInstance` — wurde nicht disposed; `VkInstance`-Destruction beim Shutdown fehlte
+* `DebugMessenger` — wurde nicht disposed; Validation-Layer-Callback wurde bei Shutdown nicht korrekt abgemeldet und freigegeben

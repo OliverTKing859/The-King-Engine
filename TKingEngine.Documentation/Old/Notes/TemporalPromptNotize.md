@@ -115,6 +115,10 @@ Jetzt kommt der wichtigste Schritt:
 
 ---
 
+2.4 Neue Namespace anordnung.
+
+---
+
 3.0 Ziel: EIN Dreieck
 
 Nicht Engine. Nicht Architektur.
