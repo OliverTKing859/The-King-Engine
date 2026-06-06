@@ -9,7 +9,6 @@
   <ItemGroup>
     <Folder Include="Engine\Infrastructure\Graphics\API\DirectX12\" />
     <Folder Include="Engine\Infrastructure\Graphics\API\OpenGL\" />
-    <Folder Include="Engine\Infrastructure\Graphics\API\Vulkan\Vertex\" />
   </ItemGroup>
 
 </Project>

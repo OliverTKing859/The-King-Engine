@@ -24,6 +24,14 @@ namespace TKingEngine.Abstractions.Engine.Math
     {
         public float X;
         public float Y;
+
+        public Vec2D(float x, float y)
+        {
+            X = x;
+            Y = y;
+        }
+
+        public static Vec2D Zero => new(0, 0);
     }
 
     /// <summary>
@@ -148,6 +156,15 @@ namespace TKingEngine.Abstractions.Engine.Math
         public float X;
         public float Y;
         public float Z;
+
+        public Vec3D(float x, float y, float z)
+        {
+            X = x;
+            Y = y;
+            Z = z;
+        }
+
+        public static Vec3D Zero => new(0, 0, 0);
     }
 
     /// <summary>

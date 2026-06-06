@@ -211,7 +211,7 @@ Orchestrierung der neuen Frame-Lifecycle-Abhängigkeit im Aktivierungspfad.
 
 ---
 
-## 0.11.3.0 EDev 🔄 | 'Vulkan Namespace Restructuring & Dispose Chain Completion' - 05.06.2026
+## 0.11.3.0 EDev 🔄 | 'Vulkan Namespace Restructuring & Dispose Chain Completion (Part 1)' - 05.06.2026
 
 Die bisherigen God-Namespaces im Vulkan-Backend wurden in semantisch klare Unternamespaces aufgeteilt.
 Die neue Struktur trennt `Core`, `Command`, `DeviceServices`, `Rendering`, `Resources` und `Swapchain` als eigenständige Verantwortungsbereiche.
@@ -231,3 +231,38 @@ Die `Infrastructure`-Ebene enthält den gesamten Vulkan-Backend-Code inklusive L
 * `VulkanApi` — wurde nicht disposed; fehlende Freigabe des Silk.NET API-Entry-Points ergänzt
 * `VulkanInstance` — wurde nicht disposed; `VkInstance`-Destruction beim Shutdown fehlte
 * `DebugMessenger` — wurde nicht disposed; Validation-Layer-Callback wurde bei Shutdown nicht korrekt abgemeldet und freigegeben
+
+---
+
+## 0.11.4.0 EDev 🔄 | 'Triangle Generation — GPU Vertex Buffer & Scene Assembly (Part 2)' - 06.06.2026
+
+Zweiter Teil der Dreieck-Generierung: Vertex-Daten fließen nun vollständig vom CPU-seitigen `Vertex`-Struct bis in den GPU-Buffer.
+`VulkanVertexBuffer` übernimmt die gesamte Vulkan-Buffer-Allokation, Memory-Selektion und den Host-seitigen Upload via `ReadOnlySpan<Vertex>`.
+`VulkanMesh` kapselt Buffer und Vertexanzahl als abgeschlossene Render-Einheit.
+`VulkanScene` assembliert das erste Dreieck mit hartkodierten Positionsdaten und übergibt es dem Mesh-System.
+
+> **Für nächste Schritte**
+> - ⚠️ `VulkanVertexBuffer` nutzt direktes Host-Mapping (kein Staging Buffer) — für größere Geometrie durch Staging ersetzen
+> - ⚠️ `VulkanScene` von hartkodierten Vertices auf externe Mesh-Daten umstellen
+
+
+### TKingEngine.Abstractions
+
+Die `Abstractions`-Ebene definiert GPU-kompatible Vertex-Datenstrukturen sowie die engine-seitigen Mathematiktypen.
+
+#### Verändert:
+~ `Vec2D` — Konstruktor `Vec2D(float x, float y)` ergänzt; ermöglicht direkte Initialisierung von Position-Daten in der Vertex-Assemblierung
+~ `Vec3D` — Konstruktor `Vec3D(float x, float y, float z)` ergänzt; ermöglicht direkte Initialisierung von Color-Daten im Vertex-Kontext
+~ `Vertex` — `Position` als `Vec2D` und `Color` als `Vec3D` typisiert; `GetBindingDescription()` liefert `VertexInputBindingDescription`, `GetAttributeDescriptions()` liefert `VertexInputAttributeDescription[]` mit korrekten Format- und Offset-Angaben für `R32G32Sfloat` und `R32G32B32Sfloat`
+
+
+### TKingEngine.Infrastructure
+
+Die `Infrastructure`-Ebene implementiert den vollständigen Vulkan-seitigen Buffer-Lifecycle und die Szenen-Assemblierung.
+
+#### Hinzugefügt:
++ `VulkanMesh` — aggregiert `VulkanVertexBuffer` und `VertexCount` als geschlossene Render-Einheit; implementiert `IDisposable` mit kaskadierten Buffer-Dispose
++ `VulkanScene` — assembliert das erste Dreieck: hält 3 Vertices mit `Vec2D`-Position und `Vec3D`-Color, erstellt `VulkanVertexBuffer` und konstruiert daraus `VulkanMesh`
+
+#### Verändert:
+~ `VulkanVertexBuffer` — akzeptiert `ReadOnlySpan<Vertex>` als Eingabe; vollständiger Buffer-Lifecycle: `CreateBuffer` → `FindMemoryType` (`HostVisibleBit | HostCoherentBit`) → `AllocateMemory` → `BindBufferMemory` → Map/Upload via `Span<Vertex>.CopyTo` → `UnmapMemory`; `IDisposable` mit Handle-Guard auf `Buffer.Handle` und `Memory.Handle`

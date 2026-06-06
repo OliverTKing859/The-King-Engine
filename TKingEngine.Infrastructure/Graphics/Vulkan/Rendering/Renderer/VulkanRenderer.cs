@@ -424,6 +424,28 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.Rendering.Renderer
             // ════════════════════════════════════════════════════════════════
             // ═══ Finalise the command buffer. After this call the buffer is
             // ═══ in the executable state and may be submitted to a queue.
+            vkApi.CmdBindPipeline(
+                commandBufferHandle,
+                PipelineBindPoint.Graphics,
+                pipeline.Handle
+            );
+
+            vkApi.CmdBindVertexBuffers(
+                commandBufferHandle,
+                0,
+                1,
+                &vertexBuffer,
+                &offset
+            );
+
+            vkApi.CmdDraw(
+                commandBufferHandle,
+                vertexCount: 3,
+                instanceCount: 1,
+                firstVertex: 0,
+                firstInstance: 0
+            );
+
             logger.Debug(LogCategory,
                 "STEP 7 | Ending command buffer recording."
             );
