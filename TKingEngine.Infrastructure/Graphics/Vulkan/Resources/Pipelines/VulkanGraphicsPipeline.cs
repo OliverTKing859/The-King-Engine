@@ -116,8 +116,8 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.Pipelines
                 {
                     X = 0,
                     Y = 0,
-                    Width = 800,
-                    Height = 600,
+                    Width = 1600,
+                    Height = 1200,
                     MinDepth = 0.0f,
                     MaxDepth = 1.0f
                 };
@@ -125,7 +125,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.Pipelines
                 Rect2D scissor = new()
                 {
                     Offset = new Offset2D(0, 0),
-                    Extent = new Extent2D(800, 600)
+                    Extent = new Extent2D(1600, 1200)
                 };
 
                 PipelineViewportStateCreateInfo pipelineViewportState = new()

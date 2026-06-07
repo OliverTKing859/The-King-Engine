@@ -36,22 +36,22 @@ namespace TKingEngine.Core.Game
         // PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public ILogger Logger { get; }
+        public ILogger              Logger { get; }
 
         /// <inheritdoc />
-        public IInput Input { get; }
+        public IInput               Input { get; }
 
         /// <inheritdoc />
-        public IInputRegistry InputRegistry { get; }
+        public IInputRegistry       InputRegistry { get; }
 
         /// <inheritdoc />
         public IInputContextService InputContextService { get; }
 
         /// <inheritdoc />
-        public ICursor? Cursor { get; }
+        public ICursor?             Cursor { get; }
 
         /// <inheritdoc />
-        public ITime Time { get; }
+        public ITime                Time { get; }
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -86,18 +86,18 @@ namespace TKingEngine.Core.Game
         ///     and frame counters for the current runtime session.
         /// </param>
         public GameContext(
-            ILogger logger,
-            IInput input,
-            IInputRegistry inputRegistry,
+            ILogger              logger,
+            IInput               input,
+            IInputRegistry       inputRegistry,
             IInputContextService inputContextService,
-            ICursor? cursor,
-            ITime time
+            ICursor?             cursor,
+            ITime                time
             )
         {
             Logger = logger;
 
-            Input = input;
-            InputRegistry = inputRegistry;
+            Input               = input;
+            InputRegistry       = inputRegistry;
             InputContextService = inputContextService;
 
             Cursor = cursor;

@@ -21,20 +21,18 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.DeviceServices
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
+        // ═══ Console Logger
+        private readonly ILogger logger;
+        // ═══ Logging Category
+        private static readonly LogCategory LogCategory = LogCategory.Input;
+        // ═══ Logging Context
+        private static readonly string LogContext = "DeviceContext";
+
         // ═══ Silk.NET Vulkan API entry point — required for raw vkQueueSubmit
         private readonly Vk vkApi;
 
-        // ═══ Engine logger
-        private readonly ILogger logger;
-
         // ═══ Disposal guard
         private bool isDisposed;
-
-        // ════════════════════════════════════════════════════════════
-        // CONSTANTS
-        // ════════════════════════════════════════════════════════════
-        // ═══ Logging category tag used on every logger call from this class
-        private const string LogCategory = "VULKAN:DeviceContext";
 
         // ════════════════════════════════════════════════════════════
         // PUBLIC PROPERTIES
@@ -86,6 +84,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.DeviceServices
 
             logger.Info(
                 LogCategory,
+                LogContext,
                 "VulkanDeviceContext initialized."
             );
         }
@@ -106,11 +105,12 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.DeviceServices
             {
                 logger.Error(
                     LogCategory,
+                    LogContext,
                     "No Vulkan-capable GPU found."
                 );
 
                 throw new InvalidOperationException(
-                    "[VulkanDeviceContext] No Vulkan-capable GPU found."
+                    $"{LogCategory}:{ LogContext} No Vulkan-capable GPU found."
                 );
             }
 
@@ -126,11 +126,12 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.DeviceServices
             {
                 logger.Error(
                     LogCategory,
+                    LogContext,
                     "VK_KHR_surface extension not available."
                 );
 
                 throw new InvalidOperationException(
-                    "[VulkanDeviceContext] VK_KHR_surface extension not available.");
+                    $"{LogCategory}:{LogContext} VK_KHR_surface extension not available.");
             }
 
             for (int i = 0; i < devices.Length; i++)
@@ -150,6 +151,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.DeviceServices
                     vkApi.GetPhysicalDeviceProperties(vkDevice, out var properties);
                     logger.Info(
                         LogCategory,
+                        LogContext,
                         $"Selected GPU: {*properties.DeviceName} | " +
                         $"Graphics family: {graphicsFamily} | Present family: {presentFamily}"
                     );
@@ -159,7 +161,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.DeviceServices
             }
 
             throw new InvalidOperationException(
-                "[VulkanDeviceContext] No suitable GPU with required queue families found.");
+                $"{LogCategory}:{LogContext} No suitable GPU with required queue families found.");
         }
 
         private bool TryFindQueueFamilies(
@@ -260,11 +262,12 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.DeviceServices
                 {
                     logger.Error(
                         LogCategory,
+                        LogContext,
                         "Failed to create logical Vulkan device."
                     );
 
                     throw new InvalidOperationException(
-                        "[VulkanDeviceContext] Failed to create logical Vulkan device."
+                        $"{LogCategory}:{LogContext} Failed to create logical Vulkan device."
                     );
 
                 }
@@ -278,6 +281,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.DeviceServices
 
             logger.Info(
                 LogCategory,
+                LogContext,
                 "Logical device and queues created."
             );
         }
@@ -299,6 +303,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.DeviceServices
 
             logger.Info(
                 LogCategory,
+                LogContext,
                 "VulkanDeviceContext disposed."
             );
         }

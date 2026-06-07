@@ -34,9 +34,9 @@ namespace TKingEngine.Modules.Input.Actions
         // FIELDS
         // ════════════════════════════════════════════════════════════
         // ═══ Threshold used to filter small floating-point noise from axis input
-        private const float AxisChangeEpsilon = 0.001f;
+        private const float AxisChangeEpsilon                  = 0.001f;
         // ═══ Stores all digital(button - based) input bindings
-        private readonly List<InputBinding> buttonBindings = new(4);
+        private readonly List<InputBinding> buttonBindings     = new(4);
         // ═══ Stores all analog (axis-based) input bindings
         private readonly List<GamepadAxisBinding> axisBindings = new(2);
 
@@ -57,7 +57,7 @@ namespace TKingEngine.Modules.Input.Actions
         internal float lastAxisValue;
 
         // ════════════════════════════════════════════════════════════
-        // CORE PROPERTIES
+        // PUBLIC / PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Unique identifier of this input action.
@@ -147,7 +147,10 @@ namespace TKingEngine.Modules.Input.Actions
         /// </summary>
         /// <param name="actionName">Unique action name.</param>
         /// <param name="actionType">Defines input behavior model.</param>
-        public InputAction(string actionName, InputActionType actionType)
+        public InputAction(
+            string          actionName,
+            InputActionType actionType
+            )
         {
             Name = actionName;
             Type = actionType;
@@ -227,7 +230,7 @@ namespace TKingEngine.Modules.Input.Actions
         /// </summary>
         public void Reset()
         {
-            Triggered = null;
+            Triggered   = null;
             AxisChanged = null;
             AxisStarted = null;
             AxisStopped = null;
@@ -365,7 +368,7 @@ namespace TKingEngine.Modules.Input.Actions
             }
 
             wasActive = IsActive;
-            IsActive = isActive;
+            IsActive  = isActive;
         }
 
         // ════════════════════════════════════════════════════════════

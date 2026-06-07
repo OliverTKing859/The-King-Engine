@@ -1,5 +1,6 @@
 using TKingEngine.Abstractions.Engine.Core.Lifecycle;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+using TKingEngine.Core.Time;
 
 namespace TKingEngine.Core.Engine.Lifecycle
 {
@@ -20,16 +21,28 @@ namespace TKingEngine.Core.Engine.Lifecycle
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
-        // ═══ Engine logger for lifecycle diagnostics
-        private readonly ILogger logger;
+        // ═══ Console Logger
+        private readonly ILogger            logger;
+        // ═══ Logging Category
+        private static readonly LogCategory LogCategory = LogCategory.Core;
+        // ═══ Logging Context
+        private static readonly string      LogContext  = "EngineLifeCycle";
 
         // ═══ Registered systems per execution phase
         private readonly List<IInitializable> initializables = [];
-        private readonly List<IPreTickable> preTickable = [];
-        private readonly List<ITickable> tickable = [];
-        private readonly List<IPostTickable> postTickable = [];
-        private readonly List<IRenderable> render = [];
-        private readonly List<IDisposable> disposables = [];
+        private readonly List<IPreTickable>   preTickable = [];
+        private readonly List<ITickable>      tickable = [];
+        private readonly List<IPostTickable>  postTickable = [];
+        private readonly List<IRenderable>    render = [];
+        private readonly List<IDisposable>    disposables = [];
+
+        // ════════════════════════════════════════════════════════════
+        // PUBLIC
+        // ════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     The time manager handling frame timing and fixed-timestep scaling.
+        /// </summary>
+        public TimeManager timeManager;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -38,9 +51,10 @@ namespace TKingEngine.Core.Engine.Lifecycle
         ///     Initialises the lifecycle manager.
         /// </summary>
         /// <param name="logger">Logger for init and dispose diagnostics.</param>
-        public EngineLifecycle(ILogger logger)
+        public EngineLifecycle(ILogger logger, TimeManager timeManager)
         {
-            this.logger = logger;
+            this.logger      = logger;
+            this.timeManager = timeManager;
         }
 
         // ════════════════════════════════════════════════════════════
@@ -99,12 +113,22 @@ namespace TKingEngine.Core.Engine.Lifecycle
         /// <remarks>Should be called exactly once, during the window-loaded callback.</remarks>
         public void InitializeAll()
         {
-            logger.Debug("CORE:Lifecycle", $"Initializing systems: {initializables.Count}");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                $"Initializing systems: {initializables.Count}"
+            );
 
             for (int i = 0; i < initializables.Count; i++)
                 initializables[i].Initialize();
 
-            logger.Info("CORE:Lifecycle", "All systems initialized.");
+            timeManager.Reset();
+
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "All systems initialized."
+            );
         }
 
         // ════════════════════════════════════════════════════════════
@@ -168,12 +192,21 @@ namespace TKingEngine.Core.Engine.Lifecycle
         /// <remarks>Should be called exactly once, during the window-close callback.</remarks>
         public void DisposeAll()
         {
-            logger.Debug("CORE:Lifecycle", $"Disposing systems: {disposables.Count}");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                $"Disposing systems: {disposables.Count}"
+            );
 
             for (int i = disposables.Count - 1; i >= 0; i--)
                 disposables[i].Dispose();
 
-            logger.Info("CORE:Lifecycle", "All systems disposed.");
+            
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "All systems disposed."
+            );
         }
     }
 }

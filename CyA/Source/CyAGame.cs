@@ -1,5 +1,6 @@
 ﻿using CyA.Source.Module.Input.Context;
 using CyA.Source.Module.Input.Handle;
+
 using TKingEngine.Abstractions.Cursor;
 using TKingEngine.Abstractions.Cursor.Enum;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
@@ -33,16 +34,21 @@ namespace CyA.Source
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
-        // ═══ LOGGER (ENGINE DI)
-        private ILogger logger = null!;
+        // ═══ Console Logger
+        private readonly ILogger            logger      = null!;
+        // ═══ Logging Category
+        private static readonly LogCategory LogCategory = LogCategory.Game;
+        // ═══ Logging Context
+        private static readonly string      LogContext  = "CyA";
+
         // ═══ Input
-        private IInput input = null!;
+        private IInput               input        = null!;
         // ═══ Input Map
-        private IInputRegistry registry = null!;
+        private IInputRegistry       registry     = null!;
         // ═══ Input Context
         private IInputContextService inputContext = null!;
         // ═══ Cursor
-        private ICursor? cursor;
+        private ICursor?             cursor       = null!;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -53,7 +59,10 @@ namespace CyA.Source
         /// <remarks>
         /// Dependencies are injected later via <see cref="Initialize"/>.
         /// </remarks>
-        public CyAGame() { }
+        public CyAGame(ILogger logger)
+        {
+            this.logger = logger;
+        }
 
         // ════════════════════════════════════════════════════════════
         // INITIALIZATION
@@ -61,9 +70,8 @@ namespace CyA.Source
         /// <inheritdoc />
         public void Initialize(IGameContext context)
         {
-            logger   = context.Logger;
-            input    = context.Input;
-            registry = context.InputRegistry;
+            input        = context.Input;
+            registry     = context.InputRegistry;
             inputContext = context.InputContextService;
 
             cursor   = context.Cursor;
@@ -148,7 +156,11 @@ namespace CyA.Source
             // input.DisableContext(InputContexts.Gameplay);
             // input.EnableContext(InputContexts.Menu);
 
-            logger.Info("GAME", "Initialized successfully");
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Initialized successfully"
+            );
         }
 
         // ════════════════════════════════════════════════════════════
@@ -167,54 +179,106 @@ namespace CyA.Source
         public void Update(float deltaTime)
         {
             if (input.IsActionHeld(GameplayHandles.ToggleCursorLock))
-                logger.Info("GAME", "Cursor Mode");
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Cursor Mode"
+            );
 
             if (input.IsActionHeld(GameplayHandles.MoveForward))
-                logger.Info("GAME", "GO");
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "GO"
+            );
 
             if (input.IsActionHeld(GameplayHandles.MoveForward))
-                logger.Info("GAME", "GO");
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "GO"
+            );
 
             if (input.IsActionHeld(GameplayHandles.MoveBackward))
-                logger.Info("GAME", "Back");
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Back"
+            );
 
             if (input.IsActionHeld(GameplayHandles.MoveLeft))
-                logger.Info("GAME", "Left");
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Left"
+            );
 
             if (input.IsActionHeld(GameplayHandles.MoveRight))
-                logger.Info("GAME", "Right");
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Right"
+            );
 
             if (input.IsActionPressed(GameplayHandles.Jump))
-                logger.Info("GAME", "Jump");
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Jump"
+            );
 
             if (input.IsActionPressed(GameplayHandles.Attack))
             {
-                logger.Info("GAME", "Attack");
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Attack"
+            );
 
                 if (cursor is not null)
                 {
                     if (cursor.GetCursorMode() == CursorMode.Locked)
                     {
                         cursor.SetCursorMode(CursorMode.Visible);
-                        logger.Info("GAME", "Cursor NORMAL");
+                        logger.Info(
+                            LogCategory,
+                            LogContext,
+                            "Cursor NORMAL"
+                        );
                     }
                     else
                     {
                         cursor.SetCursorMode(CursorMode.Locked);
-                        logger.Info("GAME", "Cursor LOCKED");
+                        logger.Info(
+                            LogCategory,
+                            LogContext,
+                            "Cursor LOCKED"
+                        );
                     }
                 }
             }
 
             if (input.IsActionDoublePressed(GameplayHandles.MoveUpDouble))
-                logger.Info("GAME", "DOUBLE JUMP");
+                logger.Info(
+                    LogCategory,
+                    LogContext,
+                    "DOUBLE JUMP"
+                );
 
             if (input.IsActionLongPressed(GameplayHandles.MoveUpLong))
-                logger.Info("GAME", "LONG JUMP");
+                logger.Info(
+                    LogCategory,
+                    LogContext,
+                    "LONG JUMP"
+                );
 
             if (input.IsActionHeld(GameplayHandles.Debug))
             {
-                logger.Info("GAME", "F3");
+                logger.Info(
+                    LogCategory,
+                    LogContext,
+                    "F3"
+                );
             }
         }
     }

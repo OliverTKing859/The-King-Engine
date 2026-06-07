@@ -1,5 +1,6 @@
 ﻿namespace TKingEngine.Core.Resources
 {
+    /*
     /// <summary>
     /// Represents a namespaced resource identifier for mod compatibility and resource organization.
     /// Format: "namespace:path" (e.g., "cya:dirt", "mymod:ruby_block").
@@ -115,5 +116,6 @@
         /// Inequality operator - checks if two ResourceIds are different.
         /// </summary>
         public static bool operator !=(ResourceId a, ResourceId b) => !a.Equals(b);
-    }
+    
+    }*/
 }

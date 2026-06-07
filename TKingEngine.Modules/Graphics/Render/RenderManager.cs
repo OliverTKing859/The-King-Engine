@@ -21,16 +21,18 @@ namespace TKingEngine.Modules.Graphics.Render
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
+        // ═══ Console Logger
+        private readonly ILogger            logger;
+        // ═══ Logging Category
+        private static readonly LogCategory LogCategory = LogCategory.Render;
+        // ═══ Logging Context
+        private static readonly string      LogContext = "Manager";
+
         // ═══ Graphic Backend
         private readonly IRendererBackend backend;
 
         // ═══ Engine-level frame lifecycle — increments FrameId, creates FrameContext
         private readonly IFrameLifecycle frameLifecycle;
-
-        // ═══ Engine logger
-        private readonly ILogger logger;
-        // ═══ Engine Logger Category
-        private const string LogCategory = "RENDER:Manager";
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -63,6 +65,7 @@ namespace TKingEngine.Modules.Graphics.Render
         {
             logger.Info(
                 LogCategory,
+                LogContext,
                 "RenderManager is being initialized"
             );
 
@@ -70,6 +73,7 @@ namespace TKingEngine.Modules.Graphics.Render
 
             logger.Info(
                 LogCategory,
+                LogContext,
                 "RenderManager ready"
             );
         }
@@ -85,6 +89,7 @@ namespace TKingEngine.Modules.Graphics.Render
 
             logger.Debug(
                 LogCategory,
+                LogContext,
                 $"Frame | FrameId: {frameContext.FrameId}"
             );
 
@@ -103,6 +108,7 @@ namespace TKingEngine.Modules.Graphics.Render
         {
             logger.Info(
                 LogCategory,
+                LogContext,
                 "RenderManager disposed."
             );
 

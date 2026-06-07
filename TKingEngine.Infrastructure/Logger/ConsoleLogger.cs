@@ -112,7 +112,8 @@ namespace TKingEngine.Infrastructure.Logger
         /// </summary>
         private void Log(
             LogLevel level,
-            string category,
+            LogCategory category,
+            string context,
             string message,
             ConsoleColor color
             )
@@ -125,73 +126,114 @@ namespace TKingEngine.Infrastructure.Logger
             if (level < config.MinimumLevel)
                 return;
 
+            var finalCategory = $"{category.ToCategoryString()}:{context}";
+
             // ═══ Rule-based filter
-            if (IsBlocked(category, level))
+            if (IsBlocked(finalCategory, level))
                 return;
 
             Console.ForegroundColor = color;
 
-            Console.WriteLine($"[{level.ToString().ToUpper()}][{category}] {message}");
+            Console.WriteLine($"[{level.ToString().ToUpper()}][{finalCategory}] {message}");
 
             Console.ResetColor();
         }
+
 
         // ════════════════════════════════════════════════════════════
         // LOG METHODS
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void Trace(string category, string message)
+        public void Trace(LogCategory category, string context, string message)
         {
-            Log(LogLevel.Trace, category, message, ConsoleColor.DarkGray);
+            Log(
+                LogLevel.Trace,
+                category,
+                context,
+                message,
+                ConsoleColor.DarkGray
+            );
         }
 
         /// <inheritdoc />
-        public void Debug(string category, string message)
+        public void Debug(LogCategory category, string context, string message)
         {
-            Log(LogLevel.Debug, category, message, ConsoleColor.Gray);
+            Log(
+                LogLevel.Debug,
+                category,
+                context,
+                message,
+                ConsoleColor.Gray
+            );
         }
 
         /// <inheritdoc />
-        public void Info(string category, string message)
+        public void Info(LogCategory category, string context, string message)
         {
-            Log(LogLevel.Info, category, message, ConsoleColor.White);
+            Log(
+                LogLevel.Info,
+                category,
+                context,
+                message,
+                ConsoleColor.White
+            );
         }
 
         /// <inheritdoc />
-        public void Warn(string category, string message)
+        public void Warn(LogCategory category, string context, string message)
         {
-            Log(LogLevel.Warn, category, message, ConsoleColor.Yellow);
+            Log(
+                LogLevel.Warn,
+                category,
+                context,
+                message,
+                ConsoleColor.Yellow
+            );
         }
 
         /// <inheritdoc />
-        public void Error(string category, string message)
-        {
-            Log(LogLevel.Error, category, message, ConsoleColor.Red);
-        }
-
-        /// <inheritdoc />
-        public void Error(string category, string message, Exception ex)
+        public void Error(LogCategory category, string context, string message)
         {
             Log(
                 LogLevel.Error,
                 category,
+                context,
+                message,
+                ConsoleColor.Red
+            );
+        }
+
+        /// <inheritdoc />
+        public void Error(LogCategory category, string context, string message, Exception ex)
+        {
+            Log(
+                LogLevel.Error,
+                category,
+                context,
                 $"{message}\n{ex}",
                 ConsoleColor.Red
             );
         }
 
         /// <inheritdoc />
-        public void Fatal(string category, string message)
-        {
-            Log(LogLevel.Fatal, category, message, ConsoleColor.DarkRed);
-        }
-
-        /// <inheritdoc />
-        public void Fatal(string category, string message, Exception ex)
+        public void Fatal(LogCategory category, string context, string message)
         {
             Log(
                 LogLevel.Fatal,
                 category,
+                context,
+                message,
+                ConsoleColor.DarkRed
+            );
+        }
+
+        /// <inheritdoc />
+        public void Fatal(LogCategory category, string context, string message, Exception ex)
+        {
+            Log(
+                LogLevel.Fatal,
+                category,
+                context,
                 $"{message}\n{ex}",
                 ConsoleColor.DarkRed
             );

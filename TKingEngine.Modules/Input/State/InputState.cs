@@ -29,8 +29,13 @@ namespace TKingEngine.Modules.Input.State
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
-        // ═══ Logger Engine
-        private readonly ILogger logger;
+        // ═══ Console Logger
+        private readonly ILogger            logger;
+        // ═══ Logging Category
+        private static readonly LogCategory LogCategory = LogCategory.Input;
+        // ═══ Logging Context
+        private static readonly string      LogContext  = "State";
+
         // ═══ Bit Size
         private const int BitSegmentSize = 64;
 
@@ -115,7 +120,11 @@ namespace TKingEngine.Modules.Input.State
         {
             this.logger = logger;
 
-            logger.Debug("INPUT", "InputState initialized");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "InputState initialized"
+            );
         }
 
         // ════════════════════════════════════════════════════════════
@@ -232,7 +241,12 @@ namespace TKingEngine.Modules.Input.State
 
             if ((uint)index >= (uint)Axes.Length)
             {
-                logger.Warn("INPUT", $"Invalid gamepad axis index: {index}");
+                logger.Warn(
+                    LogCategory,
+                    LogContext,
+                    $"Invalid gamepad axis index: {index}"
+                );
+
                 return; // ═══ safety guard against invalid enum values
             }
 

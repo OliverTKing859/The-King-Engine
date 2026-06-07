@@ -14,6 +14,14 @@ namespace TKingEngine.Root.Engine.Modules
 {
     internal sealed class WindowModule : IEngineModule, IWireableModule, IValidatableModule, IActivateableModule
     {
+        // ════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════
+        // ═══ Logging Category
+        private static readonly LogCategory LogCategory = LogCategory.Root;
+        // ═══ Logging Context
+        private static readonly string      LogContext  = "WindowModule";
+
         /// <summary>
         /// Engine module responsible for creating and managing the native window
         /// and its platform-specific backend (Silk.NET).
@@ -31,12 +39,12 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════
         // PUBLIC API
         // ════════════════════════════════════════════════════════════
-        public string Name => "Window";
+        public string        Name => "Window";
 
         /// <summary>
         /// Engine logger used for window lifecycle diagnostics.
         /// </summary>
-        public ILogger Logger { get; }
+        public ILogger       Logger { get; }
 
         /// <summary>
         /// Low-level platform window implementation (Silk.NET backend).
@@ -58,7 +66,11 @@ namespace TKingEngine.Root.Engine.Modules
         public WindowModule(ILogger logger)
         {
             Logger = logger;
-            Logger.Debug($"ROOT:{Name}", "WindowModule constructed");
+            Logger.Debug(
+                LogCategory,
+                LogContext,
+                "WindowModule constructed"
+            );
         }
 
         // ════════════════════════════════════════════════════════════
@@ -78,7 +90,11 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Wire(IEngineModuleContext context)
         {
-            Logger.Debug($"ROOT:{Name}", "Wire phase started");
+            Logger.Debug(
+                LogCategory,
+                LogContext,
+                "Wire phase started"
+            );
 
             core = context.Get<CoreModule>();
 
@@ -90,7 +106,11 @@ namespace TKingEngine.Root.Engine.Modules
 
             Manager      = new WindowManager(Window);
 
-            Logger.Info($"ROOT:{Name}", "Wire phase completed");
+            Logger.Info(
+                LogCategory,
+                LogContext,
+                "Wire phase completed"
+            );
         }
 
         // ════════════════════════════════════════════════════════════
@@ -101,13 +121,21 @@ namespace TKingEngine.Root.Engine.Modules
         /// </summary>
         public void Validate()
         {
-            Logger.Debug($"ROOT:{Name}", "Validate phase started");
+            Logger.Debug(
+                LogCategory,
+                LogContext,
+                "Validate phase started"
+            );
 
             ArgumentNullException.ThrowIfNull(Window,       nameof(Window));
             ArgumentNullException.ThrowIfNull(Manager,      nameof(Manager));
             ArgumentNullException.ThrowIfNull(core,         nameof(core));
 
-            Logger.Info($"ROOT:{Name}", "Validate phase completed");
+            Logger.Info(
+                LogCategory,
+                LogContext,
+                "Validate phase completed"
+            );
         }
 
         // ════════════════════════════════════════════════════════════
@@ -123,7 +151,11 @@ namespace TKingEngine.Root.Engine.Modules
             // ═══ Window does not own runtime loop logic.
             // ═══ Activation is handled via WindowManager.Loaded event in ROOT layer.
 
-            Logger.Debug($"ROOT:{Name}", "Activate phase skipped (Handled via Window.Loaded event in ROOT Layer)");
+            Logger.Debug(
+                LogCategory,
+                LogContext,
+                "Activate phase skipped (Handled via Window.Loaded event in ROOT Layer)"
+            );
         }
     }
 }

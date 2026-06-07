@@ -302,3 +302,43 @@ Die `Infrastructure`-Ebene koordiniert den Aufbau und Shutdown der Vulkan-Laufze
 
 #### Gefixt:
 * `VulkanContext` / Shutdown-Pfad — bekannter Fehler: nicht alle Vulkan-Objekte werden beim Beenden geordnet disposed; Root-Ursache ist fehlende Ownership-Struktur zwischen Pipeline, Scene und ShaderModulen — **Behebung im geplanten Pipeline-Overhaul**
+
+---
+
+## 0.11.5.1 EDev 🔄 | 'Typed LogCategory Logging API' - 07.06.2026
+
+`ConsoleLogger` wurde auf typisierte `LogCategory`-Enum-Parameter umgestellt.
+Alle aktiven Layer nutzen nun einheitlich `logger.Info(LogCategory, context, message)`.
+
+> **Für nächste Schritte**
+> ⚠️ `TKingEngine.Infrastructure` — verbleibende Logger-Aufrufe auf neue Signatur migrieren
+
+
+### TKingEngine.Infrastructure
+
+#### Verändert:
+~ `ConsoleLogger` — Logging-Signatur auf typisierte `LogCategory`-Enum-Parameter umgestellt
+
+
+### TKingEngine.Core
+
+#### Verändert:
+~ Logger-Aufrufe — auf `LogCategory`-Signatur migriert
+
+
+### TKingEngine.Module
+
+#### Verändert:
+~ Logger-Aufrufe — auf `LogCategory`-Signatur migriert
+
+
+### TKingEngine.Root
+
+#### Verändert:
+~ Logger-Aufrufe — auf `LogCategory`-Signatur migriert
+
+
+### TKingEngine.Game
+
+#### Verändert:
+~ Logger-Aufrufe — auf `LogCategory`-Signatur migriert

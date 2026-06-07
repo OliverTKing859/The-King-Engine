@@ -25,19 +25,19 @@ namespace TKingEngine.Core.Engine.Context
         /// <summary>
         ///     Publish/subscribe bus for engine-internal and game-level events.
         /// </summary>
-        public IEventBus Events { get; }
+        public IEventBus     Events { get; }
 
         /// <summary>
         ///     Frame timing: delta time, elapsed time, and frame count.
         ///     Updated at the start of every <see cref="EngineLoop"/> update tick.
         /// </summary>
-        public ITime Time { get; }
+        public ITime         Time { get; }
 
         /// <summary>
         ///     Fixed-step timing: accumulator, fixed delta, and interpolation alpha.
         ///     Drives the deterministic physics / simulation tick inside the loop.
         /// </summary>
-        public IFixedTime FixedTime { get; }
+        public IFixedTime    FixedTime { get; }
 
         /// <summary>
         ///     Window abstraction that exposes lifecycle events (<c>Loaded</c>, <c>Updated</c>,
@@ -58,16 +58,16 @@ namespace TKingEngine.Core.Engine.Context
         /// <param name="fixedTime">Fixed-step simulation timing.</param>
         /// <param name="window">Window and platform-event surface.</param>
         public EngineContext(
-            IEventBus events,
-            ITime time,
-            IFixedTime fixedTime,
+            IEventBus     events,
+            ITime         time,
+            IFixedTime    fixedTime,
             WindowManager window
             )
         {
-            Events = events;
-            Time = time;
+            Events    = events;
+            Time      = time;
             FixedTime = fixedTime;
-            Window = window;
+            Window    = window;
         }
     }
 }

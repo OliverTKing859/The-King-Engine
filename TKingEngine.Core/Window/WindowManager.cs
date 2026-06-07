@@ -116,7 +116,7 @@ namespace TKingEngine.Core.Window
         /// </summary>
         public event Action? Loaded
         {
-            add => window.Loaded += value;
+            add    => window.Loaded += value;
             remove => window.Loaded -= value;
         }
 
@@ -127,7 +127,7 @@ namespace TKingEngine.Core.Window
         /// </summary>
         public event Action<double>? Updated
         {
-            add => window.Updated += value;
+            add    => window.Updated += value;
             remove => window.Updated -= value;
         }
 
@@ -138,7 +138,7 @@ namespace TKingEngine.Core.Window
         /// </summary>
         public event Action<double>? Rendered
         {
-            add => window.Rendered += value;
+            add    => window.Rendered += value;
             remove => window.Rendered -= value;
         }
 
@@ -149,7 +149,7 @@ namespace TKingEngine.Core.Window
         /// </summary>
         public event Action? OnClose
         {
-            add => window.OnClose += value;
+            add    => window.OnClose += value;
             remove => window.OnClose -= value;
         }
 
@@ -159,7 +159,7 @@ namespace TKingEngine.Core.Window
         /// </summary>
         public event Action<Vec2D<int>>? OnResize
         {
-            add => window.OnResize += value;
+            add    => window.OnResize += value;
             remove => window.OnResize -= value;
         }
     }

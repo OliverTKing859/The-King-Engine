@@ -38,6 +38,14 @@ namespace TKingEngine.Root.Engine.Modules
     public class RendererModule : IEngineModule, IWireableModule, IValidatableModule, IActivateableModule
     {
         // ════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════
+        // ═══ Logging Category
+        private static readonly LogCategory LogCategory = LogCategory.Root;
+        // ═══ Logging Context
+        private static readonly string      LogContext  = "RendererModule";
+
+        // ════════════════════════════════════════════════════════════
         // WIRED DEPENDENCY
         // ════════════════════════════════════════════════════════════
         // ═══ Core is needed only for the logger passed to RenderManager.
@@ -48,16 +56,16 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════
         // PUBLIC API
         // ════════════════════════════════════════════════════════════
-        public string Name => "Renderer";
+        public string           Name => "Renderer";
 
         /// <summary>Engine logger shared with the render subsystem.</summary>
-        public ILogger Logger { get; }
+        public ILogger          Logger { get; }
 
         /// <summary>Active graphics backend. Available after Activate().</summary>
         public IRendererBackend Backend { get; private set; } = null!;
 
         /// <summary>Main render manager driving per-frame rendering.</summary>
-        public RenderManager Manager { get; private set; } = null!;
+        public RenderManager    Manager { get; private set; } = null!;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -77,7 +85,8 @@ namespace TKingEngine.Root.Engine.Modules
             Logger        = logger;
 
             Logger.Debug(
-                $"ROOT:{Name}", 
+                LogCategory,
+                LogContext,
                 "RendererModule constructed"
             );
         }
@@ -98,7 +107,8 @@ namespace TKingEngine.Root.Engine.Modules
         public void Wire(IEngineModuleContext context)
         {
             Logger.Debug(
-                $"ROOT:{Name}",
+                LogCategory,
+                LogContext,
                 "Wire phase started"
             );
 
@@ -106,7 +116,8 @@ namespace TKingEngine.Root.Engine.Modules
             window = context.Get<WindowModule>();
 
             Logger.Info(
-                $"ROOT:{Name}",
+                LogCategory,
+                LogContext,
                 "Wire phase completed"
             );
         }
@@ -125,7 +136,8 @@ namespace TKingEngine.Root.Engine.Modules
         public void Validate()
         {
             Logger.Debug(
-                $"ROOT:{Name}",
+                LogCategory,
+                LogContext,
                 "Validate phase started"
             );
 
@@ -133,7 +145,8 @@ namespace TKingEngine.Root.Engine.Modules
             ArgumentNullException.ThrowIfNull(window);
 
             Logger.Info(
-                $"ROOT:{Name}",
+                LogCategory,
+                LogContext,
                 "Validate phase completed"
             );
         }
@@ -152,7 +165,8 @@ namespace TKingEngine.Root.Engine.Modules
         public void Activate(IEngineLoopBuilder loop)
         {
             Logger.Debug(
-                $"ROOT:{Name}",
+                LogCategory,
+                LogContext,
                 "Activate phase started"
             );
 
@@ -180,7 +194,11 @@ namespace TKingEngine.Root.Engine.Modules
             loop.RegisterRenderable(Manager!);
             loop.RegisterDisposable(Manager!);
 
-            Logger.Info($"ROOT:{Name}", "Activate phase completed");
+            Logger.Info(
+                LogCategory,
+                LogContext,
+                "Activate phase completed"
+            );
         }
     }
 }

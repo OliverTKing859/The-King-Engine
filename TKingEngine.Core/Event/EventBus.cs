@@ -37,7 +37,7 @@ namespace TKingEngine.Core.Events
             if (!handlers.TryGetValue(typeof(T), out var obj))
                 return;
 
-            var list = (List<Action<T>>)obj;
+            var list     = (List<Action<T>>)obj;
             var snapshot = list.ToArray();
 
             for (int i = 0; i < snapshot.Length; i++)
@@ -52,7 +52,7 @@ namespace TKingEngine.Core.Events
         {
             if (!handlers.TryGetValue(typeof(T), out var obj))
             {
-                obj = new List<Action<T>>();
+                obj                 = new List<Action<T>>();
                 handlers[typeof(T)] = obj;
             }
 

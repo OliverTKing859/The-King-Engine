@@ -39,7 +39,7 @@ namespace TKingEngine.Modules.Input.Bindings
     public sealed class GamepadAxisBinding : InputBinding
     {
         // ════════════════════════════════════════════════════════════
-        // FIELDS
+        // PUBLIC / PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Gets the target gamepad axis.

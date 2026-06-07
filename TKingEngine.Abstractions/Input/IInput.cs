@@ -68,6 +68,7 @@ namespace TKingEngine.Abstractions.Input
         /// <param name="handle">The action handle.</param>
         bool IsActionLongPressed(InputActionHandle handle);
 
+        /*
         // ════════════════════════════════════════════════════════════
         // ACTION QUERIES – STRING BASED (fallback / tooling)
         // ════════════════════════════════════════════════════════════
@@ -105,5 +106,6 @@ namespace TKingEngine.Abstractions.Input
         /// <param name="mapName">The action map name.</param>
         /// <param name="actionName">The action name.</param>
         bool IsActionLongPressed(string mapName, string actionName);
+        */
     }
 }
