@@ -1,17 +1,20 @@
-﻿using TKingEngine.Abstractions.Engine.Infrastructure.Graphics;
+﻿using System;
+using TKingEngine.Abstractions.Engine.Infrastructure.Graphics;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Abstractions.Engine.Infrastructure.Window.Handle;
-
-using TKingEngine.Infrastructure.Graphics.Vulkan.Core.Surface;
 using TKingEngine.Infrastructure.Graphics.Vulkan.Command.CommandBuffer;
 using TKingEngine.Infrastructure.Graphics.Vulkan.Command.CommandPool;
 using TKingEngine.Infrastructure.Graphics.Vulkan.Command.CommandRecorder;
-using TKingEngine.Infrastructure.Graphics.Vulkan.DeviceServices.Logical;
-using TKingEngine.Infrastructure.Graphics.Vulkan.DeviceServices.Physical;
-using TKingEngine.Infrastructure.Graphics.Vulkan.Swapchain;
+using TKingEngine.Infrastructure.Graphics.Vulkan.Core.Context;
+using TKingEngine.Infrastructure.Graphics.Vulkan.Core.Surface;
+using TKingEngine.Infrastructure.Graphics.Vulkan.DeviceServices;
+using TKingEngine.Infrastructure.Graphics.Vulkan.Pipelines;
 using TKingEngine.Infrastructure.Graphics.Vulkan.Rendering.Renderer;
 using TKingEngine.Infrastructure.Graphics.Vulkan.Rendering.RendererResources;
+using TKingEngine.Infrastructure.Graphics.Vulkan.Resources.Shader;
 using TKingEngine.Infrastructure.Graphics.Vulkan.Resources.Synchronization;
+using TKingEngine.Infrastructure.Graphics.Vulkan.Scene;
+using TKingEngine.Infrastructure.Graphics.Vulkan.Swapchain;
 
 namespace TKingEngine.Infrastructure.Graphics.Vulkan.Rendering.Backend
 {
@@ -97,7 +100,15 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.Rendering.Backend
                 logger
             );
 
-            // ═══ 4. Swapchain manager
+            // ═══ 4. Vulkan Scene
+            var vkScene = new VulkanScene(
+                vkContext.Api,
+                vkDevice.LogicalDevice,
+                vkDevice.PhysicalDevice
+            );
+
+
+            // ═══ 5. Swapchain manager
             var initialSize = new System.Drawing.Size(1920, 1080);  // TODO: read from RendererConfig
             var vkSwapchain = new VulkanSwapchainManager(
                 vkContext.Api,
@@ -113,7 +124,37 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.Rendering.Backend
                 (uint)initialSize.Height
             );
 
-            // ═══ 5. Command pool + buffer + recorder
+            var vertexShader = new VulkanShaderModule(
+                vkContext.Api,
+                vkDevice.LogicalDevice,
+                "Graphics/Vulkan/Assets/Shaders/Triangle/triangle.vert.spv"
+            );
+
+            var fragmentShader = new VulkanShaderModule(
+                vkContext.Api,
+                vkDevice.LogicalDevice,
+                "Graphics/Vulkan/Assets/Shaders/Triangle/triangle.frag.spv"
+            );
+
+            if (vkSwapchain.RenderPass is null)
+            {
+                throw new InvalidOperationException(
+                    "RenderPass was not created."
+                );
+            }
+
+            var vkGraphicsPipeline = new VulkanGraphicsPipeline(
+                vkContext.Api,
+                vkDevice.LogicalDevice,
+                vkSwapchain.RenderPass.Handle,
+                vertexShader.Handle,
+                fragmentShader.Handle
+            );
+
+            vertexShader.Dispose();
+            fragmentShader.Dispose();
+
+            // ═══ 6. Command pool + buffer + recorder
             var vkCommandPool = new VulkanCommandPool(
                 vkContext.Api,
                 vkDevice.LogicalDevice,
@@ -133,7 +174,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.Rendering.Backend
                 logger
             );
 
-            // ═══ 6. Synchronization primitives
+            // ═══ 7. Synchronization primitives
             var vkSynchronization = new VulkanSynchronization(
                 vkContext.Api,
                 vkDevice.LogicalDevice,
@@ -148,10 +189,12 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.Rendering.Backend
                 vkCommandPool,
                 vkCommandBuffer,
                 vkCommandRecorder,
-                vkSynchronization
+                vkSynchronization,
+                vkGraphicsPipeline,
+                vkScene
             );
 
-            // ═══ 7. Frame-loop renderer
+            // ═══ 8. Frame-loop renderer
             if (!vkContext.Api.TryGetDeviceExtension(
                 vkContext.Instance.Handle,
                 vkDevice.LogicalDevice,
@@ -172,10 +215,12 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.Rendering.Backend
                 vkCommandBuffer,
                 vkCommandRecorder,
                 vkSynchronization,
+                vkGraphicsPipeline,
+                vkScene,
                 logger
             );
 
-            // ═══ 8. Assemble backend (owns all resources above)
+            // ═══ 9. Assemble backend (owns all resources above)
             var backend = new VulkanRendererBackend(
                 vkResources,
                 vkRenderer,

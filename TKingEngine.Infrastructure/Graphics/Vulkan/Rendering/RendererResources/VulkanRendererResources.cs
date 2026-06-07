@@ -6,6 +6,9 @@ using TKingEngine.Infrastructure.Graphics.Vulkan.Command.CommandPool;
 using TKingEngine.Infrastructure.Graphics.Vulkan.Command.CommandRecorder;
 using TKingEngine.Infrastructure.Graphics.Vulkan.Core.Context;
 using TKingEngine.Infrastructure.Graphics.Vulkan.DeviceServices;
+using TKingEngine.Infrastructure.Graphics.Vulkan.Pipelines;
+using TKingEngine.Infrastructure.Graphics.Vulkan.Resources.Buffers.VertexBuffer;
+using TKingEngine.Infrastructure.Graphics.Vulkan.Scene;
 
 namespace TKingEngine.Infrastructure.Graphics.Vulkan.Rendering.RendererResources
 {
@@ -37,6 +40,8 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.Rendering.RendererResources
         public VulkanCommandBuffer    VKCommandBuffer { get; }
         public VulkanCommandRecorder  VKCommandRecorder { get; }
         public VulkanSynchronization  VKSynchronization { get; }
+        public VulkanGraphicsPipeline VKGraphicsPipeline { get; }
+        public VulkanScene VKScene { get; }
 
 
         // ════════════════════════════════════════════════════════════
@@ -78,17 +83,21 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.Rendering.RendererResources
             VulkanCommandPool      vkCommandPool,
             VulkanCommandBuffer    vkCommandBuffer,
             VulkanCommandRecorder  vkCommandRecorder,
-            VulkanSynchronization  vkSynchronization
+            VulkanSynchronization  vkSynchronization,
+            VulkanGraphicsPipeline vkGraphicsPipeline,
+            VulkanScene            vkScene
             )
         {
-            VKContext         = vkContext;
-            VKSurface         = vkSurface;
-            VKDevice          = vkDevice;
-            VKCommandPool     = vkCommandPool;
-            VKSwapchain       = vkSwapchain;
-            VKCommandBuffer   = vkCommandBuffer;
-            VKCommandRecorder = vkCommandRecorder;
-            VKSynchronization = vkSynchronization;
+            VKContext          = vkContext;
+            VKSurface          = vkSurface;
+            VKDevice           = vkDevice;
+            VKCommandPool      = vkCommandPool;
+            VKSwapchain        = vkSwapchain;
+            VKCommandBuffer    = vkCommandBuffer;
+            VKCommandRecorder  = vkCommandRecorder;
+            VKSynchronization  = vkSynchronization;
+            VKGraphicsPipeline = vkGraphicsPipeline;
+            VKScene            = vkScene;
         }
     }
 }

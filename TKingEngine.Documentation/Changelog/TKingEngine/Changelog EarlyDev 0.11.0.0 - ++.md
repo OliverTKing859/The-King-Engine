@@ -266,3 +266,39 @@ Die `Infrastructure`-Ebene implementiert den vollständigen Vulkan-seitigen Buff
 
 #### Verändert:
 ~ `VulkanVertexBuffer` — akzeptiert `ReadOnlySpan<Vertex>` als Eingabe; vollständiger Buffer-Lifecycle: `CreateBuffer` → `FindMemoryType` (`HostVisibleBit | HostCoherentBit`) → `AllocateMemory` → `BindBufferMemory` → Map/Upload via `Span<Vertex>.CopyTo` → `UnmapMemory`; `IDisposable` mit Handle-Guard auf `Buffer.Handle` und `Memory.Handle`
+
+---
+
+## 0.11.5.0 EDev ✅ | 'Vulkan Triangle Render Pass' - 07.06.2026
+
+Erstes vollständiges Vulkan-Rendering eines Dreiecks erfolgreich implementiert.
+`VulkanShaderModule` und `VulkanScene` wurden als eigenständige Systeme eingeführt und in den Renderer integriert.
+Die aktuelle Architektur weist strukturelle Schwächen auf: Vulkan-Ressourcen werden derzeit ohne klare Ownership-Hierarchie verwaltet, was zu einem fehlerhaften Shutdown führt, da nicht alle Objekte geordnet disposed werden.
+Ein vollständiger Pipeline-Overhaul ist der definierte nächste Schritt zur Stabilisierung der Vulkan-Architektur.
+
+> **Für nächste Schritte**
+> ⚠️ Pipeline-Overhaul: Klare Ownership-Hierarchie für alle Vulkan-Ressourcen definieren
+> ⚠️ Geordnete Dispose-Reihenfolge aller Vulkan-Objekte beim Shutdown sicherstellen
+> ⚠️ Shader-Erstellung aus dem Renderer herauslösen und in dediziertes Factory-System überführen
+
+
+### TKingEngine.Module
+
+Die `Module`-Ebene enthält die eigenständigen Vulkan-Rendersysteme, darunter Pipeline- und Scene-Verwaltung.
+
+#### Hinzugefügt:
++ `VulkanShaderModule` — kapselt das Laden und Erstellen von SPIR-V-kompilierten Shader-Modulen zur Übergabe an die `VulkanGraphicsPipeline`
++ `VulkanScene` — verwaltet szenenbezogene Render-Objekte und stellt diese dem Renderer zur Verfügung
++ `triangle.vert` / `triangle.frag` — GLSL-Shader-Quelldateien für das erste Vulkan-Dreieck, kompiliert via Vulkan SDK zu `triangle.vert.spv` / `triangle.frag.spv`
+
+#### Verändert:
+~ `VulkanGraphicsPipeline` — angepasst, um `VulkanShaderModule` und `VulkanScene` als Eingaben zu akzeptieren; Shader-Erstellung erfolgt vorerst direkt über die Renderer-Factory
+~ `VulkanRenderer` — erweitert um Initialisierung von `VulkanGraphicsPipeline` und `VulkanScene`; Shader-Module werden temporär innerhalb der Factory-Methode des Renderers erzeugt
+
+
+### TKingEngine.Infrastructure
+
+Die `Infrastructure`-Ebene koordiniert den Aufbau und Shutdown der Vulkan-Laufzeitumgebung.
+
+#### Gefixt:
+* `VulkanContext` / Shutdown-Pfad — bekannter Fehler: nicht alle Vulkan-Objekte werden beim Beenden geordnet disposed; Root-Ursache ist fehlende Ownership-Struktur zwischen Pipeline, Scene und ShaderModulen — **Behebung im geplanten Pipeline-Overhaul**

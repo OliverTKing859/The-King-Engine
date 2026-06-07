@@ -96,6 +96,9 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.Rendering.Backend
                 "VulkanRendererBackend disposing…"
             );
 
+            vkResources.VKScene.Dispose();
+            vkResources.VKGraphicsPipeline.Dispose();
+
             vkResources.VKSynchronization.Dispose();
             vkResources.VKCommandBuffer.Dispose();
             vkResources.VKCommandPool.Dispose();

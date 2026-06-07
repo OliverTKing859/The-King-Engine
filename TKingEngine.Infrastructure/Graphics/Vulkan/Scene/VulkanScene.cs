@@ -1,5 +1,5 @@
 ﻿using Silk.NET.Vulkan;
-
+using System;
 using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.Vertex;
 
 using TKingEngine.Infrastructure.Graphics.Vulkan.Resources.Buffers.VertexBuffer;
@@ -7,7 +7,7 @@ using TKingEngine.Infrastructure.Graphics.Vulkan.Resources.Mesh;
 
 namespace TKingEngine.Infrastructure.Graphics.Vulkan.Scene
 {
-    public sealed class VulkanScene
+    public sealed class VulkanScene : IDisposable
     {
         public VulkanMesh TriangleMesh { get; }
 
@@ -28,6 +28,11 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.Scene
                 new VulkanVertexBuffer(vkApi, vkDevice, physicalDevice, triangleVertices);
 
             TriangleMesh = new VulkanMesh(vertexBuffer, 3);
+        }
+
+        public void Dispose()
+        {
+            TriangleMesh.Dispose();
         }
     }
 }

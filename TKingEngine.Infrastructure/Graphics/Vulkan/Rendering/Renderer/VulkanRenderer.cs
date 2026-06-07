@@ -9,6 +9,9 @@ using TKingEngine.Infrastructure.Graphics.Vulkan.Swapchain;
 using TKingEngine.Infrastructure.Graphics.Vulkan.Swapchain.FrameBuffer;
 using TKingEngine.Infrastructure.Graphics.Vulkan.Command.CommandBuffer;
 using TKingEngine.Infrastructure.Graphics.Vulkan.Command.CommandRecorder;
+using TKingEngine.Infrastructure.Graphics.Vulkan.Pipelines;
+using TKingEngine.Infrastructure.Graphics.Vulkan.Resources.Buffers.VertexBuffer;
+using TKingEngine.Infrastructure.Graphics.Vulkan.Scene;
 
 namespace TKingEngine.Infrastructure.Graphics.Vulkan.Rendering.Renderer
 {
@@ -71,6 +74,12 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.Rendering.Renderer
 
         // ═══ Owns the binary semaphores and the in-flight fence
         private readonly VulkanSynchronization vkSynchronization;
+
+        // ═══
+        private readonly VulkanGraphicsPipeline vkGraphicsPipeline;
+        // ═══ 
+        private readonly VulkanScene vkScene;
+
 
         // ═══ Engine logger — used throughout the frame loop for diagnostics
         private readonly ILogger logger;
@@ -151,6 +160,8 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.Rendering.Renderer
             VulkanCommandBuffer    vkCommandBuffer,
             VulkanCommandRecorder  vkCommandRecorder,
             VulkanSynchronization  vkSynchronization,
+            VulkanGraphicsPipeline vkGraphicsPipeline,
+            VulkanScene            vkScene,
             ILogger                logger
             )
         {
@@ -163,6 +174,8 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.Rendering.Renderer
             this.vkCommandBuffer    = vkCommandBuffer;
             this.vkCommandRecorder  = vkCommandRecorder;
             this.vkSynchronization  = vkSynchronization;
+            this.vkScene            = vkScene;
+            this.vkGraphicsPipeline = vkGraphicsPipeline;
             this.logger             = logger;
 
             logger.Info(LogCategory,
@@ -414,6 +427,47 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.Rendering.Renderer
                 clearValue
             );
 
+            // ════════════════════════════════════════════════════════════════
+            // STEP 6.1 — BIND PIPELINE
+            // ════════════════════════════════════════════════════════════════
+            vkApi.CmdBindPipeline(
+                commandBufferHandle,
+                PipelineBindPoint.Graphics,
+                vkGraphicsPipeline.Handle
+            );
+
+            // ════════════════════════════════════════════════════════════════
+            // STEP 6.2 — BIND VERTEX BUFFER
+            // ════════════════════════════════════════════════════════════════
+            ulong offset = 0;
+
+            for (int i = 0; i < vkScene.TriangleMesh.VertexCount; i++)
+            {
+                var buffer = vkScene.TriangleMesh.VertexBuffer.Buffer;
+
+                vkApi.CmdBindVertexBuffers(
+                    commandBufferHandle,
+                    0,
+                    1,
+                    in buffer,
+                    ref offset
+                );
+
+                // ════════════════════════════════════════════════════════════════
+                // STEP 6.3 — DRAW CALL
+                // ════════════════════════════════════════════════════════════════
+                vkApi.CmdDraw(
+                    commandBufferHandle,
+                    vertexCount: 3,
+                    instanceCount: 1,
+                    firstVertex: 0,
+                    firstInstance: 0
+                );
+            }
+
+            // ════════════════════════════════════════════════════════════════
+            // END RENDER PASS
+            // ════════════════════════════════════════════════════════════════
             // ═══ End the render pass. At this point all colour attachment stores
             // ═══ are finalised and the image layout transitions to PresentSrcKhr
             // ═══ as specified in the render pass dependency chain.
@@ -424,27 +478,6 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.Rendering.Renderer
             // ════════════════════════════════════════════════════════════════
             // ═══ Finalise the command buffer. After this call the buffer is
             // ═══ in the executable state and may be submitted to a queue.
-            vkApi.CmdBindPipeline(
-                commandBufferHandle,
-                PipelineBindPoint.Graphics,
-                pipeline.Handle
-            );
-
-            vkApi.CmdBindVertexBuffers(
-                commandBufferHandle,
-                0,
-                1,
-                &vertexBuffer,
-                &offset
-            );
-
-            vkApi.CmdDraw(
-                commandBufferHandle,
-                vertexCount: 3,
-                instanceCount: 1,
-                firstVertex: 0,
-                firstInstance: 0
-            );
 
             logger.Debug(LogCategory,
                 "STEP 7 | Ending command buffer recording."
