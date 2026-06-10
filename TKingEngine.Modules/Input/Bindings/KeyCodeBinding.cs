@@ -46,6 +46,9 @@ namespace TKingEngine.Modules.Input.Bindings
         // ═══ Cached main token for allocation-free evaluation
         private readonly InputToken mainToken;
 
+        // ════════════════════════════════════════════════════════════
+        // PUBLIC / PROPERTIES
+        // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Gets the primary key of this binding.
         /// </summary>

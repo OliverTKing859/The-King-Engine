@@ -58,80 +58,19 @@
 
 Das ist genau dein aktueller Schmerzpunkt.
 
-1.1 Window Ownership fixen
-
-Ziel: Kein direkter Zugriff Renderer → SilkNetWindow
-
-✔ WindowModule:
-
-besitzt IWindow
-besitzt INativeWindowHandle
-stellt sie bereit über Context/Core
-
-✔ Core:
-
-hält WindowContext
-
-❌ Entfernen:
-
-Renderer ruft NICHT mehr Window.GetNativeHandle()
-`RendererModule`
+~~1.1 Window Ownership fixen~~
 
 ---
 
-1.2 NativeHandle Pipeline sauber machen
-
-Aktuell Problem:
-
-Renderer zieht Handle indirekt aus Infrastructure
-
-✔ Ziel:
-
-SilkNetWindow
-   ↓
-WindowModule.NativeHandle
-   ↓
-CoreContext
-   ↓
-RendererModule
-
-👉 Renderer kennt nur:
-
-context.Window.NativeHandle
-
-`SilkNetWindow` -> `WindowManager`
+~~1.2 NativeHandle Pipeline sauber machen~~
 
 ---
 
-1.3 Backend Selection EINHEITLICH
-
-Aktuell:
-
-Window nutzt BackendSettings ✔
-Renderer ignoriert das ❌
-
-✔ Ziel:
-
-EngineConfig.GraphicsBackend
-   ↓
-CoreContext
-   ↓
-RendererFactory (entscheidet Vulkan/OpenGL)
-
-`RendererFactory` - `initialSize` ist nicht einheitlich zu SilkNetWindow, doppelte Auflösung Hardcoded
-`RendererModule`
+~~1.3 Backend Selection EINHEITLICH~~
 
 ---
 
-1.4 Renderer darf NICHT entscheiden
-
-❌ Entfernen:
-
-new VulkanRendererBackendFactory()
-
-✔ ersetzen durch:
-
-factory.Create(core.GraphicsBackend)
+~~1.4 Renderer darf NICHT entscheiden~~
 
 ---
 
@@ -151,12 +90,7 @@ Frame
 
 ---
 
-2.2 RenderManager wird “Frame Owner”
-
-RenderManager:
-
-darf Renderer aufrufen
-darf Backend NICHT konfigurieren
+~~2.2 RenderManager wird “Frame Owner”~~
 
 ---
 
@@ -178,6 +112,10 @@ FrameContext
 🧪 Phase 3 — Minimal Rendering Target (kein Engine-Overkill)
 
 Jetzt kommt der wichtigste Schritt:
+
+---
+
+2.4 Neue Namespace anordnung.
 
 ---
 

@@ -1,4 +1,5 @@
-﻿using TKingEngine.Abstractions.Engine.Modules;
+﻿using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+using TKingEngine.Abstractions.Engine.Modules;
 using TKingEngine.Abstractions.Engine.Modules.Context;
 
 namespace TKingEngine.Core.Engine
@@ -14,13 +15,30 @@ namespace TKingEngine.Core.Engine
     ///     ⚠️ Main-thread only.
     ///     Coordinates the engine execution pipeline and lifecycle dispatch.
     /// </remarks>
-    public class EngineModuleContext : IEngineModuleContext
+    public sealed class EngineModuleContext : IEngineModuleContext
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
+        // ═══ Console Logger
+        private readonly ILogger            logger;
+        // ═══ Logging Category
+        private static readonly LogCategory LogCategory = LogCategory.Core;
+        // ═══ Logging Context
+        private static readonly string      LogContext  = "EngineModuleContext";
+
         // ═══ Registered engine modules indexed by type
         private readonly Dictionary<Type, IEngineModule> engineModules = new();
+
+        // ════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════
+        public EngineModuleContext(
+            ILogger logger
+            )
+        {
+            this.logger = logger;
+        }
 
         // ════════════════════════════════════════════════════════════
         // REGISTRATION
@@ -42,12 +60,24 @@ namespace TKingEngine.Core.Engine
         /// <inheritdoc />
         public TModule Get<TModule>() where TModule : class, IEngineModule
         {
-            if (engineModules.TryGetValue(typeof(TModule), out var m))
-                return (TModule)m;
+            var type = typeof(TModule);
 
-            throw new InvalidOperationException(
-                $"CORE:ModuleContext '{typeof(TModule).Name}' Not registered."
-            );
+            if (!engineModules.TryGetValue(type, out var m))
+            {
+                string typeName = type.Name;
+
+                logger.Error(
+                    LogCategory,
+                    LogContext,
+                    $"'{typeName}' Not registered."
+                );
+
+                throw new InvalidOperationException(
+                    $"{LogCategory}:{LogContext} '{typeName}' Not registered."
+                );
+            }
+
+            return (TModule)m;
         }
 
         /// <inheritdoc />

@@ -22,14 +22,22 @@ namespace TKingEngine.Root.Engine.Modules
     internal sealed class CursorModule : IEngineModule, IWireableModule, IActivateableModule
     {
         // ════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════
+        // ═══ Logging Category
+        private static readonly LogCategory LogCategory = LogCategory.Root;
+        // ═══ Logging Context
+        private static readonly string      LogContext  = "CursorModule";
+
+        // ════════════════════════════════════════════════════════════
         // WIRED DEPENDENCY
         // ════════════════════════════════════════════════════════════
         // ═══ Core engine services (logging, time, events)
-        private CoreModule core = null!;
+        private CoreModule   core   = null!;
         // ═══ Window system used for cursor binding
         private WindowModule window = null!;
         // ═══ Input system used to retrieve mouse device
-        private InputModule input = null!;
+        private InputModule  input  = null!;
 
         // ════════════════════════════════════════════════════════════
         // PUBLIC API
@@ -37,12 +45,12 @@ namespace TKingEngine.Root.Engine.Modules
         /// <summary>
         /// Module identifier used in logs and diagnostics.
         /// </summary>
-        public string Name => "Cursor";
+        public string   Name => "Cursor";
 
         /// <summary>
         /// Shared engine logger instance.
         /// </summary>
-        public ILogger Logger { get; }
+        public ILogger  Logger { get; }
         /// <summary>
         /// Cursor abstraction used by gameplay and UI systems.
         /// </summary>
@@ -73,13 +81,21 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Wire(IEngineModuleContext context)
         {
-            Logger.Debug($"ROOT:{Name}", "Wire phase started");
+            Logger.Debug(
+                LogCategory,
+                LogContext,
+                "Wire phase started"
+            );
 
             core   = context.Get<CoreModule>();
             window = context.Get<WindowModule>();
             input  = context.Get<InputModule>();
 
-            Logger.Info($"ROOT:{Name}", "Wire phase completed");
+            Logger.Info(
+                LogCategory,
+                LogContext,
+                "Wire phase completed"
+            );
         }
 
         // ════════════════════════════════════════════════════════════
@@ -94,7 +110,11 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Activate(IEngineLoopBuilder loop)
         {
-            Logger.Debug($"ROOT:{Name}", "Activate phase started");
+            Logger.Debug(
+                LogCategory,
+                LogContext,
+                "Activate phase started"
+            );
 
             var mouse = input.Manager
                 .Devices
@@ -103,7 +123,12 @@ namespace TKingEngine.Root.Engine.Modules
 
             if (mouse?.RawMouse is null)
             {
-                Logger.Info($"ROOT:{Name}", "No mouse device found — cursor disabled");
+                Logger.Info(
+                    LogCategory,
+                    LogContext,
+                    "No mouse device found — cursor disabled"
+                );
+
                 return;
             }
 
@@ -112,7 +137,11 @@ namespace TKingEngine.Root.Engine.Modules
                 core.Logger
             );
 
-            Logger.Info($"ROOT:{Name}", "Activate phase completed");
+            Logger.Info(
+                LogCategory,
+                LogContext,
+                "Activate phase completed"
+            );
         }
     }
 }

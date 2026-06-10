@@ -31,14 +31,21 @@ namespace TKingEngine.Modules.Input
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
-        // ═══ Engine Logger
-        private readonly ILogger       logger;
+        // ═══ Console Logger
+        private readonly            ILogger logger;
+        // ═══ Logging Category
+        private static readonly LogCategory LogCategory = LogCategory.Input;
+        // ═══ Logging Context
+        private static readonly string      LogContext  = "Manager";
+
         // ═══ Engine Input State
-        private readonly InputState    state;
+        private readonly InputState        state;
         // ═══ Engine Input Analyzer
-        private readonly InputAnalyzer analyzer;
+        private readonly InputAnalyzer     analyzer;
         // ═══ Engine Input Registry
-        private readonly InputRegistry registry;
+        private readonly InputRegistry     registry;
+        // ═══ Engine Input Registry
+        private readonly InputQueryService queryService;
 
         // ════════════════════════════════════════════════════════════
         // ═══ Collection of all active input devices registered with the engine.
@@ -48,10 +55,10 @@ namespace TKingEngine.Modules.Input
         // ═══ Accumulated engine time in seconds – passed to analyzer for time-based detection
         private double elapsedTime;
         // ═══ One-shot warning flag for missing devices
-        private bool warnedNoDevices;
+        private bool   warnedNoDevices;
 
         // ════════════════════════════════════════════════════════════
-        // PUBLIC
+        // PUBLIC / PROPERTIES
         // ════════════════════════════════════════════════════════════
         public IReadOnlyList<IInputDevice> Devices => devices;
 
@@ -64,17 +71,19 @@ namespace TKingEngine.Modules.Input
         /// </summary>
         /// <param name="logger">Engine logger instance.</param>
         public InputManager(
-            ILogger logger,
-            InputState state,
-            InputAnalyzer analyzer,
-            InputRegistry registry
+            ILogger           logger,
+            InputState        state,
+            InputAnalyzer     analyzer,
+            InputRegistry     registry,
+            InputQueryService queryService
             )
         {
             this.logger = logger;
 
-            this.state = state;
-            this.analyzer = analyzer;
-            this.registry = registry;
+            this.state        = state;
+            this.analyzer     = analyzer;
+            this.registry     = registry;
+            this.queryService = queryService;
         }
 
         // ════════════════════════════════════════════════════════════
@@ -89,7 +98,11 @@ namespace TKingEngine.Modules.Input
             devices = inputDevices;
             warnedNoDevices = false;
 
-            logger.Info("INPUT", $"{devices.Count} input device(s) attached");
+            logger.Info(
+                LogCategory,
+                LogContext,
+                $"{devices.Count} input device(s) attached"
+            );
         }
 
         // ════════════════════════════════════════════════════════════
@@ -105,9 +118,14 @@ namespace TKingEngine.Modules.Input
         {
             if (devices.Count == 0)
             {
-                logger.Error("INPUT", "Initialize failed: no devices attached");
+                logger.Error(
+                    LogCategory,
+                    LogContext,
+                    "Initialize failed: no devices attached"
+                );
+
                 throw new InvalidOperationException(
-                    "AttachDevices() must be called before Initialize()");
+                    $"{LogCategory}:{LogContext} AttachDevices() must be called before Initialize()");
             }
 
             for (int i = 0; i < devices.Count; i++)
@@ -141,7 +159,11 @@ namespace TKingEngine.Modules.Input
             {
                 if (!warnedNoDevices)
                 {
-                    logger.Warn("INPUT", "No input devices attached. Input system is inactive.");
+                    logger.Warn(
+                        LogCategory,
+                        LogContext,
+                        "No input devices attached. Input system is inactive."
+                    );
                     warnedNoDevices = true;
                 }
 
@@ -184,7 +206,13 @@ namespace TKingEngine.Modules.Input
         /// </summary>
         public void Dispose()
         {
-            logger.Debug("INPUT", $"InputManager disposing: {devices.Count} device(s)");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                $"InputManager disposing: {devices.Count} device(s)"
+            );
+
+            queryService.Dispose();
 
             registry.Clear();
 
@@ -197,11 +225,20 @@ namespace TKingEngine.Modules.Input
                 }
                 catch (Exception ex)
                 {
-                    logger.Error("INPUT", $"Device dispose failed: {ex}");
+                    logger.Error(
+                        LogCategory,
+                        LogContext,
+                        $"Device dispose failed: ",
+                        ex
+                    );
                 }
             }
 
-            logger.Debug("INPUT", "InputManager disposed");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "InputManager disposed" 
+            );
         }
     }
 }

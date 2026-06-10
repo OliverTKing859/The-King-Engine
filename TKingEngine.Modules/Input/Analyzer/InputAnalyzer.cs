@@ -49,14 +49,19 @@ namespace TKingEngine.Modules.Input.Analyzer
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
-        // ═══ Engine Logger
-        private readonly ILogger logger;
+        // ═══ Console Logger
+        private readonly ILogger            logger;
+        // ═══ Logging Category
+        private static readonly LogCategory LogCategory = LogCategory.Input;
+        // ═══ Logging Context
+        private static readonly string      LogContext  = "Analyzer";
+
         // ═══ Shared input state snapshot
         private readonly InputState state;
         // ═══ Current frame delta time (clamped)
-        private float deltaTime;
+        private float               deltaTime;
         // ═══ Accumulated engine time in seconds
-        private double currentTime;
+        private double              currentTime;
 
         // ════════════════════════════════════════════════════════════
         // TOKEN INDEX OFFSETS
@@ -70,13 +75,13 @@ namespace TKingEngine.Modules.Input.Analyzer
         // UNIFIED STORAGE (Token-based)
         // ════════════════════════════════════════════════════════════
         // ═══ Hold duration cache per token (seconds)
-        private readonly float[] holdTimes;
+        private readonly float[]  holdTimes;
         // ═══ Timestamp (engine time) of the last press per token
         private readonly double[] lastPressTime;
         // ═══ Tracks whether a token has ever been pressed (safe guard for time = 0 edge case)
-        private readonly bool[] everPressed;
+        private readonly bool[]   everPressed;
         // ═══ Double-press flag, valid for the current frame only
-        private readonly bool[] doublePressed;
+        private readonly bool[]   doublePressed;
 
         // ════════════════════════════════════════════════════════════
         // CACHES – ENUM VALUES
@@ -109,9 +114,12 @@ namespace TKingEngine.Modules.Input.Analyzer
         /// </summary>
         /// <param name="state">Shared input state snapshot containing raw device data.</param>
         /// <param name="logger">Engine logger instance used for lifecycle diagnostics.</param>
-        public InputAnalyzer(InputState state, ILogger logger)
+        public InputAnalyzer(
+            InputState state,
+            ILogger    logger
+            )
         {
-            this.state = state;
+            this.state  = state;
             this.logger = logger;
 
             holdTimes     = new float[TotalTokens];
@@ -119,7 +127,11 @@ namespace TKingEngine.Modules.Input.Analyzer
             everPressed   = new bool[TotalTokens];
             doublePressed = new bool[TotalTokens];
 
-            logger.Debug("INPUT", "InputAnalyzer initialized");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "InputAnalyzer initialized"
+            );
         }
 
         // ════════════════════════════════════════════════════════════
@@ -137,7 +149,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         public void Update(float delta, double time)
         {
             // ═══ Clamp delta to protect timing logic against lag spikes
-            deltaTime = MathF.Min(delta, InputConstants.MaxDeltaTime);
+            deltaTime   = MathF.Min(delta, InputConstants.MaxDeltaTime);
             currentTime = time;
 
             UpdateAll();
@@ -187,15 +199,19 @@ namespace TKingEngine.Modules.Input.Analyzer
                     {
                         doublePressed[index] = true;
                         lastPressTime[index] = 0f;
-                        everPressed[index] = false;
+                        everPressed[index]   = false;
 
-                        logger.Trace("INPUT", $"Double press detected: {token}");
+                        logger.Trace(
+                            LogCategory,
+                            LogContext,
+                            $"Double press detected: {token}"
+                        );
 
                         return;
                     }
                 }
 
-                everPressed[index] = true;
+                everPressed[index]   = true;
                 lastPressTime[index] = currentTime;
             }
         }

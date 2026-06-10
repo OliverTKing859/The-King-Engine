@@ -21,8 +21,13 @@ namespace TKingEngine.Modules.Cursor
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
-        // ═══ Engine logger for debug and lifecycle tracing
-        private readonly ILogger logger;
+        // ═══ Console Logger
+        private readonly ILogger            logger;
+        // ═══ Logging Category
+        private static readonly LogCategory LogCategory = LogCategory.Cursor;
+        // ═══ Logging Context
+        private static readonly string      LogContext = "Manager";
+
         // ═══ Infrastructure cursor controller (Silk.NET abstraction)
         private readonly ICursorController controller;
 
@@ -64,7 +69,11 @@ namespace TKingEngine.Modules.Cursor
         {
             controller.SetCursorMode(cursorMode);
 
-            logger.Debug("CURSOR", $"CursorManager set mode to {cursorMode}");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                $"CursorManager set mode to {cursorMode}"
+            );
         }
 
         /// <summary>

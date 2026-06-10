@@ -1,5 +1,4 @@
-﻿using Silk.NET.Windowing;
-using TKingEngine.Abstractions.Engine.Core.Loop;
+﻿using TKingEngine.Abstractions.Engine.Core.Loop;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Abstractions.Engine.Modules;
 using TKingEngine.Abstractions.Engine.Modules.Lifecycle;
@@ -71,11 +70,15 @@ namespace TKingEngine.Root.Engine
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
-        // ═══ Engine logger for lifecycle diagnostics
-        private readonly ILogger logger;
+        // ═══ Console Logger
+        private readonly ILogger            logger;
+        // ═══ Logging Category
+        private static readonly LogCategory LogCategory = LogCategory.Root;
+        // ═══ Logging Context
+        private static readonly string      LogContext  = "Orchestrator";
 
         // ═══ Module registry context (dependency container for modules)
-        private readonly EngineModuleContext context = new();
+        private readonly EngineModuleContext context;
         // ═══ Deterministic module execution order
         private readonly List<IEngineModule> order = new();
 
@@ -88,11 +91,14 @@ namespace TKingEngine.Root.Engine
         /// <param name="logger">
         ///     Engine logger used for bootstrap and module lifecycle diagnostics.
         /// </param>
-        public EngineOrchestrator(ILogger logger)
+        public EngineOrchestrator(
+            ILogger logger
+            )
         {
             this.logger = logger;
-        }
 
+            context = new EngineModuleContext(logger);
+        }
 
         // ════════════════════════════════════════════════════════════
         // ENTRY POINT
@@ -109,7 +115,11 @@ namespace TKingEngine.Root.Engine
         /// </returns>
         public TKingEngine Build(IGame game)
         {
-            logger.Info("ROOT", "Starting engine build pipeline");
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Starting engine build pipeline"
+            );
 
             // ═══ Centralized module registration order.
             // ═══ This is the only place with composition knowledge.
@@ -119,7 +129,11 @@ namespace TKingEngine.Root.Engine
             RunWirePhase();
             RunValidatePhase();
 
-            logger.Info("ROOT", "Module initialization complete");
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Module initialization complete"
+            );
 
             return CreateEngine(game);  // ═══ “Activate” comes after “Window-Loaded”
         }
@@ -129,7 +143,11 @@ namespace TKingEngine.Root.Engine
         // ════════════════════════════════════════════════════════════
         private void RegisterModules()
         {
-            logger.Debug("ROOT", "Registering engine modules");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "Registering engine modules"
+            );
 
             Add(new CoreModule(logger));
             Add(new WindowModule(logger));
@@ -140,7 +158,11 @@ namespace TKingEngine.Root.Engine
             // ═══ Add(new PhysicsModule());
             // ═══ Add(new AudioModule());
 
-            logger.Debug("ROOT", $"Registered {order.Count} modules");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                $"Registered {order.Count} modules"
+            );
         }
 
         // ════════════════════════════════════════════════════════════
@@ -159,6 +181,7 @@ namespace TKingEngine.Root.Engine
             );
 
             var loop = new EngineLoop(
+                timeManager
                 engineContext,
                 game,
                 core.Logger
@@ -172,22 +195,38 @@ namespace TKingEngine.Root.Engine
             {
                 window.Manager.Loaded -= loadedHandler;
 
-                logger.Info("ROOT", "Window loaded → activating engine");
+                logger.Info(
+                    LogCategory,
+                    LogContext,
+                    "Window loaded → activating engine"
+                );
 
                 RunActivatePhase(builder);
 
                 var gameContext = BuildGameContext(game);
-                logger.Info("ROOT", "Creating game context");
+                logger.Info(
+                    LogCategory,
+                    LogContext,
+                    "Creating game context"
+                );
 
                 game.Initialize(gameContext);
-                logger.Info("ROOT", "Initializing game");
+                logger.Info(
+                    LogCategory,
+                    LogContext,
+                    "Initializing game"
+                );
             };
 
             window.Manager.Loaded += loadedHandler;
 
             // ═══ Silk.NET requires GPU/runtime activation after window creation
 
-            logger.Info("ROOT", "Engine ready");
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Engine ready"
+            );
 
             return new TKingEngine(loop);
         }
@@ -230,7 +269,11 @@ namespace TKingEngine.Root.Engine
         // ════════════════════════════════════════════════════════════
         private void RunBuildPhase()
         {
-            logger.Debug("ROOT", "Running module build phase");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "Running module build phase"
+            );
 
             foreach (var module in order)
             {
@@ -243,7 +286,11 @@ namespace TKingEngine.Root.Engine
 
         private void RunWirePhase()
         {
-            logger.Debug("ROOT", "Running module wire phase");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "Running module wire phase"
+            );
 
             foreach (var module in order)
             {
@@ -256,7 +303,11 @@ namespace TKingEngine.Root.Engine
 
         private void RunValidatePhase()
         {
-            logger.Debug("ROOT", "Running module validate phase");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "Running module validate phase"
+            );
 
             foreach (var module in order)
             {
@@ -269,7 +320,11 @@ namespace TKingEngine.Root.Engine
 
         private void RunActivatePhase(IEngineLoopBuilder builder)
         {
-            logger.Debug("ROOT", "Running module activate phase");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "Running module activate phase"
+            );
 
             foreach (var module in order)
             {

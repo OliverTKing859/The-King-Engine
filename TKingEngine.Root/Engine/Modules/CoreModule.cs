@@ -20,14 +20,22 @@ namespace TKingEngine.Root.Engine.Modules
     internal sealed class CoreModule : IEngineModule, IBuildableModule, IWireableModule, IValidatableModule, IActivateableModule
     {
         // ════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════
+        // ═══ Logging Category
+        private static readonly LogCategory LogCategory = LogCategory.Root;
+        // ═══ Logging Context
+        private static readonly string      LogContext  = "CoreModule";
+
+        // ════════════════════════════════════════════════════════════
         // PUBLIC API
         // ════════════════════════════════════════════════════════════
-        public string Name => "Core";
+        public string        Name => "Core";
 
         /// <summary>
         /// Engine logger shared across all core systems.
         /// </summary>
-        public ILogger Logger { get; }
+        public ILogger       Logger { get; }
 
         /// <summary>
         /// Global event bus used for engine-wide communication.
@@ -48,7 +56,12 @@ namespace TKingEngine.Root.Engine.Modules
         public CoreModule(ILogger logger)
         {
             Logger = logger;
-            Logger.Debug($"ROOT:{Name}", "CoreModule constructed");
+
+            Logger.Debug(
+                LogCategory,
+                LogContext,
+                "CoreModule constructed"
+            );
         }
 
         // ════════════════════════════════════════════════════════════
@@ -62,12 +75,20 @@ namespace TKingEngine.Root.Engine.Modules
         /// </summary>
         public void Build()
         {
-            Logger.Debug($"ROOT:{Name}", "Build phase started");
+            Logger.Debug(
+                LogCategory,
+                LogContext,
+                "Build phase started"
+            );
 
             EventBus = new EventBus();
             Time     = new TimeManager();
 
-            Logger.Info($"ROOT:{Name}", "Build phase completed");
+            Logger.Info(
+                LogCategory,
+                LogContext,
+                "Build phase completed"
+            );
         }
 
         // ════════════════════════════════════════════════════════════
@@ -79,7 +100,11 @@ namespace TKingEngine.Root.Engine.Modules
         /// </summary>
         public void Wire(IEngineModuleContext context)
         {
-            Logger.Debug($"ROOT:{Name}", "Wire phase skipped (no dependencies)");
+            Logger.Debug(
+                LogCategory,
+                LogContext,
+                "Wire phase skipped (no dependencies)"
+            );
         }
 
         // ════════════════════════════════════════════════════════════
@@ -91,12 +116,20 @@ namespace TKingEngine.Root.Engine.Modules
         /// </summary>
         public void Validate()
         {
-            Logger.Debug($"ROOT:{Name}", "Validate phase started");
+            Logger.Debug(
+                LogCategory,
+                LogContext,
+                "Validate phase started"
+            );
             
             ArgumentNullException.ThrowIfNull(EventBus, nameof(EventBus));
             ArgumentNullException.ThrowIfNull(Time,     nameof(Time));
 
-            Logger.Info($"ROOT:{Name}", "Validate phase completed");
+            Logger.Info(
+                LogCategory,
+                LogContext,
+                "Validate phase completed"
+            );
         }
 
         // ════════════════════════════════════════════════════════════
@@ -108,7 +141,11 @@ namespace TKingEngine.Root.Engine.Modules
         /// </summary>
         public void Activate(IEngineLoopBuilder loop)
         {
-            Logger.Debug($"ROOT:{Name}", "Activate phase skipped (no runtime hooks)");
+            Logger.Debug(
+                LogCategory,
+                LogContext,
+                "Activate phase skipped (no runtime hooks)"
+            );
         }
     }
 }

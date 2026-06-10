@@ -17,8 +17,16 @@ namespace TKingEngine.Modules.Input.Context
     /// </remarks>
     public sealed class InputContextManager : IInputContextService
     {
-        // ═══ Engine Logger
-        private readonly ILogger logger;
+        // ════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════
+        // ═══ Console Logger
+        private readonly ILogger            logger;
+        // ═══ Logging Category
+        private static readonly LogCategory LogCategory = LogCategory.Input;
+        // ═══ Logging Context
+        private static readonly string      LogContext  = "ContextManager";
+
         // ═══ Engine Input Registry
         private readonly InputRegistry registry;
         // ═══ Field (add to fields section)
@@ -53,14 +61,23 @@ namespace TKingEngine.Modules.Input.Context
         {
             if (contexts.ContainsKey(handle))
             {
-                logger.Warn("INPUT", $"Context '{handle.Name}' already registered – skipping");
+                logger.Warn(
+                    LogCategory,
+                    LogContext,
+                    $"Context '{handle.Name}' already registered – skipping"
+                );
+
                 return;
             }
 
             var context = new InputContext(handle.Name, mapNames);
             contexts[handle] = context;
 
-            logger.Debug("INPUT", $"Context '{handle.Name}' registered with maps: [{string.Join(", ", mapNames)}]");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                $"Context '{handle.Name}' registered with maps: [{string.Join(", ", mapNames)}]"
+            );
         }
 
         // ════════════════════════════════════════════════════════════
@@ -71,7 +88,12 @@ namespace TKingEngine.Modules.Input.Context
         {
             if (!contexts.TryGetValue(handle, out var context))
             {
-                logger.Warn("INPUT", $"EnableContext: context '{handle.Name}' not found");
+                logger.Warn(
+                    LogCategory,
+                    LogContext,
+                    $"EnableContext: context '{handle.Name}' not found"
+                );
+
                 return;
             }
 
@@ -83,14 +105,23 @@ namespace TKingEngine.Modules.Input.Context
 
                 if (map is null)
                 {
-                    logger.Warn("INPUT", $"EnableContext '{handle.Name}': map '{mapNames[i]}' not found");
+                    logger.Warn(
+                        LogCategory,
+                        LogContext,
+                        $"EnableContext '{handle.Name}': map '{mapNames[i]}' not found"
+                    );
+
                     continue;
                 }
 
                 map.Enable();
             }
 
-            logger.Debug("INPUT", $"Context '{handle.Name}' enabled");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                $"Context '{handle.Name}' enabled"
+            );
         }
 
         /// <inheritdoc />
@@ -98,7 +129,12 @@ namespace TKingEngine.Modules.Input.Context
         {
             if (!contexts.TryGetValue(handle, out var context))
             {
-                logger.Warn("INPUT", $"DisableContext: context '{handle.Name}' not found");
+                logger.Warn(
+                    LogCategory,
+                    LogContext,
+                    $"DisableContext: context '{handle.Name}' not found"
+                );
+
                 return;
             }
 
@@ -110,14 +146,22 @@ namespace TKingEngine.Modules.Input.Context
 
                 if (map is null)
                 {
-                    logger.Warn("INPUT", $"DisableContext '{handle.Name}': map '{mapNames[i]}' not found");
+                    logger.Warn(
+                        LogCategory,
+                        LogContext,
+                        $"DisableContext '{handle.Name}': map '{mapNames[i]}' not found"
+                    );
                     continue;
                 }
 
                 map.Disable();
             }
 
-            logger.Debug("INPUT", $"Context '{handle.Name}' disabled");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                $"Context '{handle.Name}' disabled"
+            );
         }
     }
 }

@@ -22,8 +22,7 @@ namespace TKingEngine.Abstractions.Engine.Infrastructure.Graphics
         /// <returns>A fully constructed <see cref="IRendererBackend"/> ready for lifecycle registration.</returns>
         IRendererBackend Create(
             RendererConfig config,
-            INativeWindowHandle windowHandle,
-            ILogger logger
+            INativeWindowHandle windowHandle
         );
     }
 }

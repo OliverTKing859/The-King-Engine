@@ -6,8 +6,80 @@ Add the following elements where appropriate:
 - Kommentare
 - Logger beiträge
 - Summary's
-- 
+
 All comments, summaries, and logger messages must be written in English.
+
+---
+
+## CODE ALIGNMENT
+
+TKingEngine uses vertical alignment for related declarations and assignments to improve readability and visual scanning.
+
+When multiple variables, parameters, fields, or assignments belong to the same logical block, they should be aligned so that identifiers, assignment operators, and values form clean visual columns.
+
+This rule applies only within the same logical code block.
+
+### Example
+
+#### Field Alignment
+
+```csharp
+// ═══ Engine Logger
+private readonly ILogger             logger;
+
+// ═══ Engine Input State
+private readonly InputState          state;
+
+// ═══ Engine Input Analyzer
+private readonly InputAnalyzer       analyzer;
+
+// ═══ Engine Input Registry
+private readonly InputRegistry       registry;
+
+// ═══ Engine Input Query Service
+private readonly InputQueryService   queryService;
+```
+
+#### Constructor Parameter Alignment
+
+```csharp
+public InputManager(
+    ILogger           logger,
+    InputState        state,
+    InputAnalyzer     analyzer,
+    InputRegistry     registry,
+    InputQueryService queryService)
+{
+Assignment Alignment
+this.logger       = logger;
+this.state        = state;
+this.analyzer     = analyzer;
+this.registry     = registry;
+this.queryService = queryService;
+```
+
+#### Local Variable Alignment
+
+```csharp
+var actionMap     = registry.GetMap(name);
+var contextHandle = InputContext.Gameplay;
+var priority      = actionMap.Priority;
+```
+
+### Rules
+
+- Align declarations only inside the same logical block.
+- Align constructor assignments whenever multiple assignments appear together.
+- Align field declarations when several fields of similar purpose are grouped together.
+- Do not insert excessive spacing across unrelated code sections.
+- Readability takes priority over strict alignment.
+- Small blocks containing one or two declarations do not require alignment.
+- When a new declaration is added to an aligned block, the entire block should be realigned.
+- The assignment operator (=) should form a consistent vertical column whenever practical.
+
+The goal is to make large engine systems easier to scan and maintain without affecting functionality.
+
+---
 
 ## Comment System
 
@@ -52,7 +124,7 @@ These headers improve navigation and maintain consistent structure across the en
 
 ```csharp
 // FIELDS
-// PUBLIC
+// PUBLIC / PROPERTIES
 // CONSTRUCTOR
 // CONTEXT SYSTEM
 // HELPER
@@ -66,7 +138,7 @@ The structure depends on the responsibility of the class.
 Contains private, readonly, and internal state fields.
 
 ```csharp
-// ═══ Engine logger
+// ═══ Console logger
 private readonly ILogger logger;
 
 // ═══ Marks cached data as outdated
@@ -94,11 +166,11 @@ Used when the class requires dependency injection or runtime initialization.
 /// Initializes a new instance of the InputManager class.
 /// </summary>
 public InputManager(
-    ILogger logger,
+    ILogger    logger,
     InputState state)
 {
     this.logger = logger;
-    this.state = state;
+    this.state  = state;
 }
 ```
 
@@ -135,6 +207,8 @@ Contains internal utility methods used to reduce duplication or simplify logic f
 
 The logger improves debugging and runtime diagnostics throughout the engine.
 
+It is designed for structured, category-based logging with optional class/context information to provide clear runtime traceability.
+
 ### Log Levels
 
 |Level |Priority |Description                                                                                        |
@@ -149,15 +223,72 @@ The logger improves debugging and runtime diagnostics throughout the engine.
 #### Logger Example
 
 ```csharp
-// ═══ Engine logger
+// ═══ Console Logger
 private readonly ILogger logger;
+// ═══ Logging Category
+private static readonly LogCategory LogCategory = LogCategory.Input;
+// ═══ Logging Context
+private static readonly string LogContext = "ActionMap";
 
-logger.Debug("INPUT",
+logger.Debug(
+    LogCategory,
+    LogContext,
     "Input system initialized."
 );
 ```
 
-Avoid excessive logging in frame-based systems unless using Trace.
+### Exception Handling Rules
+
+All exceptions must be explicitly logged using the logger system.
+
+* Use **Warn** when the system can continue execution safely.
+* Use **Error** when a failure causes a subsystem or feature to stop functioning or crash.
+* Use **Fatal** only for critical engine failures that require shutdown or termination.
+
+#### Example:
+
+##### High-Level
+
+```csharp
+try
+{
+    InitializeVulkan();
+}
+catch (Exception ex)
+{
+    logger.Error(
+        LogCategory.Vulkan,
+        "LogContext",
+        "Vulkan initialization failed.",
+        ex
+    );
+}
+```
+
+##### Low-Level
+
+```csharp
+if (!InitializeVulkan())
+{
+    logger.Error(LogCategory.Vulkan, "LogContext", "Vulkan initialization failed.");
+    return false;
+
+    throw new InvalidOperationException(
+        $"{LogCategory}:{ LogContext} Vulkan initialization failed."
+    );
+}
+```
+
+---
+
+### Logging Guidelines
+
+* Avoid excessive logging in frame-based systems unless using **Trace**.
+* Debug logs should be used for development and subsystem state tracking only.
+* Always prefer structured categories (`LogCategory + LogContext`) over raw string concatenation.
+* Keep logging consistent across all engine modules.
+
+---
 
 ## XML Summaries
 

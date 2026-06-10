@@ -15,14 +15,23 @@ namespace TKingEngine.Modules.Input.Context
     /// </remarks>
     public sealed class InputContext : IInputContext
     {
+        // ════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════
         private readonly List<string> mapNames;
 
+        // ════════════════════════════════════════════════════════════
+        // PUBLIC / PROPERTIES
+        // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public string Name { get; }
 
         /// <inheritdoc />
         public IReadOnlyList<string> MapNames => mapNames;
 
+        // ════════════════════════════════════════════════════════════
+        // CONTRUCTOR
+        // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Creates a new input context with a set of associated action maps.
         /// </summary>
