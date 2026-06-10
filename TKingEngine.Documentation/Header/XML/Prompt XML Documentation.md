@@ -138,7 +138,7 @@ The structure depends on the responsibility of the class.
 Contains private, readonly, and internal state fields.
 
 ```csharp
-// ═══ Engine logger
+// ═══ Console logger
 private readonly ILogger logger;
 
 // ═══ Marks cached data as outdated

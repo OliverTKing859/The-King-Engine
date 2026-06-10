@@ -106,7 +106,11 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad
         {
             if (gamepad is null)
             {
-                logger.Warn("INPUT", "Gamepad event registration skipped");
+                logger.Warn(
+                    LogCategory,
+                    LogContext,
+                "Gamepad event registration skipped"
+                );
                 return;
             }
 

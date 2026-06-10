@@ -23,7 +23,7 @@ namespace CyA
         /// </remarks>
         static void Main()
         {
-            TKingEngine.Root.Engine.TKingEngine.Start(new CyAGame());
+            TKingEngine.Root.Engine.TKingEngine.Start(new CyAGame(logger));
         }
     }
 }

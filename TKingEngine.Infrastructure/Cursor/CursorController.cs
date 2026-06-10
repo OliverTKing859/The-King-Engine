@@ -27,7 +27,8 @@ namespace TKingEngine.Infrastructure.Cursor
         // ═══ Native window abstraction used for bounds and resolution queries
         private readonly IWindow window;
         // ═══ Raw Silk.NET mouse device for direct cursor control
-        private readonly IMouse mouse;
+        private readonly IMouse  mouse;
+
         // ═══ Engine mouse wrapper used for delta correction and input stability fixes
         private readonly MouseDevice mouseDevice;
 
@@ -44,13 +45,13 @@ namespace TKingEngine.Infrastructure.Cursor
         /// <param name="mouse">Raw Silk.NET mouse device.</param>
         /// <param name="mouseDevice">Engine mouse device wrapper for delta control.</param>
         public CursorController(
-            IWindow window,
-            IMouse mouse,
+            IWindow     window,
+            IMouse      mouse,
             MouseDevice mouseDevice
             )
         {
-            this.window = window;
-            this.mouse = mouse;
+            this.window      = window;
+            this.mouse       = mouse;
             this.mouseDevice = mouseDevice;
         }
 
@@ -68,11 +69,11 @@ namespace TKingEngine.Infrastructure.Cursor
             mouse.Cursor.CursorMode = cursorMode switch
             {
                 EngineCursorMode.Visible => SilkCursorMode.Normal,
-                EngineCursorMode.Hidden => SilkCursorMode.Hidden,
-                EngineCursorMode.Locked => SilkCursorMode.Disabled,
+                EngineCursorMode.Hidden  => SilkCursorMode.Hidden,
+                EngineCursorMode.Locked  => SilkCursorMode.Disabled,
 
                 // ═══ Silk.NET / GLFW has no native "Confined" support; handled in Update()
-                EngineCursorMode.Confined => SilkCursorMode.Normal,
+                EngineCursorMode.Confined       => SilkCursorMode.Normal,
                 EngineCursorMode.ConfinedHidden => SilkCursorMode.Hidden,
                 _ => SilkCursorMode.Normal
             };
@@ -89,7 +90,7 @@ namespace TKingEngine.Infrastructure.Cursor
                 return;
 
             var size = window.Size;
-            var pos = mouse.Position;
+            var pos  = mouse.Position;
 
             float clampedX = Math.Clamp(pos.X, 0, size.X);
             float clampedY = Math.Clamp(pos.Y, 0, size.Y);

@@ -181,6 +181,7 @@ namespace TKingEngine.Root.Engine
             );
 
             var loop = new EngineLoop(
+                timeManager
                 engineContext,
                 game,
                 core.Logger

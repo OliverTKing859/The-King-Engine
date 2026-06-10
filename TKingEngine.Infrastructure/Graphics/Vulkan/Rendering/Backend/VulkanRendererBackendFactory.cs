@@ -1,54 +1,71 @@
-﻿using System;
+﻿using Silk.NET.Vulkan;
+using Silk.NET.Vulkan.Extensions.KHR;
+using System;
+
 using TKingEngine.Abstractions.Engine.Infrastructure.Graphics;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Abstractions.Engine.Infrastructure.Window.Handle;
-using TKingEngine.Infrastructure.Graphics.Vulkan.Command.CommandBuffer;
-using TKingEngine.Infrastructure.Graphics.Vulkan.Command.CommandPool;
-using TKingEngine.Infrastructure.Graphics.Vulkan.Command.CommandRecorder;
-using TKingEngine.Infrastructure.Graphics.Vulkan.Core.Context;
-using TKingEngine.Infrastructure.Graphics.Vulkan.Core.Surface;
-using TKingEngine.Infrastructure.Graphics.Vulkan.DeviceServices;
-using TKingEngine.Infrastructure.Graphics.Vulkan.Pipelines;
-using TKingEngine.Infrastructure.Graphics.Vulkan.Rendering.Renderer;
-using TKingEngine.Infrastructure.Graphics.Vulkan.Rendering.RendererResources;
-using TKingEngine.Infrastructure.Graphics.Vulkan.Resources.Shader;
-using TKingEngine.Infrastructure.Graphics.Vulkan.Resources.Synchronization;
-using TKingEngine.Infrastructure.Graphics.Vulkan.Scene;
-using TKingEngine.Infrastructure.Graphics.Vulkan.Swapchain;
+
+using TKingEngine.Infrastructure.Graphics.Vulkan.VkCommandModule.VkCommandBufferSubModule;
+using TKingEngine.Infrastructure.Graphics.Vulkan.VkCommandModule.VkCommandPoolSubModule;
+using TKingEngine.Infrastructure.Graphics.Vulkan.VkCommandModule.VkCommandRecorderSubModule;
+using TKingEngine.Infrastructure.Graphics.Vulkan.VkDeviceModule.VkDeviceSubModule;
+using TKingEngine.Infrastructure.Graphics.Vulkan.VkDeviceModule.VkSurfaceSubModule;
+using TKingEngine.Infrastructure.Graphics.Vulkan.VKDeviceModule.VkContextSubModule;
+using TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkRendererResourcesSubModule;
+using TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkRendererSubModule;
+using TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkSynchronizationSubModule;
+using TKingEngine.Infrastructure.Graphics.Vulkan.VkPipelineModule.VkGraphicsPipelineSubModule;
+using TKingEngine.Infrastructure.Graphics.Vulkan.VkPipelineModule.VkShaderSubModule;
+using TKingEngine.Infrastructure.Graphics.Vulkan.VkSceneModule.VkSceneSubModule;
+using TKingEngine.Infrastructure.Graphics.Vulkan.VkSwapchainModule.VkSwapchainManagerSubModule;
 
 namespace TKingEngine.Infrastructure.Graphics.Vulkan.Rendering.Backend
 {
     /// <summary>
-    /// Factory responsible for building the Vulkan rendering backend.
-    ///
-    /// The <see cref="VulkanRendererBackendFactory"/> creates and wires together
-    /// all Vulkan-specific engine systems required for rendering, including:
-    /// - Vulkan context initialization
-    /// - Surface creation
-    /// - Physical and logical device selection
-    /// - Swapchain management
-    /// - Command infrastructure
-    /// - Synchronization resources
-    /// - Frame rendering systems
-    ///
-    /// This class serves as the composition root for the Vulkan graphics stack
-    /// and produces a fully initialized <see cref="IRendererBackend"/> instance
-    /// ready for engine use.
+    /// Factory responsible for assembling the complete Vulkan rendering backend.
     /// </summary>
+    /// <remarks>
+    /// This class is the composition root of the Vulkan renderer stack.
+    /// It is responsible for creating and wiring all subsystems:
+    ///
+    /// - Vulkan instance/context
+    /// - Surface abstraction
+    /// - Physical + logical device selection
+    /// - Swapchain + render pass lifecycle
+    /// - Shader modules
+    /// - Graphics pipeline
+    /// - Command infrastructure
+    /// - Synchronization primitives
+    /// - Frame renderer
+    ///
+    /// ⚠ IMPORTANT ARCHITECTURAL NOTE:
+    /// This factory is already approaching “God Object” territory.
+    /// If additional systems are added (descriptor sets, textures, materials),
+    /// this class MUST be split into:
+    ///
+    /// - VulkanDeviceBuilder
+    /// - VulkanPipelineBuilder
+    /// - VulkanRenderGraphBuilder
+    /// - VulkanFrameSystemBuilder
+    ///
+    /// Otherwise initialization complexity will become unmaintainable.
+    /// </remarks>
     public class VulkanRendererBackendFactory : IRendererBackendFactory
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
-        // ═══ 
-        private readonly System.Func<
-            Abstractions.Engine.Core.Event.IEventBus> eventBusProvider;
+        // ═══ Console Logger
+        private readonly        ILogger     logger;
+        // ═══ Logging Category
+        private static readonly LogCategory LogCategory = LogCategory.Vulkan;
+        // ═══ Logging Context
+        private static readonly string      LogContext  = "BackendFactory";
 
-        // ════════════════════════════════════════════════════════════
-        // CONSTANTS
-        // ════════════════════════════════════════════════════════════
-        // ═══ Logging category tag used on every logger call from this class
-        private const string LogCategory = "VULKAN:Factory";
+        // ═══ 
+        private readonly Func<
+            Abstractions.Engine.Core.Event.IEventBus> eventBusProvider;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -61,23 +78,50 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.Rendering.Backend
         /// for resize event handling). Passed as a delegate to avoid construction-time dependency cycles.
         /// </param>
         public VulkanRendererBackendFactory(
-            System.Func<Abstractions.Engine.Core.Event.IEventBus> eventBusProvider
+            Func<Abstractions.Engine.Core.Event.IEventBus> eventBusProvider,
+            ILogger                                        logger
             )
         {
             this.eventBusProvider = eventBusProvider;
+            this.logger           = logger;
         }
 
         // ════════════════════════════════════════════════════════════
         // IRendererBackendFactory
         // ════════════════════════════════════════════════════════════
-        /// <inheritdoc />
+        /// <summary>
+        /// Builds a fully initialized Vulkan rendering backend.
+        /// </summary>
+        /// <remarks>
+        /// This method wires together all Vulkan subsystems in strict dependency order:
+        ///
+        /// 1. Vulkan instance + debug layer
+        /// 2. Window surface
+        /// 3. Physical + logical device selection
+        /// 4. Swapchain + render pass creation
+        /// 5. Scene + GPU resources
+        /// 6. Shader modules (temporary, discarded after pipeline creation)
+        /// 7. Graphics pipeline
+        /// 8. Command system (pool, buffer, recorder)
+        /// 9. Synchronization primitives
+        /// 10. Frame renderer
+        ///
+        /// ⚠ WARNING:
+        /// This method currently performs full engine bootstrapping logic.
+        /// It is not suitable for runtime recreation (e.g. device loss recovery).
+        /// 
+        /// ⚠ WARNING:
+        /// Shader modules are temporary build resources.
+        /// They are destroyed immediately after pipeline creation.
+        /// </remarks>
         public IRendererBackend Create(
             RendererConfig config,
-            INativeWindowHandle nativeWindowHandle,
-            ILogger logger
+            INativeWindowHandle nativeWindowHandle
             )
         {
-            logger.Info(LogCategory,
+            logger.Info(
+                LogCategory,
+                LogContext,
                 "Building Vulkan renderer backend…"
             );
 
@@ -104,7 +148,8 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.Rendering.Backend
             var vkScene = new VulkanScene(
                 vkContext.Api,
                 vkDevice.LogicalDevice,
-                vkDevice.PhysicalDevice
+                vkDevice.PhysicalDevice,
+                logger
             );
 
 
@@ -127,16 +172,18 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.Rendering.Backend
             var vertexShader = new VulkanShaderModule(
                 vkContext.Api,
                 vkDevice.LogicalDevice,
-                "Graphics/Vulkan/Assets/Shaders/Triangle/triangle.vert.spv"
+                "Graphics/Vulkan/Assets/Shaders/Triangle/triangle.vert.spv",
+                logger
             );
 
             var fragmentShader = new VulkanShaderModule(
                 vkContext.Api,
                 vkDevice.LogicalDevice,
-                "Graphics/Vulkan/Assets/Shaders/Triangle/triangle.frag.spv"
+                "Graphics/Vulkan/Assets/Shaders/Triangle/triangle.frag.spv",
+                logger
             );
 
-            if (vkSwapchain.RenderPass is null)
+            if (vkSwapchain.Swapchain.RenderPass is null)
             {
                 throw new InvalidOperationException(
                     "RenderPass was not created."
@@ -146,14 +193,15 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.Rendering.Backend
             var vkGraphicsPipeline = new VulkanGraphicsPipeline(
                 vkContext.Api,
                 vkDevice.LogicalDevice,
-                vkSwapchain.RenderPass.Handle,
+                vkSwapchain.Swapchain.RenderPass.Handle,
                 vertexShader.Handle,
-                fragmentShader.Handle
+                fragmentShader.Handle,
+                logger
             );
 
             vertexShader.Dispose();
             fragmentShader.Dispose();
-
+            
             // ═══ 6. Command pool + buffer + recorder
             var vkCommandPool = new VulkanCommandPool(
                 vkContext.Api,
@@ -198,10 +246,16 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.Rendering.Backend
             if (!vkContext.Api.TryGetDeviceExtension(
                 vkContext.Instance.Handle,
                 vkDevice.LogicalDevice,
-                out Silk.NET.Vulkan.Extensions.KHR.KhrSwapchain khrSwapchain))
+                out KhrSwapchain khrSwapchain))
             {
-                throw new System.InvalidOperationException(
-                    "[VulkanRendererBackendFactory] VK_KHR_swapchain not available."
+                logger.Error(
+                    LogCategory,
+                    LogContext,
+                    "VK_KHR_swapchain not available."
+                );
+
+                throw new InvalidOperationException(
+                    $"{LogCategory}:{LogContext} VK_KHR_swapchain not available."
                 );
             }
 
@@ -229,6 +283,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.Rendering.Backend
 
             logger.Info(
                 LogCategory,
+                LogContext,
                 "Vulkan renderer backend ready."
             );
 

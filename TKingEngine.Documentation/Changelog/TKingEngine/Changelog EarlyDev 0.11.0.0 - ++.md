@@ -305,7 +305,7 @@ Die `Infrastructure`-Ebene koordiniert den Aufbau und Shutdown der Vulkan-Laufze
 
 ---
 
-## 0.11.5.1 EDev 🔄 | 'Typed LogCategory Logging API' - 07.06.2026
+## 0.11.5.1 EDev 🔄 | 'Typed LogCategory Logging API (Part 1)' - 07.06.2026
 
 `ConsoleLogger` wurde auf typisierte `LogCategory`-Enum-Parameter umgestellt.
 Alle aktiven Layer nutzen nun einheitlich `logger.Info(LogCategory, context, message)`.
@@ -342,3 +342,41 @@ Alle aktiven Layer nutzen nun einheitlich `logger.Info(LogCategory, context, mes
 
 #### Verändert:
 ~ Logger-Aufrufe — auf `LogCategory`-Signatur migriert
+
+## 0.11.6.0 EDev 🔄⚠️ | 'Vulkan Infrastructure Code Quality & Logging Consistency (Part 2)' - 10.06.2026
+
+Umfassende Überarbeitung der Vulkan-Infrastruktur mit Fokus auf Code-Konsistenz, Logging-Hierarchie und Architekturvorbereitung.
+Die Logger wurden systematisch überarbeitet, um Trace-Level für Debug-Spam zu verwenden und die Core-Logging-API konsistent anzuwenden.
+Namespace-Struktur für `VulkanOrchestrator` wurde vorbereitet, um die Runtime-Koordination zu zentralisieren und `VulkanRenderer` zu entkoppeln.
+
+> **Für nächste Schritte**
+> - `VulkanRenderer` refactoring durchführen (kritisch markiert)
+> - `Input`-System in Infrastructure migrieren
+> - `Window`-System überarbeiten und dokumentieren
+> - Offene Bugs in Vulkan-Pipeline beheben
+
+
+### TKingEngine.Infrastructure
+
+Die `Infrastructure`-Ebene kommuniziert zwischen plattformspezifischen Wrappern und der Engine-Runtime.
+
+#### Hinzugefügt:
++ Namespace-Vorbereitung für `VulkanOrchestrator` — zentralisiert Runtime-Koordination zwischen Vulkan-Subsystemen
++ TODO-Kommentare für architekturkritische Refactoring-Punkte — dokumentiert technische Schulden und zukünftige Änderungen
+
+#### Verändert:
+~ Logger-Aufrufe auf `Console.Logger` migriert — vollständige Konsistenz mit dem Core-Logging-System
+~ Debug-Spam auf `Trace`-Level verschoben — reduziert unnötige Konsolenausgaben bei normalem Betrieb
+~ XML-Summaries aktualisiert — verbesserte Code-Dokumentation für Vulkan-Komponenten
+~ `VulkanRenderer` als refactoring-kritisch markiert — aktuelle Architektur verhindert saubere Orchestrierung
+
+#### Gefixt:
+* Inkonsistente Logging-Level korrigiert — Debug/Info für wichtige Events, Trace für detaillierte Traces
+
+
+### TKingEngine.Core
+
+#### Verändert:
+~ `Console.Logger`-API als Standard etabliert — konsistente Logging-Schnittstelle für gesamte Engine
+
+---

@@ -1,6 +1,7 @@
 ﻿using System;
 
 using TKingEngine.Abstractions.Engine.Infrastructure.Graphics;
+using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings;
 using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings.Vulkan;
 
@@ -34,13 +35,15 @@ namespace TKingEngine.Infrastructure.Graphics
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
+        // ═══ Console Logger
+        private readonly        ILogger     logger;
+        // ═══ Logging Category
+        private static readonly LogCategory LogCategory = LogCategory.Render;
+        // ═══ Logging Context
+        private static readonly string      LogContext  = "BackendResolver";
+
         // ═══ All construction-time context — evaluated lazily on Resolve()
         private readonly RendererContext context;
-
-        // ════════════════════════════════════════════════════════════
-        // CONSTANTS
-        // ════════════════════════════════════════════════════════════
-        private const string LogCategory = "RENDER:BackendResolver";
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -53,9 +56,13 @@ namespace TKingEngine.Infrastructure.Graphics
         /// Carries the deferred window handle, event bus, logger, and
         /// renderer config needed to construct any backend.
         /// </param>
-        public RendererBackendResolver (RendererContext context)
+        public RendererBackendResolver (
+            RendererContext context,
+            ILogger logger
+            )
         {
             this.context = context;
+            this.logger  = logger;
         }
 
         // ════════════════════════════════════════════════════════════
@@ -64,7 +71,9 @@ namespace TKingEngine.Infrastructure.Graphics
         /// <inheritdoc />
         public IRendererBackend Resolve(GraphicsBackendSettings settings)
         {
-            context.Logger.Debug(LogCategory,
+            context.Logger.Debug(
+                LogCategory,
+                LogContext,
                 $"Resolving backend factory for settings type: '{settings.GetType().Name}'"
             );
 
@@ -76,7 +85,7 @@ namespace TKingEngine.Infrastructure.Graphics
             IRendererBackendFactory factory = settings switch
             {
                 VulkanSettings =>
-                    new VulkanRendererBackendFactory(() => eventBus),
+                    new VulkanRendererBackendFactory(() => eventBus, logger),
 
                 // OpenGLSettings =>
                 //     new OpenGLRendererBackendFactory(),
@@ -88,11 +97,13 @@ namespace TKingEngine.Infrastructure.Graphics
                 )
             };
 
-            context.Logger.Info(LogCategory,
+            context.Logger.Info(
+                LogCategory,
+                LogContext,
                 $"Backend factory resolved: '{factory.GetType().Name}'"
             );
 
-            return factory.Create(context.Config, windowHandle, context.Logger);
+            return factory.Create(context.Config, windowHandle);
         }
     }
 }

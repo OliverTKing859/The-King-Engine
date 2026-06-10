@@ -1,7 +1,8 @@
 ﻿using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Abstractions.Engine.Runtime.Game;
+
 using TKingEngine.Core.Engine.Loop;
-using TKingEngine.Infrastructure.Logger;
+
 using TKingEngine.Root.Engine.Logging;
 
 namespace TKingEngine.Root.Engine

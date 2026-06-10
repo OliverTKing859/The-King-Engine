@@ -93,9 +93,9 @@ namespace TKingEngine.Modules.Input.Registry
 
             var map = new InputActionMap(
                 name,
-                logger,
                 priority,
-                creationCounter++
+                creationCounter++,
+                logger
                 );
 
             maps[name] = map;
