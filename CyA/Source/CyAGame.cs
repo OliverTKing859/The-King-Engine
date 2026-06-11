@@ -59,10 +59,8 @@ namespace CyA.Source
         /// <remarks>
         /// Dependencies are injected later via <see cref="Initialize"/>.
         /// </remarks>
-        public CyAGame(ILogger logger)
-        {
-            this.logger = logger;
-        }
+        public CyAGame()
+        {}
 
         // ════════════════════════════════════════════════════════════
         // INITIALIZATION

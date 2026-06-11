@@ -1,6 +1,8 @@
 ﻿using Silk.NET.Input;
+
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Abstractions.Input.State;
+
 using TKingEngine.Infrastructure.Input.SilkNet.Converter.Keyboard;
 
 namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard
@@ -24,17 +26,21 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
+        // ═══ Logging Category
+        private static readonly LogCategory LogCategory = LogCategory.Input;
+        // ═══ Logging Context
+        private static readonly string      LogContext  = "KeyboardDevice";
+
         // ═══ Silk.Net Device
         private readonly IKeyboard? keyboard;
 
         // ════════════════════════════════════════════════════════════
-        // DEVICE PROPERTIES
+        // PUBLIC / PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public override string Name => keyboard?.Name ?? "Unknown Keyboard";
-
+        public override string Name        => keyboard?.Name ?? "Unknown Keyboard";
         /// <inheritdoc />
-        public override bool IsConnected => keyboard is not null;
+        public override bool   IsConnected => keyboard is not null;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -44,7 +50,10 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard
         /// </summary>
         /// <param name="context">Silk.NET input context providing hardware access.</param>
         /// <param name="logger">Engine logger instance.</param>
-        public KeyboardDevice(IInputContext context, ILogger logger) : base(logger)
+        public KeyboardDevice(
+            IInputContext context,
+            ILogger       logger
+            ) : base(logger)
         {
             keyboard = context.Keyboards.Count > 0 
                 ? context.Keyboards[0] 
@@ -59,22 +68,38 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard
         {
             if (!IsConnected)
             {
-                logger.Warn("INPUT", "Keyboard not detected");
+                logger.Warn(
+                    LogCategory,
+                    LogContext,
+                    "Keyboard not detected"
+                );
+
                 return;
             }
 
-            logger.Debug("INPUT", $"Keyboard initialized: (backend attached)");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                $"Keyboard initialized: (backend attached)"
+            );
         }
 
         // ════════════════════════════════════════════════════════════
         // REGISTER EVENTS
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public override void RegisterEvents(IInputSink sink)
+        public override void RegisterEvents(
+            IInputSink sink
+            )
         {
             if (keyboard is null)
             {
-                logger.Warn("INPUT", "Keyboard event registration skipped (no device)");
+                logger.Warn(
+                    LogCategory,
+                    LogContext,
+                    "Keyboard event registration skipped (no device)"
+                );
+
                 return;
             }
 
@@ -82,9 +107,13 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard
                 return;
 
             keyboard.KeyDown += OnKeyDown;
-            keyboard.KeyUp += OnKeyUp;
+            keyboard.KeyUp   += OnKeyUp;
 
-            logger.Debug("INPUT", "Keyboard events registered");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "Keyboard events registered"
+            );
         }
 
         /// <inheritdoc />
@@ -97,9 +126,13 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard
                 return;
 
             keyboard.KeyDown -= OnKeyDown;
-            keyboard.KeyUp -= OnKeyUp;
+            keyboard.KeyUp   -= OnKeyUp;
 
-            logger.Debug("INPUT", "Keyboard events unregistered");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "Keyboard events unregistered"
+            );
         }
 
         // ════════════════════════════════════════════════════════════
@@ -112,20 +145,38 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard
         // INPUT EVENTS
         // ════════════════════════════════════════════════════════════
         // ═══ Keyboard button input
-        private void OnKeyDown(IKeyboard keyboard, Key key, int scancode)
+        private void OnKeyDown(
+            IKeyboard keyboard,
+            Key key,
+            int scancode
+            )
         {
-            var keyCode = KeyConverter.Convert(key);
+            var keyCode = KeyConverter.Convert(
+                key
+            );
+
             if (!keyCode.HasValue) return;
 
-            sink?.OnKeyDown(keyCode.Value);
+            sink?.OnKeyDown(
+                keyCode.Value
+            );
         }
 
-        private void OnKeyUp(IKeyboard kb, Key key, int scancode)
+        private void OnKeyUp(
+            IKeyboard kb,
+            Key       key,
+            int       scancode
+            )
         {
-            var keyCode = KeyConverter.Convert(key);
+            var keyCode = KeyConverter.Convert(
+                key
+            );
+
             if (!keyCode.HasValue) return;
 
-            sink?.OnKeyUp(keyCode.Value);
+            sink?.OnKeyUp(
+                keyCode.Value
+            );
         }
     }
 }

@@ -343,7 +343,7 @@ Alle aktiven Layer nutzen nun einheitlich `logger.Info(LogCategory, context, mes
 #### Verändert:
 ~ Logger-Aufrufe — auf `LogCategory`-Signatur migriert
 
-## 0.11.6.0 EDev 🔄⚠️ | 'Vulkan Infrastructure Code Quality & Logging Consistency (Part 2)' - 10.06.2026
+## 0.11.5.2 EDev 🔄⚠️ | 'Vulkan Infrastructure Code Quality & Logging Consistency (Part 2)' - 10.06.2026
 
 Umfassende Überarbeitung der Vulkan-Infrastruktur mit Fokus auf Code-Konsistenz, Logging-Hierarchie und Architekturvorbereitung.
 Die Logger wurden systematisch überarbeitet, um Trace-Level für Debug-Spam zu verwenden und die Core-Logging-API konsistent anzuwenden.
@@ -380,3 +380,31 @@ Die `Infrastructure`-Ebene kommuniziert zwischen plattformspezifischen Wrappern 
 ~ `Console.Logger`-API als Standard etabliert — konsistente Logging-Schnittstelle für gesamte Engine
 
 ---
+
+## 0.11.6.0 EDev ✅ | 'Logger Overhaul & Input System Integration (Part 3 Comnplete)' - 11.06.2026
+
+Logger Overhaul wurde finalisiert und als Teil 3 abgeschlossen.
+Input-System wurde auf Silk.NET-Basis implementiert, um plattformübergreifende Eingabeverarbeitung zu ermöglichen.
+Mehrere Bugfixes stabilisieren die Runtime weiter.
+
+> **Für nächste Schritte**
+> - Vulkan Queue Fehler beheben
+
+
+### TKingEngine.Root
+
+#### Hinzugefügt:
++ `Logger` System — finale Implementierung des Logging-Systems abgeschlossen
+
+#### Gefixt:
+* Diverse Runtime-Bugs — Stabilität verbessert
+
+
+### TKingEngine.Infrastructure
+
+#### Hinzugefügt:
++ Input System mit `Silk.NET` — plattformübergreifende Eingabeverarbeitung implementiert
+
+---
+
+

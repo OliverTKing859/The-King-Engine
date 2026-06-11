@@ -35,7 +35,7 @@
         /// When disabled, mouse input will not be available in the engine,
         /// including cursor movement and button events.
         /// </remarks>
-        public bool EnableMouse { get; init; } = true;
+        public bool EnableMouse    { get; init; } = true;
 
         /// <summary>
         /// Enables or disables gamepad device creation.
@@ -44,6 +44,6 @@
         /// When disabled, no gamepad devices will be instantiated or registered,
         /// and all gamepad-related input will be ignored by the input system.
         /// </remarks>
-        public bool EnableGamepad { get; init; } = true;
+        public bool EnableGamepad  { get; init; } = true;
     }
 }

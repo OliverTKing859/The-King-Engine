@@ -97,7 +97,7 @@ namespace TKingEngine.Root.Engine
         {
             this.logger = logger;
 
-            context = new EngineModuleContext(logger);
+            context     = new EngineModuleContext(logger);
         }
 
         // ════════════════════════════════════════════════════════════
@@ -170,7 +170,7 @@ namespace TKingEngine.Root.Engine
         // ════════════════════════════════════════════════════════════
         private TKingEngine CreateEngine(IGame game)
         {
-            var core = context.Get<CoreModule>();
+            var core   = context.Get<CoreModule>();
             var window = context.Get<WindowModule>();
 
             var engineContext = new EngineContext(
@@ -181,7 +181,7 @@ namespace TKingEngine.Root.Engine
             );
 
             var loop = new EngineLoop(
-                timeManager
+                core.Time,
                 engineContext,
                 game,
                 core.Logger
@@ -201,16 +201,24 @@ namespace TKingEngine.Root.Engine
                     "Window loaded → activating engine"
                 );
 
-                RunActivatePhase(builder);
+                RunActivatePhase(
+                    builder
+                );
 
-                var gameContext = BuildGameContext(game);
+                var gameContext = BuildGameContext(
+                    game
+                );
+
                 logger.Info(
                     LogCategory,
                     LogContext,
                     "Creating game context"
                 );
 
-                game.Initialize(gameContext);
+                game.Initialize(
+                    gameContext
+                );
+
                 logger.Info(
                     LogCategory,
                     LogContext,
@@ -228,16 +236,20 @@ namespace TKingEngine.Root.Engine
                 "Engine ready"
             );
 
-            return new TKingEngine(loop);
+            return new TKingEngine(
+                loop
+            );
         }
 
         // ════════════════════════════════════════════════════════════
         // GAME CONTEXT (permitted exception for the IGame interface)
         // ════════════════════════════════════════════════════════════
-        private GameContext BuildGameContext(IGame game)
+        private GameContext BuildGameContext(
+            IGame game
+            )
         {
-            var core = context.Get<CoreModule>();
-            var input = context.Get<InputModule>();
+            var core   = context.Get<CoreModule>();
+            var input  = context.Get<InputModule>();
             var cursor = context.Get<CursorModule>();
 
             return new GameContext(
@@ -257,11 +269,18 @@ namespace TKingEngine.Root.Engine
         ///     Registers a module into the orchestrator registry
         ///     and preserves deterministic startup order.
         /// </summary>
-        private void Add<TModule>(TModule module)
+        private void Add<TModule>(
+            TModule module
+            )
             where TModule : class, IEngineModule
         {
-            context.Register(module);
-            order.Add(module);
+            context.Register(
+                module
+            );
+
+            order.Add(
+                module
+            );
         }
 
         // ════════════════════════════════════════════════════════════
