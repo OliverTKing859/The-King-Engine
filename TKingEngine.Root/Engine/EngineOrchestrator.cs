@@ -78,7 +78,7 @@ namespace TKingEngine.Root.Engine
         private static readonly string      LogContext  = "Orchestrator";
 
         // ═══ Module registry context (dependency container for modules)
-        private readonly EngineModuleContext context;
+        private readonly EngineModuleContext moduleContext;
         // ═══ Deterministic module execution order
         private readonly List<IEngineModule> order = new();
 
@@ -97,7 +97,7 @@ namespace TKingEngine.Root.Engine
         {
             this.logger = logger;
 
-            context     = new EngineModuleContext(logger);
+            moduleContext     = new EngineModuleContext(logger);
         }
 
         // ════════════════════════════════════════════════════════════
@@ -170,8 +170,8 @@ namespace TKingEngine.Root.Engine
         // ════════════════════════════════════════════════════════════
         private TKingEngine CreateEngine(IGame game)
         {
-            var core   = context.Get<CoreModule>();
-            var window = context.Get<WindowModule>();
+            var core   = moduleContext.Get<CoreModule>();
+            var window = moduleContext.Get<WindowModule>();
 
             var engineContext = new EngineContext(
                 core.EventBus,
@@ -205,6 +205,12 @@ namespace TKingEngine.Root.Engine
                     builder
                 );
 
+                logger.Info(
+                    LogCategory,
+                    LogContext,
+                    "Creating game context"
+                );
+
                 var gameContext = BuildGameContext(
                     game
                 );
@@ -212,17 +218,11 @@ namespace TKingEngine.Root.Engine
                 logger.Info(
                     LogCategory,
                     LogContext,
-                    "Creating game context"
+                    "Initializing game"
                 );
 
                 game.Initialize(
                     gameContext
-                );
-
-                logger.Info(
-                    LogCategory,
-                    LogContext,
-                    "Initializing game"
                 );
             };
 
@@ -248,9 +248,9 @@ namespace TKingEngine.Root.Engine
             IGame game
             )
         {
-            var core   = context.Get<CoreModule>();
-            var input  = context.Get<InputModule>();
-            var cursor = context.Get<CursorModule>();
+            var core   = moduleContext.Get<CoreModule>();
+            var input  = moduleContext.Get<InputModule>();
+            var cursor = moduleContext.Get<CursorModule>();
 
             return new GameContext(
                 core.Logger,
@@ -274,7 +274,7 @@ namespace TKingEngine.Root.Engine
             )
             where TModule : class, IEngineModule
         {
-            context.Register(
+            moduleContext.Register(
                 module
             );
 
@@ -315,7 +315,7 @@ namespace TKingEngine.Root.Engine
             {
                 if (module is IWireableModule wireable)
                 {
-                    wireable.Wire(context);
+                    wireable.Wire(moduleContext);
                 }
             }
         }

@@ -4,8 +4,9 @@ using Silk.NET.Vulkan.Extensions.KHR;
 using System;
 
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-using TKingEngine.Infrastructure.Graphics.Vulkan.Swapchain.FrameBuffer;
+
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkPipelineModule.VkRenderPassSubModule;
+using TKingEngine.Infrastructure.Graphics.Vulkan.VkSwapchainModule.VkFrameBufferSubModule;
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkSwapchainModule.VkSwapchainManagerSubModule;
 
 namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkSwapchainModule.VkSwapchainSubModule
@@ -36,7 +37,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkSwapchainModule.VkSwapcha
         // FIELDS
         // ════════════════════════════════════════════════════════════
         // ═══ Console Logger
-        private readonly ILogger            logger;
+        private readonly        ILogger     logger;
         // ═══ Logging Category
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
         // ═══ Logging Context
@@ -50,7 +51,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkSwapchainModule.VkSwapcha
         // ═══ VK_KHR_swapchain extension wrapper
         private readonly KhrSwapchain khrSwapchain;
         // ═══ Native Vulkan swapchain handle (VkSwapchainKHR)
-        private SwapchainKHR handle;
+        private          SwapchainKHR handle;
 
         // ═══ Current swapchain creation snapshot
         private SwapchainBuildInfo buildInfo;
@@ -333,7 +334,8 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkSwapchainModule.VkSwapcha
                     ImageExtent           = extent,
                     ImageArrayLayers      = 1,
                     ImageUsage            = ImageUsageFlags.ColorAttachmentBit |
-                                       ImageUsageFlags.TransferDstBit,
+                                            ImageUsageFlags.TransferDstBit,
+
                     // ═══ Use EXCLUSIVE when queues are identical
                     ImageSharingMode      = singleFamily
                         ? SharingMode.Exclusive
@@ -363,7 +365,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkSwapchainModule.VkSwapcha
                     vkDevice,
                     &createInfoKHR,
                     null,
-                    out SwapchainKHR handle
+                    out handle
                 );
 
                 if (result != Result.Success)

@@ -407,4 +407,42 @@ Mehrere Bugfixes stabilisieren die Runtime weiter.
 
 ---
 
+## 0.11.7.0 EDev ✅ | 'Vulkan Swapchain Stabilization & Dynamic Viewport' - 12.06.2026
+
+Kritische Vulkan-Swapchain-Fehler behoben und dynamische Viewport-Anpassung implementiert.
+Die `VulkanSwapchain` wurde stabilisiert, indem fehlerhafte Ressourcen-Lifecycle-Logik korrigiert wurde.
+Der `GraphicsPipeline` unterstützt nun `DynamicState` für Viewport und Scissor, die im `CommandRecorder` zur Laufzeit gesetzt werden.
+Zusätzlich wurden selbst verursachte `InputModule`-Fehler behoben und der `FixedUpdate`-Throw entfernt.
+
+> **Für nächste Schritte**
+> - Swapchain-Recreation-Flow vollständig testen
+> - CommandRecorder API weiter abstrahieren
+> - TimeManager-Verhalten unter Last prüfen
+
+
+### TKingEngine.Infrastructure
+
+Die `Infrastructure`-Ebene stellt plattformspezifische Implementierungen für Grafik, Input und Window-Systeme bereit.
+
+#### Gefixt:
+* `VulkanSwapchain` — fehlerhafte Ressourcen-Lifecycle-Logik korrigiert, Swapchain-Creation stabilisiert
+* `VulkanGraphicsPipeline` — `DynamicState` für `Viewport` und `Scissor` hinzugefügt, um Window-Resize korrekt zu unterstützen
+* `VulkanCommandRecorder` — `SetViewport()` und `SetScissor()` Methoden implementiert für dynamische Viewport-Anpassung an Window-Extent
+
+
+### TKingEngine.Root
+
+Die `Root`-Ebene orchestriert Engine-Module und deren Lifecycle-Integration.
+
+#### Gefixt:
+* `InputModule` — selbst verursachte Fehler in der `Wire`-Phase korrigiert, fehlerhafte Dependency-Injection behoben
+* `FixedUpdate` — fehlerhaften `throw` entfernt, der fälschlicherweise auf TimeManager-Bug hindeutete
+
+
+### TKingEngine.Game
+
+Spiel-spezifische Implementierungen außerhalb der Engine.
+
+#### Verändert:
+~ `Create your Adventure (CyA)` — Logger in Initialization-Phase integriert für besseres Debugging
 

@@ -208,7 +208,9 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkSwapchainModule.VkSwapcha
             khrSurface = khrSurfaceExt;
 
             // ═══ Subscribe to resize events — no Vulkan code in the publisher
-            eventBus.Subscribe<WindowResizedEvent>(OnWindowResized);
+            eventBus.Subscribe<WindowResizedEvent>(
+                OnWindowResized
+            );
 
             // ═══ Create initial swapchain
             BuildInitialSwapchain();
@@ -436,7 +438,9 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkSwapchainModule.VkSwapcha
         /// <exception cref="InvalidOperationException">
         /// Thrown when required surface information cannot be queried.
         /// </exception>
-        private SwapchainBuildInfo QueryBuildInfo(SwapchainKHR previousSwapchain)
+        private SwapchainBuildInfo QueryBuildInfo(
+            SwapchainKHR previousSwapchain
+            )
         {
             logger.Debug(
                 LogCategory,
@@ -559,9 +563,13 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkSwapchainModule.VkSwapcha
             if (isDisposed)
                 return;
 
-            vkApi.DeviceWaitIdle(vkDevice);
+            vkApi.DeviceWaitIdle(
+                vkDevice
+            );
 
-            eventBus.Unsubscribe<WindowResizedEvent>(OnWindowResized);
+            eventBus.Unsubscribe<WindowResizedEvent>(
+                OnWindowResized
+            );
 
             swapchain?.Destroy();
 

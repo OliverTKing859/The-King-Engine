@@ -188,6 +188,12 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkDeviceModule.VkDeviceSubM
                 }
             }
 
+            logger.Error(
+                LogCategory,
+                LogContext,
+                "No suitable GPU with required queue families found."
+            );
+
             throw new InvalidOperationException(
                 $"{LogCategory}:{LogContext} No suitable GPU with required queue families found."
             );
@@ -201,55 +207,63 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkDeviceModule.VkDeviceSubM
             out uint       presentFamily
             )
         {
-            graphicsFamily = presentFamily = uint.MaxValue;
+            graphicsFamily = uint.MaxValue;
+            presentFamily  = uint.MaxValue;
 
             uint familyCount = 0;
+
             vkApi.GetPhysicalDeviceQueueFamilyProperties(
                 vkDevice,
                 ref familyCount,
                 null
             );
 
-            var families = new QueueFamilyProperties[familyCount];
+            var families = new QueueFamilyProperties[
+                familyCount
+            ];
+
             fixed (QueueFamilyProperties* pFamilies = families)
+            {
                 vkApi.GetPhysicalDeviceQueueFamilyProperties(
                     vkDevice,
                     ref familyCount,
                     pFamilies
                 );
 
-            for (uint i = 0; i < familyCount; i++)
-            {
-                // ═══ Graphics queue must support command buffer submission
-                if (graphicsFamily == uint.MaxValue &&
-                    (families[i].QueueFlags & QueueFlags.GraphicsBit) != 0)
+                for (uint i = 0; i < familyCount; i++)
                 {
-                    graphicsFamily = i;
-                }
+                    if (graphicsFamily == uint.MaxValue &&
+                        (families[i].QueueFlags & QueueFlags.GraphicsBit) != 0)
+                    {
+                        graphicsFamily = i;
+                    }
 
-                // ═══ Check present support
-                khrSurface.GetPhysicalDeviceSurfaceSupport(
-                    vkDevice,
-                    i,
-                    vkSurface,
-                    out var presentSupport
-                );
+                    if (presentFamily == uint.MaxValue)
+                    {
+                        khrSurface.GetPhysicalDeviceSurfaceSupport(
+                            vkDevice,
+                            i,
+                            vkSurface,
+                            out var presentSupport
+                        );
 
-                if (presentSupport == uint.MaxValue &&
-                    presentSupport == Vk.True)
-                {
-                    presentFamily = i;
-                }
+                        if (presentSupport == Vk.True)
+                        {
+                            presentFamily = i;
+                        }
+                    }
 
-                // ═══ Early exit only if both found
-                if (graphicsFamily != uint.MaxValue &&
-                    presentFamily != uint.MaxValue)
-                {
-                    return true;
+                    // optional early exit (nur wenn beide gefunden)
+                    if (graphicsFamily != uint.MaxValue &&
+                        presentFamily != uint.MaxValue)
+                    {
+                        return true;
+                    }
                 }
             }
 
-            return false;
+            return graphicsFamily != uint.MaxValue &&
+                   presentFamily != uint.MaxValue;
         }
 
         // ════════════════════════════════════════════════════════════

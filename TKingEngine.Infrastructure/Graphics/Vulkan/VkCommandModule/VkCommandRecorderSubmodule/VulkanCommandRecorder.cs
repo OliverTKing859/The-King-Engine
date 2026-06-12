@@ -53,6 +53,71 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkCommandModule.VkCommandRe
             this.logger = logger;
         }
 
+        public void SetViewport(
+            CommandBuffer commandBuffer,
+            Extent2D      extent
+            )
+        {
+            Viewport viewport = new()
+            {
+                X        = 0,
+                Y        = 0,
+                Width    = extent.Width,
+                Height   = extent.Height,
+                MinDepth = 0.0f,
+                MaxDepth = 1.0f
+            };
+
+            vkApi.CmdSetViewport(
+                commandBuffer,
+                0,
+                1,
+                &viewport
+            );
+
+            logger.Trace(
+                LogCategory,
+                LogContext,
+                $"CmdSetViewport | {extent.Width}x{extent.Height}"
+            );
+        }
+
+        /// <summary>
+        /// Records a <c>vkCmdSetScissor</c> command into the supplied command buffer.
+        /// Must be called before any draw commands when the pipeline uses dynamic scissor state.
+        /// </summary>
+        /// <param name="commandBuffer">
+        /// The command buffer to record into. Must be in the recording state.
+        /// </param>
+        /// <param name="extent">
+        /// The swapchain extent used to define the scissor rectangle.
+        /// </param>
+        public void SetScissor(
+            CommandBuffer commandBuffer,
+            Extent2D      extent
+            )
+        {
+            Rect2D scissor = new()
+            {
+                Offset = new Offset2D(0, 0),
+                Extent = extent
+            };
+
+            vkApi.CmdSetScissor(
+                commandBuffer,
+                0,
+                1,
+                &scissor
+            );
+
+            logger.Trace(
+                LogCategory,
+                LogContext,
+                $"CmdSetScissor | {extent.Width}x{extent.Height}"
+            );
+        }
+
+
         // ════════════════════════════════════════════════════════════
         // RECORDING
         // ════════════════════════════════════════════════════════════
@@ -77,7 +142,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkCommandModule.VkCommandRe
         /// The clear value applied to the colour attachment at the start of the render pass.
         /// </param>
         public void BeginRenderPass(
-            Silk.NET.Vulkan.CommandBuffer commandBuffer,
+            CommandBuffer commandBuffer,
             RenderPass    renderPass,
             Framebuffer   framebuffer,
             Extent2D      extent2D,
@@ -137,7 +202,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkCommandModule.VkCommandRe
         /// The command buffer to record into. Must be in the recording state and
         /// inside an active render pass.
         /// </param>
-        public void EndRenderPass(Silk.NET.Vulkan.CommandBuffer commandBuffer)
+        public void EndRenderPass(CommandBuffer commandBuffer)
         {
             vkApi.CmdEndRenderPass(commandBuffer);
 

@@ -3,7 +3,6 @@ using Silk.NET.Vulkan.Extensions.KHR;
 
 using System;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-using TKingEngine.Infrastructure.Graphics.Vulkan.Swapchain.FrameBuffer;
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkCommandModule.VkCommandBufferSubModule;
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkCommandModule.VkCommandRecorderSubModule;
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkSwapchainModule.VkSwapchainManagerSubModule;
@@ -12,6 +11,7 @@ using TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkSynchronization
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkPipelineModule.VkRenderPassSubModule;
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkPipelineModule.VkGraphicsPipelineSubModule;
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkSceneModule.VkSceneSubModule;
+using TKingEngine.Infrastructure.Graphics.Vulkan.VkSwapchainModule.VkFrameBufferSubModule;
 
 namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkRendererSubModule
 {
@@ -527,6 +527,16 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkRendererSub
                 frameBufferHandle,
                 swapchainExtent,
                 clearValue
+            );
+
+            vkCommandRecorder.SetViewport(
+                commandBufferHandle,
+                swapchainExtent
+            );
+
+            vkCommandRecorder.SetScissor(
+                commandBufferHandle,
+                swapchainExtent
             );
 
             // ════════════════════════════════════════════════════════════════
