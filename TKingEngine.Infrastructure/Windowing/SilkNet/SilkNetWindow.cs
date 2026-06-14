@@ -32,25 +32,30 @@ namespace TKingEngine.Infrastructure.Windowing.SilkNet
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
+        // ═══ Console Logger
+        private readonly        ILogger     logger;
+        // ═══ Logging Category
+        private static readonly LogCategory LogCategory = LogCategory.Window;
+        // ═══ Logging Context
+        private static readonly string      LogContext  = "SilkNET";
+
         // ═══ Silk.NET IWindow
         private readonly SilkWindow window;
-        // ═══ Logger Engine
-        private readonly ILogger logger;
 
         // ════════════════════════════════════════════════════════════
         // EVENTS
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public event Action? Loaded;
+        public event Action?             Loaded;
 
         /// <inheritdoc />
-        public event Action<double>? Updated;
+        public event Action<double>?     Updated;
 
         /// <inheritdoc />
-        public event Action<double>? Rendered;
+        public event Action<double>?     Rendered;
 
         /// <inheritdoc />
-        public event Action? OnClose;
+        public event Action?             OnClose;
 
         /// <inheritdoc />
         public event Action<Vec2D<int>>? OnResize;
@@ -59,10 +64,10 @@ namespace TKingEngine.Infrastructure.Windowing.SilkNet
         // PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public Vec2D<int> Size => window.Size.ToAbstraction();
+        public Vec2D<int> Size   => window.Size.ToAbstraction();
 
         /// <inheritdoc />
-        public bool IsOpen => !window.IsClosing;
+        public bool       IsOpen => !window.IsClosing;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -74,31 +79,54 @@ namespace TKingEngine.Infrastructure.Windowing.SilkNet
         /// <param name="glSettings">The OpenGL settings for the window.</param>
         /// <param name="logger">The <see cref="ILogger"/> instance for logging.</param>
         public SilkNetWindow(
-            WindowSettings windowSettings,
+            WindowSettings          windowSettings,
             GraphicsBackendSettings backendSettings,
-            ILogger logger
+            ILogger                 logger
             )
         {
             this.logger = logger;
 
-            var api = backendSettings switch
+            GraphicsAPI api;
+
+            switch (backendSettings)
             {
-                OpenGLSettings gl => new GraphicsAPI(
-                    ContextAPI.OpenGL,
-                    ContextProfile.Core,
-                    gl.DebugContext
-                        ? ContextFlags.Debug | ContextFlags.ForwardCompatible
-                        : ContextFlags.ForwardCompatible,
-                    new APIVersion(gl.GLMajorVersion, gl.GLMinorVersion)
-                    ),
+                case OpenGLSettings gl:
+                    api = new GraphicsAPI(
+                        ContextAPI.OpenGL,
+                        ContextProfile.Core,
+                        gl.DebugContext
+                            ? ContextFlags.Debug | ContextFlags.ForwardCompatible
+                            : ContextFlags.ForwardCompatible,
 
-                VulkanSettings vk => new GraphicsAPI(
-                    ContextAPI.Vulkan,
-                    new APIVersion(vk.VulkanMajorVersion, vk.VulkanMinorVersion)
-                    ),
+                        new APIVersion(
+                            gl.GLMajorVersion,
+                            gl.GLMinorVersion
+                        )
+                    );
+                    break;
 
-                _ => throw new ArgumentException("Unknown backend settings")
-            };
+                case VulkanSettings vk:
+                    api = new GraphicsAPI(
+                        ContextAPI.Vulkan,
+                        new APIVersion(
+                            vk.VulkanMajorVersion,
+                            vk.VulkanMinorVersion
+                        )
+                    );
+                    break;
+
+                default:
+
+                logger.Error(
+                    LogCategory,
+                    LogContext,
+                    "Unknown backend settings"
+                );
+
+                throw new ArgumentException(
+                    $"{LogCategory}:{LogContext} Unknown backend settings"
+                );
+            }
 
 
             var options = WindowOptions.Default with
@@ -124,7 +152,7 @@ namespace TKingEngine.Infrastructure.Windowing.SilkNet
         // PUBLIC API
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void Run() => window.Run();
+        public void Run()   => window.Run();
 
         /// <inheritdoc />
         public void Close() => window.Close();
@@ -134,7 +162,12 @@ namespace TKingEngine.Infrastructure.Windowing.SilkNet
         {
             if (window.Monitor is not { } monitor)
             {
-                logger.Warn("WINDOW", "Cannot center window - no monitor found");
+                logger.Warn(
+                    LogCategory,
+                    LogContext,
+                    "Cannot center window - no monitor found"
+                );
+
                 return;
             }
 
@@ -148,7 +181,11 @@ namespace TKingEngine.Infrastructure.Windowing.SilkNet
 
             window.Position = centered.ToSilk();
 
-            logger.Debug("WINDOW", "Window centered");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "Window centered"
+            );
         }
 
         // ════════════════════════════════════════════════════════════
@@ -183,8 +220,15 @@ namespace TKingEngine.Infrastructure.Windowing.SilkNet
         {
             if (window.Native is not { } native)
             {
+                logger.Error(
+                    LogCategory,
+                    LogContext,
+                    "Cannot retrieve native handle before the window is initialised." +
+                    "Call GetNativeHandle() only after the window.Load event has fired."
+                );
+
                 throw new InvalidOperationException(
-                    "[SilkNetWindow] Cannot retrieve native handle before the window is initialised. " +
+                    $"{LogCategory}:{LogContext} Cannot retrieve native handle before the window is initialised." +
                     "Call GetNativeHandle() only after the window.Load event has fired."
                 );
             }

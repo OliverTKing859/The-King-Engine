@@ -23,10 +23,16 @@ namespace TKingEngine.Modules.Input.Actions
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
-        // ═══ Engine logger
-        private readonly ILogger logger;
+        // ═══ Console Logger
+        private readonly ILogger            logger;
+        // ═══ Logging Category
+        private static readonly LogCategory LogCategory = LogCategory.Input;
+        // ═══ Logging Context
+        private static readonly string      LogContext  = "ActionMap";
+
+
         // ═══ Internal storage for all registered input actions
-        private readonly List<InputAction> actions = new(16);
+        private readonly List<InputAction>               actions      = new(16);
         // Fast lookup table for O(1) access by action name
         private readonly Dictionary<string, InputAction> actionLookup = new(16);
 
@@ -35,7 +41,7 @@ namespace TKingEngine.Modules.Input.Actions
         internal ulong CreationIndex { get; }
 
         // ════════════════════════════════════════════════════════════
-        // CORE PROPERTIES
+        // PUBLIC / PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Unique name identifier of this action map.
@@ -69,15 +75,24 @@ namespace TKingEngine.Modules.Input.Actions
         /// <param name="mapName">Unique map identifier.</param>
         /// <param name="logger">Engine logger instance for diagnostics.</param>
         /// <param name="priority">Evaluation priority (lower = earlier execution).</param>
-        public InputActionMap(string mapName, ILogger logger, int priority, ulong creationIndex)
+        public InputActionMap(
+            string  mapName,
+            int     priority,
+            ulong   creationIndex,
+            ILogger logger
+            )
         {
-            Name = mapName;
-            Priority = priority;
+            Name          = mapName;
+            Priority      = priority;
             CreationIndex = creationIndex;
 
             this.logger = logger;
 
-            logger.Debug("INPUT", $"ActionMap '{Name}' created with priority {Priority}");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                $"ActionMap '{Name}' created with priority {Priority}"
+            );
         }
 
         // ════════════════════════════════════════════════════════════
@@ -95,7 +110,12 @@ namespace TKingEngine.Modules.Input.Actions
         {
             if (actionLookup.ContainsKey(action.Name))
             {
-                logger.Warn("INPUT", $"Duplicate Action '{action.Name}' in Map '{Name}' ignored");
+                logger.Warn(
+                LogCategory,
+                LogContext,
+                $"Duplicate Action '{action.Name}' in Map '{Name}' ignored"
+                );
+
                 return this;
             }
 
@@ -143,7 +163,12 @@ namespace TKingEngine.Modules.Input.Actions
         {
             if (actionLookup.TryGetValue(mapName, out var existing))
             {
-                logger.Warn("INPUT", $"Action '{mapName}' already exists in map '{Name}'");
+                logger.Warn(
+                    LogCategory,
+                    LogContext,
+                    $"Action '{mapName}' already exists in map '{Name}'"
+                );
+
                 return existing;
             }
 
@@ -165,7 +190,11 @@ namespace TKingEngine.Modules.Input.Actions
                 return;
 
             Enabled = true;
-            logger.Debug("INPUT", $"ActionMap '{Name}' enabled");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                $"ActionMap '{Name}' enabled"
+            );
         }
 
         /// <inheritdoc />
@@ -175,7 +204,11 @@ namespace TKingEngine.Modules.Input.Actions
                 return;
 
             Enabled = false;
-            logger.Debug("INPUT", $"ActionMap '{Name}' disabled");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                $"ActionMap '{Name}' disabled"
+            );
         }
 
         /// <inheritdoc />
@@ -186,7 +219,11 @@ namespace TKingEngine.Modules.Input.Actions
 
             Enabled = value;
 
-            logger.Debug("INPUT", $"ActionMap '{Name}' state changed to {(Enabled ? "ENABLED" : "DISABLED")}");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                $"ActionMap '{Name}' state changed to {(Enabled ? "ENABLED" : "DISABLED")}"
+            );
         }
 
         /// <summary>
@@ -213,7 +250,11 @@ namespace TKingEngine.Modules.Input.Actions
 
             IsDestroyed = true;
 
-            logger.Debug("INPUT", $"ActionMap '{Name}' destroyed");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                $"ActionMap '{Name}' destroyed"
+            );
         }
 
         // ════════════════════════════════════════════════════════════

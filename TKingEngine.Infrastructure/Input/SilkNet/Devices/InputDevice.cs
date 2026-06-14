@@ -26,31 +26,35 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices
     public abstract class InputDevice : IInputDevice
     {
         // ════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════
+        // ═══ Logging Category
+        private static readonly LogCategory LogCategory = LogCategory.Input;
+        // ═══ Logging Context
+        private static readonly string      LogContext  = "InputDevice";
+
+        // ═══ Internal guard to prevent double event registration.
+        private bool isRegistered;
+
+        // ════════════════════════════════════════════════════════════
         // SHARED STATE
         // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Active input sink used to forward raw device events into the engine pipeline.
         /// </summary>
-        protected IInputSink? sink;
-
+        protected          IInputSink? sink;
         /// <summary>
         /// Logger instance for lifecycle and device debugging.
         /// </summary>
-        protected readonly ILogger logger;
-
-        /// <summary>
-        /// Internal guard to prevent double event registration.
-        /// </summary>
-        private bool isRegistered;
+        protected readonly ILogger     logger;
 
         // ════════════════════════════════════════════════════════════
-        // ABSTRACT DEVICE INFO
+        // ABSTRACT PUBLIC / PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public abstract string Name { get; }
-
+        public abstract string Name        { get; }
         /// <inheritdoc />
-        public abstract bool IsConnected { get; }
+        public abstract bool   IsConnected { get; }
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -59,7 +63,9 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices
         /// Initializes the base input device infrastructure.
         /// </summary>
         /// <param name="logger">Engine logger instance used for lifecycle tracing.</param>
-        protected InputDevice(ILogger logger)
+        protected InputDevice(
+            ILogger logger
+            )
         {
             this.logger = logger;
         }
@@ -78,18 +84,30 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices
         /// Prevents duplicate event subscription which could lead to
         /// input duplication bugs in the pipeline.
         /// </remarks>
-        protected bool TryRegister(IInputSink sink)
+        protected bool TryRegister(
+            IInputSink sink
+            )
         {
             if (isRegistered)
             {
-                logger.Warn("INPUT", $"{Name} already registered");
+                logger.Warn(
+                    LogCategory,
+                    LogContext,
+                    $"{Name} already registered"
+                );
+
                 return false;
             }
 
             this.sink = sink;
             isRegistered = true;
 
-            logger.Trace("INPUT", $"{Name} sink attached");
+            logger.Trace(
+                LogCategory,
+                LogContext,
+                $"{Name} sink attached"
+            );
+
             return true;
         }
 
@@ -103,14 +121,24 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices
         {
             if (!isRegistered)
             {
-                logger.Warn("INPUT", $"{Name} unregister skipped (not registered)");
+                logger.Warn(
+                    LogCategory,
+                    LogContext,
+                    $"{Name} unregister skipped (not registered)"
+                );
+
                 return false;
             }
 
             isRegistered = false;
-            sink = null;
+            sink         = null;
 
-            logger.Trace("INPUT", $"{Name} sink detached");
+            logger.Trace(
+                LogCategory,
+                LogContext,
+                $"{Name} sink detached"
+            );
+
             return true;
         }
 
@@ -121,13 +149,17 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices
         public abstract void Initialize();
 
         /// <inheritdoc />
-        public abstract void RegisterEvents(IInputSink sink);
+        public abstract void RegisterEvents(
+            IInputSink sink
+        );
 
         /// <inheritdoc />
         public abstract void UnregisterEvents();
 
         /// <inheritdoc />
-        public abstract void Poll(IInputSink sink);
+        public abstract void Poll(
+            IInputSink sink
+        );
 
         // ════════════════════════════════════════════════════════════
         // DISPOSE
@@ -144,7 +176,11 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices
             // ═══ Ensure all event bindings are released during shutdown
             UnregisterEvents();
 
-            logger.Debug("INPUT", $"{Name} disposed");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                $"{Name} disposed"
+            );
         }
     }
 }

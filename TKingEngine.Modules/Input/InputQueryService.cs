@@ -28,7 +28,7 @@ namespace TKingEngine.Modules.Input
         // FIELDS
         // ════════════════════════════════════════════════════════════
         // ═══ Engine Input Registry
-        private readonly InputRegistry registry;
+        private readonly InputRegistry       registry;
         // ═══ Engine Input Context
         private readonly InputContextManager contextManager;
 
@@ -36,16 +36,20 @@ namespace TKingEngine.Modules.Input
         private readonly Dictionary<InputActionHandle, InputAction> handleCache = new();
 
         // ═══ String-based cache – fallback for tooling / dynamic bindings
-        private readonly Dictionary<(string map, string action), InputAction> stringCache = new();
+        // private readonly Dictionary<(string map, string action), InputAction> stringCache = new();
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// 
+        /// Initializes a new instance of the <see cref="InputQueryService"/> class.
         /// </summary>
-        /// <param name="registry"></param>
-        /// <param name="contextManager"></param>
+        /// <param name="registry">
+        /// Engine input registry used for action map and action lookup.
+        /// </param>
+        /// <param name="contextManager">
+        /// Input context manager responsible for context activation and deactivation.
+        /// </param>
         public InputQueryService(
             InputRegistry registry,
             InputContextManager contextManager
@@ -59,10 +63,14 @@ namespace TKingEngine.Modules.Input
         // CONTEXT SYSTEM
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// 
+        /// Registers an input context and associates it with one or more input maps.
         /// </summary>
-        /// <param name="handle"></param>
-        /// <param name="mapNames"></param>
+        /// <param name="handle">
+        /// Unique handle identifying the context.
+        /// </param>
+        /// <param name="mapNames">
+        /// Names of the input maps that belong to the context.
+        /// </param>
         public void RegisterContext(
             InputContextHandle handle,
             params string[] mapNames)
@@ -71,16 +79,20 @@ namespace TKingEngine.Modules.Input
         }
 
         /// <summary>
-        /// 
+        /// Enables the specified input context.
         /// </summary>
-        /// <param name="handle"></param>
+        /// <param name="handle">
+        /// Handle of the context to activate.
+        /// </param>
         public void EnableContext(InputContextHandle handle)
             => contextManager.EnableContext(handle);
 
         /// <summary>
-        /// 
+        /// Disables the specified input context.
         /// </summary>
-        /// <param name="handle"></param>
+        /// <param name="handle">
+        /// Handle of the context to deactivate.
+        /// </param>
         public void DisableContext(InputContextHandle handle)
             => contextManager.DisableContext(handle);
 
@@ -115,6 +127,7 @@ namespace TKingEngine.Modules.Input
             return action;
         }
 
+        /*
         /// <summary>
         /// Resolves an action by string map and action name.
         /// Prefer handle-based overload in gameplay code.
@@ -133,6 +146,7 @@ namespace TKingEngine.Modules.Input
 
             return action;
         }
+        */
 
         // ════════════════════════════════════════════════════════════
         // FACADE – HANDLE BASED (preferred)
@@ -157,6 +171,7 @@ namespace TKingEngine.Modules.Input
         public bool IsActionLongPressed(InputActionHandle handle)
             => ResolveAction(handle)?.IsLongPressed == true;
 
+        /*
         // ════════════════════════════════════════════════════════════
         // FACADE – STRING BASED (fallback / tooling)
         // ════════════════════════════════════════════════════════════
@@ -179,14 +194,19 @@ namespace TKingEngine.Modules.Input
         /// <inheritdoc />
         public bool IsActionLongPressed(string mapName, string actionName)
             => ResolveAction(mapName, actionName)?.IsLongPressed == true;
+        */
 
         /// <summary>
-        /// 
+        /// Releases cached input action references used by the query service.
         /// </summary>
+        /// <remarks>
+        /// Input actions themselves are owned by the registry and are not disposed.
+        /// Only local lookup caches are cleared.
+        /// </remarks>
         public void Dispose()
         {
             handleCache.Clear();
-            stringCache.Clear();
+            //stringCache.Clear();
         }
     }
 }

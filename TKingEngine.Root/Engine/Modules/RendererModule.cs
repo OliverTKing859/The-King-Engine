@@ -4,57 +4,91 @@ using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Abstractions.Engine.Modules;
 using TKingEngine.Abstractions.Engine.Modules.Context;
 using TKingEngine.Abstractions.Engine.Modules.Lifecycle;
-
-using TKingEngine.Infrastructure.Graphics.Vulkan.VKRenderer;
-
-using TKingEngine.Modules.Graphic.Render;
+using TKingEngine.Core.Engine.Frame;
+using TKingEngine.Infrastructure.Graphics;
+using TKingEngine.Modules.Graphics.Render;
+using TKingEngine.Root.Engine.Config;
 
 namespace TKingEngine.Root.Engine.Modules
 {
     /// <summary>
-    /// Renderer engine module responsible for backend setup,
-    /// render manager construction and per-frame render registration.
+    /// Pure orchestration module for the render subsystem.
     /// </summary>
     /// <remarks>
-    /// This module bridges the graphics backend with the internal engine render pipeline.
-    /// It owns the full render lifecycle: creation, wiring, activation and render registration.
+    /// <para>
+    /// <see cref="RendererModule"/> is a <b>pure orchestration layer</b>.
+    /// It does not construct backends, does not access native window handles,
+    /// and has no knowledge of Vulkan, OpenGL, or any Infrastructure type.
+    /// </para>
+    /// <para>
+    /// The only responsibility of this module is:
+    /// <list type="number">
+    ///   <item><description>Ask the resolver for the correct <see cref="IRendererBackend"/>.</description></item>
+    ///   <item><description>Wrap it in a <see cref="RenderManager"/>.</description></item>
+    ///   <item><description>Register the manager into the engine loop.</description></item>
+    /// </list>
+    /// </para>
+    /// <para>
+    /// Switching between Vulkan and OpenGL requires only changing
+    /// <see cref="EngineConfig.Graphics"/> — no change in this class.
+    /// </para>
     ///
-    /// Layer: TKingEngine.Root → TKingEngine.Modules.Graphic
+    /// Layer: TKingEngine.Root → TKingEngine.Abstractions, TKingEngine.Modules.Graphic
     /// </remarks>
     public class RendererModule : IEngineModule, IWireableModule, IValidatableModule, IActivateableModule
     {
         // ════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════
+        // ═══ Logging Category
+        private static readonly LogCategory LogCategory = LogCategory.Root;
+        // ═══ Logging Context
+        private static readonly string      LogContext  = "RendererModule";
+
+        // ════════════════════════════════════════════════════════════
         // WIRED DEPENDENCY
         // ════════════════════════════════════════════════════════════
-        // ═══ Core module reference (time, event system, shared logger)
-        private CoreModule core = null!;
-        // ═══ Window module reference for native handle (no Vulkan / Silk.NET leak)
+        // ═══ Core is needed only for the logger passed to RenderManager.
+        private CoreModule   core   = null!;
+        // ═══ Window is needed only for Native Window.
         private WindowModule window = null!;
 
         // ════════════════════════════════════════════════════════════
         // PUBLIC API
         // ════════════════════════════════════════════════════════════
-        public string Name => "Renderer";
+        public string           Name => "Renderer";
 
         /// <summary>Engine logger shared with the render subsystem.</summary>
-        public ILogger Logger { get; }
+        public ILogger          Logger { get; }
 
-        /// <summary>Graphics backend used for the actual frame rendering.</summary>
+        /// <summary>Active graphics backend. Available after Activate().</summary>
         public IRendererBackend Backend { get; private set; } = null!;
 
         /// <summary>Main render manager driving per-frame rendering.</summary>
-        public RenderManager Manager { get; private set; } = null!;
+        public RenderManager    Manager { get; private set; } = null!;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
-        /// <summary>Initializes the renderer module with its shared engine logger.</summary>
-        public RendererModule(ILogger logger)
+        /// <summary>
+        /// Initializes the renderer module.
+        /// </summary>
+        /// <param name="logger">Shared engine logger.</param>
+        /// <param name="resolver">
+        /// Backend resolver injected by the orchestrator.
+        /// Determines the correct <see cref="IRendererBackend"/> from
+        /// <see cref="EngineConfig.Graphics"/> without exposing
+        /// any concrete factory type to ROOT.
+        /// </param>
+        public RendererModule(
+            ILogger logger
+            )
         {
             Logger = logger;
 
             Logger.Debug(
-                $"ROOT:{Name}", 
+                LogCategory,
+                LogContext,
                 "RendererModule constructed"
             );
         }
@@ -72,15 +106,22 @@ namespace TKingEngine.Root.Engine.Modules
         /// This phase does not interact with the GPU or the render loop.
         /// It only prepares internal structures and connects dependencies.
         /// </remarks>
-        public void Wire(IEngineModuleContext context)
+        public void Wire(
+            IEngineModuleContext context
+            )
         {
-            Logger.Debug($"ROOT:{Name}", "Wire phase started");
+            Logger.Debug(
+                LogCategory,
+                LogContext,
+                "Wire phase started"
+            );
 
             core   = context.Get<CoreModule>();
             window = context.Get<WindowModule>();
 
             Logger.Info(
-                $"ROOT:{Name}",
+                LogCategory,
+                LogContext,
                 "Wire phase completed"
             );
         }
@@ -98,12 +139,20 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Validate()
         {
-            Logger.Debug($"ROOT:{Name}", "Validate phase started");
+            Logger.Debug(
+                LogCategory,
+                LogContext,
+                "Validate phase started"
+            );
 
             ArgumentNullException.ThrowIfNull(core);
             ArgumentNullException.ThrowIfNull(window);
 
-            Logger.Info($"ROOT:{Name}", "Validate phase completed");
+            Logger.Info(
+                LogCategory,
+                LogContext,
+                "Validate phase completed"
+            );
         }
 
         // ════════════════════════════════════════════════════════════
@@ -117,30 +166,62 @@ namespace TKingEngine.Root.Engine.Modules
         /// This phase connects the render manager to the engine lifecycle
         /// and makes it participate in the per-frame render phase.
         /// </remarks>
-        public void Activate(IEngineLoopBuilder loop)
+        public void Activate(
+            IEngineLoopBuilder loop
+            )
         {
-            Logger.Debug($"ROOT:{Name}", "Activate phase started");
-
-            IRendererBackendFactory factory = new VulkanRendererBackendFactory(
-                () => core.EventBus
+            Logger.Debug(
+                LogCategory,
+                LogContext,
+                "Activate phase started"
             );
 
-            Backend = factory.Create(
-                new RendererConfig(),
-                window.NativeHandle,
+            var rendererContext = new RendererContext(
+                windowHandleProvider: () => window.Manager.GetNativeHandle(),
+                eventBusProvider:     () => core.EventBus,
+                logger:                     Logger
+                );
+
+            IRendererBackendResolver resolver = new RendererBackendResolver(
+                rendererContext,
+                Logger
+            );
+
+            // ═══ Single-line backend acquisition.
+            // ═══ RendererModule has no knowledge of HOW the backend is built.
+            Backend = resolver.Resolve(
+                EngineConfig.Graphics
+            );
+
+            // ═══ Engine-level frame lifecycle — backend-agnostic, no graphics types.
+            var frameLifecycle = new EngineFrameLifecycle();
+
+            Manager = new RenderManager(
+                Backend,
+                frameLifecycle,
                 core.Logger
             );
-
-            Manager = new RenderManager(Backend, core.Logger);
 
             // ════════════════════════════════════════════════════════════
             // SELF-REGISTRATION (Root never sees this)
             // ════════════════════════════════════════════════════════════
-            loop.RegisterInitializable(Manager!);
-            loop.RegisterRenderable(Manager!);
-            loop.RegisterDisposable(Manager!);
+            loop.RegisterInitializable(
+                Manager!
+            );
 
-            Logger.Info($"ROOT:{Name}", "Activate phase completed");
+            loop.RegisterRenderable(
+                Manager!
+            );
+
+            loop.RegisterDisposable(
+                Manager!
+            );
+
+            Logger.Info(
+                LogCategory,
+                LogContext,
+                "Activate phase completed"
+            );
         }
     }
 }

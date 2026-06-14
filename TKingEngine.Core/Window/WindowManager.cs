@@ -1,4 +1,5 @@
 ﻿using TKingEngine.Abstractions.Engine.Infrastructure.Window;
+using TKingEngine.Abstractions.Engine.Infrastructure.Window.Handle;
 using TKingEngine.Abstractions.Engine.Math;
 
 using TKingEngine.Core.Engine.Loop;
@@ -67,6 +68,24 @@ namespace TKingEngine.Core.Window
         public Vec2D<int> Size => window.Size;
 
         // ════════════════════════════════════════════════════════════
+        // NATIVE HANDLE
+        // ════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     Returns the platform-specific native window handle.
+        /// </summary>
+        /// <remarks>
+        ///     Delegates to the underlying <see cref="IWindow.GetNativeHandle()"/> implementation.
+        ///     Must only be accessed after the <see cref="Loaded"/> event has fired.
+        /// </remarks>
+        /// <returns>
+        ///     An <see cref="INativeWindowHandle"/> wrapping the platform handles needed by graphics backends.
+        /// </returns>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown when called before the window is fully initialised.
+        /// </exception>
+        public INativeWindowHandle GetNativeHandle() => window.GetNativeHandle();
+
+        // ════════════════════════════════════════════════════════════
         // OPERATIONS
         // ════════════════════════════════════════════════════════════
         /// <summary>
@@ -97,7 +116,7 @@ namespace TKingEngine.Core.Window
         /// </summary>
         public event Action? Loaded
         {
-            add => window.Loaded += value;
+            add    => window.Loaded += value;
             remove => window.Loaded -= value;
         }
 
@@ -108,7 +127,7 @@ namespace TKingEngine.Core.Window
         /// </summary>
         public event Action<double>? Updated
         {
-            add => window.Updated += value;
+            add    => window.Updated += value;
             remove => window.Updated -= value;
         }
 
@@ -119,7 +138,7 @@ namespace TKingEngine.Core.Window
         /// </summary>
         public event Action<double>? Rendered
         {
-            add => window.Rendered += value;
+            add    => window.Rendered += value;
             remove => window.Rendered -= value;
         }
 
@@ -130,7 +149,7 @@ namespace TKingEngine.Core.Window
         /// </summary>
         public event Action? OnClose
         {
-            add => window.OnClose += value;
+            add    => window.OnClose += value;
             remove => window.OnClose -= value;
         }
 
@@ -140,7 +159,7 @@ namespace TKingEngine.Core.Window
         /// </summary>
         public event Action<Vec2D<int>>? OnResize
         {
-            add => window.OnResize += value;
+            add    => window.OnResize += value;
             remove => window.OnResize -= value;
         }
     }

@@ -5,6 +5,7 @@ using TKingEngine.Abstractions.Engine.Runtime.Game;
 
 using TKingEngine.Core.Engine.Context;
 using TKingEngine.Core.Engine.Lifecycle;
+using TKingEngine.Core.Time;
 
 namespace TKingEngine.Core.Engine.Loop
 {
@@ -37,16 +38,21 @@ namespace TKingEngine.Core.Engine.Loop
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
+        // ═══ Console Logger
+        private readonly ILogger            logger;
+        // ═══ Logging Category
+        private static readonly LogCategory LogCategory = LogCategory.Core;
+        // ═══ Logging Context
+        private static readonly string      LogContext  = "EngineLoop";
+
         // ═══ Engine Context
         private readonly EngineContext context;
 
         // ═══ IGame Engine
         private readonly IGame game;
-        // ═══ Logger Engine
-        private readonly ILogger logger;
 
         // ════════════════════════════════════════════════════════════
-        // PUBLIC API
+        // PUBLIC / PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Gets the engine lifecycle registry.
@@ -62,13 +68,21 @@ namespace TKingEngine.Core.Engine.Loop
         /// <param name="context">The shared runtime context providing time, window, and services.</param>
         /// <param name="game">The game implementation driven by the loop's update ticks.</param>
         /// <param name="logger">Logger for lifecycle diagnostics.</param>
-        public EngineLoop(EngineContext context, IGame game, ILogger logger)
+        public EngineLoop(
+            TimeManager   timeManager,
+            EngineContext context,
+            IGame         game,
+            ILogger       logger
+            )
         {
-            this.context = context;
-            this.game = game;
-            this.logger = logger;
+            this.context     = context;
+            this.game        = game;
+            this.logger      = logger;
 
-            Lifecycle = new EngineLifecycle(logger);
+            Lifecycle = new EngineLifecycle(
+                logger,
+                timeManager
+            );
         }
 
         // ════════════════════════════════════════════════════════════
@@ -80,13 +94,17 @@ namespace TKingEngine.Core.Engine.Loop
         /// </summary>
         public void Run()
         {
-            context.Window.Loaded += OnLoad;
-            context.Window.Updated += OnUpdate;
+            context.Window.Loaded   += OnLoad;
+            context.Window.Updated  += OnUpdate;
             context.Window.Rendered += OnRender;
             context.Window.OnResize += OnResize;
-            context.Window.OnClose += OnClose;
+            context.Window.OnClose  += OnClose;
 
-            logger.Info("CORE:Loop", "Starting engine runtime loop.");
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Starting engine runtime loop."
+            );
 
             // ═══ Enter platform message loop
             context.Window.Run();
@@ -101,7 +119,11 @@ namespace TKingEngine.Core.Engine.Loop
         /// </summary>
         private void OnLoad()
         {
-            logger.Debug("CORE:Loop", "Initializing engine runtime.");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "Initializing engine runtime."
+            );
 
             // ═══ Center the window before initialization
             context.Window.Center();
@@ -109,7 +131,11 @@ namespace TKingEngine.Core.Engine.Loop
             // ═══ Initialize all registered lifecycle systems
             Lifecycle.InitializeAll();
 
-            logger.Info("CORE:Loop", "Engine runtime initialized.");
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Engine runtime initialized."
+            );
         }
 
         // ════════════════════════════════════════════════════════════
@@ -127,23 +153,37 @@ namespace TKingEngine.Core.Engine.Loop
         /// </remarks>
         private void OnUpdate(double delta)
         {
-            logger.Debug("CORE:Loop", "OnUpdate");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "OnUpdate"
+            );
 
-            context.Time.BeginFrame(delta);
+            context.Time.BeginFrame(
+                delta
+            );
+
             var dt = (float)context.Time.DeltaTime;
 
-            Lifecycle.TickPre(dt);
+            Lifecycle.TickPre(
+                dt
+            );
+
             int ticks = context.FixedTime.ConsumeFixedTicks();
 
             for (int i = 0; i < ticks; i++)
             {
-                // BUGGY
-                //game.FixedUpdate((float)context.FixedTime.FixedDeltaTime);
+                game.FixedUpdate((float)context.FixedTime.FixedDeltaTime);
                 Lifecycle.TickUpdate(context.FixedTime.FixedDeltaTime);
             }
 
-            game.Update(dt);
-            Lifecycle.TickPost(dt);
+            game.Update(
+                dt
+            );
+
+            Lifecycle.TickPost(
+                dt
+            );
         }
 
         // ════════════════════════════════════════════════════════════
@@ -155,13 +195,21 @@ namespace TKingEngine.Core.Engine.Loop
         ///     for sub-step smoothing.
         /// </summary>
         /// <param name="delta">Elapsed time in seconds since the previous render frame.</param>
-        private void OnRender(double delta)
+        private void OnRender(
+            double delta
+            )
         {
-            logger.Debug("CORE:Loop", "OnRender");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "OnRender"
+            );
 
             double alpha = context.FixedTime.GetInterpolationAlpha();
 
-            Lifecycle.Render(alpha);
+            Lifecycle.Render(
+                alpha
+            );
         }
 
         // ════════════════════════════════════════════════════════════
@@ -172,15 +220,28 @@ namespace TKingEngine.Core.Engine.Loop
         /// GPU-backend subscribers (e.g. VulkanSwapchainManager) react independently —
         /// the window layer never references any graphics API.
         /// </summary>
-        private void OnResize(Vec2D<int> size)
+        private void OnResize(
+            Vec2D<int> size
+            )
         {
             context.Events.Publish(new WindowResizedEvent
             {
-                Width = (uint)Math.Max(0, size.X),
-                Height = (uint)Math.Max(0, size.Y)
+                Width  = (uint)Math.Max(
+                    0,
+                    size.X
+                ),
+
+                Height = (uint)Math.Max(
+                    0,
+                    size.Y
+                )
             });
 
-            logger.Debug("CORE:Loop", $"Window resized: {size.X}×{size.Y} — publishing WindowResizedEvent.");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                $"Window resized: {size.X}×{size.Y} — publishing WindowResizedEvent."
+            );
         }
 
         // ════════════════════════════════════════════════════════════
@@ -192,12 +253,20 @@ namespace TKingEngine.Core.Engine.Loop
         /// </summary>
         private void OnClose()
         {
-            logger.Info("CORE:Loop", "Engine shutdown initiated.");
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Engine shutdown initiated."
+            );
 
             // ═══ Dispose lifecycle systems in reverse registration order
             Lifecycle.DisposeAll();
 
-            logger.Info("CORE:Loop", "Engine shutdown completed.");
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Engine shutdown completed."
+            );
         }
     }
 }

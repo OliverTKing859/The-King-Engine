@@ -56,3 +56,433 @@ Kompositions-Root erhält `RendererModule` und `WindowModule` wird um den native
 ~ `RendererManager` — vollständig auskommentiert; Implementierung war OpenGL-spezifisch und inkompatibel mit der neuen backend-unabhängigen Architektur; wird in einem separaten Schritt durch `RenderManager` (`TKingEngine.Modules.Graphic.Render`) ersetzt
 
 ---
+
+## 0.11.1.0 EDev 🔄 | 'Renderer Backend Decoupling & Layer Architecture Enforcement' - 04.06.2026
+
+Der `RendererModule` wurde vollständig vom Infrastructure-Layer entkoppelt.
+Die Verantwortung für Backend-Konstruktion, Native-Handle-Zugriff und Factory-Selektion wurde aus dem ROOT-Layer entfernt und in dedizierte Abstraktionsschichten verschoben.
+Die Änderungen bilden die Grundlage für eine spätere einheitliche, bruchfreie Layer-Architektur mit verbindlichen Regeln für alle Schichten.
+
+> **Für nächste Schritte**
+> - ⚠️ Eine einheitliche, vollständige Architekturverfassung für die `TKingEngine` ausarbeiten
+> - ⚠️ Klare, schriftlich fixierte Layer-Regeln definieren — verbindlich für alle Entwickler und AI-Assistenten
+> - ⚠️ Alle bestehenden Layer auf Regelkonformität prüfen und bereinigen
+> - ⚠️ Sicherstellen, dass kein Layer seine definierten Abhängigkeitsgrenzen verletzt
+> - ⚠️ Architekturbrüche systematisch identifizieren und dokumentieren bevor neue Systeme entstehen
+
+
+### TKingEngine.Abstractions
+
+Verträge und Interfaces für den Renderer-Backend-Resolver.
+
+#### Hinzugefügt:
++ `IRendererBackendResolver` — zentrales Interface für die Backend-Selektion; reduziert auf eine einzige Methode `Resolve(GraphicsBackendSettings)` um RendererModule vollständig von Konstruktionsdetails zu entkoppeln
+
+#### Verändert:
+~ `IRendererBackendResolver` — Signatur von `Resolve(GraphicsBackendSettings, RendererConfig, INativeWindowHandle, IEventBus, ILogger)` auf `Resolve(GraphicsBackendSettings)` vereinfacht; alle Kontextparameter wurden in `RendererContext` ausgelagert
+
+
+### TKingEngine.Modules
+
+Eigenständige Engine-Systeme ohne Kenntnis über konkrete Backend-Implementierungen.
+
+#### Hinzugefügt:
++ `RendererContext` — kapselt alle deferred Abhängigkeiten (`INativeWindowHandle`, `IEventBus`, `ILogger`, `RendererConfig`) als `Func<T>`-Delegates; ermöglicht Konstruktion vor Window-Erstellung ohne Auswertung
++ `RendererBackendResolver` — einzige erlaubte Naht zwischen `Modules.Graphic` und `Infrastructure`; mappt `GraphicsBackendSettings`-Typen via `switch`-Expression auf konkrete `IRendererBackendFactory`-Implementierungen
+
+#### Verändert:
+~ `RenderManager` — Konstruktor zurück auf `(IRendererBackend, ILogger)` reduziert; keine Backend-Auflösung mehr intern; empfängt ausschließlich fertig konstruiertes Backend
+~ `RendererBackendResolver` — Konstruktor nimmt `RendererContext` statt einzelner Parameter; `Resolve()`-Methode evaluiert deferred Delegates erst beim Aufruf in der Activate-Phase
+
+
+### TKingEngine.Root
+
+Registrierung, Orchestrierung und Kompositionswurzel ohne Infrastructure-Referenzen.
+
+#### Verändert:
+~ `RendererModule` — vollständig auf reine Orchestrierungsverantwortung reduziert; kein `GetNativeHandle()`-Zugriff, kein `EventBus`-Zugriff für Backend-Konstruktion, kein `RendererConfig`-Aufbau; Activate-Phase ruft ausschließlich `resolver.Resolve(EngineConfig.Graphics)` auf
+~ `RendererModule` — Wire-Phase entfernt `WindowModule`-Abhängigkeit; nur noch `CoreModule` wird für `core.Logger` verdrahtet
+~ `EngineOrchestrator` — `RegisterModules()` baut `RendererContext` mit deferred Delegates auf und übergibt `IRendererBackendResolver` an `RendererModule`; kein Infrastructure-Typ wird in ROOT mehr referenziert
+
+#### Entfernt:
+- `RendererModule` — direkte Instantiierung von `VulkanRendererBackendFactory` entfernt
+- `RendererModule` — direkte Referenz auf `TKingEngine.Infrastructure.*` entfernt
+- `RendererModule` — `WindowModule`-Verdrahtung für Native-Handle-Zugriff entfernt
+
+---
+
+## 0.11.2.0 EDev ✅ | 'Renderer Dependency Decoupling + Clean Root Orchestration' - 04.06.2026
+
+Die Verantwortung für `RendererBackendResolver` und `RendererContext` wurde aus der Root-Schicht entfernt und in die `Infrastructure`-Schicht verschoben. Dadurch wurde die Abhängigkeit des `RendererModule` von der Root-Orchestrierung eliminiert und die Renderer-Pipeline vollständig in die Module-/Infrastructure-Grenze verlagert.
+
+Der `EngineOrchestrator` wurde bereinigt und enthält keine direkten `Modules`-Abhängigkeiten mehr, sondern arbeitet ausschließlich mit `Core` und `Abstractions`. Die Architektur folgt nun konsequent der Regel, dass Root nur registriert und keine Systemlogik oder Infrastruktur-Entscheidungen mehr trifft.
+
+Der `RendererModule` ist dadurch vollständig unabhängig von der Orchestrator-Logik und kapselt die Erstellung des Render-Backends selbst über die Infrastructure-Seite.
+
+> **Für nächste Schritte**
+> - Vulkan Backend Stabilität verbessern (Swapchain / Synchronisation / Resize Handling)
+> - Render Pipeline intern strukturieren (Frame Lifecycle Konsistenz)
+> - Infrastructure Boundary weiter stabilisieren
+
+
+### TKingEngine.Root
+
+Die Root-Schicht ist ausschließlich für Orchestrierung und Modulregistrierung zuständig. Keine Module-Interna oder Infrastruktur-Logik ist hier erlaubt.
+
+#### Verändert:
+~ `EngineOrchestrator` — Entfernt direkte Modul-/Renderer-Kontext-Erzeugung; beschränkt auf Core/Abstractions-basierte Registrierung
+~ `RendererModule` — Entfernt Resolver-/Context-Initialisierung aus Root-Verantwortung; Infrastruktur übernimmt Backend-Auflösung
+
+
+### TKingEngine.Modules
+
+Die Module-Schicht kapselt Engine-Systeme und bleibt unabhängig von Root-Orchestrierungslogik.
+
+#### Verändert:
+~ `RendererModule` — übernimmt vollständige Backend-Auflösung über Infrastructure-Layer, keine Root-Verkabelung mehr notwendig
+
+
+### TKingEngine.Infrastructure
+
+Infrastructure übernimmt nun explizit die technische Vermittlung zwischen Engine-Verträgen und externen APIs.
+
+#### Hinzugefügt:
++ `RendererBackendResolver` — zentraler Backend-Dispatcher für Vulkan/OpenGL Implementierungen
++ `RendererContext` — gekapselte, lazy evaluierte Provider-Struktur für Window/Event/Config Zugriff
+
+---
+
+## 0.11.2.0 EDev ✅ | 'Engine Frame Lifecycle Foundation' - 04.06.2026
+
+Einführung eines backend-agnostischen Frame-Lifecycle-Systems als Grundlage für die engineweite Frame-Verwaltung.
+Der `FrameContext` etabliert eine saubere Datenschicht zwischen Core-Logik und Rendering-Backend, ohne Grafik-API-Konzepte in höhere Schichten zu tragen.
+`RenderManager` übernimmt die Ownership des Frame-Zyklus und koordiniert `BeginFrame → RenderFrame → EndFrame` ohne Kenntnis über Vulkan-Interna.
+
+> **Für nächste Schritte**
+> - `DeltaTime` in `FrameContext` aus echtem Render-Delta statt Interpolations-Alpha speisen
+> - `EngineFrameLifecycle` für Multi-Frame-in-Flight vorbereiten
+
+
+### TKingEngine.Abstractions
+
+Verträge und gemeinsame Typdefinitionen der Frame-Lifecycle-Schicht. Kein Grafik-API-Bezug.
+
+#### Hinzugefügt:
++ `FrameContext` — immutabler `readonly struct` mit `FrameId` und `DeltaTime`; enthält keine Grafik- oder Plattformtypen
++ `IFrameLifecycle` — Interface mit `BeginFrame(float deltaTime) → FrameContext` und `EndFrame()`; vollständig backend-agnostisch
+
+#### Verändert:
+~ `IRendererBackend` — `RenderFrame()` auf `RenderFrame(FrameContext frameContext)` angepasst, um den engine-seitigen Frame-Kontext in das Backend durchzureichen
+
+
+### TKingEngine.Core
+
+Enthält die Default-Implementierung des Frame-Lifecycle ohne Abhängigkeit zu Grafik-Systemen.
+
+#### Hinzugefügt:
++ `EngineFrameLifecycle` — konkretes `IFrameLifecycle`; verwaltet monoton steigenden `FrameId`-Zähler und produziert `FrameContext` je Frame
+
+
+### TKingEngine.Infrastructure
+
+Vulkan-Infrastruktur erhält `FrameContext` als Eingangsparameter; Vulkan-interne Synchronisation bleibt unverändert.
+
+#### Hinzugefügt:
++ `VulkanRendererResources` — kapselt Vulkan-Ressourcen zur klareren Trennung von Lebenszyklus-Ownership und Frame-Loop-Logik
+
+#### Verändert:
+~ `VulkanRendererBackend` — `RenderFrame(FrameContext)` implementiert; loggt `FrameId`, leitet intern an unverändertes `VulkanRenderer.RenderFrame()` weiter
+
+
+### TKingEngine.Modules
+
+`RenderManager` wird zum Frame-Besitzer und koordiniert den vollständigen Frame-Zyklus.
+
+#### Verändert:
+~ `RenderManager` — `IFrameLifecycle` per Konstruktor injiziert; `Render(double alpha)` führt nun `BeginFrame → RenderFrame(frameContext) → EndFrame` aus
+
+
+### TKingEngine.Root
+
+Orchestrierung der neuen Frame-Lifecycle-Abhängigkeit im Aktivierungspfad.
+
+#### Verändert:
+~ `RendererModule` — erstellt `EngineFrameLifecycle` in `Activate()` und übergibt es an `RenderManager`
+
+---
+
+## 0.11.3.0 EDev 🔄 | 'Vulkan Namespace Restructuring & Dispose Chain Completion (Part 1)' - 05.06.2026
+
+Die bisherigen God-Namespaces im Vulkan-Backend wurden in semantisch klare Unternamespaces aufgeteilt.
+Die neue Struktur trennt `Core`, `Command`, `DeviceServices`, `Rendering`, `Resources` und `Swapchain` als eigenständige Verantwortungsbereiche.
+Gleichzeitig wurden kritische `IDisposable`-Lücken in der gesamten Vulkan-Shutdown-Kette identifiziert und geschlossen — betroffen waren `VulkanApi`, `VulkanInstance`, `DebugMessenger`, `VulkanDeviceContext` und `VulkanRendererBackend`.
+
+
+### TKingEngine.Infrastructure
+
+Die `Infrastructure`-Ebene enthält den gesamten Vulkan-Backend-Code inklusive Lifecycle-Verwaltung, Device-Abstraktion und Renderer-Integration.
+
+#### Verändert:
+~ `TKingEngine.Infrastructure.Graphics.Vulkan` — God-Namespace aufgelöst; Verantwortungsbereiche in `Core`, `Command`, `DeviceServices`, `Rendering`, `Resources` und `Swapchain` überführt. Das `VK`-Präfix wurde konsequent aus allen Ordner- und Namespacenamen entfernt — der semantische Name des Subsystems wird direkt verwendet
+~ `VulkanDeviceContext` — `IDisposable` implementiert; `LogicalDevice` wird nun korrekt über `vkApi.DestroyDevice()` freigegeben. Zuvor fehlte jeglicher Dispose-Pfad
+
+#### Gefixt:
+* `VulkanRendererBackend` — `VulkanDeviceContext` (`Context`) wurde bei Shutdown nicht disposed; Lücke in der Teardown-Sequenz geschlossen
+* `VulkanApi` — wurde nicht disposed; fehlende Freigabe des Silk.NET API-Entry-Points ergänzt
+* `VulkanInstance` — wurde nicht disposed; `VkInstance`-Destruction beim Shutdown fehlte
+* `DebugMessenger` — wurde nicht disposed; Validation-Layer-Callback wurde bei Shutdown nicht korrekt abgemeldet und freigegeben
+
+---
+
+## 0.11.4.0 EDev 🔄 | 'Triangle Generation — GPU Vertex Buffer & Scene Assembly (Part 2)' - 06.06.2026
+
+Zweiter Teil der Dreieck-Generierung: Vertex-Daten fließen nun vollständig vom CPU-seitigen `Vertex`-Struct bis in den GPU-Buffer.
+`VulkanVertexBuffer` übernimmt die gesamte Vulkan-Buffer-Allokation, Memory-Selektion und den Host-seitigen Upload via `ReadOnlySpan<Vertex>`.
+`VulkanMesh` kapselt Buffer und Vertexanzahl als abgeschlossene Render-Einheit.
+`VulkanScene` assembliert das erste Dreieck mit hartkodierten Positionsdaten und übergibt es dem Mesh-System.
+
+> **Für nächste Schritte**
+> - ⚠️ `VulkanVertexBuffer` nutzt direktes Host-Mapping (kein Staging Buffer) — für größere Geometrie durch Staging ersetzen
+> - ⚠️ `VulkanScene` von hartkodierten Vertices auf externe Mesh-Daten umstellen
+
+
+### TKingEngine.Abstractions
+
+Die `Abstractions`-Ebene definiert GPU-kompatible Vertex-Datenstrukturen sowie die engine-seitigen Mathematiktypen.
+
+#### Verändert:
+~ `Vec2D` — Konstruktor `Vec2D(float x, float y)` ergänzt; ermöglicht direkte Initialisierung von Position-Daten in der Vertex-Assemblierung
+~ `Vec3D` — Konstruktor `Vec3D(float x, float y, float z)` ergänzt; ermöglicht direkte Initialisierung von Color-Daten im Vertex-Kontext
+~ `Vertex` — `Position` als `Vec2D` und `Color` als `Vec3D` typisiert; `GetBindingDescription()` liefert `VertexInputBindingDescription`, `GetAttributeDescriptions()` liefert `VertexInputAttributeDescription[]` mit korrekten Format- und Offset-Angaben für `R32G32Sfloat` und `R32G32B32Sfloat`
+
+
+### TKingEngine.Infrastructure
+
+Die `Infrastructure`-Ebene implementiert den vollständigen Vulkan-seitigen Buffer-Lifecycle und die Szenen-Assemblierung.
+
+#### Hinzugefügt:
++ `VulkanMesh` — aggregiert `VulkanVertexBuffer` und `VertexCount` als geschlossene Render-Einheit; implementiert `IDisposable` mit kaskadierten Buffer-Dispose
++ `VulkanScene` — assembliert das erste Dreieck: hält 3 Vertices mit `Vec2D`-Position und `Vec3D`-Color, erstellt `VulkanVertexBuffer` und konstruiert daraus `VulkanMesh`
+
+#### Verändert:
+~ `VulkanVertexBuffer` — akzeptiert `ReadOnlySpan<Vertex>` als Eingabe; vollständiger Buffer-Lifecycle: `CreateBuffer` → `FindMemoryType` (`HostVisibleBit | HostCoherentBit`) → `AllocateMemory` → `BindBufferMemory` → Map/Upload via `Span<Vertex>.CopyTo` → `UnmapMemory`; `IDisposable` mit Handle-Guard auf `Buffer.Handle` und `Memory.Handle`
+
+---
+
+## 0.11.5.0 EDev ✅ | 'Vulkan Triangle Render Pass' - 07.06.2026
+
+Erstes vollständiges Vulkan-Rendering eines Dreiecks erfolgreich implementiert.
+`VulkanShaderModule` und `VulkanScene` wurden als eigenständige Systeme eingeführt und in den Renderer integriert.
+Die aktuelle Architektur weist strukturelle Schwächen auf: Vulkan-Ressourcen werden derzeit ohne klare Ownership-Hierarchie verwaltet, was zu einem fehlerhaften Shutdown führt, da nicht alle Objekte geordnet disposed werden.
+Ein vollständiger Pipeline-Overhaul ist der definierte nächste Schritt zur Stabilisierung der Vulkan-Architektur.
+
+> **Für nächste Schritte**
+> ⚠️ Pipeline-Overhaul: Klare Ownership-Hierarchie für alle Vulkan-Ressourcen definieren
+> ⚠️ Geordnete Dispose-Reihenfolge aller Vulkan-Objekte beim Shutdown sicherstellen
+> ⚠️ Shader-Erstellung aus dem Renderer herauslösen und in dediziertes Factory-System überführen
+
+
+### TKingEngine.Module
+
+Die `Module`-Ebene enthält die eigenständigen Vulkan-Rendersysteme, darunter Pipeline- und Scene-Verwaltung.
+
+#### Hinzugefügt:
++ `VulkanShaderModule` — kapselt das Laden und Erstellen von SPIR-V-kompilierten Shader-Modulen zur Übergabe an die `VulkanGraphicsPipeline`
++ `VulkanScene` — verwaltet szenenbezogene Render-Objekte und stellt diese dem Renderer zur Verfügung
++ `triangle.vert` / `triangle.frag` — GLSL-Shader-Quelldateien für das erste Vulkan-Dreieck, kompiliert via Vulkan SDK zu `triangle.vert.spv` / `triangle.frag.spv`
+
+#### Verändert:
+~ `VulkanGraphicsPipeline` — angepasst, um `VulkanShaderModule` und `VulkanScene` als Eingaben zu akzeptieren; Shader-Erstellung erfolgt vorerst direkt über die Renderer-Factory
+~ `VulkanRenderer` — erweitert um Initialisierung von `VulkanGraphicsPipeline` und `VulkanScene`; Shader-Module werden temporär innerhalb der Factory-Methode des Renderers erzeugt
+
+
+### TKingEngine.Infrastructure
+
+Die `Infrastructure`-Ebene koordiniert den Aufbau und Shutdown der Vulkan-Laufzeitumgebung.
+
+#### Gefixt:
+* `VulkanContext` / Shutdown-Pfad — bekannter Fehler: nicht alle Vulkan-Objekte werden beim Beenden geordnet disposed; Root-Ursache ist fehlende Ownership-Struktur zwischen Pipeline, Scene und ShaderModulen — **Behebung im geplanten Pipeline-Overhaul**
+
+---
+
+## 0.11.5.1 EDev 🔄 | 'Typed LogCategory Logging API (Part 1)' - 07.06.2026
+
+`ConsoleLogger` wurde auf typisierte `LogCategory`-Enum-Parameter umgestellt.
+Alle aktiven Layer nutzen nun einheitlich `logger.Info(LogCategory, context, message)`.
+
+> **Für nächste Schritte**
+> ⚠️ `TKingEngine.Infrastructure` — verbleibende Logger-Aufrufe auf neue Signatur migrieren
+
+
+### TKingEngine.Infrastructure
+
+#### Verändert:
+~ `ConsoleLogger` — Logging-Signatur auf typisierte `LogCategory`-Enum-Parameter umgestellt
+
+
+### TKingEngine.Core
+
+#### Verändert:
+~ Logger-Aufrufe — auf `LogCategory`-Signatur migriert
+
+
+### TKingEngine.Module
+
+#### Verändert:
+~ Logger-Aufrufe — auf `LogCategory`-Signatur migriert
+
+
+### TKingEngine.Root
+
+#### Verändert:
+~ Logger-Aufrufe — auf `LogCategory`-Signatur migriert
+
+
+### TKingEngine.Game
+
+#### Verändert:
+~ Logger-Aufrufe — auf `LogCategory`-Signatur migriert
+
+## 0.11.5.2 EDev 🔄⚠️ | 'Vulkan Infrastructure Code Quality & Logging Consistency (Part 2)' - 10.06.2026
+
+Umfassende Überarbeitung der Vulkan-Infrastruktur mit Fokus auf Code-Konsistenz, Logging-Hierarchie und Architekturvorbereitung.
+Die Logger wurden systematisch überarbeitet, um Trace-Level für Debug-Spam zu verwenden und die Core-Logging-API konsistent anzuwenden.
+Namespace-Struktur für `VulkanOrchestrator` wurde vorbereitet, um die Runtime-Koordination zu zentralisieren und `VulkanRenderer` zu entkoppeln.
+
+> **Für nächste Schritte**
+> - `VulkanRenderer` refactoring durchführen (kritisch markiert)
+> - `Input`-System in Infrastructure migrieren
+> - `Window`-System überarbeiten und dokumentieren
+> - Offene Bugs in Vulkan-Pipeline beheben
+
+
+### TKingEngine.Infrastructure
+
+Die `Infrastructure`-Ebene kommuniziert zwischen plattformspezifischen Wrappern und der Engine-Runtime.
+
+#### Hinzugefügt:
++ Namespace-Vorbereitung für `VulkanOrchestrator` — zentralisiert Runtime-Koordination zwischen Vulkan-Subsystemen
++ TODO-Kommentare für architekturkritische Refactoring-Punkte — dokumentiert technische Schulden und zukünftige Änderungen
+
+#### Verändert:
+~ Logger-Aufrufe auf `Console.Logger` migriert — vollständige Konsistenz mit dem Core-Logging-System
+~ Debug-Spam auf `Trace`-Level verschoben — reduziert unnötige Konsolenausgaben bei normalem Betrieb
+~ XML-Summaries aktualisiert — verbesserte Code-Dokumentation für Vulkan-Komponenten
+~ `VulkanRenderer` als refactoring-kritisch markiert — aktuelle Architektur verhindert saubere Orchestrierung
+
+#### Gefixt:
+* Inkonsistente Logging-Level korrigiert — Debug/Info für wichtige Events, Trace für detaillierte Traces
+
+
+### TKingEngine.Core
+
+#### Verändert:
+~ `Console.Logger`-API als Standard etabliert — konsistente Logging-Schnittstelle für gesamte Engine
+
+---
+
+## 0.11.6.0 EDev ✅ | 'Logger Overhaul & Input System Integration (Part 3 Comnplete)' - 11.06.2026
+
+Logger Overhaul wurde finalisiert und als Teil 3 abgeschlossen.
+Input-System wurde auf Silk.NET-Basis implementiert, um plattformübergreifende Eingabeverarbeitung zu ermöglichen.
+Mehrere Bugfixes stabilisieren die Runtime weiter.
+
+> **Für nächste Schritte**
+> - Vulkan Queue Fehler beheben
+
+
+### TKingEngine.Root
+
+#### Hinzugefügt:
++ `Logger` System — finale Implementierung des Logging-Systems abgeschlossen
+
+#### Gefixt:
+* Diverse Runtime-Bugs — Stabilität verbessert
+
+
+### TKingEngine.Infrastructure
+
+#### Hinzugefügt:
++ Input System mit `Silk.NET` — plattformübergreifende Eingabeverarbeitung implementiert
+
+---
+
+## 0.11.7.0 EDev ✅ | 'Vulkan Swapchain Stabilization & Dynamic Viewport' - 12.06.2026
+
+Kritische Vulkan-Swapchain-Fehler behoben und dynamische Viewport-Anpassung implementiert.
+Die `VulkanSwapchain` wurde stabilisiert, indem fehlerhafte Ressourcen-Lifecycle-Logik korrigiert wurde.
+Der `GraphicsPipeline` unterstützt nun `DynamicState` für Viewport und Scissor, die im `CommandRecorder` zur Laufzeit gesetzt werden.
+Zusätzlich wurden selbst verursachte `InputModule`-Fehler behoben und der `FixedUpdate`-Throw entfernt.
+
+> **Für nächste Schritte**
+> - Swapchain-Recreation-Flow vollständig testen
+> - CommandRecorder API weiter abstrahieren
+> - TimeManager-Verhalten unter Last prüfen
+
+
+### TKingEngine.Infrastructure
+
+Die `Infrastructure`-Ebene stellt plattformspezifische Implementierungen für Grafik, Input und Window-Systeme bereit.
+
+#### Gefixt:
+* `VulkanSwapchain` — fehlerhafte Ressourcen-Lifecycle-Logik korrigiert, Swapchain-Creation stabilisiert
+* `VulkanGraphicsPipeline` — `DynamicState` für `Viewport` und `Scissor` hinzugefügt, um Window-Resize korrekt zu unterstützen
+* `VulkanCommandRecorder` — `SetViewport()` und `SetScissor()` Methoden implementiert für dynamische Viewport-Anpassung an Window-Extent
+
+
+### TKingEngine.Root
+
+Die `Root`-Ebene orchestriert Engine-Module und deren Lifecycle-Integration.
+
+#### Gefixt:
+* `InputModule` — selbst verursachte Fehler in der `Wire`-Phase korrigiert, fehlerhafte Dependency-Injection behoben
+* `FixedUpdate` — fehlerhaften `throw` entfernt, der fälschlicherweise auf TimeManager-Bug hindeutete
+
+
+### TKingEngine.Game
+
+Spiel-spezifische Implementierungen außerhalb der Engine.
+
+#### Verändert:
+~ `Create your Adventure (CyA)` — Logger in Initialization-Phase integriert für besseres Debugging
+
+---
+
+## 0.11.8.0 EDev ✅ | 'Multi-Frame-in-Flight Synchronization' - 14.06.2026
+
+Implementierung der Multi-Frame-in-Flight Architektur zur Parallelisierung von CPU- und GPU-Arbeit.
+Der Vulkan Renderer unterstützt nun drei gleichzeitig verarbeitbare Frames durch erweiterte Synchronisationsprimitive (`Semaphore[]`, `Fence[]`) und framebasierten Command Buffer Zugriff.
+Die Modularisierung wurde fortgesetzt: `VkSynchronisationModule` wurde extrahiert, `VkFrameModule` zu `VkRenderModule` umbenannt und `VkResourceModule` zur Kapselung von Scene-Daten eingeführt.
+
+> **Für nächste Schritte**
+> - Ownership-Architektur mit `VulkanOrchestrator` implementieren
+> - Build → Validate → Activate → Wired Pattern einführen
+> - Optimierung und vollständige Dokumentation
+
+
+### TKingEngine.Infrastructure
+
+Die `Infrastructure`-Ebene kapselt plattformspezifische Runtime-Systeme und Wrapper für externe APIs.
+
+#### Hinzugefügt:
++ `VulkanSynchronization.MaxFramesInFlight` — Konstante für gleichzeitig verarbeitbare Frames (3)
++ `VulkanSynchronization.ImageAvailableSemaphores` — Array von `VkSemaphore` pro Frame für Swapchain-Image-Acquirement
++ `VulkanSynchronization.RenderFinishedSemaphores` — Array von `VkSemaphore` pro Frame für Render-Completion-Signaling
++ `VulkanSynchronization.InFlightFences` — Array von `VkFence` pro Frame für CPU–GPU Frame-Synchronisation
++ `VulkanRenderer.currentFrame` — Frame-Index zur Rotation zwischen Multi-Frame-in-Flight Synchronisationsprimitive
++ `VkSynchronisationModule` — neues Modul zur Kapselung aller Vulkan-Synchronisationsprimitive
++ `VkResourceModule` — neues Modul für GPU-seitige Ressourcen (Meshes, Vertex Buffer, Scene-Daten)
+
+#### Verändert:
+~ `VulkanSynchronization` — von Single-Frame auf Multi-Frame-in-Flight erweitert; alle Synchronisationsprimitive als Arrays implementiert
+~ `VulkanCommandBuffer` — Index-basierter Zugriff auf Command Buffer Handles zur Unterstützung von Multi-Frame-in-Flight
+~ `VulkanRenderer.RenderFrame()` — Frame-Loop erweitert um `currentFrame`-Index für Synchronisations- und Command-Buffer-Rotation
+~ `VulkanSwapchain.DestroyFrameBuffer()` — Sichtbarkeit von `private` auf `internal` geändert zur Verwendung durch `VulkanSwapchainManager`
+~ `VulkanSwapchain.DestroyRenderPass()` — Sichtbarkeit von `private` auf `internal` geändert zur Verwendung durch `VulkanSwapchainManager`
+~ `VkFrameModule` → `VkRenderModule` — Namespace-Umbenennung zur präziseren Beschreibung der Verantwortlichkeit (Frame-Orchestrierung)
+~ `VulkanScene` — von `Graphics/Vulkan` nach `VkResourceModule/VkSceneSubModule` verschoben zur Einhaltung der Modularchitektur
+
+#### Gefixt:
+* Vulkan Validation Errors — vollständige Frame-Synchronisation zwischen CPU und GPU korrekt implementiert
+* Window Minimization Handling — keine Rendering-Fehler mehr bei minimiertem Fenster
+* Swapchain Recreation — korrekte Zerstörung und Neuaufbau von Framebuffern und RenderPass bei Resize-Events

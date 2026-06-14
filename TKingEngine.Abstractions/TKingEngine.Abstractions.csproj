@@ -7,8 +7,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Engine\Infrastructure\Graphics\DirectX12\" />
-    <Folder Include="Engine\Infrastructure\Graphics\OpenGL\" />
+    <Folder Include="Engine\Infrastructure\Graphics\API\DirectX12\" />
+    <Folder Include="Engine\Infrastructure\Graphics\API\OpenGL\" />
   </ItemGroup>
 
 </Project>

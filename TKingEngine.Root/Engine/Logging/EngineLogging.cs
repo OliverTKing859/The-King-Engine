@@ -27,7 +27,7 @@ namespace TKingEngine.Root.Engine.Logging
         {
             var logger = new ConsoleLogger();
 
-            logger.MinimumLevel = LogLevel.Debug;
+            logger.MinimumLevel = LogLevel.Info;
 
             //logger.Disable("ROOT", LogLevel.Debug);
             //logger.Disable("ROOT:Core", LogLevel.Debug);
@@ -41,6 +41,7 @@ namespace TKingEngine.Root.Engine.Logging
             //logger.Disable("WINDOW", LogLevel.Debug);
 
             //logger.DisableCategory("INPUT");
+
 
             return logger;
         }

@@ -29,30 +29,30 @@
         // LOG METHODS
         // ════════════════════════════════════════════════════════════
         /// <summary>Writes a trace-level log entry.</summary>
-        void Trace(string category, string message);
+        void Trace(LogCategory category, string context, string message);
 
         /// <summary>Writes a debug-level log entry.</summary>
-        void Debug(string category, string message);
+        void Debug(LogCategory category, string context, string message);
 
         /// <summary>Writes an informational log entry.</summary>
-        void Info(string category, string message);
+        void Info(LogCategory category, string context, string message);
 
         /// <summary>Writes a warning log entry.</summary>
-        void Warn(string category, string message);
+        void Warn(LogCategory category, string context, string message);
 
 
         /// <summary>Writes an error log entry.</summary>
-        void Error(string category, string message);
+        void Error(LogCategory category, string context, string message);
 
         /// <summary>Writes an error log entry with exception details.</summary>
-        void Error(string category, string message, Exception ex);
+        void Error(LogCategory category, string context, string message, Exception ex);
 
 
         /// <summary>Writes a fatal log entry indicating a critical engine failure.</summary>
-        void Fatal(string category, string message);
+        void Fatal(LogCategory category, string context, string message);
 
         /// <summary>Writes a fatal log entry with exception details.</summary>
-        void Fatal(string category, string message, Exception ex);
+        void Fatal(LogCategory category, string context, string message, Exception ex);
 
         // ════════════════════════════════════════════════════════════
         // RULES / FILTERING

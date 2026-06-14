@@ -19,7 +19,7 @@ namespace TKingEngine.Core.Time
         // CONSTANTS
         // ════════════════════════════════════════════════════════════
         // ═══ Maximum number of fixed simulation ticks allowed per frame to prevent performance spikes.
-        private const int MaxTicksPerFrame = 5;
+        private const int    MaxTicksPerFrame = 5;
 
         // ═══ Maximum delta time clamp to prevent instability after frame stalls or debugger pauses.
         private const double MaxDeltaTime = 0.25;
@@ -40,7 +40,7 @@ namespace TKingEngine.Core.Time
         public double UnscaledDeltaTime { get; private set; }
 
         /// <inheritdoc />
-        public ulong FrameCount { get; private set; }
+        public ulong  FrameCount { get; private set; }
 
         // ════════════════════════════════════════════════════════════
         // IFIXEDTIME — FIXED STEP
@@ -54,7 +54,7 @@ namespace TKingEngine.Core.Time
         /// <summary>
         ///     Total number of fixed-step ticks consumed since construction or the last <see cref="Reset"/>.
         /// </summary>
-        public ulong TickCount { get; private set; }
+        public ulong  TickCount { get; private set; }
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -87,7 +87,7 @@ namespace TKingEngine.Core.Time
             rawDeltaTime = Math.Min(rawDeltaTime, MaxDeltaTime);
 
             UnscaledDeltaTime = rawDeltaTime;
-            DeltaTime = rawDeltaTime;
+            DeltaTime         = rawDeltaTime;
 
             FrameCount++;
             accumulator += rawDeltaTime;
@@ -140,11 +140,11 @@ namespace TKingEngine.Core.Time
         /// </remarks>
         public void Reset()
         {
-            DeltaTime = 0;
+            DeltaTime         = 0;
             UnscaledDeltaTime = 0;
-            FrameCount = 0;
-            TickCount = 0;
-            accumulator = 0;
+            FrameCount        = 0;
+            TickCount         = 0;
+            accumulator       = 0;
         }
     }
 }

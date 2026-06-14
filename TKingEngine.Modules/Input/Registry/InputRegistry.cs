@@ -27,8 +27,13 @@ namespace TKingEngine.Modules.Input.Registry
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
-        // ═══ Engine logger
-        private readonly ILogger logger;
+        // ═══ Console Logger
+        private readonly ILogger            logger;
+        // ═══ Logging Category
+        private static readonly LogCategory LogCategory = LogCategory.Input;
+        // ═══ Logging Context
+        private static readonly string      LogContext  = "Registry";
+
         // ═══ Dictionary mapping action map names to their corresponding
         private readonly Dictionary<string, InputActionMap> maps = new();
         // ═══ Cache sorted Maps
@@ -63,28 +68,45 @@ namespace TKingEngine.Modules.Input.Registry
         {
             if (string.IsNullOrWhiteSpace(name))
             {
-                logger.Error("INPUT", "Map name cannot be null, empty or whitespace");
-                throw new ArgumentException("Map name cannot be null or whitespace.", nameof(name));
+                logger.Error(
+                    LogCategory,
+                    LogContext,
+                    "Map name cannot be null, empty or whitespace"
+                );
+
+                throw new ArgumentException(
+                    $"{LogCategory}:{LogContext} Map name cannot be null or whitespace.",
+                    nameof(name)
+                );
             }
 
             if (maps.ContainsKey(name))
             {
-                logger.Warn("INPUT", $"Map '{name}' already exists");
+                logger.Warn(
+                    LogCategory,
+                    LogContext,
+                    $"Map '{name}' already exists"
+                );
+
                 return maps[name];
             }
 
             var map = new InputActionMap(
                 name,
-                logger,
                 priority,
-                creationCounter++
+                creationCounter++,
+                logger
                 );
 
             maps[name] = map;
 
             dirty = true;
 
-            logger.Debug("INPUT", $"Map '{name}' created with priority {priority}");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                $"Map '{name}' created with priority {priority}"
+            );
 
             return map;
         }
@@ -176,7 +198,11 @@ namespace TKingEngine.Modules.Input.Registry
 
             dirty = false;
 
-            logger.Debug("INPUT", "All input maps cleared");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "All input maps cleared"
+            );
         }
 
         // ════════════════════════════════════════════════════════════
