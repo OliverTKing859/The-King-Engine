@@ -1,25 +1,23 @@
 ﻿using Silk.NET.Input;
-
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-using TKingEngine.Abstractions.Input.State;
-
+using TKingEngine.Abstractions.Engine.Module.Input.State;
 using TKingEngine.Infrastructure.Input.SilkNet.Converter.Keyboard;
 
 namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard
 {
     /// <summary>
-    /// Engine-level keyboard input device implementation using Silk.NET.
+    ///     Engine-level keyboard input device implementation using Silk.NET.
     /// </summary>
     /// <remarks>
-    /// This device translates raw <see cref="IKeyboard"/> events into
-    /// engine-level input events defined in <see cref="Abstractions.Input.Sink"/>.
+    ///     This device translates raw <see cref="IKeyboard"/> events into
+    ///     engine-level input events defined in <see cref="Abstractions.Input.Sink"/>.
     /// 
-    /// Responsibilities:
-    /// - Key press and release handling
-    /// - Key mapping via <see cref="KeyConverter"/>
+    ///     Responsibilities:
+    ///     - Key press and release handling
+    ///     - Key mapping via <see cref="KeyConverter"/>
     /// 
-    /// Design:
-    /// This device is fully event-driven and does not require polling.
+    ///     Design:
+    ///     This device is fully event-driven and does not require polling.
     /// </remarks>
     public sealed class KeyboardDevice : InputDevice
     {
@@ -46,7 +44,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Creates a new keyboard device from the Silk.NET input context.
+        ///     Creates a new keyboard device from the Silk.NET input context.
         /// </summary>
         /// <param name="context">Silk.NET input context providing hardware access.</param>
         /// <param name="logger">Engine logger instance.</param>

@@ -1,21 +1,21 @@
 ﻿using System.Collections.Frozen;
 using System.Collections.Generic;
 
-using EngineMouseButton = TKingEngine.Abstractions.Input.Converter.Enum.Mouse.MouseButton;
+using EngineMouseButton = TKingEngine.Abstractions.Engine.Module.Input.Converter.Enum.Mouse.MouseButton;
 using SilkMouseButton = Silk.NET.Input.MouseButton;
 
 namespace TKingEngine.Infrastructure.Input.SilkNet.Converter.Mouse
 {
     /// <summary>
-    /// Converts Silk.NET mouse buttons into the internal engine representation.
+    ///     Converts Silk.NET mouse buttons into the internal engine representation.
     /// </summary>
     /// <remarks>
-    /// This class acts as a pure mapping layer between <see cref="Silk.NET.Input.MouseButton"/>
-    /// and <see cref="EngineMouseButton"/>.
+    ///     This class acts as a pure mapping layer between <see cref="Silk.NET.Input.MouseButton"/>
+    ///     and <see cref="EngineMouseButton"/>.
     /// 
-    /// Provides a deterministic mapping layer between Silk.NET mouse input
-    /// and engine-specific MouseButton values.
-    /// Lightweight lookup-based converter used during input polling.
+    ///     Provides a deterministic mapping layer between Silk.NET mouse input
+    ///     and engine-specific MouseButton values.
+    ///     Lightweight lookup-based converter used during input polling.
     /// </remarks>
     public static class MouseConverter
     {
@@ -25,11 +25,11 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Converter.Mouse
         private static readonly FrozenDictionary<SilkMouseButton, EngineMouseButton> Map = Build();
 
         /// <summary>
-        /// Converts a Silk.NET mouse button into the engine-specific mouse button enum.
+        ///     Converts a Silk.NET mouse button into the engine-specific mouse button enum.
         /// </summary>
         /// <param name="button">The Silk.NET mouse button input.</param>
         /// <returns>
-        /// Corresponding <see cref="EngineMouseButton"/> if mapping exists, otherwise null.
+        ///     Corresponding <see cref="EngineMouseButton"/> if mapping exists, otherwise null.
         /// </returns>
         public static EngineMouseButton? Convert(SilkMouseButton button)
         {

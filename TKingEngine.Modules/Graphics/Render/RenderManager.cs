@@ -1,20 +1,20 @@
 ﻿using TKingEngine.Abstractions.Engine.Core.Frame;
 using TKingEngine.Abstractions.Engine.Core.Lifecycle;
-using TKingEngine.Abstractions.Engine.Infrastructure.Graphics;
+using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.Backend;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 
 namespace TKingEngine.Modules.Graphics.Render
 {
     /// <summary>
-    /// Drives the per-frame render lifecycle and delegates to
-    /// the injected <see cref="IRendererBackend"/>.
+    ///     Drives the per-frame render lifecycle and delegates to
+    ///     the injected <see cref="IRendererBackend"/>.
     /// </summary>
     /// <remarks>
-    /// API-agnostic. Knows nothing about Vulkan, OpenGL, or any backend
-    /// selection logic. Receives a fully constructed backend from
-    /// <see cref="RendererModule"/> via the Activate phase.
+    ///     API-agnostic. Knows nothing about Vulkan, OpenGL, or any backend
+    ///     selection logic. Receives a fully constructed backend from
+    ///     <see cref="RendererModule"/> via the Activate phase.
     ///
-    /// Layer: TKingEngine.Modules.Graphic → TKingEngine.Abstractions
+    ///     Layer: TKingEngine.Modules.Graphic → TKingEngine.Abstractions
     /// </remarks>
     public sealed class RenderManager : IInitializable, IRenderable, IDisposable
     {
@@ -38,12 +38,12 @@ namespace TKingEngine.Modules.Graphics.Render
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Initializes the render manager with a pre-constructed backend.
-        /// No GPU resources are created here.
+        ///     Initializes the render manager with a pre-constructed backend.
+        ///     No GPU resources are created here.
         /// </summary>
         /// <param name="backend">
-        /// Fully wired graphics backend produced by <see cref="IRendererBackendFactory"/>.
-        /// Owned by this manager — disposed when the manager is disposed.
+        ///     Fully wired graphics backend produced by <see cref="IRendererBackendFactory"/>.
+        ///     Owned by this manager — disposed when the manager is disposed.
         /// </param>
         /// <param name="logger">Shared engine logger.</param>
         public RenderManager(

@@ -1,6 +1,6 @@
-﻿using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings;
-using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings.OpenGL;
-using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings.Vulkan;
+﻿//using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.API.OpenGL.Settings;
+using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.API.Vulkan.Settings;
+using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.Settings;
 
 namespace TKingEngine.Root.Engine.Config
 {
@@ -8,6 +8,6 @@ namespace TKingEngine.Root.Engine.Config
     {
         public static GraphicsBackendSettings Graphics { get; } = new VulkanSettings();
 
-        // public static GraphicsBackendSettings Graphics { get; } = new OpenGLSettings();
+        //public static GraphicsBackendSettings Graphics { get; } = new OpenGLSettings();
     }
 }

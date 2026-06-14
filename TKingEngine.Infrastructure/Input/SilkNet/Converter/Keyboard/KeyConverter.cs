@@ -2,18 +2,17 @@
 
 using System.Collections.Frozen;
 using System.Collections.Generic;
-
-using TKingEngine.Abstractions.Input.Converter.Enum.Keyboard;
+using TKingEngine.Abstractions.Engine.Module.Input.Converter.Enum.Keyboard;
 
 namespace TKingEngine.Infrastructure.Input.SilkNet.Converter.Keyboard
 {
     /// <summary>
-    /// Converts Silk.NET keyboard keys into engine-specific key codes.
+    ///     Converts Silk.NET keyboard keys into engine-specific key codes.
     /// </summary>
     /// <remarks>
-    /// This converter ensures full abstraction between the rendering/input backend
-    /// (<see cref="Silk.NET.Input"/>) and the engine abstraction layer
-    /// (<see cref="KeyCode"/>).
+    ///     This converter ensures full abstraction between the rendering/input backend
+    ///     (<see cref="Silk.NET.Input"/>) and the engine abstraction layer
+    ///     (<see cref="KeyCode"/>).
     /// </remarks>
     public static class KeyConverter
     {
@@ -24,10 +23,10 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Converter.Keyboard
         private static readonly FrozenDictionary<Key, KeyCode> Map = Build();
 
         /// <summary>
-        /// Converts a Silk.NET Key into a KeyCode.
+        ///     Converts a Silk.NET Key into a KeyCode.
         /// </summary>
         /// <remarks>
-        /// Unsupported or backend-specific keys return null.
+        ///     Unsupported or backend-specific keys return null.
         /// </remarks>
         public static KeyCode? Convert(Key key)
         {

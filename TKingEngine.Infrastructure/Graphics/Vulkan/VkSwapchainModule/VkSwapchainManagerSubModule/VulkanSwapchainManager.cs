@@ -3,12 +3,10 @@ using Silk.NET.Vulkan.Extensions.KHR;
 
 using System;
 using System.Threading;
-
 using TKingEngine.Abstractions.Engine.Core.Event;
 using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.API.Vulkan.Swapchain;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Abstractions.Engine.Infrastructure.Window.Event;
-
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkSwapchainModule.VkSwapchainSubModule;
 
 namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkSwapchainModule.VkSwapchainManagerSubModule

@@ -1,7 +1,6 @@
 ﻿using Silk.NET.Vulkan;
 
 using System;
-
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 
 namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkCommandModule.VkCommandPoolSubModule

@@ -1,9 +1,8 @@
-﻿using TKingEngine.Abstractions.Engine.Core.Loop;
+﻿using TKingEngine.Abstractions.Engine.Core.Context;
+using TKingEngine.Abstractions.Engine.Core.Features;
+using TKingEngine.Abstractions.Engine.Core.Loop;
+using TKingEngine.Abstractions.Engine.Core.Runtime;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-using TKingEngine.Abstractions.Engine.Modules;
-using TKingEngine.Abstractions.Engine.Modules.Context;
-using TKingEngine.Abstractions.Engine.Modules.Lifecycle;
-
 using TKingEngine.Infrastructure.Input.SilkNet;
 using TKingEngine.Infrastructure.Input.SilkNet.Devices;
 
@@ -25,7 +24,7 @@ namespace TKingEngine.Root.Engine.Modules
     /// 
     /// Layer: TKingEngine.Root → TKingEngine.Modules.Input
     /// </remarks>
-    internal sealed class InputModule : IEngineModule, IWireableModule, IValidatableModule, IActivateableModule
+    internal sealed class InputModule : IEngineFeatures, IWireableModule, IValidatableModule, IActivateableModule
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS

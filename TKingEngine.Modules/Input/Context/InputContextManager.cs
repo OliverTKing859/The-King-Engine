@@ -1,19 +1,19 @@
 ﻿using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-using TKingEngine.Abstractions.Input;
-using TKingEngine.Abstractions.Input.Context.Handle;
+using TKingEngine.Abstractions.Engine.Module.Input;
+using TKingEngine.Abstractions.Engine.Module.Input.Context.Handle;
 
 using TKingEngine.Modules.Input.Registry;
 
 namespace TKingEngine.Modules.Input.Context
 {
     /// <summary>
-    /// Manages input contexts and coordinates activation/deactivation
-    /// of associated input action maps.
+    ///     Manages input contexts and coordinates activation/deactivation
+    ///     of associated input action maps.
     /// </summary>
     /// <remarks>
-    /// The context manager acts as the bridge between high-level gameplay
-    /// state and the input registry. It ensures that only relevant input
-    /// maps are active depending on the current game state.
+    ///     The context manager acts as the bridge between high-level gameplay
+    ///     state and the input registry. It ensures that only relevant input
+    ///     maps are active depending on the current game state.
     /// </remarks>
     public sealed class InputContextManager : IInputContextService
     {
@@ -36,13 +36,13 @@ namespace TKingEngine.Modules.Input.Context
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Initializes a new instance of the <see cref="InputContextManager"/> class.
+        ///     Initializes a new instance of the <see cref="InputContextManager"/> class.
         /// </summary>
         /// <param name="registry">
-        /// Input registry used to enable or disable action maps.
+        ///     Input registry used to enable or disable action maps.
         /// </param>
         /// <param name="logger">
-        /// Engine logger used for diagnostics and context state tracking.
+        ///     Engine logger used for diagnostics and context state tracking.
         /// </param>
         public InputContextManager(
             InputRegistry registry,

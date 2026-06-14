@@ -1,5 +1,4 @@
 ﻿using Silk.NET.Vulkan;
-
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 
 namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkCommandModule.VkCommandRecorderSubModule

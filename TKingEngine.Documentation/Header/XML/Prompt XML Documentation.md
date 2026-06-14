@@ -151,7 +151,7 @@ Contains public-facing properties, APIs, or state exposure.
 
 ```csharp
 /// <summary>
-/// Gets the currently active cursor mode.
+///     Gets the currently active cursor mode.
 /// </summary>
 public EngineCursorMode CurrentMode
     => controller.CurrentMode;
@@ -163,7 +163,7 @@ Used when the class requires dependency injection or runtime initialization.
 
 ```csharp
 /// <summary>
-/// Initializes a new instance of the InputManager class.
+///     Initializes a new instance of the InputManager class.
 /// </summary>
 public InputManager(
     ILogger    logger,

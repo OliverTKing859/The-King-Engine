@@ -1,9 +1,8 @@
-﻿using TKingEngine.Abstractions.Engine.Core.Loop;
+﻿using TKingEngine.Abstractions.Engine.Core.Context;
+using TKingEngine.Abstractions.Engine.Core.Features;
+using TKingEngine.Abstractions.Engine.Core.Loop;
+using TKingEngine.Abstractions.Engine.Core.Runtime;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-using TKingEngine.Abstractions.Engine.Modules;
-using TKingEngine.Abstractions.Engine.Modules.Context;
-using TKingEngine.Abstractions.Engine.Modules.Lifecycle;
-
 using TKingEngine.Core.Events;
 using TKingEngine.Core.Time;
 
@@ -17,7 +16,7 @@ namespace TKingEngine.Root.Engine.Modules
     /// This module belongs to the ROOT bootstrap layer and is initialized
     /// during engine startup before the main runtime loop begins.
     /// </remarks>
-    internal sealed class CoreModule : IEngineModule, IBuildableModule, IWireableModule, IValidatableModule, IActivateableModule
+    internal sealed class CoreModule : IEngineFeatures, IBuildableModule, IWireableModule, IValidatableModule, IActivateableModule
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
@@ -35,7 +34,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// <summary>
         /// Engine logger shared across all core systems.
         /// </summary>
-        public ILogger       Logger { get; }
+        public ILogger       Logger { get; } 
 
         /// <summary>
         /// Global event bus used for engine-wide communication.

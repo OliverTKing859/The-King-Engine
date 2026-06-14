@@ -1,9 +1,9 @@
-﻿using TKingEngine.Abstractions.Cursor;
+﻿using TKingEngine.Abstractions.Engine.Core.Context;
+using TKingEngine.Abstractions.Engine.Core.Features;
 using TKingEngine.Abstractions.Engine.Core.Loop;
+using TKingEngine.Abstractions.Engine.Core.Runtime;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-using TKingEngine.Abstractions.Engine.Modules;
-using TKingEngine.Abstractions.Engine.Modules.Context;
-using TKingEngine.Abstractions.Engine.Modules.Lifecycle;
+using TKingEngine.Abstractions.Engine.Module.Cursor;
 
 using TKingEngine.Infrastructure.Cursor;
 using TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse;
@@ -13,13 +13,13 @@ using TKingEngine.Modules.Cursor;
 namespace TKingEngine.Root.Engine.Modules
 {
     /// <summary>
-    /// Engine module responsible for cursor control and mouse integration.
+    ///     Engine module responsible for cursor control and mouse integration.
     /// </summary>
     /// <remarks>
-    /// Bridges the engine window system and the input layer to provide
-    /// a unified cursor abstraction for gameplay and UI systems.
+    ///     Bridges the engine window system and the input layer to provide
+    ///     a unified cursor abstraction for gameplay and UI systems.
     /// </remarks>
-    internal sealed class CursorModule : IEngineModule, IWireableModule, IActivateableModule
+    internal sealed class CursorModule : IEngineFeatures, IWireableModule, IActivateableModule
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
@@ -43,16 +43,16 @@ namespace TKingEngine.Root.Engine.Modules
         // PUBLIC API
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Module identifier used in logs and diagnostics.
+        ///     Module identifier used in logs and diagnostics.
         /// </summary>
         public string   Name => "Cursor";
 
         /// <summary>
-        /// Shared engine logger instance.
+        ///     Shared engine logger instance.
         /// </summary>
         public ILogger  Logger { get; }
         /// <summary>
-        /// Cursor abstraction used by gameplay and UI systems.
+        ///     Cursor abstraction used by gameplay and UI systems.
         /// </summary>
         public ICursor? Manager { get; private set; }
 
@@ -60,7 +60,7 @@ namespace TKingEngine.Root.Engine.Modules
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Initializes the cursor module with a shared engine logger.
+        ///     Initializes the cursor module with a shared engine logger.
         /// </summary>
         public CursorModule(ILogger logger)
         {
@@ -74,10 +74,10 @@ namespace TKingEngine.Root.Engine.Modules
         // WIRE
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Resolves required dependencies from the engine module context.
+        ///     Resolves required dependencies from the engine module context.
         /// </summary>
         /// <remarks>
-        /// This phase only connects dependencies and does not create runtime objects.
+        ///     This phase only connects dependencies and does not create runtime objects.
         /// </remarks>
         public void Wire(IEngineModuleContext context)
         {
@@ -102,11 +102,11 @@ namespace TKingEngine.Root.Engine.Modules
         // ACTIVATE
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Creates the cursor controller and binds it to the active mouse device.
+        ///     Creates the cursor controller and binds it to the active mouse device.
         /// </summary>
         /// <remarks>
-        /// This phase requires the input system to be fully activated.
-        /// If no mouse device is available, cursor creation is skipped safely.
+        ///     This phase requires the input system to be fully activated.
+        ///     If no mouse device is available, cursor creation is skipped safely.
         /// </remarks>
         public void Activate(IEngineLoopBuilder loop)
         {

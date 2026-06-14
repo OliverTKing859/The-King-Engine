@@ -1,7 +1,7 @@
+using TKingEngine.Abstractions.Engine.Core.Game;
+using TKingEngine.Abstractions.Engine.Core.Math;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Abstractions.Engine.Infrastructure.Window.Event;
-using TKingEngine.Abstractions.Engine.Math;
-using TKingEngine.Abstractions.Engine.Runtime.Game;
 
 using TKingEngine.Core.Engine.Context;
 using TKingEngine.Core.Engine.Lifecycle;
@@ -216,9 +216,9 @@ namespace TKingEngine.Core.Engine.Loop
         // ONRESIZE
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Publishes a GPU-agnostic <see cref="WindowResizedEvent"/> on the engine event bus.
-        /// GPU-backend subscribers (e.g. VulkanSwapchainManager) react independently —
-        /// the window layer never references any graphics API.
+        ///     Publishes a GPU-agnostic <see cref="WindowResizedEvent"/> on the engine event bus.
+        ///     GPU-backend subscribers (e.g. VulkanSwapchainManager) react independently —
+        ///     the window layer never references any graphics API.
         /// </summary>
         private void OnResize(
             Vec2D<int> size

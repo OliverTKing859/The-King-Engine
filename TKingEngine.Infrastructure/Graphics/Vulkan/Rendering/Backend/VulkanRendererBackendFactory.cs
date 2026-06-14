@@ -1,10 +1,6 @@
-﻿using Silk.NET.Vulkan;
-using Silk.NET.Vulkan.Extensions.KHR;
-using System;
+﻿using Silk.NET.Vulkan.Extensions.KHR;
 
-using TKingEngine.Abstractions.Engine.Infrastructure.Graphics;
-using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-using TKingEngine.Abstractions.Engine.Infrastructure.Window.Handle;
+using System;
 
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkCommandModule.VkCommandBufferSubModule;
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkCommandModule.VkCommandPoolSubModule;
@@ -14,42 +10,48 @@ using TKingEngine.Infrastructure.Graphics.Vulkan.VkDeviceModule.VkSurfaceSubModu
 using TKingEngine.Infrastructure.Graphics.Vulkan.VKDeviceModule.VkContextSubModule;
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkRenderModule.VkRendererResourcesSubModule;
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkRenderModule.VkRendererSubModule;
-using TKingEngine.Infrastructure.Graphics.Vulkan.VkRenderModule.VkSynchronizationSubModule;
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkPipelineModule.VkGraphicsPipelineSubModule;
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkPipelineModule.VkShaderSubModule;
-using TKingEngine.Infrastructure.Graphics.Vulkan.VkSceneModule.VkSceneSubModule;
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkSwapchainModule.VkSwapchainManagerSubModule;
+using TKingEngine.Infrastructure.Graphics.Vulkan.VkSynchronisationModule.VkSynchronizationSubModule;
+using TKingEngine.Infrastructure.Graphics.Vulkan.VkResourceModule.VkSceneSubModule;
+
+using TKingEngine.Abstractions.Engine.Core.Event;
+using TKingEngine.Abstractions.Engine.Infrastructure.Graphics;
+using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.Backend;
+using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+using TKingEngine.Abstractions.Engine.Infrastructure.Window.Handle;
 
 namespace TKingEngine.Infrastructure.Graphics.Vulkan.Rendering.Backend
 {
     /// <summary>
-    /// Factory responsible for assembling the complete Vulkan rendering backend.
+    ///     Factory responsible for assembling the complete Vulkan rendering backend.
     /// </summary>
     /// <remarks>
-    /// This class is the composition root of the Vulkan renderer stack.
-    /// It is responsible for creating and wiring all subsystems:
+    ///     This class is the composition root of the Vulkan renderer stack.
+    ///     It is responsible for creating and wiring all subsystems:
     ///
-    /// - Vulkan instance/context
-    /// - Surface abstraction
-    /// - Physical + logical device selection
-    /// - Swapchain + render pass lifecycle
-    /// - Shader modules
-    /// - Graphics pipeline
-    /// - Command infrastructure
-    /// - Synchronization primitives
-    /// - Frame renderer
+    ///     - Vulkan instance/context
+    ///     - Surface abstraction
+    ///     - Physical + logical device selection
+    ///     - Swapchain + render pass lifecycle
+    ///     - Shader modules
+    ///     - Graphics pipeline
+    ///     - Command infrastructure
+    ///     - Synchronization primitives
+    ///     - Frame renderer
     ///
-    /// ⚠ IMPORTANT ARCHITECTURAL NOTE:
-    /// This factory is already approaching “God Object” territory.
-    /// If additional systems are added (descriptor sets, textures, materials),
-    /// this class MUST be split into:
+    ///     ⚠ IMPORTANT ARCHITECTURAL NOTE:
+    ///     This factory is already approaching “God Object” territory.
+    ///     If additional systems are added (descriptor sets, textures, materials),
+    ///     this class MUST be split into:
     ///
-    /// - VulkanDeviceBuilder
-    /// - VulkanPipelineBuilder
-    /// - VulkanRenderGraphBuilder
-    /// - VulkanFrameSystemBuilder
+    ///     - VulkanDeviceBuilder
+    ///     - VulkanPipelineBuilder
+    ///     - VulkanRenderGraphBuilder
+    ///     - VulkanFrameSystemBuilder
     ///
-    /// Otherwise initialization complexity will become unmaintainable.
+    ///     Otherwise initialization complexity will become unmaintainable.
     /// </remarks>
     public class VulkanRendererBackendFactory : IRendererBackendFactory
     {
@@ -65,20 +67,20 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.Rendering.Backend
 
         // ═══ 
         private readonly Func<
-            Abstractions.Engine.Core.Event.IEventBus> eventBusProvider;
+            IEventBus> eventBusProvider;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Initializes the factory with engine-wide services that the Vulkan stack requires.
+        ///     Initializes the factory with engine-wide services that the Vulkan stack requires.
         /// </summary>
         /// <param name="eventBusProvider">
-        /// Provides the engine event bus (required by <c>VulkanSwapchainManager</c>
-        /// for resize event handling). Passed as a delegate to avoid construction-time dependency cycles.
+        ///     Provides the engine event bus (required by <c>VulkanSwapchainManager</c>
+        ///     for resize event handling). Passed as a delegate to avoid construction-time dependency cycles.
         /// </param>
         public VulkanRendererBackendFactory(
-            Func<Abstractions.Engine.Core.Event.IEventBus> eventBusProvider,
+            Func<IEventBus> eventBusProvider,
             ILogger                                        logger
             )
         {
@@ -90,29 +92,29 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.Rendering.Backend
         // IRendererBackendFactory
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Builds a fully initialized Vulkan rendering backend.
+        ///     Builds a fully initialized Vulkan rendering backend.
         /// </summary>
         /// <remarks>
-        /// This method wires together all Vulkan subsystems in strict dependency order:
+        ///     This method wires together all Vulkan subsystems in strict dependency order:
         ///
-        /// 1. Vulkan instance + debug layer
-        /// 2. Window surface
-        /// 3. Physical + logical device selection
-        /// 4. Swapchain + render pass creation
-        /// 5. Scene + GPU resources
-        /// 6. Shader modules (temporary, discarded after pipeline creation)
-        /// 7. Graphics pipeline
-        /// 8. Command system (pool, buffer, recorder)
-        /// 9. Synchronization primitives
-        /// 10. Frame renderer
+        ///     1. Vulkan instance + debug layer
+        ///     2. Window surface
+        ///     3. Physical + logical device selection
+        ///     4. Swapchain + render pass creation
+        ///     5. Scene + GPU resources
+        ///     6. Shader modules (temporary, discarded after pipeline creation)
+        ///     7. Graphics pipeline
+        ///     8. Command system (pool, buffer, recorder)
+        ///     9. Synchronization primitives
+        ///     10. Frame renderer
         ///
-        /// ⚠ WARNING:
-        /// This method currently performs full engine bootstrapping logic.
-        /// It is not suitable for runtime recreation (e.g. device loss recovery).
+        ///     ⚠ WARNING:
+        ///     This method currently performs full engine bootstrapping logic.
+        ///     It is not suitable for runtime recreation (e.g. device loss recovery).
         /// 
-        /// ⚠ WARNING:
-        /// Shader modules are temporary build resources.
-        /// They are destroyed immediately after pipeline creation.
+        ///     ⚠ WARNING:
+        ///     Shader modules are temporary build resources.
+        ///     They are destroyed immediately after pipeline creation.
         /// </remarks>
         public IRendererBackend Create(
             RendererConfig config,

@@ -1,6 +1,6 @@
-﻿using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-using TKingEngine.Abstractions.Engine.Modules;
-using TKingEngine.Abstractions.Engine.Modules.Context;
+﻿using TKingEngine.Abstractions.Engine.Core.Context;
+using TKingEngine.Abstractions.Engine.Core.Features;
+using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 
 namespace TKingEngine.Core.Engine
 {
@@ -28,7 +28,7 @@ namespace TKingEngine.Core.Engine
         private static readonly string      LogContext  = "EngineModuleContext";
 
         // ═══ Registered engine modules indexed by type
-        private readonly Dictionary<Type, IEngineModule> engineModules = new();
+        private readonly Dictionary<Type, IEngineFeatures> engineModules = new();
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -46,10 +46,14 @@ namespace TKingEngine.Core.Engine
         /// <summary>
         ///     Registers a module instance into the runtime context.
         /// </summary>
-        /// <typeparam name="TModule">Module type.</typeparam>
-        /// <param name="module">Module instance.</param>
+        /// <typeparam name="TModule">
+        ///     Module type.
+        /// </typeparam>
+        /// <param name="module">
+        ///     Module instance.
+        /// </param>
         public void Register<TModule>(TModule module)
-            where TModule : class, IEngineModule
+            where TModule : class, IEngineFeatures
         {
             engineModules[typeof(TModule)] = module;
         }
@@ -58,7 +62,7 @@ namespace TKingEngine.Core.Engine
         // RESOLUTION
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public TModule Get<TModule>() where TModule : class, IEngineModule
+        public TModule Get<TModule>() where TModule : class, IEngineFeatures
         {
             var type = typeof(TModule);
 
@@ -82,7 +86,7 @@ namespace TKingEngine.Core.Engine
 
         /// <inheritdoc />
         public bool TryGet<TModule>(out TModule? module)
-            where TModule : class, IEngineModule
+            where TModule : class, IEngineFeatures
         {
             if (engineModules.TryGetValue(typeof(TModule), out var raw))
             {
@@ -95,7 +99,7 @@ namespace TKingEngine.Core.Engine
         }
 
         /// <inheritdoc />
-        public bool Has<TModule>() where TModule : class, IEngineModule
+        public bool Has<TModule>() where TModule : class, IEngineFeatures
             => engineModules.ContainsKey(typeof(TModule));
     }
 }

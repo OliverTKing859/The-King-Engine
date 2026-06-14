@@ -4,7 +4,6 @@ using Silk.NET.Vulkan.Extensions.EXT;
 
 using System;
 using System.Collections.Generic;
-
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 
 namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkCoreModule.VkDebugMessengerSubModule

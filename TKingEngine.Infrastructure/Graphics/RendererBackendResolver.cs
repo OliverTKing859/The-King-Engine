@@ -1,34 +1,32 @@
 ﻿using System;
-
-using TKingEngine.Abstractions.Engine.Infrastructure.Graphics;
+using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.API.Vulkan.Settings;
+using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.Backend;
+using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.Settings;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings;
-using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings.Vulkan;
-
 using TKingEngine.Infrastructure.Graphics.Vulkan.Rendering.Backend;
 
 namespace TKingEngine.Infrastructure.Graphics
 {
     /// <summary>
-    /// Maps <see cref="GraphicsBackendSettings"/> to the correct
-    /// <see cref="IRendererBackendFactory"/> and produces a fully
-    /// wired <see cref="IRendererBackend"/>.
+    ///     Maps <see cref="GraphicsBackendSettings"/> to the correct
+    ///     <see cref="IRendererBackendFactory"/> and produces a fully
+    ///     wired <see cref="IRendererBackend"/>.
     /// </summary>
     /// <remarks>
-    /// <para>
-    /// <see cref="RendererBackendResolver"/> is the <b>single intentional seam</b>
-    /// between <c>TKingEngine.Modules.Graphic</c> and
-    /// <c>TKingEngine.Infrastructure</c>. It is the ONLY class in the
-    /// Modules layer permitted to reference Infrastructure types.
-    /// </para>
-    /// <para>
-    /// All context required for backend construction (window handle, event bus,
-    /// logger, config) is captured at construction time via
-    /// <see cref="RendererContext"/>. <see cref="Resolve"/> therefore exposes
-    /// a minimal one-parameter API to callers.
-    /// </para>
+    ///     <para>
+    ///         <see cref="RendererBackendResolver"/> is the <b>single intentional seam</b>
+    ///         between <c>TKingEngine.Modules.Graphic</c> and
+    ///         <c>TKingEngine.Infrastructure</c>. It is the ONLY class in the
+    ///         Modules layer permitted to reference Infrastructure types.
+    ///     </para>
+    ///     <para>
+    ///         All context required for backend construction (window handle, event bus,
+    ///         logger, config) is captured at construction time via
+    ///         <see cref="RendererContext"/>. <see cref="Resolve"/> therefore exposes
+    ///         a minimal one-parameter API to callers.
+    ///     </para>
     ///
-    /// Layer: TKingEngine.Modules.Graphic (composition seam → Infrastructure)
+    ///     Layer: TKingEngine.Modules.Graphic (composition seam → Infrastructure)
     /// </remarks>
     public sealed class RendererBackendResolver : IRendererBackendResolver
     {
@@ -49,12 +47,12 @@ namespace TKingEngine.Infrastructure.Graphics
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Initializes the resolver with all pre-captured backend context.
-        /// No GPU resources are allocated here.
+        ///     Initializes the resolver with all pre-captured backend context.
+        ///     No GPU resources are allocated here.
         /// </summary>
         /// <param name="context">
-        /// Carries the deferred window handle, event bus, logger, and
-        /// renderer config needed to construct any backend.
+        ///     Carries the deferred window handle, event bus, logger, and
+        ///     renderer config needed to construct any backend.
         /// </param>
         public RendererBackendResolver (
             RendererContext context,

@@ -1,14 +1,12 @@
-﻿using TKingEngine.Abstractions.Engine.Core.Loop;
+﻿using TKingEngine.Abstractions.Engine.Core.Features;
+using TKingEngine.Abstractions.Engine.Core.Game;
+using TKingEngine.Abstractions.Engine.Core.Loop;
+using TKingEngine.Abstractions.Engine.Core.Runtime;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-using TKingEngine.Abstractions.Engine.Modules;
-using TKingEngine.Abstractions.Engine.Modules.Lifecycle;
-using TKingEngine.Abstractions.Engine.Runtime.Game;
-
 using TKingEngine.Core.Engine;
 using TKingEngine.Core.Engine.Context;
 using TKingEngine.Core.Engine.Loop;
-using TKingEngine.Core.Game;
-
+using TKingEngine.Core.Game.Context;
 using TKingEngine.Root.Engine.Modules;
 
 namespace TKingEngine.Root.Engine
@@ -80,7 +78,7 @@ namespace TKingEngine.Root.Engine
         // ═══ Module registry context (dependency container for modules)
         private readonly EngineModuleContext moduleContext;
         // ═══ Deterministic module execution order
-        private readonly List<IEngineModule> order = new();
+        private readonly List<IEngineFeatures> order = new();
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -272,7 +270,7 @@ namespace TKingEngine.Root.Engine
         private void Add<TModule>(
             TModule module
             )
-            where TModule : class, IEngineModule
+            where TModule : class, IEngineFeatures
         {
             moduleContext.Register(
                 module

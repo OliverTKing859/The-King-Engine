@@ -2,9 +2,7 @@
 using Silk.NET.Vulkan;
 
 using System;
-
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-
 using TKingEngine.Infrastructure.Graphics.Vulkan.Resources;
 
 using Buffer = Silk.NET.Vulkan.Buffer;

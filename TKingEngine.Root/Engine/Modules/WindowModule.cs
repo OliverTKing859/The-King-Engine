@@ -1,9 +1,9 @@
-﻿using TKingEngine.Abstractions.Engine.Core.Loop;
+﻿using TKingEngine.Abstractions.Engine.Core.Context;
+using TKingEngine.Abstractions.Engine.Core.Features;
+using TKingEngine.Abstractions.Engine.Core.Loop;
+using TKingEngine.Abstractions.Engine.Core.Runtime;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings.Window;
-using TKingEngine.Abstractions.Engine.Modules;
-using TKingEngine.Abstractions.Engine.Modules.Context;
-using TKingEngine.Abstractions.Engine.Modules.Lifecycle;
+using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings;
 
 using TKingEngine.Core.Window;
 
@@ -12,7 +12,11 @@ using TKingEngine.Root.Engine.Config;
 
 namespace TKingEngine.Root.Engine.Modules
 {
-    internal sealed class WindowModule : IEngineModule, IWireableModule, IValidatableModule, IActivateableModule
+    internal sealed class WindowModule :
+        IEngineFeatures,
+        IWireableModule,
+        IValidatableModule,
+        IActivateableModule
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
@@ -23,12 +27,12 @@ namespace TKingEngine.Root.Engine.Modules
         private static readonly string      LogContext  = "WindowModule";
 
         /// <summary>
-        /// Engine module responsible for creating and managing the native window
-        /// and its platform-specific backend (Silk.NET).
+        ///     Engine module responsible for creating and managing the native window
+        ///     and its platform-specific backend (Silk.NET).
         /// </summary>
         /// <remarks>
-        /// This module is part of the ROOT bootstrap layer and is initialized
-        /// before the engine enters the main runtime loop.
+        ///     This module is part of the ROOT bootstrap layer and is initialized
+        ///     before the engine enters the main runtime loop.
         /// </remarks>
         // ════════════════════════════════════════════════════════════
         // WIRED DEPENDENCY
@@ -42,17 +46,17 @@ namespace TKingEngine.Root.Engine.Modules
         public string        Name => "Window";
 
         /// <summary>
-        /// Engine logger used for window lifecycle diagnostics.
+        ///     Engine logger used for window lifecycle diagnostics.
         /// </summary>
         public ILogger       Logger { get; }
 
         /// <summary>
-        /// Low-level platform window implementation (Silk.NET backend).
+        ///     Low-level platform window implementation (Silk.NET backend).
         /// </summary>
         public SilkNetWindow Window { get; private set; } = null!;
 
         /// <summary>
-        /// High-level abstraction over the native window lifecycle.
+        ///     High-level abstraction over the native window lifecycle.
         /// </summary>
         public WindowManager Manager { get; private set; } = null!;
 
@@ -61,7 +65,7 @@ namespace TKingEngine.Root.Engine.Modules
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Initializes the WindowModule with required engine services.
+        ///     Initializes the WindowModule with required engine services.
         /// </summary>
         public WindowModule(ILogger logger)
         {
@@ -80,13 +84,13 @@ namespace TKingEngine.Root.Engine.Modules
         // WIRE
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Wires the window subsystem by resolving dependencies,
-        /// creating the native Silk.NET window and initializing the window manager.
+        ///     Wires the window subsystem by resolving dependencies,
+        ///     creating the native Silk.NET window and initializing the window manager.
         /// </summary>
         /// <remarks>
-        /// This method is part of the engine module lifecycle (Wire phase).
-        /// It must be executed after all dependent modules (especially CoreModule)
-        /// have been registered in the module context.
+        ///     This method is part of the engine module lifecycle (Wire phase).
+        ///     It must be executed after all dependent modules (especially CoreModule)
+        ///     have been registered in the module context.
         /// </remarks>
         public void Wire(IEngineModuleContext context)
         {
@@ -117,7 +121,7 @@ namespace TKingEngine.Root.Engine.Modules
         // VALIDATE
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Validates that the window system and dependencies are correctly initialized.
+        ///     Validates that the window system and dependencies are correctly initialized.
         /// </summary>
         public void Validate()
         {
@@ -142,8 +146,8 @@ namespace TKingEngine.Root.Engine.Modules
         // ACTIVATE
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Activates runtime hooks for the window system.
-        /// Actual window lifecycle is controlled externally by EngineOrchestrator.
+        ///     Activates runtime hooks for the window system.
+        ///     Actual window lifecycle is controlled externally by EngineOrchestrator.
         /// </summary>
         public void Activate(IEngineLoopBuilder loop)
         {

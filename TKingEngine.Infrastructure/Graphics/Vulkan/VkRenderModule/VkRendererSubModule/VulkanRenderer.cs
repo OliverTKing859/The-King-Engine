@@ -4,8 +4,6 @@ using Silk.NET.Vulkan.Extensions.KHR;
 
 using System;
 
-using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkCommandModule.VkCommandBufferSubModule;
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkCommandModule.VkCommandRecorderSubModule;
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkSwapchainModule.VkSwapchainManagerSubModule;
@@ -15,6 +13,7 @@ using TKingEngine.Infrastructure.Graphics.Vulkan.VkPipelineModule.VkGraphicsPipe
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkSwapchainModule.VkFrameBufferSubModule;
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkSynchronisationModule.VkSynchronizationSubModule;
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkResourceModule.VkSceneSubModule;
+using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 
 namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkRenderModule.VkRendererSubModule
 {

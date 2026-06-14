@@ -2,9 +2,7 @@
 using Silk.NET.Vulkan;
 
 using System;
-
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkCoreModule.VkExtensionsSubModule;
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkCoreModule.VkValidationSubModule;
 

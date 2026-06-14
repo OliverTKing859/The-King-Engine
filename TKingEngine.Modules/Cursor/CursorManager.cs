@@ -1,20 +1,20 @@
-﻿using TKingEngine.Abstractions.Cursor;
-using TKingEngine.Abstractions.Cursor.Controller;
-using TKingEngine.Abstractions.Cursor.Enum;
-using TKingEngine.Abstractions.Engine.Core.Lifecycle;
+﻿using TKingEngine.Abstractions.Engine.Core.Lifecycle;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+using TKingEngine.Abstractions.Engine.Module.Cursor;
+using TKingEngine.Abstractions.Engine.Module.Cursor.Controller;
+using TKingEngine.Abstractions.Engine.Module.Cursor.Enum;
 
-using EngineCursorMode = TKingEngine.Abstractions.Cursor.Enum.CursorMode;
+using EngineCursorMode = TKingEngine.Abstractions.Engine.Module.Cursor.Enum.CursorMode;
 
 namespace TKingEngine.Modules.Cursor
 {
     /// <summary>
-    /// Module-level manager responsible for coordinating cursor state during the engine lifecycle.
-    /// Bridges <see cref="ICursorController"/> (Infrastructure layer) with the Input system.
+    ///     Module-level manager responsible for coordinating cursor state during the engine lifecycle.
+    ///     Bridges <see cref="ICursorController"/> (Infrastructure layer) with the Input system.
     /// </summary>
     /// <remarks>
-    /// This manager runs inside the <see cref="IPreTickable"/> phase to ensure cursor constraints
-    /// are applied before gameplay logic executes.
+    ///     This manager runs inside the <see cref="IPreTickable"/> phase to ensure cursor constraints
+    ///     are applied before gameplay logic executes.
     /// </remarks>
     public sealed class CursorManager : ICursor ,IPreTickable
     {
@@ -32,7 +32,7 @@ namespace TKingEngine.Modules.Cursor
         private readonly ICursorController controller;
 
         /// <summary>
-        /// Gets the current active cursor mode.
+        ///     Gets the current active cursor mode.
         /// </summary>
         public EngineCursorMode CurrentMode
             => controller.CurrentMode;
@@ -41,7 +41,7 @@ namespace TKingEngine.Modules.Cursor
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Creates a new instance of <see cref="CursorManager"/>.
+        ///     Creates a new instance of <see cref="CursorManager"/>.
         /// </summary>
         /// <param name="controller">Platform cursor controller implementation.</param>
         /// <param name="logger">Engine logger instance.</param>
@@ -62,7 +62,7 @@ namespace TKingEngine.Modules.Cursor
         }
 
         /// <summary>
-        /// Sets the engine cursor mode.
+        ///     Sets the engine cursor mode.
         /// </summary>
         /// <param name="cursorMode">Target cursor mode.</param>
         public void SetCursorMode(EngineCursorMode cursorMode)
@@ -77,7 +77,7 @@ namespace TKingEngine.Modules.Cursor
         }
 
         /// <summary>
-        /// Gets the current cursor mode.
+        ///     Gets the current cursor mode.
         /// </summary>
         /// <returns>Active engine cursor mode.</returns>
         public CursorMode GetCursorMode()

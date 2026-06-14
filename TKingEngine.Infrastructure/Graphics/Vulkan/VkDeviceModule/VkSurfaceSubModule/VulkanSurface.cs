@@ -3,7 +3,6 @@ using Silk.NET.Vulkan.Extensions.KHR;
 
 using System;
 using System.Runtime.InteropServices;
-
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Abstractions.Engine.Infrastructure.Window.Handle;
 

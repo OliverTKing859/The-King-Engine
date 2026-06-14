@@ -4,7 +4,6 @@ using Silk.NET.Vulkan.Extensions.KHR;
 
 using System;
 using System.Linq;
-
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkCoreModule.VkExtensionsSubModule;
 

@@ -1,9 +1,9 @@
-﻿using TKingEngine.Abstractions.Engine.Core.Loop;
-using TKingEngine.Abstractions.Engine.Infrastructure.Graphics;
+﻿using TKingEngine.Abstractions.Engine.Core.Context;
+using TKingEngine.Abstractions.Engine.Core.Features;
+using TKingEngine.Abstractions.Engine.Core.Loop;
+using TKingEngine.Abstractions.Engine.Core.Runtime;
+using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.Backend;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-using TKingEngine.Abstractions.Engine.Modules;
-using TKingEngine.Abstractions.Engine.Modules.Context;
-using TKingEngine.Abstractions.Engine.Modules.Lifecycle;
 using TKingEngine.Core.Engine.Frame;
 using TKingEngine.Infrastructure.Graphics;
 using TKingEngine.Modules.Graphics.Render;
@@ -35,7 +35,7 @@ namespace TKingEngine.Root.Engine.Modules
     ///
     /// Layer: TKingEngine.Root → TKingEngine.Abstractions, TKingEngine.Modules.Graphic
     /// </remarks>
-    public class RendererModule : IEngineModule, IWireableModule, IValidatableModule, IActivateableModule
+    public class RendererModule : IEngineFeatures, IWireableModule, IValidatableModule, IActivateableModule
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
