@@ -3,8 +3,8 @@
 using TKingEngine.Abstractions.Engine.Infrastructure.Graphics;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 
-using TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkRendererResourcesSubModule;
-using TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkRendererSubModule;
+using TKingEngine.Infrastructure.Graphics.Vulkan.VkRenderModule.VkRendererResourcesSubModule;
+using TKingEngine.Infrastructure.Graphics.Vulkan.VkRenderModule.VkRendererSubModule;
 
 namespace TKingEngine.Infrastructure.Graphics.Vulkan.Rendering.Backend
 {
@@ -127,9 +127,10 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.Rendering.Backend
                 "VulkanRendererBackend disposing…"
             );
 
+            vkResources.VKDevice.WaitIdle();
+
             vkResources.VKScene.Dispose();
             vkResources.VKGraphicsPipeline.Dispose();
-
             vkResources.VKSynchronization.Dispose();
             vkResources.VKCommandBuffer.Dispose();
             vkResources.VKCommandPool.Dispose();

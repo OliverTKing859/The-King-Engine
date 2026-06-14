@@ -1,19 +1,22 @@
 ﻿using Silk.NET.Vulkan;
+
 using Silk.NET.Vulkan.Extensions.KHR;
 
 using System;
+
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkCommandModule.VkCommandBufferSubModule;
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkCommandModule.VkCommandRecorderSubModule;
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkSwapchainModule.VkSwapchainManagerSubModule;
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkSwapchainModule.VkSwapchainSubModule;
-using TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkSynchronizationSubModule;
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkPipelineModule.VkRenderPassSubModule;
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkPipelineModule.VkGraphicsPipelineSubModule;
-using TKingEngine.Infrastructure.Graphics.Vulkan.VkSceneModule.VkSceneSubModule;
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkSwapchainModule.VkFrameBufferSubModule;
+using TKingEngine.Infrastructure.Graphics.Vulkan.VkSynchronisationModule.VkSynchronizationSubModule;
+using TKingEngine.Infrastructure.Graphics.Vulkan.VkResourceModule.VkSceneSubModule;
 
-namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkRendererSubModule
+namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkRenderModule.VkRendererSubModule
 {
     /// <summary>
     /// Orchestrates the per-frame Vulkan rendering workflow for the TKing Engine.
@@ -47,74 +50,6 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkRendererSub
     /// multi-frame-in-flight, explicit swapchain recreation callbacks.
     /// </para>
     /// </remarks>
-
-    // ════════════════════════════════════════════════════════════
-    // 🚨 CRITICAL TODO — DYNAMIC VIEWPORT & SCISSOR STATE
-    // ════════════════════════════════════════════════════════════
-    //
-    // Die Pipeline ist bereits auf "Dynamic State" ausgelegt,
-    // aber der Renderer setzt aktuell KEIN Viewport und KEIN Scissor.
-    //
-    // ❗ PROBLEM:
-    // Vulkan erwartet bei Dynamic Viewport/Scissor explizite SetCalls
-    // im Command Buffer. Ohne diese entsteht entweder:
-    //
-    // - Validation Errors (VK_VALIDATION)
-    // - Undefined Rendering Behavior
-    // - Falsche oder nicht skalierende Ausgabe bei Resize
-    //
-    // ════════════════════════════════════════════════════════════
-    // 📍 RICHTIGE POSITION IM RENDER FLOW:
-    //
-    //   BeginRenderPass(...)
-    //        ↓
-    //   CmdSetViewport(...)   ← FEHLT
-    //   CmdSetScissor(...)    ← FEHLT
-    //        ↓
-    //   CmdBindPipeline(...)
-    //   CmdBindVertexBuffers(...)
-    //   CmdDraw(...)
-    // ════════════════════════════════════════════════════════════
-    //
-    // ════════════════════════════════════════════════════════════
-    // 🧠 ZUKÜNFTIGE IMPLEMENTATION
-    // ════════════════════════════════════════════════════════════
-    //
-    // Viewport viewport = new()
-    // {
-    //     X = 0,
-    //     Y = 0,
-    //     Width = swapchainExtent.Width,
-    //     Height = swapchainExtent.Height,
-    //     MinDepth = 0f,
-    //     MaxDepth = 1f
-    // };
-    //
-    // vkApi.CmdSetViewport(
-    //     commandBufferHandle,
-    //     0,
-    //     1,
-    //     &viewport
-    // );
-    //
-    // Rect2D scissor = new()
-    // {
-    //     Offset = new Offset2D(0, 0),
-    //     Extent = swapchainExtent
-    // };
-    //
-    // vkApi.CmdSetScissor(
-    //     commandBufferHandle,
-    //     0,
-    //     1,
-    //     &scissor
-    // );
-    //
-    // ════════════════════════════════════════════════════════════
-    // ⚠️ WICHTIG:
-    // Diese Calls sind NICHT optional, sobald Pipeline Dynamic State
-    // für Viewport/Scissor aktiviert ist.
-    // ════════════════════════════════════════════════════════════
     public sealed unsafe class VulkanRenderer
     {
         // ════════════════════════════════════════════════════════════
@@ -131,8 +66,11 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkRendererSub
         private readonly Vk     vkApi;
         // ═══ Logical device — required for vkAcquireNextImageKHR
         private readonly Device vkDevice;
+
         // ═══ Owns the binary semaphores and the in-flight fence
         private readonly VulkanSynchronization vkSynchronization;
+        // ═══ Current frame index for multi-frame-in-flight synchronization
+        private int                            currentFrame = 0;
 
         // ═══ Graphics queue — receives the submitted command buffer
         private readonly Queue graphicsQueue;
@@ -367,7 +305,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkRendererSub
                 "STEP 1 | Waiting for in-flight fence — blocking until previous frame completes."
             );
 
-            vkSynchronization.WaitForFrameFence();
+            vkSynchronization.WaitForFrameFence(currentFrame);
 
             // ════════════════════════════════════════════════════════════════
             // STEP 2 — ACQUIRE NEXT SWAPCHAIN IMAGE
@@ -391,7 +329,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkRendererSub
 
             // ═══ Capture the semaphore handle into a local variable so its
             // ═══ address can be passed via an unmanaged pointer to the Vulkan API.
-            Semaphore imageAvailableSemaphore = vkSynchronization.ImageAvailableSemaphore;
+            Semaphore imageAvailableSemaphore = vkSynchronization.ImageAvailableSemaphores[currentFrame];
             uint imageIndex;
 
             Result acquireResult = khrSwapchain.AcquireNextImage(
@@ -450,7 +388,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkRendererSub
                 "STEP 3 | Resetting in-flight fence."
             );
 
-            vkSynchronization.ResetFrameFence();
+            vkSynchronization.ResetFrameFence(currentFrame);
 
             // ════════════════════════════════════════════════════════════════
             // STEP 4 — RESET THE COMMAND BUFFER
@@ -465,7 +403,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkRendererSub
                 "STEP 4 | Resetting command buffer."
             );
 
-            vkCommandBuffer.Reset();
+            vkCommandBuffer.Reset(currentFrame);
 
             // ════════════════════════════════════════════════════════════════
             // STEP 5 — BEGIN COMMAND BUFFER RECORDING
@@ -480,7 +418,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkRendererSub
                 "STEP 5 | Beginning command buffer recording."
             );
 
-            vkCommandBuffer.Begin();
+            vkCommandBuffer.Begin(currentFrame);
 
             // ════════════════════════════════════════════════════════════════
             // STEP 6 — RECORD RENDER PASS (CLEAR ONLY)
@@ -516,7 +454,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkRendererSub
 
             // ═══ Retrieve the native handles needed by the recorder.
             // ═══ These are value types so local copies are safe and inexpensive.
-            CommandBuffer commandBufferHandle = vkCommandBuffer.Handle;
+            CommandBuffer commandBufferHandle = vkCommandBuffer.Handles[currentFrame];
             RenderPass    renderPassHandle    = activeRenderPass.Handle;
             Framebuffer   frameBufferHandle   = activeFrameBuffer.Framebuffers[imageIndex];
             Extent2D      swapchainExtent     = activeSwapchain.Extent;
@@ -594,7 +532,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkRendererSub
                 "STEP 7 | Ending command buffer recording."
             );
 
-            vkCommandBuffer.End();
+            vkCommandBuffer.End(currentFrame);
 
             // ════════════════════════════════════════════════════════════════
             // STEP 8 — SUBMIT COMMAND BUFFER TO THE GRAPHICS QUEUE
@@ -626,9 +564,9 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkRendererSub
 
             // ═══ Capture semaphore and fence handles into locals so that their
             // ═══ managed addresses are stable across the fixed pointer expressions.
-            Semaphore waitSemaphore   = vkSynchronization.ImageAvailableSemaphore;
-            Semaphore signalSemaphore = vkSynchronization.RenderFinishedSemaphore;
-            Fence     inFlightFence   = vkSynchronization.InFlightFence;
+            Semaphore waitSemaphore   = vkSynchronization.ImageAvailableSemaphores[currentFrame];
+            Semaphore signalSemaphore = vkSynchronization.RenderFinishedSemaphores[currentFrame];
+            Fence     inFlightFence   = vkSynchronization.InFlightFences[currentFrame];
 
             // ═══ The pipeline stage at which the GPU must wait for imageAvailableSemaphore.
             PipelineStageFlags colorAttachmentOutputStage =
@@ -704,7 +642,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkRendererSub
             // ═══ Capture the swapchain handle and renderFinishedSemaphore into
             // ═══ locals for stable pointer addressing.
             SwapchainKHR swapchainHandle = activeSwapchain.Handle;
-            Semaphore SyncRenderFinishedSemaphore = vkSynchronization.RenderFinishedSemaphore;
+            Semaphore SyncRenderFinishedSemaphore = vkSynchronization.RenderFinishedSemaphores[currentFrame];
 
             PresentInfoKHR presentInfo = new()
             {
@@ -757,6 +695,8 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkRendererSub
             // ════════════════════════════════════════════════════════════════
             // ═══ All ten steps completed without error. One frame has been
             // ═══ fully acquired, recorded, submitted, and presented.
+            currentFrame = (currentFrame + 1) % VulkanSynchronization.MaxFramesInFlight;
+
             logger.Trace(
                 LogCategory,
                 LogContext,

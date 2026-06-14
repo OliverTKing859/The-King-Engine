@@ -78,7 +78,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkPipelineModule.VkRenderPa
 
             CreateRenderPass(swapchainImageFormat);
 
-            logger.Info(
+            logger.Debug(
                 LogCategory,
                 LogContext,
                 "Vulkan Render pass created successfully."

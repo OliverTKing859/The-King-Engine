@@ -3,6 +3,7 @@
 using System;
 
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+using TKingEngine.Infrastructure.Graphics.Vulkan.VkSynchronisationModule.VkSynchronizationSubModule;
 
 namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkCommandModule.VkCommandBufferSubModule
 {
@@ -56,7 +57,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkCommandModule.VkCommandBu
         /// Gets the native <c>CommandBuffer</c> handle owned by this instance.
         /// Valid until <see cref="Dispose"/> is called.
         /// </summary>
-        public CommandBuffer Handle { get; private set; }
+        public CommandBuffer[] Handles { get; private set; } = [];
 
         /// <summary>
         /// Gets a value indicating whether this command buffer is currently
@@ -127,39 +128,37 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkCommandModule.VkCommandBu
                 // ═══ Primary buffers can be submitted directly to a queue
                 Level              = CommandBufferLevel.Primary,
                 // ═══ Allocate exactly one buffer
-                CommandBufferCount = 1
+                CommandBufferCount = (uint)VulkanSynchronization.MaxFramesInFlight
             };
 
-            // ════════════════════════════════════════════════════════════
-            // STEP 2 — ALLOCATE COMMAND BUFFER
-            // ════════════════════════════════════════════════════════════
-            CommandBuffer commandBuffer;
+            Handles = new CommandBuffer[VulkanSynchronization.MaxFramesInFlight];
 
-            Result result = vkApi.AllocateCommandBuffers(
+            fixed (CommandBuffer* pBuffers = Handles)
+            {
+                Result result = vkApi.AllocateCommandBuffers(
                 vkDevice,
                 &commandBufferAllocateInfo,
-                &commandBuffer
+                pBuffers
                 );
 
-            if (result != Result.Success)
-            {
-                logger.Error(
-                    LogCategory,
-                    LogContext,
-                    $"Failed to allocate command buffer. Vulkan result: {result}"
-                );
+                if (result != Result.Success)
+                {
+                    logger.Error(
+                        LogCategory,
+                        LogContext,
+                        $"Failed to allocate command buffer. Vulkan result: {result}"
+                    );
 
-                throw new InvalidOperationException(
-                    $"{LogCategory}:{LogContext} Failed to allocate Vulkan command buffer. Vulkan result: {result}"
-                );
+                    throw new InvalidOperationException(
+                        $"{LogCategory}:{LogContext} Failed to allocate Vulkan command buffer. Vulkan result: {result}"
+                    );
+                }
             }
-
-            Handle = commandBuffer;
 
             logger.Debug(
                 LogCategory,
                 LogContext,
-                "VkCommandBuffer allocated | Level: Primary"
+                "VkCommandBuffer allocated | Count: {VulkanSynchronization.MaxFramesInFlight} | Level: Primary"
             );
         }
 
@@ -175,7 +174,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkCommandModule.VkCommandBu
         /// Thrown when the command buffer is already in the recording state,
         /// or when Vulkan reports a failure.
         /// </exception>
-        public void Begin()
+        public void Begin(int frameIndex)
         {
             if (isRecording)
             {
@@ -196,7 +195,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkCommandModule.VkCommandBu
             };
 
             Result result = vkApi.BeginCommandBuffer(
-                Handle,
+                Handles[frameIndex],
                 &commandBufferBeginInfo
             );
 
@@ -205,11 +204,11 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkCommandModule.VkCommandBu
                 logger.Error(
                     LogCategory,
                     LogContext,
-                    $"Failed to begin command buffer recording. Vulkan result: {result}"
+                    $"Failed to begin command buffer [{frameIndex}]. Vulkan result: {result}"
                 );
 
                 throw new InvalidOperationException(
-                    $"{LogCategory}:{LogContext} Failed to begin Vulkan command buffer. Vulkan result: {result}"
+                    $"{LogCategory}:{LogContext} Failed to begin command buffer [{frameIndex}]. Vulkan result: {result}"
                 );
             }
 
@@ -218,7 +217,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkCommandModule.VkCommandBu
             logger.Trace(
                 LogCategory,
                 LogContext,
-                "Command buffer recording started."
+                $"Command buffer [{frameIndex}] recording started."
             );
         }
 
@@ -230,7 +229,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkCommandModule.VkCommandBu
         /// Thrown when the command buffer is not currently in the recording state,
         /// or when Vulkan reports a failure.
         /// </exception>
-        public void End()
+        public void End(int frameIndex)
         {
             if (!isRecording)
             {
@@ -239,18 +238,20 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkCommandModule.VkCommandBu
                 );
             }
 
-            Result result = vkApi.EndCommandBuffer(Handle);
+            Result result = vkApi.EndCommandBuffer(
+                Handles[frameIndex]
+            );
 
             if (result != Result.Success)
             {
                 logger.Error(
                     LogCategory,
                     LogContext,
-                    $"Failed to end command buffer recording. Vulkan result: {result}"
+                    $"Failed to end command buffer [{frameIndex}]. Vulkan result: {result}"
                 );
 
                 throw new InvalidOperationException(
-                    $"{LogCategory}:{LogContext} Failed to end Vulkan command buffer. Vulkan result: {result}"
+                    $"{LogCategory}:{LogContext} Failed to end command buffer [{frameIndex}]. Vulkan result: {result}"
                 );
             }
 
@@ -259,7 +260,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkCommandModule.VkCommandBu
             logger.Trace(
                 LogCategory,
                 LogContext,
-                "Command buffer recording ended."
+                $"Command buffer [{frameIndex}] recording ended."
             );
         }
 
@@ -272,7 +273,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkCommandModule.VkCommandBu
         /// Thrown when the command buffer is currently in the recording state (call
         /// <see cref="End"/> first), or when Vulkan reports a failure.
         /// </exception>
-        public void Reset()
+        public void Reset(int frameIndex)
         {
             if (isRecording)
             {
@@ -282,7 +283,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkCommandModule.VkCommandBu
             }
 
             Result result = vkApi.ResetCommandBuffer(
-                Handle,
+                Handles[frameIndex],
                 CommandBufferResetFlags.None
                 );
             
@@ -291,18 +292,18 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkCommandModule.VkCommandBu
                 logger.Error(
                     LogCategory,
                     LogContext,
-                    $"Failed to reset command buffer. Vulkan result: {result}"
+                    $"Failed to reset command buffer [{frameIndex}]. Vulkan result: {result}"
                 );
 
                 throw new InvalidOperationException(
-                    $"{LogCategory}:{LogContext} Failed to reset Vulkan command buffer. Vulkan result: {result}"
+                    $"{LogCategory}:{LogContext} Failed to reset command buffer [{frameIndex}]. Vulkan result: {result}"
                 );
             }
 
             logger.Trace(
                 LogCategory,
                 LogContext,
-                "Command buffer reset."
+                $"Command buffer [{frameIndex}] reset."
             );
         }
 
@@ -316,18 +317,20 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkCommandModule.VkCommandBu
                 return;
 
             // ═══ Free the command buffer back to its parent pool
-            if (Handle.Handle != 0)
+            if (Handles.Length > 0)
             {
-                CommandBuffer handle = Handle;
-                vkApi.FreeCommandBuffers(
-                    vkDevice,
-                    commandPool,
-                    1,
-                    &handle
-                );
+                fixed (CommandBuffer* pBuffers = Handles)
+                {
+                    vkApi.FreeCommandBuffers(
+                        vkDevice,
+                        commandPool,
+                        (uint)Handles.Length,
+                        pBuffers
+                    );
+                }
 
                 // ═══ Reset handle to zero so callers can detect the invalid state
-                Handle = default;
+                Handles = [];
             }
 
             isDisposed  = true;

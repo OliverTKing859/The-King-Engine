@@ -371,7 +371,22 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkDeviceModule.VkDeviceSubM
         }
 
         // ════════════════════════════════════════════════════════════
-        // IDisposable
+        // WAIT IDLE
+        // ════════════════════════════════════════════════════════════
+        public void WaitIdle()
+        {
+            vkApi.DeviceWaitIdle(LogicalDevice);
+
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "DeviceWaitIdle completed."
+            );
+        }
+
+
+        // ════════════════════════════════════════════════════════════
+        // Dispose
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void Dispose()

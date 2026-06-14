@@ -75,7 +75,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkSwapchainModule.VkFrameBu
 
             CreateFramebuffers(imageViews, extent2D);
 
-            logger.Info(
+            logger.Debug(
                 LogCategory,
                 LogContext,
                 $"Framebuffers created | Count: {Framebuffers.Length}"

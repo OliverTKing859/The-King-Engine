@@ -147,7 +147,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkSwapchainModule.VkSwapcha
         {
             this.buildInfo = buildInfo;
 
-            logger.Info(
+            logger.Debug(
                 LogCategory,
                 LogContext,
                 "Building Vulkan swapchain."
@@ -159,7 +159,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkSwapchainModule.VkSwapcha
             CreateRenderPass();
             CreateFrameBuffer();
 
-            logger.Info(
+            logger.Debug(
                 LogCategory,
                 LogContext,
                 $"Built | Extent: {Extent.Width}x{Extent.Height} | Format: {ImageFormat}"
@@ -194,45 +194,6 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkSwapchainModule.VkSwapcha
                 LogCategory,
                 LogContext,
                 "Vulkan swapchain destroyed."
-            );
-        }
-
-        /// <summary>
-        /// Destroys all image views created for the swapchain images.
-        /// </summary>
-        /// <remarks>
-        /// The native swapchain handle itself remains alive so it may still be
-        /// passed into <c>OldSwapchain</c> during recreation.
-        /// This method must only be called by
-        /// <see cref="VulkanSwapchainManager"/>.
-        /// </remarks>
-        internal void DestroyImageViews()
-        {
-            // ═══ Destroy all Vulkan image view handles
-            for (int i = 0; i < ImageViews.Length; i++)
-            {
-                if (ImageViews[i].Handle != 0)
-                {
-                    vkApi.DestroyImageView(
-                        vkDevice,
-                        ImageViews[i],
-                        null
-                    );
-
-                    logger.Trace(
-                        LogCategory,
-                        LogContext,
-                        $"ImageView [{i}] destroyed."
-                    );
-                }
-            }
-
-            ImageViews = [];
-
-            logger.Debug(
-                LogCategory,
-                LogContext,
-                "All image views destroyed."
             );
         }
 
@@ -555,7 +516,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkSwapchainModule.VkSwapcha
                 }
             }
 
-            logger.Info(
+            logger.Debug(
                 LogCategory,
                 LogContext,
                 $"Retrieved {Images.Length} swapchain images."
@@ -647,7 +608,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkSwapchainModule.VkSwapcha
                 );
             }
 
-            logger.Info(
+            logger.Debug(
                 LogCategory,
                 LogContext,
                 $"Created {ImageViews.Length} image views."
@@ -706,7 +667,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkSwapchainModule.VkSwapcha
         /// </summary>
         /// Destroys the framebuffers owned by this swapchain node.
         /// </summary>
-        private void DestroyFrameBuffer()
+        internal void DestroyFrameBuffer()
         {
             FrameBuffer?.Dispose();
             FrameBuffer = null;
@@ -715,10 +676,49 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkSwapchainModule.VkSwapcha
         /// </summary>
         /// Destroys the render pass owned by this swapchain node.
         /// </summary>
-        private void DestroyRenderPass()
+        internal void DestroyRenderPass()
         {
             RenderPass?.Dispose();
             RenderPass = null;
+        }
+
+        /// <summary>
+        /// Destroys all image views created for the swapchain images.
+        /// </summary>
+        /// <remarks>
+        /// The native swapchain handle itself remains alive so it may still be
+        /// passed into <c>OldSwapchain</c> during recreation.
+        /// This method must only be called by
+        /// <see cref="VulkanSwapchainManager"/>.
+        /// </remarks>
+        internal void DestroyImageViews()
+        {
+            // ═══ Destroy all Vulkan image view handles
+            for (int i = 0; i < ImageViews.Length; i++)
+            {
+                if (ImageViews[i].Handle != 0)
+                {
+                    vkApi.DestroyImageView(
+                        vkDevice,
+                        ImageViews[i],
+                        null
+                    );
+
+                    logger.Trace(
+                        LogCategory,
+                        LogContext,
+                        $"ImageView [{i}] destroyed."
+                    );
+                }
+            }
+
+            ImageViews = [];
+
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "All image views destroyed."
+            );
         }
 
         /// <summary>

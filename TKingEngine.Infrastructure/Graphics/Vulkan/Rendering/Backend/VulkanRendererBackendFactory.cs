@@ -12,9 +12,9 @@ using TKingEngine.Infrastructure.Graphics.Vulkan.VkCommandModule.VkCommandRecord
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkDeviceModule.VkDeviceSubModule;
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkDeviceModule.VkSurfaceSubModule;
 using TKingEngine.Infrastructure.Graphics.Vulkan.VKDeviceModule.VkContextSubModule;
-using TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkRendererResourcesSubModule;
-using TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkRendererSubModule;
-using TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkSynchronizationSubModule;
+using TKingEngine.Infrastructure.Graphics.Vulkan.VkRenderModule.VkRendererResourcesSubModule;
+using TKingEngine.Infrastructure.Graphics.Vulkan.VkRenderModule.VkRendererSubModule;
+using TKingEngine.Infrastructure.Graphics.Vulkan.VkRenderModule.VkSynchronizationSubModule;
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkPipelineModule.VkGraphicsPipelineSubModule;
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkPipelineModule.VkShaderSubModule;
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkSceneModule.VkSceneSubModule;

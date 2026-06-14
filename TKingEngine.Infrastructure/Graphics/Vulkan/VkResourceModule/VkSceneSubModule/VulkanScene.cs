@@ -1,14 +1,12 @@
 ﻿using Silk.NET.Vulkan;
 
 using System;
-
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-
 using TKingEngine.Infrastructure.Graphics.Vulkan.Resources;
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkResourceModule.VkMeshSubModule;
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkResourceModule.VkVertexBufferSubModule;
 
-namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkSceneModule.VkSceneSubModule
+namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkResourceModule.VkSceneSubModule
 {
     /// <summary>
     /// Represents a Vulkan scene and owns all renderable resources

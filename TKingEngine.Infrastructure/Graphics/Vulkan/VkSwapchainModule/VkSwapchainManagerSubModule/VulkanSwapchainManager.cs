@@ -312,6 +312,8 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkSwapchainModule.VkSwapcha
             SwapchainKHR oldHandle        = oldSwapchain?.Handle ?? default;
 
             // ═══ Destroy dependent first
+            oldSwapchain?.DestroyFrameBuffer();
+            oldSwapchain?.DestroyRenderPass();
             oldSwapchain?.DestroyImageViews();
 
             // ═══ Recreate swapchain
