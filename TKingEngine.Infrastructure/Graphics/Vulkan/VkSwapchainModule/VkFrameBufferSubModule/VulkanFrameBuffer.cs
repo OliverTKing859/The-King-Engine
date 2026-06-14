@@ -4,7 +4,7 @@ using System;
 
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 
-namespace TKingEngine.Infrastructure.Graphics.Vulkan.Swapchain.FrameBuffer
+namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkSwapchainModule.VkFrameBufferSubModule
 {
     /// <summary>
     /// Manages Vulkan framebuffers for each swapchain image.
@@ -75,7 +75,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.Swapchain.FrameBuffer
 
             CreateFramebuffers(imageViews, extent2D);
 
-            logger.Info(
+            logger.Debug(
                 LogCategory,
                 LogContext,
                 $"Framebuffers created | Count: {Framebuffers.Length}"

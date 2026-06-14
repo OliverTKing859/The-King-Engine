@@ -35,7 +35,7 @@ namespace CyA.Source
         // FIELDS
         // ════════════════════════════════════════════════════════════
         // ═══ Console Logger
-        private readonly ILogger            logger      = null!;
+        private ILogger                     logger      = null!;
         // ═══ Logging Category
         private static readonly LogCategory LogCategory = LogCategory.Game;
         // ═══ Logging Context
@@ -59,10 +59,8 @@ namespace CyA.Source
         /// <remarks>
         /// Dependencies are injected later via <see cref="Initialize"/>.
         /// </remarks>
-        public CyAGame(ILogger logger)
-        {
-            this.logger = logger;
-        }
+        public CyAGame()
+        {}
 
         // ════════════════════════════════════════════════════════════
         // INITIALIZATION
@@ -70,11 +68,13 @@ namespace CyA.Source
         /// <inheritdoc />
         public void Initialize(IGameContext context)
         {
+            logger       = context.Logger;
+
             input        = context.Input;
             registry     = context.InputRegistry;
             inputContext = context.InputContextService;
 
-            cursor   = context.Cursor;
+            cursor       = context.Cursor;
 
             // ════════════════════════════════════════════════════════════
             // GAMEPLAY MAP
@@ -169,7 +169,7 @@ namespace CyA.Source
         /// <inheritdoc />
         public void FixedUpdate(float fixedDeltaTime)
         {
-            throw new NotImplementedException();
+
         }
 
         // ════════════════════════════════════════════════════════════

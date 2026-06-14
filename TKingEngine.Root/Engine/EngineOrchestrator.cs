@@ -78,7 +78,7 @@ namespace TKingEngine.Root.Engine
         private static readonly string      LogContext  = "Orchestrator";
 
         // ═══ Module registry context (dependency container for modules)
-        private readonly EngineModuleContext context;
+        private readonly EngineModuleContext moduleContext;
         // ═══ Deterministic module execution order
         private readonly List<IEngineModule> order = new();
 
@@ -97,7 +97,7 @@ namespace TKingEngine.Root.Engine
         {
             this.logger = logger;
 
-            context = new EngineModuleContext(logger);
+            moduleContext     = new EngineModuleContext(logger);
         }
 
         // ════════════════════════════════════════════════════════════
@@ -170,8 +170,8 @@ namespace TKingEngine.Root.Engine
         // ════════════════════════════════════════════════════════════
         private TKingEngine CreateEngine(IGame game)
         {
-            var core = context.Get<CoreModule>();
-            var window = context.Get<WindowModule>();
+            var core   = moduleContext.Get<CoreModule>();
+            var window = moduleContext.Get<WindowModule>();
 
             var engineContext = new EngineContext(
                 core.EventBus,
@@ -181,7 +181,7 @@ namespace TKingEngine.Root.Engine
             );
 
             var loop = new EngineLoop(
-                timeManager
+                core.Time,
                 engineContext,
                 game,
                 core.Logger
@@ -201,20 +201,28 @@ namespace TKingEngine.Root.Engine
                     "Window loaded → activating engine"
                 );
 
-                RunActivatePhase(builder);
+                RunActivatePhase(
+                    builder
+                );
 
-                var gameContext = BuildGameContext(game);
                 logger.Info(
                     LogCategory,
                     LogContext,
                     "Creating game context"
                 );
 
-                game.Initialize(gameContext);
+                var gameContext = BuildGameContext(
+                    game
+                );
+
                 logger.Info(
                     LogCategory,
                     LogContext,
                     "Initializing game"
+                );
+
+                game.Initialize(
+                    gameContext
                 );
             };
 
@@ -228,17 +236,21 @@ namespace TKingEngine.Root.Engine
                 "Engine ready"
             );
 
-            return new TKingEngine(loop);
+            return new TKingEngine(
+                loop
+            );
         }
 
         // ════════════════════════════════════════════════════════════
         // GAME CONTEXT (permitted exception for the IGame interface)
         // ════════════════════════════════════════════════════════════
-        private GameContext BuildGameContext(IGame game)
+        private GameContext BuildGameContext(
+            IGame game
+            )
         {
-            var core = context.Get<CoreModule>();
-            var input = context.Get<InputModule>();
-            var cursor = context.Get<CursorModule>();
+            var core   = moduleContext.Get<CoreModule>();
+            var input  = moduleContext.Get<InputModule>();
+            var cursor = moduleContext.Get<CursorModule>();
 
             return new GameContext(
                 core.Logger,
@@ -257,11 +269,18 @@ namespace TKingEngine.Root.Engine
         ///     Registers a module into the orchestrator registry
         ///     and preserves deterministic startup order.
         /// </summary>
-        private void Add<TModule>(TModule module)
+        private void Add<TModule>(
+            TModule module
+            )
             where TModule : class, IEngineModule
         {
-            context.Register(module);
-            order.Add(module);
+            moduleContext.Register(
+                module
+            );
+
+            order.Add(
+                module
+            );
         }
 
         // ════════════════════════════════════════════════════════════
@@ -296,7 +315,7 @@ namespace TKingEngine.Root.Engine
             {
                 if (module is IWireableModule wireable)
                 {
-                    wireable.Wire(context);
+                    wireable.Wire(moduleContext);
                 }
             }
         }

@@ -1,4 +1,5 @@
-﻿using Silk.NET.Vulkan;
+﻿using Silk.NET.Core.Native;
+using Silk.NET.Vulkan;
 
 using System;
 
@@ -178,9 +179,8 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkPipelineModule.VkGraphics
                 "Creating graphics pipeline."
             );
 
-            byte* entryPoint = (byte*)System.Runtime.CompilerServices.Unsafe.AsPointer(
-                ref System.Runtime.InteropServices.MemoryMarshal.GetReference("main\0".AsSpan())
-            );
+            byte* entryPoint = (byte*)SilkMarshal.StringToPtr("main");
+
 
             VertexInputBindingDescription bindingDescription =
                 Vertex.GetBindingDescription();
@@ -229,17 +229,25 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkPipelineModule.VkGraphics
                     Topology = PrimitiveTopology.TriangleList
                 };
 
-                // ═══ TODO:
-                // ═══ Recreate Graphics Pipeline Viewport/Scissor
+                DynamicState* dynamicStates = stackalloc[]
+                {
+                    DynamicState.Viewport,
+                    DynamicState.Scissor
+                };
+
+                PipelineDynamicStateCreateInfo dynamicState = new()
+                {
+                    SType = StructureType.PipelineDynamicStateCreateInfo,
+                    DynamicStateCount = 2,
+                    PDynamicStates = dynamicStates
+                };
+
                 PipelineViewportStateCreateInfo viewportState = new()
                 {
                     SType         = StructureType.PipelineViewportStateCreateInfo,
 
                     ViewportCount = 1,
-                    PViewports    = null, // ═══ Future: dynamic state recommended
-
-                    ScissorCount  = 1,
-                    PScissors     = null
+                    ScissorCount  = 1
                 };
 
                 PipelineRasterizationStateCreateInfo rasterizar = new()
@@ -286,6 +294,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkPipelineModule.VkGraphics
 
                     PVertexInputState   = &vertexInput,
                     PInputAssemblyState = &inputAssembly,
+                    PDynamicState       = &dynamicState,
                     PViewportState      = &viewportState,
                     PRasterizationState = &rasterizar,
                     PMultisampleState   = &multisampling,
@@ -325,6 +334,8 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkPipelineModule.VkGraphics
                     "Graphics pipeline created."
                 );
             }
+
+            SilkMarshal.Free((nint)entryPoint);
         }
 
         // ════════════════════════════════════════════════════════════

@@ -1,10 +1,9 @@
 ﻿using Silk.NET.Vulkan;
 
 using System;
-
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 
-namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkSynchronizationSubModule
+namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkSynchronisationModule.VkSynchronizationSubModule
 {
     /// <summary>
     /// Creates and manages the native Vulkan synchronization primitives (<c>VkSemaphore</c>, <c>VkFence</c>)
@@ -64,6 +63,14 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkSynchroniza
         private bool isDisposed;
 
         // ════════════════════════════════════════════════════════════
+        // CONSTANTS
+        // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// Number of frames that can be processed concurrently by the GPU.
+        /// </summary>
+        public const int MaxFramesInFlight = 3;
+
+        // ════════════════════════════════════════════════════════════
         // PUBLIC / PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <summary>
@@ -75,7 +82,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkSynchroniza
         /// </para>
         /// Valid until <see cref="Dispose"/> is called.
         /// </summary>
-        public Semaphore ImageAvailableSemaphore { get; private set; }
+        public Semaphore[] ImageAvailableSemaphores { get; private set; } = [];
 
         /// <summary>
         /// Gets the native <c>VkSemaphore</c> that is signaled when all submitted
@@ -87,7 +94,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkSynchroniza
         /// </para>
         /// Valid until <see cref="Dispose"/> is called.
         /// </summary>
-        public Semaphore RenderFinishedSemaphore { get; private set; }
+        public Semaphore[] RenderFinishedSemaphores { get; private set; } = [];
 
         /// <summary>
         /// Gets the native <c>VkFence</c> used to block the CPU until the GPU has
@@ -99,7 +106,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkSynchroniza
         /// </para>
         /// Valid until <see cref="Dispose"/> is called.
         /// </summary>
-        public Fence     InFlightFence           { get; private set; }
+        public Fence[]     InFlightFences           { get; private set; } = [];
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -136,14 +143,21 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkSynchroniza
             this.vkDevice = vkDevice;
             this.logger   = logger;
 
-            CreateImageAvailableSemaphore();
-            CreateRenderFinishedSemaphore();
-            CreateInFlightFence();
+            ImageAvailableSemaphores = new Semaphore[MaxFramesInFlight];
+            RenderFinishedSemaphores = new Semaphore[MaxFramesInFlight];
+            InFlightFences           = new Fence[MaxFramesInFlight];
+
+            for (int i = 0; i < MaxFramesInFlight; i++)
+            {
+                ImageAvailableSemaphores[i] = CreateSemaphore("ImageAvailable", i);
+                RenderFinishedSemaphores[i] = CreateRenderFinishedSemaphore("RenderFinished", i);
+                InFlightFences[i]           = CreateFence("InFlight", i);
+            }
 
             logger.Info(
                 LogCategory,
                 LogContext,
-                "Vulkan synchronization primitives created successfully."
+                $"Vulkan synchronization primitives created ({MaxFramesInFlight} frames in flight)."
             );
         }
 
@@ -151,7 +165,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkSynchroniza
         // FRAME FENCES
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Blocks the calling CPU thread until the <see cref="InFlightFence"/> is signaled,
+        /// Blocks the calling CPU thread until the <see cref="InFlightFences"/> is signaled,
         /// indicating that the GPU has finished processing the previous frame.
         /// <para>
         /// Calls <c>vkWaitForFences</c> with a timeout of <see cref="ulong.MaxValue"/>,
@@ -166,19 +180,19 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkSynchroniza
         /// <exception cref="InvalidOperationException">
         /// Thrown when <c>vkWaitForFences</c> returns a non-success Vulkan result.
         /// </exception>
-        public void WaitForFrameFence()
+        public void WaitForFrameFence(int frameIndex)
         {
             // ═══ Capture the fence handle to avoid repeated property access
-            Fence inFlightFenceHandle = InFlightFence;
+            Fence vkFence = InFlightFences[frameIndex];
 
             // ═══ Wait indefinitely for the GPU to signal that the previous frame is complete.
             // ═══ waitAll = true ensures all fences in the array are awaited (only one here).
             Result result = vkApi.WaitForFences(
                 vkDevice,
                 fenceCount: 1,
-                &inFlightFenceHandle,
-                waitAll: true,
-                timeout: ulong.MaxValue
+                &vkFence,
+                true,
+                ulong.MaxValue
             );
 
             if (result != Result.Success)
@@ -196,7 +210,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkSynchroniza
         }
 
         /// <summary>
-        /// Resets the <see cref="InFlightFence"/> to the unsignaled state so that it can
+        /// Resets the <see cref="InFlightFences"/> to the unsignaled state so that it can
         /// be re-used as a submission fence for the current frame.
         /// <para>
         /// Calls <c>vkResetFences</c> on the in-flight fence. Must be called after
@@ -207,15 +221,15 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkSynchroniza
         /// <exception cref="InvalidOperationException">
         /// Thrown when <c>vkResetFences</c> returns a non-success Vulkan result.
         /// </exception>
-        public void ResetFrameFence()
+        public void ResetFrameFence(int frameIndex)
         {
             // ═══ Capture the fence handle to avoid repeated property access
-            Fence inFlightFenceHandle = InFlightFence;
+            Fence vkFence = InFlightFences[frameIndex];
 
             Result result = vkApi.ResetFences(
                 vkDevice,
                 fenceCount: 1,
-                &inFlightFenceHandle
+                &vkFence
             );
 
             if (result != Result.Success)
@@ -246,7 +260,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkSynchroniza
         /// <exception cref="InvalidOperationException">
         /// Thrown when <c>vkCreateSemaphore</c> returns a non-success Vulkan result.
         /// </exception>
-        private void CreateImageAvailableSemaphore()
+        private Semaphore CreateSemaphore(string role, int index)
         {
             // ════════════════════════════════════════════════════════════
             // STEP 1 — SEMAPHORE CREATE INFO
@@ -263,12 +277,12 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkSynchroniza
             // ════════════════════════════════════════════════════════════
             // STEP 2 — CREATE THE SEMAPHORE
             // ════════════════════════════════════════════════════════════
-            Semaphore imageAvailableSemaphore;
+            Semaphore vkSemaphore;
             Result result = vkApi.CreateSemaphore(
                 vkDevice,
                 &semaphoreCreateInfo,
                 null,
-                &imageAvailableSemaphore
+                &vkSemaphore
             );
 
             if (result != Result.Success)
@@ -276,21 +290,21 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkSynchroniza
                 logger.Error(
                     LogCategory,
                     LogContext,
-                    $"Failed to create imageAvailableSemaphore. Vulkan result: {result}"
+                    $"Failed to create {role}[{index}]. Vulkan result: {result}"
                 );
 
                 throw new InvalidOperationException(
-                    $"{LogCategory}:{LogContext} Failed to create Vulkan imageAvailableSemaphore. Vulkan result: {result}"
+                    $"{LogCategory}:{LogContext} Failed to create {role}[{index}]. Vulkan result: {result}"
                 );
             }
-
-            ImageAvailableSemaphore = imageAvailableSemaphore;
 
             logger.Debug(
                 LogCategory,
                 LogContext,
-                "VkSemaphore created | Role: ImageAvailable"
+                $"VkSemaphore created | Role: {role} | Index: {index}"
             );
+
+            return vkSemaphore;
         }
 
         /// <summary>
@@ -304,54 +318,8 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkSynchroniza
         /// <exception cref="InvalidOperationException">
         /// Thrown when <c>vkCreateSemaphore</c> returns a non-success Vulkan result.
         /// </exception>
-        private void CreateRenderFinishedSemaphore()
-        {
-
-            // ════════════════════════════════════════════════════════════
-            // STEP 1 — SEMAPHORE CREATE INFO
-            // ════════════════════════════════════════════════════════════
-            SemaphoreCreateInfo semaphoreCreateInfo = new()
-            {
-                // ═══ Required structure type identifier
-                SType = StructureType.SemaphoreCreateInfo,
-
-                // ═══ No flags required for a standard binary semaphore
-                Flags = SemaphoreCreateFlags.None
-            };
-
-            // ════════════════════════════════════════════════════════════
-            // STEP 2 — CREATE THE SEMAPHORE
-            // ════════════════════════════════════════════════════════════
-            Semaphore renderFinishedSemaphore;
-
-            Result result = vkApi.CreateSemaphore(
-                vkDevice,
-                &semaphoreCreateInfo,
-                null,
-                &renderFinishedSemaphore
-            );
-
-            if (result != Result.Success)
-            {
-                logger.Error(
-                    LogCategory,
-                    LogContext,
-                    $"Failed to create renderFinishedSemaphore. Vulkan result: {result}"
-                );
-
-                throw new InvalidOperationException(
-                    $"{LogCategory}:{LogContext} Failed to create Vulkan renderFinishedSemaphore. Vulkan result: {result}"
-                );
-            }
-
-            RenderFinishedSemaphore = renderFinishedSemaphore;
-
-            logger.Debug(
-                LogCategory,
-                LogContext,
-                "VkSemaphore created | Role: RenderFinished"
-            );
-        }
+        private Semaphore CreateRenderFinishedSemaphore(string role, int index)
+            => CreateSemaphore(role, index);
 
         // ════════════════════════════════════════════════════════════
         // FENCE CREATION
@@ -367,7 +335,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkSynchroniza
         /// <exception cref="InvalidOperationException">
         /// Thrown when <c>vkCreateFence</c> returns a non-success Vulkan result.
         /// </exception>
-        private void CreateInFlightFence()
+        private Fence CreateFence(string role, int index)
         {
             // ════════════════════════════════════════════════════════════
             // STEP 1 — FENCE CREATE INFO
@@ -384,13 +352,13 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkSynchroniza
             // ════════════════════════════════════════════════════════════
             // STEP 2 — CREATE THE FENCE
             // ════════════════════════════════════════════════════════════
-            Fence inFlightFence;
+            Fence vkFence;
 
             Result result = vkApi.CreateFence(
                 vkDevice,
                 &fenceCreateInfo,
                 null,
-                &inFlightFence
+                &vkFence
             );
 
             if (result != Result.Success)
@@ -398,21 +366,21 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkSynchroniza
                 logger.Error(
                     LogCategory,
                     LogContext,
-                    $"Failed to create inFlightFence. Vulkan result: {result}"
+                    $"Failed to create {role}[{index}]. Vulkan result: {result}"
                 );
 
                 throw new InvalidOperationException(
-                    $"{LogCategory}:{LogContext} Failed to create Vulkan inFlightFence. Vulkan result: {result}"
+                    $"{LogCategory}:{LogContext} Failed to create {role}[{index}]. Vulkan result: {result}"
                 );
             }
-
-            InFlightFence = inFlightFence;
 
             logger.Debug(
                 LogCategory,
                 LogContext,
-                "VkFence created | Role: InFlight | InitialState: Signaled"
+                $"VkFence created | Role: {role} | Index: {index} | InitialState: Signaled"
             );
+
+            return vkFence;
         }
 
         // ════════════════════════════════════════════════════════════
@@ -433,48 +401,38 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkSynchroniza
             if (isDisposed)
                 return;
 
-            // ════════════════════════════════════════════════════════════
-            // STEP 1 — DESTROY IN-FLIGHT FENCE
-            // ════════════════════════════════════════════════════════════
-            // ═══ Destroy the fence only when the handle is valid
-            if (InFlightFence.Handle != 0)
+            for (int i = 0; i < MaxFramesInFlight; i++)
             {
-                vkApi.DestroyFence(
-                    vkDevice,
-                    InFlightFence,
-                    null
-                );
+                // ════════════════════════════════════════════════════════════
+                // STEP 1 — DESTROY IN-FLIGHT FENCE
+                // ════════════════════════════════════════════════════════════
+                // ═══ Destroy the fence only when the handle is valid
+                if (InFlightFences[i].Handle != 0)
+                    vkApi.DestroyFence(
+                        vkDevice,
+                        InFlightFences[i],
+                        null
+                    );
 
-                // ═══ Reset handle to zero so callers can detect the invalid state
-                InFlightFence = default;
-            }
+                // ════════════════════════════════════════════════════════════
+                // STEP 2 — DESTROY RENDER FINISHED SEMAPHORE
+                // ════════════════════════════════════════════════════════════
+                if (RenderFinishedSemaphores[i].Handle != 0)
+                    vkApi.DestroySemaphore(
+                        vkDevice,
+                        RenderFinishedSemaphores[i],
+                        null
+                    );
 
-            // ════════════════════════════════════════════════════════════
-            // STEP 2 — DESTROY RENDER FINISHED SEMAPHORE
-            // ════════════════════════════════════════════════════════════
-            if (RenderFinishedSemaphore.Handle != 0)
-            {
-                vkApi.DestroySemaphore(
-                    vkDevice,
-                    RenderFinishedSemaphore,
-                    null
-                );
-
-                RenderFinishedSemaphore = default;
-            }
-
-            // ════════════════════════════════════════════════════════════
-            // STEP 3 — DESTROY IMAGE AVAILABLE SEMAPHORE
-            // ════════════════════════════════════════════════════════════
-            if (ImageAvailableSemaphore.Handle != 0)
-            {
-                vkApi.DestroySemaphore(
-                    vkDevice,
-                    ImageAvailableSemaphore,
-                    null
-                );
-
-                ImageAvailableSemaphore = default;
+                // ════════════════════════════════════════════════════════════
+                // STEP 3 — DESTROY IMAGE AVAILABLE SEMAPHORE
+                // ════════════════════════════════════════════════════════════
+                if (ImageAvailableSemaphores[i].Handle != 0)
+                    vkApi.DestroySemaphore(
+                        vkDevice,
+                        ImageAvailableSemaphores[i],
+                        null
+                    );
             }
 
             isDisposed = true;

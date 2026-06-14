@@ -44,7 +44,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkCommandModule.VkCommandPo
         /// Gets the native <c>CommandPool</c> handle owned by this instance.
         /// Valid until <see cref="Dispose"/> is called.
         /// </summary>
-        public Silk.NET.Vulkan.CommandPool Handle { get; private set; }
+        public CommandPool Handle { get; private set; }
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -117,7 +117,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkCommandModule.VkCommandPo
             // ════════════════════════════════════════════════════════════
             // STEP 2 — CREATE COMMAND POOL
             // ════════════════════════════════════════════════════════════
-            Silk.NET.Vulkan.CommandPool commandPool;
+            CommandPool commandPool;
 
             Result result = vkApi.CreateCommandPool(
                 vkDevice,

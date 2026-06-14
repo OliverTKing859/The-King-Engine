@@ -343,7 +343,7 @@ Alle aktiven Layer nutzen nun einheitlich `logger.Info(LogCategory, context, mes
 #### Verändert:
 ~ Logger-Aufrufe — auf `LogCategory`-Signatur migriert
 
-## 0.11.6.0 EDev 🔄⚠️ | 'Vulkan Infrastructure Code Quality & Logging Consistency (Part 2)' - 10.06.2026
+## 0.11.5.2 EDev 🔄⚠️ | 'Vulkan Infrastructure Code Quality & Logging Consistency (Part 2)' - 10.06.2026
 
 Umfassende Überarbeitung der Vulkan-Infrastruktur mit Fokus auf Code-Konsistenz, Logging-Hierarchie und Architekturvorbereitung.
 Die Logger wurden systematisch überarbeitet, um Trace-Level für Debug-Spam zu verwenden und die Core-Logging-API konsistent anzuwenden.
@@ -380,3 +380,109 @@ Die `Infrastructure`-Ebene kommuniziert zwischen plattformspezifischen Wrappern 
 ~ `Console.Logger`-API als Standard etabliert — konsistente Logging-Schnittstelle für gesamte Engine
 
 ---
+
+## 0.11.6.0 EDev ✅ | 'Logger Overhaul & Input System Integration (Part 3 Comnplete)' - 11.06.2026
+
+Logger Overhaul wurde finalisiert und als Teil 3 abgeschlossen.
+Input-System wurde auf Silk.NET-Basis implementiert, um plattformübergreifende Eingabeverarbeitung zu ermöglichen.
+Mehrere Bugfixes stabilisieren die Runtime weiter.
+
+> **Für nächste Schritte**
+> - Vulkan Queue Fehler beheben
+
+
+### TKingEngine.Root
+
+#### Hinzugefügt:
++ `Logger` System — finale Implementierung des Logging-Systems abgeschlossen
+
+#### Gefixt:
+* Diverse Runtime-Bugs — Stabilität verbessert
+
+
+### TKingEngine.Infrastructure
+
+#### Hinzugefügt:
++ Input System mit `Silk.NET` — plattformübergreifende Eingabeverarbeitung implementiert
+
+---
+
+## 0.11.7.0 EDev ✅ | 'Vulkan Swapchain Stabilization & Dynamic Viewport' - 12.06.2026
+
+Kritische Vulkan-Swapchain-Fehler behoben und dynamische Viewport-Anpassung implementiert.
+Die `VulkanSwapchain` wurde stabilisiert, indem fehlerhafte Ressourcen-Lifecycle-Logik korrigiert wurde.
+Der `GraphicsPipeline` unterstützt nun `DynamicState` für Viewport und Scissor, die im `CommandRecorder` zur Laufzeit gesetzt werden.
+Zusätzlich wurden selbst verursachte `InputModule`-Fehler behoben und der `FixedUpdate`-Throw entfernt.
+
+> **Für nächste Schritte**
+> - Swapchain-Recreation-Flow vollständig testen
+> - CommandRecorder API weiter abstrahieren
+> - TimeManager-Verhalten unter Last prüfen
+
+
+### TKingEngine.Infrastructure
+
+Die `Infrastructure`-Ebene stellt plattformspezifische Implementierungen für Grafik, Input und Window-Systeme bereit.
+
+#### Gefixt:
+* `VulkanSwapchain` — fehlerhafte Ressourcen-Lifecycle-Logik korrigiert, Swapchain-Creation stabilisiert
+* `VulkanGraphicsPipeline` — `DynamicState` für `Viewport` und `Scissor` hinzugefügt, um Window-Resize korrekt zu unterstützen
+* `VulkanCommandRecorder` — `SetViewport()` und `SetScissor()` Methoden implementiert für dynamische Viewport-Anpassung an Window-Extent
+
+
+### TKingEngine.Root
+
+Die `Root`-Ebene orchestriert Engine-Module und deren Lifecycle-Integration.
+
+#### Gefixt:
+* `InputModule` — selbst verursachte Fehler in der `Wire`-Phase korrigiert, fehlerhafte Dependency-Injection behoben
+* `FixedUpdate` — fehlerhaften `throw` entfernt, der fälschlicherweise auf TimeManager-Bug hindeutete
+
+
+### TKingEngine.Game
+
+Spiel-spezifische Implementierungen außerhalb der Engine.
+
+#### Verändert:
+~ `Create your Adventure (CyA)` — Logger in Initialization-Phase integriert für besseres Debugging
+
+---
+
+## 0.11.8.0 EDev ✅ | 'Multi-Frame-in-Flight Synchronization' - 14.06.2026
+
+Implementierung der Multi-Frame-in-Flight Architektur zur Parallelisierung von CPU- und GPU-Arbeit.
+Der Vulkan Renderer unterstützt nun drei gleichzeitig verarbeitbare Frames durch erweiterte Synchronisationsprimitive (`Semaphore[]`, `Fence[]`) und framebasierten Command Buffer Zugriff.
+Die Modularisierung wurde fortgesetzt: `VkSynchronisationModule` wurde extrahiert, `VkFrameModule` zu `VkRenderModule` umbenannt und `VkResourceModule` zur Kapselung von Scene-Daten eingeführt.
+
+> **Für nächste Schritte**
+> - Ownership-Architektur mit `VulkanOrchestrator` implementieren
+> - Build → Validate → Activate → Wired Pattern einführen
+> - Optimierung und vollständige Dokumentation
+
+
+### TKingEngine.Infrastructure
+
+Die `Infrastructure`-Ebene kapselt plattformspezifische Runtime-Systeme und Wrapper für externe APIs.
+
+#### Hinzugefügt:
++ `VulkanSynchronization.MaxFramesInFlight` — Konstante für gleichzeitig verarbeitbare Frames (3)
++ `VulkanSynchronization.ImageAvailableSemaphores` — Array von `VkSemaphore` pro Frame für Swapchain-Image-Acquirement
++ `VulkanSynchronization.RenderFinishedSemaphores` — Array von `VkSemaphore` pro Frame für Render-Completion-Signaling
++ `VulkanSynchronization.InFlightFences` — Array von `VkFence` pro Frame für CPU–GPU Frame-Synchronisation
++ `VulkanRenderer.currentFrame` — Frame-Index zur Rotation zwischen Multi-Frame-in-Flight Synchronisationsprimitive
++ `VkSynchronisationModule` — neues Modul zur Kapselung aller Vulkan-Synchronisationsprimitive
++ `VkResourceModule` — neues Modul für GPU-seitige Ressourcen (Meshes, Vertex Buffer, Scene-Daten)
+
+#### Verändert:
+~ `VulkanSynchronization` — von Single-Frame auf Multi-Frame-in-Flight erweitert; alle Synchronisationsprimitive als Arrays implementiert
+~ `VulkanCommandBuffer` — Index-basierter Zugriff auf Command Buffer Handles zur Unterstützung von Multi-Frame-in-Flight
+~ `VulkanRenderer.RenderFrame()` — Frame-Loop erweitert um `currentFrame`-Index für Synchronisations- und Command-Buffer-Rotation
+~ `VulkanSwapchain.DestroyFrameBuffer()` — Sichtbarkeit von `private` auf `internal` geändert zur Verwendung durch `VulkanSwapchainManager`
+~ `VulkanSwapchain.DestroyRenderPass()` — Sichtbarkeit von `private` auf `internal` geändert zur Verwendung durch `VulkanSwapchainManager`
+~ `VkFrameModule` → `VkRenderModule` — Namespace-Umbenennung zur präziseren Beschreibung der Verantwortlichkeit (Frame-Orchestrierung)
+~ `VulkanScene` — von `Graphics/Vulkan` nach `VkResourceModule/VkSceneSubModule` verschoben zur Einhaltung der Modularchitektur
+
+#### Gefixt:
+* Vulkan Validation Errors — vollständige Frame-Synchronisation zwischen CPU und GPU korrekt implementiert
+* Window Minimization Handling — keine Rendering-Fehler mehr bei minimiertem Fenster
+* Swapchain Recreation — korrekte Zerstörung und Neuaufbau von Framebuffern und RenderPass bei Resize-Events

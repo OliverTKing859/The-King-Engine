@@ -78,7 +78,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkPipelineModule.VkRenderPa
 
             CreateRenderPass(swapchainImageFormat);
 
-            logger.Info(
+            logger.Debug(
                 LogCategory,
                 LogContext,
                 "Vulkan Render pass created successfully."
@@ -266,7 +266,12 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkPipelineModule.VkRenderPa
             // ═══ Destroy the render pass only when the handle is valid
             if (Handle.Handle != 0)
             {
-                vkApi.DestroyRenderPass(vkDevice, Handle, null);
+                vkApi.DestroyRenderPass(
+                    vkDevice,
+                    Handle,
+                    null
+                );
+
                 // ═══ Reset handle to zero so callers can detect the invalid state
                 Handle = default;
             }

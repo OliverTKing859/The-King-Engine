@@ -79,7 +79,10 @@ namespace TKingEngine.Core.Engine.Loop
             this.game        = game;
             this.logger      = logger;
 
-            Lifecycle = new EngineLifecycle(logger, timeManager);
+            Lifecycle = new EngineLifecycle(
+                logger,
+                timeManager
+            );
         }
 
         // ════════════════════════════════════════════════════════════
@@ -156,21 +159,31 @@ namespace TKingEngine.Core.Engine.Loop
                 "OnUpdate"
             );
 
-            context.Time.BeginFrame(delta);
+            context.Time.BeginFrame(
+                delta
+            );
+
             var dt = (float)context.Time.DeltaTime;
 
-            Lifecycle.TickPre(dt);
+            Lifecycle.TickPre(
+                dt
+            );
+
             int ticks = context.FixedTime.ConsumeFixedTicks();
 
             for (int i = 0; i < ticks; i++)
             {
-                // BUGGY
-                //game.FixedUpdate((float)context.FixedTime.FixedDeltaTime);
+                game.FixedUpdate((float)context.FixedTime.FixedDeltaTime);
                 Lifecycle.TickUpdate(context.FixedTime.FixedDeltaTime);
             }
 
-            game.Update(dt);
-            Lifecycle.TickPost(dt);
+            game.Update(
+                dt
+            );
+
+            Lifecycle.TickPost(
+                dt
+            );
         }
 
         // ════════════════════════════════════════════════════════════
@@ -182,7 +195,9 @@ namespace TKingEngine.Core.Engine.Loop
         ///     for sub-step smoothing.
         /// </summary>
         /// <param name="delta">Elapsed time in seconds since the previous render frame.</param>
-        private void OnRender(double delta)
+        private void OnRender(
+            double delta
+            )
         {
             logger.Debug(
                 LogCategory,
@@ -192,7 +207,9 @@ namespace TKingEngine.Core.Engine.Loop
 
             double alpha = context.FixedTime.GetInterpolationAlpha();
 
-            Lifecycle.Render(alpha);
+            Lifecycle.Render(
+                alpha
+            );
         }
 
         // ════════════════════════════════════════════════════════════
@@ -203,12 +220,21 @@ namespace TKingEngine.Core.Engine.Loop
         /// GPU-backend subscribers (e.g. VulkanSwapchainManager) react independently —
         /// the window layer never references any graphics API.
         /// </summary>
-        private void OnResize(Vec2D<int> size)
+        private void OnResize(
+            Vec2D<int> size
+            )
         {
             context.Events.Publish(new WindowResizedEvent
             {
-                Width = (uint)Math.Max(0, size.X),
-                Height = (uint)Math.Max(0, size.Y)
+                Width  = (uint)Math.Max(
+                    0,
+                    size.X
+                ),
+
+                Height = (uint)Math.Max(
+                    0,
+                    size.Y
+                )
             });
 
             logger.Debug(

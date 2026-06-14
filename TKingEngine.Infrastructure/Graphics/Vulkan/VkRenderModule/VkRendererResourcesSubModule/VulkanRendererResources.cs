@@ -8,13 +8,11 @@ using TKingEngine.Infrastructure.Graphics.Vulkan.VkDeviceModule.VkSurfaceSubModu
 
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkSwapchainModule.VkSwapchainManagerSubModule;
 
-using TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkSynchronizationSubModule;
-
 using TKingEngine.Infrastructure.Graphics.Vulkan.VkPipelineModule.VkGraphicsPipelineSubModule;
+using TKingEngine.Infrastructure.Graphics.Vulkan.VkSynchronisationModule.VkSynchronizationSubModule;
+using TKingEngine.Infrastructure.Graphics.Vulkan.VkResourceModule.VkSceneSubModule;
 
-using TKingEngine.Infrastructure.Graphics.Vulkan.VkSceneModule.VkSceneSubModule;
-
-namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkFrameModule.VkRendererResourcesSubModule
+namespace TKingEngine.Infrastructure.Graphics.Vulkan.VkRenderModule.VkRendererResourcesSubModule
 {
     /// <summary>
     /// Represents the complete Vulkan resource graph used by the renderer backend.

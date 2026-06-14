@@ -18,6 +18,7 @@ namespace TKingEngine.Infrastructure.Windowing.SilkNet
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
+        // ═══ Native Windowing
         private readonly INativeWindow native;
 
         // ════════════════════════════════════════════════════════════
@@ -39,7 +40,7 @@ namespace TKingEngine.Infrastructure.Windowing.SilkNet
         // INativeWindowHandle – Windows (Win32)
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public nint? Hwnd => (nint?)native.Win32?.Hwnd;
+        public nint? Hwnd      => (nint?)native.Win32?.Hwnd;
 
         /// <inheritdoc />
         public nint? HInstance => (nint?)native.Win32?.HInstance;
@@ -51,7 +52,7 @@ namespace TKingEngine.Infrastructure.Windowing.SilkNet
         public nint? Display => (nint?)native.X11?.Display ?? 0;
 
         /// <inheritdoc />
-        public nint? XWindow => (nint?)native.X11?.Window ?? 0;
+        public nint? XWindow => (nint?)native.X11?.Window  ?? 0;
 
         // ════════════════════════════════════════════════════════════
         // INativeWindowHandle – Linux (Wayland)

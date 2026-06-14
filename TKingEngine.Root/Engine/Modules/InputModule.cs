@@ -115,6 +115,8 @@ namespace TKingEngine.Root.Engine.Modules
             Registry       = new InputRegistry(core.Logger);
             Analyzer       = new InputAnalyzer(State, core.Logger);
             ContextManager = new InputContextManager(Registry, core.Logger);
+
+            QueryService   = new InputQueryService(Registry, ContextManager);
             Manager        = new InputManager(core.Logger, State, Analyzer, Registry, QueryService);
 
             Logger.Info(
@@ -144,6 +146,7 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             ArgumentNullException.ThrowIfNull(Manager,      nameof(Manager));
+            ArgumentNullException.ThrowIfNull(QueryService, nameof(QueryService));
 
             Logger.Info(
                 LogCategory,

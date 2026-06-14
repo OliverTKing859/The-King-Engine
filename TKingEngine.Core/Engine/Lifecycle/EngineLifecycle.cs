@@ -30,11 +30,11 @@ namespace TKingEngine.Core.Engine.Lifecycle
 
         // ═══ Registered systems per execution phase
         private readonly List<IInitializable> initializables = [];
-        private readonly List<IPreTickable>   preTickable = [];
-        private readonly List<ITickable>      tickable = [];
-        private readonly List<IPostTickable>  postTickable = [];
-        private readonly List<IRenderable>    render = [];
-        private readonly List<IDisposable>    disposables = [];
+        private readonly List<IPreTickable>   preTickable    = [];
+        private readonly List<ITickable>      tickable       = [];
+        private readonly List<IPostTickable>  postTickable   = [];
+        private readonly List<IRenderable>    render         = [];
+        private readonly List<IDisposable>    disposables    = [];
 
         // ════════════════════════════════════════════════════════════
         // PUBLIC
@@ -51,7 +51,10 @@ namespace TKingEngine.Core.Engine.Lifecycle
         ///     Initialises the lifecycle manager.
         /// </summary>
         /// <param name="logger">Logger for init and dispose diagnostics.</param>
-        public EngineLifecycle(ILogger logger, TimeManager timeManager)
+        public EngineLifecycle(
+            ILogger logger,
+            TimeManager timeManager
+            )
         {
             this.logger      = logger;
             this.timeManager = timeManager;

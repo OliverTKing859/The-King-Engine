@@ -49,7 +49,7 @@ namespace TKingEngine.Root.Engine.Modules
         // WIRED DEPENDENCY
         // ════════════════════════════════════════════════════════════
         // ═══ Core is needed only for the logger passed to RenderManager.
-        private CoreModule   core = null!;
+        private CoreModule   core   = null!;
         // ═══ Window is needed only for Native Window.
         private WindowModule window = null!;
 
@@ -80,9 +80,11 @@ namespace TKingEngine.Root.Engine.Modules
         /// <see cref="EngineConfig.Graphics"/> without exposing
         /// any concrete factory type to ROOT.
         /// </param>
-        public RendererModule(ILogger logger)
+        public RendererModule(
+            ILogger logger
+            )
         {
-            Logger        = logger;
+            Logger = logger;
 
             Logger.Debug(
                 LogCategory,
@@ -104,7 +106,9 @@ namespace TKingEngine.Root.Engine.Modules
         /// This phase does not interact with the GPU or the render loop.
         /// It only prepares internal structures and connects dependencies.
         /// </remarks>
-        public void Wire(IEngineModuleContext context)
+        public void Wire(
+            IEngineModuleContext context
+            )
         {
             Logger.Debug(
                 LogCategory,
@@ -162,7 +166,9 @@ namespace TKingEngine.Root.Engine.Modules
         /// This phase connects the render manager to the engine lifecycle
         /// and makes it participate in the per-frame render phase.
         /// </remarks>
-        public void Activate(IEngineLoopBuilder loop)
+        public void Activate(
+            IEngineLoopBuilder loop
+            )
         {
             Logger.Debug(
                 LogCategory,
@@ -172,27 +178,44 @@ namespace TKingEngine.Root.Engine.Modules
 
             var rendererContext = new RendererContext(
                 windowHandleProvider: () => window.Manager.GetNativeHandle(),
-                eventBusProvider: () => core.EventBus,
-                logger: Logger
+                eventBusProvider:     () => core.EventBus,
+                logger:                     Logger
                 );
 
-            IRendererBackendResolver resolver = new RendererBackendResolver(rendererContext);
+            IRendererBackendResolver resolver = new RendererBackendResolver(
+                rendererContext,
+                Logger
+            );
 
             // ═══ Single-line backend acquisition.
             // ═══ RendererModule has no knowledge of HOW the backend is built.
-            Backend = resolver.Resolve(EngineConfig.Graphics);
+            Backend = resolver.Resolve(
+                EngineConfig.Graphics
+            );
 
             // ═══ Engine-level frame lifecycle — backend-agnostic, no graphics types.
             var frameLifecycle = new EngineFrameLifecycle();
 
-            Manager = new RenderManager(Backend, frameLifecycle, core.Logger);
+            Manager = new RenderManager(
+                Backend,
+                frameLifecycle,
+                core.Logger
+            );
 
             // ════════════════════════════════════════════════════════════
             // SELF-REGISTRATION (Root never sees this)
             // ════════════════════════════════════════════════════════════
-            loop.RegisterInitializable(Manager!);
-            loop.RegisterRenderable(Manager!);
-            loop.RegisterDisposable(Manager!);
+            loop.RegisterInitializable(
+                Manager!
+            );
+
+            loop.RegisterRenderable(
+                Manager!
+            );
+
+            loop.RegisterDisposable(
+                Manager!
+            );
 
             Logger.Info(
                 LogCategory,

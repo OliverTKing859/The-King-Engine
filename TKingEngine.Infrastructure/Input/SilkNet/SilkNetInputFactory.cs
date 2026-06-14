@@ -26,6 +26,14 @@ namespace TKingEngine.Infrastructure.Input.SilkNet
     public static class SilkNetInputFactory
     {
         // ════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════
+        // ═══ Logging Category
+        private static readonly LogCategory LogCategory = LogCategory.Input;
+        // ═══ Logging Context
+        private static readonly string      LogContext  = "SilkNETFactory";
+
+        // ════════════════════════════════════════════════════════════
         // DEVICE CREATION
         // ════════════════════════════════════════════════════════════
         /// <summary>
@@ -36,31 +44,59 @@ namespace TKingEngine.Infrastructure.Input.SilkNet
         /// <param name="config">Input device configuration defining which hardware devices should be created./// </param>
         /// <returns>Read-only list of engine input devices.</returns>
         public static IReadOnlyList<IInputDevice> Create(
-            IInputContext context,
-            ILogger logger,
+            IInputContext     context,
+            ILogger           logger,
             InputDeviceConfig config
             )
         {
-            logger.Debug("INPUT", "Creating Silk.NET input devices");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "Creating Silk.NET input devices"
+            );
 
             var devices = new List<IInputDevice>();
 
             if (config.EnableKeyboard)
             {
-                devices.Add(new KeyboardDevice(context, logger));
-                logger.Debug("INPUT", "Keyboard device enabled");
+                devices.Add(new KeyboardDevice(
+                    context,
+                    logger
+                ));
+
+                logger.Debug(
+                    LogCategory,
+                    LogContext,
+                    "Keyboard device enabled"
+                );
             }
 
             if (config.EnableMouse)
             {
-                devices.Add(new MouseDevice(context, logger));
-                logger.Debug("INPUT", "Mouse device enabled");
+                devices.Add(new MouseDevice(
+                    context,
+                    logger
+                ));
+
+                logger.Debug(
+                    LogCategory,
+                    LogContext,
+                    "Mouse device enabled"
+                );
             }
 
             if (config.EnableGamepad)
             {
-                devices.Add(new GamepadDevice(context, logger));
-                logger.Debug("INPUT", "Gamepad device enabled");
+                devices.Add(new GamepadDevice(
+                    context,
+                    logger
+                ));
+
+                logger.Debug(
+                    LogCategory,
+                    LogContext,
+                    "Gamepad device enabled"
+                );
             }
 
             return devices;
