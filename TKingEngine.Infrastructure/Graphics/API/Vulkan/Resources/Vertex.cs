@@ -1,0 +1,46 @@
+﻿using Silk.NET.Vulkan;
+
+using System.Runtime.InteropServices;
+using TKingEngine.Abstractions.Engine.Core.Math;
+
+namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.Resources
+{
+    [StructLayout(LayoutKind.Sequential)]
+    public struct Vertex
+    {
+        public Vec2D Position;
+        public Vec3D Color;
+
+        public static VertexInputBindingDescription GetBindingDescription()
+        {
+            return new VertexInputBindingDescription
+            {
+                Binding = 0,
+                Stride = (uint)Marshal.SizeOf<Vertex>(),
+                InputRate = VertexInputRate.Vertex
+            };
+        }
+
+        public static VertexInputAttributeDescription[] GetAttributeDescriptions()
+        {
+            return
+            [
+                new VertexInputAttributeDescription
+                {
+                    Binding = 0,
+                    Location = 0,
+                    Format = Format.R32G32Sfloat,
+                    Offset = (uint)Marshal.OffsetOf<Vertex>(nameof(Position))
+                },
+
+                new VertexInputAttributeDescription
+                {
+                    Binding = 0,
+                    Location = 1,
+                    Format = Format.R32G32B32Sfloat,
+                    Offset = (uint)Marshal.OffsetOf<Vertex>(nameof(Color))
+                }
+            ];
+        }
+    }
+}

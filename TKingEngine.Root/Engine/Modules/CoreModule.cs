@@ -1,7 +1,7 @@
-﻿using TKingEngine.Abstractions.Engine.Core.Context;
-using TKingEngine.Abstractions.Engine.Core.Features;
+﻿using TKingEngine.Abstractions.Engine.Core.Modules;
 using TKingEngine.Abstractions.Engine.Core.Runtime.Cycle;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+
 using TKingEngine.Core.Events;
 using TKingEngine.Core.Time;
 
@@ -16,7 +16,7 @@ namespace TKingEngine.Root.Engine.Modules
     ///     during engine startup before the main runtime loop begins.
     /// </remarks>
     internal sealed class CoreModule :
-        IEngineFeatures,
+        IModule,
         IBuildableModule,
         IValidatableModule
     {

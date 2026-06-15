@@ -6,7 +6,7 @@ using System;
 using TKingEngine.Abstractions.Engine.Core.Math;
 using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.API.OpenGL.Settings;
 using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.API.Vulkan.Settings;
-using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.Settings;
+using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.Backend.Settings;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Abstractions.Engine.Infrastructure.Window.Handle;
 using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings;

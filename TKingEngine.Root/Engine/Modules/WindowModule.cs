@@ -1,5 +1,5 @@
-﻿using TKingEngine.Abstractions.Engine.Core.Context;
-using TKingEngine.Abstractions.Engine.Core.Features;
+﻿using TKingEngine.Abstractions.Engine.Core.Modules;
+using TKingEngine.Abstractions.Engine.Core.Modules.Context;
 using TKingEngine.Abstractions.Engine.Core.Runtime.Cycle;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings;
@@ -7,6 +7,7 @@ using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings;
 using TKingEngine.Core.Window;
 
 using TKingEngine.Infrastructure.Windowing.SilkNet;
+
 using TKingEngine.Root.Engine.Config;
 
 namespace TKingEngine.Root.Engine.Modules
@@ -20,7 +21,7 @@ namespace TKingEngine.Root.Engine.Modules
     ///     before the engine enters the main runtime loop.
     /// </remarks>
     internal sealed class WindowModule :
-        IEngineFeatures,
+        IModule,
         IWireableModule,
         IValidatableModule
     {
@@ -98,7 +99,7 @@ namespace TKingEngine.Root.Engine.Modules
         ///     It must be executed after all dependent modules (especially CoreModule)
         ///     have been registered in the module context.
         /// </remarks>
-        public void Wire(IEngineModuleContext context)
+        public void Wire(IModuleContext context)
         {
             Logger.Debug(
                 LogCategory,
@@ -114,7 +115,7 @@ namespace TKingEngine.Root.Engine.Modules
                 core.Logger
             );
 
-            Manager      = new WindowManager(Window);
+            Manager = new WindowManager(Window);
 
             Logger.Info(
                 LogCategory,

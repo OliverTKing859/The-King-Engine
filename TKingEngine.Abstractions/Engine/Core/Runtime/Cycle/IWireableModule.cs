@@ -1,4 +1,4 @@
-﻿using TKingEngine.Abstractions.Engine.Core.Context;
+﻿using TKingEngine.Abstractions.Engine.Core.Modules.Context;
 
 namespace TKingEngine.Abstractions.Engine.Core.Runtime.Cycle
 {
@@ -18,6 +18,6 @@ namespace TKingEngine.Abstractions.Engine.Core.Runtime.Cycle
         ///     The engine module context used to resolve
         ///     dependencies and shared systems.
         /// </param>
-        void Wire(IEngineModuleContext context);
+        void Wire(IModuleContext context);
     }
 }

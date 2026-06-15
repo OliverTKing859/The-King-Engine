@@ -1,5 +1,5 @@
-﻿using TKingEngine.Abstractions.Engine.Core.Context;
-using TKingEngine.Abstractions.Engine.Core.Features;
+﻿using TKingEngine.Abstractions.Engine.Core.Modules;
+using TKingEngine.Abstractions.Engine.Core.Modules.Context;
 using TKingEngine.Abstractions.Engine.Core.Runtime.Cycle;
 using TKingEngine.Abstractions.Engine.Core.Runtime.Registry;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
@@ -27,7 +27,7 @@ namespace TKingEngine.Root.Engine.Modules
     ///     Layer: TKingEngine.Root → TKingEngine.Modules.Input
     /// </remarks>
     internal sealed class InputModule :
-        IEngineFeatures,
+        IModule,
         IWireableModule,
         IValidatableModule,
         IActivateableModule,
@@ -107,7 +107,7 @@ namespace TKingEngine.Root.Engine.Modules
         ///     This phase does not interact with runtime devices.
         ///     It only prepares internal structures and connects dependencies.
         /// </remarks>
-        public void Wire(IEngineModuleContext context)
+        public void Wire(IModuleContext context)
         {
             Logger.Debug(
                 LogCategory,
@@ -115,7 +115,7 @@ namespace TKingEngine.Root.Engine.Modules
                 "Wire phase started"
             );
 
-            core = context.Get<CoreModule>();
+            core   = context.Get<CoreModule>();
             window = context.Get<WindowModule>();
 
             State          = new InputState(core.Logger);
@@ -194,14 +194,6 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             Manager.AttachDevices(devices);
-
-            // ════════════════════════════════════════════════════════════
-            // SELF-REGISTRATION (Root never sees this)
-            // ════════════════════════════════════════════════════════════
-            //loop.RegisterInitializable(Manager);
-            //loop.RegisterPreUpdate(Manager);
-            //loop.RegisterPostUpdate(Manager);
-            //loop.RegisterDisposable(Manager);
 
             Logger.Info(
                 LogCategory,

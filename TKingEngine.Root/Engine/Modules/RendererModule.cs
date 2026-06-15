@@ -1,5 +1,5 @@
-﻿using TKingEngine.Abstractions.Engine.Core.Context;
-using TKingEngine.Abstractions.Engine.Core.Features;
+﻿using TKingEngine.Abstractions.Engine.Core.Modules;
+using TKingEngine.Abstractions.Engine.Core.Modules.Context;
 using TKingEngine.Abstractions.Engine.Core.Runtime.Cycle;
 using TKingEngine.Abstractions.Engine.Core.Runtime.Registry;
 using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.Backend;
@@ -41,7 +41,7 @@ namespace TKingEngine.Root.Engine.Modules
     ///     Layer: TKingEngine.Root → TKingEngine.Abstractions, TKingEngine.Modules.Graphic
     /// </remarks>
     internal class RendererModule :
-        IEngineFeatures,
+        IModule,
         IWireableModule,
         IValidatableModule,
         IActivateableModule,
@@ -112,7 +112,7 @@ namespace TKingEngine.Root.Engine.Modules
         ///     It only prepares internal structures and connects dependencies.
         /// </remarks>
         public void Wire(
-            IEngineModuleContext context
+            IModuleContext context
             )
         {
             Logger.Debug(

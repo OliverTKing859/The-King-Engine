@@ -1,5 +1,5 @@
-﻿using TKingEngine.Abstractions.Engine.Core.Context;
-using TKingEngine.Abstractions.Engine.Core.Features;
+﻿using TKingEngine.Abstractions.Engine.Core.Modules;
+using TKingEngine.Abstractions.Engine.Core.Modules.Context;
 using TKingEngine.Abstractions.Engine.Core.Runtime.Cycle;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Abstractions.Engine.Module.Cursor;
@@ -19,7 +19,7 @@ namespace TKingEngine.Root.Engine.Modules
     ///     a unified cursor abstraction for gameplay and UI systems.
     /// </remarks>
     internal sealed class CursorModule :
-        IEngineFeatures,
+        IModule,
         IWireableModule,
         IActivateableModule
     {
@@ -81,7 +81,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// <remarks>
         ///     This phase only connects dependencies and does not create runtime objects.
         /// </remarks>
-        public void Wire(IEngineModuleContext context)
+        public void Wire(IModuleContext context)
         {
             Logger.Debug(
                 LogCategory,

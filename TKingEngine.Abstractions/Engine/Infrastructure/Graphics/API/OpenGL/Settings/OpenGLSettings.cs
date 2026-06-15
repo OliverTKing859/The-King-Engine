@@ -1,4 +1,4 @@
-﻿using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.Settings;
+﻿using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.Backend.Settings;
 
 namespace TKingEngine.Abstractions.Engine.Infrastructure.Graphics.API.OpenGL.Settings
 {

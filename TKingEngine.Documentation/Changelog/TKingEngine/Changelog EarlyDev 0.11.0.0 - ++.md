@@ -533,3 +533,36 @@ Orchestriert Modul-Lifecycle und Runtime-Registrierung.
 #### Entfernt:
 - `InputModule` self-registration via `loop.Register*()` — vollständig in `Runtime(IRuntimeRegistry)` verschoben
 - `RendererModule` self-registration via `loop.Register*()` — vollständig in `Runtime(IRuntimeRegistry)` verschoben
+
+---
+
+## 0.12.1.0 EDev 🔄 | 'Unified Module Context Architecture' - 15.06.2026
+
+Einheitliches Modul-Konzept durch generische `IModuleContext`-Abstraktion eingeführt.
+Die bisherige fragmentierte Modul-Registrierung wurde durch einen zentralen, typsicheren Kontext ersetzt, der Module über generische Lookup-Methoden bereitstellt.
+Dies eliminiert die Notwendigkeit spezialisierter Kontext-Implementierungen wie `VulkanModuleContext` oder `EngineModuleContext` und führt zu einer konsistenten Dependency-Wiring-Architektur.
+
+> **Für nächste Schritte**
+> - Bestehende Module zu `IModule` migrieren
+> - Wiring-Phase in Engine-Bootstrap integrieren
+
+
+### TKingEngine.Abstraction
+
+Definiert die Verträge für modulare Architektur und Runtime-Zugriff.
+
+#### Hinzugefügt:
++ `IModule` — Basis-Interface für alle lifecycle-verwalteten Module mit `Name` Property
++ `IModuleContext` — Typsicherer Zugriff auf registrierte Engine-Module via `Get<T>()`, `TryGet<T>()` und `Has<T>()`
+
+#### Verändert:
+~ `IWireableModule.Wire()` — Parameter von spezifischem Kontext-Typ zu `IModuleContext` geändert, ermöglicht einheitliches Dependency-Wiring
+
+
+### TKingEngine.Core
+
+Implementiert die zentrale Modul-Registry für die Engine-Runtime.
+
+#### Hinzugefügt:
++ `ModuleContext` — Thread-gebundene Implementierung von `IModuleContext` mit Dictionary-basierter Modul-Registry
++ `ModuleContext.Register<TModule>()` — Registriert Module-Instanzen während der Engine-Initialisierung

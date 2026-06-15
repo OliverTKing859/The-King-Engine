@@ -1,8 +1,8 @@
 ﻿using System;
 
 using TKingEngine.Abstractions.Engine.Core.Event;
-using TKingEngine.Abstractions.Engine.Infrastructure.Graphics;
 using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.Backend;
+using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.Backend.Config;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Abstractions.Engine.Infrastructure.Window.Handle;
 
