@@ -4,7 +4,7 @@ using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRenderModule.VkRendererResourcesSubModule;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRenderModule.VkRendererSubModule;
 
-namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.Rendering.Backend
+namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
 {
     /// <summary>
     ///     Vulkan implementation of <see cref="IRendererBackend"/>.

@@ -5,17 +5,17 @@ using System;
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCoreModule.VkExtensionsSubModule
 {
     /// <summary>
-    /// Provides utility methods for managing Vulkan extension and
-    /// validation layer name arrays.
+    ///     Provides utility methods for managing Vulkan extension and
+    ///     validation layer name arrays.
     ///
-    /// Handles conversion between managed string arrays and the
-    /// unmanaged UTF-8 pointer arrays required by the Vulkan API.
+    ///     Handles conversion between managed string arrays and the
+    ///     unmanaged UTF-8 pointer arrays required by the Vulkan API.
     /// </summary>
     public static class VulkanExtensions
     {
         /// <summary>
-        /// Default Vulkan instance extensions required by the current
-        /// engine platform implementation.
+        ///     Default Vulkan instance extensions required by the current
+        ///     engine platform implementation.
         /// </summary>
         public static readonly string[] InstanceExtensions =
         [
@@ -30,16 +30,16 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCoreModule.VkExtensio
         ];
 
         /// <summary>
-        /// Allocates an unmanaged pointer array from a managed string array,
-        /// marshalling each string into a null-terminated UTF-8 byte pointer.
+        ///     Allocates an unmanaged pointer array from a managed string array,
+        ///     marshalling each string into a null-terminated UTF-8 byte pointer.
         /// </summary>
         /// <param name="extensions">The extension or layer names to marshal.</param>
         /// <returns>
-        /// A pointer to an unmanaged array of UTF-8 string pointers.
-        /// Must be freed via <see cref="FreePointerArray"/> after use.
+        ///     A pointer to an unmanaged array of UTF-8 string pointers.
+        ///     Must be freed via <see cref="FreePointerArray"/> after use.
         /// </returns>
         /// <exception cref="ArgumentNullException">
-        /// Thrown when <paramref name="extensions"/> is null.
+        ///     Thrown when <paramref name="extensions"/> is null.
         /// </exception>
         public static unsafe byte** ToPointerArray(string[] extensions)
         {
@@ -60,8 +60,8 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCoreModule.VkExtensio
         }
 
         /// <summary>
-        /// Frees all individual string pointers and the outer pointer array
-        /// previously allocated by <see cref="ToPointerArray"/>.
+        ///     Frees all individual string pointers and the outer pointer array
+        ///     previously allocated by <see cref="ToPointerArray"/>.
         /// </summary>
         /// <param name="ptr">The pointer array to release.</param>
         /// <param name="length">The number of entries in the array.</param>

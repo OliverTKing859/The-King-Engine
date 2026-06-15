@@ -5,7 +5,7 @@ using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.Backend;
 using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.Backend.Settings;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 
-using TKingEngine.Infrastructure.Graphics.API.Vulkan.Rendering.Backend;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan;
 
 namespace TKingEngine.Infrastructure.Graphics
 {

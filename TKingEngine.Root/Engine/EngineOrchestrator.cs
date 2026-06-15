@@ -1,6 +1,8 @@
 ﻿using TKingEngine.Abstractions.Engine.Core.Game;
 using TKingEngine.Abstractions.Engine.Core.Loop;
 using TKingEngine.Abstractions.Engine.Core.Modules;
+using TKingEngine.Abstractions.Engine.Core.Modules.Context;
+using TKingEngine.Abstractions.Engine.Core.Modules.Registry;
 using TKingEngine.Abstractions.Engine.Core.Runtime.Cycle;
 using TKingEngine.Abstractions.Engine.Core.Runtime.Registry;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
@@ -42,7 +44,7 @@ namespace TKingEngine.Root.Engine
     ///         </item>
     ///         <item>
     ///             <description>
-    ///                 Register runtime behaviors via <see cref="Abstractions.Engine.Core.Runtime.Cycle.IRuntimeModule"/>.
+    ///                 Register runtime behaviors via <see cref="IModule"/>.
     ///             </description>
     ///         </item>
     ///     </list>
@@ -67,14 +69,17 @@ namespace TKingEngine.Root.Engine
         // FIELDS
         // ════════════════════════════════════════════════════════════
         // ═══ Console Logger
-        private readonly ILogger            logger;
+        private readonly        ILogger     logger;
         // ═══ Logging Category
         private static readonly LogCategory LogCategory = LogCategory.Root;
         // ═══ Logging Context
         private static readonly string      LogContext  = "Orchestrator";
 
-        // ═══ Module registry context (dependency container for modules)
-        private readonly ModuleContext moduleContext;
+        // ═══ Central Module resolution context
+        private readonly IModuleContext  moduleContext;
+        // ═══ Registry for Module initialization
+        private readonly IModuleRegistry moduleRegistry;
+
         // ═══ Deterministic module execution order
         private readonly List<IModule> order = new();
 
@@ -82,18 +87,33 @@ namespace TKingEngine.Root.Engine
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Initializes the engine orchestrator.
+        ///     Initializes a new instance of the <see cref="EngineOrchestrator"/> class
+        ///     with the required logging, context, and registry infrastructure.
         /// </summary>
         /// <param name="logger">
-        ///     Engine logger used for bootstrap and module lifecycle diagnostics.
+        ///     The central logging service for diagnostic and runtime tracking.
+        /// </param>
+        /// <param name="moduleContext">
+        ///     The central context repository used to resolve dependencies between components.
+        /// </param>
+        /// <param name="moduleRegistry">
+        ///     The module registry responsible for managing early bootstrap registrations.
         /// </param>
         public EngineOrchestrator(
             ILogger logger
             )
         {
-            this.logger   = logger;
+            this.logger = logger;
 
-            moduleContext = new Core.Engine.Module.Context.ModuleContext(logger);
+            moduleContext =
+                new ModuleContext(
+                    logger
+                );
+
+            moduleRegistry =
+                new ModuleRegistry(
+                    (ModuleContext)moduleContext
+                );
         }
 
         // ════════════════════════════════════════════════════════════
@@ -122,13 +142,27 @@ namespace TKingEngine.Root.Engine
             RegisterModules();
 
             RunBuildPhase();
+
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Module build phase complete"
+            );
+
             RunWirePhase();
+
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Module wire phase complete"
+            );
+
             RunValidatePhase();
 
             logger.Info(
                 LogCategory,
                 LogContext,
-                "Module initialization complete"
+                "Module validate phase complete"
             );
 
             return CreateEngine(game);  // ═══ "Activate" + "Runtime" come after "Window-Loaded"
@@ -139,7 +173,7 @@ namespace TKingEngine.Root.Engine
         // ════════════════════════════════════════════════════════════
         private void RegisterModules()
         {
-            logger.Debug(
+            logger.Info(
                 LogCategory,
                 LogContext,
                 "Registering engine modules"
@@ -153,7 +187,7 @@ namespace TKingEngine.Root.Engine
             // ═══ Add(new PhysicsModule());
             // ═══ Add(new AudioModule());
 
-            logger.Debug(
+            logger.Info(
                 LogCategory,
                 LogContext,
                 $"Registered {order.Count} modules"
@@ -179,7 +213,7 @@ namespace TKingEngine.Root.Engine
                 core.Time,
                 engineContext,
                 game,
-                core.Logger
+                logger
             );
 
             var builder = new EngineLoopBuilder(loop.Lifecycle);
@@ -190,11 +224,6 @@ namespace TKingEngine.Root.Engine
             {
                 window.Manager.Loaded -= loadedHandler;
 
-                logger.Info(
-                    LogCategory,
-                    LogContext,
-                    "Window loaded → activating engine"
-                );
 
                 RunActivatePhase(
                     builder
@@ -203,12 +232,18 @@ namespace TKingEngine.Root.Engine
                 logger.Info(
                     LogCategory,
                     LogContext,
-                    "Window loaded → running runtime phase"
+                    "Module activate phase complete"
                 );
 
                 var registry = new RuntimeRegistry(builder);
 
                 RunRuntimePhase(registry);
+
+                logger.Info(
+                    LogCategory,
+                    LogContext,
+                    "Module runtime phase complete"
+                );
 
                 var gameContext = BuildGameContext(
                     game
@@ -253,7 +288,7 @@ namespace TKingEngine.Root.Engine
             var cursor = moduleContext.Get<CursorModule>();
 
             return new GameContext(
-                core.Logger,
+                logger,
                 input.QueryService,
                 input.Registry,
                 input.ContextManager,
@@ -274,7 +309,7 @@ namespace TKingEngine.Root.Engine
             )
             where TModule : class, IModule
         {
-            moduleContext.Register(
+            moduleRegistry.Register(
                 module
             );
 
@@ -291,7 +326,7 @@ namespace TKingEngine.Root.Engine
         // ════════════════════════════════════════════════════════════
         private void RunBuildPhase()
         {
-            logger.Debug(
+            logger.Info(
                 LogCategory,
                 LogContext,
                 "Running module build phase"
@@ -311,7 +346,7 @@ namespace TKingEngine.Root.Engine
         // ════════════════════════════════════════════════════════════
         private void RunWirePhase()
         {
-            logger.Debug(
+            logger.Info(
                 LogCategory,
                 LogContext,
                 "Running module wire phase"
@@ -331,7 +366,7 @@ namespace TKingEngine.Root.Engine
         // ════════════════════════════════════════════════════════════
         private void RunValidatePhase()
         {
-            logger.Debug(
+            logger.Info(
                 LogCategory,
                 LogContext,
                 "Running module validate phase"
@@ -351,7 +386,7 @@ namespace TKingEngine.Root.Engine
         // ════════════════════════════════════════════════════════════
         private void RunActivatePhase(IEngineLoopBuilder builder)
         {
-            logger.Debug(
+            logger.Info(
                 LogCategory,
                 LogContext,
                 "Running module activate phase"
@@ -371,7 +406,7 @@ namespace TKingEngine.Root.Engine
         // ════════════════════════════════════════════════════════════
         /// <summary>
         ///     Iterates all registered modules in forward order and invokes
-        ///     <see cref="Abstractions.Engine.Core.Runtime.Cycle.IRuntimeModule.Runtime"/> on each that
+        ///     <see cref="IRuntimeModule.Runtime"/> on each that
         ///     participates in the runtime phase.
         /// </summary>
         /// <param name="registry">
@@ -380,7 +415,7 @@ namespace TKingEngine.Root.Engine
         /// </param>
         private void RunRuntimePhase(IRuntimeRegistry registry)
         {
-            logger.Debug(
+            logger.Info(
                 LogCategory,
                 LogContext,
                 "Running module runtime phase"
@@ -388,7 +423,7 @@ namespace TKingEngine.Root.Engine
 
             foreach (var module in order)
             {
-                if (module is Abstractions.Engine.Core.Runtime.Cycle.IRuntimeModule runtimeable)
+                if (module is IRuntimeModule runtimeable)
                 {
                     runtimeable.Runtime(registry);
                 }
@@ -408,7 +443,7 @@ namespace TKingEngine.Root.Engine
         /// </remarks>
         private void RunDisposePhase()
         {
-            logger.Debug(
+            logger.Info(
                 LogCategory,
                 LogContext,
                 "Running module dispose phase (reverse order)"

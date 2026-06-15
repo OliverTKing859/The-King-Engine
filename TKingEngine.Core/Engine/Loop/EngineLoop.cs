@@ -103,7 +103,7 @@ namespace TKingEngine.Core.Engine.Loop
             logger.Info(
                 LogCategory,
                 LogContext,
-                "Starting engine runtime loop."
+                "Starting engine loop."
             );
 
             // ═══ Enter platform message loop
@@ -119,10 +119,10 @@ namespace TKingEngine.Core.Engine.Loop
         /// </summary>
         private void OnLoad()
         {
-            logger.Debug(
+            logger.Info(
                 LogCategory,
                 LogContext,
-                "Initializing engine runtime."
+                "Initializing TKingEngine loop."
             );
 
             // ═══ Center the window before initialization
@@ -134,7 +134,7 @@ namespace TKingEngine.Core.Engine.Loop
             logger.Info(
                 LogCategory,
                 LogContext,
-                "Engine runtime initialized."
+                "TKingEngine is fully Complete."
             );
         }
 
@@ -256,7 +256,7 @@ namespace TKingEngine.Core.Engine.Loop
             logger.Info(
                 LogCategory,
                 LogContext,
-                "Engine shutdown initiated."
+                "TKingEngine shutdown initiated."
             );
 
             // ═══ Dispose lifecycle systems in reverse registration order
@@ -265,7 +265,7 @@ namespace TKingEngine.Core.Engine.Loop
             logger.Info(
                 LogCategory,
                 LogContext,
-                "Engine shutdown completed."
+                "TKingEngine shutdown completed."
             );
         }
     }

@@ -3,23 +3,24 @@ using Silk.NET.Vulkan.Extensions.KHR;
 
 using System;
 using System.Runtime.InteropServices;
+
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Abstractions.Engine.Infrastructure.Window.Handle;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDeviceModule.VkSurfaceSubModule
 {
     /// <summary>
-    /// Creates and manages a Vulkan presentation surface
-    /// (<c>SurfaceKHR</c>).
+    ///     Creates and manages a Vulkan presentation surface
+    ///     (<c>SurfaceKHR</c>).
     ///
-    /// The surface acts as the connection between a native
-    /// operating system window and the Vulkan presentation system,
-    /// allowing rendered images to be displayed on screen.
+    ///     The surface acts as the connection between a native
+    ///     operating system window and the Vulkan presentation system,
+    ///     allowing rendered images to be displayed on screen.
     /// </summary>
     /// <remarks>
-    /// Supports Windows (Win32) via <c>vkCreateWin32SurfaceKHR</c>.
-    /// The structure is prepared for future platform extensions (X11, Wayland).
-    /// Does not contain rendering or swapchain logic.
+    ///     Supports Windows (Win32) via <c>vkCreateWin32SurfaceKHR</c>.
+    ///     The structure is prepared for future platform extensions (X11, Wayland).
+    ///     Does not contain rendering or swapchain logic.
     /// </remarks>
     public sealed unsafe class VulkanSurface : IDisposable
     {
@@ -48,8 +49,8 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDeviceModule.VkSurfac
         // PUBLIC PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Gets the native <c>SurfaceKHR</c> handle owned by this instance.
-        /// Valid until <see cref="Dispose"/> is called.
+        ///     Gets the native <c>SurfaceKHR</c> handle owned by this instance.
+        ///     Valid until <see cref="Dispose"/> is called.
         /// </summary>
         public SurfaceKHR Handle { get; private set; }
 
@@ -57,18 +58,18 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDeviceModule.VkSurfac
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Initializes a new instance of the <see cref="VulkanSurface"/> class
-        /// and creates a <c>VkSurfaceKHR</c> from the provided native window handle.
+        ///     Initializes a new instance of the <see cref="VulkanSurface"/> class
+        ///     and creates a <c>VkSurfaceKHR</c> from the provided native window handle.
         /// </summary>
         /// <param name="vkApi">The active <see cref="Vk"/> API entry point.</param>
         /// <param name="vkInstance">The Vulkan instance to associate the surface with.</param>
         /// <param name="nativeWindow">The platform-specific native window handle.</param>
         /// <param name="logger">The engine logger for diagnostics.</param>
         /// <exception cref="PlatformNotSupportedException">
-        /// Thrown when the current platform is not supported.
+        ///     Thrown when the current platform is not supported.
         /// </exception>
         /// <exception cref="InvalidOperationException">
-        /// Thrown when the <c>VK_KHR_surface</c> extension is not available.
+        ///     Thrown when the <c>VK_KHR_surface</c> extension is not available.
         /// </exception>
         public VulkanSurface(
             Vk                  vkApi,
@@ -111,7 +112,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDeviceModule.VkSurfac
         // SURFACE CREATION
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Dispatches surface creation to the appropriate platform-specific path.
+        ///     Dispatches surface creation to the appropriate platform-specific path.
         /// </summary>
         /// <param name="nativeWindow">The native window handle to create the surface from.</param>
         /// <returns>The created <see cref="SurfaceKHR"/>.</returns>
@@ -137,12 +138,12 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDeviceModule.VkSurfac
         }
 
         /// <summary>
-        /// Creates a Win32 Vulkan surface using <c>vkCreateWin32SurfaceKHR</c>.
+        ///     Creates a Win32 Vulkan surface using <c>vkCreateWin32SurfaceKHR</c>.
         /// </summary>
         /// <param name="nativeWindow">The native window handle containing <c>HWND</c> and <c>HINSTANCE</c>.</param>
         /// <returns>The created <see cref="SurfaceKHR"/>.</returns>
         /// <exception cref="InvalidOperationException">
-        /// Thrown when <c>VK_KHR_win32_surface</c> is not available or surface creation fails.
+        ///     Thrown when <c>VK_KHR_win32_surface</c> is not available or surface creation fails.
         /// </exception>
         private SurfaceKHR CreateWin32Surface(INativeWindowHandle nativeWindow)
         {

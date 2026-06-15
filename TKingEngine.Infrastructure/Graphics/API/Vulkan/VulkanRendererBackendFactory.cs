@@ -22,7 +22,7 @@ using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Abstractions.Engine.Infrastructure.Window.Handle;
 using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.Backend.Config;
 
-namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.Rendering.Backend
+namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
 {
     /// <summary>
     ///     Factory responsible for assembling the complete Vulkan rendering backend.

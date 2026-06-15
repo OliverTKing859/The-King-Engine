@@ -2,21 +2,23 @@
 using Silk.NET.Vulkan;
 
 using System;
+
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCoreModule.VkExtensionsSubModule;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCoreModule.VkValidationSubModule;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCoreModule.VkInstanceSubModule
 {
     /// <summary>
-    /// Creates and manages the native Vulkan <c>Instance</c>.
+    ///     Creates and manages the native Vulkan <c>Instance</c>.
     ///
-    /// The instance represents the root Vulkan object and is responsible
-    /// for enabling instance-level extensions, validation layers,
-    /// and application metadata required by the Vulkan runtime.
+    ///     The instance represents the root Vulkan object and is responsible
+    ///     for enabling instance-level extensions, validation layers,
+    ///     and application metadata required by the Vulkan runtime.
     ///
-    /// This class owns the native instance handle and releases it
-    /// when disposed.
+    ///     This class owns the native instance handle and releases it
+    ///     when disposed.
     /// </summary>
     public sealed unsafe class VulkanInstance : IDisposable
     {
@@ -40,8 +42,8 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCoreModule.VkInstance
         // PUBLIC / PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Gets the native Vulkan <c>Instance</c> handle owned by this instance.
-        /// Valid until <see cref="Dispose"/> is called.
+        ///     Gets the native Vulkan <c>Instance</c> handle owned by this instance.
+        ///     Valid until <see cref="Dispose"/> is called.
         /// </summary>
         public Instance Handle { get; private set; }
 
@@ -49,8 +51,8 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCoreModule.VkInstance
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Initializes a new instance of the <see cref="VulkanInstance"/> class,
-        /// enabling all required extensions and validation layers if supported.
+        ///     Initializes a new instance of the <see cref="VulkanInstance"/> class,
+        ///     enabling all required extensions and validation layers if supported.
         /// </summary>
         /// <param name="vkApi">The Silk.NET Vulkan API entry point.</param>
         /// <param name="logger">The engine logger used for diagnostics.</param>
@@ -75,11 +77,11 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCoreModule.VkInstance
         // CREATE INSTANCE
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Creates the native Vulkan instance and enables all required
-        /// instance extensions and supported validation layers.
+        ///     Creates the native Vulkan instance and enables all required
+        ///     instance extensions and supported validation layers.
         /// </summary>
         /// <exception cref="InvalidOperationException">
-        /// Thrown when Vulkan instance creation fails.
+        ///     Thrown when Vulkan instance creation fails.
         /// </exception>
         private void CreateInstance()
         {

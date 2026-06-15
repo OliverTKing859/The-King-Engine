@@ -12,13 +12,13 @@ using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCoreModule.VkExtensionsSu
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDeviceModule.VkDeviceSubModule
 {
     /// <summary>
-    /// Handles Vulkan physical device selection, logical device creation,
-    /// and queue family resolution for graphics and presentation.
+    ///     Handles Vulkan physical device selection, logical device creation,
+    ///     and queue family resolution for graphics and presentation.
     /// </summary>
     /// <remarks>
-    /// Owns: <c>VkPhysicalDevice</c> selection, <c>VkDevice</c>, graphics queue, present queue,
-    /// and the resolved queue family indices.<br/>
-    /// Does NOT own the <c>VkInstance</c> or <c>VkSurfaceKHR</c> — those are injected.
+    ///     Owns: <c>VkPhysicalDevice</c> selection, <c>VkDevice</c>, graphics queue, present queue,
+    ///     and the resolved queue family indices.<br/>
+    ///     Does NOT own the <c>VkInstance</c> or <c>VkSurfaceKHR</c> — those are injected.
     /// </remarks>
     public sealed unsafe class VulkanDeviceContext : IDisposable
     {
@@ -42,30 +42,30 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDeviceModule.VkDevice
         // PUBLIC PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Selected physical GPU.
+        ///     Selected physical GPU.
         /// </summary>
         public PhysicalDevice PhysicalDevice { get; private set; }
         /// <summary>
-        /// Created logical Vulkan device.
+        ///     Created logical Vulkan device.
         /// </summary>
         public Device         LogicalDevice  { get; private set; }
         /// <summary>
-        /// Queue family index for graphics commands.
+        ///     Queue family index for graphics commands.
         /// </summary>
         
         public uint GraphicsFamily { get; private set; }
         /// <summary>
-        /// Queue family index for presentation.
+        ///     Queue family index for presentation.
         /// </summary>
         public uint PresentFamily  { get; private set; }
         
         /// <summary>
-        /// Graphics submission queue.
+        ///     Graphics submission queue.
         /// </summary>
         public Queue GraphicsQueue { get; private set; }
 
         /// <summary>
-        /// Presentation queue.
+        ///     Presentation queue.
         /// </summary>
         public Queue PresentQueue  { get; private set; }
 
@@ -73,8 +73,8 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDeviceModule.VkDevice
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Selects a suitable physical device, creates a logical device,
-        /// and retrieves the graphics and present queues.
+        ///     Selects a suitable physical device, creates a logical device,
+        ///     and retrieves the graphics and present queues.
         /// </summary>
         /// <param name="vkApi">Silk.NET Vulkan API entry point.</param>
         /// <param name="vkInstance">The active <c>VkInstance</c>.</param>

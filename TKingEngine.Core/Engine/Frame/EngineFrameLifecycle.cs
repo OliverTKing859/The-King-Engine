@@ -3,22 +3,22 @@
 namespace TKingEngine.Core.Engine.Frame
 {
     /// <summary>
-    /// Default engine-level implementation of <see cref="IFrameLifecycle"/>.
+    ///     Default engine-level implementation of <see cref="IFrameLifecycle"/>.
     /// </summary>
     /// <remarks>
-    /// <para>
-    /// Maintains a monotonically increasing <c>FrameId</c> and packages it
-    /// together with the caller-supplied <c>DeltaTime</c> into an immutable
-    /// <see cref="FrameContext"/> at the start of every frame.
-    /// </para>
-    /// <para>
-    /// This class has no graphics dependencies and no knowledge of any
-    /// rendering backend. It is safe to use from any layer above
-    /// <c>TKingEngine.Core</c>.
-    /// </para>
-    /// <para>
-    /// Layer: <c>TKingEngine.Core</c> → <c>TKingEngine.Abstractions</c>.
-    /// </para>
+    ///     <para>
+    ///         Maintains a monotonically increasing <c>FrameId</c> and packages it
+    ///         together with the caller-supplied <c>DeltaTime</c> into an immutable
+    ///         <see cref="FrameContext"/> at the start of every frame.
+    ///     </para>
+    ///     <para>
+    ///         This class has no graphics dependencies and no knowledge of any
+    ///         rendering backend. It is safe to use from any layer above
+    ///         <c>TKingEngine.Core</c>.
+    ///     </para>
+    ///     <para>
+    ///         Layer: <c>TKingEngine.Core</c> → <c>TKingEngine.Abstractions</c>.
+    ///     </para>
     /// </remarks>
     public sealed class EngineFrameLifecycle : IFrameLifecycle
     {

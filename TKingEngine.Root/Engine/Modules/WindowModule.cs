@@ -1,6 +1,7 @@
 ﻿using TKingEngine.Abstractions.Engine.Core.Modules;
 using TKingEngine.Abstractions.Engine.Core.Modules.Context;
 using TKingEngine.Abstractions.Engine.Core.Runtime.Cycle;
+using TKingEngine.Abstractions.Engine.Core.Runtime.Registry;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings;
 
@@ -22,12 +23,18 @@ namespace TKingEngine.Root.Engine.Modules
     /// </remarks>
     internal sealed class WindowModule :
         IModule,
+        IBuildableModule,
         IWireableModule,
-        IValidatableModule
+        IValidatableModule,
+        IActivateableModule,
+        IRuntimeModule,
+        IDisposableModule
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
+        // ═══ Console Logger
+        private readonly        ILogger     logger;
         // ═══ Logging Category
         private static readonly LogCategory LogCategory = LogCategory.Root;
         // ═══ Logging Context
@@ -52,10 +59,6 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════
         public string        Name => "Window";
 
-        /// <summary>
-        ///     Engine logger used for window lifecycle diagnostics.
-        /// </summary>
-        public ILogger       Logger { get; }
 
         /// <summary>
         ///     Low-level platform window implementation (Silk.NET backend).
@@ -74,10 +77,13 @@ namespace TKingEngine.Root.Engine.Modules
         /// <summary>
         ///     Initializes the WindowModule with required engine services.
         /// </summary>
-        public WindowModule(ILogger logger)
+        public WindowModule(
+            ILogger logger
+            )
         {
-            Logger = logger;
-            Logger.Debug(
+            this.logger = logger;
+
+            logger.Debug(
                 LogCategory,
                 LogContext,
                 "WindowModule constructed"
@@ -87,6 +93,19 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════
         // LIFECYCLE
         // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════
+        // BUILD
+        // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public void Build()
+        {
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "Build skipped"
+            );
+        }
+
         // ════════════════════════════════════════════════════════════
         // WIRE
         // ════════════════════════════════════════════════════════════
@@ -101,10 +120,10 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Wire(IModuleContext context)
         {
-            Logger.Debug(
+            logger.Info(
                 LogCategory,
                 LogContext,
-                "Wire phase started"
+                "Wire started"
             );
 
             core = context.Get<CoreModule>();
@@ -112,15 +131,15 @@ namespace TKingEngine.Root.Engine.Modules
             Window = new SilkNetWindow(
                 new WindowSettings(),
                 EngineConfig.Graphics,
-                core.Logger
+                logger
             );
 
             Manager = new WindowManager(Window);
 
-            Logger.Info(
+            logger.Info(
                 LogCategory,
                 LogContext,
-                "Wire phase completed"
+                "Wire completed"
             );
         }
 
@@ -132,20 +151,61 @@ namespace TKingEngine.Root.Engine.Modules
         /// </summary>
         public void Validate()
         {
-            Logger.Debug(
+            logger.Info(
                 LogCategory,
                 LogContext,
-                "Validate phase started"
+                "Validate started"
             );
 
             ArgumentNullException.ThrowIfNull(Window,       nameof(Window));
             ArgumentNullException.ThrowIfNull(Manager,      nameof(Manager));
             ArgumentNullException.ThrowIfNull(core,         nameof(core));
 
-            Logger.Info(
+            logger.Info(
                 LogCategory,
                 LogContext,
-                "Validate phase completed"
+                "Validate completed"
+            );
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // ACTIVATE
+        // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public void Activate()
+        {
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "Activate skipped (no deferred activation)"
+            );
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // RUNTIME
+        // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public void Runtime(
+            IRuntimeRegistry registry
+            )
+        {
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "Runtime skipped"
+            );
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // DISPOSE
+        // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public void Dispose()
+        {
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Dispose skipped"
             );
         }
     }

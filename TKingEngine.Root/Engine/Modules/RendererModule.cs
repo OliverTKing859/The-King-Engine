@@ -51,6 +51,8 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
+        // ═══ Console Logger
+        private readonly        ILogger     logger;
         // ═══ Logging Category
         private static readonly LogCategory LogCategory = LogCategory.Root;
         // ═══ Logging Context
@@ -69,8 +71,6 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════
         public string           Name => "Renderer";
 
-        /// <summary>Engine logger shared with the render subsystem.</summary>
-        public ILogger          Logger { get; }
 
         /// <summary>Active graphics backend. Available after Activate().</summary>
         public IRendererBackend Backend { get; private set; } = null!;
@@ -89,9 +89,9 @@ namespace TKingEngine.Root.Engine.Modules
             ILogger logger
             )
         {
-            Logger = logger;
+            this.logger = logger;
 
-            Logger.Debug(
+            logger.Debug(
                 LogCategory,
                 LogContext,
                 "RendererModule constructed"
@@ -100,6 +100,19 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════
         // LIFECYCLE
         // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════
+        // BUILD
+        // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public void Build()
+        {
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "Build skipped"
+            );
+        }
+
         // ════════════════════════════════════════════════════════════
         // WIRE
         // ════════════════════════════════════════════════════════════
@@ -115,19 +128,19 @@ namespace TKingEngine.Root.Engine.Modules
             IModuleContext context
             )
         {
-            Logger.Debug(
+            logger.Info(
                 LogCategory,
                 LogContext,
-                "Wire phase started"
+                "Wire started"
             );
 
             core   = context.Get<CoreModule>();
             window = context.Get<WindowModule>();
 
-            Logger.Info(
+            logger.Info(
                 LogCategory,
                 LogContext,
-                "Wire phase completed"
+                "Wire completed"
             );
         }
 
@@ -144,19 +157,19 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Validate()
         {
-            Logger.Debug(
+            logger.Info(
                 LogCategory,
                 LogContext,
-                "Validate phase started"
+                "Validate started"
             );
 
             ArgumentNullException.ThrowIfNull(core);
             ArgumentNullException.ThrowIfNull(window);
 
-            Logger.Info(
+            logger.Info(
                 LogCategory,
                 LogContext,
-                "Validate phase completed"
+                "Validate completed"
             );
         }
 
@@ -173,21 +186,21 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Activate()
         {
-            Logger.Debug(
+            logger.Info(
                 LogCategory,
                 LogContext,
-                "Activate phase started"
+                "Activate started"
             );
 
             var rendererContext = new RendererContext(
                 windowHandleProvider: () => window.Manager.GetNativeHandle(),
                 eventBusProvider:     () => core.EventBus,
-                logger:                     Logger
+                logger: logger
                 );
 
             IRendererBackendResolver resolver = new RendererBackendResolver(
                 rendererContext,
-                Logger
+                logger
             );
 
             // ═══ Single-line backend acquisition.
@@ -202,13 +215,13 @@ namespace TKingEngine.Root.Engine.Modules
             Manager = new RenderManager(
                 Backend,
                 frameLifecycle,
-                core.Logger
+                logger
             );
 
-            Logger.Info(
+            logger.Info(
                 LogCategory,
                 LogContext,
-                "Activate phase completed"
+                "Activate completed"
             );
         }
 
@@ -226,12 +239,14 @@ namespace TKingEngine.Root.Engine.Modules
         /// <param name="registry">
         ///     The runtime registry provided exclusively by the orchestrator.
         /// </param>
-        public void Runtime(IRuntimeRegistry registry)
+        public void Runtime(
+            IRuntimeRegistry registry
+            )
         {
-            Logger.Debug(
+            logger.Info(
                 LogCategory,
                 LogContext,
-                "Runtime phase started"
+                "Runtime started"
             );
 
             registry.RegisterInitializable(
@@ -242,10 +257,10 @@ namespace TKingEngine.Root.Engine.Modules
                 Manager!
             );
 
-            Logger.Info(
+            logger.Info(
                 LogCategory,
                 LogContext,
-                "Runtime phase completed"
+                "Runtime completed"
             );
         }
 
@@ -267,18 +282,18 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Dispose()
         {
-            Logger.Debug(
+            logger.Info(
                 LogCategory,
                 LogContext,
-                "Dispose phase started"
+                "Dispose started"
             );
 
             Manager?.Dispose();
 
-            Logger.Info(
+            logger.Info(
                 LogCategory,
                 LogContext,
-                "Dispose phase completed"
+                "Dispose completed"
             );
         }
     }

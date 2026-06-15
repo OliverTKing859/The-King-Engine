@@ -28,6 +28,7 @@ namespace TKingEngine.Root.Engine.Modules
     /// </remarks>
     internal sealed class InputModule :
         IModule,
+        IBuildableModule,
         IWireableModule,
         IValidatableModule,
         IActivateableModule,
@@ -37,6 +38,8 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
+        // ═══ Console Logger
+        private readonly        ILogger     logger;
         // ═══ Logging Category
         private static readonly LogCategory LogCategory = LogCategory.Root;
         // ═══ Logging Context
@@ -54,9 +57,6 @@ namespace TKingEngine.Root.Engine.Modules
         // PUBLIC API
         // ════════════════════════════════════════════════════════════
         public string              Name => "Input";
-
-        /// <summary>Engine logger shared with input subsystem.</summary>
-        public ILogger             Logger { get; }
 
         /// <summary>Raw input state container (keyboard, mouse, gamepad).</summary>
         public InputState          State          { get; private set; } = null!;
@@ -84,9 +84,9 @@ namespace TKingEngine.Root.Engine.Modules
         /// </summary>
         public InputModule(ILogger logger)
         {
-            Logger = logger;
+            this.logger = logger;
 
-            Logger.Debug(
+            logger.Debug(
                 LogCategory,
                 LogContext,
                 "InputModule constructed"
@@ -96,6 +96,19 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════
         // LIFECYCLE
         // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════
+        // BUILD
+        // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public void Build()
+        {
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "Build skipped"
+            );
+        }
+
         // ════════════════════════════════════════════════════════════
         // WIRE
         // ════════════════════════════════════════════════════════════
@@ -109,27 +122,27 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Wire(IModuleContext context)
         {
-            Logger.Debug(
+            logger.Info(
                 LogCategory,
                 LogContext,
-                "Wire phase started"
+                "Wire started"
             );
 
             core   = context.Get<CoreModule>();
             window = context.Get<WindowModule>();
 
-            State          = new InputState(core.Logger);
-            Registry       = new InputRegistry(core.Logger);
-            Analyzer       = new InputAnalyzer(State, core.Logger);
-            ContextManager = new InputContextManager(Registry, core.Logger);
+            State          = new InputState(logger);
+            Registry       = new InputRegistry(logger);
+            Analyzer       = new InputAnalyzer(State, logger);
+            ContextManager = new InputContextManager(Registry, logger);
 
             QueryService   = new InputQueryService(Registry, ContextManager);
-            Manager        = new InputManager(core.Logger, State, Analyzer, Registry, QueryService);
+            Manager        = new InputManager(logger, State, Analyzer, Registry, QueryService);
 
-            Logger.Info(
+            logger.Info(
                 LogCategory,
                 LogContext,
-                "Wire phase completed"
+                "Wire completed"
             );
         }
 
@@ -146,19 +159,19 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Validate()
         {
-            Logger.Debug(
+            logger.Info(
                 LogCategory,
                 LogContext,
-                "Validate phase started"
+                "Validate started"
             );
 
             ArgumentNullException.ThrowIfNull(Manager,      nameof(Manager));
             ArgumentNullException.ThrowIfNull(QueryService, nameof(QueryService));
 
-            Logger.Info(
+            logger.Info(
                 LogCategory,
                 LogContext,
-                "Validate phase completed"
+                "Validate completed"
             );
         }
 
@@ -175,16 +188,16 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Activate()
         {
-            Logger.Debug(
+            logger.Info(
                 LogCategory,
                 LogContext,
-                "Activate phase started"
+                "Activate started"
             );
 
             var inputContext = window.Window.CreateInput();
             var devices = SilkNetInputFactory.Create(
                 inputContext,
-                core.Logger,
+                logger,
                 new InputDeviceConfig
                 {
                     EnableKeyboard = true,
@@ -195,10 +208,10 @@ namespace TKingEngine.Root.Engine.Modules
 
             Manager.AttachDevices(devices);
 
-            Logger.Info(
+            logger.Info(
                 LogCategory,
                 LogContext,
-                "Activate phase completed"
+                "Activate completed"
             );
         }
 
@@ -218,20 +231,20 @@ namespace TKingEngine.Root.Engine.Modules
         /// </param>
         public void Runtime(IRuntimeRegistry registry)
         {
-            Logger.Debug(
+            logger.Info(
                 LogCategory,
                 LogContext,
-                "Runtime phase started"
+                "Runtime started"
             );
 
             registry.RegisterInitializable(Manager);
             registry.RegisterPreUpdate(Manager);
             registry.RegisterPostUpdate(Manager);
 
-            Logger.Info(
+            logger.Info(
                 LogCategory,
                 LogContext,
-                "Runtime phase completed"
+                "Runtime completed"
             );
         }
 
@@ -248,18 +261,18 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Dispose()
         {
-            Logger.Debug(
+            logger.Info(
                 LogCategory,
                 LogContext,
-                "Dispose phase started"
+                "Dispose started"
             );
 
             Manager?.Dispose();
 
-            Logger.Info(
+            logger.Info(
                 LogCategory,
                 LogContext,
-                "Dispose phase completed"
+                "Dispose completed"
             );
         }
     }

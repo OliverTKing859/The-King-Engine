@@ -1,18 +1,19 @@
 ﻿using Silk.NET.Core.Native;
 using Silk.NET.Vulkan;
+
 using System;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCoreModule.VkValidationSubModule
 {
     /// <summary>
-    /// Provides access to Vulkan validation layers and utility methods
-    /// for verifying their availability on the current system.
+    ///     Provides access to Vulkan validation layers and utility methods
+    ///     for verifying their availability on the current system.
     /// </summary>
     public static class VulkanValidationLayers
     {
         /// <summary>
-        /// Provides Vulkan validation layer definitions and helper methods
-        /// for verifying validation layer support during instance creation.
+        ///     Provides Vulkan validation layer definitions and helper methods
+        ///     for verifying validation layer support during instance creation.
         /// </summary>
         public static readonly string[] Enabled =
         [
@@ -20,15 +21,15 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCoreModule.VkValidati
         ];
 
         /// <summary>
-        /// Determines whether all validation layers listed in
-        /// <see cref="Enabled"/> are supported by the Vulkan runtime.
+        ///     Determines whether all validation layers listed in
+        ///     <see cref="Enabled"/> are supported by the Vulkan runtime.
         /// </summary>
         /// <param name="api">
-        /// The Vulkan API instance used to query available validation layers.
+        ///     The Vulkan API instance used to query available validation layers.
         /// </param>
         /// <returns>
-        /// <see langword="true"/> if all required validation layers are available;
-        /// otherwise <see langword="false"/>.
+        ///     <see langword="true"/> if all required validation layers are available;
+        ///     otherwise <see langword="false"/>.
         /// </returns>
         public static unsafe bool AreSupported(Vk api)
         {

@@ -4,17 +4,18 @@ using Silk.NET.Vulkan.Extensions.EXT;
 
 using System;
 using System.Collections.Generic;
+
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCoreModule.VkDebugMessengerSubModule
 {
     /// <summary>
-    /// Creates and manages a Vulkan debug messenger using
-    /// <c>VK_EXT_debug_utils</c>.
+    ///     Creates and manages a Vulkan debug messenger using
+    ///     <c>VK_EXT_debug_utils</c>.
     ///
-    /// The messenger receives validation, performance,
-    /// and general diagnostic messages from the Vulkan runtime
-    /// and forwards them to the engine logging system.
+    ///     The messenger receives validation, performance,
+    ///     and general diagnostic messages from the Vulkan runtime
+    ///     and forwards them to the engine logging system.
     /// </summary>
     public sealed unsafe class VulkanDebugMessenger : IDisposable
     {
@@ -48,14 +49,14 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCoreModule.VkDebugMes
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Initializes a new <see cref="VulkanDebugMessenger"/> and registers
-        /// the debug callback with the Vulkan runtime.
+        ///     Initializes a new <see cref="VulkanDebugMessenger"/> and registers
+        ///     the debug callback with the Vulkan runtime.
         /// </summary>
         /// <param name="vkApi">The Silk.NET Vulkan API entry point.</param>
         /// <param name="vkInstance">The active Vulkan instance.</param>
         /// <param name="logger">The engine logger used to forward validation messages.</param>
-        /// <exception cref="InvalidOperationException">
-        /// Thrown when <c>VK_EXT_debug_utils</c> is not available or messenger creation fails.
+        ///     <exception cref="InvalidOperationException">
+        ///     Thrown when <c>VK_EXT_debug_utils</c> is not available or messenger creation fails.
         /// </exception>
         public VulkanDebugMessenger(
             Vk       vkApi,
@@ -100,8 +101,8 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCoreModule.VkDebugMes
         // PRIVATE METHODS
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Creates and registers the Vulkan debug messenger
-        /// using the <c>VK_EXT_debug_utils</c> extension.
+        ///     Creates and registers the Vulkan debug messenger
+        ///     using the <c>VK_EXT_debug_utils</c> extension.
         /// </summary>
         private void CreateMessenger()
         {
@@ -154,9 +155,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCoreModule.VkDebugMes
         // CALLBACK
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Native Vulkan debug callback invoked by the Vulkan runtime.
-        /// Routes validation, performance, and diagnostic messages
-        /// to the engine logger using the appropriate log level.
+        ///     Native Vulkan debug callback invoked by the Vulkan runtime.
+        ///     Routes validation, performance, and diagnostic messages
+        ///     to the engine logger using the appropriate log level.
         /// </summary>
         private uint DebugCallback(
             DebugUtilsMessageSeverityFlagsEXT   severity,

@@ -566,3 +566,52 @@ Implementiert die zentrale Modul-Registry für die Engine-Runtime.
 #### Hinzugefügt:
 + `ModuleContext` — Thread-gebundene Implementierung von `IModuleContext` mit Dictionary-basierter Modul-Registry
 + `ModuleContext.Register<TModule>()` — Registriert Module-Instanzen während der Engine-Initialisierung
+
+---
+
+## 0.12.2.0 EDev 🔄 | 'Vulkan Module Architecture Foundation' - 15.06.2026
+
+Grundlegende Modularchitektur für Vulkan-Rendering implementiert.
+Die `ModuleRegistry` zentralisiert die Verwaltung aller Engine-Module und entkoppelt das Lifecycle-Management vom Core.
+Logger-Prioritäten in `Root` und `Core` wurden präzisiert, um klare Verantwortlichkeiten während der Initialisierung zu gewährleisten.
+Vulkan-Backend-Klassen wurden in eine einheitliche Ordnerstruktur verschoben, um die zukünftige Modularisierung zu unterstützen.
+
+> **Für nächste Schritte**
+> - TODOs an Module-Architektur von Vulkan anpassen
+> - Backend und dessen Factory umschreiben
+> - Runtime unter `VulkanRendererModule` implementieren
+> - Frame-Generierung vorbereiten
+
+
+### TKingEngine.Root
+
+Die `Root`-Ebene orchestriert die Registrierung und Initialisierung aller Engine-Systeme.
+
+#### Hinzugefügt:
++ `ModuleRegistry` — zentrale Registry für Lifecycle-Management aller Engine-Module
+
+#### Verändert:
+~ Logger-Prioritäten — Engine-Initialisierung erhält höhere Priorität, Modul-Logs wurden abgegrenzt
+~ XML-Summaries — konsistentere technische Beschreibungen für öffentliche API
+
+
+### TKingEngine.Core
+
+Die `Core`-Ebene definiert Engine-Runtime und zentrale Systeme.
+
+#### Verändert:
+~ Logger-Ausgaben — Texte präzisiert, um Architekturhierarchie klarer darzustellen
+
+
+### TKingEngine.Module
+
+Die `Module`-Ebene enthält unabhängige Runtime-Systeme der Engine.
+
+#### Hinzugefügt:
++ `VulkanRendererModule` — Modul-Wrapper für Vulkan-Rendering-System
++ `IModule` — Interface für modulare Engine-Systeme mit Lifecycle-Hooks
+
+#### Verändert:
+~ Projektstruktur — `BackendVulkan`-Klassen in `Vulkan/`-Ordner verschoben zur Vereinheitlichung der Namespace-Struktur
+
+---

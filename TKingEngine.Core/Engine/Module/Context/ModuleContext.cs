@@ -15,7 +15,8 @@ namespace TKingEngine.Core.Engine.Module.Context
     ///     ⚠️ Main-thread only.
     ///     Coordinates the engine execution pipeline and lifecycle dispatch.
     /// </remarks>
-    public sealed class ModuleContext : IModuleContext
+    public sealed class ModuleContext :
+        IModuleContext
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
@@ -28,7 +29,7 @@ namespace TKingEngine.Core.Engine.Module.Context
         private static readonly string      LogContext  = "ModuleContext";
 
         // ═══ Registered engine modules indexed by type
-        private readonly Dictionary<Type, IModule> modules = new();
+        internal Dictionary<Type, IModule> Modules { get; } = new();
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -47,26 +48,6 @@ namespace TKingEngine.Core.Engine.Module.Context
         }
 
         // ════════════════════════════════════════════════════════════
-        // REGISTRATION
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Registers a module instance into the runtime context.
-        /// </summary>
-        /// <typeparam name="TModule">
-        ///     Module type.
-        /// </typeparam>
-        /// <param name="runtimeModule">
-        ///     Module instance.
-        /// </param>
-        public void Register<TModule>(
-            TModule runtimeModule
-            )
-            where TModule : class, IModule
-        {
-            modules[typeof(TModule)] = runtimeModule;
-        }
-
-        // ════════════════════════════════════════════════════════════
         // RESOLUTION
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
@@ -75,7 +56,7 @@ namespace TKingEngine.Core.Engine.Module.Context
         {
             var type = typeof(TModule);
 
-            if (!modules.TryGetValue(type, out var m))
+            if (!Modules.TryGetValue(type, out var m))
             {
                 string typeName = type.Name;
 
@@ -97,7 +78,7 @@ namespace TKingEngine.Core.Engine.Module.Context
         public bool TryGet<TModule>(out TModule? runtimeModule)
             where TModule : class, IModule
         {
-            if (modules.TryGetValue(typeof(TModule), out var raw))
+            if (Modules.TryGetValue(typeof(TModule), out var raw))
             {
                 runtimeModule = (TModule)raw;
                 return true;
@@ -110,6 +91,6 @@ namespace TKingEngine.Core.Engine.Module.Context
         /// <inheritdoc />
         public bool Has<TModule>()
             where TModule : class, IModule
-            => modules.ContainsKey(typeof(TModule));
+            => Modules.ContainsKey(typeof(TModule));
     }
 }
