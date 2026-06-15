@@ -486,3 +486,50 @@ Die `Infrastructure`-Ebene kapselt plattformspezifische Runtime-Systeme und Wrap
 * Vulkan Validation Errors — vollständige Frame-Synchronisation zwischen CPU und GPU korrekt implementiert
 * Window Minimization Handling — keine Rendering-Fehler mehr bei minimiertem Fenster
 * Swapchain Recreation — korrekte Zerstörung und Neuaufbau von Framebuffern und RenderPass bei Resize-Events
+
+---
+
+## 0.12.0.0 EDev 🔄 | 'Runtime & Dispose Lifecycle Separation' - 15.06.2026
+
+Das Modul-Lifecycle-System wurde um eine dedizierte `Runtime`- und `Dispose`-Phase erweitert.
+Module deklarieren ihr Runtime-Verhalten über `IRuntimeModule` ohne direkte Kenntnis des `EngineLoopBuilder`.
+Ressourcen-Ownership wurde strikt von Runtime-Registrierung getrennt — `IDisposableModule` ist ausschließlich für Cleanup zuständig.
+Der `EngineOrchestrator` führt nun sechs deterministische Phasen aus: Build → Wire → Validate → Activate → Runtime → Dispose.
+
+> **Für nächste Schritte**
+> - Vulkan-Backend erhält eigenen Orchestrator mit separatem Modul-Lifecycle
+> - Backend-Module folgen identischer Runtime/Dispose-Architektur
+
+
+### TKingEngine.Abstractions
+
+Definiert Verträge für Modul-Lifecycle und Runtime-Registrierung.
+
+#### Hinzugefügt:
++ `IRuntimeModule` — Vertrag für Module, die Runtime-Verhalten deklarieren
++ `IRuntimeRegistry` — Zentrale Registrierungs-Schnittstelle für Runtime-Systeme (Initializable, PreUpdate, PostUpdate, Render)
+
+#### Verändert:
+~ `IActivateableModule.Activate()` — Parameter `IEngineLoopBuilder` entfernt, Module kennen Loop-Infrastruktur nicht mehr
+~ `IRuntimeRegistry` — `RegisterDisposable(object)` entfernt, Disposal ist keine Runtime-Verantwortung
+
+
+### TKingEngine.Root
+
+Orchestriert Modul-Lifecycle und Runtime-Registrierung.
+
+#### Hinzugefügt:
++ `EngineOrchestrator.RunRuntimePhase(IRuntimeRegistry)` — Iteriert alle Module und ruft `IRuntimeModule.Runtime()` auf
++ `EngineOrchestrator.RunDisposePhase()` — Disposet alle Module in reverser Registrierungsreihenfolge
++ `OrchestratorRuntimeRegistry` — Interne Bridge zwischen `IRuntimeRegistry` und `IEngineLoopBuilder`
+
+#### Verändert:
+~ `EngineOrchestrator.CreateEngine()` — Runtime-Phase nach Activate-Phase eingebunden, OnClose triggert RunDisposePhase
+~ `InputModule` — Implementiert `IRuntimeModule` + `IDisposableModule`, Loop-Registrierung in `Runtime()` verschoben, Cleanup in `Dispose()`
+~ `RendererModule` — Implementiert `IRuntimeModule` + `IDisposableModule`, Loop-Registrierung in `Runtime()` verschoben, Cleanup in `Dispose()`
+~ `WindowModule.Activate()` — Signatur ohne `IEngineLoopBuilder`, kein Loop-Zugriff mehr
+~ `CursorModule.Activate()` — Signatur ohne `IEngineLoopBuilder`, kein Loop-Zugriff mehr
+
+#### Entfernt:
+- `InputModule` self-registration via `loop.Register*()` — vollständig in `Runtime(IRuntimeRegistry)` verschoben
+- `RendererModule` self-registration via `loop.Register*()` — vollständig in `Runtime(IRuntimeRegistry)` verschoben

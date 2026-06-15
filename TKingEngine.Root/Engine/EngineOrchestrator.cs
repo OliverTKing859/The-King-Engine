@@ -1,19 +1,23 @@
 ﻿using TKingEngine.Abstractions.Engine.Core.Features;
 using TKingEngine.Abstractions.Engine.Core.Game;
 using TKingEngine.Abstractions.Engine.Core.Loop;
-using TKingEngine.Abstractions.Engine.Core.Runtime;
+using TKingEngine.Abstractions.Engine.Core.Runtime.Cycle;
+using TKingEngine.Abstractions.Engine.Core.Runtime.Registry;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+
 using TKingEngine.Core.Engine;
 using TKingEngine.Core.Engine.Context;
 using TKingEngine.Core.Engine.Loop;
+using TKingEngine.Core.Engine.Runtime;
 using TKingEngine.Core.Game.Context;
+
 using TKingEngine.Root.Engine.Modules;
 
 namespace TKingEngine.Root.Engine
 {
     /// <summary>
     ///     Central composition root responsible for constructing,
-    ///     wiring, validating, and activating all engine modules.
+    ///     wiring, validating, activating and disposing all engine modules.
     /// </summary>
     /// <remarks>
     ///     <para>
@@ -21,44 +25,38 @@ namespace TKingEngine.Root.Engine
     ///         high-level bootstrap pipeline and acts as the single place
     ///         with knowledge about module registration order and runtime composition.
     ///     </para>
-    ///     
+    ///
     ///     <para>
-    ///         The orchestrator executes the engine startup lifecycle in multiple phases:
+    ///         The orchestrator executes the engine lifecycle in six ordered phases:
     ///     </para>
-    ///     
+    ///
     ///     <list type="number">
+    ///         <item><description>Register engine modules.</description></item>
+    ///         <item><description>Build internal module resources.</description></item>
+    ///         <item><description>Wire cross-module dependencies.</description></item>
+    ///         <item><description>Validate runtime integrity.</description></item>
     ///         <item>
     ///             <description>
-    ///                 Register engine modules.
+    ///                 Activate runtime resources after the window is loaded.
     ///             </description>
     ///         </item>
     ///         <item>
     ///             <description>
-    ///                 Build internal module resources.
-    ///             </description>
-    ///         </item>
-    ///         <item>
-    ///             <description>
-    ///                 Wire cross-module dependencies.
-    ///             </description>
-    ///         </item>
-    ///         <item>
-    ///             <description>
-    ///                 Validate runtime integrity.
-    ///             </description>
-    ///         </item>
-    ///         <item>
-    ///             <description>
-    ///                 Activate runtime systems after the window is fully loaded.
+    ///                 Register runtime behaviors via <see cref="IRuntimeModule"/>.
     ///             </description>
     ///         </item>
     ///     </list>
-    ///     
+    ///
+    ///     <para>
+    ///         On engine shutdown, <see cref="IDisposableModule"/> implementations
+    ///         are disposed in deterministic reverse registration order.
+    ///     </para>
+    ///
     ///     <para>
     ///         This class belongs to the engine bootstrap layer and executes
     ///         before the main runtime loop begins.
     ///     </para>
-    ///     
+    ///
     ///     <para>
     ///         Layer: <c>TKingEngine.Root</c>.
     ///     </para>
@@ -76,7 +74,7 @@ namespace TKingEngine.Root.Engine
         private static readonly string      LogContext  = "Orchestrator";
 
         // ═══ Module registry context (dependency container for modules)
-        private readonly EngineModuleContext moduleContext;
+        private readonly EngineModuleContext   moduleContext;
         // ═══ Deterministic module execution order
         private readonly List<IEngineFeatures> order = new();
 
@@ -93,9 +91,9 @@ namespace TKingEngine.Root.Engine
             ILogger logger
             )
         {
-            this.logger = logger;
+            this.logger   = logger;
 
-            moduleContext     = new EngineModuleContext(logger);
+            moduleContext = new EngineModuleContext(logger);
         }
 
         // ════════════════════════════════════════════════════════════
@@ -133,7 +131,7 @@ namespace TKingEngine.Root.Engine
                 "Module initialization complete"
             );
 
-            return CreateEngine(game);  // ═══ “Activate” comes after “Window-Loaded”
+            return CreateEngine(game);  // ═══ "Activate" + "Runtime" come after "Window-Loaded"
         }
 
         // ════════════════════════════════════════════════════════════
@@ -152,7 +150,6 @@ namespace TKingEngine.Root.Engine
             Add(new InputModule(logger));
             Add(new CursorModule(logger));
             Add(new RendererModule(logger));
-            // ═══ Add(new RendererModule());
             // ═══ Add(new PhysicsModule());
             // ═══ Add(new AudioModule());
 
@@ -206,8 +203,12 @@ namespace TKingEngine.Root.Engine
                 logger.Info(
                     LogCategory,
                     LogContext,
-                    "Creating game context"
+                    "Window loaded → running runtime phase"
                 );
+
+                var registry = new EngineRuntimeRegistry(builder);
+
+                RunRuntimePhase(registry);
 
                 var gameContext = BuildGameContext(
                     game
@@ -224,7 +225,8 @@ namespace TKingEngine.Root.Engine
                 );
             };
 
-            window.Manager.Loaded += loadedHandler;
+            window.Manager.Loaded  += loadedHandler;
+            window.Manager.OnClose += RunDisposePhase;
 
             // ═══ Silk.NET requires GPU/runtime activation after window creation
 
@@ -347,9 +349,66 @@ namespace TKingEngine.Root.Engine
             {
                 if (module is IActivateableModule activateable)
                 {
-                    activateable.Activate(builder);
+                    activateable.Activate();
                 }
             }
+        }
+
+        /// <summary>
+        ///     Iterates all registered modules in forward order and invokes
+        ///     <see cref="IRuntimeModule.Runtime"/> on each that
+        ///     participates in the runtime phase.
+        /// </summary>
+        /// <param name="registry">
+        ///     The orchestrator-owned registry that routes registrations
+        ///     to the engine loop infrastructure.
+        /// </param>
+        private void RunRuntimePhase(IRuntimeRegistry registry)
+        {
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "Running module runtime phase"
+            );
+
+            foreach (var module in order)
+            {
+                if (module is IRuntimeModule runtimeable)
+                {
+                    runtimeable.Runtime(registry);
+                }
+            }
+        }
+
+        /// <summary>
+        ///     Disposes all registered modules in REVERSE registration order.
+        /// </summary>
+        /// <remarks>
+        ///     Only modules implementing <see cref="IDisposableModule"/> participate.
+        ///     Disposal is deterministic and mirrors the inverse of the startup sequence.
+        ///     Triggered automatically by <see cref="Core.Window.WindowManager.OnClose"/>.
+        /// </remarks>
+        private void RunDisposePhase()
+        {
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "Running module dispose phase (reverse order)"
+            );
+
+            for (int i = order.Count - 1; i >= 0; i--)
+            {
+                if (order[i] is IDisposableModule disposable)
+                {
+                    disposable.Dispose();
+                }
+            }
+
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Module dispose phase completed"
+            );
         }
     }
 }

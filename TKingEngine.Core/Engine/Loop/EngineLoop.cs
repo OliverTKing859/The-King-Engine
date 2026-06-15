@@ -153,7 +153,7 @@ namespace TKingEngine.Core.Engine.Loop
         /// </remarks>
         private void OnUpdate(double delta)
         {
-            logger.Debug(
+            logger.Trace(
                 LogCategory,
                 LogContext,
                 "OnUpdate"
@@ -199,7 +199,7 @@ namespace TKingEngine.Core.Engine.Loop
             double delta
             )
         {
-            logger.Debug(
+            logger.Trace(
                 LogCategory,
                 LogContext,
                 "OnRender"

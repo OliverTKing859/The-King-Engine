@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Abstractions.Engine.Core.Runtime
+﻿namespace TKingEngine.Abstractions.Engine.Core.Runtime.Cycle
 {
     /// <summary>
     ///     Defines a module that supports deterministic, ordered resource disposal

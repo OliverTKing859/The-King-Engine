@@ -318,6 +318,49 @@ Supported tags include:
 <inheritdoc />
 ```
 
+### XML Documentation Formatting
+
+Format XML documentation for readability in the source code.
+
+Do not write long summaries, remarks, descriptions, or examples as a single continuous block of text.
+
+Prefer wrapping content across multiple lines and aligning indentation consistently with the surrounding code.
+
+```csharp
+/// <summary>
+///     Central composition root responsible for constructing,
+///     wiring, validating, and activating all engine modules.
+/// </summary>
+```
+
+For larger documentation blocks:
+
+* Use indentation inside XML tags.
+* Wrap long sentences across multiple lines.
+* Separate logical sections with empty XML lines when appropriate.
+* Use `<para>` elements for distinct paragraphs.
+* Keep list items vertically aligned and easy to scan.
+* Favor source-code readability over minimizing line count.
+
+```csharp
+/// <remarks>
+///     <para>
+///         The orchestrator executes the engine startup lifecycle
+///         in multiple phases.
+///     </para>
+///     
+///     <list type="number">
+///         <item>
+///             <description>
+///                 Register engine modules.
+///             </description>
+///         </item>
+///     </list>
+/// </remarks>
+```
+
+The goal is to keep XML documentation visually consistent with the surrounding codebase and easy to maintain during code reviews.
+
 ### Inherited Documentation
 
 Use inheritdoc when documentation is identical to the implemented interface or base member.

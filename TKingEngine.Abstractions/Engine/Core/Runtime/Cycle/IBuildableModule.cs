@@ -1,18 +1,18 @@
-﻿namespace TKingEngine.Abstractions.Engine.Core.Runtime
+﻿namespace TKingEngine.Abstractions.Engine.Core.Runtime.Cycle
 {
     /// <summary>
-    ///     Defines a module that supports validation
-    ///     during the engine startup process.
+    ///     Defines a module that supports build-time
+    ///     initialization during engine startup.
     /// </summary>
-    public interface IValidatableModule
+    public interface IBuildableModule
     {
         // ════════════════════════════════════════════════════════════
         // PUBLIC
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Validates the module state, dependencies,
-        ///     and runtime configuration.
+        ///     Builds the internal state, services,
+        ///     and runtime resources of the module.
         /// </summary>
-        void Validate();
+        void Build();
     }
 }

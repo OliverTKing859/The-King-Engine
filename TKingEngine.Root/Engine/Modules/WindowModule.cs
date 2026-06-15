@@ -1,7 +1,6 @@
 ﻿using TKingEngine.Abstractions.Engine.Core.Context;
 using TKingEngine.Abstractions.Engine.Core.Features;
-using TKingEngine.Abstractions.Engine.Core.Loop;
-using TKingEngine.Abstractions.Engine.Core.Runtime;
+using TKingEngine.Abstractions.Engine.Core.Runtime.Cycle;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings;
 
@@ -12,11 +11,18 @@ using TKingEngine.Root.Engine.Config;
 
 namespace TKingEngine.Root.Engine.Modules
 {
+    /// <summary>
+    ///     Engine module responsible for creating and managing the native window
+    ///     and its platform-specific backend (Silk.NET).
+    /// </summary>
+    /// <remarks>
+    ///     This module is part of the ROOT bootstrap layer and is initialized
+    ///     before the engine enters the main runtime loop.
+    /// </remarks>
     internal sealed class WindowModule :
         IEngineFeatures,
         IWireableModule,
-        IValidatableModule,
-        IActivateableModule
+        IValidatableModule
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
@@ -139,26 +145,6 @@ namespace TKingEngine.Root.Engine.Modules
                 LogCategory,
                 LogContext,
                 "Validate phase completed"
-            );
-        }
-
-        // ════════════════════════════════════════════════════════════
-        // ACTIVATE
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Activates runtime hooks for the window system.
-        ///     Actual window lifecycle is controlled externally by EngineOrchestrator.
-        /// </summary>
-        public void Activate(IEngineLoopBuilder loop)
-        {
-            // ═══ NOTE:
-            // ═══ Window does not own runtime loop logic.
-            // ═══ Activation is handled via WindowManager.Loaded event in ROOT layer.
-
-            Logger.Debug(
-                LogCategory,
-                LogContext,
-                "Activate phase skipped (Handled via Window.Loaded event in ROOT Layer)"
             );
         }
     }

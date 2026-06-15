@@ -1,8 +1,9 @@
 ﻿using TKingEngine.Abstractions.Engine.Core.Context;
 using TKingEngine.Abstractions.Engine.Core.Features;
-using TKingEngine.Abstractions.Engine.Core.Loop;
-using TKingEngine.Abstractions.Engine.Core.Runtime;
+using TKingEngine.Abstractions.Engine.Core.Runtime.Cycle;
+using TKingEngine.Abstractions.Engine.Core.Runtime.Registry;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+
 using TKingEngine.Infrastructure.Input.SilkNet;
 using TKingEngine.Infrastructure.Input.SilkNet.Devices;
 
@@ -15,16 +16,23 @@ using TKingEngine.Modules.Input.State;
 namespace TKingEngine.Root.Engine.Modules
 {
     /// <summary>
-    /// Input engine module responsible for device setup, state tracking,
-    /// context management and per-frame input processing.
+    ///     Input engine module responsible for device setup, state tracking,
+    ///     context management and per-frame input processing.
     /// </summary>
     /// <remarks>
-    /// This module bridges Silk.NET input devices with the internal engine input pipeline.
-    /// It owns the full input lifecycle: creation, wiring, activation and update registration.
-    /// 
-    /// Layer: TKingEngine.Root → TKingEngine.Modules.Input
+    ///     This module bridges Silk.NET input devices with the internal engine input pipeline.
+    ///     It owns the full input lifecycle: creation, wiring, validation, activation
+    ///     and runtime registration, and resource disposal.
+    ///
+    ///     Layer: TKingEngine.Root → TKingEngine.Modules.Input
     /// </remarks>
-    internal sealed class InputModule : IEngineFeatures, IWireableModule, IValidatableModule, IActivateableModule
+    internal sealed class InputModule :
+        IEngineFeatures,
+        IWireableModule,
+        IValidatableModule,
+        IActivateableModule,
+        IRuntimeModule,
+        IDisposableModule
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
@@ -38,7 +46,7 @@ namespace TKingEngine.Root.Engine.Modules
         // WIRED DEPENDENCY
         // ════════════════════════════════════════════════════════════
         // ═══ Core module reference (time, event system, shared logger)
-        private CoreModule   core = null!;
+        private CoreModule   core   = null!;
         // ═══ Window module reference for input context creation
         private WindowModule window = null!;
 
@@ -72,7 +80,7 @@ namespace TKingEngine.Root.Engine.Modules
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Initializes the input module with its shared engine logger.
+        ///     Initializes the input module with its shared engine logger.
         /// </summary>
         public InputModule(ILogger logger)
         {
@@ -92,12 +100,12 @@ namespace TKingEngine.Root.Engine.Modules
         // WIRE
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Resolves dependencies from the module context and constructs
-        /// all internal input subsystems (state, registry, analyzer, etc.).
+        ///     Resolves dependencies from the module context and constructs
+        ///     all internal input subsystems (state, registry, analyzer, etc.).
         /// </summary>
         /// <remarks>
-        /// This phase does not interact with runtime devices.
-        /// It only prepares internal structures and connects dependencies.
+        ///     This phase does not interact with runtime devices.
+        ///     It only prepares internal structures and connects dependencies.
         /// </remarks>
         public void Wire(IEngineModuleContext context)
         {
@@ -129,12 +137,12 @@ namespace TKingEngine.Root.Engine.Modules
         // VALIDATE
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Validates that all required input subsystems have been
-        /// correctly initialized during the Wire phase.
+        ///     Validates that all required input subsystems have been
+        ///     correctly initialized during the Wire phase.
         /// </summary>
         /// <remarks>
-        /// This ensures the module is in a safe state before activation.
-        /// Any missing dependency indicates a broken bootstrap sequence.
+        ///     This ensures the module is in a safe state before activation.
+        ///     Any missing dependency indicates a broken bootstrap sequence.
         /// </remarks>
         public void Validate()
         {
@@ -158,15 +166,14 @@ namespace TKingEngine.Root.Engine.Modules
         // ACTIVATE
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Activates runtime input systems and registers update hooks
-        /// into the engine loop.
+        ///     Activates runtime input systems by connecting to the window
+        ///     and attaching native Silk.NET input devices.
         /// </summary>
         /// <remarks>
-        /// This phase connects to the window system, creates native input
-        /// devices via Silk.NET, and attaches the input manager to the
-        /// engine loop lifecycle.
+        ///     This phase creates and attaches platform input devices only.
+        ///     Loop registration is handled separately in <see cref="Runtime"/>.
         /// </remarks>
-        public void Activate(IEngineLoopBuilder loop)
+        public void Activate()
         {
             Logger.Debug(
                 LogCategory,
@@ -191,15 +198,76 @@ namespace TKingEngine.Root.Engine.Modules
             // ════════════════════════════════════════════════════════════
             // SELF-REGISTRATION (Root never sees this)
             // ════════════════════════════════════════════════════════════
-            loop.RegisterInitializable(Manager);
-            loop.RegisterPreUpdate(Manager);
-            loop.RegisterPostUpdate(Manager);
-            loop.RegisterDisposable(Manager);
+            //loop.RegisterInitializable(Manager);
+            //loop.RegisterPreUpdate(Manager);
+            //loop.RegisterPostUpdate(Manager);
+            //loop.RegisterDisposable(Manager);
 
             Logger.Info(
                 LogCategory,
                 LogContext,
                 "Activate phase completed"
+            );
+        }
+
+        // ════════════════════════════════════════════════════════════════════
+        // RUNTIME
+        // ════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     Registers the input manager's runtime systems into the engine
+        ///     lifecycle pipeline via the centralized <see cref="IRuntimeRegistry"/>.
+        /// </summary>
+        /// <remarks>
+        ///     Modules must not call <c>EngineLoopBuilder</c> directly.
+        ///     All registrations are routed through the orchestrator-owned registry.
+        /// </remarks>
+        /// <param name="registry">
+        ///     The runtime registry provided exclusively by the orchestrator.
+        /// </param>
+        public void Runtime(IRuntimeRegistry registry)
+        {
+            Logger.Debug(
+                LogCategory,
+                LogContext,
+                "Runtime phase started"
+            );
+
+            registry.RegisterInitializable(Manager);
+            registry.RegisterPreUpdate(Manager);
+            registry.RegisterPostUpdate(Manager);
+
+            Logger.Info(
+                LogCategory,
+                LogContext,
+                "Runtime phase completed"
+            );
+        }
+
+        // ════════════════════════════════════════════════════════════════════
+        // DISPOSE
+        // ════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     Releases all resources owned by this module.
+        /// </summary>
+        /// <remarks>
+        ///     Called by the orchestrator in reverse registration order
+        ///     during engine shutdown.
+        ///     The module is solely responsible for cleaning up its owned resources.
+        /// </remarks>
+        public void Dispose()
+        {
+            Logger.Debug(
+                LogCategory,
+                LogContext,
+                "Dispose phase started"
+            );
+
+            Manager?.Dispose();
+
+            Logger.Info(
+                LogCategory,
+                LogContext,
+                "Dispose phase completed"
             );
         }
     }

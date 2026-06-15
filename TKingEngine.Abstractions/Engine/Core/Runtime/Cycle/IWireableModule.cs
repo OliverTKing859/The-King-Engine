@@ -1,6 +1,6 @@
 ﻿using TKingEngine.Abstractions.Engine.Core.Context;
 
-namespace TKingEngine.Abstractions.Engine.Core.Runtime
+namespace TKingEngine.Abstractions.Engine.Core.Runtime.Cycle
 {
     /// <summary>
     ///     Defines a module that supports dependency wiring

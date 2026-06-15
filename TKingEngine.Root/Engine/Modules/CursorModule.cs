@@ -1,7 +1,6 @@
 ﻿using TKingEngine.Abstractions.Engine.Core.Context;
 using TKingEngine.Abstractions.Engine.Core.Features;
-using TKingEngine.Abstractions.Engine.Core.Loop;
-using TKingEngine.Abstractions.Engine.Core.Runtime;
+using TKingEngine.Abstractions.Engine.Core.Runtime.Cycle;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Abstractions.Engine.Module.Cursor;
 
@@ -19,7 +18,10 @@ namespace TKingEngine.Root.Engine.Modules
     ///     Bridges the engine window system and the input layer to provide
     ///     a unified cursor abstraction for gameplay and UI systems.
     /// </remarks>
-    internal sealed class CursorModule : IEngineFeatures, IWireableModule, IActivateableModule
+    internal sealed class CursorModule :
+        IEngineFeatures,
+        IWireableModule,
+        IActivateableModule
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
@@ -108,7 +110,7 @@ namespace TKingEngine.Root.Engine.Modules
         ///     This phase requires the input system to be fully activated.
         ///     If no mouse device is available, cursor creation is skipped safely.
         /// </remarks>
-        public void Activate(IEngineLoopBuilder loop)
+        public void Activate()
         {
             Logger.Debug(
                 LogCategory,

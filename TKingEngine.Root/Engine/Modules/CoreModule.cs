@@ -1,7 +1,6 @@
 ﻿using TKingEngine.Abstractions.Engine.Core.Context;
 using TKingEngine.Abstractions.Engine.Core.Features;
-using TKingEngine.Abstractions.Engine.Core.Loop;
-using TKingEngine.Abstractions.Engine.Core.Runtime;
+using TKingEngine.Abstractions.Engine.Core.Runtime.Cycle;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Core.Events;
 using TKingEngine.Core.Time;
@@ -9,14 +8,17 @@ using TKingEngine.Core.Time;
 namespace TKingEngine.Root.Engine.Modules
 {
     /// <summary>
-    /// Core engine module responsible for providing fundamental runtime services
-    /// such as event dispatching and time management.
+    ///     Core engine module responsible for providing fundamental runtime services
+    ///     such as event dispatching and time management.
     /// </summary>
     /// <remarks>
-    /// This module belongs to the ROOT bootstrap layer and is initialized
-    /// during engine startup before the main runtime loop begins.
+    ///     This module belongs to the ROOT bootstrap layer and is initialized
+    ///     during engine startup before the main runtime loop begins.
     /// </remarks>
-    internal sealed class CoreModule : IEngineFeatures, IBuildableModule, IWireableModule, IValidatableModule, IActivateableModule
+    internal sealed class CoreModule :
+        IEngineFeatures,
+        IBuildableModule,
+        IValidatableModule
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
@@ -32,17 +34,17 @@ namespace TKingEngine.Root.Engine.Modules
         public string        Name => "Core";
 
         /// <summary>
-        /// Engine logger shared across all core systems.
+        ///     Engine logger shared across all core systems.
         /// </summary>
         public ILogger       Logger { get; } 
 
         /// <summary>
-        /// Global event bus used for engine-wide communication.
+        ///     Global event bus used for engine-wide communication.
         /// </summary>
         public EventBus      EventBus { get; private set; } = null!;
 
         /// <summary>
-        /// Engine time system (frame + fixed-step timing).
+        ///     Engine time system (frame + fixed-step timing).
         /// </summary>
         public TimeManager   Time     { get; private set; } = null!;
 
@@ -50,7 +52,7 @@ namespace TKingEngine.Root.Engine.Modules
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Initializes the core module with required engine services.
+        ///     Initializes the core module with required engine services.
         /// </summary>
         public CoreModule(ILogger logger)
         {
@@ -70,7 +72,7 @@ namespace TKingEngine.Root.Engine.Modules
         // BUILD
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Builds core runtime systems such as EventBus and TimeManager.
+        ///     Builds core runtime systems such as EventBus and TimeManager.
         /// </summary>
         public void Build()
         {
@@ -91,27 +93,11 @@ namespace TKingEngine.Root.Engine.Modules
         }
 
         // ════════════════════════════════════════════════════════════
-        // WIRE
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Wires dependencies between modules.
-        /// CoreModule has no external dependencies.
-        /// </summary>
-        public void Wire(IEngineModuleContext context)
-        {
-            Logger.Debug(
-                LogCategory,
-                LogContext,
-                "Wire phase skipped (no dependencies)"
-            );
-        }
-
-        // ════════════════════════════════════════════════════════════
         // VALIDATE
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Validates internal module state after wiring phase.
-        /// Ensures all required core systems are correctly initialized.
+        ///     Validates internal module state after wiring phase.
+        ///     Ensures all required core systems are correctly initialized.
         /// </summary>
         public void Validate()
         {
@@ -128,22 +114,6 @@ namespace TKingEngine.Root.Engine.Modules
                 LogCategory,
                 LogContext,
                 "Validate phase completed"
-            );
-        }
-
-        // ════════════════════════════════════════════════════════════
-        // ACTIVATE
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Activates runtime hooks after the engine loop has been created.
-        /// CoreModule does not register runtime callbacks.
-        /// </summary>
-        public void Activate(IEngineLoopBuilder loop)
-        {
-            Logger.Debug(
-                LogCategory,
-                LogContext,
-                "Activate phase skipped (no runtime hooks)"
             );
         }
     }

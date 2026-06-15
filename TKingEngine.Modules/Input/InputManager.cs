@@ -220,7 +220,7 @@ namespace TKingEngine.Modules.Input
             {
                 try
                 {
-                    devices[i].UnregisterEvents();
+                    //devices[i].UnregisterEvents();
                     devices[i].Dispose();
                 }
                 catch (Exception ex)

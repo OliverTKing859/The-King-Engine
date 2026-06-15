@@ -105,7 +105,7 @@ namespace TKingEngine.Infrastructure.Graphics.Vulkan.Rendering.Backend
         /// </remarks>
         public void RenderFrame(FrameContext frameContext)
         {
-            logger.Debug(
+            logger.Trace(
                 LogCategory,
                 LogContext,
                 $"RenderFrame | FrameId={frameContext.FrameId} | DeltaTime={frameContext.DeltaTime:F4}");

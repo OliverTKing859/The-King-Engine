@@ -87,7 +87,7 @@ namespace TKingEngine.Modules.Graphics.Render
             // ═══ Begin the engine frame — increments FrameId, snapshots DeltaTime
             FrameContext frameContext = frameLifecycle.BeginFrame((float)alpha);
 
-            logger.Debug(
+            logger.Trace(
                 LogCategory,
                 LogContext,
                 $"Frame | FrameId: {frameContext.FrameId}"
