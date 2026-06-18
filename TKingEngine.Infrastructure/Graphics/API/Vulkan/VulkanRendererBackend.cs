@@ -1,6 +1,7 @@
 ﻿using TKingEngine.Abstractions.Engine.Core.Frame;
 using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.Backend;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRenderModule.VkRendererResourcesSubModule;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRenderModule.VkRendererSubModule;
 
@@ -12,20 +13,20 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
     /// <remarks>
     ///     This backend acts as the ownership boundary of the entire Vulkan runtime stack.
     ///
-    ///     It consists of two clearly separated responsibilities:
+    ///     It delegates the complete Vulkan lifecycle to <see cref="VulkanOrchestrator"/>,
+    ///     which is responsible for:
+    ///     - Module registration
+    ///     - Build/Wire/Validate/Activate phases
+    ///     - Runtime phase registration
+    ///     - Dispose in reverse order
     ///
-    ///     1. Resource Ownership Layer (<see cref="VulkanRendererResources"/>)
-    ///        - Owns all Vulkan objects (device, swapchain, pipeline, scene, etc.)
-    ///        - Responsible for deterministic disposal order
+    ///     The backend itself no longer owns any Vulkan resources directly.
+    ///     All resource ownership is delegated to the individual Vulkan modules
+    ///     managed by the orchestrator.
     ///
-    ///     2. Frame Orchestration Layer (<see cref="VulkanRenderer"/>)
-    ///        - Executes the per-frame Acquire → Record → Submit → Present loop
-    ///        - Does NOT own any Vulkan resources
-    ///
-    ///     ⚠ ARCHITECTURAL NOTE:
-    ///     This class is currently correctly thin, but its dependency graph is large.
-    ///     If more systems are added (render graph, descriptor system, materials),
-    ///     consider introducing a dedicated "RenderSystem" layer above VulkanRenderer.
+    ///     <para>
+    ///         Architecture: VulkanRendererBackend → VulkanOrchestrator → VulkanModules
+    ///     </para>
     /// </remarks>
     public sealed unsafe class VulkanRendererBackend : IRendererBackend
     {
@@ -39,46 +40,36 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
         // ═══ Logging Context
         private static readonly string      LogContext  = "RendererBackend";
 
-        // ═══ Frame-loop orchestrator (does not own any resources)
-        private readonly VulkanRenderer          vkRenderer;
-        // ═══ Owned resources
-        private readonly VulkanRendererResources vkResources;
+        // ═══ Vulkan module orchestrator (composition root of Vulkan backend)
+        private readonly VulkanOrchestrator vkOrchestrator;
 
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Creates a Vulkan rendering backend from prebuilt Vulkan subsystems.
+        ///     Creates a Vulkan rendering backend with an orchestrator
+        ///     responsible for the entire Vulkan module lifecycle.
         /// </summary>
         /// <remarks>
-        ///     All Vulkan objects must already be fully initialized before being passed in.
-        ///     This class does NOT perform any Vulkan setup.
+        ///     The orchestrator must already be constructed but NOT yet built.
+        ///     The <see cref="Initialize"/> method will trigger the build pipeline.
         /// </remarks>
-        /// <param name="vkResources">
-        ///     The complete Vulkan resource ownership graph. 
-        ///     Contains all long-lived GPU and driver-level objects such as device, swapchain,
-        ///     pipeline, command infrastructure, synchronization primitives, and scene data.
-        ///     This object is responsible for deterministic Vulkan resource disposal.
-        /// </param>
-        /// <param name="vkRenderer">
-        ///     The per-frame Vulkan renderer responsible for executing the render loop.
-        ///     Orchestrates the Acquire → Record → Submit → Present cycle using injected
-        ///     resources. Does not own any Vulkan resources itself.
+        /// <param name="orchestrator">
+        ///     The Vulkan orchestrator that manages all Vulkan modules.
+        ///     Responsible for build, wire, validate, activate, runtime, and dispose phases.
         /// </param>
         /// <param name="logger">
         ///     Engine-wide logging instance used for diagnostics, debug tracing, and error reporting.
         ///     All backend-related log output is categorized under Vulkan logging context.
         /// </param>
         public VulkanRendererBackend(
-            VulkanRendererResources vkResources,
-            VulkanRenderer          vkRenderer,
-            ILogger                 logger
+            VulkanOrchestrator vkOrchestrator,
+            ILogger            logger
             )
         {
-            this.vkResources = vkResources;
-            this.vkRenderer  = vkRenderer;
-            this.logger      = logger;
+            this.vkOrchestrator = vkOrchestrator;
+            this.logger         = logger;
         }
 
         // ════════════════════════════════════════════════════════════
@@ -87,6 +78,14 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
         /// <inheritdoc />
         public void Initialize()
         {
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Initializing Vulkan backend via orchestrator…"
+            );
+
+            vkOrchestrator.Build();
+
             logger.Info(
                 LogCategory,
                 LogContext,
@@ -110,7 +109,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
                 LogContext,
                 $"RenderFrame | FrameId={frameContext.FrameId} | DeltaTime={frameContext.DeltaTime:F4}");
 
-            vkRenderer.RenderFrame();
+            // TODO: Delegate to VulkanRenderModule via orchestrator context
+            // var renderModule = orchestrator.Get<VulkanRenderModule>();
+            // renderModule.VkRenderer.RenderFrame();
         }
 
         // ════════════════════════════════════════════════════════════
@@ -122,20 +123,16 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
             logger.Info(
                 LogCategory,
                 LogContext,
-                "VulkanRendererBackend disposing…"
+                "Disposing Vulkan backend via orchestrator…"
             );
 
-            vkResources.VKDevice.WaitIdle();
+            vkOrchestrator.Dispose();
 
-            vkResources.VKScene.Dispose();
-            vkResources.VKGraphicsPipeline.Dispose();
-            vkResources.VKSynchronization.Dispose();
-            vkResources.VKCommandBuffer.Dispose();
-            vkResources.VKCommandPool.Dispose();
-            vkResources.VKSwapchain.Dispose();
-            vkResources.VKDevice.Dispose();
-            vkResources.VKSurface.Dispose();
-            vkResources.VKContext.Dispose();
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "VulkanRendererBackend disposed."
+            );
         }
     }
 }

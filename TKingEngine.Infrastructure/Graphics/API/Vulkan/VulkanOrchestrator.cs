@@ -91,6 +91,8 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
         private readonly IModuleContext  moduleContext;
         // ═══ Registry for Module initialization
         private readonly IModuleRegistry moduleRegistry;
+        // ═══ Registry for Runtime initialization
+        private readonly IRuntimeRegistry runtimeRegistry;
 
         // ═══ Deterministic module execution order — governs both startup and disposal
         private readonly List<IModule> order = new();
@@ -99,14 +101,16 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         public VulkanOrchestrator(
-            ILogger         logger,
-            IModuleContext  moduleContext,
-            IModuleRegistry moduleRegistry
+            ILogger          logger,
+            IModuleContext   moduleContext,
+            IModuleRegistry  moduleRegistry,
+            IRuntimeRegistry runtimeRegistry
             )
         {
-            this.logger         = logger;
-            this.moduleContext  = moduleContext;
-            this.moduleRegistry = moduleRegistry;
+            this.logger          = logger;
+            this.moduleContext   = moduleContext;
+            this.moduleRegistry  = moduleRegistry;
+            this.runtimeRegistry = runtimeRegistry;
         }
 
         // ════════════════════════════════════════════════════════════
@@ -136,6 +140,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
             RunWirePhase();
             RunValidatePhase();
             RunActivatePhase();
+            RunRuntimePhase();
 
             logger.Info(
                 LogCategory,
@@ -353,9 +358,15 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
         // RUNTIME PHASE
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Phase 5 — ???
+        ///     Phase 5 — Modules register runtime callbacks (e.g., per-frame render execution).
         /// </summary>
-        private void RunRuntimePhase(IRuntimeRegistry registry)
+        /// <remarks>
+        ///     Modules implementing <see cref="IRuntimeModule"/> can register
+        ///     callbacks into the engine's runtime cycle registry.
+        ///     
+        ///     Example: VulkanRenderModule registers its frame rendering logic.
+        /// </remarks>
+        private void RunRuntimePhase()
         {
             logger.Debug(
                 LogCategory,
@@ -367,7 +378,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
             {
                 if (module is IRuntimeModule runtimeable)
                 {
-                    runtimeable.Runtime(registry);
+                    runtimeable.Runtime(runtimeRegistry);
                 }
             }
         }
