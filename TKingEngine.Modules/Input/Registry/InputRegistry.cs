@@ -1,26 +1,26 @@
-﻿using TKingEngine.Abstractions.Input.Context.Handle;
-using TKingEngine.Abstractions.Input;
-using TKingEngine.Abstractions.Input.Action;
-using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-
-using TKingEngine.Modules.Input.Actions;
+﻿using TKingEngine.Modules.Input.Actions;
 using TKingEngine.Modules.Input.Analyzer;
+
+using TKingEngine.Abstractions.Engine.Module.Input;
+using TKingEngine.Abstractions.Engine.Module.Input.Action;
+using TKingEngine.Abstractions.Engine.Module.Input.Context.Handle;
+using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 
 namespace TKingEngine.Modules.Input.Registry
 {
     /// <summary>
-    /// Central registry responsible for managing all <see cref="InputActionMap"/> instances.
+    ///     Central registry responsible for managing all <see cref="InputActionMap"/> instances.
     /// </summary>
     /// <remarks>
-    /// This class represents the core of the input pipeline within the engine.
-    /// It orchestrates:
-    /// <list type="bullet">
-    /// <item>Creation and storage of input maps</item>
-    /// <item>Priority-based evaluation</item>
-    /// <item>Global action lookup</item>
-    /// </list>
+    ///     This class represents the core of the input pipeline within the engine.
+    ///     It orchestrates:
+    ///     <list type="bullet">
+    ///         <item>Creation and storage of input maps</item>
+    ///         <item>Priority-based evaluation</item>
+    ///         <item>Global action lookup</item>
+    ///     </list>
     ///
-    /// The registry is evaluated once per frame by the engine loop.
+    ///     The registry is evaluated once per frame by the engine loop.
     /// </remarks>
     public sealed class InputRegistry : IInputRegistry
     {
@@ -47,7 +47,7 @@ namespace TKingEngine.Modules.Input.Registry
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Initializes a new instance of the <see cref="InputRegistry"/> class.
+        ///     Initializes a new instance of the <see cref="InputRegistry"/> class.
         /// </summary>
         /// <param name="logger">Engine logger instance.</param>
         public InputRegistry(ILogger logger)
@@ -59,7 +59,7 @@ namespace TKingEngine.Modules.Input.Registry
         // MAP MANAGEMENT
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Creates a new <see cref="InputActionMap"/> or returns an existing one.
+        ///     Creates a new <see cref="InputActionMap"/> or returns an existing one.
         /// </summary>
         /// <param name="name">Unique map name.</param>
         /// <param name="priority">Evaluation priority.</param>
@@ -112,7 +112,7 @@ namespace TKingEngine.Modules.Input.Registry
         }
 
         /// <summary>
-        /// Retrieves a map by name.
+        ///     Retrieves a map by name.
         /// </summary>
         /// <param name="name">Map name.</param>
         /// <returns>The map or null if not found.</returns>
@@ -120,13 +120,13 @@ namespace TKingEngine.Modules.Input.Registry
             => maps.TryGetValue(name, out var map) ? map : null;
 
         /// <summary>
-        /// Registers one or more input action maps to a specific input context.
+        ///     Registers one or more input action maps to a specific input context.
         /// </summary>
         /// <param name="handle">
-        /// Target input context handle used for grouping and activation control.
+        ///     Target input context handle used for grouping and activation control.
         /// </param>
         /// <param name="mapnames">
-        /// Collection of map names that should belong to the specified context.
+        ///     Collection of map names that should belong to the specified context.
         /// </param>
         public void RegisterContext(InputContextHandle handle, params string[] mapnames)
         { }
@@ -135,13 +135,13 @@ namespace TKingEngine.Modules.Input.Registry
         // GET ACTION
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Searches for an action across all maps.
+        ///     Searches for an action across all maps.
         /// </summary>
         /// <param name="name">Action name.</param>
         /// <returns>The first matching <see cref="InputAction"/> or null.</returns>
         /// <remarks>
-        /// This is a convenience method and not optimized for frequent use.
-        /// Prefer direct map access in performance-critical systems.
+        ///     This is a convenience method and not optimized for frequent use.
+        ///     Prefer direct map access in performance-critical systems.
         /// </remarks>
         public InputAction? GetAction(string mapName, string actionName)
         {
@@ -155,16 +155,16 @@ namespace TKingEngine.Modules.Input.Registry
         // UPDATE LOOP (ENGINE CRITICAL PATH)
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Processes all enabled input maps.
+        ///     Processes all enabled input maps.
         /// </summary>
         /// <param name="analyzer">Input analyzer providing device state.</param>
         /// <remarks>
-        /// Called once per frame by the engine.
+        ///     Called once per frame by the engine.
         /// 
-        /// Maps are evaluated in descending priority order.
+        ///     Maps are evaluated in descending priority order.
         /// 
-        /// ⚠ Performance critical:
-        /// Avoid allocations and unnecessary LINQ in future extensions.
+        ///     ⚠ Performance critical:
+        ///     Avoid allocations and unnecessary LINQ in future extensions.
         /// </remarks>
         internal void Process(InputAnalyzer analyzer)
         {
@@ -186,7 +186,7 @@ namespace TKingEngine.Modules.Input.Registry
         }
 
         /// <summary>
-        /// Clears all registered <see cref="IInputActionMap"/> instances from the registry.
+        ///     Clears all registered <see cref="IInputActionMap"/> instances from the registry.
         /// </summary>
         public void Clear()
         {

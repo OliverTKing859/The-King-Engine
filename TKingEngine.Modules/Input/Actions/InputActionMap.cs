@@ -1,22 +1,22 @@
-﻿using TKingEngine.Abstractions.Input.Action.Type;
-using TKingEngine.Abstractions.Input.Action;
-using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-
-using TKingEngine.Modules.Input.Analyzer;
+﻿using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Registry;
+
+using TKingEngine.Abstractions.Engine.Module.Input.Action;
+using TKingEngine.Abstractions.Engine.Module.Input.Action.Type;
+using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 
 namespace TKingEngine.Modules.Input.Actions
 {
     /// <summary>
-    /// Manages a grouped collection of <see cref="InputAction"/> instances with priority-based execution order.
+    ///     Manages a grouped collection of <see cref="InputAction"/> instances with priority-based execution order.
     /// </summary>
     /// <remarks>
-    /// The <see cref="InputActionMap"/> is a structural container inside the input pipeline.
-    /// It groups related actions (e.g. movement, combat, UI) and controls their evaluation order
-    /// through a deterministic priority system.
+    ///     The <see cref="InputActionMap"/> is a structural container inside the input pipeline.
+    ///     It groups related actions (e.g. movement, combat, UI) and controls their evaluation order
+    ///     through a deterministic priority system.
     /// 
-    /// This class is evaluated by <see cref="InputRegistry"/> and does not contain any raw input logic itself.
-    /// It is purely responsible for organization, lookup and lifecycle control.
+    ///     This class is evaluated by <see cref="InputRegistry"/> and does not contain any raw input logic itself.
+    ///     It is purely responsible for organization, lookup and lifecycle control.
     /// </remarks>
     public sealed class InputActionMap : IInputActionMap
     {
@@ -44,24 +44,24 @@ namespace TKingEngine.Modules.Input.Actions
         // PUBLIC / PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Unique name identifier of this action map.
+        ///     Unique name identifier of this action map.
         /// </summary>
         public string Name { get; }
 
         /// <summary>
-        /// Determines execution order in the input pipeline.
-        /// Lower values are evaluated first.
+        ///     Determines execution order in the input pipeline.
+        ///     Lower values are evaluated first.
         /// </summary>
         public int Priority { get; }
 
         /// <summary>
-        /// Indicates whether this action map is currently active.
-        /// Disabled maps are skipped during evaluation.
+        ///     Indicates whether this action map is currently active.
+        ///     Disabled maps are skipped during evaluation.
         /// </summary>
         public bool Enabled { get; private set; } = true;
 
         /// <summary>
-        /// Indicates whether this action map has been permanently destroyed.
+        ///     Indicates whether this action map has been permanently destroyed.
         /// </summary>
         public bool IsDestroyed { get; private set; }
 
@@ -70,7 +70,7 @@ namespace TKingEngine.Modules.Input.Actions
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Creates a new instance of <see cref="InputActionMap"/>.
+        ///     Creates a new instance of <see cref="InputActionMap"/>.
         /// </summary>
         /// <param name="mapName">Unique map identifier.</param>
         /// <param name="logger">Engine logger instance for diagnostics.</param>
@@ -99,12 +99,12 @@ namespace TKingEngine.Modules.Input.Actions
         // PUBLIC API - ACTION MANAGEMENT
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Adds a new <see cref="InputAction"/> to this map.
+        ///     Adds a new <see cref="InputAction"/> to this map.
         /// </summary>
         /// <param name="action">Action instance to register.</param>
         /// <returns>The current map instance for fluent chaining.</returns>
         /// <remarks>
-        /// Duplicate names are ignored to ensure deterministic lookup behavior.
+        ///     Duplicate names are ignored to ensure deterministic lookup behavior.
         /// </remarks>
         public InputActionMap Add(InputAction action)
         {
@@ -126,7 +126,7 @@ namespace TKingEngine.Modules.Input.Actions
         }
 
         /// <summary>
-        /// Adds multiple <see cref="InputAction"/> instances.
+        ///     Adds multiple <see cref="InputAction"/> instances.
         /// </summary>
         /// <param name="inputActions">Collection of actions to register.</param>
         /// <returns>The current map instance.</returns>
@@ -141,7 +141,7 @@ namespace TKingEngine.Modules.Input.Actions
         }
 
         /// <summary>
-        /// Retrieves an action by its unique name.
+        ///     Retrieves an action by its unique name.
         /// </summary>
         /// <param name="actionName">Action identifier.</param>
         /// <returns>The found <see cref="InputAction"/> or null if not found.</returns>
@@ -151,13 +151,13 @@ namespace TKingEngine.Modules.Input.Actions
                 : null;
 
         /// <summary>
-        /// Registers a new action or returns an existing one if already present.
+        ///     Registers a new action or returns an existing one if already present.
         /// </summary>
         /// <param name="mapName">Unique action name.</param>
         /// <param name="actionType">Behavior type of the action.</param>
         /// <returns>The existing or newly created <see cref="InputAction"/>.</returns>
         /// <remarks>
-        /// This method guarantees uniqueness per map.
+        ///     This method guarantees uniqueness per map.
         /// </remarks>
         public IInputAction Register(string mapName, InputActionType actionType)
         {
@@ -227,10 +227,10 @@ namespace TKingEngine.Modules.Input.Actions
         }
 
         /// <summary>
-        /// Clears all registered actions and resets their internal state.
+        ///     Clears all registered actions and resets their internal state.
         /// </summary>
         /// <remarks>
-        /// This is typically used during engine shutdown or scene reload.
+        ///     This is typically used during engine shutdown or scene reload.
         /// </remarks>
         public void Clear()
         {
@@ -261,12 +261,12 @@ namespace TKingEngine.Modules.Input.Actions
         // ENGINE PIPELINE
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Evaluates all actions in this map using the provided input analyzer.
+        ///     Evaluates all actions in this map using the provided input analyzer.
         /// </summary>
         /// <param name="analyzer">Input analysis context.</param>
         /// <remarks>
-        /// Called exclusively by <see cref="InputRegistry"/>.
-        /// This method must remain allocation-free and deterministic.
+        ///     Called exclusively by <see cref="InputRegistry"/>.
+        ///     This method must remain allocation-free and deterministic.
         /// </remarks>
         internal bool Evaluate(InputAnalyzer analyzer)
         {

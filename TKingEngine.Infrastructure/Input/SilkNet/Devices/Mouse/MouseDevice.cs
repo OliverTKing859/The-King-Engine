@@ -2,9 +2,9 @@
 
 using System.Numerics;
 
+using TKingEngine.Abstractions.Engine.Core.Math;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-using TKingEngine.Abstractions.Engine.Math;
-using TKingEngine.Abstractions.Input.State;
+using TKingEngine.Abstractions.Engine.Module.Input.State;
 
 using TKingEngine.Infrastructure.Input.SilkNet.Converter.Mouse;
 
@@ -13,20 +13,20 @@ using SilkMouseButton = Silk.NET.Input.MouseButton;
 namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse
 {
     /// <summary>
-    /// Engine input device implementation for mouse handling using Silk.NET.
+    ///     Engine input device implementation for mouse handling using Silk.NET.
     /// </summary>
     /// <remarks>
-    /// This device translates raw <see cref="IMouse"/> events into
-    /// engine-level input events defined in <see cref="Abstractions.Input.Sink"/>.
+    ///     This device translates raw <see cref="IMouse"/> events into
+    ///     engine-level input events defined in <see cref="Abstractions.Input.Sink"/>.
     /// 
-    /// Responsibilities:
-    /// - Mouse movement tracking with delta calculation
-    /// - Button input mapping
-    /// - Scroll wheel handling
-    /// - Cursor mode control (visible, locked, hidden)
+    ///     Responsibilities:
+    ///     - Mouse movement tracking with delta calculation
+    ///     - Button input mapping
+    ///     - Scroll wheel handling
+    ///     - Cursor mode control (visible, locked, hidden)
     /// 
-    /// Important:
-    /// This class is event-driven and does not require polling.
+    ///     Important:
+    ///     This class is event-driven and does not require polling.
     /// </remarks>
     public sealed class MouseDevice : InputDevice
     {
@@ -50,7 +50,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse
         // PUBLIC / PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Provides direct access to the raw Silk.NET mouse implementation.
+        ///     Provides direct access to the raw Silk.NET mouse implementation.
         /// </summary>
         public IMouse? RawMouse => mouse;
 
@@ -64,7 +64,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Creates a new mouse device from the Silk.NET input context.
+        ///     Creates a new mouse device from the Silk.NET input context.
         /// </summary>
         /// <param name="context">Silk.NET input context.</param>
         /// <param name="logger">Engine logger instance.</param>
@@ -282,11 +282,11 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse
         // RESET MOUSE DELTA
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Resets the internal mouse delta tracking state.
+        ///     Resets the internal mouse delta tracking state.
         /// </summary>
         /// <remarks>
-        /// Used after cursor repositioning or cursor mode transitions
-        /// to prevent artificial movement spikes.
+        ///     Used after cursor repositioning or cursor mode transitions
+        ///     to prevent artificial movement spikes.
         /// </remarks>
         public void ResetDelta()
         {

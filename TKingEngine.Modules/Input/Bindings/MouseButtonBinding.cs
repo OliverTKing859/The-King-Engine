@@ -1,39 +1,38 @@
-﻿using TKingEngine.Abstractions.Input.Converter.Enum.Mouse;
-using TKingEngine.Abstractions.Input.Devices.Type;
-using TKingEngine.Abstractions.Input.Binding.Kind;
-using TKingEngine.Abstractions.Input.Composition;
-
-using TKingEngine.Modules.Input.Analyzer;
+﻿using TKingEngine.Modules.Input.Analyzer;
+using TKingEngine.Abstractions.Engine.Module.Input.Composition;
+using TKingEngine.Abstractions.Engine.Module.Input.Binding.Kind;
+using TKingEngine.Abstractions.Engine.Module.Input.Devices.Type;
+using TKingEngine.Abstractions.Engine.Module.Input.Converter.Enum.Mouse;
 
 namespace TKingEngine.Modules.Input.Bindings
 {
     /// <summary>
-    /// Represents a mouse-button-based input binding consisting of
-    /// a primary mouse button and optional modifier buttons.
+    ///     Represents a mouse-button-based input binding consisting of
+    ///     a primary mouse button and optional modifier buttons.
     /// </summary>
     /// <remarks>
-    /// <para>
-    /// This binding is evaluated through <see cref="InputAnalyzer"/>
-    /// and acts as a high-level abstraction for gameplay actions.
-    /// </para>
+    ///     <para>
+    ///         This binding is evaluated through <see cref="InputAnalyzer"/>
+    ///         and acts as a high-level abstraction for gameplay actions.
+    ///     </para>
     ///
-    /// <para>
-    /// Example bindings:
-    /// </para>
+    ///     <para>
+    ///         Example bindings:
+    ///     </para>
     ///
-    /// <list type="bullet">
-    /// <item>
-    /// <description><c>Left Mouse Button</c></description>
-    /// </item>
-    /// <item>
-    /// <description><c>Right Mouse Button + Middle Mouse Button</c></description>
-    /// </item>
-    /// </list>
+    ///     <list type="bullet">
+    ///         <item>
+    ///             <description><c>Left Mouse Button</c></description>
+    ///         </item>
+    ///         <item>
+    ///             <description><c>Right Mouse Button + Middle Mouse Button</c></description>
+    ///         </item>
+    ///     </list>
     ///
-    /// <para>
-    /// This class is part of the high-level input binding layer
-    /// inside <see cref="TKingEngine.Modules.Input"/>.
-    /// </para>
+    ///     <para>
+    ///         This class is part of the high-level input binding layer
+    ///         inside <see cref="TKingEngine.Modules.Input"/>.
+    ///     </para>
     /// </remarks>
     public sealed class MouseButtonBinding : InputBinding
     {
@@ -47,12 +46,12 @@ namespace TKingEngine.Modules.Input.Bindings
         // PUBLIC / PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Gets the primary mouse button of this binding.
+        ///     Gets the primary mouse button of this binding.
         /// </summary>
         public MouseButton Button { get; }
 
         /// <summary>
-        /// Gets the modifier mouse buttons required for activation.
+        ///     Gets the modifier mouse buttons required for activation.
         /// </summary>
         public MouseButton[] Modifiers { get; }
 
@@ -60,13 +59,13 @@ namespace TKingEngine.Modules.Input.Bindings
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Creates a new mouse button binding.
+        ///     Creates a new mouse button binding.
         /// </summary>
         /// <param name="button">
-        /// Primary mouse button.
+        ///     Primary mouse button.
         /// </param>
         /// <param name="modifiers">
-        /// Optional modifier mouse buttons.
+        ///     Optional modifier mouse buttons.
         /// </param>
         public MouseButtonBinding(MouseButton button, params MouseButton[] modifiers)
         {
@@ -145,13 +144,13 @@ namespace TKingEngine.Modules.Input.Bindings
         // INTERNAL HELPERS
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Checks whether all modifier buttons are currently held down.
+        ///     Checks whether all modifier buttons are currently held down.
         /// </summary>
         /// <param name="analyzer">
-        /// Active input analyzer used for evaluation.
+        ///     Active input analyzer used for evaluation.
         /// </param>
         /// <returns>
-        /// <c>true</c> if all modifier buttons are active.
+        ///     <c>true</c> if all modifier buttons are active.
         /// </returns>
         private bool ModifiersDown(InputAnalyzer analyzer)
         {

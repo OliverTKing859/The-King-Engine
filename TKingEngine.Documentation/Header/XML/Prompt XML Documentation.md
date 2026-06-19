@@ -151,7 +151,7 @@ Contains public-facing properties, APIs, or state exposure.
 
 ```csharp
 /// <summary>
-/// Gets the currently active cursor mode.
+///     Gets the currently active cursor mode.
 /// </summary>
 public EngineCursorMode CurrentMode
     => controller.CurrentMode;
@@ -163,7 +163,7 @@ Used when the class requires dependency injection or runtime initialization.
 
 ```csharp
 /// <summary>
-/// Initializes a new instance of the InputManager class.
+///     Initializes a new instance of the InputManager class.
 /// </summary>
 public InputManager(
     ILogger    logger,
@@ -317,6 +317,49 @@ Supported tags include:
 <seealso>
 <inheritdoc />
 ```
+
+### XML Documentation Formatting
+
+Format XML documentation for readability in the source code.
+
+Do not write long summaries, remarks, descriptions, or examples as a single continuous block of text.
+
+Prefer wrapping content across multiple lines and aligning indentation consistently with the surrounding code.
+
+```csharp
+/// <summary>
+///     Central composition root responsible for constructing,
+///     wiring, validating, and activating all engine modules.
+/// </summary>
+```
+
+For larger documentation blocks:
+
+* Use indentation inside XML tags.
+* Wrap long sentences across multiple lines.
+* Separate logical sections with empty XML lines when appropriate.
+* Use `<para>` elements for distinct paragraphs.
+* Keep list items vertically aligned and easy to scan.
+* Favor source-code readability over minimizing line count.
+
+```csharp
+/// <remarks>
+///     <para>
+///         The orchestrator executes the engine startup lifecycle
+///         in multiple phases.
+///     </para>
+///     
+///     <list type="number">
+///         <item>
+///             <description>
+///                 Register engine modules.
+///             </description>
+///         </item>
+///     </list>
+/// </remarks>
+```
+
+The goal is to keep XML documentation visually consistent with the surrounding codebase and easy to maintain during code reviews.
 
 ### Inherited Documentation
 

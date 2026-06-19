@@ -3,13 +3,13 @@ using Silk.NET.Windowing;
 
 using System;
 
+using TKingEngine.Abstractions.Engine.Core.Math;
+using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.API.OpenGL.Settings;
+using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.API.Vulkan.Settings;
+using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.Backend.Settings;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Abstractions.Engine.Infrastructure.Window.Handle;
 using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings;
-using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings.OpenGL;
-using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings.Vulkan;
-using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings.Window;
-using TKingEngine.Abstractions.Engine.Math;
 
 using TKingEngine.Infrastructure.Helpers;
 
@@ -20,12 +20,12 @@ using SilkWindow = Silk.NET.Windowing.IWindow;
 namespace TKingEngine.Infrastructure.Windowing.SilkNet
 {
     /// <summary>
-    /// Silk.NET implementation of the engine window abstraction.
-    /// Handles lifecycle, rendering loop and input context bridging.
+    ///     Silk.NET implementation of the engine window abstraction.
+    ///     Handles lifecycle, rendering loop and input context bridging.
     /// </summary>
     /// <remarks>
-    /// Infrastructure layer implementation for <see cref="Abstractions.Engine.Infrastructure.Window.IWindow"/>.
-    /// Responsible for translating engine window settings into Silk.NET runtime configuration.
+    ///     Infrastructure layer implementation for <see cref="Abstractions.Engine.Infrastructure.Window.IWindow"/>.
+    ///     Responsible for translating engine window settings into Silk.NET runtime configuration.
     /// </remarks>
     public class SilkNetWindow : EngineWindow
     {
@@ -73,7 +73,7 @@ namespace TKingEngine.Infrastructure.Windowing.SilkNet
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Initializes a new instance of the <see cref="SilkNetWindow"/> class.
+        ///     Initializes a new instance of the <see cref="SilkNetWindow"/> class.
         /// </summary>
         /// <param name="windowSettings">The settings for the window.</param>
         /// <param name="glSettings">The OpenGL settings for the window.</param>
@@ -190,7 +190,7 @@ namespace TKingEngine.Infrastructure.Windowing.SilkNet
 
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Creates an input context for the window.
+        ///     Creates an input context for the window.
         /// </summary>
         /// <returns>The <see cref="IInputContext"/> for the window.</returns>
         public IInputContext CreateInput() => window.CreateInput();
@@ -199,22 +199,22 @@ namespace TKingEngine.Infrastructure.Windowing.SilkNet
         // NATIVE HANDLE
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Returns the platform-specific native window handle as a backend-agnostic abstraction.
+        ///     Returns the platform-specific native window handle as a backend-agnostic abstraction.
         /// </summary>
         /// <remarks>
-        /// Must be called <b>after</b> the Silk.NET window has been initialised
-        /// (i.e. inside or after the <c>window.Load</c> event), because
-        /// <c>window.Native</c> is <see langword="null"/> before that point.
-        /// In the engine lifecycle this is satisfied because <c>WindowModule.Wire()</c>
-        /// is called before the render loop starts and the factory is invoked inside
-        /// <c>RendererModule.Wire()</c>, which runs after the window is loaded.
+        ///     Must be called <b>after</b> the Silk.NET window has been initialised
+        ///     (i.e. inside or after the <c>window.Load</c> event), because
+        ///     <c>window.Native</c> is <see langword="null"/> before that point.
+        ///     In the engine lifecycle this is satisfied because <c>WindowModule.Wire()</c>
+        ///     is called before the render loop starts and the factory is invoked inside
+        ///     <c>RendererModule.Wire()</c>, which runs after the window is loaded.
         /// </remarks>
         /// <returns>
-        /// An <see cref="INativeWindowHandle"/> wrapping the Silk.NET native window handles.
+        ///     An <see cref="INativeWindowHandle"/> wrapping the Silk.NET native window handles.
         /// </returns>
         /// <exception cref="InvalidOperationException">
-        /// Thrown when <c>window.Native</c> is <see langword="null"/>,
-        /// indicating the window has not been initialised yet.
+        ///     Thrown when <c>window.Native</c> is <see langword="null"/>,
+        ///     indicating the window has not been initialised yet.
         /// </exception>
         public INativeWindowHandle GetNativeHandle()
         {

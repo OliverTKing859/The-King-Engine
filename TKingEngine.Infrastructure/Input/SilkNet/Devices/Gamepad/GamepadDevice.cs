@@ -3,27 +3,28 @@
 using System;
 
 using TKingEngine.Infrastructure.Input.SilkNet.Converter.Gamepad;
-using TKingEngine.Abstractions.Input.Converter.Enum.Gamepad;
-using TKingEngine.Abstractions.Input.State;
+
+using TKingEngine.Abstractions.Engine.Module.Input.State;
+using TKingEngine.Abstractions.Engine.Module.Input.Converter.Enum.Gamepad;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 
 
 namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad
 {
     /// <summary>
-    /// Engine-level gamepad input device implementation using Silk.NET.
+    ///     Engine-level gamepad input device implementation using Silk.NET.
     /// </summary>
     /// <remarks>
-    /// This device converts raw <see cref="IGamepad"/> input into
-    /// engine-level input events defined in <see cref="Abstractions.Input.Sink"/>.
+    ///     This device converts raw <see cref="IGamepad"/> input into
+    ///     engine-level input events defined in <see cref="Abstractions.Input.Sink"/>.
     /// 
-    /// Responsibilities:
-    /// - Button input mapping (A/B/X/Y, D-Pad, etc.)
-    /// - Analog stick processing
-    /// - Trigger handling (analog + digital threshold mapping)
+    ///     Responsibilities:
+    ///     - Button input mapping (A/B/X/Y, D-Pad, etc.)
+    ///     - Analog stick processing
+    ///     - Trigger handling (analog + digital threshold mapping)
     /// 
-    /// Design:
-    /// This device combines event-driven button input with polling-based analog input.
+    ///     Design:
+    ///     This device combines event-driven button input with polling-based analog input.
     /// </remarks>
     public sealed class GamepadDevice : InputDevice
     {
@@ -55,11 +56,11 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad
         // PUBLIC / PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Threshold used to convert analog trigger input into digital button events.
+        ///     Threshold used to convert analog trigger input into digital button events.
         /// </summary>
         /// <remarks>
-        /// Value range: 0.0 - 1.0
-        /// Default: 0.5f (standard gamepad activation threshold)
+        ///     Value range: 0.0 - 1.0
+        ///     Default: 0.5f (standard gamepad activation threshold)
         /// </remarks>
         public float           TriggerThreshold { get; set; } = 0.5f;
 
@@ -73,13 +74,13 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Creates a new gamepad device from the Silk.NET input context.
+        ///     Creates a new gamepad device from the Silk.NET input context.
         /// </summary>
         /// <param name="context">
-        /// Silk.NET input context providing access to connected gamepads.
+        ///     Silk.NET input context providing access to connected gamepads.
         /// </param>
         /// <param name="logger">
-        /// Engine logger instance.
+        ///     Engine logger instance.
         /// </param>
         public GamepadDevice(
             IInputContext context,
@@ -259,7 +260,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad
         // INTERNAL HELPERS
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Converts analog trigger input into digital button events using threshold logic.
+        ///     Converts analog trigger input into digital button events using threshold logic.
         /// </summary>
         private void HandleTriggerButton(
             float         value,

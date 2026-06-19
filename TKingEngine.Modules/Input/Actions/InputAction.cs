@@ -1,32 +1,32 @@
-﻿using TKingEngine.Abstractions.Input.Converter.Enum.Gamepad;
-using TKingEngine.Abstractions.Input.Converter.Enum.Keyboard;
-using TKingEngine.Abstractions.Input.Converter.Enum.Mouse;
-using TKingEngine.Abstractions.Input.Action.Type;
-using TKingEngine.Abstractions.Input.Action;
-
-using TKingEngine.Modules.Input.Analyzer;
+﻿using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Bindings;
+
+using TKingEngine.Abstractions.Engine.Module.Input.Action;
+using TKingEngine.Abstractions.Engine.Module.Input.Action.Type;
+using TKingEngine.Abstractions.Engine.Module.Input.Converter.Enum.Gamepad;
+using TKingEngine.Abstractions.Engine.Module.Input.Converter.Enum.Keyboard;
+using TKingEngine.Abstractions.Engine.Module.Input.Converter.Enum.Mouse;
 
 namespace TKingEngine.Modules.Input.Actions
 {
     /// <summary>
-    /// Represents a high-level input abstraction that aggregates multiple
-    /// <see cref="InputBinding"/> sources into a semantic gameplay action.
+    ///     Represents a high-level input abstraction that aggregates multiple
+    ///     <see cref="InputBinding"/> sources into a semantic gameplay action.
     /// </summary>
     /// <remarks>
-    /// This class belongs to the input abstraction layer and is evaluated by
-    /// <see cref="InputRegistry"/>.
+    ///     This class belongs to the input abstraction layer and is evaluated by
+    ///     <see cref="InputRegistry"/>.
     ///
-    /// It converts raw device input (keyboard, mouse, gamepad) into engine-level
-    /// actions that can be consumed by gameplay systems.
+    ///     It converts raw device input (keyboard, mouse, gamepad) into engine-level
+    ///     actions that can be consumed by gameplay systems.
     ///
-    /// Supports multiple input types:
-    /// <list type="bullet">
-    /// <item>Keyboard input</item>
-    /// <item>Mouse input</item>
-    /// <item>Gamepad buttons</item>
-    /// <item>Gamepad axes</item>
-    /// </list>
+    ///     Supports multiple input types:
+    ///     <list type="bullet">
+    ///         <item>Keyboard input</item>
+    ///         <item>Mouse input</item>
+    ///         <item>Gamepad buttons</item>
+    ///         <item>Gamepad axes</item>
+    ///     </list>
     /// </remarks>
     public sealed class InputAction : IInputAction
     {
@@ -47,12 +47,12 @@ namespace TKingEngine.Modules.Input.Actions
         internal bool wasActive;
 
         /// <summary>
-        /// Current evaluated active state of this input action.
+        ///     Current evaluated active state of this input action.
         /// </summary>
         internal bool IsActive { get; private set; }
 
         /// <summary>
-        /// Last evaluated axis value for change detection.
+        ///     Last evaluated axis value for change detection.
         /// </summary>
         internal float lastAxisValue;
 
@@ -60,29 +60,29 @@ namespace TKingEngine.Modules.Input.Actions
         // PUBLIC / PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Unique identifier of this input action.
+        ///     Unique identifier of this input action.
         /// </summary>
         public string Name { get; }
 
         /// <summary>
-        /// Defines how this action behaves during evaluation
-        /// (e.g. Pressed, Held, Axis).
+        ///     Defines how this action behaves during evaluation
+        ///     (e.g. Pressed, Held, Axis).
         /// </summary>
         public InputActionType Type { get; }
 
         /// <summary>
-        /// Indicates whether this action has already been consumed
-        /// during the current input evaluation pass.
+        ///     Indicates whether this action has already been consumed
+        ///     during the current input evaluation pass.
         /// </summary>
         public bool Consumed { get; private set; }
 
         /// <summary>
-        /// Gets all registered button input bindings (read-only).
+        ///     Gets all registered button input bindings (read-only).
         /// </summary>
         public IReadOnlyList<InputBinding> ButtonBindings => buttonBindings;
 
         /// <summary>
-        /// Gets all registered axis input bindings (read-only).
+        ///     Gets all registered axis input bindings (read-only).
         /// </summary>
         public IReadOnlyList<GamepadAxisBinding> AxisBindings => axisBindings;
 
@@ -90,22 +90,22 @@ namespace TKingEngine.Modules.Input.Actions
         // EVENTS
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Triggered when the action becomes active (Pressed/Held transition).
+        ///     Triggered when the action becomes active (Pressed/Held transition).
         /// </summary>
         public event Action<InputAction>? Triggered;
 
         /// <summary>
-        /// Triggered when axis input becomes active.
+        ///     Triggered when axis input becomes active.
         /// </summary>
         public event Action<InputAction>? AxisStarted;
 
         /// <summary>
-        /// Triggered when axis input becomes inactive.
+        ///     Triggered when axis input becomes inactive.
         /// </summary>
         public event Action<InputAction>? AxisStopped;
 
         /// <summary>
-        /// Triggered when axis value changes significantly.
+        ///     Triggered when axis value changes significantly.
         /// </summary>
         public event Action<InputAction, float>? AxisChanged;
 
@@ -113,29 +113,29 @@ namespace TKingEngine.Modules.Input.Actions
         // STATE PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Returns true while the action is active.
+        ///     Returns true while the action is active.
         /// </summary>
         public bool IsHeld => IsActive;
 
         /// <summary>
-        /// Returns true only on the frame the action becomes active.
+        ///     Returns true only on the frame the action becomes active.
         /// </summary>
         public bool JustPressed => IsActive && !wasActive;
 
         /// <summary>
-        /// Returns true only on the frame the action becomes inactive.
+        ///     Returns true only on the frame the action becomes inactive.
         /// </summary>
         public bool JustReleased => !IsActive && wasActive;
 
         /// <summary>
-        /// Indicates whether this action triggered a valid
-        /// double-press event during the current frame.
+        ///     Indicates whether this action triggered a valid
+        ///     double-press event during the current frame.
         /// </summary>
         public bool IsDoublePressed { get; private set; }
 
         /// <summary>
-        /// Indicates whether this action triggered a valid
-        /// long-press event during the current frame.
+        ///     Indicates whether this action triggered a valid
+        ///     long-press event during the current frame.
         /// </summary>
         public bool IsLongPressed { get; private set; }
 
@@ -143,7 +143,7 @@ namespace TKingEngine.Modules.Input.Actions
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Creates a new input action instance.
+        ///     Creates a new input action instance.
         /// </summary>
         /// <param name="actionName">Unique action name.</param>
         /// <param name="actionType">Defines input behavior model.</param>
@@ -160,7 +160,7 @@ namespace TKingEngine.Modules.Input.Actions
         // PUBLIC BINDING API
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Adds a generic input binding.
+        ///     Adds a generic input binding.
         /// </summary>
         /// <param name="binding">Binding to add.</param>
         /// <returns>Self for fluent chaining.</returns>
@@ -175,7 +175,7 @@ namespace TKingEngine.Modules.Input.Actions
         }
 
         /// <summary>
-        /// Adds a keyboard binding.
+        ///     Adds a keyboard binding.
         /// </summary>
         public IInputAction AddKey(KeyCode key, params KeyCode[] modifiers)
         {
@@ -184,7 +184,7 @@ namespace TKingEngine.Modules.Input.Actions
         }
 
         /// <summary>
-        /// Adds a mouse binding.
+        ///     Adds a mouse binding.
         /// </summary>
         public IInputAction AddMouse(MouseButton button, params MouseButton[] modifiers)
         {
@@ -193,7 +193,7 @@ namespace TKingEngine.Modules.Input.Actions
         }
 
         /// <summary>
-        /// Adds a gamepad button binding.
+        ///     Adds a gamepad button binding.
         /// </summary>
         public IInputAction AddGamepad(GamepadButton button, params GamepadButton[] modifiers)
         {
@@ -202,7 +202,7 @@ namespace TKingEngine.Modules.Input.Actions
         }
 
         /// <summary>
-        /// Adds a gamepad axis binding.
+        ///     Adds a gamepad axis binding.
         /// </summary>
         public IInputAction AddAxis(GamepadAxis axis)
         {
@@ -226,7 +226,7 @@ namespace TKingEngine.Modules.Input.Actions
         // RESET
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Resets all event subscriptions.
+        ///     Resets all event subscriptions.
         /// </summary>
         public void Reset()
         {
@@ -240,8 +240,8 @@ namespace TKingEngine.Modules.Input.Actions
         // INTERNAL EVALUATION
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Evaluates the action using the current input state.
-        /// Called by <see cref="InputRegistry"/>.
+        ///     Evaluates the action using the current input state.
+        ///     Called by <see cref="InputRegistry"/>.
         /// </summary>
         internal void Evaluate(InputAnalyzer analyzer)
         {

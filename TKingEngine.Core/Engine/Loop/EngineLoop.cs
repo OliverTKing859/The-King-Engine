@@ -1,7 +1,7 @@
+using TKingEngine.Abstractions.Engine.Core.Game;
+using TKingEngine.Abstractions.Engine.Core.Math;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
 using TKingEngine.Abstractions.Engine.Infrastructure.Window.Event;
-using TKingEngine.Abstractions.Engine.Math;
-using TKingEngine.Abstractions.Engine.Runtime.Game;
 
 using TKingEngine.Core.Engine.Context;
 using TKingEngine.Core.Engine.Lifecycle;
@@ -103,7 +103,7 @@ namespace TKingEngine.Core.Engine.Loop
             logger.Info(
                 LogCategory,
                 LogContext,
-                "Starting engine runtime loop."
+                "Starting engine loop."
             );
 
             // ═══ Enter platform message loop
@@ -119,10 +119,10 @@ namespace TKingEngine.Core.Engine.Loop
         /// </summary>
         private void OnLoad()
         {
-            logger.Debug(
+            logger.Info(
                 LogCategory,
                 LogContext,
-                "Initializing engine runtime."
+                "Initializing TKingEngine loop."
             );
 
             // ═══ Center the window before initialization
@@ -134,7 +134,7 @@ namespace TKingEngine.Core.Engine.Loop
             logger.Info(
                 LogCategory,
                 LogContext,
-                "Engine runtime initialized."
+                "TKingEngine is fully Complete."
             );
         }
 
@@ -153,7 +153,7 @@ namespace TKingEngine.Core.Engine.Loop
         /// </remarks>
         private void OnUpdate(double delta)
         {
-            logger.Debug(
+            logger.Trace(
                 LogCategory,
                 LogContext,
                 "OnUpdate"
@@ -199,7 +199,7 @@ namespace TKingEngine.Core.Engine.Loop
             double delta
             )
         {
-            logger.Debug(
+            logger.Trace(
                 LogCategory,
                 LogContext,
                 "OnRender"
@@ -216,9 +216,9 @@ namespace TKingEngine.Core.Engine.Loop
         // ONRESIZE
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Publishes a GPU-agnostic <see cref="WindowResizedEvent"/> on the engine event bus.
-        /// GPU-backend subscribers (e.g. VulkanSwapchainManager) react independently —
-        /// the window layer never references any graphics API.
+        ///     Publishes a GPU-agnostic <see cref="WindowResizedEvent"/> on the engine event bus.
+        ///     GPU-backend subscribers (e.g. VulkanSwapchainManager) react independently —
+        ///     the window layer never references any graphics API.
         /// </summary>
         private void OnResize(
             Vec2D<int> size
@@ -256,7 +256,7 @@ namespace TKingEngine.Core.Engine.Loop
             logger.Info(
                 LogCategory,
                 LogContext,
-                "Engine shutdown initiated."
+                "TKingEngine shutdown initiated."
             );
 
             // ═══ Dispose lifecycle systems in reverse registration order
@@ -265,7 +265,7 @@ namespace TKingEngine.Core.Engine.Loop
             logger.Info(
                 LogCategory,
                 LogContext,
-                "Engine shutdown completed."
+                "TKingEngine shutdown completed."
             );
         }
     }

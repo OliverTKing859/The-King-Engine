@@ -9,19 +9,19 @@ using TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad;
 using TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard;
 using TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse;
 
-using IInputDevice = TKingEngine.Abstractions.Input.Devices.IInputDevice;
+using IInputDevice = TKingEngine.Abstractions.Engine.Module.Input.Devices.IInputDevice;
 
 namespace TKingEngine.Infrastructure.Input.SilkNet
 {
     /// <summary>
-    /// Creates all platform-specific Silk.NET input devices and binds them to the engine abstraction layer.
+    ///     Creates all platform-specific Silk.NET input devices and binds them to the engine abstraction layer.
     /// </summary>
     /// <remarks>
-    /// This factory is responsible for constructing all input devices:
-    /// Keyboard, Mouse and Gamepad.
+    ///     This factory is responsible for constructing all input devices:
+    ///     Keyboard, Mouse and Gamepad.
     /// 
-    /// It acts as the bridge between <see cref="Silk.NET.Input.IInputContext"/>
-    /// and the engine input abstraction layer.
+    ///     It acts as the bridge between <see cref="Silk.NET.Input.IInputContext"/>
+    ///     and the engine input abstraction layer.
     /// </remarks>
     public static class SilkNetInputFactory
     {
@@ -37,7 +37,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet
         // DEVICE CREATION
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Creates all available input devices from Silk.NET context.
+        ///     Creates all available input devices from Silk.NET context.
         /// </summary>
         /// <param name="context">Silk.NET input context.</param>
         /// <param name="logger">Engine logger instance.</param>

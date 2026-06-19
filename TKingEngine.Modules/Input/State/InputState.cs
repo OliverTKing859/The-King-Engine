@@ -1,28 +1,28 @@
 ﻿using System.Runtime.CompilerServices;
 
-using TKingEngine.Abstractions.Input.Converter.Enum.Gamepad;
-using TKingEngine.Abstractions.Input.Converter.Enum.Keyboard;
-using TKingEngine.Abstractions.Input.Converter.Enum.Mouse;
-using TKingEngine.Abstractions.Input.State;
+using TKingEngine.Abstractions.Engine.Module.Input.State;
+using TKingEngine.Abstractions.Engine.Module.Input.Converter.Enum.Gamepad;
+using TKingEngine.Abstractions.Engine.Module.Input.Converter.Enum.Keyboard;
+using TKingEngine.Abstractions.Engine.Module.Input.Converter.Enum.Mouse;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-using TKingEngine.Abstractions.Engine.Math;
+using TKingEngine.Abstractions.Engine.Core.Math;
 
 namespace TKingEngine.Modules.Input.State
 {
     /// <summary>
-    /// Central runtime state container for all input sources (Keyboard, Mouse, Gamepad).
-    /// Part of the <see cref="TKingEngine.Modules.Input"/> layer and acts as a sink for
-    /// low-level input events defined in <see cref="TKingEngine.Abstractions.Input.Sink"/>.
+    ///     Central runtime state container for all input sources (Keyboard, Mouse, Gamepad).
+    ///     Part of the <see cref="TKingEngine.Modules.Input"/> layer and acts as a sink for
+    ///     low-level input events defined in <see cref="TKingEngine.Abstractions.Input.Sink"/>.
     /// </summary>
     /// <remarks>
-    /// This class is frame-driven and must be updated via
-    /// <see cref="CommitFrame"/> and <see cref="EndFrame"/>.
+    ///     This class is frame-driven and must be updated via
+    ///     <see cref="CommitFrame"/> and <see cref="EndFrame"/>.
     ///
-    /// It is designed for high-performance polling in a voxel-based real-time engine.
+    ///     It is designed for high-performance polling in a voxel-based real-time engine.
     ///
-    /// ⚠️ Main-thread only.
-    /// Input state mutation and polling must occur on the engine input/update thread.
-    /// Worker threads must not directly modify input state.
+    ///     ⚠️ Main-thread only.
+    ///     Input state mutation and polling must occur on the engine input/update thread.
+    ///     Worker threads must not directly modify input state.
     /// </remarks>
     public sealed class InputState : IInputSink
     {
@@ -43,22 +43,22 @@ namespace TKingEngine.Modules.Input.State
         // KEYBOARD STATE TRACKING (128 BIT)
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// The set of currently pressed keyboard keys.
+        ///     The set of currently pressed keyboard keys.
         /// </summary>
         internal ulong CurrentKeysLow;
 
         /// <summary>
-        /// Upper 64-bit segment of the currently pressed keyboard key set.
+        ///     Upper 64-bit segment of the currently pressed keyboard key set.
         /// </summary>
         internal ulong CurrentKeysHigh;
 
         /// <summary>
-        /// The set of keyboard keys pressed in the previous frame.
+        ///     The set of keyboard keys pressed in the previous frame.
         /// </summary>
         internal ulong PreviousKeysLow;
 
         /// <summary>
-        /// Upper 64-bit segment of the previous keyboard frame state.
+        ///     Upper 64-bit segment of the previous keyboard frame state.
         /// </summary>
         internal ulong PreviousKeysHigh;
 
@@ -66,27 +66,27 @@ namespace TKingEngine.Modules.Input.State
         // MOUSE STATE TRACKING
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// The set of currently pressed mouse buttons.
+        ///     The set of currently pressed mouse buttons.
         /// </summary>
         internal ulong CurrentMouseButtons;
 
         /// <summary>
-        /// The set of mouse buttons pressed in the previous frame.
+        ///     The set of mouse buttons pressed in the previous frame.
         /// </summary>
         internal ulong PreviousMouseButtons;
 
         /// <summary>
-        /// The current position of the mouse cursor.
+        ///     The current position of the mouse cursor.
         /// </summary>
         internal Vec2D<float> MousePosition;
 
         /// <summary>
-        /// The delta movement of the mouse cursor since the last frame.
+        ///     The delta movement of the mouse cursor since the last frame.
         /// </summary>
         internal Vec2D<float> MouseDelta;
 
         /// <summary>
-        /// The scroll delta value for the mouse wheel.
+        ///     The scroll delta value for the mouse wheel.
         /// </summary>
         internal float ScrollDelta;
 
@@ -94,12 +94,12 @@ namespace TKingEngine.Modules.Input.State
         // GAMEPAD STATE TRACKING
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// The set of currently pressed gamepad buttons.
+        ///     The set of currently pressed gamepad buttons.
         /// </summary>
         internal ulong CurrentGamepadButtons;
 
         /// <summary>
-        /// The set of gamepad buttons pressed in the previous frame.
+        ///     The set of gamepad buttons pressed in the previous frame.
         /// </summary>
         internal ulong PreviousGamepadButtons;
 
@@ -113,7 +113,7 @@ namespace TKingEngine.Modules.Input.State
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Initializes a new instance of <see cref="InputState"/>.
+        ///     Initializes a new instance of <see cref="InputState"/>.
         /// </summary>
         /// <param name="logger">Engine logger instance for lifecycle and debugging output.</param>
         public InputState(ILogger logger)
@@ -131,11 +131,11 @@ namespace TKingEngine.Modules.Input.State
         // FRAME MANAGEMENT (called by InputManager)
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Prepares input state for a new frame by snapshotting previous input state.
+        ///     Prepares input state for a new frame by snapshotting previous input state.
         /// </summary>
         /// <remarks>
-        /// Called once per frame by the InputManager in the engine update loop.
-        /// Must not be called multiple times per frame.
+        ///     Called once per frame by the InputManager in the engine update loop.
+        ///     Must not be called multiple times per frame.
         /// </remarks>
         internal void CommitFrame()
         {
@@ -155,10 +155,10 @@ namespace TKingEngine.Modules.Input.State
         }
 
         /// <summary>
-        /// Finalizes the frame processing.
-        /// <para>
-        /// This method is called at the end of each frame by the <see cref="InputManager"/>.
-        /// </para>
+        ///     Finalizes the frame processing.
+        ///         <para>
+        ///         This method is called at the end of each frame by the <see cref="InputManager"/>.
+        ///         </para>
         /// </summary>
         internal void EndFrame()
         {
@@ -281,7 +281,7 @@ namespace TKingEngine.Modules.Input.State
         // HELPER BIT
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Computes the bitmask and storage segment for a keyboard key index.
+        ///     Computes the bitmask and storage segment for a keyboard key index.
         /// </summary>
         private static ulong Bit(int index, out bool high)
         {
