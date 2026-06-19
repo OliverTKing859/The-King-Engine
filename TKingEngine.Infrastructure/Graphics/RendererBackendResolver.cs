@@ -56,13 +56,13 @@ namespace TKingEngine.Infrastructure.Graphics
         ///     Carries the deferred window handle, event bus, logger, and
         ///     renderer config needed to construct any backend.
         /// </param>
-        public RendererBackendResolver (
-            RendererContext context,
-            ILogger logger
+        public RendererBackendResolver(
+            RendererContext  context,
+            ILogger          logger
             )
         {
-            this.context = context;
-            this.logger  = logger;
+            this.context         = context;
+            this.logger          = logger;
         }
 
         // ════════════════════════════════════════════════════════════
@@ -80,12 +80,18 @@ namespace TKingEngine.Infrastructure.Graphics
             // ═══ Evaluate deferred providers — safe because Resolve() is called
             // ═══ during the Activate phase, after the window is fully loaded.
             var windowHandle = context.WindowHandleProvider();
-            var eventBus = context.EventBusProvider();
+            var eventBus     = context.EventBusProvider();
 
             IRendererBackendFactory factory = settings switch
             {
                 VulkanSettings =>
-                    new VulkanRendererBackendFactory(() => eventBus, logger),
+                    new VulkanRendererBackendFactory(
+                        context.ModuleContext,
+                        context.ModuleRegistry,
+                        context.RuntimeRegistry,
+                        eventBus,
+                        logger
+                    ),
 
                 // OpenGLSettings =>
                 //     new OpenGLRendererBackendFactory(),

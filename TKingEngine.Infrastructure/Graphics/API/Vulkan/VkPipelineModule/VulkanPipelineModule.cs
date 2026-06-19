@@ -1,8 +1,17 @@
-﻿using TKingEngine.Abstractions.Engine.Core.Modules;
+﻿using System;
+using System.IO;
+
+using TKingEngine.Abstractions.Engine.Core.Modules;
 using TKingEngine.Abstractions.Engine.Core.Modules.Context;
 using TKingEngine.Abstractions.Engine.Core.Runtime.Cycle;
 using TKingEngine.Abstractions.Engine.Core.Runtime.Registry;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCoreModule;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDeviceModule;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPipelineModule.VkGraphicsPipelineSubModule;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPipelineModule.VkShaderSubModule;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSwapchainModule;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPipelineModule
 {
@@ -48,8 +57,8 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPipelineModule
         // ═══ Logging Context
         private static readonly string      LogContext  = "PipelineModule";
 
-        // ═══ Owned: graphics pipeline (render pass + pipeline + layout)
-        // TODO: private VulkanGraphicsPipeline vkGraphicsPipeline = null!;
+        // ═══ 
+        private VulkanGraphicsPipeline vkGraphicsPipeline = null!;
 
         // ════════════════════════════════════════════════════════════
         // PUBLIC API
@@ -57,7 +66,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPipelineModule
         /// <inheritdoc />
         public string Name => "VkPipeline";
 
-        // TODO: public VulkanGraphicsPipeline VkGraphicsPipeline => vkGraphicsPipeline;
+        public VulkanGraphicsPipeline VkGraphicsPipeline => vkGraphicsPipeline;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -94,8 +103,8 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPipelineModule
                 "Build phase started"
             );
 
-            // TODO: Resource creation deferred to Wire() where device and swapchain are available.
-            
+            // ═══ Resource creation deferred to Wire() where device and swapchain are available.
+
             logger.Info(
                 LogCategory,
                 LogContext,
@@ -121,24 +130,46 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPipelineModule
                 "Wire phase started"
             );
 
-            // TODO: var vkCore      = context.Get<VkCoreModule>();
-            // TODO: var vkDevice    = context.Get<VkDeviceModule>();
-            // TODO: var vkSwapchain = context.Get<VkSwapchainModule>();
-            //
-            // TODO: var vertShader  = new VulkanShaderModule(vkCore.VkContext.Api, vkDevice.VkDevice.LogicalDevice, "...vert.spv", logger);
-            // TODO: var fragShader  = new VulkanShaderModule(vkCore.VkContext.Api, vkDevice.VkDevice.LogicalDevice, "...frag.spv", logger);
-            //
-            // TODO: vkGraphicsPipeline = new VulkanGraphicsPipeline(
-            //           vkCore.VkContext.Api,
-            //           vkDevice.VkDevice.LogicalDevice,
-            //           vkSwapchain.VkSwapchain.Swapchain.RenderPass.Handle,
-            //           vertShader.Handle,
-            //           fragShader.Handle,
-            //           logger
-            //       );
-            //
-            // TODO: vertShader.Dispose();   // ─── transient: destroyed after pipeline bake
-            // TODO: fragShader.Dispose();   // ─── transient: destroyed after pipeline bake
+            var vkCore      = context.Get<VulkanCoreModule>();
+
+            var vkDevice    = context.Get<VulkanDeviceModule>();
+
+            var vkSwapchain = context.Get<VulkanSwapchainModule>();
+
+            // ═══ Resolve RenderPass from the already-built swapchain
+            var renderPassHandle = vkSwapchain.VkSwapchain.Swapchain!.RenderPass!.Handle;
+
+            // ═══ Shader paths — adjust to your build output location
+            var fragPath = @"C:\Users\OliverTKing\source\repos\TKing Engine\TKingEngine.Infrastructure\Graphics\API\Vulkan\Assets\Shaders\Triangle\triangle.frag.spv";
+            var vertPath = @"C:\Users\OliverTKing\source\repos\TKing Engine\TKingEngine.Infrastructure\Graphics\API\Vulkan\Assets\Shaders\Triangle\triangle.vert.spv";
+
+            // ═══ Transient shader modules — destroyed after pipeline bake
+            var vertShader  = new VulkanShaderModule(
+                vkCore.VkContext.Api,
+                vkDevice.VkDevice.LogicalDevice,
+                vertPath,
+                logger
+            );
+
+            var fragShader  = new VulkanShaderModule(
+                vkCore.VkContext.Api,
+                vkDevice.VkDevice.LogicalDevice,
+                fragPath,
+                logger
+            );
+
+            vkGraphicsPipeline = new VulkanGraphicsPipeline(
+                vkCore.VkContext.Api,
+                vkDevice.VkDevice.LogicalDevice,
+                vkSwapchain.VkSwapchain.Swapchain.RenderPass.Handle,
+                vertShader.Handle,
+                fragShader.Handle,
+                logger
+            );
+
+            // ═══ Shader modules are transient — destroy immediately after pipeline bake
+            vertShader.Dispose();   // ═══ transient: destroyed after pipeline bake
+            fragShader.Dispose();   // ═══ transient: destroyed after pipeline bake
 
             logger.Debug(
                 LogCategory,
@@ -159,7 +190,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPipelineModule
                 "Validate phase started"
             );
 
-            // TODO: ArgumentNullException.ThrowIfNull(vkGraphicsPipeline, nameof(vkGraphicsPipeline));
+            ArgumentNullException.ThrowIfNull(vkGraphicsPipeline, nameof(vkGraphicsPipeline));
             
             logger.Info(
                 LogCategory,
@@ -208,7 +239,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPipelineModule
                 "Disposing started"
             );
 
-            // TODO: vkGraphicsPipeline.Dispose();  // destroys VkPipeline → VkPipelineLayout → VkRenderPass
+            vkGraphicsPipeline?.Dispose();  // ═══ destroys VkPipeline → VkPipelineLayout → VkRenderPass
 
             logger.Info(
                 LogCategory,

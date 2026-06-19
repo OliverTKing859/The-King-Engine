@@ -1,8 +1,15 @@
-﻿using TKingEngine.Abstractions.Engine.Core.Modules;
+﻿using System;
+
+using TKingEngine.Abstractions.Engine.Core.Modules;
 using TKingEngine.Abstractions.Engine.Core.Modules.Context;
 using TKingEngine.Abstractions.Engine.Core.Runtime.Cycle;
 using TKingEngine.Abstractions.Engine.Core.Runtime.Registry;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+using TKingEngine.Abstractions.Engine.Infrastructure.Window.Handle;
+
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCoreModule;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDeviceModule.VkDeviceSubModule;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDeviceModule.VkSurfaceSubModule;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDeviceModule
 {
@@ -48,14 +55,28 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDeviceModule
         // ═══ Logging Context
         private static readonly string      LogContext  = "DeviceModule";
 
+        // ═══ 
+        private readonly INativeWindowHandle nativeWindowHandle;
+
+        // ═══ 
+        private VulkanSurface       vkSurface = null!;
+        // ═══ 
+        private VulkanDeviceContext vkDevice = null!;
+
         // ════════════════════════════════════════════════════════════
         // PUBLIC API
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public string Name => "VkDevice";
 
-        // TODO: public VulkanSurface       VkSurface => vkSurface;
-        // TODO: public VulkanDeviceContext VkDevice  => vkDevice;
+        /// <summary>
+        /// 
+        /// </summary>
+        public VulkanSurface       VkSurface => vkSurface;
+        /// <summary>
+        /// 
+        /// </summary>
+        public VulkanDeviceContext VkDevice  => vkDevice;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -65,10 +86,12 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDeviceModule
         /// </summary>
         /// <param name="logger">Engine-wide logger.</param>
         public VulkanDeviceModule(
-            ILogger logger
+            ILogger             logger,
+            INativeWindowHandle nativeWindowHandle
             )
         {
-            this.logger = logger;
+            this.logger             = logger;
+            this.nativeWindowHandle = nativeWindowHandle;
 
             logger.Debug(
                 LogCategory,
@@ -95,8 +118,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDeviceModule
                 "Build phase started"
             );
 
-            // TODO: Actual resource creation occurs after Wire() resolves vkCore.
-            //       Construction order: VulkanSurface → VulkanDeviceContext (PhysDevice + LogicalDevice + Queues)
+            // ═══ Resource creation deferred to Wire() where core context is available.
 
             logger.Info(
                 LogCategory,
@@ -122,9 +144,21 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDeviceModule
                 "Wire phase started"
             );
 
-            // TODO: vkCore = context.Get<VkCoreModule>();
-            // TODO: vkSurface = new VulkanSurface(vkCore.VkContext.Api, vkCore.VkContext.Instance.Handle, nativeWindowHandle, logger);
-            // TODO: vkDevice  = new VulkanDeviceContext(vkCore.VkContext.Api, vkCore.VkContext.Instance.Handle, vkSurface.Handle, logger);
+            var vkCore = context.Get<VulkanCoreModule>();
+
+            vkSurface = new VulkanSurface(
+                vkCore.VkContext.Api,
+                vkCore.VkContext.Instance.Handle,
+                nativeWindowHandle,
+                logger
+            );
+
+            vkDevice  = new VulkanDeviceContext(
+                vkCore.VkContext.Api,
+                vkCore.VkContext.Instance.Handle,
+                vkSurface.Handle,
+                logger
+            );
 
             logger.Debug(
                 LogCategory,
@@ -147,14 +181,27 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDeviceModule
                 "Validate phase started"
             );
 
-            // TODO: ArgumentNullException.ThrowIfNull(vkSurface, nameof(vkSurface));
-            // TODO: ArgumentNullException.ThrowIfNull(vkDevice,  nameof(vkDevice));
+            ArgumentNullException.ThrowIfNull(vkSurface, nameof(vkSurface));
+            ArgumentNullException.ThrowIfNull(vkDevice,  nameof(vkDevice));
 
             logger.Info(
                 LogCategory,
                 LogContext,
                 "Validate phase completed"
             );
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // RUNTIME
+        // ════════════════════════════════════════════════════════════
+        /// <summary>
+        /// 
+        /// </summary>
+        public void Runtime(
+            IRuntimeRegistry registry
+            )
+        {
+            // ???
         }
 
         // ════════════════════════════════════════════════════════════
@@ -171,19 +218,6 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDeviceModule
                 LogContext,
                 "Activate phase skipped (no deferred activation)"
             );
-        }
-
-        // ════════════════════════════════════════════════════════════
-        // RUNTIME
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// 
-        /// </summary>
-        public void Runtime(
-            IRuntimeRegistry registry
-            )
-        {
-            // ???
         }
 
         // ════════════════════════════════════════════════════════════
@@ -204,8 +238,8 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDeviceModule
                 "Disposing started"
             );
 
-            // TODO: vkDevice.Dispose();   // destroys LogicalDevice (VkDevice)
-            // TODO: vkSurface.Dispose();  // destroys VkSurfaceKHR
+            vkDevice?.Dispose();   // ═══ destroys LogicalDevice (VkDevice)
+            vkSurface?.Dispose();  // ═══ destroys VkSurfaceKHR
 
             logger.Info(
                 LogCategory,

@@ -1,8 +1,15 @@
-﻿using TKingEngine.Abstractions.Engine.Core.Modules;
+﻿using System;
+
+using TKingEngine.Abstractions.Engine.Core.Event;
+using TKingEngine.Abstractions.Engine.Core.Modules;
 using TKingEngine.Abstractions.Engine.Core.Modules.Context;
 using TKingEngine.Abstractions.Engine.Core.Runtime.Cycle;
 using TKingEngine.Abstractions.Engine.Core.Runtime.Registry;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCoreModule;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDeviceModule;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSwapchainModule.VkSwapchainManagerSubModule;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSwapchainModule
 {
@@ -47,8 +54,11 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSwapchainModule
         // ═══ Logging Context
         private static readonly string LogContext = "SwapchainModule";
 
-        // ═══ Owned: swapchain manager (swapchain + image views + framebuffers)
-        // TODO: private VulkanSwapchainManager vkSwapchain = null!;
+        private readonly IEventBus eventBus;
+        private readonly uint      initialWidth;
+        private readonly uint      initialHeight;
+
+        private VulkanSwapchainManager vkSwapchain = null!;
 
         // ════════════════════════════════════════════════════════════
         // PUBLIC API
@@ -56,7 +66,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSwapchainModule
         /// <inheritdoc />
         public string Name => throw new System.NotImplementedException();
 
-        // TODO: public VulkanSwapchainManager VkSwapchain => vkSwapchain;
+        public VulkanSwapchainManager VkSwapchain => vkSwapchain;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -66,10 +76,16 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSwapchainModule
         /// </summary>
         /// <param name="logger">Engine-wide logger.</param>
         public VulkanSwapchainModule(
-            ILogger logger
+            ILogger   logger,
+            IEventBus eventBus,
+            uint      initialWidth,
+            uint      initialHeight
             )
         {
-            this.logger = logger;
+            this.logger        = logger;
+            this.eventBus      = eventBus;
+            this.initialWidth  = initialWidth;
+            this.initialHeight = initialHeight;
 
             logger.Debug(
                 LogCategory,
@@ -93,8 +109,8 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSwapchainModule
                 "Build phase started"
             );
 
-            // TODO: Resource creation deferred to Wire() where device context is available.
-            
+            // ═══ Resource creation deferred to Wire() where device context is available.
+
             logger.Info(
                 LogCategory,
                 LogContext,
@@ -119,20 +135,23 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSwapchainModule
                 "Wire phase started"
             );
 
-            // TODO: var vkCore   = context.Get<VkCoreModule>();
-            // TODO: var vkDevice = context.Get<VkDeviceModule>();
-            // TODO: vkSwapchain  = new VulkanSwapchainManager(
-            //           vkCore.VkContext.Api,
-            //           vkCore.VkContext.Instance.Handle,
-            //           vkDevice.VkDevice.PhysicalDevice,
-            //           vkDevice.VkDevice.LogicalDevice,
-            //           vkDevice.VkSurface.Handle,
-            //           vkDevice.VkDevice.GraphicsFamily,
-            //           vkDevice.VkDevice.PresentFamily,
-            //           eventBus,
-            //           logger,
-            //           initialWidth, initialHeight
-            //       );
+            var vkCore   = context.Get<VulkanCoreModule>();
+
+            var vkDevice = context.Get<VulkanDeviceModule>();
+
+            vkSwapchain  = new VulkanSwapchainManager(
+                vkCore.VkContext.Api,
+                vkCore.VkContext.Instance.Handle,
+                vkDevice.VkDevice.PhysicalDevice,
+                vkDevice.VkDevice.LogicalDevice,
+                vkDevice.VkSurface.Handle,
+                vkDevice.VkDevice.GraphicsFamily,
+                vkDevice.VkDevice.PresentFamily,
+                eventBus,
+                logger,
+                initialWidth,
+                initialHeight
+            );
 
             logger.Debug(
                 LogCategory,
@@ -153,7 +172,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSwapchainModule
                 "Validate phase started"
             );
 
-            // TODO: ArgumentNullException.ThrowIfNull(vkSwapchain, nameof(vkSwapchain));
+            ArgumentNullException.ThrowIfNull(vkSwapchain, nameof(vkSwapchain));
             
             logger.Info(
                 LogCategory,
@@ -202,7 +221,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSwapchainModule
                 "Disposing started"
             );
 
-            // TODO: vkSwapchain.Dispose();  // destroys Framebuffers → ImageViews → VkSwapchainKHR
+            vkSwapchain?.Dispose();  // ═══ destroys Framebuffers → ImageViews → VkSwapchainKHR
 
             logger.Info(
                 LogCategory,

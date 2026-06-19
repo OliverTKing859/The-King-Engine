@@ -1,11 +1,15 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
+using TKingEngine.Abstractions.Engine.Core.Event;
 using TKingEngine.Abstractions.Engine.Core.Modules;
 using TKingEngine.Abstractions.Engine.Core.Modules.Context;
 using TKingEngine.Abstractions.Engine.Core.Modules.Registry;
 using TKingEngine.Abstractions.Engine.Core.Runtime.Cycle;
 using TKingEngine.Abstractions.Engine.Core.Runtime.Registry;
+using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.Backend.Config;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+using TKingEngine.Abstractions.Engine.Infrastructure.Window.Handle;
 
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommandModule;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCoreModule;
@@ -37,6 +41,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
     ///
     ///     <list type="number">
     ///         <item>
+    ///             <description>Register engine services into module context.</description>
+    ///         </item>
+    ///         <item>
     ///             <description>Register Vulkan modules into the context.</description>
     ///         </item>
     ///         <item>
@@ -50,6 +57,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
     ///         </item>
     ///         <item>
     ///             <description>Activate — modules enter their runtime-ready state.</description>
+    ///         </item>
+    ///         <item>
+    ///             <description>Runtime — modules register runtime callbacks.</description>
     ///         </item>
     ///     </list>
     ///
@@ -91,8 +101,13 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
         private readonly IModuleContext  moduleContext;
         // ═══ Registry for Module initialization
         private readonly IModuleRegistry moduleRegistry;
-        // ═══ Registry for Runtime initialization
+        // ═══ 
         private readonly IRuntimeRegistry runtimeRegistry;
+
+        // ═══ Engine services (shared with modules)
+        private readonly IEventBus           eventBus;
+        private readonly RendererConfig      config;
+        private readonly INativeWindowHandle nativeWindowHandle;
 
         // ═══ Deterministic module execution order — governs both startup and disposal
         private readonly List<IModule> order = new();
@@ -100,17 +115,46 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     Initializes the Vulkan orchestrator with all engine-global services
+        ///     injected from the Engine Composition Root.
+        /// </summary>
+        /// <remarks>
+        ///     <c>ModuleContext</c>, <c>ModuleRegistry</c>, and <c>RuntimeRegistry</c>
+        ///     are NOT created here. They are owned and managed by the Engine
+        ///     Composition Root (<c>EngineOrchestrator</c>) and shared across all
+        ///     backend orchestrators.
+        /// </remarks>
+        /// <param name="logger">Engine-wide logging service.</param>
+        /// <param name="moduleContext">
+        ///     Engine-global context used by Vulkan modules during the Wire phase.
+        /// </param>
+        /// <param name="moduleRegistry">
+        ///     Engine-global registry used to publish Vulkan modules into the context.
+        /// </param>
+        /// <param name="runtimeRegistry">
+        ///     Engine-global registry used by Vulkan modules to register runtime callbacks.
+        /// </param>
+        /// <param name="eventBus">Engine event bus (e.g. for swapchain resize events).</param>
+        /// <param name="config">Renderer configuration (resolution, VSync, …).</param>
+        /// <param name="nativeWindowHandle">Platform-specific handle for surface creation.</param>
         public VulkanOrchestrator(
-            ILogger          logger,
-            IModuleContext   moduleContext,
-            IModuleRegistry  moduleRegistry,
-            IRuntimeRegistry runtimeRegistry
+            ILogger             logger,
+            IModuleContext      moduleContext,
+            IModuleRegistry     moduleRegistry,
+            IRuntimeRegistry    runtimeRegistry,
+            IEventBus           eventBus,
+            RendererConfig      config,
+            INativeWindowHandle nativeWindowHandle
             )
         {
-            this.logger          = logger;
-            this.moduleContext   = moduleContext;
-            this.moduleRegistry  = moduleRegistry;
-            this.runtimeRegistry = runtimeRegistry;
+            this.logger             = logger;
+            this.moduleContext      = moduleContext;
+            this.moduleRegistry     = moduleRegistry;
+            this.runtimeRegistry    = runtimeRegistry;
+            this.eventBus           = eventBus;
+            this.config             = config;
+            this.nativeWindowHandle = nativeWindowHandle;
         }
 
         // ════════════════════════════════════════════════════════════
@@ -132,7 +176,10 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
                 "Starting Vulkan build pipeline"
             );
 
-            // ═══ Centralised module registration order.
+            // ═══ Phase 0: Register engine services that modules need
+            RegisterEngineServices();
+
+            // ═══ Phase 1: Centralised module registration order.
             // ═══ This is the only place with Vulkan composition knowledge.
             RegisterModules();
 
@@ -197,6 +244,36 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
             => moduleContext.Get<TModule>();
 
         // ════════════════════════════════════════════════════════════
+        // ENGINE SERVICE REGISTRATION
+        // ════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     Registers engine services into the module context
+        ///     so Vulkan modules can resolve them during Wire phase.
+        /// </summary>
+        /// <remarks>
+        ///     This allows modules to access:
+        ///     - IEventBus (for VulkanSwapchainModule)
+        ///     - RendererConfig (for VulkanSwapchainModule)
+        ///     - INativeWindowHandle (for VulkanDeviceModule)
+        /// </remarks>
+        private void RegisterEngineServices()
+        {
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "Registering engine services for Vulkan modules"
+            );
+
+            // Register services as "pseudo-modules" so modules can resolve them via context
+            // Note: This requires IModuleContext to support non-IModule registrations,
+            // or we create a separate service context.
+
+            // TODO: Implement service registration mechanism in IModuleContext
+            // For now, modules that need these services will receive them via a different mechanism
+            // (e.g., constructor injection when they're constructed in RegisterModules)
+        }
+
+        // ════════════════════════════════════════════════════════════
         // MODULE REGISTRATION
         // ════════════════════════════════════════════════════════════
         /// <summary>
@@ -223,12 +300,28 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
             );
 
             Add(new VulkanCoreModule(logger));              // ═══ VkInstance, DebugMessenger
-            Add(new VulkanDeviceModule(logger));            // ═══ Surface, PhysicalDevice, LogicalDevice, Queues
-            Add(new VulkanSwapchainModule(logger));         // ═══ Swapchain, ImageViews, Framebuffers
+
+            Add(new VulkanDeviceModule(                     // ═══ Surface, PhysicalDevice, LogicalDevice, Queues
+                logger,
+                nativeWindowHandle
+                )
+            );
+            Add(new VulkanSwapchainModule(                  // ═══ Swapchain, ImageViews, Framebuffers
+                logger,
+                eventBus,
+                initialWidth: 800u,
+                initialHeight: 600u
+                )
+            );
+
             Add(new VulkanPipelineModule(logger));          // ═══ RenderPass, Pipeline, PipelineLayout, ShaderModules
+
             Add(new VulkanCommandModule(logger));           // ═══ CommandPool, CommandBuffers
+
             Add(new VulkanSynchronizationModule(logger));   // ═══ Semaphores, Fences
+
             Add(new VulkanResourceModule(logger));          // ═══ Buffers, Images, Mesh resources
+
             Add(new VulkanRenderModule(logger));            // ═══ Render execution systems
 
             logger.Debug(
@@ -358,13 +451,12 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
         // RUNTIME PHASE
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Phase 5 — Modules register runtime callbacks (e.g., per-frame render execution).
+        ///     Phase 5 — Modules register runtime callbacks into the engine loop.
         /// </summary>
         /// <remarks>
-        ///     Modules implementing <see cref="IRuntimeModule"/> can register
-        ///     callbacks into the engine's runtime cycle registry.
-        ///     
-        ///     Example: VulkanRenderModule registers its frame rendering logic.
+        ///     Uses the engine-global <see cref="IRuntimeRegistry"/> injected at
+        ///     construction time. The registry is owned by the Engine Composition Root
+        ///     and shared across all backend orchestrators.
         /// </remarks>
         private void RunRuntimePhase()
         {
@@ -376,9 +468,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
 
             foreach (var module in order)
             {
-                if (module is IRuntimeModule runtimeable)
+                if (module is IRuntimeModule runtimeModule)
                 {
-                    runtimeable.Runtime(runtimeRegistry);
+                    runtimeModule.Runtime(runtimeRegistry);
                 }
             }
         }
@@ -408,6 +500,12 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
                 LogContext,
                 "Running Vulkan module dispose phase (reverse order)"
             );
+
+            // Ensures all GPU work is finished before starting resource destruction to prevent
+            // validation errors from destroying in-use Vulkan objects during shutdown.
+            Get<VulkanDeviceModule>()
+                .VkDevice
+                .WaitIdle();
 
             for (int i = order.Count - 1; i >= 0; i--)
             {

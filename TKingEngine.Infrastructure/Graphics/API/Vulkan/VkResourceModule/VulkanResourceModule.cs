@@ -1,8 +1,14 @@
-﻿using TKingEngine.Abstractions.Engine.Core.Modules;
+﻿using System;
+
+using TKingEngine.Abstractions.Engine.Core.Modules;
 using TKingEngine.Abstractions.Engine.Core.Modules.Context;
 using TKingEngine.Abstractions.Engine.Core.Runtime.Cycle;
 using TKingEngine.Abstractions.Engine.Core.Runtime.Registry;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCoreModule;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDeviceModule;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResourceModule.VkSceneSubModule;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResourceModule
 {
@@ -49,7 +55,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResourceModule
         private static readonly string      LogContext  = "ResourceModule";
 
         // ═══ Owned: scene geometry and GPU resource allocations
-        // TODO: private VulkanScene vkScene = null!;
+        private VulkanScene vkScene = null!;
 
         // ════════════════════════════════════════════════════════════
         // PUBLIC API
@@ -57,7 +63,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResourceModule
         /// <inheritdoc />
         public string Name => "VkResource";
 
-        // TODO: public VulkanScene VkScene => vkScene;
+        public VulkanScene VkScene => vkScene;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -94,8 +100,8 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResourceModule
                 "Build phase started"
             );
 
-            // TODO: Resource creation deferred to Wire() where device context is available.
-            
+            // ═══ Resource creation deferred to Wire() where device context is available.
+
             logger.Info(
                 LogCategory,
                 LogContext,
@@ -119,9 +125,15 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResourceModule
                 "Wire phase started"
             );
 
-            // TODO: var vkCore   = context.Get<VkCoreModule>();
-            // TODO: var vkDevice = context.Get<VkDeviceModule>();
-            // TODO: vkScene = new VulkanScene(vkCore.VkContext.Api, vkDevice.VkDevice.LogicalDevice, vkDevice.VkDevice.PhysicalDevice, logger);
+            var vkCore   = context.Get<VulkanCoreModule>();
+            var vkDevice = context.Get<VulkanDeviceModule>();
+
+            vkScene = new VulkanScene(
+                vkCore.VkContext.Api,
+                vkDevice.VkDevice.LogicalDevice,
+                vkDevice.VkDevice.PhysicalDevice,
+                logger
+            );
 
             logger.Debug(
                 LogCategory,
@@ -142,7 +154,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResourceModule
                 "Validate phase started"
             );
 
-            // TODO: ArgumentNullException.ThrowIfNull(vkScene, nameof(vkScene));
+            ArgumentNullException.ThrowIfNull(vkScene, nameof(vkScene));
             
             logger.Info(
                 LogCategory,
@@ -165,7 +177,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResourceModule
                 "Activate phase started"
             );
 
-            // TODO: vkScene.UploadInitialGeometry();
+            // TODO: vkScene.UploadInitialGeometry() — geometry is currently created in constructor
 
             logger.Info(
                 LogCategory,
@@ -201,7 +213,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResourceModule
                 "Disposing started"
             );
 
-            // TODO: vkScene.Dispose();  // frees vertex/index buffers + GPU image memory
+            vkScene?.Dispose();  // frees vertex/index buffers + GPU image memory
 
             logger.Info(
                 LogCategory,

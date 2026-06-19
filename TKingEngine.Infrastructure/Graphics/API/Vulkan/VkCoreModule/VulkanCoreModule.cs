@@ -1,8 +1,12 @@
-﻿using TKingEngine.Abstractions.Engine.Core.Modules;
+﻿using System;
+
+using TKingEngine.Abstractions.Engine.Core.Modules;
 using TKingEngine.Abstractions.Engine.Core.Modules.Context;
 using TKingEngine.Abstractions.Engine.Core.Runtime.Cycle;
 using TKingEngine.Abstractions.Engine.Core.Runtime.Registry;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDeviceModule.VkContextSubModule;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCoreModule
 {
@@ -49,7 +53,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCoreModule
         private static readonly string      LogContext  = "CoreModule";
 
         // ═══ Owned: Vulkan instance + API entry point
-        // TODO: private VulkanContext vkContext = null!;
+        private VulkanContext vkContext = null!;
 
         // ════════════════════════════════════════════════════════════
         // PUBLIC API
@@ -57,7 +61,10 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCoreModule
         /// <inheritdoc />
         public string Name => "VkCore";
 
-        // TODO: public VulkanContext VkContext => vkContext;
+        /// <summary>
+        /// 
+        /// </summary>
+        public VulkanContext VkContext => vkContext;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -96,7 +103,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCoreModule
                 "Build phase started"
             );
 
-            // TODO: vkContext = new VulkanContext(logger);
+            vkContext = new VulkanContext(logger);
 
             logger.Info(
                 LogCategory,
@@ -137,7 +144,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCoreModule
                 "Validate phase started"
             );
 
-            // TODO: ArgumentNullException.ThrowIfNull(vkContext, nameof(vkContext));
+            ArgumentNullException.ThrowIfNull(vkContext, nameof(vkContext));
 
             logger.Info(
                 LogCategory,
@@ -193,7 +200,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCoreModule
                 "Disposing started"
             );
 
-            // TODO: vkContext.Dispose();  // destroys DebugMessenger then VkInstance
+            vkContext?.Dispose();  // ═══ destroys DebugMessenger then VkInstance
 
             logger.Info(
                 LogCategory,

@@ -1,6 +1,9 @@
 ﻿using System;
 
 using TKingEngine.Abstractions.Engine.Core.Event;
+using TKingEngine.Abstractions.Engine.Core.Modules.Context;
+using TKingEngine.Abstractions.Engine.Core.Modules.Registry;
+using TKingEngine.Abstractions.Engine.Core.Runtime.Registry;
 using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.Backend;
 using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.Backend.Config;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
@@ -13,20 +16,19 @@ namespace TKingEngine.Infrastructure.Graphics
     ///     a fully wired <see cref="IRendererBackend"/>.
     /// </summary>
     /// <remarks>
-    ///     <para> 
-    ///         All providers are stored as <see cref="Func{T}"/> delegates because
-    ///         <see cref="RendererContext"/> is built during the module-registration
-    ///         phase — before the window is created and before modules are wired.
-    ///         The delegates are evaluated lazily when
-    ///         <see cref="IRendererBackendResolver.Resolve"/> is called during
-    ///         the Activate phase, at which point all resources are available.
+    ///     <para>
+    ///         Window handle and event bus are stored as <see cref="Func{T}"/> delegates
+    ///         because they are only safe to evaluate during the Activate phase,
+    ///         after the window has been created and all modules have been wired.
     ///     </para>
     ///     <para>
-    ///         ROOT creates this type by name (it lives in Modules.Graphic).
-    ///         ROOT never references any Infrastructure type through it.
+    ///         The module-system properties (<see cref="ModuleContext"/>,
+    ///         <see cref="ModuleRegistry"/>, <see cref="RuntimeRegistry"/>) are
+    ///         direct references — they are owned by the Engine Composition Root
+    ///         and are fully materialized before the Activate phase begins.
     ///     </para>
     ///
-    ///     Layer: TKingEngine.Modules.Graphic → TKingEngine.Abstractions
+    ///     Layer: TKingEngine.Infrastructure.Graphics → TKingEngine.Abstractions
     /// </remarks>
     public sealed class RendererContext
     {
@@ -46,6 +48,24 @@ namespace TKingEngine.Infrastructure.Graphics
         public Func<IEventBus> EventBusProvider { get; }
 
         /// <summary>
+        ///     Engine-global module resolution context.
+        ///     Owned by the Engine Composition Root and shared across all orchestrators.
+        /// </summary>
+        public IModuleContext ModuleContext { get; }
+
+        /// <summary>
+        ///     Engine-global module registry.
+        ///     Owned by the Engine Composition Root and shared across all orchestrators.
+        /// </summary>
+        public IModuleRegistry ModuleRegistry { get; }
+
+        /// <summary>
+        ///     Engine-global runtime callback registry.
+        ///     Owned by the Engine Composition Root and shared across all orchestrators.
+        /// </summary>
+        public IRuntimeRegistry RuntimeRegistry { get; }
+
+        /// <summary>
         ///     Shared engine logger passed through to all backend subsystems.
         /// </summary>
         public ILogger Logger { get; }
@@ -60,7 +80,7 @@ namespace TKingEngine.Infrastructure.Graphics
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Initializes the renderer context with all deferred providers.
+        ///     Initializes the renderer context with all required dependencies.
         /// </summary>
         /// <param name="windowHandleProvider">
         ///     Returns the native window handle when invoked.
@@ -68,6 +88,15 @@ namespace TKingEngine.Infrastructure.Graphics
         /// </param>
         /// <param name="eventBusProvider">
         ///     Returns the engine event bus when invoked.
+        /// </param>
+        /// <param name="moduleContext">
+        ///     Engine-global module context from the Engine Composition Root.
+        /// </param>
+        /// <param name="moduleRegistry">
+        ///     Engine-global module registry from the Engine Composition Root.
+        /// </param>
+        /// <param name="runtimeRegistry">
+        ///     Engine-global runtime registry from the Engine Composition Root.
         /// </param>
         /// <param name="logger">Shared engine logger.</param>
         /// <param name="config">
@@ -77,12 +106,20 @@ namespace TKingEngine.Infrastructure.Graphics
         public RendererContext(
             Func<INativeWindowHandle> windowHandleProvider,
             Func<IEventBus>           eventBusProvider,
+            IModuleContext            moduleContext,
+            IModuleRegistry           moduleRegistry,
+            IRuntimeRegistry          runtimeRegistry,
             ILogger                   logger,
             RendererConfig?           config = null
             )
         {
             WindowHandleProvider = windowHandleProvider;
             EventBusProvider     = eventBusProvider;
+
+            ModuleContext        = moduleContext;
+            ModuleRegistry       = moduleRegistry;
+            RuntimeRegistry      = runtimeRegistry;
+
             Logger               = logger;
             Config               = config ?? new RendererConfig();
         }

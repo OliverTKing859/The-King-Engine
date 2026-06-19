@@ -119,9 +119,6 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPipelineModule.VkShad
                 $"Loading shader: {shaderPath}"
             );
 
-            byte[] shaderCode =
-                File.ReadAllBytes(shaderPath);
-
             if (!File.Exists(shaderPath))
             {
                 logger.Error(
@@ -135,6 +132,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPipelineModule.VkShad
                     shaderPath
                 );
             }
+
+            byte[] shaderCode =
+                File.ReadAllBytes(shaderPath);
 
             fixed (byte* shaderCodePtr = shaderCode)
             {

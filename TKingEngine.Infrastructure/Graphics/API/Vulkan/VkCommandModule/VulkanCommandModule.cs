@@ -1,8 +1,16 @@
-﻿using TKingEngine.Abstractions.Engine.Core.Modules;
+﻿using System;
+
+using TKingEngine.Abstractions.Engine.Core.Modules;
 using TKingEngine.Abstractions.Engine.Core.Modules.Context;
 using TKingEngine.Abstractions.Engine.Core.Runtime.Cycle;
 using TKingEngine.Abstractions.Engine.Core.Runtime.Registry;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommandModule.VkCommandBufferSubModule;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommandModule.VkCommandPoolSubModule;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommandModule.VkCommandRecorderSubModule;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCoreModule;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDeviceModule;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommandModule
 {
@@ -48,9 +56,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommandModule
         private static readonly string      LogContext  = "CommandModule";
 
         // ═══ Owned: command pool + command buffer + recorder
-        // TODO: private VulkanCommandPool     vkCommandPool     = null!;
-        // TODO: private VulkanCommandBuffer   vkCommandBuffer   = null!;
-        // TODO: private VulkanCommandRecorder vkCommandRecorder = null!;
+        private VulkanCommandPool     vkCommandPool     = null!;
+        private VulkanCommandBuffer   vkCommandBuffer   = null!;
+        private VulkanCommandRecorder vkCommandRecorder = null!;
 
         // ════════════════════════════════════════════════════════════
         // PUBLIC API
@@ -58,9 +66,18 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommandModule
         /// <inheritdoc />
         public string Name => "VkCommand";
 
-        // TODO: public VulkanCommandPool     VkCommandPool     => vkCommandPool;
-        // TODO: public VulkanCommandBuffer   VkCommandBuffer   => vkCommandBuffer;
-        // TODO: public VulkanCommandRecorder VkCommandRecorder => vkCommandRecorder;
+        /// <summary>
+        /// 
+        /// </summary>
+        public VulkanCommandPool     VkCommandPool     => vkCommandPool;
+        /// <summary>
+        /// 
+        /// </summary>
+        public VulkanCommandBuffer   VkCommandBuffer   => vkCommandBuffer;
+        /// <summary>
+        /// 
+        /// </summary>
+        public VulkanCommandRecorder VkCommandRecorder => vkCommandRecorder;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -97,8 +114,8 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommandModule
                 "Build phase started"
             );
 
-            // TODO: Resource creation deferred to Wire() where device context is available.
-            
+            // ═══ Resource creation deferred to Wire() where device context is available.
+
             logger.Info(
                 LogCategory,
                 LogContext,
@@ -122,11 +139,27 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommandModule
                 "Wire phase started"
             );
 
-            // TODO: var vkCore    = context.Get<VkCoreModule>();
-            // TODO: var vkDevice  = context.Get<VkDeviceModule>();
-            // TODO: vkCommandPool     = new VulkanCommandPool(vkCore.VkContext.Api, vkDevice.VkDevice.LogicalDevice, vkDevice.VkDevice.GraphicsFamily, logger);
-            // TODO: vkCommandBuffer   = new VulkanCommandBuffer(vkCore.VkContext.Api, vkDevice.VkDevice.LogicalDevice, vkCommandPool.Handle, logger);
-            // TODO: vkCommandRecorder = new VulkanCommandRecorder(vkCore.VkContext.Api, logger);
+            var vkCore    = context.Get<VulkanCoreModule>();
+            var vkDevice  = context.Get<VulkanDeviceModule>();
+
+            vkCommandPool     = new VulkanCommandPool(
+                vkCore.VkContext.Api,
+                vkDevice.VkDevice.LogicalDevice,
+                vkDevice.VkDevice.GraphicsFamily,
+                logger
+            );
+
+            vkCommandBuffer   = new VulkanCommandBuffer(
+                vkCore.VkContext.Api,
+                vkDevice.VkDevice.LogicalDevice,
+                vkCommandPool.Handle,
+                logger
+            );
+
+            vkCommandRecorder = new VulkanCommandRecorder(
+                vkCore.VkContext.Api,
+                logger
+            );
 
             logger.Debug(
                 LogCategory,
@@ -147,9 +180,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommandModule
                 "Validate phase started"
             );
 
-            // TODO: ArgumentNullException.ThrowIfNull(vkCommandPool,     nameof(vkCommandPool));
-            // TODO: ArgumentNullException.ThrowIfNull(vkCommandBuffer,   nameof(vkCommandBuffer));
-            // TODO: ArgumentNullException.ThrowIfNull(vkCommandRecorder, nameof(vkCommandRecorder));
+            ArgumentNullException.ThrowIfNull(vkCommandPool,     nameof(vkCommandPool));
+            ArgumentNullException.ThrowIfNull(vkCommandBuffer,   nameof(vkCommandBuffer));
+            ArgumentNullException.ThrowIfNull(vkCommandRecorder, nameof(vkCommandRecorder));
             
             logger.Info(
                 LogCategory,
@@ -199,8 +232,8 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommandModule
                 "Disposing started"
             );
 
-            // TODO: vkCommandBuffer.Dispose();  // frees VkCommandBuffer
-            // TODO: vkCommandPool.Dispose();    // destroys VkCommandPool
+            vkCommandBuffer?.Dispose();  // frees VkCommandBuffer
+            vkCommandPool?.Dispose();    // destroys VkCommandPool
 
             logger.Info(
                 LogCategory,

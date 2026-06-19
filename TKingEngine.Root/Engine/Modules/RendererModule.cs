@@ -1,5 +1,6 @@
 ﻿using TKingEngine.Abstractions.Engine.Core.Modules;
 using TKingEngine.Abstractions.Engine.Core.Modules.Context;
+using TKingEngine.Abstractions.Engine.Core.Modules.Registry;
 using TKingEngine.Abstractions.Engine.Core.Runtime.Cycle;
 using TKingEngine.Abstractions.Engine.Core.Runtime.Registry;
 using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.Backend;
@@ -58,9 +59,16 @@ namespace TKingEngine.Root.Engine.Modules
         // ═══ Logging Context
         private static readonly string      LogContext  = "RendererModule";
 
+        // ═══ Engine-global module system — injected by EngineOrchestrator (composition root)
+        private readonly IModuleRegistry moduleRegistry;
+        private readonly Func<IRuntimeRegistry> runtimeRegistryProvider;
+
         // ════════════════════════════════════════════════════════════
         // WIRED DEPENDENCY
         // ════════════════════════════════════════════════════════════
+        // ═══ Resolved from the engine module context during Wire phase
+        private IModuleContext moduleContext = null!;
+
         // ═══ Core is needed only for the logger passed to RenderManager.
         private CoreModule   core   = null!;
         // ═══ Window is needed only for Native Window.
@@ -86,10 +94,14 @@ namespace TKingEngine.Root.Engine.Modules
         /// </summary>
         /// <param name="logger">Shared engine logger.</param>
         public RendererModule(
-            ILogger logger
+            ILogger                logger,
+            IModuleRegistry        moduleRegistry,
+            Func<IRuntimeRegistry> runtimeRegistryProvider
             )
         {
-            this.logger = logger;
+            this.logger                  = logger;
+            this.moduleRegistry          = moduleRegistry;
+            this.runtimeRegistryProvider = runtimeRegistryProvider;
 
             logger.Debug(
                 LogCategory,
@@ -134,6 +146,9 @@ namespace TKingEngine.Root.Engine.Modules
                 "Wire started"
             );
 
+            // ═══ Store context reference for forwarding to backend resolver in Activate
+            moduleContext = context;
+
             core   = context.Get<CoreModule>();
             window = context.Get<WindowModule>();
 
@@ -163,6 +178,7 @@ namespace TKingEngine.Root.Engine.Modules
                 "Validate started"
             );
 
+            ArgumentNullException.ThrowIfNull(moduleContext);
             ArgumentNullException.ThrowIfNull(core);
             ArgumentNullException.ThrowIfNull(window);
 
@@ -195,7 +211,10 @@ namespace TKingEngine.Root.Engine.Modules
             var rendererContext = new RendererContext(
                 windowHandleProvider: () => window.Manager.GetNativeHandle(),
                 eventBusProvider:     () => core.EventBus,
-                logger: logger
+                moduleContext:        moduleContext,
+                moduleRegistry:       moduleRegistry,
+                runtimeRegistry:      runtimeRegistryProvider(),
+                logger:               logger
                 );
 
             IRendererBackendResolver resolver = new RendererBackendResolver(

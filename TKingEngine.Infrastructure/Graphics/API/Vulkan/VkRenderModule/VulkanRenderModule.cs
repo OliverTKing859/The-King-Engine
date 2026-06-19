@@ -1,8 +1,22 @@
-﻿using TKingEngine.Abstractions.Engine.Core.Modules;
+﻿using Silk.NET.OpenAL;
+using Silk.NET.Vulkan.Extensions.KHR;
+
+using System;
+
+using TKingEngine.Abstractions.Engine.Core.Modules;
 using TKingEngine.Abstractions.Engine.Core.Modules.Context;
 using TKingEngine.Abstractions.Engine.Core.Runtime.Cycle;
 using TKingEngine.Abstractions.Engine.Core.Runtime.Registry;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommandModule;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCoreModule;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDeviceModule;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPipelineModule;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRenderModule.VkRendererSubModule;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResourceModule;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSwapchainModule;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSynchronisationModule;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRenderModule
 {
@@ -50,7 +64,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRenderModule
         private static readonly string      LogContext  = "RenderModule";
 
         // ═══ Render execution system (does not own Vulkan handles)
-        // TODO: private VulkanRenderer vkRenderer = null!;
+        private VulkanRenderer vkRenderer = null!;
 
         // ════════════════════════════════════════════════════════════
         // PUBLIC API
@@ -58,7 +72,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRenderModule
         /// <inheritdoc />
         public string Name => "VkRender";
 
-        // TODO: public VulkanRenderer VkRenderer => vkRenderer;
+        public VulkanRenderer VkRenderer => vkRenderer;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -95,8 +109,8 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRenderModule
                 "Build phase started"
             );
 
-            // TODO: Renderer construction deferred to Wire() where all dependencies are resolved.
-            
+            // ═══ Renderer construction deferred to Wire() where all dependencies are resolved.
+
             logger.Info(
                 LogCategory,
                 LogContext,
@@ -121,30 +135,45 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRenderModule
                 "Wire phase started"
             );
 
-            // TODO: var vkCore     = context.Get<VkCoreModule>();
-            // TODO: var vkDevice   = context.Get<VkDeviceModule>();
-            // TODO: var vkSwapchain= context.Get<VkSwapchainModule>();
-            // TODO: var vkPipeline = context.Get<VkPipelineModule>();
-            // TODO: var vkCommand  = context.Get<VkCommandModule>();
-            // TODO: var vkSync     = context.Get<VkSyncModule>();
-            // TODO: var vkResource = context.Get<VkResourceModule>();
-            //
-            // TODO: Acquire KhrSwapchain device extension from vkCore.VkContext.Api
-            //
-            // TODO: vkRenderer = new VulkanRenderer(
-            //           vkCore.VkContext.Api,
-            //           vkDevice.VkDevice.LogicalDevice,
-            //           vkDevice.VkDevice.GraphicsQueue,
-            //           vkDevice.VkDevice.PresentQueue,
-            //           khrSwapchain,
-            //           vkSwapchain.VkSwapchain,
-            //           vkCommand.VkCommandBuffer,
-            //           vkCommand.VkCommandRecorder,
-            //           vkSync.VkSynchronization,
-            //           vkPipeline.VkGraphicsPipeline,
-            //           vkResource.VkScene,
-            //           logger
-            //       );
+            var vkCore            = context.Get<VulkanCoreModule>();
+            var vkDevice          = context.Get<VulkanDeviceModule>();
+            var vkSwapchain       = context.Get<VulkanSwapchainModule>();
+            var vkPipeline        = context.Get<VulkanPipelineModule>();
+            var vkCommand         = context.Get<VulkanCommandModule>();
+            var vkSynchronisation = context.Get<VulkanSynchronizationModule>();
+            var vkResource        = context.Get<VulkanResourceModule>();
+
+            if (!vkCore.VkContext.Api.TryGetDeviceExtension(
+                vkCore.VkContext.Instance.Handle,
+                vkDevice.VkDevice.LogicalDevice,
+                out KhrSwapchain khrSwapchain
+                ))
+            {
+                logger.Error(
+                    LogCategory,
+                    LogContext,
+                    "VK_KHR_swapchain device extension is not available."
+                );
+
+                throw new InvalidOperationException(
+                    $"{LogCategory}:{LogContext} VK_KHR_swapchain device extension is not available."
+                );
+            }
+
+            vkRenderer = new VulkanRenderer(
+                vkCore.VkContext.Api,
+                vkDevice.VkDevice.LogicalDevice,
+                vkDevice.VkDevice.GraphicsQueue,
+                vkDevice.VkDevice.PresentQueue,
+                khrSwapchain,
+                vkSwapchain.VkSwapchain,
+                vkCommand.VkCommandBuffer,
+                vkCommand.VkCommandRecorder,
+                vkSynchronisation.VkSynchronization,
+                vkPipeline.VkGraphicsPipeline,
+                vkResource.VkScene,
+                logger
+            );
 
             logger.Debug(
                 LogCategory,
@@ -165,7 +194,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRenderModule
                 "Validate phase started"
             );
 
-            // TODO: ArgumentNullException.ThrowIfNull(vkRenderer, nameof(vkRenderer));
+            ArgumentNullException.ThrowIfNull(vkRenderer, nameof(vkRenderer));
             
             logger.Info(
                 LogCategory,
@@ -188,8 +217,8 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRenderModule
                 "Activate phase started"
             );
 
-            // TODO: vkRenderer.Initialize();
-            
+            vkRenderer.RenderFrame();
+
             logger.Info(
                 LogCategory,
                 LogContext,
@@ -229,8 +258,8 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRenderModule
                 "Disposing started"
             );
 
-            // TODO: vkRenderer does not own Vulkan handles — no-op disposal.
-            //       Resources are owned by sibling modules and disposed after this.
+            // VulkanRenderer does not own Vulkan handles — no-op disposal.
+            // Resources are owned by sibling modules and disposed after this.
 
             logger.Info(
                 LogCategory,

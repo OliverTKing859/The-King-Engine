@@ -80,6 +80,10 @@ namespace TKingEngine.Root.Engine
         // ═══ Registry for Module initialization
         private readonly IModuleRegistry moduleRegistry;
 
+        // ═══ RuntimeRegistry depends on EngineLoopBuilder (post-window), set in loadedHandler
+        // ═══ before RunActivatePhase() so that RendererModule can forward it to VulkanOrchestrator
+        private IRuntimeRegistry? runtimeRegistry;
+
         // ═══ Deterministic module execution order
         private readonly List<IModule> order = new();
 
@@ -183,7 +187,12 @@ namespace TKingEngine.Root.Engine
             Add(new WindowModule(logger));
             Add(new InputModule(logger));
             Add(new CursorModule(logger));
-            Add(new RendererModule(logger));
+            Add(new RendererModule(
+                logger,
+                moduleRegistry,
+                () => runtimeRegistry!
+            ));
+
             // ═══ Add(new PhysicsModule());
             // ═══ Add(new AudioModule());
 

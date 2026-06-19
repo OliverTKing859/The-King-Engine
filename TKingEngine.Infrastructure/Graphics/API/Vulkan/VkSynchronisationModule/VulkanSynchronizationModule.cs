@@ -1,8 +1,14 @@
-﻿using TKingEngine.Abstractions.Engine.Core.Modules;
+﻿using System;
+
+using TKingEngine.Abstractions.Engine.Core.Modules;
 using TKingEngine.Abstractions.Engine.Core.Modules.Context;
 using TKingEngine.Abstractions.Engine.Core.Runtime.Cycle;
 using TKingEngine.Abstractions.Engine.Core.Runtime.Registry;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCoreModule;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDeviceModule;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSynchronisationModule.VkSynchronizationSubModule;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSynchronisationModule
 {
@@ -48,7 +54,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSynchronisationModule
         private static readonly string      LogContext  = "SynchronizationModule";
 
         // ═══ Owned: semaphores and in-flight fence
-        // TODO: private VulkanSynchronization vkSynchronization = null!;
+        private VulkanSynchronization vkSynchronization = null!;
 
         // ════════════════════════════════════════════════════════════
         // PUBLIC API
@@ -56,7 +62,11 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSynchronisationModule
         /// <inheritdoc />
         public string Name => "VkSynchronization";
 
-        // TODO: public VulkanSynchronization VkSynchronization => vkSynchronization;
+        /// <summary>
+        /// 
+        /// </summary>
+        public VulkanSynchronization VkSynchronization => vkSynchronization;
+
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
@@ -92,8 +102,8 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSynchronisationModule
                 "Build phase started"
             );
 
-            // TODO: Resource creation deferred to Wire() where device context is available.
-            
+            // ═══ Resource creation deferred to Wire() where device context is available.
+
             logger.Info(
                 LogCategory,
                 LogContext,
@@ -117,9 +127,14 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSynchronisationModule
                 "Wire phase started"
             );
 
-            // TODO: var vkCore   = context.Get<VkCoreModule>();
-            // TODO: var vkDevice = context.Get<VkDeviceModule>();
-            // TODO: vkSynchronization = new VulkanSynchronization(vkCore.VkContext.Api, vkDevice.VkDevice.LogicalDevice, logger);
+            var vkCore   = context.Get<VulkanCoreModule>();
+            var vkDevice = context.Get<VulkanDeviceModule>();
+
+            vkSynchronization = new VulkanSynchronization(
+                vkCore.VkContext.Api,
+                vkDevice.VkDevice.LogicalDevice,
+                logger
+            );
 
             logger.Debug(
                 LogCategory,
@@ -140,7 +155,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSynchronisationModule
                 "Validate phase started"
             );
 
-            // TODO: ArgumentNullException.ThrowIfNull(vkSynchronization, nameof(vkSynchronization));
+            ArgumentNullException.ThrowIfNull(vkSynchronization, nameof(vkSynchronization));
             
             logger.Info(
                 LogCategory,
@@ -189,7 +204,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSynchronisationModule
                 "Disposing started"
             );
 
-            // TODO: vkSynchronization.Dispose();  // destroys Semaphores (image-available, render-finished) + Fence
+            vkSynchronization?.Dispose();  // destroys Semaphores (image-available, render-finished) + Fence
 
             logger.Info(
                 LogCategory,
