@@ -2,22 +2,24 @@
 
 using System;
 using System.Numerics;
-using TKingEngine.Abstractions.Cursor.Controller;
+
 using TKingEngine.Abstractions.Engine.Infrastructure.Window;
+using TKingEngine.Abstractions.Engine.Module.Cursor.Controller;
+
 using TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse;
 
-using EngineCursorMode = TKingEngine.Abstractions.Cursor.Enum.CursorMode;
+using EngineCursorMode = TKingEngine.Abstractions.Engine.Module.Cursor.Enum.CursorMode;
 using SilkCursorMode = Silk.NET.Input.CursorMode;
 
 namespace TKingEngine.Infrastructure.Cursor
 {
     /// <summary>
-    /// Silk.NET based implementation of <see cref="ICursorController"/>.
+    ///     Silk.NET based implementation of <see cref="ICursorController"/>.
     /// </summary>
     /// <remarks>
-    /// Responsible for translating engine-level cursor states into platform-specific
-    /// Silk.NET cursor modes and handling manual confinement logic when native
-    /// OS support is missing.
+    ///     Responsible for translating engine-level cursor states into platform-specific
+    ///     Silk.NET cursor modes and handling manual confinement logic when native
+    ///     OS support is missing.
     /// </remarks>
     public sealed class CursorController : ICursorController
     {
@@ -39,7 +41,7 @@ namespace TKingEngine.Infrastructure.Cursor
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Initializes a new instance of the <see cref="CursorController"/>.
+        ///     Initializes a new instance of the <see cref="CursorController"/>.
         /// </summary>
         /// <param name="window">Engine window abstraction used for bounds calculations.</param>
         /// <param name="mouse">Raw Silk.NET mouse device.</param>

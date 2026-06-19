@@ -1,33 +1,33 @@
 ﻿using CyA.Source.Module.Input.Context;
 using CyA.Source.Module.Input.Handle;
-
-using TKingEngine.Abstractions.Cursor;
-using TKingEngine.Abstractions.Cursor.Enum;
+using TKingEngine.Abstractions.Engine.Core.Game;
+using TKingEngine.Abstractions.Engine.Core.Game.Context;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-using TKingEngine.Abstractions.Engine.Runtime.Game;
-using TKingEngine.Abstractions.Input;
-using TKingEngine.Abstractions.Input.Action.Type;
-using TKingEngine.Abstractions.Input.Converter.Enum.Gamepad;
-using TKingEngine.Abstractions.Input.Converter.Enum.Keyboard;
-using TKingEngine.Abstractions.Input.Converter.Enum.Mouse;
+using TKingEngine.Abstractions.Engine.Module.Cursor;
+using TKingEngine.Abstractions.Engine.Module.Cursor.Enum;
+using TKingEngine.Abstractions.Engine.Module.Input;
+using TKingEngine.Abstractions.Engine.Module.Input.Action.Type;
+using TKingEngine.Abstractions.Engine.Module.Input.Converter.Enum.Gamepad;
+using TKingEngine.Abstractions.Engine.Module.Input.Converter.Enum.Keyboard;
+using TKingEngine.Abstractions.Engine.Module.Input.Converter.Enum.Mouse;
 
 namespace CyA.Source
 {
     /// <summary>
-    /// Main game implementation for "Create your Adventure".
+    ///     Main game implementation for "Create your Adventure".
     /// </summary>
     /// <remarks>
-    /// This class represents the game layer and is executed by the engine runtime.
-    /// It receives all required systems via the <see cref="IGameContext"/>.
+    ///     This class represents the game layer and is executed by the engine runtime.
+    ///     It receives all required systems via the <see cref="IGameContext"/>.
     ///
-    /// Responsibilities:
-    /// <list type="bullet">
-    /// <item>Handle game-specific initialization</item>
-    /// <item>Process gameplay logic</item>
-    /// <item>Consume engine systems such as <see cref="IInput"/></item>
-    /// </list>
+    ///     Responsibilities:
+    ///     <list type="bullet">
+    ///         <item>Handle game-specific initialization</item>
+    ///         <item>Process gameplay logic</item>
+    ///         <item>Consume engine systems such as <see cref="IInput"/></item>
+    ///     </list>
     ///
-    /// The engine controls the lifecycle and invokes <see cref="Initialize"/> and <see cref="Update(float)"/>.
+    ///     The engine controls the lifecycle and invokes <see cref="Initialize"/> and <see cref="Update(float)"/>.
     /// </remarks>
     public sealed class CyAGame : IGame
     {
@@ -54,10 +54,10 @@ namespace CyA.Source
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Initializes a new instance of the <see cref="CyAGame"/> class.
+        ///     Initializes a new instance of the <see cref="CyAGame"/> class.
         /// </summary>
         /// <remarks>
-        /// Dependencies are injected later via <see cref="Initialize"/>.
+        ///     Dependencies are injected later via <see cref="Initialize"/>.
         /// </remarks>
         public CyAGame()
         {}

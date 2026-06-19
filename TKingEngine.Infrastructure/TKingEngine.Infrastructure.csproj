@@ -14,7 +14,7 @@
   </ItemGroup>
 
 	<ItemGroup>
-		<None Update="Graphics\Vulkan\Assets\Shaders\**\*">
+		<None Update="Graphics\API\Vulkan\Assets\Shaders\**\*">
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 		</None>
 	</ItemGroup>
@@ -34,6 +34,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TKingEngine.Abstractions\TKingEngine.Abstractions.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Graphics\API\DirectX12\" />
   </ItemGroup>
 
 </Project>

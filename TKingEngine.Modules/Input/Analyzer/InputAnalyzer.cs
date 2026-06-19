@@ -1,48 +1,48 @@
 ﻿using TKingEngine.Modules.Input.State;
 using TKingEngine.Modules.Input.Constants;
 
-using TKingEngine.Abstractions.Input.Converter.Enum.Gamepad;
-using TKingEngine.Abstractions.Input.Converter.Enum.Keyboard;
-using TKingEngine.Abstractions.Input.Converter.Enum.Mouse;
-using TKingEngine.Abstractions.Input.Devices.Type;
-using TKingEngine.Abstractions.Input.Composition;
+using TKingEngine.Abstractions.Engine.Module.Input.Composition;
+using TKingEngine.Abstractions.Engine.Module.Input.Devices.Type;
+using TKingEngine.Abstractions.Engine.Module.Input.Converter.Enum.Gamepad;
+using TKingEngine.Abstractions.Engine.Module.Input.Converter.Enum.Keyboard;
+using TKingEngine.Abstractions.Engine.Module.Input.Converter.Enum.Mouse;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-using TKingEngine.Abstractions.Engine.Math;
+using TKingEngine.Abstractions.Engine.Core.Math;
 
 namespace TKingEngine.Modules.Input.Analyzer
 {
     /// <summary>
-    /// Central high-level input analysis system of the engine.
+    ///     Central high-level input analysis system of the engine.
     /// </summary>
     /// <remarks>
-    /// <para>
-    /// The <see cref="InputAnalyzer"/> transforms raw device state data from
-    /// <see cref="InputState"/> into unified gameplay-oriented input queries.
-    /// </para>
+    ///     <para>
+    ///         The <see cref="InputAnalyzer"/> transforms raw device state data from
+    ///         <see cref="InputState"/> into unified gameplay-oriented input queries.
+    ///     </para>
     ///
-    /// <para>
-    /// The analyzer operates on tokenized input abstractions via
-    /// <see cref="InputToken"/> and <see cref="InputChord"/>,
-    /// allowing all devices to be evaluated through a unified API.
-    /// </para>
+    ///     <para>
+    ///         The analyzer operates on tokenized input abstractions via
+    ///         <see cref="InputToken"/> and <see cref="InputChord"/>,
+    ///         allowing all devices to be evaluated through a unified API.
+    ///     </para>
     ///
-    /// <para>
-    /// Responsibilities include:
-    /// </para>
+    ///     <para>
+    ///         Responsibilities include:
+    ///     </para>
     ///
-    /// <list type="bullet">
-    /// <item><description>Pressed / Held / Released state evaluation</description></item>
-    /// <item><description>Long press timing analysis</description></item>
-    /// <item><description>Double press detection</description></item>
-    /// <item><description>Combo / chord validation</description></item>
-    /// <item><description>Gamepad axis processing</description></item>
-    /// <item><description>Deadzone filtering and response curves</description></item>
-    /// </list>
+    ///     <list type="bullet">
+    ///         <item><description>Pressed / Held / Released state evaluation</description></item>
+    ///         <item><description>Long press timing analysis</description></item>
+    ///         <item><description>Double press detection</description></item>
+    ///         <item><description>Combo / chord validation</description></item>
+    ///         <item><description>Gamepad axis processing</description></item>
+    ///         <item><description>Deadzone filtering and response curves</description></item>
+    ///     </list>
     ///
-    /// <para>
-    /// This system belongs to the high-level gameplay input layer inside
-    /// <see cref="TKingEngine.Modules"/>.
-    /// </para>
+    ///     <para>
+    ///         This system belongs to the high-level gameplay input layer inside
+    ///         <see cref="TKingEngine.Modules"/>.
+    ///     </para>
     /// </remarks>
     public sealed class InputAnalyzer
     {
@@ -110,7 +110,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Initializes a new instance of the <see cref="InputAnalyzer"/> class.
+        ///     Initializes a new instance of the <see cref="InputAnalyzer"/> class.
         /// </summary>
         /// <param name="state">Shared input state snapshot containing raw device data.</param>
         /// <param name="logger">Engine logger instance used for lifecycle diagnostics.</param>
@@ -138,12 +138,12 @@ namespace TKingEngine.Modules.Input.Analyzer
         // UPDATE PIPELINE
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Updates all timing-based input analysis data for the current frame.
+        ///     Updates all timing-based input analysis data for the current frame.
         /// </summary>
         /// <param name="delta">
-        /// Delta time of the current frame in seconds.
-        /// Clamped internally to <see cref="InputConstants.MaxDeltaTime"/> to guard
-        /// against lag spikes corrupting hold times and double-press windows.
+        ///     Delta time of the current frame in seconds.
+        ///     Clamped internally to <see cref="InputConstants.MaxDeltaTime"/> to guard
+        ///     against lag spikes corrupting hold times and double-press windows.
         /// </param>
         /// <param name="time">Accumulated engine time in seconds.</param>
         public void Update(float delta, double time)
@@ -171,7 +171,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         }
 
         /// <summary>
-        /// Updates cached timing data for a specific token.
+        ///     Updates cached timing data for a specific token.
         /// </summary>
         /// <param name="token">Token to update.</param>
         /// <param name="isDown">Current pressed state of the token.</param>
@@ -220,7 +220,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         // CORE INPUT API (Token only)
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Checks whether a token is currently active (held down).
+        ///     Checks whether a token is currently active (held down).
         /// </summary>
         public bool IsDown(InputToken token)
         {
@@ -240,7 +240,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         }
 
         /// <summary>
-        /// Checks whether a token was pressed during the current frame (rising edge).
+        ///     Checks whether a token was pressed during the current frame (rising edge).
         /// </summary>
         public bool IsPressed(InputToken token)
         {
@@ -263,7 +263,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         }
 
         /// <summary>
-        /// Checks whether a token was released during the current frame (falling edge).
+        ///     Checks whether a token was released during the current frame (falling edge).
         /// </summary>
         public bool IsReleased(InputToken token)
         {
@@ -289,19 +289,19 @@ namespace TKingEngine.Modules.Input.Analyzer
         // TIMING API
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Gets the accumulated hold duration of a token in seconds.
+        ///     Gets the accumulated hold duration of a token in seconds.
         /// </summary>
         public float GetHoldTime(InputToken token)
             => holdTimes[GetIndex(token)];
 
         /// <summary>
-        /// Checks whether a token exceeded the configured long-press threshold.
+        ///     Checks whether a token exceeded the configured long-press threshold.
         /// </summary>
         public bool IsLongPressed(InputToken token)
             => GetHoldTime(token) >= InputConstants.LongPressThreshold;
 
         /// <summary>
-        /// Checks whether a token was double-pressed within the configured timing window.
+        ///     Checks whether a token was double-pressed within the configured timing window.
         /// </summary>
         public bool IsDoublePressed(InputToken token)
             => doublePressed[GetIndex(token)];
@@ -310,8 +310,8 @@ namespace TKingEngine.Modules.Input.Analyzer
         // MULTI KEY API (Chord based)
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Checks whether a combo chord was pressed during the current frame.
-        /// Main token must have a rising edge; all modifiers must be held.
+        ///     Checks whether a combo chord was pressed during the current frame.
+        ///     Main token must have a rising edge; all modifiers must be held.
         /// </summary>
         public bool IsComboPressed(InputChord chord)
         {
@@ -327,7 +327,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         }
 
         /// <summary>
-        /// Checks whether a combo chord is currently held (all tokens active).
+        ///     Checks whether a combo chord is currently held (all tokens active).
         /// </summary>
         public bool IsComboHeld(InputChord chord)
         {
@@ -345,7 +345,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         // AXIS API
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Gets the processed value of a gamepad axis with deadzone filtering.
+        ///     Gets the processed value of a gamepad axis with deadzone filtering.
         /// </summary>
         /// <param name="axis">Target gamepad axis.</param>
         /// <param name="deadzone">Deadzone threshold used to suppress small analog noise.</param>
@@ -366,7 +366,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         // STICK API
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Gets the processed left analog stick input with radial deadzone and response curve.
+        ///     Gets the processed left analog stick input with radial deadzone and response curve.
         /// </summary>
         public Vec2D<float> GetLeftStick(
             float deadzone = InputConstants.DefaultDeadzone,
@@ -388,7 +388,7 @@ namespace TKingEngine.Modules.Input.Analyzer
 
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Gets the processed right analog stick input with radial deadzone and response curve.
+        ///     Gets the processed right analog stick input with radial deadzone and response curve.
         /// </summary>
         public Vec2D<float> GetRightStick(
             float deadzone = InputConstants.DefaultDeadzone,

@@ -2,18 +2,17 @@
 
 using System.Collections.Frozen;
 using System.Collections.Generic;
-
-using TKingEngine.Abstractions.Input.Converter.Enum.Gamepad;
+using TKingEngine.Abstractions.Engine.Module.Input.Converter.Enum.Gamepad;
 
 namespace TKingEngine.Infrastructure.Input.SilkNet.Converter.Gamepad
 {
     /// <summary>
-    /// Provides a unified abstraction layer for all supported controller layouts independent of vendor-specific button naming.
-    /// (Xbox, PlayStation, generic HID devices).
+    ///     Provides a unified abstraction layer for all supported controller layouts independent of vendor-specific button naming.
+    ///     (Xbox, PlayStation, generic HID devices).
     /// </summary>
     /// <remarks>
-    /// Provides a deterministic mapping layer between Silk.NET gamepad inputs
-    /// and engine-specific GamepadButton values.
+    ///     Provides a deterministic mapping layer between Silk.NET gamepad inputs
+    ///     and engine-specific GamepadButton values.
     /// </remarks>
     public static class GamepadConverter
     {
@@ -23,12 +22,12 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Converter.Gamepad
         private static readonly FrozenDictionary<ButtonName, GamepadButton> Map = Build();
 
         /// <summary>
-        /// Converts a Silk.NET ButtonName into the engine GamepadButton equivalent.
-        /// Returns null if no mapping exists.
+        ///     Converts a Silk.NET ButtonName into the engine GamepadButton equivalent.
+        ///     Returns null if no mapping exists.
         /// </summary>
         /// <param name="name">The Silk.NET button name.</param>
         /// <returns>
-        /// Matching GamepadButton or null if unsupported.
+        ///     Matching GamepadButton or null if unsupported.
         /// </returns>
         public static GamepadButton? Convert(ButtonName name)
         {

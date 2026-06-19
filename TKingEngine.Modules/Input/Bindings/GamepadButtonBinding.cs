@@ -1,39 +1,38 @@
-﻿using TKingEngine.Abstractions.Input.Converter.Enum.Gamepad;
-using TKingEngine.Abstractions.Input.Devices.Type;
-using TKingEngine.Abstractions.Input.Binding.Kind;
-using TKingEngine.Abstractions.Input.Composition;
-
-using TKingEngine.Modules.Input.Analyzer;
+﻿using TKingEngine.Modules.Input.Analyzer;
+using TKingEngine.Abstractions.Engine.Module.Input.Composition;
+using TKingEngine.Abstractions.Engine.Module.Input.Binding.Kind;
+using TKingEngine.Abstractions.Engine.Module.Input.Devices.Type;
+using TKingEngine.Abstractions.Engine.Module.Input.Converter.Enum.Gamepad;
 
 namespace TKingEngine.Modules.Input.Bindings
 {
     /// <summary>
-    /// Represents a gamepad-button-based input binding consisting of
+    ///     Represents a gamepad-button-based input binding consisting of
     /// a primary button and optional modifier buttons.
     /// </summary>
     /// <remarks>
-    /// <para>
-    /// This binding is evaluated through <see cref="InputAnalyzer"/>
-    /// and acts as a high-level abstraction for gameplay actions.
-    /// </para>
+    ///     <para>
+    ///         This binding is evaluated through <see cref="InputAnalyzer"/>
+    ///         and acts as a high-level abstraction for gameplay actions.
+    ///     </para>
     ///
-    /// <para>
-    /// Example bindings:
-    /// </para>
+    ///     <para>
+    ///         Example bindings:
+    ///     </para>
     ///
-    /// <list type="bullet">
-    /// <item>
-    /// <description><c>A Button</c></description>
-    /// </item>
-    /// <item>
-    /// <description><c>LT + RB</c></description>
-    /// </item>
-    /// </list>
+    ///     <list type="bullet">
+    ///         <item>
+    ///             <description><c>A Button</c></description>
+    ///         </item>
+    ///         <item>
+    ///             <description><c>LT + RB</c></description>
+    ///         </item>
+    ///     </list>
     ///
-    /// <para>
-    /// This class is part of the high-level input binding layer
-    /// inside <see cref="TKingEngine.Modules.Input"/>.
-    /// </para>
+    ///     <para>
+    ///         This class is part of the high-level input binding layer
+    ///         inside <see cref="TKingEngine.Modules.Input"/>.
+    ///     </para>
     /// </remarks>
     public sealed class GamepadButtonBinding : InputBinding
     {
@@ -47,12 +46,12 @@ namespace TKingEngine.Modules.Input.Bindings
         // PUBLIC / PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Gets the primary gamepad button of this binding.
+        ///     Gets the primary gamepad button of this binding.
         /// </summary>
         public GamepadButton Button { get; }
 
         /// <summary>
-        /// Gets the modifier buttons required for activation.
+        ///     Gets the modifier buttons required for activation.
         /// </summary>
         public GamepadButton[] Modifiers { get; }
 
@@ -60,13 +59,13 @@ namespace TKingEngine.Modules.Input.Bindings
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Creates a new gamepad button binding.
+        ///     Creates a new gamepad button binding.
         /// </summary>
         /// <param name="button">
-        /// Primary gamepad button.
+        ///     Primary gamepad button.
         /// </param>
         /// <param name="modifiers">
-        /// Optional modifier buttons required for activation.
+        ///     Optional modifier buttons required for activation.
         /// </param>
         public GamepadButtonBinding(GamepadButton button, params GamepadButton[] modifiers)
         {
@@ -145,13 +144,13 @@ namespace TKingEngine.Modules.Input.Bindings
         // INTERNAL HELPERS
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Checks whether all modifier buttons are currently held down.
+        ///     Checks whether all modifier buttons are currently held down.
         /// </summary>
         /// <param name="analyzer">
-        /// Active input analyzer used for evaluation.
+        ///     Active input analyzer used for evaluation.
         /// </param>
         /// <returns>
-        /// <c>true</c> if all modifier buttons are active.
+        ///     <c>true</c> if all modifier buttons are active.
         /// </returns>
         private bool ModifiersDown(InputAnalyzer analyzer)
         {

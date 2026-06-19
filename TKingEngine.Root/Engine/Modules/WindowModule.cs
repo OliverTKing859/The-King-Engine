@@ -1,34 +1,52 @@
-﻿using TKingEngine.Abstractions.Engine.Core.Loop;
+﻿using TKingEngine.Abstractions.Engine.Core.Modules;
+using TKingEngine.Abstractions.Engine.Core.Modules.Context;
+using TKingEngine.Abstractions.Engine.Core.Runtime.Cycle;
+using TKingEngine.Abstractions.Engine.Core.Runtime.Registry;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings.Window;
-using TKingEngine.Abstractions.Engine.Modules;
-using TKingEngine.Abstractions.Engine.Modules.Context;
-using TKingEngine.Abstractions.Engine.Modules.Lifecycle;
+using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings;
 
 using TKingEngine.Core.Window;
 
 using TKingEngine.Infrastructure.Windowing.SilkNet;
+
 using TKingEngine.Root.Engine.Config;
 
 namespace TKingEngine.Root.Engine.Modules
 {
-    internal sealed class WindowModule : IEngineModule, IWireableModule, IValidatableModule, IActivateableModule
+    /// <summary>
+    ///     Engine module responsible for creating and managing the native window
+    ///     and its platform-specific backend (Silk.NET).
+    /// </summary>
+    /// <remarks>
+    ///     This module is part of the ROOT bootstrap layer and is initialized
+    ///     before the engine enters the main runtime loop.
+    /// </remarks>
+    internal sealed class WindowModule :
+        IModule,
+        IBuildableModule,
+        IWireableModule,
+        IValidatableModule,
+        IActivateableModule,
+        IRuntimeModule,
+        IDisposableModule
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
+        // ═══ Console Logger
+        private readonly        ILogger     logger;
         // ═══ Logging Category
         private static readonly LogCategory LogCategory = LogCategory.Root;
         // ═══ Logging Context
         private static readonly string      LogContext  = "WindowModule";
 
         /// <summary>
-        /// Engine module responsible for creating and managing the native window
-        /// and its platform-specific backend (Silk.NET).
+        ///     Engine module responsible for creating and managing the native window
+        ///     and its platform-specific backend (Silk.NET).
         /// </summary>
         /// <remarks>
-        /// This module is part of the ROOT bootstrap layer and is initialized
-        /// before the engine enters the main runtime loop.
+        ///     This module is part of the ROOT bootstrap layer and is initialized
+        ///     before the engine enters the main runtime loop.
         /// </remarks>
         // ════════════════════════════════════════════════════════════
         // WIRED DEPENDENCY
@@ -41,18 +59,14 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════
         public string        Name => "Window";
 
-        /// <summary>
-        /// Engine logger used for window lifecycle diagnostics.
-        /// </summary>
-        public ILogger       Logger { get; }
 
         /// <summary>
-        /// Low-level platform window implementation (Silk.NET backend).
+        ///     Low-level platform window implementation (Silk.NET backend).
         /// </summary>
         public SilkNetWindow Window { get; private set; } = null!;
 
         /// <summary>
-        /// High-level abstraction over the native window lifecycle.
+        ///     High-level abstraction over the native window lifecycle.
         /// </summary>
         public WindowManager Manager { get; private set; } = null!;
 
@@ -61,12 +75,15 @@ namespace TKingEngine.Root.Engine.Modules
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Initializes the WindowModule with required engine services.
+        ///     Initializes the WindowModule with required engine services.
         /// </summary>
-        public WindowModule(ILogger logger)
+        public WindowModule(
+            ILogger logger
+            )
         {
-            Logger = logger;
-            Logger.Debug(
+            this.logger = logger;
+
+            logger.Debug(
                 LogCategory,
                 LogContext,
                 "WindowModule constructed"
@@ -77,23 +94,36 @@ namespace TKingEngine.Root.Engine.Modules
         // LIFECYCLE
         // ════════════════════════════════════════════════════════════
         // ════════════════════════════════════════════════════════════
+        // BUILD
+        // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public void Build()
+        {
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "Build skipped"
+            );
+        }
+
+        // ════════════════════════════════════════════════════════════
         // WIRE
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Wires the window subsystem by resolving dependencies,
-        /// creating the native Silk.NET window and initializing the window manager.
+        ///     Wires the window subsystem by resolving dependencies,
+        ///     creating the native Silk.NET window and initializing the window manager.
         /// </summary>
         /// <remarks>
-        /// This method is part of the engine module lifecycle (Wire phase).
-        /// It must be executed after all dependent modules (especially CoreModule)
-        /// have been registered in the module context.
+        ///     This method is part of the engine module lifecycle (Wire phase).
+        ///     It must be executed after all dependent modules (especially CoreModule)
+        ///     have been registered in the module context.
         /// </remarks>
-        public void Wire(IEngineModuleContext context)
+        public void Wire(IModuleContext context)
         {
-            Logger.Debug(
+            logger.Info(
                 LogCategory,
                 LogContext,
-                "Wire phase started"
+                "Wire started"
             );
 
             core = context.Get<CoreModule>();
@@ -101,15 +131,15 @@ namespace TKingEngine.Root.Engine.Modules
             Window = new SilkNetWindow(
                 new WindowSettings(),
                 EngineConfig.Graphics,
-                core.Logger
+                logger
             );
 
-            Manager      = new WindowManager(Window);
+            Manager = new WindowManager(Window);
 
-            Logger.Info(
+            logger.Info(
                 LogCategory,
                 LogContext,
-                "Wire phase completed"
+                "Wire completed"
             );
         }
 
@@ -117,44 +147,65 @@ namespace TKingEngine.Root.Engine.Modules
         // VALIDATE
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Validates that the window system and dependencies are correctly initialized.
+        ///     Validates that the window system and dependencies are correctly initialized.
         /// </summary>
         public void Validate()
         {
-            Logger.Debug(
+            logger.Info(
                 LogCategory,
                 LogContext,
-                "Validate phase started"
+                "Validate started"
             );
 
             ArgumentNullException.ThrowIfNull(Window,       nameof(Window));
             ArgumentNullException.ThrowIfNull(Manager,      nameof(Manager));
             ArgumentNullException.ThrowIfNull(core,         nameof(core));
 
-            Logger.Info(
+            logger.Info(
                 LogCategory,
                 LogContext,
-                "Validate phase completed"
+                "Validate completed"
             );
         }
 
         // ════════════════════════════════════════════════════════════
         // ACTIVATE
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Activates runtime hooks for the window system.
-        /// Actual window lifecycle is controlled externally by EngineOrchestrator.
-        /// </summary>
-        public void Activate(IEngineLoopBuilder loop)
+        /// <inheritdoc />
+        public void Activate()
         {
-            // ═══ NOTE:
-            // ═══ Window does not own runtime loop logic.
-            // ═══ Activation is handled via WindowManager.Loaded event in ROOT layer.
-
-            Logger.Debug(
+            logger.Debug(
                 LogCategory,
                 LogContext,
-                "Activate phase skipped (Handled via Window.Loaded event in ROOT Layer)"
+                "Activate skipped (no deferred activation)"
+            );
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // RUNTIME
+        // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public void Runtime(
+            IRuntimeRegistry registry
+            )
+        {
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "Runtime skipped"
+            );
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // DISPOSE
+        // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public void Dispose()
+        {
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Dispose skipped"
             );
         }
     }

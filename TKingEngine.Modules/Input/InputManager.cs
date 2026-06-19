@@ -1,6 +1,6 @@
 ﻿using TKingEngine.Abstractions.Engine.Core.Lifecycle;
 using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-using TKingEngine.Abstractions.Input.Devices;
+using TKingEngine.Abstractions.Engine.Module.Input.Devices;
 
 using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Registry;
@@ -9,22 +9,22 @@ using TKingEngine.Modules.Input.State;
 namespace TKingEngine.Modules.Input
 {
     /// <summary>
-    /// Central input system that orchestrates device polling, input state tracking,
-    /// action evaluation, and registry execution in a frame-based pipeline.
+    ///     Central input system that orchestrates device polling, input state tracking,
+    ///     action evaluation, and registry execution in a frame-based pipeline.
     /// </summary>
     /// <remarks>
-    /// This class is the main runtime entry point of the input subsystem.
-    /// It connects low-level device input with high-level action evaluation:
+    ///     This class is the main runtime entry point of the input subsystem.
+    ///     It connects low-level device input with high-level action evaluation:
     ///
-    /// - Polling of <see cref="IInputDevice"/> instances
-    /// - State buffering via <see cref="InputState"/>
-    /// - Input interpretation via <see cref="InputAnalyzer"/>
-    /// - Action execution via <see cref="InputRegistry"/>
+    ///     - Polling of <see cref="IInputDevice"/> instances
+    ///     - State buffering via <see cref="InputState"/>
+    ///     - Input interpretation via <see cref="InputAnalyzer"/>
+    ///     - Action execution via <see cref="InputRegistry"/>
     ///
-    /// Lifecycle:
-    /// - Initialize() must be called after devices are attached
-    /// - TickPre() performs per-frame input processing
-    /// - TickPost() finalizes frame state
+    ///     Lifecycle:
+    ///     - Initialize() must be called after devices are attached
+    ///     - TickPre() performs per-frame input processing
+    ///     - TickPost() finalizes frame state
     /// </remarks>
     public sealed class InputManager : IInitializable, IPreTickable, IPostTickable, IDisposable
     {
@@ -66,8 +66,8 @@ namespace TKingEngine.Modules.Input
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Initializes a new instance of the <see cref="InputManager"/> class with the provided logger.
-        /// Sets up internal state, analyzer, and input registry.
+        ///     Initializes a new instance of the <see cref="InputManager"/> class with the provided logger.
+        ///     Sets up internal state, analyzer, and input registry.
         /// </summary>
         /// <param name="logger">Engine logger instance.</param>
         public InputManager(
@@ -90,8 +90,8 @@ namespace TKingEngine.Modules.Input
         // DEVICE ATTACHMENT
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Attaches input devices to the manager.
-        /// Must be called before <see cref="Initialize"/>.
+        ///     Attaches input devices to the manager.
+        ///     Must be called before <see cref="Initialize"/>.
         /// </summary>
         public void AttachDevices(IReadOnlyList<IInputDevice> inputDevices)
         {
@@ -109,10 +109,10 @@ namespace TKingEngine.Modules.Input
         // INITIALIZION
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Initializes all input devices and registers default input mappings.
+        ///     Initializes all input devices and registers default input mappings.
         /// </summary>
         /// <exception cref="InvalidOperationException">
-        /// Thrown if no devices were attached prior to initialization.
+        ///     Thrown if no devices were attached prior to initialization.
         /// </exception>
         public void Initialize()
         {
@@ -139,19 +139,19 @@ namespace TKingEngine.Modules.Input
         // PRE TICKABLE  →  BeginFrame
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Updates input state before the main simulation step.
+        ///     Updates input state before the main simulation step.
         /// </summary>
         /// <param name="delta">Frame delta time in seconds.</param>
         /// <remarks>
-        /// Execution order:
-        /// <list type="number">
-        /// <item>Accumulate elapsed time</item>
-        /// <item>Poll devices</item>
-        /// <item>Analyze input</item>
-        /// <item>Process action registry</item>
-        /// <item>Commit frame state</item>
-        /// </list>
-        /// ⚠ Performance critical path – no logging inside this method.
+        ///     Execution order:
+        ///     <list type="number">
+        ///     <   item>Accumulate elapsed time</item>
+        ///         <item>Poll devices</item>
+        ///         <item>Analyze input</item>
+        ///         <item>Process action registry</item>
+        ///         <item>Commit frame state</item>
+        ///     </list>
+        ///     ⚠ Performance critical path – no logging inside this method.
         /// </remarks>
         public void TickPre(double delta)
         {
@@ -191,7 +191,7 @@ namespace TKingEngine.Modules.Input
         // POST TICKABLE → END FRAME
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Finalizes input processing after the main game tick.
+        ///     Finalizes input processing after the main game tick.
         /// </summary>
         public void TickPost(double delta)
         {
@@ -202,7 +202,7 @@ namespace TKingEngine.Modules.Input
         // DISPOSE
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Releases all input devices and unregisters their events.
+        ///     Releases all input devices and unregisters their events.
         /// </summary>
         public void Dispose()
         {
@@ -220,7 +220,7 @@ namespace TKingEngine.Modules.Input
             {
                 try
                 {
-                    devices[i].UnregisterEvents();
+                    //devices[i].UnregisterEvents();
                     devices[i].Dispose();
                 }
                 catch (Exception ex)

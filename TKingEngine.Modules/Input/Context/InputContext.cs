@@ -1,17 +1,17 @@
-﻿using TKingEngine.Abstractions.Input.Context;
+﻿using TKingEngine.Abstractions.Engine.Module.Input.Context;
 
 namespace TKingEngine.Modules.Input.Context
 {
     /// <summary>
-    /// Groups a set of action map names under a single named input context.
+    ///     Groups a set of action map names under a single named input context.
     /// </summary>
     /// <remarks>
-    /// An input context defines a logical state of the input system
-    /// (e.g. Gameplay, UI, Dialogue) and controls which action maps
-    /// are active at runtime.
+    ///     An input context defines a logical state of the input system
+    ///     (e.g. Gameplay, UI, Dialogue) and controls which action maps
+    ///     are active at runtime.
     ///
-    /// When a context is enabled or disabled, all associated maps
-    /// are activated or deactivated together through the input pipeline.
+    ///     When a context is enabled or disabled, all associated maps
+    ///     are activated or deactivated together through the input pipeline.
     /// </remarks>
     public sealed class InputContext : IInputContext
     {
@@ -33,13 +33,13 @@ namespace TKingEngine.Modules.Input.Context
         // CONTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Creates a new input context with a set of associated action maps.
+        ///     Creates a new input context with a set of associated action maps.
         /// </summary>
         /// <param name="name">
-        /// Unique name of the context (e.g. "Gameplay", "UI").
+        ///     Unique name of the context (e.g. "Gameplay", "UI").
         /// </param>
         /// <param name="mapNames">
-        /// Collection of action map names controlled by this context.
+        ///     Collection of action map names controlled by this context.
         /// </param>
         public InputContext(string name, IEnumerable<string> mapNames)
         {

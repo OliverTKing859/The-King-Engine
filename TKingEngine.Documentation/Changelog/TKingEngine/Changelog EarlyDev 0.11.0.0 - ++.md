@@ -486,3 +486,177 @@ Die `Infrastructure`-Ebene kapselt plattformspezifische Runtime-Systeme und Wrap
 * Vulkan Validation Errors — vollständige Frame-Synchronisation zwischen CPU und GPU korrekt implementiert
 * Window Minimization Handling — keine Rendering-Fehler mehr bei minimiertem Fenster
 * Swapchain Recreation — korrekte Zerstörung und Neuaufbau von Framebuffern und RenderPass bei Resize-Events
+
+---
+
+## 0.12.0.0 EDev 🔄 | 'Runtime & Dispose Lifecycle Separation' - 15.06.2026
+
+Das Modul-Lifecycle-System wurde um eine dedizierte `Runtime`- und `Dispose`-Phase erweitert.
+Module deklarieren ihr Runtime-Verhalten über `IRuntimeModule` ohne direkte Kenntnis des `EngineLoopBuilder`.
+Ressourcen-Ownership wurde strikt von Runtime-Registrierung getrennt — `IDisposableModule` ist ausschließlich für Cleanup zuständig.
+Der `EngineOrchestrator` führt nun sechs deterministische Phasen aus: Build → Wire → Validate → Activate → Runtime → Dispose.
+
+> **Für nächste Schritte**
+> - Vulkan-Backend erhält eigenen Orchestrator mit separatem Modul-Lifecycle
+> - Backend-Module folgen identischer Runtime/Dispose-Architektur
+
+
+### TKingEngine.Abstractions
+
+Definiert Verträge für Modul-Lifecycle und Runtime-Registrierung.
+
+#### Hinzugefügt:
++ `IRuntimeModule` — Vertrag für Module, die Runtime-Verhalten deklarieren
++ `IRuntimeRegistry` — Zentrale Registrierungs-Schnittstelle für Runtime-Systeme (Initializable, PreUpdate, PostUpdate, Render)
+
+#### Verändert:
+~ `IActivateableModule.Activate()` — Parameter `IEngineLoopBuilder` entfernt, Module kennen Loop-Infrastruktur nicht mehr
+~ `IRuntimeRegistry` — `RegisterDisposable(object)` entfernt, Disposal ist keine Runtime-Verantwortung
+
+
+### TKingEngine.Root
+
+Orchestriert Modul-Lifecycle und Runtime-Registrierung.
+
+#### Hinzugefügt:
++ `EngineOrchestrator.RunRuntimePhase(IRuntimeRegistry)` — Iteriert alle Module und ruft `IRuntimeModule.Runtime()` auf
++ `EngineOrchestrator.RunDisposePhase()` — Disposet alle Module in reverser Registrierungsreihenfolge
++ `OrchestratorRuntimeRegistry` — Interne Bridge zwischen `IRuntimeRegistry` und `IEngineLoopBuilder`
+
+#### Verändert:
+~ `EngineOrchestrator.CreateEngine()` — Runtime-Phase nach Activate-Phase eingebunden, OnClose triggert RunDisposePhase
+~ `InputModule` — Implementiert `IRuntimeModule` + `IDisposableModule`, Loop-Registrierung in `Runtime()` verschoben, Cleanup in `Dispose()`
+~ `RendererModule` — Implementiert `IRuntimeModule` + `IDisposableModule`, Loop-Registrierung in `Runtime()` verschoben, Cleanup in `Dispose()`
+~ `WindowModule.Activate()` — Signatur ohne `IEngineLoopBuilder`, kein Loop-Zugriff mehr
+~ `CursorModule.Activate()` — Signatur ohne `IEngineLoopBuilder`, kein Loop-Zugriff mehr
+
+#### Entfernt:
+- `InputModule` self-registration via `loop.Register*()` — vollständig in `Runtime(IRuntimeRegistry)` verschoben
+- `RendererModule` self-registration via `loop.Register*()` — vollständig in `Runtime(IRuntimeRegistry)` verschoben
+
+---
+
+## 0.12.1.0 EDev 🔄 | 'Unified Module Context Architecture' - 15.06.2026
+
+Einheitliches Modul-Konzept durch generische `IModuleContext`-Abstraktion eingeführt.
+Die bisherige fragmentierte Modul-Registrierung wurde durch einen zentralen, typsicheren Kontext ersetzt, der Module über generische Lookup-Methoden bereitstellt.
+Dies eliminiert die Notwendigkeit spezialisierter Kontext-Implementierungen wie `VulkanModuleContext` oder `EngineModuleContext` und führt zu einer konsistenten Dependency-Wiring-Architektur.
+
+> **Für nächste Schritte**
+> - Bestehende Module zu `IModule` migrieren
+> - Wiring-Phase in Engine-Bootstrap integrieren
+
+
+### TKingEngine.Abstraction
+
+Definiert die Verträge für modulare Architektur und Runtime-Zugriff.
+
+#### Hinzugefügt:
++ `IModule` — Basis-Interface für alle lifecycle-verwalteten Module mit `Name` Property
++ `IModuleContext` — Typsicherer Zugriff auf registrierte Engine-Module via `Get<T>()`, `TryGet<T>()` und `Has<T>()`
+
+#### Verändert:
+~ `IWireableModule.Wire()` — Parameter von spezifischem Kontext-Typ zu `IModuleContext` geändert, ermöglicht einheitliches Dependency-Wiring
+
+
+### TKingEngine.Core
+
+Implementiert die zentrale Modul-Registry für die Engine-Runtime.
+
+#### Hinzugefügt:
++ `ModuleContext` — Thread-gebundene Implementierung von `IModuleContext` mit Dictionary-basierter Modul-Registry
++ `ModuleContext.Register<TModule>()` — Registriert Module-Instanzen während der Engine-Initialisierung
+
+---
+
+## 0.12.2.0 EDev 🔄 | 'Vulkan Module Architecture Foundation' - 15.06.2026
+
+Grundlegende Modularchitektur für Vulkan-Rendering implementiert.
+Die `ModuleRegistry` zentralisiert die Verwaltung aller Engine-Module und entkoppelt das Lifecycle-Management vom Core.
+Logger-Prioritäten in `Root` und `Core` wurden präzisiert, um klare Verantwortlichkeiten während der Initialisierung zu gewährleisten.
+Vulkan-Backend-Klassen wurden in eine einheitliche Ordnerstruktur verschoben, um die zukünftige Modularisierung zu unterstützen.
+
+> **Für nächste Schritte**
+> - TODOs an Module-Architektur von Vulkan anpassen
+> - Backend und dessen Factory umschreiben
+> - Runtime unter `VulkanRendererModule` implementieren
+> - Frame-Generierung vorbereiten
+
+
+### TKingEngine.Root
+
+Die `Root`-Ebene orchestriert die Registrierung und Initialisierung aller Engine-Systeme.
+
+#### Hinzugefügt:
++ `ModuleRegistry` — zentrale Registry für Lifecycle-Management aller Engine-Module
+
+#### Verändert:
+~ Logger-Prioritäten — Engine-Initialisierung erhält höhere Priorität, Modul-Logs wurden abgegrenzt
+~ XML-Summaries — konsistentere technische Beschreibungen für öffentliche API
+
+
+### TKingEngine.Core
+
+Die `Core`-Ebene definiert Engine-Runtime und zentrale Systeme.
+
+#### Verändert:
+~ Logger-Ausgaben — Texte präzisiert, um Architekturhierarchie klarer darzustellen
+
+
+### TKingEngine.Module
+
+Die `Module`-Ebene enthält unabhängige Runtime-Systeme der Engine.
+
+#### Hinzugefügt:
++ `VulkanRendererModule` — Modul-Wrapper für Vulkan-Rendering-System
++ `IModule` — Interface für modulare Engine-Systeme mit Lifecycle-Hooks
+
+#### Verändert:
+~ Projektstruktur — `BackendVulkan`-Klassen in `Vulkan/`-Ordner verschoben zur Vereinheitlichung der Namespace-Struktur
+
+---
+
+## 0.12.3.0 EDev ✅ | 'Vulkan Backend Module System Injection Architecture' - 19.06.2026
+
+Das Vulkan-Backend wurde vollständig auf eine injektionsbasierte Modul-Architektur umgestellt.
+`VulkanOrchestrator` erstellt keine eigenen `ModuleContext`, `ModuleRegistry` oder `RuntimeRegistry`-Instanzen mehr — alle drei werden vom `EngineOrchestrator` (Engine Composition Root) erstellt und durch die gesamte Abhängigkeitskette bis zum Backend durchgereicht.
+Dies etabliert ein engine-globales Modulsystem, das backend-unabhängig und wiederverwendbar ist.
+
+> **⚠️ Für nächste Schritte**
+> - Modulsystem ist stark gewachsen und vermischt Verantwortlichkeiten
+> - Trennung von Engine-Core-Modulen und Backend-spezifischen Modulen erforderlich
+> - Dependency-Injection-Container evaluieren zur Reduktion manueller Verkettung
+> - Context-Propagierung vereinfachen (aktuell 6 Dateien für eine Abhängigkeit)
+
+---
+
+### TKingEngine.Root
+
+Engine Composition Root und zentrale Orchestrierung aller Subsysteme.
+
+#### Verändert:
+~ `EngineOrchestrator` — erstellt `ModuleContext`, `ModuleRegistry` und `RuntimeRegistry` als engine-globale Singleton-Instanzen; `RuntimeRegistry` wird vor `RunActivatePhase()` im `window.Loaded`-Handler erstellt und als `Func<IRuntimeRegistry>` an `RendererModule` übergeben
+~ `RendererModule` — empfängt `IModuleRegistry` und `Func<IRuntimeRegistry>` per Konstruktor-Injektion; speichert `IModuleContext` während `Wire()` und leitet alle drei über `RendererContext` an die Backend-Factory weiter
+
+---
+
+### TKingEngine.Infrastructure
+
+Kommunikationsschicht zwischen Engine-Core und plattformspezifischen Backends.
+
+#### Verändert:
+~ `VulkanOrchestrator` — entfernt `new ModuleContext()` und `new ModuleRegistry()`; erhält `IModuleContext`, `IModuleRegistry` und `IRuntimeRegistry` als `readonly`-Felder per Konstruktor-Injektion; `RunRuntimePhase()` hinzugefügt zur vollständigen Lifecycle-Ausführung (Register → Build → Wire → Validate → Activate → Runtime → Dispose)
+~ `VulkanRendererBackendFactory` — empfängt `IModuleContext`, `IModuleRegistry` und `IRuntimeRegistry` per Konstruktor und reicht sie unverändert an `VulkanOrchestrator` weiter
+~ `RendererContext` — neue Properties `ModuleContext`, `ModuleRegistry` und `RuntimeRegistry` als direkte Referenzen (keine `Func<>`-Wrapper); trägt das engine-globale Modulsystem durch den Resolver zur Factory
+~ `RendererBackendResolver` — instantiiert `VulkanRendererBackendFactory` mit `context.ModuleContext`, `context.ModuleRegistry` und `context.RuntimeRegistry`
+
+---
+
+### TKingEngine.Abstractions
+
+Verträge und Interfaces für engine-weite Systeme.
+
+#### Keine Änderungen
+(Alle verwendeten Interfaces waren bereits vorhanden: `IModuleContext`, `IModuleRegistry`, `IRuntimeRegistry`)
+
+---
