@@ -18,6 +18,7 @@ namespace TKingEngine.Root.Engine.Modules
     internal sealed class CoreModule :
         IModule,
         IBuildableModule,
+        IConfigurableModule,
         IWireableModule,
         IValidatableModule,
         IActivatableModule,
@@ -92,6 +93,19 @@ namespace TKingEngine.Root.Engine.Modules
                 LogCategory,
                 LogContext,
                 "Build completed"
+            );
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // CONFIG
+        // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public void Config()
+        {
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "Config skipped"
             );
         }
 

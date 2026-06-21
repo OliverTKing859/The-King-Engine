@@ -40,6 +40,8 @@ namespace TKingEngine.Root.Engine.Modules
     /// </remarks>
     internal class RendererModule :
         IModule,
+        IBuildableModule,
+        IConfigurableModule,
         IWireableModule,
         IValidatableModule,
         IActivatableModule,
@@ -119,6 +121,19 @@ namespace TKingEngine.Root.Engine.Modules
                 LogCategory,
                 LogContext,
                 "Build skipped"
+            );
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // CONFIG
+        // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public void Config()
+        {
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "Config skipped"
             );
         }
 

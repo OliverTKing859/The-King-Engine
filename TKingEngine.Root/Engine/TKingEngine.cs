@@ -79,7 +79,7 @@ namespace TKingEngine.Root.Engine
         {
             ILogger logger = EngineLogging.CreateDevelopmentLogger();
 
-            var engine = new EngineOrchestrator(logger).Build(game);
+            var engine = new EngineBootstrap(logger).Build(game);
 
             // ═══ Future
             // ═══ optional hooks

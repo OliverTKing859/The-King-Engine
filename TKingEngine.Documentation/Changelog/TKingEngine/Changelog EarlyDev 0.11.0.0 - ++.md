@@ -732,3 +732,29 @@ Die `Module`-Ebene enthält eigenständige Runtime-Systeme und funktionale Engin
 + `WindowModule` — Neues Modul zur Kapselung und Initialisierung des `WindowManager` innerhalb des neuen Composition-Lifecycles
 
 ---
+
+## 0.13.2.0 EDev 🔄 | 'Architecture V3.0 Phase 3: Split EngineOrchestrator into Core and Bootstrap' - 21.06.2026
+
+Der `EngineOrchestrator` wurde aufgeteilt, um die Zuständigkeiten des Engine-Starts strikt zu trennen.
+Die Verantwortung für den eigentlichen Bau (Build) und die initiale Zusammensetzung der Engine wurde in die neue Klasse `EngineBootstrap` im `Root`-Layer ausgelagert.
+Der `EngineOrchestrator` im `Core`-Layer konzentriert sich nun ausschließlich auf die Steuerung des aktiven Lifecycles und der Laufzeit-Phasen.
+
+> **Für nächste Schritte**
+> - ⚠️ Vulkan-Subsystem vom modularen System auf ein dediziertes GPU-Lifecycle-Context-System umbauen
+
+### TKingEngine.Root
+
+Das `Root`-Layer übernimmt die Registrierung, Orchestrierung und den zentralen Einstiegspunkt der Engine.
+
+#### Hinzugefügt:
++ `EngineBootstrap` — Neue Klasse zur Abwicklung des Engine-Build-Prozesses und der initialen Registrierungs-Orchestrierung
+
+
+### TKingEngine.Core
+
+Die `Core`-Ebene steuert den Engine-Lifecycle, die Runtime, das Timing sowie zentrale Event-Schleifen.
+
+#### Verändert:
+~ `EngineOrchestrator` — Zuständigkeiten für den Engine-Build entfernt; fokussiert sich nun rein auf die Steuerung des Lifecycles und der Modul-Aktivierung
+
+---
