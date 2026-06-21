@@ -2,7 +2,6 @@
 using TKingEngine.Abstractions.Core.Loop;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 
-using TKingEngine.Composition;
 using TKingEngine.Composition.Context;
 using TKingEngine.Composition.Lifecycle;
 using TKingEngine.Composition.Registry;
@@ -79,7 +78,7 @@ namespace TKingEngine.Root.Engine
 
         // ═══ RuntimeRegistry depends on EngineLoopBuilder (post-window), set in loadedHandler
         // ═══ before RunActivatePhase() so that RendererModule can forward it to VulkanOrchestrator
-        private IRuntimeRegistry? runtimeRegistry;
+        private readonly IRuntimeRegistry? runtimeRegistry;
 
         // ═══ Deterministic module execution order
         private readonly List<IModule> order = new();
@@ -211,13 +210,13 @@ namespace TKingEngine.Root.Engine
             var engineContext = new EngineContext(
                 core.EventBus,
                 core.Time,
-                core.Time,
-                window.Manager
+                core.Time
             );
 
             var loop = new EngineLoop(
                 core.Time,
                 engineContext,
+                window.Manager,
                 game,
                 logger
             );

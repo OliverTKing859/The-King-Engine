@@ -1,14 +1,13 @@
 ﻿using TKingEngine.Abstractions.Infrastructure.Window.Settings;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 
-using TKingEngine.Core.Window;
-
 using TKingEngine.Infrastructure.Windowing.SilkNet;
 
 using TKingEngine.Root.Engine.Config;
 using TKingEngine.Composition.Lifecycle;
 using TKingEngine.Composition.Context;
 using TKingEngine.Composition.Registry;
+using TKingEngine.Modules.Window;
 
 
 namespace TKingEngine.Root.Engine.Modules

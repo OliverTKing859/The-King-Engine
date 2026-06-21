@@ -694,3 +694,41 @@ Das `Composition`-Layer übernimmt die Registrierung, Orchestrierung, Kontextver
 + `ModuleContext` — Konkrete Implementierung des Kontextes zur Weitergabe globaler Engine-Zustände an Module
 
 ---
+
+## 0.13.1.0 EDev 🔄 | 'Architecture V3.0 Phase 2: Refactor: WindowManager Migration to Modules & IWindowHost Abstraction' - 21.06.2026
+
+Das Window-System wurde erfolgreich aus dem `TKingEngine.Core`-Layer ausgekapselt und als eigenständiges Modul in `TKingEngine.Module` integriert.
+Zur Vermeidung zirkulärer Abhängigkeiten und zur Gewährleistung der Inversion of Control wurde ein dediziertes Interface im Abstraktions-Layer eingeführt.
+Der `EngineLoop` greift nun entkoppelt via Dependency Injection auf das Window-Subsystem zu, während der `EngineOrchestrator` für den angepassten Lifecycle angepasst wurde.
+
+> **Für nächste Schritte**
+> - ⚠️ Vulkan-Subsystem vom modularen System auf ein dediziertes GPU-Lifecycle-Context-System umbauen
+> - ⚠️ `EngineOrchestrator` weiter aufteilen zwischen Lifecycle (Core) und Aktivierung/Dispose (Root)
+
+### TKingEngine.Abstraction
+
+Die `Abstraction`-Ebene definiert Verträge, Interfaces und gemeinsame Typdefinitionen der Public API zur Entkopplung der Engine-Systeme.
+
+#### Hinzugefügt:
++ `IWindowHost` — Neues Interface im Namespace `TKingEngine.Abstractions.Module.Window` zur Abstraktion des Window-Hosts für das `Core`-Layer
+
+
+### TKingEngine.Core
+
+Die `Core`-Ebene steuert den Engine-Lifecycle, die Runtime, das Timing sowie zentrale Event-Schleifen.
+
+#### Verändert:
+~ `EngineLoop` — Nutzt nun das abstrahierte `IWindowHost`-Interface über Dependency Injection statt einer direkten Kopplung
+~ `EngineOrchestrator` — Anpassung der Orchestrierungs-Logik an die neue Modul-Struktur und den verschobenen Window-Lifecycle
+- `WindowManager` — Vollständig aus diesem Layer entfernt, um die Core-Zuständigkeiten zu reduzieren
+
+
+### TKingEngine.Module
+
+Die `Module`-Ebene enthält eigenständige Runtime-Systeme und funktionale Engine-Komponenten.
+
+#### Hinzugefügt:
++ `WindowManager` — Aus `Core` hierher verschoben; verwaltet nun als eigenständiges Modul die fensterspezifischen Subsysteme
++ `WindowModule` — Neues Modul zur Kapselung und Initialisierung des `WindowManager` innerhalb des neuen Composition-Lifecycles
+
+---

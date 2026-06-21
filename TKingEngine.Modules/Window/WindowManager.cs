@@ -1,6 +1,7 @@
 ﻿using TKingEngine.Abstractions.Core.Math;
 using TKingEngine.Abstractions.Infrastructure.Window;
 using TKingEngine.Abstractions.Infrastructure.Window.Handle;
+using TKingEngine.Abstractions.Module.Window;
 
 namespace TKingEngine.Modules.Window
 {
@@ -29,7 +30,7 @@ namespace TKingEngine.Modules.Window
     ///     ⚠️ Main-thread only.
     ///     Window operations and platform callbacks must execute on the engine thread.
     /// </remarks>
-    public sealed class WindowManager
+    public sealed class WindowManager : IWindowHost
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
@@ -53,7 +54,7 @@ namespace TKingEngine.Modules.Window
         }
 
         // ════════════════════════════════════════════════════════════
-        // PROPERTIES
+        // PUBLIC / PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <summary>
         ///     <see langword="true"/> while the native window has not received a close request.
