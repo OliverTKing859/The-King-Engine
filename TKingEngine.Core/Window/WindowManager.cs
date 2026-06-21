@@ -1,8 +1,6 @@
-﻿using TKingEngine.Abstractions.Engine.Core.Math;
-using TKingEngine.Abstractions.Engine.Infrastructure.Window;
-using TKingEngine.Abstractions.Engine.Infrastructure.Window.Handle;
-
-using TKingEngine.Core.Engine.Loop;
+﻿using TKingEngine.Abstractions.Core.Math;
+using TKingEngine.Abstractions.Infrastructure.Window;
+using TKingEngine.Abstractions.Infrastructure.Window.Handle;
 
 namespace TKingEngine.Core.Window
 {

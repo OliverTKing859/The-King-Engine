@@ -1,15 +1,13 @@
 ﻿using Silk.NET.Input;
 
 using System.Collections.Generic;
-
-using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-
+using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Infrastructure.Input.SilkNet.Devices;
 using TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad;
 using TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard;
 using TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse;
 
-using IInputDevice = TKingEngine.Abstractions.Engine.Module.Input.Devices.IInputDevice;
+using IInputDevice = TKingEngine.Abstractions.Module.Input.Devices.IInputDevice;
 
 namespace TKingEngine.Infrastructure.Input.SilkNet
 {

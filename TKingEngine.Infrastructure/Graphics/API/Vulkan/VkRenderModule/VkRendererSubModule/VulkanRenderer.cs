@@ -3,9 +3,7 @@
 using Silk.NET.Vulkan.Extensions.KHR;
 
 using System;
-
-using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-
+using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommandModule.VkCommandBufferSubModule;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommandModule.VkCommandRecorderSubModule;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPipelineModule.VkGraphicsPipelineSubModule;

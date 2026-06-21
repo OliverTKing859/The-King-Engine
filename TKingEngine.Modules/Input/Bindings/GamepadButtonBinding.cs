@@ -1,8 +1,8 @@
 ﻿using TKingEngine.Modules.Input.Analyzer;
-using TKingEngine.Abstractions.Engine.Module.Input.Composition;
-using TKingEngine.Abstractions.Engine.Module.Input.Binding.Kind;
-using TKingEngine.Abstractions.Engine.Module.Input.Devices.Type;
-using TKingEngine.Abstractions.Engine.Module.Input.Converter.Enum.Gamepad;
+using TKingEngine.Abstractions.Module.Input.Composition;
+using TKingEngine.Abstractions.Module.Input.Binding.Kind;
+using TKingEngine.Abstractions.Module.Input.Devices.Type;
+using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
 
 namespace TKingEngine.Modules.Input.Bindings
 {

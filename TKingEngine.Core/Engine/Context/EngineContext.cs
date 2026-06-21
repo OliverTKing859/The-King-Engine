@@ -1,5 +1,5 @@
-using TKingEngine.Abstractions.Engine.Core.Event;
-using TKingEngine.Abstractions.Engine.Core.Time;
+using TKingEngine.Abstractions.Core.Event;
+using TKingEngine.Abstractions.Core.Time;
 using TKingEngine.Core.Engine.Loop;
 using TKingEngine.Core.Window;
 

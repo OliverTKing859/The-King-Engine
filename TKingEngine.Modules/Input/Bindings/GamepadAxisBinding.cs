@@ -1,5 +1,5 @@
-﻿using TKingEngine.Abstractions.Engine.Module.Input.Binding.Kind;
-using TKingEngine.Abstractions.Engine.Module.Input.Converter.Enum.Gamepad;
+﻿using TKingEngine.Abstractions.Module.Input.Binding.Kind;
+using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
 using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Constants;
 

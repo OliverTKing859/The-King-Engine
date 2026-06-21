@@ -660,3 +660,37 @@ Verträge und Interfaces für engine-weite Systeme.
 (Alle verwendeten Interfaces waren bereits vorhanden: `IModuleContext`, `IModuleRegistry`, `IRuntimeRegistry`)
 
 ---
+
+## 0.13.0.0 EDev 🔄 | 'Architecture V3.0 Phase 1: Composition Lifecycle & Registry Separation' - 21.06.2026
+
+Erste Phase der Architektur-Überarbeitung auf Version 3.0 zur strikten Trennung von Systemverantwortlichkeiten eingeleitet.
+Der Engine-Lifecycle und die Modul-Registrierung wurden aus der alten Struktur gelöst und in das neue, dedizierte Layer `TKingEngine.Composition` überführt.
+Diese Entkopplung bereitet die Plattform auf die bevorstehende Migration des Vulkan-Subsystems in ein reines Lifecycle-Kontext-System sowie die Auslagerung des Window-Systems vor.
+
+> **Für nächste Schritte**
+> - ⚠️ `TKingEngine.Assets` Blueprint-Architektur finalisieren
+> - ⚠️ Vulkan-Subsystem vom modularen System auf ein dediziertes GPU-Lifecycle-Context-System umbauen
+> - ⚠️ Window-System aus `TKingEngine.Core` auskapseln und in `TKingEngine.Module` überführen
+> - ⚠️ `EngineOrchestrator` aufteilen zwischen Lifecycle (Core) und Aktivierung/Dispose (Root)
+
+### TKingEngine.Composition
+
+Das `Composition`-Layer übernimmt die Registrierung, Orchestrierung, Kontextverwaltung und die Definition des granularisierten Modul-Lifecycles der Engine.
+
+#### Hinzugefügt:
++ `IModule` — Basis-Vertrag für alle Engine-Module innerhalb des neuen Lifecycle-Systems
++ `IBuildableModule` — Lifecycle-Schnittstelle für die Initialisierungs- und Bauphase von Modulen
++ `IConfigurableModule` — Schnittstelle zur injector-basierten Konfiguration von Modul-Parametern
++ `IWireableModule` — Interface für die herstellerunabhängige Abhängigkeitsverkabelung (Wiring)
++ `IValidatableModule` — Vertrag zur Verifizierung der Modul-Integrität vor der Aktivierung
++ `IActivateableModule` — Lifecycle-Schnittstelle für die explizite Aktivierungsphase im Engine-Kontext
++ `IRuntimeModule` — Schnittstelle für Module, die aktive Logik innerhalb der Runtime-Schleife ausführen
++ `IDisposableModule` — Interface zur deterministischen Ressourcenbereinigung (Dispose) beim Engine-Shutdown
++ `ModuleRegistry` — Zentrale Implementierung zur Registrierung und Verwaltung von Engine-Modulen
++ `RuntimeRegistry` — Spezifische Engine-Registry zur Verwaltung aktiver Runtime-Module während der Ausführung
++ `IModuleRegistry` — Abstraktionsebene über die Modulregistrierung zur Entkopplung der Subsysteme
++ `IRuntimeRegistry` — Abstraktionsebene für den kontrollierten Zugriff auf die Runtime-Module
++ `IModuleContext` — Interface für den isolierten Modul-Ausführungskontext und Service-Provider
++ `ModuleContext` — Konkrete Implementierung des Kontextes zur Weitergabe globaler Engine-Zustände an Module
+
+---

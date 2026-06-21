@@ -2,18 +2,16 @@
 using Silk.NET.Windowing;
 
 using System;
-
-using TKingEngine.Abstractions.Engine.Core.Math;
-using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.API.OpenGL.Settings;
-using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.API.Vulkan.Settings;
-using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.Backend.Settings;
-using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-using TKingEngine.Abstractions.Engine.Infrastructure.Window.Handle;
-using TKingEngine.Abstractions.Engine.Infrastructure.Window.Settings;
-
+using TKingEngine.Abstractions.Core.Math;
+using TKingEngine.Abstractions.Infrastructure.Graphics.API.OpenGL.Settings;
+using TKingEngine.Abstractions.Infrastructure.Graphics.API.Vulkan.Settings;
+using TKingEngine.Abstractions.Infrastructure.Graphics.Backend.Settings;
+using TKingEngine.Abstractions.Infrastructure.Logger;
+using TKingEngine.Abstractions.Infrastructure.Window.Handle;
+using TKingEngine.Abstractions.Infrastructure.Window.Settings;
 using TKingEngine.Infrastructure.Helpers;
 
-using EngineWindow = TKingEngine.Abstractions.Engine.Infrastructure.Window.IWindow;
+using EngineWindow = TKingEngine.Abstractions.Infrastructure.Window.IWindow;
 using SilkWindow = Silk.NET.Windowing.IWindow;
 
 
@@ -24,7 +22,7 @@ namespace TKingEngine.Infrastructure.Windowing.SilkNet
     ///     Handles lifecycle, rendering loop and input context bridging.
     /// </summary>
     /// <remarks>
-    ///     Infrastructure layer implementation for <see cref="Abstractions.Engine.Infrastructure.Window.IWindow"/>.
+    ///     Infrastructure layer implementation for <see cref="Abstractions.Infrastructure.Window.IWindow"/>.
     ///     Responsible for translating engine window settings into Silk.NET runtime configuration.
     /// </remarks>
     public class SilkNetWindow : EngineWindow

@@ -1,11 +1,8 @@
-﻿using TKingEngine.Abstractions.Engine.Core.Modules;
-using TKingEngine.Abstractions.Engine.Core.Modules.Context;
-using TKingEngine.Abstractions.Engine.Core.Modules.Registry;
-using TKingEngine.Abstractions.Engine.Core.Runtime.Cycle;
-using TKingEngine.Abstractions.Engine.Core.Runtime.Registry;
-using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.Backend;
-using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-
+﻿using TKingEngine.Abstractions.Infrastructure.Graphics.Backend;
+using TKingEngine.Abstractions.Infrastructure.Logger;
+using TKingEngine.Composition.Context;
+using TKingEngine.Composition.Lifecycle;
+using TKingEngine.Composition.Registry;
 using TKingEngine.Core.Engine.Frame;
 
 using TKingEngine.Infrastructure.Graphics;
@@ -45,7 +42,7 @@ namespace TKingEngine.Root.Engine.Modules
         IModule,
         IWireableModule,
         IValidatableModule,
-        IActivateableModule,
+        IActivatableModule,
         IRuntimeModule,
         IDisposableModule
     {

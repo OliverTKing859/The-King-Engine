@@ -1,6 +1,6 @@
 ﻿//using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.API.OpenGL.Settings;
-using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.API.Vulkan.Settings;
-using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.Backend.Settings;
+using TKingEngine.Abstractions.Infrastructure.Graphics.API.Vulkan.Settings;
+using TKingEngine.Abstractions.Infrastructure.Graphics.Backend.Settings;
 
 namespace TKingEngine.Root.Engine.Config
 {

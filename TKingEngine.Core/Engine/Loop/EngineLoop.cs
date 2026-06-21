@@ -1,7 +1,7 @@
-using TKingEngine.Abstractions.Engine.Core.Game;
-using TKingEngine.Abstractions.Engine.Core.Math;
-using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-using TKingEngine.Abstractions.Engine.Infrastructure.Window.Event;
+using TKingEngine.Abstractions.Core.Game;
+using TKingEngine.Abstractions.Core.Math;
+using TKingEngine.Abstractions.Infrastructure.Logger;
+using TKingEngine.Abstractions.Infrastructure.Window.Event;
 
 using TKingEngine.Core.Engine.Context;
 using TKingEngine.Core.Engine.Lifecycle;

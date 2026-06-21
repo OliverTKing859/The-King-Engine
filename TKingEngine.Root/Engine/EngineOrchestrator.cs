@@ -1,16 +1,13 @@
-﻿using TKingEngine.Abstractions.Engine.Core.Game;
-using TKingEngine.Abstractions.Engine.Core.Loop;
-using TKingEngine.Abstractions.Engine.Core.Modules;
-using TKingEngine.Abstractions.Engine.Core.Modules.Context;
-using TKingEngine.Abstractions.Engine.Core.Modules.Registry;
-using TKingEngine.Abstractions.Engine.Core.Runtime.Cycle;
-using TKingEngine.Abstractions.Engine.Core.Runtime.Registry;
-using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+﻿using TKingEngine.Abstractions.Core.Game;
+using TKingEngine.Abstractions.Core.Loop;
+using TKingEngine.Abstractions.Infrastructure.Logger;
 
+using TKingEngine.Composition;
+using TKingEngine.Composition.Context;
+using TKingEngine.Composition.Lifecycle;
+using TKingEngine.Composition.Registry;
 using TKingEngine.Core.Engine.Context;
 using TKingEngine.Core.Engine.Loop;
-using TKingEngine.Core.Engine.Module.Context;
-using TKingEngine.Core.Engine.Runtime;
 using TKingEngine.Core.Game.Context;
 
 using TKingEngine.Root.Engine.Modules;
@@ -403,7 +400,7 @@ namespace TKingEngine.Root.Engine
 
             foreach (var module in order)
             {
-                if (module is IActivateableModule activateable)
+                if (module is IActivatableModule activateable)
                 {
                     activateable.Activate();
                 }

@@ -19,6 +19,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TKingEngine.Modules", "TKin
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TKingEngine.Infrastructure", "TKingEngine.Infrastructure\TKingEngine.Infrastructure.csproj", "{EC541A20-E4C5-6C26-83BB-AE0100D6381E}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TKingEngine.Composition", "TKingEngine.Composition\TKingEngine.Composition.csproj", "{FBBF9F96-4D5B-4651-822E-8DB02ACDEBA3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TKingEngine.Assets", "TKingEngine.Assets\TKingEngine.Assets.csproj", "{74CC797C-125F-4886-B543-5C011CE86D59}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -57,6 +61,14 @@ Global
 		{EC541A20-E4C5-6C26-83BB-AE0100D6381E}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{EC541A20-E4C5-6C26-83BB-AE0100D6381E}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{EC541A20-E4C5-6C26-83BB-AE0100D6381E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FBBF9F96-4D5B-4651-822E-8DB02ACDEBA3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FBBF9F96-4D5B-4651-822E-8DB02ACDEBA3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FBBF9F96-4D5B-4651-822E-8DB02ACDEBA3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FBBF9F96-4D5B-4651-822E-8DB02ACDEBA3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{74CC797C-125F-4886-B543-5C011CE86D59}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{74CC797C-125F-4886-B543-5C011CE86D59}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{74CC797C-125F-4886-B543-5C011CE86D59}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{74CC797C-125F-4886-B543-5C011CE86D59}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
