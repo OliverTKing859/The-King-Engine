@@ -1,7 +1,9 @@
 ﻿using TKingEngine.Abstractions.Infrastructure.Logger;
+
 using TKingEngine.Composition.Context;
 using TKingEngine.Composition.Lifecycle;
 using TKingEngine.Composition.Registry;
+
 using TKingEngine.Infrastructure.Input.SilkNet;
 using TKingEngine.Infrastructure.Input.SilkNet.Devices;
 
@@ -47,8 +49,6 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════
         // WIRED DEPENDENCY
         // ════════════════════════════════════════════════════════════
-        // ═══ Core module reference (time, event system, shared logger)
-        private CoreModule   core   = null!;
         // ═══ Window module reference for input context creation
         private WindowModule window = null!;
 
@@ -81,7 +81,9 @@ namespace TKingEngine.Root.Engine.Modules
         /// <summary>
         ///     Initializes the input module with its shared engine logger.
         /// </summary>
-        public InputModule(ILogger logger)
+        public InputModule(
+            ILogger logger
+            )
         {
             this.logger = logger;
 
@@ -132,7 +134,8 @@ namespace TKingEngine.Root.Engine.Modules
         ///     This phase does not interact with runtime devices.
         ///     It only prepares internal structures and connects dependencies.
         /// </remarks>
-        public void Wire(IModuleContext context)
+        public void Wire(
+            IModuleContext context)
         {
             logger.Info(
                 LogCategory,
@@ -140,7 +143,6 @@ namespace TKingEngine.Root.Engine.Modules
                 "Wire started"
             );
 
-            core   = context.Get<CoreModule>();
             window = context.Get<WindowModule>();
 
             State          = new InputState(logger);

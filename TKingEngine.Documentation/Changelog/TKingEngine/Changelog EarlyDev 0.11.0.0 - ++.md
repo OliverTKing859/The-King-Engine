@@ -758,3 +758,25 @@ Die `Core`-Ebene steuert den Engine-Lifecycle, die Runtime, das Timing sowie zen
 ~ `EngineOrchestrator` — Zuständigkeiten für den Engine-Build entfernt; fokussiert sich nun rein auf die Steuerung des Lifecycles und der Modul-Aktivierung
 
 ---
+
+## 0.13.3.0 EDev 🔄 | 'Architecture V3.0 Phase 4: CoreModule Removal & Central Context Exposure' - 21.06.2026
+
+Das `CoreModule` wurde vollständig entfernt, um die konzeptionelle Inkonsistenz zu bereinigen, da der `Core` die Engine selbst darstellt und kein modulares Subsystem ist.
+Zentrale Kernkomponenten wie der `EventBus` und `TimeManager` werden nun direkt über den Orchestrator instanziiert und verwaltet.
+Dadurch können nachfolgende Module diese globalen Dienste konsistent und ohne den Overhead einer künstlichen Modulkapselung direkt beziehen.
+
+> **Für nächste Schritte**
+> - ⚠️ Vulkan-Subsystem vom modularen System auf ein dediziertes GPU-Lifecycle-Context-System mit Backend umbauen
+> - ⚠️ Shader-, Textur- und Mesh-Module auf Basis des neuen Vulkan-Kontextes vorbereiten
+
+### TKingEngine.Core
+
+Die `Core`-Ebene steuert den Engine-Lifecycle, die Runtime, das Timing sowie zentrale Event-Schleifen.
+
+#### Verändert:
+~ `EngineOrchestrator` — Instanziiert und verwaltet nun `EventBus` und `TimeManager` direkt, um sie für andere Module bereitzustellen
+
+#### Entfernt:
+- `CoreModule` — Redundante Modulkapselung entfernt, da Core-Systeme direkt über den Lifecycle verwaltet werden
+
+---

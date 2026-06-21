@@ -1,14 +1,15 @@
 ﻿using TKingEngine.Abstractions.Infrastructure.Window.Settings;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 
-using TKingEngine.Infrastructure.Windowing.SilkNet;
-
-using TKingEngine.Root.Engine.Config;
 using TKingEngine.Composition.Lifecycle;
 using TKingEngine.Composition.Context;
 using TKingEngine.Composition.Registry;
+
+using TKingEngine.Infrastructure.Windowing.SilkNet;
+
 using TKingEngine.Modules.Window;
 
+using TKingEngine.Root.Engine.Config;
 
 namespace TKingEngine.Root.Engine.Modules
 {
@@ -39,20 +40,6 @@ namespace TKingEngine.Root.Engine.Modules
         private static readonly LogCategory LogCategory = LogCategory.Root;
         // ═══ Logging Context
         private static readonly string      LogContext  = "WindowModule";
-
-        /// <summary>
-        ///     Engine module responsible for creating and managing the native window
-        ///     and its platform-specific backend (Silk.NET).
-        /// </summary>
-        /// <remarks>
-        ///     This module is part of the ROOT bootstrap layer and is initialized
-        ///     before the engine enters the main runtime loop.
-        /// </remarks>
-        // ════════════════════════════════════════════════════════════
-        // WIRED DEPENDENCY
-        // ════════════════════════════════════════════════════════════
-        // ═══ Reference to the CoreModule for shared engine services.
-        private CoreModule core = null!;
 
         // ════════════════════════════════════════════════════════════
         // PUBLIC API
@@ -139,8 +126,6 @@ namespace TKingEngine.Root.Engine.Modules
                 "Wire started"
             );
 
-            core = context.Get<CoreModule>();
-
             Window = new SilkNetWindow(
                 new WindowSettings(),
                 EngineConfig.Graphics,
@@ -172,7 +157,6 @@ namespace TKingEngine.Root.Engine.Modules
 
             ArgumentNullException.ThrowIfNull(Window,       nameof(Window));
             ArgumentNullException.ThrowIfNull(Manager,      nameof(Manager));
-            ArgumentNullException.ThrowIfNull(core,         nameof(core));
 
             logger.Info(
                 LogCategory,

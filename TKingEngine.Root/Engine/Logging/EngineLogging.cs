@@ -37,8 +37,6 @@ namespace TKingEngine.Root.Engine.Logging
             logger.Disable("ROOT:RendererModule", LogLevel.Debug);
             logger.Disable("ROOT:WindowModule",   LogLevel.Debug);
             
-
-            
             logger.Disable("INPUT:ActionMap",      LogLevel.Debug);
             logger.Disable("INPUT:Analyzer",       LogLevel.Debug);
             logger.Disable("INPUT:ContextManager", LogLevel.Debug);
@@ -57,7 +55,7 @@ namespace TKingEngine.Root.Engine.Logging
 
             logger.Disable("CORE:EngineLoop",      LogLevel.Debug);
             logger.Disable("CORE:EngineLifeCycle", LogLevel.Debug);
-
+            
 
             //logger.DisableCategory("INPUT");
 

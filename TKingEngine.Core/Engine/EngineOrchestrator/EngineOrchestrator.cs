@@ -25,7 +25,7 @@ namespace TKingEngine.Core.Engine.EngineOrchestrator
         // ═══ Console Logger
         private readonly        ILogger     logger;
         // ═══ Logging Category
-        private static readonly LogCategory LogCategory = LogCategory.Root;
+        private static readonly LogCategory LogCategory = LogCategory.Core;
         // ═══ Logging Context
         private static readonly string      LogContext  = "Orchestrator";
 
@@ -52,6 +52,11 @@ namespace TKingEngine.Core.Engine.EngineOrchestrator
         ///     across lifecycle phases.
         /// </summary>
         public IModuleRegistry Registry => moduleRegistry;
+
+        /// <summary>
+        /// 
+        /// </summary>
+        public int ModuleCount => order.Count;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -148,6 +153,12 @@ namespace TKingEngine.Core.Engine.EngineOrchestrator
         {
             moduleRegistry.Register(module);
             order.Add(module);
+
+            logger.Info(
+                LogCategory,
+                LogContext,
+                $"Registered module: {module.Name} ({order.Count} total)"
+            );
         }
 
         // ════════════════════════════════════════════════════════════

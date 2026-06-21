@@ -1,4 +1,6 @@
-﻿using TKingEngine.Abstractions.Core.Game;
+﻿using TKingEngine.Abstractions.Core.Event;
+using TKingEngine.Abstractions.Core.Game;
+using TKingEngine.Abstractions.Core.Time;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 
 using TKingEngine.Composition.Context;
@@ -7,7 +9,9 @@ using TKingEngine.Composition.Registry;
 using TKingEngine.Core.Engine.Context;
 using TKingEngine.Core.Engine.EngineOrchestrator;
 using TKingEngine.Core.Engine.Loop;
+using TKingEngine.Core.Events;
 using TKingEngine.Core.Game.Context;
+using TKingEngine.Core.Time;
 
 using TKingEngine.Root.Engine.Modules;
 
@@ -75,6 +79,11 @@ namespace TKingEngine.Root.Engine
         private static readonly LogCategory LogCategory = LogCategory.Root;
         // ═══ Logging Context
         private static readonly string      LogContext  = "Bootstrap";
+        
+        // ═══ Engine EventBus
+        private readonly IEventBus   eventBus;
+        // ═══ Engine Time
+        private readonly TimeManager time;
 
         // ═══ RuntimeRegistry depends on EngineLoopBuilder (post-window).
         // ═══ Set inside loadedHandler before RunActivatePhase() so that
@@ -95,6 +104,9 @@ namespace TKingEngine.Root.Engine
             )
         {
             this.logger = logger;
+
+            eventBus  = new EventBus();
+            time      = new TimeManager();
         }
 
         // ════════════════════════════════════════════════════════════
@@ -129,12 +141,6 @@ namespace TKingEngine.Root.Engine
             // CONCRETE MODULE CREATION
             // ════════════════════════════════════════════════════════════
             orchestrator.Register(
-                new CoreModule(
-                    logger
-                )
-            );
-
-            orchestrator.Register(
                 new WindowModule(
                     logger
                 )
@@ -156,8 +162,15 @@ namespace TKingEngine.Root.Engine
                 new RendererModule(
                     logger,
                     orchestrator.Registry,
-                    () => runtimeRegistry!
+                    () => runtimeRegistry!,
+                    eventBus
                 )
+            );
+
+            logger.Info(
+                LogCategory,
+                LogContext,
+                $"Engine composition completed. Registered {orchestrator.ModuleCount} modules."
             );
 
             // ════════════════════════════════════════════════════════════
@@ -174,22 +187,19 @@ namespace TKingEngine.Root.Engine
             // ════════════════════════════════════════════════════════════
             var moduleContext = orchestrator.Context;
 
-            var core =
-                moduleContext.Get<CoreModule>();
-
             var window =
                 moduleContext.Get<WindowModule>();
 
             var engineContext =
                 new EngineContext(
-                    core.EventBus,
-                    core.Time,
-                    core.Time
+                    eventBus,
+                    time,
+                    time
                 );
 
             var loop =
                 new EngineLoop(
-                    core.Time,
+                    time,
                     engineContext,
                     window.Manager,
                     game,
@@ -267,9 +277,6 @@ namespace TKingEngine.Root.Engine
             IModuleContext moduleContext
             )
         {
-            var core =
-                moduleContext.Get<CoreModule>();
-
             var input =
                 moduleContext.Get<InputModule>();
 
@@ -282,7 +289,7 @@ namespace TKingEngine.Root.Engine
                 input.Registry,
                 input.ContextManager,
                 cursor.Manager,
-                core.Time
+                time
             );
         }
     }
