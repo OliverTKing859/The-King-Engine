@@ -1,9 +1,9 @@
-﻿using TKingEngine.Abstractions.Engine.Core.Game;
-using TKingEngine.Abstractions.Engine.Core.Game.Context;
-using TKingEngine.Abstractions.Engine.Core.Time;
-using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-using TKingEngine.Abstractions.Engine.Module.Cursor;
-using TKingEngine.Abstractions.Engine.Module.Input;
+﻿using TKingEngine.Abstractions.Core.Game;
+using TKingEngine.Abstractions.Core.Game.Context;
+using TKingEngine.Abstractions.Core.Time;
+using TKingEngine.Abstractions.Infrastructure.Logger;
+using TKingEngine.Abstractions.Module.Cursor;
+using TKingEngine.Abstractions.Module.Input;
 
 namespace TKingEngine.Core.Game.Context
 {

@@ -1,11 +1,9 @@
 ﻿using System;
 
-using TKingEngine.Abstractions.Engine.Core.Modules;
-using TKingEngine.Abstractions.Engine.Core.Modules.Context;
-using TKingEngine.Abstractions.Engine.Core.Runtime.Cycle;
-using TKingEngine.Abstractions.Engine.Core.Runtime.Registry;
-using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-
+using TKingEngine.Abstractions.Infrastructure.Logger;
+using TKingEngine.Composition.Context;
+using TKingEngine.Composition.Lifecycle;
+using TKingEngine.Composition.Registry;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommandModule.VkCommandBufferSubModule;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommandModule.VkCommandPoolSubModule;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommandModule.VkCommandRecorderSubModule;
@@ -41,7 +39,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommandModule
         IBuildableModule,
         IWireableModule,
         IValidatableModule,
-        IActivateableModule,
+        IActivatableModule,
         IRuntimeModule,
         IDisposableModule
     {

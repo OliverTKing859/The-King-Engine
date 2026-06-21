@@ -1,7 +1,7 @@
-﻿using TKingEngine.Abstractions.Engine.Core.Frame;
-using TKingEngine.Abstractions.Engine.Core.Lifecycle;
-using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.Backend;
-using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+﻿using TKingEngine.Abstractions.Core.Frame;
+using TKingEngine.Abstractions.Core.Lifecycle;
+using TKingEngine.Abstractions.Infrastructure.Graphics.Backend;
+using TKingEngine.Abstractions.Infrastructure.Logger;
 
 namespace TKingEngine.Modules.Graphics.Render
 {

@@ -3,10 +3,9 @@
 using System;
 
 using TKingEngine.Infrastructure.Input.SilkNet.Converter.Gamepad;
-
-using TKingEngine.Abstractions.Engine.Module.Input.State;
-using TKingEngine.Abstractions.Engine.Module.Input.Converter.Enum.Gamepad;
-using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+using TKingEngine.Abstractions.Infrastructure.Logger;
+using TKingEngine.Abstractions.Module.Input.State;
+using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
 
 
 namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad

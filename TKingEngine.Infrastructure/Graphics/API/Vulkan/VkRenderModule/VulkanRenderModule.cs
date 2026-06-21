@@ -1,14 +1,11 @@
-﻿using Silk.NET.OpenAL;
-using Silk.NET.Vulkan.Extensions.KHR;
+﻿using Silk.NET.Vulkan.Extensions.KHR;
 
 using System;
 
-using TKingEngine.Abstractions.Engine.Core.Modules;
-using TKingEngine.Abstractions.Engine.Core.Modules.Context;
-using TKingEngine.Abstractions.Engine.Core.Runtime.Cycle;
-using TKingEngine.Abstractions.Engine.Core.Runtime.Registry;
-using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-
+using TKingEngine.Abstractions.Infrastructure.Logger;
+using TKingEngine.Composition.Context;
+using TKingEngine.Composition.Lifecycle;
+using TKingEngine.Composition.Registry;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommandModule;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCoreModule;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDeviceModule;
@@ -49,7 +46,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRenderModule
         IBuildableModule,
         IWireableModule,
         IValidatableModule,
-        IActivateableModule,
+        IActivatableModule,
         IRuntimeModule,
         IDisposableModule
     {

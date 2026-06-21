@@ -1,9 +1,8 @@
 ﻿using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Registry;
-
-using TKingEngine.Abstractions.Engine.Module.Input.Action;
-using TKingEngine.Abstractions.Engine.Module.Input.Action.Type;
-using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+using TKingEngine.Abstractions.Infrastructure.Logger;
+using TKingEngine.Abstractions.Module.Input.Action;
+using TKingEngine.Abstractions.Module.Input.Action.Type;
 
 namespace TKingEngine.Modules.Input.Actions
 {

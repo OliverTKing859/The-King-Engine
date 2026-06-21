@@ -2,7 +2,7 @@
 
 using System;
 using System.IO;
-using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+using TKingEngine.Abstractions.Infrastructure.Logger;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPipelineModule.VkShaderSubModule
 {

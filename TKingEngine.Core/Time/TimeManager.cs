@@ -1,4 +1,4 @@
-﻿using TKingEngine.Abstractions.Engine.Core.Time;
+﻿using TKingEngine.Abstractions.Core.Time;
 
 namespace TKingEngine.Core.Time
 {

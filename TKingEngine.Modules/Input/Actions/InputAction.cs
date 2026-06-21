@@ -1,11 +1,10 @@
 ﻿using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Bindings;
-
-using TKingEngine.Abstractions.Engine.Module.Input.Action;
-using TKingEngine.Abstractions.Engine.Module.Input.Action.Type;
-using TKingEngine.Abstractions.Engine.Module.Input.Converter.Enum.Gamepad;
-using TKingEngine.Abstractions.Engine.Module.Input.Converter.Enum.Keyboard;
-using TKingEngine.Abstractions.Engine.Module.Input.Converter.Enum.Mouse;
+using TKingEngine.Abstractions.Module.Input.Action;
+using TKingEngine.Abstractions.Module.Input.Action.Type;
+using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
+using TKingEngine.Abstractions.Module.Input.Converter.Enum.Keyboard;
+using TKingEngine.Abstractions.Module.Input.Converter.Enum.Mouse;
 
 namespace TKingEngine.Modules.Input.Actions
 {

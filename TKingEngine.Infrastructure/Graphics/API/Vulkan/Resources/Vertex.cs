@@ -1,7 +1,7 @@
 ﻿using Silk.NET.Vulkan;
 
 using System.Runtime.InteropServices;
-using TKingEngine.Abstractions.Engine.Core.Math;
+using TKingEngine.Abstractions.Core.Math;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.Resources
 {

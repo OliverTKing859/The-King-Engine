@@ -1,17 +1,9 @@
-﻿using Microsoft.Win32;
-using Silk.NET.Windowing;
-using TKingEngine.Abstractions.Engine.Core.Modules;
-using TKingEngine.Abstractions.Engine.Core.Modules.Context;
-using TKingEngine.Abstractions.Engine.Core.Runtime.Cycle;
-using TKingEngine.Abstractions.Engine.Core.Runtime.Registry;
-using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
+﻿using TKingEngine.Abstractions.Infrastructure.Logger;
+using TKingEngine.Composition.Context;
+using TKingEngine.Composition.Lifecycle;
+using TKingEngine.Composition.Registry;
 using TKingEngine.Core.Events;
 using TKingEngine.Core.Time;
-using TKingEngine.Modules.Input;
-using TKingEngine.Modules.Input.Analyzer;
-using TKingEngine.Modules.Input.Context;
-using TKingEngine.Modules.Input.Registry;
-using TKingEngine.Modules.Input.State;
 
 namespace TKingEngine.Root.Engine.Modules
 {
@@ -26,9 +18,10 @@ namespace TKingEngine.Root.Engine.Modules
     internal sealed class CoreModule :
         IModule,
         IBuildableModule,
+        IConfigurableModule,
         IWireableModule,
         IValidatableModule,
-        IActivateableModule,
+        IActivatableModule,
         IRuntimeModule,
         IDisposable
     {
@@ -100,6 +93,19 @@ namespace TKingEngine.Root.Engine.Modules
                 LogCategory,
                 LogContext,
                 "Build completed"
+            );
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // CONFIG
+        // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public void Config()
+        {
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "Config skipped"
             );
         }
 

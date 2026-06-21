@@ -1,13 +1,12 @@
 ﻿using TKingEngine.Modules.Input.State;
 using TKingEngine.Modules.Input.Constants;
-
-using TKingEngine.Abstractions.Engine.Module.Input.Composition;
-using TKingEngine.Abstractions.Engine.Module.Input.Devices.Type;
-using TKingEngine.Abstractions.Engine.Module.Input.Converter.Enum.Gamepad;
-using TKingEngine.Abstractions.Engine.Module.Input.Converter.Enum.Keyboard;
-using TKingEngine.Abstractions.Engine.Module.Input.Converter.Enum.Mouse;
-using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-using TKingEngine.Abstractions.Engine.Core.Math;
+using TKingEngine.Abstractions.Infrastructure.Logger;
+using TKingEngine.Abstractions.Core.Math;
+using TKingEngine.Abstractions.Module.Input.Composition;
+using TKingEngine.Abstractions.Module.Input.Devices.Type;
+using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
+using TKingEngine.Abstractions.Module.Input.Converter.Enum.Keyboard;
+using TKingEngine.Abstractions.Module.Input.Converter.Enum.Mouse;
 
 namespace TKingEngine.Modules.Input.Analyzer
 {

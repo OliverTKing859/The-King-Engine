@@ -34,6 +34,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TKingEngine.Abstractions\TKingEngine.Abstractions.csproj" />
+    <ProjectReference Include="..\TKingEngine.Composition\TKingEngine.Composition.csproj" />
   </ItemGroup>
 
   <ItemGroup>

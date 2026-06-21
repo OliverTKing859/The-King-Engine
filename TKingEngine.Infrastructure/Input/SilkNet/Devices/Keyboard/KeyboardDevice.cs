@@ -1,6 +1,6 @@
 ﻿using Silk.NET.Input;
-using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-using TKingEngine.Abstractions.Engine.Module.Input.State;
+using TKingEngine.Abstractions.Infrastructure.Logger;
+using TKingEngine.Abstractions.Module.Input.State;
 using TKingEngine.Infrastructure.Input.SilkNet.Converter.Keyboard;
 
 namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard

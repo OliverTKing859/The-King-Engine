@@ -660,3 +660,101 @@ Verträge und Interfaces für engine-weite Systeme.
 (Alle verwendeten Interfaces waren bereits vorhanden: `IModuleContext`, `IModuleRegistry`, `IRuntimeRegistry`)
 
 ---
+
+## 0.13.0.0 EDev 🔄 | 'Architecture V3.0 Phase 1: Composition Lifecycle & Registry Separation' - 21.06.2026
+
+Erste Phase der Architektur-Überarbeitung auf Version 3.0 zur strikten Trennung von Systemverantwortlichkeiten eingeleitet.
+Der Engine-Lifecycle und die Modul-Registrierung wurden aus der alten Struktur gelöst und in das neue, dedizierte Layer `TKingEngine.Composition` überführt.
+Diese Entkopplung bereitet die Plattform auf die bevorstehende Migration des Vulkan-Subsystems in ein reines Lifecycle-Kontext-System sowie die Auslagerung des Window-Systems vor.
+
+> **Für nächste Schritte**
+> - ⚠️ `TKingEngine.Assets` Blueprint-Architektur finalisieren
+> - ⚠️ Vulkan-Subsystem vom modularen System auf ein dediziertes GPU-Lifecycle-Context-System umbauen
+> - ⚠️ Window-System aus `TKingEngine.Core` auskapseln und in `TKingEngine.Module` überführen
+> - ⚠️ `EngineOrchestrator` aufteilen zwischen Lifecycle (Core) und Aktivierung/Dispose (Root)
+
+### TKingEngine.Composition
+
+Das `Composition`-Layer übernimmt die Registrierung, Orchestrierung, Kontextverwaltung und die Definition des granularisierten Modul-Lifecycles der Engine.
+
+#### Hinzugefügt:
++ `IModule` — Basis-Vertrag für alle Engine-Module innerhalb des neuen Lifecycle-Systems
++ `IBuildableModule` — Lifecycle-Schnittstelle für die Initialisierungs- und Bauphase von Modulen
++ `IConfigurableModule` — Schnittstelle zur injector-basierten Konfiguration von Modul-Parametern
++ `IWireableModule` — Interface für die herstellerunabhängige Abhängigkeitsverkabelung (Wiring)
++ `IValidatableModule` — Vertrag zur Verifizierung der Modul-Integrität vor der Aktivierung
++ `IActivateableModule` — Lifecycle-Schnittstelle für die explizite Aktivierungsphase im Engine-Kontext
++ `IRuntimeModule` — Schnittstelle für Module, die aktive Logik innerhalb der Runtime-Schleife ausführen
++ `IDisposableModule` — Interface zur deterministischen Ressourcenbereinigung (Dispose) beim Engine-Shutdown
++ `ModuleRegistry` — Zentrale Implementierung zur Registrierung und Verwaltung von Engine-Modulen
++ `RuntimeRegistry` — Spezifische Engine-Registry zur Verwaltung aktiver Runtime-Module während der Ausführung
++ `IModuleRegistry` — Abstraktionsebene über die Modulregistrierung zur Entkopplung der Subsysteme
++ `IRuntimeRegistry` — Abstraktionsebene für den kontrollierten Zugriff auf die Runtime-Module
++ `IModuleContext` — Interface für den isolierten Modul-Ausführungskontext und Service-Provider
++ `ModuleContext` — Konkrete Implementierung des Kontextes zur Weitergabe globaler Engine-Zustände an Module
+
+---
+
+## 0.13.1.0 EDev 🔄 | 'Architecture V3.0 Phase 2: Refactor: WindowManager Migration to Modules & IWindowHost Abstraction' - 21.06.2026
+
+Das Window-System wurde erfolgreich aus dem `TKingEngine.Core`-Layer ausgekapselt und als eigenständiges Modul in `TKingEngine.Module` integriert.
+Zur Vermeidung zirkulärer Abhängigkeiten und zur Gewährleistung der Inversion of Control wurde ein dediziertes Interface im Abstraktions-Layer eingeführt.
+Der `EngineLoop` greift nun entkoppelt via Dependency Injection auf das Window-Subsystem zu, während der `EngineOrchestrator` für den angepassten Lifecycle angepasst wurde.
+
+> **Für nächste Schritte**
+> - ⚠️ Vulkan-Subsystem vom modularen System auf ein dediziertes GPU-Lifecycle-Context-System umbauen
+> - ⚠️ `EngineOrchestrator` weiter aufteilen zwischen Lifecycle (Core) und Aktivierung/Dispose (Root)
+
+### TKingEngine.Abstraction
+
+Die `Abstraction`-Ebene definiert Verträge, Interfaces und gemeinsame Typdefinitionen der Public API zur Entkopplung der Engine-Systeme.
+
+#### Hinzugefügt:
++ `IWindowHost` — Neues Interface im Namespace `TKingEngine.Abstractions.Module.Window` zur Abstraktion des Window-Hosts für das `Core`-Layer
+
+
+### TKingEngine.Core
+
+Die `Core`-Ebene steuert den Engine-Lifecycle, die Runtime, das Timing sowie zentrale Event-Schleifen.
+
+#### Verändert:
+~ `EngineLoop` — Nutzt nun das abstrahierte `IWindowHost`-Interface über Dependency Injection statt einer direkten Kopplung
+~ `EngineOrchestrator` — Anpassung der Orchestrierungs-Logik an die neue Modul-Struktur und den verschobenen Window-Lifecycle
+- `WindowManager` — Vollständig aus diesem Layer entfernt, um die Core-Zuständigkeiten zu reduzieren
+
+
+### TKingEngine.Module
+
+Die `Module`-Ebene enthält eigenständige Runtime-Systeme und funktionale Engine-Komponenten.
+
+#### Hinzugefügt:
++ `WindowManager` — Aus `Core` hierher verschoben; verwaltet nun als eigenständiges Modul die fensterspezifischen Subsysteme
++ `WindowModule` — Neues Modul zur Kapselung und Initialisierung des `WindowManager` innerhalb des neuen Composition-Lifecycles
+
+---
+
+## 0.13.2.0 EDev 🔄 | 'Architecture V3.0 Phase 3: Split EngineOrchestrator into Core and Bootstrap' - 21.06.2026
+
+Der `EngineOrchestrator` wurde aufgeteilt, um die Zuständigkeiten des Engine-Starts strikt zu trennen.
+Die Verantwortung für den eigentlichen Bau (Build) und die initiale Zusammensetzung der Engine wurde in die neue Klasse `EngineBootstrap` im `Root`-Layer ausgelagert.
+Der `EngineOrchestrator` im `Core`-Layer konzentriert sich nun ausschließlich auf die Steuerung des aktiven Lifecycles und der Laufzeit-Phasen.
+
+> **Für nächste Schritte**
+> - ⚠️ Vulkan-Subsystem vom modularen System auf ein dediziertes GPU-Lifecycle-Context-System umbauen
+
+### TKingEngine.Root
+
+Das `Root`-Layer übernimmt die Registrierung, Orchestrierung und den zentralen Einstiegspunkt der Engine.
+
+#### Hinzugefügt:
++ `EngineBootstrap` — Neue Klasse zur Abwicklung des Engine-Build-Prozesses und der initialen Registrierungs-Orchestrierung
+
+
+### TKingEngine.Core
+
+Die `Core`-Ebene steuert den Engine-Lifecycle, die Runtime, das Timing sowie zentrale Event-Schleifen.
+
+#### Verändert:
+~ `EngineOrchestrator` — Zuständigkeiten für den Engine-Build entfernt; fokussiert sich nun rein auf die Steuerung des Lifecycles und der Modul-Aktivierung
+
+---

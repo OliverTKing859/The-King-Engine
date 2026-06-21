@@ -1,8 +1,8 @@
-using TKingEngine.Abstractions.Engine.Core.Game;
-using TKingEngine.Abstractions.Engine.Core.Math;
-using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-using TKingEngine.Abstractions.Engine.Infrastructure.Window.Event;
-
+using TKingEngine.Abstractions.Core.Game;
+using TKingEngine.Abstractions.Core.Math;
+using TKingEngine.Abstractions.Infrastructure.Logger;
+using TKingEngine.Abstractions.Infrastructure.Window.Event;
+using TKingEngine.Abstractions.Module.Window;
 using TKingEngine.Core.Engine.Context;
 using TKingEngine.Core.Engine.Lifecycle;
 using TKingEngine.Core.Time;
@@ -47,6 +47,8 @@ namespace TKingEngine.Core.Engine.Loop
 
         // ═══ Engine Context
         private readonly EngineContext context;
+        // ═══ Window Host
+        private readonly IWindowHost window;
 
         // ═══ IGame Engine
         private readonly IGame game;
@@ -71,13 +73,16 @@ namespace TKingEngine.Core.Engine.Loop
         public EngineLoop(
             TimeManager   timeManager,
             EngineContext context,
+            IWindowHost   window,
             IGame         game,
             ILogger       logger
             )
         {
-            this.context     = context;
-            this.game        = game;
-            this.logger      = logger;
+            this.context = context;
+            this.window  = window;
+
+            this.game    = game;
+            this.logger  = logger;
 
             Lifecycle = new EngineLifecycle(
                 logger,
@@ -94,11 +99,11 @@ namespace TKingEngine.Core.Engine.Loop
         /// </summary>
         public void Run()
         {
-            context.Window.Loaded   += OnLoad;
-            context.Window.Updated  += OnUpdate;
-            context.Window.Rendered += OnRender;
-            context.Window.OnResize += OnResize;
-            context.Window.OnClose  += OnClose;
+            window.Loaded   += OnLoad;
+            window.Updated  += OnUpdate;
+            window.Rendered += OnRender;
+            window.OnResize += OnResize;
+            window.OnClose  += OnClose;
 
             logger.Info(
                 LogCategory,
@@ -107,7 +112,7 @@ namespace TKingEngine.Core.Engine.Loop
             );
 
             // ═══ Enter platform message loop
-            context.Window.Run();
+            window.Run();
         }
 
         // ════════════════════════════════════════════════════════════
@@ -126,7 +131,7 @@ namespace TKingEngine.Core.Engine.Loop
             );
 
             // ═══ Center the window before initialization
-            context.Window.Center();
+            window.Center();
 
             // ═══ Initialize all registered lifecycle systems
             Lifecycle.InitializeAll();

@@ -1,7 +1,7 @@
-using TKingEngine.Abstractions.Engine.Core.Event;
-using TKingEngine.Abstractions.Engine.Core.Time;
+using TKingEngine.Abstractions.Core.Event;
+using TKingEngine.Abstractions.Core.Time;
+
 using TKingEngine.Core.Engine.Loop;
-using TKingEngine.Core.Window;
 
 namespace TKingEngine.Core.Engine.Context
 {
@@ -39,13 +39,6 @@ namespace TKingEngine.Core.Engine.Context
         /// </summary>
         public IFixedTime    FixedTime { get; }
 
-        /// <summary>
-        ///     Window abstraction that exposes lifecycle events (<c>Loaded</c>, <c>Updated</c>,
-        ///     <c>Rendered</c>, <c>OnResize</c>, <c>OnClose</c>) and window operations
-        ///     such as <c>Center</c> and <c>Run</c>.
-        /// </summary>
-        public WindowManager Window { get; }
-
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
@@ -60,14 +53,12 @@ namespace TKingEngine.Core.Engine.Context
         public EngineContext(
             IEventBus     events,
             ITime         time,
-            IFixedTime    fixedTime,
-            WindowManager window
+            IFixedTime    fixedTime
             )
         {
             Events    = events;
             Time      = time;
             FixedTime = fixedTime;
-            Window    = window;
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿using TKingEngine.Abstractions.Engine.Core.Frame;
+﻿using TKingEngine.Abstractions.Core.Frame;
 
 namespace TKingEngine.Core.Engine.Frame
 {
