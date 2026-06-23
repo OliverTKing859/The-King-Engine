@@ -780,3 +780,49 @@ Die `Core`-Ebene steuert den Engine-Lifecycle, die Runtime, das Timing sowie zen
 - `CoreModule` — Redundante Modulkapselung entfernt, da Core-Systeme direkt über den Lifecycle verwaltet werden
 
 ---
+
+## 0.13.4.0 EDev ✅ | 'Vulkan Context Migration & Frame Lifecycle Abstraction' - 23.06.2026
+
+Das Vulkan-Rendering-Subsystem wurde offiziell auf ein kontextbasiertes System umgestellt und erfolgreich integriert.
+Zur Abstraktion der Render-Pipeline wurden neue Schnittstellen für das Frame- und Backend-Management eingeführt sowie die Namespace-Struktur im Core-Layer bereinigt.
+Zudem wurden die internen Dokumentationsrichtlinien für Template-Prompting, Emoji-Nutzung und Lesestruktur aktualisiert, während architekturbedingte Namespace-Anpassungen durchgeführt wurden.
+
+> **Für nächste Schritte**
+> - ⚠️ God-Classes im Vulkan-Context-System aufbrechen und Code-Struktur optimieren
+> - ⚠️ Dokumentation des neuen Infrastruktur-Codes erweitern und Kontrollflüsse verbessern
+> - ⚠️ Sichtbarkeiten zahlreicher Klassen von `public` auf `internal` restrukturieren zur Kapselung der Engine-Interna
+
+### TKingEngine.Abstraction
+
+Verträge, Interfaces, gemeinsame Typdefinitionen und Public API.
+
+#### Hinzugefügt:
++ `FrameContext` — Datenkontext zur Kapselung von frame-spezifischen Laufzeit- und Render-Informationen
++ `IFrameLifecycle` — Interface zur Definition und Steuerung des wiederkehrenden Frame-Lebenszyklus
++ `IRendererBackend` — Abstraktionsebene für das zugrundeliegende Grafik- und Render-Backend
++ `IRendererBackendFactory` — Fabrik-Schnittstelle zur entkoppelten Erzeugung von `IRendererBackend`-Instanzen
+
+
+### TKingEngine.Core
+
+Engine-Lifecycle, Runtime, Timing, Event-Systeme und globale Kontexte.
+
+#### Hinzugefügt:
++ `EngineFrameLifecycle` — Neue Kernkomponente zur Orchestrierung der einzelnen Frame-Phasen innerhalb der Runtime
+
+#### Verändert:
+~ `Lifecycle` (Namespace) — Beinhaltet nun die bereinigten Typen des ehemaligen `.Core.Engine`-Namespace
+~ `Frame` (Namespace) — Neuer dedizierter Sub-Namespace zur Verwaltung frame-spezifischer Ausführungslogik
+
+#### Entfernt:
+- `.Core.Engine` (Namespace) — Namespace vollständig aufgelöst, um die logische Struktur in `.Core.Lifecycle` und `.Core.Frame` zu überführen
+
+
+### TKingEngine.Infrastructure
+
+Kommunikation zwischen Wrappern, Plattformcode und Engine-Systemen.
+
+#### Verändert:
+~ `Vulkan` — Subsystem von der modularen Struktur vollständig auf ein Context-basiertes System umgestellt
+
+---

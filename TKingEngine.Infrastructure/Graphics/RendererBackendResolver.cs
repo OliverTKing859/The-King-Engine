@@ -1,8 +1,10 @@
 ﻿using System;
+
 using TKingEngine.Abstractions.Infrastructure.Graphics.API.Vulkan.Settings;
 using TKingEngine.Abstractions.Infrastructure.Graphics.Backend;
 using TKingEngine.Abstractions.Infrastructure.Graphics.Backend.Settings;
 using TKingEngine.Abstractions.Infrastructure.Logger;
+
 using TKingEngine.Infrastructure.Graphics.API.Vulkan;
 
 namespace TKingEngine.Infrastructure.Graphics
@@ -83,10 +85,7 @@ namespace TKingEngine.Infrastructure.Graphics
             IRendererBackendFactory factory = settings switch
             {
                 VulkanSettings =>
-                    new VulkanRendererBackendFactory(
-                        context.ModuleContext,
-                        context.ModuleRegistry,
-                        context.RuntimeRegistry,
+                    new VulkanBackendFactory(
                         eventBus,
                         logger
                     ),
@@ -107,7 +106,7 @@ namespace TKingEngine.Infrastructure.Graphics
                 $"Backend factory resolved: '{factory.GetType().Name}'"
             );
 
-            return factory.Create(context.Config, windowHandle);
+            return factory.Create(settings, windowHandle);
         }
     }
 }

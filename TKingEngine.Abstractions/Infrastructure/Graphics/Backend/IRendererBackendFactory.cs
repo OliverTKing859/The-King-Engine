@@ -1,29 +1,33 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Infrastructure.Graphics.Backend.Config;
+﻿using TKingEngine.Abstractions.Infrastructure.Graphics.Backend.Settings;
 using TKingEngine.Abstractions.Infrastructure.Window.Handle;
 
 namespace TKingEngine.Abstractions.Infrastructure.Graphics.Backend
 {
     /// <summary>
-    /// Factory contract for creating a graphics-backend-independent renderer backend.
+    ///     Creates a fully wired <see cref="IRendererBackend"/> for a specific graphics API.
+    ///     Implementations live in <c>TKingEngine.Infrastructure</c>.
     /// </summary>
     /// <remarks>
-    /// Implementations live exclusively in Infrastructure.
-    /// Root and Modules only know this interface — never the concrete backend type.
-    /// Exchanging Vulkan for OpenGL or DirectX requires only a new implementation of this factory.
+    ///     All construction-time context (event bus, logger, registries) is captured
+    ///     at factory construction time. <see cref="Create"/> exposes a minimal two-parameter
+    ///     API to callers.
+    ///
+    ///     Layer: TKingEngine.Abstractions
     /// </remarks>
     public interface IRendererBackendFactory
     {
         /// <summary>
-        /// Creates and fully wires a renderer backend for the given window surface and configuration.
+        ///     Constructs and returns a ready-to-initialize backend.
+        ///     No GPU resources are allocated here.
         /// </summary>
-        /// <param name="config">Backend-independent renderer settings.</param>
-        /// <param name="windowHandle">Platform-specific native window handle used to create the GPU surface.</param>
-        /// <param name="logger">Engine logger passed through to all backend subsystems.</param>
-        /// <returns>A fully constructed <see cref="IRendererBackend"/> ready for lifecycle registration.</returns>
+        /// <param name="settings">
+        ///     Active backend settings (e.g. <c>VulkanSettings</c>).
+        ///     The concrete type selects API-specific configuration.
+        /// </param>
+        /// <param name="windowHandle">Platform-specific native window handle.</param>
         IRendererBackend Create(
-            RendererConfig config,
-            INativeWindowHandle windowHandle
+            GraphicsBackendSettings settings,
+            INativeWindowHandle     windowHandle
         );
     }
 }

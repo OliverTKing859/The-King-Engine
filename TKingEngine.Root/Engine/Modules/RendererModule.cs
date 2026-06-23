@@ -1,11 +1,13 @@
 ﻿using TKingEngine.Abstractions.Core.Event;
 using TKingEngine.Abstractions.Infrastructure.Graphics.Backend;
 using TKingEngine.Abstractions.Infrastructure.Logger;
+
 using TKingEngine.Composition.Context;
 using TKingEngine.Composition.Lifecycle;
 using TKingEngine.Composition.Registry;
-using TKingEngine.Core.Engine.Frame;
-using TKingEngine.Core.Events;
+
+using TKingEngine.Core.Frame;
+
 using TKingEngine.Infrastructure.Graphics;
 
 using TKingEngine.Modules.Graphics.Render;
@@ -62,18 +64,9 @@ namespace TKingEngine.Root.Engine.Modules
         // ═══ Engine EventBus
         private readonly IEventBus eventBus;
 
-
-        // ═══ Engine-global module system — injected by EngineOrchestrator (composition root)
-        private readonly IModuleRegistry moduleRegistry;
-
-        private readonly Func<IRuntimeRegistry> runtimeRegistryProvider;
-
         // ════════════════════════════════════════════════════════════
         // WIRED DEPENDENCY
         // ════════════════════════════════════════════════════════════
-        // ═══ Resolved from the engine module context during Wire phase
-        private IModuleContext moduleContext = null!;
-
         // ═══ Window is needed only for Native Window.
         private WindowModule window = null!;
 
@@ -81,7 +74,6 @@ namespace TKingEngine.Root.Engine.Modules
         // PUBLIC API
         // ════════════════════════════════════════════════════════════
         public string           Name => "Renderer";
-
 
         /// <summary>Active graphics backend. Available after Activate().</summary>
         public IRendererBackend Backend { get; private set; } = null!;
@@ -97,16 +89,12 @@ namespace TKingEngine.Root.Engine.Modules
         /// </summary>
         /// <param name="logger">Shared engine logger.</param>
         public RendererModule(
-            ILogger                logger,
-            IModuleRegistry        moduleRegistry,
-            Func<IRuntimeRegistry> runtimeRegistryProvider,
-            IEventBus              eventBus
+            ILogger   logger,
+            IEventBus eventBus
             )
         {
-            this.logger                  = logger;
-            this.moduleRegistry          = moduleRegistry;
-            this.runtimeRegistryProvider = runtimeRegistryProvider;
-            this.eventBus                = eventBus;
+            this.logger   = logger;
+            this.eventBus = eventBus;
 
             logger.Debug(
                 LogCategory,
@@ -164,9 +152,6 @@ namespace TKingEngine.Root.Engine.Modules
                 "Wire started"
             );
 
-            // ═══ Store context reference for forwarding to backend resolver in Activate
-            moduleContext = context;
-
             window = context.Get<WindowModule>();
 
             logger.Info(
@@ -195,7 +180,6 @@ namespace TKingEngine.Root.Engine.Modules
                 "Validate started"
             );
 
-            ArgumentNullException.ThrowIfNull(moduleContext);
             ArgumentNullException.ThrowIfNull(window);
 
             logger.Info(
@@ -227,9 +211,6 @@ namespace TKingEngine.Root.Engine.Modules
             var rendererContext = new RendererContext(
                 windowHandleProvider: () => window.Manager.GetNativeHandle(),
                 eventBusProvider:     () => eventBus,
-                moduleContext:        moduleContext,
-                moduleRegistry:       moduleRegistry,
-                runtimeRegistry:      runtimeRegistryProvider(),
                 logger:               logger
                 );
 

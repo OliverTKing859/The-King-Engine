@@ -2,14 +2,12 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
+	  <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
 	<IsPackable>false</IsPackable>
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Header\Commit\" />
-    <Folder Include="Personal Notes\TKingEngine\Root\" />
-    <Folder Include="Personal Notes\Gameplay Layer\" />
-    <Folder Include="TKingEngineArchitecture\Core\Runtime\" />
+	  <Content Include="**\*.md" />
   </ItemGroup>
 
 </Project>

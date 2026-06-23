@@ -6,14 +6,14 @@ using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Composition.Context;
 using TKingEngine.Composition.Registry;
 
-using TKingEngine.Core.Engine.Context;
-using TKingEngine.Core.Engine.EngineOrchestrator;
-using TKingEngine.Core.Engine.Loop;
+using TKingEngine.Core.Context;
+using TKingEngine.Core.Loop;
 using TKingEngine.Core.Events;
 using TKingEngine.Core.Game.Context;
 using TKingEngine.Core.Time;
 
 using TKingEngine.Root.Engine.Modules;
+using TKingEngine.Core.Orchestrator;
 
 namespace TKingEngine.Root.Engine
 {
@@ -84,11 +84,6 @@ namespace TKingEngine.Root.Engine
         private readonly IEventBus   eventBus;
         // ═══ Engine Time
         private readonly TimeManager time;
-
-        // ═══ RuntimeRegistry depends on EngineLoopBuilder (post-window).
-        // ═══ Set inside loadedHandler before RunActivatePhase() so that
-        // ═══ RendererModule can forward it to VulkanOrchestrator via closure.
-        private IRuntimeRegistry? runtimeRegistry;
 
         // ════════════════════════════════════════════════════════════
         // CONSTUCTOR
@@ -161,8 +156,6 @@ namespace TKingEngine.Root.Engine
             orchestrator.Register(
                 new RendererModule(
                     logger,
-                    orchestrator.Registry,
-                    () => runtimeRegistry!,
                     eventBus
                 )
             );

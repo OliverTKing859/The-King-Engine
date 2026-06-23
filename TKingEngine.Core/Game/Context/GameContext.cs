@@ -14,7 +14,7 @@ namespace TKingEngine.Core.Game.Context
     /// <remarks>
     ///     <para>
     ///         <see cref="GameContext"/> is deliberately narrower than
-    ///         <see cref="Engine.Context.EngineContext"/>: it exposes only the services
+    ///         <see cref="Core.Context.EngineContext"/>: it exposes only the services
     ///         that game code should interact with (<see cref="Logger"/>, <see cref="Input"/>,
     ///         <see cref="Time"/>), keeping the game layer decoupled from window management,
     ///         the event bus, and internal engine services.
