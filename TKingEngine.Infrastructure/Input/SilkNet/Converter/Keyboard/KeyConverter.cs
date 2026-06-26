@@ -2,6 +2,7 @@
 
 using System.Collections.Frozen;
 using System.Collections.Generic;
+
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Keyboard;
 
 namespace TKingEngine.Infrastructure.Input.SilkNet.Converter.Keyboard
@@ -14,7 +15,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Converter.Keyboard
     ///     (<see cref="Silk.NET.Input"/>) and the engine abstraction layer
     ///     (<see cref="KeyCode"/>).
     /// </remarks>
-    public static class KeyConverter
+    internal static class KeyConverter
     {
         // ════════════════════════════════════════════════════════════
         // LOOKUP TABLE
@@ -28,7 +29,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Converter.Keyboard
         /// <remarks>
         ///     Unsupported or backend-specific keys return null.
         /// </remarks>
-        public static KeyCode? Convert(Key key)
+        internal static KeyCode? Convert(Key key)
         {
             return Map.TryGetValue(key, out var value)
                 ? value

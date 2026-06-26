@@ -1,15 +1,16 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Window.Settings;
-using TKingEngine.Abstractions.Infrastructure.Logger;
+﻿using TKingEngine.Abstractions.Infrastructure.Logger;
 
 using TKingEngine.Composition.Lifecycle;
 using TKingEngine.Composition.Context;
-using TKingEngine.Composition.Registry;
 
 using TKingEngine.Infrastructure.Windowing.SilkNet;
 
 using TKingEngine.Modules.Window;
 
 using TKingEngine.Root.Engine.Config;
+using TKingEngine.Abstractions.Module.Window.Settings;
+using TKingEngine.Composition.Services;
+using TKingEngine.Composition.Registry.Runtime;
 
 namespace TKingEngine.Root.Engine.Modules
 {
@@ -118,7 +119,9 @@ namespace TKingEngine.Root.Engine.Modules
         ///     It must be executed after all dependent modules (especially CoreModule)
         ///     have been registered in the module context.
         /// </remarks>
-        public void Wire(IModuleContext context)
+        public void Wire(
+            IModuleContext context
+            )
         {
             logger.Info(
                 LogCategory,
@@ -169,7 +172,9 @@ namespace TKingEngine.Root.Engine.Modules
         // ACTIVATE
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void Activate()
+        public void Activate(
+            IModuleServices services
+            )
         {
             logger.Debug(
                 LogCategory,

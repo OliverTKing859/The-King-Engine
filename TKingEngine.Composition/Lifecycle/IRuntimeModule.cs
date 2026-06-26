@@ -1,4 +1,4 @@
-﻿using TKingEngine.Composition.Registry;
+﻿using TKingEngine.Composition.Registry.Runtime;
 
 namespace TKingEngine.Composition.Lifecycle
 {

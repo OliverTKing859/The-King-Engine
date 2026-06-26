@@ -1,4 +1,6 @@
-﻿namespace TKingEngine.Composition.Lifecycle
+﻿using TKingEngine.Composition.Services;
+
+namespace TKingEngine.Composition.Lifecycle
 {
     /// <summary>
     ///     Defines a module that supports runtime activation
@@ -31,6 +33,8 @@
         ///     Must not register loop systems — use
         ///     <see cref="IRuntimeModule.Runtime"/> instead.
         /// </remarks>
-        void Activate();
+        void Activate(
+            IModuleServices services
+            );
     }
 }

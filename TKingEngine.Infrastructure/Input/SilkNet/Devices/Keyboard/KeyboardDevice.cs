@@ -19,7 +19,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard
     ///     Design:
     ///     This device is fully event-driven and does not require polling.
     /// </remarks>
-    public sealed class KeyboardDevice : InputDevice
+    internal sealed class KeyboardDevice : InputDevice
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
@@ -48,7 +48,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard
         /// </summary>
         /// <param name="context">Silk.NET input context providing hardware access.</param>
         /// <param name="logger">Engine logger instance.</param>
-        public KeyboardDevice(
+        internal KeyboardDevice(
             IInputContext context,
             ILogger       logger
             ) : base(logger)

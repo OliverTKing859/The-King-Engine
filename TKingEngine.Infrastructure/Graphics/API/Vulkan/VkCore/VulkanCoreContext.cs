@@ -7,19 +7,19 @@ using System.IO;
 using TKingEngine.Abstractions.Core.Event;
 using TKingEngine.Abstractions.Core.Frame;
 using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Infrastructure.Window.Handle;
+using TKingEngine.Abstractions.Module.Window.Handle;
 
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandBuffer;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandPool;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandRecorder;
-using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDevice.VkContext;
-using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDevice.VkDevice;
-using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDevice.VkSurface;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDevice.VkDeviceContext;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDevice.VkPhysicalLogicalDevice;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPipeline.VkGraphicsPipeline;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRender.VkRenderer;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRender.VkRendererResources;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResource.VkScene;
-using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSwapchain.VkSwapchainManager;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSurface;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchainManager;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSynchronization;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCore
@@ -69,9 +69,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCore
         private static readonly string      LogContext  = "CoreContext";
 
         // ═══ Owned Vulkan subsystems (dispose in reverse construction order)
-        private readonly VulkanContext          vkContext;
+        private readonly VulkanDeviceContext          vkContext;
         private readonly VulkanSurface          vkSurface;
-        private readonly VulkanDeviceContext    vkDevice;
+        private readonly VulkanPhysicalLogicalDevice    vkDevice;
         private readonly VulkanSwapchainManager vkSwapchain;
         private readonly VulkanCommandPool      vkCommandPool;
         private readonly VulkanCommandBuffer    vkCommandBuffer;
@@ -118,7 +118,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCore
         {
             this.logger = logger;
 
-            vkContext = new VulkanContext(logger);
+            vkContext = new VulkanDeviceContext(logger);
 
             vkSurface = new VulkanSurface(
                 vkContext.Api,
@@ -127,7 +127,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCore
                 logger
             );
 
-            vkDevice = new VulkanDeviceContext(
+            vkDevice = new VulkanPhysicalLogicalDevice(
                 vkContext.Api,
                 vkContext.Instance.Handle,
                 vkSurface.Handle,

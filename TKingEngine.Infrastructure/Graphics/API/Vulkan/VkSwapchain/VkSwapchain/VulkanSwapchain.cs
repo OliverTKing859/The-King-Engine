@@ -2,13 +2,14 @@
 using Silk.NET.Vulkan.Extensions.KHR;
 
 using System;
-using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPipeline.VkRenderPass;
-using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSwapchain.VkFrameBuffer;
-using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSwapchain.VkSwapchainManager;
-using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSwapchainModule;
 
-namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSwapchain.VkSwapchain
+using TKingEngine.Abstractions.Infrastructure.Logger;
+
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPasses.VkRenderPass;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkFrameBuffer;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchainManager;
+
+namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain
 {
     /// <summary>
     /// Represents a Vulkan swapchain and its associated image resources.
@@ -30,7 +31,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSwapchain.VkSwapchain
     /// <see cref="VulkanSwapchainManager"/>.
     /// </para>
     /// </remarks>
-    public sealed unsafe class VulkanSwapchain
+    internal sealed unsafe class VulkanSwapchain
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
@@ -81,7 +82,6 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSwapchain.VkSwapchain
         /// Gets the pixel format selected for the swapchain images.
         /// </summary>
         public Format      ImageFormat { get; private set; }
-
 
         /// <summary>
         /// Gets the resolved render extent of the swapchain.
@@ -672,6 +672,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSwapchain.VkSwapchain
             FrameBuffer = null;
         }
 
+        // ════════════════════════════════════════════════════════════
         /// </summary>
         /// Destroys the render pass owned by this swapchain node.
         /// </summary>
@@ -720,6 +721,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSwapchain.VkSwapchain
             );
         }
 
+        // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Destroys the native <c>VkSwapchainKHR</c> handle.
         /// </summary>
@@ -748,6 +750,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSwapchain.VkSwapchain
             );
         }
 
+        // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Resets all resource state after destruction.
         /// </summary>

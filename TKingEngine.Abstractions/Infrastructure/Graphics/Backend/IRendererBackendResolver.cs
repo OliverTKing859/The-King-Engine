@@ -1,7 +1,4 @@
-﻿using TKingEngine.Abstractions.Core.Event;
-using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Infrastructure.Window.Handle;
-using TKingEngine.Abstractions.Infrastructure.Graphics.Backend.Settings;
+﻿using TKingEngine.Abstractions.Infrastructure.Graphics.Backend.Settings;
 
 namespace TKingEngine.Abstractions.Infrastructure.Graphics.Backend
 {

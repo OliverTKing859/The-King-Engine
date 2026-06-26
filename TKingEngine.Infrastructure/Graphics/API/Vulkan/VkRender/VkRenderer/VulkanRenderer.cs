@@ -8,12 +8,12 @@ using TKingEngine.Abstractions.Infrastructure.Logger;
 
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandBuffer;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandRecorder;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPasses.VkRenderPass;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPipeline.VkGraphicsPipeline;
-using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPipeline.VkRenderPass;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResource.VkScene;
-using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSwapchain.VkFrameBuffer;
-using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSwapchain.VkSwapchain;
-using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSwapchain.VkSwapchainManager;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkFrameBuffer;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchainManager;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSynchronization;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRender.VkRenderer
@@ -50,7 +50,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRender.VkRenderer
     ///         depth buffering, explicit swapchain recreation callbacks.
     ///     </para>
     /// </remarks>
-    public sealed unsafe class VulkanRenderer
+    internal sealed unsafe class VulkanRenderer
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS

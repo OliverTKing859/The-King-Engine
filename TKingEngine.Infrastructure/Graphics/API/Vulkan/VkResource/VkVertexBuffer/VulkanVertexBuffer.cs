@@ -1,9 +1,10 @@
-﻿using Silk.NET.Core.Native;
-using Silk.NET.Vulkan;
+﻿using Silk.NET.Vulkan;
 
 using System;
+
+using TKingEngine.Abstractions.Infrastructure.Graphics;
 using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Infrastructure.Graphics.API.Vulkan.Resources;
+
 using Buffer = Silk.NET.Vulkan.Buffer;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResource.VkVertexBuffer
@@ -26,7 +27,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResource.VkVertexBuff
     ///     </list>
     ///     for significantly improved rendering performance.
     /// </remarks>
-    public sealed unsafe class VulkanVertexBuffer : IDisposable
+    internal sealed unsafe class VulkanVertexBuffer : IDisposable
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS

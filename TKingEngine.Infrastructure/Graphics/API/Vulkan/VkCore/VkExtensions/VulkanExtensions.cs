@@ -11,7 +11,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCore.VkExtensions
     ///     Handles conversion between managed string arrays and the
     ///     unmanaged UTF-8 pointer arrays required by the Vulkan API.
     /// </summary>
-    public static class VulkanExtensions
+    internal static class VulkanExtensions
     {
         /// <summary>
         ///     Default Vulkan instance extensions required by the current

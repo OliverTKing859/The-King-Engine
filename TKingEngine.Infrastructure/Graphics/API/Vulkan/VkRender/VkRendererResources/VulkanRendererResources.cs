@@ -1,12 +1,12 @@
 ﻿using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandBuffer;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandPool;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandRecorder;
-using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDevice.VkContext;
-using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDevice.VkDevice;
-using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDevice.VkSurface;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDevice.VkDeviceContext;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDevice.VkPhysicalLogicalDevice;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPipeline.VkGraphicsPipeline;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResource.VkScene;
-using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSwapchain.VkSwapchainManager;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSurface;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchainManager;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSynchronization;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRender.VkRendererResources
@@ -26,7 +26,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRender.VkRendererReso
     /// This object serves as the ownership boundary for Vulkan runtime resources
     /// and simplifies resource management throughout the renderer backend.
     /// </summary>
-    public sealed class VulkanRendererResources
+    internal sealed class VulkanRendererResources
     {
         // ════════════════════════════════════════════════════════════
         // PUBLIC / PROPERTIES
@@ -35,7 +35,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRender.VkRendererReso
         /// Gets the Vulkan context containing the API entry point,
         /// instance, and debug infrastructure.
         /// </summary>
-        public VulkanContext          VKContext          { get; }
+        public VulkanDeviceContext          VKContext          { get; }
         /// <summary>
         /// Gets the Vulkan presentation surface used for swapchain creation
         /// and platform window integration.
@@ -45,7 +45,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRender.VkRendererReso
         /// Gets the Vulkan device context containing the selected physical device,
         /// logical device, and queue information.
         /// </summary>
-        public VulkanDeviceContext    VKDevice           { get; }
+        public VulkanPhysicalLogicalDevice    VKDevice           { get; }
 
         /// <summary>
         /// Gets the swapchain manager responsible for presentation images,
@@ -132,9 +132,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRender.VkRendererReso
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         public VulkanRendererResources(
-            VulkanContext          vkContext,
+            VulkanDeviceContext          vkContext,
             VulkanSurface          vkSurface,
-            VulkanDeviceContext    vkDevice,
+            VulkanPhysicalLogicalDevice    vkDevice,
             VulkanSwapchainManager vkSwapchain,
             VulkanCommandPool      vkCommandPool,
             VulkanCommandBuffer    vkCommandBuffer,

@@ -1,4 +1,5 @@
 ﻿using Silk.NET.Vulkan;
+
 using TKingEngine.Abstractions.Infrastructure.Logger;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandRecorder
@@ -16,7 +17,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandReco
     ///     All supplied Vulkan resources must be valid and in the correct state
     ///     before recording commands.
     /// </summary>
-    public sealed unsafe class VulkanCommandRecorder
+    internal sealed unsafe class VulkanCommandRecorder
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
@@ -81,6 +82,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandReco
             );
         }
 
+        // ════════════════════════════════════════════════════════════
         /// <summary>
         ///     Records a <c>vkCmdSetScissor</c> command into the supplied command buffer.
         ///     Must be called before any draw commands when the pipeline uses dynamic scissor state.

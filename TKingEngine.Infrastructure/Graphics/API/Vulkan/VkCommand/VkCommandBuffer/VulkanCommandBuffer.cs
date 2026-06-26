@@ -1,6 +1,7 @@
 ﻿using Silk.NET.Vulkan;
 
 using System;
+
 using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSynchronization;
 
@@ -24,7 +25,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandBuff
     ///     This class owns the command buffer handle but does not own
     ///     the originating command pool.
     /// </summary>
-    public sealed unsafe class VulkanCommandBuffer : IDisposable
+    internal sealed unsafe class VulkanCommandBuffer : IDisposable
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS

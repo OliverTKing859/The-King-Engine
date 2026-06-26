@@ -3,7 +3,8 @@ using TKingEngine.Abstractions.Module.Cursor;
 
 using TKingEngine.Composition.Context;
 using TKingEngine.Composition.Lifecycle;
-using TKingEngine.Composition.Registry;
+using TKingEngine.Composition.Registry.Runtime;
+using TKingEngine.Composition.Services;
 
 using TKingEngine.Infrastructure.Cursor;
 using TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse;
@@ -117,7 +118,9 @@ namespace TKingEngine.Root.Engine.Modules
         /// <remarks>
         ///     This phase only connects dependencies and does not create runtime objects.
         /// </remarks>
-        public void Wire(IModuleContext context)
+        public void Wire(
+            IModuleContext context
+            )
         {
             logger.Info(
                 LogCategory,
@@ -174,7 +177,9 @@ namespace TKingEngine.Root.Engine.Modules
         ///     This phase requires the input system to be fully activated.
         ///     If no mouse device is available, cursor creation is skipped safely.
         /// </remarks>
-        public void Activate()
+        public void Activate(
+            IModuleServices services
+            )
         {
             logger.Info(
                 LogCategory,

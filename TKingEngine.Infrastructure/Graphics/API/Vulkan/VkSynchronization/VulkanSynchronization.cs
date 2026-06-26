@@ -1,6 +1,7 @@
 ﻿using Silk.NET.Vulkan;
 
 using System;
+
 using TKingEngine.Abstractions.Infrastructure.Logger;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSynchronization
@@ -42,7 +43,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSynchronization
     /// primitives when implementing multi-frame-in-flight support.
     /// </para>
     /// </summary>
-    public sealed unsafe class VulkanSynchronization : IDisposable
+    internal sealed unsafe class VulkanSynchronization : IDisposable
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
@@ -209,6 +210,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSynchronization
             }
         }
 
+        // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Resets the <see cref="InFlightFences"/> to the unsignaled state so that it can
         /// be re-used as a submission fence for the current frame.
@@ -307,6 +309,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSynchronization
             return vkSemaphore;
         }
 
+        // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Creates the <c>VkSemaphore</c> used to signal that rendering commands have
         /// completed and the swapchain image is ready to be presented.

@@ -2,12 +2,14 @@
 
 using System;
 using System.Numerics;
-using TKingEngine.Abstractions.Infrastructure.Window;
+
 using TKingEngine.Abstractions.Module.Cursor.Controller;
+using TKingEngine.Abstractions.Module.Window;
+
 using TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse;
 
 using EngineCursorMode = TKingEngine.Abstractions.Module.Cursor.Enum.CursorMode;
-using SilkCursorMode = Silk.NET.Input.CursorMode;
+using SilkCursorMode   = Silk.NET.Input.CursorMode;
 
 namespace TKingEngine.Infrastructure.Cursor
 {

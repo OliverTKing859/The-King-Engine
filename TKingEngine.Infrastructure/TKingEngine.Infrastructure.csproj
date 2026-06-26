@@ -8,8 +8,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Graphics\API\DirectX21\**" />
     <Compile Remove="Windowed\**" />
+    <EmbeddedResource Remove="Graphics\API\DirectX21\**" />
     <EmbeddedResource Remove="Windowed\**" />
+    <None Remove="Graphics\API\DirectX21\**" />
     <None Remove="Windowed\**" />
   </ItemGroup>
 
@@ -34,7 +37,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TKingEngine.Abstractions\TKingEngine.Abstractions.csproj" />
-    <ProjectReference Include="..\TKingEngine.Composition\TKingEngine.Composition.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,7 +1,7 @@
 # 🏛️ TKingEngine Architektur-Verfassung
 
-Stand: 23.06.2026
-Version: V3.0
+Stand: 26.06.2026
+Version: V3.1
 
 Die Architektur definiert die erlaubten
 Abhängigkeiten, Verantwortlichkeiten und
@@ -88,9 +88,11 @@ Hier wird **definiert**, was ein Modul lebensphasentechnisch können muss,
 aber **nicht**, wie der Loop selbst läuft.
 
 **Enthält:**
-- Context: `IModuleContext`, `ModuleContext`
+
+- Context:   `IModuleContext`, `ModuleContext`
+- Services:  `IModuleServices`, `ModuleServices`
 - Lifecycle: `IModule`, `IBuildableModule`, `IConfigurableModule`, `IWireableModule`, `IValidatableModule`, `IActivateableModule`, `IRuntimeModule`, `IDisposableModule`
-- Registry: `ModuleRegistry`, `RuntimeRegistry`, `IModuleRegistry`, `IRuntimeRegistry`
+- Registry:  `ModuleRegistry`, `RuntimeRegistry`, `IModuleRegistry`, `IRuntimeRegistry`, `IModuleServiceRegistry`, `ModuleServiceRegistry`
 
 **Kennt:**
 - Abstractions ✅
@@ -117,6 +119,31 @@ Build → Config → Wire → Validate → Activate → Runtime → Dispose
 
 Dieser Lifecycle gehört ausschließlich den Engine-**Modulen**. Niemand sonst implementiert diese Interfaces vollständig — insbesondere nicht Backends (siehe Vulkan-Abschnitt) und nicht Sub-Strukturen innerhalb eines Moduls.
 
+### Services — der Vermittler zu Infrastructure
+
+`IModuleServices` ist der **einzige erlaubte Kanal** zwischen Modules/Root und Infrastructure.
+Root kennt Infrastructure-Typen **nicht direkt** — stattdessen registriert Root
+konkrete Infrastructure-Factories über `IModuleServiceRegistry`, und Module fragen
+diese Factories ausschließlich über das `IModuleServices`-Interface ab.
+
+RendererModule (Root/Modules)
+
+↓ services.Get<IRendererBackendServices>()
+
+IRendererBackendServices (Abstractions — Vertrag)
+
+↓ implementiert von
+
+RendererBackendServices (Infrastructure — konkrete Factory)
+
+Dieser Mechanismus ist analog zu `IModuleContext`/`ModuleContext`, nur für
+Infrastructure-Factories statt für Module-Instanzen. Beide leben bewusst in
+derselben Schicht, weil beide reine Lifecycle-/Lookup-Verträge sind, keine Logik.
+
+**Wichtig:** `IModuleServices` selbst enthält keine Infrastructure-Logik — nur
+generisches `Get<T>()`/`Register<T>()`. Die konkrete Implementierung der
+Factory (z. B. `RendererBackendServices`) liegt vollständig in Infrastructure.
+
 ---
 
 ## ⚙️ TKingEngine.Core
@@ -136,7 +163,7 @@ Core beantwortet "Wie läuft eine Engine ab?", nicht "Welche Module hat diese ko
 
 **Kennt:**
 - Abstractions ✅
-- Composition ✅ *(der Lifecycle-Vertrag, den der Orchestrator ausführt)*
+- Composition ✅ *(der Lifecycle-Vertrag UND der Service-Vermittlungs-Vertrag, den der Orchestrator ausführt und durchreicht)*
 
 **Nicht erlaubt:**
 - Assets
@@ -174,6 +201,11 @@ Diese Registrierung passiert weiterhin in Root,
 im Bootstrap-Bereich (siehe Root-Abschnitt) — der Orchestrator wird von dort aus mit bereits fertigen
 `IModule`-Instanzen gefüttert (`orchestrator.Register(new WindowModule(...))`),
 kennt aber selbst nur die Schnittstelle.
+
+Der `EngineOrchestrator` reicht während der Activate-Phase ein `IModuleServices`
+an jedes `IActivatableModule` weiter. Er kennt dabei nur die Schnittstelle,
+nie die konkreten Infrastructure-Factories, die darin registriert sind.
+
 
 ---
 
@@ -272,6 +304,12 @@ class SilkNetWindow : IWindow { ... }
 ```
 
 > Infrastructure = "Wie wird etwas umgesetzt." Sie kennt die Außenwelt, aber nicht den Rest der Engine.
+> Infrastructure kommuniziert mit der restlichen Engine **ausschließlich indirekt**:
+> Root erzeugt eine konkrete Infrastructure-Factory (z. B. `RendererBackendServices`)
+> und registriert sie über `IModuleServiceRegistry` in Composition. Module greifen
+> danach nur über `IModuleServices` und das zugehörige Abstractions-Interface
+> (z. B. `IRendererBackendServices`) darauf zu — niemals über `new` auf den
+> konkreten Infrastructure-Typ.
 
 ### Resolver
 
@@ -304,7 +342,12 @@ Er ist die einzige Schicht, die alle anderen zusammenbringt und konkrete Impleme
 - Composition ✅
 - Core ✅
 - Modules ✅
-- Infrastructure ✅
+
+**Nicht erlaubt:**
+- Infrastructure *(direkte Typ-Referenz/`new`)* — Root darf Infrastructure-Factories
+  nur erzeugen und über `orchestrator.ServiceRegistry.Register<TAbstraction>(...)`
+  in Composition registrieren. Root darf niemals einen konkreten Infrastructure-Typ
+  an ein Module weiterreichen oder dort als Feldtyp verwenden.
 
 > Root ist die einzige Stelle, an der alles zusammenkommt.
 > Danach herrscht wieder Schichtentrennung.
@@ -344,6 +387,16 @@ IWindow window = new SilkNetWindow(config);
 
 // ❌ Root gibt konkrete Klasse nach außen
 SilkNetWindow window = new SilkNetWindow(config); // niemals so weitergeben
+```
+
+```csharp
+// ✅ Root erzeugt Infrastructure-Factory, registriert sie aber nur über Composition
+orchestrator.ServiceRegistry.Register<IRendererBackendServices>(
+    new RendererBackendServices()
+    );
+
+// ❌ Root reicht Infrastructure-Typ direkt an ein Modul weiter
+var renderer = new RendererModule(logger, eventBus, new RendererBackendServices()); // niemals so
 ```
 
 ---
@@ -415,7 +468,7 @@ graph TD
     ROOT --> MODUL
     ROOT --> CORE
     ROOT --> COMPO
-    ROOT --> INFRA
+    ROOT -->|nur via Composition.Services registriert| INFRA
     ROOT --> ASSET
 
     MODUL --> ABSTR
@@ -483,7 +536,7 @@ graph TD
     ROOT --> MODUL
     ROOT --> CORE
     ROOT --> COMPO
-    ROOT --> INFRA
+    ROOT -->|nur via Composition.Services registriert| INFRA
     ROOT --> ASSET
 
     %% =========================
@@ -564,12 +617,18 @@ graph TD
 | Modules        | ✅ | ✅ | ❌ | ➖ | ❌ | ❌ | ❌ | ❌ |
 | Infrastructure | ✅ | ❌ | ❌ | ❌ | ➖ | ❌ | ❌ | ❌ |
 | Assets         | ✅ | ❌ | ❌ | ❌ | ❌ | ➖ | ❌ | ❌ |
-| Root           | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ❌ |
+| Root           | ✅ | ✅ | ✅ | ✅ | (3) | ✅ | ➖ | ❌ |
 |                |     |    |    |     |    |    |     |    |
 | Game           | ✅ | ❌ | (1) | ✅ | ❌ | ✅ | (2) | ➖ |
 
 (1) Game darf Core nur in begründeten Ausnahmefällen verwenden.
+
 (2) Game darf Assets Textures verwenden. Engine darf Assets Logik verwenden per Abstraktion
+
+(3) Root darf Infrastructure-Typen instanziieren, um sie als Factory zu
+registrieren — greift aber selbst nie direkt auf sie zu und reicht sie nie
+als konkreten Typ weiter. Der Zugriffspfad für Module läuft ausschließlich
+über `Composition.Services` (`IModuleServices`).
 
 ## Standpunkt
 
@@ -579,15 +638,16 @@ Datum: 23.06.2026
 
 ## 📖 Glossar: Begriffe und ihre Bedeutung
 
-| Begriff          | Bedeutung | Darf eigenen Lifecycle haben? |
-|:----------------:|:--|:--|
-| **Module**       | Engine-Feature mit vollem Composition-Lifecycle (Build…Dispose) | ✅ Ja — voller Vertrag |
-| **Manager**      | Enthält die Logik eines Moduls; verwaltet Zustand, leitet an Resolver/Backend weiter | ❌ Kein eigener Lifecycle-Vertrag, wird vom Modul gehalten |
-| **Resolver**     | Wählt zur Laufzeit/Konfiguration die konkrete Backend-Implementierung aus — liegt vollständig in Infrastructure | ❌ Reine Auswahllogik |
-| **Backend**      | Konkrete Infrastruktur-Implementierung einer externen API (Vulkan, DX12, OpenGL) | ⚠️ Nur die schmale Schnittstelle `Initialize/RenderFrame/Resize/Shutdown` — kein Composition-Interface |
-| **Context**      | Reiner Zustands-/Handle-Container innerhalb eines Backends | ❌ Niemals — nur Daten |
-| **Orchestrator** | Trifft Reihenfolge-Entscheidungen zwischen unabhängigen Modulen; liegt in **Core**, kennt nur `IModule`, nicht die konkreten Modul-Klassen. Es gibt genau einen globalen Engine-Orchestrator. | ✅ Genau einmal in der Engine: `EngineOrchestrator` |
-| **Service**      | Erledigt eine zustandslose (oder fast zustandslose) Aufgabe — importiert, konvertiert, berechnet. Besitzt keine Ressourcen. | ❌ Kein Lifecycle, keine Ownership |
+| Begriff                 | Bedeutung | Darf eigenen Lifecycle haben? |
+|:-----------------------:|:--|:--|
+| **Module**              | Engine-Feature mit vollem Composition-Lifecycle (Build…Dispose) | ✅ Ja — voller Vertrag |
+| **Manager**             | Enthält die Logik eines Moduls; verwaltet Zustand, leitet an Resolver/Backend weiter | ❌ Kein eigener Lifecycle-Vertrag, wird vom Modul gehalten |
+| **Resolver**            | Wählt zur Laufzeit/Konfiguration die konkrete Backend-Implementierung aus — liegt vollständig in Infrastructure | ❌ Reine Auswahllogik |
+| **Backend**             | Konkrete Infrastruktur-Implementierung einer externen API (Vulkan, DX12, OpenGL) | ⚠️ Nur die schmale Schnittstelle `Initialize/RenderFrame/Resize/Shutdown` — kein Composition-Interface |
+| **Context**             | Reiner Zustands-/Handle-Container innerhalb eines Backends | ❌ Niemals — nur Daten |
+| **Orchestrator**        | Trifft Reihenfolge-Entscheidungen zwischen unabhängigen Modulen; liegt in **Core**, kennt nur `IModule`, nicht die konkreten Modul-Klassen. Es gibt genau einen globalen Engine-Orchestrator. | ✅ Genau einmal in der Engine: `EngineOrchestrator` |
+| **Service**             | Erledigt eine zustandslose (oder fast zustandslose) Aufgabe — importiert, konvertiert, berechnet. Besitzt keine Ressourcen. | ❌ Kein Lifecycle, keine Ownership |
+| **Service-Vermittlung** | Composition-Mechanismus (`IModuleServices`), über den Root Infrastructure-Factories registriert und Module sie typsicher abrufen, ohne Infrastructure direkt zu referenzieren | ❌ Kein eigener Lifecycle, reiner Lookup |
 
 **Kernregel:** Es gibt genau **einen** Orchestrator in der gesamten Engine.
 Jede Domäne, die intern komplex wird (Vulkan heute, potenziell Input,

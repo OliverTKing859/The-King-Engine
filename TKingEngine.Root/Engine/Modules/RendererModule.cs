@@ -4,11 +4,10 @@ using TKingEngine.Abstractions.Infrastructure.Logger;
 
 using TKingEngine.Composition.Context;
 using TKingEngine.Composition.Lifecycle;
-using TKingEngine.Composition.Registry;
+using TKingEngine.Composition.Registry.Runtime;
+using TKingEngine.Composition.Services;
 
 using TKingEngine.Core.Frame;
-
-using TKingEngine.Infrastructure.Graphics;
 
 using TKingEngine.Modules.Graphics.Render;
 
@@ -200,7 +199,9 @@ namespace TKingEngine.Root.Engine.Modules
         ///     the <see cref="RenderManager"/>. Loop registration is handled
         ///     separately in <see cref="Runtime"/>.
         /// </remarks>
-        public void Activate()
+        public void Activate(
+            IModuleServices services
+            )
         {
             logger.Info(
                 LogCategory,
@@ -208,16 +209,13 @@ namespace TKingEngine.Root.Engine.Modules
                 "Activate started"
             );
 
-            var rendererContext = new RendererContext(
+            var backendServices = services.Get<IRendererBackendServices>();
+
+            var resolver = backendServices.CreateResolver(
                 windowHandleProvider: () => window.Manager.GetNativeHandle(),
                 eventBusProvider:     () => eventBus,
                 logger:               logger
                 );
-
-            IRendererBackendResolver resolver = new RendererBackendResolver(
-                rendererContext,
-                logger
-            );
 
             // ═══ Single-line backend acquisition.
             // ═══ RendererModule has no knowledge of HOW the backend is built.

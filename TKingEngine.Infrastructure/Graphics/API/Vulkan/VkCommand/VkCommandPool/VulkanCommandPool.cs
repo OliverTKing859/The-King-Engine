@@ -1,6 +1,7 @@
 ﻿using Silk.NET.Vulkan;
 
 using System;
+
 using TKingEngine.Abstractions.Infrastructure.Logger;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandPool
@@ -16,7 +17,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandPool
     ///     Command buffer allocation, recording, and overall lifecycle
     ///     orchestration are handled by higher-level rendering systems.
     /// </summary>
-    public sealed unsafe class VulkanCommandPool : IDisposable
+    internal sealed unsafe class VulkanCommandPool : IDisposable
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS

@@ -90,6 +90,7 @@ namespace TKingEngine.Composition.Context
         /// <inheritdoc />
         public bool Has<TModule>()
             where TModule : class, IModule
-            => Modules.ContainsKey(typeof(TModule));
+            => Modules.ContainsKey(typeof(TModule)
+            );
     }
 }

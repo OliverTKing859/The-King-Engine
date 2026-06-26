@@ -1,13 +1,14 @@
 ﻿using Silk.NET.Vulkan;
-using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSwapchain.VkSwapchain;
 
-namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSwapchainModule
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain;
+
+namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain
 {
     /// <summary>
     /// Immutable snapshot of all data required to build or rebuild a <see cref="VulkanSwapchain"/>.
     /// Passed by-value so the manager can safely capture it without holding GPU object references.
     /// </summary>
-    public readonly struct SwapchainBuildInfo
+    internal readonly struct SwapchainBuildInfo
     {
         public SurfaceCapabilitiesKHR Capabilities   { get; init; }
         public SurfaceFormatKHR[]     Formats        { get; init; }

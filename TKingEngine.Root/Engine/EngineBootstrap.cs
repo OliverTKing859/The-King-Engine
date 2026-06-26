@@ -1,19 +1,21 @@
 ﻿using TKingEngine.Abstractions.Core.Event;
 using TKingEngine.Abstractions.Core.Game;
-using TKingEngine.Abstractions.Core.Time;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 
 using TKingEngine.Composition.Context;
-using TKingEngine.Composition.Registry;
+using TKingEngine.Composition.Registry.Runtime;
 
 using TKingEngine.Core.Context;
 using TKingEngine.Core.Loop;
 using TKingEngine.Core.Events;
 using TKingEngine.Core.Game.Context;
 using TKingEngine.Core.Time;
+using TKingEngine.Core.Orchestrator;
 
 using TKingEngine.Root.Engine.Modules;
-using TKingEngine.Core.Orchestrator;
+using TKingEngine.Abstractions.Infrastructure.Graphics.Backend;
+using TKingEngine.Infrastructure.Graphics;
+
 
 namespace TKingEngine.Root.Engine
 {
@@ -176,13 +178,23 @@ namespace TKingEngine.Root.Engine
             orchestrator.RunValidatePhase();
 
             // ════════════════════════════════════════════════════════════
-            // ENGINE CONTEXT + LOOP INITIALIZATION
+            // SERVICES
+            // ════════════════════════════════════════════════════════════
+            orchestrator.ServiceRegistry.Register<IRendererBackendServices>(
+                new RendererBackendServices()
+            );
+
+            // ════════════════════════════════════════════════════════════
+            // ENGINE CONTEXT
             // ════════════════════════════════════════════════════════════
             var moduleContext = orchestrator.Context;
 
             var window =
                 moduleContext.Get<WindowModule>();
 
+            // ════════════════════════════════════════════════════════════
+            // ENGINE CONTEXT + LOOP INITIALIZATION
+            // ════════════════════════════════════════════════════════════
             var engineContext =
                 new EngineContext(
                     eventBus,
@@ -204,6 +216,7 @@ namespace TKingEngine.Root.Engine
                     loop.Lifecycle
                 );
 
+
             // ════════════════════════════════════════════════════════════
             // WINDOW LOADED HOOK -> RUNTIME ACTIVATION
             // ════════════════════════════════════════════════════════════
@@ -217,6 +230,7 @@ namespace TKingEngine.Root.Engine
 
                 // ═══ Activate modules that require runtime loop binding
                 orchestrator.RunActivatePhase(builder);
+
 
                 // ═══ Create runtime registry after loop builder is available
                 var runtimeRegistry =
@@ -240,7 +254,7 @@ namespace TKingEngine.Root.Engine
                 );
             };
 
-            window.Manager.Loaded += loadedHandler;
+            window.Manager.Loaded  += loadedHandler;
             window.Manager.OnClose += orchestrator.RunDisposePhase;
 
             return new TKingEngine(
@@ -275,6 +289,10 @@ namespace TKingEngine.Root.Engine
 
             var cursor =
                 moduleContext.Get<CursorModule>();
+
+            // WIP
+            // var renderer =
+            //    moduleContext.Get<RendererModule>();
 
             return new GameContext(
                 logger,

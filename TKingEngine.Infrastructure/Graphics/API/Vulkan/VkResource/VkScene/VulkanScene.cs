@@ -2,9 +2,9 @@
 
 using System;
 
+using TKingEngine.Abstractions.Infrastructure.Graphics;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 
-using TKingEngine.Infrastructure.Graphics.API.Vulkan.Resources;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResource.VkMesh;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResource.VkVertexBuffer;
 
@@ -22,7 +22,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResource.VkScene
     ///         descriptor resources, and scene graph data.
     ///     </para>
     /// </summary>
-    public sealed class VulkanScene : IDisposable
+    internal sealed class VulkanScene : IDisposable
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS

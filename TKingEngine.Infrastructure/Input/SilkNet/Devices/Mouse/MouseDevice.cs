@@ -67,7 +67,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse
         /// </summary>
         /// <param name="context">Silk.NET input context.</param>
         /// <param name="logger">Engine logger instance.</param>
-        public MouseDevice(
+        internal MouseDevice(
             IInputContext
             context,
             ILogger logger

@@ -20,7 +20,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResource.VkMesh
     ///         <item><description>Multiple sub-meshes</description></item>
     ///     </list>
     /// </remarks>
-    public sealed class VulkanMesh : IDisposable
+    internal sealed class VulkanMesh : IDisposable
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS

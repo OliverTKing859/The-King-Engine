@@ -2,7 +2,8 @@
 
 using TKingEngine.Composition.Context;
 using TKingEngine.Composition.Lifecycle;
-using TKingEngine.Composition.Registry;
+using TKingEngine.Composition.Registry.Runtime;
+using TKingEngine.Composition.Services;
 
 using TKingEngine.Infrastructure.Input.SilkNet;
 using TKingEngine.Infrastructure.Input.SilkNet.Devices;
@@ -135,7 +136,8 @@ namespace TKingEngine.Root.Engine.Modules
         ///     It only prepares internal structures and connects dependencies.
         /// </remarks>
         public void Wire(
-            IModuleContext context)
+            IModuleContext context
+            )
         {
             logger.Info(
                 LogCategory,
@@ -200,7 +202,9 @@ namespace TKingEngine.Root.Engine.Modules
         ///     This phase creates and attaches platform input devices only.
         ///     Loop registration is handled separately in <see cref="Runtime"/>.
         /// </remarks>
-        public void Activate()
+        public void Activate(
+            IModuleServices services
+            )
         {
             logger.Info(
                 LogCategory,

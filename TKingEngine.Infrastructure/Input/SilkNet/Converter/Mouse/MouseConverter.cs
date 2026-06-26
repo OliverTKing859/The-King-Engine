@@ -1,7 +1,8 @@
 ﻿using System.Collections.Frozen;
 using System.Collections.Generic;
+
 using EngineMouseButton = TKingEngine.Abstractions.Module.Input.Converter.Enum.Mouse.MouseButton;
-using SilkMouseButton = Silk.NET.Input.MouseButton;
+using SilkMouseButton   = Silk.NET.Input.MouseButton;
 
 namespace TKingEngine.Infrastructure.Input.SilkNet.Converter.Mouse
 {
@@ -16,7 +17,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Converter.Mouse
     ///     and engine-specific MouseButton values.
     ///     Lightweight lookup-based converter used during input polling.
     /// </remarks>
-    public static class MouseConverter
+    internal static class MouseConverter
     {
         // ════════════════════════════════════════════════════════════
         // LOOKUP TABLE
@@ -30,7 +31,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Converter.Mouse
         /// <returns>
         ///     Corresponding <see cref="EngineMouseButton"/> if mapping exists, otherwise null.
         /// </returns>
-        public static EngineMouseButton? Convert(SilkMouseButton button)
+        internal static EngineMouseButton? Convert(SilkMouseButton button)
         {
             return Map.TryGetValue(button, out var value)
                 ? value

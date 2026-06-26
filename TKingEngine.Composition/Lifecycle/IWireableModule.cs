@@ -18,6 +18,8 @@ namespace TKingEngine.Composition.Lifecycle
         ///     The engine module context used to resolve
         ///     dependencies and shared systems.
         /// </param>
-        void Wire(IModuleContext context);
+        void Wire(
+            IModuleContext context
+        );
     }
 }

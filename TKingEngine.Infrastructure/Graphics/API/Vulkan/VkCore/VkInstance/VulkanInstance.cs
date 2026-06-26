@@ -2,9 +2,10 @@
 using Silk.NET.Vulkan;
 
 using System;
+
 using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCore.VkExtensions;
-using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCore.VkValidation;
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDiagnostics.VkValidation;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCore.VkInstance
 {
@@ -18,7 +19,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCore.VkInstance
     ///     This class owns the native instance handle and releases it
     ///     when disposed.
     /// </summary>
-    public sealed unsafe class VulkanInstance : IDisposable
+    internal sealed unsafe class VulkanInstance : IDisposable
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS

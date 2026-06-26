@@ -1,7 +1,9 @@
 ﻿using Silk.NET.Input;
 
 using System.Collections.Generic;
+
 using TKingEngine.Abstractions.Infrastructure.Logger;
+
 using TKingEngine.Infrastructure.Input.SilkNet.Devices;
 using TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad;
 using TKingEngine.Infrastructure.Input.SilkNet.Devices.Keyboard;

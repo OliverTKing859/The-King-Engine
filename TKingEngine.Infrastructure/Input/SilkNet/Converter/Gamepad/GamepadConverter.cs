@@ -2,6 +2,7 @@
 
 using System.Collections.Frozen;
 using System.Collections.Generic;
+
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
 
 namespace TKingEngine.Infrastructure.Input.SilkNet.Converter.Gamepad
@@ -14,7 +15,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Converter.Gamepad
     ///     Provides a deterministic mapping layer between Silk.NET gamepad inputs
     ///     and engine-specific GamepadButton values.
     /// </remarks>
-    public static class GamepadConverter
+    internal static class GamepadConverter
     {
         // ════════════════════════════════════════════════════════════
         // LOOKUP TABLE
@@ -29,7 +30,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Converter.Gamepad
         /// <returns>
         ///     Matching GamepadButton or null if unsupported.
         /// </returns>
-        public static GamepadButton? Convert(ButtonName name)
+        internal static GamepadButton? Convert(ButtonName name)
         {
             return Map.TryGetValue(name, out var value)
                 ? value

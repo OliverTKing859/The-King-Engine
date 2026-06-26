@@ -2,8 +2,10 @@
 using Silk.NET.Vulkan;
 
 using System;
+
 using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Infrastructure.Graphics.API.Vulkan.Resources;
+
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResource.VkVertex;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPipeline.VkGraphicsPipeline
 {
@@ -19,7 +21,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPipeline.VkGraphicsPi
     ///         when render pass or swapchain configuration changes.
     ///     </para>
     /// </remarks>
-    public sealed unsafe class VulkanGraphicsPipeline : IDisposable
+    internal sealed unsafe class VulkanGraphicsPipeline : IDisposable
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
@@ -181,10 +183,10 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPipeline.VkGraphicsPi
 
 
             VertexInputBindingDescription bindingDescription =
-                Vertex.GetBindingDescription();
+                VulkanVertexDescription.GetBindingDescription();
 
             VertexInputAttributeDescription[] attributeDescription =
-                Vertex.GetAttributeDescriptions();
+                VulkanVertexDescription.GetAttributeDescriptions();
 
             fixed (VertexInputAttributeDescription* attributePtr = attributeDescription)
             {

@@ -3,6 +3,7 @@
 using System;
 
 using TKingEngine.Infrastructure.Input.SilkNet.Converter.Gamepad;
+
 using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Module.Input.State;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
@@ -25,7 +26,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad
     ///     Design:
     ///     This device combines event-driven button input with polling-based analog input.
     /// </remarks>
-    public sealed class GamepadDevice : InputDevice
+    internal sealed class GamepadDevice : InputDevice
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
@@ -61,7 +62,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad
         ///     Value range: 0.0 - 1.0
         ///     Default: 0.5f (standard gamepad activation threshold)
         /// </remarks>
-        public float           TriggerThreshold { get; set; } = 0.5f;
+        public float         TriggerThreshold { get; set; } = 0.5f;
 
         /// <inheritdoc />
         public override string Name        => gamepad?.Name ?? "No Gamepad";
@@ -81,7 +82,7 @@ namespace TKingEngine.Infrastructure.Input.SilkNet.Devices.Gamepad
         /// <param name="logger">
         ///     Engine logger instance.
         /// </param>
-        public GamepadDevice(
+        internal GamepadDevice(
             IInputContext context,
             ILogger logger
             ) : base(logger)

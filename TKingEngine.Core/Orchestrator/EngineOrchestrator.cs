@@ -3,7 +3,10 @@ using TKingEngine.Abstractions.Infrastructure.Logger;
 
 using TKingEngine.Composition.Context;
 using TKingEngine.Composition.Lifecycle;
-using TKingEngine.Composition.Registry;
+using TKingEngine.Composition.Registry.Module;
+using TKingEngine.Composition.Registry.Runtime;
+using TKingEngine.Composition.Registry.Services;
+using TKingEngine.Composition.Services;
 
 namespace TKingEngine.Core.Orchestrator
 {
@@ -34,6 +37,11 @@ namespace TKingEngine.Core.Orchestrator
         // ═══ Registry for Module initialization
         private readonly IModuleRegistry moduleRegistry;
 
+        // ═══ Central Module resolution Services
+        private readonly IModuleServices moduleServices;
+        // ═══ Registry for Module initialization
+        private readonly IModuleServiceRegistry moduleServiceRegistry;
+
         // ═══ Deterministic module execution order
         private readonly List<IModule> order = new();
 
@@ -52,6 +60,16 @@ namespace TKingEngine.Core.Orchestrator
         ///     across lifecycle phases.
         /// </summary>
         public IModuleRegistry Registry => moduleRegistry;
+
+        /// <summary>
+        /// 
+        /// </summary>
+        public IModuleServices Services => moduleServices;
+
+        /// <summary>
+        /// 
+        /// </summary>
+        public IModuleServiceRegistry ServiceRegistry => moduleServiceRegistry;
 
         /// <summary>
         ///     Returns the total number of registered modules in the current
@@ -84,15 +102,20 @@ namespace TKingEngine.Core.Orchestrator
         ///     instances across all lifecycle phases.
         /// </param>
         public EngineOrchestrator(
-            ILogger         logger,
-            IModuleContext  moduleContext,
-            IModuleRegistry moduleRegistry
+            ILogger                logger,
+            IModuleContext         moduleContext,
+            IModuleRegistry        moduleRegistry,
+            IModuleServices        moduleServices,
+            IModuleServiceRegistry moduleServiceRegistry
             )
         {
             this.logger = logger;
 
             this.moduleContext  = moduleContext;
             this.moduleRegistry = moduleRegistry;
+
+            this.moduleServices        = moduleServices;
+            this.moduleServiceRegistry = moduleServiceRegistry;
         }
 
         // ════════════════════════════════════════════════════════════
@@ -122,10 +145,15 @@ namespace TKingEngine.Core.Orchestrator
             var context  = new ModuleContext(logger);
             var registry = new ModuleRegistry(context);
 
+            var services         = new ModuleServices(logger);
+            var servicesRegistry = new ModuleServiceRegistry(services);
+
             return new EngineOrchestrator(
                 logger,
                 context,
-                registry
+                registry,
+                services,
+                servicesRegistry
             );
         }
 
@@ -250,7 +278,9 @@ namespace TKingEngine.Core.Orchestrator
             {
                 if (module is IWireableModule wireable)
                 {
-                    wireable.Wire(moduleContext);
+                    wireable.Wire(
+                        moduleContext
+                    );
                 }
             }
         }
@@ -312,7 +342,9 @@ namespace TKingEngine.Core.Orchestrator
             {
                 if (module is IActivatableModule activateable)
                 {
-                    activateable.Activate();
+                    activateable.Activate(
+                        moduleServices
+                    );
                 }
             }
         }

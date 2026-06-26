@@ -826,3 +826,49 @@ Kommunikation zwischen Wrappern, Plattformcode und Engine-Systemen.
 ~ `Vulkan` — Subsystem von der modularen Struktur vollständig auf ein Context-basiertes System umgestellt
 
 ---
+
+## 0.13.5.0 EDev 🔄 | 'Architecture V3.1: Service Decoupling & Vulkan Kapselung' - 26.06.2026
+
+Einführung der Service-Vermittlung zur vollständigen Entkopplung von `Root` und `Infrastructure`.
+Durch das neue Service-System in `TKingEngine.Composition` und die Kapselung interner Vulkan-Strukturen wurde das fundamentale Architekturziel eingeleitet, direkte Abhängigkeiten auf Implementierungsdetails aufzulösen und die Austauschbarkeit der Plattform-Backends sicherzustellen. Zudem wurde das Datenmodell durch die Überführung des Vertex-Structs in das Abstraktions-Layer bereinigt.
+
+> **Für nächste Schritte**
+> - ⚠️ Remigration der Root-Infrastruktur-Abhängigkeiten (Ziel: `Root` darf `Infrastructure` nicht mehr direkt auf Code-Ebene kennen)
+> - ⚠️ Umstellung der verbleibenden Subsysteme (`InputModule`, `Window`, `Cursor`) von `public` auf `internal`
+> - ⚠️ Bereinigung von God-Classes und Namespace-Konsolidierung innerhalb des Vulkan-Infrastruktur-Contexts
+
+### TKingEngine.Abstraction
+
+Verträge, Interfaces, gemeinsame Typdefinitionen und Public API.
+
+#### Hinzugefügt:
++ `IModuleServices` — Schnittstelle zur typsicheren Bereitstellung von Infrastruktur-Factories für Module
++ `IRendererBackendServices` — Abstraktions-Vertrag für das Abrufen von Renderer-Backend-Komponenten
++ `Vertex` — Unabhängiges Daten-Struct für Vertex-Informationen, vollständig aus der Vulkan-Kopplung gelöst
+
+
+### TKingEngine.Composition
+
+Das `Composition`-Layer übernimmt die Registrierung, Orchestrierung, Kontextverwaltung und die Definition des granularisierten Modul-Lifecycles der Engine.
+
+#### Hinzugefügt:
++ `IModuleServices` — Generischer Vertrag für die Lookup-Infrastruktur von Subsystem-Diensten
++ `ModuleServices` — Konkrete Implementierung des Service-Lookup-Zentrums
++ `IModuleServiceRegistry` — Schnittstelle zur Registrierung von anwendungsweiten Infrastruktur-Factories
++ `ModuleServiceRegistry` — Implementierung der Service-Registrierungsdatenbank
++ `IActivatableModule` — Überarbeitetes Lifecycle-Interface im Namespace `TKingEngine.Composition.Lifecycle` zur geordneten Ressourcen-Akquise nach dem Fenster-Load via `IModuleServices`
+
+
+### TKingEngine.Infrastructure
+
+Kommunikation zwischen Wrappern, Plattformcode und Engine-Systemen.
+
+#### Hinzugefügt:
++ `RendererBackendServices` — Konkrete Implementierung der Abstraktion `IRendererBackendServices` zur Factory-Erzeugung
++ `VulkanVertexDescription` — Spezifische Infrastruktur-Klasse zur Übersetzung des abstrakten `Vertex`-Structs in Vulkan-Pipelines
+
+#### Verändert:
+~ `Vulkan` (Subsystem) — Nahezu vollständige Umstellung aller internen Klassen und Backend-Typen von `public` auf `internal` zur Durchsetzung strikter Kapselung
+~ Namespace-Struktur — Neuordnung aller Vulkan-spezifischen Typen zur Angleichung an die Architektur-Verfassung V3.1
+
+---

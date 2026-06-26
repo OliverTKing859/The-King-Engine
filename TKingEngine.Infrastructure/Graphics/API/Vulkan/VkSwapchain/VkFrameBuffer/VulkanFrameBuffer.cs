@@ -1,9 +1,10 @@
 ﻿using Silk.NET.Vulkan;
 
 using System;
+
 using TKingEngine.Abstractions.Infrastructure.Logger;
 
-namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSwapchain.VkFrameBuffer
+namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkFrameBuffer
 {
     /// <summary>
     /// Manages Vulkan framebuffers for each swapchain image.
@@ -13,7 +14,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSwapchain.VkFrameBuff
     /// Framebuffers are recreated whenever the swapchain changes.
     /// This class does not manage swapchain lifetime or render pass ownership.
     /// </remarks>
-    public sealed unsafe class VulkanFrameBuffer : IDisposable
+    internal sealed unsafe class VulkanFrameBuffer : IDisposable
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS

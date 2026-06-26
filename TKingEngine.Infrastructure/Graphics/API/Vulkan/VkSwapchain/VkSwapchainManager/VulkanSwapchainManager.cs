@@ -3,14 +3,15 @@ using Silk.NET.Vulkan.Extensions.KHR;
 
 using System;
 using System.Threading;
+
 using TKingEngine.Abstractions.Core.Event;
 using TKingEngine.Abstractions.Infrastructure.Graphics.API.Vulkan.Swapchain;
 using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Infrastructure.Window.Event;
-using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSwapchain.VkSwapchain;
-using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSwapchainModule;
+using TKingEngine.Abstractions.Module.Window.Event;
 
-namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSwapchain.VkSwapchainManager
+using TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain;
+
+namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchainManager
 {
     /// <summary>
     /// Central orchestrator responsible for the complete Vulkan swapchain lifecycle.
@@ -35,7 +36,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSwapchain.VkSwapchain
     /// - RenderGraph integration
     /// - Multi-window rendering
     /// </remarks>
-    public sealed unsafe class VulkanSwapchainManager : ISwapchainInvalidationHandler, IDisposable
+    internal sealed unsafe class VulkanSwapchainManager : ISwapchainInvalidationHandler, IDisposable
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
@@ -264,7 +265,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSwapchain.VkSwapchain
         }
 
         // ════════════════════════════════════════════════════════════
-        // INTERNAL LIFECYCLE
+        // SWAPCHAIN LIFECYCLE
         // ════════════════════════════════════════════════════════════
         /// <summary>
         /// Recreates the Vulkan swapchain and all dependent resources.
@@ -384,7 +385,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSwapchain.VkSwapchain
             => OnSwapchainInvalidated(e.Width, e.Height);
 
         // ════════════════════════════════════════════════════════════
-        // ISwapchainInvalidationHandler
+        // SWAPCHAIN INVALIDATION HANDLER
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
