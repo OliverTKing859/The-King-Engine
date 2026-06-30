@@ -1,51 +1,71 @@
 ﻿using TKingEngine.Abstractions.Core.Frame;
 using TKingEngine.Abstractions.Core.Lifecycle;
+
 using TKingEngine.Abstractions.Infrastructure.Graphics.Backend;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 
 namespace TKingEngine.Modules.Graphics.Render
 {
     /// <summary>
-    ///     Drives the per-frame render lifecycle and delegates to
-    ///     the injected <see cref="IRendererBackend"/>.
+    ///     🔄 Drives the engine render lifecycle and delegates
+    ///     frame execution to the active renderer backend.
     /// </summary>
     /// <remarks>
-    ///     API-agnostic. Knows nothing about Vulkan, OpenGL, or any backend
-    ///     selection logic. Receives a fully constructed backend from
-    ///     <see cref="RendererModule"/> via the Activate phase.
+    ///     <para>
+    ///         This component is graphics API agnostic and contains
+    ///         no backend selection or graphics API specific logic.
+    ///     </para>
     ///
-    ///     Layer: TKingEngine.Modules.Graphic → TKingEngine.Abstractions
+    ///     <para>
+    ///         A fully constructed <see cref="IRendererBackend"/>
+    ///         instance is injected by the composition pipeline and
+    ///         owned by this manager for its entire lifetime.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         Layer:
+    ///         TKingEngine.Modules.Graphics → TKingEngine.Abstractions
+    ///     </para>
     /// </remarks>
-    public sealed class RenderManager : IInitializable, IRenderable, IDisposable
+    public sealed class RenderManager :
+        IInitializable,
+        IRenderable,
+        IDisposable
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
-        // ═══ Console Logger
+        // ═══ 🧠 Console Logger
         private readonly ILogger            logger;
-        // ═══ Logging Category
+        // ═══ 📦 Logging Category
         private static readonly LogCategory LogCategory = LogCategory.Render;
-        // ═══ Logging Context
+        // ═══ 🧭 Logging Context
         private static readonly string      LogContext = "Manager";
 
-        // ═══ Graphic Backend
+        // ═══ ⚙️ Graphic Backend
         private readonly IRendererBackend backend;
 
-        // ═══ Engine-level frame lifecycle — increments FrameId, creates FrameContext
+        // ═══ 🔄 Engine-level frame lifecycle — increments FrameId, creates FrameContext
         private readonly IFrameLifecycle frameLifecycle;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Initializes the render manager with a pre-constructed backend.
-        ///     No GPU resources are created here.
+        ///     ⚙️ Initializes a new instance of the
+        ///     <see cref="RenderManager"/> class.
         /// </summary>
         /// <param name="backend">
-        ///     Fully wired graphics backend produced by <see cref="IRendererBackendFactory"/>.
-        ///     Owned by this manager — disposed when the manager is disposed.
+        ///     Fully configured renderer backend responsible for
+        ///     executing all rendering operations.
         /// </param>
-        /// <param name="logger">Shared engine logger.</param>
+        /// <param name="frameLifecycle">
+        ///     Engine frame lifecycle service responsible for
+        ///     frame creation and synchronization.
+        /// </param>
+        /// <param name="logger">
+        ///     Shared engine logger instance.
+        /// </param>
         public RenderManager(
             IRendererBackend backend,
             IFrameLifecycle  frameLifecycle,
@@ -66,7 +86,7 @@ namespace TKingEngine.Modules.Graphics.Render
             logger.Info(
                 LogCategory,
                 LogContext,
-                "RenderManager is being initialized"
+                "Initializing render manager."
             );
 
             backend.Initialize();
@@ -74,7 +94,7 @@ namespace TKingEngine.Modules.Graphics.Render
             logger.Info(
                 LogCategory,
                 LogContext,
-                "RenderManager ready"
+                "Render manager initialization completed."
             );
         }
 
@@ -82,10 +102,13 @@ namespace TKingEngine.Modules.Graphics.Render
         // RENDERABLE
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void Render(double alpha)
+        public void Render(
+            double alpha
+            )
         {
-            // ═══ Begin the engine frame — increments FrameId, snapshots DeltaTime
-            FrameContext frameContext = frameLifecycle.BeginFrame((float)alpha);
+            // ═══ Begin a new engine frame and create the frame context
+            FrameContext frameContext =
+                frameLifecycle.BeginFrame((float)alpha);
 
             logger.Trace(
                 LogCategory,
@@ -94,7 +117,9 @@ namespace TKingEngine.Modules.Graphics.Render
             );
 
             // ═══ Delegate rendering to the active backend
-            backend.RenderFrame(frameContext);
+            backend.RenderFrame(
+                frameContext
+            );
 
             // ═══ Signal end of frame — reserved for future cleanup hooks
             frameLifecycle.EndFrame();

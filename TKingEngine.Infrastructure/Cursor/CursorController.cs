@@ -5,11 +5,10 @@ using System.Numerics;
 
 using TKingEngine.Abstractions.Module.Cursor.Controller;
 using TKingEngine.Abstractions.Module.Window;
-
-using TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse;
+using TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse;
 
 using EngineCursorMode = TKingEngine.Abstractions.Module.Cursor.Enum.CursorMode;
-using SilkCursorMode   = Silk.NET.Input.CursorMode;
+using SilkCursorMode = Silk.NET.Input.CursorMode;
 
 namespace TKingEngine.Infrastructure.Cursor
 {
@@ -21,8 +20,8 @@ namespace TKingEngine.Infrastructure.Cursor
     ///     Silk.NET cursor modes and handling manual confinement logic when native
     ///     OS support is missing.
     /// </remarks>
-    public sealed class CursorController : ICursorController
-    {
+    public sealed class CursorController //: ICursorController
+    {/*
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
@@ -106,5 +105,6 @@ namespace TKingEngine.Infrastructure.Cursor
                 mouseDevice.ResetDelta();
             }
         }
+    */
     }
 }

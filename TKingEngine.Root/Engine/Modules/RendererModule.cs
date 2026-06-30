@@ -16,29 +16,38 @@ using TKingEngine.Root.Engine.Config;
 namespace TKingEngine.Root.Engine.Modules
 {
     /// <summary>
-    ///     Pure orchestration module for the render subsystem.
+    ///     ⚙️ Pure orchestration module for the render subsystem.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         <see cref="RendererModule"/> is a <b>pure orchestration layer</b>.
+    ///         RendererModule is a pure orchestration layer.
     ///         It does not construct backends, does not access native window handles,
-    ///         and has no knowledge of Vulkan, OpenGL, or any Infrastructure type.
+    ///         and has no knowledge of graphics APIs such as Vulkan or OpenGL.
     ///     </para>
+    ///     
     ///     <para>
-    ///         The only responsibility of this module is:
-    ///             <list type="number">
-    ///                <item><description>Ask the resolver for the correct <see cref="IRendererBackend"/>.</description></item>
-    ///                <item><description>Wrap it in a <see cref="RenderManager"/>.</description></item>
-    ///                <item><description>Declare the manager to the runtime registry.</description></item>
-    ///                <item><description>Dispose owned resources during shutdown.</description></item>
-    ///            </list>
-    ///         </para>
-    ///     <para>
-    ///         Switching between Vulkan and OpenGL requires only changing
-    ///         <see cref="EngineConfig.Graphics"/> — no change in this class.
+    ///         Responsibility is strictly limited to:
     ///     </para>
-    ///
-    ///     Layer: TKingEngine.Root → TKingEngine.Abstractions, TKingEngine.Modules.Graphic
+    ///     
+    ///     <list type="number">
+    ///         <item>
+    ///             Resolve the correct <see cref="IRendererBackend"/> via services.
+    ///         </item>
+    ///         <item>
+    ///             Wrap backend into a <see cref="RenderManager"/>.
+    ///         </item>
+    ///         <item>
+    ///             Register runtime systems via <see cref="IRuntimeRegistry"/>.
+    ///         </item>
+    ///         <item>
+    ///             Dispose owned resources during shutdown.
+    ///         </item>
+    ///     </list>
+    ///     
+    ///     <para>
+    ///         Graphics backend switching is fully data-driven via
+    ///         <see cref="EngineConfig.Graphics"/> without code changes.
+    ///     </para>
     /// </remarks>
     internal class RendererModule :
         IModule,
@@ -47,7 +56,7 @@ namespace TKingEngine.Root.Engine.Modules
         IWireableModule,
         IValidatableModule,
         IActivatableModule,
-        IRuntimeModule,
+        IRuntimeableModule,
         IDisposableModule
     {
         // ════════════════════════════════════════════════════════════
@@ -61,7 +70,7 @@ namespace TKingEngine.Root.Engine.Modules
         private static readonly string      LogContext  = "RendererModule";
 
         // ═══ Engine EventBus
-        private readonly IEventBus eventBus;
+        private readonly        IEventBus   eventBus;
 
         // ════════════════════════════════════════════════════════════
         // WIRED DEPENDENCY
@@ -72,6 +81,7 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════
         // PUBLIC API
         // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
         public string           Name => "Renderer";
 
         /// <summary>Active graphics backend. Available after Activate().</summary>
@@ -108,6 +118,10 @@ namespace TKingEngine.Root.Engine.Modules
         // BUILD
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
+        /// <remarks>
+        ///     Build phase is intentionally empty for the renderer module,
+        ///     as no GPU or backend initialization is allowed at this stage.
+        /// </remarks>
         public void Build()
         {
             logger.Debug(
@@ -121,6 +135,11 @@ namespace TKingEngine.Root.Engine.Modules
         // CONFIG
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
+        /// <remarks>
+        ///     No configuration is required at this stage.
+        ///     Renderer configuration is fully handled during Activate phase
+        ///     via EngineConfig.Graphics.
+        /// </remarks>
         public void Config()
         {
             logger.Debug(
@@ -133,13 +152,10 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════
         // WIRE
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Resolves dependencies from the module context and constructs
-        ///     the renderer backend and render manager.
-        /// </summary>
+        /// <inheritdoc />
         /// <remarks>
-        ///     This phase does not interact with the GPU or the render loop.
-        ///     It only prepares internal structures and connects dependencies.
+        ///     Resolves required engine modules from the composition context.
+        ///     This phase does not allocate GPU resources or initialize rendering.
         /// </remarks>
         public void Wire(
             IModuleContext context
@@ -151,6 +167,7 @@ namespace TKingEngine.Root.Engine.Modules
                 "Wire started"
             );
 
+            // ═══ Resolves window module from composition context (required for native handle access)
             window = context.Get<WindowModule>();
 
             logger.Info(
@@ -163,13 +180,10 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════
         // VALIDATE
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Validates that all required render subsystems have been
-        ///     correctly initialized during the Wire phase.
-        /// </summary>
+        /// <inheritdoc />
         /// <remarks>
-        ///     This ensures the module is in a safe state before activation.
-        ///     Any missing dependency indicates a broken bootstrap sequence.
+        ///     Ensures that all required dependencies (such as WindowModule)
+        ///     have been resolved successfully during Wire phase.
         /// </remarks>
         public void Validate()
         {
@@ -191,13 +205,13 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════
         // ACTIVATE
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Activates the renderer backend and constructs the render manager.
-        /// </summary>
+        /// <inheritdoc />
         /// <remarks>
-        ///     This phase resolves the backend via the resolver and instantiates
-        ///     the <see cref="RenderManager"/>. Loop registration is handled
-        ///     separately in <see cref="Runtime"/>.
+        ///     Renderer backend is resolved through IRendererBackendServices.
+        ///     RenderManager is constructed after backend resolution.
+        ///     
+        ///     This phase performs no loop registration or frame execution.
+        ///     Those responsibilities are handled in Runtime phase.
         /// </remarks>
         public void Activate(
             IModuleServices services
@@ -209,6 +223,7 @@ namespace TKingEngine.Root.Engine.Modules
                 "Activate started"
             );
 
+            // ═══ Resolve renderer backend service from composition container
             var backendServices = services.Get<IRendererBackendServices>();
 
             var resolver = backendServices.CreateResolver(
@@ -217,8 +232,7 @@ namespace TKingEngine.Root.Engine.Modules
                 logger:               logger
                 );
 
-            // ═══ Single-line backend acquisition.
-            // ═══ RendererModule has no knowledge of HOW the backend is built.
+            // ═══ Backend is resolved via abstraction layer (no direct graphics API dependency)
             Backend = resolver.Resolve(
                 EngineConfig.Graphics
             );
@@ -242,17 +256,11 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════════════
         // RUNTIME
         // ════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Registers the render manager's runtime systems into the engine
-        ///     lifecycle pipeline via the centralized <see cref="IRuntimeRegistry"/>.
-        /// </summary>
+        /// <inheritdoc />
         /// <remarks>
-        ///     Modules must not call <c>EngineLoopBuilder</c> directly.
-        ///     All registrations are routed through the orchestrator-owned registry.
+        ///     Registers RenderManager into the engine runtime pipeline.
+        ///     This includes initialization and per-frame render execution hooks.
         /// </remarks>
-        /// <param name="registry">
-        ///     The runtime registry provided exclusively by the orchestrator.
-        /// </param>
         public void Runtime(
             IRuntimeRegistry registry
             )
@@ -263,10 +271,12 @@ namespace TKingEngine.Root.Engine.Modules
                 "Runtime started"
             );
 
+            // ═══ Register initialization stage (backend-independent lifecycle hook)
             registry.RegisterInitializable(
                 Manager!
             );
 
+            // ═══ Register render pipeline execution
             registry.RegisterRender(
                 Manager!
             );
@@ -281,18 +291,10 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════════════
         // DISPOSE
         // ════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Releases all resources owned by this module.
-        /// </summary>
+        /// <inheritdoc />
         /// <remarks>
-        ///     <para>
-        ///         Called by the orchestrator in reverse registration order
-        ///         during engine shutdown.
-        ///     </para>
-        ///     <para>
-        ///         The module is solely responsible for cleaning up its owned
-        ///         graphics resources, including the backend and render manager.
-        ///     </para>
+        ///     Releases renderer-specific resources including RenderManager.
+        ///     Backend cleanup is handled transitively by the backend implementation.
         /// </remarks>
         public void Dispose()
         {
@@ -303,6 +305,8 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             Manager?.Dispose();
+            Manager = null!;
+            Backend = null!;
 
             logger.Info(
                 LogCategory,

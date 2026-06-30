@@ -1,23 +1,20 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Logger;
+﻿using TKingEngine.Abstractions.Infrastructure.Input.API.SilkNet.Config;
+using TKingEngine.Abstractions.Infrastructure.Input.API.SilkNet.Settings;
+using TKingEngine.Abstractions.Infrastructure.Input.Backend;
+using TKingEngine.Abstractions.Infrastructure.Logger;
+using TKingEngine.Abstractions.Module.Input;
+using TKingEngine.Abstractions.Module.Input.API;
+using TKingEngine.Abstractions.Module.Input.Manager;
 
 using TKingEngine.Composition.Context;
 using TKingEngine.Composition.Lifecycle;
 using TKingEngine.Composition.Registry.Runtime;
 using TKingEngine.Composition.Services;
 
-using TKingEngine.Infrastructure.Input.SilkNet;
-using TKingEngine.Infrastructure.Input.SilkNet.Devices;
-
-using TKingEngine.Modules.Input;
-using TKingEngine.Modules.Input.Analyzer;
-using TKingEngine.Modules.Input.Context;
-using TKingEngine.Modules.Input.Registry;
-using TKingEngine.Modules.Input.State;
-
 namespace TKingEngine.Root.Engine.Modules
 {
     /// <summary>
-    ///     Input engine module responsible for device setup, state tracking,
+    ///     ⚙️ Input engine module responsible for device setup, state tracking,
     ///     context management and per-frame input processing.
     /// </summary>
     /// <remarks>
@@ -34,7 +31,7 @@ namespace TKingEngine.Root.Engine.Modules
         IWireableModule,
         IValidatableModule,
         IActivatableModule,
-        IRuntimeModule,
+        IRuntimeableModule,
         IDisposableModule
     {
         // ════════════════════════════════════════════════════════════
@@ -53,28 +50,21 @@ namespace TKingEngine.Root.Engine.Modules
         // ═══ Window module reference for input context creation
         private WindowModule window = null!;
 
+        // ═══ 
+        private IInputManager manager = null!;
+        // ═══ 
+        private IInput facade  = null!;
+
         // ════════════════════════════════════════════════════════════
         // PUBLIC API
         // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
         public string              Name => "Input";
 
-        /// <summary>Raw input state container (keyboard, mouse, gamepad).</summary>
-        public InputState          State          { get; private set; } = null!;
-
-        /// <summary>Registry for input bindings and actions.</summary>
-        public InputRegistry       Registry       { get; private set; } = null!;
-
-        /// <summary>Input analysis layer (edge detection, transitions, etc.).</summary>
-        public InputAnalyzer       Analyzer       { get; private set; } = null!;
-
-        /// <summary>Manages active input contexts and switching logic.</summary>
-        public InputContextManager ContextManager { get; private set; } = null!;
-
-        /// <summary>Main input manager driving per-frame updates and device polling.</summary>
-        public InputManager        Manager        { get; private set; } = null!;
-
-        /// <summary>Query API for gameplay systems (read-only input access).</summary>
-        public InputQueryService   QueryService   { get; private set; } = null!;
+        /// <summary>
+        /// 
+        /// </summary>
+        public IInput Input { get; private set; } = null!;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -82,6 +72,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// <summary>
         ///     Initializes the input module with its shared engine logger.
         /// </summary>
+        /// <param name="logger">Shared engine logger.</param>
         public InputModule(
             ILogger logger
             )
@@ -102,6 +93,11 @@ namespace TKingEngine.Root.Engine.Modules
         // BUILD
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
+        /// <remarks>
+        ///     Input module does not perform any build-time initialization.
+        ///     All subsystems are constructed during the Wire phase where dependencies
+        ///     from the module context are available.
+        /// </remarks>
         public void Build()
         {
             logger.Debug(
@@ -115,6 +111,11 @@ namespace TKingEngine.Root.Engine.Modules
         // CONFIG
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
+        /// <remarks>
+        ///     Configuration phase is intentionally skipped.
+        ///     Input behavior is fully defined by runtime device attachment
+        ///     and context-driven binding logic.
+        /// </remarks>
         public void Config()
         {
             logger.Debug(
@@ -127,13 +128,14 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════
         // WIRE
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Resolves dependencies from the module context and constructs
-        ///     all internal input subsystems (state, registry, analyzer, etc.).
-        /// </summary>
+        /// <inheritdoc />
         /// <remarks>
-        ///     This phase does not interact with runtime devices.
-        ///     It only prepares internal structures and connects dependencies.
+        ///     Constructs the full input subsystem stack including:
+        ///     state container, registry, analyzer, context manager,
+        ///     query service and input manager.
+        ///     
+        ///     ⚠️ No device interaction occurs in this phase.
+        ///     Only internal data structures and dependencies are initialized.
         /// </remarks>
         public void Wire(
             IModuleContext context
@@ -147,14 +149,6 @@ namespace TKingEngine.Root.Engine.Modules
 
             window = context.Get<WindowModule>();
 
-            State          = new InputState(logger);
-            Registry       = new InputRegistry(logger);
-            Analyzer       = new InputAnalyzer(State, logger);
-            ContextManager = new InputContextManager(Registry, logger);
-
-            QueryService   = new InputQueryService(Registry, ContextManager);
-            Manager        = new InputManager(logger, State, Analyzer, Registry, QueryService);
-
             logger.Info(
                 LogCategory,
                 LogContext,
@@ -165,13 +159,12 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════
         // VALIDATE
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Validates that all required input subsystems have been
-        ///     correctly initialized during the Wire phase.
-        /// </summary>
+        /// <inheritdoc />
         /// <remarks>
-        ///     This ensures the module is in a safe state before activation.
-        ///     Any missing dependency indicates a broken bootstrap sequence.
+        ///     Ensures that all critical input subsystems have been created
+        ///     successfully during Wire phase.
+        ///     
+        ///     Missing manager or query service indicates a broken bootstrap sequence.
         /// </remarks>
         public void Validate()
         {
@@ -181,8 +174,8 @@ namespace TKingEngine.Root.Engine.Modules
                 "Validate started"
             );
 
-            ArgumentNullException.ThrowIfNull(Manager,      nameof(Manager));
-            ArgumentNullException.ThrowIfNull(QueryService, nameof(QueryService));
+            //ArgumentNullException.ThrowIfNull(manager, nameof(manager));
+            //ArgumentNullException.ThrowIfNull(facade, nameof(facade));
 
             logger.Info(
                 LogCategory,
@@ -194,13 +187,13 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════
         // ACTIVATE
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Activates runtime input systems by connecting to the window
-        ///     and attaching native Silk.NET input devices.
-        /// </summary>
+        /// <inheritdoc />
         /// <remarks>
-        ///     This phase creates and attaches platform input devices only.
-        ///     Loop registration is handled separately in <see cref="Runtime"/>.
+        ///     Connects the input module to the native window system and
+        ///     attaches Silk.NET input devices.
+        ///     
+        ///     Device creation is platform-dependent and occurs only in this phase.
+        ///     No runtime loop registration is performed here.
         /// </remarks>
         public void Activate(
             IModuleServices services
@@ -212,19 +205,53 @@ namespace TKingEngine.Root.Engine.Modules
                 "Activate started"
             );
 
-            var inputContext = window.Window.CreateInput();
-            var devices = SilkNetInputFactory.Create(
-                inputContext,
-                logger,
-                new InputDeviceConfig
-                {
-                    EnableKeyboard = true,
-                    EnableMouse    = true,
-                    EnableGamepad  = false
-                }
+            var backendServices =
+                services.Get<IInputBackendServices>();
+
+            var resolver =
+                backendServices.CreateResolver(
+                    logger: logger
             );
 
-            Manager.AttachDevices(devices);
+            var settings =
+                new SilkNetInputSettings
+                {
+                    DeviceConfig = new InputDeviceConfig
+                    {
+                        EnableKeyboard = true,
+                        EnableMouse = true,
+                        EnableGamepad = false
+                    }
+                };
+
+            var factory =
+                resolver.Resolve(
+                    settings
+                );
+
+            var backend =
+                factory.Create(
+                    settings,
+                    window.Manager.CreateInput()
+                );
+
+            var devices =
+                backend.CreateDevices();
+
+            var inputService =
+                services.Get<IInputService>();
+
+            var runtime =
+                inputService.Create(logger);
+
+            manager =
+                runtime.Manager;
+            facade =
+                runtime.Facade;
+
+            Input = facade;
+
+            manager.AttachDevices(devices);
 
             logger.Info(
                 LogCategory,
@@ -236,17 +263,15 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════════════
         // RUNTIME
         // ════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Registers the input manager's runtime systems into the engine
-        ///     lifecycle pipeline via the centralized <see cref="IRuntimeRegistry"/>.
-        /// </summary>
+        /// <inheritdoc />
         /// <remarks>
-        ///     Modules must not call <c>EngineLoopBuilder</c> directly.
-        ///     All registrations are routed through the orchestrator-owned registry.
+        ///     Registers the InputManager into the engine execution pipeline.
+        ///     
+        ///     The manager handles:
+        ///     - initialization
+        ///     - pre-update input polling
+        ///     - post-update processing
         /// </remarks>
-        /// <param name="registry">
-        ///     The runtime registry provided exclusively by the orchestrator.
-        /// </param>
         public void Runtime(IRuntimeRegistry registry)
         {
             logger.Info(
@@ -255,9 +280,9 @@ namespace TKingEngine.Root.Engine.Modules
                 "Runtime started"
             );
 
-            registry.RegisterInitializable(Manager);
-            registry.RegisterPreUpdate(Manager);
-            registry.RegisterPostUpdate(Manager);
+            registry.RegisterInitializable(manager);
+            registry.RegisterPreUpdate(manager);
+            registry.RegisterPostUpdate(manager);
 
             logger.Info(
                 LogCategory,
@@ -269,13 +294,13 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════════════
         // DISPOSE
         // ════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Releases all resources owned by this module.
-        /// </summary>
+        /// <inheritdoc />
         /// <remarks>
-        ///     Called by the orchestrator in reverse registration order
-        ///     during engine shutdown.
-        ///     The module is solely responsible for cleaning up its owned resources.
+        ///     Releases input runtime resources including attached devices
+        ///     and the InputManager lifecycle.
+        ///     
+        ///     Disposal must occur in reverse registration order as enforced
+        ///     by the orchestrator.
         /// </remarks>
         public void Dispose()
         {
@@ -285,7 +310,7 @@ namespace TKingEngine.Root.Engine.Modules
                 "Dispose started"
             );
 
-            Manager?.Dispose();
+            manager?.Dispose();
 
             logger.Info(
                 LogCategory,

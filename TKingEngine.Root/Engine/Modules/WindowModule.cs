@@ -1,21 +1,21 @@
 ﻿using TKingEngine.Abstractions.Infrastructure.Logger;
+using TKingEngine.Abstractions.Module.Window.Settings;
 
 using TKingEngine.Composition.Lifecycle;
 using TKingEngine.Composition.Context;
+using TKingEngine.Composition.Services;
+using TKingEngine.Composition.Registry.Runtime;
 
 using TKingEngine.Infrastructure.Windowing.SilkNet;
 
 using TKingEngine.Modules.Window;
 
 using TKingEngine.Root.Engine.Config;
-using TKingEngine.Abstractions.Module.Window.Settings;
-using TKingEngine.Composition.Services;
-using TKingEngine.Composition.Registry.Runtime;
 
 namespace TKingEngine.Root.Engine.Modules
 {
     /// <summary>
-    ///     Engine module responsible for creating and managing the native window
+    ///     ⚙️ Engine module responsible for creating and managing the native window
     ///     and its platform-specific backend (Silk.NET).
     /// </summary>
     /// <remarks>
@@ -29,7 +29,7 @@ namespace TKingEngine.Root.Engine.Modules
         IWireableModule,
         IValidatableModule,
         IActivatableModule,
-        IRuntimeModule,
+        IRuntimeableModule,
         IDisposableModule
     {
         // ════════════════════════════════════════════════════════════
@@ -45,8 +45,8 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════
         // PUBLIC API
         // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
         public string        Name => "Window";
-
 
         /// <summary>
         ///     Low-level platform window implementation (Silk.NET backend).
@@ -65,6 +65,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// <summary>
         ///     Initializes the WindowModule with required engine services.
         /// </summary>
+        /// <param name="logger">Shared engine logger.</param>
         public WindowModule(
             ILogger logger
             )
@@ -85,6 +86,10 @@ namespace TKingEngine.Root.Engine.Modules
         // BUILD
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
+        /// <remarks>
+        ///     Build phase is intentionally skipped.
+        ///     The window subsystem requires no pre-allocation or early initialization.
+        /// </remarks>
         public void Build()
         {
             logger.Debug(
@@ -98,6 +103,10 @@ namespace TKingEngine.Root.Engine.Modules
         // CONFIG
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
+        /// <remarks>
+        ///     Window configuration is fully deferred to the Wire phase,
+        ///     where platform-specific initialization occurs.
+        /// </remarks>
         public void Config()
         {
             logger.Debug(
@@ -110,14 +119,17 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════
         // WIRE
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Wires the window subsystem by resolving dependencies,
-        ///     creating the native Silk.NET window and initializing the window manager.
-        /// </summary>
+        /// <inheritdoc />
         /// <remarks>
-        ///     This method is part of the engine module lifecycle (Wire phase).
-        ///     It must be executed after all dependent modules (especially CoreModule)
-        ///     have been registered in the module context.
+        ///     Creates the native Silk.NET window and initializes the high-level
+        ///     WindowManager abstraction.
+        ///     
+        ///     This is the first phase where platform-specific resources are allocated.
+        ///     All required engine configuration is consumed from EngineConfig.Graphics
+        ///     and WindowSettings.
+        ///     
+        ///     ⚠️ Must only be executed after all dependent modules are registered
+        ///     in the module context.
         /// </remarks>
         public void Wire(
             IModuleContext context
@@ -147,9 +159,13 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════
         // VALIDATE
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Validates that the window system and dependencies are correctly initialized.
-        /// </summary>
+        /// <inheritdoc />
+        /// <remarks>
+        ///     Ensures that both native window and window manager have been
+        ///     successfully initialized.
+        ///     
+        ///     Any null state indicates a broken bootstrap sequence in Wire phase.
+        /// </remarks>
         public void Validate()
         {
             logger.Info(
@@ -172,6 +188,10 @@ namespace TKingEngine.Root.Engine.Modules
         // ACTIVATE
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
+        /// <remarks>
+        ///     Window module does not require activation phase processing.
+        ///     All resources are already fully initialized during Wire phase.
+        /// </remarks>
         public void Activate(
             IModuleServices services
             )
@@ -187,6 +207,10 @@ namespace TKingEngine.Root.Engine.Modules
         // RUNTIME
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
+        /// <remarks>
+        ///     Window module does not participate in runtime loop registration.
+        ///     All event handling is managed internally by the window backend.
+        /// </remarks>
         public void Runtime(
             IRuntimeRegistry registry
             )
@@ -202,6 +226,12 @@ namespace TKingEngine.Root.Engine.Modules
         // DISPOSE
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
+        /// <remarks>
+        ///     Disposal is currently a no-op at module level.
+        ///     Native cleanup is handled internally by SilkNetWindow and WindowManager.
+        ///     
+        ///     ⚠️ Future backend extensions may introduce explicit disposal requirements.
+        /// </remarks>
         public void Dispose()
         {
             logger.Info(

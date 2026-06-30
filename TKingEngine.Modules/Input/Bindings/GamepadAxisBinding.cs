@@ -1,12 +1,13 @@
 ﻿using TKingEngine.Abstractions.Module.Input.Binding.Kind;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
+
 using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Constants;
 
 namespace TKingEngine.Modules.Input.Bindings
 {
     /// <summary>
-    ///     Represents an analog gamepad axis binding.
+    ///     🎮 Represents an analog gamepad axis binding.
     /// </summary>
     /// <remarks>
     ///     <para>
@@ -35,27 +36,23 @@ namespace TKingEngine.Modules.Input.Bindings
     ///         analog values through <see cref="GetAxis(InputAnalyzer)"/>.
     ///     </para>
     /// </remarks>
-    public sealed class GamepadAxisBinding : InputBinding
+    internal sealed class GamepadAxisBinding :
+        InputBinding
     {
         // ════════════════════════════════════════════════════════════
         // PUBLIC / PROPERTIES
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Gets the target gamepad axis.
-        /// </summary>
+        /// <summary>📦 Gets the target gamepad axis.</summary>
         public GamepadAxis Axis { get; }
 
-        /// <summary>
-        ///     Gets the deadzone threshold used for filtering
-        ///     small analog hardware noise.
-        /// </summary>
+        /// <summary>⚙️ Gets the deadzone threshold used for analog filtering.</summary>
         public float Deadzone { get; }
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Creates a new gamepad axis binding.
+        ///     🎮 Creates a new gamepad axis binding.
         /// </summary>
         /// <param name="axis">
         ///     Target gamepad axis.
@@ -65,10 +62,10 @@ namespace TKingEngine.Modules.Input.Bindings
         /// </param>
         public GamepadAxisBinding(
             GamepadAxis axis,
-            float deadzone = InputConstants.DefaultDeadzone
+            float       deadzone = InputConstants.DefaultDeadzone
             )
         {
-            Axis = axis;
+            Axis     = axis;
             Deadzone = deadzone;
         }
 
@@ -94,29 +91,40 @@ namespace TKingEngine.Modules.Input.Bindings
         /// <remarks>
         ///     Raw axis bindings do not expose digital hold states directly.
         /// </remarks>
-        public override bool IsHeld(InputAnalyzer analyzer)
+        public override bool IsHeld(
+            InputAnalyzer analyzer
+            )
             => false;
 
         /// <inheritdoc />
         /// <remarks>
         ///     Raw axis bindings do not expose digital press states directly.
         /// </remarks>
-        public override bool IsPressed(InputAnalyzer analyzer)
+        public override bool IsPressed(
+            InputAnalyzer analyzer
+            )
             => false;
 
         /// <inheritdoc />
         /// <remarks>
         ///     Raw axis bindings do not expose digital release states directly.
         /// </remarks>
-        public override bool IsReleased(InputAnalyzer analyzer)
+        public override bool IsReleased(
+            InputAnalyzer analyzer
+            )
             => false;
 
         // ════════════════════════════════════════════════════════════
         // ANALOG INPUT
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public override float GetAxis(InputAnalyzer analyzer)
-            => analyzer.GetAxis(Axis, Deadzone);
+        public override float GetAxis(
+            InputAnalyzer analyzer
+            )
+            => analyzer.GetAxis(
+                Axis,
+                Deadzone
+            );
 
         // ════════════════════════════════════════════════════════════
         // TIMING (not meaningful for raw axis)
@@ -125,21 +133,27 @@ namespace TKingEngine.Modules.Input.Bindings
         /// <remarks>
         ///     Raw axis bindings do not track hold durations.
         /// </remarks>
-        public override float GetHoldTime(InputAnalyzer analyzer)
+        public override float GetHoldTime(
+            InputAnalyzer analyzer
+            )
             => 0f;
 
         /// <inheritdoc />
         /// <remarks>
         ///     Raw axis bindings do not support long-press detection.
         /// </remarks>
-        public override bool IsLongPressed(InputAnalyzer analyzer)
+        public override bool IsLongPressed(
+            InputAnalyzer analyzer
+            )
             => false;
 
         /// <inheritdoc />
         /// <remarks>
         ///     Raw axis bindings do not support double-press detection.
         /// </remarks>
-        public override bool IsDoublePressed(InputAnalyzer analyzer)
+        public override bool IsDoublePressed(
+            InputAnalyzer analyzer
+            )
             => false;
 
         // ════════════════════════════════════════════════════════════

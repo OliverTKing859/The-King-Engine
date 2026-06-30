@@ -1,11 +1,12 @@
 ﻿using TKingEngine.Abstractions.Core.Math;
 using TKingEngine.Abstractions.Module.Window;
 using TKingEngine.Abstractions.Module.Window.Handle;
+using TKingEngine.Abstractions.Module.Window.Input;
 
 namespace TKingEngine.Modules.Window
 {
     /// <summary>
-    ///     Thin façade over <see cref="IWindow"/> that exposes window operations and
+    ///     🧭 Thin façade over <see cref="IWindow"/> that exposes window operations and
     ///     platform lifecycle events to the rest of the engine without leaking the
     ///     infrastructure-layer window implementation.
     /// </summary>
@@ -34,20 +35,19 @@ namespace TKingEngine.Modules.Window
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
-        // ═══ Underlying platform window — all calls delegate to this instance.
+        // ═══ 🧭 Underlying platform window — all calls delegate to this instance.
         private readonly IWindow window;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Wraps <paramref name="window"/> in the engine-facing <see cref="WindowManager"/>.
+        ///     🏗️ Wraps <paramref name="window"/> in the engine-facing <see cref="WindowManager"/>.
         /// </summary>
-        /// <param name="window">
-        ///     The platform window implementation created by the bootstrapper.
-        ///     Must not be <see langword="null"/>.
-        /// </param>
-        public WindowManager(IWindow window)
+        /// <param name="window">📦 Platform window instance from bootstrapper.</param>
+        public WindowManager(
+            IWindow window
+            )
         {
             this.window = window;
         }
@@ -55,21 +55,17 @@ namespace TKingEngine.Modules.Window
         // ════════════════════════════════════════════════════════════
         // PUBLIC / PROPERTIES
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     <see langword="true"/> while the native window has not received a close request.
-        /// </summary>
+        /// <summary>🚩 True while the native window is open.</summary>
         public bool IsOpen => window.IsOpen;
 
-        /// <summary>
-        ///     Current window size in pixels.
-        /// </summary>
+        /// <summary>📦 Current window size in pixels.</summary>
         public Vec2D<int> Size => window.Size;
 
         // ════════════════════════════════════════════════════════════
         // NATIVE HANDLE
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Returns the platform-specific native window handle.
+        ///     🔌 Returns the platform-specific native window handle.
         /// </summary>
         /// <remarks>
         ///     Delegates to the underlying <see cref="IWindow.GetNativeHandle()"/> implementation.
@@ -84,23 +80,29 @@ namespace TKingEngine.Modules.Window
         public INativeWindowHandle GetNativeHandle() => window.GetNativeHandle();
 
         // ════════════════════════════════════════════════════════════
+        // CREATE INPUT
+        // ════════════════════════════════════════════════════════════
+        /// <summary>🏗️ Creates input context bound to this window.</summary>
+        public IWindowInputContext CreateInput() => window.CreateInput();
+
+        // ════════════════════════════════════════════════════════════
         // OPERATIONS
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Starts the platform event loop and blocks until the window is closed.
+        ///     🚀 Starts the platform event loop and blocks until the window is closed.
         ///     Should be called exactly once, by <see cref="EngineLoop.Run"/>.
         /// </summary>
         public void Run() => window.Run();
 
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Signals the native window to close, which will trigger the <see cref="OnClose"/> event.
+        ///     🧹 Signals the native window to close, which will trigger the <see cref="OnClose"/> event.
         /// </summary>
         public void Close() => window.Close();
 
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Repositions the native window to the centre of the primary monitor.
+        ///     🧭 Repositions the native window to the centre of the primary monitor.
         ///     Typically called from the <see cref="Loaded"/> handler after the GL context is ready.
         /// </summary>
         public void Center() => window.Center();
@@ -109,7 +111,7 @@ namespace TKingEngine.Modules.Window
         // EVENTS
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Raised once when the native window and OpenGL context are fully initialised
+        ///     🔄 Raised once when the native window and OpenGL context are fully initialised
         ///     and ready to accept resource uploads.
         /// </summary>
         public event Action? Loaded
@@ -120,7 +122,7 @@ namespace TKingEngine.Modules.Window
 
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Raised every variable-step frame with the elapsed time in seconds
+        ///     🔄 Raised every variable-step frame with the elapsed time in seconds
         ///     since the previous update. Drives the engine's update tick.
         /// </summary>
         public event Action<double>? Updated
@@ -131,7 +133,7 @@ namespace TKingEngine.Modules.Window
 
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Raised every render frame with the elapsed time in seconds
+        ///     🚀 Raised every render frame with the elapsed time in seconds
         ///     since the previous render. Drives the engine's render tick.
         /// </summary>
         public event Action<double>? Rendered
@@ -142,7 +144,7 @@ namespace TKingEngine.Modules.Window
 
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Raised when the native window receives a close signal (user action or <see cref="Close"/>).
+        ///     ⚠️ Raised when the native window receives a close signal (user action or <see cref="Close"/>).
         ///     The engine disposes all lifecycle systems in response to this event.
         /// </summary>
         public event Action? OnClose
@@ -153,7 +155,7 @@ namespace TKingEngine.Modules.Window
 
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Raised when the native window is resized, with the new size in pixels.
+        ///     📦 Raised when the native window is resized, with the new size in pixels.
         /// </summary>
         public event Action<Vec2D<int>>? OnResize
         {

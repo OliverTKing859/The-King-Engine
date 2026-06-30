@@ -656,6 +656,53 @@ sondern wird nach dem Schema **Manager → Resolver → Backend → Context → 
 
 ---
 
+## 📖 Glossar: Emoji-Konventionen und ihre Bedeutung in den XML-Summary
+
+Emojis in den XML-Kommentaren (`///`) sind funktionale Architektur-Marker.
+Sie zeigen Entwicklern sofort beim Hovern im Code,
+welche Rolle eine Komponente einnimmt und welche Schichten-Regeln für sie gelten.
+
+| Emoji | Architektur-Rolle | Bedeutung & Funktion in der TKingEngine |
+|:-----:|:---|:---|
+| 🧠 | **Architecture & Orchestration** | Kennzeichnet den globalen `EngineOrchestrator` (Core) oder Struktur-Manager, die übergreifende Ablaufentscheidungen treffen. |
+| ⚙️ | **System Logic & Core Engine** | Markiert Kern-Logik und Backend-Engine-Systeme aus der **Core**-Schicht (z. B. `EngineLoop`, `Time`). |
+| 📦 | **Data, State & Context** | Kennzeichnet reine Zustände und Datencontainer ohne Verhalten. (Z. B. DTOs in **Abstractions** oder die Vulkan/DX12-`Contexts` in **Infrastructure**). |
+| 🔄 | **Pipeline & Lifecycle** | Signalisiert Komponenten, die aktiv am offiziellen Engine-Lifecycle teilnehmen (`Build` → `Dispose`), oder Teile der `Asset-Pipeline` sind. |
+| 🚀 | **Runtime APIs & Composition Root** | Markiert den Zünder der Engine (`EngineBootstrap` in **Root**), kritische Fast-Paths oder performancerelevante Runtime-Schnittstellen. |
+| 🧭 | **Navigation & Service-Routing** | Kennzeichnet die Service-Vermittlung (`IModuleServices`), API-Resolver oder Routing-Mechanismen zwischen Modulen und Infrastruktur. |
+| ⌛ | **Frame Time & Delta** | Kennzeichnet dynamische Zeitmessung, variable Frame-Schritte (`Deltatime`), verstrichene CPU-Ticks oder das Handling einzelner Frames. |
+| ⏱️ | **Fixed Time & Accumulation** | Markiert akkumulierte Zeitpuffer (`Accumulated time`) und den deterministischen, physikalischen Herzschlag der Engine (`Fixed Ticks`). |
+| 🗺️ | **Mappings, Actions & Grids** | Kennzeichnet Eingabe-Zuweisungen (`Actionmaps`, `Mapping`), mathematische Rauschfunktionen (`Noise` für Chunks/Generierung) oder logische Daten-Karten. |
+| 🔍 | **Search & Lookup** | Kennzeichnet Suchoperationen, Filterungen, das Finden von Modulen/Services in Registries oder Datei-Lookups in der Asset-Pipeline. |
+|||
+| ⚠️ | **Limitations & Critical Notes** | **Wichtiger Warnmarker:** Signaliert Architektur-Ausnahmen, Thread-Grenzen im Backend oder kritische Schichten-Restriktionen. |
+|||
+| 🏗️ | **Phase 1 & 2: Build & Factory** | Markiert Konstruktion, `Create()`-Methoden, Fabriken (Factories) und die `Build`-Phase des Lifecycles (`IBuildableModule`). |
+| 🔌 | **Phase 3: Wire & Bind** | Kennzeichnet das Verknüpfen und Zusammenstecken von Abhängigkeiten in der `Wire`-Phase (`IWireableModule`). |
+| ✅ | **Phase 4: Validate & Check** | Markiert die Überprüfung von Konfigurationen und Systemzuständen in der `Validate`-Phase (`IValidatableModule`). |
+| 🚀 | **Phase 5: Activate & Launch** | Signalisiert das Zünden und Starten der Systeme in der `Activate`-Phase (`IActivateableModule`) sowie Performance-Fast-Paths. |
+| 🔄 | **Phase 6: Runtime & Processing** | Markiert den aktiven Herzschlag der Engine, Frame-Updates, kontinuierliche Verarbeitung und das `IRuntimeModule`. |
+| 🧹 | **Phase 7: Dispose & Cleanup** | Kennzeichnet die kontrollierte Freigabe von Ressourcen, das Zerstören (`Destroy()`) und das `IDisposableModule`. |
+|||
+| 🧩 | **Module & Context** | Kennzeichnet konkrete Modul-Implementierungen (`IModule`, `Module`), deren Instanziierung oder den `ModuleContext`. |
+| 📚 | **Module Collection & Registry** | Markiert die Auflistung aller Module, Meta-Module oder das zentrale Registrierungs-Verzeichnis (`ModuleRegistry`). |
+| 🧷 | **Service & Vermittler** | Kennzeichnet eine zustandslose Hilfs- oder Transformations-Komponente (`IModuleServices`, `ModuleService`). |
+| 🧺 | **Service Registry** | Markiert den Container, über den Root Infrastructure-Factories typsicher für die Module anmeldet (`IModuleServiceRegistry`). |
+| 📊 | **Module Order & Metrics** | Signalisiert die Bestimmung, Sortierung oder Analyse der Modul-Reihenfolge innerhalb des Orchestrators. |
+|||
+| 📄 | **Names Properties** | Kennzeichnet Bezeichner- und Namens-Eigenschaften (z. B. `string Name`, `string Id`, Bezeichner von Modulen oder Ressourcen). |
+| 📜 | **Registry & Register** | Markiert Registrierungs-Systeme, Anmelde-Funktionen oder Lookup-Tabellen (z. B. `ModuleRegistry`, `ServiceRegistry`). |
+| 🔼 | **Enabled Flags (bool)** | Signalisiert Aktivierungs-Zustände (z. B. `bool IsEnabled`, `bool Active`) – Wert schaltet eine Funktion ein. |
+| 🚩 | **Status Flags (bool)** | Kennzeichnet reine Zustandsabfragen und Prädikate (z. B. `bool IsValid`, `bool IsInitialized`, `bool IsRunning`). |
+| 🔽 | **Disabled Flags (bool)** | Signalisiert Deaktivierungs- oder Sperr-Zustände (z. B. `bool IsDisabled`, `bool IsDisposed`) – Wert schaltet eine Komponente aus. |
+|||
+| ⌨️ | **Keyboard Input** | Kennzeichnet Klassen, Enums (z. B. `KeyCode`) oder Event-Strukturen, die exklusiv zur Tastatur-Verarbeitung gehören. |
+| 🖱️ | **Mouse Input** | Kennzeichnet Maus-Interaktionen, Cursor-Zustände, Koordinaten-Konvertierungen und `MouseButton`-Enums. |
+| 🎮 | **Game & High-Level Input** | Markiert Schnittstellen zur Gameplay-Logik (**Game-Layer** wie `CyA`) oder High-Level Gamepad- und Controller-Abstraktionen. |
+| 🕹️ | **Joystick & Hardware-Axis** | Kennzeichnet dedizierte, hardwarenahe Joystick-Achsen, Flugsteuerungs-Peripherie oder alternative Eingabegeräte. |
+
+---
+
 ## Grundregeln für künftige Parallelisierung *(Keine Implementierung)*
 
 Multithreading, Hot Reload oder ein Job-/Task-System werden **nicht** jetzt implementiert.

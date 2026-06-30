@@ -11,7 +11,7 @@ using TKingEngine.Composition.Services;
 namespace TKingEngine.Core.Orchestrator
 {
     /// <summary>
-    ///     Central orchestration root of the engine responsible for managing
+    ///     ⚙️ Central orchestration root of the engine responsible for managing
     ///     the full module lifecycle from construction and registration through
     ///     validation, activation, runtime execution, and disposal.
     ///     
@@ -25,82 +25,44 @@ namespace TKingEngine.Core.Orchestrator
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
-        // ═══ Console Logger
+        // ═══ 🧠 Console Logger
         private readonly        ILogger     logger;
-        // ═══ Logging Category
+        // ═══ 📦 Logging Category
         private static readonly LogCategory LogCategory = LogCategory.Core;
-        // ═══ Logging Context
+        // ═══ 🧭 Logging Context
         private static readonly string      LogContext  = "Orchestrator";
 
-        // ═══ Central Module resolution context
+        // ═══ 🧩 Module resolution context
         private readonly IModuleContext  moduleContext;
-        // ═══ Registry for Module initialization
+        // ═══ 📚 Module registry (lifecycle ownership of modules)
         private readonly IModuleRegistry moduleRegistry;
 
-        // ═══ Central Module resolution Services
+        // ═══ 🧷 Runtime service container (type-based service access)
         private readonly IModuleServices moduleServices;
-        // ═══ Registry for Module initialization
+        // ═══ 🧺 Service registration gateway (composition-time only)
         private readonly IModuleServiceRegistry moduleServiceRegistry;
 
-        // ═══ Deterministic module execution order
+        // ═══ 📊 Deterministic module execution order
         private readonly List<IModule> order = new();
 
         // ════════════════════════════════════════════════════════════
         // PUBLIC / PROPERTIES
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Provides access to the shared module context used across all
-        ///     engine systems for dependency resolution and runtime wiring.
-        /// </summary>
+        /// <summary>🧩 Shared module context for dependency resolution.</summary>
         public IModuleContext Context => moduleContext;
 
-        /// <summary>
-        ///     Provides access to the internal module registry which stores
-        ///     all registered engine modules and maintains lookup consistency
-        ///     across lifecycle phases.
-        /// </summary>
-        public IModuleRegistry Registry => moduleRegistry;
-
-        /// <summary>
-        /// 
-        /// </summary>
-        public IModuleServices Services => moduleServices;
-
-        /// <summary>
-        /// 
-        /// </summary>
+        /// <summary>🧺 Service registration gateway (composition-time only).</summary>
         public IModuleServiceRegistry ServiceRegistry => moduleServiceRegistry;
 
-        /// <summary>
-        ///     Returns the total number of registered modules in the current
-        ///     execution order of the orchestrator.
-        /// </summary>
+        /// <summary>📊 Number of registered modules in execution order.</summary>
         public int ModuleCount => order.Count;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Initializes a new instance of the <see cref="EngineOrchestrator"/>
-        ///     using the provided logger, module context, and module registry.
-        ///     
-        ///     <para>
-        ///         This constructor is typically not called directly. Instead,
-        ///         use <see cref="Create"/> to ensure all dependencies are
-        ///         correctly wired and consistent.
-        ///     </para>
+        ///     🚀 Initializes a new instance of <see cref="EngineOrchestrator"/>.
         /// </summary>
-        /// <param name="logger">
-        ///     Engine-wide logging instance used for lifecycle tracking,
-        ///     debugging, and diagnostics.
-        /// </param>
-        /// <param name="moduleContext">
-        ///     Shared runtime context used to resolve and wire module dependencies.
-        /// </param>
-        /// <param name="moduleRegistry">
-        ///     Central registry responsible for storing and managing module
-        ///     instances across all lifecycle phases.
-        /// </param>
         public EngineOrchestrator(
             ILogger                logger,
             IModuleContext         moduleContext,
@@ -122,22 +84,8 @@ namespace TKingEngine.Core.Orchestrator
         // FACTORY
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Creates a fully wired instance of <see cref="EngineOrchestrator"/>
-        ///     including its required <see cref="ModuleContext"/> and
-        ///     <see cref="ModuleRegistry"/>.
-        ///     
-        ///     <para>
-        ///         This factory ensures that all core composition components
-        ///         are created in a consistent and valid configuration, avoiding
-        ///         manual setup errors.
-        ///     </para>
+        ///     🏗️ Creates a fully wired instance of the engine orchestrator.
         /// </summary>
-        /// <param name="logger">
-        ///     Global engine logger shared across all engine subsystems.
-        /// </param>
-        /// <returns>
-        ///     A fully initialized and ready-to-use engine orchestrator instance.
-        /// </returns>
         public static EngineOrchestrator Create(
             ILogger logger
             )
@@ -161,22 +109,8 @@ namespace TKingEngine.Core.Orchestrator
         // MODULE REGISTRATION
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Registers a module into both the internal registry and the
-        ///     execution order list.
-        ///     
-        ///     <para>
-        ///         Registration ensures deterministic execution order during
-        ///         all lifecycle phases such as build, config, wire, validate,
-        ///         activate, runtime, and dispose.
-        ///     </para>
+        ///     📦 Registers a module into the engine execution pipeline.
         /// </summary>
-        /// <typeparam name="TModule">
-        ///     Concrete module type implementing <see cref="IModule"/>.
-        ///     The type is inferred automatically from the provided instance.
-        /// </typeparam>
-        /// <param name="module">
-        ///     The module instance to register within the engine orchestrator.
-        /// </param>
         public void Register<TModule>(TModule module)
             where TModule : class, IModule
         {
@@ -196,16 +130,7 @@ namespace TKingEngine.Core.Orchestrator
         // ════════════════════════════════════════════════════════════
         // BUILD PHASE
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Executes the build phase across all registered modules that
-        ///     implement <see cref="IBuildableModule"/>.
-        ///     
-        ///     <para>
-        ///         The build phase is responsible for allocating internal
-        ///         resources, preparing module state, and performing early
-        ///         initialization logic that does not depend on other modules.
-        ///     </para>
-        /// </summary>
+        /// <summary>🏗️ Executes module build phase.</summary>
         public void RunBuildPhase()
         {
             logger.Info(
@@ -226,16 +151,7 @@ namespace TKingEngine.Core.Orchestrator
         // ════════════════════════════════════════════════════════════
         // CONFIG PHASE
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Executes the configuration phase across all modules implementing
-        ///     <see cref="IConfigurableModule"/>.
-        ///     
-        ///     <para>
-        ///         During this phase, modules typically load configuration values,
-        ///         initialize runtime parameters, and prepare settings required
-        ///         for dependency wiring.
-        ///     </para>
-        /// </summary>
+        /// <summary>⚙️ Executes module configuration phase.</summary>
         public void RunConfigPhase()
         {
             logger.Info(
@@ -256,16 +172,7 @@ namespace TKingEngine.Core.Orchestrator
         // ════════════════════════════════════════════════════════════
         // WIRE PHASE
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Executes the wiring phase across all modules implementing
-        ///     <see cref="IWireableModule"/>.
-        ///     
-        ///     <para>
-        ///         In this phase, modules are connected to the shared
-        ///         <see cref="IModuleContext"/> to resolve dependencies
-        ///         and establish inter-module communication.
-        ///     </para>
-        /// </summary>
+        /// <summary>🔌 Executes module wiring phase.</summary>
         public void RunWirePhase()
         {
             logger.Info(
@@ -288,15 +195,7 @@ namespace TKingEngine.Core.Orchestrator
         // ════════════════════════════════════════════════════════════
         // VALIDATE PHASE
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Executes validation across all modules implementing
-        ///     <see cref="IValidatableModule"/>.
-        ///     
-        ///     <para>
-        ///         This phase ensures that all modules are in a consistent
-        ///         and valid state before activation or runtime execution.
-        ///     </para>
-        /// </summary>
+        /// <summary>✅ Executes module validation phase.</summary>
         public void RunValidatePhase()
         {
             logger.Info(
@@ -317,19 +216,7 @@ namespace TKingEngine.Core.Orchestrator
         // ════════════════════════════════════════════════════════════
         // ACTIVATE PHASE
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Executes the activation phase across all modules implementing
-        ///     <see cref="IActivatableModule"/>.
-        ///     
-        ///     <para>
-        ///         This phase transitions modules into an active runtime-ready
-        ///         state. At this point, all dependencies must be fully resolved.
-        ///     </para>
-        /// </summary>
-        /// <param name="builder">
-        ///     Engine loop builder used to configure runtime execution pipelines.
-        ///     (Currently reserved for future activation-stage integration.)
-        /// </param>
+        /// <summary>🚀 Executes module activation phase.</summary>
         public void RunActivatePhase(IEngineLoopBuilder builder)
         {
             logger.Info(
@@ -352,19 +239,7 @@ namespace TKingEngine.Core.Orchestrator
         // ════════════════════════════════════════════════════════════
         // RUNTIME PHASE
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Executes the runtime phase across all modules implementing
-        ///     <see cref="IRuntimeModule"/>.
-        ///     
-        ///     <para>
-        ///         This phase is called continuously during engine execution
-        ///         and is responsible for per-frame or per-tick module logic.
-        ///     </para>
-        /// </summary>
-        /// <param name="registry">
-        ///     Runtime registry used to coordinate runtime execution and
-        ///     system-level loop integration.
-        /// </param>
+        /// <summary>🔄 Executes module runtime phase.</summary>
         public void RunRuntimePhase(IRuntimeRegistry registry)
         {
             logger.Info(
@@ -375,7 +250,7 @@ namespace TKingEngine.Core.Orchestrator
 
             foreach (var module in order)
             {
-                if (module is IRuntimeModule runtimeable)
+                if (module is IRuntimeableModule runtimeable)
                 {
                     runtimeable.Runtime(registry);
                 }
@@ -385,22 +260,7 @@ namespace TKingEngine.Core.Orchestrator
         // ════════════════════════════════════════════════════════════
         // DISPOSE PHASE
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Executes the dispose phase in reverse registration order.
-        ///     
-        ///     <para>
-        ///         This ensures that dependencies are torn down safely in the
-        ///         opposite order of their initialization, preventing invalid
-        ///         state access during shutdown.
-        ///     </para>
-        /// </summary>
-        /// <remarks>
-        ///     Only modules implementing <see cref="IDisposableModule"/> are
-        ///     included in this phase.
-        ///     
-        ///     Disposal is automatically triggered by
-        ///     <see cref="Core.Window.WindowManager.OnClose"/>.
-        /// </remarks>
+        /// <summary>🧹 Executes module disposal phase (reverse order).</summary>
         public void RunDisposePhase()
         {
             logger.Info(

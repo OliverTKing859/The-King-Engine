@@ -1,109 +1,73 @@
-﻿using TKingEngine.Abstractions.Core.Game;
-using TKingEngine.Abstractions.Core.Game.Context;
+﻿using TKingEngine.Abstractions.Core.Game.Context;
 using TKingEngine.Abstractions.Core.Time;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Module.Cursor;
-using TKingEngine.Abstractions.Module.Input;
+using TKingEngine.Abstractions.Module.Input.API;
 
 namespace TKingEngine.Core.Game.Context
 {
     /// <summary>
-    ///     Immutable context object passed to <see cref="IGame.Initialize"/> that gives
-    ///     game-layer code access to the engine services it is permitted to consume.
+    ///     ⚙️ Immutable game-layer runtime context exposing allowed engine services.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         <see cref="GameContext"/> is deliberately narrower than
-    ///         <see cref="Core.Context.EngineContext"/>: it exposes only the services
-    ///         that game code should interact with (<see cref="Logger"/>, <see cref="Input"/>,
-    ///         <see cref="Time"/>), keeping the game layer decoupled from window management,
-    ///         the event bus, and internal engine services.
+    ///         <see cref="GameContext"/> is the restricted runtime bridge between the engine core
+    ///         and the gameplay layer. It exposes only the services explicitly allowed for game code.
     ///     </para>
+    ///
     ///     <para>
-    ///         Implements <see cref="IGameContext"/> from <c>TKingEngine.Abstractions</c>
-    ///         so the game assembly never references <c>TKingEngine.Core</c> directly.
+    ///         Compared to <see cref="Engine.Context.EngineContext"/>, this type intentionally hides
+    ///         internal engine systems such as window management, event buses, and backend services.
     ///     </para>
+    ///
     ///     <para>
-    ///         Layer: <c>TKingEngine.Core</c>.
-    ///         Depends on interfaces from <c>TKingEngine.Abstractions</c> only.
+    ///         This ensures strict separation between engine infrastructure and gameplay logic.
     ///     </para>
-    ///     
-    ///     ⚠️ Main-thread only.
-    ///     Exposes runtime services intended for gameplay execution on the engine thread.
+    ///
+    ///     ⚠️ Must only be used on the main engine thread.
     /// </remarks>
-    public sealed class GameContext : IGameContext
+    public sealed class GameContext :
+        IGameContext
     {
         // ════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public ILogger              Logger { get; }
+        public ILogger  Logger { get; }
 
         /// <inheritdoc />
-        public IInput               Input { get; }
+        public IInput   Input  { get; }
 
         /// <inheritdoc />
-        public IInputRegistry       InputRegistry { get; }
+        public ICursor? Cursor { get; }
 
         /// <inheritdoc />
-        public IInputContextService InputContextService { get; }
-
-        /// <inheritdoc />
-        public ICursor?             Cursor { get; }
-
-        /// <inheritdoc />
-        public ITime                Time { get; }
+        public ITime    Time   { get; }
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Initialises the game context with all runtime services exposed
-        ///     to the game layer.
+        ///     🚀 Initializes a new instance of the <see cref="GameContext"/> class.
         /// </summary>
-        /// <param name="logger">
-        ///     Engine logger used for gameplay diagnostics, warnings,
-        ///     and runtime information.
-        /// </param>
-        /// <param name="input">
-        ///     Query-only input interface for reading keyboard, mouse,
-        ///     and gamepad state during gameplay execution.
-        /// </param>
-        /// <param name="inputRegistry">
-        ///     Registration interface used during
-        ///     <see cref="IGame.Initialize"/> to create bindings,
-        ///     maps, and input actions.
-        /// </param>
-        /// <param name="inputContextService">
-        ///     Runtime input-context controller used to switch between
-        ///     gameplay, UI, inventory, and other active input layers.
-        /// </param>
-        /// <param name="cursor">
-        ///     Optional cursor control service for visibility and lock-state
-        ///     management.
-        /// </param>
-        /// <param name="time">
-        ///     Variable-step frame timing service providing delta time
-        ///     and frame counters for the current runtime session.
-        /// </param>
+        /// <param name="logger">Engine logging service for runtime diagnostics.</param>
+        /// <param name="input">High-level input facade for gameplay queries.</param>
+        /// <param name="cursor">Optional cursor control service.</param>
+        /// <param name="time">Frame timing service for delta-time calculations.</param>
         public GameContext(
-            ILogger              logger,
-            IInput               input,
-            IInputRegistry       inputRegistry,
-            IInputContextService inputContextService,
-            ICursor?             cursor,
-            ITime                time
+            ILogger  logger,
+            IInput   input,
+            ICursor? cursor,
+            ITime    time
             )
         {
             Logger = logger;
 
-            Input               = input;
-            InputRegistry       = inputRegistry;
-            InputContextService = inputContextService;
+            Input  = input;
 
             Cursor = cursor;
 
-            Time = time;
+            Time   = time;
         }
     }
 }

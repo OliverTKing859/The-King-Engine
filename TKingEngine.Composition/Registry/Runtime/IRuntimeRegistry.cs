@@ -10,7 +10,7 @@ namespace TKingEngine.Composition.Registry.Runtime
     /// <remarks>
     ///     <para>
     ///         Modules call <see cref="IRuntimeRegistry"/> methods exclusively
-    ///         inside <see cref="IRuntimeModule.Runtime"/>.
+    ///         inside <see cref="IRuntimeableModule.Runtime"/>.
     ///     </para>
     ///     <para>
     ///         Modules are intentionally decoupled from <c>IEngineLoopBuilder</c>.

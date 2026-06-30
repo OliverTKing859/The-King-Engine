@@ -1,8 +1,8 @@
-﻿using TKingEngine.Abstractions.Core.Lifecycle;
+﻿using TKingEngine.Abstractions.Infrastructure.Input.API.SilkNet.Devices;
 using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Input.Devices;
-
+using TKingEngine.Abstractions.Module.Input.Manager;
 using TKingEngine.Modules.Input.Analyzer;
+using TKingEngine.Modules.Input.Facade;
 using TKingEngine.Modules.Input.Registry;
 using TKingEngine.Modules.Input.State;
 
@@ -26,13 +26,13 @@ namespace TKingEngine.Modules.Input
     ///     - TickPre() performs per-frame input processing
     ///     - TickPost() finalizes frame state
     /// </remarks>
-    public sealed class InputManager : IInitializable, IPreTickable, IPostTickable, IDisposable
+    internal sealed class InputManager : IInputManager
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
         // ═══ Console Logger
-        private readonly            ILogger logger;
+        private readonly        ILogger     logger;
         // ═══ Logging Category
         private static readonly LogCategory LogCategory = LogCategory.Input;
         // ═══ Logging Context
@@ -45,7 +45,7 @@ namespace TKingEngine.Modules.Input
         // ═══ Engine Input Registry
         private readonly InputRegistry     registry;
         // ═══ Engine Input Registry
-        private readonly InputQueryService queryService;
+        private readonly InputFacade       facade;
 
         // ════════════════════════════════════════════════════════════
         // ═══ Collection of all active input devices registered with the engine.
@@ -75,15 +75,15 @@ namespace TKingEngine.Modules.Input
             InputState        state,
             InputAnalyzer     analyzer,
             InputRegistry     registry,
-            InputQueryService queryService
+            InputFacade       facade
             )
         {
             this.logger = logger;
 
-            this.state        = state;
-            this.analyzer     = analyzer;
-            this.registry     = registry;
-            this.queryService = queryService;
+            this.state    = state;
+            this.analyzer = analyzer;
+            this.registry = registry;
+            this.facade   = facade;
         }
 
         // ════════════════════════════════════════════════════════════
@@ -212,7 +212,7 @@ namespace TKingEngine.Modules.Input
                 $"InputManager disposing: {devices.Count} device(s)"
             );
 
-            queryService.Dispose();
+            facade.Dispose();
 
             registry.Clear();
 

@@ -3,20 +3,25 @@
 namespace TKingEngine.Composition.Lifecycle
 {
     /// <summary>
-    ///     Defines a module that supports dependency wiring
-    ///     during the engine initialization process.
+    ///     ⚙️ Defines a module that participates in dependency wiring
+    ///     during engine initialization.
     /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         Wiring connects the module to the shared engine context,
+    ///         enabling dependency resolution and inter-module communication.
+    ///     </para>
+    /// </remarks>
     public interface IWireableModule
     {
         // ════════════════════════════════════════════════════════════
         // PUBLIC
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Wires the module into the engine module context.
+        ///     ⚙️ Wires the module into the engine context.
         /// </summary>
         /// <param name="context">
-        ///     The engine module context used to resolve
-        ///     dependencies and shared systems.
+        ///     Shared module context used for dependency resolution.
         /// </param>
         void Wire(
             IModuleContext context

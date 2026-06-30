@@ -1,12 +1,13 @@
 ﻿using CyA.Source.Module.Input.Context;
 using CyA.Source.Module.Input.Handle;
+
 using TKingEngine.Abstractions.Core.Game;
 using TKingEngine.Abstractions.Core.Game.Context;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Module.Cursor;
 using TKingEngine.Abstractions.Module.Cursor.Enum;
-using TKingEngine.Abstractions.Module.Input;
 using TKingEngine.Abstractions.Module.Input.Action.Type;
+using TKingEngine.Abstractions.Module.Input.API;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Keyboard;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Mouse;
@@ -42,13 +43,10 @@ namespace CyA.Source
         private static readonly string      LogContext  = "CyA";
 
         // ═══ Input
-        private IInput               input        = null!;
-        // ═══ Input Map
-        private IInputRegistry       registry     = null!;
-        // ═══ Input Context
-        private IInputContextService inputContext = null!;
+        private IInput   input  = null!;
+
         // ═══ Cursor
-        private ICursor?             cursor       = null!;
+        private ICursor? cursor = null!;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -71,15 +69,13 @@ namespace CyA.Source
             logger       = context.Logger;
 
             input        = context.Input;
-            registry     = context.InputRegistry;
-            inputContext = context.InputContextService;
 
             cursor       = context.Cursor;
 
             // ════════════════════════════════════════════════════════════
             // GAMEPLAY MAP
             // ════════════════════════════════════════════════════════════
-            var map = registry.CreateMap("Gameplay", priority: 50);
+            var map = input.CreateMap("Gameplay", priority: 50);
 
             map.Register("MoveForward", InputActionType.Held)
                 .AddKey(KeyCode.W)
@@ -133,24 +129,24 @@ namespace CyA.Source
             // ════════════════════════════════════════════════════════════
             // CONTEXT
             // ════════════════════════════════════════════════════════════
-            inputContext.RegisterContext(
+            input.RegisterContext(
                 InputContexts.Gameplay,
                 "Gameplay",
                 "Camera"
             );
 
-            inputContext.RegisterContext(
+            input.RegisterContext(
                 InputContexts.Inventory,
                 "Gameplay",
                 "Inventory"
             );
 
-            inputContext.RegisterContext(
+            input.RegisterContext(
                 InputContexts.Menu,
                 "Menu"
             );
 
-            inputContext.EnableContext(InputContexts.Gameplay);
+            input.EnableContext(InputContexts.Gameplay);
 
             // Example for Future Context Input Layer
             // input.DisableContext(InputContexts.Gameplay);

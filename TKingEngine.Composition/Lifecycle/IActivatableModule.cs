@@ -3,36 +3,33 @@
 namespace TKingEngine.Composition.Lifecycle
 {
     /// <summary>
-    ///     Defines a module that supports runtime activation
-    ///     during the engine startup sequence.
+    ///     ⚙️ Defines a module that supports runtime activation during the
+    ///     engine startup sequence after all core systems are initialized.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         <see cref="Activate"/> is invoked by the orchestrator after the
-    ///         platform window and GPU context are fully initialised (post-Loaded).
+    ///         Activation occurs after window creation and GPU context initialization.
+    ///         At this point, all required engine infrastructure is available.
     ///     </para>
+    ///     
     ///     <para>
-    ///         Modules perform device binding and resource acquisition here.
-    ///         Loop system registration must <b>not</b> occur in this phase;
-    ///         implement <see cref="IRuntimeModule"/> for that purpose.
+    ///         This phase is intended for binding external devices, initializing
+    ///         runtime resources, and preparing execution-ready state.
     ///     </para>
+    ///     
     ///     <para>
-    ///         Layer: <c>TKingEngine.Abstractions</c>.
+    ///         ⚠️ Loop system registration is explicitly forbidden in this phase.
+    ///         Use <see cref="IRuntimeableModule"/> for runtime system registration.
     ///     </para>
     /// </remarks>
     public interface IActivatableModule
     {
-        // ════════════════════════════════════════════════════════════
-        // PUBLIC
-        // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Activates the module's runtime resources and platform bindings.
+        ///     ⚙️ Activates the module and initializes runtime-bound resources.
         /// </summary>
-        /// <remarks>
-        ///     Called once by the orchestrator when the window is fully loaded.
-        ///     Must not register loop systems — use
-        ///     <see cref="IRuntimeModule.Runtime"/> instead.
-        /// </remarks>
+        /// <param name="services">
+        ///     Shared module service container used for resolving runtime dependencies.
+        /// </param>
         void Activate(
             IModuleServices services
             );

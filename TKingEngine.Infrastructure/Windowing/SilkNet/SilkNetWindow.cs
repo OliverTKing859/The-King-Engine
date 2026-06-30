@@ -9,37 +9,46 @@ using TKingEngine.Abstractions.Infrastructure.Graphics.API.Vulkan.Settings;
 using TKingEngine.Abstractions.Infrastructure.Graphics.Backend.Settings;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Module.Window.Handle;
+using TKingEngine.Abstractions.Module.Window.Input;
 using TKingEngine.Abstractions.Module.Window.Settings;
 
 using TKingEngine.Infrastructure.Helpers;
 
 using EngineWindow = TKingEngine.Abstractions.Module.Window.IWindow;
-using SilkWindow = Silk.NET.Windowing.IWindow;
+using SilkWindow   = Silk.NET.Windowing.IWindow;
 
 
 namespace TKingEngine.Infrastructure.Windowing.SilkNet
 {
     /// <summary>
-    ///     Silk.NET implementation of the engine window abstraction.
-    ///     Handles lifecycle, rendering loop and input context bridging.
+    ///     ⚙️ Silk.NET implementation of the engine window abstraction.
     /// </summary>
     /// <remarks>
-    ///     Infrastructure layer implementation for <see cref="Abstractions.Module.Window.IWindow"/>.
-    ///     Responsible for translating engine window settings into Silk.NET runtime configuration.
+    ///     <para>
+    ///         Responsible for translating engine window settings
+    ///         into Silk.NET runtime configuration.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         Provides lifecycle event forwarding, native window
+    ///         handle access, input context creation, and render loop
+    ///         integration.
+    ///     </para>
     /// </remarks>
-    public class SilkNetWindow : EngineWindow
+    public class SilkNetWindow
+        : EngineWindow
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
-        // ═══ Console Logger
+        // ═══ 🧠 Console Logger
         private readonly        ILogger     logger;
-        // ═══ Logging Category
+        // ═══ 📦 Logging Category
         private static readonly LogCategory LogCategory = LogCategory.Window;
-        // ═══ Logging Context
+        // ═══ 🧭 Logging Context
         private static readonly string      LogContext  = "SilkNET";
 
-        // ═══ Silk.NET IWindow
+        // ═══ ⚙️ Native Silk.NET window
         private readonly SilkWindow window;
 
         // ════════════════════════════════════════════════════════════
@@ -63,17 +72,22 @@ namespace TKingEngine.Infrastructure.Windowing.SilkNet
         // ════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════
-        /// <inheritdoc />
+        /// <summary>
+        ///     📦 Gets the current window size.
+        /// </summary>
         public Vec2D<int> Size   => window.Size.ToAbstraction();
 
-        /// <inheritdoc />
+        /// <summary>
+        ///     📦 Gets a value indicating whether the window is open.
+        /// </summary>
         public bool       IsOpen => !window.IsClosing;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Initializes a new instance of the <see cref="SilkNetWindow"/> class.
+        ///     ⚙️ Initializes a new Silk.NET window instance and
+        ///     configures the graphics backend integration.
         /// </summary>
         /// <param name="windowSettings">The settings for the window.</param>
         /// <param name="glSettings">The OpenGL settings for the window.</param>
@@ -120,14 +134,13 @@ namespace TKingEngine.Infrastructure.Windowing.SilkNet
                 logger.Error(
                     LogCategory,
                     LogContext,
-                    "Unknown backend settings"
+                    $"Unsupported graphics backend settings type '{backendSettings.GetType().Name}'."
                 );
 
                 throw new ArgumentException(
-                    $"{LogCategory}:{LogContext} Unknown backend settings"
+                    $"{LogCategory}:{LogContext} Unsupported graphics backend settings type '{backendSettings.GetType().Name}'."
                 );
             }
-
 
             var options = WindowOptions.Default with
             {
@@ -140,7 +153,7 @@ namespace TKingEngine.Infrastructure.Windowing.SilkNet
 
             window = Window.Create(options);
 
-            // ═══ Lifecycle bindings
+            // ═══ 🔄 Forward Silk.NET lifecycle events to engine events
             window.Load    += () =>        Loaded?.Invoke();
             window.Update  += deltaTime => Updated?.Invoke(deltaTime);
             window.Render  += deltaTime => Rendered?.Invoke(deltaTime);
@@ -152,10 +165,12 @@ namespace TKingEngine.Infrastructure.Windowing.SilkNet
         // PUBLIC API
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void Run()   => window.Run();
+        public void Run()
+            => window.Run();
 
         /// <inheritdoc />
-        public void Close() => window.Close();
+        public void Close()
+            => window.Close();
 
         /// <inheritdoc />
         public void Center()
@@ -190,16 +205,19 @@ namespace TKingEngine.Infrastructure.Windowing.SilkNet
 
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Creates an input context for the window.
+        ///     ⚙️ Creates a backend-specific input context
+        ///     for this window instance.
         /// </summary>
         /// <returns>The <see cref="IInputContext"/> for the window.</returns>
-        public IInputContext CreateInput() => window.CreateInput();
+        public IWindowInputContext CreateInput()
+            => new SilkNetWindowInputContext(window.CreateInput());
 
         // ════════════════════════════════════════════════════════════
         // NATIVE HANDLE
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Returns the platform-specific native window handle as a backend-agnostic abstraction.
+        ///     📦 Returns the platform-specific native window handle
+        ///     as a backend-agnostic abstraction.
         /// </summary>
         /// <remarks>
         ///     Must be called <b>after</b> the Silk.NET window has been initialised
@@ -233,7 +251,9 @@ namespace TKingEngine.Infrastructure.Windowing.SilkNet
                 );
             }
 
-            return new SilkNetNativeWindowHandle(native);
+            return new SilkNetNativeWindowHandle(
+                native
+            );
         }
     }
 }

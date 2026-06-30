@@ -872,3 +872,95 @@ Kommunikation zwischen Wrappern, Plattformcode und Engine-Systemen.
 ~ Namespace-Struktur — Neuordnung aller Vulkan-spezifischen Typen zur Angleichung an die Architektur-Verfassung V3.1
 
 ---
+
+## 0.13.6.0 EDev 🔄 | 'Input System Pipeline Refactoring & Layer Separation' - 30.06.2026
+
+Das Input-System wurde vollständig nach dem Vorbild der Render-Pipeline in ein entkoppeltes Pipeline-Modell (Manager → Resolver → Backend) umstrukturiert.
+Die direkten Abhängigkeiten des `InputModule` zur Infrastruktur wurden vollständig eliminiert; die gesamte Kommunikation und Instanziierung erfolgt nun architekturgerecht über die `IModuleServices`-Registrierung im `EngineBootstrap`. Die öffentliche API für den Game-Layer wurde durch die Konsolidierung von Kontext- und Registry-Schnittstellen in ein zentrales `IInput`-Interface massiv verschlankt.
+
+> **Für nächste Schritte**
+> - ⚠️ Cursor-Klassen wieder einkommentieren und an das neue Input-Pipeline-System anpassen
+> - ⚠️ Window- und Cursor-System final auf `internal` Sichtbarkeit umstellen
+> - ⚠️ Migration zur vollständigen Entfernung direkter Infrastruktur-Kenntnisse im Root-Layer fortsetzen
+
+### TKingEngine.Abstraction
+
+Verträge, Interfaces, gemeinsame Typdefinitionen und Public API.
+
+#### Hinzugefügt:
++ `IInputBackendDevice` — Abstraktion eines physischen oder virtuellen Eingabegeräts auf Backend-Ebene
++ `IInputBackendFactory` — Fabrik-Schnittstelle zur Erzeugung von Backend-Eingabegeräten
++ `IInputBackendResolver` — Schnittstelle zur plattformspezifischen Auflösung des aktiven Input-Backends
++ `IInputBackendServices` — Service-Schnittstelle zur Bereitstellung der Input-Infrastruktur für Module
++ `IInputManager` — Schnittstelle für das Input-Management zur Steuerung von Ticks, Lifecycle und Geräte-Anbindung (DI)
++ `IInputRuntime` — Schnittstelle für die Integration des Input-Moduls in die Engine-Runtime-Schleife
++ `IWindowInputContext` — Schnittstelle zur Kopplung des Fenster-Systems mit dem Eingabe-Kontext
++ `InputBackendSettings` — Abstrakte Basisklasse für plattformübergreifende Input-Konfigurationen
++ `SilkNetInputSettings` — Spezifische Konfigurationsklasse für das Silk.NET-Input-Backend
+
+#### Verändert:
+~ `IInput` — Fungiert nun als aggregierte Hauptschnittstelle für die Public API; integriert die Interfaces `IInputQuery`, `IInputRegistry` und `IInputContextService` direkt
+~ `IWindow` — Erweitert um die Methode `CreateInput()`, welche ein `IWindowInputContext` zurückgibt
+~ `Vertex` — XML-Dokumentation (Summarys) vollständig aktualisiert
+
+#### Entfernt:
+- `IGameContext` — Aus der Public API entfernt, da die Funktionalitäten in die überarbeitete Input-Schnittstelle integriert wurden
+
+
+### TKingEngine.Composition
+
+Das `Composition`-Layer übernimmt die Registrierung, Orchestrierung, Kontextverwaltung und die Definition des granularisierten Modul-Lifecycles der Engine.
+
+#### Verändert:
+~ `ModuleServiceRegistry`, `IModuleServiceRegistry` — XML-Dokumentation vollständig erneuert und präzisiert
+~ `ModuleServices`, `IModuleServices` — Dokumentations-Updates bezüglich der neuen Input-Dienste
+~ `Lifecycle`-Klassen — Umfassende Aktualisierung der XML-Dokumentationskommentare zur Lifecycle-Spezifikation
+
+
+### TKingEngine.Core
+
+Engine-Lifecycle, Runtime, Timing, Event-Systeme und globale Kontexte.
+
+#### Verändert:
+~ `EngineOrchestrator` — Summarys und interne Kommentare an die erweiterte Service-Infrastruktur angepasst
+~ `GameContext` — Anpassung der Implementierung an das veränderte `IGameContext`-Schnittstellenmodell
+
+
+### TKingEngine.Infrastructure
+
+Kommunikation zwischen Wrappern, Plattformcode und Engine-Systemen.
+
+#### Hinzugefügt:
++ `SilkNetInputBackendDevice` — Konkrete Implementierung des Backend-Geräts basierend auf Silk.NET
++ `SilkNetInputBackendFactory` — Werkzeugklasse zur Erzeugung der Silk.NET-Eingabekontexte
++ `InputBackendFactory` — Übergreifende Fabrik zur Bereitstellung von Input-Backends
++ `InputBackendResolver` — Konkrete Auswahllogik für das aktive Eingabesystem
+
+#### Verändert:
+~ Namespace `Input/SilkNet` → `Input/API/Silk.Net/SourceCodes` — Umbenannt zur Gewährleistung der Austauschbarkeit über den Resolver
+~ `RendererBackendResolver` — Summarys erneuert; Switch-Anweisung um eine Standard-Fallunterscheidung (`_ =>`) zur konsolidierten Fehlerbehandlung (`logger.Error` und `throw`) erweitert
+~ `IRendererBackendServices`, `VulkanVertexDescription`, `RendererBackendContext`, `RendererBackendServices` — XML-Summarys vollständig überarbeitet
+~ Input-Converter und Device-Klassen — Umfassende Aktualisierung und Bereinigung der Dokumentations-Summarys
+
+#### Entfernt:
+- Cursor-Klassen — Temporär auskommentiert aufgrund der fundamentalen Umstellung der Input-Pipeline
+
+
+### TKingEngine.Module
+
+Die `Module`-Ebene enthält eigenständige Runtime-Systeme der Engine.
+
+#### Verändert:
+~ `WindowManager` — Methode `CreateInput()` implementiert, um den `IWindowInputContext` via Fenster-Instanz bereitzustellen
+~ Input-Module-Klassen — Sämtliche XML-Dokumentationskommentare überarbeitet und an die neue Pipeline-Architektur angepasst
+
+
+### TKingEngine.Root
+
+Registrierung, Orchestrierung und zentraler Einstiegspunkt der Engine.
+
+#### Verändert:
+~ `EngineBootstrap` — Anpassung der Modul-Registrierung; `InputModule` wird nun vollständig entkoppelt über die neuen `IInputBackendServices` und `IInputRuntime` innerhalb des Service-Containers verkabelt
+
+---
+

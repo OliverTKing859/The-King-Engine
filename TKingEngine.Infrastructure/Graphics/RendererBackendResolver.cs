@@ -10,55 +10,60 @@ using TKingEngine.Infrastructure.Graphics.API.Vulkan;
 namespace TKingEngine.Infrastructure.Graphics
 {
     /// <summary>
-    ///     Maps <see cref="GraphicsBackendSettings"/> to the correct
-    ///     <see cref="IRendererBackendFactory"/> and produces a fully
-    ///     wired <see cref="IRendererBackend"/>.
+    ///     ⚙️ Resolves a concrete rendering backend from abstract graphics settings.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         <see cref="RendererBackendResolver"/> is the <b>single intentional seam</b>
+    ///         <see cref="RendererBackendResolver"/> is the single intentional seam
     ///         between <c>TKingEngine.Modules.Graphic</c> and
-    ///         <c>TKingEngine.Infrastructure</c>. It is the ONLY class in the
-    ///         Modules layer permitted to reference Infrastructure types.
-    ///     </para>
-    ///     <para>
-    ///         All context required for backend construction (window handle, event bus,
-    ///         logger, config) is captured at construction time via
-    ///         <see cref="RendererContext"/>. <see cref="Resolve"/> therefore exposes
-    ///         a minimal one-parameter API to callers.
+    ///         <c>TKingEngine.Infrastructure</c>.
     ///     </para>
     ///
-    ///     Layer: TKingEngine.Modules.Graphic (composition seam → Infrastructure)
+    ///     <para>
+    ///         It maps <see cref="GraphicsBackendSettings"/> to a concrete
+    ///         <see cref="IRendererBackendFactory"/> implementation and produces a fully
+    ///         wired <see cref="IRendererBackend"/>.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         All construction-time dependencies (window handle, event bus, logger)
+    ///         are provided via <see cref="RendererBackendContext"/> and resolved lazily
+    ///         during the Activate phase.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         Layer: <c>TKingEngine.Infrastructure</c> (composition seam boundary).
+    ///     </para>
     /// </remarks>
-    public sealed class RendererBackendResolver : IRendererBackendResolver
+    public sealed class RendererBackendResolver :
+        IRendererBackendResolver
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
-        // ═══ Console Logger
+        // ═══ 🧠 Console Logger
         private readonly        ILogger     logger;
-        // ═══ Logging Category
+        // ═══ 📦 Logging Category
         private static readonly LogCategory LogCategory = LogCategory.Render;
-        // ═══ Logging Context
-        private static readonly string      LogContext  = "BackendResolver";
+        // ═══ 🧭 Logging Context
+        private static readonly string      LogContext  = "RendererBackendResolver";
 
-        // ═══ All construction-time context — evaluated lazily on Resolve()
-        private readonly RendererContext context;
+        // ═══ ⚙️ Deferred backend construction context
+        private readonly RendererBackendContext context;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Initializes the resolver with all pre-captured backend context.
-        ///     No GPU resources are allocated here.
+        ///     🚀 Initializes a new instance of <see cref="RendererBackendResolver"/>.
         /// </summary>
         /// <param name="context">
-        ///     Carries the deferred window handle, event bus, logger, and
-        ///     renderer config needed to construct any backend.
+        ///     Deferred backend construction context (window, event bus, logger).
         /// </param>
+        /// <param name="logger">Shared engine logger.</param>
         public RendererBackendResolver(
-            RendererContext  context,
-            ILogger          logger
+            RendererBackendContext context,
+            ILogger                logger
             )
         {
             this.context         = context;
@@ -69,16 +74,17 @@ namespace TKingEngine.Infrastructure.Graphics
         // IRendererBackendResolver
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public IRendererBackend Resolve(GraphicsBackendSettings settings)
+        public IRendererBackend Resolve(
+            GraphicsBackendSettings settings
+            )
         {
-            context.Logger.Debug(
+            logger.Debug(
                 LogCategory,
                 LogContext,
                 $"Resolving backend factory for settings type: '{settings.GetType().Name}'"
             );
 
-            // ═══ Evaluate deferred providers — safe because Resolve() is called
-            // ═══ during the Activate phase, after the window is fully loaded.
+            // ═══ ⚙️ Resolve deferred runtime dependencies (safe during Activate phase)
             var windowHandle = context.WindowHandleProvider();
             var eventBus     = context.EventBusProvider();
 
@@ -93,20 +99,39 @@ namespace TKingEngine.Infrastructure.Graphics
                 // OpenGLSettings =>
                 //     new OpenGLRendererBackendFactory(),
 
-                _ => throw new NotSupportedException(
-                    $"No backend factory registered for settings type " +
-                    $"'{settings.GetType().Name}'. " +
-                    $"Add the corresponding case to RendererBackendResolver."
-                )
+                _ => ThrowUnsupportedSettings(settings.GetType().Name)
             };
 
-            context.Logger.Info(
+            logger.Info(
                 LogCategory,
                 LogContext,
                 $"Backend factory resolved: '{factory.GetType().Name}'"
             );
 
             return factory.Create(settings, windowHandle);
+        }
+
+        // ════════════════════════════════════════════════════════════
+        // HELPER
+        // ════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     ❌ Throws an exception for unsupported backend settings types.
+        /// </summary>
+        private IRendererBackendFactory ThrowUnsupportedSettings(
+            string settingsName
+            )
+        {
+            string message =
+                $"No backend factory registered for settings type '{settingsName}'. " +
+                $"Add the corresponding case to RendererBackendResolver.";
+
+            logger.Error(
+                LogCategory,
+                LogContext,
+                message
+            );
+
+            throw new NotSupportedException($"{LogCategory}:{LogContext} {message}");
         }
     }
 }

@@ -5,12 +5,15 @@ using TKingEngine.Composition.Lifecycle;
 namespace TKingEngine.Composition.Services
 {
     /// <summary>
-    ///     Runtime service registry that provides type-based access
-    ///     to Infrastructure-level submodules during execution.
+    ///     ⚙️ Runtime service registry providing type-safe access to
+    ///     infrastructure-level engine modules during execution.
     /// </summary>
     /// <remarks>
-    ///     Submodules are registered via <see cref="IModuleServiceRegistry"/>
-    ///     during composition and accessed during runtime via generic lookup.
+    ///     <para>
+    ///         Services are registered during composition via
+    ///         <see cref="IModuleServiceRegistry"/> and resolved at runtime
+    ///         through generic lookup.
+    ///     </para>
     /// </remarks>
     public class ModuleServices : IModuleServices
     {
@@ -24,9 +27,18 @@ namespace TKingEngine.Composition.Services
         // ═══ Logging Context
         private static readonly string      LogContext = "ModuleService";
 
-        // ═══ Registered engine modules indexed by type
+        // ═══ Registered engine modules indexed by their runtime type
         internal Dictionary<Type, object> Services { get; } = new();
 
+        // ════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     Initializes a new instance of the ModuleServices class.
+        /// </summary>
+        /// <param name="logger">
+        ///     Logger used for runtime diagnostics and error reporting.
+        /// </param>
         public ModuleServices(
             ILogger logger
             )
@@ -34,26 +46,41 @@ namespace TKingEngine.Composition.Services
             this.logger = logger;
         }
 
+        // ════════════════════════════════════════════════════════════
+        // SERVICE RESOLUTION
+        // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
         public TService Get<TService>()
             where TService : class
         {
             var type = typeof(TService);
 
-            if (!Services.TryGetValue(type, out var s))
+            if (!Services.TryGetValue(type, out var service))
             {
-                logger.Error(LogCategory, LogContext, $"'{type.Name}' Not registered.");
+                logger.Error(
+                    LogCategory,
+                    LogContext,
+                    $"Service '{type.Name}' is not registered."
+                );
+
                 throw new InvalidOperationException(
-                    $"{LogCategory}:{LogContext} '{type.Name}' Not registered.");
+                    $"{LogCategory}:{LogContext} Service '{type.Name}' is not registered."
+                );
             }
 
-            return (TService)s;
+            return (TService)service;
         }
+
+        // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
         public bool TryGet<TService>(out TService? service)
                     where TService : class
         {
-            if (Services.TryGetValue(typeof(TService), out var raw))
+            if (Services.TryGetValue(
+                typeof(TService),out var raw))
             {
                 service = (TService)raw;
+
                 return true;
             }
 
@@ -61,9 +88,14 @@ namespace TKingEngine.Composition.Services
             return false;
         }
 
+        // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
         public bool Has<TService>()
             where TService : class
-            => Services.ContainsKey(typeof(TService)
-            );
+            => Services.ContainsKey(
+                typeof(
+                TService
+            )
+        );
     }
 }

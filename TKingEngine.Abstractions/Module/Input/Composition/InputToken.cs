@@ -1,36 +1,43 @@
-﻿using TKingEngine.Abstractions.Module.Input.Devices.Type;
+﻿using TKingEngine.Abstractions.Infrastructure.Input.API.SilkNet.Devices.Type;
 
 namespace TKingEngine.Abstractions.Module.Input.Composition
 {
     /// <summary>
-    /// Represents a single atomic input unit coming from a specific device.
+    ///     ⚙️ Represents a single atomic input unit originating from a specific device.
     /// </summary>
     /// <remarks>
-    /// An <see cref="InputToken"/> abstracts raw device input into a unified format,
-    /// allowing the engine to process keyboard, mouse, and gamepad input consistently.
+    ///     <para>
+    ///         An <see cref="InputToken"/> abstracts raw device input into a unified format,
+    ///         allowing the engine to process keyboard, mouse, and gamepad input consistently.
+    ///     </para>
     ///
-    /// This structure is immutable and designed for high-performance comparisons.
-    /// Part of the Abstraction Layer (<see cref="Abstractions"/>).
+    ///     <para>
+    ///         This structure is immutable and optimized for high-performance comparisons
+    ///         within the input pipeline.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         Part of the Abstraction Layer (<see cref="Abstractions"/>).
+    ///     </para>
     /// </remarks>
     public readonly record struct InputToken
     {
-        /// <summary>
-        /// Gets the type of the input device.
-        /// </summary>
+        // ════════════════════════════════════════════════════════════
+        // PUBLIC / PROPERTIES
+        // ════════════════════════════════════════════════════════════
+        /// <summary>📦 Gets the type of the originating input device.</summary>
         public InputDeviceType Device { get; }
 
-        /// <summary>
-        /// Gets the device-specific input code.
-        /// </summary>
+        /// <summary>🔢 Gets the device-specific input code.</summary>
         public int Code { get; }
 
         // ════════════════════════════════════════════════════════════
         // CONSTUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Initializes a new instance of the <see cref="InputToken"/> struct.
+        ///     🚀 Initializes a new instance of the <see cref="InputToken"/> struct.
         /// </summary>
-        /// <param name="device">The source input device.</param>
+        /// <param name="device">The source input device type.</param>
         /// <param name="code">The device-specific input code.</param>
         public InputToken(InputDeviceType device, int code)
         {

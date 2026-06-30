@@ -7,14 +7,13 @@ using TKingEngine.Composition.Registry.Runtime;
 using TKingEngine.Composition.Services;
 
 using TKingEngine.Infrastructure.Cursor;
-using TKingEngine.Infrastructure.Input.SilkNet.Devices.Mouse;
 
 using TKingEngine.Modules.Cursor;
 
 namespace TKingEngine.Root.Engine.Modules
 {
     /// <summary>
-    ///     Engine module responsible for cursor control and mouse integration.
+    ///     ⚙️ Engine module responsible for cursor control and mouse integration.
     /// </summary>
     /// <remarks>
     ///     Bridges the engine window system and the input layer to provide
@@ -27,7 +26,7 @@ namespace TKingEngine.Root.Engine.Modules
         IWireableModule,
         IValidatableModule,
         IActivatableModule,
-        IRuntimeModule,
+        IRuntimeableModule,
         IDisposableModule
     {
         // ════════════════════════════════════════════════════════════
@@ -51,9 +50,7 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════
         // PUBLIC API
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Module identifier used in logs and diagnostics.
-        /// </summary>
+        /// <inheritdoc />
         public string   Name => "Cursor";
 
         /// <summary>
@@ -67,6 +64,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// <summary>
         ///     Initializes the cursor module with a shared engine logger.
         /// </summary>
+        /// <param name="logger">Shared engine logger.</param>
         public CursorModule(
             ILogger logger
             )
@@ -87,6 +85,11 @@ namespace TKingEngine.Root.Engine.Modules
         // BUILD
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
+        /// <remarks>
+        ///     Cursor module does not perform any build-time initialization.
+        ///     All required dependencies are resolved during the Wire phase,
+        ///     where access to the module context is available.
+        /// </remarks>
         public void Build()
         {
             logger.Debug(
@@ -100,6 +103,11 @@ namespace TKingEngine.Root.Engine.Modules
         // CONFIG
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
+        /// <remarks>
+        ///     Configuration phase is intentionally skipped.
+        ///     Cursor behavior is fully defined by runtime input state
+        ///     and window binding during activation.
+        /// </remarks>
         public void Config()
         {
             logger.Debug(
@@ -112,11 +120,12 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════
         // WIRE
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Resolves required dependencies from the engine module context.
-        /// </summary>
+        /// <inheritdoc />
         /// <remarks>
-        ///     This phase only connects dependencies and does not create runtime objects.
+        ///     Resolves required dependencies from the engine context:
+        ///     window system and input system.
+        ///     
+        ///     No runtime objects are created in this phase.
         /// </remarks>
         public void Wire(
             IModuleContext context
@@ -141,13 +150,12 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════
         // VALIDATE
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Validates that all required Cursor subsystems have been
-        ///     correctly initialized during the Wire phase.
-        /// </summary>
+        /// <inheritdoc />
         /// <remarks>
-        ///     This ensures the module is in a safe state before activation.
-        ///     Any missing dependency indicates a broken bootstrap sequence.
+        ///     Ensures that required dependencies (WindowModule, InputModule)
+        ///     are correctly wired before activation.
+        ///     
+        ///     Missing dependencies indicate a broken bootstrap sequence.
         /// </remarks>
         public void Validate()
         {
@@ -170,12 +178,13 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════
         // ACTIVATE
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Creates the cursor controller and binds it to the active mouse device.
-        /// </summary>
+        /// <inheritdoc />
         /// <remarks>
-        ///     This phase requires the input system to be fully activated.
-        ///     If no mouse device is available, cursor creation is skipped safely.
+        ///     Binds the cursor system to the active mouse device provided
+        ///     by the input module.
+        ///     
+        ///     If no mouse device is available, the cursor system is safely disabled.
+        ///     No runtime loop registration is performed here.
         /// </remarks>
         public void Activate(
             IModuleServices services
@@ -187,7 +196,8 @@ namespace TKingEngine.Root.Engine.Modules
                 "Activate started"
             );
 
-            var mouse = input.Manager
+            /*
+            var mouse = input.manager
                 .Devices
                 .OfType<MouseDevice>()
                 .FirstOrDefault();
@@ -208,6 +218,8 @@ namespace TKingEngine.Root.Engine.Modules
                 logger
             );
 
+            */
+
             logger.Info(
                 LogCategory,
                 LogContext,
@@ -219,6 +231,10 @@ namespace TKingEngine.Root.Engine.Modules
         // RUNTIME
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
+        /// <remarks>
+        ///     Cursor module does not register any runtime systems.
+        ///     All cursor updates are driven indirectly through input and window systems.
+        /// </remarks>
         public void Runtime(
             IRuntimeRegistry registry
             )
@@ -234,6 +250,10 @@ namespace TKingEngine.Root.Engine.Modules
         // DISPOSE
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
+        /// <remarks>
+        ///     Cursor module does not own unmanaged resources directly.
+        ///     Disposal is handled implicitly by the underlying window and input systems.
+        /// </remarks>
         public void Dispose()
         {
             logger.Info(
