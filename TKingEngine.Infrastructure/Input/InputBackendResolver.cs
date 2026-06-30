@@ -83,10 +83,10 @@ namespace TKingEngine.Infrastructure.Input
                         logger
                         ),
 
-                //SilkNetInputSettings silkSettings when wrapped is SilkNetWindowInputContext silkContext =>
-                //   new SilkNetInputBackendDevice(silkContext.Native, silkSettings, logger),
+                // ═══ SilkNetInputSettings silkSettings when wrapped is SilkNetWindowInputContext silkContext =>
+                // ═══ new SilkNetInputBackendDevice(silkContext.Native, silkSettings, logger),
 
-                // GLFWInputSettings
+                // ═══ GLFWInputSettings
 
                 _ => ThrowUnsupportedSettings(
                     settings.GetType().Name

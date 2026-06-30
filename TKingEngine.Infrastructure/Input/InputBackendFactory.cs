@@ -1,15 +1,13 @@
 ﻿using System;
-
 using TKingEngine.Abstractions.Infrastructure.Input.API.SilkNet.Settings;
 using TKingEngine.Abstractions.Infrastructure.Input.Backend;
 using TKingEngine.Abstractions.Infrastructure.Input.Backend.Settings;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Module.Window.Input;
-
 using TKingEngine.Infrastructure.Input.API.SilkNet;
 using TKingEngine.Infrastructure.Windowing.SilkNet;
 
-namespace TKingEngine.Infrastructure.Input.API
+namespace TKingEngine.Infrastructure.Input
 {
     /// <summary>
     ///     ⚙️ Creates input backend implementations for the
@@ -75,39 +73,13 @@ namespace TKingEngine.Infrastructure.Input.API
             IWindowInputContext  context
             )
         {
-            return settings switch
-            {
-                SilkNetInputSettings silkSettings
-                    when context is SilkNetWindowInputContext silkContext
-                        => new SilkNetInputBackendDevice(
-                            silkContext.Native,
-                            silkSettings,
-                            logger
-                        ), 
+            var silkSettings = (SilkNetInputSettings)settings;
+            var silkContext  = (SilkNetWindowInputContext)context;
 
-                _ => throw CreateUnsupportedBackendException(
-                    settings,
-                    context
-                )
-            };
-        }
-
-        // ════════════════════════════════════════════════════════════
-        // HELPER
-        // ════════════════════════════════════════════════════════════
-        private Exception CreateUnsupportedBackendException(
-            InputBackendSettings settings,
-            IWindowInputContext context)
-        {
-            logger.Error(
-                LogCategory,
-                LogContext,
-                "Unsupported backend/context combination detected. " +
-                $"Backend='{settings.GetType().Name}', Context='{context.GetType().Name}'."
-            );
-
-            return new NotSupportedException(
-                $"Unsupported backend/context combination: {settings.GetType().Name} / {context.GetType().Name}"
+            return new SilkNetInputBackendDevice(
+                silkContext.Native,
+                silkSettings,
+                logger
             );
         }
     }
