@@ -34,9 +34,7 @@ namespace TKingEngine.Abstractions.Module.Input.Action
     /// </remarks>
     public interface IInputActionMap
     {
-        /// <summary>
-        /// The unique name of this action map.
-        /// </summary>
+        /// <summary>The unique name of this action map.</summary>
         string Name { get; }
 
         /// <summary>
@@ -48,7 +46,10 @@ namespace TKingEngine.Abstractions.Module.Input.Action
         /// <returns>
         /// A fluent <see cref="IInputAction"/> for chaining binding calls.
         /// </returns>
-        IInputAction Register(string actionName, InputActionType actionType);
+        IInputAction Register(
+            string actionName,
+            InputActionType actionType
+        );
 
         /// <summary>
         /// Enables this action map for evaluation in the input pipeline.

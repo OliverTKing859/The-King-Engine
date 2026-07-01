@@ -35,7 +35,7 @@ namespace TKingEngine.Modules.Input.Bindings
     ///         inside <see cref="TKingEngine.Modules.Input"/>.
     ///     </para>
     /// </remarks>
-    internal sealed class MouseButtonBinding :
+    public sealed class MouseButtonBinding :
         InputBinding
     {
         // ════════════════════════════════════════════════════════════

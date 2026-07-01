@@ -15,7 +15,7 @@ namespace TKingEngine.Modules.Input.Context
     ///     state and the input registry. It ensures that only relevant input
     ///     maps are active depending on the current game state.
     /// </remarks>
-    internal sealed class InputContextManager : IInputContextService
+    public sealed class InputContextManager : IInputContextService
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS

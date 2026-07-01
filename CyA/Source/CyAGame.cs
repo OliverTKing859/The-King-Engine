@@ -64,7 +64,9 @@ namespace CyA.Source
         // INITIALIZATION
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void Initialize(IGameContext context)
+        public void Initialize(
+            IGameContext context
+            )
         {
             logger       = context.Logger;
 
@@ -75,7 +77,14 @@ namespace CyA.Source
             // ════════════════════════════════════════════════════════════
             // GAMEPLAY MAP
             // ════════════════════════════════════════════════════════════
-            var map = input.CreateMap("Gameplay", priority: 50);
+            
+            logger.Info(
+                LogCategory.Game,
+                LogContext,
+                input.GetType().FullName ?? input.GetType().Name
+            );
+
+            var map = input.CreateMap("Gameplay", 50);
 
             map.Register("MoveForward", InputActionType.Held)
                 .AddKey(KeyCode.W)

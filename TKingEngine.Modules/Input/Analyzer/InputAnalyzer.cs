@@ -44,7 +44,7 @@ namespace TKingEngine.Modules.Input.Analyzer
     ///         <see cref="TKingEngine.Modules"/>.
     ///     </para>
     /// </remarks>
-    internal sealed class InputAnalyzer
+    public sealed class InputAnalyzer
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS

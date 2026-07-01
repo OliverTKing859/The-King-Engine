@@ -52,7 +52,7 @@ namespace TKingEngine.Modules.Input.Bindings
     ///         </item>
     ///     </list>
     /// </remarks>
-    internal abstract class InputBinding
+    public abstract class InputBinding
     {
         // ════════════════════════════════════════════════════════════
         // KIND

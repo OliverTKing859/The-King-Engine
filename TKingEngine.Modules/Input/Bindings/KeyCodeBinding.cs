@@ -38,7 +38,7 @@ namespace TKingEngine.Modules.Input.Bindings
     ///         inside <see cref="TKingEngine.Modules.Input"/>.
     ///     </para>
     /// </remarks>
-    internal sealed class KeyCodeBinding :
+    public sealed class KeyCodeBinding :
         InputBinding
     {
         // ════════════════════════════════════════════════════════════

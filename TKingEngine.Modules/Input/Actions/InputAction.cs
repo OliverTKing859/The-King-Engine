@@ -28,7 +28,7 @@ namespace TKingEngine.Modules.Input.Actions
     ///         <item>🎮 Gamepad axes</item>
     ///     </list>
     /// </remarks>
-    internal sealed class InputAction : IInputAction
+    public sealed class InputAction : IInputAction
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS

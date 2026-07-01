@@ -14,7 +14,7 @@ namespace TKingEngine.Abstractions.Infrastructure.Graphics.Backend
     ///
     ///     Layer: TKingEngine.Abstractions
     /// </remarks>
-    public interface IRendererBackendFactory
+    public interface IRendererFactory
     {
         /// <summary>
         ///     Constructs and returns a ready-to-initialize backend.

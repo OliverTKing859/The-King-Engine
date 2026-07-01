@@ -3,12 +3,10 @@ using Silk.NET.Vulkan.Extensions.KHR;
 
 using System;
 using System.IO;
-
 using TKingEngine.Abstractions.Core.Event;
 using TKingEngine.Abstractions.Core.Frame;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Module.Window.Handle;
-
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandBuffer;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandPool;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandRecorder;
@@ -22,7 +20,7 @@ using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSurface;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchainManager;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSynchronization;
 
-namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCore
+namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
 {
     /// <summary>
     ///     Composition root for all Vulkan runtime objects.
@@ -56,7 +54,8 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCore
     ///
     ///     Layer: TKingEngine.Infrastructure (Vulkan integration seam)
     /// </remarks>
-    internal sealed unsafe class VulkanCoreContext : IDisposable
+    internal sealed unsafe class VulkanContext :
+        IDisposable
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
@@ -110,7 +109,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCore
         ///     Constructs and wires all Vulkan subsystems.
         ///     GPU resources are allocated here — call only once per backend lifetime.
         /// </summary>
-        public VulkanCoreContext(
+        public VulkanContext(
             ILogger             logger,
             INativeWindowHandle nativeWindowHandle,
             IEventBus           eventBus
@@ -118,23 +117,27 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCore
         {
             this.logger = logger;
 
-            vkContext = new VulkanDeviceContext(logger);
+            vkContext
+                = new VulkanDeviceContext(logger);
 
-            vkSurface = new VulkanSurface(
+            vkSurface
+                = new VulkanSurface(
                 vkContext.Api,
                 vkContext.Instance.Handle,
                 nativeWindowHandle,
                 logger
             );
 
-            vkDevice = new VulkanPhysicalLogicalDevice(
+            vkDevice
+                = new VulkanPhysicalLogicalDevice(
                 vkContext.Api,
                 vkContext.Instance.Handle,
                 vkSurface.Handle,
                 logger
             );
 
-            vkSwapchain = new VulkanSwapchainManager(
+            vkSwapchain
+                = new VulkanSwapchainManager(
                 vkContext.Api,
                 vkContext.Instance.Handle,
                 vkDevice.PhysicalDevice,
@@ -148,26 +151,30 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCore
                 DefaultHeight
             );
 
-            vkCommandPool = new VulkanCommandPool(
+            vkCommandPool
+                = new VulkanCommandPool(
                 vkContext.Api,
                 vkDevice.LogicalDevice,
                 vkDevice.GraphicsFamily,
                 logger
             );
 
-            vkCommandBuffer = new VulkanCommandBuffer(
+            vkCommandBuffer
+                = new VulkanCommandBuffer(
                 vkContext.Api,
                 vkDevice.LogicalDevice,
                 vkCommandPool.Handle,
                 logger
             );
 
-            vkCommandRecorder = new VulkanCommandRecorder(
+            vkCommandRecorder
+                = new VulkanCommandRecorder(
                 vkContext.Api,
                 logger
             );
 
-            vkSynchronization = new VulkanSynchronization(
+            vkSynchronization
+                = new VulkanSynchronization(
                 vkContext.Api,
                 vkDevice.LogicalDevice,
                 logger
@@ -211,14 +218,16 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCore
             DestroyShaderModule(vertShader);
             DestroyShaderModule(fragShader);
 
-            vkScene = new VulkanScene(
+            vkScene
+                = new VulkanScene(
                 vkContext.Api,
                 vkDevice.LogicalDevice,
                 vkDevice.PhysicalDevice,
                 logger
             );
 
-            var resources = new VulkanRendererResources(
+            var resources
+                = new VulkanRendererResources(
                 vkContext,
                 vkSurface,
                 vkDevice,
@@ -249,7 +258,8 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCore
                 );
             }
 
-            renderer = new VulkanRenderer(
+            renderer
+                = new VulkanRenderer(
                 vkContext.Api,
                 vkDevice.LogicalDevice,
                 vkDevice.GraphicsQueue,
@@ -279,7 +289,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCore
         ///     The <paramref name="frameContext"/> carries engine-level timing; GPU resources
         ///     are managed internally.
         /// </summary>
-        public void Render(FrameContext frameContext)
+        public void Render(
+            FrameContext frameContext
+            )
         {
             // FrameContext data (FrameId, DeltaTime) is available here for future use,
             // e.g. per-frame uniform buffer updates.
@@ -291,15 +303,23 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCore
         ///     Actual GPU recreation is deferred to the next safe frame boundary via
         ///     <see cref="VulkanSwapchainManager.EnsureSwapchain"/>.
         /// </summary>
-        public void RecreateSwapchain(uint width = DefaultWidth, uint height = DefaultHeight)
+        public void RecreateSwapchain(
+            uint width = DefaultWidth,
+            uint height = DefaultHeight
+            )
         {
-            vkSwapchain.OnSwapchainInvalidated(width, height);
+            vkSwapchain.OnSwapchainInvalidated(
+                width,
+                height
+            );
         }
 
         // ════════════════════════════════════════════════════════════
         // SHADER HELPERS
         // ════════════════════════════════════════════════════════════
-        private ShaderModule LoadShaderModule(string path)
+        private ShaderModule LoadShaderModule(
+            string path
+            )
         {
             if (!File.Exists(path))
             {
@@ -317,7 +337,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCore
                 );
             }
 
-            byte[] code = File.ReadAllBytes(path);
+            byte[] code = File.ReadAllBytes(
+                path
+            );
 
             fixed (byte* codePtr = code)
             {
@@ -359,7 +381,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCore
             }
         }
 
-        private void DestroyShaderModule(ShaderModule module)
+        private void DestroyShaderModule(
+            ShaderModule module
+            )
         {
             if (module.Handle != 0)
             {
@@ -387,7 +411,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCore
             );
 
             // Block the CPU until all GPU work is complete before releasing resources.
-            vkContext.Api.DeviceWaitIdle(vkDevice.LogicalDevice);
+            vkContext.Api.DeviceWaitIdle(
+                vkDevice.LogicalDevice
+            );
 
             // Dispose in strict reverse construction order.
             vkScene.Dispose();

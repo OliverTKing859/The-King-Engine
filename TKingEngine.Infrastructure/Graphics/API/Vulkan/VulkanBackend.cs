@@ -4,23 +4,22 @@ using TKingEngine.Abstractions.Infrastructure.Graphics.Backend;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Module.Window.Handle;
 
-using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCore;
-
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
 {
     /// <summary>
     ///     Vulkan implementation of <see cref="IRendererBackend"/>.
     ///     Bridges the engine-agnostic backend contract to the Vulkan subsystem
-    ///     encapsulated by <see cref="VulkanCoreContext"/>.
+    ///     encapsulated by <see cref="VulkanContext"/>.
     /// </summary>
     /// <remarks>
     ///     All Vulkan construction and frame execution is delegated to
-    ///     <see cref="VulkanCoreContext"/>.  This class owns only the lifecycle
+    ///     <see cref="VulkanContext"/>.  This class owns only the lifecycle
     ///     transition (Initialize / RenderFrame / Resize / Shutdown / Dispose).
     ///
     ///     Layer: TKingEngine.Infrastructure (Vulkan integration seam)
     /// </remarks>
-    internal class VulkanBackend : IRendererBackend
+    internal class VulkanBackend :
+        IRendererBackend
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
@@ -31,7 +30,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
         private readonly ILogger             logger;
 
         // ═══ Created during Initialize() — null before that point
-        private VulkanCoreContext? vkCoreContext;
+        private VulkanContext? vkCoreContext;
 
         // ══════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -58,7 +57,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
         public void Initialize()
         {
             vkCoreContext =
-                new VulkanCoreContext(
+                new VulkanContext(
                 logger,
                 nativeWindowHandle,
                 eventBus

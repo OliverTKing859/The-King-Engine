@@ -21,7 +21,7 @@ namespace TKingEngine.Infrastructure.Graphics
     ///
     ///     <para>
     ///         It maps <see cref="GraphicsBackendSettings"/> to a concrete
-    ///         <see cref="IRendererBackendFactory"/> implementation and produces a fully
+    ///         <see cref="IRendererFactory"/> implementation and produces a fully
     ///         wired <see cref="IRendererBackend"/>.
     ///     </para>
     ///
@@ -88,10 +88,10 @@ namespace TKingEngine.Infrastructure.Graphics
             var windowHandle = context.WindowHandleProvider();
             var eventBus     = context.EventBusProvider();
 
-            IRendererBackendFactory factory = settings switch
+            IRendererFactory factory = settings switch
             {
                 VulkanSettings =>
-                    new VulkanBackendFactory(
+                    new VulkanFactory(
                         eventBus,
                         logger
                     ),
@@ -117,7 +117,7 @@ namespace TKingEngine.Infrastructure.Graphics
         /// <summary>
         ///     ❌ Throws an exception for unsupported backend settings types.
         /// </summary>
-        private IRendererBackendFactory ThrowUnsupportedSettings(
+        private IRendererFactory ThrowUnsupportedSettings(
             string settingsName
             )
         {

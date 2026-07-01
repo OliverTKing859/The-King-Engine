@@ -22,7 +22,7 @@ namespace TKingEngine.Modules.Input.Registry
     ///
     ///     📜 The registry is evaluated once per frame by the engine loop.
     /// </remarks>
-    internal sealed class InputRegistry : IInputRegistry
+    public sealed class InputRegistry : IInputRegistry
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
@@ -64,7 +64,10 @@ namespace TKingEngine.Modules.Input.Registry
         /// <param name="name">Unique map name.</param>
         /// <param name="priority">Evaluation priority.</param>
         /// <returns>The newly created <see cref="IInputActionMap"/> or the existing one if it already exists.</returns>
-        public IInputActionMap CreateMap(string name, int priority = 0)
+        public IInputActionMap CreateMap(
+            string name,
+            int priority = 0
+            )
         {
             if (string.IsNullOrWhiteSpace(name))
             {
@@ -120,11 +123,7 @@ namespace TKingEngine.Modules.Input.Registry
         public IInputActionMap? GetMap(
             string name
             )
-            => maps.TryGetValue(
-                name,
-                out var map
-                ) ? map
-            : null;
+            => maps.TryGetValue(name, out var map) ? map : null;
 
         // ════════════════════════════════════════════════════════════
         /// <summary>
@@ -182,7 +181,9 @@ namespace TKingEngine.Modules.Input.Registry
         ///     ⚠ Performance critical:
         ///     Avoid allocations and unnecessary LINQ in future extensions.
         /// </remarks>
-        internal void Process(InputAnalyzer analyzer)
+        public void Process(
+            InputAnalyzer analyzer
+            )
         {
             if (dirty)
                 RebuildSortedMaps();

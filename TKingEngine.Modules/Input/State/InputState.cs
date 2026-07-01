@@ -28,7 +28,7 @@ namespace TKingEngine.Modules.Input.State
     ///     
     ///     ⚠️ Input mutation must only occur on the engine main thread.
     /// </remarks>
-    internal sealed class InputState : 
+    public sealed class InputState : 
         IInputSink
     {
         // ════════════════════════════════════════════════════════════

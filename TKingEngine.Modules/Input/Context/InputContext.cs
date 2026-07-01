@@ -13,7 +13,8 @@ namespace TKingEngine.Modules.Input.Context
     ///     When a context is enabled or disabled, all associated maps
     ///     are activated or deactivated together through the input pipeline.
     /// </remarks>
-    internal sealed class InputContext : IInputContext
+    internal sealed class InputContext :
+        IInputContext
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS

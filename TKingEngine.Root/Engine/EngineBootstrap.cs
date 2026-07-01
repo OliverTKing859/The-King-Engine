@@ -171,10 +171,6 @@ namespace TKingEngine.Root.Engine
                 new InputBackendServices()
             );
 
-            orchestrator.ServiceRegistry.Register<IInputService>(
-                new InputService()
-            );
-
             orchestrator.ServiceRegistry.Register<IRendererBackendServices>(
                 new RendererBackendServices()
             );

@@ -18,7 +18,7 @@ namespace TKingEngine.Modules.Input.Actions
     ///     This class is evaluated by <see cref="InputRegistry"/> and does not contain any raw input logic itself.
     ///     It is purely responsible for organization, lookup and lifecycle control.
     /// </remarks>
-    internal sealed class InputActionMap : IInputActionMap
+    public sealed class InputActionMap : IInputActionMap
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS

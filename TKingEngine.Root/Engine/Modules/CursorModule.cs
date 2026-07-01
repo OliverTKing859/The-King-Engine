@@ -216,7 +216,7 @@ namespace TKingEngine.Root.Engine.Modules
             Manager = new CursorManager(
                 new CursorController(window.Window, mouse.RawMouse, mouse),
                 logger
-            );
+            )
 
             */
 

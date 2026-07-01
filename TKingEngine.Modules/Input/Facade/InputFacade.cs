@@ -22,7 +22,7 @@ namespace TKingEngine.Modules.Input.Facade
     ///     It acts as the main API layer for gameplay systems and replaces
     ///     direct access to the registry or context system.
     /// </remarks>
-    internal sealed class InputFacade :
+    public sealed class InputFacade :
         IInput,
         IDisposable
     {

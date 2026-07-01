@@ -2,14 +2,17 @@
 using TKingEngine.Abstractions.Infrastructure.Input.API.SilkNet.Settings;
 using TKingEngine.Abstractions.Infrastructure.Input.Backend;
 using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Input;
 using TKingEngine.Abstractions.Module.Input.API;
-using TKingEngine.Abstractions.Module.Input.Manager;
-
 using TKingEngine.Composition.Context;
 using TKingEngine.Composition.Lifecycle;
 using TKingEngine.Composition.Registry.Runtime;
 using TKingEngine.Composition.Services;
+using TKingEngine.Modules.Input;
+using TKingEngine.Modules.Input.Analyzer;
+using TKingEngine.Modules.Input.Context;
+using TKingEngine.Modules.Input.Facade;
+using TKingEngine.Modules.Input.Registry;
+using TKingEngine.Modules.Input.State;
 
 namespace TKingEngine.Root.Engine.Modules
 {
@@ -50,21 +53,25 @@ namespace TKingEngine.Root.Engine.Modules
         // ═══ Window module reference for input context creation
         private WindowModule window = null!;
 
-        // ═══ 
-        private IInputManager manager = null!;
-        // ═══ 
-        private IInput facade  = null!;
-
         // ════════════════════════════════════════════════════════════
         // PUBLIC API
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public string              Name => "Input";
-
-        /// <summary>
-        /// 
-        /// </summary>
-        public IInput Input { get; private set; } = null!;
+        public string              Name =>        "Input";
+        /// <summary>Raw input state container (keyboard, mouse, gamepad).</summary>
+        public InputState          State          { get; private set; } = null!;
+        /// <summary>Registry for input bindings and actions.</summary>
+        public InputRegistry       Registry       { get; private set; } = null!;
+        /// <summary>Input analysis layer (edge detection, transitions, etc.).</summary>
+        public InputAnalyzer       Analyzer       { get; private set; } = null!;
+        /// <summary>Manages active input contexts and switching logic.</summary>
+        public InputContextManager ContextManager { get; private set; } = null!;
+        /// <summary>Main input manager driving per-frame updates and device polling.</summary>
+        public InputManager        Manager        { get; private set; } = null!;
+        /// <summary>Query API for gameplay systems (read-only input access).</summary>
+        public InputFacade         Facade         { get; private set; } = null!;
+        /// <summary>???</summary>
+        public IInput              Input          { get; private set; } = null!;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -149,6 +156,13 @@ namespace TKingEngine.Root.Engine.Modules
 
             window = context.Get<WindowModule>();
 
+            State          = new InputState(logger);
+            Registry       = new InputRegistry(logger);
+            Analyzer       = new InputAnalyzer(State, logger);
+            ContextManager = new InputContextManager(Registry, logger);
+            Facade         = new InputFacade(Registry, ContextManager);
+            Manager        = new InputManager(logger, State, Analyzer, Registry, Facade);
+
             logger.Info(
                 LogCategory,
                 LogContext,
@@ -174,8 +188,8 @@ namespace TKingEngine.Root.Engine.Modules
                 "Validate started"
             );
 
-            //ArgumentNullException.ThrowIfNull(manager, nameof(manager));
-            //ArgumentNullException.ThrowIfNull(facade, nameof(facade));
+            ArgumentNullException.ThrowIfNull(Manager, nameof(Manager));
+            ArgumentNullException.ThrowIfNull(Facade, nameof(Facade));
 
             logger.Info(
                 LogCategory,
@@ -238,20 +252,9 @@ namespace TKingEngine.Root.Engine.Modules
             var devices =
                 backend.CreateDevices();
 
-            var inputService =
-                services.Get<IInputService>();
+            Input = Facade;
 
-            var runtime =
-                inputService.Create(logger);
-
-            manager =
-                runtime.Manager;
-            facade =
-                runtime.Facade;
-
-            Input = facade;
-
-            manager.AttachDevices(devices);
+            Manager.AttachDevices(devices);
 
             logger.Info(
                 LogCategory,
@@ -272,7 +275,9 @@ namespace TKingEngine.Root.Engine.Modules
         ///     - pre-update input polling
         ///     - post-update processing
         /// </remarks>
-        public void Runtime(IRuntimeRegistry registry)
+        public void Runtime(
+            IRuntimeRegistry registry
+            )
         {
             logger.Info(
                 LogCategory,
@@ -280,9 +285,9 @@ namespace TKingEngine.Root.Engine.Modules
                 "Runtime started"
             );
 
-            registry.RegisterInitializable(manager);
-            registry.RegisterPreUpdate(manager);
-            registry.RegisterPostUpdate(manager);
+            registry.RegisterInitializable(Manager);
+            registry.RegisterPreUpdate(Manager);
+            registry.RegisterPostUpdate(Manager);
 
             logger.Info(
                 LogCategory,
@@ -310,7 +315,7 @@ namespace TKingEngine.Root.Engine.Modules
                 "Dispose started"
             );
 
-            manager?.Dispose();
+            Manager?.Dispose();
 
             logger.Info(
                 LogCategory,

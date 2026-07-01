@@ -1,6 +1,7 @@
 ﻿using TKingEngine.Abstractions.Infrastructure.Input.API.SilkNet.Devices;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Module.Input.Manager;
+
 using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Facade;
 using TKingEngine.Modules.Input.Registry;
@@ -26,7 +27,7 @@ namespace TKingEngine.Modules.Input
     ///     - TickPre() performs per-frame input processing
     ///     - TickPost() finalizes frame state
     /// </remarks>
-    internal sealed class InputManager : IInputManager
+    public sealed class InputManager : IInputManager
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS

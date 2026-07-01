@@ -36,7 +36,7 @@ namespace TKingEngine.Modules.Input.Bindings
     ///         analog values through <see cref="GetAxis(InputAnalyzer)"/>.
     ///     </para>
     /// </remarks>
-    internal sealed class GamepadAxisBinding :
+    public sealed class GamepadAxisBinding :
         InputBinding
     {
         // ════════════════════════════════════════════════════════════

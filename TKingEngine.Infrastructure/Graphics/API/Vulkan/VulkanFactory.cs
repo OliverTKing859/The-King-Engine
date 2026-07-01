@@ -17,7 +17,8 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
     ///
     ///     Layer: TKingEngine.Infrastructure
     /// </remarks>
-    internal sealed class VulkanBackendFactory : IRendererBackendFactory
+    internal sealed class VulkanFactory :
+        IRendererFactory
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
@@ -28,7 +29,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
-        public VulkanBackendFactory(
+        public VulkanFactory(
             IEventBus eventBus,
             ILogger   logger
             )

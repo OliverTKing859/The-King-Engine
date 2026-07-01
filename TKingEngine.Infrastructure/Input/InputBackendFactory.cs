@@ -25,10 +25,6 @@ namespace TKingEngine.Infrastructure.Input
         // ════════════════════════════════════════════════════════════
         // ═══ 🧠 Console Logger
         private readonly        ILogger     logger;
-        // ═══ 📦 Logging Category
-        private static readonly LogCategory LogCategory = LogCategory.Input;
-        // ═══ 🧭 Logging Context
-        private static readonly string      LogContext = "InputBackendFactory";
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR

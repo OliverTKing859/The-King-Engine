@@ -3,7 +3,7 @@
     public sealed record RendererConfig
     {
         /// <summary>
-        ///     Backend-independent configuration passed to <see cref="IRendererBackendFactory.Create"/>.
+        ///     Backend-independent configuration passed to <see cref="IRendererFactory.Create"/>.
         /// </summary>
         /// <remarks>
         ///     Extend this record with resolution, vsync, MSAA, etc. as needed.

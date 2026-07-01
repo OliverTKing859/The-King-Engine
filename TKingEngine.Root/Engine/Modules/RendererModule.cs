@@ -224,9 +224,11 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             // ═══ Resolve renderer backend service from composition container
-            var backendServices = services.Get<IRendererBackendServices>();
+            var backendServices
+                = services.Get<IRendererBackendServices>();
 
-            var resolver = backendServices.CreateResolver(
+            var resolver
+                = backendServices.CreateResolver(
                 windowHandleProvider: () => window.Manager.GetNativeHandle(),
                 eventBusProvider:     () => eventBus,
                 logger:               logger
@@ -238,7 +240,8 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             // ═══ Engine-level frame lifecycle — backend-agnostic, no graphics types.
-            var frameLifecycle = new EngineFrameLifecycle();
+            var frameLifecycle
+                = new EngineFrameLifecycle();
 
             Manager = new RenderManager(
                 Backend,

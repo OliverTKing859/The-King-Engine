@@ -19,7 +19,7 @@ namespace TKingEngine.Infrastructure.Graphics
     ///
     ///     <para>
     ///         It maps <see cref="GraphicsBackendSettings"/> to a concrete
-    ///         <see cref="IRendererBackendFactory"/> implementation and produces a fully
+    ///         <see cref="IRendererFactory"/> implementation and produces a fully
     ///         wired <see cref="IRendererBackend"/>.
     ///     </para>
     ///
