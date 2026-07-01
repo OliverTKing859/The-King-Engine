@@ -20,9 +20,8 @@ namespace TKingEngine.Infrastructure.Graphics
     ///     </para>
     ///
     ///     <para>
-    ///         It maps <see cref="GraphicsBackendSettings"/> to a concrete
-    ///         <see cref="IRendererFactory"/> implementation and produces a fully
-    ///         wired <see cref="IRendererBackend"/>.
+    ///         It maps <see cref="GraphicsBackendSettings"/> directly to a concrete
+    ///         <see cref="IRendererBackend"/> — no factory layer in between.
     ///     </para>
     ///
     ///     <para>
@@ -71,7 +70,7 @@ namespace TKingEngine.Infrastructure.Graphics
         }
 
         // ════════════════════════════════════════════════════════════
-        // IRendererBackendResolver
+        // RENDERER BACKEND RESOLVER
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public IRendererBackend Resolve(
@@ -88,10 +87,11 @@ namespace TKingEngine.Infrastructure.Graphics
             var windowHandle = context.WindowHandleProvider();
             var eventBus     = context.EventBusProvider();
 
-            IRendererFactory factory = settings switch
+            IRendererBackend backend = settings switch
             {
                 VulkanSettings =>
-                    new VulkanFactory(
+                    new VulkanBackend(
+                        windowHandle,
                         eventBus,
                         logger
                     ),
@@ -105,10 +105,10 @@ namespace TKingEngine.Infrastructure.Graphics
             logger.Info(
                 LogCategory,
                 LogContext,
-                $"Backend factory resolved: '{factory.GetType().Name}'"
+                $"Backend factory resolved: '{backend.GetType().Name}'"
             );
 
-            return factory.Create(settings, windowHandle);
+            return backend;
         }
 
         // ════════════════════════════════════════════════════════════
@@ -117,12 +117,12 @@ namespace TKingEngine.Infrastructure.Graphics
         /// <summary>
         ///     ❌ Throws an exception for unsupported backend settings types.
         /// </summary>
-        private IRendererFactory ThrowUnsupportedSettings(
+        private IRendererBackend ThrowUnsupportedSettings(
             string settingsName
             )
         {
             string message =
-                $"No backend factory registered for settings type '{settingsName}'. " +
+                $"No backend registered for settings type '{settingsName}'. " +
                 $"Add the corresponding case to RendererBackendResolver.";
 
             logger.Error(

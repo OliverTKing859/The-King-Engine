@@ -8,35 +8,28 @@ using TKingEngine.Abstractions.Module.Window.Handle;
 namespace TKingEngine.Infrastructure.Graphics
 {
     /// <summary>
-    ///     ⚙️ Resolves a concrete rendering backend from abstract graphics settings.
+    ///     ⚙️ Entry point for renderer backend construction.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         <see cref="RendererBackendResolver"/> is the single intentional seam
-    ///         between <c>TKingEngine.Modules.Graphic</c> and
-    ///         <c>TKingEngine.Infrastructure</c>.
+    ///         <see cref="RendererBackendServices"/> is the single intentional seam
+    ///         between <c>TKingEngine.Root</c> and <c>TKingEngine.Infrastructure</c>.
     ///     </para>
     ///
     ///     <para>
-    ///         It maps <see cref="GraphicsBackendSettings"/> to a concrete
-    ///         <see cref="IRendererFactory"/> implementation and produces a fully
-    ///         wired <see cref="IRendererBackend"/>.
-    ///     </para>
-    ///
-    ///     <para>
-    ///         All construction-time dependencies (window handle, event bus, logger)
-    ///         are provided via <see cref="RendererBackendContext"/> and resolved lazily
-    ///         during the Activate phase.
+    ///         It builds a <see cref="RendererBackendContext"/> from deferred runtime
+    ///         dependencies and returns a ready-to-use <see cref="IRendererBackendResolver"/>.
     ///     </para>
     ///
     ///     <para>
     ///         Layer: <c>TKingEngine.Infrastructure</c> (composition seam boundary).
     ///     </para>
     /// </remarks>
-    public sealed class RendererBackendServices : IRendererBackendServices
+    public sealed class RendererBackendServices :
+        IRendererBackendServices
     {
         // ════════════════════════════════════════════════════════════
-        // FACTORY
+        // BACKEND SERVICE
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public IRendererBackendResolver CreateResolver(

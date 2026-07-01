@@ -5,21 +5,16 @@ using TKingEngine.Abstractions.Module.Window.Handle;
 namespace TKingEngine.Abstractions.Infrastructure.Graphics.Backend
 {
     /// <summary>
-    ///     ⚙️ Factory abstraction responsible for creating renderer backend
-    ///     execution components without exposing internal implementation types.
-    ///     
+    ///     ⚙️ Entry-point abstraction for renderer backend construction.
+    /// </summary>
+    /// <remarks>
     ///     <para>
-    ///         The renderer module interacts only with this abstraction and
-    ///         provides already-available dependencies such as the window handle,
-    ///         event bus, and logger.
-    ///     </para>
-    ///     
-    ///     <para>
-    ///         Neither <see cref="RendererContext"/> nor
-    ///         <see cref="RendererBackendResolver"/> are referenced directly
+    ///         The renderer module interacts only with this abstraction.
+    ///         Internal types such as <see cref="RendererBackendContext"/> and
+    ///         <see cref="RendererBackendResolver"/> are never referenced
     ///         by higher-level modules.
     ///     </para>
-    /// </summary>
+    /// </remarks>
     public interface IRendererBackendServices
     {
         /// <summary>
