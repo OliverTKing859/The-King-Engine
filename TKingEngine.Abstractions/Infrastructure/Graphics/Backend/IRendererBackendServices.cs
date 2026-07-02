@@ -1,6 +1,6 @@
 ﻿using TKingEngine.Abstractions.Core.Event;
 using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Window.Handle;
+using TKingEngine.Abstractions.Infrastructure.Windowing.Backend.Window.Handle;
 
 namespace TKingEngine.Abstractions.Infrastructure.Graphics.Backend
 {

@@ -424,6 +424,7 @@ Emojis are **allowed and required inside XML summaries** for fields, public prop
 | 🖱️    | Mouse |
 | 🎮    | Game controller, Gamepad |
 | 🕹️    | Joystick, Game controller Joysticks |
+| 🪟    | Window |
 
 > For certain texts, please insert an appropriate emoji.
 > For example: “key.held” is `🔥` because it revs up the CPU.

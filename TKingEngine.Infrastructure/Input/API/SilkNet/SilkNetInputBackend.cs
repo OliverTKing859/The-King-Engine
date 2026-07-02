@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
-
-using TKingEngine.Abstractions.Infrastructure.Input.API.SilkNet.Devices;
 using TKingEngine.Abstractions.Infrastructure.Input.Backend;
+using TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices;
 using TKingEngine.Abstractions.Infrastructure.Logger;
+using TKingEngine.Infrastructure.Input.Backend;
 
 namespace TKingEngine.Infrastructure.Input.API.SilkNet
 {
@@ -68,7 +68,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
             silkNetInputContext = new SilkNetInputContext(
                 windowInputContext,
                 context.DeviceConfig,
-                logger
+                context.Logger
             );
         }
 

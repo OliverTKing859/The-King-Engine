@@ -1,25 +1,25 @@
 ﻿using TKingEngine.Abstractions.Core.Event;
 using TKingEngine.Abstractions.Core.Game;
-using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Infrastructure.Graphics.Backend;
+using TKingEngine.Abstractions.Infrastructure.Input.Backend;
+using TKingEngine.Abstractions.Infrastructure.Logger;
+using TKingEngine.Abstractions.Infrastructure.Windowing.Backend;
 
 using TKingEngine.Composition.Context;
 using TKingEngine.Composition.Registry.Runtime;
 
 using TKingEngine.Core.Context;
-using TKingEngine.Core.Loop;
 using TKingEngine.Core.Events;
 using TKingEngine.Core.Game.Context;
-using TKingEngine.Core.Time;
+using TKingEngine.Core.Loop;
 using TKingEngine.Core.Orchestrator;
+using TKingEngine.Core.Time;
 
-using TKingEngine.Infrastructure.Graphics;
+using TKingEngine.Infrastructure.Graphics.Backend;
+using TKingEngine.Infrastructure.Input.Backend;
+using TKingEngine.Infrastructure.Windowing.Backend;
 
 using TKingEngine.Root.Engine.Modules;
-using TKingEngine.Abstractions.Module.Input;
-using TKingEngine.Modules.Input;
-using TKingEngine.Abstractions.Infrastructure.Input.Backend;
-using TKingEngine.Infrastructure.Input;
 
 
 namespace TKingEngine.Root.Engine
@@ -160,13 +160,16 @@ namespace TKingEngine.Root.Engine
             // LIFECYCLE PHASE (PRE-RUNTIME)
             // ════════════════════════════════════════════════════════════
             orchestrator.RunBuildPhase();
+
             orchestrator.RunConfigPhase();
-            orchestrator.RunWirePhase();
-            orchestrator.RunValidatePhase();
 
             // ════════════════════════════════════════════════════════════
             // SERVICES
             // ════════════════════════════════════════════════════════════
+            orchestrator.ServiceRegistry.Register<IWindowBackendServices>(
+                new WindowBackendServices()
+            );
+
             orchestrator.ServiceRegistry.Register<IInputBackendServices>(
                 new InputBackendServices()
             );
@@ -174,6 +177,12 @@ namespace TKingEngine.Root.Engine
             orchestrator.ServiceRegistry.Register<IRendererBackendServices>(
                 new RendererBackendServices()
             );
+
+            // ════════════════════════════════════════════════════════════
+
+            orchestrator.RunWirePhase();
+
+            orchestrator.RunValidatePhase();
 
             // ════════════════════════════════════════════════════════════
             // ENGINE CONTEXT

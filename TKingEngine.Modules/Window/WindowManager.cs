@@ -1,7 +1,7 @@
 ﻿using TKingEngine.Abstractions.Core.Math;
-using TKingEngine.Abstractions.Module.Window;
-using TKingEngine.Abstractions.Module.Window.Handle;
-using TKingEngine.Abstractions.Module.Window.Input;
+using TKingEngine.Abstractions.Infrastructure.Windowing.Backend.Window;
+using TKingEngine.Abstractions.Infrastructure.Windowing.Backend.Window.Handle;
+using TKingEngine.Abstractions.Infrastructure.Windowing.Backend.Window.WindowInputContext;
 
 namespace TKingEngine.Modules.Window
 {

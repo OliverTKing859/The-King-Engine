@@ -30,8 +30,6 @@ namespace TKingEngine.Composition.Lifecycle
         /// <param name="services">
         ///     Shared module service container used for resolving runtime dependencies.
         /// </param>
-        void Activate(
-            IModuleServices services
-            );
+        void Activate();
     }
 }

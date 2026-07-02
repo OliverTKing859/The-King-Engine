@@ -1,4 +1,5 @@
 ﻿using TKingEngine.Composition.Context;
+using TKingEngine.Composition.Services;
 
 namespace TKingEngine.Composition.Lifecycle
 {
@@ -24,7 +25,8 @@ namespace TKingEngine.Composition.Lifecycle
         ///     Shared module context used for dependency resolution.
         /// </param>
         void Wire(
-            IModuleContext context
+            IModuleContext  context,
+            IModuleServices services
         );
     }
 }

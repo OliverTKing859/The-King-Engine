@@ -6,7 +6,7 @@ using System.IO;
 using TKingEngine.Abstractions.Core.Event;
 using TKingEngine.Abstractions.Core.Frame;
 using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Window.Handle;
+using TKingEngine.Abstractions.Infrastructure.Windowing.Backend.Window.Handle;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandBuffer;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandPool;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandRecorder;

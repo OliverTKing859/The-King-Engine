@@ -1,5 +1,5 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Cursor;
+﻿using TKingEngine.Abstractions.Infrastructure.Cursor.Backend.Cursor;
+using TKingEngine.Abstractions.Infrastructure.Logger;
 
 using TKingEngine.Composition.Context;
 using TKingEngine.Composition.Lifecycle;
@@ -128,7 +128,8 @@ namespace TKingEngine.Root.Engine.Modules
         ///     No runtime objects are created in this phase.
         /// </remarks>
         public void Wire(
-            IModuleContext context
+            IModuleContext context,
+            IModuleServices services
             )
         {
             logger.Info(
@@ -186,9 +187,7 @@ namespace TKingEngine.Root.Engine.Modules
         ///     If no mouse device is available, the cursor system is safely disabled.
         ///     No runtime loop registration is performed here.
         /// </remarks>
-        public void Activate(
-            IModuleServices services
-            )
+        public void Activate()
         {
             logger.Info(
                 LogCategory,

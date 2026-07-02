@@ -2,7 +2,7 @@
 using TKingEngine.Abstractions.Core.Frame;
 using TKingEngine.Abstractions.Infrastructure.Graphics.Backend;
 using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Window.Handle;
+using TKingEngine.Abstractions.Infrastructure.Windowing.Backend.Window.Handle;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
 {
@@ -18,7 +18,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
     ///
     ///     Layer: TKingEngine.Infrastructure (Vulkan integration seam)
     /// </remarks>
-    internal class VulkanBackend :
+    internal sealed class VulkanBackend :
         IRendererBackend
     {
         // ════════════════════════════════════════════════════════════

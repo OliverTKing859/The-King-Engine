@@ -3,6 +3,7 @@
     public enum LogCategory
     {
         Abstraction,
+        Backend,
         Camera,
         Core,
         Cursor,

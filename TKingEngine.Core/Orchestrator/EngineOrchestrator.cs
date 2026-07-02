@@ -186,7 +186,8 @@ namespace TKingEngine.Core.Orchestrator
                 if (module is IWireableModule wireable)
                 {
                     wireable.Wire(
-                        moduleContext
+                        moduleContext,
+                        moduleServices
                     );
                 }
             }
@@ -229,9 +230,7 @@ namespace TKingEngine.Core.Orchestrator
             {
                 if (module is IActivatableModule activateable)
                 {
-                    activateable.Activate(
-                        moduleServices
-                    );
+                    activateable.Activate();
                 }
             }
         }

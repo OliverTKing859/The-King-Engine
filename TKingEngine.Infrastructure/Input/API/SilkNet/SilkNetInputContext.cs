@@ -1,15 +1,12 @@
 ﻿using System.Collections.Generic;
-
-using TKingEngine.Abstractions.Infrastructure.Input.API.SilkNet.Config;
+using TKingEngine.Abstractions.Infrastructure.Input.Backend.Config;
 using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Window.Input;
-
+using TKingEngine.Abstractions.Infrastructure.Windowing.Backend.Window.WindowInputContext;
 using TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Gamepad;
 using TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Keyboard;
 using TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse;
-using TKingEngine.Infrastructure.Windowing.SilkNet;
-
-using IInputDevice     = TKingEngine.Abstractions.Infrastructure.Input.API.SilkNet.Devices.IInputDevice;
+using TKingEngine.Infrastructure.Windowing.API.SilkNet.InputContext;
+using IInputDevice = TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices.IInputDevice;
 using SilkInputContext = Silk.NET.Input.IInputContext;
 
 namespace TKingEngine.Infrastructure.Input.API.SilkNet
@@ -70,7 +67,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
             )
         {
             var silkNetWindowContext =
-                (SilkNetWindowInputContext)windowInputContext;
+                (WindowInputContext)windowInputContext;
 
             // ═══ Infrastructure seam: cast the abstract window input context
             //     to the native Silk.NET IInputContext. Safe because the window

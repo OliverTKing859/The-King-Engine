@@ -3,7 +3,7 @@
 using TKingEngine.Abstractions.Module.Input.Composition;
 using TKingEngine.Abstractions.Module.Input.Binding.Kind;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Mouse;
-using TKingEngine.Abstractions.Infrastructure.Input.API.SilkNet.Devices.Type;
+using TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices.Type;
 
 namespace TKingEngine.Modules.Input.Bindings
 {

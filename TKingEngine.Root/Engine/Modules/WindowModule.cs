@@ -1,12 +1,10 @@
 ﻿using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Window.Settings;
+using TKingEngine.Abstractions.Infrastructure.Windowing.Backend;
 
-using TKingEngine.Composition.Lifecycle;
 using TKingEngine.Composition.Context;
-using TKingEngine.Composition.Services;
+using TKingEngine.Composition.Lifecycle;
 using TKingEngine.Composition.Registry.Runtime;
-
-using TKingEngine.Infrastructure.Windowing.SilkNet;
+using TKingEngine.Composition.Services;
 
 using TKingEngine.Modules.Window;
 
@@ -15,12 +13,38 @@ using TKingEngine.Root.Engine.Config;
 namespace TKingEngine.Root.Engine.Modules
 {
     /// <summary>
-    ///     ⚙️ Engine module responsible for creating and managing the native window
-    ///     and its platform-specific backend (Silk.NET).
+    ///     ⚙️ Pure orchestration module for the window subsystem.
     /// </summary>
     /// <remarks>
-    ///     This module is part of the ROOT bootstrap layer and is initialized
-    ///     before the engine enters the main runtime loop.
+    ///     <para>
+    ///         WindowModule is a pure orchestration layer.
+    ///         It does not construct window backends, does not reference
+    ///         Silk.NET types directly, and has no knowledge of windowing APIs.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         Responsibility is strictly limited to:
+    ///     </para>
+    ///
+    ///     <list type="number">
+    ///         <item>
+    ///             Resolve the correct <see cref="IWindowBackend"/> via services.
+    ///         </item>
+    ///         <item>
+    ///             Wrap backend into a <see cref="WindowManager"/>.
+    ///         </item>
+    ///         <item>
+    ///             Expose the <see cref="Manager"/> to dependent modules.
+    ///         </item>
+    ///         <item>
+    ///             Dispose owned resources during shutdown.
+    ///         </item>
+    ///     </list>
+    ///
+    ///     <para>
+    ///         Window backend switching is fully data-driven via
+    ///         <see cref="EngineConfig.Window"/> without code changes.
+    ///     </para>
     /// </remarks>
     internal sealed class WindowModule :
         IModule,
@@ -42,21 +66,19 @@ namespace TKingEngine.Root.Engine.Modules
         // ═══ Logging Context
         private static readonly string      LogContext  = "WindowModule";
 
+        // ═══ Window Resolver
+        private IWindowBackendResolver resolver = null!;
         // ════════════════════════════════════════════════════════════
         // PUBLIC API
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public string        Name => "Window";
+        public string         Name => "Window";
 
-        /// <summary>
-        ///     Low-level platform window implementation (Silk.NET backend).
-        /// </summary>
-        public SilkNetWindow Window { get; private set; } = null!;
+        /// <summary>Active window backend. Available after Activate().</summary>
+        public IWindowBackend Backend { get; private set; } = null!;
 
-        /// <summary>
-        ///     High-level abstraction over the native window lifecycle.
-        /// </summary>
-        public WindowManager Manager { get; private set; } = null!;
+        /// <summary>High-level abstraction over the native window lifecycle.</summary>
+        public WindowManager  Manager { get; private set; } = null!;
 
 
         // ════════════════════════════════════════════════════════════
@@ -121,18 +143,12 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Creates the native Silk.NET window and initializes the high-level
-        ///     WindowManager abstraction.
-        ///     
-        ///     This is the first phase where platform-specific resources are allocated.
-        ///     All required engine configuration is consumed from EngineConfig.Graphics
-        ///     and WindowSettings.
-        ///     
-        ///     ⚠️ Must only be executed after all dependent modules are registered
-        ///     in the module context.
+        ///     WindowModule has no inter-module dependencies to resolve.
+        ///     All dependencies are service-based and resolved during Activate.
         /// </remarks>
         public void Wire(
-            IModuleContext context
+            IModuleContext context,
+            IModuleServices services
             )
         {
             logger.Info(
@@ -141,13 +157,24 @@ namespace TKingEngine.Root.Engine.Modules
                 "Wire started"
             );
 
-            Window = new SilkNetWindow(
-                new WindowSettings(),
-                EngineConfig.Graphics,
-                logger
+            var backendServices
+                = services.Get<IWindowBackendServices>();
+
+            resolver = backendServices.CreateResolver(
+                windowConfig:     EngineConfig.Window,
+                rendererConfig:   EngineConfig.Renderer,
+                graphicsSettings: EngineConfig.Graphics,
+                logger: logger
             );
 
-            Manager = new WindowManager(Window);
+            Backend = resolver.Resolve(
+                EngineConfig.WindowBackend,
+                EngineConfig.Window
+            );
+
+            Manager = new WindowManager(
+                Backend.Window
+            );
 
             logger.Info(
                 LogCategory,
@@ -161,10 +188,8 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Ensures that both native window and window manager have been
-        ///     successfully initialized.
-        ///     
-        ///     Any null state indicates a broken bootstrap sequence in Wire phase.
+        ///     No wired dependencies to validate.
+        ///     Backend validation is deferred to the Activate phase.
         /// </remarks>
         public void Validate()
         {
@@ -174,8 +199,8 @@ namespace TKingEngine.Root.Engine.Modules
                 "Validate started"
             );
 
-            ArgumentNullException.ThrowIfNull(Window,       nameof(Window));
-            ArgumentNullException.ThrowIfNull(Manager,      nameof(Manager));
+            ArgumentNullException.ThrowIfNull(Backend, nameof(Backend));
+            ArgumentNullException.ThrowIfNull(Manager, nameof(Manager));
 
             logger.Info(
                 LogCategory,
@@ -189,17 +214,18 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Window module does not require activation phase processing.
-        ///     All resources are already fully initialized during Wire phase.
+        ///     Window backend is resolved through <see cref="IWindowBackendServices"/>.
+        ///     <see cref="WindowManager"/> is constructed after backend resolution.
+        ///
+        ///     This phase performs no loop registration or frame execution.
+        ///     Those responsibilities are handled in Runtime phase.
         /// </remarks>
-        public void Activate(
-            IModuleServices services
-            )
+        public void Activate()
         {
             logger.Debug(
                 LogCategory,
                 LogContext,
-                "Activate skipped (no deferred activation)"
+                "Activate skipped (window already initialized in Wire phase)"
             );
         }
 
@@ -227,17 +253,24 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Disposal is currently a no-op at module level.
-        ///     Native cleanup is handled internally by SilkNetWindow and WindowManager.
-        ///     
-        ///     ⚠️ Future backend extensions may introduce explicit disposal requirements.
+        ///     Releases window-specific resources.
+        ///     Backend cleanup is handled transitively by the backend implementation.
         /// </remarks>
         public void Dispose()
         {
             logger.Info(
                 LogCategory,
                 LogContext,
-                "Dispose skipped"
+                "Dispose started"
+            );
+
+            Manager = null!;
+            Backend = null!;
+
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Dispose completed"
             );
         }
     }

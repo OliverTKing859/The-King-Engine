@@ -72,6 +72,9 @@ namespace TKingEngine.Root.Engine.Modules
         // ═══ Engine EventBus
         private readonly        IEventBus   eventBus;
 
+        // ═══ Renderer Resolver
+        private IRendererBackendResolver resolver = null!;
+
         // ════════════════════════════════════════════════════════════
         // WIRED DEPENDENCY
         // ════════════════════════════════════════════════════════════
@@ -158,7 +161,8 @@ namespace TKingEngine.Root.Engine.Modules
         ///     This phase does not allocate GPU resources or initialize rendering.
         /// </remarks>
         public void Wire(
-            IModuleContext context
+            IModuleContext context,
+            IModuleServices services
             )
         {
             logger.Info(
@@ -169,6 +173,16 @@ namespace TKingEngine.Root.Engine.Modules
 
             // ═══ Resolves window module from composition context (required for native handle access)
             window = context.Get<WindowModule>();
+
+            // ═══ Resolve renderer backend service from composition container
+            var backendServices
+                = services.Get<IRendererBackendServices>();
+
+            resolver = backendServices.CreateResolver(
+                windowHandleProvider: () => window.Manager.GetNativeHandle(),
+                eventBusProvider: () => eventBus,
+                logger: logger
+            );
 
             logger.Info(
                 LogCategory,
@@ -214,7 +228,6 @@ namespace TKingEngine.Root.Engine.Modules
         ///     Those responsibilities are handled in Runtime phase.
         /// </remarks>
         public void Activate(
-            IModuleServices services
             )
         {
             logger.Info(
@@ -222,17 +235,6 @@ namespace TKingEngine.Root.Engine.Modules
                 LogContext,
                 "Activate started"
             );
-
-            // ═══ Resolve renderer backend service from composition container
-            var backendServices
-                = services.Get<IRendererBackendServices>();
-
-            var resolver
-                = backendServices.CreateResolver(
-                windowHandleProvider: () => window.Manager.GetNativeHandle(),
-                eventBusProvider:     () => eventBus,
-                logger:               logger
-                );
 
             // ═══ Backend is resolved via abstraction layer (no direct graphics API dependency)
             Backend = resolver.Resolve(

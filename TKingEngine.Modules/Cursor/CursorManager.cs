@@ -1,9 +1,9 @@
 ﻿using TKingEngine.Abstractions.Core.Lifecycle;
+using TKingEngine.Abstractions.Infrastructure.Cursor.API.SilkNet.Controller;
+using TKingEngine.Abstractions.Infrastructure.Cursor.Backend.Cursor;
+using TKingEngine.Abstractions.Infrastructure.Cursor.Backend.Cursor.Modes;
 using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Cursor;
-using TKingEngine.Abstractions.Module.Cursor.Controller;
-using TKingEngine.Abstractions.Module.Cursor.Enum;
-using EngineCursorMode = TKingEngine.Abstractions.Module.Cursor.Enum.CursorMode;
+using EngineCursorMode = TKingEngine.Abstractions.Infrastructure.Cursor.Backend.Cursor.Modes.CursorMode;
 
 namespace TKingEngine.Modules.Cursor
 {

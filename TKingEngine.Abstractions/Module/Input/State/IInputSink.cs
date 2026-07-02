@@ -11,7 +11,7 @@ namespace TKingEngine.Abstractions.Module.Input.State
     /// <remarks>
     ///     <para>
     ///         <see cref="IInputSink"/> acts as the final reception layer for raw input events
-    ///         emitted by <see cref="Infrastructure.Input.API.SilkNet.Devices.IInputDevice"/>.
+    ///         emitted by <see cref="Infrastructure.Input.Backend.Devices.IInputDevice"/>.
     ///     </para>
     ///
     ///     <para>
