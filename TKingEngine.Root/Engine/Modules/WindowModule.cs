@@ -6,6 +6,8 @@ using TKingEngine.Composition.Context;
 using TKingEngine.Composition.Services;
 using TKingEngine.Composition.Registry.Runtime;
 
+using TKingEngine.Infrastructure.Windowing.SilkNet;
+
 using TKingEngine.Modules.Window;
 
 using TKingEngine.Root.Engine.Config;
@@ -45,6 +47,11 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public string        Name => "Window";
+
+        /// <summary>
+        ///     Low-level platform window implementation (Silk.NET backend).
+        /// </summary>
+        public SilkNetWindow Window { get; private set; } = null!;
 
         /// <summary>
         ///     High-level abstraction over the native window lifecycle.
@@ -167,6 +174,7 @@ namespace TKingEngine.Root.Engine.Modules
                 "Validate started"
             );
 
+            ArgumentNullException.ThrowIfNull(Window,       nameof(Window));
             ArgumentNullException.ThrowIfNull(Manager,      nameof(Manager));
 
             logger.Info(
