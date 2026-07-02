@@ -3,20 +3,22 @@
 namespace TKingEngine.Abstractions.Infrastructure.Input.Backend
 {
     /// <summary>
-    ///     ⚙️ Resolves the appropriate input backend factory based on configuration.
+    ///     ⚙️ Resolves the appropriate input backend
+    ///     from abstract backend settings.
     /// </summary>
     /// <remarks>
-    ///     Acts as a selection layer that determines which backend implementation
-    ///     (e.g. Silk.NET, future platforms) should be used at runtime initialization.
+    ///     Acts as the single composition seam between the module layer
+    ///     and the infrastructure layer. Directly constructs the backend —
+    ///     no factory layer in between.
     /// </remarks>
     public interface IInputBackendResolver
     {
         /// <summary>
-        ///     🔄 Resolves a backend factory from the given settings.
+        ///     🔄 Resolves a concrete backend from the given settings.
         /// </summary>
         /// <param name="settings">Backend configuration settings.</param>
-        /// <returns>Resolved backend factory implementation.</returns>
-        IInputBackendFactory Resolve(
+        /// <returns>Resolved backend implementation.</returns>
+        IInputBackend Resolve(
             InputBackendSettings settings
         );
     }

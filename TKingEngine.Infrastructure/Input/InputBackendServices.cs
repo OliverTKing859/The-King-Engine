@@ -1,30 +1,49 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Input.Backend;
+﻿using System;
+
+using TKingEngine.Abstractions.Infrastructure.Input.API.SilkNet.Config;
+using TKingEngine.Abstractions.Infrastructure.Input.Backend;
 using TKingEngine.Abstractions.Infrastructure.Logger;
+using TKingEngine.Abstractions.Module.Window.Input;
 
 namespace TKingEngine.Infrastructure.Input
 {
     /// <summary>
-    ///     🧭 Provides access to input backend construction services
-    ///     and acts as entry point for creating input backend resolvers.
+    ///     ⚙️ Entry point for input backend construction.
     /// </summary>
     /// <remarks>
-    ///     This service is part of the infrastructure layer and is used
-    ///     during engine composition to construct the input backend pipeline.
+    ///     <para>
+    ///         Builds an <see cref="InputBackendContext"/> from deferred
+    ///         runtime dependencies and returns a ready-to-use
+    ///         <see cref="IInputBackendResolver"/>.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         Layer: <c>TKingEngine.Infrastructure</c> (composition seam boundary).
+    ///     </para>
     /// </remarks>
     public sealed class InputBackendServices
         : IInputBackendServices
     {
-        /// <summary>
-        ///     🏗️ Creates a new instance of <see cref="IInputBackendResolver"/>
-        ///     using the provided logger.
-        /// </summary>
-        /// <param name="logger">🧠 Shared engine logger instance.</param>
-        /// <returns>🧭 A configured input backend resolver.</returns>
+        // ════════════════════════════════════════════════════════════
+        // CREATE RESOVLER
+        // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
         public IInputBackendResolver CreateResolver(
-            ILogger                   logger
+            Func<IWindowInputContext> windowInputContextProvider,
+            InputDeviceConfig deviceConfig,
+            ILogger logger
             )
         {
+            // ═══ Build input execution context
+            var inputContext = new InputBackendContext(
+                windowInputContextProvider,
+                deviceConfig,
+                logger
+            );
+
+            // ═══ Create backend resolver bound to the execution context
             return new InputBackendResolver(
+                inputContext,
                 logger
             );
         }

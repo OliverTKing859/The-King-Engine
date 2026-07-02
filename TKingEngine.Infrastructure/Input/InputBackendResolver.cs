@@ -5,17 +5,28 @@ using TKingEngine.Abstractions.Infrastructure.Input.Backend;
 using TKingEngine.Abstractions.Infrastructure.Input.Backend.Settings;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 
-using TKingEngine.Infrastructure.Input.API;
+using TKingEngine.Infrastructure.Input.API.SilkNet;
+
 
 namespace TKingEngine.Infrastructure.Input
 {
     /// <summary>
-    ///     ⚙️ Resolves the appropriate input backend factory
-    ///     for a given backend configuration.
+    ///     ⚙️ Resolves a concrete input backend from abstract settings.
     /// </summary>
     /// <remarks>
-    ///     This resolver acts as the central registration point
-    ///     for all supported input backend implementations.
+    ///     <para>
+    ///         <see cref="InputBackendResolver"/> is the single intentional seam
+    ///         between <c>TKingEngine.Root</c> and <c>TKingEngine.Infrastructure</c>.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         It maps <see cref="InputBackendSettings"/> directly to a concrete
+    ///         <see cref="IInputBackend"/> — no factory layer in between.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         Layer: <c>TKingEngine.Infrastructure</c> (composition seam boundary).
+    ///     </para>
     /// </remarks>
     public sealed class InputBackendResolver
         : IInputBackendResolver
@@ -30,43 +41,33 @@ namespace TKingEngine.Infrastructure.Input
         // ═══ 🧭 Logging Context
         private static readonly string      LogContext  = "InputBackendResolver";
 
+        // ═══ ⚙️ Deferred backend construction context
+        private readonly InputBackendContext context;
+
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Initializes a new instance of the
-        ///     <see cref="InputBackendResolver"/> class.
+        ///     🚀 Initializes a new instance of <see cref="InputBackendResolver"/>.
         /// </summary>
-        /// <param name="logger">
-        ///     Engine logger used for diagnostics.
+        /// <param name="context">
+        ///     Deferred backend construction context (window, device config, logger).
         /// </param>
+        /// <param name="logger">Shared engine logger.</param>
         public InputBackendResolver(
-            ILogger logger
+            InputBackendContext context,
+            ILogger             logger
             )
         {
-            this.logger = logger;
+            this.context = context;
+            this.logger  = logger;
         }
 
         // ════════════════════════════════════════════════════════════
-        // BACKEND RESOLUTION
+        // RESOLVE
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Resolves the backend factory responsible for
-        ///     creating input backend implementations.
-        /// </summary>
-        /// <param name="settings">
-        ///     Backend settings used to determine the appropriate
-        ///     backend implementation.
-        /// </param>
-        /// <returns>
-        ///     The backend factory associated with the specified
-        ///     backend settings type.
-        /// </returns>
-        /// <exception cref="NotSupportedException">
-        ///     Thrown when no backend factory has been registered
-        ///     for the supplied settings type.
-        /// </exception>
-        public IInputBackendFactory Resolve(
+        /// <inheritdoc />
+        public IInputBackend Resolve(
             InputBackendSettings settings
             )
         {
@@ -76,28 +77,36 @@ namespace TKingEngine.Infrastructure.Input
                 $"Resolving input backend for settings type: '{settings.GetType().Name}'"
             );
 
-            return settings switch
+            IInputBackend backend = settings switch
             {
                 SilkNetInputSettings =>
-                    new InputBackendFactory(
+                    new SilkNetInputBackend(
+                        context,
                         logger
                         ),
 
-                // ═══ SilkNetInputSettings silkSettings when wrapped is SilkNetWindowInputContext silkContext =>
-                // ═══ new SilkNetInputBackendDevice(silkContext.Native, silkSettings, logger),
-
-                // ═══ GLFWInputSettings
+                // SDLInputSettings =>
+                //     new SDLInputBackend(context),
 
                 _ => ThrowUnsupportedSettings(
                     settings.GetType().Name
                 )
             };
+
+            logger.Info(
+                LogCategory,
+                LogContext,
+                $"Input backend resolved: '{backend.GetType().Name}'"
+            );
+
+            return backend;
         }
 
         // ════════════════════════════════════════════════════════════
         // HELPER
         // ════════════════════════════════════════════════════════════
-        private IInputBackendFactory ThrowUnsupportedSettings(
+        /// <summary>❌ Throws for unsupported backend settings types.</summary>
+        private IInputBackend ThrowUnsupportedSettings(
             string settingsName
             )
         {
@@ -111,7 +120,9 @@ namespace TKingEngine.Infrastructure.Input
                 message
             );
 
-            throw new NotSupportedException($"{LogCategory}:{LogContext} {message}");
+            throw new NotSupportedException(
+                $"{LogCategory}:{LogContext} {message}"
+            );
         }
     }
 }

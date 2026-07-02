@@ -226,37 +226,30 @@ namespace TKingEngine.Root.Engine.Modules
 
             var resolver =
                 backendServices.CreateResolver(
-                    logger: logger
-            );
-
-            var settings =
-                new SilkNetInputSettings
-                {
-                    DeviceConfig = new InputDeviceConfig
+                    windowInputContextProvider: () => window.Manager.CreateInput(),
+                    deviceConfig: new InputDeviceConfig
                     {
                         EnableKeyboard = true,
                         EnableMouse = true,
                         EnableGamepad = false
-                    }
-                };
-
-            var factory =
-                resolver.Resolve(
-                    settings
+                    },
+                    logger: logger
                 );
 
+            // ═══ Backend is resolved via abstraction — no direct API dependency
             var backend =
-                factory.Create(
-                    settings,
-                    window.Manager.CreateInput()
+                resolver.Resolve(
+                    new SilkNetInputSettings()
                 );
 
-            var devices =
-                backend.CreateDevices();
+            // ═══ Initialize backend: creates SNInputContext + all devices
+            backend.Initialize();
+
+            Manager.AttachDevices(
+                backend.GetDevices()
+            );
 
             Input = Facade;
-
-            Manager.AttachDevices(devices);
 
             logger.Info(
                 LogCategory,
