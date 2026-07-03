@@ -35,11 +35,15 @@ namespace TKingEngine.Abstractions.Module.Input.State
         // ════════════════════════════════════════════════════════════
         /// <summary>⌨️ Called when a keyboard key is pressed.</summary>
         /// <param name="key">Pressed key.</param>
-        void OnKeyDown(KeyCode key);
+        void OnKeyDown(
+            KeyCode key
+        );
 
         /// <summary>⌨️ Called when a keyboard key is released.</summary>
         /// <param name="key">Released key.</param>
-        void OnKeyUp(KeyCode key);
+        void OnKeyUp(
+            KeyCode key
+        );
 
         // ════════════════════════════════════════════════════════════
         // MOUSE INPUT
@@ -47,19 +51,31 @@ namespace TKingEngine.Abstractions.Module.Input.State
         /// <summary>🖱️ Called when the mouse moves.</summary>
         /// <param name="position">Current cursor position.</param>
         /// <param name="delta">Movement delta since last frame.</param>
-        void OnMouseMove(Vec2D<float> position, Vec2D<float> delta);
+        void OnMouseMove(
+            Vec2D<float> position,
+            Vec2D<float> delta
+        );
 
         /// <summary>🖱️ Called when a mouse button is pressed.</summary>
         /// <param name="button">Pressed mouse button.</param>
-        void OnMouseButtonDown(MouseButton button);
+        void OnMouseButtonDown(
+            MouseButton button
+        );
 
         /// <summary>🖱️ Called when a mouse button is released.</summary>
         /// <param name="button">Released mouse button.</param>
-        void OnMouseButtonUp(MouseButton button);
+        void OnMouseButtonUp(
+            MouseButton button
+        );
 
         /// <summary>🖱️ Called when the mouse wheel is scrolled.</summary>
-        /// <param name="delta">Scroll delta value.</param>
-        void OnScroll(float delta);
+        /// <param name="delta">
+        ///     Scroll delta for this event (X = horizontal, Y = vertical).
+        ///     Written directly into <c>InputState</c> — not routed through the action pipeline.
+        /// </param>
+        void OnScroll(
+            Vec2D<float> delta
+        );
 
         // ════════════════════════════════════════════════════════════
         // GAMEPAD INPUT
@@ -67,14 +83,21 @@ namespace TKingEngine.Abstractions.Module.Input.State
         /// <summary>🎮 Called when a gamepad axis value changes.</summary>
         /// <param name="axis">Gamepad axis (e.g. sticks, triggers).</param>
         /// <param name="value">Axis value in range -1 to 1.</param>
-        void OnGamepadAxis(GamepadAxis axis, float value);
+        void OnGamepadAxis(
+            GamepadAxis axis,
+            float value
+        );
 
         /// <summary>🎮 Called when a gamepad button is pressed.</summary>
         /// <param name="button">Pressed button.</param>
-        void OnGamepadButtonDown(GamepadButton button);
+        void OnGamepadButtonDown(
+            GamepadButton button
+        );
 
         /// <summary>🎮 Called when a gamepad button is released.</summary>
         /// <param name="button">Released button.</param>
-        void OnGamepadButtonUp(GamepadButton button);
+        void OnGamepadButtonUp(
+            GamepadButton button
+        );
     }
 }

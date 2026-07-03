@@ -964,3 +964,58 @@ Registrierung, Orchestrierung und zentraler Einstiegspunkt der Engine.
 
 ---
 
+## 0.14.0.0 EDev ✅ | 'Architecture V3.3 Finally: Full Pipeline Standardization' - 03.07.2026
+
+Meilenstein der Architektur-Überarbeitung (V3.3) erreicht. Jedes funktionale Engine-Modul wurde vollständig auf das standardisierte Pipeline-Muster (Service, Resolver, Context) innerhalb von `TKingEngine.Infrastructure` umgestellt.
+Das `WindowModule` besitzt nun ein Singleton-Verhalten und wird als einziges Modul bereits in der `Wire`-Phase instanziiert, während alle anderen Module und deren interne Resolver ausnahmslos in der `Activate`-Phase initialisiert werden, um Lifecycle-Konflikte und Abhängigkeiten sauber aufzulösen. Die öffentliche API wurde durch die Bereinigung des Cursor- und Maus-Systems (Scroll, Movement) sowie die Erweiterung der Eingabe-Tasten finalisiert.
+
+> **Für nächste Schritte**
+> - ⚠️ Konzeptionierung und Auslagerung des neuen `TKingEngine.Backend`-Layers als dedizierte Brücke
+> - ⚠️ Umstellung aller Module auf instanzbasierte Architekturen zur Vorbereitung von Multi-Systemen
+> - ⚠️ Umbau des Window-Systems zur Unterstützung von echten Multi-Window-Szenarien
+
+### TKingEngine.Abstraction
+
+Verträge, Interfaces, gemeinsame Typdefinitionen und Public API.
+
+#### Hinzugefügt:
++ `ICursor` — Neue eigenständige Public API zur entkoppelten Steuerung des System-Cursors
++ `MouseMovement` — Abstrahierte Datenstruktur für Mausbewegungen innerhalb der öffentlichen API
++ `Scroll` — Abstraktion für Mausrad-Schnittstellen und Scroll-Zustände
+
+#### Verändert:
+~ `Mathematics` — Erste mathematische Basistypen und Hilfsfunktionen für zukünftige Kern-Upgrades erweitert
+~ `MouseButton` — Enum-Erweiterung um zusätzliche Maustasten (Button 6 bis Button 12) zur Unterstützung von erweiterten Eingabegeräten
+
+
+### TKingEngine.Core
+
+Engine-Lifecycle, Runtime, Timing, Event-Systeme und globale Kontexte.
+
+#### Verändert:
+~ `EngineOrchestrator` — Lifecycle-Ablauf strikt angepasst: Resolvers werden nun zwingend in der `Activate`-Phase gestartet, um plattformspezifische Initialisierungsfehler zu verhindern
+
+
+### TKingEngine.Infrastructure
+
+Kommunikation zwischen Wrappern, Plattformcode und Engine-Systemen.
+
+#### Hinzugefügt:
++ `SilkNetCursorDevice` — Namensanpassung für das Silk.NET-Cursor-Subsystem zur Durchsetzung der neuen Namenskonsistenz
+
+#### Verändert:
+~ Benennungskonvention — Alle plattformspezifischen Klassen wurden einheitlich auf das Präfix `SilkNet[Klassenname]` (analog zu `Vulkan[Klassenname]`) umgestellt
+~ `CursorDevice` — Vollständiger Ersatz für den alten `CursorController` unter Einhaltung des Device-Musters
+
+#### Entfernt:
+- `CursorController` — Veraltete Controller-Klasse zugunsten des neuen Pipeline-Modells entfernt
+
+
+### TKingEngine.Module
+
+Die `Module`-Ebene enthält unabhängige Runtime-Systeme der Engine.
+
+#### Verändert:
+~ `WindowModule` — Erhält ein kontrolliertes Singleton-Verhalten und erzwingt als einzige Ausnahme die Initialisierung während der `Wire`-Phase, damit andere Module im `Activate` den initialisierten Grafik- und Fensterkontext fehlerfrei abfragen können
+
+---

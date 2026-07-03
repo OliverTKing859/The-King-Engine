@@ -1,5 +1,6 @@
 ﻿using TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices;
 using TKingEngine.Abstractions.Infrastructure.Logger;
+using TKingEngine.Abstractions.Module.Input.API;
 using TKingEngine.Abstractions.Module.Input.Manager;
 
 using TKingEngine.Modules.Input.Analyzer;
@@ -27,7 +28,8 @@ namespace TKingEngine.Modules.Input
     ///     - TickPre() performs per-frame input processing
     ///     - TickPost() finalizes frame state
     /// </remarks>
-    public sealed class InputManager : IInputManager
+    public sealed class InputManager :
+        IInputManager
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
@@ -94,15 +96,50 @@ namespace TKingEngine.Modules.Input
         ///     Attaches input devices to the manager.
         ///     Must be called before <see cref="Initialize"/>.
         /// </summary>
-        public void AttachDevices(IReadOnlyList<IInputDevice> inputDevices)
+        public void AttachDevices(
+            IReadOnlyList<IInputDevice> inputDevices
+            )
         {
-            devices = inputDevices;
+            devices         = inputDevices;
             warnedNoDevices = false;
 
             logger.Info(
                 LogCategory,
                 LogContext,
                 $"{devices.Count} input device(s) attached"
+            );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+        // DELTA CONTROL ATTACHMENT
+        // ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     Wires the backend mouse delta reset control into the input facade.
+        /// </summary>
+        /// <remarks>
+        ///     <para>
+        ///         Analogous to <see cref="AttachDevices"/> — all internal backend wiring
+        ///         is owned by <see cref="InputManager"/> and never leaks into outer modules.
+        ///     </para>
+        ///     <para>
+        ///         If the backend does not support delta control, this is a safe no-op.
+        ///     </para>
+        /// </remarks>
+        public void AttachDeltaControl(
+            IInputMouseDeltaResetControl? deltaControl
+            )
+        {
+            if (deltaControl is not null)
+                facade.SetDeltaControl(
+                    deltaControl
+            );
+
+            logger.Info(
+                LogCategory,
+                LogContext,
+                deltaControl is not null
+                    ? "Mouse delta control attached"
+                    : "Mouse delta control not available — skipped"
             );
         }
 
@@ -126,7 +163,8 @@ namespace TKingEngine.Modules.Input
                 );
 
                 throw new InvalidOperationException(
-                    $"{LogCategory}:{LogContext} AttachDevices() must be called before Initialize()");
+                    $"{LogCategory}:{LogContext} AttachDevices() must be called before Initialize()"
+                );
             }
 
             for (int i = 0; i < devices.Count; i++)

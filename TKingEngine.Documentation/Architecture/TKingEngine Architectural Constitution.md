@@ -395,6 +395,21 @@ orchestrator.ServiceRegistry.Register<IRendererBackendServices>(
 var renderer = new RendererModule(logger, eventBus, new RendererBackendServices()); // niemals so
 ```
 
+### 🚨 Wichtige Lifecycle-Regel: Native Fenster-Zugriffe
+
+Native Silk.NET-Objekte (window.CreateInput(), window.Native,
+GPU-Context) existieren erst nach dem Load-Event, also erst in der Activate()-Phase — niemals in Wire().
+
+- Regel: Wire() = nur konstruieren & verdrahten. Activate() = native Ressourcen anfassen.
+- Lösung: Zentrale Lazy-Properties auf WindowModule:
+
+```csharp
+    public IWindowInputContext InputContext => inputContext ??= Facade.CreateInput();
+    public INativeWindowHandle NativeHandle => nativeHandle ??= Facade.GetNativeHandle();
+```
+
+Andere Module greifen darauf nur aus ihrer eigenen Activate() zu — nie aus Wire().
+
 ---
 
 ## 🎮 Game (CyA, ...)

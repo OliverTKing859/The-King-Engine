@@ -3,7 +3,7 @@ using TKingEngine.Abstractions.Infrastructure.Graphics.Backend.Settings;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Infrastructure.Windowing.Backend;
 using TKingEngine.Abstractions.Infrastructure.Windowing.Backend.Config;
-using TKingEngine.Abstractions.Infrastructure.Windowing.Backend.Window;
+using TKingEngine.Abstractions.Module.Window.API;
 using TKingEngine.Infrastructure.Windowing.API.SilkNet.Window;
 using TKingEngine.Infrastructure.Windowing.Backend;
 
@@ -60,7 +60,7 @@ namespace TKingEngine.Infrastructure.Windowing.API.SilkNet
             ILogger                 logger
             )
         {
-            Window = new WindowDevice(
+            Window = new SilkNetWindowDevice(
                 windowConfig,
                 rendererConfig,
                 graphicsSettings,

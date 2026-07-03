@@ -1,8 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
+
 using TKingEngine.Abstractions.Infrastructure.Input.Backend;
 using TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices;
 using TKingEngine.Abstractions.Infrastructure.Logger;
+using TKingEngine.Abstractions.Module.Input.API;
 using TKingEngine.Infrastructure.Input.Backend;
 
 namespace TKingEngine.Infrastructure.Input.API.SilkNet
@@ -63,10 +65,8 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
         /// <inheritdoc />
         public void Initialize()
         {
-            var windowInputContext = context.WindowInputContextProvider();
-
             silkNetInputContext = new SilkNetInputContext(
-                windowInputContext,
+                context.WindowInputContext,
                 context.DeviceConfig,
                 context.Logger
             );
@@ -92,6 +92,27 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
             }
 
             return silkNetInputContext.CreateDevices();
+        }
+
+        // ════════════════════════════════════════════════════════════════
+        // DELTA CONTROL
+        // ════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public IInputMouseDeltaResetControl? GetMouseDeltaControl()
+        {
+            if (silkNetInputContext is null)
+            {
+                logger.Warn(
+                    LogCategory,
+                    LogContext,
+                    $"{nameof(GetMouseDeltaControl)}() called before {nameof(GetDevices)}(). " +
+                    $"Returning null."
+                );
+
+                return null;
+            }
+
+            return silkNetInputContext.GetMouseDeltaControl();
         }
     }
 }

@@ -72,8 +72,8 @@ namespace TKingEngine.Root.Engine.Modules
         // ═══ Engine EventBus
         private readonly        IEventBus   eventBus;
 
-        // ═══ Renderer Resolver
-        private IRendererBackendResolver resolver = null!;
+        // ═══ Backend service factory — stored in Wire(), consumed in Activate().
+        private IRendererBackendServices backendServices = null!;
 
         // ════════════════════════════════════════════════════════════
         // WIRED DEPENDENCY
@@ -172,17 +172,12 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             // ═══ Resolves window module from composition context (required for native handle access)
-            window = context.Get<WindowModule>();
+            window =
+                context.Get<WindowModule>();
 
             // ═══ Resolve renderer backend service from composition container
-            var backendServices
+            backendServices
                 = services.Get<IRendererBackendServices>();
-
-            resolver = backendServices.CreateResolver(
-                windowHandleProvider: () => window.Manager.GetNativeHandle(),
-                eventBusProvider: () => eventBus,
-                logger: logger
-            );
 
             logger.Info(
                 LogCategory,
@@ -236,7 +231,13 @@ namespace TKingEngine.Root.Engine.Modules
                 "Activate started"
             );
 
-            // ═══ Backend is resolved via abstraction layer (no direct graphics API dependency)
+            // ═══ Build the resolver now that the native window handle is ready.
+            var resolver = backendServices.CreateResolver(
+                windowHandleProvider: window.Facade.GetNativeHandle(),
+                eventBusProvider: eventBus,
+                logger: logger
+            );
+            
             Backend = resolver.Resolve(
                 EngineConfig.Graphics
             );

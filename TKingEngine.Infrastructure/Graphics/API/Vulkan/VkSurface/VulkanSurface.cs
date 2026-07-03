@@ -5,7 +5,7 @@ using System;
 using System.Runtime.InteropServices;
 
 using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Infrastructure.Windowing.Backend.Window.Handle;
+using TKingEngine.Abstractions.Module.Window.Handle;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSurface
 {

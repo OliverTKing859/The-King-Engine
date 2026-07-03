@@ -1,13 +1,19 @@
 ﻿using System.Collections.Generic;
 using TKingEngine.Abstractions.Infrastructure.Input.Backend.Config;
 using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Infrastructure.Windowing.Backend.Window.WindowInputContext;
+using TKingEngine.Abstractions.Module.Input.API;
+using TKingEngine.Abstractions.Module.Window.InputContext;
+
 using TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Gamepad;
 using TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Keyboard;
 using TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse;
 using TKingEngine.Infrastructure.Windowing.API.SilkNet.InputContext;
-using IInputDevice = TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices.IInputDevice;
-using SilkInputContext = Silk.NET.Input.IInputContext;
+
+using IInputDevice =
+    TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices.IInputDevice;
+
+using SilkInputContext =
+    Silk.NET.Input.IInputContext;
 
 namespace TKingEngine.Infrastructure.Input.API.SilkNet
 {
@@ -46,6 +52,9 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
         // ═══ Device creation configuration
         private readonly InputDeviceConfig deviceConfig;
 
+        // ═══ 🎯 Cached mouse device — exposed as IInputMouseDeltaControl
+        private SilkNetMouseDevice? mouseDevice;
+
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
@@ -67,12 +76,10 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
             )
         {
             var silkNetWindowContext =
-                (WindowInputContext)windowInputContext;
+                (SilkNetWindowInputContext)windowInputContext;
 
             // ═══ Infrastructure seam: cast the abstract window input context
-            //     to the native Silk.NET IInputContext. Safe because the window
-            //     system (TKingEngine.Infrastructure.Window) returns an object
-            //     that implements both interfaces.
+            //     to the native Silk.NET IInputContext.
             this.nativeContext = silkNetWindowContext.Native;
             this.deviceConfig  = deviceConfig;
             this.logger        = logger;
@@ -100,7 +107,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
 
             if (deviceConfig.EnableKeyboard)
             {
-                devices.Add(new KeyboardDevice(
+                devices.Add(new SilkNetKeyboardDevice(
                     nativeContext,
                     logger
                 ));
@@ -114,7 +121,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
 
             if (deviceConfig.EnableMouse)
             {
-                devices.Add(new MouseDevice(
+                devices.Add(new SilkNetMouseDevice(
                     nativeContext,
                     logger
                 ));
@@ -128,7 +135,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
 
             if (deviceConfig.EnableGamepad)
             {
-                devices.Add(new GamepadDevice(
+                devices.Add(new SilkNetGamepadDevice(
                     nativeContext,
                     logger
                 ));
@@ -142,5 +149,15 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
 
             return devices;
         }
+
+        // ════════════════════════════════════════════════════════════════
+        // DELTA CONTROL
+        // ════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🎯 Returns the mouse device as <see cref="IInputMouseDeltaControl"/>.
+        ///     Must be called AFTER <see cref="CreateDevices"/>.
+        /// </summary>
+        public IInputMouseDeltaResetControl? GetMouseDeltaControl()
+            => mouseDevice;
     }
 }

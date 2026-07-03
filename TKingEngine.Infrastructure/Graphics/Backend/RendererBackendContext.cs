@@ -1,7 +1,7 @@
 ﻿using System;
 using TKingEngine.Abstractions.Core.Event;
 using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Infrastructure.Windowing.Backend.Window.Handle;
+using TKingEngine.Abstractions.Module.Window.Handle;
 
 namespace TKingEngine.Infrastructure.Graphics.Backend
 {
@@ -35,13 +35,13 @@ namespace TKingEngine.Infrastructure.Graphics.Backend
         // PUBLIC / PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <summary>🪟 Deferred native window handle provider (resolved after window initialization).</summary>
-        public Func<INativeWindowHandle> WindowHandleProvider { get; }
+        public INativeWindowHandle WindowHandle { get; }
 
         /// <summary>📡 Deferred event bus provider (available after engine activation).</summary>
-        public Func<IEventBus> EventBusProvider { get; }
+        public IEventBus           EventBus { get; }
 
         /// <summary>🧠 Shared engine logger for diagnostics and backend tracing.</summary>
-        public ILogger Logger { get; }
+        public ILogger             Logger { get; }
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -53,13 +53,13 @@ namespace TKingEngine.Infrastructure.Graphics.Backend
         /// <param name="eventBusProvider">Deferred provider for engine event bus.</param>
         /// <param name="logger">Shared engine logger instance.</param>
         public RendererBackendContext(
-            Func<INativeWindowHandle> windowHandleProvider,
-            Func<IEventBus>           eventBusProvider,
-            ILogger                   logger
+            INativeWindowHandle windowHandleProvider,
+            IEventBus           eventBusProvider,
+            ILogger             logger
             )
         {
-            WindowHandleProvider = windowHandleProvider;
-            EventBusProvider     = eventBusProvider;
+            WindowHandle = windowHandleProvider;
+            EventBus     = eventBusProvider;
             Logger               = logger;
         }
     }

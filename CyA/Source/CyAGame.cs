@@ -3,9 +3,9 @@ using CyA.Source.Module.Input.Handle;
 
 using TKingEngine.Abstractions.Core.Game;
 using TKingEngine.Abstractions.Core.Game.Context;
-using TKingEngine.Abstractions.Infrastructure.Cursor.Backend.Cursor;
-using TKingEngine.Abstractions.Infrastructure.Cursor.Backend.Cursor.Modes;
 using TKingEngine.Abstractions.Infrastructure.Logger;
+using TKingEngine.Abstractions.Module.Cursor.API;
+using TKingEngine.Abstractions.Module.Cursor.Modes;
 using TKingEngine.Abstractions.Module.Input.Action.Type;
 using TKingEngine.Abstractions.Module.Input.API;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;

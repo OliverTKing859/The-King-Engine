@@ -53,10 +53,10 @@ namespace TKingEngine.Root.Engine.Modules
         // WIRED DEPENDENCY
         // ════════════════════════════════════════════════════════════
         // ═══ Window module reference for input context creation
-        private WindowModule window = null!;
+        private WindowModule          window   = null!;
 
-        // ═══ Input Resolver
-        private IInputBackendResolver resolver = null!;
+        // ═══ Backend service factory — stored in Wire(), consumed in Activate().
+        private IInputBackendServices backendServices = null!;
 
         // ════════════════════════════════════════════════════════════
         // PUBLIC API
@@ -75,8 +75,13 @@ namespace TKingEngine.Root.Engine.Modules
         public InputManager        Manager        { get; private set; } = null!;
         /// <summary>Facade for gameplay systems (read-only input access).</summary>
         public InputFacade         Facade         { get; private set; } = null!;
-        /// <summary>Public API for facade to activate the input features</summary>
-        public IInput              Input          { get; private set; } = null!;
+
+        /// <summary>
+        ///     Public API facade — the single finished <see cref="IInput"/> surface
+        ///     exposed to all other modules. Implements <see cref="IInputMouseDeltaResetControl"/>
+        ///     internally; no separate delta control property is needed.
+        /// </summary>
+        public IInput Input { get; private set; } = null!;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -150,7 +155,7 @@ namespace TKingEngine.Root.Engine.Modules
         ///     Only internal data structures and dependencies are initialized.
         /// </remarks>
         public void Wire(
-            IModuleContext context,
+            IModuleContext  context,
             IModuleServices services
             )
         {
@@ -166,23 +171,12 @@ namespace TKingEngine.Root.Engine.Modules
             Registry       = new InputRegistry(logger);
             Analyzer       = new InputAnalyzer(State, logger);
             ContextManager = new InputContextManager(Registry, logger);
-            Facade         = new InputFacade(Registry, ContextManager);
+            Facade         = new InputFacade(Registry, ContextManager, State);
             Manager        = new InputManager(logger, State, Analyzer, Registry, Facade);
 
-            var backendServices =
-                services.Get<IInputBackendServices>();
 
-            resolver =
-                backendServices.CreateResolver(
-                    windowInputContextProvider: () => window.Manager.CreateInput(),
-                    deviceConfig: new InputDeviceConfig
-                    {
-                        EnableKeyboard = true,
-                        EnableMouse = true,
-                        EnableGamepad = false
-                    },
-                    logger: logger
-            );
+            backendServices =
+                services.Get<IInputBackendServices>();
 
             logger.Info(
                 LogCategory,
@@ -210,7 +204,7 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             ArgumentNullException.ThrowIfNull(Manager, nameof(Manager));
-            ArgumentNullException.ThrowIfNull(Facade, nameof(Facade));
+            ArgumentNullException.ThrowIfNull(Facade,  nameof(Facade));
 
             logger.Info(
                 LogCategory,
@@ -238,10 +232,22 @@ namespace TKingEngine.Root.Engine.Modules
                 "Activate started"
             );
 
+            var resolver =
+                backendServices.CreateResolver(
+                    windowInputContext: window.InputContext,
+                    deviceConfig: new InputDeviceConfig
+                    {
+                        EnableKeyboard = true,
+                        EnableMouse = true,
+                        EnableGamepad = false
+                    },
+                    logger: logger
+            );
+
             // ═══ Backend is resolved via abstraction — no direct API dependency
             var backend =
                 resolver.Resolve(
-                    new InputSettings()
+                    new SilkNetInputSettings()
             );
 
             // ═══ Initialize backend: creates SNInputContext + all devices
@@ -249,6 +255,10 @@ namespace TKingEngine.Root.Engine.Modules
 
             Manager.AttachDevices(
                 backend.GetDevices()
+            );
+
+            Manager.AttachDeltaControl(
+                backend.GetMouseDeltaControl()
             );
 
             Input = Facade;

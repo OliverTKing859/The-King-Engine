@@ -1,6 +1,6 @@
 ﻿using TKingEngine.Abstractions.Core.Event;
 using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Infrastructure.Windowing.Backend.Window.Handle;
+using TKingEngine.Abstractions.Module.Window.Handle;
 
 namespace TKingEngine.Abstractions.Infrastructure.Graphics.Backend
 {
@@ -34,9 +34,9 @@ namespace TKingEngine.Abstractions.Infrastructure.Graphics.Backend
         ///     Fully constructed renderer backend resolver instance.
         /// </returns>
         IRendererBackendResolver CreateResolver(
-            Func<INativeWindowHandle> windowHandleProvider,
-            Func<IEventBus>           eventBusProvider,
-            ILogger                   logger
+            INativeWindowHandle windowHandleProvider,
+            IEventBus           eventBusProvider,
+            ILogger             logger
             );
     }
 }

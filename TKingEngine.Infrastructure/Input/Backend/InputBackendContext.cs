@@ -1,7 +1,6 @@
-﻿using System;
-using TKingEngine.Abstractions.Infrastructure.Input.Backend.Config;
+﻿using TKingEngine.Abstractions.Infrastructure.Input.Backend.Config;
 using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Infrastructure.Windowing.Backend.Window.WindowInputContext;
+using TKingEngine.Abstractions.Module.Window.InputContext;
 
 namespace TKingEngine.Infrastructure.Input.Backend
 {
@@ -29,13 +28,13 @@ namespace TKingEngine.Infrastructure.Input.Backend
         // PUBLIC / PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <summary>🪟 Deferred native window input context provider.</summary>
-        public Func<IWindowInputContext> WindowInputContextProvider { get; }
+        public IWindowInputContext WindowInputContext { get; }
 
         /// <summary>📦 Device configuration controlling enabled hardware types.</summary>
-        public InputDeviceConfig DeviceConfig { get; }
+        public InputDeviceConfig   DeviceConfig { get; }
 
         /// <summary>🧠 Shared engine logger for diagnostics.</summary>
-        public ILogger Logger { get; }
+        public ILogger             Logger { get; }
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -44,14 +43,14 @@ namespace TKingEngine.Infrastructure.Input.Backend
         ///     🚀 Initializes a new instance of <see cref="InputBackendContext"/>.
         /// </summary>
         public InputBackendContext(
-            Func<IWindowInputContext> windowInputContextProvider,
-            InputDeviceConfig         deviceConfig,
-            ILogger                   logger
+            IWindowInputContext windowInputContext,
+            InputDeviceConfig   deviceConfig,
+            ILogger             logger
             )
         {
-            WindowInputContextProvider = windowInputContextProvider;
-            DeviceConfig               = deviceConfig;
-            Logger                     = logger;
+            WindowInputContext = windowInputContext;
+            DeviceConfig       = deviceConfig;
+            Logger             = logger;
         }
     }
 }

@@ -77,7 +77,7 @@ namespace TKingEngine.Infrastructure.Input.Backend
 
             IInputBackend backend = settings switch
             {
-                InputSettings =>
+                SilkNetInputSettings =>
                     new SilkNetInputBackend(
                         context,
                         logger

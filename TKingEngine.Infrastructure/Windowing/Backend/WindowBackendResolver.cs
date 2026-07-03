@@ -84,7 +84,7 @@ namespace TKingEngine.Infrastructure.Windowing.Backend
 
             IWindowBackend backend = settings switch
             {
-                WindowSettings =>
+                SilkNetWindowSettings =>
                     new SilkNetWindowBackend(
                         config,
                         context.RendererConfig,

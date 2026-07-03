@@ -7,7 +7,7 @@ using System.Threading;
 using TKingEngine.Abstractions.Core.Event;
 using TKingEngine.Abstractions.Infrastructure.Graphics.API.Vulkan.Swapchain;
 using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Infrastructure.Windowing.Backend.Window.Event;
+using TKingEngine.Abstractions.Module.Window.Event;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchainManager
@@ -35,7 +35,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain
     /// - RenderGraph integration
     /// - Multi-window rendering
     /// </remarks>
-    internal sealed unsafe class VulkanSwapchainManager : ISwapchainInvalidationHandler, IDisposable
+    internal sealed unsafe class VulkanSwapchainManager : IVulkanSwapchainInvalidationHandler, IDisposable
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS

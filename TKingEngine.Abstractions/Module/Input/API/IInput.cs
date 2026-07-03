@@ -15,12 +15,15 @@
     ///     </para>
     ///
     ///     <para>
-    ///         This interface is implemented in the Core Layer and consumes data
-    ///         from <see cref="Sink.IInputSink"/>.
+    ///         In addition to action-based queries, <see cref="IInput"/> exposes
+    ///         continuous real-time state for mouse movement and scroll via
+    ///         <see cref="IInputMouseState"/> and <see cref="IInputScrollState"/>.
+    ///         These bypass the action pipeline entirely.
     ///     </para>
     ///
     ///     <para>
-    ///         Query modes:
+    ///         This interface is implemented in the Core Layer and consumes data
+    ///         from <see cref="Sink.IInputSink"/>.
     ///     </para>
     ///
     ///     <list type="bullet">
@@ -44,7 +47,10 @@
     public interface IInput :
         IInputQuery,
         IInputRegistry,
-        IInputContextService
+        IInputContextService,
+        IInputMouseState,
+        IInputScrollState,
+        IInputMouseDeltaResetControl
     {
     }
 }

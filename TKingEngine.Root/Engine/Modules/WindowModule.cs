@@ -1,13 +1,15 @@
 ﻿using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Infrastructure.Windowing.Backend;
-
+using TKingEngine.Abstractions.Module.Window.API;
+using TKingEngine.Abstractions.Module.Window.Handle;
+using TKingEngine.Abstractions.Module.Window.InputContext;
 using TKingEngine.Composition.Context;
 using TKingEngine.Composition.Lifecycle;
 using TKingEngine.Composition.Registry.Runtime;
 using TKingEngine.Composition.Services;
 
 using TKingEngine.Modules.Window;
-
+using TKingEngine.Modules.Window.Facade;
 using TKingEngine.Root.Engine.Config;
 
 namespace TKingEngine.Root.Engine.Modules
@@ -66,19 +68,83 @@ namespace TKingEngine.Root.Engine.Modules
         // ═══ Logging Context
         private static readonly string      LogContext  = "WindowModule";
 
+        // ════════════════════════════════════════════════════════════
+        // WIRED DEPENDENCY
+        // ════════════════════════════════════════════════════════════
         // ═══ Window Resolver
         private IWindowBackendResolver resolver = null!;
+
+        // ═══ Lazy-cached native input context backing field.
+        private IWindowInputContext? inputContext;
+        // ═══ Lazy-cached native window handle backing field.
+        private INativeWindowHandle? nativeHandle;
+
         // ════════════════════════════════════════════════════════════
         // PUBLIC API
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public string         Name => "Window";
 
-        /// <summary>Active window backend. Available after Activate().</summary>
-        public IWindowBackend Backend { get; private set; } = null!;
 
         /// <summary>High-level abstraction over the native window lifecycle.</summary>
         public WindowManager  Manager { get; private set; } = null!;
+
+        /// <summary>???</summary>
+        public WindowFacade   Facade   { get; private set; } = null!;
+
+        /// <summary>Active window backend. Available after Activate().</summary>
+        public IWindowBackend Backend { get; private set; } = null!;
+
+        /// <summary>???</summary>
+        public IWindow        Window { get; private set; } = null!;
+
+        /// <summary>
+        ///     🎮 Lazily initializes and caches the Silk.NET input context
+        ///     for this window. Thread-safe under single-threaded engine lifecycle.
+        /// </summary>
+        /// <remarks>
+        ///     <para>
+        ///         Must only be accessed from <b>Activate() or later phases</b> — never
+        ///         from Wire(). The native Silk.NET view is not initialized until the
+        ///         Window <c>Loaded</c> event fires, which occurs immediately before
+        ///         <c>RunActivatePhase()</c> in EngineBootstrap. Calling
+        ///         <see cref="WindowFacade.CreateInput"/> before that throws
+        ///         <see cref="InvalidOperationException"/> ("view was not initialized").
+        ///     </para>
+        ///     <para>
+        ///         Both <see cref="InputModule"/> and <see cref="CursorModule"/> retrieve
+        ///         the context here so that exactly one <c>CreateInput()</c> call is ever
+        ///         made, regardless of how many consumers there are.
+        ///     </para>
+        /// </remarks>
+        public IWindowInputContext InputContext
+        {
+            get => inputContext ??= Facade.CreateInput();
+        }
+
+        /// <summary>
+        ///     🖼️ Lazily retrieves and caches the platform native window handle.
+        /// </summary>
+        /// <remarks>
+        ///     <para>
+        ///         Must only be accessed from <b>Activate() or later phases</b> — never
+        ///         from Wire(). The native window handle is not valid until the Window
+        ///         <c>Loaded</c> event fires, which occurs immediately before
+        ///         <c>RunActivatePhase()</c> in EngineBootstrap. Calling
+        ///         <see cref="WindowFacade.GetNativeHandle"/> before that throws
+        ///         <see cref="InvalidOperationException"/>
+        ///         ("Cannot retrieve native handle before the window is initialised").
+        ///     </para>
+        ///     <para>
+        ///         <see cref="RendererModule"/> retrieves the handle here so that exactly
+        ///         one <c>GetNativeHandle()</c> call is ever made and the result is
+        ///         shared across any future consumers.
+        ///     </para>
+        /// </remarks>
+        public INativeWindowHandle NativeHandle
+        {
+            get => nativeHandle ??= Facade.GetNativeHandle();
+        }
 
 
         // ════════════════════════════════════════════════════════════
@@ -172,8 +238,13 @@ namespace TKingEngine.Root.Engine.Modules
                 EngineConfig.Window
             );
 
-            Manager = new WindowManager(
+            Facade = new WindowFacade(
                 Backend.Window
+            );
+
+            Manager = new WindowManager(
+                logger,
+                Facade
             );
 
             logger.Info(
@@ -266,6 +337,9 @@ namespace TKingEngine.Root.Engine.Modules
 
             Manager = null!;
             Backend = null!;
+
+            inputContext = null;
+            nativeHandle = null;
 
             logger.Info(
                 LogCategory,

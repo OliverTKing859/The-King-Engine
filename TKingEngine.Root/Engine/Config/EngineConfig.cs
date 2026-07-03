@@ -1,4 +1,6 @@
 ﻿//using TKingEngine.Abstractions.Engine.Infrastructure.Graphics.API.OpenGL.Settings;
+using TKingEngine.Abstractions.Infrastructure.Cursor.API.SilkNet.Settings;
+using TKingEngine.Abstractions.Infrastructure.Cursor.Backend.Settings;
 using TKingEngine.Abstractions.Infrastructure.Graphics.API.Vulkan.Settings;
 using TKingEngine.Abstractions.Infrastructure.Graphics.Backend.Config;
 using TKingEngine.Abstractions.Infrastructure.Graphics.Backend.Settings;
@@ -29,7 +31,7 @@ namespace TKingEngine.Root.Engine.Config
         // ════════════════════════════════════════════════════════════
         // WINDOW BACKEND
         // ════════════════════════════════════════════════════════════
-        public static WindowBackendSettings WindowBackend { get; } = new WindowSettings();
+        public static WindowBackendSettings WindowBackend { get; } = new SilkNetWindowSettings();
 
         // ════════════════════════════════════════════════════════════
         // WINDOW CONFIG
@@ -43,6 +45,11 @@ namespace TKingEngine.Root.Engine.Config
             Resizable   = true,
             Borderless  = false
         };
+
+        // ════════════════════════════════════════════════════════════
+        // CURSOR BACKEND
+        // ════════════════════════════════════════════════════════════
+        public static CursorBackendSettings CursorBackend { get; } = new SilkNetCursorSettings();
 
         // ════════════════════════════════════════════════════════════
         // INPUT

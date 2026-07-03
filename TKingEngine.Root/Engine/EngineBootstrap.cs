@@ -1,5 +1,6 @@
 ﻿using TKingEngine.Abstractions.Core.Event;
 using TKingEngine.Abstractions.Core.Game;
+using TKingEngine.Abstractions.Infrastructure.Cursor.Backend;
 using TKingEngine.Abstractions.Infrastructure.Graphics.Backend;
 using TKingEngine.Abstractions.Infrastructure.Input.Backend;
 using TKingEngine.Abstractions.Infrastructure.Logger;
@@ -15,6 +16,7 @@ using TKingEngine.Core.Loop;
 using TKingEngine.Core.Orchestrator;
 using TKingEngine.Core.Time;
 
+using TKingEngine.Infrastructure.Cursor.Backend;
 using TKingEngine.Infrastructure.Graphics.Backend;
 using TKingEngine.Infrastructure.Input.Backend;
 using TKingEngine.Infrastructure.Windowing.Backend;
@@ -150,6 +152,7 @@ namespace TKingEngine.Root.Engine
                 )
             );
 
+
             logger.Info(
                 LogCategory,
                 LogContext,
@@ -172,6 +175,10 @@ namespace TKingEngine.Root.Engine
 
             orchestrator.ServiceRegistry.Register<IInputBackendServices>(
                 new InputBackendServices()
+            );
+
+            orchestrator.ServiceRegistry.Register<ICursorBackendServices>(
+                new CursorBackendServices()
             );
 
             orchestrator.ServiceRegistry.Register<IRendererBackendServices>(
@@ -206,7 +213,7 @@ namespace TKingEngine.Root.Engine
                 new EngineLoop(
                     time,
                     engineContext,
-                    window.Manager,
+                    window.Facade,
                     game,
                     logger
             );
@@ -224,7 +231,7 @@ namespace TKingEngine.Root.Engine
             loadedHandler = () =>
             {
                 // ═══ Ensure one-time execution
-                window.Manager.Loaded -= loadedHandler;
+                window.Facade.Loaded -= loadedHandler;
 
                 // ═══ Activate runtime-bound modules
                 orchestrator.RunActivatePhase(builder);
@@ -252,8 +259,8 @@ namespace TKingEngine.Root.Engine
                 );
             };
 
-            window.Manager.Loaded  += loadedHandler;
-            window.Manager.OnClose += orchestrator.RunDisposePhase;
+            window.Facade.Loaded  += loadedHandler;
+            window.Facade.OnClose += orchestrator.RunDisposePhase;
 
             return new TKingEngine(
                 loop
@@ -287,7 +294,7 @@ namespace TKingEngine.Root.Engine
             return new GameContext(
                 logger,
                 input.Input,
-                cursor.Manager,
+                cursor.Cursor,
                 time
             );
         }

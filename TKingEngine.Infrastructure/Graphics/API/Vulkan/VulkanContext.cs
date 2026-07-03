@@ -3,10 +3,12 @@ using Silk.NET.Vulkan.Extensions.KHR;
 
 using System;
 using System.IO;
+
 using TKingEngine.Abstractions.Core.Event;
 using TKingEngine.Abstractions.Core.Frame;
 using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Infrastructure.Windowing.Backend.Window.Handle;
+using TKingEngine.Abstractions.Module.Window.Handle;
+
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandBuffer;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandPool;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandRecorder;
@@ -69,15 +71,15 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
 
         // ═══ Owned Vulkan subsystems (dispose in reverse construction order)
         private readonly VulkanDeviceContext          vkContext;
-        private readonly VulkanSurface          vkSurface;
-        private readonly VulkanPhysicalLogicalDevice    vkDevice;
-        private readonly VulkanSwapchainManager vkSwapchain;
-        private readonly VulkanCommandPool      vkCommandPool;
-        private readonly VulkanCommandBuffer    vkCommandBuffer;
-        private readonly VulkanCommandRecorder  vkCommandRecorder;
-        private readonly VulkanSynchronization  vkSynchronization;
-        private readonly VulkanGraphicsPipeline vkGraphicsPipeline;
-        private readonly VulkanScene            vkScene;
+        private readonly VulkanSurface                vkSurface;
+        private readonly VulkanPhysicalLogicalDevice  vkDevice;
+        private readonly VulkanSwapchainManager       vkSwapchain;
+        private readonly VulkanCommandPool            vkCommandPool;
+        private readonly VulkanCommandBuffer          vkCommandBuffer;
+        private readonly VulkanCommandRecorder        vkCommandRecorder;
+        private readonly VulkanSynchronization        vkSynchronization;
+        private readonly VulkanGraphicsPipeline       vkGraphicsPipeline;
+        private readonly VulkanScene                  vkScene;
 
         // ═══ Per-frame renderer (stateless apart from currentFrame index)
         private readonly VulkanRenderer renderer;

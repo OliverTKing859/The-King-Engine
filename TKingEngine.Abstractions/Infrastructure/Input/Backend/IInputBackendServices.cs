@@ -1,6 +1,6 @@
 ﻿using TKingEngine.Abstractions.Infrastructure.Input.Backend.Config;
 using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Infrastructure.Windowing.Backend.Window.WindowInputContext;
+using TKingEngine.Abstractions.Module.Window.InputContext;
 
 namespace TKingEngine.Abstractions.Infrastructure.Input.Backend
 {
@@ -32,9 +32,9 @@ namespace TKingEngine.Abstractions.Infrastructure.Input.Backend
         /// </param>
         /// <returns>Fully constructed input backend resolver.</returns>
         IInputBackendResolver CreateResolver(
-            Func<IWindowInputContext> windowInputContextProvider,
-            InputDeviceConfig         deviceConfig,
-            ILogger                   logger
+            IWindowInputContext windowInputContext,
+            InputDeviceConfig   deviceConfig,
+            ILogger             logger
         );
     }
 }

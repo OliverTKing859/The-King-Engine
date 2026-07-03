@@ -7,24 +7,43 @@ namespace TKingEngine.Abstractions.Core.Math
     // VECTOR 2D
     // ════════════════════════════════════════════════════════════
     /// <summary>
-    /// Represents a 2D vector using 32-bit floating point values,
-    /// designed for GPU memory layouts and Vulkan vertex data.
+    ///     📦 Represents a 2D vector using 32-bit floating-point
+    ///     components for GPU memory layouts and vertex data.
     /// </summary>
     /// <remarks>
-    /// This struct is used for rendering data such as:
-    /// - Vertex positions
-    /// - Texture coordinates (UVs)
-    /// - Screen-space coordinates
+    ///     <para>
+    ///         This structure is optimized for graphics APIs such as
+    ///         Vulkan and follows a sequential memory layout to ensure
+    ///         predictable interoperability with native GPU buffers.
+    ///     </para>
     ///
-    /// It is a plain data structure (POD) and must remain
-    /// memory-layout compatible with GPU expectations.
+    ///     <list type="bullet">
+    ///         <item>
+    ///             <description>Vertex positions</description>
+    ///         </item>
+    ///         <item>
+    ///             <description>Texture coordinates (UVs)</description>
+    ///         </item>
+    ///         <item>
+    ///             <description>Screen-space coordinates</description>
+    ///         </item>
+    ///     </list>
+    ///
+    ///     <para>
+    ///         ⚠️ This type is intended for GPU data transport rather
+    ///         than general-purpose mathematical operations.
+    ///     </para>
     /// </remarks>
     [StructLayout(LayoutKind.Sequential)]
     public struct Vec2D
     {
+        /// <summary>📦 The X component.</summary>
         public float X;
+
+        /// <summary>📦 The Y component.</summary>
         public float Y;
 
+        /// <summary>🚀 Initializes a new instance of the struct.</summary>
         public Vec2D(float x, float y)
         {
             X = x;
@@ -34,38 +53,47 @@ namespace TKingEngine.Abstractions.Core.Math
         public static Vec2D Zero => new(0, 0);
     }
 
+    // ════════════════════════════════════════════════════════════s
     /// <summary>
-    /// Represents a generic 2D vector with numeric components.
+    ///     📦 Represents a generic immutable 2D vector for
+    ///     CPU-side mathematical operations.
     /// </summary>
     /// <typeparam name="T">
-    /// The numeric type of the vector components.
-    /// Must implement INumber&lt;T&gt;.
+    ///     The numeric component type implementing
+    ///     <see cref="INumber{TSelf}"/>.
     /// </typeparam>
     /// <remarks>
-    /// This type is used for CPU-side math operations such as:
-    /// - Physics calculations
-    /// - Gameplay logic
-    /// - Procedural generation
-    /// - General mathematical computations
+    ///     <para>
+    ///         Unlike <see cref="Vec2D"/>, this type is designed for
+    ///         gameplay systems and mathematical calculations rather
+    ///         than GPU memory layouts.
+    ///     </para>
     ///
-    /// It is not intended for direct GPU usage.
+    ///     <list type="bullet">
+    ///         <item>
+    ///             <description>Physics simulation</description>
+    ///         </item>
+    ///         <item>
+    ///             <description>Gameplay logic</description>
+    ///         </item>
+    ///         <item>
+    ///             <description>Procedural generation</description>
+    ///         </item>
+    ///         <item>
+    ///             <description>General vector mathematics</description>
+    ///         </item>
+    ///     </list>
     /// </remarks>
     public readonly struct Vec2D<T>
         where T : INumber<T>
     {
-        /// <summary>
-        /// The X component.
-        /// </summary>
+        /// <summary>📦 The X component.</summary>
         public readonly T X;
 
-        /// <summary>
-        /// The Y component.
-        /// </summary>
+        /// <summary>📦 The Y component.</summary>
         public readonly T Y;
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="Vec2D{T}"/> struct.
-        /// </summary>
+        /// <summary>🚀 Initializes a new instance of the <see cref="Vec2D{T}"/> struct.</summary>
         public Vec2D(T x, T y)
         {
             X = x;
@@ -75,62 +103,42 @@ namespace TKingEngine.Abstractions.Core.Math
         // ════════════════════════════════════════════════════════════
         // STATIC CONSTANTS
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Represents a vector with all components set to zero.
-        /// </summary>
+        /// <summary>🚀 Represents a vector with all components set to zero.</summary>
         public static Vec2D<T> Zero => new(T.Zero, T.Zero);
 
-        /// <summary>
-        /// Represents a vector with all components set to one.
-        /// </summary>
+        /// <summary>🚀 Represents a vector with all components set to one.</summary>
         public static Vec2D<T> One => new(T.One, T.One);
 
-        /// <summary>
-        /// Unit vector pointing along the X-axis.
-        /// </summary>
+        /// <summary>🧭 Unit vector pointing along the X-axis.</summary>
         public static Vec2D<T> UnitX => new(T.One, T.Zero);
 
-        /// <summary>
-        /// Unit vector pointing along the Y-axis.
-        /// </summary>
+        /// <summary>🧭 Unit vector pointing along the Y-axis.</summary>
         public static Vec2D<T> UnitY => new(T.Zero, T.One);
 
         // ════════════════════════════════════════════════════════════
         // CORE OPERATIONS (IMMUTABLE STYLE)
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Returns a new vector with added values.
-        /// </summary>
+        /// <summary>🔄 Returns a new vector with added values.</summary>
         public Vec2D<T> Add(Vec2D<T> other)
             => new(X + other.X, Y + other.Y);
 
-        /// <summary>
-        /// Returns a new vector with subtracted values.
-        /// </summary>
+        /// <summary>🔄 Returns a new vector with subtracted values.</summary>
         public Vec2D<T> Sub(Vec2D<T> other)
             => new(X - other.X, Y - other.Y);
 
-        /// <summary>
-        /// Returns a scaled vector.
-        /// </summary>
+        /// <summary>🔄 Returns a scaled vector.</summary>
         public Vec2D<T> Scale(T scalar)
             => new(X * scalar, Y * scalar);
 
-        /// <summary>
-        /// Adds two vectors component-wise.
-        /// </summary>
+        /// <summary>🔄 Adds two vectors component-wise.</summary>
         public static Vec2D<T> operator +(Vec2D<T> a, Vec2D<T> b)
             => new(a.X + b.X, a.Y + b.Y);
 
-        /// <summary>
-        /// Subtracts two vectors component-wise.
-        /// </summary>
+        /// <summary>🔄 Subtracts two vectors component-wise.</summary>
         public static Vec2D<T> operator -(Vec2D<T> a, Vec2D<T> b)
             => new(a.X - b.X, a.Y - b.Y);
 
-        /// <summary>
-        /// Multiplies a vector by a scalar.
-        /// </summary>
+        /// <summary>🔄 Multiplies a vector by a scalar.</summary>
         public static Vec2D<T> operator *(Vec2D<T> a, T scalar)
             => new(a.X * scalar, a.Y * scalar);
     }
@@ -139,22 +147,40 @@ namespace TKingEngine.Abstractions.Core.Math
     // VECTOR 3D
     // ════════════════════════════════════════════════════════════
     /// <summary>
-    /// Represents a 3D vector using 32-bit floating point values,
-    /// designed for GPU memory layouts and Vulkan vertex data.
+    ///     📦 Represents a 3D vector using 32-bit floating-point
+    ///     components for GPU memory layouts.
     /// </summary>
     /// <remarks>
-    /// This struct is used for rendering data such as:
-    /// - Vertex colors
-    /// - World positions
-    /// - Normals and directions
+    ///     <para>
+    ///         This structure is commonly used for rendering-related
+    ///         vertex attributes and remains compatible with native
+    ///         graphics APIs.
+    ///     </para>
     ///
-    /// It is a plain data structure (POD) and must remain
-    /// memory-layout compatible with GPU expectations.
+    ///     <list type="bullet">
+    ///         <item>
+    ///             <description>World positions</description>
+    ///         </item>
+    ///         <item>
+    ///             <description>Vertex colors</description>
+    ///         </item>
+    ///         <item>
+    ///             <description>Surface normals</description>
+    ///         </item>
+    ///         <item>
+    ///             <description>Direction vectors</description>
+    ///         </item>
+    ///     </list>
     /// </remarks>
     public struct Vec3D
     {
+        /// <summary>📦 The X component.</summary>
         public float X;
+
+        /// <summary>📦 The Y component.</summary>
         public float Y;
+
+        /// <summary>📦 The Z component.</summary>
         public float Z;
 
         public Vec3D(float x, float y, float z)
@@ -167,42 +193,49 @@ namespace TKingEngine.Abstractions.Core.Math
         public static Vec3D Zero => new(0, 0, 0);
     }
 
+    // ════════════════════════════════════════════════════════════
     /// <summary>
-    /// Represents a generic 3D vector with numeric components.
+    ///     📦 Represents a generic immutable 3D vector for
+    ///     CPU-side numerical computations.
     /// </summary>
     /// <typeparam name="T">
-    /// The numeric type of the vector components.
+    ///     The component type of the vector.
     /// </typeparam>
     /// <remarks>
-    /// This type is used for CPU-side calculations such as:
-    /// - World-space transformations
-    /// - Physics and simulation
-    /// - Directional math
-    /// - Procedural systems
+    ///     <para>
+    ///         This type provides a flexible representation for
+    ///         mathematical calculations without imposing GPU memory
+    ///         layout requirements.
+    ///     </para>
     ///
-    /// This structure is flexible and not restricted to GPU memory layout rules.
+    ///     <list type="bullet">
+    ///         <item>
+    ///             <description>World-space calculations</description>
+    ///         </item>
+    ///         <item>
+    ///             <description>Physics simulation</description>
+    ///         </item>
+    ///         <item>
+    ///             <description>Transform computations</description>
+    ///         </item>
+    ///         <item>
+    ///             <description>Procedural algorithms</description>
+    ///         </item>
+    ///     </list>
     /// </remarks>
     public readonly struct Vec3D<T>
         where T : struct
     {
-        /// <summary>
-        /// The X component.
-        /// </summary>
+        /// <summary>📦 The X component.</summary>
         public readonly T X;
 
-        /// <summary>
-        /// The Y component.
-        /// </summary>
+        /// <summary>📦 The Y component.</summary>
         public readonly T Y;
 
-        /// <summary>
-        /// The Z component.
-        /// </summary>
+        /// <summary>📦 The Z component.</summary>
         public readonly T Z;
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="Vec3D{T}"/> struct.
-        /// </summary>
+        /// <summary>🚀 Initializes a new instance of the <see cref="Vec3D{T}"/> struct.</summary>
         public Vec3D(T x, T y, T z)
         {
             X = x;
@@ -215,43 +248,48 @@ namespace TKingEngine.Abstractions.Core.Math
     // VECTOR 4D
     // ════════════════════════════════════════════════════════════
     /// <summary>
-    /// Represents a generic 4D vector.
+    ///     📦 Represents a generic immutable 4D vector.
     /// </summary>
     /// <typeparam name="T">
-    /// The component type of the vector.
+    ///     The component type of the vector.
     /// </typeparam>
     /// <remarks>
-    /// Commonly used for:
-    /// - Homogeneous coordinates
-    /// - Colors (RGBA)
-    /// - Shader data
+    ///     <para>
+    ///         Four-dimensional vectors are commonly used by rendering
+    ///         systems and mathematical transformations.
+    ///     </para>
+    ///
+    ///     <list type="bullet">
+    ///         <item>
+    ///             <description>Homogeneous coordinates</description>
+    ///         </item>
+    ///         <item>
+    ///             <description>RGBA color values</description>
+    ///         </item>
+    ///         <item>
+    ///             <description>Shader parameters</description>
+    ///         </item>
+    ///         <item>
+    ///             <description>Matrix operations</description>
+    ///         </item>
+    ///     </list>
     /// </remarks>
     public readonly struct Vec4D<T>
         where T : struct
     {
-        /// <summary>
-        /// The X component.
-        /// </summary>
+        /// <summary>📦 The X component.</summary>
         public readonly T X;
 
-        /// <summary>
-        /// The Y component.
-        /// </summary>
+        /// <summary>📦 The Y component.</summary>
         public readonly T Y;
 
-        /// <summary>
-        /// The Z component.
-        /// </summary>
+        /// <summary>📦 The Z component.</summary>
         public readonly T Z;
 
-        /// <summary>
-        /// The W component.
-        /// </summary>
+        /// <summary>📦 The W component.</summary>
         public readonly T W;
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="Vec4D{T}"/> struct.
-        /// </summary>
+        /// <summary>🚀 Initializes a new instance of the <see cref="Vec4D{T}"/> struct.</summary>
         public Vec4D(T x, T y, T z, T w)
         {
             X = x;
@@ -265,15 +303,31 @@ namespace TKingEngine.Abstractions.Core.Math
     // MATRIX
     // ════════════════════════════════════════════════════════════
     /// <summary>
-    /// Represents a 4x4 matrix used for 3D transformations.
+    ///     📦 Represents an immutable 4×4 matrix used for
+    ///     three-dimensional transformations.
     /// </summary>
     /// <remarks>
-    /// Common use cases:
-    /// - Model transformations
-    /// - View matrices
-    /// - Projection matrices
-    /// 
-    /// This struct is immutable and optimized for GPU-friendly data layouts.
+    ///     <para>
+    ///         This matrix is primarily intended for graphics pipelines
+    ///         and transformation calculations.
+    ///     </para>
+    ///
+    ///     <list type="bullet">
+    ///         <item>
+    ///             <description>Model transformations</description>
+    ///         </item>
+    ///         <item>
+    ///             <description>View transformations</description>
+    ///         </item>
+    ///         <item>
+    ///             <description>Projection matrices</description>
+    ///         </item>
+    ///     </list>
+    ///
+    ///     <para>
+    ///         The immutable design allows safe sharing across systems
+    ///         while remaining suitable for GPU-friendly memory layouts.
+    ///     </para>
     /// </remarks>
     public readonly struct Mat4X4
     {
@@ -297,9 +351,7 @@ namespace TKingEngine.Abstractions.Core.Math
         public readonly float M43;
         public readonly float M44;
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="Mat4X4"/> struct.
-        /// </summary>
+        /// <summary>🚀 Initializes a new instance of the <see cref="Mat4X4"/> struct.</summary>
         public Mat4X4(
             float m11, float m12, float m13, float m14,
             float m21, float m22, float m23, float m24,
@@ -318,42 +370,46 @@ namespace TKingEngine.Abstractions.Core.Math
     // QUATERNION
     // ════════════════════════════════════════════════════════════
     /// <summary>
-    /// Represents a quaternion used for 3D rotations.
+    ///     📦 Represents a quaternion used for three-dimensional
+    ///     rotations and orientations.
     /// </summary>
     /// <remarks>
-    /// Quaternions avoid gimbal lock and provide smooth interpolation
-    /// compared to Euler angles.
-    /// 
-    /// Common use cases:
-    /// - Camera rotations
-    /// - Object orientation
-    /// - Animation blending (SLERP)
+    ///     <para>
+    ///         Quaternions provide stable rotational mathematics and
+    ///         avoid gimbal lock, making them the preferred choice for
+    ///         animation and camera systems.
+    ///     </para>
+    ///
+    ///     <list type="bullet">
+    ///         <item>
+    ///             <description>Object orientation</description>
+    ///         </item>
+    ///         <item>
+    ///             <description>Camera rotation</description>
+    ///         </item>
+    ///         <item>
+    ///             <description>Smooth interpolation (SLERP)</description>
+    ///         </item>
+    ///         <item>
+    ///             <description>Animation blending</description>
+    ///         </item>
+    ///     </list>
     /// </remarks>
     public readonly struct Quaternion
     {
-        /// <summary>
-        /// The X component.
-        /// </summary>
+        /// <summary>📦 The X component.</summary>
         public readonly float X;
 
-        /// <summary>
-        /// The Y component.
-        /// </summary>
+        /// <summary>📦 The Y component.</summary>
         public readonly float Y;
 
-        /// <summary>
-        /// The Z component.
-        /// </summary>
+        /// <summary>📦 The Z component.</summary>
         public readonly float Z;
 
-        /// <summary>
-        /// The W component.
-        /// </summary>
+        /// <summary>📦 The W component.</summary>
         public readonly float W;
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="Quaternion"/> struct.
-        /// </summary>
+        /// <summary>🚀 Initializes a new instance of the <see cref="Quaternion"/> struct.</summary>
         public Quaternion(float x, float y, float z, float w)
         {
             X = x;

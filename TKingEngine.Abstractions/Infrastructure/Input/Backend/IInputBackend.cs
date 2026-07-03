@@ -1,4 +1,5 @@
 ﻿using TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices;
+using TKingEngine.Abstractions.Module.Input.API;
 
 namespace TKingEngine.Abstractions.Infrastructure.Input.Backend
 {
@@ -18,16 +19,31 @@ namespace TKingEngine.Abstractions.Infrastructure.Input.Backend
     /// </remarks>
     public interface IInputBackend
     {
+        // ════════════════════════════════════════════════════════════════
+        // LIFECYCLE
+        // ════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🚀 Creates the platform-specific input context and
         ///     initializes all input devices.
         /// </summary>
         void Initialize();
 
+        // ════════════════════════════════════════════════════════════════
+        // DEVICES
+        // ════════════════════════════════════════════════════════════════
         /// <summary>
         ///     📦 Returns all input devices created during
         ///     <see cref="Initialize"/>.
         /// </summary>
         IReadOnlyList<IInputDevice> GetDevices();
+
+        // ════════════════════════════════════════════════════════════════
+        // DELTA CONTROL
+        // ════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🎯 Returns the backend capability for mouse delta suppression.
+        ///     Must be called AFTER <see cref="GetDevices"/>.
+        /// </summary>
+        IInputMouseDeltaResetControl? GetMouseDeltaControl();
     }
 }

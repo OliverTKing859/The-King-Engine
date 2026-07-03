@@ -1,8 +1,9 @@
 ﻿using System;
+
 using TKingEngine.Abstractions.Infrastructure.Input.Backend;
 using TKingEngine.Abstractions.Infrastructure.Input.Backend.Config;
 using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Infrastructure.Windowing.Backend.Window.WindowInputContext;
+using TKingEngine.Abstractions.Module.Window.InputContext;
 
 namespace TKingEngine.Infrastructure.Input.Backend
 {
@@ -28,14 +29,14 @@ namespace TKingEngine.Infrastructure.Input.Backend
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public IInputBackendResolver CreateResolver(
-            Func<IWindowInputContext> windowInputContextProvider,
-            InputDeviceConfig deviceConfig,
-            ILogger logger
+            IWindowInputContext windowInputContext,
+            InputDeviceConfig   deviceConfig,
+            ILogger             logger
             )
         {
             // ═══ Build input execution context
             var inputContext = new InputBackendContext(
-                windowInputContextProvider,
+                windowInputContext,
                 deviceConfig,
                 logger
             );

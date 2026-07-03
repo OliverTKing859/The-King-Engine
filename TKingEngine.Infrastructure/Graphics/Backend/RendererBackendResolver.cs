@@ -1,4 +1,5 @@
 ﻿using System;
+
 using TKingEngine.Abstractions.Infrastructure.Graphics.API.Vulkan.Settings;
 using TKingEngine.Abstractions.Infrastructure.Graphics.Backend;
 using TKingEngine.Abstractions.Infrastructure.Graphics.Backend.Settings;
@@ -82,15 +83,13 @@ namespace TKingEngine.Infrastructure.Graphics.Backend
             );
 
             // ═══ ⚙️ Resolve deferred runtime dependencies (safe during Activate phase)
-            var windowHandle = context.WindowHandleProvider();
-            var eventBus     = context.EventBusProvider();
 
             IRendererBackend backend = settings switch
             {
                 VulkanSettings =>
                     new VulkanBackend(
-                        windowHandle,
-                        eventBus,
+                        context.WindowHandle,
+                        context.EventBus,
                         context.Logger
                     ),
 

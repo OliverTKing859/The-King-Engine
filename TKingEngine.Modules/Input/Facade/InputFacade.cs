@@ -1,4 +1,5 @@
-﻿using TKingEngine.Abstractions.Module.Input.Action;
+﻿using TKingEngine.Abstractions.Core.Math;
+using TKingEngine.Abstractions.Module.Input.Action;
 using TKingEngine.Abstractions.Module.Input.Action.Handle;
 using TKingEngine.Abstractions.Module.Input.API;
 using TKingEngine.Abstractions.Module.Input.Context.Handle;
@@ -6,6 +7,7 @@ using TKingEngine.Abstractions.Module.Input.Context.Handle;
 using TKingEngine.Modules.Input.Actions;
 using TKingEngine.Modules.Input.Context;
 using TKingEngine.Modules.Input.Registry;
+using TKingEngine.Modules.Input.State;
 
 namespace TKingEngine.Modules.Input.Facade
 {
@@ -18,9 +20,11 @@ namespace TKingEngine.Modules.Input.Facade
     ///     - Input action queries (handle + string based)
     ///     - Action map access (via <see cref="InputRegistry"/>)
     ///     - Context control via <see cref="InputContextManager"/>
+    ///     - Real-time mouse state (position, delta) via <see cref="IInputMouseState"/>
+    ///     - Real-time scroll state via <see cref="IInputScrollState"/>
     ///
-    ///     It acts as the main API layer for gameplay systems and replaces
-    ///     direct access to the registry or context system.
+    ///     Mouse movement and scroll are forwarded directly from <see cref="InputState"/>
+    ///     and do NOT pass through the analyzer or action pipeline.
     /// </remarks>
     public sealed class InputFacade :
         IInput,
@@ -33,6 +37,11 @@ namespace TKingEngine.Modules.Input.Facade
         private readonly InputRegistry       registry;
         // ═══ 🧭 Engine Input Context
         private readonly InputContextManager contextManager;
+        // ═══ 📦 Engine Input State (mouse position, delta, scroll)
+        private readonly InputState          state;
+
+        // ═══ 🎯 Backend delta control — set after Activate by InputModule
+        private IInputMouseDeltaResetControl? deltaControl;
 
         // ═══ 📦 Handle-based cache – keyed by InputActionHandle (struct, no string alloc per lookup)
         private readonly Dictionary<InputActionHandle, InputAction> handleCache = new();
@@ -47,11 +56,13 @@ namespace TKingEngine.Modules.Input.Facade
         /// <param name="contextManager">🧭 Input context manager responsible for context activation and deactivation.</param>
         public InputFacade(
             InputRegistry       registry,
-            InputContextManager contextManager
+            InputContextManager contextManager,
+            InputState          state
             )
         {
             this.registry       = registry;
             this.contextManager = contextManager;
+            this.state          = state;
         }
 
         // ════════════════════════════════════════════════════════════
@@ -195,6 +206,60 @@ namespace TKingEngine.Modules.Input.Facade
             => ResolveAction(handle)?.IsLongPressed
             == true;
 
+
+        // ════════════════════════════════════════════════════════════
+        // MOUSE STATE (Real-time mouse position / delta)
+        // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        /// <remarks>
+        ///     Read directly from <see cref="InputState"/> — not routed through the action pipeline.
+        /// </remarks>
+        public Vec2D<float> Position
+            => state.MousePosition;
+
+        /// <inheritdoc />
+        /// <remarks>
+        ///     Accumulated per-frame delta. Resets to <see cref="Vec2D{T}.Zero"/> each frame.
+        /// </remarks>
+        public Vec2D<float> MouseDelta
+            => state.MouseDelta;
+
+        // ════════════════════════════════════════════════════════════════
+        // DELTA CONTROL — wired by InputModule after Activate
+        // ════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🔌 Wires the backend delta control into this facade.
+        ///     Called by InputModule after backend initialization.
+        /// </summary>
+        public void SetDeltaControl(
+            IInputMouseDeltaResetControl control
+            )
+        {
+            deltaControl = control;
+        }
+
+        // ════════════════════════════════════════════════════════════════
+        // IINPUTMOUSEDELTACONTROL
+        // ════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public void DeltaPositionReset()
+            => deltaControl?.DeltaPositionReset();
+
+        // ════════════════════════════════════════════════════════════
+        // SCROLL STATE (Real-time scroll state)
+        // ════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        /// <remarks>
+        ///     Accumulated per-frame scroll (X = horizontal, Y = vertical).
+        ///     Resets to <see cref="Vec2D{T}.Zero"/> each frame.
+        ///     Not routed through the action pipeline.
+        /// </remarks>
+        public Vec2D<float> ScrollDelta
+            => state.ScrollDelta;
+
+        // ════════════════════════════════════════════════════════════
+        // DISPOSE
+        // ════════════════════════════════════════════════════════════
         /// <summary>
         ///     🧹 Releases cached input action references used by the query service.
         /// </summary>

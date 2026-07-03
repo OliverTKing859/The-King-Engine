@@ -1,11 +1,10 @@
 ﻿using System.Runtime.CompilerServices;
-
-using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Core.Math;
-using TKingEngine.Abstractions.Module.Input.State;
+using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Keyboard;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Mouse;
+using TKingEngine.Abstractions.Module.Input.State;
 
 namespace TKingEngine.Modules.Input.State
 {
@@ -75,7 +74,15 @@ namespace TKingEngine.Modules.Input.State
         internal Vec2D<float> MouseDelta;
 
         /// <summary>📦 Mouse wheel scroll delta.</summary>
-        internal float ScrollDelta;
+        internal Vec2D<float> ScrollDelta;
+
+        // ════════════════════════════════════════════════════════════
+        /// <summary>???</summary>
+        internal Vec2D<float> lastPosition;
+        /// <summary>???</summary>
+        internal bool         skipNextDelta;
+        /// <summary>???</summary>
+        internal bool         hasInitialPosition;
 
         // ════════════════════════════════════════════════════════════
         // GAMEPAD STATE TRACKING
@@ -129,14 +136,14 @@ namespace TKingEngine.Modules.Input.State
             PreviousKeysHigh = CurrentKeysHigh;
 
             // ═══ Mouse
-            PreviousMouseButtons = CurrentMouseButtons;
+            PreviousMouseButtons   = CurrentMouseButtons;
 
             // ═══ Gamepad
             PreviousGamepadButtons = CurrentGamepadButtons;
 
             // ═══ Reset per-frame accumulators
-            MouseDelta = Vec2D<float>.Zero;
-            ScrollDelta = 0f;
+            MouseDelta  = Vec2D<float>.Zero;
+            ScrollDelta = Vec2D<float>.Zero;
         }
 
         /// <summary>
@@ -167,7 +174,9 @@ namespace TKingEngine.Modules.Input.State
             )
         {
             int index = (int)key;
-            ulong bit = Bit(index, out bool high);
+            ulong bit = Bit(
+                index, out bool high
+            );
 
             if (high)
                 CurrentKeysHigh |= bit;
@@ -181,7 +190,9 @@ namespace TKingEngine.Modules.Input.State
             )
         {
             int index = (int)key;
-            ulong bit = Bit(index, out bool high);
+            ulong bit = Bit(
+                index, out bool high
+            );
 
             if (high)
                 CurrentKeysHigh &= ~bit;
@@ -207,6 +218,7 @@ namespace TKingEngine.Modules.Input.State
             &= ~(1UL << (int)button
         );
 
+        // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnMouseMove(
             Vec2D<float> position,
@@ -216,11 +228,11 @@ namespace TKingEngine.Modules.Input.State
             MousePosition = position;
 
             // ═══ Accumulate multiple mouse events within the same frame
-            MouseDelta = MouseDelta + delta;
+            MouseDelta += delta;
         }
 
         /// <inheritdoc />
-        public void OnScroll(float delta)
+        public void OnScroll(Vec2D<float> delta)
             => ScrollDelta
             += delta;
 
