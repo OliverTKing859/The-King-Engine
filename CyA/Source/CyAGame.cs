@@ -1,15 +1,16 @@
 ﻿using CyA.Source.Module.Input.Context;
 using CyA.Source.Module.Input.Handle;
-using TKingEngine.Abstractions.Engine.Core.Game;
-using TKingEngine.Abstractions.Engine.Core.Game.Context;
-using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-using TKingEngine.Abstractions.Engine.Module.Cursor;
-using TKingEngine.Abstractions.Engine.Module.Cursor.Enum;
-using TKingEngine.Abstractions.Engine.Module.Input;
-using TKingEngine.Abstractions.Engine.Module.Input.Action.Type;
-using TKingEngine.Abstractions.Engine.Module.Input.Converter.Enum.Gamepad;
-using TKingEngine.Abstractions.Engine.Module.Input.Converter.Enum.Keyboard;
-using TKingEngine.Abstractions.Engine.Module.Input.Converter.Enum.Mouse;
+
+using TKingEngine.Abstractions.Core.Game;
+using TKingEngine.Abstractions.Core.Game.Context;
+using TKingEngine.Abstractions.Infrastructure.Logger;
+using TKingEngine.Abstractions.Module.Cursor.API;
+using TKingEngine.Abstractions.Module.Cursor.Modes;
+using TKingEngine.Abstractions.Module.Input.Action.Type;
+using TKingEngine.Abstractions.Module.Input.API;
+using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
+using TKingEngine.Abstractions.Module.Input.Converter.Enum.Keyboard;
+using TKingEngine.Abstractions.Module.Input.Converter.Enum.Mouse;
 
 namespace CyA.Source
 {
@@ -42,13 +43,10 @@ namespace CyA.Source
         private static readonly string      LogContext  = "CyA";
 
         // ═══ Input
-        private IInput               input        = null!;
-        // ═══ Input Map
-        private IInputRegistry       registry     = null!;
-        // ═══ Input Context
-        private IInputContextService inputContext = null!;
+        private IInput   input  = null!;
+
         // ═══ Cursor
-        private ICursor?             cursor       = null!;
+        private ICursor? cursor = null!;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -66,20 +64,27 @@ namespace CyA.Source
         // INITIALIZATION
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void Initialize(IGameContext context)
+        public void Initialize(
+            IGameContext context
+            )
         {
             logger       = context.Logger;
 
             input        = context.Input;
-            registry     = context.InputRegistry;
-            inputContext = context.InputContextService;
 
             cursor       = context.Cursor;
 
             // ════════════════════════════════════════════════════════════
             // GAMEPLAY MAP
             // ════════════════════════════════════════════════════════════
-            var map = registry.CreateMap("Gameplay", priority: 50);
+            
+            logger.Info(
+                LogCategory.Game,
+                LogContext,
+                input.GetType().FullName ?? input.GetType().Name
+            );
+
+            var map = input.CreateMap("Gameplay", 50);
 
             map.Register("MoveForward", InputActionType.Held)
                 .AddKey(KeyCode.W)
@@ -133,24 +138,24 @@ namespace CyA.Source
             // ════════════════════════════════════════════════════════════
             // CONTEXT
             // ════════════════════════════════════════════════════════════
-            inputContext.RegisterContext(
+            input.RegisterContext(
                 InputContexts.Gameplay,
                 "Gameplay",
                 "Camera"
             );
 
-            inputContext.RegisterContext(
+            input.RegisterContext(
                 InputContexts.Inventory,
                 "Gameplay",
                 "Inventory"
             );
 
-            inputContext.RegisterContext(
+            input.RegisterContext(
                 InputContexts.Menu,
                 "Menu"
             );
 
-            inputContext.EnableContext(InputContexts.Gameplay);
+            input.EnableContext(InputContexts.Gameplay);
 
             // Example for Future Context Input Layer
             // input.DisableContext(InputContexts.Gameplay);

@@ -1,5 +1,4 @@
-﻿using TKingEngine.Abstractions.Engine.Core.Math;
-
+﻿using TKingEngine.Abstractions.Core.Math;
 using S = Silk.NET.Maths;
 
 namespace TKingEngine.Infrastructure.Helpers

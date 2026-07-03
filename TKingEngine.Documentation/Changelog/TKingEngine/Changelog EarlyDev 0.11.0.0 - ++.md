@@ -660,3 +660,362 @@ Verträge und Interfaces für engine-weite Systeme.
 (Alle verwendeten Interfaces waren bereits vorhanden: `IModuleContext`, `IModuleRegistry`, `IRuntimeRegistry`)
 
 ---
+
+## 0.13.0.0 EDev 🔄 | 'Architecture V3.0 Phase 1: Composition Lifecycle & Registry Separation' - 21.06.2026
+
+Erste Phase der Architektur-Überarbeitung auf Version 3.0 zur strikten Trennung von Systemverantwortlichkeiten eingeleitet.
+Der Engine-Lifecycle und die Modul-Registrierung wurden aus der alten Struktur gelöst und in das neue, dedizierte Layer `TKingEngine.Composition` überführt.
+Diese Entkopplung bereitet die Plattform auf die bevorstehende Migration des Vulkan-Subsystems in ein reines Lifecycle-Kontext-System sowie die Auslagerung des Window-Systems vor.
+
+> **Für nächste Schritte**
+> - ⚠️ `TKingEngine.Assets` Blueprint-Architektur finalisieren
+> - ⚠️ Vulkan-Subsystem vom modularen System auf ein dediziertes GPU-Lifecycle-Context-System umbauen
+> - ⚠️ Window-System aus `TKingEngine.Core` auskapseln und in `TKingEngine.Module` überführen
+> - ⚠️ `EngineOrchestrator` aufteilen zwischen Lifecycle (Core) und Aktivierung/Dispose (Root)
+
+### TKingEngine.Composition
+
+Das `Composition`-Layer übernimmt die Registrierung, Orchestrierung, Kontextverwaltung und die Definition des granularisierten Modul-Lifecycles der Engine.
+
+#### Hinzugefügt:
++ `IModule` — Basis-Vertrag für alle Engine-Module innerhalb des neuen Lifecycle-Systems
++ `IBuildableModule` — Lifecycle-Schnittstelle für die Initialisierungs- und Bauphase von Modulen
++ `IConfigurableModule` — Schnittstelle zur injector-basierten Konfiguration von Modul-Parametern
++ `IWireableModule` — Interface für die herstellerunabhängige Abhängigkeitsverkabelung (Wiring)
++ `IValidatableModule` — Vertrag zur Verifizierung der Modul-Integrität vor der Aktivierung
++ `IActivateableModule` — Lifecycle-Schnittstelle für die explizite Aktivierungsphase im Engine-Kontext
++ `IRuntimeModule` — Schnittstelle für Module, die aktive Logik innerhalb der Runtime-Schleife ausführen
++ `IDisposableModule` — Interface zur deterministischen Ressourcenbereinigung (Dispose) beim Engine-Shutdown
++ `ModuleRegistry` — Zentrale Implementierung zur Registrierung und Verwaltung von Engine-Modulen
++ `RuntimeRegistry` — Spezifische Engine-Registry zur Verwaltung aktiver Runtime-Module während der Ausführung
++ `IModuleRegistry` — Abstraktionsebene über die Modulregistrierung zur Entkopplung der Subsysteme
++ `IRuntimeRegistry` — Abstraktionsebene für den kontrollierten Zugriff auf die Runtime-Module
++ `IModuleContext` — Interface für den isolierten Modul-Ausführungskontext und Service-Provider
++ `ModuleContext` — Konkrete Implementierung des Kontextes zur Weitergabe globaler Engine-Zustände an Module
+
+---
+
+## 0.13.1.0 EDev 🔄 | 'Architecture V3.0 Phase 2: Refactor: WindowManager Migration to Modules & IWindowHost Abstraction' - 21.06.2026
+
+Das Window-System wurde erfolgreich aus dem `TKingEngine.Core`-Layer ausgekapselt und als eigenständiges Modul in `TKingEngine.Module` integriert.
+Zur Vermeidung zirkulärer Abhängigkeiten und zur Gewährleistung der Inversion of Control wurde ein dediziertes Interface im Abstraktions-Layer eingeführt.
+Der `EngineLoop` greift nun entkoppelt via Dependency Injection auf das Window-Subsystem zu, während der `EngineOrchestrator` für den angepassten Lifecycle angepasst wurde.
+
+> **Für nächste Schritte**
+> - ⚠️ Vulkan-Subsystem vom modularen System auf ein dediziertes GPU-Lifecycle-Context-System umbauen
+> - ⚠️ `EngineOrchestrator` weiter aufteilen zwischen Lifecycle (Core) und Aktivierung/Dispose (Root)
+
+### TKingEngine.Abstraction
+
+Die `Abstraction`-Ebene definiert Verträge, Interfaces und gemeinsame Typdefinitionen der Public API zur Entkopplung der Engine-Systeme.
+
+#### Hinzugefügt:
++ `IWindowHost` — Neues Interface im Namespace `TKingEngine.Abstractions.Module.Window` zur Abstraktion des Window-Hosts für das `Core`-Layer
+
+
+### TKingEngine.Core
+
+Die `Core`-Ebene steuert den Engine-Lifecycle, die Runtime, das Timing sowie zentrale Event-Schleifen.
+
+#### Verändert:
+~ `EngineLoop` — Nutzt nun das abstrahierte `IWindowHost`-Interface über Dependency Injection statt einer direkten Kopplung
+~ `EngineOrchestrator` — Anpassung der Orchestrierungs-Logik an die neue Modul-Struktur und den verschobenen Window-Lifecycle
+- `WindowManager` — Vollständig aus diesem Layer entfernt, um die Core-Zuständigkeiten zu reduzieren
+
+
+### TKingEngine.Module
+
+Die `Module`-Ebene enthält eigenständige Runtime-Systeme und funktionale Engine-Komponenten.
+
+#### Hinzugefügt:
++ `WindowManager` — Aus `Core` hierher verschoben; verwaltet nun als eigenständiges Modul die fensterspezifischen Subsysteme
++ `WindowModule` — Neues Modul zur Kapselung und Initialisierung des `WindowManager` innerhalb des neuen Composition-Lifecycles
+
+---
+
+## 0.13.2.0 EDev 🔄 | 'Architecture V3.0 Phase 3: Split EngineOrchestrator into Core and Bootstrap' - 21.06.2026
+
+Der `EngineOrchestrator` wurde aufgeteilt, um die Zuständigkeiten des Engine-Starts strikt zu trennen.
+Die Verantwortung für den eigentlichen Bau (Build) und die initiale Zusammensetzung der Engine wurde in die neue Klasse `EngineBootstrap` im `Root`-Layer ausgelagert.
+Der `EngineOrchestrator` im `Core`-Layer konzentriert sich nun ausschließlich auf die Steuerung des aktiven Lifecycles und der Laufzeit-Phasen.
+
+> **Für nächste Schritte**
+> - ⚠️ Vulkan-Subsystem vom modularen System auf ein dediziertes GPU-Lifecycle-Context-System umbauen
+
+### TKingEngine.Root
+
+Das `Root`-Layer übernimmt die Registrierung, Orchestrierung und den zentralen Einstiegspunkt der Engine.
+
+#### Hinzugefügt:
++ `EngineBootstrap` — Neue Klasse zur Abwicklung des Engine-Build-Prozesses und der initialen Registrierungs-Orchestrierung
+
+
+### TKingEngine.Core
+
+Die `Core`-Ebene steuert den Engine-Lifecycle, die Runtime, das Timing sowie zentrale Event-Schleifen.
+
+#### Verändert:
+~ `EngineOrchestrator` — Zuständigkeiten für den Engine-Build entfernt; fokussiert sich nun rein auf die Steuerung des Lifecycles und der Modul-Aktivierung
+
+---
+
+## 0.13.3.0 EDev 🔄 | 'Architecture V3.0 Phase 4: CoreModule Removal & Central Context Exposure' - 21.06.2026
+
+Das `CoreModule` wurde vollständig entfernt, um die konzeptionelle Inkonsistenz zu bereinigen, da der `Core` die Engine selbst darstellt und kein modulares Subsystem ist.
+Zentrale Kernkomponenten wie der `EventBus` und `TimeManager` werden nun direkt über den Orchestrator instanziiert und verwaltet.
+Dadurch können nachfolgende Module diese globalen Dienste konsistent und ohne den Overhead einer künstlichen Modulkapselung direkt beziehen.
+
+> **Für nächste Schritte**
+> - ⚠️ Vulkan-Subsystem vom modularen System auf ein dediziertes GPU-Lifecycle-Context-System mit Backend umbauen
+> - ⚠️ Shader-, Textur- und Mesh-Module auf Basis des neuen Vulkan-Kontextes vorbereiten
+
+### TKingEngine.Core
+
+Die `Core`-Ebene steuert den Engine-Lifecycle, die Runtime, das Timing sowie zentrale Event-Schleifen.
+
+#### Verändert:
+~ `EngineOrchestrator` — Instanziiert und verwaltet nun `EventBus` und `TimeManager` direkt, um sie für andere Module bereitzustellen
+
+#### Entfernt:
+- `CoreModule` — Redundante Modulkapselung entfernt, da Core-Systeme direkt über den Lifecycle verwaltet werden
+
+---
+
+## 0.13.4.0 EDev ✅ | 'Vulkan Context Migration & Frame Lifecycle Abstraction' - 23.06.2026
+
+Das Vulkan-Rendering-Subsystem wurde offiziell auf ein kontextbasiertes System umgestellt und erfolgreich integriert.
+Zur Abstraktion der Render-Pipeline wurden neue Schnittstellen für das Frame- und Backend-Management eingeführt sowie die Namespace-Struktur im Core-Layer bereinigt.
+Zudem wurden die internen Dokumentationsrichtlinien für Template-Prompting, Emoji-Nutzung und Lesestruktur aktualisiert, während architekturbedingte Namespace-Anpassungen durchgeführt wurden.
+
+> **Für nächste Schritte**
+> - ⚠️ God-Classes im Vulkan-Context-System aufbrechen und Code-Struktur optimieren
+> - ⚠️ Dokumentation des neuen Infrastruktur-Codes erweitern und Kontrollflüsse verbessern
+> - ⚠️ Sichtbarkeiten zahlreicher Klassen von `public` auf `internal` restrukturieren zur Kapselung der Engine-Interna
+
+### TKingEngine.Abstraction
+
+Verträge, Interfaces, gemeinsame Typdefinitionen und Public API.
+
+#### Hinzugefügt:
++ `FrameContext` — Datenkontext zur Kapselung von frame-spezifischen Laufzeit- und Render-Informationen
++ `IFrameLifecycle` — Interface zur Definition und Steuerung des wiederkehrenden Frame-Lebenszyklus
++ `IRendererBackend` — Abstraktionsebene für das zugrundeliegende Grafik- und Render-Backend
++ `IRendererBackendFactory` — Fabrik-Schnittstelle zur entkoppelten Erzeugung von `IRendererBackend`-Instanzen
+
+
+### TKingEngine.Core
+
+Engine-Lifecycle, Runtime, Timing, Event-Systeme und globale Kontexte.
+
+#### Hinzugefügt:
++ `EngineFrameLifecycle` — Neue Kernkomponente zur Orchestrierung der einzelnen Frame-Phasen innerhalb der Runtime
+
+#### Verändert:
+~ `Lifecycle` (Namespace) — Beinhaltet nun die bereinigten Typen des ehemaligen `.Core.Engine`-Namespace
+~ `Frame` (Namespace) — Neuer dedizierter Sub-Namespace zur Verwaltung frame-spezifischer Ausführungslogik
+
+#### Entfernt:
+- `.Core.Engine` (Namespace) — Namespace vollständig aufgelöst, um die logische Struktur in `.Core.Lifecycle` und `.Core.Frame` zu überführen
+
+
+### TKingEngine.Infrastructure
+
+Kommunikation zwischen Wrappern, Plattformcode und Engine-Systemen.
+
+#### Verändert:
+~ `Vulkan` — Subsystem von der modularen Struktur vollständig auf ein Context-basiertes System umgestellt
+
+---
+
+## 0.13.5.0 EDev 🔄 | 'Architecture V3.1: Service Decoupling & Vulkan Kapselung' - 26.06.2026
+
+Einführung der Service-Vermittlung zur vollständigen Entkopplung von `Root` und `Infrastructure`.
+Durch das neue Service-System in `TKingEngine.Composition` und die Kapselung interner Vulkan-Strukturen wurde das fundamentale Architekturziel eingeleitet, direkte Abhängigkeiten auf Implementierungsdetails aufzulösen und die Austauschbarkeit der Plattform-Backends sicherzustellen. Zudem wurde das Datenmodell durch die Überführung des Vertex-Structs in das Abstraktions-Layer bereinigt.
+
+> **Für nächste Schritte**
+> - ⚠️ Remigration der Root-Infrastruktur-Abhängigkeiten (Ziel: `Root` darf `Infrastructure` nicht mehr direkt auf Code-Ebene kennen)
+> - ⚠️ Umstellung der verbleibenden Subsysteme (`InputModule`, `Window`, `Cursor`) von `public` auf `internal`
+> - ⚠️ Bereinigung von God-Classes und Namespace-Konsolidierung innerhalb des Vulkan-Infrastruktur-Contexts
+
+### TKingEngine.Abstraction
+
+Verträge, Interfaces, gemeinsame Typdefinitionen und Public API.
+
+#### Hinzugefügt:
++ `IModuleServices` — Schnittstelle zur typsicheren Bereitstellung von Infrastruktur-Factories für Module
++ `IRendererBackendServices` — Abstraktions-Vertrag für das Abrufen von Renderer-Backend-Komponenten
++ `Vertex` — Unabhängiges Daten-Struct für Vertex-Informationen, vollständig aus der Vulkan-Kopplung gelöst
+
+
+### TKingEngine.Composition
+
+Das `Composition`-Layer übernimmt die Registrierung, Orchestrierung, Kontextverwaltung und die Definition des granularisierten Modul-Lifecycles der Engine.
+
+#### Hinzugefügt:
++ `IModuleServices` — Generischer Vertrag für die Lookup-Infrastruktur von Subsystem-Diensten
++ `ModuleServices` — Konkrete Implementierung des Service-Lookup-Zentrums
++ `IModuleServiceRegistry` — Schnittstelle zur Registrierung von anwendungsweiten Infrastruktur-Factories
++ `ModuleServiceRegistry` — Implementierung der Service-Registrierungsdatenbank
++ `IActivatableModule` — Überarbeitetes Lifecycle-Interface im Namespace `TKingEngine.Composition.Lifecycle` zur geordneten Ressourcen-Akquise nach dem Fenster-Load via `IModuleServices`
+
+
+### TKingEngine.Infrastructure
+
+Kommunikation zwischen Wrappern, Plattformcode und Engine-Systemen.
+
+#### Hinzugefügt:
++ `RendererBackendServices` — Konkrete Implementierung der Abstraktion `IRendererBackendServices` zur Factory-Erzeugung
++ `VulkanVertexDescription` — Spezifische Infrastruktur-Klasse zur Übersetzung des abstrakten `Vertex`-Structs in Vulkan-Pipelines
+
+#### Verändert:
+~ `Vulkan` (Subsystem) — Nahezu vollständige Umstellung aller internen Klassen und Backend-Typen von `public` auf `internal` zur Durchsetzung strikter Kapselung
+~ Namespace-Struktur — Neuordnung aller Vulkan-spezifischen Typen zur Angleichung an die Architektur-Verfassung V3.1
+
+---
+
+## 0.13.6.0 EDev 🔄 | 'Input System Pipeline Refactoring & Layer Separation' - 30.06.2026
+
+Das Input-System wurde vollständig nach dem Vorbild der Render-Pipeline in ein entkoppeltes Pipeline-Modell (Manager → Resolver → Backend) umstrukturiert.
+Die direkten Abhängigkeiten des `InputModule` zur Infrastruktur wurden vollständig eliminiert; die gesamte Kommunikation und Instanziierung erfolgt nun architekturgerecht über die `IModuleServices`-Registrierung im `EngineBootstrap`. Die öffentliche API für den Game-Layer wurde durch die Konsolidierung von Kontext- und Registry-Schnittstellen in ein zentrales `IInput`-Interface massiv verschlankt.
+
+> **Für nächste Schritte**
+> - ⚠️ Cursor-Klassen wieder einkommentieren und an das neue Input-Pipeline-System anpassen
+> - ⚠️ Window- und Cursor-System final auf `internal` Sichtbarkeit umstellen
+> - ⚠️ Migration zur vollständigen Entfernung direkter Infrastruktur-Kenntnisse im Root-Layer fortsetzen
+
+### TKingEngine.Abstraction
+
+Verträge, Interfaces, gemeinsame Typdefinitionen und Public API.
+
+#### Hinzugefügt:
++ `IInputBackendDevice` — Abstraktion eines physischen oder virtuellen Eingabegeräts auf Backend-Ebene
++ `IInputBackendFactory` — Fabrik-Schnittstelle zur Erzeugung von Backend-Eingabegeräten
++ `IInputBackendResolver` — Schnittstelle zur plattformspezifischen Auflösung des aktiven Input-Backends
++ `IInputBackendServices` — Service-Schnittstelle zur Bereitstellung der Input-Infrastruktur für Module
++ `IInputManager` — Schnittstelle für das Input-Management zur Steuerung von Ticks, Lifecycle und Geräte-Anbindung (DI)
++ `IInputRuntime` — Schnittstelle für die Integration des Input-Moduls in die Engine-Runtime-Schleife
++ `IWindowInputContext` — Schnittstelle zur Kopplung des Fenster-Systems mit dem Eingabe-Kontext
++ `InputBackendSettings` — Abstrakte Basisklasse für plattformübergreifende Input-Konfigurationen
++ `SilkNetInputSettings` — Spezifische Konfigurationsklasse für das Silk.NET-Input-Backend
+
+#### Verändert:
+~ `IInput` — Fungiert nun als aggregierte Hauptschnittstelle für die Public API; integriert die Interfaces `IInputQuery`, `IInputRegistry` und `IInputContextService` direkt
+~ `IWindow` — Erweitert um die Methode `CreateInput()`, welche ein `IWindowInputContext` zurückgibt
+~ `Vertex` — XML-Dokumentation (Summarys) vollständig aktualisiert
+
+#### Entfernt:
+- `IGameContext` — Aus der Public API entfernt, da die Funktionalitäten in die überarbeitete Input-Schnittstelle integriert wurden
+
+
+### TKingEngine.Composition
+
+Das `Composition`-Layer übernimmt die Registrierung, Orchestrierung, Kontextverwaltung und die Definition des granularisierten Modul-Lifecycles der Engine.
+
+#### Verändert:
+~ `ModuleServiceRegistry`, `IModuleServiceRegistry` — XML-Dokumentation vollständig erneuert und präzisiert
+~ `ModuleServices`, `IModuleServices` — Dokumentations-Updates bezüglich der neuen Input-Dienste
+~ `Lifecycle`-Klassen — Umfassende Aktualisierung der XML-Dokumentationskommentare zur Lifecycle-Spezifikation
+
+
+### TKingEngine.Core
+
+Engine-Lifecycle, Runtime, Timing, Event-Systeme und globale Kontexte.
+
+#### Verändert:
+~ `EngineOrchestrator` — Summarys und interne Kommentare an die erweiterte Service-Infrastruktur angepasst
+~ `GameContext` — Anpassung der Implementierung an das veränderte `IGameContext`-Schnittstellenmodell
+
+
+### TKingEngine.Infrastructure
+
+Kommunikation zwischen Wrappern, Plattformcode und Engine-Systemen.
+
+#### Hinzugefügt:
++ `SilkNetInputBackendDevice` — Konkrete Implementierung des Backend-Geräts basierend auf Silk.NET
++ `SilkNetInputBackendFactory` — Werkzeugklasse zur Erzeugung der Silk.NET-Eingabekontexte
++ `InputBackendFactory` — Übergreifende Fabrik zur Bereitstellung von Input-Backends
++ `InputBackendResolver` — Konkrete Auswahllogik für das aktive Eingabesystem
+
+#### Verändert:
+~ Namespace `Input/SilkNet` → `Input/API/Silk.Net/SourceCodes` — Umbenannt zur Gewährleistung der Austauschbarkeit über den Resolver
+~ `RendererBackendResolver` — Summarys erneuert; Switch-Anweisung um eine Standard-Fallunterscheidung (`_ =>`) zur konsolidierten Fehlerbehandlung (`logger.Error` und `throw`) erweitert
+~ `IRendererBackendServices`, `VulkanVertexDescription`, `RendererBackendContext`, `RendererBackendServices` — XML-Summarys vollständig überarbeitet
+~ Input-Converter und Device-Klassen — Umfassende Aktualisierung und Bereinigung der Dokumentations-Summarys
+
+#### Entfernt:
+- Cursor-Klassen — Temporär auskommentiert aufgrund der fundamentalen Umstellung der Input-Pipeline
+
+
+### TKingEngine.Module
+
+Die `Module`-Ebene enthält eigenständige Runtime-Systeme der Engine.
+
+#### Verändert:
+~ `WindowManager` — Methode `CreateInput()` implementiert, um den `IWindowInputContext` via Fenster-Instanz bereitzustellen
+~ Input-Module-Klassen — Sämtliche XML-Dokumentationskommentare überarbeitet und an die neue Pipeline-Architektur angepasst
+
+
+### TKingEngine.Root
+
+Registrierung, Orchestrierung und zentraler Einstiegspunkt der Engine.
+
+#### Verändert:
+~ `EngineBootstrap` — Anpassung der Modul-Registrierung; `InputModule` wird nun vollständig entkoppelt über die neuen `IInputBackendServices` und `IInputRuntime` innerhalb des Service-Containers verkabelt
+
+---
+
+## 0.14.0.0 EDev ✅ | 'Architecture V3.3 Finally: Full Pipeline Standardization' - 03.07.2026
+
+Meilenstein der Architektur-Überarbeitung (V3.3) erreicht. Jedes funktionale Engine-Modul wurde vollständig auf das standardisierte Pipeline-Muster (Service, Resolver, Context) innerhalb von `TKingEngine.Infrastructure` umgestellt.
+Das `WindowModule` besitzt nun ein Singleton-Verhalten und wird als einziges Modul bereits in der `Wire`-Phase instanziiert, während alle anderen Module und deren interne Resolver ausnahmslos in der `Activate`-Phase initialisiert werden, um Lifecycle-Konflikte und Abhängigkeiten sauber aufzulösen. Die öffentliche API wurde durch die Bereinigung des Cursor- und Maus-Systems (Scroll, Movement) sowie die Erweiterung der Eingabe-Tasten finalisiert.
+
+> **Für nächste Schritte**
+> - ⚠️ Konzeptionierung und Auslagerung des neuen `TKingEngine.Backend`-Layers als dedizierte Brücke
+> - ⚠️ Umstellung aller Module auf instanzbasierte Architekturen zur Vorbereitung von Multi-Systemen
+> - ⚠️ Umbau des Window-Systems zur Unterstützung von echten Multi-Window-Szenarien
+
+### TKingEngine.Abstraction
+
+Verträge, Interfaces, gemeinsame Typdefinitionen und Public API.
+
+#### Hinzugefügt:
++ `ICursor` — Neue eigenständige Public API zur entkoppelten Steuerung des System-Cursors
++ `MouseMovement` — Abstrahierte Datenstruktur für Mausbewegungen innerhalb der öffentlichen API
++ `Scroll` — Abstraktion für Mausrad-Schnittstellen und Scroll-Zustände
+
+#### Verändert:
+~ `Mathematics` — Erste mathematische Basistypen und Hilfsfunktionen für zukünftige Kern-Upgrades erweitert
+~ `MouseButton` — Enum-Erweiterung um zusätzliche Maustasten (Button 6 bis Button 12) zur Unterstützung von erweiterten Eingabegeräten
+
+
+### TKingEngine.Core
+
+Engine-Lifecycle, Runtime, Timing, Event-Systeme und globale Kontexte.
+
+#### Verändert:
+~ `EngineOrchestrator` — Lifecycle-Ablauf strikt angepasst: Resolvers werden nun zwingend in der `Activate`-Phase gestartet, um plattformspezifische Initialisierungsfehler zu verhindern
+
+
+### TKingEngine.Infrastructure
+
+Kommunikation zwischen Wrappern, Plattformcode und Engine-Systemen.
+
+#### Hinzugefügt:
++ `SilkNetCursorDevice` — Namensanpassung für das Silk.NET-Cursor-Subsystem zur Durchsetzung der neuen Namenskonsistenz
+
+#### Verändert:
+~ Benennungskonvention — Alle plattformspezifischen Klassen wurden einheitlich auf das Präfix `SilkNet[Klassenname]` (analog zu `Vulkan[Klassenname]`) umgestellt
+~ `CursorDevice` — Vollständiger Ersatz für den alten `CursorController` unter Einhaltung des Device-Musters
+
+#### Entfernt:
+- `CursorController` — Veraltete Controller-Klasse zugunsten des neuen Pipeline-Modells entfernt
+
+
+### TKingEngine.Module
+
+Die `Module`-Ebene enthält unabhängige Runtime-Systeme der Engine.
+
+#### Verändert:
+~ `WindowModule` — Erhält ein kontrolliertes Singleton-Verhalten und erzwingt als einzige Ausnahme die Initialisierung während der `Wire`-Phase, damit andere Module im `Activate` den initialisierten Grafik- und Fensterkontext fehlerfrei abfragen können
+
+---

@@ -1,13 +1,13 @@
-﻿using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-using TKingEngine.Abstractions.Engine.Module.Input;
-using TKingEngine.Abstractions.Engine.Module.Input.Context.Handle;
+﻿using TKingEngine.Abstractions.Infrastructure.Logger;
+using TKingEngine.Abstractions.Module.Input.API;
+using TKingEngine.Abstractions.Module.Input.Context.Handle;
 
 using TKingEngine.Modules.Input.Registry;
 
 namespace TKingEngine.Modules.Input.Context
 {
     /// <summary>
-    ///     Manages input contexts and coordinates activation/deactivation
+    ///     🧠 Manages input contexts and coordinates activation/deactivation
     ///     of associated input action maps.
     /// </summary>
     /// <remarks>
@@ -20,36 +20,32 @@ namespace TKingEngine.Modules.Input.Context
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
-        // ═══ Console Logger
+        // ═══ 🧠 Console Logger
         private readonly ILogger            logger;
-        // ═══ Logging Category
+        // ═══ 📦 Logging Category
         private static readonly LogCategory LogCategory = LogCategory.Input;
-        // ═══ Logging Context
+        // ═══ 🧭 Logging Context
         private static readonly string      LogContext  = "ContextManager";
 
-        // ═══ Engine Input Registry
+        // ═══ 📚 Engine Input Registry
         private readonly InputRegistry registry;
-        // ═══ Field (add to fields section)
+        // ═══ 📦 Field (add to fields section)
         private readonly Dictionary<InputContextHandle, InputContext> contexts = new();
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Initializes a new instance of the <see cref="InputContextManager"/> class.
+        ///     🏗️ Initializes a new instance of the <see cref="InputContextManager"/> class.
         /// </summary>
-        /// <param name="registry">
-        ///     Input registry used to enable or disable action maps.
-        /// </param>
-        /// <param name="logger">
-        ///     Engine logger used for diagnostics and context state tracking.
-        /// </param>
+        /// <param name="registry">📚 Input registry used to enable or disable action maps.</param>
+        /// <param name="logger">🧠 Engine logger used for diagnostics and context state tracking.</param>
         public InputContextManager(
             InputRegistry registry,
-            ILogger logger
+            ILogger       logger
             )
         {
-            this.logger = logger;
+            this.logger   = logger;
             this.registry = registry;
         }
 
@@ -57,7 +53,10 @@ namespace TKingEngine.Modules.Input.Context
         // IINPUTREGISTRY - CONTEXT SYSTEM
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void RegisterContext(InputContextHandle handle, params string[] mapNames)
+        public void RegisterContext(
+            InputContextHandle handle,
+            params string[] mapNames
+            )
         {
             if (contexts.ContainsKey(handle))
             {

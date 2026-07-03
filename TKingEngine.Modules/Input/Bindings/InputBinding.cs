@@ -1,10 +1,11 @@
-﻿using TKingEngine.Abstractions.Engine.Module.Input.Binding.Kind;
+﻿using TKingEngine.Abstractions.Module.Input.Binding.Kind;
+
 using TKingEngine.Modules.Input.Analyzer;
 
 namespace TKingEngine.Modules.Input.Bindings
 {
     /// <summary>
-    ///     Base abstraction for all input bindings inside the
+    ///     🧠 Base abstraction for all input bindings inside the
     ///     <see cref="TKingEngine.Modules.Input"/> system.
     /// </summary>
     /// <remarks>
@@ -12,11 +13,11 @@ namespace TKingEngine.Modules.Input.Bindings
     ///         An <see cref="InputBinding"/> represents a high-level gameplay action
     ///         that can be evaluated independently of the underlying hardware device.
     ///     </para>
-    ///
+    ///     
     ///     <para>
     ///         Concrete implementations may represent:
     ///     </para>
-    ///
+    ///     
     ///     <list type="bullet">
     ///         <item>
     ///             <description>Keyboard keys</description>
@@ -31,11 +32,11 @@ namespace TKingEngine.Modules.Input.Bindings
     ///             <description>Analog gamepad axes</description>
     ///         </item>
     ///     </list>
-    ///
+    ///     
     ///     <para>
     ///         The binding system acts as the foundation for:
     ///     </para>
-    ///
+    ///     
     ///     <list type="bullet">
     ///         <item>
     ///             <description>Gameplay input abstraction</description>
@@ -57,56 +58,66 @@ namespace TKingEngine.Modules.Input.Bindings
         // KIND
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Gets the classification of this binding.
+        ///     ⚙️ Gets the classification of this binding.
         /// </summary>
         /// <remarks>
         ///     Used to separate execution paths inside the input system
         ///     (e.g. Button vs Axis processing).
+        ///     
         ///     This allows the engine to avoid unnecessary polymorphic evaluation
         ///     in hot-path input loops.
         /// </remarks>
         public abstract BindingKind Kind { get; }
+
         // ════════════════════════════════════════════════════════════
         // DIGITAL INPUT CONTRACT
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Checks whether this binding is currently held down.
+        ///     🔼 Checks whether this binding is currently held down.
         /// </summary>
         /// <param name="analyzer">
-        ///     Active input analyzer used for evaluation.
+        ///     🧠 Active input analyzer used for evaluation.
         /// </param>
         /// <returns>
         ///     <c>true</c> if the binding is currently active.
         /// </returns>
-        public abstract bool IsHeld(InputAnalyzer analyzer);
+        public abstract bool IsHeld(
+            InputAnalyzer analyzer
+        );
 
+        // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Checks whether this binding was pressed during the current frame.
+        ///     🚩 Checks whether this binding was pressed during the current frame.
         /// </summary>
         /// <param name="analyzer">
-        ///     Active input analyzer used for evaluation.
+        ///     🧠 Active input analyzer used for evaluation.
         /// </param>
         /// <returns>
         ///     <c>true</c> if the binding transitioned from up to down.
         /// </returns>
-        public abstract bool IsPressed(InputAnalyzer analyzer);
+        public abstract bool IsPressed(
+            InputAnalyzer analyzer
+        );
 
+        // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Checks whether this binding was released during the current frame.
+        ///     🔽 Checks whether this binding was released during the current frame.
         /// </summary>
         /// <param name="analyzer">
-        ///     Active input analyzer used for evaluation.
+        ///     🧠 Active input analyzer used for evaluation.
         /// </param>
         /// <returns>
         ///     <c>true</c> if the binding transitioned from down to up.
         /// </returns>
-        public abstract bool IsReleased(InputAnalyzer analyzer);
+        public abstract bool IsReleased(
+            InputAnalyzer analyzer
+        );
 
         // ════════════════════════════════════════════════════════════
         // TIMING CONTRACT
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Gets the accumulated hold duration of this binding.
+        ///     ⏱️ Gets the accumulated hold duration of this binding.
         /// </summary>
         /// <param name="analyzer">
         ///     Active input analyzer used for evaluation.
@@ -114,10 +125,13 @@ namespace TKingEngine.Modules.Input.Bindings
         /// <returns>
         ///     Hold duration in seconds.
         /// </returns>
-        public abstract float GetHoldTime(InputAnalyzer analyzer);
+        public abstract float GetHoldTime(
+            InputAnalyzer analyzer
+        );
 
+        // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Checks whether this binding qualifies as a long press.
+        ///     🚩 Checks whether this binding qualifies as a long press.
         /// </summary>
         /// <param name="analyzer">
         ///     Active input analyzer used for evaluation.
@@ -125,10 +139,13 @@ namespace TKingEngine.Modules.Input.Bindings
         /// <returns>
         ///     <c>true</c> if the hold duration exceeded the configured threshold.
         /// </returns>
-        public abstract bool IsLongPressed(InputAnalyzer analyzer);
+        public abstract bool IsLongPressed(
+            InputAnalyzer analyzer
+        );
 
+        // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Checks whether this binding was double-pressed.
+        ///     🚩 Checks whether this binding was double-pressed.
         /// </summary>
         /// <param name="analyzer">
         ///     Active input analyzer used for evaluation.
@@ -136,13 +153,15 @@ namespace TKingEngine.Modules.Input.Bindings
         /// <returns>
         ///     <c>true</c> if two valid presses occurred inside the allowed time window.
         /// </returns>
-        public abstract bool IsDoublePressed(InputAnalyzer analyzer);
+        public abstract bool IsDoublePressed(
+            InputAnalyzer analyzer
+        );
 
         // ════════════════════════════════════════════════════════════
         // ANALOG CONTRACT
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Gets the analog axis value of this binding.
+        ///     🎮 Gets the analog axis value of this binding.
         /// </summary>
         /// <param name="analyzer">
         ///     Active input analyzer used for evaluation.
@@ -155,14 +174,15 @@ namespace TKingEngine.Modules.Input.Bindings
         ///     Analog bindings such as gamepad sticks or triggers
         ///     should override this method.
         /// </remarks>
-        public virtual float GetAxis(InputAnalyzer analyzer)
-            => 0f;
+        public virtual float GetAxis(
+            InputAnalyzer analyzer
+        ) => 0f;
 
         // ════════════════════════════════════════════════════════════
         // SERIALIZATION
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Serializes this binding into a persistent string representation.
+        ///     📦 Serializes this binding into a persistent string representation.
         /// </summary>
         /// <returns>
         ///     Serialized binding data used for configuration files,

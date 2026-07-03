@@ -1,8 +1,10 @@
-﻿using TKingEngine.Abstractions.Engine.Core.Lifecycle;
-using TKingEngine.Abstractions.Engine.Infrastructure.Logger;
-using TKingEngine.Abstractions.Engine.Module.Input.Devices;
+﻿using TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices;
+using TKingEngine.Abstractions.Infrastructure.Logger;
+using TKingEngine.Abstractions.Module.Input.API;
+using TKingEngine.Abstractions.Module.Input.Manager;
 
 using TKingEngine.Modules.Input.Analyzer;
+using TKingEngine.Modules.Input.Facade;
 using TKingEngine.Modules.Input.Registry;
 using TKingEngine.Modules.Input.State;
 
@@ -26,13 +28,14 @@ namespace TKingEngine.Modules.Input
     ///     - TickPre() performs per-frame input processing
     ///     - TickPost() finalizes frame state
     /// </remarks>
-    public sealed class InputManager : IInitializable, IPreTickable, IPostTickable, IDisposable
+    public sealed class InputManager :
+        IInputManager
     {
         // ════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════
         // ═══ Console Logger
-        private readonly            ILogger logger;
+        private readonly        ILogger     logger;
         // ═══ Logging Category
         private static readonly LogCategory LogCategory = LogCategory.Input;
         // ═══ Logging Context
@@ -45,7 +48,7 @@ namespace TKingEngine.Modules.Input
         // ═══ Engine Input Registry
         private readonly InputRegistry     registry;
         // ═══ Engine Input Registry
-        private readonly InputQueryService queryService;
+        private readonly InputFacade       facade;
 
         // ════════════════════════════════════════════════════════════
         // ═══ Collection of all active input devices registered with the engine.
@@ -75,15 +78,15 @@ namespace TKingEngine.Modules.Input
             InputState        state,
             InputAnalyzer     analyzer,
             InputRegistry     registry,
-            InputQueryService queryService
+            InputFacade       facade
             )
         {
             this.logger = logger;
 
-            this.state        = state;
-            this.analyzer     = analyzer;
-            this.registry     = registry;
-            this.queryService = queryService;
+            this.state    = state;
+            this.analyzer = analyzer;
+            this.registry = registry;
+            this.facade   = facade;
         }
 
         // ════════════════════════════════════════════════════════════
@@ -93,15 +96,50 @@ namespace TKingEngine.Modules.Input
         ///     Attaches input devices to the manager.
         ///     Must be called before <see cref="Initialize"/>.
         /// </summary>
-        public void AttachDevices(IReadOnlyList<IInputDevice> inputDevices)
+        public void AttachDevices(
+            IReadOnlyList<IInputDevice> inputDevices
+            )
         {
-            devices = inputDevices;
+            devices         = inputDevices;
             warnedNoDevices = false;
 
             logger.Info(
                 LogCategory,
                 LogContext,
                 $"{devices.Count} input device(s) attached"
+            );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+        // DELTA CONTROL ATTACHMENT
+        // ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     Wires the backend mouse delta reset control into the input facade.
+        /// </summary>
+        /// <remarks>
+        ///     <para>
+        ///         Analogous to <see cref="AttachDevices"/> — all internal backend wiring
+        ///         is owned by <see cref="InputManager"/> and never leaks into outer modules.
+        ///     </para>
+        ///     <para>
+        ///         If the backend does not support delta control, this is a safe no-op.
+        ///     </para>
+        /// </remarks>
+        public void AttachDeltaControl(
+            IInputMouseDeltaResetControl? deltaControl
+            )
+        {
+            if (deltaControl is not null)
+                facade.SetDeltaControl(
+                    deltaControl
+            );
+
+            logger.Info(
+                LogCategory,
+                LogContext,
+                deltaControl is not null
+                    ? "Mouse delta control attached"
+                    : "Mouse delta control not available — skipped"
             );
         }
 
@@ -125,7 +163,8 @@ namespace TKingEngine.Modules.Input
                 );
 
                 throw new InvalidOperationException(
-                    $"{LogCategory}:{LogContext} AttachDevices() must be called before Initialize()");
+                    $"{LogCategory}:{LogContext} AttachDevices() must be called before Initialize()"
+                );
             }
 
             for (int i = 0; i < devices.Count; i++)
@@ -212,7 +251,7 @@ namespace TKingEngine.Modules.Input
                 $"InputManager disposing: {devices.Count} device(s)"
             );
 
-            queryService.Dispose();
+            facade.Dispose();
 
             registry.Clear();
 
