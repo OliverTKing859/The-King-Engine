@@ -675,6 +675,9 @@ welche Rolle eine Komponente einnimmt und welche Schichten-Regeln für sie gelte
 | ⚙️ | **System Logic & Core Engine** | Markiert Kern-Logik und Backend-Engine-Systeme aus der **Core**-Schicht (z. B. `EngineLoop`, `Time`). |
 | 📦 | **Data, State & Context** | Kennzeichnet reine Zustände und Datencontainer ohne Verhalten. (Z. B. DTOs in **Abstractions** oder die Vulkan/DX12-`Contexts` in **Infrastructure**). |
 | 🔄 | **Pipeline & Lifecycle** | Signalisiert Komponenten, die aktiv am offiziellen Engine-Lifecycle teilnehmen (`Build` → `Dispose`), oder Teile der `Asset-Pipeline` sind. |
+| 🩷 | **Lifecycle (Das Lebenszeichen)** | Signalisiert Komponenten und Phasen, die direkt den offiziellen Engine-Lifecycle durchlaufen (Build $\rightarrow$ Dispose). Es steht für das "Dasein" und die Existenzberechtigung eines Moduls. |
+| 🐍 | **Pipeline & Datenfluss** | Kennzeichnet eine lineare, fließende Daten-Verarbeitungskette ohne starren Loop (z. B. die Asset-Pipeline beim Importieren, Laden oder Transformieren von Ressourcen). |
+| 🔄 | **Updates & Processing Loop** | Markiert die kontinuierliche, sich wiederholende Ausführung zur Laufzeit (z. B. Frame-Updates, Input-Abfragen pro Frame oder Render-Loops innerhalb des EngineLoop).|
 | 🚀 | **Runtime APIs & Composition Root** | Markiert den Zünder der Engine (`EngineBootstrap` in **Root**), kritische Fast-Paths oder performancerelevante Runtime-Schnittstellen. |
 | 🧭 | **Navigation & Service-Routing** | Kennzeichnet die Service-Vermittlung (`IModuleServices`), API-Resolver oder Routing-Mechanismen zwischen Modulen und Infrastruktur. |
 | ⌛ | **Frame Time & Delta** | Kennzeichnet dynamische Zeitmessung, variable Frame-Schritte (`Deltatime`), verstrichene CPU-Ticks oder das Handling einzelner Frames. |
@@ -683,12 +686,15 @@ welche Rolle eine Komponente einnimmt und welche Schichten-Regeln für sie gelte
 | 🔍 | **Search & Lookup** | Kennzeichnet Suchoperationen, Filterungen, das Finden von Modulen/Services in Registries oder Datei-Lookups in der Asset-Pipeline. |
 |||
 | ⚠️ | **Limitations & Critical Notes** | **Wichtiger Warnmarker:** Signaliert Architektur-Ausnahmen, Thread-Grenzen im Backend oder kritische Schichten-Restriktionen. |
+| ♻️ | **Thread-Safe** | Signalisiert, dass eine Komponente oder Methode bedenkenlos von mehreren Threads gleichzeitig aufgerufen werden kann (z. B. zustandslose **Services** oder unveränderliche DTOs). |
+| ⛔ | **Main Thread Only** | **Kritischer Marker:** Signalisiert, dass diese Komponente *nicht* thread-sicher ist und exklusiv auf einem bestimmten Thread (z. B. dem Engine-Main-Thread im `InputState`) aufgerufen werden muss. |
+| 🔒 | **Internally Synchronized** | Kennzeichnet Komponenten, die intern über Locks, Mutexe oder atomare Operationen selbst für ihre Thread-Sicherheit sorgen (wichtig für zukünftige Synchronisationsgrenzen in **Managern** oder **Backends**). |
 |||
 | 🏗️ | **Phase 1 & 2: Build & Factory** | Markiert Konstruktion, `Create()`-Methoden, Fabriken (Factories) und die `Build`-Phase des Lifecycles (`IBuildableModule`). |
 | 🔌 | **Phase 3: Wire & Bind** | Kennzeichnet das Verknüpfen und Zusammenstecken von Abhängigkeiten in der `Wire`-Phase (`IWireableModule`). |
 | ✅ | **Phase 4: Validate & Check** | Markiert die Überprüfung von Konfigurationen und Systemzuständen in der `Validate`-Phase (`IValidatableModule`). |
 | 🚀 | **Phase 5: Activate & Launch** | Signalisiert das Zünden und Starten der Systeme in der `Activate`-Phase (`IActivateableModule`) sowie Performance-Fast-Paths. |
-| 🔄 | **Phase 6: Runtime & Processing** | Markiert den aktiven Herzschlag der Engine, Frame-Updates, kontinuierliche Verarbeitung und das `IRuntimeModule`. |
+| 🔁 | **Phase 6: Runtime & Processing** | Markiert den aktiven Herzschlag der Engine, Frame-Updates, kontinuierliche Verarbeitung und das `IRuntimeModule`. |
 | 🧹 | **Phase 7: Dispose & Cleanup** | Kennzeichnet die kontrollierte Freigabe von Ressourcen, das Zerstören (`Destroy()`) und das `IDisposableModule`. |
 |||
 | 🧩 | **Module & Context** | Kennzeichnet konkrete Modul-Implementierungen (`IModule`, `Module`), deren Instanziierung oder den `ModuleContext`. |
@@ -707,6 +713,18 @@ welche Rolle eine Komponente einnimmt und welche Schichten-Regeln für sie gelte
 | 🖱️ | **Mouse Input** | Kennzeichnet Maus-Interaktionen, Cursor-Zustände, Koordinaten-Konvertierungen und `MouseButton`-Enums. |
 | 🎮 | **Game & High-Level Input** | Markiert Schnittstellen zur Gameplay-Logik (**Game-Layer** wie `CyA`) oder High-Level Gamepad- und Controller-Abstraktionen. |
 | 🕹️ | **Joystick & Hardware-Axis** | Kennzeichnet dedizierte, hardwarenahe Joystick-Achsen, Flugsteuerungs-Peripherie oder alternative Eingabegeräte. |
+
+
+Hier ist die passende Erweiterung für dein Regelwerk. Diese Emojis sind extrem wichtig, da sie Entwicklern beim Hovern im Code sofort signalisieren, wie sich eine Komponente oder Methode in Bezug auf **Parallelisierung und Multithreading** (passend zu deinen *Grundregeln für künftige Parallelisierung*) verhält.
+
+---
+
+### 🧵 Thread-Sicherheit & Nebenläufigkeit
+
+Diese Emojis normieren die Thread-Garantien von Klassen und Methoden, um Race Conditions zu verhindern und Synchronisationsgrenzen (z. B. an den Backend- und Manager-Schichten) klar zu definieren.
+
+| Emoji | Architektur-Rolle | Bedeutung & Funktion in der TKingEngine |
+| --- | --- | --- |
 
 ---
 

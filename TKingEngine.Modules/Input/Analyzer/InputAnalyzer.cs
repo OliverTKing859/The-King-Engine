@@ -2,7 +2,7 @@
 using TKingEngine.Modules.Input.Constants;
 
 using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Core.Math;
+using TKingEngine.Abstractions.Core.Mathematics;
 using TKingEngine.Abstractions.Module.Input.Composition;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Keyboard;

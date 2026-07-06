@@ -1,8 +1,9 @@
-﻿using TKingEngine.Abstractions.Core.Math;
-using S = Silk.NET.Maths;
+﻿// using TKingEngine.Abstractions.Core.Mathematics;
 
-namespace TKingEngine.Infrastructure.Helpers
-{
+// using S = Silk.NET.Maths;
+
+namespace TKingEngine.Infrastructure.Old
+{/*
     /// <summary>
     ///     Provides extension methods to map between the engine's abstraction math types
     ///     and Silk.NET native math structures.
@@ -144,5 +145,6 @@ namespace TKingEngine.Infrastructure.Helpers
         /// <returns>The converted <see cref="Silk.NET.Maths.Quaternion&lt;float&gt;"/>.</returns>
         public static S.Quaternion<float> ToSilk(this Quaternion q)
             => new S.Quaternion<float>(q.X, q.Y, q.Z, q.W);
-    }
+    
+    }*/
 }

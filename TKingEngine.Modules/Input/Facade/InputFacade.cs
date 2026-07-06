@@ -1,4 +1,4 @@
-﻿using TKingEngine.Abstractions.Core.Math;
+﻿using TKingEngine.Abstractions.Core.Mathematics;
 using TKingEngine.Abstractions.Module.Input.Action;
 using TKingEngine.Abstractions.Module.Input.Action.Handle;
 using TKingEngine.Abstractions.Module.Input.API;

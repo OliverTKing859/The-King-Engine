@@ -391,7 +391,9 @@ Emojis are **allowed and required inside XML summaries** for fields, public prop
 | 🧠    | Architecture, Resolver, Manager, Orchestrator |
 | ⚙️    | System Logic, Backend, Engine Systems |
 | 📦    | Data, State, Registry, Configuration, Cache |
-| 🔄    | Pipeline, Lifecycle, Updates, Processing |
+| 🩷    | Lifecycle |
+| 🐍    | Pipeline, Data flow| 
+| 🔄    | Updates, Processing Loop |
 | 🚀    | Performance, Runtime APIs, Fast Paths|
 | 🧭    | Navigation, Routing, Context, Resolver |
 | 📄    | Names Properties |
@@ -402,12 +404,15 @@ Emojis are **allowed and required inside XML summaries** for fields, public prop
 | 🔍    | Search, Lookup |
 |||
 | ⚠️    | Limitations, Warnings, Critical Notes |
+| ♻️    | Thread Safe |
+| ⛔    | Main Thread Only |
+| 🔒    | Internally Synchronized |
 |||
 | 🏗️    | Create(), Factory, Build, Instanz |
 | 🔌    | Wire, Wireable |
 | ✅    | Validate, Validatable |
 | 🚀    | Activate, Activatable |
-| 🔄    | Runtime, Runtimable |
+| 🔁    | Runtime, Runtimable |
 | 🧹    | Dispose, Disposable, Destroy() |
 |||
 | 🧩    | Module, IModule, ModuleContext|
@@ -529,6 +534,51 @@ For larger documentation blocks:
 ```
 
 The goal is to keep XML documentation visually consistent with the surrounding codebase and easy to maintain during code reviews.
+
+### 🧵 Thread Marking Rule (MANDATORY UNDER CLASS SUMMARIES)
+
+A thread marker is REQUIRED directly under every XML <summary>
+for public classes and internal engine APIs that are non-trivial.
+
+This marker defines the execution or processing context of the class
+within the engine (e.g. update loop, rendering, IO, simulation).
+
+#### RULES:
+
+- Must be placed immediately AFTER the XML summary block
+- Must NOT be omitted for engine-relevant or non-trivial classes
+- Must describe the primary execution thread/context
+- Must NOT be decorative or optional
+- Must use one consistent naming style across the codebase
+- 
+#### FORMAT:
+
+```csharp
+<summary>
+    ⚙️ Handles core simulation update logic.
+
+    🧵 Thread: Simulation / Main Update Loop
+</summary>
+
+```
+
+! Drag the emoji sliders at the top !
+
+#### ALLOWED THREAD VALUES:
+
+- Main Thread
+- Render Thread
+- Simulation Thread
+- IO Thread
+- Worker Thread
+- Unknown / Unspecified (only if truly unavoidable)
+
+#### STRICT RULES:
+
+- Do NOT assign multiple threads unless explicitly designed as a pipeline
+- Do NOT omit the thread marker when context is known
+- Do NOT use decorative or unrelated text
+- Always prefer clarity over brevity
 
 ### Inherited Documentation
 

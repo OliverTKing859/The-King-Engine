@@ -1,4 +1,4 @@
-﻿using TKingEngine.Abstractions.Core.Math;
+﻿using TKingEngine.Abstractions.Core.Mathematics;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Keyboard;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Mouse;

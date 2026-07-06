@@ -1,31 +1,104 @@
-# 🌴 Urlaubs-Rückkehr-Schnittstelle: Offene To-Do-Liste 🚀
+# TKingEngine.2026 Teil 2
 
-Damit du nach deiner Pause sofort wieder den roten Faden aufnehmen kannst, sind hier die anstehenden Aufgaben sauber nach Priorität und Architekturzielen geordnet:
+## Dokumentieren !!! Auf Deutsch
 
-## 1. ⚙️ Code-Integrität & Dokumentation
+Wie ich Dokumentiere muss erneuert werden. Ein neues Pattern das Human und AI gleichzeitig nutzen können.
 
-* **[📝] Vollständiges Summary-Update:** Alle XML-Dokumentationskommentare über alle Schichten hinweg (`Abstraction`, `Core`, `Infrastructure`, `Modules`) auf den neuesten Stand von Version 3.3 bringen.
-* **[📐] Konsistenter Code-Bau:** Sicherstellen, dass alle Namespaces und Datei-Sicherheitsstufen (`internal` vs. `public`) der Schichten-Verfassung entsprechen.
+- Strukturiert
+- Mit Emojis
+- Die Funktion des Subsystems oder Class
+- Pipelines im Hauptsystem(Engine ansich, Inputsystem, Vulkansystem)
 
-## 2. 🌋 Grafik- & Plattform-Infrastruktur
+### Patterns (Pattern was übergreifend ist und Patterns was spezifisch sind Lifecycle oder Componenten)
 
-* **[🏗️] Vulkan-Refactoring & Erweiterung:** Aufbrechen der restlichen God-Classes im Vulkan-Context. Den Code besser strukturieren und kontrollieren, um spätere Features vorzubereiten.
-* **[🔀] Auslagerung `TKingEngine.Backend`:** Planen und Erschaffen des neuen Layers, das als explizite *Bridge* (Brücke) zwischen `Abstraction` und `Infrastructure` vermittelt.
+1. Standerstellung(Datum ab wann die Doku erstellt wurde)
+2. Welches Engine Layer es betrifft
+3. Welche Klassen es betreffen?
+4. Ist es Thread-Safe, Main Thread Only oder ähnliches?
+5. Ist es gerade abhängig eines anderen Systems oder Wrapper?
 
-## 3. 🪟 Fenster- & Multi-System-Umbau
+6. Zusammenfassung der Klassen, was machen diese überhaupt?
 
-* **[🖥️] Multi-Window-Architektur:** Das `WindowModule` von seinem aktuellen Singleton-Verhalten wegbewegen. Den Code so überarbeiten, dass mehrere Fenster gleichzeitig geöffnet werden können.
-* **[🔮] Zukunftssicheres Design:** Beim Umbau des Fenster-Systems direkt die langfristigen Visionen von **Multithreading** (Render-Thread-Grenzen) und **Hot Reload** im Hinterkopf behalten.
+7. Was sind deren Funktionen?
+8. Wofür ist es wichtig?
+9. Kann man das verbessern oder erweitern?
 
-## 4. 🎛️ Konfigurationen & neue Engine-Features
+10. Gibt es etwas wichtiges zu beachten?
 
-* **[⚙️] Erweiterung `EngineConfig.cs`:** Hinzufügen weiterer Konfigurationsparameter. Insbesondere fehlt noch die komplette Konfigurationsstruktur für das neue Input-System sowie andere globale Systemeinstellungen.
-* **[🎥] Camera Module:** Programmierung eines eigenständigen `CameraModule` im Feature-Layer auf Basis der neuen Pipeline-Architektur.
+### Was genau muss Dokumentiert sein
 
-## 5. 🧮 Fundament-Upgrades
+- Math
+- Geometrie
+- Backend Bridge Funktion(Resolver, Services, Context System)
+- Vulkan in meiner Engine
+- Input?
+- Window
+- Cursor
+- Renderer
+- Root
+- Module Componentensystem
+- Core alles einzelne was unter dem Core ist
+- Architektur spezifisch(Code Struktur, Engine Layers, Architektur, Module, Root, Public Apis, Game Context)
 
-* **[📐] Mathematics perfektionieren:** Das mathematische Subsystem in `TKingEngine.Abstraction` stark ausbauen, optimieren und für performante 3D-Operationen finalisieren.
+## Summarys
+
+Sie müssen alle erneuert werden
+
+Die Summary Dokumentation muss gesplittet werden
+
+Bessere und spezifische Funktionen der Summary nutzen, auch mehr auf Kopie aufschreiben und wenn sich was ändert,
+erst dann etwas neues schreiben.
+
+Auf Englisch
+
+Klare Struktur
+
+Summary
+
+Remark
+
+Engine Layer
+
+## Code Strukturen achten, Konsistenz
+
+## Evaluierung zweier neuer Layersowie 
+
+Zwei neue Layer erstellen, für eine bessere Konsistenz der Engine und eine große Erweiterung.
+Gerade bei Abstraction wird es relativ viel werden, deswegen mehr spezifische Dinge, Extra aufschreiben
+
+ `TKingEngine.Backend` (oder `BridgeBackend`) Der TKE.Infrastructure Backend Resolver, Service, Context
+
+ `TKingEngine.Math` (oder `Logic`) Alle Structs die in der Version 0.14.1.0 aufgeschrieben wurden
+
+## Engine Config erweitern
+
+Es fehlen die Configs zu Input System, Aktivierung von den Devices
+Input Settings fehlen
+
+Splitten Config und Settings in seperate Classes
+
+## Engine Re-Features
+
+- IShaders / ShaderModule der Engine
+- IRenderer
+- ITexture / Texture Module
+- IMesh / MeshModule
+- Vulkan erweitern, GodClass bearbeiten(Context)
+	- Device zu Logical Device und Physical Device
+	- Descriper
+	- Shader
+	- Texture
+	- Mesh
+	- Was es noch braucht für Chunks und Camera
+- AssetsLoader erstellen im TKingEngine.Assets (Debuggen ist ok, aber Assets sollen hauptsächlich aus Games kommen)
+- ICamera / CameraModule
+- Chunk(Engine Logik, CyA Bedeutung) / ChunkModule
+- Blöcke(genauso) BlockModule(oder VoxelModule)
+
+## Erweiterungen
+
+- Multithreading
+- Hot Reload
+- Multi-Window / Singleton System hinterfragen im Window Booting selbst
 
 ---
-
-Schöne Erholung und einen guten Urlaub! Die Engine läuft nicht weg. 🌊☀️
