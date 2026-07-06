@@ -1,4 +1,4 @@
-﻿using TKingEngine.Abstractions.Core.Math;
+﻿using TKingEngine.Abstractions.Core.Mathematics;
 using TKingEngine.Abstractions.Module.Cursor.Modes;
 
 namespace TKingEngine.Abstractions.Infrastructure.Cursor.Backend.Devices

@@ -2,14 +2,15 @@
 
 using System.Numerics;
 
-using TKingEngine.Abstractions.Core.Math;
 using TKingEngine.Abstractions.Module.Input.API;
 
 using SilkCursorMode =
     Silk.NET.Input.CursorMode;
 using EngineCursorMode =
     TKingEngine.Abstractions.Module.Cursor.Modes.CursorMode;
+
 using TKingEngine.Abstractions.Infrastructure.Cursor.Backend.Devices;
+using TKingEngine.Abstractions.Core.Mathematics;
 
 namespace TKingEngine.Infrastructure.Cursor.API.SilkNet.Device
 {

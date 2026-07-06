@@ -1019,3 +1019,68 @@ Die `Module`-Ebene enthält unabhängige Runtime-Systeme der Engine.
 ~ `WindowModule` — Erhält ein kontrolliertes Singleton-Verhalten und erzwingt als einzige Ausnahme die Initialisierung während der `Wire`-Phase, damit andere Module im `Activate` den initialisierten Grafik- und Fensterkontext fehlerfrei abfragen können
 
 ---
+
+# Changelog
+
+## 0.14.1.0 EDev ✅ | 'Mathematics & Geometry Scalation' - 07.07.2026
+
+Das mathematische Fundament der Engine wurde vollständig skaliert und von einer monolithischen Hilfsklasse in performante, eigenständige Primitiv-Datentypen überführt.
+Diese neuen mathematischen und geometrischen Typen im Abstraktions-Layer bilden die architektonische Grundlage für das kommende Chunk-, Kamera- und Voxel-System.
+Zudem wurde im Infrastruktur-Layer das Mapping für externe Silk.NET-Vektortypen typensicher gekapselt und Altsysteme isoliert.
+
+> **Für nächste Schritte**
+> * ⚠️ Evaluierung zweier neuer Layer: `TKingEngine.Backend` (oder `BridgeBackend`) sowie `TKingEngine.Math` (oder `Logic`)
+> * ⚠️ Aufteilung und Bereinigung der Dokumente für maximale menschliche und AI (ohne Rules-Slope)
+> * ⚠️ Erweiterung des Vulkan-Backends auf vier interne Ebenen zur sauberen API-Exposition von `IRenderer`, `IShader`, `ITexture` und `IMesh`
+> * ⚠️ Re-Implementierung der Kern-Features (Chunks, Blöcke, Kamera) abseits der alten Singleton-Architektur
+
+### TKingEngine.Abstraction
+
+Verträge, Interfaces, gemeinsame Typdefinitionen und Public API.
+
+#### Hinzugefügt:
+
+* `Vec2D` — Primitiver `struct` für 2D-Vektoroperationen
+* `Vec3D` — Primitiver `struct` für 3D-Vektoroperationen (Basis für Welt- und Chunkteile)
+* `Vec4D` — Primitiver `struct` für 4D-Vektoroperationen und homogene Koordinaten
+* `Quat` — Mathematischer `struct` für Quaternion-Rotationen (Vorbereitung für das `CameraModule`)
+* `Mat4x4` — `struct` für 4x4-Transformations- und Projektionsmatrizen
+* `Aabb` — Geometrischer `struct` für achsenausgerichtete Begrenzungsboxen (Frustum-Culling/Kollision)
+* `Frustum` — Geometrischer `struct` zur Definition des Sichtvolumens der Kamera
+* `Plane` — Geometrischer `struct` für mathematische Ebenenberechnungen
+* `Ray` — Geometrischer `struct` für Strahldefinitionen (Vorbereitung für Voxel-Picking/Raycasting)
+
+#### Entfernt:
+
+* `Mathematics` — Monolithische statische Klasse vollständig aufgelöst und in spezifische Structs partitioniert
+
+### TKingEngine.Infrastructure
+
+Kommunikation zwischen Wrappern, Plattformcode und Engine-Systemen.
+
+#### Hinzugefügt:
+
+* `SilkNetWindowMappingExtensions` — Dedizierte Konvertierungsklasse zur Übersetzung von Silk.NET `Vector2D` in engine-eigene Typen
+
+#### Verändert:
+
+~ `SilkMappingExtensions` — In den Altdaten-Ordner (`Old/`) verschoben, vollständig auskommentiert und als inaktiv deklariert
+
+---
+
+### 📊 Halbjahres-Bilanz: TKingEngine (10.01.2026 – 07.07.2026)
+
+Ein Blick auf die nackten Fakten und die Evolution des Systems innerhalb der ersten sechs Monate:
+
+* **Januar 2026 (Die Geburt):** Start des Projekts als Hobby-Experiment. Erste Gehversuche mit monolithischen Klassen und der typischen "Alles-kennt-alles"-Architektur (Singletons).
+* **März/April 2026 (Die Entkopplung):** Erste funktionale Voxel-Experimente (DDA-Raycasting). Die Erkenntnis reift, dass Singletons die Skalierung blockieren.
+* **Juni 2026 (Der Architektur-Sturm):** Radikale Transformation auf **Architektur V3.0 bis V3.3**.
+* Einführung des 7-Schichten-Modells (`Abstraction` bis `Root`).
+* Strikte Kapselung von Vulkan und dem Window-System weg vom Kern hin zu `Infrastructure` und `Module`.
+* Einführung des granularen Generation-Lifecycles (`Build` $\rightarrow$ `Activate` $\rightarrow$ `Runtime`).
+
+
+* **Juli 2026 (Das Fundament steht):** Das System ist kein unkontrollierter Prototyp mehr.
+* Mit dem heutigen Math- und Geometry-Update sind die Weichen gestellt, um komplexe Systeme (Chunks/Kameras) deterministisch und ohne Architekturfehler einzubinden.
+
+---

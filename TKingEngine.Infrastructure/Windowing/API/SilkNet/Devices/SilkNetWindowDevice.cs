@@ -3,7 +3,7 @@ using Silk.NET.Windowing;
 
 using System;
 
-using TKingEngine.Abstractions.Core.Math;
+using TKingEngine.Abstractions.Core.Mathematics;
 using TKingEngine.Abstractions.Infrastructure.Graphics.API.OpenGL.Settings;
 using TKingEngine.Abstractions.Infrastructure.Graphics.API.Vulkan.Settings;
 using TKingEngine.Abstractions.Infrastructure.Graphics.Backend.Config;
@@ -13,7 +13,7 @@ using TKingEngine.Abstractions.Infrastructure.Windowing.Backend.Config;
 using TKingEngine.Abstractions.Module.Window.Handle;
 using TKingEngine.Abstractions.Module.Window.InputContext;
 
-using TKingEngine.Infrastructure.Helpers;
+using TKingEngine.Infrastructure.Windowing.API.SilkNet.Helpers;
 using TKingEngine.Infrastructure.Windowing.API.SilkNet.InputContext;
 using TKingEngine.Infrastructure.Windowing.API.SilkNet.NativeHandle;
 
@@ -26,18 +26,25 @@ using SilkNetWindow =
 namespace TKingEngine.Infrastructure.Windowing.API.SilkNet.Window
 {
     /// <summary>
-    ///     ⚙️ Silk.NET implementation of the engine window abstraction.
+    ///     🧭 Provides conversion extensions between the engine's
+    ///     independent <see cref="Vec2D{T}"/> math type and the native
+    ///     vector struct required by Silk.NET's windowing API
+    ///     (<c>Silk.NET.Windowing</c>).
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Responsible for translating engine window settings
-    ///         into Silk.NET runtime configuration.
+    ///         ⚠️ This adapter exists ONLY because Silk.NET's windowing
+    ///         surface (<c>IWindow.Size</c>, <c>IWindow.Position</c>,
+    ///         <c>WindowOptions.Size</c>) is typed against
+    ///         <c>Silk.NET.Maths.Vector2D&lt;T&gt;</c>. It is NOT a
+    ///         reintroduction of Silk.NET.Maths as the engine's math
+    ///         library — the engine's own <see cref="Vec2D{T}"/>
+    ///         remains the single source of truth everywhere else.
     ///     </para>
-    ///
     ///     <para>
-    ///         Provides lifecycle event forwarding, native window
-    ///         handle access, input context creation, and render loop
-    ///         integration.
+    ///         This class must stay confined to the
+    ///         <c>Infrastructure.Windowing.API.SilkNet</c> boundary and
+    ///         must never be referenced from Core or Abstractions.
     ///     </para>
     /// </remarks>
     internal sealed class SilkNetWindowDevice
