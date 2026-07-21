@@ -1,8 +1,4 @@
-﻿using TKingEngine.Abstractions.Core.Math;
-using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Window.API;
-using TKingEngine.Abstractions.Module.Window.Handle;
-using TKingEngine.Abstractions.Module.Window.InputContext;
+﻿using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Modules.Window.Facade;
 
 namespace TKingEngine.Modules.Window

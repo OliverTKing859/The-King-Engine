@@ -1,0 +1,14 @@
+{
+  "tabSize": 4,
+  "rightToLeft": false,
+  "showLineNumber": true,
+  "foldIndent": true,
+  "propertiesInDocument": "visible",
+  "strictLineBreaks": false,
+  "readableLineLength": false,
+  "alwaysUpdateLinks": true,
+  "useTab": false,
+  "smartIndentList": true,
+  "autoPairMarkdown": true,
+  "autoPairBrackets": true
+}

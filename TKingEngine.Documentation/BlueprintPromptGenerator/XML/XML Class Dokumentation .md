@@ -386,50 +386,84 @@ Emojis are **allowed and required inside XML summaries** for fields, public prop
 
 #### Recommended Cases
 
-|Emoji|Meaning |
-|:-:|:-:|
-| 🧠    | Architecture, Resolver, Manager, Orchestrator |
-| ⚙️    | System Logic, Backend, Engine Systems |
-| 📦    | Data, State, Registry, Configuration, Cache |
-| 🩷    | Lifecycle |
-| 🐍    | Pipeline, Data flow| 
-| 🔄    | Updates, Processing Loop |
-| 🚀    | Performance, Runtime APIs, Fast Paths|
-| 🧭    | Navigation, Routing, Context, Resolver |
-| 📄    | Names Properties |
-| 📜    | Registry, Register |
-| ⌛    | Frame, Deltatime, Accumulated time, Ticks, Fixed Ticks|
-| ⏱️    | Accumulated time, Fixed Ticks|
-| 🗺️    | Maps, Actionmaps, Mapping, Noise|
-| 🔍    | Search, Lookup |
-|||
-| ⚠️    | Limitations, Warnings, Critical Notes |
-| ♻️    | Thread Safe |
-| ⛔    | Main Thread Only |
-| 🔒    | Internally Synchronized |
-|||
-| 🏗️    | Create(), Factory, Build, Instanz |
-| 🔌    | Wire, Wireable |
-| ✅    | Validate, Validatable |
-| 🚀    | Activate, Activatable |
-| 🔁    | Runtime, Runtimable |
-| 🧹    | Dispose, Disposable, Destroy() |
-|||
-| 🧩    | Module, IModule, ModuleContext|
-| 📚    | More Module, ModuleRegistry|
-| 🧷    | Service, IModuleServices, ModuleService|
-| 🧺    | ServiceRegistry, IModuleServiceRegistry, ServiceRegistry|
-| 📊    | List Modules, Modules Order|
-|||
-| 🔼    | bool, Enabled Properties |
-| 🚩    | bool, Is(...) Properties, Dirty |
-| 🔽    | bool, Disabled Properties |
-|||
-| ⌨️    | Keyboard |
-| 🖱️    | Mouse |
-| 🎮    | Game controller, Gamepad |
-| 🕹️    | Joystick, Game controller Joysticks |
-| 🪟    | Window |
+#### Empfohlene Fälle
+
+|  Emoji  |                          Meaning                           |     |
+| :-----: | :--------------------------------------------------------: | --- |
+| *Topic* |                        **Classes**                         |     |
+|   🧱    |                         *Classes*                          |     |
+|   🤝    |                        *Interfaces*                        |     |
+|   🏛️   |                        *Abstracts*                         |     |
+|   📋    |                         *Structs*                          |     |
+|   🌍    |                   *Union* (later C# 15)                    |     |
+|   🐣    |                       *Constructor*                        |     |
+|         |                                                            |     |
+| *Topic* |                   **Function Keywords**                    |     |
+|   ⚙️    |    *System Logic, Engine Systems, Methods / Funktions*     |     |
+|   🧠    |                  *Orchestrator, Manager*                   |     |
+|   🛠️   |                    *Resolver, Backend*                     |     |
+|   📦    |            *Data, State, Configuration, Cache*             |     |
+|   🩷    |                        *Lifecycle*                         |     |
+|   📒    |                         *Context*                          |     |
+|   🎆    |                          *Events*                          |     |
+|   👋    |                       Helper Methods                       |     |
+|   📄    |                     *Names Properties*                     |     |
+|   📜    |                    *Registry, Register*                    |     |
+|   🐍    |                   *Pipeline, Data flow*                    |     |
+|   🔄    |                 *Updates, Processing Loop*                 |     |
+|   🗺️   |                *Maps, Actionmaps, Mapping*                 |     |
+|   🚀    |          *Performance, Runtime APIs, Fast Paths*           |     |
+|   🧭    |                   *Navigation, Routing*                    |     |
+|    ⌛    |            *Frame, Deltatime, Accumulated time*            |     |
+|   🕰️   |                          *Ticks*                           |     |
+|   ⏱️    |                       *Fixed Ticks*                        |     |
+|   🔍    |                      *Search, Lookup*                      |     |
+|   📺    |                          *Noise*                           |     |
+|         |                                                            |     |
+| *Topic* |                     **Text Keywords**                      |     |
+|   📔    |                         *Pattern*                          |     |
+|   📰    |                      *Section Header*                      |     |
+|   💬    |                        *Commentary*                        |     |
+|   🎲    |                       *Block, Voxel*                       |     |
+|   📂    |                          *Usings*                          |     |
+|   🗂️   |                        *Structure*                         |     |
+|   🧩    |                         *Example*                          |     |
+|         |                                                            |     |
+| *Topic* |                    **Threads Keywords**                    |     |
+|   ⚠️    |          *Limitations, Warnings, Critical Notes*           |     |
+|   ♻️    |                       *Thread Safe*                        |     |
+|    ⛔    |                     *Main Thread Only*                     |     |
+|   🔒    |                 *Internally Synchronized*                  |     |
+|         |                                                            |     |
+| *Topic* |                    **Module Lifecycle**                    |     |
+|   🏗️   |     *Create(), Factory, Build, Instanz, Architecture*      |     |
+|   🔌    |                      *Wire, Wireable*                      |     |
+|    ✅    |                  *Validate, Validatable*                   |     |
+|   🚀    |                  *Activate, Activatable*                   |     |
+|   🔁    |                   *Runtime, Runtimable*                    |     |
+|   🧹    |              *Dispose, Disposable, Destroy()*              |     |
+|         |                                                            |     |
+| *Topic* |                    **Module Keywords**                     |     |
+|   🧩    |             *Module, IModule, ModuleContext,*              |     |
+|   📚    |               *More Module, ModuleRegistry*                |     |
+|   🧷    |         *Service, IModuleServices, ModuleService*          |     |
+|   🧺    | *ServiceRegistry, IModuleServiceRegistry, ServiceRegistry* |     |
+|   📊    |               *List Modules, Modules Order*                |     |
+|         |                                                            |     |
+| *Topic* |                       **Properties**                       |     |
+|   🔼    |                 *bool, Enabled Properties*                 |     |
+|   🚩    |                *Is(...) Properties, Dirty*                 |     |
+|   🔽    |                   *Disabled Properties*                    |     |
+|   🎚️   |                           *bool*                           |     |
+|         |                                                            |     |
+| *Topic* |                      **Input Topic**                       |     |
+|   ⌨️    |                         *Keyboard*                         |     |
+|   🖱️   |                          *Mouse*                           |     |
+|   🎮    |                 *Game controller, Gamepad*                 |     |
+|   🕹️   |              *Joystick, Controller Joysticks*              |     |
+|         |                                                            |     |
+| *Topic* |                       **Window Topic                       |     |
+|   🪟    |                          *Window*                          |     |
 
 > For certain texts, please insert an appropriate emoji.
 > For example: “key.held” is `🔥` because it revs up the CPU.
