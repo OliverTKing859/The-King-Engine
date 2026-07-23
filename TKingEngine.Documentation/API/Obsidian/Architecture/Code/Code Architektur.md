@@ -1,5 +1,8 @@
 ---
 Datum: 20.07.2026
+Aktualisiert: 22.07.2026
+tags:
+  - Architecture
 ---
 
 # 🧱 Klassen Code Struktur
@@ -39,7 +42,7 @@ Dadurch wird die Klassenstruktur bereits beim ersten Öffnen sofort sichtbar.
 Im Gegensatz zu normalen Kommentaren werden Abschnittsüberschriften ausschließlich in **Großbuchstaben (UPPERCASE)** geschrieben.
 
 Wenn es die selben logischen Methoden dazugehören, dann wird anstatt ein neue Abschnitt mit Überschrift.
-Zu einem Trennabschnitt geschrieben. ([[🏗️ Code Architektur#METHODS / FUNKTION|Siehe unten]])
+Zu einem Trennabschnitt geschrieben. ([[Code Architektur#⚙️ METHODS / FUNKTION|Siehe unten]])
 
 ### 📜 Regeln
 
@@ -48,7 +51,7 @@ Zu einem Trennabschnitt geschrieben. ([[🏗️ Code Architektur#METHODS / FUNKT
 - Abschnittsüberschriften **MÜSSEN** vollständig in **Großbuchstaben** geschrieben werden.
 - Der Titel **MUSS** den Inhalt des Abschnitts möglichst eindeutig beschreiben.
 - Alle Abschnittsüberschriften **MÜSSEN** in **US-Englisch** geschrieben werden.
-- Gehören mehrere Methoden zum selben logischen Bereich, **DARF** dafür **KEINE** zusätzliche Abschnittsüberschrift erstellt werden. Stattdessen werden sie innerhalb desselben Abschnitts zusammengefasst. ([[🏗️ Code Architektur#METHODS / FUNKTION|Siehe unten]])
+- Gehören mehrere Methoden zum selben logischen Bereich, **DARF** dafür **KEINE** zusätzliche Abschnittsüberschrift erstellt werden. Stattdessen werden sie innerhalb desselben Abschnitts zusammengefasst. ([[Code Architektur#⚙️ METHODS / FUNKTION|Siehe unten]])
 
 ### 🧩 Beispiel
 
@@ -65,36 +68,16 @@ Dadurch lassen sich größere Dateien deutlich schneller überblicken und logisc
 
 ---
 
-### 📔 Feste Muster
-
-Die meisten Klassen innerhalb der **TKingEngine** besitzen dieselbe grundlegende Struktur.
-Dadurch befindet sich jeder Bestandteil einer Klasse stets an derselben Position.
-
-Nicht jede Klasse benötigt alle Abschnitte. Falls ein Abschnitt nicht benötigt wird, kann er entfallen.
-Die Reihenfolge der vorhandenen Abschnitte bleibt jedoch unverändert.
-
-### 📜 Standard-Reihenfolge
-
-- [[🏗️ Code Architektur#FIELDS und PROPERTIES|FIELDS]]
-- [[🏗️ Code Architektur#FIELDS und PROPERTIES|PROPERTIES]]
-- [[🏗️ Code Architektur#CONSTRUCTOR|CONSTRUCTOR]]
-- [[🏗️ Code Architektur#METHODS / FUNKTION|METHODS / FUNKTION]] ![[🏗️ Code Architektur#^1|¹]]
-- [[🏗️ Code Architektur#HELPER|HELPER]]
-
-> Diese Reihenfolge wird unter [[🏗️ Code Architektur#Code Struktur|Code Struktur]] ausführlicher erläutert.
-
-### 🎯 Begründung
-
-Eine feste Reihenfolge reduziert die Suchzeit innerhalb einer Klasse erheblich.
-Entwickler und KI-Systeme müssen nicht überlegen, an welcher Stelle sich Felder,
-Konstruktoren oder Methoden befinden, da jede Klasse derselben Organisationsstruktur folgt.
-
----
-
-## 🗂️ Code Struktur
+## 🗂️ Klassenstruktur
 
 Die Klassenstruktur der **TKingEngine** folgt einer festen Organisation, die Lesbarkeit,
 Konsistenz und eine schnelle Navigation innerhalb des Quellcodes fördert.
+
+Nahezu alle Klassen innerhalb der Engine verwenden dieselbe Grundstruktur.
+Dadurch befinden sich Felder, Properties, Konstruktoren und Methoden stets an derselben Position.
+
+Nicht jede Klasse benötigt jeden Abschnitt. Falls ein Abschnitt nicht benötigt wird, kann er entfallen.
+Die Reihenfolge der vorhandenen Abschnitte bleibt jedoch unverändert.
 
 Der Code wird bewusst großzügig formatiert. Zusätzliche Leerzeilen
 und eine klare Trennung logischer Bereiche verbessern die Übersichtlichkeit und erleichtern das spätere Erweitern der Klasse.
@@ -107,17 +90,17 @@ Dadurch entstehen gut erkennbare visuelle Spalten, welche die Lesbarkeit zusätz
 
 Eine Klasse besteht aus mehreren klar definierten Blöcken.
 
-### 📜 Reihenfolge
+### 📜 Standard-Reihenfolge
 
-- [[🏗️ Code Architektur#USING|Using]]
-- [[🏗️ Code Architektur#FIELDS und PROPERTIES|Fields]]
-- [[🏗️ Code Architektur#FIELDS und PROPERTIES|Properties]]
-- [[🏗️ Code Architektur#EVENTS|Events]] *(falls vorhanden)*
-- [[🏗️ Code Architektur#CONSTRUCTOR|Constructor]]
-- [[🏗️ Code Architektur#METHODS / FUNKTION|Methods]] ![[🏗️ Code Architektur#^1|¹]]
-- [[🏗️ Code Architektur#HELPER|Helper]] *(falls erforderlich)
+- [[Code Architektur#📂 USING|Using]]
+- [[Code Architektur#📄 FIELDS und PROPERTIES|Fields]]
+- [[Code Architektur#📄 FIELDS und PROPERTIES|Properties]]
+- [[Code Architektur#🎆 EVENTS|Events]] *(falls vorhanden)*
+- [[Code Architektur#🐣 CONSTRUCTOR|Constructor]]
+- [[Code Architektur#⚙️ METHODS / FUNKTION|Methods / Functions]] ![[Code Architektur#^1|¹]]
+- [[Code Architektur#👋 HELPER|Helper]] *(falls erforderlich)
 
-### 🎯 Begründung
+#### 🎯 Begründung
 
 Jeder Abschnitt besitzt eine klar definierte Aufgabe und Position innerhalb einer Klasse.
 Dadurch reduziert sich die Suchzeit erheblich, da Entwickler und KI-Systeme nicht überlegen müssen, an welcher Stelle sich ein bestimmter Bestandteil befindet.
@@ -136,7 +119,7 @@ Die folgenden Abschnitte beschreiben die einzelnen Bestandteile einer Klasse und
 
 Die `using`-Direktiven bilden den Einstieg jeder Datei und werden nach ihrer logischen Herkunft gruppiert.
 
-### 📜 Regeln
+#### 📜 Regeln
 
 - Namespaces mit derselben Abstraktionsebene **MÜSSEN** zusammen gruppiert werden.
 - Zwischen unterschiedlichen Gruppen **MUSS** genau eine Leerzeile eingefügt werden.
@@ -144,7 +127,7 @@ Die `using`-Direktiven bilden den Einstieg jeder Datei und werden nach ihrer log
 - Wrapper, externe Bibliotheken und .NET-Namespaces bilden jeweils eigene Gruppen.
 - Bestehen Namenskonflikte und werden Aliase (`using XYZ = ...`) verwendet, zählen diese weiterhin zu ihrer ursprünglichen Gruppe.
 
-### 🧩 Beispiel
+#### 🧩 Beispiel
 
 ```csharp
 using System.A;
@@ -166,7 +149,7 @@ using WrapperC =
 	Wrapper.C;
 ```
 
-### 🎯 Begründung
+#### 🎯 Begründung
 
 Die Gruppierung der `using`-Direktiven macht bereits am Anfang einer Datei sichtbar, aus welchen Bereichen Abhängigkeiten stammen.
 
@@ -184,7 +167,7 @@ Dadurch wird klar zwischen der internen Implementierung einer Klasse und ihrer �
 Innerhalb eines logischen Blocks **SOLLTEN** zusammengehörige Deklarationen vertikal ausgerichtet werden,
 sodass Typen, Bezeichner und Zuweisungen übersichtliche visuelle Spalten bilden.
 
-### 📜 Regeln
+#### 📜 Regeln
 
 - Private Felder **MÜSSEN** vor den Properties deklariert werden.
 - Properties **MÜSSEN** unmittelbar nach den Feldern folgen.
@@ -192,7 +175,7 @@ sodass Typen, Bezeichner und Zuweisungen übersichtliche visuelle Spalten bilden
 - XML-Dokumentationen (`<summary>`) **SOLLTEN** verwendet werden, wenn die Bedeutung eines Feldes oder einer Property nicht unmittelbar ersichtlich ist.
 - Die Reihenfolge innerhalb dieses Abschnitts **SOLLTE** konsistent bleiben.
 
-### 🧩 Beispiel
+#### 🧩 Beispiel
 
 ```csharp
 class ABC
@@ -202,7 +185,7 @@ class ABC
 	// ════════════════════════════════════════════════════════════════════════════════
 	/// <summary>🖨️ Console Logger</summary>
 	private readonly        ILogger     logger;
-	/// <summary> Logging Category</summary>
+	/// <summary>📑 Logging Category</summary>
 	private static readonly LogCategory LogCategory = LogCategory.Category;
 	/// <summary>📒 Logging Context</summary>
 	private static readonly string      LogContext  = "Context";
@@ -213,7 +196,7 @@ class ABC
 	public XYZ X {get};
 }
 ```
-### 🎯 Begründung
+#### 🎯 Begründung
 
 Die Trennung zwischen Feldern und Properties verbessert die Übersichtlichkeit einer Klasse erheblich.
 Interne Zustände und öffentliche Schnittstellen lassen sich dadurch sofort voneinander unterscheiden.
@@ -228,14 +211,14 @@ Events werden ausschließlich verwendet, wenn eine Klasse Ereignisse nach außen
 
 Da Events weder zum internen Zustand einer Klasse noch zu ihrer eigentlichen Funktionalität gehören,
 bilden sie einen eigenen Abschnitt zwischen den Properties und dem Constructor.
-### 📜 Regeln
+#### 📜 Regeln
 
 - Der Abschnitt `EVENTS` **WIRD NUR** erstellt, wenn mindestens ein Event vorhanden ist.
 - Events **MÜSSEN** nach den Properties und vor dem Constructor stehen.
 - Mehrere Events **SOLLTEN** vertikal ausgerichtet werden.
 - Events **SOLLTEN** möglichst eindeutig benannt werden, sodass ihre Aufgabe unmittelbar verständlich ist.
 - 
-### 🧩 Beispiel
+#### 🧩 Beispiel
 
 ```csharp
 class ABC
@@ -249,7 +232,7 @@ class ABC
 }
 ```
 
-### 🎯 Begründung
+#### 🎯 Begründung
 
 Events stellen Kommunikationspunkte einer Klasse dar und besitzen deshalb einen eigenen Abschnitt.
 
@@ -265,15 +248,15 @@ Er stellt die Grenze zwischen dem oberen Bereich einer Klasse (Deklarationen und
 
 Der Constructor ist dafür verantwortlich, benötigte Abhängigkeiten entgegenzunehmen und den initialen Zustand der Klasse herzustellen.
 
-### 📜 Regeln
+#### 📜 Regeln
 
-- Der `Constructor` **MUSS** nach [[🏗️ Code Architektur#FIELDS und PROPERTIES|FIELDS und PROPERTIES]] und optional nach [[🏗️ Code Architektur#EVENTS|EVENTS]] stehen.
+- Der `Constructor` **MUSS** nach [[Code Architektur#📄 FIELDS und PROPERTIES|Fields und Properties]] und optional nach [[Code Architektur#🎆 EVENTS|Events]] stehen.
 - Constructor-Parameter **SOLLTEN** untereinander geschrieben werden, wenn dadurch die Lesbarkeit verbessert wird.
 - Zusammengehörige Zuweisungen **SOLLTEN** vertikal ausgerichtet werden.
 - Nicht zusammengehörige Initialisierungen **MÜSSEN** durch eine Leerzeile voneinander getrennt werden.
 - Der Constructor **DARF NICHT** Logik enthalten, die nicht zur Initialisierung der Klasse gehört.
 
-### 🧩 Beispiel
+#### 🧩 Beispiel
 
 ```csharp
 class ABC
@@ -292,7 +275,7 @@ class ABC
     }
 ```
 
-### 🎯 Begründung
+#### 🎯 Begründung
 
 Ein klar strukturierter Constructor macht unmittelbar sichtbar,
 welche Abhängigkeiten eine Klasse benötigt und wie ihr initialer Zustand aufgebaut wird.
@@ -312,9 +295,9 @@ Methoden werden nach ihrer logischen Verantwortung gruppiert.
 Dabei beschreibt die Abschnittsüberschrift nicht allgemein die Kategorie `METHODS`, 
 sondern die konkrete Aufgabe oder das System, zu dem die Methoden gehören.
 
-### 📜 Regeln
+#### 📜 Regeln
 
-- Methoden **MÜSSEN** nach dem [[🏗️ Code Architektur#CONSTRUCTOR|CONSTRUCTOR]] stehen.
+- Methoden **MÜSSEN** nach dem [[Code Architektur#🐣 CONSTRUCTOR|Constructor]] stehen.
 - Methoden **SOLLTEN** nach ihrer logischen Funktion gruppiert werden.
 - Eine Abschnittsüberschrift **MUSS** die tatsächliche Verantwortung der enthaltenen Methoden beschreiben.
 - Zusammengehörige Methoden **SOLLTEN** innerhalb desselben Abschnitts bleiben.
@@ -322,7 +305,7 @@ sondern die konkrete Aufgabe oder das System, zu dem die Methoden gehören.
 - Lange Parameterlisten **MÜSSEN** über mehrere Zeilen formatiert werden.
 - Die schließende Klammer einer mehrzeiligen Methodendefinition **MUSS** in einer eigenen Zeile stehen.
 
-### 🧩 Beispiel
+#### 🧩 Beispiel
 
 ```csharp
 class ABC
@@ -342,7 +325,7 @@ class ABC
 }
 ```
 
-### 🎯 Begründung
+#### 🎯 Begründung
 
 Die Gruppierung nach Verantwortung statt nach reinem Methodentyp macht den Aufbau einer Klasse verständlicher.
 
@@ -372,15 +355,15 @@ und unterstützen die Lesbarkeit der eigentlichen Methoden.
 Helper-Methoden besitzen keine eigene öffentliche Verantwortung.
 Sie unterstützen ausschließlich andere Methoden innerhalb derselben Klasse.
 
-### 📜 Regeln
+#### 📜 Regeln
 
 - Helper-Methoden **MÜSSEN** am Ende einer Klasse stehen.
 - Helper-Methoden **MÜSSEN** immer `private` sein.
 - Helper-Methoden **DÜRFEN NICHT** direkt von außerhalb der Klasse aufgerufen werden.
 - Helper-Methoden **SOLLTEN** nur erstellt werden, wenn sie die Lesbarkeit verbessern oder wiederverwendbare interne Logik kapseln.
-- Die gleiche Formatierungsregel wie bei [[🏗️ Code Architektur#METHODS / FUNKTION|METHODS / FUNKTION]] **MUSS** angewendet werden.
+- Die gleiche Formatierungsregel wie bei [[Code Architektur#⚙️ METHODS / FUNKTION|Methoden & Funktionen]] **MUSS** angewendet werden.
 
-### 🧩 Beispiel:
+#### 🧩 Beispiel
 
 ```csharp
 class ABC
@@ -391,7 +374,7 @@ class ABC
     private void HelperMethodeExampleABC() { }
 }
 ```
-### 🎯 Begründung
+#### 🎯 Begründung
 
 Die Trennung von öffentlichen Methoden und internen Hilfsmethoden sorgt dafür,
 dass die Hauptfunktionalität einer Klasse leichter erkennbar bleibt.

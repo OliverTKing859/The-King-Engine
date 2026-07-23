@@ -30,6 +30,10 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain
     /// and lifecycle management are handled externally by
     /// <see cref="VulkanSwapchainManager"/>.
     /// </para>
+    ///     <para>
+    ///         🧱 Related components:
+    ///         <see cref="VulkanBackend"/>
+    ///     </para>
     /// </remarks>
     internal sealed unsafe class VulkanSwapchain
     {
