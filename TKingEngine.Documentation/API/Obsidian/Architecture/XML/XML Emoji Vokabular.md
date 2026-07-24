@@ -1,5 +1,6 @@
 ---
 Datum: 23.07.2026
+Aktualisiert: 24.07.2026
 tags:
   - Emoji
 ---
@@ -31,6 +32,7 @@ tags:
 |    🗺️    |   *Mappings, Actions Maps & Maps*    | Kennzeichnet Eingabe-Zuweisungen (`Actionmaps`), Rauschfunktionen (`Noise`) oder logische Daten-Karten.                                                                               |
 |    🚀     |      *Performance & Fast-Paths*      | Markiert den Zünder der Engine (`EngineBootstrap`), kritische Fast-Paths oder performancerelevante APIs.                                                                              |
 |    🧭     |    *Navigation & Service-Routing*    | Kennzeichnet die Service-Vermittlung (`IModuleServices`), API-Resolver oder Routing-Mechanismen.                                                                                      |
+|    🟢     |            Inisialization            | Kennzeichnet ein One-Time, um das laden eines Systems.                                                                                                                                |
 |     ⌛     |      *Frame-Zeit, & Deltatime*       | Kennzeichnet dynamische Zeitmessung, variable Frame-Schritte (`Deltatime`) oder das Handling einzelner Frames.                                                                        |
 |    🕰️    |               *Ticks*                | Markiert verstrichene CPU-Ticks oder diskrete System-Takte im Zeitgeber.                                                                                                              |
 |    ⏱️     |    *Fixed Ticks & Akkumulierung*     | Markiert akkumulierte Zeitpuffer (`Accumulated time`) und den deterministischen Herzschlag der Engine.                                                                                |
@@ -44,10 +46,13 @@ tags:
 |    📰     |       *Abschnittsüberschrift*        | Dient zur visuellen Gliederung innerhalb von Code-Dokumentationen und XML-Kommentaren.                                                                                                |
 |    💬     |       *Kommentare & Hinweise*        | Kennzeichnet erklärende Anmerkungen, Architektur-Notizen oder Entwickler-Hinweise im Code.                                                                                            |
 |    🎲     |            *Block, Voxel*            | Kennzeichnet Voxel-Strukturen, Block-Daten oder räumliche Raster-Einheiten.                                                                                                           |
+|    📁     |                Files                 | Kennzeichnet einen Ordner oder einen Verweis für einen Ordner                                                                                                                         |
 |    📂     |          *Usings & Importe*          | Kennzeichnet Import-Anweisungen und Abhängigkeits-Deklarationen auf Datei-Ebene.                                                                                                      |
 |    🗂️    |      *Struktur & Organisation*       | Kennzeichnet organisatorische Ordner-Strukturen, Namespaces oder Modul-Gruppierungen.                                                                                                 |
 |    📑     |        *Kategorie (Category)*        | Kennzeichnet die Zuordnung zu bestimmten Log-Kategorien (`LogCategory`), Modul-Klassifizierungen oder thematischen Gruppierungen im Code.                                             |
 |    🧩     |        *Beispiele (Examples)*        | Kennzeichnet Beispiel-Implementierungen, Code-Snippets oder Verwendungsbeispiele in Kommentaren.                                                                                      |
+|     ❓     |            Main Question             | Kennzeichnet in eine Struktur eines Textes eine Frage, die von einem Thema abgefragt wird. Dabei wird die Frage immer mit geschrieben                                                 |
+|     ❔     |            Side Question             | Kennzeichen in eine Struktur eines Textes eine Frage, von der Hauptfrage des Themas. Diese wird zwar im Ausgangspunkt beantwortet aber nicht nochmal als Frage im Text geschrienen.   |
 |           |                                      |                                                                                                                                                                                       |
 |  *Topic*  |      **Thread-Schlüsselwörter**      |                                                                                                                                                                                       |
 |    ⚠️     |    *Einschränkungen & Warnungen*     | **Wichtiger Warnmarker:** Signalisiert Architektur-Ausnahmen, Thread-Grenzen oder kritische Schichten-Restriktionen.                                                                  |

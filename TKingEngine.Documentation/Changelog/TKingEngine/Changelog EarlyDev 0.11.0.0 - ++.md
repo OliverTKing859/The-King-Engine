@@ -1020,8 +1020,6 @@ Die `Module`-Ebene enthält unabhängige Runtime-Systeme der Engine.
 
 ---
 
-# Changelog
-
 ## 0.14.1.0 EDev ✅ | 'Mathematics & Geometry Scalation' - 07.07.2026
 
 Das mathematische Fundament der Engine wurde vollständig skaliert und von einer monolithischen Hilfsklasse in performante, eigenständige Primitiv-Datentypen überführt.
@@ -1040,19 +1038,19 @@ Verträge, Interfaces, gemeinsame Typdefinitionen und Public API.
 
 #### Hinzugefügt:
 
-* `Vec2D` — Primitiver `struct` für 2D-Vektoroperationen
-* `Vec3D` — Primitiver `struct` für 3D-Vektoroperationen (Basis für Welt- und Chunkteile)
-* `Vec4D` — Primitiver `struct` für 4D-Vektoroperationen und homogene Koordinaten
-* `Quat` — Mathematischer `struct` für Quaternion-Rotationen (Vorbereitung für das `CameraModule`)
-* `Mat4x4` — `struct` für 4x4-Transformations- und Projektionsmatrizen
-* `Aabb` — Geometrischer `struct` für achsenausgerichtete Begrenzungsboxen (Frustum-Culling/Kollision)
-* `Frustum` — Geometrischer `struct` zur Definition des Sichtvolumens der Kamera
-* `Plane` — Geometrischer `struct` für mathematische Ebenenberechnungen
-* `Ray` — Geometrischer `struct` für Strahldefinitionen (Vorbereitung für Voxel-Picking/Raycasting)
+- `Vec2D` — Primitiver `struct` für 2D-Vektoroperationen
+- `Vec3D` — Primitiver `struct` für 3D-Vektoroperationen (Basis für Welt- und Chunkteile)
+- `Vec4D` — Primitiver `struct` für 4D-Vektoroperationen und homogene Koordinaten
+- `Quat` — Mathematischer `struct` für Quaternion-Rotationen (Vorbereitung für das `CameraModule`)
+- `Mat4x4` — `struct` für 4x4-Transformations- und Projektionsmatrizen
+- `Aabb` — Geometrischer `struct` für achsenausgerichtete Begrenzungsboxen (Frustum-Culling/Kollision)
+- `Frustum` — Geometrischer `struct` zur Definition des Sichtvolumens der Kamera
+- `Plane` — Geometrischer `struct` für mathematische Ebenenberechnungen
+- `Ray` — Geometrischer `struct` für Strahldefinitionen (Vorbereitung für Voxel-Picking/Raycasting)
 
 #### Entfernt:
 
-* `Mathematics` — Monolithische statische Klasse vollständig aufgelöst und in spezifische Structs partitioniert
+- `Mathematics` — Monolithische statische Klasse vollständig aufgelöst und in spezifische Structs partitioniert
 
 ### TKingEngine.Infrastructure
 
@@ -1060,11 +1058,11 @@ Kommunikation zwischen Wrappern, Plattformcode und Engine-Systemen.
 
 #### Hinzugefügt:
 
-* `SilkNetWindowMappingExtensions` — Dedizierte Konvertierungsklasse zur Übersetzung von Silk.NET `Vector2D` in engine-eigene Typen
+- `SilkNetWindowMappingExtensions` — Dedizierte Konvertierungsklasse zur Übersetzung von Silk.NET `Vector2D` in engine-eigene Typen
 
 #### Verändert:
 
-~ `SilkMappingExtensions` — In den Altdaten-Ordner (`Old/`) verschoben, vollständig auskommentiert und als inaktiv deklariert
+- `SilkMappingExtensions` — In den Altdaten-Ordner (`Old/`) verschoben, vollständig auskommentiert und als inaktiv deklariert
 
 ---
 
@@ -1072,15 +1070,49 @@ Kommunikation zwischen Wrappern, Plattformcode und Engine-Systemen.
 
 Ein Blick auf die nackten Fakten und die Evolution des Systems innerhalb der ersten sechs Monate:
 
-* **Januar 2026 (Die Geburt):** Start des Projekts als Hobby-Experiment. Erste Gehversuche mit monolithischen Klassen und der typischen "Alles-kennt-alles"-Architektur (Singletons).
-* **März/April 2026 (Die Entkopplung):** Erste funktionale Voxel-Experimente (DDA-Raycasting). Die Erkenntnis reift, dass Singletons die Skalierung blockieren.
-* **Juni 2026 (Der Architektur-Sturm):** Radikale Transformation auf **Architektur V3.0 bis V3.3**.
-* Einführung des 7-Schichten-Modells (`Abstraction` bis `Root`).
-* Strikte Kapselung von Vulkan und dem Window-System weg vom Kern hin zu `Infrastructure` und `Module`.
-* Einführung des granularen Generation-Lifecycles (`Build` $\rightarrow$ `Activate` $\rightarrow$ `Runtime`).
+- **Januar 2026 (Die Geburt):** Start des Projekts als Hobby-Experiment. Erste Gehversuche mit monolithischen Klassen und der typischen "Alles-kennt-alles"-Architektur (Singletons).
+- **März/April 2026 (Die Entkopplung):** Erste funktionale Voxel-Experimente (DDA-Raycasting). Die Erkenntnis reift, dass Singletons die Skalierung blockieren.
+- **Juni 2026 (Der Architektur-Sturm):** Radikale Transformation auf **Architektur V3.0 bis V3.3**.
+- Einführung des 7-Schichten-Modells (`Abstraction` bis `Root`).
+- Strikte Kapselung von Vulkan und dem Window-System weg vom Kern hin zu `Infrastructure` und `Module`.
+- Einführung des granularen Generation-Lifecycles (`Build` $\rightarrow$ `Activate` $\rightarrow$ `Runtime`).
 
 
-* **Juli 2026 (Das Fundament steht):** Das System ist kein unkontrollierter Prototyp mehr.
-* Mit dem heutigen Math- und Geometry-Update sind die Weichen gestellt, um komplexe Systeme (Chunks/Kameras) deterministisch und ohne Architekturfehler einzubinden.
+- **Juli 2026 (Das Fundament steht):** Das System ist kein unkontrollierter Prototyp mehr.
+- Mit dem heutigen Math- und Geometry-Update sind die Weichen gestellt, um komplexe Systeme (Chunks/Kameras) deterministisch und ohne Architekturfehler einzubinden.
 
 ---
+
+## 0.14.2.0 EDev 🔄 | 'Documentation Overhaul & Knowledge Base System' - 24.07.2026
+
+Start eines umfassenden, engine-weiten Dokumentations-Overhauls zur Etablierung relevanter Wissensstandards.
+Innerhalb des neuen Dokumentations-Fundaments (TKE.Docu) wurden strikte Richtlinien für Inline-Code-Dokumentation (XML) sowie tiefgehende Architektur-Dokumente (Markdown) definiert. Das Markdown-System ist so strukturiert, dass das Repository direkt als lokales Obsidian-Wiki genutzt werden kann.
+Als erste praktische Anwendung des neuen Standards wurden die zentralen Kernklassen EngineOrchestrator und EngineLifecycle im Core-Layer vollständig mit den neuen XML-Strukturen und Emoji-Vokabularen neu dokumentiert.
+
+>**Für nächste Schritte**
+>
+> -⚠️ Erstellung der ausführlichen Markdown-Architekturdateien (.md) für EngineOrchestrator und EngineLifecycle als Referenz-Prototypen für LLMs und Entwickler
+> -⚠️ Schrittweise Ausrollung des neuen XML-Standards auf alle verbleibenden Klassen und Module der Engine
+> -⚠️ Vollständige Dokumentation der gesamten ENGINE-Systeme auf XML- und Markdown-Ebene
+
+### TKingEngine.Documentation
+
+- Zentrales Regelwerk, Templates und Standardisierungen für die Engine-Dokumentation.
+
+#### Hinzugefügt:
+
+- XML Architektur — Richtlinie für den strukturellen Aufbau und die Gültigkeitsbereiche von XML-Kommentaren im Quellcode
+- XML Emoji Vokabular — Definierter Symbol-Katalog zur visuellen Kategorisierung und Ästhetik von Code-Elementen
+- XML Muster — Standardisierte Templates für Klassen, Konstruktoren, Felder, Eigenschaften, Funktionen und Helper-Funktionen
+
+- Markdown Architektur — Konzept zur Auslagerung von Architektur-Entscheidungen, Entwurfsmustern und Kontextfragen über den XML-Rahmen hinaus
+- Markdown Muster — Template für Obsidian-kompatible Markdown-Dateien zur Bereitstellung eines lokalen Projekt-Wikis
+
+### TKingEngine.Core
+
+Engine-Lifecycle, Runtime, Timing, Event-Systeme und globale Kontexte.
+
+#### Verändert:
+
+- EngineOrchestrator — XML-Dokumentation vollständig gemäß neuem Standard überarbeitet (Existenz-, Kontext- und Symbolbeschreibung)
+- EngineLifecycle — XML-Dokumentation vollständig nach dem neuen XML-Muster neu verfasst

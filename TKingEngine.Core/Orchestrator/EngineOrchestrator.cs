@@ -16,7 +16,7 @@ namespace TKingEngine.Core.Orchestrator
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         The <b>orchestrator</b> guarantees <b>deterministic execution order</b> and provides a <b>single
+    ///         🧠 The <b>orchestrator</b> guarantees <b>deterministic execution order</b> and provides a <b>single
     ///         composition</b> entry point for all engine modules during startup and shutdown.
     ///     </para>
     ///
@@ -68,10 +68,10 @@ namespace TKingEngine.Core.Orchestrator
     /// </remarks>
     public sealed class EngineOrchestrator
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🧠 <i>Console Logger.</i></summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     logger;
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Core;
@@ -92,7 +92,7 @@ namespace TKingEngine.Core.Orchestrator
         private readonly List<IModule> order = new();
 
         // ════════════════════════════════════════════════════════════
-        // PUBLIC / PROPERTIES
+        // PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <summary>🧩 Shared module context for dependency resolution.</summary>
         public IModuleContext Context => moduleContext;
@@ -103,9 +103,9 @@ namespace TKingEngine.Core.Orchestrator
         /// <summary>📊 Total number of registered modules in execution order.</summary>
         public int ModuleCount => order.Count;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🚀 Initializes a new instance of the <see cref="EngineOrchestrator"/> class
         ///     with all required composition contexts, registries, and logging services.
@@ -142,14 +142,14 @@ namespace TKingEngine.Core.Orchestrator
             this.moduleServiceRegistry = moduleServiceRegistry;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FACTORY
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🏗️ Creates a <b>fully wired instance</b> of the engine orchestrator
         ///     with all required dependencies <b>automatically initialized</b>.
         /// </summary>
-        /// <param name="logger">Console logger for orchestration diagnostics.</param>
+        /// <param name="logger">🖨️ <i>Console logger for orchestration diagnostics.</i></param>
         /// <returns>A fully initialized <see cref="EngineOrchestrator"/> instance ready for module registration.</returns>
         public static EngineOrchestrator Create(
             ILogger logger
@@ -170,9 +170,9 @@ namespace TKingEngine.Core.Orchestrator
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // MODULE REGISTRATION
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     📦 Registers a module into the <b>engine execution pipeline</b>
         ///     and adds it to the <b>deterministic execution order</b>.
@@ -182,7 +182,7 @@ namespace TKingEngine.Core.Orchestrator
         ///     Registration order is preserved across <b>all lifecycle phases</b>.
         /// </remarks>
         /// <typeparam name="TModule">The module type implementing <see cref="IModule"/>.</typeparam>
-        /// <param name="module"><i>The module instance to register.</i></param>
+        /// <param name="module">🧩 <i>The module instance to register.</i></param>
         public void Register<TModule>(
             TModule module
             )
@@ -203,12 +203,12 @@ namespace TKingEngine.Core.Orchestrator
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // RUN LIFECYCLE PHASES
-        // ════════════════════════════════════════════════════════════
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // BUILD PHASE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🏗️ <b>Executes</b> the module <b>build phase</b> for all registered modules
         ///     that implement <see cref="IBuildableModule"/>.
@@ -234,9 +234,9 @@ namespace TKingEngine.Core.Orchestrator
             }
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONFIG PHASE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🛠️ <b>Executes</b> the module <b>configuration phase</b> for all registered modules
         ///     that implement <see cref="IConfigurableModule"/>.
@@ -262,9 +262,9 @@ namespace TKingEngine.Core.Orchestrator
             }
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // WIRE PHASE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔌 <b>Executes</b> the module <b>wiring phase</b> for all registered modules
         ///     that implement <see cref="IWireableModule"/> by establishing
@@ -295,9 +295,9 @@ namespace TKingEngine.Core.Orchestrator
             }
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // VALIDATE PHASE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     ✅ <b>Executes</b> the module <b>validation phase</b> for all registered modules
         ///     that implement <see cref="IValidatableModule"/>.
@@ -323,9 +323,9 @@ namespace TKingEngine.Core.Orchestrator
             }
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // ACTIVATE PHASE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🚀 <b>Executes</b> the module <b>activation phase</b> for all registered modules
         ///     that implement <see cref="IActivatableModule"/> and prepares them
@@ -336,7 +336,7 @@ namespace TKingEngine.Core.Orchestrator
         ///     Activation should <b>complete all runtime initialization</b> required
         ///     before entering the engine execution loop.
         /// </remarks>
-        /// <param name="builder"><i>Engine loop builder used during activation to configure runtime loop components.</i></param>
+        /// <param name="builder">🏗️ <i>Engine loop builder used during activation to configure runtime loop components.</i></param>
         public void RunActivatePhase(
             IEngineLoopBuilder builder
             )
@@ -356,9 +356,9 @@ namespace TKingEngine.Core.Orchestrator
             }
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // RUNTIME PHASE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔁 <b>Executes</b> the module <b>runtime registration phase</b> for all registered modules
         ///     that implement <see cref="IRuntimeableModule"/>.
@@ -368,7 +368,7 @@ namespace TKingEngine.Core.Orchestrator
         ///     Each <b>runtime-capable module</b> receives the shared runtime registry
         ///     to register its execution components.
         /// </remarks>
-        /// <param name="registry"><i>Runtime registry used by modules to register runtime execution components.</i></param>
+        /// <param name="registry">📜 <i>Runtime registry used by modules to register runtime execution components.</i></param>
         public void RunRuntimePhase(
             IRuntimeRegistry registry
             )
@@ -388,9 +388,9 @@ namespace TKingEngine.Core.Orchestrator
             }
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE PHASE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🧹 <b>Executes</b> the module <b>disposing phase</b> for all registered modules
         ///     that implement <see cref="IDisposableModule"/> in reverse order.

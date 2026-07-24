@@ -1,6 +1,6 @@
 ---
 Datum: 22.07.2026
-Aktualisiert: 23.07.2026
+Aktualisiert: 24.07.2026
 tags:
   - Architecture
   - Emoji
@@ -10,15 +10,15 @@ tags:
 # 📖 XML Architektur
 
 Die **XML-Dokumentation** ist ein zentraler Bestandteil der Dokumentation innerhalb der **TKingEngine**.
-Gemeinsam mit der Markdown-Dokumentation bildet sie die Wissensgrundlage der Engine und
+Gemeinsam mit der **Markdown-Dokumentation** bildet sie die Wissensgrundlage der Engine und
 unterstützt sowohl Entwickler als auch KI-Systeme beim Verständnis des Quellcodes.
 
-Beide Dokumentationsarten verfolgen dabei unterschiedliche Aufgaben und ergänzen sich gegenseitig.
+Beide Dokumentationsarten verfolgen dabei unterschiedliche Aufgaben und ergänzen sich gegenseitig:
 
-- Die `.md`-Dokumentation beantwortet die Frage:
+- Die `.md`-[[Markdown Architektur|Dokumentation]] beantwortet die Frage:
   > **„Warum existiert dieses System und wie funktioniert es?“**
 
-- Die `XML-Summary` beantwortet die Frage:
+- Die `XML-Summary` Dokumentation beantwortet die Frage:
   > **„Was ist dieses Programmelement, welche Verantwortung besitzt es und wie wird es verwendet?“**
 
 Während die **Markdown-Dokumentation** die Architektur und das Zusammenspiel ganzer Systeme beschreibt,
@@ -123,7 +123,7 @@ Verwendung:
 Verwendung:
 
 - private Felder
-- XML-Tag `<list>` die `<description>`
+- XML-Tag `<list>` die `<description>`, nicht `<term>` und `<param>`
 - Variable Definitionen
 
 ### 🎯 Begründung
@@ -161,7 +161,7 @@ Sobald eine ausführlichere Erklärung erforderlich wird,
 #### 📜 Regeln
 
 - Eine Single-Line XML **MUSS** vollständig in einer Zeile stehen.
-- Eine Single-Line XML SOLLTE mit einem passenden Emoji beginnen, wenn eine eindeutige Kategorie existiert. (Siehe [[Emoji Engine Vokabular]])
+- Eine Single-Line XML SOLLTE mit einem passenden Emoji beginnen, wenn eine eindeutige Kategorie existiert. (Siehe [[XML Emoji Vokabular]])
 - Eine Single-Line XML **MUSS** die Aufgabe oder Bedeutung des Programmelements beschreiben.
 - Eine Single-Line XML **DARF NICHT** zusätzliche XML-Tags wie `<remarks>` oder `<example>` verwenden.
 - Eine Single-Line XML **SOLLTE** nur verwendet werden, wenn keine weitere Erklärung notwendig ist.
@@ -169,13 +169,17 @@ Sobald eine ausführlichere Erklärung erforderlich wird,
 #### 🧩 Beispiel
 
 ```csharp
-/// <summary>🖨️ Console logger.</summary>
-private readonly ILogger logger;
+ /// <summary>🧠 <i>Console Logger.</i></summary>
+private readonly        ILogger     logger;
+/// <summary>📦 <i>Logging Category.</i></summary>
+private static readonly LogCategory LogCategory = LogCategory.Core;
+/// <summary>🧭 <i>Logging Context.</i></summary>
+private static readonly string      LogContext  = "Orchestrator";
 
-/// <summary>📦 Unique identifier of this engine instance.</summary>
+/// <summary>📦 <i>Unique identifier of this engine instance.</i></summary>
 public Guid InstanceId { get; init; }
 
-/// <summary>🔼 Indicates whether the module is enabled.</summary>
+/// <summary>🔼 <i>Indicates whether the module is enabled.</i></summary>
 public bool IsEnabled { get; private set; }
 ```
 
@@ -280,7 +284,7 @@ Nur relevante Informationen **SOLLTEN** dokumentiert werden.
 /// </summary>
 /// <remarks>
 ///     <para>
-///         The orchestrator is responsible for constructing,
+///         🧠 The orchestrator is responsible for constructing,
 ///         wiring and activating all registered modules.
 ///     </para>
 ///
@@ -340,7 +344,7 @@ Die dargestellten **Muster** dienen als Grundlage für eine konsistente Dokument
 - XML-Tags **SOLLTEN** nur verwendet werden, wenn sie einen tatsächlichen Mehrwert bieten.
 - XML-Kommentare **MÜSSEN** in **US-English** geschrieben werden.
 - Thread-Einschränkungen **MÜSSEN** dokumentiert werden, sofern sie für das Programmelement gelten.
-- Die Bedeutung verwendeter Emojis richtet sich nach [[Emoji Engine Vokabular]].
+- Die Bedeutung verwendeter Emojis richtet sich nach [[XML Emoji Vokabular]].
 
 ### 🎯 Ziel
 
@@ -362,7 +366,7 @@ sondern besitzen eine feste semantische Bedeutung innerhalb der Dokumentation.
 Ein Emoji stellt eine visuelle Kategorie dar und ermöglicht es Entwicklern sowie KI-Systemen,
 die Rolle eines Programmelements schneller zu erkennen.
 
-Die vollständige Zuordnung aller Emojis und ihrer Bedeutungen befindet sich in: [[Emoji Engine Vokabular]].
+Die vollständige Zuordnung aller Emojis und ihrer Bedeutungen befindet sich in: [[XML Emoji Vokabular]].
 
 ---
 
@@ -373,7 +377,7 @@ Die vollständige Zuordnung aller Emojis und ihrer Bedeutungen befindet sich in:
 - Ein Emoji **MUSS** die Bedeutung des dokumentierten Programmelements widerspiegeln.
 - Eine Summary oder einzelne Beschreibung **SOLLTE** mit höchstens einem semantischen Emoji beginnen.
 - Mehrere Emojis in einer einzelnen Summary **SOLLTEN vermieden werden**, sofern keine getrennten Bedeutungen dargestellt werden.
-- Die Auswahl eines Emojis **MUSS** anhand der [[Emoji Engine Vokabular]] erfolgen.
+- Die Auswahl eines Emojis **MUSS** anhand der [[XML Emoji Vokabular]] erfolgen.
 - Neue Emojis **MÜSSEN** zuerst in der Emoji-Definition dokumentiert werden, bevor sie innerhalb der Engine verwendet werden.
 
 ---
@@ -428,6 +432,6 @@ Sie unterstützen ausschließlich die schnelle Orientierung.
 
 ### 📋 Emoji Kategorien
 
-Siehe hier: [[Emoji Engine Vokabular]].
+Siehe hier: [[XML Emoji Vokabular]].
 
 ---
