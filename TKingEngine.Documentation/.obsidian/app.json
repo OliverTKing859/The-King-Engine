@@ -10,5 +10,6 @@
   "useTab": false,
   "smartIndentList": true,
   "autoPairMarkdown": true,
-  "autoPairBrackets": true
+  "autoPairBrackets": true,
+  "livePreview": true
 }

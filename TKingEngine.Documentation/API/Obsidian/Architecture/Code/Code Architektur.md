@@ -53,7 +53,7 @@ Zu einem Trennabschnitt geschrieben. ([[Code Architektur#⚙️ METHODS / FUNKTI
 - Alle Abschnittsüberschriften **MÜSSEN** in **US-Englisch** geschrieben werden.
 - Gehören mehrere Methoden zum selben logischen Bereich, **DARF** dafür **KEINE** zusätzliche Abschnittsüberschrift erstellt werden. Stattdessen werden sie innerhalb desselben Abschnitts zusammengefasst. ([[Code Architektur#⚙️ METHODS / FUNKTION|Siehe unten]])
 
-### 🧩 Beispiel
+### 🧩 Referenz
 
 ```csharp
 // ════════════════════════════════════════════════════════════════════════════════
@@ -175,7 +175,7 @@ sodass Typen, Bezeichner und Zuweisungen übersichtliche visuelle Spalten bilden
 - XML-Dokumentationen (`<summary>`) **SOLLTEN** verwendet werden, wenn die Bedeutung eines Feldes oder einer Property nicht unmittelbar ersichtlich ist.
 - Die Reihenfolge innerhalb dieses Abschnitts **SOLLTE** konsistent bleiben.
 
-#### 🧩 Beispiel
+#### 🧩 Referenz
 
 ```csharp
 class ABC
@@ -218,7 +218,7 @@ bilden sie einen eigenen Abschnitt zwischen den Properties und dem Constructor.
 - Mehrere Events **SOLLTEN** vertikal ausgerichtet werden.
 - Events **SOLLTEN** möglichst eindeutig benannt werden, sodass ihre Aufgabe unmittelbar verständlich ist.
 - 
-#### 🧩 Beispiel
+#### 🧩 Referenz
 
 ```csharp
 class ABC
@@ -256,7 +256,7 @@ Der Constructor ist dafür verantwortlich, benötigte Abhängigkeiten entgegenzu
 - Nicht zusammengehörige Initialisierungen **MÜSSEN** durch eine Leerzeile voneinander getrennt werden.
 - Der Constructor **DARF NICHT** Logik enthalten, die nicht zur Initialisierung der Klasse gehört.
 
-#### 🧩 Beispiel
+#### 🧩 Referenz
 
 ```csharp
 class ABC
@@ -305,7 +305,7 @@ sondern die konkrete Aufgabe oder das System, zu dem die Methoden gehören.
 - Lange Parameterlisten **MÜSSEN** über mehrere Zeilen formatiert werden.
 - Die schließende Klammer einer mehrzeiligen Methodendefinition **MUSS** in einer eigenen Zeile stehen.
 
-#### 🧩 Beispiel
+#### 🧩 Referenz
 
 ```csharp
 class ABC
@@ -363,7 +363,7 @@ Sie unterstützen ausschließlich andere Methoden innerhalb derselben Klasse.
 - Helper-Methoden **SOLLTEN** nur erstellt werden, wenn sie die Lesbarkeit verbessern oder wiederverwendbare interne Logik kapseln.
 - Die gleiche Formatierungsregel wie bei [[Code Architektur#⚙️ METHODS / FUNKTION|Methoden & Funktionen]] **MUSS** angewendet werden.
 
-#### 🧩 Beispiel
+#### 🧩 Referenz
 
 ```csharp
 class ABC

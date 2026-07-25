@@ -179,7 +179,7 @@ Das Muster befindet sich in der [[Markdown Muster|Markdown Muster]].
 - Überschriften und Haupt-Fragen **MÜSSEN** entsprechend dem Emoji-Vokabular gekennzeichnet werden. ([[XML Emoji Vokabular|Siehe Emoji Vokabular]])
 - Markdown-Dateien **SOLLTEN** so geschrieben werden, dass sie sowohl von Menschen als auch von KI-Systemen ohne zusätzliche Erläuterung verstanden werden können.
 
-### 🧩 Beispiel
+### 🧩 Referenz
 
 ```md
 # EngineOrchestrator

@@ -166,7 +166,7 @@ Sobald eine ausführlichere Erklärung erforderlich wird,
 - Eine Single-Line XML **DARF NICHT** zusätzliche XML-Tags wie `<remarks>` oder `<example>` verwenden.
 - Eine Single-Line XML **SOLLTE** nur verwendet werden, wenn keine weitere Erklärung notwendig ist.
 
-#### 🧩 Beispiel
+#### 🧩 Referenz
 
 ```csharp
  /// <summary>🧠 <i>Console Logger.</i></summary>
@@ -276,7 +276,7 @@ sollte die **Reihenfolge** der Informationen eingehalten werden.
 Nicht jeder Abschnitt ist erforderlich.
 Nur relevante Informationen **SOLLTEN** dokumentiert werden.
 
-#### 🧩 Beispiel
+#### 🧩 Referenz
 
 ```csharp
 /// <summary>
@@ -382,7 +382,7 @@ Die vollständige Zuordnung aller Emojis und ihrer Bedeutungen befindet sich in:
 
 ---
 
-### 🧩 Beispiel
+### 🧩 Referenz
 
 #### Gute Verwendung
 

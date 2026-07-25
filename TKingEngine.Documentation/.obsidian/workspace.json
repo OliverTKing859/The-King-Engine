@@ -4,52 +4,18 @@
     "type": "split",
     "children": [
       {
-        "id": "13d05696b1c71794",
+        "id": "ec34ec70f7f1bf7f",
         "type": "tabs",
+        "dimension": 99.99999999999999,
         "children": [
           {
-            "id": "d49aab3465b541e5",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "API/Obsidian/Architecture/Markdown/Markdown Muster.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "Markdown Muster"
-            }
-          },
-          {
-            "id": "ea050b94240f2fe1",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "API/Obsidian/Architecture/Markdown/Markdown Muster.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "Markdown Muster"
-            }
-          }
-        ],
-        "currentTab": 1
-      },
-      {
-        "id": "e9432f41092db1e1",
-        "type": "tabs",
-        "children": [
-          {
-            "id": "3237d0056d0f3faa",
+            "id": "3120eb8f6666b064",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
                 "file": "API/Obsidian/Architecture/Code/Code Architektur.md",
-                "mode": "preview",
+                "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
@@ -57,7 +23,7 @@
             }
           },
           {
-            "id": "96f22e43d1e32aa2",
+            "id": "d0d22fac2efeef3c",
             "type": "leaf",
             "state": {
               "type": "markdown",
@@ -71,34 +37,21 @@
             }
           },
           {
-            "id": "ea0e6847f18b004d",
+            "id": "500a12893ed39316",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "API/Obsidian/Architecture/Markdown/Markdown Architektur.md",
+                "file": "API/Obsidian/Architecture/Changelog/Changelog Architektur.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Markdown Architektur"
-            }
-          },
-          {
-            "id": "89092b30bd8da98c",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "API/Obsidian/Architecture/XML/XML Emoji Vokabular.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "XML Emoji Vokabular"
+              "title": "Changelog Architektur"
             }
           }
-        ]
+        ],
+        "currentTab": 2
       }
     ],
     "direction": "vertical"
@@ -260,45 +213,45 @@
       "bases:Neue Base erstellen": false
     }
   },
-  "active": "ea050b94240f2fe1",
+  "active": "500a12893ed39316",
   "lastOpenFiles": [
-    "Changelog/TKingEngine/ipbgq1lm.kdg~",
-    "Changelog/TKingEngine/scnsrk2y.isy~",
-    "Changelog/TKingEngine/sgg5um1e.o3w~",
-    "Changelog/TKingEngine/atcj12up.btd~",
-    "Changelog/TKingEngine/4q2fyw5z.05o~",
-    "Changelog/TKingEngine/svxpqmcw.pob~",
-    "Changelog/TKingEngine/kcpvarvz.edr~",
-    "Changelog/TKingEngine/o34y2djc.43i~",
-    "API/Obsidian/Architecture/Markdown/Markdown Architektur.md",
-    "API/Obsidian/Architecture/XML/XML Muster.md",
-    "API/Obsidian/Architecture/XML/XML Emoji Vokabular.md",
-    "API/Obsidian/Architecture/XML/XML Architektur.md",
-    "API/Obsidian/Architecture/Ein Master Prompt pro Chat.md",
-    "API/Obsidian/Architecture/Engine/Core/Lifecycle/EngineLifecycle.md",
-    "API/Obsidian/Architecture/Markdown/Markdown Muster.md",
-    "API/Obsidian/Architecture/Engine/Core/Orchestrator/EngineOrchestrator.md",
-    "API/Obsidian/Architecture/XML/XML Prompt.md",
     "API/Obsidian/Architecture/Code/Code Architektur.md",
-    "API/Obsidian/Architecture/Engine/Core/Lifecycle",
-    "API/Obsidian/Architecture/Template V1 Klassen-Dokumentation.md",
-    "API/Obsidian/Architecture/Markdown",
-    "API/Obsidian/Architecture/Engine/Core/Orchestrator/Engine Orchestrator.md",
-    "Architecture/Core/Orchestrator/EngineCoreOrchestrator.md",
-    "API/Obsidian/Architecture/Engine/Core/Orchestrator",
-    "Architecture/TKingEngine Architectural Constitution.md",
-    "API/Obsidian/Architecture/XML/XML Architektur old.md",
-    "BlueprintPromptGenerator/XML/XML Class Dokumentation .md",
-    "API/Obsidian/Architecture/XML/XML Tags.md",
-    "BlueprintPromptGenerator/XML/TKingEngine_Dokumentationsrichtlinien_DE.md",
-    "2026-07-22.md",
+    "API/Obsidian/Architecture/XML/XML Architektur.md",
+    "API/Obsidian/Architecture/Changelog/Changelog Architektur.md",
+    "API/Obsidian/Architecture/Markdown/Markdown Architektur.md",
+    "API/Obsidian/Architecture/Changelog/Changelog Prompt.md",
+    "API/Obsidian/Architecture/XML/XML Emoji Vokabular.md",
+    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.15.0.0 - 0.16.0.0 Changelog.md",
+    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.14.0.0 - 0.15.0.0 Changelog Halbjahres-Bilanz.md",
+    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.13.0.0 - 0.14.0.0 Changelog.md",
+    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.12.0.0 - 0.13.0.0 Changelog.md",
+    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.10.0.0 - 0.11.0.0 Changelog.md",
+    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.11.0.0 - 0.12.0.0 Changelog.md",
+    "Changelog/TKingEngine/Changelog 0.0.0.0 - 0.10.0.0 TKingEngine.md",
+    "Changelog/TKingEngine/Changelog EarlyDev 0.11.0.0 - ++.md",
+    "API/Obsidian/Changelog/TKingEngine/0.0.0.0 - 0.10.0.0/0.9.0.0 - 0.10.0.0 Changelog.md",
+    "API/Obsidian/Changelog/TKingEngine/0.0.0.0 - 0.10.0.0/0.8.0.0 - 0.9.0.0 Changelog.md",
+    "API/Obsidian/Changelog/TKingEngine/0.0.0.0 - 0.10.0.0/0.7.0.0 - 0.8.0.0 Changelog.md",
+    "API/Obsidian/Changelog/TKingEngine/0.0.0.0 - 0.10.0.0/0.6.0.0 - 0.7.0.0 Changelog.md",
+    "API/Obsidian/Changelog/TKingEngine/0.0.0.0 - 0.10.0.0/0.5.0.0 - 0.6.0.0 Changelog.md",
+    "API/Obsidian/Changelog/TKingEngine/0.0.0.0 - 0.10.0.0/0.4.0.0 - 0.5.0.0 Changelog.md",
+    "API/Obsidian/Changelog/TKingEngine/0.0.0.0 - 0.10.0.0/0.3.0.0 - 0.4.0.0 Changelog.md",
+    "API/Obsidian/Changelog/TKingEngine/0.0.0.0 - 0.10.0.0/0.2.0.0 - 0.3.0.0 Changelog.md",
+    "API/Obsidian/Changelog/TKingEngine/0.0.0.0 - 0.10.0.0/0.1.0.0 - 0.2.0.0 Changelog.md",
+    "API/Obsidian/Changelog/TKingEngine/0.0.0.0 - 0.10.0.0/0.0.0.0 - 0.1.0.0 Changelog.md",
+    "Changelog/CyA/Changelog EarlyDev.md",
+    "TODOs/Optimizations/Core/02-Core Lifecycle.md",
+    "API/Obsidian/Todo",
+    "API/Obsidian/Changelog/TKingEngine/0.0.0.0 - 0.10.0.0/0.0.0.0 - 0.1.0.0",
+    "API/Obsidian/Architecture/Changelog",
+    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0",
+    "API/Obsidian/Changelog/TKingEngine/0.0.0.0 - 0.10.0.0",
+    "API/Obsidian/Changelog/TKingEngine",
+    "API/Obsidian/Changelog/Create your Adventure",
+    "API/Obsidian/Changelog",
+    "Changelog/TKingEngine/alql5ihg.34c~",
+    "Changelog/TKingEngine/ipbgq1lm.kdg~",
     "Unbenannt 1.canvas",
-    "Unbenannt.canvas",
-    "BlueprintPromptGenerator/TKingEngine_Dokumentationsrichtlinien_DE.md",
-    "CodeStructure.md",
-    "Abschnittsüberschrift.md",
-    "Class Structure^Test.md",
-    "Class Structure^Penis.md",
-    "Class Structure^1.md"
+    "Unbenannt.canvas"
   ]
 }
