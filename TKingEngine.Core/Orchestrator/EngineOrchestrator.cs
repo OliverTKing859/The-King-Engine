@@ -1,5 +1,4 @@
-﻿using TKingEngine.Abstractions.Core.Loop;
-using TKingEngine.Abstractions.Infrastructure.Logger;
+﻿using TKingEngine.Abstractions.Infrastructure.Logger;
 
 using TKingEngine.Composition.Context;
 using TKingEngine.Composition.Lifecycle;
@@ -60,7 +59,7 @@ namespace TKingEngine.Core.Orchestrator
     ///
     ///     <para>
     ///         🧱 <i>Related classes:</i>
-    ///         <see cref="IModuleContext"/>
+    ///         <seealso cref="IModuleContext"/>
     ///         <seealso cref="IModuleRegistry"/>
     ///         <seealso cref="IModuleServices"/>
     ///         <seealso cref="IModuleServiceRegistry"/>
@@ -91,9 +90,9 @@ namespace TKingEngine.Core.Orchestrator
         /// <summary>📊 <i>Deterministic module execution pipeline list.</i></summary>
         private readonly List<IModule> order = new();
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🧩 Shared module context for dependency resolution.</summary>
         public IModuleContext Context => moduleContext;
 
@@ -336,10 +335,7 @@ namespace TKingEngine.Core.Orchestrator
         ///     Activation should <b>complete all runtime initialization</b> required
         ///     before entering the engine execution loop.
         /// </remarks>
-        /// <param name="builder">🏗️ <i>Engine loop builder used during activation to configure runtime loop components.</i></param>
-        public void RunActivatePhase(
-            IEngineLoopBuilder builder
-            )
+        public void RunActivatePhase()
         {
             logger.Info(
                 LogCategory,

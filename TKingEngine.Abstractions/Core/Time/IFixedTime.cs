@@ -1,32 +1,34 @@
 ﻿namespace TKingEngine.Abstractions.Core.Time
 {
     /// <summary>
-    ///     Provides fixed-step simulation timing for deterministic engine systems.
+    ///     🤝 <b>Fixed-step simulation contract</b> providing deterministic timing metrics and tick accumulation for simulation loops.
     /// </summary>
     /// <remarks>
-    ///     This interface separates simulation timing from rendering timing,
-    ///     enabling stable and deterministic update behavior.
+    ///     <para>
+    ///         🏛️ Decouples physical and gameplay logic ticks from variable rendering framerates to ensure deterministic progression.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Related contracts:</i>
+    ///         <seealso cref="ITime"/>
+    ///         <seealso cref="ITimeUpdater"/>
+    ///     </para>
     /// </remarks>
     public interface IFixedTime
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Duration of a single fixed simulation step in seconds.
-        /// </summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>⏱️ Fixed simulation tick step duration in seconds.</summary>
         double FixedDeltaTime { get; }
 
-        // ════════════════════════════════════════════════════════════
-        // METHODS
-        // ════════════════════════════════════════════════════════════
         /// <summary>
-        /// Consumes accumulated time and returns number of simulation ticks to execute.
+        ///     📜 Consumes accumulated time and calculates the discrete simulation ticks ready for execution.
         /// </summary>
         int ConsumeFixedTicks();
 
         /// <summary>
-        /// Returns interpolation factor for rendering between simulation steps.
+        ///     📜 Computes the normalized interpolation fraction between two simulation ticks for visual smoothing.
         /// </summary>
         double GetInterpolationAlpha();
     }

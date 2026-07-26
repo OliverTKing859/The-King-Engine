@@ -1,8 +1,6 @@
 using TKingEngine.Abstractions.Core.Lifecycle;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 
-using TKingEngine.Core.Time;
-
 namespace TKingEngine.Core.Lifecycle
 {
     /// <summary>
@@ -52,7 +50,6 @@ namespace TKingEngine.Core.Lifecycle
     ///
     ///     <para>
     ///         🧱 <i>Related classes:</i>
-    ///         <see cref="TimeManager"/>
     ///         <seealso cref="IInitializable"/>
     ///         <seealso cref="IPreTickable"/>
     ///         <seealso cref="ITickable"/>
@@ -67,7 +64,7 @@ namespace TKingEngine.Core.Lifecycle
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console Logger.</i></summary>
-        private readonly ILogger            logger;
+        private readonly        ILogger     logger;
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Core;
         /// <summary>🧭 <i>Logging Context.</i></summary>
@@ -87,12 +84,6 @@ namespace TKingEngine.Core.Lifecycle
         private readonly List<IDisposable>    disposables    = [];
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // PROPERTIES
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>⌛ Time manager responsible for handling frame timing and fixed-timestep scaling.</summary>
-        public TimeManager timeManager;
-
-        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
@@ -106,14 +97,11 @@ namespace TKingEngine.Core.Lifecycle
         ///     </para>
         /// </remarks>
         /// <param name="logger">🖨️ <i>Logger instance for lifecycle execution diagnostics.</i></param>
-        /// <param name="timeManager">⌛ <i>Time manager controlling frame timing and scaling.</i></param>
         public EngineLifecycle(
-            ILogger     logger,
-            TimeManager timeManager
+            ILogger     logger
             )
         {
             this.logger      = logger;
-            this.timeManager = timeManager;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -190,7 +178,7 @@ namespace TKingEngine.Core.Lifecycle
         /// </summary>
         /// <remarks>
         ///     <para>
-        ///         Invokes <see cref="IInitializable.Initialize"/> in registration order and resets the engine <see cref="TimeManager"/>.
+        ///         Invokes <see cref="IInitializable.Initialize"/> in registration order.
         ///     </para>
         ///     <para>
         ///         Executed synchronously on the main thread during window startup.
@@ -208,8 +196,6 @@ namespace TKingEngine.Core.Lifecycle
             {
                 initializables[i].Initialize();
             }
-
-            timeManager.Reset();
 
             logger.Info(
                 LogCategory,
@@ -318,7 +304,6 @@ namespace TKingEngine.Core.Lifecycle
                 disposables[i].Dispose();
             }
 
-            
             logger.Info(
                 LogCategory,
                 LogContext,

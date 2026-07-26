@@ -46,7 +46,7 @@ namespace TKingEngine.Modules.Graphics.Render
         private readonly IRendererBackend backend;
 
         // ═══ 🔄 Engine-level frame lifecycle — increments FrameId, creates FrameContext
-        private readonly IFrameLifecycle frameLifecycle;
+        private readonly IEngineFrameCycle frameLifecycle;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -68,7 +68,7 @@ namespace TKingEngine.Modules.Graphics.Render
         /// </param>
         public RenderManager(
             IRendererBackend backend,
-            IFrameLifecycle  frameLifecycle,
+            IEngineFrameCycle  frameLifecycle,
             ILogger          logger
             )
         {
@@ -108,7 +108,7 @@ namespace TKingEngine.Modules.Graphics.Render
         {
             // ═══ Begin a new engine frame and create the frame context
             FrameContext frameContext =
-                frameLifecycle.BeginFrame((float)alpha);
+                frameLifecycle.BeginFrame();
 
             logger.Trace(
                 LogCategory,

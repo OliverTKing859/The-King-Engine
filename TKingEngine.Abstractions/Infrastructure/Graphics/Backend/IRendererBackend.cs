@@ -21,7 +21,7 @@ namespace TKingEngine.Abstractions.Infrastructure.Graphics.Backend
         /// </summary>
         /// <param name="frameContext">
         ///     Immutable snapshot of the current frame produced by
-        ///     <see cref="IFrameLifecycle.BeginFrame"/>.
+        ///     <see cref="IEngineFrameCycle.BeginFrame"/>.
         ///     Contains no graphics API types.
         /// </param>
         void RenderFrame(FrameContext frameContext);

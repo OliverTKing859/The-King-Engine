@@ -4,49 +4,46 @@ using System.Runtime.InteropServices;
 
 namespace TKingEngine.Abstractions.Core.Mathematics
 {
-    // ════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
     // VECTOR 3D (GPU LAYOUT)
-    // ════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
     /// <summary>
-    ///     📦 Represents a 3D vector using 32-bit floating-point
-    ///     components for GPU memory layouts and vertex data.
+    ///     📋 <b>Sequential 3D float vector layout</b> designed for native GPU buffer packing and vertex attribute transport.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         This structure is optimized for graphics APIs and
-    ///         follows a sequential memory layout to ensure
-    ///         predictable interoperability with native GPU buffers.
+    ///         This value type guarantees a contiguous sequential byte arrangement (<c>x, y, z</c>) matching standard 32-bit floating-point GPU vertex formats.
     ///     </para>
-    ///
-    ///     <list type="bullet">
-    ///         <item><description>World positions</description></item>
-    ///         <item><description>Vertex colors</description></item>
-    ///         <item><description>Surface normals</description></item>
-    ///         <item><description>Direction vectors</description></item>
-    ///     </list>
-    ///
     ///     <para>
-    ///         ⚠️ This type is intended for GPU data transport rather
-    ///         than general-purpose mathematical operations. Use
-    ///         <see cref="Vec3D{T}"/> for gameplay and physics math.
+    ///         It is explicitly tailored as an interop data structure for native graphics APIs rather than CPU gameplay calculations.
+    ///     </para>
+    ///     <para>
+    ///         ⚠️ Dedicated to GPU data transport. For generic CPU-side vector algebra, use <see cref="Vec3D{T}"/>.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related types:</i>
+    ///         <seealso cref="Vec3D{T}"/>
     ///     </para>
     /// </remarks>
     [StructLayout(LayoutKind.Sequential)]
     public struct Vec3D
     {
-        /// <summary>📦 The X component.</summary>
+        /// <summary>📦 The X Component - Horizontal position component value.</summary>
         public float X;
-
-        /// <summary>📦 The Y component.</summary>
+        /// <summary>📦 The Y Component - Vertical position component value.</summary>
         public float Y;
-
-        /// <summary>📦 The Z component.</summary>
+        /// <summary>📦 The Z Component - Depth position component value.</summary>
         public float Z;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUTOR
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🚀 Initializes a new instance of the struct.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🐣 Initializes a new instance of the <see cref="Vec3D"/> struct with specified component values.
+        /// </summary>
+        /// <param name="x">📦 <i>Initial X horizontal vector component value.</i></param>
+        /// <param name="y">📦 <i>Initial Y vertical vector component value.</i></param>
+        /// <param name="z">📦 <i>Initial Z depth vector component value.</i></param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Vec3D(
             float x,
@@ -59,8 +56,8 @@ namespace TKingEngine.Abstractions.Core.Mathematics
             Z = z;
         }
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🚀 A vector with all components set to zero.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚀 Gets a vector instance with all components set to zero.</summary>
         public static Vec3D Zero
             => new(
                 0f,
@@ -68,8 +65,8 @@ namespace TKingEngine.Abstractions.Core.Mathematics
                 0f
         );
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🚀 A vector with all components set to one.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚀 Gets a vector instance with all components set to one.</summary>
         public static Vec3D One
             => new(
                 1f,
@@ -77,58 +74,51 @@ namespace TKingEngine.Abstractions.Core.Mathematics
                 1f
         );
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override readonly string ToString()
             => $"({X}, {Y}, {Z})";
     }
 
-    // ════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
     // VECTOR 3D (GENERIC / CPU MATH)
-    // ════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
     /// <summary>
-    ///     📦 Represents a generic immutable 3D vector for
-    ///     CPU-side mathematical operations.
+    ///     📋 <b>Generic immutable 3D vector struct</b> powering CPU-side mathematics, gameplay calculations, world-space operations, and physics simulations.
     /// </summary>
-    /// <typeparam name="T">
-    ///     The numeric component type implementing
-    ///     <see cref="INumber{TSelf}"/>.
-    /// </typeparam>
+    /// <typeparam name="T"><i>Numeric scalar type constrained to .NET generic math interface <see cref="INumber{TSelf}"/>.</i></typeparam>
     /// <remarks>
     ///     <para>
-    ///         Unlike <see cref="Vec3D"/>, this type is designed for
-    ///         gameplay systems and mathematical calculations rather
-    ///         than GPU memory layouts. It has zero dependency on any
-    ///         external math library (no Silk.NET, no System.Numerics
-    ///         vector types) — only the built-in .NET Generic Math
-    ///         interfaces are used.
+    ///         Provides high-performance 3D vector operations utilizing .NET Generic Math, operating independently of external graphics or vendor libraries.
     ///     </para>
-    ///
-    ///     <list type="bullet">
-    ///         <item><description>World-space calculations</description></item>
-    ///         <item><description>Physics simulation</description></item>
-    ///         <item><description>Transform computations</description></item>
-    ///         <item><description>Procedural algorithms</description></item>
-    ///     </list>
+    ///     <para>
+    ///         Implements an immutable design pattern where all algebraic modifications produce new result instances.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related types:</i>
+    ///         <seealso cref="Vec3D"/>
+    ///     </para>
     /// </remarks>
     public readonly struct Vec3D<T> :
-        IEquatable<Vec3D<T>>
-            where T :
+        IEquatable<Vec3D<T>> where T :
         INumber<T>
     {
-        /// <summary>📦 The X component.</summary>
+        /// <summary>📦 The X Component - Immutable horizontal component value.</summary>
         public readonly T X;
-
-        /// <summary>📦 The Y component.</summary>
+        /// <summary>📦 The Y Component - Immutable vertical component value.</summary>
         public readonly T Y;
-
-        /// <summary>📦 The Z component.</summary>
+        /// <summary>📦 The Z Component - Immutable depth component value.</summary>
         public readonly T Z;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUTOR
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🚀 Initializes a new instance of the <see cref="Vec3D{T}"/> struct.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🐣 Initializes a new instance of the <see cref="Vec3D{T}"/> struct with specified scalar component values.
+        /// </summary>
+        /// <param name="x">📦 <i>Horizontal scalar component value.</i></param>
+        /// <param name="y">📦 <i>Vertical scalar component value.</i></param>
+        /// <param name="z">📦 <i>Depth scalar component value.</i></param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Vec3D(
             T x,
@@ -141,10 +131,10 @@ namespace TKingEngine.Abstractions.Core.Mathematics
             Z = z;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // STATIC CONSTANTS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🚀 A vector with all components set to zero.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚀 Gets a vector instance with all components set to zero.</summary>
         public static Vec3D<T> Zero
             => new(
                 T.Zero,
@@ -152,8 +142,8 @@ namespace TKingEngine.Abstractions.Core.Mathematics
                 T.Zero
         );
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🚀 A vector with all components set to one.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚀 Gets a vector instance with all components set to one.</summary>
         public static Vec3D<T> One 
             => new(
                 T.One,
@@ -161,8 +151,8 @@ namespace TKingEngine.Abstractions.Core.Mathematics
                 T.One
         );
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🧭 Unit vector pointing along the X-axis.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🧭 Gets a unit vector pointing along the positive X-axis.</summary>
         public static Vec3D<T> UnitX
             => new(
                 T.One,
@@ -170,8 +160,8 @@ namespace TKingEngine.Abstractions.Core.Mathematics
                 T.Zero
         );
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🧭 Unit vector pointing along the Y-axis.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🧭 Gets a unit vector pointing along the positive Y-axis.</summary>
         public static Vec3D<T> UnitY
             => new(
                 T.Zero,
@@ -179,8 +169,8 @@ namespace TKingEngine.Abstractions.Core.Mathematics
                 T.Zero
         );
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🧭 Unit vector pointing along the Z-axis.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🧭 Gets a unit vector pointing along the positive Z-axis.</summary>
         public static Vec3D<T> UnitZ
             => new(
                 T.Zero,
@@ -188,46 +178,47 @@ namespace TKingEngine.Abstractions.Core.Mathematics
                 T.One
         );
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CORE ALGEBRA (IMMUTABLE STYLE)
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Returns a new vector with added values.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔄 Calculates the component-wise addition of this vector and another instance.</summary>
+        /// <param name="other">📦 <i>The second vector operand to add.</i></param>
+        /// <returns>🔄 <i>A new vector containing the added component sums.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Vec3D<T> Add(
-            Vec3D<T> other
-            )
+        public Vec3D<T> Add(Vec3D<T> other)
             => new(
                 X + other.X,
                 Y + other.Y,
                 Z + other.Z
         );
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Returns a new vector with subtracted values.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔄 Calculates the component-wise subtraction of another vector instance from this vector.</summary>
+        /// <param name="other">📦 <i>The second vector operand to subtract.</i></param>
+        /// <returns>🔄 <i>A new vector containing the component differences.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Vec3D<T> Sub(
-            Vec3D<T> other
-            )
+        public Vec3D<T> Sub(Vec3D<T> other)
             => new(
                 X - other.X,
                 Y - other.Y,
                 Z - other.Z
         );
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Returns a scaled vector.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔄 Scales all three vector components uniformly by a scalar factor.</summary>
+        /// <param name="scalar">📦 <i>The scalar value to multiply components by.</i></param>
+        /// <returns>🔄 <i>A new vector scaled by the provided scalar value.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Vec3D<T> Scale(
-            T scalar
-            )
+        public Vec3D<T> Scale(T scalar)
             => new(
                 X * scalar,
                 Y * scalar,
                 Z * scalar
         );
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Returns a component-wise negated vector.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔄 Inverts the sign of all vector components.</summary>
+        /// <returns>🔄 <i>A new vector with component-wise negated values.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Vec3D<T> Negate()
             => new(
@@ -236,8 +227,9 @@ namespace TKingEngine.Abstractions.Core.Mathematics
                 -Z
         );
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Returns a component-wise absolute vector.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔄 Converts each component value to its absolute magnitude.</summary>
+        /// <returns>🔄 <i>A new vector containing absolute component values.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Vec3D<T> Abs()
             => new(
@@ -246,53 +238,44 @@ namespace TKingEngine.Abstractions.Core.Mathematics
                 T.Abs(Z)
         );
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // PRODUCTS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔍 Computes the dot product with another vector.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>👋 Calculates the scalar dot product between this vector and another instance.</summary>
+        /// <param name="other">📦 <i>The target vector operand for dot product calculation.</i></param>
+        /// <returns>👋 <i>The resulting scalar dot product value.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public T Dot(
-            Vec3D<T> other
-            )
+        public T Dot(Vec3D<T> other)
             => X * other.X
              + Y * other.Y
              + Z * other.Z;
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🔍 Computes the cross product with another vector,
-        ///     producing a vector perpendicular to both.
-        /// </summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>👋 Calculates the 3D vector cross product against another instance, producing a vector orthogonal to both operands.</summary>
+        /// <param name="other">📦 <i>The target vector operand for cross product calculation.</i></param>
+        /// <returns>👋 <i>A new vector representing the perpendicular cross product direction.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Vec3D<T> Cross(
-            Vec3D<T> other
-            )
+        public Vec3D<T> Cross(Vec3D<T> other)
             => new(
                 Y * other.Z - Z * other.Y,
                 Z * other.X - X * other.Z,
                 X * other.Y - Y * other.X
         );
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // LENGTH / NORMALIZATION
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🚀 Returns the squared length of the vector (cheap, avoids sqrt).</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚀 Calculates the squared length magnitude of the vector to avoid square root computation overhead.</summary>
+        /// <returns>🚀 <i>The squared vector magnitude value.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T LengthSquared()
             => X * X
              + Y * Y
              + Z * Z;
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🚀 Returns the length (magnitude) of the vector.
-        /// </summary>
-        /// <remarks>
-        ///     ⚠️ Internally promotes to <see cref="double"/> to compute
-        ///     the square root, then converts back to <typeparamref name="T"/>.
-        ///     This keeps the type fully generic without requiring an
-        ///     <c>IRootFunctions&lt;T&gt;</c> constraint.
-        /// </remarks>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚀 Calculates the exact length (magnitude) of the vector.</summary>
+        /// <returns>🚀 <i>The length of the vector cast back to component type <typeparamref name="T"/>.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T Length()
         {
@@ -305,12 +288,9 @@ namespace TKingEngine.Abstractions.Core.Mathematics
             );
         }
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🚀 Returns a unit-length vector pointing in the same
-        ///     direction. Returns <see cref="Zero"/> if the vector's
-        ///     length is zero, to avoid division-by-zero.
-        /// </summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚀 Normalizes the vector into a unit-length vector pointing in the same direction.</summary>
+        /// <returns>🚀 <i>A unit vector with length 1.0, or <see cref="Zero"/> if the length is zero.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Vec3D<T> Normalize()
         {
@@ -323,29 +303,37 @@ namespace TKingEngine.Abstractions.Core.Mathematics
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // DISTANCE
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔍 Computes the distance to another vector.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔍 Calculates the Euclidean distance between this vector coordinate and another target point.</summary>
+        /// <param name="other">📦 <i>The target coordinate vector instance.</i></param>
+        /// <returns>🔍 <i>The distance scalar value.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T Distance(Vec3D<T> other)
             => Sub(other).Length();
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔍 Computes the squared distance to another vector (cheap, avoids sqrt).</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔍 Calculates the squared distance between this vector coordinate and another target point.</summary>
+        /// <param name="other">📦 <i>The target coordinate vector instance.</i></param>
+        /// <returns>🔍 <i>The squared distance scalar value.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T DistanceSquared(Vec3D<T> other)
             => Sub(other).LengthSquared();
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // INTERPOLATION / UTILITY
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Linearly interpolates between two vectors by <paramref name="t"/> (0..1).</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔄 Performs linear interpolation between two vector endpoints given an interpolation weight factor.</summary>
+        /// <param name="a">📦 <i>The start boundary vector instance.</i></param>
+        /// <param name="b">📦 <i>The target boundary vector instance.</i></param>
+        /// <param name="t">📦 <i>Interpolation weight factor ranging from 0.0 to 1.0.</i></param>
+        /// <returns>🔄 <i>The linearly interpolated vector result.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Vec3D<T> Lerp(
             Vec3D<T> a,
             Vec3D<T> b,
-            T t
+            T        t
             )
             => new(
                 a.X + (b.X - a.X) * t,
@@ -353,24 +341,29 @@ namespace TKingEngine.Abstractions.Core.Mathematics
                 a.Z + (b.Z - a.Z) * t
         );
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Reflects this vector off a surface with the given normal.</summary>
-        /// <remarks>⚠️ <paramref name="normal"/> is expected to already be normalized.</remarks>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔄 Calculates the reflection trajectory vector off a surface defined by the provided normal vector.</summary>
+        /// <param name="normal">🧭 <i>The normalized surface normal vector instance.</i></param>
+        /// <returns>🔄 <i>The reflected directional vector.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Vec3D<T> Reflect(
-            Vec3D<T> normal
-            )
+        public Vec3D<T> Reflect(Vec3D<T> normal)
         {
             T two = T.One + T.One;
             T dot = Dot(normal);
 
             return Sub(
-                normal.Scale(two * dot)
+                normal.Scale(
+                    two *
+                    dot
+                )
             );
         }
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Clamps each component between the corresponding components of <paramref name="min"/> and <paramref name="max"/>.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔄 Restricts each vector component within specified minimum and maximum boundary vectors.</summary>
+        /// <param name="min">📦 <i>Lower component bounds.</i></param>
+        /// <param name="max">📦 <i>Upper component bounds.</i></param>
+        /// <returns>🔄 <i>A new clamped vector instance.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Vec3D<T> Clamp(
             Vec3D<T> min,
@@ -382,8 +375,11 @@ namespace TKingEngine.Abstractions.Core.Mathematics
                 T.Clamp(Z, min.Z, max.Z)
         );
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Returns a vector with the component-wise minimum of two vectors.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔄 Determines component-wise minimum values across two vector instances.</summary>
+        /// <param name="a">📦 <i>First vector instance to evaluate.</i></param>
+        /// <param name="b">📦 <i>Second vector instance to evaluate.</i></param>
+        /// <returns>🔄 <i>A new vector with component-wise minimums.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Vec3D<T> Min(
             Vec3D<T> a,
@@ -395,8 +391,11 @@ namespace TKingEngine.Abstractions.Core.Mathematics
                 T.Min(a.Z, b.Z)
         );
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Returns a vector with the component-wise maximum of two vectors.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔄 Determines component-wise maximum values across two vector instances.</summary>
+        /// <param name="a">📦 <i>First vector instance to evaluate.</i></param>
+        /// <param name="b">📦 <i>Second vector instance to evaluate.</i></param>
+        /// <returns>🔄 <i>A new vector with component-wise maximums.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Vec3D<T> Max(
             Vec3D<T> a,
@@ -408,102 +407,110 @@ namespace TKingEngine.Abstractions.Core.Mathematics
                 T.Max(a.Z, b.Z)
         );
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // OPERATORS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Adds two vectors component-wise.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔄 Adds two vector instances component-wise.</summary>
+        /// <param name="a">📦 <i>First vector operand.</i></param>
+        /// <param name="b">📦 <i>Second vector operand.</i></param>
+        /// <returns>🔄 <i>Sum vector result.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vec3D<T> operator +(
-            Vec3D<T> a,
-            Vec3D<T> b
-            )
+        public static Vec3D<T> operator
+            +  (Vec3D<T> a, Vec3D<T> b)
             => a.Add(b);
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Subtracts two vectors component-wise.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔄 Subtracts the second vector operand from the first component-wise.</summary>
+        /// <param name="a">📦 <i>Minuend vector operand.</i></param>
+        /// <param name="b">📦 <i>Subtrahend vector operand.</i></param>
+        /// <returns>🔄 <i>Difference vector result.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vec3D<T> operator -(
-            Vec3D<T> a,
-            Vec3D<T> b
-            )
+        public static Vec3D<T> operator
+            -  (Vec3D<T> a, Vec3D<T> b)
             => a.Sub(b);
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Negates a vector.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔄 Negates all components of a vector instance.</summary>
+        /// <param name="a">📦 <i>Target vector operand.</i></param>
+        /// <returns>🔄 <i>Negated vector result.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vec3D<T> operator -(
-            Vec3D<T> a
-            )
+        public static Vec3D<T> operator
+            -  (Vec3D<T> a)
             => a.Negate();
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Multiplies a vector by a scalar.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔄 Multiplies vector components by a scalar factor.</summary>
+        /// <param name="a">📦 <i>Vector operand.</i></param>
+        /// <param name="scalar">📦 <i>Scalar operand.</i></param>
+        /// <returns>🔄 <i>Scaled vector result.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vec3D<T> operator *(
-            Vec3D<T> a,
-            T scalar
-            )
+        public static Vec3D<T> operator
+            *  (Vec3D<T> a, T scalar)
             => a.Scale(scalar);
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Multiplies a vector by a scalar.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔄 Multiplies vector components by a scalar factor.</summary>
+        /// <param name="scalar">📦 <i>Scalar operand.</i></param>
+        /// <param name="a">📦 <i>Vector operand.</i></param>
+        /// <returns>🔄 <i>Scaled vector result.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vec3D<T> operator *(
-            T scalar,
-            Vec3D<T> a
-            )
+        public static Vec3D<T> operator
+            *  (T scalar, Vec3D<T> a)
             => a.Scale(scalar);
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Divides a vector by a scalar.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔄 Divides vector components by a scalar factor.</summary>
+        /// <param name="a">📦 <i>Vector dividend.</i></param>
+        /// <param name="scalar">📦 <i>Scalar divisor.</i></param>
+        /// <returns>🔄 <i>Divided vector result.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vec3D<T> operator /(
-            Vec3D<T> a,
-            T scalar
-            )
+        public static Vec3D<T> operator
+            /  (Vec3D<T> a, T scalar)
             => new(
                 a.X / scalar,
                 a.Y / scalar,
                 a.Z / scalar
         );
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>✅ Determines whether two vectors are equal.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚩 Evaluates component-wise equality between two vector instances.</summary>
+        /// <param name="a">📦 <i>First vector to compare.</i></param>
+        /// <param name="b">📦 <i>Second vector to compare.</i></param>
+        /// <returns>🚩 <i>True if X, Y, and Z components are equal; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool operator ==(
-            Vec3D<T> a,
-            Vec3D<T> b
-            )
+        public static bool operator
+            ==(Vec3D<T> a, Vec3D<T> b)
             => a.Equals(b);
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>✅ Determines whether two vectors are not equal.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚩 Evaluates component-wise inequality between two vector instances.</summary>
+        /// <param name="a">📦 <i>First vector to compare.</i></param>
+        /// <param name="b">📦 <i>Second vector to compare.</i></param>
+        /// <returns>🚩 <i>True if any component differs; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool operator !=(
-            Vec3D<T> a,
-            Vec3D<T> b
-            )
+        public static bool operator
+            !=  (Vec3D<T> a, Vec3D<T> b)
             => !a.Equals(b);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // EQUALITY / DIAGNOSTICS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>✅ Determines whether this vector equals another.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚩 Evaluates equality against another vector of the same numeric component type.</summary>
+        /// <param name="other">📦 <i>Target vector instance to compare.</i></param>
+        /// <returns>🚩 <i>True if X, Y, and Z components match; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Equals(Vec3D<T> other)
             => X == other.X
             && Y == other.Y
             && Z == other.Z;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
-        public override bool Equals(
-            object? obj
-            )
+        public override bool Equals(object? obj)
             => obj is Vec3D<T> other
             && Equals(other);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override int GetHashCode()
             => HashCode.Combine(
@@ -512,7 +519,7 @@ namespace TKingEngine.Abstractions.Core.Mathematics
                 Z
         );
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override string ToString()
             => $"({X}, {Y}, {Z})";

@@ -72,12 +72,16 @@ Jede System- oder Klassendokumentation hält folgende Standard-Reihenfolge ein:
 
 - 🏗️ Architektur
     - ❓ Wo befindet sich diese Klasse?
+    - ❓ Warum existiert diese Klasse?
     - ❓ Welche Beziehungen hat die Klasse zu anderen Klassen?
         - ❔ Hat die Klasse Verträge oder Abstraktionen?
         - ❔ Hat die Klasse Gemeinsamkeiten mit einer anderen Klasse?
     - ❓ Warum wurde diese Architektur entschieden?
         - ❔ Warum wurde diese Umgesetzt?
         - ❔ Hätte es alternativen gegeben?(falls vorhanden)
+    - ❓ Fehlerverhalten?
+        - ❔ Was passiert genau bei Exception Fehlern?
+        - ❔ Werden Fehler behandelt oder weitergegeben?
     
 - ⚙️ Funktionsmechanismus
     - ❓ Wie funktioniert die Klasse?
@@ -87,6 +91,10 @@ Jede System- oder Klassendokumentation hält folgende Standard-Reihenfolge ein:
         - ❔ Was ist seine Aufgabe?
         - ❔ Was darf sie nicht tätigen?
         - ❔ Macht sie für eine andere Klasse Aufgaben oder für sich?
+    - ❓ Welche Verantwortungen besitzt die Klasse?
+        - ❔ Wofür ist sie verantwortlich?
+        - ❔ Wofür ist sie ausdrücklich nicht verantwortlich?
+        - ❔ Welche Aufgaben gehören bewusst anderen Klassen?
     - ❓ Welche `IO-Daten`(`Input & Output`) Daten fließen durch?(falls vorhanden)
         - ❔ Wie ist der `Input`?
         - ❔ Wie ist der `Output`?
@@ -94,8 +102,13 @@ Jede System- oder Klassendokumentation hält folgende Standard-Reihenfolge ein:
     
 - ⚠️ Verhalten
     - ❓ Ist es Multi-Thread Safe oder Main-Thread ONLY?
+        - ❔ Warum ist dieses Verhalten so?
     - ❓ Hat es besondere Performance Regeln?(falls vorhanden)
     - ❓ Gibt es bestimmte Vorraussetzungen?
+    - ❓ Welche Garantien bzw. Invarianten gelten?
+        - ❔ Welche Regeln dürfen niemals verletzt werden?
+        - ❔ Welche Zustände garantiert die Klasse?
+        - ❔ Gibt es eine feste Reihenfolge oder Abhängigkeiten?
     
 - 🩷 Cycle (falls relevant)
     - ❓ Was ist ihr Cycle?
@@ -123,9 +136,11 @@ Jede System- oder Klassendokumentation hält folgende Standard-Reihenfolge ein:
         - ❔ Was beschreibt das Diagramm?
     
 - 📂 Verweise
-    - Klassen
-    - Systeme
-    - Weitere Dokumentation
+    - ❓ Wie sieht die Verbindung der Klasse zu anderen Daten/Komponenten aus?
+        - Klassen
+        - Systeme
+        - Interfaces
+        - Weitere Dokumentation
 
 ### 🎯 Begründung
 
@@ -168,51 +183,91 @@ Das Muster befindet sich in der [[Markdown Muster|Markdown Muster]].
 
 - Die Reihenfolge der Überschriften **MUSS** der Dokumentationsstruktur entsprechen. ([[Markdown Architektur#📑 Die Dokumentations-Struktur|Siehe oben]])
 - Jede Hauptüberschrift **MUSS** genau eine fachliche Bedeutung besitzen.
-- Jede Frage **BEANTWORTET** ausschließlich ihre eigene **Fragestellung**.
 - Informationen **DÜRFEN NICHT** mehrfach in verschiedenen Abschnitten beschrieben werden.
 - Nicht relevante Unterpunkte **SOLLTEN** entfernt oder ausdrücklich als **„Nicht relevant.“** gekennzeichnet werden.
+
+- Jede Frage **BEANTWORTET** ausschließlich ihre eigene **Fragestellung**.
 - Listen **SOLLTEN** verwendet werden, wenn Informationen besser strukturiert dargestellt werden können.
 - Fließtexte **SOLLTEN** verwendet werden, wenn Zusammenhänge erklärt werden müssen.
-- Diagramme **SOLLTEN** eingesetzt werden, wenn Prozesse oder Datenflüsse dadurch leichter verständlich werden.
+
+- Mermaid **SOLLTEN** eingesetzt werden, wenn Prozesse oder Datenflüsse dadurch leichter verständlich werden.
+- Bei den Mermaid **SOLLEN** nicht `<|..` und `..|>` geschrieben werden, sondern `-->` werden.
+- Bei den Mermaids **NIEMALS** die Pfeile von Links nach Rechts schreiben.
+- Bei Interface, Struct Darstellung `.->` **VERWENDEN**.
+- Bei Abstraction Darstellung `==>` **VERWENDEN**.
+
 - Quellcode **SOLLTE** nur gezeigt werden, wenn dieser zum Verständnis der Architektur beiträgt.
 - `ILogger` **MUSS NICHT** als Architekturbeziehung dokumentiert werden, da Logging kein Bestandteil der eigentlichen Systemarchitektur ist.
 - Überschriften und Haupt-Fragen **MÜSSEN** entsprechend dem Emoji-Vokabular gekennzeichnet werden. ([[XML Emoji Vokabular|Siehe Emoji Vokabular]])
 - Markdown-Dateien **SOLLTEN** so geschrieben werden, dass sie sowohl von Menschen als auch von KI-Systemen ohne zusätzliche Erläuterung verstanden werden können.
 
+- Die Stichpunkte **MÜSSEN** mit `-` angefangen werden anstatt mit `+` oder `*`.
+- Die Stichpunkte **SOLLEN** dieser Struktur verfolgen, der Anordnung wie [[Markdown Architektur#🧩 Referenz|unten]] in der Referenz dargestellt.
+
 ### 🧩 Referenz
 
 ```md
-# EngineOrchestrator
 
-Die Klasse `EngineOrchestrator` bildet die zentrale Orchestrierungs-Root der Engine.
-Sie ist für die Verwaltung des gesamten **Module-Lifecycles** zuständig – von der ersten Konstruktion
-bis hin zur geordneten Entsorgung (Disposal) aller Engine-Module.
+# 🧠 Engine-Orchestrator
+
+Die Klasse `EngineOrchestrator` bildet die zentrale Orchestrierungs-Root der Engine und ist für die Verwaltung des gesamten **Module-Lifecycles** von der Registrierung über die phasenweise Initialisierung bis hin zur geordneten Entsorgung (Disposal) zuständig.
 
 ## 🏗️ Architektur
 
 ### ❓ Wo befindet sich diese Klasse?
 
 - **Engine Layer**: `Core`
+    
   
-- **Namespace**: `TKingEngine.Core.Orchestrator`
+- **Namespace**: 
+    
+    - **Schnittstelle**: (falls es welche gibt)
+        
+    - **Implementierung**: `TKingEngine.Core.Orchestrator`
+        
+
+### ❓ Warum existiert diese Klasse?
+
+Die Klasse existiert als zentraler Kompositionspunkt (Single Composition Entry Point), um eine **deterministische Ausführungsreihenfolge** aller Engine-Module beim Starten und Herunterfahren des Systems zu garantieren. Sie verhindert undefinierte Zustände und Unvorhersehbarkeiten in der Modulabhängigkeit.
 
 ### ❓ Welche Beziehungen hat die Klasse zu anderen Klassen?
 
-Der Orchestrator hält und nutzt folgende Interfaces und Typen:
+- **Verträge / Schnittstellen**:
+    
+    - `IModuleContext` – *Gemeinsamer Kontext zur Abhängigkeitsauflösung.*
+        
+    - `IModuleRegistry` – *Register zur Verwaltung von Modulinstanzen und deren Lebensdauer.*
+        
+    
+    - `IModuleServices` – *Service-Container für den typbasierten Laufzeit-Lookup.*
+        
+    - `IModuleServiceRegistry` – *Gateway zur Registrierung von Services während der Kompositionsphase.*
+        
+    
+    - `IModule` – *Grundlegende Schnittstelle aller verwalteten Modulinstanzen.*
+        
+    
+    - `IBuildableModule` – *Modul-Schnittstelle für die Build-Phase.*
+        
+    - `IConfigurableModule` – *Modul-Schnittstelle für die Konfigurations-Phase.*
+        
+    - `IWireableModule` – *Modul-Schnittstelle für die Verdrahtungs-Phase.*
+        
+    - `IValidatableModule` – *Modul-Schnittstelle für die Validierungs-Phase.*
+        
+    - `IRuntimeableModule` – *Modul-Schnittstelle für die Laufzeitregistrierungs-Phase.*
+        
+    - `IDisposableModule` – *Modul-Schnittstelle für die Teardown- / Entsorgungs-Phase.*
+        
 
-- `IModuleContext` – Gemeinsamer Kontext zur Abhängigkeitsauflösung.
+- **Klasseneigenschaften**:
     
-- `IModuleRegistry` – Register zur Verwaltung von Modulinstanzen und deren Lebensdauer.
-    
-- `IModuleServices` – Service-Container für den typbasierten Laufzeit-Lookup.
-    
-- `IModuleServiceRegistry` – Gateway zur Registrierung von Services während der Kompositionsphase.
-    
-- `IModule` – Verwaltete Schnittstelle für alle registrierten Module.
+    - `sealed` (Kann nicht vererbt werden).
+        
 
-**Klasseneigenschaften:**
+#### **Schnittstellen-Dokumentationen** (falls vorhanden, wenn es wichtige Interfaces für Methoden sind)
 
-- `sealed` (Kann nicht vererbt werden).
+##### `**Interface**`
 
 ### ❓ Warum wurde diese Architektur entschieden?
 
@@ -221,82 +276,153 @@ um eine **deterministische Ausführungsreihenfolge** von Modulen garantiert einz
 explizite Bugs durch unvorhersehbare Ladezeitpunkte zu vermeiden.
 
 **Gründe für das Design:**
+    
+    - **Kapselung & Sicherheit:** Trennung von Modul-Registrierung, Service-Binding und Ausführung.
+        
+    - **Erweiterbarkeit:** Neue Module können einfach über die `IModule`-Schnittstellen hinzugefügt werden, ohne den Kern-Loop zu verändern.
+        
+    - **Alternative (Verworfen):** Ursprünglich wurde ein Singleton-Ansatz in Betracht gezogen. Mit wachsender Engine-Größe wurde dieser jedoch verworfen, da er zu hoher Kopplung führte. Der Orchestrator bietet stattdessen einen klaren, deterministischen Kompositionspunkt.
+        
 
-- **Kapselung & Sicherheit:** Trennung von Modul-Registrierung, Service-Binding und Ausführung.
-    
-- **Erweiterbarkeit:** Neue Module können einfach über die `IModule`-Schnittstellen hinzugefügt werden, ohne den Kern-Loop zu verändern.
-    
-- **Alternative (Verworfen):** Ursprünglich wurde ein Singleton-Ansatz in Betracht gezogen. Mit wachsender Engine-Größe wurde dieser jedoch verworfen, da er zu hoher Kopplung führte. Der Orchestrator bietet stattdessen einen klaren, deterministischen Kompositionspunkt.
-    
+### ❓ Fehlerverhalten?
+
+Im bereitgestellten Quellcode ist keine explizite Fehlerbehandlung (z. B. `try-catch`) enthalten. Exceptions in den einzelnen Phasenmethoden werden an den Aufrufer weitergegeben.
 
 ---
 
 ## ⚙️ Funktionsmechanismus
 
-### ❓ Wie funktioniert die Klasse
+### ❓ Wie funktioniert die Klasse?
 
-Der `EngineOrchestrator` sammelt Module in einer internen Liste
-(`List<IModule> order`) in der exakten Reihenfolge ihrer Registrierung.
-
-Anschließend schaltet er alle registrierten Module nacheinander durch dedizierte Phasen.
-Tritt in einer Phase ein Fehler auf oder schlägt die Validierung fehl,
-wird das System kontrolliert gestoppt, um undefinierte Zustände zur Laufzeit zu verhindern.
+Der `EngineOrchestrator` sammelt Module über die Methode `Register<TModule>(TModule module)` in einer internen Liste (`List<IModule> order`). Anschließend schaltet er in separaten Methoden aufgerufen (`RunBuildPhase`, `RunConfigPhase`, etc.) alle registrierten Module sequentiell durch die jeweiligen Phasen. In der `Dispose`-Phase durchläuft er die Liste in umgekehrter Reihenfolge (`reverse order`).
 
 ### ❓ Welche Prozesse führt sie aus?
 
-Die Klasse führt den Modul-Lifecycle über folgende Phasen aus:
+1. **Register:** Nimmt Modulinstanzen entgegen, trägt sie in das `moduleRegistry` ein und speichert die Ausführungsreihenfolge in der Liste `order`.
+    
+2. **RunBuildPhase:** Führt `Build()` für alle Module aus, die `IBuildableModule` implementieren.
+    
+3. **RunConfigPhase:** Führt `Config()` für alle Module aus, die `IConfigurableModule` implementieren.
+    
+4. **RunWirePhase:** Führt `Wire(moduleContext, moduleServices)` für alle Module aus, die `IWireableModule` implementieren.
+    
+5. **RunValidatePhase:** Führt `Validate()` für alle Module aus, die `IValidatableModule` implementieren.
+    
+6. **RunActivatePhase:** Führt `Activate()` für alle Module aus, die `IActivatableModule` implementieren.
+    
+7. **RunRuntimePhase:** Führt `Runtime(registry)` für alle Module aus, die `IRuntimeableModule` implementieren.
+    
+8. **RunDisposePhase:** Führt `Dispose()` für alle Module, die `IDisposableModule` implementieren, in umgekehrter Registrierungsreihenfolge aus.
+    
 
-1. **Build Phase (`RunBuildPhase`):** Baut strukturelle Komponenten für `IBuildableModule`.
+- **Was darf sie nicht tätigen?**: Nicht im Quellcode definiert.
     
-2. **Config Phase (`RunConfigPhase`):** Wendet Konfigurationen für `IConfigurableModule` an.
-    
-3. **Wire Phase (`RunWirePhase`):** Verknüpft Abhängigkeiten für `IWireableModule` über den `IModuleContext` und `IModuleServices`.
-    
-4. **Validate Phase (`RunValidatePhase`):** Überprüft für `IValidatableModule`, ob alle erforderlichen Bindungen und Referenzen vorhanden sind (Verhinderung von Null-Referenzen).
-    
-5. **Activate Phase (`RunActivatePhase`):** Bereitet `IActivatableModule` auf den Start vor und konfiguriert den `IEngineLoopBuilder`.
-    
-6. **Runtime Phase (`RunRuntimePhase`):** Registriert Laufzeitkomponenten von `IRuntimeableModule` im `IRuntimeRegistry`.
-    
-7. **Dispose Phase (`RunDisposePhase`):** Baut `IDisposableModule` bei Systemende ab.
 
-### ❓ Welche `IO`(`Input & Output`) Daten fließen durch?
+- **Macht sie für eine andere Klasse Aufgaben oder für sich?**: Sie führt Orchestrierungsaufgaben für das Gesamtsystem und die registrierten Module aus.
+    
 
-- **Input:**
+### ❓ Welche Verantwortungen besitzt die Klasse?
+
+- **Verantwortlich für**:
     
-    - Instanzen von `IModule` via `Register<TModule>()`.
+    - Aufrechterhaltung der exakten Registrierungsreihenfolge der Module.
         
-    - Infrastruktur-Objekte (`IEngineLoopBuilder`, `IRuntimeRegistry`) bei den jeweiligen Phasenaufrufen.
+    - Sequentielle Ausführung aller Lifecycle-Phasen.
         
-- **Output:**
+    - Entsorgung der Module in umgekehrter Reihenfolge.
+        
+    - Bereitstellung des `Context` und der `ServiceRegistry`.
+        
+
+- **Ausdrücklich nicht verantwortlich für**:
     
-    - Bereitstellung von `Context` (`IModuleContext`), `ServiceRegistry` (`IModuleServiceRegistry`) und `ModuleCount`.
+    - Die konkrete interne Logik oder Implementierung der einzelnen Module.
         
+    - Direktes Loop-Execution Management (überlässt dies `IEngineLoopBuilder` / `IRuntimeRegistry`).
+        
+
+### ❓ Welche IO-Daten (Input & Output) fließen durch?
+
+- **Input**:
+    
+    - `TModule module` über `Register<TModule>()`.
+        
+    - `IEngineLoopBuilder builder` in `RunActivatePhase()`.
+        
+    -  `IRuntimeRegistry registry` in `RunRuntimePhase()`.
+        
+
+- **Output**:
+    
+    - `Context` (`IModuleContext`)
+        
+    - `ServiceRegistry` (`IModuleServiceRegistry`)
+        
+    - `ModuleCount` (`int`)
+        
+
+- **Datenfluss**: Modul-Instanzen fließen bei der Registrierung hinein, werden intern in `order` gehalten und während der Phasenaufrufe mit den jeweiligen Infrastruktur-Objekten (`Context`, `Services`, `Registry`, `Builder`) versorgt.
+    
+
 ---
 
 ## ⚠️ Verhalten
 
 ### ❓ Ist es Multi-Thread Safe oder Main-Thread ONLY?
 
-- Main-Thread ONLY. Sämtliche Phasen und Registrierungen müssen synchron auf dem Hauptthread ausgeführt werden.
+- **Main-Thread ONLY**. Alle Phasen und Registrierungen müssen synchron auf dem Hauptthread ausgeführt werden.
+    
 
 ### ❓ Hat es besondere Performance Regeln?
 
-- Registrierungen und Lifecycle-Durchläufe finden primär beim Engine-Start bzw. -Shutdown statt. Es finden keine Allokationen innerhalb des eigentlichen Render- oder Tick-Loops statt.
-  
+- Allokationen finden primär während der Registrierung statt (`order.Add(module)`). Die Phasen-Durchläufe iterieren ohne neue Allokationen direkt über die bestehende Liste.
+    
+
 ### ❓ Gibt es bestimmte Vorraussetzungen?
 
-- Die übergebene Logik erfordert funktionierende Instanzen von `IModuleContext`, `IModuleRegistry`, `IModuleServices` und `IModuleServiceRegistry`.
+- Erfordert gültige Instanzen von `IModuleContext`, `IModuleRegistry`, `IModuleServices` und `IModuleServiceRegistry` bei der Instanziierung.
     
-- Für die vereinfachte Initialisierung **sollte** die statische Factory-Methode `EngineOrchestrator.Create(ILogger logger)` verwendet werden.
-  
+
+- Empfohlene Initialisierung erfolgt über die statische Factory-Methode `EngineOrchestrator.Create(ILogger logger)`.
+    
+
+### ❓ Welche Garantien bzw. Invarianten gelten?
+
+- **Garantie**: Deterministische Ausführungsreihenfolge aller Lifecycle-Phasen in exakt der Reihenfolge der Registrierung (bzw. exakt umgekehrt während der `DisposePhase`).
+    
+
 ---
 
 ## 🩷 Cycle
 
 ### ❓ Was ist ihr Cycle?
 
-Die Klasse steuert selbst den **Orchestrator-Cycle** für alle Engine-Module:
+Die Klasse steuert selbst den **Orchestrator-Cycle** aller Engine-Module:
+    
+    1. `Register`
+        
+    2. `Build` (`RunBuildPhase`)
+        
+    3. `Config` (`RunConfigPhase`)
+        
+    4. `Wire` (`RunWirePhase`)
+        
+    5. `Validate` (`RunValidatePhase`)
+        
+    6. `Activate` (`RunActivatePhase`)
+        
+    7. `Runtime` (`RunRuntimePhase`)
+        
+    8. `Dispose` (`RunDisposePhase` – in umgekehrter Reihenfolge)
+        
+
+### ❓ Welche Aufgabe hat die Klasse in diesem Cycle?
+
+Sie fungiert als die steuernde Root-Komponente, die den Durchlauf der einzelnen Phasen initiiert und steuert.
+
+### ❓ Was passiert wenn die Klasse diesen Cycle nicht abarbeitet?
+
+Wenn der Cycle nicht abgearbeitet wird, werden die Module nicht initialisiert, Abhängigkeiten nicht verdrahtet und Laufzeitkomponenten nicht registriert, wodurch das Gesamtsystem betriebsunfähig bleibt.
 
 ---
 
@@ -304,34 +430,25 @@ Die Klasse steuert selbst den **Orchestrator-Cycle** für alle Engine-Module:
 
 ### ❓ Wie ist von der Klasse ihre Verbindung zu anderen Daten in Form eines Diagramms?
 
-Die Klasse steuert selbst den **Orchestrator-Cycle** für alle Engine-Module:
 ```
 ```
 [Register] ➔ Build ➔ Config ➔ Wire ➔ Validate ➔ Activate ➔ Runtime ➔ Dispose (Reverse)
 ```
 ```
-### ❓ Welche Aufgabe hat die Klasse in diesem Cycle?
-
-Sie ist der **Manager/Treiber** dieses Cycles. Sie iteriert durch die Modulliste und ruft für jedes Modul,
-das das entsprechende Interface implementiert, die jeweilige Phasen-Methode auf.
-
-### ❓ Was passiert, wenn die Klasse diesen Cycle nicht abarbeitet?
-
-Ohne die korrekte Abarbeitung des Cycles werden Abhängigkeiten zwischen Modulen nicht aufgelöst (`Wire`),
-Einstellungen nicht übernommen (`Config`) und Laufzeitkomponenten nicht im Game-Loop registriert (`Runtime`).
-Die Engine stürzt entweder wegen fehlender Referenzen ab oder verharrt in einem uninitialisierten Zustand.
 
 ---
 
-## 🐍 Pipeline
+## 📂 Verweise
 
 ### ❓ Wie sieht die Verbindung der Klasse zu anderen Daten/Komponenten aus?
+
 ```
 ```mermaid
 graph TD
     Factory[EngineOrchestrator.Create] -->|instanziiert| Context[ModuleContext]
     Factory -->|instanziiert| Registry[ModuleRegistry]
     Factory -->|instanziiert| Services[ModuleServices]
+    Factory -->|instanziiert| ServiceRegistry[ModuleServiceRegistry]
     
     App[Engine Startup] -->|1 Register| Orchestrator[EngineOrchestrator]
     Orchestrator -->|speichert Reihenfolge| OrderList[List<IModule>]
@@ -350,18 +467,31 @@ graph TD
     end
 ```
 ```
+- **Interfaces**:
+    - `IModule`
+    - `IBuildableModule`
+    - `IConfigurableModule`
+    -  `IWireableModule`
+    - `IValidatableModule`
+    - `IActivatableModule`
+    - `IRuntimeableModule`
+    - `IDisposableModule`
+        
+
+- **Context & Registries**:
+    - `IModuleContext`
+    - `IModuleRegistry`
+    - `IModuleServices`
+    - `IModuleServiceRegistry`
+        
+
+- **Engine Loop**:
+    - `IEngineLoopBuilder`
+    - `IRuntimeRegistry`
+        
+
 ---
 
-## 📂 Verweise
-
-- **Interfaces:** `IModule`, `IBuildableModule`, `IConfigurableModule`,
-  `IWireableModule`, `IValidatableModule`, `IActivatableModule`,
-  `IRuntimeableModule`, `IDisposableModule`
-    
-- **Context & Registries:** `IModuleContext`, `IModuleRegistry`,
-  `IModuleServices`, `IModuleServiceRegistry`
-    
-- **Engine Loop:** `IEngineLoopBuilder`, `IRuntimeRegistry`
 ```
 
 ### 🎯 Begründung

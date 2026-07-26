@@ -5,12 +5,12 @@ namespace TKingEngine.Composition.Registry.Runtime
 {
     /// <summary>
     ///     Internal bridge between <see cref="IRuntimeRegistry"/> and
-    ///     <see cref="IEngineLoopBuilder"/>.
+    ///     <see cref="IEngineLoopRegistry"/>.
     /// </summary>
     /// <remarks>
     ///     <para>
     ///         Forwards lifecycle registrations from engine modules directly to the 
-    ///         strongly-typed <see cref="IEngineLoopBuilder"/> API.
+    ///         strongly-typed <see cref="IEngineLoopRegistry"/> API.
     ///     </para>
     ///     <para>
     ///         Modules remain fully decoupled from <c>EngineLoopBuilder</c>
@@ -23,7 +23,7 @@ namespace TKingEngine.Composition.Registry.Runtime
         // FIELDS
         // ════════════════════════════════════════════════════════════
         // ═══ Engine loop builder — target for all runtime registrations.
-        private readonly IEngineLoopBuilder builder;
+        private readonly IEngineLoopRegistry builder;
 
         // ════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -34,7 +34,7 @@ namespace TKingEngine.Composition.Registry.Runtime
         /// <param name="builder">
         ///     The target engine loop builder where runtime systems are registered.
         /// </param>
-        public RuntimeRegistry(IEngineLoopBuilder builder)
+        public RuntimeRegistry(IEngineLoopRegistry builder)
         {
             this.builder = builder;
         }

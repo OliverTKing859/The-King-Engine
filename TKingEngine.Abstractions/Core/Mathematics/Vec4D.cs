@@ -4,51 +4,48 @@ using System.Runtime.InteropServices;
 
 namespace TKingEngine.Abstractions.Core.Mathematics
 {
-    // ════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
     // VECTOR 4D (GPU LAYOUT)
-    // ════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
     /// <summary>
-    ///     📦 Represents a 4D vector using 32-bit floating-point
-    ///     components for GPU memory layouts and vertex data.
+    ///     📋 Sequential 4D vector layout using 32-bit floating-point components, optimized for GPU memory buffers.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         This structure is optimized for graphics APIs and
-    ///         follows a sequential memory layout to ensure
-    ///         predictable interoperability with native GPU buffers.
+    ///         This structure follows a strict sequential memory layout to ensure predictable alignment
+    ///         and direct interoperability when transferring data to native graphics APIs and shader uniforms.
     ///     </para>
-    ///
-    ///     <list type="bullet">
-    ///         <item><description>Homogeneous coordinates</description></item>
-    ///         <item><description>RGBA color values</description></item>
-    ///         <item><description>Shader parameters</description></item>
-    ///     </list>
-    ///
     ///     <para>
-    ///         ⚠️ This type is intended for GPU data transport rather
-    ///         than general-purpose mathematical operations. Use
-    ///         <see cref="Vec4D{T}"/> for gameplay and physics math.
+    ///         ⚠️ Intended exclusively for <b>GPU data transport</b> and memory layout mapping.
+    ///         For general gameplay, physics, and CPU-side mathematics, use <see cref="Vec4D{T}"/>.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related types:</i>
+    ///         <seealso cref="Vec4D{T}"/>
     ///     </para>
     /// </remarks>
     [StructLayout(LayoutKind.Sequential)]
     public struct Vec4D
     {
-        /// <summary>📦 The X component.</summary>
+        /// <summary>📦 The X Component - Horizontal position component value.</summary>
         public float X;
-
-        /// <summary>📦 The Y component.</summary>
+        /// <summary>📦 The Y Component - Vertical position component value.</summary>
         public float Y;
-
-        /// <summary>📦 The Z component.</summary>
+        /// <summary>📦 The Z Component - Depth position component value.</summary>
         public float Z;
-
-        /// <summary>📦 The W component.</summary>
+        /// <summary>📦 The W Component - Width position component value.</summary>
         public float W;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUTOR
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🚀 Initializes a new instance of the struct.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🐣 Initializes a new instance of the <see cref="Vec4D"/> struct with specified component values.
+        /// </summary>
+        /// <param name="x">📦 <i>Initial X horizontal vector component value.</i></param>
+        /// <param name="y">📦 <i>Initial Y vertical vector component value.</i></param>
+        /// <param name="z">📦 <i>Initial Z depth vector component value.</i></param>
+        /// <param name="w">📦 <i>Initial W width vector component value.</i></param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Vec4D(
             float x,
@@ -63,8 +60,8 @@ namespace TKingEngine.Abstractions.Core.Mathematics
             W = w;
         }
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🚀 A vector with all components set to zero.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚀 Gets a vector instance with all components set to zero.</summary>
         public static Vec4D Zero
             => new(
                 0f,
@@ -73,8 +70,8 @@ namespace TKingEngine.Abstractions.Core.Mathematics
                 0f
         );
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🚀 A vector with all components set to one.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚀 Gets a vector instance with all components set to one.</summary>
         public static Vec4D One
             => new(
                 1f,
@@ -83,69 +80,67 @@ namespace TKingEngine.Abstractions.Core.Mathematics
                 1f
         );
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override readonly string ToString()
             => $"({X}, {Y}, {Z}, {W})";
     }
 
-    // ════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
     // VECTOR 3D (GENERIC / CPU MATH)
-    // ════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
     /// <summary>
-    ///     📦 Represents a generic immutable 4D vector for
-    ///     CPU-side mathematical operations.
+    ///     📋 Generic immutable 4D vector structure designed for CPU-side mathematical operations.
     /// </summary>
-    /// <typeparam name="T">
-    ///     The numeric component type implementing
-    ///     <see cref="INumber{TSelf}"/>.
-    /// </typeparam>
+    /// <typeparam name="T">The numeric component type implementing <see cref="INumber{TSelf}"/>.</typeparam>
     /// <remarks>
     ///     <para>
-    ///         Unlike <see cref="Vec4D"/>, this type is designed for
-    ///         gameplay systems and mathematical calculations rather
-    ///         than GPU memory layouts. It has zero dependency on any
-    ///         external math library (no Silk.NET, no System.Numerics
-    ///         vector types) — only the built-in .NET Generic Math
-    ///         interfaces are used.
+    ///         Designed for gameplay mechanics, physics calculations, and general algebra on the CPU.
+    ///         This structure operates independently of external graphics libraries or native math assemblies,
+    ///         relying entirely on standard .NET Generic Math interfaces.
     ///     </para>
-    ///
-    ///     <list type="bullet">
-    ///         <item><description>Homogeneous coordinates (Transform · Vec4)</description></item>
-    ///         <item><description>RGBA color values</description></item>
-    ///         <item><description>Shader parameters</description></item>
-    ///         <item><description>Quaternion-adjacent math</description></item>
-    ///     </list>
-    ///
     ///     <para>
-    ///         ⚠️ There is intentionally no <c>Cross()</c> here. A
-    ///         binary cross product is only well-defined in 3D (and 7D);
-    ///         in 4D it would require a second vector operand and a
-    ///         different mathematical definition (wedge/exterior
-    ///         product), so it is left out to avoid a misleading API.
+    ///         Common usages include:
+    ///         <list type="bullet">
+    ///             <item><description>Homogeneous coordinate transformations (Transform · Vec4).</description></item>
+    ///             <item><description>RGBA color vector math.</description></item>
+    ///             <item><description>Shader parameters.</description></item>
+    ///             <item><description>Quaternion-adjacent spatial math.</description></item>
+    ///         </list>
+    ///     </para>
+    ///     <para>
+    ///         ⚠️ A binary cross product is intentionally omitted because cross products are not uniquely defined
+    ///         in 4D space without an additional vector operand (requiring exterior algebra).
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related types:</i>
+    ///         <seealso cref="Vec4D"/>
+    ///         <seealso cref="Vec3D{T}"/>
     ///     </para>
     /// </remarks>
     public readonly struct Vec4D<T> :
-        IEquatable<Vec4D<T>>
-            where T :
+        IEquatable<Vec4D<T>> where T :
         INumber<T>
     {
-        /// <summary>📦 The X component.</summary>
+        /// <summary>📦 The X Component - Immutable horizontal component value.</summary>
         public readonly T X;
-
-        /// <summary>📦 The Y component.</summary>
+        /// <summary>📦 The Y Component - Immutable vertical component value.</summary>
         public readonly T Y;
-
-        /// <summary>📦 The Z component.</summary>
+        /// <summary>📦 The Z Component - Immutable depth component value.</summary>
         public readonly T Z;
-
-        /// <summary>📦 The W component.</summary>
+        /// <summary>📦 The W component - Immutable width component value.</summary>
         public readonly T W;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUTOR
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🚀 Initializes a new instance of the <see cref="Vec4D{T}"/> struct.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🐣 Initializes a new instance of the <see cref="Vec4D{T}"/> struct with individual scalar components.
+        /// </summary>
+        /// <param name="x">📦 <i>Initial X horizontal scalar component value.</i></param>
+        /// <param name="y">📦 <i>Initial Y vertical scalar component value.</i></param>
+        /// <param name="z">📦 <i>Initial Z depth scalar component value.</i></param>
+        /// <param name="w">📦 <i>Initial W width scalar component value.</i></param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Vec4D(
             T x,
@@ -160,18 +155,20 @@ namespace TKingEngine.Abstractions.Core.Mathematics
             W = w;
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔄 Initializes a new instance from a <see cref="Vec3D{T}"/>
-        ///     and an explicit <paramref name="w"/> component. Common for
-        ///     promoting a 3D point/direction to homogeneous coordinates.
+        ///     🐣 Initializes a new instance of the <see cref="Vec4D{T}"/> struct from a 3D vector and an explicit W component.
         /// </summary>
+        /// <param name="xyz">📦 <i>Source 3D vector providing the X, Y, and Z components.</i></param>
+        /// <param name="w">📦 <i>Explicit W component value used for homogeneous coordinates.</i></param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Vec4D(Vec3D<T> xyz, T w) : this(xyz.X, xyz.Y, xyz.Z, w) { }
+        public Vec4D(Vec3D<T> xyz, T w) :
+            this(xyz.X, xyz.Y, xyz.Z, w) { }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // STATIC CONSTANTS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🚀 A vector with all components set to zero.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚀 Gets a vector with all components set to zero.</summary>
         public static Vec4D<T> Zero
             => new(
                 T.Zero,
@@ -180,8 +177,8 @@ namespace TKingEngine.Abstractions.Core.Mathematics
                 T.Zero
         );
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🚀 A vector with all components set to one.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚀 Gets a vector with all components set to one.</summary>
         public static Vec4D<T> One
             => new(
                 T.One,
@@ -190,8 +187,8 @@ namespace TKingEngine.Abstractions.Core.Mathematics
                 T.One
         );
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🧭 Unit vector pointing along the X-axis.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🧭 Gets the unit vector pointing along the X-axis.</summary>
         public static Vec4D<T> UnitX
             => new(
                 T.One,
@@ -200,8 +197,8 @@ namespace TKingEngine.Abstractions.Core.Mathematics
                 T.Zero
         );
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🧭 Unit vector pointing along the Y-axis.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🧭 Gets the unit vector pointing along the Y-axis.</summary>
         public static Vec4D<T> UnitY
             => new(
                 T.Zero,
@@ -210,8 +207,8 @@ namespace TKingEngine.Abstractions.Core.Mathematics
                 T.Zero
         );
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🧭 Unit vector pointing along the Z-axis.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🧭 Gets the unit vector pointing along the Z-axis.</summary>
         public static Vec4D<T> UnitZ
             => new(
                 T.Zero,
@@ -220,8 +217,8 @@ namespace TKingEngine.Abstractions.Core.Mathematics
                 T.Zero
         );
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🧭 Unit vector pointing along the W-axis.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🧭 Gets the unit vector pointing along the W-axis.</summary>
         public static Vec4D<T> UnitW
             => new(
                 T.Zero,
@@ -230,10 +227,10 @@ namespace TKingEngine.Abstractions.Core.Mathematics
                 T.One
         );
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // SWIZZLING
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🧭 Returns the X, Y and Z components as a <see cref="Vec3D{T}"/>, dropping W.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🧭 Gets the X, Y, and Z components as a <see cref="Vec3D{T}"/>, dropping W.</summary>
         public Vec3D<T> Xyz
             => new(
                 X,
@@ -241,14 +238,16 @@ namespace TKingEngine.Abstractions.Core.Mathematics
                 Z
         );
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CORE ALGEBRA (IMMUTABLE STYLE)
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Returns a new vector with added values.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🔄 Calculates the component-wise sum of this vector and another.
+        /// </summary>
+        /// <param name="other">📦 <i>The vector to add.</i></param>
+        /// <returns>🔄 <i>A new vector representing the sum.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Vec4D<T> Add(
-            Vec4D<T> other
-            )
+        public Vec4D<T> Add(Vec4D<T> other)
             => new(
                 X + other.X,
                 Y + other.Y,
@@ -257,11 +256,13 @@ namespace TKingEngine.Abstractions.Core.Mathematics
         );
 
         // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Returns a new vector with subtracted values.</summary>
+        /// <summary>
+        ///     🔄 Calculates the component-wise difference between this vector and another.
+        /// </summary>
+        /// <param name="other">📦 <i>The vector to subtract.</i></param>
+        /// <returns>🔄 <i>A new vector representing the difference.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Vec4D<T> Sub(
-            Vec4D<T> other
-            )
+        public Vec4D<T> Sub(Vec4D<T> other)
             => new(
                 X - other.X,
                 Y - other.Y,
@@ -270,11 +271,13 @@ namespace TKingEngine.Abstractions.Core.Mathematics
         );
 
         // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Returns a scaled vector.</summary>
+        /// <summary>
+        ///     🔄 Scales each component of this vector by a scalar factor.
+        /// </summary>
+        /// <param name="scalar">📦 <i>The scalar value to multiply.</i></param>
+        /// <returns>🔄 <i>A new scaled vector.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Vec4D<T> Scale(
-            T scalar
-            )
+        public Vec4D<T> Scale(T scalar)
             => new(
                 X * scalar,
                 Y * scalar,
@@ -283,7 +286,10 @@ namespace TKingEngine.Abstractions.Core.Mathematics
         );
 
         // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Returns a component-wise negated vector.</summary>
+        /// <summary>
+        ///     🔄 Negates each component of this vector.
+        /// </summary>
+        /// <returns>🔄 <i>A new negated vector.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Vec4D<T> Negate()
             => new(
@@ -294,7 +300,10 @@ namespace TKingEngine.Abstractions.Core.Mathematics
         );
 
         // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Returns a component-wise absolute vector.</summary>
+        /// <summary>
+        ///     🔄 Returns a vector containing the component-wise absolute values.
+        /// </summary>
+        /// <returns>🔄 <i>A new vector with non-negative components.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Vec4D<T> Abs()
             => new(
@@ -307,11 +316,13 @@ namespace TKingEngine.Abstractions.Core.Mathematics
         // ════════════════════════════════════════════════════════════
         // PRODUCTS
         // ════════════════════════════════════════════════════════════
-        /// <summary>🔍 Computes the dot product with another vector.</summary>
+        /// <summary>
+        ///     🔍 Computes the dot product of this vector and another.
+        /// </summary>
+        /// <param name="other">📦 <i>The second vector operand.</i></param>
+        /// <returns>🔍 <i>The scalar dot product result.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public T Dot(
-            Vec4D<T> other
-            )
+        public T Dot(Vec4D<T> other)
             => X * other.X
              + Y * other.Y
              + Z * other.Z
@@ -320,7 +331,13 @@ namespace TKingEngine.Abstractions.Core.Mathematics
         // ════════════════════════════════════════════════════════════
         // LENGTH / NORMALIZATION
         // ════════════════════════════════════════════════════════════
-        /// <summary>🚀 Returns the squared length of the vector (cheap, avoids sqrt).</summary>
+        /// <summary>
+        ///     🚀 Computes the squared magnitude of the vector.
+        /// </summary>
+        /// <remarks>
+        ///     Avoids square root calculations and is faster for distance threshold checks.
+        /// </remarks>
+        /// <returns>🚀 <i>The squared magnitude of the vector.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T LengthSquared()
             => X * X
@@ -330,14 +347,14 @@ namespace TKingEngine.Abstractions.Core.Mathematics
 
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🚀 Returns the length (magnitude) of the vector.
+        ///     🚀 Computes the magnitude (length) of the vector.
         /// </summary>
         /// <remarks>
-        ///     ⚠️ Internally promotes to <see cref="double"/> to compute
-        ///     the square root, then converts back to <typeparamref name="T"/>.
-        ///     This keeps the type fully generic without requiring an
-        ///     <c>IRootFunctions&lt;T&gt;</c> constraint.
+        ///     ⚠️ Internally promotes components to <see cref="double"/> to compute the square root,
+        ///     converting the result back to <typeparamref name="T"/>. This avoids adding an
+        ///     <c>IRootFunctions&lt;T&gt;</c> interface constraint to <typeparamref name="T"/>.
         /// </remarks>
+        /// <returns>🚀 <i>The scalar length of the vector.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T Length()
         {
@@ -352,14 +369,17 @@ namespace TKingEngine.Abstractions.Core.Mathematics
 
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🚀 Returns a unit-length vector pointing in the same
-        ///     direction. Returns <see cref="Zero"/> if the vector's
-        ///     length is zero, to avoid division-by-zero.
+        ///     🚀 Calculates a unit-length vector pointing in the same direction.
         /// </summary>
+        /// <remarks>
+        ///     If the vector length is zero, returns <see cref="Zero"/> to prevent division-by-zero errors.
+        /// </remarks>
+        /// <returns>🚀 <i>A normalized unit vector, or <see cref="Zero"/> if length is 0.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Vec4D<T> Normalize()
         {
             T length = Length();
+
             return length == T.Zero ? Zero :
                 new Vec4D<T>(
                     X / length,
@@ -372,13 +392,21 @@ namespace TKingEngine.Abstractions.Core.Mathematics
         // ════════════════════════════════════════════════════════════
         // DISTANCE
         // ════════════════════════════════════════════════════════════
-        /// <summary>🔍 Computes the distance to another vector.</summary>
+        /// <summary>
+        ///     🔍 Computes the Euclidean distance to another vector.
+        /// </summary>
+        /// <param name="other">📦 <i>The target vector.</i></param>
+        /// <returns>🔍 <i>The distance between the two vectors.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T Distance(Vec4D<T> other)
             => Sub(other).Length();
 
         // ════════════════════════════════════════════════════════════
-        /// <summary>🔍 Computes the squared distance to another vector (cheap, avoids sqrt).</summary>
+        /// <summary>
+        ///     🔍 Computes the squared Euclidean distance to another vector.
+        /// </summary>
+        /// <param name="other">📦 <i>The target vector.</i></param>
+        /// <returns>🔍 <i>The squared distance between the two vectors.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T DistanceSquared(Vec4D<T> other)
             => Sub(other).LengthSquared();
@@ -386,12 +414,18 @@ namespace TKingEngine.Abstractions.Core.Mathematics
         // ════════════════════════════════════════════════════════════
         // INTERPOLATION / UTILITY
         // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Linearly interpolates between two vectors by <paramref name="t"/> (0..1).</summary>
+        /// <summary>
+        ///     🔄 Linearly interpolates between two vectors based on an interpolant factor.
+        /// </summary>
+        /// <param name="a">📦 <i>The start vector at t = 0.</i></param>
+        /// <param name="b">📦 <i>The end vector at t = 1.</i></param>
+        /// <param name="t">📦 <i>The interpolation factor.</i></param>
+        /// <returns>🔄 <i>The linearly interpolated vector.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Vec4D<T> Lerp(
             Vec4D<T> a,
             Vec4D<T> b,
-            T t
+            T        t
             )
             => new(
                 a.X + (b.X - a.X) * t,
@@ -401,23 +435,35 @@ namespace TKingEngine.Abstractions.Core.Mathematics
         );
 
         // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Reflects this vector off a surface with the given normal.</summary>
-        /// <remarks>⚠️ <paramref name="normal"/> is expected to already be normalized.</remarks>
+        /// <summary>
+        ///     🔄 Reflects this vector off a surface defined by the specified normal vector.
+        /// </summary>
+        /// <remarks>
+        ///     ⚠️ <paramref name="normal"/> MUST be normalized prior to calling this method.
+        /// </remarks>
+        /// <param name="normal">🧭 <i>The normalized surface normal vector.</i></param>
+        /// <returns>🔄 <i>The reflected vector.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Vec4D<T> Reflect(
-            Vec4D<T> normal
-            )
+        public Vec4D<T> Reflect(Vec4D<T> normal)
         {
             T two = T.One + T.One;
             T dot = Dot(normal);
 
             return Sub(
-                normal.Scale(two * dot)
+                normal.Scale(
+                    two *
+                    dot
+                )
             );
         }
 
         // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Clamps each component between the corresponding components of <paramref name="min"/> and <paramref name="max"/>.</summary>
+        /// <summary>
+        ///     🔄 Clamps each vector component between corresponding minimum and maximum bounds.
+        /// </summary>
+        /// <param name="min">📦 <i>The vector containing lower component bounds.</i></param>
+        /// <param name="max">📦 <i>The vector containing upper component bounds.</i></param>
+        /// <returns>🔄 <i>A new vector with clamped components.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Vec4D<T> Clamp(
             Vec4D<T> min,
@@ -431,7 +477,12 @@ namespace TKingEngine.Abstractions.Core.Mathematics
         );
 
         // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Returns a vector with the component-wise minimum of two vectors.</summary>
+        /// <summary>
+        ///     🔄 Computes the component-wise minimum of two vectors.
+        /// </summary>
+        /// <param name="a">📦 <i>The first vector operand.</i></param>
+        /// <param name="b">📦 <i>The second vector operand.</i></param>
+        /// <returns>🔄 <i>A vector containing the minimum component values.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Vec4D<T> Min(
             Vec4D<T> a,
@@ -445,7 +496,12 @@ namespace TKingEngine.Abstractions.Core.Mathematics
         );
 
         // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Returns a vector with the component-wise maximum of two vectors.</summary>
+        /// <summary>
+        ///     🔄 Computes the component-wise maximum of two vectors.
+        /// </summary>
+        /// <param name="a">📦 <i>The first vector operand.</i></param>
+        /// <param name="b">📦 <i>The second vector operand.</i></param>
+        /// <returns>🔄 <i>A vector containing the maximum component values.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Vec4D<T> Max(
             Vec4D<T> a,
@@ -461,56 +517,62 @@ namespace TKingEngine.Abstractions.Core.Mathematics
         // ════════════════════════════════════════════════════════════
         // OPERATORS
         // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Adds two vectors component-wise.</summary>
+        /// <summary>🔄 Adds two vector instances component-wise.</summary>
+        /// <param name="a">First vector operand.</param>
+        /// <param name="b">Second vector operand.</param>
+        /// <returns>🔄 Sum vector result.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vec4D<T> operator +(
-            Vec4D<T> a,
-            Vec4D<T> b
-            )
+        public static Vec4D<T> operator
+            +  (Vec4D<T> a, Vec4D<T> b)
             => a.Add(b);
 
         // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Subtracts two vectors component-wise.</summary>
+        /// <summary>🔄 Subtracts the second vector operand from the first component-wise.</summary>
+        /// <param name="a">Minuend vector operand.</param>
+        /// <param name="b">Subtrahend vector operand.</param>
+        /// <returns>🔄 Difference vector result.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vec4D<T> operator -(
-            Vec4D<T> a,
-            Vec4D<T> b
-            )
+        public static Vec4D<T> operator
+            -  (Vec4D<T> a, Vec4D<T> b)
             => a.Sub(b);
 
         // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Negates a vector.</summary>
+        /// <summary>🔄 Negates all components of a vector instance.</summary>
+        /// <param name="a">Target vector operand.</param>
+        /// <returns>🔄 Negated vector result.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vec4D<T> operator -(
-            Vec4D<T> a
-            )
+        public static Vec4D<T> operator
+            -  (Vec4D<T> a)
             => a.Negate();
 
         // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Multiplies a vector by a scalar.</summary>
+        /// <summary>🔄 Multiplies vector components by a scalar factor.</summary>
+        /// <param name="a">Vector operand.</param>
+        /// <param name="scalar">Scalar operand.</param>
+        /// <returns>🔄 Scaled vector result.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vec4D<T> operator *(
-            Vec4D<T> a,
-            T scalar
-            )
+        public static Vec4D<T> operator
+            *  (Vec4D<T> a, T scalar)
             => a.Scale(scalar);
 
         // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Multiplies a vector by a scalar.</summary>
+        /// <summary>🔄 Multiplies vector components by a scalar factor.</summary>
+        /// <param name="scalar">Scalar operand.</param>
+        /// <param name="a">Vector operand.</param>
+        /// <returns>🔄 Scaled vector result.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vec4D<T> operator *(
-            T scalar,
-            Vec4D<T> a
-            )
+        public static Vec4D<T> operator
+            *  (T scalar, Vec4D<T> a)
             => a.Scale(scalar);
 
         // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Divides a vector by a scalar.</summary>
+        /// <summary>🔄 Divides vector components by a scalar factor.</summary>
+        /// <param name="a">Vector dividend.</param>
+        /// <param name="scalar">Scalar divisor.</param>
+        /// <returns>🔄 Divided vector result.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vec4D<T> operator /(
-            Vec4D<T> a,
-            T scalar
-            )
+        public static Vec4D<T> operator
+            /  (Vec4D<T> a, T scalar)
             => new(
                 a.X / scalar,
                 a.Y / scalar,
@@ -519,31 +581,33 @@ namespace TKingEngine.Abstractions.Core.Mathematics
         );
 
         // ════════════════════════════════════════════════════════════
-        /// <summary>✅ Determines whether two vectors are equal.</summary>
+        /// <summary>🚩 Evaluates component-wise equality between two vector instances.</summary>
+        /// <param name="a">First vector to compare.</param>
+        /// <param name="b">Second vector to compare.</param>
+        /// <returns>🚩 True if X, Y, Z, and W components are equal; otherwise false.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool operator ==(
-            Vec4D<T> a,
-            Vec4D<T> b
-            )
+        public static bool operator
+            == (Vec4D<T> a, Vec4D<T> b)
             => a.Equals(b);
 
         // ════════════════════════════════════════════════════════════
-        /// <summary>✅ Determines whether two vectors are not equal.</summary>
+        /// <summary>🚩 Evaluates component-wise inequality between two vector instances.</summary>
+        /// <param name="a">First vector to compare.</param>
+        /// <param name="b">Second vector to compare.</param>
+        /// <returns>🚩 True if any component differs; otherwise false.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool operator !=(
-            Vec4D<T> a,
-            Vec4D<T> b
-            )
+        public static bool operator
+            != (Vec4D<T> a, Vec4D<T> b)
             => !a.Equals(b);
 
         // ════════════════════════════════════════════════════════════
         // EQUALITY / DIAGNOSTICS
         // ════════════════════════════════════════════════════════════
-        /// <summary>✅ Determines whether this vector equals another.</summary>
+        /// <summary>🚩 Evaluates equality against another vector of the same numeric component type.</summary>
+        /// <param name="other">Target vector instance to compare.</param>
+        /// <returns>🚩 True if X, Y, Z, and W components match; otherwise false.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool Equals(
-            Vec4D<T> other
-            )
+        public bool Equals(Vec4D<T> other)
             => X == other.X
             && Y == other.Y
             && Z == other.Z
@@ -551,9 +615,7 @@ namespace TKingEngine.Abstractions.Core.Mathematics
 
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc/>
-        public override bool Equals(
-            object? obj
-            )
+        public override bool Equals(object? obj)
             => obj is Vec4D<T> other
             && Equals(other);
 

@@ -1,8 +1,7 @@
 ﻿using CyA.Source.Module.Input.Context;
 using CyA.Source.Module.Input.Handle;
-
-using TKingEngine.Abstractions.Core.Game;
 using TKingEngine.Abstractions.Core.Game.Context;
+using TKingEngine.Abstractions.Game;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Module.Cursor.API;
 using TKingEngine.Abstractions.Module.Cursor.Modes;
@@ -19,7 +18,7 @@ namespace CyA.Source
     /// </summary>
     /// <remarks>
     ///     This class represents the game layer and is executed by the engine runtime.
-    ///     It receives all required systems via the <see cref="IGameContext"/>.
+    ///     It receives all required systems via the <see cref="IGameServices"/>.
     ///
     ///     Responsibilities:
     ///     <list type="bullet">
@@ -65,7 +64,7 @@ namespace CyA.Source
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void Initialize(
-            IGameContext context
+            IGameServices context
             )
         {
             logger       = context.Logger;

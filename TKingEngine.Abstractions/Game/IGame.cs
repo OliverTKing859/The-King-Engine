@@ -1,6 +1,6 @@
 using TKingEngine.Abstractions.Core.Game.Context;
 
-namespace TKingEngine.Abstractions.Core.Game
+namespace TKingEngine.Abstractions.Game
 {
     /// <summary>
     ///     Contract that every game entry point must fulfil to integrate with the
@@ -13,7 +13,7 @@ namespace TKingEngine.Abstractions.Core.Game
     ///         frame from within <see cref="TKingEngine.Core.Loop.EngineLoop"/>.
     ///     </para>
     ///     <para>
-    ///         Implementations receive an <see cref="IGameContext"/> on initialisation that
+    ///         Implementations receive an <see cref="IGameServices"/> on initialisation that
     ///         provides access to all engine services the game layer is permitted to consume.
     ///         The context reference should be retained for use in <see cref="Update"/>.
     ///     </para>
@@ -32,11 +32,11 @@ namespace TKingEngine.Abstractions.Core.Game
         /// </summary>
         /// <param name="context">
         ///     The engine context scoped to the game layer, providing access to
-        ///     <see cref="IGameContext.Input"/>, <see cref="IGameContext.Time"/>,
-        ///     and <see cref="IGameContext.Logger"/>.
+        ///     <see cref="IGameServices.Input"/>, <see cref="IGameServices.Time"/>,
+        ///     and <see cref="IGameServices.Logger"/>.
         ///     Retain this reference for use in subsequent <see cref="Update"/> calls.
         /// </param>
-        void Initialize(IGameContext context);
+        void Initialize(IGameServices context);
 
         /// <summary>
         ///     Called once per variable-step frame.

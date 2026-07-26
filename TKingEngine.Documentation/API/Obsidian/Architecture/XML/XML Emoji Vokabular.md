@@ -1,8 +1,9 @@
 ---
 Datum: 23.07.2026
-Aktualisiert: 24.07.2026
+Aktualisiert: 26.07.2026
 tags:
-  - Emoji
+  - XML
+  - Vokabular
 ---
 
 | **Emoji** |         **Thema / Begriff**          | **Bedeutung & Funktion in der TKingEngine**                                                                                                                                           |
@@ -16,7 +17,7 @@ tags:
 |    🐣     |     *Konstruktor (Constructor)*      | Kennzeichnet die Instanziierung und Initialisierung von Objekten.                                                                                                                     |
 |           |                                      |                                                                                                                                                                                       |
 |  *Topic*  |    **Funktions-Schlüsselwörter**     |                                                                                                                                                                                       |
-|    ⚙️     |     *System-Logik & Engine-Herz*     | Markiert Kern-Logik und Backend-Engine-Systeme aus der **Core**-Schicht (z. B. `EngineLoop`, `Time`).                                                                                 |
+|    ⚙️     |     *System-Logik & Engine-Herz*     | Markiert Kern-Logik und Backend-Engine-Systeme aus der **Core**-Schicht (Meist auch Platzhalter für undefiniertes).                                                                   |
 |    🏗️    |     *Architektur (Architecture)*     | Kennzeichnet strukturelle Schichten-Regeln, fundamentale System-Konstruktionen, Entwurfsmuster (z. B. Composition Root) sowie Komponenten, die das architektonische Fundament bilden. |
 |    🧠     |       *Orchestrator & Manager*       | Kennzeichnet den globalen `EngineOrchestrator` oder zustandsbehaftete Manager, die Modul-Logik verwalten.                                                                             |
 |    🛠️    |         *Resolver & Backend*         | Kennzeichnet Auswahllogik für Implementierungen (Resolver) sowie konkrete Grafik/API-Backends in **Infrastructure**.                                                                  |
@@ -32,7 +33,7 @@ tags:
 |    🗺️    |   *Mappings, Actions Maps & Maps*    | Kennzeichnet Eingabe-Zuweisungen (`Actionmaps`), Rauschfunktionen (`Noise`) oder logische Daten-Karten.                                                                               |
 |    🚀     |      *Performance & Fast-Paths*      | Markiert den Zünder der Engine (`EngineBootstrap`), kritische Fast-Paths oder performancerelevante APIs.                                                                              |
 |    🧭     |    *Navigation & Service-Routing*    | Kennzeichnet die Service-Vermittlung (`IModuleServices`), API-Resolver oder Routing-Mechanismen.                                                                                      |
-|    🟢     |            *Initialization*            | Kennzeichnet ein One-Time, um das laden eines Systems.                                                                                                                                |
+|    🟢     |           *Initialization*           | Kennzeichnet ein One-Time, um das laden eines Systems.                                                                                                                                |
 |     ⌛     |      *Frame-Zeit, & Deltatime*       | Kennzeichnet dynamische Zeitmessung, variable Frame-Schritte (`Deltatime`) oder das Handling einzelner Frames.                                                                        |
 |    🕰️    |               *Ticks*                | Markiert verstrichene CPU-Ticks oder diskrete System-Takte im Zeitgeber.                                                                                                              |
 |    ⏱️     |    *Fixed Ticks & Akkumulierung*     | Markiert akkumulierte Zeitpuffer (`Accumulated time`) und den deterministischen Herzschlag der Engine.                                                                                |
@@ -48,12 +49,21 @@ tags:
 |    📖     |           *Dokumentation*            | Dient als Zeichen von Dateien die als Dokumentation geschrieben werden.                                                                                                               |
 |    💬     |       *Kommentare & Hinweise*        | Kennzeichnet erklärende Anmerkungen, Architektur-Notizen oder Entwickler-Hinweise im Code.                                                                                            |
 |    🎲     |            *Block, Voxel*            | Kennzeichnet Voxel-Strukturen, Block-Daten oder räumliche Raster-Einheiten.                                                                                                           |
-|    📁     |                Files                 | Kennzeichnet einen Ordner oder einen Verweis für einen Ordner                                                                                                                         |
+|    📁     |                Files                 | Kennzeichnet einen Ordner oder einen Verweis für einen Ordner.                                                                                                                        |
 |    🗂️    |      *Struktur & Organisation*       | Kennzeichnet organisatorische Ordner-Strukturen, Namespaces oder Modul-Gruppierungen.                                                                                                 |
 |    📑     |        *Kategorie (Category)*        | Kennzeichnet die Zuordnung zu bestimmten Log-Kategorien (`LogCategory`), Modul-Klassifizierungen oder thematischen Gruppierungen im Code.                                             |
 |    🧩     |        *Beispiele (Examples)*        | Kennzeichnet Beispiel-Implementierungen, Code-Snippets oder Verwendungsbeispiele in Kommentaren.                                                                                      |
-|     ❓     |           *Main Question*            | Kennzeichnet in eine Struktur eines Textes eine Frage, die von einem Thema abgefragt wird. Dabei wird die Frage immer mit geschrieben                                                 |
+|    🔢     |               *Number*               | Kennzeichnet im Text Nummern oder Zahlen.                                                                                                                                             |
+|     ❓     |           *Main Question*            | Kennzeichnet in eine Struktur eines Textes eine Frage, die von einem Thema abgefragt wird. Dabei wird die Frage immer mit geschrieben.                                                |
 |     ❔     |           *Side Question*            | Kennzeichen in eine Struktur eines Textes eine Frage, von der Hauptfrage des Themas. Diese wird zwar im Ausgangspunkt beantwortet aber nicht nochmal als Frage im Text geschrienen.   |
+|           |                                      |                                                                                                                                                                                       |
+|  *Topic*  |           **Mathematics**            |                                                                                                                                                                                       |
+|    ⬅️     |                *Left*                | Kennzeichnet Plane-Seite Links.                                                                                                                                                       |
+|    ➡️     |               *Right*                | Kennzeichnet Plane-Seite Rechts.                                                                                                                                                      |
+|    ⬇️     |                *Down*                | Kennzeichnet Plane-Seite Unten.                                                                                                                                                       |
+|    ⬆️     |                *Top*                 | Kennzeichnet Plane-Seite Oben.                                                                                                                                                        |
+|    ↙️     |                *Near*                | Kennzeichnet Plane-Seite Nah.                                                                                                                                                         |
+|    ↗️     |                *Far*                 | Kennzeichnet Plane-Seite Weit.                                                                                                                                                        |
 |           |                                      |                                                                                                                                                                                       |
 |  *Topic*  |    **Changelog-Schlüsselwörter**     |                                                                                                                                                                                       |
 |    📋     |             *Changelog*              | Kennzeichnet den Changelog-Beitrag.                                                                                                                                                   |
@@ -72,7 +82,7 @@ tags:
 |           |                                      |                                                                                                                                                                                       |
 |  *Topic*  |        **Modul-Lebenszyklus**        |                                                                                                                                                                                       |
 |    🏗️    | *Phase 1: Erstellen & Bauen (Build)* | Markiert Konstruktion, `Create()`-Methoden, Fabriken (Factories) und die `Build`-Phase (`IBuildableModule`).                                                                          |
-|    🛠️    |          *Phase 2: Config*           | Markiert einstellbare Festlegung von Funktionen, Kennzeichnet die ´Config´-Phase (`IConfigableModule`).                                                                                 |
+|    🛠️    |          *Phase 2: Config*           | Markiert einstellbare Festlegung von Funktionen, Kennzeichnet die ´Config´-Phase (`IConfigableModule`).                                                                               |
 |    🔌     |     *Phase 3: Verdrahten (Wire)*     | Kennzeichnet das Verknüpfen und Zusammenstecken von Abhängigkeiten in der `Wire`-Phase (`IWireableModule`).                                                                           |
 |     ✅     |   *Phase 4: Validieren (Validate)    | Markiert die Überprüfung von Konfigurationen und Systemzuständen in der `Validate`-Phase (`IValidatableModule`).                                                                      |
 |    🚀     |   *Phase 5: Aktivieren (Activate)*   | Signalisiert das Zünden und Starten der Systeme in der `Activate`-Phase (`IActivateableModule`).                                                                                      |
@@ -92,12 +102,15 @@ tags:
 |    🔽     |    *Deaktiviert-Schalter (bool)*     | Signalisiert Deaktivierungs- oder Sperr-Zustände (z. B. `bool IsDisabled`, `bool IsDisposed`).                                                                                        |
 |    🎚️    |   *Allgemeine Bool-Eigenschaften*    | Kennzeichnet sonstige Schalter, Optionen oder Umschalt-Parameter vom Typ `bool`.                                                                                                      |
 |           |                                      |                                                                                                                                                                                       |
+|  *Topic*  |            **Game Topic**            |                                                                                                                                                                                       |
+|    🎮     |                *Game*                | Kennzeichnet das was mit einem Game im Kontext zu tun hat.                                                                                                                            |
+|           |                                      |                                                                                                                                                                                       |
 |  *Topic*  |          **Console Topic**           |                                                                                                                                                                                       |
 |    🖨️    |      *Konsolenausgabe (Logger)*      | Kennzeichnet System-Logger (`ILogger`), Formatierung, Konsolen-Drucker sowie Methoden zur Diagnose-, Debug- und Log-Ausgabe.                                                          |
 |           |                                      |                                                                                                                                                                                       |
 |  *Topic*  |           **Input Topic**            |                                                                                                                                                                                       |
-|    ⌨️     |        *Tastatur (Keyboard)*         | Kennzeichnet Klassen, `Enums` (z. B. `KeyCode`) oder Event-Strukturen zur Tastatur-Verarbeitung.                                                                                        |
-|    🖱️    |            *Maus (Mouse)*            | Kennzeichnet Maus-Interaktionen, Cursor-Zustände, Koordinaten-Konvertierungen und `MouseButton`-`Enums`.                                                                                |
+|    ⌨️     |        *Tastatur (Keyboard)*         | Kennzeichnet Klassen, `Enums` (z. B. `KeyCode`) oder Event-Strukturen zur Tastatur-Verarbeitung.                                                                                      |
+|    🖱️    |            *Maus (Mouse)*            | Kennzeichnet Maus-Interaktionen, Cursor-Zustände, Koordinaten-Konvertierungen und `MouseButton`-`Enums`.                                                                              |
 |    🎮     |     *Game Controller & Gamepad*      | Markiert Schnittstellen zur Gameplay-Eingabe oder High-Level Gamepad- und Controller-Abstraktionen.                                                                                   |
 |    🕹️    |         *Joystick & Achsen*          | Kennzeichnet dedizierte, hardwarenahe Joystick-Achsen, Flugsteuerungs-Peripherie oder analoge Eingaben.                                                                               |
 |           |                                      |                                                                                                                                                                                       |

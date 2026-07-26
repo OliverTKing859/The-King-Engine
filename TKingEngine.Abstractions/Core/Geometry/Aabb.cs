@@ -1,55 +1,50 @@
 ﻿using System.Numerics;
 using System.Runtime.CompilerServices;
+
 using TKingEngine.Abstractions.Core.Mathematics;
 
 namespace TKingEngine.Abstractions.Core.Geometry
 {
-    // ════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
     // AXIS-ALIGNED BOUNDING BOX
-    // ════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
     /// <summary>
-    ///     📦 Represents an axis-aligned bounding box (AABB) in 3D
-    ///     space, defined by its minimum and maximum corners.
+    ///     📋 <b>Axis-aligned bounding box (AABB)</b> represented in three-dimensional spatial coordinates by its minimum and maximum extreme corners.
     /// </summary>
-    /// <typeparam name="T">
-    ///     The floating-point component type implementing
-    ///     <see cref="IFloatingPointIeee754{TSelf}"/>.
-    /// </typeparam>
+    /// <typeparam name="T"><i>Numeric floating-point scalar type constrained to .NET generic math interfaces <see cref="IFloatingPointIeee754{TSelf}"/> and <see cref="IMinMaxValue{T}"/>.</i></typeparam>
     /// <remarks>
     ///     <para>
-    ///         Used for broad-phase collision detection, frustum
-    ///         culling, spatial partitioning (octrees/BVH), and quick
-    ///         ray-object rejection tests before falling back to
-    ///         precise mesh intersection. This type has zero
-    ///         dependency on any external math library.
+    ///         Utilized during broad-phase collision queries, viewport frustum culling, hierarchical spatial acceleration structures (octrees/BVH), and rapid raycast intersection pre-filtering.
     ///     </para>
-    ///
     ///     <para>
-    ///         ⚠️ This struct does not validate that <see cref="Min"/>
-    ///         is component-wise less than or equal to <see cref="Max"/>.
-    ///         An inverted box (built e.g. by starting from
-    ///         <see cref="Empty"/> and never expanding it) will behave
-    ///         as if it contains nothing, which is the expected
-    ///         "empty accumulator" starting state for
-    ///         <see cref="Expand(Vec3D{T})"/>/<see cref="Union"/> loops.
+    ///         ⚠️ <b>Corner Relationship Validation:</b> This structure does not explicitly validate that <see cref="Min"/> components reside component-wise strictly below <see cref="Max"/> bounds.
+    ///         An inverted bounding box (often initialized starting via <see cref="Empty"/> and expanding inside a loop) functions as a mathematical empty accumulator, naturally snapping to initial coordinates upon calling <see cref="Expand(Vec3D{T})"/> or <see cref="Union"/>.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related types:</i>
+    ///         <seealso cref="Vec3D{T}"/>
+    ///         <seealso cref="Mat4x4{T}"/>
     ///     </para>
     /// </remarks>
     public readonly struct Aabb<T> :
-        IEquatable<Aabb<T>>
-        where T :
+        IEquatable<Aabb<T>> where T :
         IFloatingPointIeee754<T>,
         IMinMaxValue<T>
     {
-        /// <summary>📦 The box's minimum corner.</summary>
+        /// <summary>📦 The Minimum Corner - Immutable lower coordinate boundaries of the bounding box.</summary>
         public readonly Vec3D<T> Min;
 
-        /// <summary>📦 The box's maximum corner.</summary>
+        /// <summary>📦 The Maximum Corner - Immutable upper coordinate boundaries of the bounding box.</summary>
         public readonly Vec3D<T> Max;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🚀 Initializes a new instance of the <see cref="Aabb{T}"/> struct.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🐣 Initializes a new instance of the <see cref="Aabb{T}"/> struct with specified boundary corners.
+        /// </summary>
+        /// <param name="min">📦 <i>Initial minimum bounds coordinate of the box.</i></param>
+        /// <param name="max">📦 <i>Initial maximum bounds coordinate of the box.</i></param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Aabb(
             Vec3D<T> min,
@@ -60,37 +55,33 @@ namespace TKingEngine.Abstractions.Core.Geometry
             Max = max;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // STATIC CONSTANTS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🚀 An inverted "empty" box, useful as the starting
-        ///     accumulator for a loop of <see cref="Expand(Vec3D{T})"/>
-        ///     calls — the first expansion snaps both corners to the
-        ///     first point.
-        /// </summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚀 Gets an inverted empty bounding box instance acting as a mathematical starting accumulator for coordinate consolidation loops.</summary>
         public static Aabb<T> Empty
             => new(
                 new Vec3D<T>(
                     T.MaxValue,
                     T.MaxValue,
                     T.MaxValue
-                    ),
+            ),
+
                 new Vec3D<T>(
                     T.MinValue,
                     T.MinValue,
                     T.MinValue
-                    )
+            )
         );
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FACTORY METHODS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🏗️ Creates the smallest box containing all of <paramref name="points"/>.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🏗️ Creates a bounding box enclosing the minimal spatial boundary containing all supplied coordinate points.</summary>
+        /// <param name="points">📦 <i>Array span of three-dimensional coordinate values.</i></param>
+        /// <returns>🏗️ <i>A new minimal bounding box enclosing all supplied coordinates.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Aabb<T> FromPoints(
-            ReadOnlySpan<Vec3D<T>> points
-            )
+        public static Aabb<T> FromPoints(ReadOnlySpan<Vec3D<T>> points)
         {
             Aabb<T> result = Empty;
 
@@ -102,8 +93,11 @@ namespace TKingEngine.Abstractions.Core.Geometry
             return result;
         }
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🏗️ Creates a box from a center point and half-extents in each axis.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🏗️ Creates a bounding box centered around a coordinate point offset by specified half-extents.</summary>
+        /// <param name="center">📦 <i>Spatial center point coordinate.</i></param>
+        /// <param name="extents">📦 <i>Absolute half-extents along the spatial axes.</i></param>
+        /// <returns>🏗️ <i>A new bounding box instance.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Aabb<T> FromCenterExtents(
             Vec3D<T> center,
@@ -114,10 +108,10 @@ namespace TKingEngine.Abstractions.Core.Geometry
                 center.Add(extents)
         );
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // DERIVED PROPERTIES
-        // ════════════════════════════════════════════════════════════
-        /// <summary>📄 Gets the center point of the box.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>📄 Gets the spatial center coordinate point of the bounding box.</summary>
         public Vec3D<T> Center
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -132,16 +126,16 @@ namespace TKingEngine.Abstractions.Core.Geometry
             }
         }
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>📄 Gets the full size of the box along each axis (<see cref="Max"/> − <see cref="Min"/>).</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>📄 Gets the full spatial size of the bounding box along every coordinate axis.</summary>
         public Vec3D<T> Size
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get => Max.Sub(Min);
         }
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>📄 Gets the half-size of the box along each axis.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>📄 Gets the absolute half-extents of the bounding box along every coordinate axis.</summary>
         public Vec3D<T> Extents
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -158,26 +152,32 @@ namespace TKingEngine.Abstractions.Core.Geometry
             }
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CORE OPERATIONS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔍 Determines whether <paramref name="point"/> lies within (or on the surface of) this box.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔍 Determines whether a given three-dimensional coordinate point lies on the surface of or inside the bounding box boundary fields.</summary>
+        /// <param name="point">📦 <i>Target position coordinate point to test.</i></param>
+        /// <returns>🚩 <i>True if the coordinate location is contained within boundaries; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Contains(Vec3D<T> point)
             => point.X >= Min.X && point.X <= Max.X
             && point.Y >= Min.Y && point.Y <= Max.Y
             && point.Z >= Min.Z && point.Z <= Max.Z;
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔍 Determines whether <paramref name="other"/> overlaps this box.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔍 Determines whether a given target bounding box boundary overlaps with this bounding box instance.</summary>
+        /// <param name="other">📦 <i>The target bounding box to test for overlap intersection.</i></param>
+        /// <returns>🚩 <i>True if the bounding boxes intersect; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Intersects(Aabb<T> other)
             => Min.X <= other.Max.X && Max.X >= other.Min.X
             && Min.Y <= other.Max.Y && Max.Y >= other.Min.Y
             && Min.Z <= other.Max.Z && Max.Z >= other.Min.Z;
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Returns the smallest box containing both this box and <paramref name="other"/>.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔄 Calculates the union consolidation of this bounding box and another target instance, returning a minimal containing box.</summary>
+        /// <param name="other">📦 <i>The other bounding box operand.</i></param>
+        /// <returns>🔄 <i>A new consolidated bounding box.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Aabb<T> Union(Aabb<T> other)
             => new(
@@ -185,18 +185,21 @@ namespace TKingEngine.Abstractions.Core.Geometry
                 Vec3D<T>.Max(Max, other.Max)
         );
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Returns the smallest box containing this box and <paramref name="point"/>.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔄 Expands this bounding box boundary configuration to contain an additional coordinate point.</summary>
+        /// <param name="point">📦 <i>Additional target coordinate point to enclose.</i></param>
+        /// <returns>🔄 <i>A new expanded bounding box instance.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Aabb<T> Expand(
-            Vec3D<T> point)
+        public Aabb<T> Expand(Vec3D<T> point)
             => new(
                 Vec3D<T>.Min(Min, point),
                 Vec3D<T>.Max(Max, point)
         );
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Returns a box grown outward by <paramref name="amount"/> on every side.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔄 Grows the spatial volume of this bounding box uniformly outward along all axes by a specified scalar margin amount.</summary>
+        /// <param name="amount">📦 <i>The margin scalar amount to expand outward by.</i></param>
+        /// <returns>🔄 <i>A new uniformly scaled, larger bounding box.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Aabb<T> Grow(T amount)
         {
@@ -212,51 +215,46 @@ namespace TKingEngine.Abstractions.Core.Geometry
             );
         }
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔍 Returns the closest point on or inside this box to <paramref name="point"/>.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔍 Identifies the closest available spatial position coordinate on or inside the bounding box from a specified external coordinate point.</summary>
+        /// <param name="point">📦 <i>The external position coordinate point to project onto boundaries.</i></param>
+        /// <returns>🔍 <i>A cloned or clamped coordinate point residing within boundary fields.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Vec3D<T> ClosestPoint(
-            Vec3D<T> point)
+        public Vec3D<T> ClosestPoint(Vec3D<T> point)
             => point.Clamp(
                 Min,
                 Max
         );
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔍 Computes the squared distance from <paramref name="point"/> to this box (zero if <paramref name="point"/> is inside).</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔍 Calculates the squared distance from an external coordinate point to this bounding box volume boundary.</summary>
+        /// <param name="point">📦 <i>The external coordinate point to measure distance from.</i></param>
+        /// <returns>🔍 <i>The squared distance scalar value; zero if the target coordinate resides inside boundaries.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T DistanceSquared(Vec3D<T> point)
             => ClosestPoint(point).DistanceSquared(point);
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔍 Computes the distance from <paramref name="point"/> to this box (zero if <paramref name="point"/> is inside).</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔍 Calculates the absolute distance from an external coordinate point to this bounding box volume boundary.</summary>
+        /// <param name="point">📦 <i>The external coordinate point to measure distance from.</i></param>
+        /// <returns>🔍 <i>The distance scalar value; zero if the target coordinate resides inside boundaries.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T Distance(Vec3D<T> point)
             => ClosestPoint(point).Distance(point);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔍 Intersects a ray (given as <paramref name="origin"/> and
-        ///     <paramref name="direction"/>) with this box using the
-        ///     slab method.
+        ///     🔍 Performs a spatial intersection raycast on the bounding box using direct slab intersection algorithms.
         /// </summary>
-        /// <param name="origin">The ray's starting point.</param>
-        /// <param name="direction">The ray's direction. Should be unit-length for <paramref name="distance"/> to be a true world-space distance.</param>
-        /// <param name="distance">The distance along the ray to the entry point. If the ray starts inside the box, this is <c>0</c>.</param>
-        /// <returns><see langword="true"/> if the ray intersects the box in front of <paramref name="origin"/>.</returns>
-        /// <remarks>
-        ///     ⚠️ This method exists here (rather than on
-        ///     <see cref="Ray{T}"/>) to mirror the pattern established
-        ///     by <see cref="Plane{T}.Raycast"/>. Add a convenience
-        ///     <c>Ray&lt;T&gt;.IntersectsAabb</c> overload that forwards
-        ///     here if you want the call site to read
-        ///     <c>ray.IntersectsAabb(box, out d)</c> instead.
-        /// </remarks>
+        /// <param name="origin">📦 <i>The three-dimensional coordinate where the intersection ray begins.</i></param>
+        /// <param name="direction">🧭 <i>The directional path vector of the target ray. Must be normalized for distance results to correspond to world distances.</i></param>
+        /// <param name="distance">📦 <i>Outputs the calculated travel distance along the ray segment; zero if the starting point is already within the box volume.</i></param>
+        /// <returns>🚩 <i>True if the query ray successfully pierces the bounds of the bounding box; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Raycast(
             Vec3D<T> origin,
             Vec3D<T> direction,
-            out T distance
+            out T    distance
             )
         {
             T tMin = T.Zero;
@@ -275,14 +273,21 @@ namespace TKingEngine.Abstractions.Core.Geometry
             return true;
         }
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>⚙️ Narrows the [tMin, tMax] intersection interval against a single axis's slab. Returns false if the interval becomes empty.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>⚙️ Performs narrow-phase interval evaluation of slab intersection boundaries on a specific single coordinate axis.</summary>
+        /// <param name="origin">📦 <i>The ray's starting coordinate offset along the targeted dimension.</i></param>
+        /// <param name="direction">🧭 <i>The direction component weight along the targeted dimension.</i></param>
+        /// <param name="slabMin">📦 <i>Minimum coordinate bounds of this axis slab.</i></param>
+        /// <param name="slabMax">📦 <i>Maximum coordinate bounds of this axis slab.</i></param>
+        /// <param name="tMin">🔄 <i>Reference tracker tracking the minimal transaction entry distance limit.</i></param>
+        /// <param name="tMax">🔄 <i>Reference tracker tracking the maximum transaction departure distance limit.</i></param>
+        /// <returns>🚩 <i>True if the ongoing intersection interval remains mathematically valid; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static bool SlabIntersect(
-            T origin,
-            T direction,
-            T slabMin,
-            T slabMax,
+            T     origin,
+            T     direction,
+            T     slabMin,
+            T     slabMax,
             ref T tMin,
             ref T tMax)
         {
@@ -290,12 +295,13 @@ namespace TKingEngine.Abstractions.Core.Geometry
             {
                 // ═══ Ray is parallel to this axis's slab — only valid if
                 // ═══ the origin already lies within it.
-                return origin >= slabMin && origin <= slabMax;
+                return origin >= slabMin
+                    && origin <= slabMax;
             }
 
-            T invDirection = T.One / direction;
-            T t1 = (slabMin - origin) * invDirection;
-            T t2 = (slabMax - origin) * invDirection;
+            T invDirection = T.One    / direction;
+            T t1           = (slabMin - origin) * invDirection;
+            T t2           = (slabMax - origin) * invDirection;
 
             if (t1 > t2) (t1, t2) = (t2, t1);
 
@@ -305,17 +311,15 @@ namespace TKingEngine.Abstractions.Core.Geometry
             return tMin <= tMax;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔄 Returns the smallest AABB that contains this box after
-        ///     being transformed by <paramref name="matrix"/>.
+        ///     🔄 Calculates a minimal containing bounding box that completely encapsulates this box after applying a 4×4 spatial matrix transform.
         /// </summary>
         /// <remarks>
-        ///     🚀 Uses Arvo's method (transforming center/extents via
-        ///     the matrix's absolute row values) instead of transforming
-        ///     all 8 corners and re-deriving min/max — mathematically
-        ///     equivalent, but cheaper.
+        ///     🚀 Implements Arvo's fast bounding box transformation method (reprojecting center/extents using absolute matrix row values) instead of converting all eight corners individually.
         /// </remarks>
+        /// <param name="matrix">📦 <i>The spatial transformation matrix to apply.</i></param>
+        /// <returns>🔄 <i>A new enclosing bounding box fitting the transformed domain.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Aabb<T> TransformedBy(Mat4x4<T> matrix)
         {
@@ -349,28 +353,34 @@ namespace TKingEngine.Abstractions.Core.Geometry
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // OPERATORS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>✅ Determines whether two boxes are equal.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚩 Evaluates component-wise boundary equality between two bounding box instances.</summary>
+        /// <param name="a">📦 <i>First bounding box operand.</i></param>
+        /// <param name="b">📦 <i>Second bounding box operand.</i></param>
+        /// <returns>🚩 <i>True if both boxes have identical Min and Max values; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool operator ==(
-            Aabb<T> a,
-            Aabb<T> b)
+        public static bool operator
+            == (Aabb<T> a, Aabb<T> b)
             => a.Equals(b);
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>✅ Determines whether two boxes are not equal.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚩 Evaluates component-wise boundary inequality between two bounding box instances.</summary>
+        /// <param name="a">📦 <i>First bounding box operand.</i></param>
+        /// <param name="b">📦 <i>Second bounding box operand.</i></param>
+        /// <returns>🚩 <i>True if any corner coordinates differ; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool operator !=(
-            Aabb<T> a,
-            Aabb<T> b)
+        public static bool operator
+            != (Aabb<T> a, Aabb<T> b)
             => !a.Equals(b);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // EQUALITY / DIAGNOSTICS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>✅ Determines whether this box equals another.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚩 Evaluates boundary equality against another bounding box of the same numeric component type.</summary>
+        /// <param name="other">📦 <i>Target bounding box instance to compare.</i></param>
+        /// <returns>🚩 <i>True if both Min and Max corners match; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Equals(Aabb<T> other)
             => Min.Equals(other.Min)

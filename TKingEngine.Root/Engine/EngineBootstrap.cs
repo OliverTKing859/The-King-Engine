@@ -1,5 +1,5 @@
 ﻿using TKingEngine.Abstractions.Core.Event;
-using TKingEngine.Abstractions.Core.Game;
+using TKingEngine.Abstractions.Game;
 using TKingEngine.Abstractions.Infrastructure.Cursor.Backend;
 using TKingEngine.Abstractions.Infrastructure.Graphics.Backend;
 using TKingEngine.Abstractions.Infrastructure.Input.Backend;
@@ -75,7 +75,7 @@ namespace TKingEngine.Root.Engine
         private readonly IEventBus   eventBus;
 
         // ═══ Engine Time System
-        private readonly TimeManager time;
+        private readonly EngineTimeManager timeManager;
 
         // ════════════════════════════════════════════════════════════
         // CONSTUCTOR
@@ -92,8 +92,8 @@ namespace TKingEngine.Root.Engine
         {
             this.logger = logger;
 
-            eventBus  = new EventBus();
-            time      = new TimeManager();
+            eventBus    = new EngineEventBus();
+            timeManager = new EngineTimeManager();
         }
 
         // ════════════════════════════════════════════════════════════
@@ -148,7 +148,10 @@ namespace TKingEngine.Root.Engine
             orchestrator.Register(
                 new RendererModule(
                     logger,
-                    eventBus
+                    eventBus,
+                    timeManager,
+                    timeManager,
+                    timeManager
                 )
             );
 
@@ -205,21 +208,22 @@ namespace TKingEngine.Root.Engine
             var engineContext =
                 new EngineContext(
                     eventBus,
-                    time,
-                    time
+                    timeManager,
+                    timeManager,
+                    timeManager
             );
 
             var loop =
                 new EngineLoop(
-                    time,
                     engineContext,
+                    timeManager,
                     window.Facade,
                     game,
                     logger
             );
 
-            var builder =
-                new EngineLoopBuilder(
+            var registry =
+                new EngineLoopRegistry(
                     loop.Lifecycle
             );
 
@@ -234,12 +238,11 @@ namespace TKingEngine.Root.Engine
                 window.Facade.Loaded -= loadedHandler;
 
                 // ═══ Activate runtime-bound modules
-                orchestrator.RunActivatePhase(builder);
-
+                orchestrator.RunActivatePhase();
 
                 // ═══ Create runtime registry after loop is available
                 var runtimeRegistry =
-                    new RuntimeRegistry(builder);
+                    new RuntimeRegistry(registry);
 
                 // ═══ Execute runtime phase for all runtime-capable modules
                 orchestrator.RunRuntimePhase(runtimeRegistry);
@@ -276,7 +279,7 @@ namespace TKingEngine.Root.Engine
         /// <param name="game">Game instance requesting initialization context.</param>
         /// <param name="moduleContext">Engine module context.</param>
         /// <returns>Fully constructed game-facing runtime context.</returns>
-        private GameContext BuildGameContext(
+        private GameServices BuildGameContext(
             IGame          game,
             IModuleContext moduleContext
             )
@@ -291,11 +294,11 @@ namespace TKingEngine.Root.Engine
             // var renderer =
             //    moduleContext.Get<RendererModule>();
 
-            return new GameContext(
+            return new GameServices(
                 logger,
                 input.Input,
                 cursor.Cursor,
-                time
+                timeManager
             );
         }
     }

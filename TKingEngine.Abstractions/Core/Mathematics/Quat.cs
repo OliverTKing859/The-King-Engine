@@ -7,77 +7,67 @@ namespace TKingEngine.Abstractions.Core.Mathematics
     // QUATERNION
     // ════════════════════════════════════════════════════════════
     /// <summary>
-    ///     📦 Represents a quaternion used for three-dimensional
-    ///     rotations and orientations.
+    ///     📋 <b>Generic quaternion type</b> used for three-dimensional rotation, orientation, and interpolation.
     /// </summary>
     /// <typeparam name="T">
-    ///     The floating-point component type implementing
-    ///     <see cref="IFloatingPointIeee754{TSelf}"/> (e.g. <see cref="float"/>
-    ///     or <see cref="double"/>). A pure integer type does not make
-    ///     sense here since rotations require trigonometric functions
-    ///     and square roots.
+    ///     Floating-point scalar type constrained to <see cref="IFloatingPointIeee754{TSelf}"/>.
+    ///     Use a real floating-point type such as <see cref="float"/> or <see cref="double"/>.
     /// </typeparam>
     /// <remarks>
     ///     <para>
-    ///         Quaternions provide stable rotational mathematics and
-    ///         avoid gimbal lock, making them the preferred choice for
-    ///         animation and camera systems. This type has zero
-    ///         dependency on any external math library — only the
-    ///         built-in .NET Generic Math interfaces are used.
-    ///     </para>
-    ///
-    ///     <list type="bullet">
-    ///         <item><description>Object orientation</description></item>
-    ///         <item><description>Camera rotation</description></item>
-    ///         <item><description>Smooth interpolation (Slerp)</description></item>
-    ///         <item><description>Animation blending</description></item>
-    ///     </list>
-    ///
-    ///     <para>
-    ///         ⚠️ There is intentionally no GPU-layout counterpart
-    ///         (unlike <see cref="Vec2D"/>/<see cref="Vec3D"/>/<see cref="Vec4D"/>).
-    ///         Shaders operate on matrices, not raw quaternions — convert
-    ///         via a future <c>ToMatrix()</c> once <c>Mat3X3</c>/<c>Mat4X4</c>
-    ///         exist, then upload the matrix to the GPU instead.
+    ///         Quaternions provide stable rotation handling without gimbal lock and are intended for object orientation,
+    ///         camera rotation, smooth interpolation, and animation blending.
     ///     </para>
     ///
     ///     <para>
-    ///         ⚠️ Naming collision notice: <see cref="System.Numerics"/>
-    ///         already defines a <c>Quaternion</c> type. If a consuming
-    ///         file imports both namespaces and references
-    ///         <c>Quaternion</c> unqualified, the compiler will report
-    ///         CS0104 (ambiguous reference). Qualify the name or rename
-    ///         this type if that becomes a problem in practice.
+    ///         This type uses only .NET generic math and has no dependency on an external math library.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         ⚠️ There is intentionally no GPU-layout counterpart. Quaternion values are expected to be converted into
+    ///         matrices before being uploaded to the GPU.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         ⚠️ The name collides with <see cref="System.Numerics.Quaternion"/>. When both types are in scope, the
+    ///         type name should be qualified to avoid an ambiguous reference.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Related types:</i>
+    ///         <seealso cref="Vec3D{T}"/>
     ///     </para>
     /// </remarks>
     public readonly struct Quat<T> :
-        IEquatable<Quat<T>>
-        where T :
+        IEquatable<Quat<T>> where T :
         IFloatingPointIeee754<T>
     {
-        /// <summary>📦 The X component.</summary>
+        /// <summary>📦 The Quaternion X component.</summary>
         public readonly T X;
-
-        /// <summary>📦 The Y component.</summary>
+        /// <summary>📦 The Quaternion Y component.</summary>
         public readonly T Y;
-
-        /// <summary>📦 The Z component.</summary>
+        /// <summary>📦 The Quaternion Z component.</summary>
         public readonly T Z;
-
-        /// <summary>📦 The W component.</summary>
+        /// <summary>📦 The Quaternion W component.</summary>
         public readonly T W;
 
         // ════════════════════════════════════════════════════════════
-        // CONSTRUTOR
+        // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
-        /// <summary>🚀 Initializes a new instance of the <see cref="Quat{T}"/> struct.</summary>
+        /// <summary>
+        ///     🐣 Initializes a new instance of the <see cref="Quat{T}"/> struct with the specified quaternion components.
+        /// </summary>
+        /// <param name="x">📦 <i>Initial X component value.</i></param>
+        /// <param name="y">📦 <i>Initial Y component value.</i></param>
+        /// <param name="z">📦 <i>Initial Z component value.</i></param>
+        /// <param name="w">📦 <i>Initial W component value.</i></param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Quat(
-        T x,
-        T y,
-        T z,
-        T w
-        )
+            T x,
+            T y,
+            T z,
+            T w
+            )
         {
             X = x;
             Y = y;
@@ -88,7 +78,7 @@ namespace TKingEngine.Abstractions.Core.Mathematics
         // ════════════════════════════════════════════════════════════
         // STATIC CONSTANTS
         // ════════════════════════════════════════════════════════════
-        /// <summary>🚀 The identity quaternion — represents "no rotation".</summary>
+        /// <summary>🚀 Gets the identity quaternion representing no rotation.</summary>
         public static Quat<T> Identity
             => new(
                 T.Zero,
@@ -101,14 +91,27 @@ namespace TKingEngine.Abstractions.Core.Mathematics
         // FACTORY METHODS
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🏗️ Creates a rotation of <paramref name="angleRadians"/>
-        ///     around the given <paramref name="axis"/>.
+        ///     🏗️ Creates a quaternion rotation from an axis and an angle in radians.
         /// </summary>
-        /// <remarks>⚠️ <paramref name="axis"/> does not need to be pre-normalized — it is normalized internally.</remarks>
+        /// <remarks>
+        ///     <para>
+        ///         The axis is normalized internally before the quaternion is created.
+        ///     </para>
+        ///     <para>
+        ///         The resulting quaternion represents a rotation around the specified axis by the provided angle.
+        ///     </para>
+        /// </remarks>
+        /// <param name="axis">🧭 <i>The rotation axis.</i></param>
+        /// <param name="angleRadians">📦 <i>The rotation angle in radians.</i></param>
+        /// <returns>🏗️ <i>A quaternion representing the requested axis-angle rotation.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Quat<T> FromAxisAngle(Vec3D<T> axis, T angleRadians)
+        public static Quat<T> FromAxisAngle(
+            Vec3D<T> axis,
+            T angleRadians
+            )
         {
             Vec3D<T> normalizedAxis = axis.Normalize();
+
             T two  = T.One + T.One;
             T half = angleRadians / two;
             T sin  = T.Sin(half);
@@ -124,15 +127,18 @@ namespace TKingEngine.Abstractions.Core.Mathematics
 
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🏗️ Creates a rotation from pitch (X), yaw (Y) and roll (Z)
-        ///     angles, given in radians.
+        ///     🏗️ Creates a quaternion rotation from pitch, yaw, and roll angles in radians.
         /// </summary>
         /// <remarks>
-        ///     ⚠️ Uses the yaw → pitch → roll application order
-        ///     (Y then X then Z). If your engine expects a different
-        ///     convention, adjust the multiplication order below —
-        ///     quaternion composition is not commutative.
+        ///     <para>
+        ///         The composition order is yaw, then pitch, then roll.
+        ///         Quaternion multiplication is not commutative, so the order matters.
+        ///     </para>
         /// </remarks>
+        /// <param name="pitchX">📦 <i>Rotation around the X axis in radians.</i></param>
+        /// <param name="yawY">📦 <i>Rotation around the Y axis in radians.</i></param>
+        /// <param name="rollZ">📦 <i>Rotation around the Z axis in radians.</i></param>
+        /// <returns>🏗️ <i>A quaternion representing the combined Euler rotation.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Quat<T> FromEuler(
             T pitchX,
@@ -149,15 +155,19 @@ namespace TKingEngine.Abstractions.Core.Mathematics
 
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🏗️ Creates a rotation that orients an object to face
-        ///     <paramref name="forward"/>, with <paramref name="up"/>
-        ///     used as the reference for the "up" direction.
+        ///     🏗️ Creates a quaternion that faces the given forward direction using the provided up vector as reference.
         /// </summary>
         /// <remarks>
-        ///     ⚠️ Assumes a right-handed basis (<c>right = up × forward</c>).
-        ///     Flip the cross product order if your engine uses a
-        ///     left-handed convention.
+        ///     <para>
+        ///         This method assumes a right-handed basis and derives an orthonormal rotation frame from the two direction vectors.
+        ///     </para>
+        ///     <para>
+        ///         The input vectors should define a valid orientation and should not be degenerate.
+        ///     </para>
         /// </remarks>
+        /// <param name="forward">🧭 <i>The forward direction to face.</i></param>
+        /// <param name="up">🧭 <i>The up reference direction.</i></param>
+        /// <returns>🏗️ <i>A quaternion representing the requested look rotation.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Quat<T> LookRotation(
             Vec3D<T> forward,
@@ -238,7 +248,8 @@ namespace TKingEngine.Abstractions.Core.Mathematics
         // ════════════════════════════════════════════════════════════
         // LENGTH / NORMALIZATION
         // ════════════════════════════════════════════════════════════
-        /// <summary>🚀 Returns the squared length of the quaternion (cheap, avoids sqrt).</summary>
+        /// <summary>🚀 Gets the squared quaternion length without calculating a square root.</summary>
+        /// <returns>🚀 <i>The squared magnitude of the quaternion.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T LengthSquared()
             => X * X
@@ -247,17 +258,20 @@ namespace TKingEngine.Abstractions.Core.Mathematics
              + W * W;
 
         // ════════════════════════════════════════════════════════════
-        /// <summary>🚀 Returns the length (magnitude) of the quaternion.</summary>
+        /// <summary>🚀 Gets the quaternion length.</summary>
+        /// <returns>🚀 <i>The magnitude of the quaternion.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T Length()
             => T.Sqrt(LengthSquared());
 
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🚀 Returns a unit-length quaternion representing the
-        ///     same rotation. Returns <see cref="Identity"/> if the
-        ///     length is zero, to avoid division-by-zero.
+        ///     🚀 Normalizes the quaternion to unit length while preserving its rotational meaning.
         /// </summary>
+        /// <remarks>
+        ///     Returns <see cref="Identity"/> when the length is zero to avoid division by zero.
+        /// </remarks>
+        /// <returns>🚀 <i>A unit-length quaternion, or <see cref="Identity"/> if the quaternion has zero length.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Quat<T> Normalize()
         {
@@ -276,11 +290,11 @@ namespace TKingEngine.Abstractions.Core.Mathematics
         // ════════════════════════════════════════════════════════════
         // CORE OPERATIONS
         // ════════════════════════════════════════════════════════════
-        /// <summary>🔍 Computes the dot product with another quaternion.</summary>
+        /// <summary>👋 Calculates the dot product between this quaternion and another quaternion.</summary>
+        /// <param name="other">📦 <i>The quaternion to compare against.</i></param>
+        /// <returns>👋 <i>The scalar dot product value.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public T Dot(
-            Quat<T> other
-            )
+        public T Dot(Quat<T> other)
             => X * other.X
              + Y * other.Y
              + Z * other.Z
@@ -288,9 +302,12 @@ namespace TKingEngine.Abstractions.Core.Mathematics
 
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔄 Returns the conjugate (X, Y, Z negated). For a
-        ///     unit-length quaternion, this equals the inverse rotation.
+        ///     🔄 Gets the conjugate quaternion by negating the vector part and keeping the scalar part unchanged.
         /// </summary>
+        /// <remarks>
+        ///     For a unit quaternion, the conjugate represents the inverse rotation.
+        /// </remarks>
+        /// <returns>🔄 <i>The conjugated quaternion.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Quat<T> Conjugate()
             => new(
@@ -302,15 +319,18 @@ namespace TKingEngine.Abstractions.Core.Mathematics
 
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔄 Returns the true inverse rotation. Handles
-        ///     non-unit-length quaternions correctly, unlike
-        ///     <see cref="Conjugate"/>.
+        ///     🔄 Gets the true inverse quaternion.
         /// </summary>
+        /// <remarks>
+        ///     Unlike <see cref="Conjugate"/>, this method also handles non-unit quaternions correctly.
+        /// </remarks>
+        /// <returns>🔄 <i>The inverse quaternion.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Quat<T> Inverse()
         {
             T lenghtSquared = LengthSquared();
             Quat<T> conjugate = Conjugate();
+
             return new Quat<T>(
                 conjugate.X / lenghtSquared,
                 conjugate.Y / lenghtSquared,
@@ -321,13 +341,15 @@ namespace TKingEngine.Abstractions.Core.Mathematics
 
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔄 Composes this rotation with <paramref name="other"/>,
-        ///     applying <paramref name="other"/> first, then this one.
+        ///     🔄 Composes this quaternion with another quaternion.
         /// </summary>
+        /// <remarks>
+        ///     The returned rotation applies <paramref name="other"/> first and this quaternion second.
+        /// </remarks>
+        /// <param name="other">📦 <i>The quaternion to combine with this quaternion.</i></param>
+        /// <returns>🔄 <i>The composed rotation quaternion.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Quat<T> Multiply(
-            Quat<T> other
-            )
+        public Quat<T> Multiply(Quat<T> other)
             => new(
             W * other.X + X * other.W + Y * other.Z - Z * other.Y,
             W * other.Y - X * other.Z + Y * other.W + Z * other.X,
@@ -337,18 +359,15 @@ namespace TKingEngine.Abstractions.Core.Mathematics
 
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔄 Rotates <paramref name="vector"/> by this quaternion.
+        ///     🔄 Rotates a vector by this quaternion.
         /// </summary>
         /// <remarks>
-        ///     🚀 Uses the optimized <c>v + 2·w·(q × v) + 2·(q × (q × v))</c>
-        ///     form instead of the full <c>q · v · q⁻¹</c> quaternion
-        ///     product, avoiding the cost of building a temporary
-        ///     4-component quaternion for the vector.
+        ///     The rotation uses the optimized vector form instead of constructing a temporary quaternion.
         /// </remarks>
+        /// <param name="vector">🧭 <i>The vector to rotate.</i></param>
+        /// <returns>🔄 <i>The rotated vector.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Vec3D<T> RotateVector(
-            Vec3D<T> vector
-            )
+        public Vec3D<T> RotateVector(Vec3D<T> vector)
         {
             Vec3D<T> qAxis = new(
                 X,
@@ -367,10 +386,15 @@ namespace TKingEngine.Abstractions.Core.Mathematics
         // INTERPOLATION
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔄 Linearly interpolates between two quaternions and
-        ///     re-normalizes the result ("nlerp"). Cheaper than
-        ///     <see cref="Slerp"/> but not constant angular velocity.
+        ///     🔄 Linearly interpolates between two quaternions and normalizes the result.
         /// </summary>
+        /// <remarks>
+        ///     This is a normalized linear interpolation variant and is cheaper than spherical interpolation.
+        /// </remarks>
+        /// <param name="a">📦 <i>The starting quaternion.</i></param>
+        /// <param name="b">📦 <i>The ending quaternion.</i></param>
+        /// <param name="t">📦 <i>The interpolation factor in the range from 0 to 1.</i></param>
+        /// <returns>🔄 <i>The interpolated quaternion.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Quat<T> Lerp(
             Quat<T> a,
@@ -392,10 +416,20 @@ namespace TKingEngine.Abstractions.Core.Mathematics
 
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔄 Spherically interpolates between two quaternions,
-        ///     producing constant angular velocity — the standard
-        ///     choice for smooth rotation animation/camera blending.
+        ///     🔄 Spherically interpolates between two quaternions.
         /// </summary>
+        /// <remarks>
+        ///     <para>
+        ///         This interpolation preserves constant angular velocity and is intended for smooth rotation transitions.
+        ///     </para>
+        ///     <para>
+        ///         When the quaternions are almost identical, the method falls back to linear interpolation to avoid numerical instability.
+        ///     </para>
+        /// </remarks>
+        /// <param name="a">📦 <i>The starting quaternion.</i></param>
+        /// <param name="b">📦 <i>The ending quaternion.</i></param>
+        /// <param name="t">📦 <i>The interpolation factor in the range from 0 to 1.</i></param>
+        /// <returns>🔄 <i>The spherically interpolated quaternion.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Quat<T> Slerp(
             Quat<T> a,
@@ -451,45 +485,51 @@ namespace TKingEngine.Abstractions.Core.Mathematics
         // ════════════════════════════════════════════════════════════
         // OPERATORS
         // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Composes two rotations (see <see cref="Multiply"/>).</summary>
+        /// <summary>🔄 Composes two rotations.</summary>
+        /// <param name="a">📦 <i>The first quaternion operand.</i></param>
+        /// <param name="b">📦 <i>The second quaternion operand.</i></param>
+        /// <returns>🔄 <i>The composed quaternion result.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Quat<T> operator *(
-            Quat<T> a,
-            Quat<T> b
-            )
+        public static Quat<T> operator
+            *  (Quat<T> a, Quat<T> b)
             => a.Multiply(b);
 
         // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Rotates a vector by a quaternion (see <see cref="RotateVector"/>).</summary>
+        /// <summary>🔄 Rotates a vector by a quaternion.</summary>
+        /// <param name="q">📦 <i>The quaternion used for rotation.</i></param>
+        /// <param name="v">🧭 <i>The vector to rotate.</i></param>
+        /// <returns>🔄 <i>The rotated vector result.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vec3D<T> operator *(
-            Quat<T>  q,
-            Vec3D<T> v
-            )
+        public static Vec3D<T> operator
+            *  (Quat<T> q, Vec3D<T> v)
             => q.RotateVector(v);
 
         // ════════════════════════════════════════════════════════════
         /// <summary>✅ Determines whether two quaternions are equal.</summary>
+        /// <param name="a">📦 <i>The first quaternion to compare.</i></param>
+        /// <param name="b">📦 <i>The second quaternion to compare.</i></param>
+        /// <returns>✅ <i>True if all four components are equal; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool operator ==(
-            Quat<T> a,
-            Quat<T> b
-            )
+        public static bool operator
+            == (Quat<T> a, Quat<T> b)
             => a.Equals(b);
 
         // ════════════════════════════════════════════════════════════
         /// <summary>✅ Determines whether two quaternions are not equal.</summary>
+        /// <param name="a">📦 <i>The first quaternion to compare.</i></param>
+        /// <param name="b">📦 <i>The second quaternion to compare.</i></param>
+        /// <returns>✅ <i>True if at least one component differs; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool operator !=(
-            Quat<T> a,
-            Quat<T> b
-            )
+        public static bool operator
+            != (Quat<T> a, Quat<T> b)
             => !a.Equals(b);
 
         // ════════════════════════════════════════════════════════════
         // EQUALITY / DIAGNOSTICS
         // ════════════════════════════════════════════════════════════
-        /// <summary>✅ Determines whether this quaternion equals another.</summary>
+        /// <summary>✅ Determines whether this quaternion equals another quaternion.</summary>
+        /// <param name="other">📦 <i>The quaternion to compare against.</i></param>
+        /// <returns>✅ <i>True if all components are equal; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Equals(Quat<T> other)
             => X == other.X
@@ -499,9 +539,7 @@ namespace TKingEngine.Abstractions.Core.Mathematics
 
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc/>
-        public override bool Equals(
-            object? obj
-            )
+        public override bool Equals(object? obj)
             => obj is Quat<T> other
             && Equals(other);
 

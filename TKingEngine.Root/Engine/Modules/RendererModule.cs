@@ -1,4 +1,5 @@
 ﻿using TKingEngine.Abstractions.Core.Event;
+using TKingEngine.Abstractions.Core.Time;
 using TKingEngine.Abstractions.Infrastructure.Graphics.Backend;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 
@@ -72,6 +73,10 @@ namespace TKingEngine.Root.Engine.Modules
         // ═══ Engine EventBus
         private readonly        IEventBus   eventBus;
 
+        private readonly ITime      time;
+        private readonly IFixedTime fixedTime;
+        private readonly IFrameTime frameTime;
+
         // ═══ Backend service factory — stored in Wire(), consumed in Activate().
         private IRendererBackendServices backendServices = null!;
 
@@ -101,12 +106,19 @@ namespace TKingEngine.Root.Engine.Modules
         /// </summary>
         /// <param name="logger">Shared engine logger.</param>
         public RendererModule(
-            ILogger   logger,
-            IEventBus eventBus
+            ILogger    logger,
+            IEventBus  eventBus,
+            ITime      time,
+            IFixedTime fixedTime,
+            IFrameTime frameTime
             )
         {
             this.logger   = logger;
             this.eventBus = eventBus;
+
+            this.time      = time;
+            this.fixedTime = fixedTime;
+            this.frameTime = frameTime;
 
             logger.Debug(
                 LogCategory,
@@ -222,8 +234,7 @@ namespace TKingEngine.Root.Engine.Modules
         ///     This phase performs no loop registration or frame execution.
         ///     Those responsibilities are handled in Runtime phase.
         /// </remarks>
-        public void Activate(
-            )
+        public void Activate()
         {
             logger.Info(
                 LogCategory,
@@ -244,7 +255,11 @@ namespace TKingEngine.Root.Engine.Modules
 
             // ═══ Engine-level frame lifecycle — backend-agnostic, no graphics types.
             var frameLifecycle
-                = new EngineFrameLifecycle();
+                = new EngineFrameCycle(
+                    time,
+                    fixedTime,
+                    frameTime
+            );
 
             Manager = new RenderManager(
                 Backend,

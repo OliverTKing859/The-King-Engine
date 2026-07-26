@@ -1,5 +1,12 @@
+---
+Datum: 25.07.2026
+tags:
+  - Changelog
+  - "#Prompt"
+---
 
 # Prompt 1
+
 Schreibe mir Changelog Beiträge. Du musst nix weiter tun als meine Architektur zu verfolgen.
 Ich werde dir meine heutigen arbeiten auffassen und du wirst mir das als Beitrag zu meiner Architektur aufschreiben.
 Anhand des beigefügten Beispiels siehst du wie es immer auszusehen hat.

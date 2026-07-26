@@ -1,9 +1,8 @@
 ---
 Datum: 22.07.2026
-Aktualisiert: 24.07.2026
+Aktualisiert: 26.07.2026
 tags:
   - Architecture
-  - Emoji
   - XML
 ---
 
@@ -169,18 +168,26 @@ Sobald eine ausführlichere Erklärung erforderlich wird,
 #### 🧩 Referenz
 
 ```csharp
- /// <summary>🧠 <i>Console Logger.</i></summary>
+// ════════════════════════════════════════════════════════════════════════════════
+// FIELDS
+// ════════════════════════════════════════════════════════════════════════════════
+/// <summary>🖨️ <i>Console Logger.</i></summary>
 private readonly        ILogger     logger;
 /// <summary>📦 <i>Logging Category.</i></summary>
 private static readonly LogCategory LogCategory = LogCategory.Core;
 /// <summary>🧭 <i>Logging Context.</i></summary>
 private static readonly string      LogContext  = "Orchestrator";
 
-/// <summary>📦 <i>Unique identifier of this engine instance.</i></summary>
-public Guid InstanceId { get; init; }
+/// <summary>🧩 <i>Shared module resolution context.</i></summary>
+private readonly IModuleContext  moduleContext;
+/// <summary>📚 <i>Registry holding module instances and lifetime ownership.</i></summary>
+private readonly IModuleRegistry moduleRegistry;
 
-/// <summary>🔼 <i>Indicates whether the module is enabled.</i></summary>
-public bool IsEnabled { get; private set; }
+// ════════════════════════════════════════════════════════════════════════════════
+// PROPERTIES
+// ════════════════════════════════════════════════════════════════════════════════
+/// <summary>🧩 Shared module context for dependency resolution.</summary>
+public IModuleContext Context => moduleContext;
 ```
 
 #### 🎯 Begründung
@@ -260,6 +267,17 @@ beschreibt **zusätzliche Informationen** eines **Programmelements**.
 Damit **XML-Dokumentationen** innerhalb der **TKingEngine** konsistent bleiben,
 sollte die **Reihenfolge** der Informationen eingehalten werden.
 
+**Wenn** es in der Klasse selbst, logische Quellcodes von Methoden als Gruppe ergibt,
+werden diese in der Klassen-XML als `<list>` mit `<term>` und `<description>` erwähnt.
+
+##### 🧩 Beispiel:
+
+1. `IInitializable` ->
+2. `IPreTickable` ->
+3. `ITickable` ->
+4. `IPostTickable` ->
+5. `IDisposable`
+
 ### Empfohlene Reihenfolge
 
 1. 📄 **Allgemeine Beschreibung**  
@@ -280,31 +298,116 @@ Nur relevante Informationen **SOLLTEN** dokumentiert werden.
 
 ```csharp
 /// <summary>
-///     🧱 Creates and manages the lifetime of engine modules.
+///     ⚙️ <b>Central orchestration</b> root of the engine responsible for managing
+///     the <b>full module lifecycle</b> from construction through disposal.
 /// </summary>
 /// <remarks>
 ///     <para>
-///         🧠 The orchestrator is responsible for constructing,
-///         wiring and activating all registered modules.
+///         🧠 The <b>orchestrator</b> guarantees <b>deterministic execution order</b> and provides a <b>single
+///         composition</b> entry point for all engine modules during startup and shutdown.
 ///     </para>
 ///
 ///     <para>
-///         During startup every module passes through
-///         the complete engine lifecycle.
+///         The <b>complete module lifecycle</b> is executed through distinct sequential phases:
+///         <list type="number">
+///             <item>
+///                 <term><see cref="RunBuildPhase"/></term>
+///                 <description>🏗️ <i>Builds structural module components for buildable modules.</i></description>
+///             </item>
+///             <item>
+///                 <term><see cref="RunConfigPhase"/></term>
+///                 <description>🛠️ <i>Configures internal settings and options across registered modules.</i></description>
+///             </item>
+///             <item>
+///                 <term><see cref="RunWirePhase"/></term>
+///                 <description>🔌 <i>Wires inter-module dependencies and registers shared services.</i></description>
+///             </item>
+///             <item>
+///                 <term><see cref="RunValidatePhase"/></term>
+///                 <description>✅ <i>Validates module integrity and checks required system bindings.</i></description>
+///             </item>
+///             <item>
+///                 <term><see cref="RunActivatePhase"/></term>
+///                 <description>🚀 <i>Activates operational components and prepares loop execution.</i></description>
+///             </item>
+///             <item>
+///                 <term><see cref="RunRuntimePhase"/></term>
+///                 <description>🔁 <i>Registers runtime execution components into the engine loop.</i></description>
+///             </item>
+///             <item>
+///                 <term><see cref="RunDisposePhase"/></term>
+///                 <description>🧹 <i>Disposes modules in reverse registration order during teardown.</i></description>
+///             </item>
+///         </list>
 ///     </para>
 ///
 ///     <para>
-///         ⛔ Main-Thread ONLY.
+///         ⛔ Main-Thread <b>ONLY</b>.
 ///     </para>
 ///
 ///     <para>
-///         🧱 Related classes:
-///         <see cref="EngineModule"/>
-///         <seealso cref="ModuleRegistry"/>
+///         🧱 <i>Related classes:</i>
+///         <seealso cref="IModuleContext"/>
+///         <seealso cref="IModuleRegistry"/>
+///         <seealso cref="IModuleServices"/>
+///         <seealso cref="IModuleServiceRegistry"/>
 ///     </para>
 /// </remarks>
 public sealed class EngineOrchestrator
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // CONSTRUCTOR
+    // ════════════════════════════════════════════════════════════════════════════════
+    /// <summary>
+    ///     🚀 Initializes a new instance of the <see cref="EngineOrchestrator"/> class
+    ///     with all required composition contexts, registries, and logging services.
+    /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         This constructor is used for explicit dependency injection scenarios
+    ///         where the composition infrastructure is already initialized.
+    ///     </para>
+    ///     <para>
+    ///         For most use cases, prefer using the static <see cref="Create"/>
+    ///         factory method which automatically wires all dependencies.
+    ///     </para>
+    /// </remarks>
+    /// <param name="logger">🧠 <i>Logging instance used for engine orchestration diagnostics.</i></param>
+    /// <param name="moduleContext">🧩 <i>Shared context used for inter-module dependency resolution.</i></param>
+    /// <param name="moduleRegistry">📚 <i>Registry managing ownership and lifetime of registered modules.</i></param>
+    /// <param name="moduleServices">🧷 <i>Service container providing type-based service lookup.</i></param>
+    /// <param name="moduleServiceRegistry">🧺 <i>Composition-time gateway for registering module services.</i></param>
+    public EngineOrchestrator(
+    ILogger                logger,
+    IModuleContext         moduleContext,
+    IModuleRegistry        moduleRegistry,
+    IModuleServices        moduleServices,
+    IModuleServiceRegistry moduleServiceRegistry
+        )
+    {
+    
+    }
+    
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FACTORY (Methode)
+    // ════════════════════════════════════════════════════════════════════════════════
+    /// <summary>
+    ///     📦 Registers a module into the <b>engine execution pipeline</b>
+    ///     and adds it to the <b>deterministic execution order</b>.
+    /// </summary>
+    /// <remarks>
+    ///     <b>Modules</b> are executed in the <b>exact order</b> they are registered.
+    ///     Registration order is preserved across <b>all lifecycle phases</b>.
+    /// </remarks>
+    /// <typeparam name="TModule">The module type implementing <see cref="IModule"/>.</typeparam>
+    /// <param name="module">🧩 <i>The module instance to register.</i></param>
+    public void Register<TModule>(
+        TModule module
+        )
+        where TModule : class, IModule
+    {
+    
+    }
 }
 ```
 

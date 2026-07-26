@@ -1,8 +1,9 @@
 ---
 Datum: 20.07.2026
-Aktualisiert: 22.07.2026
+Aktualisiert: 26.07.2026
 tags:
   - Architecture
+  - "#Code"
 ---
 
 # 🧱 Klassen Code Struktur
@@ -304,6 +305,7 @@ sondern die konkrete Aufgabe oder das System, zu dem die Methoden gehören.
 - Kleine Methodenparameterlisten **KÖNNEN** einzeilig geschrieben werden.
 - Lange Parameterlisten **MÜSSEN** über mehrere Zeilen formatiert werden.
 - Die schließende Klammer einer mehrzeiligen Methodendefinition **MUSS** in einer eigenen Zeile stehen.
+- **NUR** wenn es mehr als eine Variable gibt, wird es untereinander aufgelistet.
 
 #### 🧩 Referenz
 
@@ -316,9 +318,16 @@ class ABC
     public void MethodeExampleABC() { }
     
     // ════════════════════════════════════════════════════════════════════════════════
-    private void MethodeExampleDFG(
-	    MNO
-	    )
+    private void MethodeExampleDFG(MNO)
+    {
+	    HelperMethodeExampleABC()
+    }
+    
+    // ════════════════════════════════════════════════════════════════════════════════
+    private void MethodeExampleMNO(
+        MNO
+        DFG
+        )
     {
 	    HelperMethodeExampleABC()
     }

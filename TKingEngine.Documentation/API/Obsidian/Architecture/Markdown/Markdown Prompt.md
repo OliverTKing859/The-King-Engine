@@ -1,0 +1,35 @@
+---
+Datum: 25.07.2026
+tags:
+  - Markdown
+  - Prompt
+---
+
+# Prompt 1
+
+Schreibe mir eine Dokumentation auf. Du musst nix weiter tun als dir die Architektur der Dokumentation zu verfolgen.
+Ich gebe dir die Klassen, die dokumentiert werden sollen in einem Prompt rein,
+in diesem einem Prompt, schreibst du sozusagen eine Dokumentation auf.
+
+Beantwortest die Fragen die in der Architektur der Markdown-Dokumentation stehen.
+
+Du darfst NUR anhand der mitgegebenen Klassen, die ich dir beilege, eine Dokumentation daraus schreiben.
+Um mögliche Interfaces einzubeziehen.
+Keine unnötigen Überlegungen oder Fantasien. 
+
+Schreibe es mir in einer Markdown-Datei Format auf.
+
+Alles soweit verstanden?
+
+"".
+
+'Die [[Markdown Architektur|Markdown Architektur]] reinkopieren'
+
+---
+
+# Prompt 2
+
+Hier ist/sind meine Klassen: "  ".
+
+'Klasse'
+'Interface, Abstraction, Struct, Union' (falls zusammenhängend)

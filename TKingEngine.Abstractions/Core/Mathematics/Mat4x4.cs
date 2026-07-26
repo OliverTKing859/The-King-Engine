@@ -4,62 +4,90 @@ using System.Runtime.InteropServices;
 
 namespace TKingEngine.Abstractions.Core.Mathematics
 {
-    // ════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
     // MATRIX 4X4 (GPU LAYOUT)
-    // ════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
     /// <summary>
-    ///     📦 Represents a 4×4 matrix using 32-bit floating-point
-    ///     components for GPU memory layouts (uniform buffers, push
-    ///     constants).
+    ///     📋 <b>Sequential 4×4 float matrix layout</b> designed for native GPU buffer packing, uniform buffers, and push constants.
     /// </summary>
     /// <remarks>
-    ///     ⚠️ This type is a flat data container for GPU transport
-    ///     only. Use <see cref="Mat4x4{T}"/> for all CPU-side math.
+    ///     <para>
+    ///         This value type guarantees a contiguous sequential byte arrangement of sixteen standard 32-bit floating-point components.
+    ///     </para>
+    ///     <para>
+    ///         It is explicitly tailored as an interop data structure for native graphics APIs rather than CPU gameplay calculations.
+    ///     </para>
+    ///     <para>
+    ///         ⚠️ Dedicated to GPU data transport. For generic CPU-side matrix transformations, use <see cref="Mat4x4{T}"/>.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related types:</i>
+    ///         <seealso cref="Mat4x4{T}"/>
+    ///     </para>
     /// </remarks>
     [StructLayout(LayoutKind.Sequential)]
     public struct Mat4x4
-    {/// <summary>📦 The M11 component.</summary>
+    {
+        /// <summary>📦 The M11 component - Matrix component.</summary>
         public float M11;
-        /// <summary>📦 The M12 component.</summary>
+        /// <summary>📦 The M12 component - Matrix component.</summary>
         public float M12;
-        /// <summary>📦 The M13 component.</summary>
+        /// <summary>📦 The M13 component - Matrix component.</summary>
         public float M13;
-        /// <summary>📦 The M14 component.</summary>
+        /// <summary>📦 The M14 component - Matrix component.</summary>
         public float M14;
 
-        /// <summary>📦 The M21 component.</summary>
+        /// <summary>📦 The M21 component - Matrix component.</summary>
         public float M21;
-        /// <summary>📦 The M22 component.</summary>
+        /// <summary>📦 The M22 component - Matrix component.</summary>
         public float M22;
-        /// <summary>📦 The M23 component.</summary>
+        /// <summary>📦 The M23 component - Matrix component.</summary>
         public float M23;
-        /// <summary>📦 The M24 component.</summary>
+        /// <summary>📦 The M24 component - Matrix component.</summary>
         public float M24;
 
-        /// <summary>📦 The M31 component.</summary>
+        /// <summary>📦 The M31 component - Matrix component.</summary>
         public float M31;
-        /// <summary>📦 The M32 component.</summary>
+        /// <summary>📦 The M32 component - Matrix component.</summary>
         public float M32;
-        /// <summary>📦 The M33 component.</summary>
+        /// <summary>📦 The M33 component - Matrix component.</summary>
         public float M33;
-        /// <summary>📦 The M34 component.</summary>
+        /// <summary>📦 The M34 component - Matrix component.</summary>
         public float M34;
 
-        /// <summary>📦 The M41 component.</summary>
+        /// <summary>📦 The M41 component - Matrix component.</summary>
         public float M41;
-        /// <summary>📦 The M42 component.</summary>
+        /// <summary>📦 The M42 component - Matrix component.</summary>
         public float M42;
-        /// <summary>📦 The M43 component.</summary>
+        /// <summary>📦 The M43 component - Matrix component.</summary>
         public float M43;
-        /// <summary>📦 The M44 component.</summary>
+        /// <summary>📦 The M44 component - Matrix component.</summary>
         public float M44;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUTOR
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🚀 Initializes a new instance of the struct.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🐣 Initializes a new instance of the <see cref="Mat4x4"/> struct with specified matrix components.
+        /// </summary>
+        /// <param name="m11">📦 <i>Initial M11 matrix component value.</i></param>
+        /// <param name="m12">📦 <i>Initial M12 matrix component value.</i></param>
+        /// <param name="m13">📦 <i>Initial M13 matrix component value.</i></param>
+        /// <param name="m14">📦 <i>Initial M14 matrix component value.</i></param>
+        /// <param name="m21">📦 <i>Initial M21 matrix component value.</i></param>
+        /// <param name="m22">📦 <i>Initial M22 matrix component value.</i></param>
+        /// <param name="m23">📦 <i>Initial M23 matrix component value.</i></param>
+        /// <param name="m24">📦 <i>Initial M24 matrix component value.</i></param>
+        /// <param name="m31">📦 <i>Initial M31 matrix component value.</i></param>
+        /// <param name="m32">📦 <i>Initial M32 matrix component value.</i></param>
+        /// <param name="m33">📦 <i>Initial M33 matrix component value.</i></param>
+        /// <param name="m34">📦 <i>Initial M34 matrix component value.</i></param>
+        /// <param name="m41">📦 <i>Initial M41 matrix component value.</i></param>
+        /// <param name="m42">📦 <i>Initial M42 matrix component value.</i></param>
+        /// <param name="m43">📦 <i>Initial M43 matrix component value.</i></param>
+        /// <param name="m44">📦 <i>Initial M44 matrix component value.</i></param>
         public Mat4x4(
-            float m11,float m12, float m13, float m14,
+            float m11, float m12, float m13, float m14,
             float m21, float m22, float m23, float m24,
             float m31, float m32, float m33, float m34,
             float m41, float m42, float m43, float m44
@@ -87,89 +115,101 @@ namespace TKingEngine.Abstractions.Core.Mathematics
         }
     }
 
-    // ════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
     // MATRIX 4X4 (GENERIC / CPU MATH)
-    // ════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
     /// <summary>
-    ///     📦 Represents an immutable 4×4 matrix used for
-    ///     three-dimensional transformations.
+    ///     📋 <b>Generic immutable 4×4 matrix struct</b> powering CPU-side three-dimensional transformations, camera view clipping, and perspective projections.
     /// </summary>
-    /// <typeparam name="T">
-    ///     The floating-point component type implementing
-    ///     <see cref="IFloatingPointIeee754{TSelf}"/>.
-    /// </typeparam>
+    /// <typeparam name="T"><i>Numeric floating-point scalar type constrained to .NET generic math interface <see cref="IFloatingPointIeee754{TSelf}"/>.</i></typeparam>
     /// <remarks>
     ///     <para>
-    ///         ⚠️ <b>Convention.</b> This type uses <b>row-vector</b>
-    ///         multiplication (<c>v' = v · M</c>, vector on the left)
-    ///         with <b>row-major</b> storage — translation lives in
-    ///         <see cref="M41"/>/<see cref="M42"/>/<see cref="M43"/>.
-    ///         This matches System.Numerics/MonoGame-style engines but
-    ///         is the <i>opposite</i> of raw GLSL's default
-    ///         column-vector convention (<c>M * v</c>). When uploading
-    ///         to a Vulkan/GLSL uniform, either transpose this matrix
-    ///         first or declare the uniform block with
-    ///         <c>layout(row_major)</c> in the shader.
+    ///         Provides high-performance 4×4 matrix operations utilizing .NET Generic Math, operating independently of external graphics or vendor libraries.
     ///     </para>
     ///     <para>
-    ///         ⚠️ <see cref="CreatePerspective"/> and
-    ///         <see cref="CreateLookAt"/> assume a right-handed
-    ///         coordinate system and a 0..1 depth range (Vulkan/D3D
-    ///         style, not OpenGL's -1..1). Vulkan's clip-space Y axis
-    ///         also points in the opposite direction from what this
-    ///         matrix assumes — this is conventionally corrected via a
-    ///         negative-height viewport (<c>VK_KHR_maintenance1</c>)
-    ///         rather than baked into the projection matrix. Verify
-    ///         empirically once your pipeline is wired up; matrix
-    ///         conventions are one of the easiest things to get subtly
-    ///         wrong and the fastest to verify by rendering a triangle.
+    ///         Implements an immutable design pattern where all algebraic modifications produce new result instances.
+    ///     </para>
+    ///     <para>
+    ///         ⚠️ <b>Conventions:</b> This system uses <b>row-vector</b> multiplication (<c>v' = v · M</c>, vector on the left)
+    ///         with <b>row-major</b> storage — translation lives in the fourth row (<see cref="M41"/>, <see cref="M42"/>, <see cref="M43"/>).
+    ///         This matches standard <c>System.Numerics</c> and MonoGame styles, which is the <i>opposite</i> of raw GLSL's column-vector convention (<c>M * v</c>).
+    ///         When uploading to Vulkan or GLSL uniforms, either transpose this matrix or mark the uniform block with <c>layout(row_major)</c>.
+    ///     </para>
+    ///     <para>
+    ///         ⚠️ <b>Coordinate System:</b> The perspective projection functions (e.g. <see cref="CreatePerspective"/>) and look-at view matrix creation (<see cref="CreateLooAt"/>)
+    ///         assume a right-handed coordinate system and 0..1 depth mapping (Direct3D/Vulkan style, not OpenGL's -1..1).
+    ///         Note that Vulkan's clip-space Y-axis points downward, which is conventionally corrected via a negative-height viewport (<c>VK_KHR_maintenance1</c>).
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related types:</i>
+    ///         <seealso cref="Mat4x4"/>
+    ///         <seealso cref="Vec3D{T}"/>
+    ///         <seealso cref="Vec4D{T}"/>
+    ///         <seealso cref="Quat{T}"/>
     ///     </para>
     /// </remarks>
     public readonly struct Mat4x4<T> :
-        IEquatable<Mat4x4<T>>
-        where T :
+        IEquatable<Mat4x4<T>> where T :
         IFloatingPointIeee754<T>
     {
-        /// <summary>📦 The M11 component.</summary>
+        /// <summary>📦 The M11 component - Immutable matrix component.</summary>
         public readonly T M11;
-        /// <summary>📦 The M12 component.</summary>
+        /// <summary>📦 The M12 component - Immutable matrix component.</summary>
         public readonly T M12;
-        /// <summary>📦 The M13 component.</summary>
+        /// <summary>📦 The M13 component - Immutable matrix component.</summary>
         public readonly T M13;
-        /// <summary>📦 The M14 component.</summary>
+        /// <summary>📦 The M14 component - Immutable matrix component.</summary>
         public readonly T M14;
 
-        /// <summary>📦 The M21 component.</summary>
+        /// <summary>📦 The M21 component - Immutable matrix component.</summary>
         public readonly T M21;
-        /// <summary>📦 The M22 component.</summary>
+        /// <summary>📦 The M22 component - Immutable matrix component.</summary>
         public readonly T M22;
-        /// <summary>📦 The M23 component.</summary>
+        /// <summary>📦 The M23 component - Immutable matrix component.</summary>
         public readonly T M23;
-        /// <summary>📦 The M24 component.</summary>
+        /// <summary>📦 The M24 component - Immutable matrix component.</summary>
         public readonly T M24;
 
-        /// <summary>📦 The M31 component.</summary>
+        /// <summary>📦 The M31 component - Immutable matrix component.</summary>
         public readonly T M31;
-        /// <summary>📦 The M32 component.</summary>
+        /// <summary>📦 The M32 component - Immutable matrix component.</summary>
         public readonly T M32;
-        /// <summary>📦 The M33 component.</summary>
+        /// <summary>📦 The M33 component - Immutable matrix component.</summary>
         public readonly T M33;
-        /// <summary>📦 The M34 component.</summary>
+        /// <summary>📦 The M34 component - Immutable matrix component.</summary>
         public readonly T M34;
 
-        /// <summary>📦 The M41 component.</summary>
+        /// <summary>📦 The M41 component - Immutable matrix component.</summary>
         public readonly T M41;
-        /// <summary>📦 The M42 component.</summary>
+        /// <summary>📦 The M42 component - Immutable matrix component.</summary>
         public readonly T M42;
-        /// <summary>📦 The M43 component.</summary>
+        /// <summary>📦 The M43 component - Immutable matrix component.</summary>
         public readonly T M43;
-        /// <summary>📦 The M44 component.</summary>
+        /// <summary>📦 The M44 component - Immutable matrix component.</summary>
         public readonly T M44;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUTOR
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🚀 Initializes a new instance of the <see cref="Mat4x4{T}"/> struct.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🐣 Initializes a new instance of the <see cref="Mat4x4{T}"/> struct with specified floating-point components.
+        /// </summary>
+        /// <param name="m11">📦 <i>Initial M11 matrix component value.</i></param>
+        /// <param name="m12">📦 <i>Initial M12 matrix component value.</i></param>
+        /// <param name="m13">📦 <i>Initial M13 matrix component value.</i></param>
+        /// <param name="m14">📦 <i>Initial M14 matrix component value.</i></param>
+        /// <param name="m21">📦 <i>Initial M21 matrix component value.</i></param>
+        /// <param name="m22">📦 <i>Initial M22 matrix component value.</i></param>
+        /// <param name="m23">📦 <i>Initial M23 matrix component value.</i></param>
+        /// <param name="m24">📦 <i>Initial M24 matrix component value.</i></param>
+        /// <param name="m31">📦 <i>Initial M31 matrix component value.</i></param>
+        /// <param name="m32">📦 <i>Initial M32 matrix component value.</i></param>
+        /// <param name="m33">📦 <i>Initial M33 matrix component value.</i></param>
+        /// <param name="m34">📦 <i>Initial M34 matrix component value.</i></param>
+        /// <param name="m41">📦 <i>Initial M41 matrix component value.</i></param>
+        /// <param name="m42">📦 <i>Initial M42 matrix component value.</i></param>
+        /// <param name="m43">📦 <i>Initial M43 matrix component value.</i></param>
+        /// <param name="m44">📦 <i>Initial M44 matrix component value.</i></param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Mat4x4(
             T m11, T m12, T m13, T m14,
@@ -199,8 +239,13 @@ namespace TKingEngine.Abstractions.Core.Mathematics
             M44 = m44;
         }
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>📄 Gets the element at the given zero-based row and column.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧭 Gets the element at the specified zero-based row and column coordinates.
+        /// </summary>
+        /// <param name="row">📦 <i>Zero-based matrix row index (0 to 3).</i></param>
+        /// <param name="col">📦 <i>Zero-based matrix column index (0 to 3).</i></param>
+        /// <returns>📦 <i>The matrix component value stored at the coordinates.</i></returns>
         public T this[int row, int col]
             => (row, col) switch
             {
@@ -227,10 +272,10 @@ namespace TKingEngine.Abstractions.Core.Mathematics
                 _ => throw new ArgumentOutOfRangeException($"({row},{col}) is not a valid Mat4X4 index (0..3, 0..3).")
             };
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // STATIC CONSTANTS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🚀 The identity matrix — represents "no transformation".</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚀 Gets the static identity matrix representing a state of zero geometric transformation.</summary>
         public static Mat4x4<T> Identity
             => new(
                 T.One,  T.Zero, T.Zero, T.Zero,
@@ -239,14 +284,14 @@ namespace TKingEngine.Abstractions.Core.Mathematics
                 T.Zero, T.Zero, T.Zero, T.One
         );
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FACTORY METHODS — BASIC TRANSFORMS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🏗️ Creates a translation matrix.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🏗️ Creates a translation matrix from a three-dimensional displacement vector.</summary>
+        /// <param name="translation">📦 <i>Three-dimensional position displacement offsets.</i></param>
+        /// <returns>🏗️ <i>A new translation matrix instance.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Mat4x4<T> CreateTranslation(
-            Vec3D<T> translation
-            )
+        public static Mat4x4<T> CreateTranslation(Vec3D<T> translation)
             => new(
                 T.One,         T.Zero,        T.Zero,        T.Zero,
                 T.Zero,        T.One,         T.Zero,        T.Zero,
@@ -254,12 +299,12 @@ namespace TKingEngine.Abstractions.Core.Mathematics
                 translation.X, translation.Y, translation.Z, T.One
         );
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🏗️ Creates a non-uniform scale matrix.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🏗️ Creates a non-uniform scaling matrix along three-dimensional spatial axes.</summary>
+        /// <param name="scale">📦 <i>Scaling factors on the X, Y, and Z axes.</i></param>
+        /// <returns>🏗️ <i>A new scaling matrix instance.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Mat4x4<T> CreateScale(
-            Vec3D<T> scale
-            )
+        public static Mat4x4<T> CreateScale(Vec3D<T> scale)
             => new(
                 scale.X, T.Zero,  T.Zero,  T.Zero,
                 T.Zero,  scale.Y, T.Zero,  T.Zero,
@@ -267,12 +312,12 @@ namespace TKingEngine.Abstractions.Core.Mathematics
                 T.Zero,  T.Zero,  T.Zero,  T.One
         );
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🏗️ Creates a uniform scale matrix.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🏗️ Creates a uniform scaling matrix mapping identical scaling across all three-dimensional spatial axes.</summary>
+        /// <param name="scale">📦 <i>Uniform scaling factor to apply.</i></param>
+        /// <returns>🏗️ <i>A new uniform scaling matrix instance.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Mat4x4<T> CreateScale(
-            T scale
-            )
+        public static Mat4x4<T> CreateScale(T scale)
             => CreateScale(new Vec3D<T>(
                 scale,
                 scale,
@@ -280,8 +325,10 @@ namespace TKingEngine.Abstractions.Core.Mathematics
             )
         );
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🏗️ Creates a rotation matrix around the X-axis.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🏗️ Creates a matrix representing a rotation around the X-axis.</summary>
+        /// <param name="angleRadians">📦 <i>The rotation angle measured in radians.</i></param>
+        /// <returns>🏗️ <i>A new X-axis rotation matrix.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Mat4x4<T> CreateRotationX(
             T angleRadians
@@ -298,12 +345,12 @@ namespace TKingEngine.Abstractions.Core.Mathematics
             );
         }
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🏗️ Creates a rotation matrix around the Y-axis.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🏗️ Creates a matrix representing a rotation around the Y-axis.</summary>
+        /// <param name="angleRadians">📦 <i>The rotation angle measured in radians.</i></param>
+        /// <returns>🏗️ <i>A new Y-axis rotation matrix.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Mat4x4<T> CreateRotationY(
-            T angleRadians
-            )
+        public static Mat4x4<T> CreateRotationY(T angleRadians)
         {
             T sin = T.Sin(angleRadians);
             T cos = T.Cos(angleRadians);
@@ -316,12 +363,12 @@ namespace TKingEngine.Abstractions.Core.Mathematics
             );
         }
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🏗️ Creates a rotation matrix around the Z-axis.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🏗️ Creates a matrix representing a rotation around the Z-axis.</summary>
+        /// <param name="angleRadians">📦 <i>The rotation angle measured in radians.</i></param>
+        /// <returns>🏗️ <i>A new Z-axis rotation matrix.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Mat4x4<T> CreateRotationZ(
-            T angleRadians
-            )
+        public static Mat4x4<T> CreateRotationZ(T angleRadians)
         {
             T sin = T.Sin(angleRadians);
             T cos = T.Cos(angleRadians);
@@ -334,12 +381,12 @@ namespace TKingEngine.Abstractions.Core.Mathematics
             );
         }
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🏗️ Creates a rotation matrix from a <see cref="Quat{T}"/>.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🏗️ Creates a rotation matrix from a rotation quaternion instance.</summary>
+        /// <param name="q">📦 <i>The rotation quaternion configuration.</i></param>
+        /// <returns>🏗️ <i>A new rotation matrix matching the quaternion orientation.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Mat4x4<T> CreateFromQuaternion(
-            Quat<T> q
-            )
+        public static Mat4x4<T> CreateFromQuaternion(Quat<T> q)
         {
             T two = T.One + T.One;
 
@@ -348,20 +395,23 @@ namespace TKingEngine.Abstractions.Core.Mathematics
             T wx = q.W * q.X, wy = q.W * q.Y, wz = q.W * q.Z;
 
             return new Mat4x4<T>(
-                T.One - two * (yy + zz), two * (xy + wz),         two * (xz - wy),         T.Zero,
-                two * (xy - wz),         T.One - two * (xx + zz), two * (yz + wx),         T.Zero,
-                two * (xz + wy),         two * (yz - wx),         T.One - two * (xx - yy), T.Zero,
+                T.One - two * (yy + zz), two   * (xy + wz),       two   * (xz - wy),       T.Zero,
+                two   * (xy - wz),       T.One - two * (xx + zz), two   * (yz + wx),       T.Zero,
+                two   * (xz + wy),       two   * (yz - wx),       T.One - two * (xx - yy), T.Zero,
                 T.Zero,                  T.Zero,                  T.Zero,                  T.One
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FACTORY METHODS — CAMERA
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🏗️ 🧭 Creates a right-handed view matrix looking from
-        ///     <paramref name="eye"/> toward <paramref name="target"/>.
+        ///     🏗️ 🧭 Creates a right-handed view matrix looking from a camera location coordinate toward a focus target point.
         /// </summary>
+        /// <param name="eye">📦 <i>The position coordinate of the camera eye focal center.</i></param>
+        /// <param name="target">📦 <i>The coordinate of the object being observed.</i></param>
+        /// <param name="up">🧭 <i>The direction vector defining the world space upward orientation (typically UnitY).</i></param>
+        /// <returns>🏗️ <i>A new right-handed view matrix instance.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Mat4x4<T> CreateLooAt(
             Vec3D<T> eye,
@@ -381,15 +431,18 @@ namespace TKingEngine.Abstractions.Core.Mathematics
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🏗️ 🧭 Creates a right-handed perspective projection matrix
-        ///     with a 0..1 depth range.
+        ///     🏗️ 🧭 Creates a right-handed perspective projection matrix with a zero-to-one near-to-far depth range.
         /// </summary>
-        /// <param name="fovYRadians">Vertical field of view, in radians.</param>
-        /// <param name="aspectRatio">Viewport width divided by height.</param>
-        /// <param name="near">Distance to the near clip plane. Must be positive.</param>
-        /// <param name="far">Distance to the far clip plane. Must be greater than <paramref name="near"/>.</param>
+        /// <remarks>
+        ///     ⚠️ The output projection maps depth buffers in range of 0 (near) to 1 (far), optimized for modern APIs like Vulkan or Direct3D.
+        /// </remarks>
+        /// <param name="fovYRadians">📦 <i>Vertical field of view projection boundary angle, measured in radians.</i></param>
+        /// <param name="aspectRatio">📦 <i>Viewport aspect ratio (width divided by height).</i></param>
+        /// <param name="near">📦 <i>Distance to the near coordinate clip boundary plane. Must be positive.</i></param>
+        /// <param name="far">📦 <i>Distance to the far coordinate clip boundary plane. Must be greater than nearby bounds.</i></param>
+        /// <returns>🏗️ <i>A new perspective projection matrix.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Mat4x4<T> CreatePerspective(
             T fovYRadians,
@@ -411,10 +464,11 @@ namespace TKingEngine.Abstractions.Core.Mathematics
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CORE OPERATIONS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Returns the transpose of this matrix (rows become columns).</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔄 Calculates the transposed inverse-state matrix where rows become columns.</summary>
+        /// <returns>🔄 <i>The transposed matrix instance.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Mat4x4<T> Transpose()
             => new(
@@ -424,8 +478,9 @@ namespace TKingEngine.Abstractions.Core.Mathematics
                 M14, M24, M34, M44
         );
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔍 Computes the determinant of this matrix.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔍 Calculates the scalar determinant value of this 4×4 matrix.</summary>
+        /// <returns>🔍 <i>The scalar matrix determinant.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T Determinant()
         {
@@ -447,11 +502,14 @@ namespace TKingEngine.Abstractions.Core.Mathematics
                    M14 * num10;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔄 Returns the inverse of this matrix.
+        ///     🔄 Calculates the inverse-state transformation matrix of this instance.
         /// </summary>
-        /// <remarks>⚠️ Returns <see cref="Identity"/> if the matrix is singular (determinant is zero).</remarks>
+        /// <remarks>
+        ///     ⚠️ Returns <see cref="Identity"/> if the matrix is singular and cannot be mathematically inverted (determinant value is zero).
+        /// </remarks>
+        /// <returns>🔄 <i>The inverted matrix result, or <see cref="Identity"/> on calculation failures.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Mat4x4<T> Invert()
         {
@@ -519,8 +577,11 @@ namespace TKingEngine.Abstractions.Core.Mathematics
             );
         }
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Multiplies two matrices, applying <paramref name="a"/> first, then <paramref name="b"/>.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔄 Calculates the algebraic matrix multiplication product of two matrices, applying transformations sequentially.</summary>
+        /// <param name="a">📦 <i>The first matrices transformed operand (applied first).</i></param>
+        /// <param name="b">📦 <i>The second matrices transformed operand (applied second).</i></param>
+        /// <returns>🔄 <i>The combined matrix multiplication product.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Mat4x4<T> Multiply(
             Mat4x4<T> a,
@@ -548,18 +609,16 @@ namespace TKingEngine.Abstractions.Core.Mathematics
                 a.M41 * b.M14 + a.M42 * b.M24 + a.M43 * b.M34 + a.M44 * b.M44
         );
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // VECTOR TRANSFORMS
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔄 Transforms a 3D point (implicit W = 1), applying the
-        ///     perspective divide if <paramref name="point"/> maps to
-        ///     a non-1 W after transformation.
+        ///     🔄 Transforms a three-dimensional spatial coordinate point component by this matrix (implicitly setting W = 1), applying perspective division.
         /// </summary>
+        /// <param name="point">📦 <i>The three-dimensional spatial coordinate point to transform.</i></param>
+        /// <returns>🔄 <i>The transformed three-dimensional spatial coordinate.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Vec3D<T> TransformPoint(
-            Vec3D<T> point
-            )
+        public Vec3D<T> TransformPoint(Vec3D<T> point)
         {
             T x = point.X * M11 + point.Y * M21 + point.Z * M31 + M41;
             T y = point.X * M12 + point.Y * M22 + point.Z * M32 + M42;
@@ -580,59 +639,56 @@ namespace TKingEngine.Abstractions.Core.Mathematics
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔄 Transforms a direction vector (implicit W = 0) —
-        ///     ignores translation. Use for direction/velocity vectors,
-        ///     not positions.
+        ///     🔄 Transforms a three-dimensional direction vector component by this matrix (implicitly setting W = 0), ignoring translation elements.
         /// </summary>
+        /// <param name="direction">📦 <i>The direction vector to transform.</i></param>
+        /// <returns>🔄 <i>The transformed direction vector.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Vec3D<T> TransformDirection(
-            Vec3D<T> direction
-            )
+        public Vec3D<T> TransformDirection(Vec3D<T> direction)
             => new(
                 direction.X * M11 + direction.Y * M21 + direction.Z * M31,
                 direction.X * M12 + direction.Y * M22 + direction.Z * M32,
                 direction.X * M13 + direction.Y * M23 + direction.Z * M33
         );
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔄 Transforms a surface normal.
+        ///     🔄 Transforms a three-dimensional surface normal vector component by this matrix.
         /// </summary>
         /// <remarks>
-        ///     ⚠️ Mathematically correct only if <c>this</c> is already
-        ///     the inverse-transpose of the model matrix — normals do
-        ///     not transform the same way as positions/directions
-        ///     under non-uniform scale. Compute
-        ///     <c>modelMatrix.Invert().Transpose()</c> once per model
-        ///     matrix change and call this method on that result.
+        ///     ⚠️ To transform normals correctly under non-uniform scaling configurations, this matrix must represent the inverse-transpose of the original model matrix.
         /// </remarks>
+        /// <param name="normal">🧭 <i>The three-dimensional surface normal vector to transform.</i></param>
+        /// <returns>🔄 <i>The transformed normal vector.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Vec3D<T> TransformNormal(Vec3D<T> normal)
             => TransformDirection(normal);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // OPERATORS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Multiplies two matrices (see <see cref="Multiply"/>).</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔄 Multiplies two matrices component-wise sequentially.</summary>
+        /// <param name="a">📦 <i>The first matrix operand.</i></param>
+        /// <param name="b">📦 <i>The second matrix operand.</i></param>
+        /// <returns>🔄 <i>The multiplied matrix result.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Mat4x4<T> operator *(
-            Mat4x4<T> a,
-            Mat4x4<T> b
-            )
+        public static Mat4x4<T> operator
+            *  (Mat4x4<T> a, Mat4x4<T> b)
             => Multiply(
                 a,
                 b
         );
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Transforms a homogeneous 4D vector by this matrix.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔄 Transforms a homogeneous 4D vector by a matrix.</summary>
+        /// <param name="v">📦 <i>The homogeneous 4D vector operand.</i></param>
+        /// <param name="m">📦 <i>The target transform matrix.</i></param>
+        /// <returns>🔄 <i>The transformed heterogeneous output coordinate.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vec4D<T> operator *(
-            Vec4D<T>  v,
-            Mat4x4<T> m
-            )
+        public static Vec4D<T> operator
+            *  (Vec4D<T>  v, Mat4x4<T> m)
             => new(
                 v.X * m.M11 + v.Y * m.M21 + v.Z * m.M31 + v.W * m.M41,
                 v.X * m.M12 + v.Y * m.M22 + v.Z * m.M32 + v.W * m.M42,
@@ -640,45 +696,45 @@ namespace TKingEngine.Abstractions.Core.Mathematics
                 v.X * m.M14 + v.Y * m.M24 + v.Z * m.M34 + v.W * m.M44
         );
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>✅ Determines whether two matrices are equal.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚩 Evaluates component-wise equality between two matrix instances.</summary>
+        /// <param name="a">📦 <i>First matrix to compare.</i></param>
+        /// <param name="b">📦 <i>Second matrix to compare.</i></param>
+        /// <returns>🚩 <i>True if all corresponding components match; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool operator ==(
-            Mat4x4<T> a,
-            Mat4x4<T> b
-            )
+        public static bool operator
+            == (Mat4x4<T> a, Mat4x4<T> b)
             => a.Equals(b);
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>✅ Determines whether two matrices are not equal.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚩 Evaluates component-wise inequality between two matrix instances.</summary>
+        /// <param name="a">📦 <i>First matrix to compare.</i></param>
+        /// <param name="b">📦 <i>Second matrix to compare.</i></param>
+        /// <returns>🚩 <i>True if any corresponding components differ; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool operator !=(
-            Mat4x4<T> a,
-            Mat4x4<T> b
-            )
+        public static bool operator
+            != (Mat4x4<T> a, Mat4x4<T> b)
             => !a.Equals(b);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // EQUALITY / DIAGNOSTICS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>✅ Determines whether this matrix equals another.</summary>
-        public bool Equals(
-            Mat4x4<T> other
-            )
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚩 Evaluates equality against another matrix of the same numeric component type.</summary>
+        /// <param name="other">📦 <i>Target matrix instance to compare.</i></param>
+        /// <returns>🚩 <i>True if all corresponding components match; otherwise false.</i></returns>
+        public bool Equals(Mat4x4<T> other)
             => M11 == other.M11 && M12 == other.M12 && M13 == other.M13 && M14 == other.M14
             && M21 == other.M21 && M22 == other.M22 && M23 == other.M23 && M24 == other.M24
             && M31 == other.M31 && M32 == other.M32 && M33 == other.M33 && M34 == other.M34
             && M41 == other.M41 && M42 == other.M42 && M43 == other.M43 && M44 == other.M44;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
-        public override bool Equals(
-            object? obj
-            )
+        public override bool Equals(object? obj)
             => obj is Mat4x4<T> other
             && Equals(other);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override int GetHashCode()
         {
@@ -707,12 +763,12 @@ namespace TKingEngine.Abstractions.Core.Mathematics
             return hc.ToHashCode();
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override string ToString()
             => $"[{M11}, {M12}, {M13}, {M14}]\n"
-            + $"[{M21}, {M22}, {M23}, {M24}]\n"
-            + $"[{M31}, {M32}, {M33}, {M34}]\n"
-            + $"[{M41}, {M42}, {M43}, {M44}]\n";
+            +  $"[{M21}, {M22}, {M23}, {M24}]\n"
+            +  $"[{M31}, {M32}, {M33}, {M34}]\n"
+            +  $"[{M41}, {M42}, {M43}, {M44}]\n";
     }
 }

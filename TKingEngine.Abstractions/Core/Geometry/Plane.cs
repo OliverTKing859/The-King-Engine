@@ -5,10 +5,10 @@ using TKingEngine.Abstractions.Core.Mathematics;
 
 namespace TKingEngine.Abstractions.Core.Geometry
 {
-    // ════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
     // PLANE SIDE
-    // ════════════════════════════════════════════════════════════
-    /// <summary>🚩 Describes which side of a <see cref="Plane{T}"/> a point lies on.</summary>
+    // ════════════════════════════════════════════════════════════════════════════════
+    /// <summary>🚩 Describes which orientation side of a spatial <see cref="Plane{T}"/> a given coordinate point lies on.</summary>
     public enum PlaneSide
     {
         /// <summary>🚩 The point lies on the same side as the plane's normal.</summary>
@@ -21,71 +21,63 @@ namespace TKingEngine.Abstractions.Core.Geometry
         On
     }
 
-    // ════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
     // PLANE
-    // ════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
     /// <summary>
-    ///     📦 Represents an infinite plane in 3D space, defined by the
-    ///     equation <c>Normal · P + D = 0</c>.
+    ///     📋 <b>Infinite 3D plane</b> defined mathematically by the standard plane equation <c>Normal · P + D = 0</c>.
     /// </summary>
-    /// <typeparam name="T">
-    ///     The floating-point component type implementing
-    ///     <see cref="IFloatingPointIeee754{TSelf}"/>.
-    /// </typeparam>
+    /// <typeparam name="T"><i>Numeric floating-point scalar type constrained to .NET generic math interface <see cref="IFloatingPointIeee754{TSelf}"/>.</i></typeparam>
     /// <remarks>
     ///     <para>
-    ///         Used for frustum culling (each frustum side is a plane),
-    ///         collision/clipping tests, mirrors, and water surfaces.
-    ///         This type has zero dependency on any external math
-    ///         library.
+    ///         Utilized during camera frustum extraction, collision boundary queries, clipping passes, planar reflection mirroring, and water surface physics.
     ///     </para>
-    ///
     ///     <para>
-    ///         ⚠️ Most methods here (<see cref="DistanceToPoint"/>,
-    ///         <see cref="ClassifyPoint"/>, <see cref="Raycast"/>)
-    ///         assume the plane is normalized (<see cref="Normal"/> has
-    ///         unit length). Construct via <see cref="FromPoints"/> or
-    ///         call <see cref="Normalize"/> to guarantee this — a plane
-    ///         built directly from an un-normalized normal will give
-    ///         incorrect distances.
+    ///         ⚠️ <b>Normalization Requirement:</b> Most trigonometric/geometric queries (e.g., <see cref="DistanceToPoint"/>, <see cref="ClassifyPoint"/>, <see cref="Raycast"/>) assume the plane's normal is normalized. Construct via <see cref="FromPoints"/> or call <see cref="Normalize"/> explicitly to guarantee predictable distance measurements.
     ///     </para>
-    ///
     ///     <para>
-    ///         ⚠️ There is intentionally no GPU-layout counterpart.
-    ///         Planes are a CPU-side culling/collision concept; the few
-    ///         cases where shaders need clip planes are typically
-    ///         passed as a raw <c>vec4</c> uniform, which
-    ///         <see cref="Normal"/>+<see cref="D"/> already maps to
-    ///         directly if you need to upload one.
+    ///         ⚠️ <b>No GPU Counterpart:</b> This structure is designed as a CPU-side culling and math helper. For shader-level clipping planes, passing normal vectors and distances as sequential <c>vec4</c> parameters is recommended.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related types:</i>
+    ///         <seealso cref="Vec3D{T}"/>
+    ///         <seealso cref="Frustum{T}"/>
     ///     </para>
     /// </remarks>
     public readonly struct Plane<T> :
-        IEquatable<Plane<T>>
-        where T :
+        IEquatable<Plane<T>> where T :
         IFloatingPointIeee754<T>
     {
-        /// <summary>📦 The plane's normal vector.</summary>
+        /// <summary>📦 The Normal - Immutable normalized perpendicular vector of the plane.</summary>
         public readonly Vec3D<T> Normal;
 
-        /// <summary>📦 The distance term. For a normalized plane, <c>-D</c> is the signed distance from the origin to the plane along <see cref="Normal"/>.</summary>
-        public readonly T D;
+        /// <summary>📦 The Distance Term - Immutable scalar offset; for a normalized plane, <c>-D</c> defines the signed distance from origin coordinates along the normal vector.</summary>
+        public readonly T        D;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUTOR
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🚀 Initializes a new instance of the <see cref="Plane{T}"/> struct from a normal and distance term.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🐣 Initializes a new instance of the <see cref="Plane{T}"/> struct from a normal vector and a scalar distance.
+        /// </summary>
+        /// <param name="normal">📦 <i>The perpendicular normal vector of the plane.</i></param>
+        /// <param name="d">📦 <i>The scalar distance offset constant.</i></param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Plane(
             Vec3D<T> normal,
-            T d
+            T        d
             )
         {
             Normal = normal;
             D      = d;
         }
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🚀 Initializes a new instance of the <see cref="Plane{T}"/> struct from a normal and a point known to lie on the plane.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🐣 Initializes a new instance of the <see cref="Plane{T}"/> struct from a normal vector and a coordinate point on the plane.
+        /// </summary>
+        /// <param name="normal">📦 <i>The perpendicular normal vector of the plane.</i></param>
+        /// <param name="pointOnPlane">📦 <i>A coordinate point lying exactly on the plane's surface.</i></param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Plane(
             Vec3D<T> normal,
@@ -96,19 +88,22 @@ namespace TKingEngine.Abstractions.Core.Geometry
             D      = -normal.Dot(pointOnPlane);
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FACTORY METHODS
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🏗️ Creates a normalized plane passing through three
-        ///     points, wound counter-clockwise when viewed from the
-        ///     side the normal points toward.
+        ///     🏗️ Creates a normalized spatial plane from three coordinate points, wound counter-clockwise.
         /// </summary>
+        /// <param name="a">📦 <i>First coordinates point defining the plane.</i></param>
+        /// <param name="b">📦 <i>Second coordinates point defining the plane.</i></param>
+        /// <param name="c">📦 <i>Third coordinates point defining the plane.</i></param>
+        /// <returns>🏗️ <i>A new normalized spatial plane instance.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Plane<T> FromPoints(
             Vec3D<T> a,
             Vec3D<T> b,
-            Vec3D<T> c)
+            Vec3D<T> c
+            )
         {
             Vec3D<T> normal = b.Sub(a)
                 .Cross(c.Sub(a))
@@ -120,18 +115,21 @@ namespace TKingEngine.Abstractions.Core.Geometry
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CORE OPERATIONS
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔄 Returns a normalized copy of this plane (unit-length
-        ///     normal, <see cref="D"/> scaled to match).
+        ///     🔄 Calculates a normalized copy of this plane with a unit-length normal and appropriately scaled distance offset.
         /// </summary>
-        /// <remarks>⚠️ Returns the plane unchanged if <see cref="Normal"/> has zero length, to avoid division-by-zero.</remarks>
+        /// <remarks>
+        ///     ⚠️ Returns the current plane as-is if the normal vector is zero to prevent division-by-zero errors.
+        /// </remarks>
+        /// <returns>🔄 <i>The normalized plane copy.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Plane<T> Normalize()
         {
             T length = Normal.Length();
+
             if (length == T.Zero)
                 return this;
 
@@ -142,34 +140,36 @@ namespace TKingEngine.Abstractions.Core.Geometry
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔍 Computes the signed distance from <paramref name="point"/>
-        ///     to this plane. Positive if the point is in front (on the
-        ///     side the normal points toward), negative if behind.
+        ///     🔍 Calculates the signed distance from a given spatial coordinate point to this plane.
         /// </summary>
-        /// <remarks>⚠️ Assumes this plane is normalized.</remarks>
+        /// <remarks>
+        ///     ⚠️ This calculation assumes that this plane is already normalized.
+        /// </remarks>
+        /// <param name="point">📦 <i>Target position coordinate point to evaluate.</i></param>
+        /// <returns>🔍 <i>A positive distance scalar value if in front; otherwise a negative scalar if behind.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public T DistanceToPoint(
-            Vec3D<T> point
-            )
+        public T DistanceToPoint(Vec3D<T> point)
             => Normal.Dot(point) + D;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔍 Classifies which side of the plane <paramref name="point"/>
-        ///     lies on, within <paramref name="epsilon"/> tolerance.
+        ///     🔍 Evaluates which orientation side of this plane a specified coordinate point resides on, within a given tolerance.
         /// </summary>
-        /// <remarks>⚠️ Assumes this plane is normalized.</remarks>
+        /// <remarks>
+        ///     ⚠️ This classification assumes that this plane is already normalized.
+        /// </remarks>
+        /// <param name="point">📦 <i>Target position coordinate point to test.</i></param>
+        /// <param name="epsilon">📦 <i>Tolerance scalar margin.</i></param>
+        /// <returns>🚩 <i>The plane classification side of the tested coordinate.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public PlaneSide CassifyPoint(
             Vec3D<T> point,
-            T epsilon
+            T        epsilon
             )
         {
-            T distance = DistanceToPoint(
-                point
-            );
+            T distance = DistanceToPoint(point);
 
             if (distance > epsilon)
                 return PlaneSide.Front;
@@ -180,45 +180,32 @@ namespace TKingEngine.Abstractions.Core.Geometry
             return PlaneSide.On;
         }
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔄 Returns a plane with the normal flipped (and <see cref="D"/> negated), representing the same surface facing the opposite direction.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔄 Flips the plane's normal direction and negates the distance offset, producing a plane pointing in the opposite direction.</summary>
+        /// <returns>🔄 <i>The reversed facing plane instance.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Plane<T> Flip() => new(
-            Normal.Negate(),
-            -D
+        public Plane<T> Flip()
+            => new(
+                Normal.Negate(),
+                -D
         );
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔍 Intersects a ray (given as <paramref name="origin"/> and
-        ///     <paramref name="direction"/>) with this plane.
+        ///     🔍 Intersects a spatial ray against this plane.
         /// </summary>
-        /// <param name="origin">The ray's starting point.</param>
-        /// <param name="direction">The ray's direction. Does not need to be normalized, but <paramref name="distance"/> is only a true world-space distance if it is.</param>
-        /// <param name="distance">The distance along the ray to the intersection point, if one exists.</param>
-        /// <returns>
-        ///     <see langword="true"/> if the ray intersects the plane
-        ///     in front of <paramref name="origin"/> (i.e. at a
-        ///     non-negative distance); otherwise <see langword="false"/>
-        ///     (the ray is parallel to the plane, or the plane is
-        ///     behind the ray's origin).
-        /// </returns>
-        /// <remarks>
-        ///     ⚠️ This method exists here (rather than on a future
-        ///     <c>Ray</c> type) so <see cref="Plane{T}"/> stays usable
-        ///     standalone. Once <c>Ray&lt;T&gt;</c> exists, it will
-        ///     likely offer a convenience overload that forwards here.
-        /// </remarks>
+        /// <param name="origin">📦 <i>The ray's starting position coordinate point.</i></param>
+        /// <param name="direction">🧭 <i>The directional path vector of the target ray. Does not need to be normalized, but physical distance results assume normal ray paths.</i></param>
+        /// <param name="distance">📦 <i>Outputs the calculated travel distance along the ray to the intersection point.</i></param>
+        /// <returns>🚩 <i>True if the ray pierces the plane at a non-negative distance; otherwise false (meaning the ray is parallel or the plane is behind the origin).</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Raycast(
             Vec3D<T> origin,
             Vec3D<T> direction,
-            out T distance
+            out T    distance
             )
         {
-            T denominator = Normal.Dot(
-                direction
-            );
+            T denominator =Normal.Dot(direction);
 
             if (T.Abs(denominator) < T.Epsilon)
             {
@@ -232,44 +219,46 @@ namespace TKingEngine.Abstractions.Core.Geometry
             return distance >= T.Zero;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // OPERATORS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>✅ Determines whether two planes are equal.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚩 Evaluates component-wise equality between two plane configurations.</summary>
+        /// <param name="a">📦 <i>First plane operand.</i></param>
+        /// <param name="b">📦 <i>Second plane operand.</i></param>
+        /// <returns>🚩 <i>True if both normals and distances match; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool operator ==(
-            Plane<T> a,
-            Plane<T> b
-            )
+        public static bool operator
+            == (Plane<T> a, Plane<T> b)
             => a.Equals(b);
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>✅ Determines whether two planes are not equal.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚩 Evaluates component-wise inequality between two plane configurations.</summary>
+        /// <param name="a">📦 <i>First plane operand.</i></param>
+        /// <param name="b">📦 <i>Second plane operand.</i></param>
+        /// <returns>🚩 <i>True if any corresponding properties differ; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool operator !=(
-            Plane<T> a,
-            Plane<T> b
-            )
+        public static bool operator
+            != (Plane<T> a, Plane<T> b)
             => !a.Equals(b);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // EQUALITY / DIAGNOSTICS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>✅ Determines whether this plane equals another.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚩 Evaluates equality against another plane of the same numeric component type.</summary>
+        /// <param name="other">📦 <i>Target plane instance to compare.</i></param>
+        /// <returns>🚩 <i>True if the normal and distance match; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool Equals(
-            Plane<T> other
-            )
+        public bool Equals(Plane<T> other)
             => Normal.Equals(other.Normal)
             && D == other.D;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override bool Equals(object? obj)
             => obj is Plane<T> other
             && Equals(other);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override int GetHashCode()
             => HashCode.Combine(
@@ -277,7 +266,7 @@ namespace TKingEngine.Abstractions.Core.Geometry
                 D
         );
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override string ToString()
             => $"Normal: {Normal}, D: {D}";

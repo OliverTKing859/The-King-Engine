@@ -5,85 +5,80 @@ using TKingEngine.Abstractions.Core.Mathematics;
 
 namespace TKingEngine.Abstractions.Core.Geometry
 {
-    // ════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
     // FRUSTUM PLANE INDEX
-    // ════════════════════════════════════════════════════════════
-    /// <summary>🚩 Identifies one of the six planes of a <see cref="Frustum{T}"/>.</summary>
+    // ════════════════════════════════════════════════════════════════════════════════
+    /// <summary>🚩 Identifies one of the six planes defining a <see cref="Frustum{T}"/> bounding volume.</summary>
     public enum FrustumPlane
     {
+        /// <summary>⬅️ Left Component</summary>
         Left,
+        /// <summary>➡️ Right Component</summary>
         Right,
+        /// <summary>⬇️ Bottom Component</summary>
         Bottom,
+        /// <summary>⬆️ Top Component</summary>
         Top,
+        /// <summary>↙️ Near Component</summary>
         Near,
+        /// <summary>↗️ Far Component</summary>
         Far
     }
 
-    // ════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
     // FRUSTUM
-    // ════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
     /// <summary>
-    ///     📦 Represents a camera's view frustum as six inward-facing
-    ///     planes, used for visibility culling.
+    ///     📋 <b>Camera view frustum volume</b> represented as six inward-facing spatial clipping planes, primarily used for visibility culling.
     /// </summary>
-    /// <typeparam name="T">
-    ///     The floating-point component type implementing
-    ///     <see cref="IFloatingPointIeee754{TSelf}"/>.
-    /// </typeparam>
+    /// <typeparam name="T"><i>Numeric floating-point scalar type constrained to .NET generic math interfaces <see cref="IFloatingPointIeee754{TSelf}"/> and <see cref="IMinMaxValue{T}"/>.</i></typeparam>
     /// <remarks>
     ///     <para>
-    ///         Built from a combined view-projection matrix via the
-    ///         Gribb-Hartmann plane extraction method. This type has
-    ///         zero dependency on any external math library.
+    ///         Constructed from a combined view-projection transformation matrix using standard Gribb-Hartmann clipping plane extraction algorithms.
     ///     </para>
-    ///
     ///     <para>
-    ///         ⚠️ <b>Convention-dependent.</b> <see cref="FromViewProjection"/>
-    ///         combines the matrix's <i>columns</i> (not rows) to
-    ///         derive each plane, because <see cref="Mat4X4{T}"/> uses
-    ///         row-vector multiplication (<c>v' = v · M</c>). If you
-    ///         ever change <see cref="Mat4X4{T}"/> to column-vector
-    ///         convention, this extraction must switch to rows —
-    ///         otherwise you'll get six planes that look plausible but
-    ///         cull the wrong geometry, with no compiler error to catch it.
+    ///         ⚠️ <b>Convention-dependent:</b> <see cref="FormViewProjection"/> combines columns of the combined matrix (rather than rows) because <see cref="Mat4x4{T}"/> uses row-vector vector multiplication (<c>v' = v · M</c>). If the underlying matrix system changes to column-vectors, the plane extraction logic must be adjusted to row extractions.
     ///     </para>
-    ///
     ///     <para>
-    ///         ⚠️ Assumes a 0..1 depth range (Vulkan/D3D style), matching
-    ///         <see cref="Mat4X4{T}.CreatePerspective"/>. If you build the
-    ///         view-projection matrix from a different projection with a
-    ///         -1..1 depth range (OpenGL style), the near-plane extraction
-    ///         formula changes.
+    ///         ⚠️ <b>Z-Buffer Depth Range:</b> This structure assumes a 0..1 depth range coordinate setup (Vulkan/Direct3D style), matching projection matrices produced via <see cref="Mat4x4{T}.CreatePerspective"/>. If using projection matrices targeting -1..1 ranges (OpenGL style), the near plane extraction formula must alter.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related types:</i>
+    ///         <seealso cref="Plane{T}"/>
+    ///         <seealso cref="Aabb{T}"/>
+    ///         <seealso cref="Mat4x4{T}"/>
     ///     </para>
     /// </remarks>
     public readonly struct Frustum<T> :
-        IEquatable<Frustum<T>>
-        where T:
+        IEquatable<Frustum<T>> where T:
         IFloatingPointIeee754<T>,
         IMinMaxValue<T>
     {
-        /// <summary>📦 The left clipping plane.</summary>
+        /// <summary>📦 The Left Clipping Plane - Boundary plane definition.</summary>
         public readonly Plane<T> Left;
-
-        /// <summary>📦 The right clipping plane.</summary>
+        /// <summary>📦 The Right Clipping Plane - Boundary plane definition.</summary>
         public readonly Plane<T> Right;
-
-        /// <summary>📦 The bottom clipping plane.</summary>
+        /// <summary>📦 The Bottom Clipping Plane - Boundary plane definition.</summary>
         public readonly Plane<T> Bottom;
-
-        /// <summary>📦 The top clipping plane.</summary>
+        /// <summary>📦 The Top Clipping Plane - Boundary plane definition.</summary>
         public readonly Plane<T> Top;
-
-        /// <summary>📦 The near clipping plane.</summary>
+        /// <summary>📦 The Near Clipping Plane - Boundary plane definition.</summary>
         public readonly Plane<T> Near;
-
-        /// <summary>📦 The far clipping plane.</summary>
+        /// <summary>📦 The Far Clipping Plane - Boundary plane definition.</summary>
         public readonly Plane<T> Far;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🚀 Initializes a new instance of the <see cref="Frustum{T}"/> struct from six explicit planes.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🐣 Initializes a new instance of the <see cref="Frustum{T}"/> struct of six explicit clipping planes.
+        /// </summary>
+        /// <param name="left">📦 <i>The left boundary clipping plane configuration.</i></param>
+        /// <param name="right">📦 <i>The right boundary clipping plane configuration.</i></param>
+        /// <param name="bottom">📦 <i>The bottom boundary clipping plane configuration.</i></param>
+        /// <param name="top">📦 <i>The top boundary clipping plane configuration.</i></param>
+        /// <param name="near">📦 <i>The near boundary clipping plane configuration.</i></param>
+        /// <param name="far">📦 <i>The far boundary clipping plane configuration.</i></param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Frustum(
             Plane<T> left,
@@ -102,8 +97,12 @@ namespace TKingEngine.Abstractions.Core.Geometry
             Far    = far;
         }
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>📄 Gets the plane identified by <paramref name="plane"/>.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧭 Gets the clipping plane associated with the specified frustum plane index key.
+        /// </summary>
+        /// <param name="plane">📦 <i>The target frustum plane index key to query.</i></param>
+        /// <returns>📦 <i>The corresponding boundary plane definition.</i></returns>
         public Plane<T> this[FrustumPlane plane]
             => plane switch
         {
@@ -117,14 +116,17 @@ namespace TKingEngine.Abstractions.Core.Geometry
             _ => throw new ArgumentOutOfRangeException(nameof(plane))
         };
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FACTORY METHODS
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🏗️ 🧭 Extracts the six frustum planes from a combined
-        ///     view-projection matrix (<c>View * Projection</c>, applied
-        ///     in that order per this engine's row-vector convention).
+        ///     🏗️ 🧭 Extracts the six frustum bounding planes from a combined view-projection matrix.
         /// </summary>
+        /// <remarks>
+        ///     The matrix is processed as a row-vector multiplication matrix (<c>View * Projection</c>), combining column vectors appropriately.
+        /// </remarks>
+        /// <param name="vp">📦 <i>The combined view-projection transformation matrix.</i></param>
+        /// <returns>🏗️ <i>A new view frustum instance containing the extracted planes.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Frustum<T> FormViewProjection(Mat4x4<T> vp)
         {
@@ -187,14 +189,14 @@ namespace TKingEngine.Abstractions.Core.Geometry
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CORE OPERATIONS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔍 Determines whether <paramref name="point"/> lies inside all six planes.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔍 Determines whether a given three-dimensional coordinate point lies inside all six frustum clipping planes.</summary>
+        /// <param name="point">📦 <i>Target position coordinate point to test.</i></param>
+        /// <returns>🚩 <i>True if the coordinate location is entirely contained within the frustum; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool Contains(
-            Vec3D<T> point
-            )
+        public bool Contains(Vec3D<T> point)
             => Left.DistanceToPoint(point)   >= T.Zero
             && Right.DistanceToPoint(point)  >= T.Zero
             && Bottom.DistanceToPoint(point) >= T.Zero
@@ -202,27 +204,18 @@ namespace TKingEngine.Abstractions.Core.Geometry
             && Near.DistanceToPoint(point)   >= T.Zero
             && Far.DistanceToPoint(point)    >= T.Zero;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔍 Determines whether <paramref name="box"/> is at least
-        ///     partially inside the frustum (i.e. NOT entirely outside
-        ///     any single plane).
+        ///     🔍 Determines whether a given axis-aligned bounding box lies at least partially inside the frustum volume.
         /// </summary>
         /// <remarks>
-        ///     🚀 Uses the "positive vertex" trick: for each plane,
-        ///     only the AABB corner furthest along the plane's normal
-        ///     needs to be tested. If even that corner is behind the
-        ///     plane, the whole box is behind it — one test per plane
-        ///     instead of eight.
+        ///     🚀 Implements the "positive vertex" intersection test: for each plane, only the AABB corner furthest in direction of the plane's normal is evaluated. If that corner lies behind the plane, the entire box is culled out. This represents a highly optimized culling pass.
         ///     <para>
-        ///         ⚠️ This is a conservative test — it can report boxes
-        ///         as "intersecting" that are actually just outside a
-        ///         frustum corner (a well-known false-positive case for
-        ///         this fast method). Acceptable for culling, since a
-        ///         false positive only costs a wasted draw call, never
-        ///         incorrect rendering.
+        ///         ⚠️ This approach is conservative and may return false-positives under specific bounding corner configurations (reporting intersections that exist outside corners). This behavior is generally acceptable for visibility processing.
         ///     </para>
         /// </remarks>
+        /// <param name="box">📦 <i>Target axis-aligned bounding box to test for frustum intersection.</i></param>
+        /// <returns>🚩 <i>True if the bounding box intersects or lies inside the frustum; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Intersects(Aabb<T> box)
         {
@@ -234,12 +227,15 @@ namespace TKingEngine.Abstractions.Core.Geometry
                 && IsInFrontOfOrIntersecting(Far, box);
         }
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>⚙️ Tests the AABB's positive vertex against a single plane.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>⚙️ Tests whether the farthest corner vertex of an axis-aligned bounding box lies on the positive side of a specified clipping plane.</summary>
+        /// <param name="plane">📦 <i>The clipping plane boundary.</i></param>
+        /// <param name="box">📦 <i>The target bounding box.</i></param>
+        /// <returns>🚩 <i>True if the positive vertex lies in front of or touches the plane; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static bool IsInFrontOfOrIntersecting(
             Plane<T> plane,
-            Aabb<T> box
+            Aabb<T>  box
             )
         {
             Vec3D<T> positiveVertex = new(
@@ -251,28 +247,34 @@ namespace TKingEngine.Abstractions.Core.Geometry
             return plane.DistanceToPoint(positiveVertex) >= T.Zero;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // OPERATORS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>✅ Determines whether two frustums are equal.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚩 Evaluates component-wise equality between two frustum boundary configurations.</summary>
+        /// <param name="a">📦 <i>First frustum operand.</i></param>
+        /// <param name="b">📦 <i>Second frustum operand.</i></param>
+        /// <returns>🚩 <i>True if all corresponding planes of both frustums match; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool operator ==(
-            Frustum<T> a,
-            Frustum<T> b
-            ) => a.Equals(b);
+        public static bool operator
+            == (Frustum<T> a, Frustum<T> b)
+            => a.Equals(b);
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>✅ Determines whether two frustums are not equal.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚩 Evaluates component-wise inequality between two frustum boundary configurations.</summary>
+        /// <param name="a">📦 <i>First frustum operand.</i></param>
+        /// <param name="b">📦 <i>Second frustum operand.</i></param>
+        /// <returns>🚩 <i>True if any corresponding plane differs; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool operator !=(
-            Frustum<T> a,
-            Frustum<T> b
-            ) => !a.Equals(b);
+        public static bool operator
+            != (Frustum<T> a,Frustum<T> b)
+            => !a.Equals(b);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // EQUALITY / DIAGNOSTICS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>✅ Determines whether this frustum equals another.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚩 Evaluates equality against another view frustum of the same numeric component type.</summary>
+        /// <param name="other">📦 <i>Target frustum instance to compare.</i></param>
+        /// <returns>🚩 <i>True if all inward-facing planes are equal; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Equals(Frustum<T> other)
             => Left.Equals(other.Left)
@@ -282,13 +284,13 @@ namespace TKingEngine.Abstractions.Core.Geometry
             && Near.Equals(other.Near)
             && Far.Equals(other.Far);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override bool Equals(object? obj)
             => obj is Frustum<T> other
             && Equals(other);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override int GetHashCode()
             => HashCode.Combine(
@@ -300,7 +302,7 @@ namespace TKingEngine.Abstractions.Core.Geometry
                 Far
         );
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override string ToString()
             => $"Left: {Left}, Right: {Right}, Bottom: {Bottom}, Top: {Top}, Near: {Near}, Far: {Far}";

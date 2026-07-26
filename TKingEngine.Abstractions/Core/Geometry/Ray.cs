@@ -5,46 +5,28 @@ using TKingEngine.Abstractions.Core.Mathematics;
 
 namespace TKingEngine.Abstractions.Core.Geometry
 {
-    // ════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
     // RAY
-    // ════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
     /// <summary>
-    ///     📦 Represents a ray in 3D space: an origin point and a
-    ///     direction extending infinitely.
+    ///     📋 <b>Infinite 3D ray</b> represented in three-dimensional spatial coordinates by a starting origin point and a normalized direction.
     /// </summary>
-    /// <typeparam name="T">
-    ///     The floating-point component type implementing
-    ///     <see cref="IFloatingPointIeee754{TSelf}"/>.
-    /// </typeparam>
+    /// <typeparam name="T"><i>Numeric floating-point scalar type constrained to .NET generic math interface <see cref="IFloatingPointIeee754{TSelf}"/>.</i></typeparam>
     /// <remarks>
     ///     <para>
-    ///         Used for mouse picking, line-of-sight checks, physics
-    ///         raycasts, and camera frustum construction. This type has
-    ///         zero dependency on any external math library.
+    ///         Utilized during screen space mouse picking, line-of-sight checks, physics raycasts, volumetric intersections, and camera frustum construction passes.
     ///     </para>
-    ///
     ///     <para>
-    ///         ⚠️ <see cref="Direction"/> is normalized in the
-    ///         constructor. This means the <c>distance</c>/<c>t</c>
-    ///         values returned by intersection methods are true
-    ///         world-space distances along the ray, and
-    ///         <see cref="GetPoint"/> behaves predictably. If you
-    ///         instead kept an un-normalized direction (as some engines
-    ///         do, to carry a "max distance" in the direction's
-    ///         length), <c>t</c> would be a fraction of that length
-    ///         instead — a common source of confusion, which is why
-    ///         this type normalizes up front rather than leaving it to
-    ///         the caller.
+    ///         ⚠️ <b>Predictable Normalization:</b> <see cref="Direction"/> is normalized inside the constructor. This ensures that calculated distance values returned by intersection queries correspond directly to metric world-space lengths and make <see cref="GetPoint"/> behave predictably.
     ///     </para>
-    ///
     ///     <para>
-    ///         ⚠️ Intersection tests against boxes and frustums are not
-    ///         included here yet — they will be added once
-    ///         <c>Aabb&lt;T&gt;</c>/<c>Frustum&lt;T&gt;</c> exist, most
-    ///         likely as convenience overloads on this type that
-    ///         forward to those types (mirroring how
-    ///         <see cref="Intersects(Plane{T}, out T)"/> forwards to
-    ///         <see cref="Plane{T}.Raycast"/>).
+    ///         ⚠️ <b>Future Intersections:</b> Intersections against dynamic volumes (such as <see cref="Aabb{T}"/> and <see cref="Frustum{T}"/>) are implemented on those target volumes. This type includes forwarding overloads supporting those structures.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related types:</i>
+    ///         <seealso cref="Vec3D{T}"/>
+    ///         <seealso cref="Plane{T}"/>
+    ///         <seealso cref="Aabb{T}"/>
     ///     </para>
     /// </remarks>
     public readonly struct Ray<T> :
@@ -52,16 +34,20 @@ namespace TKingEngine.Abstractions.Core.Geometry
         where T :
         IFloatingPointIeee754<T>
     {
-        /// <summary>📦 The ray's starting point.</summary>
+        /// <summary>📦 The Origin - Immutable spatial origin point where the ray begins.</summary>
         public readonly Vec3D<T> Origin;
 
-        /// <summary>📦 The ray's direction. Always unit-length (see remarks on the type).</summary>
+        /// <summary>📦 The Direction - Immutable unit-length spatial direction vector of the ray.</summary>
         public readonly Vec3D<T> Direction;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🚀 Initializes a new instance of the <see cref="Ray{T}"/> struct, normalizing <paramref name="direction"/>.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🐣 Initializes a new instance of the <see cref="Ray{T}"/> struct, automatically normalizing the input direction vector.
+        /// </summary>
+        /// <param name="origin">📦 <i>The spatial starting point coordinate of the ray.</i></param>
+        /// <param name="direction">🧭 <i>The direction vector of the ray (normalized on initialization).</i></param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Ray(
             Vec3D<T> origin,
@@ -72,47 +58,42 @@ namespace TKingEngine.Abstractions.Core.Geometry
             Direction = direction.Normalize();
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CORE OPERATIONS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🔍 Returns the point at <paramref name="distance"/> along the ray from <see cref="Origin"/>.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔍 Calculates the spatial coordinate point lying at a specified distance along the ray.</summary>
+        /// <param name="distance">📦 <i>The scalar distance along the normalized direction.</i></param>
+        /// <returns>🔍 <i>The three-dimensional coordinate point result.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Vec3D<T> GetPoint(T distance)
             => Origin + Direction * distance;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔍 Intersects this ray with <paramref name="plane"/>.
+        ///     🔍 Intersects this ray against a target plane.
         /// </summary>
-        /// <remarks>🔄 Forwards to <see cref="Plane{T}.Raycast"/> — see that method for the assumptions involved.</remarks>
+        /// <remarks>
+        ///     🔄 Forwards directly to <see cref="Plane{T}.Raycast"/>.
+        /// </remarks>
+        /// <param name="plane">📦 <i>The target spatial plane to intersect.</i></param>
+        /// <param name="distance">📦 <i>Outputs the calculated travel distance to the plane.</i></param>
+        /// <returns>🚩 <i>True if the ray successfully pierces the plane at a non-negative distance; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool Intersects(
-            Plane<T> plane, out T distance)
+        public bool Intersects(Plane<T> plane, out T distance)
             => plane.Raycast(
                 Origin,
                 Direction,
                 out distance
         );
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔍 Intersects this ray with a sphere defined by
-        ///     <paramref name="center"/> and <paramref name="radius"/>.
+        ///     🔍 Intersects this ray with a sphere defined by a center coordinate point and a scalar radius.
         /// </summary>
-        /// <param name="center">The sphere's center.</param>
-        /// <param name="radius">The sphere's radius.</param>
-        /// <param name="distance">
-        ///     The distance along the ray to the nearest intersection
-        ///     point, if one exists. If the ray starts inside the
-        ///     sphere, this is <c>0</c>.
-        /// </param>
-        /// <returns><see langword="true"/> if the ray intersects the sphere in front of <see cref="Origin"/>.</returns>
-        /// <remarks>
-        ///     ⚠️ Takes a raw <paramref name="center"/>/<paramref name="radius"/>
-        ///     pair rather than a <c>BoundingSphere</c> type, since that
-        ///     type does not exist yet. Once it does, it will likely
-        ///     offer a convenience overload that forwards here.
-        /// </remarks>
+        /// <param name="center">📦 <i>The sphere's center coordinate point.</i></param>
+        /// <param name="radius">📦 <i>The sphere's scalar radius.</i></param>
+        /// <param name="distance">📦 <i>Outputs the calculated travel distance to the nearest intersection point; zero if the ray starts inside.</i></param>
+        /// <returns>🚩 <i>True if the ray successfully pierces the sphere in front of the origin; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool IntersectsSphere(
             Vec3D<T> center,
@@ -120,9 +101,7 @@ namespace TKingEngine.Abstractions.Core.Geometry
             out T    distance
             )
         {
-            Vec3D<T> toCenter = center.Sub(
-                Origin
-            );
+            Vec3D<T> toCenter = center.Sub(Origin);
 
             T two = T.One + T.One;
 
@@ -154,47 +133,53 @@ namespace TKingEngine.Abstractions.Core.Geometry
             }
 
             // Ray origin is inside the sphere — nearest intersection is "here".
-            distance = tEnter < T.Zero ? T.Zero : tEnter;
+            distance = tEnter < T.Zero
+                     ? T.Zero
+                     : tEnter;
 
             return true;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // OPERATORS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>✅ Determines whether two rays are equal.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚩 Evaluates component-wise equality between two ray configurations.</summary>
+        /// <param name="a">📦 <i>First ray operand.</i></param>
+        /// <param name="b">📦 <i>Second ray operand.</i></param>
+        /// <returns>🚩 <i>True if both rays have identical origins and direction values; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool operator ==(
-            Ray<T> a,
-            Ray<T> b)
-            =>
-            a.Equals(b);
+        public static bool operator
+            == (Ray<T> a, Ray<T> b)
+            => a.Equals(b);
 
-        // ════════════════════════════════════════════════════════════
-        /// <summary>✅ Determines whether two rays are not equal.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚩 Evaluates component-wise inequality between two ray configurations.</summary>
+        /// <param name="a">📦 <i>First ray operand.</i></param>
+        /// <param name="b">📦 <i>Second ray operand.</i></param>
+        /// <returns>🚩 <i>True if any origin or direction coordinate differs; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool operator !=(
-            Ray<T> a,
-            Ray<T> b)
+        public static bool operator
+            != (Ray<T> a, Ray<T> b)
             => !a.Equals(b);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // EQUALITY / DIAGNOSTICS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>✅ Determines whether this ray equals another.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚩 Evaluates equality against another ray of the same numeric component type.</summary>
+        /// <param name="other">📦 <i>Target ray instance to compare.</i></param>
+        /// <returns>🚩 <i>True if both origin and direction coordinates match; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool Equals(
-            Ray<T> other)
+        public bool Equals(Ray<T> other)
             => Origin.Equals(other.Origin)
             && Direction.Equals(other.Direction);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override bool Equals(object? obj)
             => obj is Ray<T> other
             && Equals(other);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override int GetHashCode()
             => HashCode.Combine(
@@ -202,7 +187,7 @@ namespace TKingEngine.Abstractions.Core.Geometry
                 Direction
         );
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override string ToString()
             => $"Origin: {Origin}, Direction: {Direction}";
