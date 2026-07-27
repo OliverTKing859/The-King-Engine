@@ -136,7 +136,7 @@ namespace TKingEngine.Abstractions.Core.Mathematics
     ///         When uploading to Vulkan or GLSL uniforms, either transpose this matrix or mark the uniform block with <c>layout(row_major)</c>.
     ///     </para>
     ///     <para>
-    ///         ⚠️ <b>Coordinate System:</b> The perspective projection functions (e.g. <see cref="CreatePerspective"/>) and look-at view matrix creation (<see cref="CreateLooAt"/>)
+    ///         ⚠️ <b>Coordinate System:</b> The perspective projection functions (e.g. <see cref="CreatePerspective"/>) and look-at view matrix creation (<see cref="CreateLookAt"/>)
     ///         assume a right-handed coordinate system and 0..1 depth mapping (Direct3D/Vulkan style, not OpenGL's -1..1).
     ///         Note that Vulkan's clip-space Y-axis points downward, which is conventionally corrected via a negative-height viewport (<c>VK_KHR_maintenance1</c>).
     ///     </para>
@@ -397,7 +397,7 @@ namespace TKingEngine.Abstractions.Core.Mathematics
             return new Mat4x4<T>(
                 T.One - two * (yy + zz), two   * (xy + wz),       two   * (xz - wy),       T.Zero,
                 two   * (xy - wz),       T.One - two * (xx + zz), two   * (yz + wx),       T.Zero,
-                two   * (xz + wy),       two   * (yz - wx),       T.One - two * (xx - yy), T.Zero,
+                two   * (xz + wy),       two   * (yz - wx),       T.One - two * (xx + yy), T.Zero,
                 T.Zero,                  T.Zero,                  T.Zero,                  T.One
             );
         }
@@ -413,7 +413,7 @@ namespace TKingEngine.Abstractions.Core.Mathematics
         /// <param name="up">🧭 <i>The direction vector defining the world space upward orientation (typically UnitY).</i></param>
         /// <returns>🏗️ <i>A new right-handed view matrix instance.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Mat4x4<T> CreateLooAt(
+        public static Mat4x4<T> CreateLookAt(
             Vec3D<T> eye,
             Vec3D<T> target,
             Vec3D<T> up
@@ -454,7 +454,7 @@ namespace TKingEngine.Abstractions.Core.Mathematics
             T two    = T.One  + T.One;
             T yScale = T.One  / T.Tan(fovYRadians / two);
             T xScale = yScale / aspectRatio;
-            T zRange = far    / (near             / far);
+            T zRange = far    / (near             - far);
 
             return new Mat4x4<T>(
                 xScale, T.Zero, T.Zero,         T.Zero,
@@ -543,7 +543,7 @@ namespace TKingEngine.Abstractions.Core.Mathematics
             T r12 = -(M12 * num1 - M13 * num2 + M14 * num3) * invDet;
             T r22 =  (M11 * num1 - M13 * num4 + M14 * num5) * invDet;
             T r32 = -(M11 * num2 - M12 * num4 + M14 * num6) * invDet;
-            T r42 =  (M11 * num3 - M12 * num5 + M13 * num3) * invDet;
+            T r42 =  (M11 * num3 - M12 * num5 + M13 * num6) * invDet;
 
             T num11 = M23 * M44 - M24 * M43;
             T num12 = M22 * M44 - M24 * M42;
@@ -552,10 +552,10 @@ namespace TKingEngine.Abstractions.Core.Mathematics
             T num15 = M21 * M43 - M23 * M41;
             T num16 = M21 * M42 - M22 * M41;
 
-            T r13 =  (M12 * num11 - M13 * num12 * M14 * num13) * invDet;
-            T r23 = -(M11 * num11 - M13 * num14 * M14 * num15) * invDet;
-            T r33 =  (M11 * num12 - M12 * num14 * M14 * num16) * invDet;
-            T r43 = -(M11 * num13 - M12 * num15 * M13 * num16) * invDet;
+            T r13 =  (M12 * num11 - M13 * num12 + M14 * num13) * invDet;
+            T r23 = -(M11 * num11 - M13 * num14 + M14 * num15) * invDet;
+            T r33 =  (M11 * num12 - M12 * num14 + M14 * num16) * invDet;
+            T r43 = -(M11 * num13 - M12 * num15 + M13 * num16) * invDet;
 
             T num17 = M23 * M34 - M24 * M33;
             T num18 = M22 * M34 - M24 * M32;

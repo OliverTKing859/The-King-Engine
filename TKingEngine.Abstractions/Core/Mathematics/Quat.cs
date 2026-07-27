@@ -110,7 +110,11 @@ namespace TKingEngine.Abstractions.Core.Mathematics
             T angleRadians
             )
         {
+            if (axis.LengthSquared() == T.Zero)
+                return Identity;
+
             Vec3D<T> normalizedAxis = axis.Normalize();
+
 
             T two  = T.One + T.One;
             T half = angleRadians / two;
@@ -127,30 +131,36 @@ namespace TKingEngine.Abstractions.Core.Mathematics
 
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🏗️ Creates a quaternion rotation from pitch, yaw, and roll angles in radians.
+        ///     🏗️ Creates a quaternion rotation from yaw, pitch and roll angles in radians.
         /// </summary>
         /// <remarks>
         ///     <para>
-        ///         The composition order is yaw, then pitch, then roll.
+        ///         The rotation composition order is yaw, then pitch, then roll.
+        ///     </para>
+        ///     <para>
+        ///         Due to quaternion multiplication convention, the implementation
+        ///         constructs the final quaternion as: <c>qRoll * qPitch * qYaw</c>.
+        ///     </para>
+        ///     <para>
         ///         Quaternion multiplication is not commutative, so the order matters.
         ///     </para>
         /// </remarks>
-        /// <param name="pitchX">📦 <i>Rotation around the X axis in radians.</i></param>
         /// <param name="yawY">📦 <i>Rotation around the Y axis in radians.</i></param>
+        /// <param name="pitchX">📦 <i>Rotation around the X axis in radians.</i></param>
         /// <param name="rollZ">📦 <i>Rotation around the Z axis in radians.</i></param>
         /// <returns>🏗️ <i>A quaternion representing the combined Euler rotation.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Quat<T> FromEuler(
-            T pitchX,
             T yawY,
+            T pitchX,
             T rollZ
             )
         {
-            Quat<T> qPitch = FromAxisAngle(Vec3D<T>.UnitX, pitchX);
             Quat<T> qYaw   = FromAxisAngle(Vec3D<T>.UnitY, yawY);
+            Quat<T> qPitch = FromAxisAngle(Vec3D<T>.UnitX, pitchX);
             Quat<T> qRoll  = FromAxisAngle(Vec3D<T>.UnitZ, rollZ);
 
-            return qPitch * qYaw * qRoll;
+            return qRoll * qPitch * qYaw;
         }
 
         // ════════════════════════════════════════════════════════════
@@ -175,7 +185,16 @@ namespace TKingEngine.Abstractions.Core.Mathematics
             )
         {
             Vec3D<T> f = forward.Normalize();
-            Vec3D<T> r = up.Cross(f).Normalize();
+
+            Vec3D<T> r = up.Cross(f);
+
+            if (r.LengthSquared() == T.Zero)
+            {
+                r = Vec3D<T>.UnitX.Cross(f).Normalize();
+            }
+
+            r = r.Normalize();
+
             Vec3D<T> u = f.Cross(r);
 
             // ═══ Standard "Shepperd's method" — derive a quaternion from
@@ -328,14 +347,18 @@ namespace TKingEngine.Abstractions.Core.Mathematics
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Quat<T> Inverse()
         {
-            T lenghtSquared = LengthSquared();
+            T lengthSquared = LengthSquared();
+
+            if (lengthSquared == T.Zero)
+                return Identity;
+
             Quat<T> conjugate = Conjugate();
 
             return new Quat<T>(
-                conjugate.X / lenghtSquared,
-                conjugate.Y / lenghtSquared,
-                conjugate.Z / lenghtSquared,
-                conjugate.W / lenghtSquared
+                conjugate.X / lengthSquared,
+                conjugate.Y / lengthSquared,
+                conjugate.Z / lengthSquared,
+                conjugate.W / lengthSquared
             );
         }
 
@@ -437,6 +460,9 @@ namespace TKingEngine.Abstractions.Core.Mathematics
             T       t
             )
         {
+            a = a.Normalize();
+            b = b.Normalize();
+
             T dot = a.Dot(b);
 
             // Take the shorter path around the hypersphere.
@@ -479,7 +505,7 @@ namespace TKingEngine.Abstractions.Core.Mathematics
                 a.Y * s0 + b.Y * s1,
                 a.Z * s0 + b.Z * s1,
                 a.W * s0 + b.W * s1
-            );
+            ).Normalize();
         }
 
         // ════════════════════════════════════════════════════════════

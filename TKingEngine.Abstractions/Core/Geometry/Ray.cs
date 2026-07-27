@@ -2,6 +2,7 @@
 using System.Runtime.CompilerServices;
 
 using TKingEngine.Abstractions.Core.Mathematics;
+using TKingEngine.Abstractions.Infrastructure.Logger;
 
 namespace TKingEngine.Abstractions.Core.Geometry
 {
@@ -55,6 +56,16 @@ namespace TKingEngine.Abstractions.Core.Geometry
             )
         {
             Origin    = origin;
+
+            T lengthSquared = direction.LengthSquared();
+
+            if (lengthSquared <= T.Epsilon)
+            {
+                throw new ArgumentException(
+                    "Ray direction cannot be zero.",
+                    nameof(direction));
+            }
+
             Direction = direction.Normalize();
         }
 
@@ -101,9 +112,13 @@ namespace TKingEngine.Abstractions.Core.Geometry
             out T    distance
             )
         {
-            Vec3D<T> toCenter = center.Sub(Origin);
+            if (radius < T.Zero)
+            {
+                distance = T.Zero;
+                return false;
+            }
 
-            T two = T.One + T.One;
+            Vec3D<T> toCenter = center.Sub(Origin);
 
             // ═══ Project the origin-to-center vector onto the ray direction
             // ═══ to find the closest approach point along the ray.

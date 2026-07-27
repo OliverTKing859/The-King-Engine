@@ -37,7 +37,7 @@ namespace TKingEngine.Abstractions.Core.Geometry
     ///         Constructed from a combined view-projection transformation matrix using standard Gribb-Hartmann clipping plane extraction algorithms.
     ///     </para>
     ///     <para>
-    ///         ⚠️ <b>Convention-dependent:</b> <see cref="FormViewProjection"/> combines columns of the combined matrix (rather than rows) because <see cref="Mat4x4{T}"/> uses row-vector vector multiplication (<c>v' = v · M</c>). If the underlying matrix system changes to column-vectors, the plane extraction logic must be adjusted to row extractions.
+    ///         ⚠️ <b>Convention-dependent:</b> <see cref="FromViewProjection"/> combines columns of the combined matrix (rather than rows) because <see cref="Mat4x4{T}"/> uses row-vector vector multiplication (<c>v' = v · M</c>). If the underlying matrix system changes to column-vectors, the plane extraction logic must be adjusted to row extractions.
     ///     </para>
     ///     <para>
     ///         ⚠️ <b>Z-Buffer Depth Range:</b> This structure assumes a 0..1 depth range coordinate setup (Vulkan/Direct3D style), matching projection matrices produced via <see cref="Mat4x4{T}.CreatePerspective"/>. If using projection matrices targeting -1..1 ranges (OpenGL style), the near plane extraction formula must alter.
@@ -128,7 +128,7 @@ namespace TKingEngine.Abstractions.Core.Geometry
         /// <param name="vp">📦 <i>The combined view-projection transformation matrix.</i></param>
         /// <returns>🏗️ <i>A new view frustum instance containing the extracted planes.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Frustum<T> FormViewProjection(Mat4x4<T> vp)
+        public static Frustum<T> FromViewProjection(Mat4x4<T> vp)
         {
             // ═══ Row-vector convention → combine columns, not rows.
             Plane<T> left = new Plane<T>(
@@ -173,10 +173,10 @@ namespace TKingEngine.Abstractions.Core.Geometry
 
             Plane<T> far = new Plane<T>(
                 new Vec3D<T>(
-                    vp.M13,
-                    vp.M23,
-                    vp.M33),
-                    vp.M43
+                    vp.M14 - vp.M13,
+                    vp.M24 - vp.M23,
+                    vp.M34 - vp.M33),
+                    vp.M44 - vp.M43
                 ).Normalize();
 
             return new Frustum<T>(

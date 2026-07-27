@@ -83,6 +83,11 @@ namespace TKingEngine.Abstractions.Core.Geometry
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Aabb<T> FromPoints(ReadOnlySpan<Vec3D<T>> points)
         {
+            if (points.IsEmpty)
+                throw new ArgumentException(
+                    "Point collection must not be empty.",
+                    nameof(points));
+
             Aabb<T> result = Empty;
 
             for (int i = 0; i < points.Length; i++)
@@ -103,10 +108,21 @@ namespace TKingEngine.Abstractions.Core.Geometry
             Vec3D<T> center,
             Vec3D<T> extents
             )
-            => new(
+        {
+            if (extents.X < T.Zero ||
+                extents.Y < T.Zero ||
+                extents.Z < T.Zero)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(extents),
+                    "Extents must be non-negative.");
+            }
+            
+            return new(
                 center.Sub(extents),
                 center.Add(extents)
-        );
+            );
+        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // DERIVED PROPERTIES
@@ -141,7 +157,7 @@ namespace TKingEngine.Abstractions.Core.Geometry
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get
             {
-                T two = T.One + T.One;
+                T        two  = T.One + T.One;
                 Vec3D<T> size = Size;
 
                 return new Vec3D<T>(
@@ -258,7 +274,7 @@ namespace TKingEngine.Abstractions.Core.Geometry
             )
         {
             T tMin = T.Zero;
-            T tMax = T.CreateChecked(double.PositiveInfinity);
+            T tMax = T.PositiveInfinity;
 
             if (!SlabIntersect(origin.X, direction.X, Min.X, Max.X, ref tMin, ref tMax) ||
                 !SlabIntersect(origin.Y, direction.Y, Min.Y, Max.Y, ref tMin, ref tMax) ||
@@ -268,7 +284,10 @@ namespace TKingEngine.Abstractions.Core.Geometry
                 return false;
             }
 
-            distance = tMin;
+            distance =
+                tMin < T.Zero
+                ? T.Zero
+                : tMin;
 
             return true;
         }
@@ -324,22 +343,22 @@ namespace TKingEngine.Abstractions.Core.Geometry
         public Aabb<T> TransformedBy(Mat4x4<T> matrix)
         {
             Vec3D<T> center  = Center;
-            Vec3D<T> extends = Extents;
+            Vec3D<T> extents = Extents;
 
             Vec3D<T> newCenter = matrix.TransformPoint(center);
 
             T newExtendsX =
-                T.Abs(extends.X * matrix.M11) +
-                T.Abs(extends.Y * matrix.M21) +
-                T.Abs(extends.Z * matrix.M31);
+                T.Abs(extents.X * matrix.M11) +
+                T.Abs(extents.Y * matrix.M21) +
+                T.Abs(extents.Z * matrix.M31);
             T newExtendsY =
-                T.Abs(extends.X * matrix.M12) +
-                T.Abs(extends.Y * matrix.M22) +
-                T.Abs(extends.Z * matrix.M32);
+                T.Abs(extents.X * matrix.M12) +
+                T.Abs(extents.Y * matrix.M22) +
+                T.Abs(extents.Z * matrix.M32);
             T newExtendsZ = 
-                T.Abs(extends.X * matrix.M13) +
-                T.Abs(extends.Y * matrix.M23) +
-                T.Abs(extends.Z * matrix.M33);
+                T.Abs(extents.X * matrix.M13) +
+                T.Abs(extents.Y * matrix.M23) +
+                T.Abs(extents.Z * matrix.M33);
 
             Vec3D<T> newExtents = new(
                 newExtendsX,

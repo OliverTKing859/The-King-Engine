@@ -68,8 +68,8 @@ namespace TKingEngine.Abstractions.Core.Geometry
             T        d
             )
         {
-            Normal = normal;
-            D      = d;
+            Normal = normal.Normalize();
+            D      = d / normal.Length();
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -105,9 +105,13 @@ namespace TKingEngine.Abstractions.Core.Geometry
             Vec3D<T> c
             )
         {
-            Vec3D<T> normal = b.Sub(a)
-                .Cross(c.Sub(a))
-                .Normalize();
+            Vec3D<T> cross = b.Sub(a).Cross(c.Sub(a));
+
+            if (cross.LengthSquared() <= T.Epsilon)
+                throw new ArgumentException(
+                    "The three points must not be collinear.");
+
+            Vec3D<T> normal = cross.Normalize();
 
             return new Plane<T>(
                 normal,
@@ -130,7 +134,7 @@ namespace TKingEngine.Abstractions.Core.Geometry
         {
             T length = Normal.Length();
 
-            if (length == T.Zero)
+            if (length <= T.Epsilon)
                 return this;
 
             return new Plane<T>(
@@ -164,7 +168,7 @@ namespace TKingEngine.Abstractions.Core.Geometry
         /// <param name="epsilon">📦 <i>Tolerance scalar margin.</i></param>
         /// <returns>🚩 <i>The plane classification side of the tested coordinate.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public PlaneSide CassifyPoint(
+        public PlaneSide ClassifyPoint(
             Vec3D<T> point,
             T        epsilon
             )
