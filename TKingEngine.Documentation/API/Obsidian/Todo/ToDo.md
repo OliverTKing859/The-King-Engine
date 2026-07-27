@@ -8,9 +8,24 @@
 
 # MathConstant
 
-public static class MathConstants<T>
-    where T : IFloatingPointIeee754<T>
+public static class MathConstants/<T/>
+    where T : IFloatingPointIeee754/<T/>
 
-GeometryEpsilon 
-IntersectionEpsilon 
-NormalizationEpsilon 
+`GeometryEpsilon `
+`IntersectionEpsilon `
+`NormalizationEpsilon `
+
+# RendererModule
+
+`IWindowHandleProvider` für den Handle an sich erschaffen.
+
+- Damit Window sozusagen abgelöst ist von dem Renderer.
+
+    - Das gleiche gilt für Input und Cursor auch
+    
+
+`ITime`, `IFixedTime` und `IFrameTime` sollen rüber zum Manager, er ist dafür zuständig als der Module, der Orchestriert.
+
+# InputModule
+
+Ist abhängig von Silk.Net, `SilkNetInputSettings`, dass muss unter `EngineConfig` aufgerufen werden.

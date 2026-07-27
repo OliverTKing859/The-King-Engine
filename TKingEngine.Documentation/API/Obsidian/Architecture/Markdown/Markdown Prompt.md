@@ -5,6 +5,14 @@ tags:
   - Prompt
 ---
 
+# Prompt Auswertung
+
+Du analysierst die Dokumentation und die Klassen XMLs mit dem Code und guckst, ob die Dokumentationen übereinstimmen. Ich möchte das du sie mir zeigst und auch gleich ein verbesserten Satz schreibst. Achte auch auf Architektonische schwächen oder Unstimmigkeiten.
+
+Hier sind die Klassen, Doku: "", "".
+
+---
+
 # Prompt 1
 
 Schreibe mir eine Dokumentation auf. Du musst nix weiter tun als dir die Architektur der Dokumentation zu verfolgen.

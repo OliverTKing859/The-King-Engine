@@ -1,28 +1,10 @@
 ﻿using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Infrastructure.Logger;
 
-namespace TKingEngine.Root.Engine.Logging
+namespace TKingEngine.Root.Engine.Config.Logging
 {
-    /// <summary>
-    /// Provides preconfigured logger setups for different engine runtime modes.
-    /// </summary>
-    /// <remarks>
-    /// This class centralizes logging configuration to ensure consistent
-    /// output rules across all engine subsystems.
-    /// </remarks>
-    public static class EngineLogging
+    public static class ConfigEngineLogging
     {
-        /// <summary>
-        /// Creates a logger configured for development use.
-        /// </summary>
-        /// <remarks>
-        /// Development logging enables debug-level output but selectively
-        /// disables noisy engine subsystems such as lifecycle, input and window logs.
-        /// This keeps the console readable while preserving useful diagnostics.
-        /// </remarks>
-        /// <returns>
-        /// A configured <see cref="ILogger"/> instance ready for engine bootstrap.
-        /// </returns>
         public static ILogger CreateDevelopmentLogger()
         {
             var logger = new ConsoleLogger();

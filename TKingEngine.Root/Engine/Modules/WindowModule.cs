@@ -3,6 +3,7 @@ using TKingEngine.Abstractions.Infrastructure.Windowing.Backend;
 using TKingEngine.Abstractions.Module.Window.API;
 using TKingEngine.Abstractions.Module.Window.Handle;
 using TKingEngine.Abstractions.Module.Window.InputContext;
+
 using TKingEngine.Composition.Context;
 using TKingEngine.Composition.Lifecycle;
 using TKingEngine.Composition.Registry.Runtime;
@@ -15,37 +16,58 @@ using TKingEngine.Root.Engine.Config;
 namespace TKingEngine.Root.Engine.Modules
 {
     /// <summary>
-    ///     ⚙️ Pure orchestration module for the window subsystem.
+    ///     🧱 Pure orchestration module responsible for managing the <b>window subsystem lifecycle</b>
+    ///     and decoupling backend creation from high-level window management.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         WindowModule is a pure orchestration layer.
-    ///         It does not construct window backends, does not reference
-    ///         Silk.NET types directly, and has no knowledge of windowing APIs.
+    ///         <b>WindowModule</b> resolves the configured window backend,
+    ///         creates the window facade and manager layer,
+    ///         and exposes controlled access to window-related services.
     ///     </para>
     ///
     ///     <para>
-    ///         Responsibility is strictly limited to:
+    ///         The primary responsibilities of this module include:
+    ///         <list type="number">
+    ///             <item>
+    ///                 <term><see cref="IWindowBackendResolver"/></term>
+    ///                 <description>🛠️ <i>Resolves the configured <see cref="IWindowBackend"/> via composition services.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="WindowManager"/></term>
+    ///                 <description>🧠 <i>Wraps the active backend instance inside a managed lifecycle controller.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="Manager"/></term>
+    ///                 <description>🧭 <i>Exposes window management controls to dependent engine modules.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="Dispose"/></term>
+    ///                 <description>🧹 <i>Tears down and nullifies owned references during engine shutdown.</i></description>
+    ///             </item>
+    ///         </list>
     ///     </para>
     ///
-    ///     <list type="number">
-    ///         <item>
-    ///             Resolve the correct <see cref="IWindowBackend"/> via services.
-    ///         </item>
-    ///         <item>
-    ///             Wrap backend into a <see cref="WindowManager"/>.
-    ///         </item>
-    ///         <item>
-    ///             Expose the <see cref="Manager"/> to dependent modules.
-    ///         </item>
-    ///         <item>
-    ///             Dispose owned resources during shutdown.
-    ///         </item>
-    ///     </list>
+    ///     <para>
+    ///         Backend selection is configuration-driven and independent
+    ///         from concrete windowing implementations.
+    ///     </para>
+    ///     
+    ///     <para>
+    ///         Input context and native handles are created lazily after
+    ///         successful window initialization.
+    ///     </para>
     ///
     ///     <para>
-    ///         Window backend switching is fully data-driven via
-    ///         <see cref="EngineConfig.Window"/> without code changes.
+    ///         ⛔ Main-Thread <b>ONLY</b>.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="IWindowBackend"/>
+    ///         <seealso cref="IWindowBackendResolver"/>
+    ///         <seealso cref="WindowManager"/>
+    ///         <seealso cref="WindowFacade"/>
     ///     </para>
     /// </remarks>
     internal sealed class WindowModule :
@@ -58,63 +80,55 @@ namespace TKingEngine.Root.Engine.Modules
         IRuntimeableModule,
         IDisposableModule
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ Console Logger
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     logger;
-        // ═══ Logging Category
+        /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Root;
-        // ═══ Logging Context
+        /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "WindowModule";
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // WIRED DEPENDENCY
-        // ════════════════════════════════════════════════════════════
-        // ═══ Window Resolver
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🛠️ <i>Resolver strategy used to instantiate the window backend.</i></summary>
         private IWindowBackendResolver resolver = null!;
+        /// <summary>🎮 <i>Lazy-cached native input context backing field.</i></summary>
+        private IWindowInputContext?   inputContext;
+        /// <summary>🖼️ <i>Lazy-cached native window handle backing field.</i></summary>
+        private INativeWindowHandle?   nativeHandle;
 
-        // ═══ Lazy-cached native input context backing field.
-        private IWindowInputContext? inputContext;
-        // ═══ Lazy-cached native window handle backing field.
-        private INativeWindowHandle? nativeHandle;
-
-        // ════════════════════════════════════════════════════════════
-        // PUBLIC API
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public string         Name => "Window";
 
-
-        /// <summary>High-level abstraction over the native window lifecycle.</summary>
+        /// <summary>🧠 High-level manager abstraction governing the native window lifecycle.</summary>
         public WindowManager  Manager { get; private set; } = null!;
-
-        /// <summary>???</summary>
+        /// <summary>🪟 Unified API facade bridging the native window instance and engine modules.</summary>
         public WindowFacade   Facade   { get; private set; } = null!;
 
-        /// <summary>Active window backend. Available after Activate().</summary>
+        /// <summary>🛠️ Active window backend instance. Available after the <see cref="Wire"/> phase.</summary>
         public IWindowBackend Backend { get; private set; } = null!;
-
-        /// <summary>???</summary>
+        /// <summary>🪟 Low-level window interface provided by the active backend.</summary>
         public IWindow        Window { get; private set; } = null!;
 
         /// <summary>
-        ///     🎮 Lazily initializes and caches the Silk.NET input context
-        ///     for this window. Thread-safe under single-threaded engine lifecycle.
+        ///     🎮 Lazily initializes and caches the underlying native input context for this window.
         /// </summary>
         /// <remarks>
         ///     <para>
-        ///         Must only be accessed from <b>Activate() or later phases</b> — never
-        ///         from Wire(). The native Silk.NET view is not initialized until the
-        ///         Window <c>Loaded</c> event fires, which occurs immediately before
-        ///         <c>RunActivatePhase()</c> in EngineBootstrap. Calling
-        ///         <see cref="WindowFacade.CreateInput"/> before that throws
-        ///         <see cref="InvalidOperationException"/> ("view was not initialized").
+        ///         Must <b>ONLY</b> be accessed during <b>Activate() or later phases</b> — never during Wire().
+        ///         The native view is not initialized until the window loading event triggers prior to <see cref="Activate"/>.
         ///     </para>
         ///     <para>
-        ///         Both <see cref="InputModule"/> and <see cref="CursorModule"/> retrieve
-        ///         the context here so that exactly one <c>CreateInput()</c> call is ever
-        ///         made, regardless of how many consumers there are.
+        ///         Ensures exactly one input context creation occurs across all dependent modules.
+        ///     </para>
+        ///     <para>
+        ///         ⛔ Main-Thread <b>ONLY</b>.
         ///     </para>
         /// </remarks>
         public IWindowInputContext InputContext
@@ -123,22 +137,18 @@ namespace TKingEngine.Root.Engine.Modules
         }
 
         /// <summary>
-        ///     🖼️ Lazily retrieves and caches the platform native window handle.
+        ///     🖼️ Lazily retrieves and caches the platform-specific native window handle.
         /// </summary>
         /// <remarks>
         ///     <para>
-        ///         Must only be accessed from <b>Activate() or later phases</b> — never
-        ///         from Wire(). The native window handle is not valid until the Window
-        ///         <c>Loaded</c> event fires, which occurs immediately before
-        ///         <c>RunActivatePhase()</c> in EngineBootstrap. Calling
-        ///         <see cref="WindowFacade.GetNativeHandle"/> before that throws
-        ///         <see cref="InvalidOperationException"/>
-        ///         ("Cannot retrieve native handle before the window is initialised").
+        ///         Must <b>ONLY</b> be accessed during <b>Activate() or later phases</b> — never during Wire().
+        ///         The native window handle is invalid until the underlying window view has completed initialization.
         ///     </para>
         ///     <para>
-        ///         <see cref="RendererModule"/> retrieves the handle here so that exactly
-        ///         one <c>GetNativeHandle()</c> call is ever made and the result is
-        ///         shared across any future consumers.
+        ///         Shared across graphics and rendering modules requiring platform window binding.
+        ///     </para>
+        ///     <para>
+        ///         ⛔ Main-Thread <b>ONLY</b>.
         ///     </para>
         /// </remarks>
         public INativeWindowHandle NativeHandle
@@ -146,14 +156,14 @@ namespace TKingEngine.Root.Engine.Modules
             get => nativeHandle ??= Facade.GetNativeHandle();
         }
 
-
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Initializes the WindowModule with required engine services.
+        ///     🐣 Initializes a new instance of the <see cref="WindowModule"/> class
+        ///     with the primary engine logging service.
         /// </summary>
-        /// <param name="logger">Shared engine logger.</param>
+        /// <param name="logger">🖨️ <i>Shared logging instance used for window subsystem diagnostics.</i></param>
         public WindowModule(
             ILogger logger
             )
@@ -167,16 +177,15 @@ namespace TKingEngine.Root.Engine.Modules
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // LIFECYCLE
-        // ════════════════════════════════════════════════════════════
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // BUILD
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Build phase is intentionally skipped.
-        ///     The window subsystem requires no pre-allocation or early initialization.
+        ///     Intentionally skipped. The window subsystem requires no early buffer allocations or pre-initialization.
         /// </remarks>
         public void Build()
         {
@@ -187,13 +196,12 @@ namespace TKingEngine.Root.Engine.Modules
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONFIG
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Window configuration is fully deferred to the Wire phase,
-        ///     where platform-specific initialization occurs.
+        ///     Intentionally skipped. Window configuration parsing and setup are deferred to the <see cref="Wire"/> phase.
         /// </remarks>
         public void Config()
         {
@@ -204,14 +212,16 @@ namespace TKingEngine.Root.Engine.Modules
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // WIRE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     WindowModule has no inter-module dependencies to resolve.
-        ///     All dependencies are service-based and resolved during Activate.
+        ///     Resolves <see cref="IWindowBackendServices"/> to create the backend resolver, resolves the concrete
+        ///     <see cref="IWindowBackend"/> based on engine configuration, and constructs both <see cref="WindowFacade"/> and <see cref="WindowManager"/>.
         /// </remarks>
+        /// <param name="context">🧩 <i>Shared module context used for dependency resolution.</i></param>
+        /// <param name="services">🧷 <i>Shared service container providing type-based service lookup.</i></param>
         public void Wire(
             IModuleContext context,
             IModuleServices services
@@ -230,7 +240,7 @@ namespace TKingEngine.Root.Engine.Modules
                 windowConfig:     EngineConfig.Window,
                 rendererConfig:   EngineConfig.Renderer,
                 graphicsSettings: EngineConfig.Graphics,
-                logger: logger
+                logger:           logger
             );
 
             Backend = resolver.Resolve(
@@ -238,9 +248,7 @@ namespace TKingEngine.Root.Engine.Modules
                 EngineConfig.Window
             );
 
-            Facade = new WindowFacade(
-                Backend.Window
-            );
+            Facade = new WindowFacade(Backend.Window);
 
             Manager = new WindowManager(
                 logger,
@@ -254,14 +262,14 @@ namespace TKingEngine.Root.Engine.Modules
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // VALIDATE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     No wired dependencies to validate.
-        ///     Backend validation is deferred to the Activate phase.
+        ///     Ensures that both the resolved <see cref="Backend"/> and created <see cref="Manager"/> instances are valid and non-null.
         /// </remarks>
+        /// <exception cref="ArgumentNullException">Thrown if <see cref="Backend"/> or <see cref="Manager"/> failed to initialize during wiring.</exception>
         public void Validate()
         {
             logger.Info(
@@ -270,8 +278,15 @@ namespace TKingEngine.Root.Engine.Modules
                 "Validate started"
             );
 
-            ArgumentNullException.ThrowIfNull(Backend, nameof(Backend));
-            ArgumentNullException.ThrowIfNull(Manager, nameof(Manager));
+            ArgumentNullException.ThrowIfNull(
+                Backend,
+                nameof(Backend)
+            );
+
+            ArgumentNullException.ThrowIfNull(
+                Manager,
+                nameof(Manager)
+            );
 
             logger.Info(
                 LogCategory,
@@ -280,16 +295,12 @@ namespace TKingEngine.Root.Engine.Modules
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // ACTIVATE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Window backend is resolved through <see cref="IWindowBackendServices"/>.
-        ///     <see cref="WindowManager"/> is constructed after backend resolution.
-        ///
-        ///     This phase performs no loop registration or frame execution.
-        ///     Those responsibilities are handled in Runtime phase.
+        ///     Intentionally skipped. Window initialization and backend setup are fully completed during the <see cref="Wire"/> phase.
         /// </remarks>
         public void Activate()
         {
@@ -300,17 +311,16 @@ namespace TKingEngine.Root.Engine.Modules
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // RUNTIME
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Window module does not participate in runtime loop registration.
-        ///     All event handling is managed internally by the window backend.
+        ///     Intentionally skipped. The window subsystem does not register systems into the execution loop directly;
+        ///     window events and messaging loops are managed by the underlying backend.
         /// </remarks>
-        public void Runtime(
-            IRuntimeRegistry registry
-            )
+        /// <param name="registry">📚 <i>Central runtime registry provided by the orchestrator.</i></param>
+        public void Runtime(IRuntimeRegistry registry)
         {
             logger.Debug(
                 LogCategory,
@@ -319,13 +329,13 @@ namespace TKingEngine.Root.Engine.Modules
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Releases window-specific resources.
-        ///     Backend cleanup is handled transitively by the backend implementation.
+        ///     Clears internal references to the manager, backend, input context, and native window handles.
+        ///     Transitive backend disposal is handled by the backend system.
         /// </remarks>
         public void Dispose()
         {

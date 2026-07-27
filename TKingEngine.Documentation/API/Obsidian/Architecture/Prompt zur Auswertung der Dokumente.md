@@ -1,1 +1,0 @@
-Ich möchte das du mir Hilfst zu bewerten meine Dokumentation, die ich dir gegenüber schicken werde, deine Meinung abzugeben. Und nach unstimmigkeiten zu finden. Du weißt, ich schicke die die XML und die Dokumentation und wir gucken beide danach. Meine Meinung dazu, dass meine Taktik mit dem Prompten echt gut geworden ist. Also ich bin begeistert erstmal.

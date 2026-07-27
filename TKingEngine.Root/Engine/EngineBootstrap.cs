@@ -27,65 +27,88 @@ using TKingEngine.Root.Engine.Modules;
 namespace TKingEngine.Root.Engine
 {
     /// <summary>
-    ///     ⚙️ Root composition entry point of the engine.
-    ///     
-    ///     <para>
-    ///         Responsible for constructing the full engine composition graph,
-    ///         wiring all modules, and binding lifecycle execution to the
-    ///         underlying window system.
-    ///     </para>
-    ///     
-    ///     <para>
-    ///         Acts as the single bootstrap layer connecting:
-    ///         engine core, module system, and game layer.
-    ///     </para>
+    ///     🚀 <b>Root composition entry point</b> of the engine responsible for constructing
+    ///     the full module composition graph and wiring lifecycle execution.
     /// </summary>
     /// <remarks>
-    ///     Responsibilities:
-    ///     
-    ///     <list type="bullet">
-    ///         <item><description>Instantiate all engine modules</description></item>
-    ///         <item><description>Register modules in the orchestrator</description></item>
-    ///         <item><description>Execute pre-runtime lifecycle phases</description></item>
-    ///         <item><description>Bind window lifecycle events</description></item>
-    ///         <item><description>Initialize game entry point</description></item>
-    ///     </list>
-    ///     
-    ///     Non-responsibilities:
-    ///     
-    ///     <list type="bullet">
-    ///         <item><description>Module implementation logic</description></item>
-    ///         <item><description>Runtime frame execution</description></item>
-    ///         <item><description>Lifecycle phase orchestration (handled by orchestrator)</description></item>
-    ///     </list>
+    ///     <para>
+    ///         The bootstrap class serves as the initial coordination routine that executes at startup.
+    ///         It compiles all necessary modules, hooks up cross-cutting concerns, and transfers
+    ///         execution over to the update loop.
+    ///     </para>
+    ///     <para>
+    ///         <b>Core Responsibilities:</b>
+    ///         <list type="bullet">
+    ///             <item>
+    ///                 <description>🏗️ <i>Instantiates and registers engine modules in the orchestrator.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <description>🔌 <i>Wires inter-module backend services and contexts.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <description>🩷 <i>Coordinates sequential pre-runtime lifecycle phases (Build, Config, Wire, Validate).</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <description>🪟 <i>Binds window lifecycle callbacks to operational loops and disposal events.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <description>🎮 <i>Powers application-specific initialization on load.</i></description>
+    ///             </item>
+    ///         </list>
+    ///     </para>
+    ///     <para>
+    ///         <b>Non-Responsibilities:</b>
+    ///         <list type="bullet">
+    ///             <item>
+    ///                 <description><i>Defining specific module behaviors or direct component loops.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <description><i>Managing active frame ticking or performance measurement during runtime.</i></description>
+    ///             </item>
+    ///         </list>
+    ///     </para>
+    ///     <para>
+    ///         ⛔ Main-Thread <b>ONLY</b>.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="TKingEngine.Core.Orchestrator.EngineOrchestrator"/>
+    ///         <seealso cref="TKingEngine.Abstractions.Game.IGame"/>
+    ///         <seealso cref="TKingEngine.Core.Context.EngineContext"/>
+    ///         <seealso cref="TKingEngine.Core.Loop.EngineLoop"/>
+    ///     </para>
     /// </remarks>
     public sealed class EngineBootstrap
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ Console Logger
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console logger for bootstrap diagnostics and lifecycle tracing.</i></summary>
         private readonly        ILogger     logger;
-        // ═══ Logging Category
+        /// <summary>📑 <i>Logging category for root orchestration.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Root;
-        // ═══ Logging Context
+        /// <summary>🧭 <i>Logging context identifying bootstrap operations.</i></summary>
         private static readonly string      LogContext  = "Bootstrap";
-        
-        // ═══ Engine EventBus
+
+        /// <summary>🎆 <i>Engine event bus for inter-system decoupling.</i></summary>
         private readonly IEventBus   eventBus;
 
-        // ═══ Engine Time System
+        /// <summary>⌛ <i>Engine time manager for dynamics and delta updates.</i></summary>
         private readonly EngineTimeManager timeManager;
 
-        // ════════════════════════════════════════════════════════════
-        // CONSTUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Initializes a new instance of the <see cref="EngineBootstrap"/> class.
+        ///     🐣 Initializes a new instance of the <see cref="EngineBootstrap"/> class.
         /// </summary>
-        /// <param name="logger">
-        ///     Engine-wide logger used for bootstrap diagnostics and lifecycle tracing.
-        /// </param>
+        /// <remarks>
+        ///     <para>
+        ///         This sets up the basic event distribution systems and timeline managers
+        ///         before the full infrastructure modules are registered.
+        ///     </para>
+        /// </remarks>
+        /// <param name="logger">🖨️ <i>Engine-wide logging provider for bootstrap tracking.</i></param>
         public EngineBootstrap(
             ILogger logger
             )
@@ -96,37 +119,37 @@ namespace TKingEngine.Root.Engine
             timeManager = new EngineTimeManager();
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // BUILD PIPELINE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Builds a fully initialized engine instance from a game implementation.
-        ///     
-        ///     <para>
-        ///         This method constructs the entire composition graph, executes
-        ///         early lifecycle phases, and binds runtime execution to the
-        ///         window system.
-        ///     </para>
+        ///     🏗️ Builds and wires a fully initialized engine instance from the defined game logic.
         /// </summary>
-        /// <param name="game">
-        ///     Game implementation providing application-specific logic.
-        /// </param>
-        /// <returns>
-        ///     Fully initialized engine instance ready for execution.
-        /// </returns>
+        /// <remarks>
+        ///     <para>
+        ///         This routing function constructs the entire service ecosystem by registering module singletons,
+        ///         running prerequisite build/config routines, registering system backends, and attaching loaded/closed
+        ///         listeners to the window lifetime loop.
+        ///     </para>
+        ///     <para>
+        ///         ⛔ Main-Thread <b>ONLY</b>.
+        ///     </para>
+        /// </remarks>
+        /// <param name="game">🎮 <i>Game specification supplying custom runtime initialization.</i></param>
+        /// <returns>🧱 <i>A configured, runnable engine wrapper instance.</i></returns>
         public TKingEngine Build(IGame game)
         {
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             // COMPOSITION LAYER
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             var orchestrator =
                 EngineOrchestrator.Create(
                     logger
                 );
 
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             // MODULE REGISTRATION
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             orchestrator.Register(
                 new WindowModule(
                     logger
@@ -162,16 +185,16 @@ namespace TKingEngine.Root.Engine
                 $"Engine composition completed. Registered {orchestrator.ModuleCount} modules."
             );
 
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             // LIFECYCLE PHASE (PRE-RUNTIME)
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             orchestrator.RunBuildPhase();
 
             orchestrator.RunConfigPhase();
 
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             // SERVICES
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             orchestrator.ServiceRegistry.Register<IWindowBackendServices>(
                 new WindowBackendServices()
             );
@@ -188,23 +211,23 @@ namespace TKingEngine.Root.Engine
                 new RendererBackendServices()
             );
 
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
 
             orchestrator.RunWirePhase();
 
             orchestrator.RunValidatePhase();
 
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             // ENGINE CONTEXT
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             var moduleContext = orchestrator.Context;
 
             var window =
                 moduleContext.Get<WindowModule>();
 
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             // ENGINE CONTEXT + LOOP INITIALIZATION
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             var engineContext =
                 new EngineContext(
                     eventBus,
@@ -227,9 +250,9 @@ namespace TKingEngine.Root.Engine
                     loop.Lifecycle
             );
 
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             // WINDOW LOADED HOOK -> RUNTIME ACTIVATION
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             Action? loadedHandler = null;
 
             loadedHandler = () =>
@@ -270,15 +293,21 @@ namespace TKingEngine.Root.Engine
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // GAME CONTEXT
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Builds the runtime game context from resolved engine modules.
+        ///     🎮 Construct the client-facing game initialization context from resolved module backends.
         /// </summary>
-        /// <param name="game">Game instance requesting initialization context.</param>
-        /// <param name="moduleContext">Engine module context.</param>
-        /// <returns>Fully constructed game-facing runtime context.</returns>
+        /// <remarks>
+        ///     <para>
+        ///         This method gathers core module states, such as input and cursors, and packs them
+        ///         into a structured layout to easily expose essential engine components.
+        ///     </para>
+        /// </remarks>
+        /// <param name="game">🎮 <i>Game client requiring startup context.</i></param>
+        /// <param name="moduleContext">🧩 <i>Internal module resolution context containing registered singletons.</i></param>
+        /// <returns>🧷 <i>State and service routing container with active framework handles.</i></returns>
         private GameServices BuildGameContext(
             IGame          game,
             IModuleContext moduleContext
