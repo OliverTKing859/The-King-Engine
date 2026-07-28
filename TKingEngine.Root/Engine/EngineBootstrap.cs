@@ -1,4 +1,5 @@
 ﻿using TKingEngine.Abstractions.Core.Event;
+using TKingEngine.Abstractions.Core.Lifecycle;
 using TKingEngine.Abstractions.Game;
 using TKingEngine.Abstractions.Infrastructure.Cursor.Backend;
 using TKingEngine.Abstractions.Infrastructure.Graphics.Backend;
@@ -72,10 +73,10 @@ namespace TKingEngine.Root.Engine
     ///     </para>
     ///     <para>
     ///         🧱 <i>Related classes:</i>
-    ///         <seealso cref="TKingEngine.Core.Orchestrator.EngineOrchestrator"/>
-    ///         <seealso cref="TKingEngine.Abstractions.Game.IGame"/>
-    ///         <seealso cref="TKingEngine.Core.Context.EngineContext"/>
-    ///         <seealso cref="TKingEngine.Core.Loop.EngineLoop"/>
+    ///         <seealso cref="IGameApplication"/>
+    ///         <seealso cref="EngineOrchestrator"/>
+    ///         <seealso cref="EngineContext"/>
+    ///         <seealso cref="EngineLoop"/>
     ///     </para>
     /// </remarks>
     public sealed class EngineBootstrap
@@ -132,12 +133,21 @@ namespace TKingEngine.Root.Engine
         ///         listeners to the window lifetime loop.
         ///     </para>
         ///     <para>
+        ///         After engine modules are activated, the game entry point receives its resolved
+        ///         <see cref="IGameApplication"/> through <c>LoadServices</c>.
+        ///         If the game implementation supports lifecycle contracts
+        ///         (<see cref="IInitializable"/>, <see cref="IPreTickable"/>,
+        ///         <see cref="ITickable"/>, <see cref="IFixedTickable"/>,
+        ///         <see cref="IPostTickable"/>, <see cref="IRenderable"/>),
+        ///         it is registered into the runtime lifecycle dispatcher.
+        ///     </para>
+        ///     <para>
         ///         ⛔ Main-Thread <b>ONLY</b>.
         ///     </para>
         /// </remarks>
         /// <param name="game">🎮 <i>Game specification supplying custom runtime initialization.</i></param>
         /// <returns>🧱 <i>A configured, runnable engine wrapper instance.</i></returns>
-        public TKingEngine Build(IGame game)
+        public TKingEngine Build(IGameApplication game)
         {
             // ════════════════════════════════════════════════════════════════════════════════
             // COMPOSITION LAYER
@@ -277,12 +287,29 @@ namespace TKingEngine.Root.Engine
                 );
 
                 // ═══ Initialize game with fully resolved engine context
-                game.Initialize(
-                    BuildGameContext(
-                        game,
-                        moduleContext
+                game.LoadServices(BuildGameContext(
+                    game,
+                    moduleContext
                     )
                 );
+
+                if (game is IInitializable initializable)
+                    runtimeRegistry.RegisterInitializable(initializable);
+
+                if (game is IPreTickable preTickable)
+                    runtimeRegistry.RegisterPreUpdate(preTickable);
+
+                if (game is ITickable tickable)
+                    runtimeRegistry.RegisterUpdate(tickable);
+
+                if (game is IFixedTickable fixedTickable)
+                    runtimeRegistry.RegisterFixedUpdate(fixedTickable);
+
+                if (game is IPostTickable postTickable)
+                    runtimeRegistry.RegisterPostUpdate(postTickable);
+
+                if (game is IRenderable renderable)
+                    runtimeRegistry.RegisterRender(renderable);
             };
 
             window.Facade.Loaded  += loadedHandler;
@@ -309,7 +336,7 @@ namespace TKingEngine.Root.Engine
         /// <param name="moduleContext">🧩 <i>Internal module resolution context containing registered singletons.</i></param>
         /// <returns>🧷 <i>State and service routing container with active framework handles.</i></returns>
         private GameServices BuildGameContext(
-            IGame          game,
+            IGameApplication          game,
             IModuleContext moduleContext
             )
         {

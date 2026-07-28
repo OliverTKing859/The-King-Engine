@@ -53,7 +53,7 @@ namespace TKingEngine.Modules.Cursor
         // ════════════════════════════════════════════════════════════
 
         /// <inheritdoc />
-        public void TickPre(
+        public void PreTick(
             double delta
             )
         {

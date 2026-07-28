@@ -83,7 +83,7 @@ namespace TKingEngine.Root.Engine
         ///     </para>
         /// </remarks>
         /// <param name="game">🎮 <i>The user game application instance to configure and run.</i></param>
-        public static void Start(IGame game)
+        public static void Start(IGameApplication game)
         {
             ILogger logger = ConfigEngineLogging.CreateDevelopmentLogger();
 

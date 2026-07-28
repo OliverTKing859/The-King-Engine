@@ -192,7 +192,7 @@ namespace TKingEngine.Modules.Input
         ///     </list>
         ///     ⚠ Performance critical path – no logging inside this method.
         /// </remarks>
-        public void TickPre(double delta)
+        public void PreTick(double delta)
         {
             if (devices.Count == 0)
             {
@@ -232,7 +232,7 @@ namespace TKingEngine.Modules.Input
         /// <summary>
         ///     Finalizes input processing after the main game tick.
         /// </summary>
-        public void TickPost(double delta)
+        public void PostTick(double delta)
         {
             state.EndFrame();
         }

@@ -49,7 +49,7 @@ namespace TKingEngine.Core.Loop
     ///         <seealso cref="EngineLifecycle"/>
     ///         <seealso cref="EngineContext"/>
     ///         <seealso cref="ITimeUpdater"/>
-    ///         <seealso cref="IGame"/>
+    ///         <seealso cref="IGameApplication"/>
     ///         <seealso cref="IWindowHost"/>
     ///     </para>
     /// </remarks>
@@ -70,7 +70,7 @@ namespace TKingEngine.Core.Loop
         /// <summary>🪟 <i>Platform window host abstraction.</i></summary>
         private readonly IWindowHost  window;
         /// <summary>🎮 <i>Core game entry point instance.</i></summary>
-        private readonly IGame        game;
+        private readonly IGameApplication        game;
         
         /// <summary>📒 <i>Shared runtime context container.</i></summary>
         private readonly EngineContext context;
@@ -99,7 +99,7 @@ namespace TKingEngine.Core.Loop
             EngineContext context,
             ITimeUpdater  timeUpdater,
             IWindowHost   window,
-            IGame         game,
+            IGameApplication         game,
             ILogger       logger
             )
         {
@@ -204,16 +204,13 @@ namespace TKingEngine.Core.Loop
             double tick = context.Time.DeltaTime;
 
             Lifecycle.PreTickUpdate(tick);
-            Lifecycle.TickUpdate(tick);
 
-            game.Update((float)tick);
+            Lifecycle.TickUpdate(tick);
 
             int fixedTicks = context.FixedTime.ConsumeFixedTicks();
 
             for (int i = 0; i < fixedTicks; i++)
             {
-                game.FixedUpdate((float)context.FixedTime.FixedDeltaTime);
-
                 Lifecycle.FixedTickUpdate(context.FixedTime.FixedDeltaTime);
             }
 

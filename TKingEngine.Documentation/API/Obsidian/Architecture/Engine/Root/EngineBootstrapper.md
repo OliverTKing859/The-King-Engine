@@ -35,7 +35,7 @@ Die Klassen `EngineBootstrap` und `TKingEngine` bilden gemeinsam die äußerste 
 
 * **Verträge / Schnittstellen**:
     
-    * `IGame` – *Schnittstelle für die benutzerdefinierte Spielanwendung zur Initialisierung und Ausführung.*
+    * `IGameApplication` – *Schnittstelle für die benutzerdefinierte Spielanwendung zur Initialisierung und Ausführung.*
         
     * `IEventBus` – *Ereignisbus zur Entkopplung interner Systeme (über `EngineEventBus`).*
         
@@ -95,7 +95,7 @@ Im bereitgestellten Quellcode ist keine explizite Fehlerbehandlung (z. B. `try-c
 
 ### ❓ Wie funktioniert die Klasse?
 
-Der Prozess wird typischerweise über die statische Methode `TKingEngine.Start(IGame game)` gezündet:
+Der Prozess wird typischerweise über die statische Methode `TKingEngine.Start(IGameApplication game)` gezündet:
 
 1. `TKingEngine.Start` erzeugt über `ConfigEngineLogging.CreateDevelopmentLogger()` einen Logger und instantiiert `EngineBootstrap`.
     
@@ -105,7 +105,10 @@ Der Prozess wird typischerweise über die statische Methode `TKingEngine.Start(I
     
 4. `EngineBootstrap` instanziiert den `EngineContext`, die `EngineLoop` sowie die `EngineLoopRegistry` und bindet Callbacks an die Fenster-Schnittstelle (`Loaded` und `OnClose`).
     
-5. Sobald das Fenster geladen ist (`Loaded`), wird einmalig die `RunActivatePhase` sowie die `RunRuntimePhase` ausgeführt und das Spiel via `game.Initialize(...)` mit `GameServices` versorgt.
+5. Sobald das Fenster geladen ist (`Loaded`), werden Runtime-Phasen der Module aktiviert.
+   Anschließend wird die Game-Anwendung mit `GameServices` initialisiert.
+   Falls die Game-Implementierung zusätzliche Lifecycle-Verträge besitzt,
+   werden diese über `RuntimeRegistry` registriert.
     
 6. `EngineBootstrap.Build` gibt die erzeugte `TKingEngine`-Instanz zurück.
     
@@ -124,7 +127,7 @@ Der Prozess wird typischerweise über die statische Methode `TKingEngine.Start(I
     
 5. **Context & Loop Setup:** Erzeugt `EngineContext`, `EngineLoop` und `EngineLoopRegistry`.
     
-6. **Event-Kopplung:** Bindet `RunActivatePhase`, `RunRuntimePhase` und `game.Initialize` an das `Loaded`-Event des Fensters sowie `RunDisposePhase` an das `OnClose`-Event.
+6. **Event-Kopplung:** Bindet `RunActivatePhase`, `RunRuntimePhase` und `game.LoadServices` an das `Loaded`-Event des Fensters sowie `RunDisposePhase` an das `OnClose`-Event.
     
 7. **Execution Handoff:** Delegiert den Anwendungsstart via `TKingEngine.Run()` an die `EngineLoop`.
     
@@ -136,8 +139,20 @@ Der Prozess wird typischerweise über die statische Methode `TKingEngine.Start(I
         
     * `TKingEngine` darf nicht außerhalb des Bootstrappers instanziiert werden.
         
-* **Macht sie für eine andere Klasse Aufgaben oder für sich?**: Sie führt die Kompositions- und Initialisierungsaufgaben für das Gesamtsystem sowie den Host-Start für das übergebene `IGame` aus.
+* **Macht sie für eine andere Klasse Aufgaben oder für sich?**: Sie führt die Kompositions- und Initialisierungsaufgaben für das Gesamtsystem sowie den Host-Start für das übergebene `IGameApplication` aus.
     
+    * IInitializable – Optionaler Startup-Lifecycle für Runtime-Systeme.
+        
+    * IPreTickable – Frühe Frame-Vorbereitungsphase.
+        
+    * ITickable – Variable Frame-Simulation.
+        
+    * IFixedTickable – Deterministische Fixed-Step-Simulation.
+        
+    * IPostTickable – Nachbearbeitung nach Updates.
+        
+    * IRenderable – Rendering Phase.
+        
 
 ### ❓ Welche Verantwortungen besitzt die Klasse?
 
@@ -153,8 +168,6 @@ Der Prozess wird typischerweise über die statische Methode `TKingEngine.Start(I
         
     * Bereitstellung der öffentlichen `Run()`- und `Start()`-Einstiegspunkte.
         
-
-
 * **Ausdrücklich nicht verantwortlich für**:
     
     * Konkrete interne Logik oder Ausführungsdetails der einzelnen Module.
@@ -166,7 +179,7 @@ Der Prozess wird typischerweise über die statische Methode `TKingEngine.Start(I
 
 * **Input**:
     
-    * `IGame game` über `EngineBootstrap.Build()` oder `TKingEngine.Start()`.
+    * `IGameApplication game` über `EngineBootstrap.Build()` oder `TKingEngine.Start()`.
         
     * `EngineLoop loop` im Konstruktor von `TKingEngine`.
         
@@ -225,9 +238,15 @@ Der Prozess wird typischerweise über die statische Methode `TKingEngine.Start(I
     
 5. **Validate**: `RunValidatePhase()`
     
-6. **Activate & Runtime**: Ausführung von `RunActivatePhase()` und `RunRuntimePhase()` nach Auslösen des `Window.Loaded`-Events.
+6. Activate Runtime: - `RunActivatePhase()` - `RunRuntimePhase()`
     
-7. **Dispose**: Registrierung von `RunDisposePhase()` auf das `Window.OnClose`-Event.
+7. Game Initialization: - `BuildGameContext()` - `IGameApplication.InitializeGame()`
+    
+8. Runtime Registration: - `Register IInitializable` - `Register IPreTickable` - `Register ITickable` - `Register IFixedTickable` - `Register IPostTickable` - `Register IRenderable`
+    
+9. Execution: - `EngineLoop` übernimmt `Tick`, `FixedTick` und `Render-Zyklen`.
+    
+10. **Dispose**: Registrierung von `RunDisposePhase()` auf das `Window.OnClose`-Event.
     
 
 ### ❓ Welche Aufgabe hat die Klasse in diesem Cycle?
@@ -281,7 +300,7 @@ graph TD
 
 * **Interfaces**:
     
-    * `IGame`
+    * `IGameApplication`
         
     * `IEventBus`
         

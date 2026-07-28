@@ -1,6 +1,6 @@
 ---
 Datum: 24.07.2026
-Aktualisiert: 25.07.2026
+Aktualisiert: 28.07.2026
 tags:
   - Documentation
   - Core
@@ -14,13 +14,13 @@ Die Klasse `EngineLifecycle` bildet den zentralen Runtime-Lifecycle-Dispatcher d
 
 ### ❓ Wo befindet sich diese Klasse?
 
-- **Engine Layer**: `Core`
+* **Engine Layer**: `Core`
     
-- **Namespace**:
+* **Namespace**:
     
-    - **Schnittstellen**: `TKingEngine.Abstractions.Core.Lifecycle`
+    * **Schnittstellen**: `TKingEngine.Abstractions.Core.Lifecycle`
     
-    - **Implementierung**: `TKingEngine.Core.Lifecycle`
+    * **Implementierung**: `TKingEngine.Core.Lifecycle`
     
 
 ### ❓ Warum existiert diese Klasse?
@@ -31,100 +31,102 @@ Die Klasse existiert, um als zentraler Ausführungsknoten (**Execution Hub**) f�
 
 Die Klasse hält und nutzt folgende Abhängigkeiten und Abstraktionen:
 
-- Keine direkten Zeit-Abhängigkeiten.
-- Zeit-Informationen werden vom `EngineLoop` berechnet und über Lifecycle-Methoden weitergereicht.
+* Keine direkten Zeit-Abhängigkeiten.
     
-- **Verträge / Schnittstellen**:
+* Zeit-Informationen werden vom `EngineLoop` berechnet und über Lifecycle-Methoden weitergereicht.
     
-    - `IInitializable` (`TKingEngine.Abstractions.Core.Lifecycle`): Registrierung für die einmalige Initialisierungsphase.
-        
-    - `IPreTickable` (`TKingEngine.Abstractions.Core.Lifecycle`): Registrierung für die Pre-Tick-Phase (Early-Stage Frame-Vorbereitung).
-        
-    - `ITickable` (`TKingEngine.Abstractions.Core.Lifecycle`): Registrierung für die variable Update-Phase (einmal pro Frame).
-        
-    - `IFixedTickable` (`TKingEngine.Abstractions.Core.Lifecycle`): Registrierung für die Fixed-Update-Phase (deterministische Simulation mit festem Zeitschritt).
-        
-    - `IPostTickable` (`TKingEngine.Abstractions.Core.Lifecycle`): Registrierung für die Post-Tick-Phase (Synchronisation und Per-Frame Cleanup).
-        
-    - `IRenderable` (`TKingEngine.Abstractions.Core.Lifecycle`): Registrierung für die Render-Phase (visuelle Darstellung mit Interpolation).
-        
-    - `IDisposable` (`System`): Registrierung für die Shutdown-Disposal-Phase.
-        
-- **Klasseneigenschaften**:
+* **Verträge / Schnittstellen**:
     
-    - `sealed` (Kann nicht vererbt werden).
+    * `IInitializable` (`TKingEngine.Abstractions.Core.Lifecycle`): Registrierung für die einmalige Initialisierungsphase.
+        
+    * `IPreTickable` (`TKingEngine.Abstractions.Core.Lifecycle`): Registrierung für die Pre-Tick-Phase (Early-Stage Frame-Vorbereitung).
+        
+    * `ITickable` (`TKingEngine.Abstractions.Core.Lifecycle`): Registrierung für die variable Update-Phase (einmal pro Frame).
+        
+    * `IFixedTickable` (`TKingEngine.Abstractions.Core.Lifecycle`): Registrierung für die Fixed-Update-Phase (deterministische Simulation mit festem Zeitschritt).
+        
+    * `IPostTickable` (`TKingEngine.Abstractions.Core.Lifecycle`): Registrierung für die Post-Tick-Phase (Synchronisation und Per-Frame Cleanup).
+        
+    * `IRenderable` (`TKingEngine.Abstractions.Core.Lifecycle`): Registrierung für die Render-Phase (visuelle Darstellung mit Interpolation).
+        
+    * `IDisposable` (`System`): Registrierung für die Shutdown-Disposal-Phase.
+        
+* **Klasseneigenschaften**:
+    
+    * `sealed` (Kann nicht vererbt werden).
         
 
 #### **Schnittstellen-Dokumentationen**
 
 ##### `**IInitializable**`
 
-- **Verantwortung**: Vertrag für Komponenten, die eine explizite Einmalkonfiguration beim Systemstart benötigen.
+* **Verantwortung**: Vertrag für Komponenten, die eine explizite Einmalkonfiguration beim Systemstart benötigen.
     
-- **Zweck**: Allokieren von Ressourcen, Vorbereiten des internen Zustands und Binden von Abhängigkeiten vor dem Eintritt in die Ausführungsschleife.
+* **Zweck**: Allokieren von Ressourcen, Vorbereiten des internen Zustands und Binden von Abhängigkeiten vor dem Eintritt in die Ausführungsschleife.
     
-- **Methode**: `Initialize()`
+* **Methode**: `Initialize()`
     
 
 ##### `**IPreTickable**`
 
-- **Verantwortung**: Vertrag für Komponenten, die eine Vorbereitung vor dem Haupt-Update-Pass erfordern.
+* **Verantwortung**: Vertrag für Komponenten, die eine Vorbereitung vor dem Haupt-Update-Pass erfordern.
     
-- **Zweck**: Erfassen von Input-Zuständen, Zurücksetzen flüchtiger Per-Frame-Flags oder Vorbereiten von Datenstrukturen.
+* **Zweck**: Erfassen von Input-Zuständen, Zurücksetzen flüchtiger Per-Frame-Flags oder Vorbereiten von Datenstrukturen.
     
-- **Methode**: `TickPre(double delta)`
+* **Methode**: `TickPre(double delta)`
     
 
 ##### `**ITickable**`
 
-- **Verantwortung**: Vertrag für Komponenten mit kontinuierlicher Frame-Logik.
+* **Verantwortung**: Vertrag für Komponenten mit kontinuierlicher Frame-Logik.
     
-- **Zweck**: Wird genau einmal pro gerendertem Frame ausgeführt und eignet sich für Kamera-, UI-, Audio-, Animations- oder allgemeine Spiellogik, die nicht deterministisch mit festem Zeitschritt laufen muss.
+* **Zweck**: Wird genau einmal pro gerendertem Frame ausgeführt und eignet sich für Kamera-, UI-, Audio-, Animations- oder allgemeine Spiellogik, die nicht deterministisch mit festem Zeitschritt laufen muss.
     
-- **Methode**: `Tick(double deltaTime)`
+* **Methode**: `Tick(double deltaTime)`
     
 
 ##### `**IFixedTickable**`
 
-- **Verantwortung**: Vertrag für Komponenten, die in einem festen Simulationsschritt ausgeführt werden müssen.
+* **Verantwortung**: Vertrag für Komponenten, die in einem festen Simulationsschritt ausgeführt werden müssen.
     
-- **Zweck**: Ausführung deterministischer Logik unabhängig von der Bildrate. Geeignet für Physik, Kollisionsberechnung oder andere Simulationen mit konstantem Zeitintervall.
+* **Zweck**: Ausführung deterministischer Logik unabhängig von der Bildrate. Geeignet für Physik, Kollisionsberechnung oder andere Simulationen mit konstantem Zeitintervall.
     
-- **Methode**: `FixedTick(double fixedDeltaTime)`
+* **Methode**: `FixedTick(double fixedDeltaTime)`
     
 
 ##### `**IPostTickable**`
 
-- **Verantwortung**: Vertrag für Komponenten zur Synchronisation oder Bereinigung nach Abschluss aller Haupt-Updates.
+* **Verantwortung**: Vertrag für Komponenten zur Synchronisation oder Bereinigung nach Abschluss aller Haupt-Updates.
     
-- **Zweck**: Late-Frame-Zustandssynchronisation, Absetzen gesammelter Events oder strukturelles Aufräumen vor dem Rendering.
+* **Zweck**: Late-Frame-Zustandssynchronisation, Absetzen gesammelter Events oder strukturelles Aufräumen vor dem Rendering.
     
-- **Methode**: `TickPost(double delta)`
+* **Methode**: `TickPost(double delta)`
     
 
 ##### `**IRenderable**`
 
-- **Verantwortung**: Vertrag für Objekte, die an der visuellen Frame-Darstellung teilnehmen.
+* **Verantwortung**: Vertrag für Objekte, die an der visuellen Frame-Darstellung teilnehmen.
     
-- **Zweck**: Rendern des visuellen Zustands mittels Interpolationsfaktor (`alpha`), unabhängig von den Logik-Ticks. Darf den Spiel- oder Simulationszustand nicht verändern.
+* **Zweck**: Rendern des visuellen Zustands mittels Interpolationsfaktor (`alpha`), unabhängig von den Logik-Ticks. Darf den Spiel- oder Simulationszustand nicht verändern.
     
-- **Methode**: `Render(double alpha)`
+* **Methode**: `Render(double alpha)`
     
 
 ### ❓ Warum wurde diese Architektur entschieden?
 
 Der EngineLifecycle fungiert als zentraler Ausführungsknotenpunkt (Execution Hub), um eine deterministische Ausführungsreihenfolge aller registrierten Systeme im Engine-Loop zu garantieren.
 
-- **Gründe für das Design:
+* **Gründe für das Design:
     
-    - **Entkopplung & Kapselung:** Systeme registrieren sich gezielt für Phasen-Interfaces, ohne dass die Ausführungslogik im Kern des Hauptloops verteilt wird.
+    * **Entkopplung & Kapselung:** Systeme registrieren sich gezielt für Phasen-Interfaces, ohne dass die Ausführungslogik im Kern des Hauptloops verteilt wird.
         
-    - **Deterministische Entsorgung:** Das Herunterfahren erfolgt über ein Stack-Unwind-Prinzip (in umgekehrter Registrierungsreihenfolge), was Fehler durch abhängige, bereits zerstörte Ressourcen verhindert.
+    * **Deterministische Entsorgung:** Das Herunterfahren erfolgt über ein Stack-Unwind-Prinzip (in umgekehrter Registrierungsreihenfolge), was Fehler durch abhängige, bereits zerstörte Ressourcen verhindert.
         
 
 ### ❓ Fehlerverhalten?
 
-- **Exception-Behandlung:** Es ist keine interne `try-catch`-Behandlung innerhalb der Ausführungsschleifen vorhanden. Fehler/Exceptions in den aufgerufen Schnittstellen-Methoden werden direkt an den Aufrufer (Main-Thread / Engine Loop) weitergegeben.
+* **Exception-Behandlung:** Es ist keine interne `try-catch`-Behandlung innerhalb der Ausführungsschleifen vorhanden. Fehler/Exceptions in den aufgerufen Schnittstellen-Methoden werden direkt an den Aufrufer (Main-Thread / Engine Loop) weitergegeben.
+    
 
 ---
 
@@ -142,9 +144,9 @@ Externe Systeme registrieren sich über dedizierte Register-Methoden. Während d
     
 2. **Initialisierung (`InitializeAll`)**:
     
-    - Iteriert durch alle `IInitializable`-Systeme und ruft `.Initialize()` auf.
+    * Iteriert durch alle `IInitializable`-Systeme und ruft `.Initialize()` auf.
         
-    - Setzt anschließend den `TimeManager` zurück (`timeManager.Reset()`).
+    * Setzt anschließend den `TimeManager` zurück (`timeManager.Reset()`).
         
 3. **Pre-Tick (`TickPre`)**: Ruft `.TickPre(delta)` für alle `IPreTickable`-Systeme auf (z. B. für Input-Polling).
     
@@ -158,45 +160,45 @@ Externe Systeme registrieren sich über dedizierte Register-Methoden. Während d
     
 8. **Disposal (`DisposeAll`)**: Iteriert rückwärts durch die Liste der `IDisposable`-Systeme und ruft `.Dispose()` auf.
 
-- **Was darf sie nicht tätigen?**: Nicht im Quellcode definiert.
+* **Was darf sie nicht tätigen?**: Nicht im Quellcode definiert.
     
-- **Macht sie für eine andere Klasse Aufgaben oder für sich?**: Sie führt Orchestrierungs- und Dispatching-Aufgaben für die registrierten Systeme und den gesamten Engine-Loop aus.
+* **Macht sie für eine andere Klasse Aufgaben oder für sich?**: Sie führt Orchestrierungs- und Dispatching-Aufgaben für die registrierten Systeme und den gesamten Engine-Loop aus.
     
 
 ### ❓ Welche Verantwortungen besitzt die Klasse?
 
-- **Verantwortlich für:**
+* **Verantwortlich für:**
     
-    - Registrierung von Systemen in Lifecycle-Phasen.
+    * Registrierung von Systemen in Lifecycle-Phasen.
         
-    - Deterministische Reihenfolge der Ausführung.
+    * Deterministische Reihenfolge der Ausführung.
         
-    - Weitergabe der variablen Delta-Zeit, der festen Delta-Zeit sowie des Interpolationsfaktors an die jeweiligen Lifecycle-Phasen.
+    * Weitergabe der variablen Delta-Zeit, der festen Delta-Zeit sowie des Interpolationsfaktors an die jeweiligen Lifecycle-Phasen.
         
-    - Geordnete Bereinigung in umgekehrter Registrierungsreihenfolge.
+    * Geordnete Bereinigung in umgekehrter Registrierungsreihenfolge.
         
-- **Nicht verantwortlich für:**
+* **Nicht verantwortlich für:**
     
-    - Die eigentliche Fachlogik der einzelnen Systeme (z. B. Physik, Input-Polling, Rendering-Implementierung).
+    * Die eigentliche Fachlogik der einzelnen Systeme (z. B. Physik, Input-Polling, Rendering-Implementierung).
         
-    - Das Berechnen der Delta-Zeiten oder Akkumulatoren (dies obliegt dem `TimeManager` bzw. externen Loop-Aufrufern).
+    * Das Berechnen der Delta-Zeiten oder Akkumulatoren (dies obliegt dem `TimeManager` bzw. externen Loop-Aufrufern).
         
 
 ### ❓ Welche IO-Daten (Input & Output) fließen durch?
 
-- **Input**:
+* **Input**:
     
-    - Systeminstanzen via `Register(...)`-Methoden.
+    * Systeminstanzen via `Register(...)`-Methoden.
         
-    - Variable Frame-Deltas (`double delta`) bei `TickPre`, `TickUpdate` und `TickPost`.
+    * Variable Frame-Deltas (`double delta`) bei `TickPre`, `TickUpdate` und `TickPost`.
         
-    - Feste Delta-Zeit (`double fixedDeltaTime`) bei `FixedTickUpdate`.
+    * Feste Delta-Zeit (`double fixedDeltaTime`) bei `FixedTickUpdate`.
         
-    - Interpolationsfaktor (`double alpha` im Bereich [0, 1]) bei `Render`.
+    * Interpolationsfaktor (`double alpha` im Bereich [0, 1]) bei `Render`.
         
-- **Output**:
+* **Output**:
     
-    - Nicht relevant (führt direkte Methodenaufrufe auf den registrierten Instanzen aus und gibt keine Datenwerte zurück).
+    * Nicht relevant (führt direkte Methodenaufrufe auf den registrierten Instanzen aus und gibt keine Datenwerte zurück).
         
 
 ---
@@ -205,29 +207,30 @@ Externe Systeme registrieren sich über dedizierte Register-Methoden. Während d
 
 ### ❓ Ist es Multi-Thread Safe oder Main-Thread ONLY?
 
-- **Main-Thread ONLY**.
-    - Laut Klassendokumentation dürfen Sämtliche Registrierungen und
-      Phasenausführungen ausschließlich auf dem Hauptthread ausgeführt werden.
+* **Main-Thread ONLY**.
     
+    * Laut Klassendokumentation dürfen Sämtliche Registrierungen und
+      Phasenausführungen ausschließlich auf dem Hauptthread ausgeführt werden.
+        
 
 ### ❓ Hat es besondere Performance Regeln?
 
-- Verwendet primär einfache Index-basierte `for`-Schleifen für die Iteration über die Systemlisten,
+* Verwendet primär einfache Index-basierte `for`-Schleifen für die Iteration über die Systemlisten,
   um Speicherallokationen (wie Generatoren/Enumerator-Objekte) während des laufenden Loops zu vermeiden.
     
 
 ### ❓ Gibt es bestimmte Voraussetzungen?
 
-- Benötigt eine gültige Logger-Instanz.
+* Benötigt eine gültige Logger-Instanz.
     
-- Alle registrierten Systeme müssen die jeweiligen Lifecycle-Verträge implementieren.
+* Alle registrierten Systeme müssen die jeweiligen Lifecycle-Verträge implementieren.
     
 
 ### ❓ Welche Garantien bzw. Invarianten gelten?
 
-- **Deterministische Reihenfolge:** Vorwärtsausführung bei Update- und Render-Phasen in exakter Registrierungsreihenfolge.
+* **Deterministische Reihenfolge:** Vorwärtsausführung bei Update- und Render-Phasen in exakter Registrierungsreihenfolge.
     
-- **LIFO-Disposal:** Die Bereinigung (`DisposeAll`) garantiert die Abarbeitung in exakt umgekehrter Reihenfolge der Registrierung.
+* **LIFO-Disposal:** Die Bereinigung (`DisposeAll`) garantiert die Abarbeitung in exakt umgekehrter Reihenfolge der Registrierung.
       
 
 ---
@@ -314,16 +317,23 @@ graph TD
     EngineLifecycle .-> IDisposable[IDisposable Interface]
 ```
 
-- **Klassen**: `TimeManager`
+* **Klassen**: `TimeManager`
     
-- **Interfaces**:
-    - `IInitializable`,
-    - `IPreTickable`,
-    - `ITickable`,
-    - `IFixedTickable`,
-    - `IPostTickable`,
-    - `IRenderable`,
-    - `IDisposable`
+* **Interfaces**:
     
+    * `IInitializable`,
+        
+    * `IPreTickable`,
+        
+    * `ITickable`,
+        
+    * `IFixedTickable`,
+        
+    * `IPostTickable`,
+        
+    * `IRenderable`,
+        
+    * `IDisposable`
+        
 
 ---

@@ -25,6 +25,6 @@
         ///     🔄 Executes cleanup or synchronization logic after the main tick pass finishes.
         /// </summary>
         /// <param name="delta">⌛ <i>The elapsed time in seconds since the previous frame.</i></param>
-        void TickPost(double postDeltaTime);
+        void PostTick(double postDeltaTime);
     }
 }

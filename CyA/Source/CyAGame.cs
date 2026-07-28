@@ -1,6 +1,7 @@
 ﻿using CyA.Source.Module.Input.Context;
 using CyA.Source.Module.Input.Handle;
 using TKingEngine.Abstractions.Core.Game.Context;
+using TKingEngine.Abstractions.Core.Lifecycle;
 using TKingEngine.Abstractions.Game;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Module.Cursor.API;
@@ -27,13 +28,20 @@ namespace CyA.Source
     ///         <item>Consume engine systems such as <see cref="IInput"/></item>
     ///     </list>
     ///
-    ///     The engine controls the lifecycle and invokes <see cref="Initialize"/> and <see cref="Update(float)"/>.
+    ///     The engine controls the lifecycle and invokes <see cref="LoadServices"/> and <see cref="Update(float)"/>.
     /// </remarks>
-    public sealed class CyAGame : IGame
+    public sealed class CyAGame :
+        IGameApplication,
+        IInitializable,
+        IPreTickable,
+        ITickable,
+        IFixedTickable,
+        IPostTickable,
+        IRenderable
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // ═══ Console Logger
         private ILogger                     logger      = null!;
         // ═══ Logging Category
@@ -47,36 +55,35 @@ namespace CyA.Source
         // ═══ Cursor
         private ICursor? cursor = null!;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     Initializes a new instance of the <see cref="CyAGame"/> class.
         /// </summary>
         /// <remarks>
-        ///     Dependencies are injected later via <see cref="Initialize"/>.
+        ///     Dependencies are injected later via <see cref="LoadServices"/>.
         /// </remarks>
         public CyAGame()
         {}
 
-        // ════════════════════════════════════════════════════════════
-        // INITIALIZATION
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        // GAME - INITIALIZATION
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void Initialize(
-            IGameServices context
-            )
+        public void LoadServices(IGameServices context)
         {
+
             logger       = context.Logger;
 
             input        = context.Input;
 
             cursor       = context.Cursor;
 
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             // GAMEPLAY MAP
-            // ════════════════════════════════════════════════════════════
-            
+            // ════════════════════════════════════════════════════════════════════════════════
+
             logger.Info(
                 LogCategory.Game,
                 LogContext,
@@ -113,30 +120,30 @@ namespace CyA.Source
                 .AddKey(KeyCode.LeftControl)
                 .AddGamepad(GamepadButton.LeftBumper);
 
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             map.Register("Jump", InputActionType.Pressed)
                 .AddKey(KeyCode.Space);
 
             map.Register("Attack", InputActionType.Pressed)
                 .AddMouse(MouseButton.Left);
 
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             map.Register("MoveUpDouble", InputActionType.DoublePress)
                 .AddKey(KeyCode.V);
 
             map.Register("MoveUpLong", InputActionType.LongPress)
                 .AddKey(KeyCode.C);
 
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             map.Register("ToggleCursorLock", InputActionType.Held)
                 .AddKey(KeyCode.Escape);
 
             map.Register("Debug", InputActionType.Held)
                 .AddKey(KeyCode.F3, KeyCode.G);
 
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             // CONTEXT
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             input.RegisterContext(
                 InputContexts.Gameplay,
                 "Gameplay",
@@ -167,77 +174,91 @@ namespace CyA.Source
             );
         }
 
-        // ════════════════════════════════════════════════════════════
-        // FixedUpdate
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        // INITIALIZE
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void FixedUpdate(float fixedDeltaTime)
+        public void Initialize()
         {
 
         }
 
-        // ════════════════════════════════════════════════════════════
-        // UPDATE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PRE-UPDATE
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void Update(float deltaTime)
+        public void PreTick(double preDeltaTime)
+        {
+
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIXED-UPDATE
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public void FixedTick(double fixedDeltaTime)
+        {
+
+        }
+
+        public void Tick(double deltaTime)
         {
             if (input.IsActionHeld(GameplayHandles.ToggleCursorLock))
-            logger.Info(
-                LogCategory,
-                LogContext,
-                "Cursor Mode"
-            );
+                logger.Info(
+                    LogCategory,
+                    LogContext,
+                    "Cursor Mode"
+                );
 
             if (input.IsActionHeld(GameplayHandles.MoveForward))
-            logger.Info(
-                LogCategory,
-                LogContext,
-                "GO"
-            );
+                logger.Info(
+                    LogCategory,
+                    LogContext,
+                    "GO"
+                );
 
             if (input.IsActionHeld(GameplayHandles.MoveForward))
-            logger.Info(
-                LogCategory,
-                LogContext,
-                "GO"
-            );
+                logger.Info(
+                    LogCategory,
+                    LogContext,
+                    "GO"
+                );
 
             if (input.IsActionHeld(GameplayHandles.MoveBackward))
-            logger.Info(
-                LogCategory,
-                LogContext,
-                "Back"
-            );
+                logger.Info(
+                    LogCategory,
+                    LogContext,
+                    "Back"
+                );
 
             if (input.IsActionHeld(GameplayHandles.MoveLeft))
-            logger.Info(
-                LogCategory,
-                LogContext,
-                "Left"
-            );
+                logger.Info(
+                    LogCategory,
+                    LogContext,
+                    "Left"
+                );
 
             if (input.IsActionHeld(GameplayHandles.MoveRight))
-            logger.Info(
-                LogCategory,
-                LogContext,
-                "Right"
-            );
+                logger.Info(
+                    LogCategory,
+                    LogContext,
+                    "Right"
+                );
 
             if (input.IsActionPressed(GameplayHandles.Jump))
-            logger.Info(
-                LogCategory,
-                LogContext,
-                "Jump"
-            );
+                logger.Info(
+                    LogCategory,
+                    LogContext,
+                    "Jump"
+                );
 
             if (input.IsActionPressed(GameplayHandles.Attack))
             {
-            logger.Info(
-                LogCategory,
-                LogContext,
-                "Attack"
-            );
+                logger.Info(
+                    LogCategory,
+                    LogContext,
+                    "Attack"
+                );
 
                 if (cursor is not null)
                 {
@@ -285,5 +306,15 @@ namespace CyA.Source
                 );
             }
         }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // POST-UPDATE
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public void PostTick(double postDeltaTime)
+        { }
+
+        public void Render(double alpha)
+        { }
     }
 }

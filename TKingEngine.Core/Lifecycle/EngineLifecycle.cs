@@ -223,7 +223,7 @@ namespace TKingEngine.Core.Lifecycle
         {
             for (int i = 0; i < preTickable.Count; i++)
             {
-                preTickable[i].TickPre(preDeltatime);
+                preTickable[i].PreTick(preDeltatime);
             }
         }
 
@@ -277,7 +277,7 @@ namespace TKingEngine.Core.Lifecycle
         {
             for (int i = 0; i < postTickable.Count; i++)
             {
-                postTickable[i].TickPost(postDeltatime);
+                postTickable[i].PostTick(postDeltatime);
             }
         }
 

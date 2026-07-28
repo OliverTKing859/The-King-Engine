@@ -25,6 +25,6 @@
         ///     🔄 Executes preliminary update logic prior to the primary tick pass.
         /// </summary>
         /// <param name="delta">⌛ <i>The elapsed time in seconds since the previous frame.</i></param>
-        void TickPre(double preDeltaTime);
+        void PreTick(double preDeltaTime);
     }
 }
