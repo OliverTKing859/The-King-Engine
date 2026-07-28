@@ -3,6 +3,7 @@ Datum: 24.07.2026
 Aktualisiert: 25.07.2026
 tags:
   - Documentation
+  - Core
 ---
 
 # 🩷 Engine-Lifecycle
@@ -39,7 +40,9 @@ Die Klasse hält und nutzt folgende Abhängigkeiten und Abstraktionen:
         
     - `IPreTickable` (`TKingEngine.Abstractions.Core.Lifecycle`): Registrierung für die Pre-Tick-Phase (Early-Stage Frame-Vorbereitung).
         
-    - `ITickable` (`TKingEngine.Abstractions.Core.Lifecycle`): Registrierung für die Haupt-Tick-Phase (kontinuierliche Updates).
+    - `ITickable` (`TKingEngine.Abstractions.Core.Lifecycle`): Registrierung für die variable Update-Phase (einmal pro Frame).
+        
+    - `IFixedTickable` (`TKingEngine.Abstractions.Core.Lifecycle`): Registrierung für die Fixed-Update-Phase (deterministische Simulation mit festem Zeitschritt).
         
     - `IPostTickable` (`TKingEngine.Abstractions.Core.Lifecycle`): Registrierung für die Post-Tick-Phase (Synchronisation und Per-Frame Cleanup).
         
@@ -74,11 +77,20 @@ Die Klasse hält und nutzt folgende Abhängigkeiten und Abstraktionen:
 
 ##### `**ITickable**`
 
-- **Verantwortung**: Vertrag für Komponenten mit kontinuierlicher zeitabhängiger Spiellogik und dynamischen Zustandsübergängen.
+- **Verantwortung**: Vertrag für Komponenten mit kontinuierlicher Frame-Logik.
     
-- **Zweck**: Ausführung der zentralen Frame-Logik. Vermeidet schwere Allokationen oder blockierende Operationen zur Verhinderung von Frame-Drops.
+- **Zweck**: Wird genau einmal pro gerendertem Frame ausgeführt und eignet sich für Kamera-, UI-, Audio-, Animations- oder allgemeine Spiellogik, die nicht deterministisch mit festem Zeitschritt laufen muss.
     
 - **Methode**: `Tick(double deltaTime)`
+    
+
+##### `**IFixedTickable**`
+
+- **Verantwortung**: Vertrag für Komponenten, die in einem festen Simulationsschritt ausgeführt werden müssen.
+    
+- **Zweck**: Ausführung deterministischer Logik unabhängig von der Bildrate. Geeignet für Physik, Kollisionsberechnung oder andere Simulationen mit konstantem Zeitintervall.
+    
+- **Methode**: `FixedTick(double fixedDeltaTime)`
     
 
 ##### `**IPostTickable**`
@@ -120,7 +132,7 @@ Der EngineLifecycle fungiert als zentraler Ausführungsknotenpunkt (Execution Hu
 
 ### ❓ Wie funktioniert die Klasse?
 
-Der `EngineLifecycle` verwaltet interne Listen für jedes Phasen-Interface (`initializables`, `preTickable`, `tickable`, `postTickable`, `render`, `disposables`). 
+Der `EngineLifecycle` verwaltet interne Listen für jedes Phasen-Interface (`initializables`, `preTickable`, `tickable`, `fixedTickable`, `postTickable`, `render`, `disposables`).
 
 Externe Systeme registrieren sich über dedizierte Register-Methoden. Während des Engine-Loops werden diese Listen sequentiell iteriert und die jeweiligen Phasen-Methoden der Systeme aufgerufen.
 
@@ -136,13 +148,15 @@ Externe Systeme registrieren sich über dedizierte Register-Methoden. Während d
         
 3. **Pre-Tick (`TickPre`)**: Ruft `.TickPre(delta)` für alle `IPreTickable`-Systeme auf (z. B. für Input-Polling).
     
-4. **Tick (`TickUpdate`)**: Ruft `.Tick(delta)` für alle `ITickable`-Systeme auf (für deterministische Physik-/Kern-Updates).
+4. **Tick (`TickUpdate`)**: Ruft `.Tick(delta)` für alle `ITickable`-Systeme auf (einmal pro Frame für variable Laufzeitlogik).
     
-5. **Post-Tick (`TickPost`)**: Ruft `.TickPost(delta)` für alle `IPostTickable`-Systeme auf (z. B. Kamera-Anpassungen, Flag-Resetting).
+5. **Fixed-Tick (`FixedTickUpdate`)**: Ruft `.FixedTick(fixedDeltaTime)` für alle `IFixedTickable`-Systeme auf (null bis mehrfach pro Frame abhängig vom Fixed-Step-Akkumulator).
     
-6. **Render (`Render`)**: Ruft `.Render(alpha)` für alle `IRenderable`-Systeme auf (Visuelles Rendering und Interpolation).
+6. **Post-Tick (`TickPost`)**: Ruft `.TickPost(delta)` für alle `IPostTickable`-Systeme auf (z. B. Kamera-Anpassungen oder Synchronisation).
     
-7. **Disposal (`DisposeAll`)**: Iteriert rückwärts durch die Liste der `IDisposable`-Systeme und ruft `.Dispose()` auf.
+7. **Render (`Render`)**: Ruft `.Render(alpha)` für alle `IRenderable`-Systeme auf (Visuelles Rendering und Interpolation).
+    
+8. **Disposal (`DisposeAll`)**: Iteriert rückwärts durch die Liste der `IDisposable`-Systeme und ruft `.Dispose()` auf.
 
 - **Was darf sie nicht tätigen?**: Nicht im Quellcode definiert.
     
@@ -157,7 +171,7 @@ Externe Systeme registrieren sich über dedizierte Register-Methoden. Während d
         
     - Deterministische Reihenfolge der Ausführung.
         
-    - Weitergabe von Delta-Zeit und Interpolation an Systeme.
+    - Weitergabe der variablen Delta-Zeit, der festen Delta-Zeit sowie des Interpolationsfaktors an die jeweiligen Lifecycle-Phasen.
         
     - Geordnete Bereinigung in umgekehrter Registrierungsreihenfolge.
         
@@ -174,7 +188,9 @@ Externe Systeme registrieren sich über dedizierte Register-Methoden. Während d
     
     - Systeminstanzen via `Register(...)`-Methoden.
         
-    - Frame-Deltas (`double delta`) bei `TickPre`, `TickUpdate` und `TickPost`.
+    - Variable Frame-Deltas (`double delta`) bei `TickPre`, `TickUpdate` und `TickPost`.
+        
+    - Feste Delta-Zeit (`double fixedDeltaTime`) bei `FixedTickUpdate`.
         
     - Interpolationsfaktor (`double alpha` im Bereich [0, 1]) bei `Render`.
         
@@ -232,11 +248,13 @@ Sie steuert und durchläuft folgende Phasen:
     
 3. **Tick Phase**: `TickUpdate(delta)`
     
-4. **PostTick Phase**: `TickPost(delta)`
+4. **Fixed-Tick Phase**: `FixedTickUpdate(fixedDeltaTime)` (0 bis n-mal pro Frame)
     
-5. **Render Phase**: `Render(alpha)`
+5. **PostTick Phase**: `TickPost(delta)`
     
-6. **Dispose Phase**: `DisposeAll()` (in umgekehrter Reihenfolge)
+6. **Render Phase**: `Render(alpha)`
+    
+7. **Dispose Phase**: `DisposeAll()` (in umgekehrter Reihenfolge)
     
 
 ### ❓ Was passiert wenn die Klasse diesen Cycle nicht abarbeitet?
@@ -265,14 +283,17 @@ graph TD
         EngineLoop -->|3 TickUpdate| Lifecycle
         Lifecycle -->|Dispatch delta| TickSystems[ITickable.Tick]
 
-        EngineLoop -->|4 TickPost| Lifecycle
+        EngineLoop -->|4 FixedTickUpdate| Lifecycle
+        Lifecycle -->|Dispatch fixedDeltaTime| FixedSystems[IFixedTickable.FixedTick]
+
+        EngineLoop -->|5 TickPost| Lifecycle
         Lifecycle -->|Dispatch delta| PostTickSystems[IPostTickable.TickPost]
 
-        EngineLoop -->|5 Render| Lifecycle
+        EngineLoop -->|6 Render| Lifecycle
         Lifecycle -->|Dispatch alpha| RenderSystems[IRenderable.Render]
     end
 
-    EngineLoop -->|6 Shutdown / DisposeAll| Lifecycle
+    EngineLoop -->|7 Shutdown / DisposeAll| Lifecycle
     Lifecycle -->|Dispatch reverse| DisposeSystems[IDisposable.Dispose]
 ```
 
@@ -287,6 +308,7 @@ graph TD
     EngineLifecycle .-> IInitializable[IInitializable Interface]
     EngineLifecycle .-> IPreTickable[IPreTickable Interface]
     EngineLifecycle .-> ITickable[ITickable Interface]
+    EngineLifecycle .-> IFixedTickable[IFixedTickable Interface]
     EngineLifecycle .-> IPostTickable[IPostTickable Interface]
     EngineLifecycle .-> IRenderable[IRenderable Interface]
     EngineLifecycle .-> IDisposable[IDisposable Interface]
@@ -294,7 +316,14 @@ graph TD
 
 - **Klassen**: `TimeManager`
     
-- **Interfaces**: `IInitializable`, `IPreTickable`, `ITickable`, `IPostTickable`, `IRenderable`, `IDisposable`
+- **Interfaces**:
+    - `IInitializable`,
+    - `IPreTickable`,
+    - `ITickable`,
+    - `IFixedTickable`,
+    - `IPostTickable`,
+    - `IRenderable`,
+    - `IDisposable`
     
 
 ---

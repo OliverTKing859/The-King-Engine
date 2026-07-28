@@ -22,7 +22,11 @@ namespace TKingEngine.Core.Loop
     ///             </item>
     ///             <item>
     ///                 <term><see cref="RegisterUpdate"/></term>
-    ///                 <description>🔄 <i>Forwards fixed-step components to the main tick update phase.</i></description>
+    ///                 <description>🔄 <i>Forwards components to the main tick update phase.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="RegisterFixedUpdate"/></term>
+    ///                 <description>⏱️ <i>Forwards fixed-step components to the fixed tick update phase.</i></description>
     ///             </item>
     ///             <item>
     ///                 <term><see cref="RegisterPostUpdate"/></term>
@@ -91,10 +95,17 @@ namespace TKingEngine.Core.Loop
 
         /// <inheritdoc />
         /// <remarks>
-        ///     Delegates fixed-step update registration directly to <see cref="EngineLifecycle.RegisterUpdate(ITickable)"/>.
+        ///     Delegates update registration directly to <see cref="EngineLifecycle.RegisterUpdate(ITickable)"/>.
         /// </remarks>
         public void RegisterUpdate(ITickable target)
             => engineLifecycle.RegisterUpdate(target);
+
+        /// <inheritdoc />
+        /// <remarks>
+        ///     Delegates fixed-step update registration directly to <see cref="EngineLifecycle.RegisterUpdate(ITickable)"/>.
+        /// </remarks>
+        public void RegisterFixedUpdate(IFixedTickable target)
+            => engineLifecycle.RegisterFixedUpdate(target);
 
         /// <inheritdoc />
         /// <remarks>

@@ -1,7 +1,9 @@
 ---
 Datum: 27.07.2026
 Tags:
-- Documentation
+  - Documentation
+  - Root
+  - Module
 ---
 
 # 🎮 InputModule (TKingEngine.Root.Engine.Modules)

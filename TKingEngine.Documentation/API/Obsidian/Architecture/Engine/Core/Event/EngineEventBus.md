@@ -2,6 +2,7 @@
 Datum: 26.07.2026
 tags:
   - Documentation
+  - Core
 ---
 
 # 🎆 Event-Bus System

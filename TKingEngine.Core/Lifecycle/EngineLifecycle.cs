@@ -74,8 +74,10 @@ namespace TKingEngine.Core.Lifecycle
         private readonly List<IInitializable> initializables = [];
         /// <summary>📜 <i>List of registered pre-tickable systems.</i></summary>
         private readonly List<IPreTickable>   preTickable    = [];
-        /// <summary>📜 <i>List of registered fixed-step tickable systems.</i></summary>
+        /// <summary>📜 <i>List of registered tickable systems.</i></summary>
         private readonly List<ITickable>      tickable       = [];
+        /// <summary>📜 <i>List of registered fixed-step-tickable systems.</i></summary>
+        private readonly List<IFixedTickable> fixedTickable  = [];
         /// <summary>📜 <i>List of registered post-tickable systems.</i></summary>
         private readonly List<IPostTickable>  postTickable   = [];
         /// <summary>📜 <i>List of registered renderable systems.</i></summary>
@@ -136,6 +138,9 @@ namespace TKingEngine.Core.Lifecycle
         /// <param name="system">⚙️ <i>The tickable system to register.</i></param>
         public void RegisterUpdate(ITickable system)
             => tickable.Add(system);
+
+        public void RegisterFixedUpdate(IFixedTickable system)
+            => fixedTickable.Add(system);
 
         /// <summary>
         ///     📜 Registers a system into the <b>late post-tick phase queue</b>.
@@ -211,14 +216,14 @@ namespace TKingEngine.Core.Lifecycle
         ///     🔄 <b>Dispatches</b> the pre-tick phase to all registered <see cref="IPreTickable"/> systems.
         /// </summary>
         /// <remarks>
-        ///     Executes every frame prior to the main fixed update loop to prepare frame states.
+        ///     Executes every frame prior to the main variable update loop to prepare frame states.
         /// </remarks>
-        /// <param name="delta">⌛ <i>Variable frame delta time in seconds.</i></param>
-        public void TickPre(double delta)
+        /// <param name="preDeltatime">⌛ <i>Variable frame delta time in seconds.</i></param>
+        public void PreTickUpdate(double preDeltatime)
         {
             for (int i = 0; i < preTickable.Count; i++)
             {
-                preTickable[i].TickPre(delta);
+                preTickable[i].TickPre(preDeltatime);
             }
         }
 
@@ -226,17 +231,35 @@ namespace TKingEngine.Core.Lifecycle
         // UPDATE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     ⏱️ <b>Dispatches</b> the fixed update tick phase to all registered <see cref="ITickable"/> systems.
+        ///     🕰️ <b>Dispatches</b> the variable update tick phase to all registered <see cref="ITickable"/> systems.
+        /// </summary>
+        /// <remarks>
+        ///     Executed in the main update loop in every frame.
+        /// </remarks>
+        /// <param name="deltatime">⏱️ <i>Fixed delta time step in seconds.</i></param>
+        public void TickUpdate(double deltatime)
+        {
+            for (int i = 0; i < tickable.Count; i++)
+            {
+                tickable[i].Tick(deltatime);
+            }
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIXED-UPDATE
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        /// ⏱️ <b>Dispatches</b> the fixed update tick phase to all registered < see cref = "IFixedTickable" /> systems.
         /// </summary>
         /// <remarks>
         ///     Called zero or more times per variable frame depending on the fixed time-step accumulator.
         /// </remarks>
-        /// <param name="delta">⏱️ <i>Fixed delta time step in seconds.</i></param>
-        public void TickUpdate(double delta)
+        /// <param name="fixedDeltatime">⏱️ <i>Fixed delta time step in seconds.</i></param>
+        public void FixedTickUpdate(double fixedDeltatime)
         {
-            for (int i = 0; i < tickable.Count; i++)
+            for (int i = 0; i < fixedTickable.Count; i++)
             {
-                tickable[i].Tick(delta);
+                fixedTickable[i].FixedTick(fixedDeltatime);
             }
         }
 
@@ -247,14 +270,14 @@ namespace TKingEngine.Core.Lifecycle
         ///     🔄 <b>Dispatches</b> the post-tick phase to all registered <see cref="IPostTickable"/> systems.
         /// </summary>
         /// <remarks>
-        ///     Executes every frame after all fixed tick iterations have completed.
+        ///     Executes every frame after all variable tick iterations have completed.
         /// </remarks>
-        /// <param name="delta">🕰️ <i>Variable frame delta time in seconds.</i></param>
-        public void TickPost(double delta)
+        /// <param name="postDeltatime">🕰️ <i>Variable frame delta time in seconds.</i></param>
+        public void PostTickUpdate(double postDeltatime)
         {
             for (int i = 0; i < postTickable.Count; i++)
             {
-                postTickable[i].TickPost(delta);
+                postTickable[i].TickPost(postDeltatime);
             }
         }
 

@@ -184,14 +184,14 @@ namespace TKingEngine.Core.Loop
         // ONUPDATE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     ⏱️ Processes frame updates, pre/post ticks, and consumes fixed simulation steps.
+        ///     ⏱️ Processes frame updates, pre/fixed/post ticks, and consumes fixed simulation steps.
         /// </summary>
         /// <remarks>
         ///     Processes the current frame by advancing runtime time through <see cref = "ITimeUpdater" />,
         ///     dispatching lifecycle phases, and consuming deterministic fixed simulation steps.
         /// </remarks>
-        /// <param name="delta">⌛ <i>Elapsed delta time in seconds since the previous frame.</i></param>
-        private void OnUpdate(double delta)
+        /// <param name="deltatime">⌛ <i>Elapsed delta time in seconds since the previous frame.</i></param>
+        private void OnUpdate(double deltatime)
         {
             logger.Trace(
                 LogCategory,
@@ -199,24 +199,25 @@ namespace TKingEngine.Core.Loop
                 "OnUpdate"
             );
 
-            timeUpdater.BeginFrame(delta);
+            timeUpdater.BeginFrame(deltatime);
 
-            var dt = (float)context.Time.DeltaTime;
+            double tick = context.Time.DeltaTime;
 
-            Lifecycle.TickPre(dt);
+            Lifecycle.PreTickUpdate(tick);
+            Lifecycle.TickUpdate(tick);
 
-            int ticks = context.FixedTime.ConsumeFixedTicks();
+            game.Update((float)tick);
 
-            for (int i = 0; i < ticks; i++)
+            int fixedTicks = context.FixedTime.ConsumeFixedTicks();
+
+            for (int i = 0; i < fixedTicks; i++)
             {
                 game.FixedUpdate((float)context.FixedTime.FixedDeltaTime);
 
-                Lifecycle.TickUpdate(context.FixedTime.FixedDeltaTime);
+                Lifecycle.FixedTickUpdate(context.FixedTime.FixedDeltaTime);
             }
 
-            game.Update(dt);
-
-            Lifecycle.TickPost(dt);
+            Lifecycle.PostTickUpdate(tick);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

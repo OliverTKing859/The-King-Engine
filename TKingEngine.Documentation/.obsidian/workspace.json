@@ -86,9 +86,23 @@
               "icon": "lucide-file",
               "title": "Markdown Prompt"
             }
+          },
+          {
+            "id": "680129399c4b50f2",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "API/Obsidian/Architecture/Engine/Core/Loop/EngineLoop.md",
+                "mode": "source",
+                "source": true
+              },
+              "icon": "lucide-file",
+              "title": "EngineLoop"
+            }
           }
         ],
-        "currentTab": 4
+        "currentTab": 5
       }
     ],
     "direction": "vertical"
@@ -250,39 +264,39 @@
       "bases:Neue Base erstellen": false
     }
   },
-  "active": "a5bbcb50d417afbc",
+  "active": "680129399c4b50f2",
   "lastOpenFiles": [
-    "API/Obsidian/Todo/ToDo.md",
-    "API/Obsidian/Architecture/Engine/Root/Module/CursorModule.md",
-    "API/Obsidian/Architecture/Engine/Root/Module/InputModule.md",
-    "API/Obsidian/Architecture/Engine/Root/Module/RendererModule.md",
+    "API/Obsidian/Architecture/Engine/Core/Loop/EngineLoopRegistry.md",
+    "API/Obsidian/Architecture/Engine/Core/Lifecycle/EngineLifecycle.md",
     "API/Obsidian/Architecture/XML/XML Emoji Vokabular.md",
-    "API/Obsidian/Architecture/Markdown/Markdown Prompt.md",
-    "API/Obsidian/Architecture/XML/XML Prompt.md",
-    "API/Obsidian/Architecture/Markdown Auswertung Prompt.md",
-    "API/Obsidian/Architecture/XML/XML Architektur.md",
-    "API/Obsidian/Architecture/Engine/Root/Module/WindowModule.md",
     "API/Obsidian/Architecture/Engine/Composition/Lifecycle/ModuleLifecycle.md",
-    "API/Obsidian/Architecture/Engine/Root/EngineBootstrapper.md",
-    "API/Obsidian/Architecture/Engine/Composition/Lifecycle",
-    "API/Obsidian/Architecture/Engine/Composition",
-    "API/Obsidian/Architecture/Engine/Unbenannt.canvas",
     "API/Obsidian/Architecture/Markdown/Markdown Architektur.md",
-    "API/Obsidian/Architecture/Engine/Root/Module",
-    "API/Obsidian/Architecture/Engine/Root",
-    "API/Obsidian/Architecture/Engine/Abstractions/Core/Mathematic/Mat4x4.md",
-    "API/Obsidian/Architecture/Engine/Abstractions/Core/Mathematic/Quat.md",
     "API/Obsidian/Architecture/Engine/Abstractions/Core/Mathematic/Vec4D.md",
     "API/Obsidian/Architecture/Engine/Abstractions/Core/Mathematic/Vec3D.md",
     "API/Obsidian/Architecture/Engine/Abstractions/Core/Mathematic/Vec2D.md",
+    "API/Obsidian/Architecture/Engine/Abstractions/Core/Mathematic/Quat.md",
+    "API/Obsidian/Architecture/Engine/Abstractions/Core/Mathematic/Mat4x4.md",
+    "API/Obsidian/Architecture/Engine/Abstractions/Core/Geometry/Ray.md",
+    "API/Obsidian/Architecture/Engine/Abstractions/Core/Geometry/Plane.md",
     "API/Obsidian/Architecture/Engine/Abstractions/Core/Geometry/Frustum.md",
     "API/Obsidian/Architecture/Engine/Abstractions/Core/Geometry/Aabb.md",
-    "API/Obsidian/Architecture/Engine/Abstractions/Core/Geometry/Plane.md",
-    "API/Obsidian/Architecture/Engine/Abstractions/Core/Geometry/Ray.md",
-    "API/Obsidian/Architecture/Engine/Abstractions/Core/Mathematic/Mathematics.md",
-    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.14.0.0 - 0.15.0.0 Changelog Halbjahres-Bilanz.md",
-    "API/Obsidian/Architecture/Engine/Abstractions/Core/Geometry/Geometry.md",
-    "API/Obsidian/Architecture/Engine/Core/Lifecycle/EngineLifecycle.md",
+    "API/Obsidian/Architecture/Engine/Core/Time/EngineTimeManager.md",
+    "API/Obsidian/Architecture/Engine/Root/EngineBootstrapper.md",
+    "API/Obsidian/Architecture/Engine/Root/Module/WindowModule.md",
+    "API/Obsidian/Architecture/Engine/Root/Module/RendererModule.md",
+    "API/Obsidian/Architecture/Engine/Root/Module/InputModule.md",
+    "API/Obsidian/Architecture/Engine/Root/Module/CursorModule.md",
+    "API/Obsidian/Architecture/Engine/Core/Orchestrator/EngineOrchestrator.md",
+    "API/Obsidian/Architecture/Engine/Core/Loop/EngineLoop.md",
+    "API/Obsidian/Architecture/Engine/Core/FrameCycle/EngineFrameCycle.md",
+    "API/Obsidian/Architecture/Engine/Core/Event/EngineEventBus.md",
+    "API/Obsidian/Architecture/Markdown/Markdown Prompt.md",
+    "API/Obsidian/Todo/ToDo.md",
+    "API/Obsidian/Architecture/Engine/Composition/Lifecycle",
+    "API/Obsidian/Architecture/Engine/Composition",
+    "API/Obsidian/Architecture/Engine/Unbenannt.canvas",
+    "API/Obsidian/Architecture/Engine/Root/Module",
+    "API/Obsidian/Architecture/Engine/Root",
     "API/Obsidian/Architecture/Engine/Abstractions/Core/Geometry",
     "API/Obsidian/Architecture/Engine/Abstractions/Core/Mathematic",
     "API/Obsidian/Architecture/Engine/Core/Event",

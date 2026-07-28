@@ -3,6 +3,7 @@ Datum: 24.07.2026
 Aktualisiert: 25.07.2026
 tags:
   - Documentation
+  - Core
 ---
 
 # 🧠 Engine-Orchestrator

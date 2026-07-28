@@ -15,6 +15,7 @@ namespace TKingEngine.Abstractions.Core.Lifecycle
     ///         🧱 <i>Related interfaces:</i>
     ///         <seealso cref="IInitializable"/>
     ///         <seealso cref="IPreTickable"/>
+    ///         <seealso cref="IFixedTickable"/>
     ///         <seealso cref="IPostTickable"/>
     ///     </para>
     /// </remarks>

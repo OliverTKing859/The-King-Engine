@@ -51,6 +51,14 @@ namespace TKingEngine.Composition.Registry.Runtime
             => builder.RegisterPreUpdate(system);
 
         /// <inheritdoc/>
+        public void RegisterUpdate(ITickable system)
+            => builder.RegisterUpdate(system);
+
+        /// <inheritdoc/>
+        public void RegisterFixedUpdate(IFixedTickable system)
+            => builder.RegisterFixedUpdate(system);
+
+        /// <inheritdoc/>
         public void RegisterPostUpdate(IPostTickable system)
             => builder.RegisterPostUpdate(system);
 

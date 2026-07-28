@@ -15,6 +15,7 @@
     ///         🧱 <i>Related interfaces:</i>
     ///         <seealso cref="IInitializable"/>
     ///         <seealso cref="ITickable"/>
+    ///         <seealso cref="IFixedTickable"/>
     ///         <seealso cref="IPostTickable"/>
     ///     </para>
     /// </remarks>
@@ -24,6 +25,6 @@
         ///     🔄 Executes preliminary update logic prior to the primary tick pass.
         /// </summary>
         /// <param name="delta">⌛ <i>The elapsed time in seconds since the previous frame.</i></param>
-        void TickPre(double delta);
+        void TickPre(double preDeltaTime);
     }
 }

@@ -15,6 +15,7 @@ namespace TKingEngine.Abstractions.Core.Loop
     ///         <seealso cref="IInitializable"/>
     ///         <seealso cref="IPreTickable"/>
     ///         <seealso cref="ITickable"/>
+    ///         <seealso cref="IFixedTickable"/>
     ///         <seealso cref="IPostTickable"/>
     ///         <seealso cref="IRenderable"/>
     ///         <seealso cref="IDisposable"/>
@@ -38,10 +39,16 @@ namespace TKingEngine.Abstractions.Core.Loop
         void RegisterPreUpdate(IPreTickable target);
 
         /// <summary>
+        ///     📜 Registers a system for deterministic variable update execution.
+        /// </summary>
+        /// <param name="target">🔄 <i>Target system driven by time intervals.</i></param>
+        void RegisterUpdate(ITickable target);
+
+        /// <summary>
         ///     📜 Registers a system for deterministic fixed-step update execution.
         /// </summary>
         /// <param name="target">🔄 <i>Target system driven by fixed time step intervals.</i></param>
-        void RegisterUpdate(ITickable target);
+        void RegisterFixedUpdate(IFixedTickable target);
 
         /// <summary>
         ///     📜 Registers a system for late frame cleanup after main updates conclude.

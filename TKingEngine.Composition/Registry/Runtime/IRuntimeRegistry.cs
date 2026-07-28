@@ -36,6 +36,18 @@ namespace TKingEngine.Composition.Registry.Runtime
         void RegisterPreUpdate(IPreTickable system);
 
         /// <summary>
+        ///     Registers a system for the variable update phase.
+        /// </summary>
+        /// <param name="system">System participating in the update tick.</param>
+        void RegisterUpdate(ITickable system);
+
+        /// <summary>
+        ///     Registers a system for the fixed-update phase.
+        /// </summary>
+        /// <param name="system">System participating in the fixed-update tick.</param>
+        void RegisterFixedUpdate(IFixedTickable system);
+
+        /// <summary>
         ///     Registers a system for the post-update phase.
         /// </summary>
         /// <param name="system">System participating in the post-update tick.</param>

@@ -16,6 +16,7 @@
     ///         <seealso cref="IInitializable"/>
     ///         <seealso cref="IPreTickable"/>
     ///         <seealso cref="ITickable"/>
+    ///         <seealso cref="IFixedTickable"/>
     ///     </para>
     /// </remarks>
     public interface IPostTickable
@@ -24,6 +25,6 @@
         ///     🔄 Executes cleanup or synchronization logic after the main tick pass finishes.
         /// </summary>
         /// <param name="delta">⌛ <i>The elapsed time in seconds since the previous frame.</i></param>
-        void TickPost(double delta);
+        void TickPost(double postDeltaTime);
     }
 }

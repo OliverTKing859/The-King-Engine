@@ -2,6 +2,7 @@
 Datum: 26.07.2026
 tags:
   - Documentation
+  - Core
 ---
 
 # 🧱 Engine-Loop-Registry & 🤝 I-Engine-Loop-Registry
@@ -13,9 +14,13 @@ Die Schnittstelle `IEngineLoopRegistry` und deren konkrete Implementierung `Engi
 ### ❓ Wo befindet sich diese Klasse?
 
 - **Engine Layer**: `Abstractions` / `Core`
+    
 - **Namespace**:
-  - Schnittstelle: `TKingEngine.Abstractions.Core.Loop`
-  - Implementierung: `TKingEngine.Core.Loop`
+    
+    - Schnittstelle: `TKingEngine.Abstractions.Core.Loop`
+    
+    - Implementierung: `TKingEngine.Core.Loop`
+    
 
 ### ❓ Warum existiert diese Klasse?
 
@@ -24,25 +29,38 @@ Die Schnittstelle und Klasse existieren als entkoppelter Registrierungsvertrag u
 ### ❓ Welche Beziehungen hat die Klasse zu anderen Klassen?
 
 - **Verträge / Schnittstellen**:
-  - `IEngineLoopRegistry` – *Öffentlicher Vertrag für die Registrierung von Subsystemen in den Ausführungsphasen.*
-  - `IInitializable` – *Vertrag für einmalige Startup-Initialisierung.*
-  - `IPreTickable` – *Vertrag für frühe Frame-Vorbereitungsphasen.*
-  - `ITickable` – *Vertrag für deterministische Festschritt-Updates.*
-  - `IPostTickable` – *Vertrag für späte Frame-Bereinigungsphasen.*
-  - `IRenderable` – *Vertrag für visuelle Interpolations- und Zeichenaufrufe.*
-  - `IDisposable` – *Standard-Vertrag für Ressourcenbereinigung beim Herunterfahren.*
-
+    
+    - `IEngineLoopRegistry` – *Öffentlicher Vertrag für die Registrierung von Subsystemen in den Ausführungsphasen.*
+        
+    - `IInitializable` – *Vertrag für einmalige Startup-Initialisierung.*
+        
+    - `IPreTickable` – *Vertrag für frühe Frame-Vorbereitungsphasen.*
+        
+    - `ITickable` – *Vertrag für variable Frame-basierte Runtime-Updates.*
+        
+    - `IFixedTickable` – *Vertrag für deterministische Fixed-Step-Simulationen.*
+        
+    - `IPostTickable` – *Vertrag für späte Frame-Bereinigungsphasen.*
+        
+    - `IRenderable` – *Vertrag für visuelle Interpolations- und Zeichenaufrufe.*
+        
+    - `IDisposable` – *Standard-Vertrag für Ressourcenbereinigung beim Herunterfahren.*
+        
 - **Abhängigkeiten / Feld-Komponenten**:
-  - `EngineLifecycle` – *Interner Lifecycle-Manager, an den alle Registrierungsaufrufe weitergeleitet werden.*
-
+    
+    - `EngineLifecycle` – *Interner Lifecycle-Manager, an den alle Registrierungsaufrufe weitergeleitet werden.*
+        
 - **Klasseneigenschaften**:
-  - `sealed` (Kann nicht vererbt werden).
+    
+    - `sealed` (Kann nicht vererbt werden).
+        
 
 ### ❓ Warum wurde diese Architektur entschieden?
 
 Die Einführung der `IEngineLoopRegistry`-Schnittstelle kapselt die interne Implementierung von `EngineLifecycle`. Module erhalten während der Aktivierungsphase lediglich die Abstraktion des Builders. Dadurch wird verhindert, dass externe Systeme direkt auf Ausführungsmethoden wie `TickUpdate` oder `InitializeAll` von `EngineLifecycle` zugreifen können.
 
 - **Alternativen (Entscheidung)**: Der direkte Zugriff aller Module auf `EngineLifecycle` wurde verworfen, um unerwünschte manuelle Lifecycle-Aufrufe durch Drittkomponenten auszuschließen.
+    
 
 ### ❓ Fehlerverhalten?
 
@@ -54,37 +72,69 @@ Im bereitgestellten Quellcode ist keine explizite Fehlerbehandlung (z. B. `try-c
 
 ### ❓ Wie funktioniert die Klasse?
 
-`EngineLoopRegistry` nimmt im Konstruktor eine Referenz auf das `EngineLifecycle`-Objekt entgegen. Bei jedem Aufruf einer Registrierungsmethode (`RegisterInitializable`, `RegisterPreUpdate`, `RegisterUpdate`, `RegisterPostUpdate`, `RegisterRenderable`, `RegisterDisposable`) leitet die Klasse das Zielobjekt (`target`) direkt an die entsprechende Registrierungsmethode von `EngineLifecycle` weiter.
+`EngineLoopRegistry` nimmt im Konstruktor eine Referenz auf das `EngineLifecycle`-Objekt entgegen. Bei jedem Aufruf einer Registrierungsmethode (`RegisterInitializable`, `RegisterPreUpdate`, `RegisterUpdate`, `RegisterFixedUpdate`, `RegisterPostUpdate`, `RegisterRenderable`, `RegisterDisposable`) leitet die Klasse das Zielobjekt (`target`) direkt an die entsprechende Registrierungsmethode von `EngineLifecycle` weiter.
 
 ### ❓ Welche Prozesse führt sie aus?
 
 1. **RegisterInitializable(IInitializable target)**: Leitet an `engineLifecycle.Register(target)` weiter.
+    
 2. **RegisterPreUpdate(IPreTickable target)**: Leitet an `engineLifecycle.RegisterPreUpdate(target)` weiter.
-3. **RegisterUpdate(ITickable target)**: Leitet an `engineLifecycle.RegisterUpdate(target)` weiter.
-4. **RegisterPostUpdate(IPostTickable target)**: Leitet an `engineLifecycle.RegisterPostUpdate(target)` weiter.
-5. **RegisterRenderable(IRenderable target)**: Leitet an `engineLifecycle.RegisterRender(target)` weiter.
-6. **RegisterDisposable(IDisposable target)**: Leitet an `engineLifecycle.Register(target)` weiter.
-
+    
+3. **RegisterUpdate(ITickable target)**: Leitet an `engineLifecycle.RegisterUpdate(target)` weiter. Diese Phase wird einmal pro Frame ausgeführt und dient für variable Laufzeitlogik.
+    
+4. **RegisterFixedUpdate(IFixedTickable target)**: Leitet an `engineLifecycle.RegisterFixedUpdate(target)` weiter. Diese Phase wird mit einem konstanten Zeitschritt ausgeführt und dient für deterministische Simulationen.
+    
+5. **RegisterPostUpdate(IPostTickable target)**: Leitet an `engineLifecycle.RegisterPostUpdate(target)` weiter.
+    
+6. **RegisterRenderable(IRenderable target)**: Leitet an `engineLifecycle.RegisterRender(target)` weiter.
+    
+7. **RegisterDisposable(IDisposable target)**: Leitet an `engineLifecycle.Register(target)` weiter.
+    
 - **Was darf sie nicht tätigen?**: Sie darf Ausführungsphasen (wie Ticks, Rendering oder Disposing) nicht selbst auslösen oder steuern.
+    
 - **Macht sie für eine andere Klasse Aufgaben oder für sich?**: Sie führt reine Weiterleitungs- und Kapselungsaufgaben im Auftrag von `EngineLifecycle` und den registrierenden Modulen aus.
+    
 
 ### ❓ Welche Verantwortungen besitzt die Klasse?
 
 - **Verantwortlich für**:
-  - Bereitstellung einer sauberen Schnittstelle (`IEngineLoopRegistry`) zur Systemregistrierung.
-  - Exakte 1:1-Weiterleitung von Registrierungsanfragen an die zugrunde liegende `EngineLifecycle`-Instanz.
-
+    
+    - Bereitstellung einer sauberen Schnittstelle (`IEngineLoopRegistry`) zur Systemregistrierung.
+        
+    - Exakte 1:1-Weiterleitung von Registrierungsanfragen an die zugrunde liegende `EngineLifecycle`-Instanz.
+        
 - **Ausdrücklich nicht verantwortlich für**:
-  - Verwaltung der internen Listen oder Kollektionen registrierter Komponenten (Verantwortung von `EngineLifecycle`).
-  - Ausführung oder zeitliche Steuerung der Ticks/Lifecycle-Phasen (Verantwortung von `EngineLoop` und `EngineLifecycle`).
+    
+    - Verwaltung der internen Listen oder Kollektionen registrierter Komponenten (Verantwortung von `EngineLifecycle`).
+        
+    - Ausführung oder zeitliche Steuerung der Ticks/Lifecycle-Phasen (Verantwortung von `EngineLoop` und `EngineLifecycle`).
+        
 
 ### ❓ Welche IO-Daten (Input & Output) fließen durch?
 
 - **Input**:
-  - Instanzen von Schnittstellen: `IInitializable`, `IPreTickable`, `ITickable`, `IPostTickable`, `IRenderable`, `IDisposable`.
+    
+    - Instanzen von Schnittstellen:
+        - `IInitializable`,
+            
+        - `IPreTickable`,
+            
+        - `ITickable`,
+            
+        - `IFixedTickable`,
+            
+        - `IPostTickable`,
+            
+        - `IRenderable`,
+            
+        - `IDisposable`.
+            
 - **Output**:
-  - Keine direkten Rückgabewerte (`void`).
+    
+    - Keine direkten Rückgabewerte (`void`).
+        
 - **Datenfluss**: Instanzen fließen über die Methoden von `IEngineLoopRegistry` hinein und werden an `EngineLifecycle` durchgereicht.
+    
 
 ---
 
@@ -93,19 +143,24 @@ Im bereitgestellten Quellcode ist keine explizite Fehlerbehandlung (z. B. `try-c
 ### ❓ Ist es Multi-Thread Safe oder Main-Thread ONLY?
 
 - **Main-Thread ONLY**. Alle Registrierungsaufrufe über `EngineLoopRegistry` müssen synchron auf dem Hauptthread ausgeführt werden.
+    
 
 ### ❓ Hat es besondere Performance Regeln?
 
 - Die Methoden sind reine Pass-Through-Delegationen (Forwarding), wodurch nahezu keine zusätzlichen Speicherallokationen oder Laufzeit-Overheads entstehen.
+    
 - Die Methoden bestehen ausschließlich aus einer direkten Delegation und verursachen praktisch keinen zusätzlichen Laufzeitaufwand.
+    
 
 ### ❓ Gibt es bestimmte Vorraussetzungen?
 
 - Zur Instanziierung von `EngineLoopRegistry` ist eine gültige, nicht-null Instanz von `EngineLifecycle` erforderlich.
+    
 
 ### ❓ Welche Garantien bzw. Invarianten gelten?
 
 - **Kapselungsgarantie**: Externe Module erhalten über `IEngineLoopBuilder` ausschließlich Zugriff auf Registrierungsmethoden, nicht jedoch auf Steuerungs- oder Ausführungsmethoden von `EngineLifecycle`.
+    
 
 ---
 
@@ -116,11 +171,19 @@ Im bereitgestellten Quellcode ist keine explizite Fehlerbehandlung (z. B. `try-c
 `EngineLoopBuilder` nimmt selbst nicht an den fortlaufenden Frame-Cycles teil, ordnet jedoch andere Komponenten den entsprechenden Phasen zu:
 
 1. **Initialization**: `RegisterInitializable`
+    
 2. **PreTick**: `RegisterPreUpdate`
+    
 3. **Tick**: `RegisterUpdate`
-4. **PostTick**: `RegisterPostUpdate`
-5. **Render**: `RegisterRenderable`
-6. **Dispose**: `RegisterDisposable`
+    
+4. **FixedTick**: `RegisterFixedUpdate`
+    
+5. **PostTick**: `RegisterPostUpdate`
+    
+6. **Render**: `RegisterRenderable`
+    
+7. **Dispose**: `RegisterDisposable`
+    
 
 ### ❓ Welche Aufgabe hat die Klasse in diesem Cycle?
 
@@ -151,20 +214,22 @@ graph TD
     Module[Engine Module / System] -->|ruft Registrierung auf| BuilderInterface[IEngineLoopBuilder]
     BuilderInterface -->|implementiert| EngineLoopBuilder[EngineLoopBuilder]
     
-    EngineLoopBuilder -->|1 RegisterInitializable| Lifecycle[EngineLifecycle]
-    EngineLoopBuilder -->|2 RegisterPreUpdate| Lifecycle
-    EngineLoopBuilder -->|3 RegisterUpdate| Lifecycle
-    EngineLoopBuilder -->|4 RegisterPostUpdate| Lifecycle
-    EngineLoopBuilder -->|5 RegisterRenderable| Lifecycle
-    EngineLoopBuilder -->|6 RegisterDisposable| Lifecycle
+    EngineLoopRegistry -->|1 RegisterInitializable| Lifecycle[EngineLifecycle]
+    EngineLoopRegistry -->|2 RegisterPreUpdate| Lifecycle
+    EngineLoopRegistry -->|3 RegisterUpdate| Lifecycle
+    EngineLoopRegistry -->|4 RegisterFixedUpdate| Lifecycle
+    EngineLoopRegistry -->|5 RegisterPostUpdate| Lifecycle
+    EngineLoopRegistry -->|6 RegisterRenderable| Lifecycle
+    EngineLoopRegistry -->|7 RegisterDisposable| Lifecycle
 
     subgraph Registrierte Verträge
         Target1[IInitializable]
         Target2[IPreTickable]
         Target3[ITickable]
-        Target4[IPostTickable]
-        Target5[IRenderable]
-        Target6[IDisposable]
+        Target4[IFixedTickable]
+        Target5[IPostTickable]
+        Target6[IRenderable]
+        Target7[IDisposable]
     end
 
     Module --> Target1
@@ -173,16 +238,28 @@ graph TD
     Module --> Target4
     Module --> Target5
     Module --> Target6
+    Module --> Target7
 ```
 
 - **Klassen**:
-  - `EngineLifecycle`
-
+    
+    - `EngineLifecycle`
+        
 - **Interfaces**:
-  - `IEngineLoopRegistry`
-  - `IInitializable`
-  - `IPreTickable`
-  - `ITickable`
-  - `IPostTickable`
-  - `IRenderable`
-  - `IDisposable`
+    
+    - `IEngineLoopRegistry`
+        
+    - `IInitializable`
+        
+    - `IPreTickable`
+        
+    - `ITickable`
+        
+    - `IFixedTickable`
+        
+    - `IPostTickable`
+        
+    - `IRenderable`
+        
+    - `IDisposable`
+        

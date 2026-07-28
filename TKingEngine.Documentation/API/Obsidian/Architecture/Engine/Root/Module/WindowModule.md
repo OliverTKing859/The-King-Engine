@@ -2,6 +2,8 @@
 Datum: 27.07.2026
 Tags:
   - Documentation
+  - Root
+  - Module
 ---
 
 # 🧱 WindowModule

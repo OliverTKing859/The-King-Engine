@@ -2,6 +2,8 @@
 Datum: 27.07.2026
 tags:
   - Documentation
+  - Abstraction
+  - Mathematic
 ---
 
 # 🧮 `Mat4x4` / `Mat4x4<T>`
