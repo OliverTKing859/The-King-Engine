@@ -29,10 +29,6 @@ namespace TKingEngine.Core.Time
     ///     </para>
     ///
     ///     <para>
-    ///         ⛔ Main-Thread <b>ONLY</b>.
-    ///     </para>
-    ///
-    ///     <para>
     ///         🧱 <i>Related classes:</i>
     ///         <seealso cref="ITime"/>
     ///         <seealso cref="IFixedTime"/>

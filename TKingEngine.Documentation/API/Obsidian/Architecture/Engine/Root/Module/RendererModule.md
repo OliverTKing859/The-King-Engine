@@ -142,9 +142,9 @@ Das Modul wird vom `EngineOrchestrator` durch die phasenbasierten Lifecycle-Meth
 
 ## ⚠️ Verhalten
 
-### ❓ Ist es Multi-Thread Safe oder Main-Thread ONLY?
+### ❓ Welches Thread-Verhalten besteht?
 
-* **Main-Thread ONLY**. Das Erstellen des Grafik-Backends und die Interaktion mit dem Grafikkontext müssen strikt auf dem Hauptthread erfolgen.
+* **Not Thread-Safe**. Nicht explizit im Quellcode dokumentiert.
     
 
 ### ❓ Hat es besondere Performance Regeln?

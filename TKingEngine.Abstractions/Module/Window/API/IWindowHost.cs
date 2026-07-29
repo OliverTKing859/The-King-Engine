@@ -1,4 +1,4 @@
-﻿using TKingEngine.Abstractions.Core.Mathematics;
+﻿using TKingEngine.Mathematics.Albredo;
 
 namespace TKingEngine.Abstractions.Module.Window.API
 {

@@ -1,10 +1,12 @@
 ﻿using System.Runtime.CompilerServices;
-using TKingEngine.Abstractions.Core.Mathematics;
+
 using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Keyboard;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Mouse;
 using TKingEngine.Abstractions.Module.Input.State;
+
+using TKingEngine.Mathematics.Albredo;
 
 namespace TKingEngine.Modules.Input.State
 {

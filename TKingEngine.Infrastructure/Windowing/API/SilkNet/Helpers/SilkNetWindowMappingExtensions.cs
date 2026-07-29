@@ -1,4 +1,4 @@
-﻿using TKingEngine.Abstractions.Core.Mathematics;
+﻿using TKingEngine.Mathematics.Albredo;
 
 using S = Silk.NET.Maths;
 

@@ -1,5 +1,5 @@
 ﻿using TKingEngine.Composition.Context;
-using TKingEngine.Composition.Services;
+using TKingEngine.Composition.Context.Services;
 
 namespace TKingEngine.Composition.Lifecycle
 {
@@ -15,7 +15,7 @@ namespace TKingEngine.Composition.Lifecycle
     ///     <para>
     ///         🧱 <i>Related classes:</i>
     ///         <seealso cref="IModuleContext"/>
-    ///         <seealso cref="IModuleServices"/>
+    ///         <seealso cref="IServiceContext"/>
     ///         <seealso cref="IValidatableModule"/>
     ///     </para>
     /// </remarks>
@@ -28,7 +28,7 @@ namespace TKingEngine.Composition.Lifecycle
         /// <param name="services">🧷 <i>Shared service container providing type-based service lookup.</i></param>
         void Wire(
             IModuleContext  context,
-            IModuleServices services
+            IServiceContext services
         );
     }
 }

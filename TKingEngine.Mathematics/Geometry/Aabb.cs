@@ -1,9 +1,9 @@
 ﻿using System.Numerics;
 using System.Runtime.CompilerServices;
 
-using TKingEngine.Abstractions.Core.Mathematics;
+using TKingEngine.Mathematics.Albredo;
 
-namespace TKingEngine.Abstractions.Core.Geometry
+namespace TKingEngine.Mathematics.Geometry
 {
     // ════════════════════════════════════════════════════════════════════════════════
     // AXIS-ALIGNED BOUNDING BOX

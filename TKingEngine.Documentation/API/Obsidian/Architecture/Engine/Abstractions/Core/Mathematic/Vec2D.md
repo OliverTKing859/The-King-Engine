@@ -99,9 +99,9 @@ Nicht relevant.
 
 ## ⚠️ Verhalten
 
-### ❓ Ist es Multi-Thread Safe oder Main-Thread ONLY?
+### ❓ Welches Thread-Verhalten besteht?
 
-- Nicht explizit im Quellcode dokumentiert. Als reiner Werttyp (`struct`) ohne intern geteilten Zustand wird jede Instanz beim Zuweisen kopiert.
+* **Not Thread-Safe**. Nicht explizit im Quellcode dokumentiert.
     
 
 ### ❓ Hat es besondere Performance Regeln?

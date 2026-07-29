@@ -196,9 +196,9 @@ Der Prozess wird typischerweise über die statische Methode `TKingEngine.Start(I
 
 ## ⚠️ Verhalten
 
-### ❓ Ist es Multi-Thread Safe oder Main-Thread ONLY?
+### ❓ Welches Thread-Verhalten besteht?
 
-* **Main-Thread ONLY**. Sowohl der Bootstrapping-Prozess (`EngineBootstrap.Build`) als auch der Start der Engine (`TKingEngine.Run` / `TKingEngine.Start`) müssen zwingend auf dem Hauptthread ausgeführt werden.
+* **Not Thread-Safe**. Nicht explizit im Quellcode dokumentiert.
     
 
 ### ❓ Hat es besondere Performance Regeln?

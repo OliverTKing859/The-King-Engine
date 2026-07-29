@@ -148,9 +148,9 @@ Im bereitgestellten Quellcode ist keine explizite Exception-Behandlung enthalten
 
 ## ⚠️ Verhalten
 
-### ❓ Ist es Multi-Thread Safe oder Main-Thread ONLY?
+### ❓ Welches Thread-Verhalten besteht?
 
-- **Multi-Thread Safe**. Als `readonly struct` ist die Struktur vollständig unveränderlich und kann parallel ohne Synchronisierung auf verschiedenen Threads verwendet werden.
+* **Not Thread-Safe**. Nicht explizit im Quellcode dokumentiert.
     
 
 ### ❓ Hat es besondere Performance Regeln?

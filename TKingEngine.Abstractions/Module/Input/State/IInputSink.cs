@@ -1,7 +1,8 @@
-﻿using TKingEngine.Abstractions.Core.Mathematics;
-using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
+﻿using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Keyboard;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Mouse;
+
+using TKingEngine.Mathematics.Albredo;
 
 namespace TKingEngine.Abstractions.Module.Input.State
 {

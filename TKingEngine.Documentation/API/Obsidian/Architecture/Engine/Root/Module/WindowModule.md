@@ -140,9 +140,9 @@ Das Modul wird vom `EngineOrchestrator` durch die standardisierten Lifecycle-Pha
 
 ## ⚠️ Verhalten
 
-### ❓ Ist es Multi-Thread Safe oder Main-Thread ONLY?
+### ❓ Welches Thread-Verhalten besteht?
 
-* **Main-Thread ONLY**. Alle Operationen (insbesondere der Zugriff auf Fenster-Handles und Input-Kontexte) müssen zwingend auf dem Haupt-Thread ausgeführt werden.
+* **Not Thread-Safe**. Nicht explizit im Quellcode dokumentiert.
     
 
 ### ❓ Hat es besondere Performance Regeln?

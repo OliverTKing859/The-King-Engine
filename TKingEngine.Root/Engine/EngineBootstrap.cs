@@ -37,6 +37,7 @@ namespace TKingEngine.Root.Engine
     ///         It compiles all necessary modules, hooks up cross-cutting concerns, and transfers
     ///         execution over to the update loop.
     ///     </para>
+    ///
     ///     <para>
     ///         <b>Core Responsibilities:</b>
     ///         <list type="bullet">
@@ -57,6 +58,7 @@ namespace TKingEngine.Root.Engine
     ///             </item>
     ///         </list>
     ///     </para>
+    ///
     ///     <para>
     ///         <b>Non-Responsibilities:</b>
     ///         <list type="bullet">
@@ -68,9 +70,7 @@ namespace TKingEngine.Root.Engine
     ///             </item>
     ///         </list>
     ///     </para>
-    ///     <para>
-    ///         ⛔ Main-Thread <b>ONLY</b>.
-    ///     </para>
+    ///
     ///     <para>
     ///         🧱 <i>Related classes:</i>
     ///         <seealso cref="IGameApplication"/>
@@ -110,9 +110,7 @@ namespace TKingEngine.Root.Engine
         ///     </para>
         /// </remarks>
         /// <param name="logger">🖨️ <i>Engine-wide logging provider for bootstrap tracking.</i></param>
-        public EngineBootstrap(
-            ILogger logger
-            )
+        public EngineBootstrap(ILogger logger)
         {
             this.logger = logger;
 
@@ -152,42 +150,22 @@ namespace TKingEngine.Root.Engine
             // ════════════════════════════════════════════════════════════════════════════════
             // COMPOSITION LAYER
             // ════════════════════════════════════════════════════════════════════════════════
-            var orchestrator =
-                EngineOrchestrator.Create(
-                    logger
-                );
+            var orchestrator = EngineOrchestrator.Create(logger);
 
             // ════════════════════════════════════════════════════════════════════════════════
             // MODULE REGISTRATION
             // ════════════════════════════════════════════════════════════════════════════════
-            orchestrator.Register(
-                new WindowModule(
-                    logger
+            orchestrator.Register(new WindowModule(logger));
+            orchestrator.Register(new InputModule(logger));
+            orchestrator.Register(new CursorModule(logger));
+            orchestrator.Register(new RendererModule(
+                logger,
+                eventBus,
+                timeManager,
+                timeManager,
+                timeManager
                 )
             );
-
-            orchestrator.Register(
-                new InputModule(
-                    logger
-                )
-            );
-
-            orchestrator.Register(
-                new CursorModule(
-                    logger
-                )
-            );
-
-            orchestrator.Register(
-                new RendererModule(
-                    logger,
-                    eventBus,
-                    timeManager,
-                    timeManager,
-                    timeManager
-                )
-            );
-
 
             logger.Info(
                 LogCategory,
@@ -205,21 +183,17 @@ namespace TKingEngine.Root.Engine
             // ════════════════════════════════════════════════════════════════════════════════
             // SERVICES
             // ════════════════════════════════════════════════════════════════════════════════
-            orchestrator.ServiceRegistry.Register<IWindowBackendServices>(
-                new WindowBackendServices()
-            );
+            orchestrator.ServiceRegistry.Register
+                <IWindowBackendServices>(new WindowBackendServices());
 
-            orchestrator.ServiceRegistry.Register<IInputBackendServices>(
-                new InputBackendServices()
-            );
+            orchestrator.ServiceRegistry.Register
+                <IInputBackendServices>(new InputBackendServices());
 
-            orchestrator.ServiceRegistry.Register<ICursorBackendServices>(
-                new CursorBackendServices()
-            );
+            orchestrator.ServiceRegistry.Register
+                <ICursorBackendServices>(new CursorBackendServices());
 
-            orchestrator.ServiceRegistry.Register<IRendererBackendServices>(
-                new RendererBackendServices()
-            );
+            orchestrator.ServiceRegistry.Register
+                <IRendererBackendServices>(new RendererBackendServices());
 
             // ════════════════════════════════════════════════════════════════════════════════
 
@@ -232,33 +206,27 @@ namespace TKingEngine.Root.Engine
             // ════════════════════════════════════════════════════════════════════════════════
             var moduleContext = orchestrator.Context;
 
-            var window =
-                moduleContext.Get<WindowModule>();
+            var window = moduleContext.Get<WindowModule>();
 
             // ════════════════════════════════════════════════════════════════════════════════
             // ENGINE CONTEXT + LOOP INITIALIZATION
             // ════════════════════════════════════════════════════════════════════════════════
-            var engineContext =
-                new EngineContext(
-                    eventBus,
-                    timeManager,
-                    timeManager,
-                    timeManager
+            var engineContext = new EngineContext(
+                eventBus,
+                timeManager,
+                timeManager,
+                timeManager
             );
 
-            var loop =
-                new EngineLoop(
-                    engineContext,
-                    timeManager,
-                    window.Facade,
-                    game,
-                    logger
+            var loop = new EngineLoop(
+                engineContext,
+                timeManager,
+                window.Facade,
+                game,
+                logger
             );
 
-            var registry =
-                new EngineLoopRegistry(
-                    loop.Lifecycle
-            );
+            var registry = new EngineLoopRegistry(loop.Lifecycle);
 
             // ════════════════════════════════════════════════════════════════════════════════
             // WINDOW LOADED HOOK -> RUNTIME ACTIVATION
@@ -274,8 +242,7 @@ namespace TKingEngine.Root.Engine
                 orchestrator.RunActivatePhase();
 
                 // ═══ Create runtime registry after loop is available
-                var runtimeRegistry =
-                    new RuntimeRegistry(registry);
+                var runtimeRegistry = new RuntimeRegistry(registry);
 
                 // ═══ Execute runtime phase for all runtime-capable modules
                 orchestrator.RunRuntimePhase(runtimeRegistry);
@@ -315,9 +282,7 @@ namespace TKingEngine.Root.Engine
             window.Facade.Loaded  += loadedHandler;
             window.Facade.OnClose += orchestrator.RunDisposePhase;
 
-            return new TKingEngine(
-                loop
-            );
+            return new TKingEngine(loop);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -336,15 +301,13 @@ namespace TKingEngine.Root.Engine
         /// <param name="moduleContext">🧩 <i>Internal module resolution context containing registered singletons.</i></param>
         /// <returns>🧷 <i>State and service routing container with active framework handles.</i></returns>
         private GameServices BuildGameContext(
-            IGameApplication          game,
-            IModuleContext moduleContext
+            IGameApplication game,
+            IModuleContext   moduleContext
             )
         {
-            var input =
-                moduleContext.Get<InputModule>();
+            var input = moduleContext.Get<InputModule>();
 
-            var cursor =
-                moduleContext.Get<CursorModule>();
+            var cursor = moduleContext.Get<CursorModule>();
 
             // WIP: Renderer context integration
             // var renderer =

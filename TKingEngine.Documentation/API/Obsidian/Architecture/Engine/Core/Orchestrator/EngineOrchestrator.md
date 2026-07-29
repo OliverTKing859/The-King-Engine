@@ -156,9 +156,9 @@ Der `EngineOrchestrator` sammelt Module über die Methode `Register<TModule>(TMo
 
 ## ⚠️ Verhalten
 
-### ❓ Ist es Multi-Thread Safe oder Main-Thread ONLY?
+### ❓ Welches Thread-Verhalten besteht?
 
-- **Main-Thread ONLY**. Alle Phasen und Registrierungen müssen synchron auf dem Hauptthread ausgeführt werden.
+* **Not Thread-Safe**. Nicht explizit im Quellcode dokumentiert.
     
 
 ### ❓ Hat es besondere Performance Regeln?

@@ -170,42 +170,42 @@ Darauf achten:
 
 ---
 
-# 🆕 Neue Engine Layer evaluieren
+# ~~🆕 Neue Engine Layer evaluieren~~
 
-Für mehr Konsistenz und bessere Skalierbarkeit sollen zwei neue Layer entstehen.
+~~Für mehr Konsistenz und bessere Skalierbarkeit sollen zwei neue Layer entstehen.~~
 
 ---
 
 ## 🔌 TKingEngine.Backend
 
-Alternativ:
+~~Alternativ:~~
 
 ```text
 TKingEngine.BridgeBackend
 ```
 
-Verantwortlich für:
+~~Verantwortlich für:~~
 
-* Resolver
-* Services
-* Context
-* Backend-Abstraktion
+* ~~Resolver~~
+* ~~Services~~
+* ~~Context~~
+* ~~Backend-Abstraktion~~
 
 ---
 
-## 📐 TKingEngine.Math
+## ~~📐 TKingEngine.Math~~
 
-Alternativ:
+~~Alternativ:~~
 
 ```text
 TKingEngine.Logic
 ```
 
-Enthält:
+~~Enthält:~~
 
-* Alle Math-Structs
-* Version 0.14.1.0 übernehmen
-* Zentrale mathematische Grundlagen
+* ~~Alle Math-Structs~~
+* ~~Version 0.14.1.0 übernehmen~~
+* ~~Zentrale mathematische Grundlagen~~
 
 ---
 

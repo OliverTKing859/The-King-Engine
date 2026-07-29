@@ -1,4 +1,3 @@
-using TKingEngine.Abstractions.Core.Mathematics;
 using TKingEngine.Abstractions.Core.Time;
 using TKingEngine.Abstractions.Game;
 using TKingEngine.Abstractions.Infrastructure.Logger;
@@ -7,6 +6,8 @@ using TKingEngine.Abstractions.Module.Window.Event;
 
 using TKingEngine.Core.Context;
 using TKingEngine.Core.Lifecycle;
+
+using TKingEngine.Mathematics.Albredo;
 
 namespace TKingEngine.Core.Loop
 {
@@ -38,10 +39,6 @@ namespace TKingEngine.Core.Loop
     ///                 <description>🧹 <i>Triggers system disposal in reverse registration order.</i></description>
     ///             </item>
     ///         </list>
-    ///     </para>
-    ///
-    ///     <para>
-    ///         ⛔ Main-Thread <b>ONLY</b>.
     ///     </para>
     ///
     ///     <para>
@@ -96,11 +93,11 @@ namespace TKingEngine.Core.Loop
         /// <param name="game">⚙️ <i>Target game instance receiving frame and fixed updates.</i></param>
         /// <param name="logger">🖨️ <i>Logger service for runtime diagnostic output.</i></param>
         public EngineLoop(
-            EngineContext context,
-            ITimeUpdater  timeUpdater,
-            IWindowHost   window,
-            IGameApplication         game,
-            ILogger       logger
+            EngineContext    context,
+            ITimeUpdater     timeUpdater,
+            IWindowHost      window,
+            IGameApplication game,
+            ILogger          logger
             )
         {
             this.timeUpdater = timeUpdater;

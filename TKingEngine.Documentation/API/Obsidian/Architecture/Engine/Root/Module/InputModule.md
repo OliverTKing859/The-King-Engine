@@ -175,9 +175,9 @@ Das Modul durchläuft die phasenbasierten Lifecycle-Methoden des `EngineOrchestr
 
 ## ⚠️ Verhalten
 
-### ❓ Ist es Multi-Thread Safe oder Main-Thread ONLY?
+### ❓ Welches Thread-Verhalten besteht?
 
-* **Main-Thread ONLY**. Die Initialisierung nativer Eingabegeräte, das Event-Binding und das Abfragen der Eingabezustände (Polling) erfordern strikte Hauptthread-Affinität.
+* **Not Thread-Safe**. Nicht explizit im Quellcode dokumentiert.
     
 
 ### ❓ Hat es besondere Performance Regeln?

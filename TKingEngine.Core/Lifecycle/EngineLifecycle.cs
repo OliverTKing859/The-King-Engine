@@ -45,10 +45,6 @@ namespace TKingEngine.Core.Lifecycle
     ///     </para>
     ///
     ///     <para>
-    ///         ⛔ Main-Thread <b>ONLY</b>.
-    ///     </para>
-    ///
-    ///     <para>
     ///         🧱 <i>Related classes:</i>
     ///         <seealso cref="IInitializable"/>
     ///         <seealso cref="IPreTickable"/>
@@ -99,9 +95,7 @@ namespace TKingEngine.Core.Lifecycle
         ///     </para>
         /// </remarks>
         /// <param name="logger">🖨️ <i>Logger instance for lifecycle execution diagnostics.</i></param>
-        public EngineLifecycle(
-            ILogger     logger
-            )
+        public EngineLifecycle(ILogger logger)
         {
             this.logger      = logger;
         }

@@ -4,9 +4,9 @@ using TKingEngine.Abstractions.Infrastructure.Graphics.Backend;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 
 using TKingEngine.Composition.Context;
+using TKingEngine.Composition.Context.Services;
 using TKingEngine.Composition.Lifecycle;
 using TKingEngine.Composition.Registry.Runtime;
-using TKingEngine.Composition.Services;
 
 using TKingEngine.Core.Frame;
 
@@ -57,10 +57,6 @@ namespace TKingEngine.Root.Engine.Modules
     ///     <para>
     ///         GPU initialization occurs exclusively during Activate after the
     ///         window subsystem has provided the required native handle.
-    ///     </para>
-    ///
-    ///     <para>
-    ///         ⛔ Main-Thread <b>ONLY</b>.
     ///     </para>
     ///
     ///     <para>
@@ -203,7 +199,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// <param name="services">🧷 <i>Shared service container providing backend service resolution.</i></param>
         public void Wire(
             IModuleContext  context,
-            IModuleServices services
+            IServiceContext services
             )
         {
             logger.Info(

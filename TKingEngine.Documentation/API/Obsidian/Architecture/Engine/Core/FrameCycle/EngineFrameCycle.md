@@ -147,9 +147,9 @@ Im bereitgestellten Quellcode ist keine explizite Fehlerbehandlung (z. B. `try-c
 
 ## ⚠️ Verhalten
 
-### ❓ Ist es Multi-Thread Safe oder Main-Thread ONLY?
+### ❓ Welches Thread-Verhalten besteht?
 
-- **Main-Thread ONLY**. Die Klasse selbst besitzt keinen veränderlichen Laufzeitstatus. Die Main-Thread-Beschränkung ergibt sich aus der Verwendung der zugrunde liegenden Engine-Time-Systeme und der sequentiellen Frame-Ausführung.
+* **Not Thread-Safe**. Nicht explizit im Quellcode dokumentiert.
     
 
 ### ❓ Hat es besondere Performance Regeln?

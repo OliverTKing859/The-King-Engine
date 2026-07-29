@@ -36,11 +36,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\TKingEngine.Abstractions\TKingEngine.Abstractions.csproj" />
+    <Folder Include="Graphics\API\DirectX12\" />
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Graphics\API\DirectX12\" />
+    <ProjectReference Include="..\TKingEngine.Abstractions\TKingEngine.Abstractions.csproj" />
   </ItemGroup>
 
 </Project>

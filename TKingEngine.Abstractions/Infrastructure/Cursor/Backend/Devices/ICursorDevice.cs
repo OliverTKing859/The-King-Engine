@@ -1,5 +1,6 @@
-﻿using TKingEngine.Abstractions.Core.Mathematics;
-using TKingEngine.Abstractions.Module.Cursor.Modes;
+﻿using TKingEngine.Abstractions.Module.Cursor.Modes;
+
+using TKingEngine.Mathematics.Albredo;
 
 namespace TKingEngine.Abstractions.Infrastructure.Cursor.Backend.Devices
 {

@@ -13,13 +13,12 @@ namespace TKingEngine.Core.Context
     ///         The <b>engine context</b> acts as a lightweight dependency aggregation object passed across loop phases
     ///         to provide unified access to core subsystems such as event routing and frame timing services.
     ///     </para>
+    ///     
     ///     <para>
     ///         It does not own or manage object lifetimes directly, but serves as a central access point
     ///         for runtime services during execution pipeline steps.
     ///     </para>
-    ///     <para>
-    ///         ⛔ Main-Thread <b>ONLY</b>.
-    ///     </para>
+    ///
     ///     <para>
     ///         🧱 <i>Related classes and interfaces:</i>
     ///         <seealso cref="EngineLoop"/>

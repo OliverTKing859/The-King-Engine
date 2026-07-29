@@ -151,9 +151,9 @@ Jedes Interface definiert exakt eine Methode, die einer spezifischen Phase des `
 
 ## ⚠️ Verhalten
 
-### ❓ Ist es Multi-Thread Safe oder Main-Thread ONLY?
+### ❓ Welches Thread-Verhalten besteht?
 
-* **Main-Thread ONLY**. Alle Schnittstellen-Methoden des Modul-Lebenszyklus sind für die sequentielle Ausführung auf dem Hauptthread während des Starts und Herunterfahrens der Engine vorgesehen.
+* **Not Thread-Safe**. Nicht explizit im Quellcode dokumentiert.
     
 
 ### ❓ Hat es besondere Performance Regeln?

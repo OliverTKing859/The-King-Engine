@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+﻿/*using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -87,7 +87,7 @@ namespace TKingEngine.Abstractions.Core.Mathematics
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
-    // VECTOR 3D (GENERIC / CPU MATH)
+    // VECTOR 4D (GENERIC / CPU MATH)
     // ════════════════════════════════════════════════════════════════════════════════
     /// <summary>
     ///     📋 Generic immutable 4D vector structure designed for CPU-side mathematical operations.
@@ -635,3 +635,4 @@ namespace TKingEngine.Abstractions.Core.Mathematics
             => $"({X}, {Y}, {Z}, {W})";
     }
 }
+*/

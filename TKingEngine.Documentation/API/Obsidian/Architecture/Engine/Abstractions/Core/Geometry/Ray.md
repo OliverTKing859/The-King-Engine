@@ -133,9 +133,9 @@ Im Quellcode sind keine expliziten `try-catch`-Blöcke oder Fehlerbehandlungen e
 
 ## ⚠️ Verhalten
 
-### ❓ Ist es Multi-Thread Safe oder Main-Thread ONLY?
+### ❓ Welches Thread-Verhalten besteht?
 
-- **Multi-Thread Safe**. Da es sich um ein `readonly struct` handelt, ist die Struktur vollkommen unveränderlich (immutable) und kann ohne Thread-Synchronisierung auf mehreren Threads gleichzeitig gelesen werden.
+* **Not Thread-Safe**. Nicht explizit im Quellcode dokumentiert.
     
 
 ### ❓ Hat es besondere Performance Regeln?

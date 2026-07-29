@@ -8,6 +8,22 @@
         "type": "tabs",
         "children": [
           {
+            "id": "9c5ae9386d2f1a8e",
+            "type": "leaf",
+            "pinned": true,
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "API/Obsidian/Architecture/XML/XML Prompt.md",
+                "mode": "source",
+                "source": true
+              },
+              "pinned": true,
+              "icon": "lucide-file",
+              "title": "XML Prompt"
+            }
+          },
+          {
             "id": "45bd31e87e1cf7f5",
             "type": "leaf",
             "pinned": true,
@@ -40,19 +56,19 @@
             }
           },
           {
-            "id": "9c5ae9386d2f1a8e",
+            "id": "a5bbcb50d417afbc",
             "type": "leaf",
             "pinned": true,
             "state": {
               "type": "markdown",
               "state": {
-                "file": "API/Obsidian/Architecture/XML/XML Prompt.md",
+                "file": "API/Obsidian/Architecture/Markdown/Markdown Prompt.md",
                 "mode": "source",
                 "source": true
               },
               "pinned": true,
               "icon": "lucide-file",
-              "title": "XML Prompt"
+              "title": "Markdown Prompt"
             }
           },
           {
@@ -70,39 +86,9 @@
               "icon": "lucide-file",
               "title": "Markdown Architektur"
             }
-          },
-          {
-            "id": "a5bbcb50d417afbc",
-            "type": "leaf",
-            "pinned": true,
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "API/Obsidian/Architecture/Markdown/Markdown Prompt.md",
-                "mode": "source",
-                "source": true
-              },
-              "pinned": true,
-              "icon": "lucide-file",
-              "title": "Markdown Prompt"
-            }
-          },
-          {
-            "id": "680129399c4b50f2",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "API/Obsidian/Architecture/Engine/Root/EngineBootstrapper.md",
-                "mode": "source",
-                "source": true
-              },
-              "icon": "lucide-file",
-              "title": "EngineBootstrapper"
-            }
           }
         ],
-        "currentTab": 5
+        "currentTab": 4
       }
     ],
     "direction": "vertical"
@@ -264,45 +250,45 @@
       "bases:Neue Base erstellen": false
     }
   },
-  "active": "680129399c4b50f2",
+  "active": "ffc51a90a224bc24",
   "lastOpenFiles": [
-    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/wvok5lju.ncd~",
-    "API/Obsidian/Architecture/Engine/Core/Lifecycle/EngineLifecycle.md",
-    "API/Obsidian/Architecture/Engine/Root/EngineBootstrapper.md",
-    "API/Obsidian/Architecture/Engine/Composition/Lifecycle/ModuleLifecycle.md",
-    "API/Obsidian/Architecture/Engine/Core/Loop/EngineLoop.md",
-    "API/Obsidian/Architecture/Engine/Core/Loop/EngineLoopRegistry.md",
-    "API/Obsidian/Architecture/XML/XML Architektur.md",
-    "API/Obsidian/Architecture/Markdown/Markdown Architektur.md",
+    "bin/Debug/net10.0/TKingEngine.Documentation.pdb",
+    "obj/Debug/net10.0/ref/TKingEngine.Documentation.dll",
+    "bin/Debug/net10.0/TKingEngine.Documentation.dll",
+    "bin/Debug/net10.0/TKingEngine.Documentation.deps.json",
+    "obj/Debug/net10.0/refint/TKingEngine.Documentation.dll",
+    "obj/Debug/net10.0/TKingEngine.Documentation.pdb",
+    "obj/Debug/net10.0/TKingEngine.Documentation.dll",
+    "obj/Debug/net10.0/TKingEngine.Documentation.sourcelink.json",
+    "obj/Debug/net10.0/TKingEngine.Documentation.csproj.CoreCompileInputs.cache",
+    "API/Obsidian/Architecture/Markdown/Markdown Prompt.md",
     "API/Obsidian/Architecture/XML/XML Emoji Vokabular.md",
-    "API/Obsidian/Architecture/Engine/Abstractions/Core/Mathematic/Vec4D.md",
-    "API/Obsidian/Architecture/Engine/Abstractions/Core/Mathematic/Vec3D.md",
-    "API/Obsidian/Architecture/Engine/Abstractions/Core/Mathematic/Vec2D.md",
-    "API/Obsidian/Architecture/Engine/Abstractions/Core/Mathematic/Quat.md",
-    "API/Obsidian/Architecture/Engine/Abstractions/Core/Mathematic/Mat4x4.md",
-    "API/Obsidian/Architecture/Engine/Abstractions/Core/Geometry/Ray.md",
-    "API/Obsidian/Architecture/Engine/Abstractions/Core/Geometry/Plane.md",
-    "API/Obsidian/Architecture/Engine/Abstractions/Core/Geometry/Frustum.md",
-    "API/Obsidian/Architecture/Engine/Abstractions/Core/Geometry/Aabb.md",
+    "API/Obsidian/Architecture/XML/XML Architektur.md",
+    "API/Obsidian/Architecture/XML/XML Prompt.md",
+    "API/Obsidian/Architecture/Markdown/Markdown Architektur.md",
+    "API/Obsidian/Architecture/Engine/Module",
+    "API/Obsidian/Architecture/Engine/Composition/Registry/RuntimeRegistry.md",
     "API/Obsidian/Architecture/Engine/Core/Time/EngineTimeManager.md",
+    "API/Obsidian/Architecture/Engine/Core/Orchestrator/EngineOrchestrator.md",
+    "API/Obsidian/Architecture/Engine/Core/Loop/EngineLoopRegistry.md",
+    "API/Obsidian/Architecture/Engine/Core/Loop/EngineLoop.md",
+    "API/Obsidian/Architecture/Engine/Core/Lifecycle/EngineLifecycle.md",
+    "API/Obsidian/Architecture/Engine/Core/FrameCycle/EngineFrameCycle.md",
+    "API/Obsidian/Architecture/Engine/Core/Event/EngineEventBus.md",
     "API/Obsidian/Architecture/Engine/Root/Module/WindowModule.md",
     "API/Obsidian/Architecture/Engine/Root/Module/RendererModule.md",
     "API/Obsidian/Architecture/Engine/Root/Module/InputModule.md",
     "API/Obsidian/Architecture/Engine/Root/Module/CursorModule.md",
-    "API/Obsidian/Architecture/Engine/Core/Orchestrator/EngineOrchestrator.md",
-    "API/Obsidian/Architecture/Engine/Core/FrameCycle/EngineFrameCycle.md",
-    "API/Obsidian/Architecture/Engine/Core/Event/EngineEventBus.md",
-    "API/Obsidian/Architecture/Engine/Composition/Lifecycle",
-    "API/Obsidian/Architecture/Engine/Composition",
+    "API/Obsidian/Architecture/Engine/Root/EngineBootstrapper.md",
+    "API/Obsidian/Architecture/Engine/Abstractions/Core/Mathematic/Quat.md",
+    "API/Obsidian/Architecture/Engine/Abstractions/Core/Mathematic/Mat4x4.md",
+    "API/Obsidian/Architecture/Engine/Abstractions/Core/Mathematic/Vec2D.md",
+    "API/Obsidian/Architecture/Engine/Abstractions/Core/Mathematic/Vec3D.md",
+    "API/Obsidian/Architecture/Engine/Abstractions/Core/Mathematic/Vec4D.md",
+    "API/Obsidian/Architecture/Engine/Composition/Registry/ModuleRegistry & ServiceRegistry.md",
+    "API/Obsidian/Architecture/Engine/Composition/Module/ModuleContext & ModuleService.md",
+    "API/Obsidian/Architecture/Engine/Composition/Registry",
     "API/Obsidian/Architecture/Engine/Unbenannt.canvas",
-    "API/Obsidian/Architecture/Engine/Root/Module",
-    "API/Obsidian/Architecture/Engine/Root",
-    "API/Obsidian/Architecture/Engine/Abstractions/Core/Geometry",
-    "API/Obsidian/Architecture/Engine/Abstractions/Core/Mathematic",
-    "API/Obsidian/Architecture/Engine/Core/Event",
-    "API/Obsidian/Architecture/Engine/Core/Time",
-    "API/Obsidian/Architecture/Engine/Core/FrameCycle",
-    "API/Obsidian/Architecture/Engine/Abstractions/Core/Loop",
     "Unbenannt 1.canvas",
     "Unbenannt.canvas"
   ]

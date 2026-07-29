@@ -28,9 +28,9 @@ Dabei besitzen beide Strukturen unterschiedliche Verantwortungen:
 
 Beide Strukturen verwenden dieselbe Matrixkomponenten-Struktur mit 16 Elementen (`M11` bis `M44`), besitzen jedoch unterschiedliche Einsatzbereiche.
 
-# 🏗️ Architektur
+## 🏗️ Architektur
 
-## ❓ Wo befindet sich diese Klasse?
+### ❓ Wo befindet sich diese Klasse?
 
 - **Engine Layer**:
     
@@ -55,9 +55,9 @@ Beide Strukturen verwenden dieselbe Matrixkomponenten-Struktur mit 16 Elementen 
         - Generische CPU Mathematik-Struktur.
             
 
-## ❓ Warum existiert diese Klasse?
+### ❓ Warum existiert diese Klasse?
 
-### `Mat4x4`
+#### `Mat4x4`
 
 `Mat4x4` existiert als Speicherlayout für Grafikdaten.
 
@@ -74,7 +74,7 @@ Die Struktur garantiert:
 
 Die Struktur besitzt keine mathematischen Transformationsoperationen.
 
-### `Mat4x4<T>`
+#### `Mat4x4<T>`
 
 `Mat4x4<T>` existiert als generische Mathematik-Abstraktion für 4×4 Transformationen.
 
@@ -99,9 +99,9 @@ Sie stellt Operationen bereit für:
 
 Die Implementierung verwendet .NET Generic Math und besitzt keine Abhängigkeit zu externen Grafik- oder Mathematik-Bibliotheken.
 
-## ❓ Welche Beziehungen hat die Klasse zu anderen Klassen?
+### ❓ Welche Beziehungen hat die Klasse zu anderen Klassen?
 
-### Hat die Klasse Verträge oder Abstraktionen?
+#### Hat die Klasse Verträge oder Abstraktionen?
 
 - `Mat4x4`
     
@@ -114,7 +114,7 @@ Die Implementierung verwendet .NET Generic Math und besitzt keine Abhängigkeit 
         - Ermöglicht typisierten Gleichheitsvergleich.
             
 
-### Hat die Klasse Gemeinsamkeiten mit einer anderen Klasse?
+#### Hat die Klasse Gemeinsamkeiten mit einer anderen Klasse?
 
 Gemeinsamkeiten:
 
@@ -149,9 +149,9 @@ Unterschied:
 - `Mat4x4<T>` verwendet einen generischen Gleitkommatyp.
     
 
-### ❓ Warum wurde diese Architektur entschieden?
+#### ❓ Warum wurde diese Architektur entschieden?
 
-## Warum wurde diese umgesetzt?
+### Warum wurde diese umgesetzt?
 
 Die Trennung zwischen `Mat4x4` und `Mat4x4<T>` ermöglicht eine klare Trennung zwischen:
 
@@ -164,13 +164,13 @@ Die Trennung zwischen `Mat4x4` und `Mat4x4<T>` ermöglicht eine klare Trennung z
 
 `Mat4x4` stellt dagegen ein fest definiertes Speicherlayout für native Grafikoperationen bereit.
 
-## ❓ Fehlerverhalten?
+### ❓ Fehlerverhalten?
 
-### `Mat4x4`
+#### `Mat4x4`
 
 - Keine explizite Fehlerbehandlung vorhanden.
 
-### `Mat4x4<T>`
+#### `Mat4x4<T>`
 
 Bei ungültigen Zuständen:
 
@@ -187,11 +187,11 @@ Bei ungültigen Zuständen:
 
 ---
 
-# ⚙️ Funktionsmechanismus
+## ⚙️ Funktionsmechanismus
 
-## ❓ Wie funktioniert die Klasse?
+### ❓ Wie funktioniert die Klasse?
 
-## `Mat4x4`
+### `Mat4x4`
 
 `Mat4x4` speichert 16 `float` Werte sequenziell.
 
@@ -204,7 +204,7 @@ Die Struktur besitzt:
 
 Sie führt keine mathematischen Operationen aus.
 
-## `Mat4x4<T>`
+### `Mat4x4<T>`
 
 `Mat4x4<T>` speichert 16 unveränderliche Matrixkomponenten.
 
@@ -219,9 +219,9 @@ Die Struktur besitzt:
 
 Alle Operationen erzeugen neue Matrixinstanzen.
 
-## ❓ Welche Prozesse führt sie aus?
+### ❓ Welche Prozesse führt sie aus?
 
-### Matrix-Erstellung
+#### Matrix-Erstellung
 
 Unterstützte Factory-Methoden:
 
@@ -254,7 +254,7 @@ Unterstützte Factory-Methoden:
     - Erstellt Rotationsmatrix aus `Quat<T>`.
         
 
-### Kamera- und Projektionserstellung
+#### Kamera- und Projektionserstellung
 
 - `CreateLookAt()`
     
@@ -271,7 +271,7 @@ Unterstützte Factory-Methoden:
         - Depth Range `0..1`.
             
 
-### Matrixoperationen
+#### Matrixoperationen
 
 - `Transpose()`
     
@@ -290,7 +290,7 @@ Unterstützte Factory-Methoden:
     - Kombiniert zwei Matrizen.
         
 
-### Vektortransformationen
+#### Vektortransformationen
 
 - `TransformPoint()`
     
@@ -309,16 +309,16 @@ Unterstützte Factory-Methoden:
     - Transformiert Normalen.
         
 
-## ❓ Was darf sie nicht tätigen?
+### ❓ Was darf sie nicht tätigen?
 
-### `Mat4x4`
+#### `Mat4x4`
 
 - Keine CPU-Mathematikoperationen durchführen.
     
 - Keine Transformationen berechnen.
     
 
-### `Mat4x4<T>`
+#### `Mat4x4<T>`
 
 - Keine GPU-Datenübertragung durchführen.
     
@@ -327,7 +327,7 @@ Unterstützte Factory-Methoden:
 - Keine Ressourcenverwaltung durchführen.
     
 
-## ❓ Macht sie für eine andere Klasse Aufgaben oder für sich?
+### ❓ Macht sie für eine andere Klasse Aufgaben oder für sich?
 
 Die Strukturen stellen ausschließlich mathematische Datenoperationen bereit.
 
@@ -340,9 +340,9 @@ Sie unterstützen andere Systeme durch:
 - GPU-Datenvorbereitung über `Mat4x4`.
     
 
-## ❓ Welche Verantwortungen besitzt die Klasse?
+### ❓ Welche Verantwortungen besitzt die Klasse?
 
-### Verantwortlich für:
+#### Verantwortlich für:
 
 `Mat4x4`
 
@@ -364,7 +364,7 @@ Sie unterstützen andere Systeme durch:
 
 ---
 
-### Ausdrücklich nicht verantwortlich für:
+#### Ausdrücklich nicht verantwortlich für:
 
 - Rendering.
     
@@ -379,9 +379,9 @@ Sie unterstützen andere Systeme durch:
 
 ---
 
-## ❓ Welche IO-Daten (`Input & Output`) Daten fließen durch?
+### ❓ Welche IO-Daten (`Input & Output`) Daten fließen durch?
 
-### Input:
+#### Input:
 
 - Matrixkomponenten:
     
@@ -410,7 +410,7 @@ Sie unterstützen andere Systeme durch:
 
 ---
 
-### Output:
+#### Output:
 
 - Neue Matrizen:
     
@@ -431,7 +431,7 @@ Sie unterstützen andere Systeme durch:
 
 ---
 
-### Datenfluss:
+#### Datenfluss:
 
 ```text
 Transformationsdaten
@@ -449,17 +449,11 @@ Transformationsdaten
 
 ---
 
-# ⚠️ Verhalten
+## ⚠️ Verhalten
 
-## ❓ Ist es Multi-Thread Safe oder Main-Thread ONLY?
+#### ❓ Welches Thread-Verhalten besteht?
 
-`Mat4x4<T>` besitzt keinen veränderbaren internen Zustand.
-
-Eigenschaften:
-
-- `readonly struct`
-    
-- Immutable Datenmodell
+* **Not Thread-Safe**. Nicht explizit im Quellcode dokumentiert.
     
 
 Dadurch kann eine Instanz sicher zwischen Threads verwendet werden, solange keine externen Mutationen stattfinden.
@@ -470,7 +464,7 @@ Eine Thread-Sicherheitsgarantie ist daher nicht definiert.
 
 ---
 
-## ❓ Hat es besondere Performance Regeln?
+### ❓ Hat es besondere Performance Regeln?
 
 Ja.
 
@@ -496,16 +490,16 @@ Ja.
 
 ---
 
-## ❓ Gibt es bestimmte Voraussetzungen?
+### ❓ Gibt es bestimmte Voraussetzungen?
 
-### `Mat4x4`
+#### `Mat4x4`
 
 - Muss für GPU-Kommunikation verwendet werden.
     
 
 ---
 
-### `Mat4x4<T>`
+#### `Mat4x4<T>`
 
 - `T` muss:
     
@@ -527,7 +521,7 @@ implementieren.
 
 ---
 
-## ❓ Welche Garantien bzw. Invarianten gelten?
+### ❓ Welche Garantien bzw. Invarianten gelten?
 
 - `Mat4x4<T>` bleibt unveränderlich.
     
@@ -554,9 +548,9 @@ implementieren.
 
 ---
 
-# 🩷 Cycle
+## 🩷 Cycle
 
-## ❓ Was ist ihr Cycle?
+### ❓ Was ist ihr Cycle?
 
 Nicht relevant.
 
@@ -564,21 +558,21 @@ Die Strukturen besitzen keinen Engine-Lifecycle.
 
 ---
 
-## ❓ Welche Aufgabe hat die Klasse in diesem Cycle?
+### ❓ Welche Aufgabe hat die Klasse in diesem Cycle?
 
 Nicht relevant.
 
 ---
 
-## ❓ Was passiert wenn die Klasse diesen Cycle nicht abarbeitet?
+### ❓ Was passiert wenn die Klasse diesen Cycle nicht abarbeitet?
 
 Nicht relevant.
 
 ---
 
-# 🐍 Pipeline
+## 🐍 Pipeline
 
-## ❓ Wie ist von der Klasse ihre Verbindung zu anderen Daten in Form eines Diagramms?
+### ❓ Wie ist von der Klasse ihre Verbindung zu anderen Daten in Form eines Diagramms?
 
 ```mermaid
 graph TD
@@ -596,7 +590,7 @@ graph TD
 
 ---
 
-## ❓ Was beschreibt das Diagramm?
+### ❓ Was beschreibt das Diagramm?
 
 Das Diagramm beschreibt:
 
@@ -611,11 +605,11 @@ Das Diagramm beschreibt:
 
 ---
 
-# 📂 Verweise
+## 📂 Verweise
 
-## ❓ Wie sieht die Verbindung der Klasse zu anderen Daten/Komponenten aus?
+### ❓ Wie sieht die Verbindung der Klasse zu anderen Daten/Komponenten aus?
 
-### Klassen:
+#### Klassen:
 
 - `Vec3D<T>`
     
@@ -632,14 +626,14 @@ Das Diagramm beschreibt:
 
 ---
 
-### Interfaces:
+#### Interfaces:
 
 - `IEquatable<Mat4x4<T>>`
     
 
 ---
 
-### Weitere Dokumentation:
+#### Weitere Dokumentation:
 
 - `Vec3D<T>`
     

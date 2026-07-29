@@ -2,7 +2,7 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
-namespace TKingEngine.Abstractions.Core.Mathematics
+namespace TKingEngine.Mathematics.Albredo
 {
     // ════════════════════════════════════════════════════════════════════════════════
     // MATRIX 4X4 (GPU LAYOUT)

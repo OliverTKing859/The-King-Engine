@@ -286,8 +286,13 @@ werden diese in der Klassen-XML als `<list>` mit `<term>` und `<description>` er
     Beschreibt Verantwortlichkeiten und erwartetes Verhalten.
 3. 🧩 **Beispiele (optional)**  
     Wird hauptsächlich für öffentliche APIs verwendet, wenn die Nutzung nicht eindeutig ist.
-4. ⚠️ **Einschränkungen / Threads**  
-    Dokumentiert Voraussetzungen, Thread-Regeln oder besondere Grenzen.
+4. ⚠️ **Besondere Einschränkungen (optional)**
+    Dieser Abschnitt wird nur verwendet, wenn besondere Voraussetzungen bestehen, beispielsweise:
+    * 🎯 Main Thread Only
+    * ✅ Thread-Safe
+    * 🔒 Internally Synchronized
+    * Plattformabhängigkeiten
+    * Besondere Lebenszyklusregeln
 5. 🧱 **Beziehungen**  
     Verweist auf verwandte Klassen, Interfaces oder Systeme mit `<see>` und `<seealso>`.
 
@@ -339,10 +344,6 @@ Nur relevante Informationen **SOLLTEN** dokumentiert werden.
 ///                 <description>🧹 <i>Disposes modules in reverse registration order during teardown.</i></description>
 ///             </item>
 ///         </list>
-///     </para>
-///
-///     <para>
-///         ⛔ Main-Thread <b>ONLY</b>.
 ///     </para>
 ///
 ///     <para>
@@ -446,7 +447,7 @@ Die dargestellten **Muster** dienen als Grundlage für eine konsistente Dokument
 - Die Größe einer XML-Dokumentation **SOLLTE** der Verantwortung des Programmelements entsprechen.
 - XML-Tags **SOLLTEN** nur verwendet werden, wenn sie einen tatsächlichen Mehrwert bieten.
 - XML-Kommentare **MÜSSEN** in **US-English** geschrieben werden.
-- Thread-Einschränkungen **MÜSSEN** dokumentiert werden, sofern sie für das Programmelement gelten.
+- Thread-Eigenschaften **SOLLTEN** nur dokumentiert werden, wenn das Programmelement **vom Standardverhalten abweicht** oder eine **Thread-Affinität** besitzt.
 - Die Bedeutung verwendeter Emojis richtet sich nach [[XML Emoji Vokabular]].
 
 ### 🎯 Ziel

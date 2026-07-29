@@ -380,15 +380,9 @@ Quat<T> / Vec3D<T>
 
 # ⚠️ Verhalten
 
-## ❓ Ist es Multi-Thread Safe oder Main-Thread ONLY?
+### ❓ Welches Thread-Verhalten besteht?
 
-`Quat<T>` ist durch seine Definition als `readonly struct` grundsätzlich wertbasiert und besitzt keinen internen veränderbaren Zustand.
-
-Daher:
-
-- Thread-Sicherheit bezüglich interner Mutation ist gegeben.
-    
-- Es existieren keine internen Ressourcen oder Zustände.
+* **Not Thread-Safe**. Nicht explizit im Quellcode dokumentiert.
     
 
 ## ❓ Hat es besondere Performance Regeln?

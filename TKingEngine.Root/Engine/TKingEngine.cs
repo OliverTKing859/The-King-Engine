@@ -13,14 +13,17 @@ namespace TKingEngine.Root.Engine
     ///         This wrapper owns the centralized <see cref="EngineLoop"/> and exposes the primary public 
     ///         control points required to initialize and run the host application.
     ///     </para>
+    ///
     ///     <para>
     ///         The class is built exclusively through the bootstrapping framework. Direct construction 
     ///         outside the bootstrapper layout is restricted to maintain a clean composition boundary.
     ///     </para>
+    ///
     ///     <para>
     ///         ⚠️ <b>Layer Dependency:</b> The root assembly references core logic layers but must 
     ///         never hold direct reference dependencies to specific infrastructure implementations.
     ///     </para>
+    ///
     ///     <para>
     ///         🧱 <i>Related classes:</i>
     ///         <seealso cref="EngineBootstrap"/>
@@ -64,9 +67,6 @@ namespace TKingEngine.Root.Engine
         ///         This method delegates execution directly to the underlying runtime loop. It hooks 
         ///         the window pipeline and keeps control of the thread until module shutdown.
         ///     </para>
-        ///     <para>
-        ///         ⛔ Main-Thread <b>ONLY</b>.
-        ///     </para>
         /// </remarks>
         public void Run() => loop.Run();
 
@@ -77,9 +77,6 @@ namespace TKingEngine.Root.Engine
         ///     <para>
         ///         This represents a convenience helper route for host backends. It instantiates default 
         ///         diagnostic logging systems, executes the bootstrap process, and triggers the main-thread update loop.
-        ///     </para>
-        ///     <para>
-        ///         ⛔ Main-Thread <b>ONLY</b>.
         ///     </para>
         /// </remarks>
         /// <param name="game">🎮 <i>The user game application instance to configure and run.</i></param>

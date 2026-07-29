@@ -20,10 +20,6 @@ namespace TKingEngine.Core.Frame
     ///     </para>
     ///
     ///     <para>
-    ///         ⛔ Main-Thread <b>ONLY</b>.
-    ///     </para>
-    ///
-    ///     <para>
     ///         🧱 <i>Related classes:</i>
     ///         <seealso cref="IEngineFrameCycle"/>
     ///         <seealso cref="ITime"/>

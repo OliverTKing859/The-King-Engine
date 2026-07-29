@@ -1,7 +1,7 @@
 ﻿using System.Numerics;
 using System.Runtime.CompilerServices;
 
-namespace TKingEngine.Abstractions.Core.Mathematics
+namespace TKingEngine.Mathematics.Albredo
 {
     // ════════════════════════════════════════════════════════════
     // QUATERNION

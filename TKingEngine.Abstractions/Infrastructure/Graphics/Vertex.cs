@@ -1,5 +1,6 @@
 ﻿using System.Runtime.InteropServices;
-using TKingEngine.Abstractions.Core.Mathematics;
+
+using TKingEngine.Mathematics.Albredo;
 
 namespace TKingEngine.Abstractions.Infrastructure.Graphics
 {

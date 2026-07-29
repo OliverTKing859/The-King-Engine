@@ -14,16 +14,13 @@ namespace TKingEngine.Core.Game.Context
     ///         Provides a read-only implementation of <see cref="IGameServices"/> passed to gameplay systems,
     ///         deliberately hiding internal low-level engine infrastructure.
     ///     </para>
-    ///     <para>
-    ///         ⛔ Main-Thread <b>ONLY</b>.
-    ///     </para>
+    ///
     ///     <para>
     ///         🧱 <i>Related interfaces:</i>
     ///         <seealso cref="IGameServices"/>
     ///     </para>
     /// </remarks>
-    public sealed class GameServices :
-        IGameServices
+    public sealed class GameServices : IGameServices
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES

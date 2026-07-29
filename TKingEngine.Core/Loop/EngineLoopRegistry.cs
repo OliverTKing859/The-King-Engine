@@ -44,10 +44,6 @@ namespace TKingEngine.Core.Loop
     ///     </para>
     ///
     ///     <para>
-    ///         ⛔ Main-Thread <b>ONLY</b>. Intended for registration during engine startup on the main thread.
-    ///     </para>
-    ///
-    ///     <para>
     ///         🧱 <i>Related classes:</i>
     ///         <seealso cref="IEngineLoopRegistry"/>
     ///         <seealso cref="EngineLifecycle"/>

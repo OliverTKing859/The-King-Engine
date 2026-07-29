@@ -117,9 +117,9 @@ Der `EventBus` verwaltet eine interne Zuordnungstabelle (`Dictionary<Type, objec
 
 ## ⚠️ Verhalten
 
-### ❓ Ist es Multi-Thread Safe oder Main-Thread ONLY?
+### ❓ Welches Thread-Verhalten besteht?
 
-- **Main-Thread ONLY**. Die Klasse wird innerhalb des Engine-Lifecycle ausschließlich auf dem Main Thread verwendet.
+* **Not Thread-Safe**. Nicht explizit im Quellcode dokumentiert.
     
 
 ### ❓ Hat es besondere Performance Regeln?

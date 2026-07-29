@@ -5,9 +5,9 @@ using TKingEngine.Abstractions.Module.Window.Handle;
 using TKingEngine.Abstractions.Module.Window.InputContext;
 
 using TKingEngine.Composition.Context;
+using TKingEngine.Composition.Context.Services;
 using TKingEngine.Composition.Lifecycle;
 using TKingEngine.Composition.Registry.Runtime;
-using TKingEngine.Composition.Services;
 
 using TKingEngine.Modules.Window;
 using TKingEngine.Modules.Window.Facade;
@@ -56,10 +56,6 @@ namespace TKingEngine.Root.Engine.Modules
     ///     <para>
     ///         Input context and native handles are created lazily after
     ///         successful window initialization.
-    ///     </para>
-    ///
-    ///     <para>
-    ///         ⛔ Main-Thread <b>ONLY</b>.
     ///     </para>
     ///
     ///     <para>
@@ -164,9 +160,7 @@ namespace TKingEngine.Root.Engine.Modules
         ///     with the primary engine logging service.
         /// </summary>
         /// <param name="logger">🖨️ <i>Shared logging instance used for window subsystem diagnostics.</i></param>
-        public WindowModule(
-            ILogger logger
-            )
+        public WindowModule(ILogger logger)
         {
             this.logger = logger;
 
@@ -224,7 +218,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// <param name="services">🧷 <i>Shared service container providing type-based service lookup.</i></param>
         public void Wire(
             IModuleContext context,
-            IModuleServices services
+            IServiceContext services
             )
         {
             logger.Info(

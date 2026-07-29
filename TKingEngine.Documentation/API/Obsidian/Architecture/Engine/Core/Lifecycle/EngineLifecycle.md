@@ -205,13 +205,10 @@ Externe Systeme registrieren sich über dedizierte Register-Methoden. Während d
 
 ## ⚠️ Verhalten
 
-### ❓ Ist es Multi-Thread Safe oder Main-Thread ONLY?
+### ❓ Welches Thread-Verhalten besteht?
 
-* **Main-Thread ONLY**.
+* **Not Thread-Safe**. Nicht explizit im Quellcode dokumentiert.
     
-    * Laut Klassendokumentation dürfen Sämtliche Registrierungen und
-      Phasenausführungen ausschließlich auf dem Hauptthread ausgeführt werden.
-        
 
 ### ❓ Hat es besondere Performance Regeln?
 

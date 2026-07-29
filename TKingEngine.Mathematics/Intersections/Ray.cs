@@ -1,10 +1,10 @@
 ﻿using System.Numerics;
 using System.Runtime.CompilerServices;
 
-using TKingEngine.Abstractions.Core.Mathematics;
-using TKingEngine.Abstractions.Infrastructure.Logger;
+using TKingEngine.Mathematics.Albredo;
+using TKingEngine.Mathematics.Geometry;
 
-namespace TKingEngine.Abstractions.Core.Geometry
+namespace TKingEngine.Mathematics.Intersections
 {
     // ════════════════════════════════════════════════════════════════════════════════
     // RAY

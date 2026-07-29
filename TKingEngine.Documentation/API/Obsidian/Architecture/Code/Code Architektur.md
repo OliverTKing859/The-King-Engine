@@ -125,10 +125,13 @@ Die `using`-Direktiven bilden den Einstieg jeder Datei und werden nach ihrer log
 - Namespaces mit derselben Abstraktionsebene **MÜSSEN** zusammen gruppiert werden.
 - Zwischen unterschiedlichen Gruppen **MUSS** genau eine Leerzeile eingefügt werden.
 - Innerhalb der **TKingEngine** erfolgt die Gruppierung anhand des ersten Namespace-Abschnitts nach `TKingEngine.`.
+    
 - Wrapper, externe Bibliotheken und .NET-Namespaces bilden jeweils eigene Gruppen.
 - Bestehen Namenskonflikte und werden Aliase (`using XYZ = ...`) verwendet, zählen diese weiterhin zu ihrer ursprünglichen Gruppe.
+- Wenn es unter den `Using Variable Names` zu langer Namespace existiert, so **SOLLE** es eine Zeile weiter unten geschrieben werden. 
+    - **Referenz**: `EngineC`
 
-#### 🧩 Beispiel
+#### 🧩 Referenz
 
 ```csharp
 using System.A;
@@ -253,7 +256,10 @@ Der Constructor ist dafür verantwortlich, benötigte Abhängigkeiten entgegenzu
 
 - Der `Constructor` **MUSS** nach [[Code Architektur#📄 FIELDS und PROPERTIES|Fields und Properties]] und optional nach [[Code Architektur#🎆 EVENTS|Events]] stehen.
 - Constructor-Parameter **SOLLTEN** untereinander geschrieben werden, wenn dadurch die Lesbarkeit verbessert wird.
+
+- Wenn es nur eine Zuweisung gibt, **SOLL** es nicht einmal vertikal ausgerichtet werden.
 - Zusammengehörige Zuweisungen **SOLLTEN** vertikal ausgerichtet werden.
+
 - Nicht zusammengehörige Initialisierungen **MÜSSEN** durch eine Leerzeile voneinander getrennt werden.
 - Der Constructor **DARF NICHT** Logik enthalten, die nicht zur Initialisierung der Klasse gehört.
 
@@ -302,10 +308,10 @@ sondern die konkrete Aufgabe oder das System, zu dem die Methoden gehören.
 - Methoden **SOLLTEN** nach ihrer logischen Funktion gruppiert werden.
 - Eine Abschnittsüberschrift **MUSS** die tatsächliche Verantwortung der enthaltenen Methoden beschreiben.
 - Zusammengehörige Methoden **SOLLTEN** innerhalb desselben Abschnitts bleiben.
-- Kleine Methodenparameterlisten **KÖNNEN** einzeilig geschrieben werden.
+    
+- **NUR** wenn es mehr als eine Methodenparameterlisten gibt, wird es untereinander aufgelistet.
 - Lange Parameterlisten **MÜSSEN** über mehrere Zeilen formatiert werden.
 - Die schließende Klammer einer mehrzeiligen Methodendefinition **MUSS** in einer eigenen Zeile stehen.
-- **NUR** wenn es mehr als eine Variable gibt, wird es untereinander aufgelistet.
 
 #### 🧩 Referenz
 

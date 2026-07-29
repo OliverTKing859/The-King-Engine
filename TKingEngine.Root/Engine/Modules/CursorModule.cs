@@ -3,9 +3,9 @@ using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Module.Input.API;
 
 using TKingEngine.Composition.Context;
+using TKingEngine.Composition.Context.Services;
 using TKingEngine.Composition.Lifecycle;
 using TKingEngine.Composition.Registry.Runtime;
-using TKingEngine.Composition.Services;
 
 using TKingEngine.Modules.Cursor;
 using TKingEngine.Modules.Cursor.Facade;
@@ -54,10 +54,6 @@ namespace TKingEngine.Root.Engine.Modules
     ///     <para>
     ///         Cursor backend selection is fully data-driven via <see cref="EngineConfig.CursorBackend"/>,
     ///         allowing runtime or configuration switching without code modifications.
-    ///     </para>
-    ///
-    ///     <para>
-    ///         ⛔ Main-Thread <b>ONLY</b>. Native hardware cursor state changes require main-thread affinity.
     ///     </para>
     ///
     ///     <para>
@@ -118,9 +114,7 @@ namespace TKingEngine.Root.Engine.Modules
         ///     🐣 Initializes a new instance of the <see cref="CursorModule"/> class.
         /// </summary>
         /// <param name="logger">🖨️ <i>Shared engine logger used for cursor lifecycle tracking.</i></param>
-        public CursorModule(
-            ILogger logger
-            )
+        public CursorModule(ILogger logger)
         {
             this.logger = logger;
 
@@ -179,7 +173,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// <param name="services">🧷 <i>Shared service container used to resolve backend services.</i></param>
         public void Wire(
             IModuleContext  context,
-            IModuleServices services
+            IServiceContext services
             )
         {
             logger.Info(

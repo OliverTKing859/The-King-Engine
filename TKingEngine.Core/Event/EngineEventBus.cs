@@ -10,15 +10,15 @@ namespace TKingEngine.Core.Events
     ///         Provides an execution-focused implementation of <see cref="IEventBus"/>, utilizing type-keyed internal mapping 
     ///         to route value-type event notifications directly to their subscribed listeners.
     ///     </para>
+    ///
     ///     <para>
     ///         To maintain callback safety during iterations, broadcasts create a temporary local snapshot array prior to invocation.
     ///     </para>
-    ///     <para>
-    ///         ⛔ Main-Thread <b>ONLY</b>.
-    ///     </para>
+    ///
     ///     <para>
     ///         ⚠️ <i>Thread-Safety Notice:</i> This class is not synchronized internally. Concurrent operations on multiple threads must be coordinated externally.
     ///     </para>
+    ///
     ///     <para>
     ///         🧱 <i>Related interfaces:</i>
     ///         <seealso cref="IEventBus"/>

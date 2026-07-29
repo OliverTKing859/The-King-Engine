@@ -1,9 +1,10 @@
-﻿using TKingEngine.Abstractions.Core.Mathematics;
-using TKingEngine.Abstractions.Infrastructure.Cursor.Backend.Devices;
+﻿using TKingEngine.Abstractions.Infrastructure.Cursor.Backend.Devices;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Module.Cursor.Modes;
 using TKingEngine.Abstractions.Module.Input.API;
 using TKingEngine.Abstractions.Module.Window.API;
+
+using TKingEngine.Mathematics.Albredo;
 
 namespace TKingEngine.Modules.Cursor.State
 {

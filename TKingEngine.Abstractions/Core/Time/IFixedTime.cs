@@ -22,14 +22,10 @@
         /// <summary>⏱️ Fixed simulation tick step duration in seconds.</summary>
         double FixedDeltaTime { get; }
 
-        /// <summary>
-        ///     📜 Consumes accumulated time and calculates the discrete simulation ticks ready for execution.
-        /// </summary>
+        /// <summary>📜 Consumes accumulated time and calculates the discrete simulation ticks ready for execution.</summary>
         int ConsumeFixedTicks();
 
-        /// <summary>
-        ///     📜 Computes the normalized interpolation fraction between two simulation ticks for visual smoothing.
-        /// </summary>
+        /// <summary>📜 Computes the normalized interpolation fraction between two simulation ticks for visual smoothing.</summary>
         double GetInterpolationAlpha();
     }
 }

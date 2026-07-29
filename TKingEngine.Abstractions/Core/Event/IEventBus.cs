@@ -25,6 +25,7 @@ namespace TKingEngine.Abstractions.Core.Event
         /// <param name="handler">🎆 <i>Delegate invoked whenever the matching event type is published.</i></param>
         void Subscribe<T>(Action<T> handler) where T : struct;
 
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     📜 Unregisters a previously added delegate subscription from a specific struct event type.
         /// </summary>

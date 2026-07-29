@@ -161,9 +161,9 @@ Das Modul durchläuft die Lifecycle-Phasen des `EngineOrchestrator`:
 
 ## ⚠️ Verhalten
 
-### ❓ Ist es Multi-Thread Safe oder Main-Thread ONLY?
+### ❓ Welches Thread-Verhalten besteht?
 
-* **Main-Thread ONLY**. Physische Cursor-Änderungen (Cursor-Locking, Verstecken/Anzeigen, Positionierung) erfordern direkte OS- und Fenster-Systemaufrufe, die strikt an den Hauptthread gebunden sind.
+* **Not Thread-Safe**. Nicht explizit im Quellcode dokumentiert.
     
 
 ### ❓ Hat es besondere Performance Regeln?

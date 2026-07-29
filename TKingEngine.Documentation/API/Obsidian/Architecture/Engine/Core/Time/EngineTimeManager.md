@@ -146,9 +146,9 @@ Der `EngineTimeManager` sammelt die vom Fenstersystem gemessene Verstreich-Zeit 
 
 ## ⚠️ Verhalten
 
-### ❓ Ist es Multi-Thread Safe oder Main-Thread ONLY?
+### ❓ Welches Thread-Verhalten besteht?
 
-- **Main-Thread ONLY**. Alle Operationen verändern den internen Zustand (`accumulator`, `FrameID`, `TickCount`) und sind nicht für parallele Thread-Zugriffe synchronisiert.
+* **Not Thread-Safe**. Nicht explizit im Quellcode dokumentiert.
     
 
 ### ❓ Hat es besondere Performance Regeln?

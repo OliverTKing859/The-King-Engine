@@ -199,9 +199,9 @@ Nach dem Aufruf von `Run()` registriert `EngineLoop` seine internen Callback-Met
 
 ## ⚠️ Verhalten
 
-### ❓ Ist es Multi-Thread Safe oder Main-Thread ONLY?
+### ❓ Welches Thread-Verhalten besteht?
 
-- **Main-Thread ONLY**. Sowohl die Methode `Run()` als auch sämtliche Event-Callbacks (`OnLoad`, `OnUpdate`, `OnRender`, `OnResize`, `OnClose`) müssen strikt auf dem Hauptthread der Anwendung ausgeführt werden.
+* **Not Thread-Safe**. Nicht explizit im Quellcode dokumentiert.
     
 
 ### ❓ Hat es besondere Performance Regeln?
