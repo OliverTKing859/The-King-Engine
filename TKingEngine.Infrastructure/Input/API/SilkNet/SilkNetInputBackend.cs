@@ -1,6 +1,7 @@
-﻿using System;
+﻿using Microsoft.DotNet.PlatformAbstractions;
+using Silk.NET.OpenAL;
+using System;
 using System.Collections.Generic;
-
 using TKingEngine.Abstractions.Infrastructure.Input.Backend;
 using TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices;
 using TKingEngine.Abstractions.Infrastructure.Logger;
@@ -10,46 +11,50 @@ using TKingEngine.Infrastructure.Input.Backend;
 namespace TKingEngine.Infrastructure.Input.API.SilkNet
 {
     /// <summary>
-    ///     ⚙️ Silk.NET implementation of <see cref="IInputBackend"/>.
-    ///     Bridges the engine-agnostic backend contract to the
-    ///     Silk.NET subsystem encapsulated by <see cref="SilkNetInputContext"/>.
+    ///     🛠️ Concrete <b>Silk.NET implementation of IInputBackend responsible for deferred initialization,
+    ///     native input context creation, and access to platform - specific input devices.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         All Silk.NET initialization is deferred to <see cref="Initialize"/>.
-    ///         The constructor only stores construction-time dependencies.
+    ///         Serves as an infrastructure integration seam, deferring all native resource allocation
+    ///         and Silk.NET initialization to <see cref="Initialize"/>. Construction-time parameters are stored
+    ///         internally until activation.
     ///     </para>
-    ///
     ///     <para>
-    ///         Layer: <c>TKingEngine.Infrastructure</c> (Silk.NET integration seam)
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="SilkNetInputContext"/>
+    ///         <seealso cref="InputBackendContext"/>
     ///     </para>
     /// </remarks>
-    internal sealed class SilkNetInputBackend :
-        IInputBackend
+    internal sealed class SilkNetInputBackend : IInputBackend
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ Console Logger
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     logger;
-        // ═══ Logging Category
+        /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
-        // ═══ Logging Context
+        /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "SilkNetInputBackend";
 
-        // ═══ Construction-time context — stored for deferred SNInputContext creation
+        /// <summary>📒 <i>Construction-time input backend context configuration.</i></summary>
         private readonly InputBackendContext context;
-        // ═══ Created during Initialize() — null before that point
+        /// <summary>⚙️ <i>Lazy-initialized native Silk.NET input context wrapper.</i></summary>
         private SilkNetInputContext? silkNetInputContext;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Stores construction-time context.
-        ///     No input resources are allocated here.
-        ///     Call <see cref="Initialize"/> to build the Silk.NET subsystem.
+        ///     🐣 Initializes a new instance of the <see cref="SilkNetInputBackend"/> class
+        ///     storing deferred context parameters.
         /// </summary>
+        /// <remarks>
+        ///     No hardware devices or native Silk.NET API handles are allocated inside this constructor.
+        /// </remarks>
+        /// <param name="context">📒 <i>Context containing window input context and device configuration settings.</i></param>
+        /// <param name="logger">🖨️ <i>Engine diagnostic logger instance.</i></param>
         public SilkNetInputBackend(
             InputBackendContext context,
             ILogger             logger
@@ -59,9 +64,9 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
             this.logger  = logger;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // INPUT BACKEND
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void Initialize()
         {
@@ -72,7 +77,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public IReadOnlyList<IInputDevice> GetDevices()
         {
@@ -94,9 +99,9 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
             return silkNetInputContext.CreateDevices();
         }
 
-        // ════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════════
         // DELTA CONTROL
-        // ════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public IInputMouseDeltaResetControl? GetMouseDeltaControl()
         {

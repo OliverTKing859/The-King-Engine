@@ -102,8 +102,23 @@
               "icon": "lucide-file",
               "title": "Markdown Architektur"
             }
+          },
+          {
+            "id": "2885dac953038a6b",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "API/Obsidian/Architecture/Engine/Infrastructure/Window/API/SilkNet/SNWindowBackend.md",
+                "mode": "source",
+                "source": true
+              },
+              "icon": "lucide-file",
+              "title": "SNWindowBackend"
+            }
           }
-        ]
+        ],
+        "currentTab": 6
       }
     ],
     "direction": "vertical"
@@ -265,43 +280,44 @@
       "bases:Neue Base erstellen": false
     }
   },
-  "active": "a307e7afb39846a4",
+  "active": "2885dac953038a6b",
   "lastOpenFiles": [
-    "API/Obsidian/Architecture/Markdown/Markdown Prompt.md",
+    "API/Obsidian/Architecture/Engine/Infrastructure/Window/API/SilkNet/SNWindowDevice.md",
+    "API/Obsidian/Architecture/Engine/Infrastructure/Window/API/SilkNet/SNWindowBackend.md",
+    "API/Obsidian/Architecture/Engine/Infrastructure/Cursor/API/SilkNet/SNCursorBackend.md",
+    "API/Obsidian/Architecture/Engine/Infrastructure/Cursor/API/SilkNet/SNCursorConverter.md",
+    "API/Obsidian/Architecture/Engine/Infrastructure/Cursor/API/SilkNet/SNCursorDevice.md",
+    "API/Obsidian/Architecture/Engine/Infrastructure/Cursor/Backend/CursorBackend.md",
+    "API/Obsidian/Architecture/Engine/Infrastructure/Window/Backend/WindowBackend.md",
+    "API/Obsidian/Architecture/Engine/Infrastructure/Input/Backend/InputBackendSubsystem.md",
     "API/Obsidian/Architecture/Markdown/Markdown Architektur.md",
-    "API/Obsidian/Architecture/Engine/Infrastructure/Window",
-    "API/Obsidian/Architecture/Engine/Infrastructure/Cursor",
-    "API/Obsidian/Architecture/Engine/Infrastructure/Input",
-    "API/Obsidian/Architecture/Engine/Infrastructure",
-    "API/Obsidian/Architecture/Engine/Module/Renderer/RenderManager.md",
+    "API/Obsidian/Architecture/Engine/Infrastructure/Window/API/SilkNet",
+    "API/Obsidian/Architecture/Engine/Infrastructure/Cursor/API/SilkNet",
+    "API/Obsidian/Architecture/Engine/Infrastructure/Cursor/Backend",
+    "API/Obsidian/Architecture/Engine/Infrastructure/Cursor/API",
+    "API/Obsidian/Architecture/Engine/Infrastructure/Window/Backend",
+    "API/Obsidian/Architecture/Engine/Infrastructure/Window/API",
     "API/Obsidian/Todo/ToDo.md",
+    "API/Obsidian/Architecture/Engine/Infrastructure/Input/API/SilkNet/SNInputBackend.md",
+    "API/Obsidian/Architecture/Engine/Infrastructure/Input/API/SilkNet/SNInputDevice.md",
+    "API/Obsidian/Architecture/Engine/Infrastructure/Input/API/SilkNet/SNInputConverter.md",
+    "API/Obsidian/Architecture/XML/XML Emoji Vokabular.md",
+    "API/Obsidian/Architecture/Markdown/Markdown Prompt.md",
+    "API/Obsidian/Architecture/XML/XML Architektur.md",
+    "API/Obsidian/Architecture/Engine/Infrastructure/Input/Backend",
+    "API/Obsidian/Architecture/Engine/Infrastructure/Input/API/SilkNet",
+    "API/Obsidian/Architecture/Engine/Infrastructure/Input/API",
+    "API/Obsidian/Architecture/Engine/Infrastructure/Window",
+    "API/Obsidian/Architecture/Engine/Module/Renderer/RenderManager.md",
     "API/Obsidian/Architecture/Engine/Abstractions/API/Renderer/RenderSubsystem.md",
-    "API/Obsidian/Architecture/Engine/Module/Renderer",
     "API/Obsidian/Architecture/Engine/Abstractions/API/Window/WindowSubsystem.md",
-    "API/Obsidian/Architecture/Engine/Abstractions/API/Renderer",
     "API/Obsidian/Architecture/Engine/Abstractions/API/Cursor/CursorSubsystem.md",
     "API/Obsidian/Architecture/Engine/Abstractions/API/Input/InputSubsystem.md",
     "API/Obsidian/Architecture/Engine/Module/Cursor/CursorFacade.md",
     "API/Obsidian/Architecture/Engine/Module/Cursor/CursorManager.md",
     "API/Obsidian/Architecture/Engine/Module/Cursor/CursorState.md",
-    "API/Obsidian/Architecture/XML/XML Emoji Vokabular.md",
-    "API/Obsidian/Architecture/XML/XML Architektur.md",
     "API/Obsidian/Architecture/Engine/Module/Input/InputActions.md",
-    "API/Obsidian/Architecture/Engine/Module/Cursor",
-    "API/Obsidian/Architecture/Engine/Abstractions/API/Cursor",
     "API/Obsidian/Architecture/Engine/Module/Window/WindowManager.md",
-    "API/Obsidian/Architecture/Engine/Module/Window/Window Facade.md",
-    "API/Obsidian/Architecture/Engine/Abstractions/API/Window",
-    "API/Obsidian/Architecture/XML/XML Prompt.md",
-    "API/Obsidian/Architecture/Engine/Module/Input/InputState.md",
-    "API/Obsidian/Architecture/Engine/Module/Window",
-    "API/Obsidian/Architecture/Engine/Module/Input/InputRegistry.md",
-    "API/Obsidian/Architecture/Engine/Module/Input/InputManager.md",
-    "API/Obsidian/Architecture/Engine/Module/Input/InputFacade.md",
-    "API/Obsidian/Architecture/Engine/Module/Input/InputContext.md",
-    "API/Obsidian/Architecture/Engine/Module/Input/InputBinding.md",
-    "API/Obsidian/Architecture/Engine/Module/Input/InputAnalyzer.md",
-    "API/Obsidian/Architecture/Engine/Abstractions/API/Inpu/Unbenannt.md",
     "API/Obsidian/Architecture/Engine/Unbenannt.canvas",
     "Unbenannt 1.canvas",
     "Unbenannt.canvas"

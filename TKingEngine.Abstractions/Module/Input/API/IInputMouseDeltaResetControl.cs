@@ -15,7 +15,7 @@
         // DELTA RESET
         // ════════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     👋 Resets and suppresses mouse delta calculation for the next frame to avoid artificial movement spikes.
+        ///     👋 Provides backend control for suppressing the next mouse movement delta calculation.
         /// </summary>
         void DeltaPositionReset();
     }

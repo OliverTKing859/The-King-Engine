@@ -273,3 +273,303 @@ Das ist kein Fehler, aber eine kleine Verletzung des Facade-Musters.
 
 # RenderManager und generell Render implementiert alpha nicht
 
+# InputConverter
+
+## 🟡 Verbesserung 1
+
+Alle drei Klassen besitzen exakt dieselbe Architektur:
+
+```
+Build()
+
+↓
+
+Dictionary
+
+↓
+
+FrozenDictionary
+
+↓
+
+Convert()
+
+↓
+
+GetMappings()
+```
+
+Das ist praktisch identischer Code.
+
+Das verletzt zwar kein SOLID-Prinzip, erzeugt aber unnötige Duplizierung.
+
+Man könnte später eine interne Hilfsklasse besitzen:
+
+```
+ConverterBuilder
+```
+
+welche
+
+```
+IEnumerable<(TSource,TTarget)>
+
+↓
+
+FrozenDictionary<TSource,TTarget>
+```
+
+erstellt.
+
+Dadurch verschwindet sämtlicher doppelter Build-Code.
+
+---
+
+## 🟢 Verbesserung 2
+
+`GetMappings()`
+
+arbeitet mit
+
+```
+yield return
+```
+
+Das ist völlig in Ordnung.
+
+Da diese Methode aber **nur einmal beim Initialisieren** ausgeführt wird, wäre alternativ auch möglich:
+
+```
+new Dictionary<Key, KeyCode>
+{
+    ...
+}
+.ToFrozenDictionary();
+```
+
+Das ist Geschmackssache.
+
+Performance-Unterschied praktisch nicht messbar.
+
+# Input Devices
+
+## 2. Poll(IInputSink)
+
+Die Methode
+
+```
+Poll(IInputSink sink)
+```
+
+nimmt jedes Mal erneut einen Sink entgegen.
+
+Dabei besitzt die Basisklasse bereits
+
+```
+protected IInputSink? sink;
+```
+
+Das wirkt doppelt.
+
+Man könnte überlegen
+
+```
+Poll()
+```
+
+zu verwenden.
+
+Dann arbeitet jede Klasse automatisch mit dem registrierten Sink.
+
+Das reduziert API-Komplexität.
+
+Das ist kein Fehler.
+
+Nur eine mögliche Vereinfachung.
+
+
+# InputSilkNETBackend
+
+## 1. Schwerwiegender Fehler
+
+### `CreateDevices()`
+
+```
+var devices = new List<IInputDevice>();
+```
+
+Jeder Aufruf erzeugt neue Geräte.
+
+---
+
+Die Dokumentation behauptet:
+
+> erzeugte Geräte
+
+Der Code macht:
+
+> erzeugt immer neue Geräte
+
+Das widerspricht sich.
+
+---
+
+### Empfehlung
+
+Geräte einmal erzeugen.
+
+Beispielsweise
+
+```
+private IReadOnlyList<IInputDevice>? devices;
+```
+
+Dann
+
+```
+if(devices != null)
+    return devices;
+
+devices = ...
+return devices;
+```
+
+Dadurch:
+
+- nur eine Keyboard-Instanz
+- nur eine Mouse-Instanz
+- nur ein Gamepad
+- identische Objekte während der Laufzeit
+
+Das entspricht auch der Dokumentation.
+
+---
+
+## 2. Schwerwiegender Fehler
+
+```
+private SilkNetMouseDevice? mouseDevice;
+```
+
+wird nie gesetzt.
+
+---
+
+Dadurch:
+
+```
+GetMouseDeltaControl()
+```
+
+liefert immer
+
+```
+null
+```
+
+---
+
+Das widerspricht ebenfalls der Dokumentation.
+
+---
+
+Empfehlung
+
+Beim Erzeugen:
+
+```
+mouseDevice = new SilkNetMouseDevice(...);
+
+devices.Add(mouseDevice);
+```
+
+---
+
+## 3. Logging
+
+Konstruktor
+
+```
+ILogger logger
+```
+
+und
+
+```
+context.Logger
+```
+
+existieren gleichzeitig.
+
+In `Initialize()` wird
+
+```
+context.Logger
+```
+
+weitergegeben.
+
+Andere Methoden nutzen
+
+```
+logger
+```
+
+---
+
+Das wirkt doppelt.
+
+Hier sollte nur eine Loggerquelle existieren.
+
+# InputBackend
+
+## ⚠️ Kleinigkeit
+
+`InputBackendContext`
+
+enthält
+
+```
+Logger
+```
+
+und
+
+`InputBackendResolver`
+
+bekommt den Logger nochmals separat.
+
+```
+new InputBackendResolver(
+    inputContext,
+    logger
+)
+```
+
+Der Resolver besitzt also
+
+```
+context.Logger
+```
+
+UND
+
+```
+logger
+```
+
+Das ist doppelt.
+
+---
+
+### Lösung
+
+Entweder
+
+Context enthält Logger
+
+oder
+
+Resolver bekommt Logger.
+
+Beides ist redundant.

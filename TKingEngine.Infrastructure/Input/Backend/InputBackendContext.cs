@@ -5,43 +5,50 @@ using TKingEngine.Abstractions.Module.Window.InputContext;
 namespace TKingEngine.Infrastructure.Input.Backend
 {
     /// <summary>
-    ///     ⚙️ Deferred construction context for initializing an input backend.
+    ///     📒 Deferred construction context providing initial configurations and handles for input backend construction.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Captures all required dependencies for input backend creation
-    ///         during the engine Activate phase.
+    ///         Captures all essential runtime dependencies required during the engine lifecycle execution phase
+    ///         to construct concrete input backend instances dynamically.
     ///     </para>
     ///
     ///     <para>
-    ///         The window input context is provided via a deferred delegate
-    ///         because it is not valid until the window system has completed loading.
+    ///         The native window input context is encapsulated through a deferred provider handle because the underlying
+    ///         windowing subsystem might not be fully instantiated or bound during initial composition.
     ///     </para>
     ///
     ///     <para>
-    ///         Layer: <c>TKingEngine.Infrastructure</c>
+    ///         🧱 <i>Related types:</i>
+    ///         <seealso cref="IWindowInputContext"/>
+    ///         <seealso cref="InputDeviceConfig"/>
+    ///         <seealso cref="ILogger"/>
     ///     </para>
     /// </remarks>
     public sealed class InputBackendContext
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // PUBLIC / PROPERTIES
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🪟 Deferred native window input context provider.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🪟 Native window input context used during backend construction.</summary>
         public IWindowInputContext WindowInputContext { get; }
 
-        /// <summary>📦 Device configuration controlling enabled hardware types.</summary>
-        public InputDeviceConfig   DeviceConfig { get; }
+        /// <summary>📦 Device configuration settings controlling enabled hardware input types.</summary>
+        public InputDeviceConfig   DeviceConfig       { get; }
 
-        /// <summary>🧠 Shared engine logger for diagnostics.</summary>
-        public ILogger             Logger { get; }
+        /// <summary>🖨️ Shared engine logger instance for input infrastructure diagnostics.</summary>
+        public ILogger             Logger             { get; }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🚀 Initializes a new instance of <see cref="InputBackendContext"/>.
+        ///     🐣 Initializes a new instance of the <see cref="InputBackendContext"/> class
+        ///     with required execution parameters, device configurations, and logging functionality.
         /// </summary>
+        /// <param name="windowInputContext">🪟 <i>Native window input context instance.</i></param>
+        /// <param name="deviceConfig">📦 <i>Hardware device activation and capability configuration.</i></param>
+        /// <param name="logger">🖨️ <i>Central diagnostic logging service provider.</i></param>
         public InputBackendContext(
             IWindowInputContext windowInputContext,
             InputDeviceConfig   deviceConfig,

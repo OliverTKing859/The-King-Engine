@@ -8,34 +8,50 @@ using TKingEngine.Abstractions.Module.Input.Converter.Enum.Keyboard;
 namespace TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Keyboard
 {
     /// <summary>
-    ///     ⚙️ Converts Silk.NET keyboard keys into engine-specific KeyCode values.
+    ///     🛠️ Static conversion utility responsible for mapping <b>Silk.NET keyboard keys</b>
+    ///     to engine-specific <see cref="KeyCode"/> representations.
     /// </summary>
     /// <remarks>
-    ///     Acts as a strict abstraction boundary between Silk.NET input backend
-    ///     and the engine input layer.
+    ///     <para>
+    ///         Acts as an isolation boundary between the external <b>Silk.NET input backend</b>
+    ///         and the engine's internal key representation layer.
+    ///     </para>
+    ///     <para>
+    ///         Utilizes an immutable lookup table that is initialized during thefirst access to
+    ///         sthe converter type, eliminating runtime allocations during subsequent input sampling.
+    ///     </para>
     /// </remarks>
     internal static class SilkNetKeyConverter
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // LOOKUP TABLE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>📦 <i>Immutable lookup map matching Silk.NET keys to engine key codes.</i></summary>
         private static readonly FrozenDictionary<Key, KeyCode> Map = Build();
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONVERSION API
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Converts a Silk.NET Key into a KeyCode.
+        ///     🗺️ Converts a backend-native <see cref="Key"/> into an engine <see cref="KeyCode"/>.
         /// </summary>
-        /// <param name="key">The Silk.NET key.</param>
-        /// <returns>Mapped KeyCode or null if unsupported.</returns>
+        /// <param name="key">⌨️ <i>The Silk.NET key input value to map.</i></param>
+        /// <returns>
+        ///     The corresponding <see cref="KeyCode"/> if a valid mapping exists; otherwise, <see langword="null"/>.
+        /// </returns>
         internal static KeyCode? Convert(Key key)
         {
             return Map.TryGetValue(key, out var value)
-                ? value
-                : null;
+                ? value : null;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // BUILD MAP
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     👋 Constructs the immutable frozen dictionary used for O(1) key lookups.
+        /// </summary>
+        /// <returns>An immutable map of mapped key pairings.</returns>
         private static FrozenDictionary<Key, KeyCode> Build()
         {
             var dict = new Dictionary<Key, KeyCode>();
@@ -46,9 +62,13 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Keyboard
             return dict.ToFrozenDictionary();
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // MAPPING SOURCE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     👋 Yields all key-value mapping definitions between Silk.NET keys and engine key codes.
+        /// </summary>
+        /// <returns>An enumerable sequence of key pair tuples.</returns>
         private static IEnumerable<(Key, KeyCode)> GetMappings()
         {
             // ═══ Letter keys A-Z

@@ -11,7 +11,7 @@ Du analysierst die Dokumentation und die Klassen XMLs mit dem Code und guckst, o
 
 ---
 
-Hier sind die Klassen, Doku: "", "".
+Hier sind die Klassen, Doku: 
 
 ---
 
@@ -40,7 +40,7 @@ Alles soweit verstanden?
 
 # Prompt 2
 
-Hier ist/sind meine Klassen, schreibe es mir in einer Markdown-Datei Format auf: "  ".
+Hier ist/sind meine Klassen, schreibe es mir in einer Markdown-Datei Format auf: 
 
 'Klasse'
 'Interface, Abstraction, Struct, Union' (falls zusammenhängend)

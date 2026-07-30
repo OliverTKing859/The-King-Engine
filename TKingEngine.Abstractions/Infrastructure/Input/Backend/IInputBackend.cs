@@ -4,46 +4,66 @@ using TKingEngine.Abstractions.Module.Input.API;
 namespace TKingEngine.Abstractions.Infrastructure.Input.Backend
 {
     /// <summary>
-    ///     ⚙️ Abstraction for a fully constructed input backend.
+    ///     🤝 <b>Input backend contract</b> responsible for managing the hardware input lifecycle,
+    ///     providing access to initialized input devices, and optional mouse delta control capabilities.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Implementations own the full input lifecycle.
-    ///         No platform-specific resources are allocated until
-    ///         <see cref="Initialize"/> is called.
+    ///         Implementations act as low-level bridges between platform-specific input APIs
+    ///         and the high-level input module systems. No native platform resources are allocated
+    ///         until <see cref="Initialize"/> is invoked.
     ///     </para>
-    ///
     ///     <para>
-    ///         Layer: <c>TKingEngine.Abstractions</c>
+    ///         The backend execution flow follows a sequential lifecycle:
+    ///         <list type="number">
+    ///             <item>
+    ///                 <term><see cref="Initialize"/></term>
+    ///                 <description>🚀 <i>Creates native input contexts and initializes platform devices.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="GetDevices"/></term>
+    ///                 <description>📦 <i>Retrieves the input devices created by the backend implementation.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="GetMouseDeltaControl"/></term>
+    ///                 <description>🎯 <i>Queries mouse delta suppression features.</i></description>
+    ///             </item>
+    ///         </list>
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related interfaces:</i>
+    ///         <seealso cref="IInputDevice"/>
+    ///         <seealso cref="IInputMouseDeltaResetControl"/>
     ///     </para>
     /// </remarks>
     public interface IInputBackend
     {
-        // ════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════════
         // LIFECYCLE
-        // ════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🚀 Creates the platform-specific input context and
-        ///     initializes all input devices.
+        ///     🚀 Creates the platform-specific input context required for subsequent device creation.
         /// </summary>
         void Initialize();
 
-        // ════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════════
         // DEVICES
-        // ════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     📦 Returns all input devices created during
-        ///     <see cref="Initialize"/>.
+        ///     📦 Returns a read-only list of hardware input devices created by the backend.
         /// </summary>
+        /// <returns>Read-only collection of created <see cref="IInputDevice"/> instances.</returns>
         IReadOnlyList<IInputDevice> GetDevices();
 
-        // ════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════════
         // DELTA CONTROL
-        // ════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🎯 Returns the backend capability for mouse delta suppression.
-        ///     Must be called AFTER <see cref="GetDevices"/>.
+        ///     🎯 Retrieves the optional reset control interface for mouse delta suppression capabilities.
         /// </summary>
+        /// <returns>
+        ///     An <see cref="IInputMouseDeltaResetControl"/> instance if supported by the backend; otherwise, <see langword="null"/>.
+        /// </returns>
         IInputMouseDeltaResetControl? GetMouseDeltaControl();
     }
 }
