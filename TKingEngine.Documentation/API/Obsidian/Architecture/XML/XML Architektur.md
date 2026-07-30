@@ -1,6 +1,10 @@
 ---
 Datum: 22.07.2026
 Aktualisiert: 26.07.2026
+Siehe auch:
+  - "[[XML Emoji Vokabular]]"
+  - "[[XML Muster]]"
+  - "[[XML Threading]]"
 tags:
   - Architecture
   - XML

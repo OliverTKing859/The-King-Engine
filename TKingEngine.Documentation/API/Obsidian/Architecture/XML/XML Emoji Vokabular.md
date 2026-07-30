@@ -1,6 +1,10 @@
 ---
 Datum: 23.07.2026
 Aktualisiert: 26.07.2026
+Siehe auch:
+  - "[[XML Architektur]]"
+  - "[[XML Muster]]"
+  - "[[XML Threading]]"
 tags:
   - XML
   - Vokabular
@@ -20,6 +24,8 @@ tags:
 |    ⚙️     |     *System-Logik & Engine-Herz*     | Markiert Kern-Logik und Backend-Engine-Systeme aus der **Core**-Schicht (Meist auch Platzhalter für undefiniertes).                                                                   |
 |    🏗️    |     *Architektur (Architecture)*     | Kennzeichnet strukturelle Schichten-Regeln, fundamentale System-Konstruktionen, Entwurfsmuster (z. B. Composition Root) sowie Komponenten, die das architektonische Fundament bilden. |
 |    🧠     |       *Orchestrator & Manager*       | Kennzeichnet den globalen `EngineOrchestrator` oder zustandsbehaftete Manager, die Modul-Logik verwalten.                                                                             |
+|    🧰     |               *Facade*              | Kennzeichnet den zwischen Stand zwischen Source Code und Public API.                                                                                                                  |
+|    🗝️     |            *Public API*             | Kennzeichnet die Public API des jeweiligen Modules oder generell der Engine.                                                                                                          |
 |    🛠️    |         *Resolver & Backend*         | Kennzeichnet Auswahllogik für Implementierungen (Resolver) sowie konkrete Grafik/API-Backends in **Infrastructure**.                                                                  |
 |    📦     |       *Daten, Zustand, Cache*        | Kennzeichnet reine Zustände, Konfigurationen, Asset-Caches und Datencontainer ohne Verhalten.                                                                                         |
 |    🩷     |      *Lebenszyklus (Lifecycle)*      | Signalisiert Komponenten und Phasen, die direkt den offiziellen Engine-Lifecycle durchlaufen (`Build` $\rightarrow$ `Dispose`).                                                       |

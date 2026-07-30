@@ -8,6 +8,22 @@
         "type": "tabs",
         "children": [
           {
+            "id": "a307e7afb39846a4",
+            "type": "leaf",
+            "pinned": true,
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "API/Obsidian/Todo/ToDo.md",
+                "mode": "source",
+                "source": true
+              },
+              "pinned": true,
+              "icon": "lucide-file",
+              "title": "ToDo"
+            }
+          },
+          {
             "id": "9c5ae9386d2f1a8e",
             "type": "leaf",
             "pinned": true,
@@ -85,104 +101,6 @@
               "pinned": true,
               "icon": "lucide-file",
               "title": "Markdown Architektur"
-            }
-          },
-          {
-            "id": "94c29d82cbb97890",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "API/Obsidian/Architecture/Engine/Mathematics/Albredo/Mat4x4.md",
-                "mode": "source",
-                "source": true
-              },
-              "icon": "lucide-file",
-              "title": "Mat4x4"
-            }
-          },
-          {
-            "id": "f997e364cd4966c1",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "API/Obsidian/Architecture/Engine/Core/Event/EngineEventBus.md",
-                "mode": "source",
-                "source": true
-              },
-              "icon": "lucide-file",
-              "title": "EngineEventBus"
-            }
-          },
-          {
-            "id": "74edbe031b1de771",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "API/Obsidian/Architecture/Engine/Core/FrameCycle/EngineFrameCycle.md",
-                "mode": "source",
-                "source": true
-              },
-              "icon": "lucide-file",
-              "title": "EngineFrameCycle"
-            }
-          },
-          {
-            "id": "67f84b3d42c8baa6",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "API/Obsidian/Architecture/Engine/Core/Lifecycle/EngineLifecycle.md",
-                "mode": "source",
-                "source": true
-              },
-              "icon": "lucide-file",
-              "title": "EngineLifecycle"
-            }
-          },
-          {
-            "id": "fec9580b860b6283",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "API/Obsidian/Architecture/Engine/Core/Loop/EngineLoop.md",
-                "mode": "source",
-                "source": true
-              },
-              "icon": "lucide-file",
-              "title": "EngineLoop"
-            }
-          },
-          {
-            "id": "6b2963499fe6ef55",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "API/Obsidian/Architecture/Engine/Core/Loop/EngineLoopRegistry.md",
-                "mode": "source",
-                "source": true
-              },
-              "icon": "lucide-file",
-              "title": "EngineLoopRegistry"
-            }
-          },
-          {
-            "id": "db5f3782ce31a0de",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "API/Obsidian/Architecture/Engine/Core/Lifecycle/EngineLifecycle.md",
-                "mode": "source",
-                "source": true
-              },
-              "icon": "lucide-file",
-              "title": "EngineLifecycle"
             }
           }
         ]
@@ -347,44 +265,43 @@
       "bases:Neue Base erstellen": false
     }
   },
-  "active": "9c5ae9386d2f1a8e",
+  "active": "a307e7afb39846a4",
   "lastOpenFiles": [
+    "API/Obsidian/Architecture/Markdown/Markdown Prompt.md",
+    "API/Obsidian/Architecture/Markdown/Markdown Architektur.md",
+    "API/Obsidian/Architecture/Engine/Infrastructure/Window",
+    "API/Obsidian/Architecture/Engine/Infrastructure/Cursor",
+    "API/Obsidian/Architecture/Engine/Infrastructure/Input",
+    "API/Obsidian/Architecture/Engine/Infrastructure",
+    "API/Obsidian/Architecture/Engine/Module/Renderer/RenderManager.md",
+    "API/Obsidian/Todo/ToDo.md",
+    "API/Obsidian/Architecture/Engine/Abstractions/API/Renderer/RenderSubsystem.md",
+    "API/Obsidian/Architecture/Engine/Module/Renderer",
+    "API/Obsidian/Architecture/Engine/Abstractions/API/Window/WindowSubsystem.md",
+    "API/Obsidian/Architecture/Engine/Abstractions/API/Renderer",
+    "API/Obsidian/Architecture/Engine/Abstractions/API/Cursor/CursorSubsystem.md",
+    "API/Obsidian/Architecture/Engine/Abstractions/API/Input/InputSubsystem.md",
+    "API/Obsidian/Architecture/Engine/Module/Cursor/CursorFacade.md",
+    "API/Obsidian/Architecture/Engine/Module/Cursor/CursorManager.md",
+    "API/Obsidian/Architecture/Engine/Module/Cursor/CursorState.md",
     "API/Obsidian/Architecture/XML/XML Emoji Vokabular.md",
     "API/Obsidian/Architecture/XML/XML Architektur.md",
+    "API/Obsidian/Architecture/Engine/Module/Input/InputActions.md",
+    "API/Obsidian/Architecture/Engine/Module/Cursor",
+    "API/Obsidian/Architecture/Engine/Abstractions/API/Cursor",
+    "API/Obsidian/Architecture/Engine/Module/Window/WindowManager.md",
+    "API/Obsidian/Architecture/Engine/Module/Window/Window Facade.md",
+    "API/Obsidian/Architecture/Engine/Abstractions/API/Window",
     "API/Obsidian/Architecture/XML/XML Prompt.md",
-    "API/Obsidian/Architecture/Engine/Core/Lifecycle/EngineLifecycle.md",
-    "API/Obsidian/Architecture/Engine/Core/FrameCycle/EngineFrameCycle.md",
-    "API/Obsidian/Architecture/Engine/Core/Event/EngineEventBus.md",
-    "API/Obsidian/Architecture/Engine/Core/Loop/EngineLoop.md",
-    "API/Obsidian/Architecture/Engine/Core/Loop/EngineLoopRegistry.md",
-    "API/Obsidian/Architecture/Engine/Core/Time/EngineTimeManager.md",
-    "API/Obsidian/Architecture/Engine/Root/EngineBootstrapper.md",
-    "API/Obsidian/Architecture/Engine/Root/Module/CursorModule.md",
-    "API/Obsidian/Architecture/Engine/Root/Module/InputModule.md",
-    "API/Obsidian/Architecture/Engine/Root/Module/RendererModule.md",
-    "API/Obsidian/Architecture/Engine/Root/Module/WindowModule.md",
-    "API/Obsidian/Architecture/Engine/Mathematics/Albredo/Mat4x4.md",
-    "API/Obsidian/Architecture/Engine/Mathematics/Geometry/Plane.md",
-    "API/Obsidian/Architecture/Engine/Mathematics/Intersections/Ray.md",
-    "API/Obsidian/Architecture/Engine/Mathematics/Geometry/Aabb.md",
-    "API/Obsidian/Architecture/Engine/Mathematics/Geometry/Frustum.md",
-    "API/Obsidian/Architecture/Engine/Core/Orchestrator/EngineOrchestrator.md",
-    "API/Obsidian/Architecture/Engine/Composition/Registry/RuntimeRegistry.md",
-    "API/Obsidian/Architecture/Markdown/Markdown Architektur.md",
-    "API/Obsidian/Architecture/Engine/Mathematics/Albredo/Vec4D.md",
-    "API/Obsidian/Architecture/Engine/Mathematics/Albredo/Vec3D.md",
-    "API/Obsidian/Architecture/Engine/Mathematics/Albredo/Vec2D.md",
-    "API/Obsidian/Architecture/Engine/Mathematics/Albredo/Quat.md",
-    "API/Obsidian/Architecture/Engine/Mathematics/Albredo",
-    "API/Obsidian/Architecture/Engine/Mathematics/Intersections",
-    "API/Obsidian/Architecture/Engine/Mathematics",
-    "API/Obsidian/Architecture/Engine/Module/Input",
-    "bin/Debug/net10.0/TKingEngine.Documentation.pdb",
-    "obj/Debug/net10.0/ref/TKingEngine.Documentation.dll",
-    "bin/Debug/net10.0/TKingEngine.Documentation.dll",
-    "bin/Debug/net10.0/TKingEngine.Documentation.deps.json",
-    "obj/Debug/net10.0/refint/TKingEngine.Documentation.dll",
-    "obj/Debug/net10.0/TKingEngine.Documentation.pdb",
+    "API/Obsidian/Architecture/Engine/Module/Input/InputState.md",
+    "API/Obsidian/Architecture/Engine/Module/Window",
+    "API/Obsidian/Architecture/Engine/Module/Input/InputRegistry.md",
+    "API/Obsidian/Architecture/Engine/Module/Input/InputManager.md",
+    "API/Obsidian/Architecture/Engine/Module/Input/InputFacade.md",
+    "API/Obsidian/Architecture/Engine/Module/Input/InputContext.md",
+    "API/Obsidian/Architecture/Engine/Module/Input/InputBinding.md",
+    "API/Obsidian/Architecture/Engine/Module/Input/InputAnalyzer.md",
+    "API/Obsidian/Architecture/Engine/Abstractions/API/Inpu/Unbenannt.md",
     "API/Obsidian/Architecture/Engine/Unbenannt.canvas",
     "Unbenannt 1.canvas",
     "Unbenannt.canvas"

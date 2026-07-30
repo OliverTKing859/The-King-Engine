@@ -9,6 +9,8 @@ Siehe auch:
 Tags:
   - Documentation
   - Root
+  - Bootstrapper
+  - Event
 ---
 
 # 🚀 Engine-Root & Bootstrapping

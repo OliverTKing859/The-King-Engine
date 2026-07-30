@@ -5,6 +5,7 @@ Siehe auch:
 tags:
   - Documentation
   - Core
+  - Event
 ---
 
 # 🎆 Event-Bus System

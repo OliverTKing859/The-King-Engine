@@ -1,5 +1,9 @@
 ---
 Datum: 28.07.2026
+Siehe auch:
+  - "[[XML Architektur]]"
+  - "[[XML Emoji Vokabular]]"
+  - "[[XML Muster]]"
 Tags: 
   - Threads
   - XML

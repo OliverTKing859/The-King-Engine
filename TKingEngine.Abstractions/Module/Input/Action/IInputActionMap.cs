@@ -3,68 +3,49 @@
 namespace TKingEngine.Abstractions.Module.Input.Action
 {
     /// <summary>
-    /// Represents a named group of input actions used for registration.
+    ///     🤝 Registration interface for managing and declaring grouped input action bindings.
     /// </summary>
     /// <remarks>
-    /// <para>
-    /// <see cref="IInputActionMap"/> is the registration-facing view of an action map.
-    /// It intentionally exposes only what the game layer needs during bootstrap:
-    /// registering actions and binding them to input devices.
-    /// </para>
-    ///
-    /// <para>
-    /// Example usage:
-    /// </para>
-    ///
-    /// <code>
-    /// IInputActionMap map = context.InputRegistry.CreateMap("Gameplay", priority: 50);
-    ///
-    /// map.Register("Jump", InputActionType.Pressed)
-    ///    .AddKey(KeyCode.Space)
-    ///    .AddGamepad(GamepadButton.A);
-    ///
-    /// map.Register("Attack", InputActionType.Pressed)
-    ///    .AddMouse(MouseButton.Left);
-    /// </code>
-    ///
-    /// <para>
-    /// Layer: <c>TKingEngine.Abstractions</c>.
-    /// Implemented by <c>TKingEngine.Modules.Input.Actions.InputActionMap</c>.
-    /// </para>
+    ///     <para>
+    ///         Serves as the bootstrap interface for registering semantic action names,
+    ///         configuring their activation types, and toggling entire input maps.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="IInputAction"/>
+    ///         <seealso cref="InputActionType"/>
+    ///     </para>
     /// </remarks>
     public interface IInputActionMap
     {
-        /// <summary>The unique name of this action map.</summary>
+        /// <summary>📄 Unique identifier name of this action map.</summary>
         string Name { get; }
 
         /// <summary>
-        /// Registers a new action in this map and returns a fluent builder
-        /// for attaching input bindings.
+        ///     📜 Registers a new action within this map and returns a binding builder.
         /// </summary>
-        /// <param name="actionName">Unique action name within this map.</param>
-        /// <param name="actionType">Defines how the action behaves (Pressed, Held, Released, etc.).</param>
-        /// <returns>
-        /// A fluent <see cref="IInputAction"/> for chaining binding calls.
-        /// </returns>
+        /// <param name="actionName">📄 <i>Unique action name within this map.</i></param>
+        /// <param name="actionType">🏷️ <i>Behavioral activation model for the action.</i></param>
+        /// <returns>🤝 <i>Fluent interface for registering physical device bindings.</i></returns>
         IInputAction Register(
-            string actionName,
+            string          actionName,
             InputActionType actionType
         );
 
         /// <summary>
-        /// Enables this action map for evaluation in the input pipeline.
+        ///     🔼 Enables this action map for active frame evaluation.
         /// </summary>
         void Enable();
 
         /// <summary>
-        /// Disables this action map, excluding it from evaluation.
+        ///     🔽 Disables this action map to bypass evaluation.
         /// </summary>
         void Disable();
 
         /// <summary>
-        /// Explicitly sets the enabled state of this map.
+        ///     🎚️ Explicitly sets whether this action map is enabled for evaluation.
         /// </summary>
-        /// <param name="value">New state value.</param>
+        /// <param name="value">🚩 <i>True to enable evaluation; false to disable.</i></param>
         void SetEnabled(bool value);
     }
 }

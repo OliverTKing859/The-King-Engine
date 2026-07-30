@@ -1,5 +1,7 @@
 ---
 Datum: 24.07.2026
+Siehe auch:
+  - "[[Markdown Architektur]]"
 tags:
   - Muster
   - Markdown

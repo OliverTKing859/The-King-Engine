@@ -7,6 +7,7 @@ Aktualisiert: 28.07.2026
 tags:
   - Documentation
   - Core
+  - Loop
 ---
 
 # 🧱 Engine-Loop-Registry & 🤝 I-Engine-Loop-Registry

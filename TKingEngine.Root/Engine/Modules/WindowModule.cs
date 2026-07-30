@@ -103,7 +103,7 @@ namespace TKingEngine.Root.Engine.Modules
         public string         Name => "Window";
 
         /// <summary>🧠 High-level manager abstraction governing the native window lifecycle.</summary>
-        public WindowManager  Manager { get; private set; } = null!;
+        // public WindowManager  Manager { get; private set; } = null!;
         /// <summary>🪟 Unified API facade bridging the native window instance and engine modules.</summary>
         public WindowFacade   Facade   { get; private set; } = null!;
 
@@ -217,7 +217,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// <param name="context">🧩 <i>Shared module context used for dependency resolution.</i></param>
         /// <param name="services">🧷 <i>Shared service container providing type-based service lookup.</i></param>
         public void Wire(
-            IModuleContext context,
+            IModuleContext  context,
             IServiceContext services
             )
         {
@@ -244,10 +244,10 @@ namespace TKingEngine.Root.Engine.Modules
 
             Facade = new WindowFacade(Backend.Window);
 
-            Manager = new WindowManager(
-                logger,
-                Facade
-            );
+            // Manager = new WindowManager(
+            //     logger,
+            //     Facade
+            // );
 
             logger.Info(
                 LogCategory,
@@ -277,10 +277,12 @@ namespace TKingEngine.Root.Engine.Modules
                 nameof(Backend)
             );
 
-            ArgumentNullException.ThrowIfNull(
-                Manager,
-                nameof(Manager)
-            );
+            /*
+             * ArgumentNullException.ThrowIfNull(
+             *     Manager,
+             *    nameof(Manager)
+             * );
+             */
 
             logger.Info(
                 LogCategory,
@@ -339,7 +341,7 @@ namespace TKingEngine.Root.Engine.Modules
                 "Dispose started"
             );
 
-            Manager = null!;
+            // Manager = null!;
             Backend = null!;
 
             inputContext = null;

@@ -9,6 +9,7 @@ Tags:
   - Documentation
   - Root
   - Module
+  - Cursor
 ---
 
 # 🖱️ CursorModule (TKingEngine.Root.Engine.Modules)

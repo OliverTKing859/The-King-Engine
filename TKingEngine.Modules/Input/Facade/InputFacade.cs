@@ -13,19 +13,44 @@ using TKingEngine.Mathematics.Albredo;
 namespace TKingEngine.Modules.Input.Facade
 {
     /// <summary>
-    ///     🧠 Provides a high-level query and control facade for the input system.
+    ///     🧰 High-level facade providing input queries, context management, and runtime input services.
     /// </summary>
     /// <remarks>
-    ///     This service exposes:
+    ///     <para>
+    ///         Acts as the primary entry point for runtime systems to query action states,
+    ///         delegate active input context management, and fetch real-time mouse/scroll delta data.
+    ///     </para>
     ///
-    ///     - Input action queries (handle + string based)
-    ///     - Action map access (via <see cref="InputRegistry"/>)
-    ///     - Context control via <see cref="InputContextManager"/>
-    ///     - Real-time mouse state (position, delta) via <see cref="IInputMouseState"/>
-    ///     - Real-time scroll state via <see cref="IInputScrollState"/>
+    ///     <para>
+    ///         The main responsibilities of this facade are grouped as follows:
+    ///         <list type="bullet">
+    ///             <item>
+    ///                 <description>🔍 <i>Handle-based action state queries.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <description>🗺️ <i>Action map lookup and registration delegates.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <description>🧭 <i>Context switching and layer activation.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <description>🖱️ <i>Direct real-time hardware state access (mouse position and scroll delta).</i></description>
+    ///             </item>
+    ///         </list>
+    ///     </para>
     ///
-    ///     Mouse movement and scroll are forwarded directly from <see cref="InputState"/>
-    ///     and do NOT pass through the analyzer or action pipeline.
+    ///     <para>
+    ///         Mouse movement and scroll vectors are retrieved directly from <see cref="InputState"/>
+    ///         without passing through the action analyzer pipeline for maximum efficiency.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Related types:</i>
+    ///         <seealso cref="IInput"/>
+    ///         <seealso cref="InputRegistry"/>
+    ///         <seealso cref="InputContextManager"/>
+    ///         <seealso cref="InputState"/>
+    ///     </para>
     /// </remarks>
     public sealed class InputFacade :
         IInput,
@@ -34,27 +59,29 @@ namespace TKingEngine.Modules.Input.Facade
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        // ═══ 📚 Engine Input Registry
+        /// <summary>📚 <i>Central registry holding registered action maps and actions.</i></summary>
         private readonly InputRegistry       registry;
-        // ═══ 🧭 Engine Input Context
+        /// <summary>🧭 <i>Manager responsible for context lifetime and map activation.</i></summary>
         private readonly InputContextManager contextManager;
-        // ═══ 📦 Engine Input State (mouse position, delta, scroll)
+        /// <summary>📦 <i>Real-time snapshot container for hardware mouse and scroll state.</i></summary>
         private readonly InputState          state;
 
-        // ═══ 🎯 Backend delta control — set after Activate by InputModule
+        /// <summary>🛠️ <i>Backend reset control for clearing hardware mouse deltas.</i></summary>
         private IInputMouseDeltaResetControl? deltaControl;
 
-        // ═══ 📦 Handle-based cache – keyed by InputActionHandle (struct, no string alloc per lookup)
+        /// <summary>📦 <i>Local allocation-free cache for handle-to-action lookups.</i></summary>
         private readonly Dictionary<InputActionHandle, InputAction> handleCache = new();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🏗️ Initializes a new instance of the <see cref="InputFacade"/> class.
+        ///     🐣 Initializes a new instance of the <see cref="InputFacade"/> class
+        ///     with required registry, context, and state instances.
         /// </summary>
-        /// <param name="registry">📚 Engine input registry used for action map and action lookup.</param>
-        /// <param name="contextManager">🧭 Input context manager responsible for context activation and deactivation.</param>
+        /// <param name="registry">📚 <i>Registry managing action maps and action lookups.</i></param>
+        /// <param name="contextManager">🧭 <i>Manager controlling context activation and binding.</i></param>
+        /// <param name="state">📦 <i>Shared hardware state containing raw pointer and scroll inputs.</i></param>
         public InputFacade(
             InputRegistry       registry,
             InputContextManager contextManager,
@@ -70,10 +97,10 @@ namespace TKingEngine.Modules.Input.Facade
         // CONTEXT SYSTEM
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🧭 Registers an input context and associates it with one or more input maps.
+        ///     📜 Registers an input context and binds it to a set of target action maps.
         /// </summary>
-        /// <param name="handle">Unique handle identifying the context.</param>
-        /// <param name="mapNames">Names of the input maps that belong to the context.</param>
+        /// <param name="handle">🧭 <i>Unique handle identifying the input context.</i></param>
+        /// <param name="mapNames">🗺️ <i>Names of the action maps associated with this context.</i></param>
         public void RegisterContext(
             InputContextHandle handle,
             params string[]    mapNames
@@ -87,17 +114,17 @@ namespace TKingEngine.Modules.Input.Facade
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔄 Enables the specified input context.
+        ///     🔼 Enables an input context to evaluate its associated action maps.
         /// </summary>
-        /// <param name="handle">Handle of the context to activate.</param>
+        /// <param name="handle">🧭 <i>Handle of the target context to activate.</i></param>
         public void EnableContext(InputContextHandle handle)
             => contextManager.EnableContext(handle);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔄 Disables the specified input context.
+        ///     🔽 Disables an active input context from evaluating its action maps.
         /// </summary>
-        /// <param name="handle">Handle of the context to deactivate.</param>
+        /// <param name="handle">🧭 <i>Handle of the target context to deactivate.</i></param>
         public void DisableContext(InputContextHandle handle)
             => contextManager.DisableContext(handle);
 
@@ -106,8 +133,7 @@ namespace TKingEngine.Modules.Input.Facade
         // CACHE RESOLVER
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     📦 Resolves an action by handle (cached lookup).
-        ///     Results are cached permanently – InputAction instances are stable.
+        ///     🔍 <i>Resolves an action instance by handle using an internal cache and falls back to the registry when necessary.</i>
         /// </summary>
         private InputAction? ResolveAction(InputActionHandle handle)
         {
@@ -133,11 +159,11 @@ namespace TKingEngine.Modules.Input.Facade
         // FACADE - MAPS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🏗️ Creates a new input action map inside the registry.
+        ///     🏗️ Creates and registers a new input action map with a specified evaluation priority.
         /// </summary>
-        /// <param name="name">📄 Unique name of the input action map.</param>
-        /// <param name="priority">⚙️ Execution priority used for input evaluation order.</param>
-        /// <returns>📚 Newly created input action map instance.</returns>
+        /// <param name="name">📄 <i>Unique identifier for the action map.</i></param>
+        /// <param name="priority">📊 <i>Evaluation priority order relative to other maps.</i></param>
+        /// <returns>🤝 <i>The newly created input action map contract.</i></returns>
         public IInputActionMap CreateMap(
             string name,
             int    priority = 0
@@ -149,10 +175,10 @@ namespace TKingEngine.Modules.Input.Facade
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     📜 Retrieves an existing input action map by name.
+        ///     🔍 Retrieves a registered input action map by its name.
         /// </summary>
-        /// <param name="name">📄 Name of the input action map.</param>
-        /// <returns>📚 The requested input action map, or <c>null</c> if it does not exist.</returns>
+        /// <param name="name">📄 <i>Unique name of the target action map.</i></param>
+        /// <returns>🤝 <i>The matching action map, or <c>null</c> if not registered.</i></returns>
         public IInputActionMap? GetMap(string name)
             => registry.GetMap(name);
 
@@ -194,14 +220,14 @@ namespace TKingEngine.Modules.Input.Facade
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Read directly from <see cref="InputState"/> — not routed through the action pipeline.
+        ///     Reads directly from the hardware state snapshot without action evaluation overhead.
         /// </remarks>
         public Vec2D<double> Position
             => state.MousePosition;
 
         /// <inheritdoc />
         /// <remarks>
-        ///     Accumulated per-frame delta. Resets to <see cref="Vec2D{T}.Zero"/> each frame.
+        ///     Reflects the accumulated movement vector during the current frame step.
         /// </remarks>
         public Vec2D<double> MouseDelta
             => state.MouseDelta;
@@ -210,9 +236,9 @@ namespace TKingEngine.Modules.Input.Facade
         // DELTA CONTROL — wired by InputModule after Activate
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔌 Wires the backend delta control into this facade.
-        ///     Called by InputModule after backend initialization.
+        ///     🔌 Binds the backend reset controller for hardware mouse delta maintenance.
         /// </summary>
+        /// <param name="control">🛠️ <i>The backend reset control interface.</i></param>
         public void SetDeltaControl(IInputMouseDeltaResetControl control)
         {
             deltaControl = control;
@@ -230,9 +256,7 @@ namespace TKingEngine.Modules.Input.Facade
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Accumulated per-frame scroll (X = horizontal, Y = vertical).
-        ///     Resets to <see cref="Vec2D{T}.Zero"/> each frame.
-        ///     Not routed through the action pipeline.
+        ///     Retrieves the raw 2D scroll vector accumulated during the active frame.
         /// </remarks>
         public Vec2D<double> ScrollDelta
             => state.ScrollDelta;
@@ -241,11 +265,11 @@ namespace TKingEngine.Modules.Input.Facade
         // DISPOSE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🧹 Releases cached input action references used by the query service.
+        ///     🧹 Clears internal handle lookup caches upon service teardown.
         /// </summary>
         /// <remarks>
-        ///     Input actions themselves are owned by the registry and are not disposed.
-        ///     Only local lookup caches are cleared.
+        ///     Does not dispose registered action maps, as their lifetime is managed by the registry.
+        ///     Releases only local runtime caches.
         /// </remarks>
         public void Dispose()
         {

@@ -9,6 +9,7 @@ Tags:
   - Documentation
   - Root
   - Module
+  - Input
 ---
 
 # 🎮 InputModule (TKingEngine.Root.Engine.Modules)

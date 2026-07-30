@@ -9,6 +9,8 @@ tags:
 
 Du analysierst die Dokumentation und die Klassen XMLs mit dem Code und guckst, ob die Dokumentationen übereinstimmen. Ich möchte das du sie mir zeigst und auch gleich ein verbesserten Satz schreibst. Achte auch auf Architektonische schwächen oder Unstimmigkeiten. Schreibe mir erst die Änderungen der XML's aus mit Fehler und Lösung. Und danach Markdown, mit Fehler und Lösung. Kurze Erklärungen und beschreibe aber in welchem Bereich der Markdown-Dokumentation es betrifft, damit ich sie einfacher überschreiben kann ohne dabei lange zu suchen.
 
+---
+
 Hier sind die Klassen, Doku: "", "".
 
 ---

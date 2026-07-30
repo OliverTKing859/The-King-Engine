@@ -1,8 +1,14 @@
 ---
 Datum: 27.07.2026
+Siehe auch:
+  - "[[ModuleContext & ModuleService]]"
+  - "[[ModuleRegistry & ServiceRegistry]]"
 Tags: 
   - Documentation 
   - Composition
+  - Lifecycle
+  - Cycle
+  - Module
 ---
 
 

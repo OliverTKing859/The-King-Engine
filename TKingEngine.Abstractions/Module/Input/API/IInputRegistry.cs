@@ -1,79 +1,68 @@
-﻿using TKingEngine.Abstractions.Core.Game;
+﻿using System.Reflection.Metadata;
+using TKingEngine.Abstractions.Core.Game;
 using TKingEngine.Abstractions.Module.Input.Action;
 
 namespace TKingEngine.Abstractions.Module.Input.API
 {
     /// <summary>
-    ///     ⚙️ Registration API for input action maps and bindings.
+    ///     🤝 Contract defining the setup and registration interface for input action maps and bindings.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         <see cref="IInputRegistry"/> is intentionally separated from <see cref="IInput"/>.
+    ///         📄 The <b>input registry API</b> acts as a setup-time gateway designed for initialization phases.
+    ///         The registry API is responsible for creating and configuring input action maps.
+    ///         Runtime evaluation is handled internally through the Input module processing pipeline.
     ///     </para>
-    ///
-    ///     <list type="bullet">
-    ///         <item>
-    ///             <description>
-    ///                 <see cref="IInput"/> — runtime query interface used every frame by gameplay systems.
-    ///             </description>
-    ///         </item>
-    ///         <item>
-    ///             <description>
-    ///                 <see cref="IInputRegistry"/> — setup interface used only during initialization.
-    ///             </description>
-    ///         </item>
-    ///     </list>
-    ///
     ///     <para>
-    ///         This separation enforces strict engine-layer isolation and prevents
-    ///         runtime misuse of configuration APIs.
+    ///         ⚙️ Responsibilities and separation:
+    ///         <list type="bullet">
+    ///             <item>
+    ///                 <description>
+    ///                     <see cref="IInputRegistry"/> — Configuration and registration interface used during setup.
+    ///                 </description>
+    ///             </item>
+    ///             <item>
+    ///                 <description>
+    ///                     <b>IInput</b> — Runtime query interface evaluated during active engine loops.
+    ///                 </description>
+    ///             </item>
+    ///         </list>
     ///     </para>
-    ///
     ///     <para>
-    ///         Example usage:
+    ///         🧩 <i>Example usage:</i>
+    ///         <code>
+    ///         var map = registry.CreateMap("Gameplay", priority: 50);
+    ///         map.Register("Jump", InputActionType.Pressed)
+    ///            .AddKey(KeyCode.Space);
+    ///         </code>
     ///     </para>
-    ///
-    ///     <code>
-    ///     var map = context.InputRegistry.CreateMap("Gameplay", priority: 50);
-    ///
-    ///     map.Register("Jump", InputActionType.Pressed)
-    ///        .AddKey(KeyCode.Space)
-    ///        .AddGamepad(GamepadButton.A);
-    ///     </code>
-    ///
     ///     <para>
-    ///         Layer: <c>TKingEngine.Abstractions</c>.
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="IInputActionMap"/>
     ///     </para>
     /// </remarks>
     public interface IInputRegistry
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // MAP MANAGEMENT
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Creates a new input action map with the given name and priority.
-        ///     Returns the existing map if one with the same name already exists.
+        ///     🗺️ Creates a new input action map if none exists; otherwise returns the previously registered instance.
         /// </summary>
-        /// <param name="name">Unique map identifier (e.g. "Gameplay", "UI").</param>
-        /// <param name="priority">
-        ///     Evaluation order. Higher values are evaluated first.
-        ///     The Engine map uses priority 100 by default.
-        /// </param>
-        /// <returns>
-        ///     A fluent <see cref="IInputActionMap"/> for registering actions.
-        /// </returns>
+        /// <param name="name">📄 <i>Unique action map identifier.</i></param>
+        /// <param name="priority">📊 <i>Evaluation order priority where higher values execute first.</i></param>
+        /// <returns>A fluent <see cref="IInputActionMap"/> instance for configuring input actions.</returns>
         IInputActionMap CreateMap(
             string name,
-            int priority = 0
+            int    priority = 0
         );
 
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Retrieves an existing map by name.
+        ///     🔍 Retrieves an existing action map by its unique name identifier.
         /// </summary>
-        /// <param name="name">Map identifier.</param>
-        /// <returns>The map or <c>null</c> if not found.</returns>
-        IInputActionMap? GetMap(
-            string name
-        );
+        /// <param name="name">📄 <i>Target action map identifier.</i></param>
+        /// <returns>The matching <see cref="IInputActionMap"/> instance, or <c>null</c> if not found.</returns>
+        IInputActionMap? GetMap(string name);
     }
 }

@@ -19,13 +19,13 @@ Die Struktur `Vec3D` bildet ein sequenzielles 3D-Vektor-Layout mit 32-Bit-Fließ
 
 ### ❓ Wo befindet sich diese Klasse?
 
-- **Engine Layer**: `Abstractions`
+- **Engine Layer**: `Mathematics`
     
 - **Namespace**:
     
     - **Schnittstelle**: Nicht relevant.
         
-    - **Implementierung**: `TKingEngine.Abstractions.Core.Mathematics`
+    - **Implementierung**: `TKingEngine.Mathematics.Albredo`
         
 
 ### ❓ Warum existiert diese Klasse?
@@ -162,13 +162,13 @@ Die Struktur `Vec3D<T>` ist ein generischer, unveränderlicher 3D-Vektor für CP
 
 ### ❓ Wo befindet sich diese Klasse?
 
-- **Engine Layer**: `Abstractions`
+- **Engine Layer**: `Mathematics`
     
 - **Namespace**:
     
     - **Schnittstelle**: Nicht relevant.
         
-    - **Implementierung**: `TKingEngine.Abstractions.Core.Mathematics`
+    - **Implementierung**: `TKingEngine.Mathematics.Albredo`
         
 
 ### ❓ Warum existiert diese Klasse?

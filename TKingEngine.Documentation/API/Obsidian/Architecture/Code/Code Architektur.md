@@ -3,7 +3,7 @@ Datum: 20.07.2026
 Aktualisiert: 26.07.2026
 tags:
   - Architecture
-  - "#Code"
+  - Code
 ---
 
 # 🧱 Klassen Code Struktur

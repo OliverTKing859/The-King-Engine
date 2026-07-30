@@ -25,11 +25,11 @@ Die Implementierung basiert vollständig auf .NET Generic Math und verwendet ein
 
 - **Engine Layer**:
     
-    - `Abstractions`
+    - `Mathematics`
         
 - **Namespace**:
     
-    - `TKingEngine.Abstractions.Core.Mathematics`
+    - `TKingEngine.Mathematics.Albredo`
         
 - **Typ**:
     

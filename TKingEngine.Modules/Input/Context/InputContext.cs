@@ -3,22 +3,25 @@
 namespace TKingEngine.Modules.Input.Context
 {
     /// <summary>
-    ///     🧭 Groups a set of action map names under a single named input context.
+    ///     🗺️ <b>Internal container</b> grouping action map identifiers under a named input context.
     /// </summary>
     /// <remarks>
-    ///     An input context defines a logical state of the input system
-    ///     (e.g. Gameplay, UI, Dialogue) and controls which action maps
-    ///     are active at runtime.
-    ///
-    ///     When a context is enabled or disabled, all associated maps
-    ///     are activated or deactivated together through the input pipeline.
+    ///     <para>
+    ///         Represents a registered input context definition used by the context management service.
+    ///         Activation and deactivation are performed externally through <see cref="InputContextManager"/>.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="IInputContext"/>
+    ///         <seealso cref="InputContextManager"/>
+    ///     </para>
     /// </remarks>
     internal sealed class InputContext :IInputContext
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        // ═══ 📦 Collection of registered action map names
+        /// <summary>📦 <i>Collection of registered action map names.</i></summary>
         private readonly List<string> mapNames;
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -35,10 +38,11 @@ namespace TKingEngine.Modules.Input.Context
         // CONTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🧭 Creates a new input context with a set of associated action maps.
+        ///     🐣 Initializes a new instance of the <see cref="InputContext"/> class
+        ///     with a specific context identifier and its controlled action map names.
         /// </summary>
-        /// <param name="name">🧭 Unique name of the context (e.g. "Gameplay", "UI").</param>
-        /// <param name="mapNames">📦 Collection of action map names controlled by this context.</param>
+        /// <param name="name">📄 <i>Display and lookup name of this context definition.</i></param>
+        /// <param name="mapNames">📦 <i>Collection of action map names associated with this context.</i></param>
         public InputContext(
             string              name,
             IEnumerable<string> mapNames

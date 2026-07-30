@@ -5,6 +5,7 @@ Siehe auch:
 tags:
   - Documentation
   - Core
+  - Time
 ---
 
 # ⏱️ Zeitverwaltung: Engine-Time-Manager & Schnittstellen

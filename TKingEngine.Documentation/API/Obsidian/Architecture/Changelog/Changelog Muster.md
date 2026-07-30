@@ -1,5 +1,7 @@
 ---
 Datum: 24.07.2026
+Siehe auch:
+  - "[[Changelog Muster]]"
 tags:
   - Muster
   - Changelog

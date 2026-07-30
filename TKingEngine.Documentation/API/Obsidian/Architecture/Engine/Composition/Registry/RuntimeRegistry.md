@@ -1,8 +1,14 @@
 ---
 Datum: 28.07.2026
+Siehe auch:
+  - "[[EngineLoop]]"
+  - "[[EngineLoopRegistry]]"
+  - "[[EngineLifecycle]]"
 Tags:
   - Documentation
   - Root
+  - Runtime
+  - Registry
 ---
 
 # 🔁 Runtime-Registry

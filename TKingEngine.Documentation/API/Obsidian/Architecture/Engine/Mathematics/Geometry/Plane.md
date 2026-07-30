@@ -21,13 +21,13 @@ Die `readonly struct Plane<T>` repräsentiert eine unendliche 3D-Ebene, mathemat
 
 ### ❓ Wo befindet sich diese Klasse?
 
-- **Engine Layer**: `Abstractions.Core.Geometry`
+- **Engine Layer**: `Mathematics`
     
 - **Namespace**:
     
     - **Schnittstelle**: `IEquatable<Plane<T>>`
     
-    - **Implementierung**: `TKingEngine.Abstractions.Core.Geometry.Plane<T>`, `TKingEngine.Abstractions.Core.Geometry.PlaneSide`
+    - **Implementierung**: `TKingEngine.Mathematics.Geometry.Plane<T>`, `TKingEngine.Mathematics.Geometry.PlaneSide`
     
 
 

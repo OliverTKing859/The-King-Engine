@@ -19,12 +19,13 @@ Die Struktur `Vec4D` bildet ein sequenzielles 4D-Vektor-Layout mit 32-Bit-Fließ
 
 ### ❓ Wo befindet sich diese Klasse?
 
-- **Engine Layer**: `Abstractions`
+- **Engine Layer**: `Mathematics`
     
 - **Namespace**:
+    
     - **Schnittstelle**: Nicht relevant.
         
-    - **Implementierung**: `TKingEngine.Abstractions.Core.Mathematics`
+    - **Implementierung**: `TKingEngine.Mathematics.Albredo`
         
 
 ### ❓ Warum existiert diese Klasse?
@@ -156,13 +157,13 @@ Die Struktur `Vec4D` ist ein generischer, unveränderlicher 4D-Vektor für CPU-s
 
 ### ❓ Wo befindet sich diese Klasse?
 
-- **Engine Layer**: `Abstractions`
+- **Engine Layer**: `Mathematics`
     
 - **Namespace**:
     
     - **Schnittstelle**: Nicht relevant.
         
-    - **Implementierung**: `TKingEngine.Abstractions.Core.Mathematics`
+    - **Implementierung**: `TKingEngine.Mathematics.Albredo`
         
 
 ### ❓ Warum existiert diese Klasse?

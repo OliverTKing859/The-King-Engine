@@ -1,32 +1,28 @@
 ﻿namespace TKingEngine.Abstractions.Module.Cursor.Modes
 {
     /// <summary>
-    /// Defines cursor visibility and confinement behavior.
+    ///     🖱️ Defines operational visibility and spatial confinement modes for the OS cursor.
     /// </summary>
     /// <remarks>
-    /// Used to control how the OS cursor behaves within the game window.
-    ///
-    /// Typical usage:
-    /// - <see cref="Locked"/> for FPS camera control
-    /// - <see cref="Visible"/> for UI interaction
-    ///
-    /// Platform-specific implementations are handled in the Infrastructure Layer.
+    ///     <para>
+    ///         Controls how the system cursor behaves within the application window boundary during frame execution.
+    ///     </para>
+    ///     <para>
+    ///         Platform-specific implementations enforce these rules inside the infrastructure layer.
+    ///     </para>
     /// </remarks>
     public enum CursorMode
     {
-        /// <summary>Cursor is visible and unrestricted.</summary>
+        /// <summary>🖱️ Cursor is fully visible and free to leave the window bounds.</summary>
         Visible,
-
-        /// <summary>Cursor is hidden but not locked.</summary>
+        /// <summary>🖱️ Cursor is hidden from view but moves freely across bounds.</summary>
         Hidden,
-
-        /// <summary>Cursor is hidden and locked to the window center.</summary>
+        /// <summary>🖱️ Cursor is hidden and locked into the window center for camera look controls.</summary>
         Locked,
 
-        /// <summary>Cursor is confined within the window bounds.</summary>
+        /// <summary>🖱️ Cursor is visible but constrained within the window viewport bounds.</summary>
         Confined,
-
-        /// <summary>Cursor is confined and hidden.</summary>
+        /// <summary>🖱️ Cursor is hidden and constrained within the window viewport bounds.</summary>
         ConfinedHidden
     }
 }

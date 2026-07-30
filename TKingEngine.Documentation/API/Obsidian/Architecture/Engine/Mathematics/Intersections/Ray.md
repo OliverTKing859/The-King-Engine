@@ -19,13 +19,13 @@ Die `readonly struct Ray<T>` repräsentiert einen unendlichen 3D-Strahl im dreid
 
 ### ❓ Wo befindet sich diese Klasse?
 
-- **Engine Layer**: `Abstractions.Core.Geometry`
+- **Engine Layer**: `Mathematics`
     
 - **Namespace**:
     
     - **Schnittstelle**: `IEquatable<Ray<T>>`
         
-    - **Implementierung**: `TKingEngine.Abstractions.Core.Geometry.Ray<T>`
+    - **Implementierung**: `TKingEngine.Mathematics.Intersections.Ray<T>`
         
 
 ### ❓ Warum existiert diese Klasse?

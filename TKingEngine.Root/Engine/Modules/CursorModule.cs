@@ -271,10 +271,7 @@ namespace TKingEngine.Root.Engine.Modules
                 input:        input.Input
             );
 
-            Manager = new CursorManager(
-                logger,
-                State
-            );
+            Manager = new CursorManager(State);
 
             Cursor = new CursorFacade(State);
 

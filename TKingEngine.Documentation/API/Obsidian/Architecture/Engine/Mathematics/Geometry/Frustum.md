@@ -17,13 +17,13 @@ Das Enum `FrustumPlane` identifiziert eine der sechs Ebenen, die das Begrenzungs
 
 ### ❓ Wo befindet sich diese Klasse?
 
-- **Engine Layer**: `Abstractions`
+- **Engine Layer**: `Mathematics`
     
 - **Namespace**:
     
     - **Schnittstelle**: Nicht relevant.
         
-    - **Implementierung**: `TKingEngine.Abstractions.Core.Geometry`
+    - **Implementierung**: `TKingEngine.Mathematics.Geometry`
         
 
 ### ❓ Warum existiert diese Klasse?

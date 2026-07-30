@@ -5,6 +5,8 @@ Siehe auch:
 tags:
   - Documentation
   - Core
+  - FrameCycle
+  - Cycle
 ---
 
 # 🧱 Engine-Frame-Cycle & I-Engine-Frame-Cycle

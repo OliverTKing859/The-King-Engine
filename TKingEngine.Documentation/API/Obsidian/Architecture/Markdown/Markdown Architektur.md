@@ -1,10 +1,13 @@
 ---
 Datum: 23.07.2026
 Aktualisiert: 24.07.2026
+Siehe auch:
+  - "[[Markdown Muster]]"
 tags:
   - Architecture
   - Markdown
 ---
+
 # Markdown Architektur
 
 Die **Markdown-Dokumentation** ist ein zentraler Bestandteil der Dokumentation innerhalb der **TKingEngine**,

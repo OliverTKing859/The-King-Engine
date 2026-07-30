@@ -40,12 +40,12 @@ Beide Strukturen verwenden dieselbe Matrixkomponenten-Struktur mit 16 Elementen 
 
 - **Engine Layer**:
     
-    - `Abstractions`
+    - `Mathematics`
         
 
 - **Namespace**:
     
-    - `TKingEngine.Abstractions.Core.Mathematics`
+    - `TKingEngine.Mathematics.Albredo`
         
 
 - **Enthaltene Strukturen**:

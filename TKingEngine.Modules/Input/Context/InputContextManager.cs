@@ -7,39 +7,64 @@ using TKingEngine.Modules.Input.Registry;
 namespace TKingEngine.Modules.Input.Context
 {
     /// <summary>
-    ///     🧠 Manages input contexts and coordinates activation/deactivation
-    ///     of associated input action maps.
+    ///     🧠 <b>Context manager</b> responsible for resolving input contexts
+    ///     and forwarding activation commands to associated action maps.
     /// </summary>
     /// <remarks>
-    ///     The context manager acts as the bridge between high-level gameplay
-    ///     state and the input registry. It ensures that only relevant input
-    ///     maps are active depending on the current game state.
+    ///     <para>
+    ///         Coordinates context-based activation requests by resolving registered action maps
+    ///         through the input registry.
+    ///     </para>
+    ///     <para>
+    ///         The primary operational workflow consists of:
+    ///         <list type="number">
+    ///             <item>
+    ///                 <term><see cref="RegisterContext"/></term>
+    ///                 <description>📜 <i>Registers input context definitions bound to unique handles.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="EnableContext"/></term>
+    ///                 <description>🗺️ <i>Looks up mapped action maps and activates them within the input registry.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="DisableContext"/></term>
+    ///                 <description>🗺️ <i>Looks up mapped action maps and deactivates them within the input registry.</i></description>
+    ///             </item>
+    ///         </list>
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="IInputContextService"/>
+    ///         <seealso cref="InputRegistry"/>
+    ///         <seealso cref="InputContext"/>
+    ///     </para>
     /// </remarks>
     public sealed class InputContextManager : IInputContextService
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        // ═══ 🧠 Console Logger
+        /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly ILogger            logger;
-        // ═══ 📦 Logging Category
+        /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
-        // ═══ 🧭 Logging Context
+        /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "ContextManager";
 
-        // ═══ 📚 Engine Input Registry
+        /// <summary>📚 <i>Engine input registry providing map resolution.</i></summary>
         private readonly InputRegistry registry;
-        // ═══ 📦 Field (add to fields section)
+        /// <summary>📦 <i>Dictionary storing registered input contexts keyed by handle.</i></summary>
         private readonly Dictionary<InputContextHandle, InputContext> contexts = new();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🏗️ Initializes a new instance of the <see cref="InputContextManager"/> class.
+        ///     🐣 Initializes a new instance of the <see cref="InputContextManager"/> class
+        ///     with required registry and logging dependencies.
         /// </summary>
-        /// <param name="registry">📚 Input registry used to enable or disable action maps.</param>
-        /// <param name="logger">🧠 Engine logger used for diagnostics and context state tracking.</param>
+        /// <param name="registry">📚 <i>Input registry used to enable or disable action maps.</i></param>
+        /// <param name="logger">🖨️ <i>Engine logger used for diagnostics and context tracking.</i></param>
         public InputContextManager(
             InputRegistry registry,
             ILogger       logger

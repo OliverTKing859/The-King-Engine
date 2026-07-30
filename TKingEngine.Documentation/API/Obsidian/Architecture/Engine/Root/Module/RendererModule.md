@@ -9,6 +9,7 @@ Tags:
   - Documentation
   - Root
   - Module
+  - Renderer
 ---
 
 # 🖥️ RendererModule (TKingEngine.Root.Engine.Modules)

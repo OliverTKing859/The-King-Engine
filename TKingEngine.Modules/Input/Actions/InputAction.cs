@@ -10,108 +10,94 @@ using TKingEngine.Abstractions.Module.Input.Converter.Enum.Mouse;
 namespace TKingEngine.Modules.Input.Actions
 {
     /// <summary>
-    ///     🎮 Represents a high-level input abstraction that aggregates multiple
-    ///     <see cref="InputBinding"/> sources into a semantic gameplay action.
+    ///     🧱 High-level semantic input action aggregating physical hardware bindings into engine-level events.
     /// </summary>
     /// <remarks>
-    ///     📦 This class belongs to the input abstraction layer and is evaluated by
-    ///     <see cref="InputRegistry"/>.
-    ///
-    ///     🔄 It converts raw device input (keyboard, mouse, gamepad) into engine-level
-    ///     actions that can be consumed by gameplay systems.
-    ///
-    ///     🧩 Supports multiple input types:
-    ///     <list type="bullet">
-    ///         <item>⌨️ Keyboard input</item>
-    ///         <item>🖱️ Mouse input</item>
-    ///         <item>🎮 Gamepad buttons</item>
-    ///         <item>🎮 Gamepad axes</item>
-    ///     </list>
+    ///     <para>
+    ///         Translates raw hardware input into semantic action states, frame transitions, consumption state and optional action events evaluated by the input system.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="IInputAction"/>
+    ///         <seealso cref="InputActionMap"/>
+    ///         <seealso cref="InputActionType"/>
+    ///     </para>
     /// </remarks>
     public sealed class InputAction : IInputAction
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        // ═══ ⚙️ Threshold used to filter small floating-point noise from axis input
-        private const double AxisChangeEpsilon                  = 0.001d;
-        // ═══ 📦 Stores all digital(button - based) input bindings
+        /// <summary>⚙️ <i>Threshold used to filter small floating-point noise from axis input.</i></summary>
+        private const double AxisChangeEpsilon                  = 0.001;
+        /// <summary>📦 <i>Stores all digital button-based input bindings.</i></summary>
         private readonly List<InputBinding> buttonBindings     = new(4);
-        // ═══ 📦 Stores all analog (axis-based) input bindings
+        /// <summary>📦 <i>Stores all analog axis-based input bindings.</i></summary>
         private readonly List<GamepadAxisBinding> axisBindings = new(2);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // STATE CACHE (FRAME DATA)
         // ════════════════════════════════════════════════════════════════════════════════
-        // ═══ 📦 Previous frame state used for edge detection (pressed/released)
+        /// <summary>📦 <i>Previous frame active state used for state transition detection.</i></summary>
         internal bool wasActive;
 
         /// <summary>📦 Current evaluated active state of this input action.</summary>
         internal bool IsActive { get; private set; }
 
-        /// <summary>📦 Last evaluated axis value for change detection.</summary>
+        /// <summary>📦 Last evaluated axis value used for epsilon change thresholds.</summary>
         internal double lastAxisValue;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🎯 Unique identifier of this input action.</summary>
+        /// <summary>📄 Unique identifier name of this input action.</summary>
         public string Name { get; }
 
-        /// <summary>⚙️ Defines how this action behaves during evaluation (Pressed, Held, Axis).</summary>
+        /// <summary>🏷️ Behavioral evaluation type assigned to this action.</summary>
         public InputActionType Type { get; }
 
-        /// <summary>📦 Indicates whether this action has already been consumed during the current evaluation pass.</summary>
+        /// <summary>🚩 Indicates whether this action was consumed during the current evaluation frame.</summary>
         public bool Consumed { get; private set; }
 
-        /// <summary>⌨️ Gets all registered button input bindings (read-only).</summary>
-        public IReadOnlyList<InputBinding> ButtonBindings => buttonBindings;
-
-        /// <summary>🎮 Gets all registered axis input bindings (read-only).</summary>
-        public IReadOnlyList<GamepadAxisBinding> AxisBindings => axisBindings;
+        /// <summary>⌨️ Collection of registered digital button bindings.</summary>
+        public IReadOnlyList<InputBinding>       ButtonBindings => buttonBindings;
+        /// <summary>🎮 Collection of registered analog axis bindings.</summary>
+        public IReadOnlyList<GamepadAxisBinding> AxisBindings   => axisBindings;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // EVENTS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🚀 Triggered when the action becomes active (Pressed/Held transition).</summary>
-        public event Action<InputAction>? Triggered;
-
-        /// <summary>🎮 Triggered when axis input becomes active.</summary>
-        public event Action<InputAction>? AxisStarted;
-
-        /// <summary>🎮 Triggered when axis input becomes inactive.</summary>
-        public event Action<InputAction>? AxisStopped;
-
-        /// <summary>📈 Triggered when axis value changes significantly.</summary>
+        /// <summary>🎆 Triggered when this action transitions into an active state.</summary>
+        public event Action<InputAction>?         Triggered;
+        /// <summary>🎆 Triggered when an analog axis action starts producing dynamic input.</summary>
+        public event Action<InputAction>?         AxisStarted;
+        /// <summary>🎆 Triggered when an analog axis action stops producing dynamic input.</summary>
+        public event Action<InputAction>?         AxisStopped;
+        /// <summary>🎆 Triggered when an analog axis value changes beyond the noise epsilon.</summary>
         public event Action<InputAction, double>? AxisChanged;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // STATE PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🔥 Returns true while the action is active.</summary>
-        public bool IsHeld => IsActive;
-
-
-        /// <summary>🚀 Returns true only on the activation frame.</summary>
-        public bool JustPressed => IsActive && !wasActive;
-
-        /// <summary>⚠️ Returns true only on the deactivation frame.</summary>
-        public bool JustReleased => !IsActive && wasActive;
-
-        /// <summary>📦 Indicates whether a valid double-press occurred.</summary>
+        /// <summary>🚩 Indicates whether the action is currently active.</summary>
+        public bool IsHeld       =>  IsActive;
+        /// <summary>🚩 Indicates whether the action became active in the current frame.</summary>
+        public bool JustPressed  =>  IsActive && !wasActive;
+        /// <summary>🚩 Indicates whether the action became inactive in the current frame.</summary>
+        public bool JustReleased => !IsActive &&  wasActive;
+        /// <summary>🚩 Indicates whether a valid double-press gesture was evaluated in the current frame.</summary>
         public bool IsDoublePressed { get; private set; }
-
-        /// <summary>📦 Indicates whether a valid long-press occurred.</summary>
-        public bool IsLongPressed { get; private set; }
+        /// <summary>🚩 Indicates whether a valid long-press gesture was evaluated in the current frame.</summary>
+        public bool IsLongPressed   { get; private set; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🚀 Creates a new input action instance.
+        ///     🐣 Initializes a new instance of the <see cref="InputAction"/> class.
         /// </summary>
-        /// <param name="actionName">Unique action name.</param>
-        /// <param name="actionType">Defines input behavior model.</param>
+        /// <param name="actionName">📄 <i>Unique action identifier.</i></param>
+        /// <param name="actionType">🏷️ <i>Behavioral activation model.</i></param>
         public InputAction(
             string          actionName,
             InputActionType actionType
@@ -124,9 +110,11 @@ namespace TKingEngine.Modules.Input.Actions
         // ════════════════════════════════════════════════════════════════════════════════
         // PUBLIC BINDING API
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>📦 Adds a generic input binding.</summary>
-        /// <param name="binding">Binding to add.</param>
-        /// <returns>Self for fluent chaining.</returns>
+        /// <summary>
+        ///     📦 Adds a binding and automatically categorizes it as either a button or analog axis binding.
+        /// </summary>
+        /// <param name="binding">📦 <i>The physical binding definition to add.</i></param>
+        /// <returns>🧱 <i>Self instance for fluent configuration.</i></returns>
         public InputAction Add(InputBinding binding)
         {
             if (binding is GamepadAxisBinding axis)
@@ -138,7 +126,7 @@ namespace TKingEngine.Modules.Input.Actions
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>⌨️ Adds a keyboard binding.</summary>
+        /// <inheritdoc />
         public IInputAction AddKey(
                    KeyCode   key,
             params KeyCode[] modifiers)
@@ -148,7 +136,7 @@ namespace TKingEngine.Modules.Input.Actions
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🖱️ Adds a mouse binding.</summary>
+        /// <inheritdoc />
         public IInputAction AddMouse(
                    MouseButton   button,
             params MouseButton[] modifiers)
@@ -158,7 +146,7 @@ namespace TKingEngine.Modules.Input.Actions
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🎮 Adds a gamepad button binding.</summary>
+        /// <inheritdoc />
         public IInputAction AddGamepad(
                    GamepadButton   button,
             params GamepadButton[] modifiers
@@ -169,7 +157,7 @@ namespace TKingEngine.Modules.Input.Actions
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🕹️ Adds a gamepad Axis binding.</summary>
+        /// <inheritdoc />
         public IInputAction AddAxis(GamepadAxis axis)
         {
             var binding = new GamepadAxisBinding(axis);
@@ -182,18 +170,18 @@ namespace TKingEngine.Modules.Input.Actions
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSUMPTION
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>📦 Marks this input action as consumed for the current evaluation frame.</summary>
+        /// <summary>📦 Marks this input action as consumed for the remainder of the evaluation frame.</summary>
         public void Consume()
             => Consumed = true;
 
-        /// <summary>🔄 Resets the consumption state so the action can be processed again.</summary>
+        /// <summary>🔄 Resets the consumed flag to allow re-evaluation in subsequent passes.</summary>
         public void ResetConsumption()
             => Consumed = false;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // RESET
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🔄 Resets all event subscriptions.</summary>
+        /// <summary>🔄 Clears all event subscriptions while preserving registered bindings and runtime configuration.</summary>
         public void Reset()
         {
             Triggered   = null;
@@ -206,9 +194,9 @@ namespace TKingEngine.Modules.Input.Actions
         // INTERNAL EVALUATION
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     ⚙️ Evaluates the input action using the current input state provided by the analyzer.
-        ///     Called once per frame by <see cref="InputRegistry"/>.
+        ///     ⚙️ Evaluates binding state against current raw hardware inputs.
         /// </summary>
+        /// <param name="analyzer">🛠️ <i>Input state analyzer component.</i></param>
         internal void Evaluate(InputAnalyzer analyzer)
         {
             Consumed = false;
@@ -228,6 +216,10 @@ namespace TKingEngine.Modules.Input.Actions
         // ════════════════════════════════════════════════════════════════════════════════
         // PRIVATE: BUTTON LOGIC
         // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     👋 Evaluates button-based digital bindings.
+        /// </summary>
+        /// <param name="analyzer">🛠️ <i>Input analyzer context.</i></param>
         private void EvaluateButton(InputAnalyzer analyzer)
         {
             bool isActive = false;
@@ -340,6 +332,10 @@ namespace TKingEngine.Modules.Input.Actions
         // ════════════════════════════════════════════════════════════════════════════════
         // PRIVATE: AXIS LOGIC
         // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     👋 Evaluates analog axis-based bindings.
+        /// </summary>
+        /// <param name="analyzer">🛠️ <i>Input analyzer context.</i></param>
         private void EvaluateAxis(InputAnalyzer analyzer)
         {
             double value = 0;

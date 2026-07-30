@@ -9,6 +9,7 @@ Tags:
   - Documentation
   - Root
   - Module
+  - Window
 ---
 
 # 🧱 WindowModule

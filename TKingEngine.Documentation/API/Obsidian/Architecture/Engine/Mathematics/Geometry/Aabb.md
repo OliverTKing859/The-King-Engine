@@ -18,13 +18,13 @@ Die Struktur `Aabb<T>` repräsentiert eine achsparallele Bounding-Box (Axis-Alig
 
 ### ❓ Wo befindet sich diese Klasse?
 
-- **Engine Layer**: `Abstractions`
+- **Engine Layer**: `Mathematics`
     
 - **Namespace**:
     
     - **Schnittstelle**: Nicht relevant.
         
-    - **Implementierung**: `TKingEngine.Abstractions.Core.Geometry`
+    - **Implementierung**: `TKingEngine.Mathematics.Geometry`
         
 
 ### ❓ Warum existiert diese Klasse?
