@@ -1,8 +1,12 @@
 ---
 Datum: 27.07.2026
+Siehe auch: 
+  - "[[Plane]]"
+  - "[[Frustum]]"
+  - "[[Ray]]"
 tags:
   - Documentation
-  - Abstraction
+  - Mathematics
   - Geometry
 ---
 

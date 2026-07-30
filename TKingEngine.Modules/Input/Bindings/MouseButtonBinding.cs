@@ -35,27 +35,26 @@ namespace TKingEngine.Modules.Input.Bindings
     ///         inside <see cref="TKingEngine.Modules.Input"/>.
     ///     </para>
     /// </remarks>
-    public sealed class MouseButtonBinding :
-        InputBinding
+    public sealed class MouseButtonBinding : InputBinding
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // ═══ 📦 Cached main token for allocation-free evaluation
         private readonly InputToken mainToken;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // PUBLIC / PROPERTIES
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖱️ Gets the primary mouse button of this binding.</summary>
         public MouseButton Button { get; }
 
         /// <summary>🖱️ Gets the modifier mouse buttons required for activation.</summary>
         public MouseButton[] Modifiers { get; }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🖱️ Creates a new mouse button binding.
         /// </summary>
@@ -79,79 +78,49 @@ namespace TKingEngine.Modules.Input.Bindings
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // KIND
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override BindingKind Kind
             => BindingKind.Button;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // DIGITAL INPUT
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public override bool IsHeld(
-            InputAnalyzer analyzer
-            )
-            => analyzer.IsDown(
-                mainToken
-                )
-            && ModifiersDown(
-                analyzer
-            );
+        public override bool IsHeld(InputAnalyzer analyzer)
+            => analyzer.IsDown(mainToken)
+            && ModifiersDown(analyzer);
 
         /// <inheritdoc />
-        public override bool IsPressed(
-            InputAnalyzer analyzer
-            )
-            => analyzer.IsPressed(
-                mainToken
-                )
-            && ModifiersDown(
-                analyzer
-            );
+        public override bool IsPressed(InputAnalyzer analyzer)
+            => analyzer.IsPressed(mainToken)
+            && ModifiersDown(analyzer);
 
         /// <inheritdoc />
-        public override bool IsReleased(
-            InputAnalyzer analyzer
-            )
-            => analyzer.IsReleased(
-                mainToken
-                )
-            && ModifiersDown(
-                analyzer
-            );
+        public override bool IsReleased(InputAnalyzer analyzer)
+            => analyzer.IsReleased(mainToken)
+            && ModifiersDown(analyzer);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // TIMING
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public override float GetHoldTime(
-            InputAnalyzer analyzer
-            )
-            => analyzer.GetHoldTime(
-                mainToken
-            );
+        public override double GetHoldTime(InputAnalyzer analyzer)
+            => analyzer.GetHoldTime(mainToken);
 
         /// <inheritdoc />
-        public override bool IsLongPressed(
-            InputAnalyzer analyzer
-            )
-            => analyzer.IsLongPressed(
-                mainToken
-            );
+        public override bool IsLongPressed(InputAnalyzer analyzer)
+            => analyzer.IsLongPressed(mainToken);
 
         /// <inheritdoc />
-        public override bool IsDoublePressed(
-            InputAnalyzer analyzer
-            )
-            => analyzer.IsDoublePressed(
-                mainToken
-            );
+        public override bool IsDoublePressed(InputAnalyzer analyzer)
+            => analyzer.IsDoublePressed(mainToken);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // SERIALIZATION
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override string Serialize()
         {
@@ -175,9 +144,9 @@ namespace TKingEngine.Modules.Input.Bindings
             return sb.ToString();
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // INTERNAL HELPERS
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🖱️ Checks whether all modifier buttons are currently held down.
         /// </summary>
@@ -187,9 +156,7 @@ namespace TKingEngine.Modules.Input.Bindings
         /// <returns>
         ///     <c>true</c> if all modifier buttons are active.
         /// </returns>
-        private bool ModifiersDown(
-            InputAnalyzer analyzer
-            )
+        private bool ModifiersDown(InputAnalyzer analyzer)
         {
             for (int i = 0; i < Modifiers.Length; i++)
             {

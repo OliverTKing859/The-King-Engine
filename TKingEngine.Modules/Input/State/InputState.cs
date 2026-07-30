@@ -11,106 +11,110 @@ using TKingEngine.Mathematics.Albredo;
 namespace TKingEngine.Modules.Input.State
 {
     /// <summary>
-    ///     📦 Central frame-based input state container for keyboard, mouse,
-    ///     and gamepad devices.
-    ///     
-    ///     <para>
-    ///         Responsible for storing raw input snapshots and providing
-    ///         high-performance query access for runtime systems.
-    ///     </para>
-    ///     
-    ///     <para>
-    ///         ⚙️ Designed for main-thread only execution inside the engine update loop.
-    ///     </para>
+    ///     📦 <b>Frame-based input state container</b> storing processed device input states
+    ///     received through <see cref="IInputSink"/> and providing high-performance queries
+    ///     for keyboard, mouse, and gamepad states.
     /// </summary>
     /// <remarks>
-    ///     This class is frame-driven and must be updated via
-    ///     <see cref="CommitFrame"/> and <see cref="EndFrame"/>.
-    ///     
-    ///     ⚠️ Input mutation must only occur on the engine main thread.
+    ///     <para>
+    ///         Stores high-frequency input events emitted during frame execution and provides deterministic state switching between frame ticks.
+    ///         Keyboard keys are represented in a 128-bit bitmask layout using two 64-bit segments to prevent heap allocations.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         The lifecycle execution per frame consists of:
+    ///         <list type="number">
+    ///             <item>
+    ///                 <term><see cref = "CommitFrame" /></ term >
+    ///                 < description >
+    ///                     🔄 Copies current button states into previous frame history
+    ///                     and resets per - frame accumulated values.
+    ///                 </description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref = "EndFrame" /></ term >
+    ///                 < description >
+    ///                     🔄 Reserved lifecycle callback for future input post-processing.
+    ///                 </description>
+    ///             </item>
+    ///         </list>
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="IInputSink"/>
+    ///         <seealso cref="KeyCode"/>
+    ///         <seealso cref="MouseButton"/>
+    ///         <seealso cref="GamepadButton"/>
+    ///         <seealso cref="GamepadAxis"/>
+    ///     </para>
     /// </remarks>
-    public sealed class InputState : 
-        IInputSink
+    public sealed class InputState : IInputSink
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ 🧠 Console Logger
-        private readonly ILogger            logger;
-        // ═══ 📦 Logging Category
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console Logger.</i></summary>
+        private readonly        ILogger     logger;
+        /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
-        // ═══ 🧭 Logging Context
+        /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "State";
 
-        // ═══ ⚙️ Bit Size (internal engine logic)
+        /// <summary>⚙️ <i>Bit length of single-segment ulong field.</i></summary>
         private const int BitSegmentSize = 64;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // KEYBOARD STATE TRACKING (128 BIT)
-        // ════════════════════════════════════════════════════════════
-        /// <summary>📦 Currently pressed keyboard keys (low 64-bit segment).</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>📦 Currently pressed keyboard keys bitmask (indices 0 to 63).</summary>
         internal ulong CurrentKeysLow;
-
-        /// <summary>📦 Currently pressed keyboard keys (high 64-bit segment).</summary>
+        /// <summary>📦 Currently pressed keyboard keys bitmask (indices 64 to 127).</summary>
         internal ulong CurrentKeysHigh;
 
-        /// <summary>📦 Previously pressed keyboard keys (low 64-bit segment).</summary>
+        /// <summary>📦 Previously pressed keyboard keys bitmask from former frame (indices 0 to 63).</summary>
         internal ulong PreviousKeysLow;
-
-        /// <summary>📦 Previously pressed keyboard keys (high 64-bit segment).</summary>
+        /// <summary>📦 Previously pressed keyboard keys bitmask from former frame (indices 64 to 127).</summary>
         internal ulong PreviousKeysHigh;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // MOUSE STATE TRACKING
-        // ════════════════════════════════════════════════════════════
-        /// <summary>📦 Currently pressed mouse buttons.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>📦 Currently pressed mouse button bitfield mask.</summary>
         internal ulong CurrentMouseButtons;
-
-        /// <summary>📦 Previously pressed mouse buttons.</summary>
+        /// <summary>📦 Previously pressed mouse button bitfield mask from former frame.</summary>
         internal ulong PreviousMouseButtons;
 
-        /// <summary>📦 Mouse cursor position.</summary>
-        internal Vec2D<float> MousePosition;
+        /// <summary>📦 Absolute mouse cursor position in display coordinates.</summary>
+        internal Vec2D<double> MousePosition;
 
-        /// <summary>📦 Mouse movement delta per frame.</summary>
-        internal Vec2D<float> MouseDelta;
+        /// <summary>📦 Accumulated mouse movement offset delta across current frame.</summary>
+        internal Vec2D<double> MouseDelta;
+        /// <summary>📦 Accumulated mouse scroll delta across current frame.</summary>
+        internal Vec2D<double> ScrollDelta;
 
-        /// <summary>📦 Mouse wheel scroll delta.</summary>
-        internal Vec2D<float> ScrollDelta;
-
-        // ════════════════════════════════════════════════════════════
-        /// <summary>???</summary>
-        internal Vec2D<float> lastPosition;
-        /// <summary>???</summary>
-        internal bool         skipNextDelta;
-        /// <summary>???</summary>
-        internal bool         hasInitialPosition;
-
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // GAMEPAD STATE TRACKING
-        // ════════════════════════════════════════════════════════════
-        /// <summary>📦 Currently pressed gamepad buttons.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>📦 Currently pressed gamepad button bitfield mask.</summary>
         internal ulong CurrentGamepadButtons;
-
-        /// <summary>📦 Previously pressed gamepad buttons.</summary>
+        /// <summary>📦 Previously pressed gamepad button bitfield mask from former frame.</summary>
         internal ulong PreviousGamepadButtons;
 
         /// <summary>
-        /// 📦 Analog axis values (allocation-free fixed buffer).
+        ///     📦 Fixed-size array storing current analog gamepad axis positions.
+        ///     The array is allocated once during initialization and reused afterwards.
         /// </summary>
-        internal readonly float[] Axes =
-            new float[Enum.GetValues<GamepadAxis>().Length];
+        internal readonly float[] Axes = new float[Enum.GetValues<GamepadAxis>().Length];
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🏗️ Initializes a new instance of <see cref="InputState"/>.
+        ///     🐣 Initializes a new instance of the <see cref="InputState"/> class using the specified logging infrastructure.
         /// </summary>
-        /// <param name="logger">🧠 Engine logger instance.</param>
-        public InputState(
-            ILogger logger
-            )
+        /// <param name="logger">🖨️ <i>Logging service used for diagnostics and runtime input warnings.</i></param>
+        public InputState(ILogger logger)
         {
             this.logger = logger;
 
@@ -121,15 +125,15 @@ namespace TKingEngine.Modules.Input.State
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FRAME MANAGEMENT (called by InputManager)
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔄 Commits the current frame and snapshots previous input state.
+        ///     🔄 Snapshots current frame input state into previous frame history buffers and clears relative frame deltas.
         /// </summary>
         /// <remarks>
-        ///     Called once per frame by the InputManager in the engine update loop.
-        ///     Must not be called multiple times per frame.
+        ///     Must be called once per frame by the owning input lifecycle manager
+        ///     to synchronize previous and current input states.
         /// </remarks>
         internal void CommitFrame()
         {
@@ -144,16 +148,13 @@ namespace TKingEngine.Modules.Input.State
             PreviousGamepadButtons = CurrentGamepadButtons;
 
             // ═══ Reset per-frame accumulators
-            MouseDelta  = Vec2D<float>.Zero;
-            ScrollDelta = Vec2D<float>.Zero;
+            MouseDelta  = Vec2D<double>.Zero;
+            ScrollDelta = Vec2D<double>.Zero;
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔄 Finalizes frame processing (post input pipeline step).
-        ///     
-        ///     <para>
-        ///         This method is called at the end of each frame by the <see cref="InputManager"/>.
-        ///     </para>
+        ///     🔄 Performs post-processing cleanup and finalization logic at the termination of the current frame update.
         /// </summary>
         internal void EndFrame()
         {
@@ -167,64 +168,62 @@ namespace TKingEngine.Modules.Input.State
             // - Temporal buffering
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // IINPUTSINK – KEYBOARD
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void OnKeyDown(
-            KeyCode key
-            )
+        public void OnKeyDown(KeyCode key)
         {
             int index = (int)key;
+
             ulong bit = Bit(
-                index, out bool high
+                         index,
+                out bool high
             );
 
             if (high)
                 CurrentKeysHigh |= bit;
             else
-                CurrentKeysLow |= bit;
+                CurrentKeysLow  |= bit;
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void OnKeyUp(
-            KeyCode key
-            )
+        public void OnKeyUp(KeyCode key)
         {
             int index = (int)key;
+
             ulong bit = Bit(
-                index, out bool high
+                         index,
+                out bool high
             );
 
             if (high)
                 CurrentKeysHigh &= ~bit;
             else
-                CurrentKeysLow &= ~bit;
+                CurrentKeysLow  &= ~bit;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // IINPUTSINK – MOUSE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void OnMouseButtonDown(
-            MouseButton button
-            )
+        public void OnMouseButtonDown(MouseButton button)
             => CurrentMouseButtons
             |= 1UL << (int)button;
 
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void OnMouseButtonUp(
-            MouseButton button
-            )
+        public void OnMouseButtonUp(MouseButton button)
             => CurrentMouseButtons
             &= ~(1UL << (int)button
         );
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnMouseMove(
-            Vec2D<float> position,
-            Vec2D<float> delta
+            Vec2D<double> position,
+            Vec2D<double> delta
             )
         {
             MousePosition = position;
@@ -233,33 +232,32 @@ namespace TKingEngine.Modules.Input.State
             MouseDelta += delta;
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void OnScroll(Vec2D<float> delta)
+        public void OnScroll(Vec2D<double> delta)
             => ScrollDelta
             += delta;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // IINPUTSINK – GAMEPAD
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void OnGamepadButtonDown(
-            GamepadButton button
-            )
+        public void OnGamepadButtonDown(GamepadButton button)
             => CurrentGamepadButtons 
             |= 1UL << (int)button;
 
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void OnGamepadButtonUp(
-            GamepadButton button
-            )
+        public void OnGamepadButtonUp(GamepadButton button)
             => CurrentGamepadButtons 
             &= ~(1UL << (int)button
         );
 
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnGamepadAxis(
             GamepadAxis axis,
-            float value
+            float       value
             )
         {
             int index = (int)axis;
@@ -278,21 +276,20 @@ namespace TKingEngine.Modules.Input.State
             Axes[index] = value;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // INTERNAL CHECK
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     ⚙️ Returns whether a key is currently pressed in the current frame state.
+        ///     ⚙️ Evaluates whether a specific keyboard key index is currently pressed in the active frame state.
         /// </summary>
-        /// <param name="index">Keyboard key index.</param>
-        /// <returns>True if the key is currently pressed.</returns>
+        /// <param name="index">🔢 <i>The integer index representation of the keyboard key.</i></param>
+        /// <returns>True if the key is pressed in the active frame; otherwise, false.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal bool GetCurrentKey(
-            int index
-            )
+        internal bool GetCurrentKey(int index)
         {
             ulong bit = Bit(
-                index, out bool high
+                         index,
+                out bool high
             );
 
             return high
@@ -300,18 +297,18 @@ namespace TKingEngine.Modules.Input.State
                 : (CurrentKeysLow  & bit) != 0;
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     ⚙️ Returns whether a key was pressed in the previous frame state.
+        ///     ⚙️ Evaluates whether a specific keyboard key index was pressed during the previous frame state.
         /// </summary>
-        /// <param name="index">Keyboard key index.</param>
-        /// <returns>True if the key was pressed in the previous frame.</returns>
+        /// <param name="index">🔢 <i>The integer index representation of the keyboard key.</i></param>
+        /// <returns>True if the key was pressed in the preceding frame; otherwise, false.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal bool GetPreviousKey(
-            int index
-            )
+        internal bool GetPreviousKey(int index)
         {
             ulong bit = Bit(
-                index, out bool high
+                         index,
+                out bool high
             );
 
             return high
@@ -319,13 +316,19 @@ namespace TKingEngine.Modules.Input.State
                 : (PreviousKeysLow  & bit) != 0;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // HELPER BIT
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     ⚙️ Computes the bitmask and storage segment for a keyboard key index.
+        ///     👋 Calculates the target segment flag and single bitmask for a given keyboard key index.
         /// </summary>
-        private static ulong Bit(int index, out bool high)
+        /// <param name="index">🔢 <i>The target key index.</i></param>
+        /// <param name="high">🚩 <i>Out parameter set to true if the bit resides in the high 64-bit segment.</i></param>
+        /// <returns>The calculated 64-bit single-bit mask.</returns>
+        private static ulong Bit(
+            int      index,
+            out bool high
+            )
         {
             high = index >= BitSegmentSize;
             return 1UL   << (index & 63);

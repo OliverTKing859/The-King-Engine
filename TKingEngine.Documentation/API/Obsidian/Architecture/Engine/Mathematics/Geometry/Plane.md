@@ -1,8 +1,13 @@
 ---
 Datum: 27.07.2026
+Siehe auch: 
+  - "[[Vec3D]]"
+  - "[[Aabb]]"
+  - "[[Frustum]]"
+  - "[[Ray]]"
 tags:
   - Documentation
-  - Abstraction
+  - Mathematics
   - Geometry
 ---
 

@@ -1,4 +1,6 @@
-﻿using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
+﻿using System.Runtime.InteropServices;
+using TKingEngine.Abstractions.Module.Input.API;
+using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Keyboard;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Mouse;
 
@@ -7,26 +9,25 @@ using TKingEngine.Mathematics.Albredo;
 namespace TKingEngine.Abstractions.Module.Input.State
 {
     /// <summary>
-    ///     ⚙️ Low-level input event sink for receiving device-generated input signals.
+    ///     🤝 <b>Input event sink interface</b> defining callbacks for receiving
+    ///     normalized keyboard, mouse, and gamepad input events.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         <see cref="IInputSink"/> acts as the final reception layer for raw input events
-    ///         emitted by <see cref="Infrastructure.Input.Backend.Devices.IInputDevice"/>.
+    ///         Acts as the abstraction boundary between platform input backends
+    ///         and the engine input state system.
     ///     </para>
     ///
     ///     <para>
-    ///         This interface decouples platform-specific input systems from engine logic
-    ///         and feeds the internal input pipeline.
+    ///         Implementations are expected to be <b>allocation-free</b>, <b>high-frequency safe</b>, and executed synchronously.
     ///     </para>
     ///
     ///     <para>
-    ///         Sinks are expected to be:
-    ///         allocation-free, high-frequency safe, and frame-synchronous.
-    ///     </para>
-    ///
-    ///     <para>
-    ///         Part of the Abstraction Layer (<see cref="Abstractions"/>).
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="KeyCode"/>
+    ///         <seealso cref="MouseButton"/>
+    ///         <seealso cref="GamepadButton"/>
+    ///         <seealso cref="GamepadAxis"/>
     ///     </para>
     /// </remarks>
     public interface IInputSink
@@ -34,71 +35,54 @@ namespace TKingEngine.Abstractions.Module.Input.State
         // ════════════════════════════════════════════════════════════
         // KEYBOARD INPUT
         // ════════════════════════════════════════════════════════════
-        /// <summary>⌨️ Called when a keyboard key is pressed.</summary>
-        /// <param name="key">Pressed key.</param>
-        void OnKeyDown(
-            KeyCode key
-        );
+        /// <summary>⌨️ Handles keyboard key press input events.</summary>
+        /// <param name="key">⌨️ <i>The key that was pressed.</i></param>
+        void OnKeyDown(KeyCode key);
 
-        /// <summary>⌨️ Called when a keyboard key is released.</summary>
-        /// <param name="key">Released key.</param>
-        void OnKeyUp(
-            KeyCode key
-        );
+        /// <summary>⌨️ Handles keyboard key release input events.</summary>
+        /// <param name="key">⌨️ <i>The key that was released.</i></param>
+        void OnKeyUp(KeyCode key);
 
         // ════════════════════════════════════════════════════════════
         // MOUSE INPUT
         // ════════════════════════════════════════════════════════════
-        /// <summary>🖱️ Called when the mouse moves.</summary>
-        /// <param name="position">Current cursor position.</param>
-        /// <param name="delta">Movement delta since last frame.</param>
+        /// <summary>🖱️ Handles mouse cursor movement and delta accumulation.</summary>
+        /// <param name="position">🖱️ <i>The absolute cursor position in screen space.</i></param>
+        /// <param name="delta">🖱️ <i>The movement delta relative to the last sample.</i></param>
         void OnMouseMove(
-            Vec2D<float> position,
-            Vec2D<float> delta
+            Vec2D<double> position,
+            Vec2D<double> delta
         );
 
-        /// <summary>🖱️ Called when a mouse button is pressed.</summary>
-        /// <param name="button">Pressed mouse button.</param>
-        void OnMouseButtonDown(
-            MouseButton button
-        );
+        /// <summary>🖱️ Handles mouse button press input events.</summary>
+        /// <param name="button">🖱️ <i>The mouse button that was pressed.</i></param>
+        void OnMouseButtonDown(MouseButton button);
 
-        /// <summary>🖱️ Called when a mouse button is released.</summary>
-        /// <param name="button">Released mouse button.</param>
-        void OnMouseButtonUp(
-            MouseButton button
-        );
+        /// <summary>🖱️ Handles mouse button release input events.</summary>
+        /// <param name="button">🖱️ <i>The mouse button that was released.</i></param>
+        void OnMouseButtonUp(MouseButton button);
 
-        /// <summary>🖱️ Called when the mouse wheel is scrolled.</summary>
-        /// <param name="delta">
-        ///     Scroll delta for this event (X = horizontal, Y = vertical).
-        ///     Written directly into <c>InputState</c> — not routed through the action pipeline.
-        /// </param>
-        void OnScroll(
-            Vec2D<float> delta
-        );
+        /// <summary>🖱️ Handles mouse wheel scrolling input events.</summary>
+        /// <param name="delta">🖱️ <i>The scroll delta vector containing horizontal and vertical offsets.</i></param>
+        void OnScroll(Vec2D<double> delta);
 
         // ════════════════════════════════════════════════════════════
         // GAMEPAD INPUT
         // ════════════════════════════════════════════════════════════
-        /// <summary>🎮 Called when a gamepad axis value changes.</summary>
-        /// <param name="axis">Gamepad axis (e.g. sticks, triggers).</param>
-        /// <param name="value">Axis value in range -1 to 1.</param>
+        /// <summary>🕹️ Handles analog gamepad axis value changes.</summary>
+        /// <param name="axis">🕹️ <i>The gamepad axis that registered movement.</i></param>
+        /// <param name="value">🚀 <i>The normalized axis value ranging from -1.0 to 1.0.</i></param>
         void OnGamepadAxis(
             GamepadAxis axis,
-            float value
+            float       value
         );
 
-        /// <summary>🎮 Called when a gamepad button is pressed.</summary>
-        /// <param name="button">Pressed button.</param>
-        void OnGamepadButtonDown(
-            GamepadButton button
-        );
+        /// <summary>🎮 Handles gamepad button press input events.</summary>
+        /// <param name="button">🎮 <i>The gamepad button that was pressed.</i></param>
+        void OnGamepadButtonDown(GamepadButton button);
 
-        /// <summary>🎮 Called when a gamepad button is released.</summary>
-        /// <param name="button">Released button.</param>
-        void OnGamepadButtonUp(
-            GamepadButton button
-        );
+        /// <summary>🎮 Handles gamepad button release input events.</summary>
+        /// <param name="button">🎮 <i>The gamepad button that was released.</i></param>
+        void OnGamepadButtonUp(GamepadButton button);
     }
 }

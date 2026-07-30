@@ -1,6 +1,9 @@
 ---
 Datum: 24.07.2026
 Aktualisiert: 28.07.2026
+Siehe auch:
+  - "[[EngineLoop]]"
+  - "[[RuntimeRegistry]]"
 tags:
   - Documentation
   - Core

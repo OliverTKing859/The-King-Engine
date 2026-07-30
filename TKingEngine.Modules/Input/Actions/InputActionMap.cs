@@ -20,9 +20,9 @@ namespace TKingEngine.Modules.Input.Actions
     /// </remarks>
     public sealed class InputActionMap : IInputActionMap
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // ═══ 🧠 Console Logger
         private readonly ILogger            logger;
         // ═══ 📦 Logging Category
@@ -36,13 +36,13 @@ namespace TKingEngine.Modules.Input.Actions
         // ═══ 🧭 Fast lookup table for O(1) access by action name
         private readonly Dictionary<string, InputAction> actionLookup = new(16);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // ═══ 📦 Deterministic creation order
         internal ulong CreationIndex { get; }
 
-        // ════════════════════════════════════════════════════════════
-        // PUBLIC / PROPERTIES
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📄 Unique name identifier of this action map.</summary>
         public string Name { get; }
 
@@ -56,9 +56,9 @@ namespace TKingEngine.Modules.Input.Actions
         public bool IsDestroyed { get; private set; }
 
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🚀 Creates a new instance of <see cref="InputActionMap"/>.
         /// </summary>
@@ -85,9 +85,9 @@ namespace TKingEngine.Modules.Input.Actions
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // PUBLIC API - ACTION MANAGEMENT
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     📦 Adds a new <see cref="InputAction"/> to this map.
         /// </summary>
@@ -115,7 +115,7 @@ namespace TKingEngine.Modules.Input.Actions
             return this;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     📦 Adds multiple <see cref="InputAction"/> instances.
         /// </summary>
@@ -131,7 +131,7 @@ namespace TKingEngine.Modules.Input.Actions
             return this;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🧭 Retrieves an action by its unique name.
         /// </summary>
@@ -152,14 +152,11 @@ namespace TKingEngine.Modules.Input.Actions
         ///     This method guarantees uniqueness per map.
         /// </remarks>
         public IInputAction Register(
-            string mapName,
+            string          mapName,
             InputActionType actionType
             )
         {
-            if (actionLookup.TryGetValue(
-                mapName,
-                out var existing
-                ))
+            if (actionLookup.TryGetValue(mapName,out var existing))
             {
                 logger.Warn(
                     LogCategory,
@@ -181,9 +178,9 @@ namespace TKingEngine.Modules.Input.Actions
             return action;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // STATE CONTROL
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void Enable()
         {
@@ -198,6 +195,7 @@ namespace TKingEngine.Modules.Input.Actions
             );
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void Disable()
         {
@@ -212,6 +210,7 @@ namespace TKingEngine.Modules.Input.Actions
             );
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void SetEnabled(bool value)
         {
@@ -227,6 +226,7 @@ namespace TKingEngine.Modules.Input.Actions
             );
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔄 Clears all registered actions and resets their internal state.
         /// </summary>
@@ -242,7 +242,7 @@ namespace TKingEngine.Modules.Input.Actions
             actionLookup.Clear();
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     ⚠️ Permanently destroys this action map and clears all data.
         /// </summary>
@@ -262,9 +262,9 @@ namespace TKingEngine.Modules.Input.Actions
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // EVALUATE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     ⚙️ Evaluates all actions in this map using the provided input analyzer.
         /// </summary>

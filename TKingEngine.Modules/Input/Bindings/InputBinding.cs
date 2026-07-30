@@ -54,9 +54,9 @@ namespace TKingEngine.Modules.Input.Bindings
     /// </remarks>
     public abstract class InputBinding
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // KIND
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     ⚙️ Gets the classification of this binding.
         /// </summary>
@@ -69,9 +69,9 @@ namespace TKingEngine.Modules.Input.Bindings
         /// </remarks>
         public abstract BindingKind Kind { get; }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // DIGITAL INPUT CONTRACT
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔼 Checks whether this binding is currently held down.
         /// </summary>
@@ -81,11 +81,9 @@ namespace TKingEngine.Modules.Input.Bindings
         /// <returns>
         ///     <c>true</c> if the binding is currently active.
         /// </returns>
-        public abstract bool IsHeld(
-            InputAnalyzer analyzer
-        );
+        public abstract bool IsHeld(InputAnalyzer analyzer);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🚩 Checks whether this binding was pressed during the current frame.
         /// </summary>
@@ -95,11 +93,9 @@ namespace TKingEngine.Modules.Input.Bindings
         /// <returns>
         ///     <c>true</c> if the binding transitioned from up to down.
         /// </returns>
-        public abstract bool IsPressed(
-            InputAnalyzer analyzer
-        );
+        public abstract bool IsPressed(InputAnalyzer analyzer);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔽 Checks whether this binding was released during the current frame.
         /// </summary>
@@ -109,13 +105,11 @@ namespace TKingEngine.Modules.Input.Bindings
         /// <returns>
         ///     <c>true</c> if the binding transitioned from down to up.
         /// </returns>
-        public abstract bool IsReleased(
-            InputAnalyzer analyzer
-        );
+        public abstract bool IsReleased(InputAnalyzer analyzer);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // TIMING CONTRACT
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     ⏱️ Gets the accumulated hold duration of this binding.
         /// </summary>
@@ -125,11 +119,9 @@ namespace TKingEngine.Modules.Input.Bindings
         /// <returns>
         ///     Hold duration in seconds.
         /// </returns>
-        public abstract float GetHoldTime(
-            InputAnalyzer analyzer
-        );
+        public abstract double GetHoldTime(InputAnalyzer analyzer);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🚩 Checks whether this binding qualifies as a long press.
         /// </summary>
@@ -139,11 +131,9 @@ namespace TKingEngine.Modules.Input.Bindings
         /// <returns>
         ///     <c>true</c> if the hold duration exceeded the configured threshold.
         /// </returns>
-        public abstract bool IsLongPressed(
-            InputAnalyzer analyzer
-        );
+        public abstract bool IsLongPressed(InputAnalyzer analyzer);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🚩 Checks whether this binding was double-pressed.
         /// </summary>
@@ -153,13 +143,11 @@ namespace TKingEngine.Modules.Input.Bindings
         /// <returns>
         ///     <c>true</c> if two valid presses occurred inside the allowed time window.
         /// </returns>
-        public abstract bool IsDoublePressed(
-            InputAnalyzer analyzer
-        );
+        public abstract bool IsDoublePressed(InputAnalyzer analyzer);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // ANALOG CONTRACT
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🎮 Gets the analog axis value of this binding.
         /// </summary>
@@ -174,13 +162,12 @@ namespace TKingEngine.Modules.Input.Bindings
         ///     Analog bindings such as gamepad sticks or triggers
         ///     should override this method.
         /// </remarks>
-        public virtual float GetAxis(
-            InputAnalyzer analyzer
-        ) => 0f;
+        public virtual float GetAxis(InputAnalyzer analyzer)
+            => 0f;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // SERIALIZATION
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     📦 Serializes this binding into a persistent string representation.
         /// </summary>

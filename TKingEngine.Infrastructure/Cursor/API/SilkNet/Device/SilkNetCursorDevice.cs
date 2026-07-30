@@ -32,8 +32,7 @@ namespace TKingEngine.Infrastructure.Cursor.API.SilkNet.Device
     ///         Layer: <c>TKingEngine.Infrastructure</c> (Silk.NET seam).
     ///     </para>
     /// </remarks>
-    internal sealed class SilkNetCursorDevice :
-        ICursorDevice
+    internal sealed class SilkNetCursorDevice : ICursorDevice
     {
         // ════════════════════════════════════════════════════════════════
         // FIELDS
@@ -74,15 +73,15 @@ namespace TKingEngine.Infrastructure.Cursor.API.SilkNet.Device
 
         /// <inheritdoc />
         public void ConstrainPosition(
-            Vec2D<float> position
+            Vec2D<double> position
             )
         {
             if (mouse is null)
                 return;
 
             mouse.Position = new Vector2(
-                position.X,
-                position.Y
+                (float)position.X,
+                (float)position.Y
             );
 
             // ═══ Prevent delta spike from teleport

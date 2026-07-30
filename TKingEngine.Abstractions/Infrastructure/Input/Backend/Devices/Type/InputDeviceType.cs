@@ -1,23 +1,18 @@
 ﻿namespace TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices.Type
 {
     /// <summary>
-    ///     ⚙️ Identifies the type of input device.
+    ///     ⚙️ Categorizes hardware input device types within the engine architecture.
     /// </summary>
     /// <remarks>
-    ///     Used by <see cref="Composition.Analyzer.InputToken"/> to distinguish
-    ///     between different input sources.
-    ///
-    ///     Part of the Abstraction Layer (<see cref="Abstractions"/>).
+    ///     Used by input structures like <see cref="Composition.InputToken"/> to classify incoming signal sources.
     /// </remarks>
     public enum InputDeviceType
     {
-        /// <summary>⌨️ Keyboard device.</summary>
+        /// <summary>⌨️ Physical keyboard input device.</summary>
         Keyboard,
-
-        /// <summary>🖱 Mouse device.</summary>
+        /// <summary>🖱️ Mouse pointing and button device.</summary>
         Mouse,
-
-        /// <summary>🎮 Gamepad device.</summary>
+        /// <summary>🎮 Gamepad or controller device.</summary>
         Gamepad
     }
 }

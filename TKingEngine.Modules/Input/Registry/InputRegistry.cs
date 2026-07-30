@@ -24,9 +24,9 @@ namespace TKingEngine.Modules.Input.Registry
     /// </remarks>
     public sealed class InputRegistry : IInputRegistry
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // ═══ 🧠 Console Logger
         private readonly ILogger            logger;
         // ═══ 📦 Logging Category
@@ -43,9 +43,9 @@ namespace TKingEngine.Modules.Input.Registry
         // ═══ 📦 Global creation counter used to preserve deterministic ordering of input maps.
         private ulong creationCounter;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🏗️ Initializes a new instance of the <see cref="InputRegistry"/> class.
         /// </summary>
@@ -55,9 +55,9 @@ namespace TKingEngine.Modules.Input.Registry
             this.logger = logger;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // MAP MANAGEMENT
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🗺️ Creates a new <see cref="InputActionMap"/> or returns an existing one.
         /// </summary>
@@ -66,7 +66,7 @@ namespace TKingEngine.Modules.Input.Registry
         /// <returns>The newly created <see cref="IInputActionMap"/> or the existing one if it already exists.</returns>
         public IInputActionMap CreateMap(
             string name,
-            int priority = 0
+            int    priority = 0
             )
         {
             if (string.IsNullOrWhiteSpace(name))
@@ -99,7 +99,7 @@ namespace TKingEngine.Modules.Input.Registry
                 priority,
                 creationCounter++,
                 logger
-                );
+            );
 
             maps[name] = map;
 
@@ -114,18 +114,16 @@ namespace TKingEngine.Modules.Input.Registry
             return map;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     📄 Retrieves a map by name.
         /// </summary>
         /// <param name="name">Map name.</param>
         /// <returns>The map or null if not found.</returns>
-        public IInputActionMap? GetMap(
-            string name
-            )
+        public IInputActionMap? GetMap(string name)
             => maps.TryGetValue(name, out var map) ? map : null;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     📜 Registers one or more input action maps to a specific input context.
         /// </summary>
@@ -135,15 +133,11 @@ namespace TKingEngine.Modules.Input.Registry
         /// <param name="mapnames">
         ///     Collection of map names that should belong to the specified context.
         /// </param>
-        public void RegisterContext(
-            InputContextHandle handle,
-            params string[] mapnames
-            )
-        { }
+        public void RegisterContext(InputContextHandle handle, params string[] mapnames) { }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // GET ACTION
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔍 Searches for an action across all maps.
         /// </summary>
@@ -156,20 +150,15 @@ namespace TKingEngine.Modules.Input.Registry
             string actionName
             )
         {
-            if (!maps.TryGetValue(
-                mapName,
-                out var map
-                ))
+            if (!maps.TryGetValue(mapName, out var map))
                 return null;
 
-            return map.GetAction(
-                actionName
-            );
+            return map.GetAction(actionName);
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // UPDATE LOOP (ENGINE CRITICAL PATH)
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔄 Processes all enabled input maps.
         /// </summary>
@@ -181,9 +170,7 @@ namespace TKingEngine.Modules.Input.Registry
         ///     ⚠ Performance critical:
         ///     Avoid allocations and unnecessary LINQ in future extensions.
         /// </remarks>
-        public void Process(
-            InputAnalyzer analyzer
-            )
+        public void Process(InputAnalyzer analyzer)
         {
             if (dirty)
                 RebuildSortedMaps();
@@ -195,16 +182,14 @@ namespace TKingEngine.Modules.Input.Registry
                 if (!map.Enabled)
                     continue;
 
-                bool consumed = map.Evaluate(
-                    analyzer
-                );
+                bool consumed = map.Evaluate(analyzer);
 
                 if (consumed)
                     break;
             }
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🧹 Clears all registered <see cref="IInputActionMap"/> instances from the registry.
         /// </summary>
@@ -225,9 +210,9 @@ namespace TKingEngine.Modules.Input.Registry
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // HELPER
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         private void RebuildSortedMaps()
         {
             sortedMaps.Clear();

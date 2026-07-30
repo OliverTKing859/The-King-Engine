@@ -27,6 +27,6 @@ namespace TKingEngine.Abstractions.Module.Input.API
         // SCROLL DELTA
         // ════════════════════════════════════════════════════════════════════
         /// <summary>🖱️ Scroll wheel delta for the current frame (X = horizontal, Y = vertical).</summary>
-        Vec2D<float> ScrollDelta { get; }
+        Vec2D<double> ScrollDelta { get; }
     }
 }

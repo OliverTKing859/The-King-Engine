@@ -1,9 +1,14 @@
 ---
 Datum: 27.07.2026
+Siehe auch: 
+  - "[[Mat4x4]]"
+  - "[[Quat]]"
+  - "[[Vec2D]]"
+  - "[[Vec3D]]"
 tags:
   - Documentation
-  - Abstraction
-  - Mathematic
+  - Mathematics
+  - Albredo
 ---
 
 # 🧮 Vec4D

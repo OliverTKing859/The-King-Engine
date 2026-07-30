@@ -1,5 +1,7 @@
 ---
 Datum: 26.07.2026
+Siehe auch:
+  - "[[EngineTimeManager]]"
 tags:
   - Documentation
   - Core

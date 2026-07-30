@@ -29,9 +29,7 @@ namespace TKingEngine.Abstractions.Infrastructure.Cursor.Backend.Devices
         /// <summary>
         ///     Applies the given engine cursor mode to the platform cursor.
         /// </summary>
-        void SetMode(
-            CursorMode cursorMode
-        );
+        void SetMode(CursorMode cursorMode);
 
         // ════════════════════════════════════════════════════════════════
         // POSITION CONFINEMENT
@@ -40,8 +38,6 @@ namespace TKingEngine.Abstractions.Infrastructure.Cursor.Backend.Devices
         ///     Teleports the cursor to the given position and suppresses
         ///     the resulting delta spike.
         /// </summary>
-        void ConstrainPosition(
-            Vec2D<float> position
-        );
+        void ConstrainPosition(Vec2D<double> position);
     }
 }

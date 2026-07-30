@@ -30,19 +30,19 @@ namespace TKingEngine.Modules.Input.Actions
     /// </remarks>
     public sealed class InputAction : IInputAction
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // ═══ ⚙️ Threshold used to filter small floating-point noise from axis input
-        private const float AxisChangeEpsilon                  = 0.001f;
+        private const double AxisChangeEpsilon                  = 0.001d;
         // ═══ 📦 Stores all digital(button - based) input bindings
         private readonly List<InputBinding> buttonBindings     = new(4);
         // ═══ 📦 Stores all analog (axis-based) input bindings
         private readonly List<GamepadAxisBinding> axisBindings = new(2);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // STATE CACHE (FRAME DATA)
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // ═══ 📦 Previous frame state used for edge detection (pressed/released)
         internal bool wasActive;
 
@@ -50,11 +50,11 @@ namespace TKingEngine.Modules.Input.Actions
         internal bool IsActive { get; private set; }
 
         /// <summary>📦 Last evaluated axis value for change detection.</summary>
-        internal float lastAxisValue;
+        internal double lastAxisValue;
 
-        // ════════════════════════════════════════════════════════════
-        // PUBLIC / PROPERTIES
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🎯 Unique identifier of this input action.</summary>
         public string Name { get; }
 
@@ -70,9 +70,9 @@ namespace TKingEngine.Modules.Input.Actions
         /// <summary>🎮 Gets all registered axis input bindings (read-only).</summary>
         public IReadOnlyList<GamepadAxisBinding> AxisBindings => axisBindings;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // EVENTS
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🚀 Triggered when the action becomes active (Pressed/Held transition).</summary>
         public event Action<InputAction>? Triggered;
 
@@ -83,11 +83,11 @@ namespace TKingEngine.Modules.Input.Actions
         public event Action<InputAction>? AxisStopped;
 
         /// <summary>📈 Triggered when axis value changes significantly.</summary>
-        public event Action<InputAction, float>? AxisChanged;
+        public event Action<InputAction, double>? AxisChanged;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // STATE PROPERTIES
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔥 Returns true while the action is active.</summary>
         public bool IsHeld => IsActive;
 
@@ -104,9 +104,9 @@ namespace TKingEngine.Modules.Input.Actions
         /// <summary>📦 Indicates whether a valid long-press occurred.</summary>
         public bool IsLongPressed { get; private set; }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🚀 Creates a new input action instance.
         /// </summary>
@@ -121,9 +121,9 @@ namespace TKingEngine.Modules.Input.Actions
             Type = actionType;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // PUBLIC BINDING API
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 Adds a generic input binding.</summary>
         /// <param name="binding">Binding to add.</param>
         /// <returns>Self for fluent chaining.</returns>
@@ -137,31 +137,38 @@ namespace TKingEngine.Modules.Input.Actions
             return this;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>⌨️ Adds a keyboard binding.</summary>
-        public IInputAction AddKey(KeyCode key, params KeyCode[] modifiers)
+        public IInputAction AddKey(
+                   KeyCode   key,
+            params KeyCode[] modifiers)
         {
             buttonBindings.Add(new KeyCodeBinding(key, modifiers));
             return this;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖱️ Adds a mouse binding.</summary>
-        public IInputAction AddMouse(MouseButton button, params MouseButton[] modifiers)
+        public IInputAction AddMouse(
+                   MouseButton   button,
+            params MouseButton[] modifiers)
         {
             buttonBindings.Add(new MouseButtonBinding(button, modifiers));
             return this;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🎮 Adds a gamepad button binding.</summary>
-        public IInputAction AddGamepad(GamepadButton button, params GamepadButton[] modifiers)
+        public IInputAction AddGamepad(
+                   GamepadButton   button,
+            params GamepadButton[] modifiers
+            )
         {
             buttonBindings.Add(new GamepadButtonBinding(button, modifiers));
             return this;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🕹️ Adds a gamepad Axis binding.</summary>
         public IInputAction AddAxis(GamepadAxis axis)
         {
@@ -172,9 +179,9 @@ namespace TKingEngine.Modules.Input.Actions
             return this;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSUMPTION
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 Marks this input action as consumed for the current evaluation frame.</summary>
         public void Consume()
             => Consumed = true;
@@ -183,9 +190,9 @@ namespace TKingEngine.Modules.Input.Actions
         public void ResetConsumption()
             => Consumed = false;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // RESET
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Resets all event subscriptions.</summary>
         public void Reset()
         {
@@ -195,9 +202,9 @@ namespace TKingEngine.Modules.Input.Actions
             AxisStopped = null;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // INTERNAL EVALUATION
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     ⚙️ Evaluates the input action using the current input state provided by the analyzer.
         ///     Called once per frame by <see cref="InputRegistry"/>.
@@ -218,9 +225,9 @@ namespace TKingEngine.Modules.Input.Actions
             }
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // PRIVATE: BUTTON LOGIC
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         private void EvaluateButton(InputAnalyzer analyzer)
         {
             bool isActive = false;
@@ -233,7 +240,7 @@ namespace TKingEngine.Modules.Input.Actions
 
             switch (Type)
             {
-                // ════════════════════════════════════════════════════════════
+                // ════════════════════════════════════════════════════════════════════════════════
                 case InputActionType.Pressed:
                 {
                     for (int i = 0, count = bindings.Count; i < count; i++)
@@ -251,7 +258,7 @@ namespace TKingEngine.Modules.Input.Actions
                     break;
                 }
 
-                // ════════════════════════════════════════════════════════════
+                // ════════════════════════════════════════════════════════════════════════════════
                 case InputActionType.Held:
                 {
                     for (int i = 0, count = bindings.Count; i < count; i++)
@@ -266,7 +273,7 @@ namespace TKingEngine.Modules.Input.Actions
                     break;
                 }
 
-                // ════════════════════════════════════════════════════════════
+                // ════════════════════════════════════════════════════════════════════════════════
                 case InputActionType.Released:
                 {
                     for (int i = 0, count = bindings.Count; i < count; i++)
@@ -284,7 +291,7 @@ namespace TKingEngine.Modules.Input.Actions
                     break;
                 }
 
-                // ════════════════════════════════════════════════════════════
+                // ════════════════════════════════════════════════════════════════════════════════
                 case InputActionType.DoublePress:
                 {
                     IsDoublePressed = false;
@@ -302,7 +309,7 @@ namespace TKingEngine.Modules.Input.Actions
                     break;
                 }
 
-                // ════════════════════════════════════════════════════════════
+                // ════════════════════════════════════════════════════════════════════════════════
                 case InputActionType.LongPress:
                 {
                     IsLongPressed = false;
@@ -320,7 +327,7 @@ namespace TKingEngine.Modules.Input.Actions
                     break;
                 }
 
-                // ════════════════════════════════════════════════════════════
+                // ════════════════════════════════════════════════════════════════════════════════
                 default:
                     isActive = false;
                     break;
@@ -330,21 +337,21 @@ namespace TKingEngine.Modules.Input.Actions
             IsActive  = isActive;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // PRIVATE: AXIS LOGIC
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         private void EvaluateAxis(InputAnalyzer analyzer)
         {
-            float value = 0f;
+            double value = 0;
 
             var axes = axisBindings;
 
             for (int i = 0, count = axes.Count; i < count; i++)
                 value += axes[i].GetAxis(analyzer);
 
-            value = Math.Clamp(value, -1f, 1f);
+            value = Math.Clamp(value, -1d, 1d);
 
-            bool isActive = MathF.Abs(value) > AxisChangeEpsilon;
+            bool isActive = Math.Abs(value) > AxisChangeEpsilon;
 
             // ═══ Start event
             if (isActive && !wasActive)
@@ -355,7 +362,7 @@ namespace TKingEngine.Modules.Input.Actions
                 AxisStopped?.Invoke(this);
 
             // ═══ Change event
-            if (MathF.Abs(value - lastAxisValue) > AxisChangeEpsilon)
+            if (Math.Abs(value - lastAxisValue) > AxisChangeEpsilon)
                 AxisChanged?.Invoke(this, value);
 
             wasActive = IsActive;

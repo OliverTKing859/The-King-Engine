@@ -25,7 +25,8 @@ Du darfst NUR anhand der mitgegebenen Klassen, die ich dir beilege, eine Dokumen
 Um mögliche Interfaces einzubeziehen.
 Keine unnötigen Überlegungen oder Fantasien. 
 
-Schreibe es mir in einer Markdown-Datei Format auf.
+Schreibe es mir in einer Markdown-Datei Format auf, in  diese typische `</> Markdown`, wo man einfach rauskopieren kann.
+Ohne das du innendrin nochmal eine ```txt``` erstellst, bitte.
 
 Alles soweit verstanden?
 
@@ -37,7 +38,7 @@ Alles soweit verstanden?
 
 # Prompt 2
 
-Hier ist/sind meine Klassen: "  ".
+Hier ist/sind meine Klassen, schreibe es mir in einer Markdown-Datei Format auf: "  ".
 
 'Klasse'
 'Interface, Abstraction, Struct, Union' (falls zusammenhängend)

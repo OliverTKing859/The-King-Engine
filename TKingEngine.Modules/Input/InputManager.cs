@@ -28,12 +28,11 @@ namespace TKingEngine.Modules.Input
     ///     - TickPre() performs per-frame input processing
     ///     - TickPost() finalizes frame state
     /// </remarks>
-    public sealed class InputManager :
-        IInputManager
+    public sealed class InputManager : IInputManager
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // ═══ Console Logger
         private readonly        ILogger     logger;
         // ═══ Logging Category
@@ -50,35 +49,35 @@ namespace TKingEngine.Modules.Input
         // ═══ Engine Input Registry
         private readonly InputFacade       facade;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // ═══ Collection of all active input devices registered with the engine.
         private IReadOnlyList<IInputDevice> devices = [];
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // ═══ Accumulated engine time in seconds – passed to analyzer for time-based detection
         private double elapsedTime;
         // ═══ One-shot warning flag for missing devices
         private bool   warnedNoDevices;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // PUBLIC / PROPERTIES
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         public IReadOnlyList<IInputDevice> Devices => devices;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     Initializes a new instance of the <see cref="InputManager"/> class with the provided logger.
         ///     Sets up internal state, analyzer, and input registry.
         /// </summary>
         /// <param name="logger">Engine logger instance.</param>
         public InputManager(
-            ILogger           logger,
-            InputState        state,
-            InputAnalyzer     analyzer,
-            InputRegistry     registry,
-            InputFacade       facade
+            ILogger       logger,
+            InputState    state,
+            InputAnalyzer analyzer,
+            InputRegistry registry,
+            InputFacade   facade
             )
         {
             this.logger = logger;
@@ -89,16 +88,14 @@ namespace TKingEngine.Modules.Input
             this.facade   = facade;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // DEVICE ATTACHMENT
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     Attaches input devices to the manager.
         ///     Must be called before <see cref="Initialize"/>.
         /// </summary>
-        public void AttachDevices(
-            IReadOnlyList<IInputDevice> inputDevices
-            )
+        public void AttachDevices(IReadOnlyList<IInputDevice> inputDevices)
         {
             devices         = inputDevices;
             warnedNoDevices = false;
@@ -110,9 +107,9 @@ namespace TKingEngine.Modules.Input
             );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // DELTA CONTROL ATTACHMENT
-        // ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     Wires the backend mouse delta reset control into the input facade.
         /// </summary>
@@ -125,14 +122,10 @@ namespace TKingEngine.Modules.Input
         ///         If the backend does not support delta control, this is a safe no-op.
         ///     </para>
         /// </remarks>
-        public void AttachDeltaControl(
-            IInputMouseDeltaResetControl? deltaControl
-            )
+        public void AttachDeltaControl(IInputMouseDeltaResetControl? deltaControl)
         {
             if (deltaControl is not null)
-                facade.SetDeltaControl(
-                    deltaControl
-            );
+                facade.SetDeltaControl(deltaControl);
 
             logger.Info(
                 LogCategory,
@@ -143,9 +136,9 @@ namespace TKingEngine.Modules.Input
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // INITIALIZION
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     Initializes all input devices and registers default input mappings.
         /// </summary>
@@ -174,9 +167,9 @@ namespace TKingEngine.Modules.Input
             }
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // PRE TICKABLE  →  BeginFrame
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     Updates input state before the main simulation step.
         /// </summary>
@@ -210,14 +203,14 @@ namespace TKingEngine.Modules.Input
             }
 
             // ═══ Accumulate engine time – required for time-based input detection
-            elapsedTime += (float)delta;
+            elapsedTime += delta;
 
             // ═══ Poll all devices – index loop avoids IReadOnlyList enumerator allocation
             for (int i = 0; i < devices.Count; i++)
                 devices[i].Poll(state);
 
             // ═══ Analyze processed input
-            analyzer.Update((float)delta, elapsedTime);
+            analyzer.Update(delta, elapsedTime);
 
             // ═══ Evaluate action maps
             registry.Process(analyzer);
@@ -226,9 +219,9 @@ namespace TKingEngine.Modules.Input
             state.CommitFrame();
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // POST TICKABLE → END FRAME
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     Finalizes input processing after the main game tick.
         /// </summary>
@@ -237,9 +230,9 @@ namespace TKingEngine.Modules.Input
             state.EndFrame();
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     Releases all input devices and unregisters their events.
         /// </summary>

@@ -220,12 +220,12 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
                 hasInitialPosition = true;
 
                 sink?.OnMouseMove(
-                    new Vec2D<float>(
+                    new Vec2D<double>(
                         position.X,
                         position.Y
                     ),
 
-                    new Vec2D<float>(
+                    new Vec2D<double>(
                         0,
                         0
                     ));
@@ -233,7 +233,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
                 return;
             }
 
-            var current = new Vec2D<float>(
+            var current = new Vec2D<double>(
                 position.X,
                 position.Y
             );
@@ -246,7 +246,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
 
                 sink?.OnMouseMove(
                     current,
-                    new Vec2D<float>(
+                    new Vec2D<double>(
                     0,
                     0
                 ));
@@ -258,7 +258,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
             var deltaVector = position - lastPosition;
             lastPosition    = position;
 
-            var delta = new Vec2D<float>(
+            var delta = new Vec2D<double>(
                 deltaVector.X,
                 deltaVector.Y
             );
@@ -277,7 +277,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
             )
         {
             sink?.OnScroll(
-                new Vec2D<float>(
+                new Vec2D<double>(
                     scroll.X,
                     scroll.Y
                 )

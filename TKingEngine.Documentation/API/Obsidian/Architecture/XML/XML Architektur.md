@@ -447,7 +447,8 @@ Die dargestellten **Muster** dienen als Grundlage für eine konsistente Dokument
 - Die Größe einer XML-Dokumentation **SOLLTE** der Verantwortung des Programmelements entsprechen.
 - XML-Tags **SOLLTEN** nur verwendet werden, wenn sie einen tatsächlichen Mehrwert bieten.
 - XML-Kommentare **MÜSSEN** in **US-English** geschrieben werden.
-- Thread-Eigenschaften **SOLLTEN** nur dokumentiert werden, wenn das Programmelement **vom Standardverhalten abweicht** oder eine **Thread-Affinität** besitzt.
+- Thread-Eigenschaften **SOLLTEN** nur dokumentiert werden, wenn das Programmelement selbst eine Thread-Anforderung besitzt oder dessen korrekte Verwendung von einer bestimmten Thread-Ausführung abhängt.**  
+    - Eine indirekte Nutzung innerhalb eines bestimmten Threads begründet keine Thread-Affinität.
 - Die Bedeutung verwendeter Emojis richtet sich nach [[XML Emoji Vokabular]].
 
 ### 🎯 Ziel

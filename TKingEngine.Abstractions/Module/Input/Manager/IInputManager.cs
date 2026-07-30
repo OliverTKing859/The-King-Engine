@@ -35,8 +35,6 @@ namespace TKingEngine.Abstractions.Module.Input.Manager
         ///     Read-only list of platform-specific input devices
         ///     that will be integrated into the input pipeline.
         /// </param>
-        void AttachDevices(
-            IReadOnlyList<IInputDevice> devices
-        );
+        void AttachDevices(IReadOnlyList<IInputDevice> devices);
     }
 }

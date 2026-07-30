@@ -31,7 +31,7 @@ namespace TKingEngine.Modules.Cursor.State
         private readonly IInput                       input;
 
         // ═══ 🎯 Currently active cursor mode
-        private CursorMode currentMode =CursorMode.Visible;
+        private CursorMode currentMode = CursorMode.Visible;
 
         // ════════════════════════════════════════════════════════════════════
         // PUBLIC / PROPERTIES
@@ -57,9 +57,7 @@ namespace TKingEngine.Modules.Cursor.State
             this.input        = input;
         }
 
-        public void SetCursorMode(
-            CursorMode cursorMode
-            )
+        public void SetCursorMode(CursorMode cursorMode)
         {
             currentMode = cursorMode;
 
@@ -85,23 +83,21 @@ namespace TKingEngine.Modules.Cursor.State
         // ════════════════════════════════════════════════════════════
         public void ApplyConfinement()
         {
-            if (currentMode
-                != CursorMode.Confined
-                && currentMode
-                != CursorMode.ConfinedHidden)
+            if (currentMode != CursorMode.Confined &&
+                currentMode != CursorMode.ConfinedHidden)
                 return;
 
             var pos  = mouseState.Position;
             var size = windowHost.Size;
 
-            var clampedX = Math.Clamp(pos.X, 0f, size.X);
-            var clampedY = Math.Clamp(pos.Y, 0f, size.Y);
+            var clampedX = Math.Clamp(pos.X, 0, size.X);
+            var clampedY = Math.Clamp(pos.Y, 0, size.Y);
 
             // ═══ Only teleport when cursor is actually outside window bounds
             if (clampedX != pos.X || clampedY != pos.Y)
             {
                 cursorDevice.ConstrainPosition(
-                    new Vec2D<float>(clampedX, clampedY)
+                    new Vec2D<double>(clampedX, clampedY)
                 );
             }
         }

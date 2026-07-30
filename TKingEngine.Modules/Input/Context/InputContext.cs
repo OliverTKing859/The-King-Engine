@@ -13,18 +13,17 @@ namespace TKingEngine.Modules.Input.Context
     ///     When a context is enabled or disabled, all associated maps
     ///     are activated or deactivated together through the input pipeline.
     /// </remarks>
-    internal sealed class InputContext :
-        IInputContext
+    internal sealed class InputContext :IInputContext
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // ═══ 📦 Collection of registered action map names
         private readonly List<string> mapNames;
 
-        // ════════════════════════════════════════════════════════════
-        // PUBLIC / PROPERTIES
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public string Name { get; }
 
@@ -32,16 +31,16 @@ namespace TKingEngine.Modules.Input.Context
         public IReadOnlyList<string> MapNames
             => mapNames;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🧭 Creates a new input context with a set of associated action maps.
         /// </summary>
         /// <param name="name">🧭 Unique name of the context (e.g. "Gameplay", "UI").</param>
         /// <param name="mapNames">📦 Collection of action map names controlled by this context.</param>
         public InputContext(
-            string name,
+            string              name,
             IEnumerable<string> mapNames
             )
         {

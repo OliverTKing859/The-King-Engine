@@ -1,6 +1,11 @@
 ---
 Datum: 24.07.2026
 Aktualisiert: 25.07.2026
+Siehe auch:
+  - "[[EngineBootstrapper]]"
+  - "[[ModuleLifecycle]]"
+  - "[[ModuleContext & ModuleService]]"
+  - "[[ModuleRegistry & ServiceRegistry]]"
 tags:
   - Documentation
   - Core

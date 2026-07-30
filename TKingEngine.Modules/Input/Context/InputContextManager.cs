@@ -17,9 +17,9 @@ namespace TKingEngine.Modules.Input.Context
     /// </remarks>
     public sealed class InputContextManager : IInputContextService
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // ═══ 🧠 Console Logger
         private readonly ILogger            logger;
         // ═══ 📦 Logging Category
@@ -32,9 +32,9 @@ namespace TKingEngine.Modules.Input.Context
         // ═══ 📦 Field (add to fields section)
         private readonly Dictionary<InputContextHandle, InputContext> contexts = new();
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🏗️ Initializes a new instance of the <see cref="InputContextManager"/> class.
         /// </summary>
@@ -49,13 +49,13 @@ namespace TKingEngine.Modules.Input.Context
             this.registry = registry;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // IINPUTREGISTRY - CONTEXT SYSTEM
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void RegisterContext(
             InputContextHandle handle,
-            params string[] mapNames
+            params string[]    mapNames
             )
         {
             if (contexts.ContainsKey(handle))
@@ -69,7 +69,11 @@ namespace TKingEngine.Modules.Input.Context
                 return;
             }
 
-            var context = new InputContext(handle.Name, mapNames);
+            var context = new InputContext(
+                handle.Name,
+                mapNames
+            );
+
             contexts[handle] = context;
 
             logger.Debug(
@@ -79,9 +83,9 @@ namespace TKingEngine.Modules.Input.Context
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // IINPUT – CONTEXT SWITCHING
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void EnableContext(InputContextHandle handle)
         {

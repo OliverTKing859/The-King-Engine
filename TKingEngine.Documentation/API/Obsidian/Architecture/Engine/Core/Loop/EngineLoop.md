@@ -1,5 +1,9 @@
 ---
 Datum: 26.07.2026
+Siehe auch:
+  - "[[EngineLifecycle]]"
+  - "[[EngineLoopRegistry]]"
+  - "[[EngineTimeManager]]"
 tags:
   - Documentation
   - Core

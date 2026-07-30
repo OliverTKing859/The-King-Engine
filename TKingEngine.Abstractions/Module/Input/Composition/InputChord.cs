@@ -1,39 +1,51 @@
 ﻿namespace TKingEngine.Abstractions.Module.Input.Composition
 {
     /// <summary>
-    /// Represents a composed input consisting of a main token and optional modifier tokens.
+    ///     📋 Value-type input combination containing a primary token
+    ///     and ordered modifier tokens.
     /// </summary>
     /// <remarks>
-    /// An <see cref="InputChord"/> is used to define complex input bindings such as
-    /// key combinations (e.g. CTRL + C) or multi-device interactions.
-    ///
-    /// This structure is immutable and optimized for value-type comparisons.
-    /// Part of the Abstraction Layer (<see cref="Abstractions"/>).
+    ///     <para>
+    ///         An <see cref="InputChord"/> defines complex input patterns such as hotkey combinations
+    ///         (e.g., CTRL + C) or multi-device input actions.
+    ///     </para>
+    ///     <para>
+    ///         Designed for efficient repeated evaluation after construction.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="InputToken"/>
+    ///     </para>
     /// </remarks>
     public readonly record struct InputChord
     {
-        /// <summary>
-        /// Gets the collection of modifier tokens required for this chord.
-        /// </summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>📦 <i>Array of sorted modifier tokens required for chord activation.</i></summary>
         private readonly InputToken[] modifiers;
 
-        /// <summary>
-        /// Gets the primary input token that triggers the chord.
-        /// </summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>📄 Gets the primary input token required to trigger the chord.</summary>
         public InputToken Main { get; }
 
-
+        /// <summary>📄 Gets a read-only span view over the modifier tokens.</summary>
         public ReadOnlySpan<InputToken> Modifiers => modifiers;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        /// Initializes a new instance of the <see cref="InputChord"/> struct.
+        ///     🐣 Initializes a new instance of the <see cref="InputChord"/> struct with main and modifier tokens.
         /// </summary>
-        /// <param name="main">The primary input token.</param>
-        /// <param name="modifiers">Optional modifier tokens required for activation.</param>
-        public InputChord(InputToken main, params InputToken[] modifiers)
+        /// <param name="main">Primary input token that completes the chord execution.</param>
+        /// <param name="modifiers">Optional array of modifier tokens that must be held active.</param>
+        public InputChord(
+                   InputToken   main,
+            params InputToken[] modifiers
+            )
         {
             Main = main;
 
@@ -49,8 +61,12 @@
             this.modifiers = copy;
         }
 
-        // ════════════════════════════════════════════════════════════
-        private static int Compare(InputToken a, InputToken b)
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>👋 <i>Compares two input tokens deterministically by device type and code.</i></summary>
+        private static int Compare(
+            InputToken a,
+            InputToken b
+            )
         {
             int deviceCompare = a.Device.CompareTo(b.Device);
 

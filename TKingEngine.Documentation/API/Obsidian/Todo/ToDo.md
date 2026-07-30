@@ -29,3 +29,14 @@ public static class MathConstants/<T/>
 # InputModule
 
 Ist abhängig von Silk.Net, `SilkNetInputSettings`, dass muss unter `EngineConfig` aufgerufen werden.
+
+# InputState
+
+Verantwortungen trennen zwischen der HauptState und Mouse, Keys, Gamepad
+
+# InputAnalyzer
+
+Combo wird nicht hinzugefügt.
+Umbedingt fixen.
+
+Und nach verbesserungen durchsehen. Vielleicht sogar auch hier wieder Tastatur, Mouse, Gamepad trennen.

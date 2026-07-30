@@ -26,12 +26,12 @@ namespace TKingEngine.Abstractions.Module.Input.API
         // MOUSE POSITION
         // ════════════════════════════════════════════════════════════════════
         /// <summary>🖱️ Current cursor position in screen space (this frame).</summary>
-        Vec2D<float> Position { get; }
+        Vec2D<double> Position { get; }
 
         // ════════════════════════════════════════════════════════════════════
         // MOUSE DELTA
         // ════════════════════════════════════════════════════════════════════
         /// <summary>🖱️ Accumulated cursor movement delta since last frame.</summary>
-        Vec2D<float> MouseDelta { get; }
+        Vec2D<double> MouseDelta { get; }
     }
 }

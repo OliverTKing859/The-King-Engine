@@ -1,5 +1,10 @@
 ---
 Datum: 27.07.2026
+Siehe auch:
+  - "[[CursorModule]]"
+  - "[[RendererModule]]"
+  - "[[WindowModule]]"
+  - "[[RuntimeRegistry]]"
 Tags:
   - Documentation
   - Root
