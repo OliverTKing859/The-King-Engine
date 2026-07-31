@@ -4,26 +4,29 @@ using TKingEngine.Abstractions.Infrastructure.Windowing.Backend.Settings;
 namespace TKingEngine.Abstractions.Infrastructure.Windowing.Backend
 {
     /// <summary>
-    ///     ⚙️ Resolves a concrete window backend from abstract window settings.
+    ///     🤝 Contract for resolving concrete window backend instances from abstract settings.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Maps <see cref="WindowBackendSettings"/> directly to a concrete
-    ///         <see cref="IWindowBackend"/> — no factory layer in between.
+    ///         Defines the resolution mechanism to map abstract <see cref="WindowBackendSettings"/>
+    ///         directly to a concrete <see cref="IWindowBackend"/> implementation.
     ///     </para>
     ///
     ///     <para>
-    ///         Layer: <c>TKingEngine.Abstractions</c> (infrastructure seam).
+    ///         🧱 <i>Related types:</i>
+    ///         <seealso cref="WindowBackendSettings"/>
+    ///         <seealso cref="WindowConfig"/>
+    ///         <seealso cref="IWindowBackend"/>
     ///     </para>
     /// </remarks>
     public interface IWindowBackendResolver
     {
         /// <summary>
-        ///     🧠 Resolves and constructs a concrete <see cref="IWindowBackend"/>
-        ///     matching the provided <paramref name="settings"/>.
+        ///     🛠️ Resolves and instantiates an <see cref="IWindowBackend"/> matching the provided settings.
         /// </summary>
-        /// <param name="settings">Window backend configuration.</param>
-        /// <returns>Fully constructed window backend instance.</returns>
+        /// <param name="settings">🛠️ <i>Abstract window backend settings specifying the concrete target type.</i></param>
+        /// <param name="config">🪟 <i>Backend-independent configuration parameters for the window instance.</i></param>
+        /// <returns>🛠️ <i>A newly constructed window backend instance.</i></returns>
         IWindowBackend Resolve(
             WindowBackendSettings settings,
             WindowConfig          config

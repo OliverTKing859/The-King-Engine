@@ -1,66 +1,61 @@
-﻿using System;
-using TKingEngine.Abstractions.Core.Event;
+﻿using TKingEngine.Abstractions.Core.Event;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Module.Window.Handle;
 
 namespace TKingEngine.Infrastructure.Graphics.Backend
 {
     /// <summary>
-    ///     ⚙️ Deferred construction context for initializing a renderer backend.
+    ///     🧱 Deferred dependency container holding runtime services required for renderer backend construction.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         <see cref="RendererBackendContext"/> captures all required dependencies
-    ///         for renderer backend creation during the engine Activate phase.
+    ///         Captures runtime dependencies that become available after the window system has been initialized.
+    ///         This ensures that hardware handles and event systems are accessed safely after full initialization.
     ///     </para>
-    ///
     ///     <para>
-    ///         It is forwarded to <c>RendererBackendResolver.Resolve</c> and ensures that
-    ///         platform-dependent resources are only accessed after full engine initialization.
+    ///         ⚙️ <i>Lifecycle role:</i>
+    ///         Constructed during early composition and passed to <see cref="RendererBackendResolver"/>
+    ///         to construct renderer backends during the engine activation phase.
     ///     </para>
-    ///
     ///     <para>
-    ///         The window handle and event bus are provided via deferred delegates
-    ///         because they are not valid until the window system has completed loading.
-    ///     </para>
-    ///
-    ///     <para>
-    ///         Layer: <c>TKingEngine.Infrastructure</c> — bridge between core engine
-    ///         composition and platform-specific rendering backends.
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="RendererBackendResolver"/>
+    ///         <seealso cref="INativeWindowHandle"/>
+    ///         <seealso cref="IEventBus"/>
     ///     </para>
     /// </remarks>
     public sealed class RendererBackendContext
     {
-        // ════════════════════════════════════════════════════════════
-        // PUBLIC / PROPERTIES
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🪟 Deferred native window handle provider (resolved after window initialization).</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🪟 Native window handle provider resolved after window system initialization.</summary>
         public INativeWindowHandle WindowHandle { get; }
 
-        /// <summary>📡 Deferred event bus provider (available after engine activation).</summary>
+        /// <summary>🎆 Engine event bus instance available during runtime activation.</summary>
         public IEventBus           EventBus { get; }
 
-        /// <summary>🧠 Shared engine logger for diagnostics and backend tracing.</summary>
+        /// <summary>🖨️ Diagnostic logger instance assigned for backend operation tracing.</summary>
         public ILogger             Logger { get; }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🚀 Initializes a new instance of <see cref="RendererBackendContext"/>.
+        ///     🐣 Initializes a new instance of the <see cref="RendererBackendContext"/> class.
         /// </summary>
-        /// <param name="windowHandleProvider">Deferred provider for native window handle.</param>
-        /// <param name="eventBusProvider">Deferred provider for engine event bus.</param>
-        /// <param name="logger">Shared engine logger instance.</param>
+        /// <param name="windowHandle">🪟 <i>Native window handle provider instance.</i></param>
+        /// <param name="eventBus">🎆 <i>Central engine event bus provider instance.</i></param>
+        /// <param name="logger">🖨️ <i>Shared logging service for backend diagnostics.</i></param>
         public RendererBackendContext(
-            INativeWindowHandle windowHandleProvider,
-            IEventBus           eventBusProvider,
+            INativeWindowHandle windowHandle,
+            IEventBus           eventBus,
             ILogger             logger
             )
         {
-            WindowHandle = windowHandleProvider;
-            EventBus     = eventBusProvider;
-            Logger               = logger;
+            WindowHandle = windowHandle;
+            EventBus     = eventBus;
+            Logger       = logger;
         }
     }
 }

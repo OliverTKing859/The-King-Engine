@@ -1,23 +1,16 @@
 ﻿namespace TKingEngine.Abstractions.Infrastructure.Windowing.Backend.Settings
 {
     /// <summary>
-    ///     ⚙️ Base class for window backend configuration.
+    ///     🏛️ Abstract base configuration contract for windowing backends.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Concrete settings types (e.g. <c>SilkNetWindowSettings</c>)
-    ///         extend this class and are passed to
-    ///         <see cref="IWindowBackendResolver.Resolve"/> to select and
-    ///         construct the matching window backend.
+    ///         Serves as a polymorphic structural marker for selecting and constructing matching window backend implementations.
     ///     </para>
     ///
     ///     <para>
-    ///         This class is a pure marker for backend selection —
-    ///         actual window configuration is provided via <see cref="WindowConfig"/>.
-    ///     </para>
-    ///
-    ///     <para>
-    ///         Layer: <c>TKingEngine.Abstractions</c>.
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="TKingEngine.Abstractions.Infrastructure.Windowing.API.SilkNet.Settings.SilkNetWindowSettings"/>
     ///     </para>
     /// </remarks>
     public abstract class WindowBackendSettings { }

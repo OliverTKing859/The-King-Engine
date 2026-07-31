@@ -3,10 +3,11 @@ Datum: 26.07.2026
 Siehe auch:
   - "[[EngineTimeManager]]"
 tags:
-  - Documentation
   - Core
-  - FrameCycle
   - Cycle
+  - Documentation
+  - Engine
+  - FrameCycle
 ---
 
 # 🧱 Engine-Frame-Cycle & I-Engine-Frame-Cycle

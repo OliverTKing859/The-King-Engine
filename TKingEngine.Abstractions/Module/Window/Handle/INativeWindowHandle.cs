@@ -3,7 +3,7 @@
 namespace TKingEngine.Abstractions.Module.Window.Handle
 {
     /// <summary>
-    ///     🤝 Container interface exposing platform-specific native OS window handles and pointers.
+    ///     🤝 Abstraction exposing platform-specific native window handles required by graphics backends.
     /// </summary>
     /// <remarks>
     ///     <para>

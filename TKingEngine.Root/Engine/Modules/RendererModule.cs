@@ -268,8 +268,8 @@ namespace TKingEngine.Root.Engine.Modules
 
             // ═══ Build the resolver now that the native window handle is ready.
             var resolver = backendServices.CreateResolver(
-                windowHandleProvider: window.Facade.GetNativeHandle(),
-                eventBusProvider:     eventBus,
+                windowHandle: window.Facade.GetNativeHandle(),
+                eventBus:     eventBus,
                 logger:               logger
             );
             

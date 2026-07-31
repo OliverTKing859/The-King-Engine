@@ -4,7 +4,7 @@ Siehe auch:
   - "[[Vec3D]]"
   - "[[Aabb]]"
   - "[[Plane]]"
-  - "[[Frusum]]"
+  - "[[Frustum]]"
 tags:
   - Documentation
   - Mathematics

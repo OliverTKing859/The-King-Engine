@@ -5,8 +5,9 @@ Aktualisiert: 28.07.2026
   - "[[EngineLifecycle]]"
   - "[[RuntimeRegistry]]"
 tags:
-  - Documentation
   - Core
+  - Documentation
+  - Engine
   - Loop
 ---
 

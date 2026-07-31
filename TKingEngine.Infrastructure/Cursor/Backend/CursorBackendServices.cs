@@ -1,6 +1,4 @@
-﻿using System;
-
-using TKingEngine.Abstractions.Infrastructure.Cursor.Backend;
+﻿using TKingEngine.Abstractions.Infrastructure.Cursor.Backend;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Module.Input.API;
 using TKingEngine.Abstractions.Module.Window.InputContext;
@@ -8,29 +6,25 @@ using TKingEngine.Abstractions.Module.Window.InputContext;
 namespace TKingEngine.Infrastructure.Cursor.Backend
 {
     /// <summary>
-    ///     ⚙️ Entry point for cursor backend construction.
+    ///     🧷 Entry-point service implementation for creating cursor backend resolvers.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         <see cref="CursorBackendServices"/> is the single intentional seam
-    ///         between <c>TKingEngine.Root</c> and <c>TKingEngine.Infrastructure</c>.
+    ///         Factory entry point for creating cursor backend resolvers <see cref="CursorBackendResolver"/> .
+    ///         And wrapping required runtime handles into a <see cref="CursorBackendContext"/>.
     ///     </para>
-    ///
     ///     <para>
-    ///         It builds a <see cref="CursorBackendContext"/> from runtime
-    ///         dependencies and returns a ready-to-use <see cref="ICursorBackendResolver"/>.
-    ///     </para>
-    ///
-    ///     <para>
-    ///         Layer: <c>TKingEngine.Infrastructure</c> (composition seam boundary).
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="ICursorBackendServices"/>
+    ///         <seealso cref="CursorBackendResolver"/>
+    ///         <seealso cref="CursorBackendContext"/>
     ///     </para>
     /// </remarks>
-    public sealed class CursorBackendServices
-        : ICursorBackendServices
+    public sealed class CursorBackendServices : ICursorBackendServices
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // BACKEND SERVICE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public ICursorBackendResolver CreateResolver(
             IWindowInputContext windowInputContext,

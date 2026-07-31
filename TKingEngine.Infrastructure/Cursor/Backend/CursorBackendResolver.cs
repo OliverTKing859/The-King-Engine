@@ -4,59 +4,53 @@ using TKingEngine.Abstractions.Infrastructure.Cursor.API.SilkNet.Settings;
 using TKingEngine.Abstractions.Infrastructure.Cursor.Backend;
 using TKingEngine.Abstractions.Infrastructure.Cursor.Backend.Settings;
 using TKingEngine.Abstractions.Infrastructure.Logger;
+
 using TKingEngine.Infrastructure.Cursor.API.SilkNet;
 
 namespace TKingEngine.Infrastructure.Cursor.Backend
 {
     /// <summary>
-    ///     ⚙️ Resolves a concrete cursor backend from abstract cursor settings.
+    ///     🛠️ Concrete resolver responsible for mapping cursor settings to platform backend implementations.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         <see cref="CursorBackendResolver"/> is the single intentional seam
-    ///         between <c>TKingEngine.Root</c> and <c>TKingEngine.Infrastructure</c>.
+    ///         Serves as a direct composition boundary between engine configuration and 
+    ///         low-level graphics/windowing cursor backends.
     ///     </para>
-    ///
     ///     <para>
-    ///         It maps <see cref="CursorBackendSettings"/> directly to a concrete
-    ///         <see cref="ICursorBackend"/> — no factory layer in between.
+    ///         Utilizes an internal <see cref="CursorBackendContext"/> to inject required deferred 
+    ///         dependencies directly into newly created backend instances.
     ///     </para>
-    ///
     ///     <para>
-    ///         All construction-time dependencies are provided via
-    ///         <see cref="CursorBackendContext"/> and resolved lazily during the Activate phase.
-    ///     </para>
-    ///
-    ///     <para>
-    ///         Layer: <c>TKingEngine.Infrastructure</c> (composition seam boundary).
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="ICursorBackendResolver"/>
+    ///         <seealso cref="CursorBackendContext"/>
+    ///         <seealso cref="CursorBackendSettings"/>
     ///     </para>
     /// </remarks>
-    public sealed class CursorBackendResolver :
-        ICursorBackendResolver
+    public sealed class CursorBackendResolver : ICursorBackendResolver
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ 🧠 Console Logger
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     logger;
-        // ═══ 📦 Logging Category
+        /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Cursor;
-        // ═══ 🧭 Logging Context
+        /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "CursorBackendResolver";
 
-        // ═══ ⚙️ Deferred backend construction context
+        /// <summary>📦 <i>Deferred backend construction context.</i></summary>
         private readonly CursorBackendContext context;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🚀 Initializes a new instance of <see cref="CursorBackendResolver"/>.
+        ///     🐣 Initializes a new instance of the <see cref="CursorBackendResolver"/> class.
         /// </summary>
-        /// <param name="context">
-        ///     Deferred backend construction context (input context, logger).
-        /// </param>
-        /// <param name="logger">Shared engine logger.</param>
+        /// <param name="context">📦 <i>Deferred construction context providing backend dependencies.</i></param>
+        /// <param name="logger">🖨️ <i>Shared engine logger for diagnostic output.</i></param>
         public CursorBackendResolver(
             CursorBackendContext context,
             ILogger              logger
@@ -66,13 +60,11 @@ namespace TKingEngine.Infrastructure.Cursor.Backend
             this.logger  = logger;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // BACKEND RESOLVER
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public ICursorBackend Resolve(
-            CursorBackendSettings settings
-            )
+        public ICursorBackend Resolve(CursorBackendSettings settings)
         {
             logger.Debug(
                 LogCategory,
@@ -103,13 +95,11 @@ namespace TKingEngine.Infrastructure.Cursor.Backend
             return backend;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // HELPER
-        // ════════════════════════════════════════════════════════════
-        /// <summary>❌ Throws an exception for unsupported backend settings types.</summary>
-        private ICursorBackend ThrowUnsupportedSettings(
-            string settingsName
-            )
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>💥 Throws an exception when encountering an unsupported settings type.</summary>
+        private ICursorBackend ThrowUnsupportedSettings(string settingsName)
         {
             string message =
                 $"No backend registered for settings type '{settingsName}'. " +

@@ -3,39 +3,31 @@
 namespace TKingEngine.Abstractions.Infrastructure.Graphics.Backend
 {
     /// <summary>
-    ///     Resolves the correct <see cref="IRendererBackend"/> based solely on
-    /// the active <see cref="GraphicsBackendSettings"/>.
+    ///     🤝 Contract for resolving concrete rendering backends based on graphics settings.
     /// </summary>
     /// <remarks>
-    /// <para>
-    ///     The resolver owns ALL context required for backend construction
-    ///     (window handle, event bus, logger, config). Callers provide
-    ///     only the settings that select which backend to create.
-    /// </para>
-    /// <para>
-    ///     Implementations live in <c>TKingEngine.Modules.Graphic</c>.
-    ///     ROOT interacts only with this interface — never with concrete factories.
-    /// </para>
-    /// </remarks>
-    ///     Layer: TKingEngine.Abstractions
+    ///     <para>
+    ///         The resolver encapsulates the selection logic required to instantiate an <see cref="IRendererBackend"/>
+    ///         without exposing concrete backend implementations to higher-level modules.
+    ///     </para>
+    ///     <para>
+    ///         ⚙️ <i>Behavior:</i> It receives runtime <see cref="GraphicsBackendSettings"/> and maps them to the appropriate
+    ///         backend factory or instance.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related types:</i>
+    ///         <seealso cref="IRendererBackend"/>
+    ///         <seealso cref="GraphicsBackendSettings"/>
+    ///     </para>
     /// </remarks>
     public interface IRendererBackendResolver
     {
         /// <summary>
-        ///     Selects the backend factory matching <paramref name="settings"/>,
-        ///     constructs and returns a fully wired <see cref="IRendererBackend"/>.
+        ///     🛠️ Selects and constructs an <see cref="IRendererBackend"/> matching the provided settings.
         /// </summary>
-        /// <param name="settings">
-        ///     Active graphics backend settings (e.g. <c>VulkanSettings</c>,
-        ///     <c>OpenGLSettings</c>). The concrete type determines which
-        ///     factory is used.
-        /// </param>
-        /// <returns>
-        ///     A fully constructed, ready-to-initialize backend.
-        /// </returns>
-        /// <exception cref="NotSupportedException">
-        ///     Thrown when no factory is registered for the given settings type.
-        /// </exception>
+        /// <param name="settings">📦 <i>Graphics backend configuration settings driving backend selection.</i></param>
+        /// <returns>🖥️ <i>Returns a constructed renderer backend instance.</i></returns>
+        /// <exception cref="NotSupportedException">💥 <i>Thrown when no backend factory is registered for the provided settings type.</i></exception>
         IRendererBackend Resolve(GraphicsBackendSettings settings);
     }
 }

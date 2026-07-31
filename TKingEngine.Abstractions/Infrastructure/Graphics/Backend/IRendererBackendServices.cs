@@ -5,38 +5,34 @@ using TKingEngine.Abstractions.Module.Window.Handle;
 namespace TKingEngine.Abstractions.Infrastructure.Graphics.Backend
 {
     /// <summary>
-    ///     ⚙️ Entry-point abstraction for renderer backend construction.
+    ///     🤝 Composition service contract for instantiating backend resolution infrastructure.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         The renderer module interacts only with this abstraction.
-    ///         Internal types such as <see cref="RendererBackendContext"/> and
-    ///         <see cref="RendererBackendResolver"/> are never referenced
-    ///         by higher-level modules.
+    ///         Serves as the high-level entry point abstraction for constructing renderer backend resolvers.
+    ///         Higher-level modules interact exclusively with this service contract to avoid direct dependencies
+    ///         on internal infrastructure context types.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related types:</i>
+    ///         <seealso cref="IRendererBackendResolver"/>
+    ///         <seealso cref="INativeWindowHandle"/>
+    ///         <seealso cref="IEventBus"/>
     ///     </para>
     /// </remarks>
     public interface IRendererBackendServices
     {
         /// <summary>
-        ///     🧠 Creates a fully initialized renderer backend resolver
-        ///     using the provided runtime dependencies.
+        ///     🏗️ Constructs a new <see cref="IRendererBackendResolver"/> bound to runtime dependencies.
         /// </summary>
-        /// <param name="windowHandleProvider">
-        ///     Factory function providing the native window handle.
-        /// </param>
-        /// <param name="eventBusProvider">
-        ///     Factory function providing the engine event bus instance.
-        /// </param>
-        /// <param name="logger">
-        ///     Logger used for initialization and backend diagnostics.
-        /// </param>
-        /// <returns>
-        ///     Fully constructed renderer backend resolver instance.
-        /// </returns>
+        /// <param name="windowHandle">🪟 <i>Delivering the native window handle.</i></param>
+        /// <param name="eventBus">🎆 <i>Delivering the central engine event bus.</i></param>
+        /// <param name="logger">🖨️ <i>Logger instance dedicated to backend diagnostic tracing.</i></param>
+        /// <returns>🛠️ <i>A fully wired renderer backend resolver instance.</i></returns>
         IRendererBackendResolver CreateResolver(
-            INativeWindowHandle windowHandleProvider,
-            IEventBus           eventBusProvider,
+            INativeWindowHandle windowHandle,
+            IEventBus           eventBus,
             ILogger             logger
-            );
+        );
     }
 }

@@ -9,56 +9,47 @@ using TKingEngine.Infrastructure.Graphics.API.Vulkan;
 namespace TKingEngine.Infrastructure.Graphics.Backend
 {
     /// <summary>
-    ///     ⚙️ Resolves a concrete rendering backend from abstract graphics settings.
+    ///     🧱 Resolves renderer backend implementations from graphics backend settings.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         <see cref="RendererBackendResolver"/> is the single intentional seam
-    ///         between <c>TKingEngine.Modules.Graphic</c> and
-    ///         <c>TKingEngine.Infrastructure</c>.
+    ///         The resolver performs backend selection and creates the corresponding backend instance.
     ///     </para>
-    ///
     ///     <para>
-    ///         It maps <see cref="GraphicsBackendSettings"/> directly to a concrete
-    ///         <see cref="IRendererBackend"/> — no factory layer in between.
+    ///         ⚙️ <i>Execution flow:</i>
+    ///         Evaluates incoming settings types and uses the shared <see cref="RendererBackendContext"/>
+    ///         to supply required runtime handles during construction.
     ///     </para>
-    ///
     ///     <para>
-    ///         All construction-time dependencies (window handle, event bus, logger)
-    ///         are provided via <see cref="RendererBackendContext"/> and resolved lazily
-    ///         during the Activate phase.
-    ///     </para>
-    ///
-    ///     <para>
-    ///         Layer: <c>TKingEngine.Infrastructure</c> (composition seam boundary).
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="IRendererBackendResolver"/>
+    ///         <seealso cref="RendererBackendContext"/>
+    ///         <seealso cref="VulkanBackend"/>
     ///     </para>
     /// </remarks>
-    public sealed class RendererBackendResolver :
-        IRendererBackendResolver
+    public sealed class RendererBackendResolver : IRendererBackendResolver
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ 🧠 Console Logger
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console logger instance for resolution tracing.</i></summary>
         private readonly        ILogger     logger;
-        // ═══ 📦 Logging Category
+        /// <summary>📦 <i>Logging category classification for backend operations.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Backend;
-        // ═══ 🧭 Logging Context
+        /// <summary>🧭 <i>Logging context identifier for the resolver component.</i></summary>
         private static readonly string      LogContext  = "RendererBackendResolver";
 
-        // ═══ ⚙️ Deferred backend construction context
+        /// <summary>📦 <i>Deferred backend dependencies and handles context.</i></summary>
         private readonly RendererBackendContext context;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🚀 Initializes a new instance of <see cref="RendererBackendResolver"/>.
+        ///     🐣 Initializes a new instance of the <see cref="RendererBackendResolver"/> class.
         /// </summary>
-        /// <param name="context">
-        ///     Deferred backend construction context (window, event bus, logger).
-        /// </param>
-        /// <param name="logger">Shared engine logger.</param>
+        /// <param name="context">📦 <i>Deferred context containing initialization handles.</i></param>
+        /// <param name="logger">🖨️ <i>Shared logging service for operational output.</i></param>
         public RendererBackendResolver(
             RendererBackendContext context,
             ILogger                logger
@@ -68,13 +59,11 @@ namespace TKingEngine.Infrastructure.Graphics.Backend
             this.logger          = logger;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // BACKEND RESOLVER
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public IRendererBackend Resolve(
-            GraphicsBackendSettings settings
-            )
+        public IRendererBackend Resolve(GraphicsBackendSettings settings)
         {
             logger.Debug(
                 LogCategory,
@@ -108,15 +97,16 @@ namespace TKingEngine.Infrastructure.Graphics.Backend
             return backend;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // HELPER
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     ❌ Throws an exception for unsupported backend settings types.
+        ///     💥 Throws an exception when encountering an unsupported settings type.
         /// </summary>
-        private IRendererBackend ThrowUnsupportedSettings(
-            string settingsName
-            )
+        /// <param name="settingsName">📄 <i>The type name of the unhandled settings instance.</i></param>
+        /// <returns>🛠️ <i>Never returns; strictly throws <see cref="NotSupportedException"/>.</i></returns>
+        /// <exception cref="NotSupportedException">💥 <i>Always thrown to indicate a missing backend mapping</i></exception>
+        private IRendererBackend ThrowUnsupportedSettings(string settingsName)
         {
             string message =
                 $"No backend registered for settings type '{settingsName}'. " +

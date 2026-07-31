@@ -3,39 +3,63 @@
 namespace TKingEngine.Abstractions.Infrastructure.Graphics.Backend
 {
     /// <summary>
-    ///     Represents a rendering backend responsible for initializing
-    ///     and executing frame-based rendering operations.
+    ///     🤝 Contract defining a graphics rendering backend responsible for resource lifetime,
+    ///     surface synchronization, and frame execution.
     /// </summary>
-    public interface IRendererBackend :
-        IDisposable
+    /// <remarks>
+    ///     <para>
+    ///         Acts as the bridge between low-level graphics API implementations (e.g., Vulkan, OpenGL)
+    ///         and the high-level engine loop. Implementations receive frame state snapshots without being
+    ///         coupled directly to core engine loop abstractions.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         The primary rendering cycle executes through explicit steps:
+    ///         <list type="number">
+    ///             <item>
+    ///                 <term><see cref="Initialize"/></term>
+    ///                 <description>🟢 <i>Prepares backend resources, hardware connections, and initial pipeline state.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="RenderFrame"/></term>
+    ///                 <description>🖥️ <i>Executes frame-based draw calls using supplied frame snapshot data.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="Resize"/></term>
+    ///                 <description>🪟 <i>Signals surface updates and triggers deferred swapchain recreation.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="Shutdown"/></term>
+    ///                 <description>🧹 <i>Flushes GPU queues and executes orderly device teardown before disposal.</i></description>
+    ///             </item>
+    ///         </list>
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Related interfaces:</i>
+    ///         <seealso cref="System.IDisposable"/>
+    ///     </para>
+    /// </remarks>
+    public interface IRendererBackend : IDisposable
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // METHODS
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Initializes the renderer backend and allocates all required GPU resources.
-        ///     Called once during the engine startup sequence.
+        ///     🟢 Initializes the graphics backend and allocates required hardware resources during engine boot.
         /// </summary>
         void Initialize();
-
         /// <summary>
-        ///     Executes a single render frame using the supplied engine-level
-        ///     <paramref name="frameContext"/>.
+        ///     🖥️ Executes a single render pass using snapshot data from the engine frame context.
         /// </summary>
-        /// <param name="frameContext">
-        ///     Immutable snapshot of the current frame produced by
-        ///     <see cref="IEngineFrameCycle.BeginFrame"/>.
-        ///     Contains no graphics API types.
-        /// </param>
+        /// <param name="frameContext">⌛ <i>Immutable snapshot of state and timing data for the active frame.</i></param>
         void RenderFrame(FrameContext frameContext);
-
         /// <summary>
-        ///     Signals that the presentation surface has changed size.
-        ///     Actual swapchain recreation is deferred to the next safe frame boundary.
+        ///     🪟 Notifies the backend of a window or surface size change to defer swapchain recreation.
         /// </summary>
         void Resize();
-
         /// <summary>
-        ///     Performs an orderly GPU shutdown (device idle wait + resource cleanup).
-        ///     Called before <see cref="IDisposable.Dispose"/> when an explicit shutdown
-        ///     sequence is required.
+        ///     🧹 Waits for GPU idle state and disposes backend resources prior to engine shutdown.
         /// </summary>
         void Shutdown();
     }

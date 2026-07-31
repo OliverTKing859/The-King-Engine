@@ -5,8 +5,7 @@
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         <see cref="IWindowInputContext"/> provides an abstraction bridge allowing native window implementations
-    ///         to expose OS-level hardware input messages to the engine input pipeline.
+    ///         Provides a backend-agnostic marker contract representing a platform-specific window input context used by the engine input subsystem.
     ///     </para>
     ///     <para>
     ///         Used during input subsystem initialization to bind low-level window events (keyboard, mouse, focus)

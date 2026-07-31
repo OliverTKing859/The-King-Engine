@@ -1,5 +1,4 @@
-﻿using System;
-using TKingEngine.Abstractions.Core.Event;
+﻿using TKingEngine.Abstractions.Core.Event;
 using TKingEngine.Abstractions.Infrastructure.Graphics.Backend;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Module.Window.Handle;
@@ -7,42 +6,42 @@ using TKingEngine.Abstractions.Module.Window.Handle;
 namespace TKingEngine.Infrastructure.Graphics.Backend
 {
     /// <summary>
-    ///     ⚙️ Entry point for renderer backend construction.
+    ///     🧱 Composition service responsible for constructing renderer backend infrastructure.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         <see cref="RendererBackendServices"/> is the single intentional seam
-    ///         between <c>TKingEngine.Root</c> and <c>TKingEngine.Infrastructure</c>.
+    ///         Acts as the concrete composition seam between engine root wiring and infrastructure rendering backends.
     ///     </para>
-    ///
     ///     <para>
-    ///         It builds a <see cref="RendererBackendContext"/> from deferred runtime
-    ///         dependencies and returns a ready-to-use <see cref="IRendererBackendResolver"/>.
+    ///         ⚙️ <i>Responsibility:</i>
+    ///         Encapsulates the creation of <see cref="RendererBackendContext"/> and binds it directly to a new
+    ///         <see cref="RendererBackendResolver"/> instance.
     ///     </para>
-    ///
     ///     <para>
-    ///         Layer: <c>TKingEngine.Infrastructure</c> (composition seam boundary).
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="IRendererBackendServices"/>
+    ///         <seealso cref="RendererBackendContext"/>
+    ///         <seealso cref="RendererBackendResolver"/>
     ///     </para>
     /// </remarks>
-    public sealed class RendererBackendServices :
-        IRendererBackendServices
+    public sealed class RendererBackendServices : IRendererBackendServices
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // BACKEND SERVICE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public IRendererBackendResolver CreateResolver(
-            INativeWindowHandle windowHandleProvider,
-            IEventBus           eventBusProvider,
+            INativeWindowHandle windowHandle,
+            IEventBus           eventBus,
             ILogger             logger
             )
         {
             // ═══ Build renderer execution context
             var rendererContext =
                 new RendererBackendContext(
-                windowHandleProvider: windowHandleProvider,
-                eventBusProvider:     eventBusProvider,
-                logger:               logger
+                windowHandle: windowHandle,
+                eventBus:     eventBus,
+                logger:       logger
             );
 
             // ═══ Create backend resolver bound to the execution context

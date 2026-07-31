@@ -3,19 +3,17 @@
 namespace TKingEngine.Abstractions.Infrastructure.Cursor.API.SilkNet.Settings
 {
     /// <summary>
-    ///     ⚙️ Marker settings for the Silk.NET cursor backend.
+    ///     🧱 Concrete marker settings for selecting and initializing the Silk.NET cursor backend.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Pass an instance of <see cref="SilkNetCursorSettings"/> to
-    ///         <see cref="CursorBackendResolver.Resolve"/> to select the
-    ///         Silk.NET cursor backend.
+    ///         Used during backend resolution to route cursor handling directly to the Silk.NET implementation seam.
     ///     </para>
     ///
     ///     <para>
-    ///         Layer: <c>TKingEngine.Infrastructure</c> (Silk.NET seam).
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="CursorBackendSettings"/>
     ///     </para>
     /// </remarks>
-    public sealed class SilkNetCursorSettings :
-        CursorBackendSettings { }
+    public sealed class SilkNetCursorSettings : CursorBackendSettings { }
 }

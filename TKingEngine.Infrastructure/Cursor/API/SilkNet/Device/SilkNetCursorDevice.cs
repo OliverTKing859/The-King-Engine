@@ -5,76 +5,80 @@ using System.Numerics;
 using TKingEngine.Abstractions.Module.Input.API;
 using TKingEngine.Abstractions.Infrastructure.Cursor.Backend.Devices;
 
+using TKingEngine.Infrastructure.Cursor.API.SilkNet.Converter;
+
 using TKingEngine.Mathematics.Albredo;
 
-using SilkCursorMode =
-    Silk.NET.Input.CursorMode;
 using EngineCursorMode =
     TKingEngine.Abstractions.Module.Cursor.Modes.CursorMode;
 
 namespace TKingEngine.Infrastructure.Cursor.API.SilkNet.Device
 {
     /// <summary>
-    ///     ⚙️ Silk.NET implementation of <see cref="ICursorDevice"/>.
+    ///     🧱 Concrete Silk.NET backend implementing <see cref="ICursorDevice"/> interface.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Handles ALL hardware cursor writes:
-    ///         cursor mode changes and position teleports.
+    ///         Serves as the Silk.NET infrastructure backend for physical cursor operations.
+    ///         It directly writes engine cursor operations to the Silk.NET input backend.
     ///     </para>
-    ///
     ///     <para>
-    ///         Calls <see cref="IInputMouseDeltaControl.DeltaPositionReset"/>
-    ///         after every write to suppress delta spikes.
+    ///         Whenever hardware cursor operations (mode alterations or position teleports) occur, 
+    ///         this device invokes <see cref="IInput.DeltaPositionReset"/> on the input system 
+    ///         to prevent unwanted mouse delta spikes in gameplay logic.
     ///     </para>
-    ///
     ///     <para>
-    ///         Layer: <c>TKingEngine.Infrastructure</c> (Silk.NET seam).
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="ICursorDevice"/>
+    ///         <seealso cref="IMouse"/>
+    ///         <seealso cref="IInput"/>
     ///     </para>
     /// </remarks>
     internal sealed class SilkNetCursorDevice : ICursorDevice
     {
-        // ════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════════
-        // ═══ 🖱️ Silk.NET mouse for cursor control (write-only — no events subscribed)
+        // ════════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖱️ <i>Silk.NET hardware mouse interface used for write-only cursor modifications.</i></summary>
         private readonly IMouse? mouse;
-        // ═══ 🎯 Delta suppression capability
+        /// <summary>⌨️ <i>Input system service used for delta suppression after cursor state transitions.</i></summary>
         private readonly IInput  deltaControl;
 
-        // ════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🐣 Initializes a new instance of the <see cref="SilkNetCursorDevice"/> class with Silk.NET mouse interface and input controls.
+        /// </summary>
+        /// <param name="mouse">🖱️ <i>The underlying Silk.NET mouse instance, or <see langword="null"/> if uninitialized.</i></param>
+        /// <param name="deltaControl">⌨️ <i>Input system service responsible for resetting pointer deltas.</i></param>
         internal SilkNetCursorDevice(
             IMouse? mouse,
             IInput  deltaControl
             )
         {
-            this.mouse        = mouse;
+            this.mouse = mouse;
             this.deltaControl = deltaControl;
         }
 
-        // ════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════════
         // ICURSORDEVICE
-        // ════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void SetMode(
-            EngineCursorMode cursorMode
-            )
+        public void SetMode(EngineCursorMode cursorMode)
         {
             if (mouse is null)
                 return;
 
-            mouse.Cursor.CursorMode = ToSilkCursorMode(cursorMode);
+            mouse.Cursor.CursorMode = CursorConverter.ToSilkNetMode(cursorMode);
 
             // ═══ Prevent delta spike from mode-change cursor jump
             deltaControl.DeltaPositionReset();
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void ConstrainPosition(
-            Vec2D<double> position
-            )
+        public void ConstrainPosition(Vec2D<double> position)
         {
             if (mouse is null)
                 return;
@@ -87,21 +91,5 @@ namespace TKingEngine.Infrastructure.Cursor.API.SilkNet.Device
             // ═══ Prevent delta spike from teleport
             deltaControl.DeltaPositionReset();
         }
-
-        // ════════════════════════════════════════════════════════════════
-        // CURSOR MODE CONVERSION
-        // ════════════════════════════════════════════════════════════════
-        private static SilkCursorMode ToSilkCursorMode(
-            EngineCursorMode cursorMode
-            )
-            => cursorMode switch
-        {
-            EngineCursorMode.Visible        => SilkCursorMode.Normal,
-            EngineCursorMode.Hidden         => SilkCursorMode.Hidden,
-            EngineCursorMode.Locked         => SilkCursorMode.Disabled,
-            EngineCursorMode.Confined       => SilkCursorMode.Normal,
-            EngineCursorMode.ConfinedHidden => SilkCursorMode.Hidden,
-            _ => SilkCursorMode.Normal
-        };
     }
 }

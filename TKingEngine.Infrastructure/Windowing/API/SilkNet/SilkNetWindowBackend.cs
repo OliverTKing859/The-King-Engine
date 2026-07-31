@@ -4,34 +4,34 @@ using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Infrastructure.Windowing.Backend;
 using TKingEngine.Abstractions.Infrastructure.Windowing.Backend.Config;
 using TKingEngine.Abstractions.Module.Window.API;
+
 using TKingEngine.Infrastructure.Windowing.API.SilkNet.Window;
-using TKingEngine.Infrastructure.Windowing.Backend;
 
 namespace TKingEngine.Infrastructure.Windowing.API.SilkNet
 {
     /// <summary>
-    ///     ⚙️ Silk.NET window backend implementation.
+    ///     🛠️ Silk.NET concrete window backend implementation providing windowing infrastructure.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         This is the ONLY class allowed to directly reference
-    ///         <c>SilkNetWindow</c> and Silk.NET windowing types.
+    ///         Acts as the primary infrastructure bridge between the engine's abstract windowing layer
+    ///         and the concrete Silk.NET framework library.
     ///     </para>
-    ///
     ///     <para>
-    ///         <see cref="WindowBackendResolver"/> constructs this backend
-    ///         directly — no factory layer in between.
+    ///         This class is the single seam allowed to directly instantiate and expose
+    ///         the underlying Silk.NET window device instance.
     ///     </para>
-    ///
     ///     <para>
-    ///         Layer: <c>TKingEngine.Infrastructure</c> (Silk.NET seam).
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="IWindowBackend"/>
+    ///         <seealso cref="IWindow"/>
+    ///         <seealso cref="SilkNetWindowDevice"/>
     ///     </para>
     /// </remarks>
-    internal sealed class SilkNetWindowBackend :
-        IWindowBackend
+    internal sealed class SilkNetWindowBackend : IWindowBackend
     {
         // ════════════════════════════════════════════════════════════
-        // PUBLIC / PROPERTIES
+        // PROPERTIES
         // ════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public IWindow Window { get; }
@@ -40,19 +40,17 @@ namespace TKingEngine.Infrastructure.Windowing.API.SilkNet
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     ⚙️ Constructs the Silk.NET window backend.
+        ///     🐣 Initializes a new instance of the <see cref="SilkNetWindowBackend"/> class
+        ///     and instantiates the underlying Silk.NET window device.
         /// </summary>
-        /// <param name="windowConfig">
-        ///     Backend-independent window configuration (title, size, fullscreen, etc.).
-        /// </param>
-        /// <param name="rendererConfig">
-        ///     Backend-independent renderer configuration (VSync, MSAA, etc.).
-        /// </param>
-        /// <param name="graphicsSettings">
-        ///     Graphics backend settings forwarded to the Silk.NET window
-        ///     (e.g. Vulkan surface requirements).
-        /// </param>
-        /// <param name="logger">Shared engine logger for diagnostics.</param>
+        /// <remarks>
+        ///     Creates the concrete <see cref="SilkNetWindowDevice"/> instance and forwards
+        ///     all backend-independent configuration objects to its constructor.
+        /// </remarks>
+        /// <param name="windowConfig">📦 <i>Backend-independent window configuration settings.</i></param>
+        /// <param name="rendererConfig">🛠️ <i>Backend-independent renderer configuration settings.</i></param>
+        /// <param name="graphicsSettings">📦 <i>Graphics backend settings required for surface creation.</i></param>
+        /// <param name="logger">🖨️ <i>Diagnostic logging service instance.</i></param>
         public SilkNetWindowBackend(
             WindowConfig            windowConfig,
             RendererConfig          rendererConfig,

@@ -6,38 +6,32 @@ using TKingEngine.Abstractions.Infrastructure.Windowing.Backend.Config;
 namespace TKingEngine.Abstractions.Infrastructure.Windowing.Backend
 {
     /// <summary>
-    ///     ⚙️ Entry-point abstraction for window backend construction.
+    ///     🤝 Service contract providing factory functionality for creating window backend resolvers.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         The window module interacts only with this abstraction.
-    ///         Internal types such as <see cref="WindowBackendContext"/> and
-    ///         <see cref="WindowBackendResolver"/> are never referenced
-    ///         by higher-level modules.
+    ///         Exposes higher-level creation entry points so that external modules do not need direct references
+    ///         to internal orchestration structures or concrete resolver classes.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Related types:</i>
+    ///         <seealso cref="IWindowBackendResolver"/>
+    ///         <seealso cref="WindowConfig"/>
+    ///         <seealso cref="RendererConfig"/>
+    ///         <seealso cref="GraphicsBackendSettings"/>
     ///     </para>
     /// </remarks>
     public interface IWindowBackendServices
     {
         /// <summary>
-        ///     🧠 Creates a fully initialized window backend resolver
-        ///     using the provided runtime dependencies.
+        ///     🏗️ Builds a fully operational resolver bound to provided runtime configurations.
         /// </summary>
-        /// <param name="windowConfig">
-        ///     Backend-independent window configuration (title, size, fullscreen, etc.).
-        /// </param>
-        /// <param name="rendererConfig">
-        ///     Backend-independent renderer configuration (VSync, MSAA, etc.).
-        /// </param>
-        /// <param name="graphicsSettings">
-        ///     Graphics backend settings forwarded to the window on creation
-        ///     (e.g. Vulkan surface requirements).
-        /// </param>
-        /// <param name="logger">
-        ///     Logger used for initialization and backend diagnostics.
-        /// </param>
-        /// <returns>
-        ///     Fully constructed window backend resolver instance.
-        /// </returns>
+        /// <param name="windowConfig">🪟 <i>Backend-independent window options.</i></param>
+        /// <param name="rendererConfig">🖥️ <i>Backend-independent renderer options.</i></param>
+        /// <param name="graphicsSettings">📦 <i>Graphics backend configuration options.</i></param>
+        /// <param name="logger">🖨️ <i>Logging service instance used for backend diagnostics.</i></param>
+        /// <returns>🛠️ <i>A configured window backend resolver ready for invocation.</i></returns>
         IWindowBackendResolver CreateResolver(
             WindowConfig            windowConfig,
             RendererConfig          rendererConfig,
