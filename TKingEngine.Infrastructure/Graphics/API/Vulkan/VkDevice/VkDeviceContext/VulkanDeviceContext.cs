@@ -10,39 +10,45 @@ using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDiagnostics.VkDebugMessen
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDevice.VkDeviceContext
 {
     /// <summary>
-    ///     Represents the top-level Vulkan context.
-    ///     Owns and initializes core Vulkan objects required for rendering,
-    ///     including the API entry point, the Vulkan instance, and the debug messenger.
+    ///     🌋 Central Vulkan instance context managing the lifetime of the API entry point, Vulkan instance and validation messenger.
     /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         The <b>device context</b> acts as the primary bootstrap layer for the Vulkan backend,
+    ///         encapsulating the native Silk.NET API bindings, global instance state, and validation diagnostic messaging.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="VulkanInstance"/>
+    ///         <seealso cref="VulkanDebugMessenger"/>
+    ///         <seealso cref="IDisposable"/>
+    ///     </para>
+    /// </remarks>
     internal sealed class VulkanDeviceContext : IDisposable
     {
-        // ════════════════════════════════════════════════════════════
-        // PUBLIC / PROPERTIES
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Gets the Silk.NET Vulkan API entry point used to access all Vulkan commands.
-        /// </summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🛠️ Silk.NET Vulkan API entry point used to access low-level Vulkan commands.</summary>
         public Vk                   Api { get; }
 
-        /// <summary>
-        ///     Gets the initialized <see cref="VulkanInstance"/> wrapping the native <c>VkInstance</c>.
-        /// </summary>
+        /// <summary>🪢 Active Vulkan instance managing global API context state.</summary>
         public VulkanInstance       Instance { get; }
 
-        /// <summary>
-        ///     Gets the <see cref="VulkanDebugMessenger"/> that routes Vulkan validation layer
-        ///     messages to the engine logger.
-        /// </summary>
+        /// <summary>⚠️ Debug messenger capturing validation layer diagnostic messages.</summary>
         public VulkanDebugMessenger DebugMessenger { get; }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Initializes a new instance of the <see cref="VulkanDeviceContext"/> class.
-        ///     Acquires the Vulkan API, creates the instance, and attaches the debug messenger.
+        ///     🐣 Initializes a new instance of the <see cref="VulkanDeviceContext"/> class.
         /// </summary>
-        /// <param name="logger">The engine logger used for diagnostics and validation output.</param>
+        /// <remarks>
+        ///     Acquires global Vulkan native commands via <see cref="Vk.GetApi"/>, instantiates
+        ///     the core <see cref="VulkanInstance"/>, and binds the validation <see cref="VulkanDebugMessenger"/>.
+        /// </remarks>
+        /// <param name="logger">🖨️ <i>Engine logger instance used for rendering diagnostics.</i></param>
         public VulkanDeviceContext(ILogger logger)
         {
             Api = Vk.GetApi();
@@ -57,10 +63,12 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDevice.VkDeviceContex
         }
 
 
-        // ════════════════════════════════════════════════════════════
-        // IDisposable
-        // ════════════════════════════════════════════════════════════
-        /// <inheritdoc />
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DISPOSE
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Releases all instance-level Vulkan objects in reverse ownership order.
+        /// </summary>
         public void Dispose()
         {
             DebugMessenger?.Dispose();

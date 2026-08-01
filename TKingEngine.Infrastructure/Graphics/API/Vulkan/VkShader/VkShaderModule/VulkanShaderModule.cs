@@ -8,76 +8,85 @@ using TKingEngine.Abstractions.Infrastructure.Logger;
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkShader.VkShaderModule
 {
     /// <summary>
-    ///     Loads a compiled SPIR-V shader from disk and creates
-    ///     a native Vulkan <c>VkShaderModule</c>.
+    ///     🧱 Creates and manages the lifetime of a native Vulkan
+    ///     <see cref="ShaderModule"/> from a precompiled SPIR-V binary.
     /// </summary>
     /// <remarks>
-    ///     This class owns exactly one Vulkan shader module handle.
+    ///     <para>
+    ///         💻 This class manages a single Vulkan shader module handle
+    ///         created from a valid SPIR-V binary and destroys it during disposal.
+    ///     </para>
     ///
-    ///     Supported shader types include:
-    ///     <list type="bullet">
-    ///         <item><description>Vertex shaders</description></item>
-    ///         <item><description>Fragment shaders</description></item>
-    ///         <item><description>Geometry shaders</description></item>
-    ///         <item><description>Compute shaders</description></item>
-    ///     </list>
+    ///     <para>
+    ///         The created shader module contains SPIR-V bytecode.
+    ///         The shader stage assignment is defined later during graphics
+    ///         or compute pipeline creation.
+    ///     </para>
     ///
-    ///     Shader compilation is performed externally.
-    ///     This class only loads precompiled SPIR-V binaries.
+    ///     <para>
+    ///         ⚠️ <i>Restrictions:</i> Shader compilation must be performed externally before loading. 
+    ///         This component only accepts valid, precompiled SPIR-V binaries.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="Vk"/>
+    ///         <seealso cref="Device"/>
+    ///         <seealso cref="ShaderModule"/>
+    ///     </para>
     /// </remarks>
     internal sealed unsafe class VulkanShaderModule : IDisposable
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ Console Logger
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console logger instance for diagnostic reporting.</i></summary>
         private readonly        ILogger     logger;
-        // ═══ Logging Category
+        /// <summary>📦 <i>Logging category for Vulkan graphics operations.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
-        // ═══ Logging Context
+        /// <summary>🧭 <i>Logging context identifier for shader module execution.</i></summary>
         private static readonly string      LogContext  = "ShaderModule";
 
-        // ═══ Silk.NET Vulkan API reference
+        /// <summary>🛠️ <i>Silk.NET Vulkan API function entry point.</i></summary>
         private readonly Vk     vkApi;
-        // ═══ Logical device for swapchain creation
+        /// <summary>🔌 <i>Logical Vulkan device handle used for module creation and destruction.</i></summary>
         private readonly Device vkDevice;
 
-        // ═══ Disposal guard
+        /// <summary>🔽 <i>Disposal guard state flag.</i></summary>
         private bool isDisposed;
 
-        // ════════════════════════════════════════════════════════════
-        // PUBLIC PROPERTIES
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Gets the native Vulkan <c>VkShaderModule</c> handle.
-        ///     Valid until <see cref="Dispose"/> is called.
+        ///     💻 Gets the native Vulkan <see cref="ShaderModule"/> handle.
         /// </summary>
+        /// <value>
+        ///     The underlying <see cref="ShaderModule"/> object valid until <see cref="Dispose"/> is executed.
+        /// </value>
         public ShaderModule Handle { get; private set; }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Initializes a new instance of <see cref="VulkanShaderModule"/>
-        ///     and creates a Vulkan shader module from a SPIR-V file.
+        ///     🐣 Initializes a new instance of the <see cref="VulkanShaderModule"/> class
+        ///     by loading SPIR-V binary data and creating a Vulkan shader module.
         /// </summary>
-        /// <param name="vkApi">
-        ///     Vulkan API entry point.
-        /// </param>
-        /// <param name="vkDevice">
-        ///     Logical Vulkan device.
-        /// </param>
-        /// <param name="shaderPath">
-        ///     Path to the compiled SPIR-V shader file.
-        /// </param>
-        /// <param name="logger">
-        ///     Engine logger.
-        /// </param>
+        /// <remarks>
+        ///     <para>
+        ///         The constructor immediately triggers the internal loading phase and allocates the native
+        ///         Vulkan resource on the specified logical device.
+        ///     </para>
+        /// </remarks>
+        /// <param name="vkApi">🛠️ <i>Vulkan API function pointer container.</i></param>
+        /// <param name="vkDevice">🔌 <i>Logical Vulkan device instance.</i></param>
+        /// <param name="shaderPath">📂 <i>File path pointing to the precompiled SPIR-V binary.</i></param>
+        /// <param name="logger">🖨️ <i>Logging service instance used for diagnostic messages.</i></param>
         /// <exception cref="FileNotFoundException">
-        ///     Thrown when the shader file does not exist.
+        ///     💥 Thrown when the target shader binary does not exist at <paramref name="shaderPath"/>.
         /// </exception>
         /// <exception cref="InvalidOperationException">
-        ///     Thrown when Vulkan shader module creation fails.
+        ///     💥 Thrown when the native Vulkan shader module creation call fails.
         /// </exception>
         public VulkanShaderModule(
             Vk      vkApi,
@@ -99,19 +108,22 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkShader.VkShaderModule
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CREATE
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Loads a SPIR-V binary from disk and creates
-        ///     the Vulkan shader module.
+        ///     💻 Reads the SPIR-V binary from disk and invokes the native Vulkan API
+        ///     to instantiate the underlying <see cref="ShaderModule"/>.
         /// </summary>
-        /// <param name="shaderPath">
-        ///     Path to the compiled SPIR-V shader.
-        /// </param>
+        /// <param name="shaderPath">📂 <i>File path to the compiled SPIR-V binary.</i></param>
         /// <exception cref="FileNotFoundException">
-        ///     Thrown when the shader file cannot be found.
+        ///     💥 Thrown when the target shader binary file cannot be found.
         /// </exception>
         /// <exception cref="InvalidOperationException">
-        ///     Thrown when Vulkan fails to create the shader module.
+        ///     💥 Thrown when Vulkan API returns a non-success result code during module creation.
+        /// </exception>
+        /// <exception cref="ArgumentNullException">
+        ///     💥 Thrown when required constructor arguments are null.
         /// </exception>
         private void Create(string shaderPath)
         {
@@ -135,8 +147,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkShader.VkShaderModule
                 );
             }
 
-            byte[] shaderCode =
-                File.ReadAllBytes(shaderPath);
+            byte[] shaderCode = File.ReadAllBytes(shaderPath);
 
             fixed (byte* shaderCodePtr = shaderCode)
             {
@@ -181,7 +192,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkShader.VkShaderModule
                 $"VkShaderModule created: {shaderPath}"
             );
 
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             // ═══ TODO:
             //
             // ═══ Shader Reflection
@@ -201,13 +212,22 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkShader.VkShaderModule
             //
             // ═══ Pipeline Library Integration
             // ═══ Faster graphics pipeline creation.
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE
-        // ════════════════════════════════════════════════════════════
-        /// <inheritdoc />
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Destroys the unmanaged native Vulkan <see cref="ShaderModule"/> handle
+        ///     and releases associated resources.
+        /// </summary>
+        /// <remarks>
+        ///     <para>
+        ///         This method is idempotent. Calling it multiple times will not trigger 
+        ///         redundant destruction calls on the Vulkan device.
+        ///     </para>
+        /// </remarks>
         public void Dispose()
         {
             if (isDisposed)

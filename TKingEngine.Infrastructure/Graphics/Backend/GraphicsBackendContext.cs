@@ -14,17 +14,17 @@ namespace TKingEngine.Infrastructure.Graphics.Backend
     ///     </para>
     ///     <para>
     ///         ⚙️ <i>Lifecycle role:</i>
-    ///         Constructed during early composition and passed to <see cref="RendererBackendResolver"/>
+    ///         Constructed during early composition and passed to <see cref="GraphicsBackendResolver"/>
     ///         to construct renderer backends during the engine activation phase.
     ///     </para>
     ///     <para>
     ///         🧱 <i>Related classes:</i>
-    ///         <seealso cref="RendererBackendResolver"/>
+    ///         <seealso cref="GraphicsBackendResolver"/>
     ///         <seealso cref="INativeWindowHandle"/>
     ///         <seealso cref="IEventBus"/>
     ///     </para>
     /// </remarks>
-    public sealed class RendererBackendContext
+    public sealed class GraphicsBackendContext
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -42,12 +42,12 @@ namespace TKingEngine.Infrastructure.Graphics.Backend
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="RendererBackendContext"/> class.
+        ///     🐣 Initializes a new instance of the <see cref="GraphicsBackendContext"/> class.
         /// </summary>
         /// <param name="windowHandle">🪟 <i>Native window handle provider instance.</i></param>
         /// <param name="eventBus">🎆 <i>Central engine event bus provider instance.</i></param>
         /// <param name="logger">🖨️ <i>Shared logging service for backend diagnostics.</i></param>
-        public RendererBackendContext(
+        public GraphicsBackendContext(
             INativeWindowHandle windowHandle,
             IEventBus           eventBus,
             ILogger             logger

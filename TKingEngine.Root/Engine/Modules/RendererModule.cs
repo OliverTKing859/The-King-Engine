@@ -31,7 +31,7 @@ namespace TKingEngine.Root.Engine.Modules
     ///         The primary responsibilities of this module include:
     ///         <list type="number">
     ///             <item>
-    ///                 <term><see cref="IRendererBackendResolver"/></term>
+    ///                 <term><see cref="IGraphicsBackendResolver"/></term>
     ///                 <description>🛠️ <i>Resolves the configured <see cref="IRendererBackend"/> via composition services during <see cref="Activate"/>.</i></description>
     ///             </item>
     ///             <item>
@@ -62,7 +62,7 @@ namespace TKingEngine.Root.Engine.Modules
     ///     <para>
     ///         🖥️ <i>Related classes:</i>
     ///         <seealso cref="IRendererBackend"/>
-    ///         <seealso cref="IRendererBackendServices"/>
+    ///         <seealso cref="IGraphicsBackendServices"/>
     ///         <seealso cref="RenderManager"/>
     ///         <seealso cref="EngineFrameCycle"/>
     ///     </para>
@@ -98,7 +98,7 @@ namespace TKingEngine.Root.Engine.Modules
         private readonly IFrameTime frameTime;
 
         /// <summary>🏭 <i>Backend service factory resolved during Wire phase and consumed in Activate phase.</i></summary>
-        private IRendererBackendServices backendServices = null!;
+        private IGraphicsBackendServices backendServices = null!;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // WIRED DEPENDENCY
@@ -192,7 +192,7 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Resolves the required <see cref="WindowModule"/> and <see cref="IRendererBackendServices"/> from
+        ///     Resolves the required <see cref="WindowModule"/> and <see cref="IGraphicsBackendServices"/> from
         ///     composition context and service providers. GPU resources are not yet allocated.
         /// </remarks>
         /// <param name="context">🧩 <i>Shared module context used for resolving peer module dependencies.</i></param>
@@ -214,7 +214,7 @@ namespace TKingEngine.Root.Engine.Modules
 
             // ═══ Resolve renderer backend service from composition container
             backendServices =
-                services.Get<IRendererBackendServices>();
+                services.Get<IGraphicsBackendServices>();
 
             logger.Info(
                 LogCategory,

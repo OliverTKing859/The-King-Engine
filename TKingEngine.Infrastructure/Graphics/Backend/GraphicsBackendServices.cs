@@ -14,23 +14,23 @@ namespace TKingEngine.Infrastructure.Graphics.Backend
     ///     </para>
     ///     <para>
     ///         ⚙️ <i>Responsibility:</i>
-    ///         Encapsulates the creation of <see cref="RendererBackendContext"/> and binds it directly to a new
-    ///         <see cref="RendererBackendResolver"/> instance.
+    ///         Encapsulates the creation of <see cref="GraphicsBackendContext"/> and binds it directly to a new
+    ///         <see cref="GraphicsBackendResolver"/> instance.
     ///     </para>
     ///     <para>
     ///         🧱 <i>Related classes:</i>
-    ///         <seealso cref="IRendererBackendServices"/>
-    ///         <seealso cref="RendererBackendContext"/>
-    ///         <seealso cref="RendererBackendResolver"/>
+    ///         <seealso cref="IGraphicsBackendServices"/>
+    ///         <seealso cref="GraphicsBackendContext"/>
+    ///         <seealso cref="GraphicsBackendResolver"/>
     ///     </para>
     /// </remarks>
-    public sealed class RendererBackendServices : IRendererBackendServices
+    public sealed class GraphicsBackendServices : IGraphicsBackendServices
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // BACKEND SERVICE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public IRendererBackendResolver CreateResolver(
+        public IGraphicsBackendResolver CreateResolver(
             INativeWindowHandle windowHandle,
             IEventBus           eventBus,
             ILogger             logger
@@ -38,15 +38,15 @@ namespace TKingEngine.Infrastructure.Graphics.Backend
         {
             // ═══ Build renderer execution context
             var rendererContext =
-                new RendererBackendContext(
+                new GraphicsBackendContext(
                 windowHandle: windowHandle,
                 eventBus:     eventBus,
                 logger:       logger
             );
 
             // ═══ Create backend resolver bound to the execution context
-            IRendererBackendResolver resolver =
-                new RendererBackendResolver(
+            IGraphicsBackendResolver resolver =
+                new GraphicsBackendResolver(
                 rendererContext,
                 logger
             );

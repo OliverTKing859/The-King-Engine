@@ -15,21 +15,21 @@ namespace TKingEngine.Abstractions.Infrastructure.Graphics.Backend
     ///     </para>
     ///     <para>
     ///         🧱 <i>Related types:</i>
-    ///         <seealso cref="IRendererBackendResolver"/>
+    ///         <seealso cref="IGraphicsBackendResolver"/>
     ///         <seealso cref="INativeWindowHandle"/>
     ///         <seealso cref="IEventBus"/>
     ///     </para>
     /// </remarks>
-    public interface IRendererBackendServices
+    public interface IGraphicsBackendServices
     {
         /// <summary>
-        ///     🏗️ Constructs a new <see cref="IRendererBackendResolver"/> bound to runtime dependencies.
+        ///     🏗️ Constructs a new <see cref="IGraphicsBackendResolver"/> bound to runtime dependencies.
         /// </summary>
         /// <param name="windowHandle">🪟 <i>Delivering the native window handle.</i></param>
         /// <param name="eventBus">🎆 <i>Delivering the central engine event bus.</i></param>
         /// <param name="logger">🖨️ <i>Logger instance dedicated to backend diagnostic tracing.</i></param>
         /// <returns>🛠️ <i>A fully wired renderer backend resolver instance.</i></returns>
-        IRendererBackendResolver CreateResolver(
+        IGraphicsBackendResolver CreateResolver(
             INativeWindowHandle windowHandle,
             IEventBus           eventBus,
             ILogger             logger

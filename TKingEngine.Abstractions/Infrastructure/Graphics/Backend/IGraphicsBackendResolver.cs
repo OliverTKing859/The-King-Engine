@@ -20,7 +20,7 @@ namespace TKingEngine.Abstractions.Infrastructure.Graphics.Backend
     ///         <seealso cref="GraphicsBackendSettings"/>
     ///     </para>
     /// </remarks>
-    public interface IRendererBackendResolver
+    public interface IGraphicsBackendResolver
     {
         /// <summary>
         ///     🛠️ Selects and constructs an <see cref="IRendererBackend"/> matching the provided settings.

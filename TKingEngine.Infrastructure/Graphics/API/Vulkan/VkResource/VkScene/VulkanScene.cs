@@ -11,42 +11,40 @@ using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResource.VkVertexBuffer;
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResource.VkScene
 {
     /// <summary>
-    ///     Represents a Vulkan scene and owns all renderable resources
-    ///     required by that scene.
-    ///     <para>
-    ///         Currently creates and manages a single test triangle mesh used
-    ///         for validating the Vulkan rendering pipeline.
-    ///     </para>
-    ///     <para>
-    ///         Future versions may contain multiple meshes, materials, textures,
-    ///         descriptor resources, and scene graph data.
-    ///     </para>
+    ///     🌄 <b>Vulkan scene container</b> holding references
+    ///     to renderable mesh resources during runtime.
     /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         Acts as a central composition root for renderable geometry, initializing validation structures
+    ///         and holding references to active GPU mesh resources required during frame execution.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="VulkanMesh"/>
+    ///         <seealso cref="VulkanVertexBuffer"/>
+    ///         <seealso cref="IDisposable"/>
+    ///     </para>
+    /// </remarks>
     internal sealed class VulkanScene : IDisposable
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ Console Logger
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console Logger instance.</i></summary>
         private readonly        ILogger     logger;
-        // ═══ Logging Category
+        /// <summary>📦 <i>Logging Category for Vulkan operations.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
-        // ═══ Logging Context
+        /// <summary>🧭 <i>Logging Context identifier for scenes.</i></summary>
         private static readonly string      LogContext  = "Scene";
 
-        // ════════════════════════════════════════════════════════════
-        // PUBLIC / PROPERTIES
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Gets the triangle mesh currently stored in the scene.
-        ///     <para>
-        ///         Used as a temporary validation mesh while the Vulkan renderer
-        ///         is under development.
-        ///     </para>
-        /// </summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🎲 Primary triangle mesh resource contained within the scene.</summary>
         public VulkanMesh TriangleMesh { get; }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // ═══ TODO:
         // ═══ Support multiple meshes
 
@@ -61,27 +59,18 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResource.VkScene
 
         // ═══ TODO:
         // ═══ Support entity/component integration
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Initializes a new Vulkan scene and creates the default
-        ///     test geometry required for rendering validation.
+        ///     🐣 Initializes a new instance of <see cref="VulkanScene"/> and allocates default test geometry resources.
         /// </summary>
-        /// <param name="vkApi">
-        ///     Vulkan API entry point.
-        /// </param>
-        /// <param name="vkDevice">
-        ///     Logical Vulkan device used for resource creation.
-        /// </param>
-        /// <param name="physicalDevice">
-        ///     Physical Vulkan device used for memory selection.
-        /// </param>
-        /// <param name="logger">
-        ///     Engine logger used for diagnostics.
-        /// </param>
+        /// <param name="vkApi">🛠️ <i>Vulkan API entry point function bindings.</i></param>
+        /// <param name="vkDevice">🔌 <i>Logical device handle for resource allocation.</i></param>
+        /// <param name="physicalDevice">📼 <i>Physical GPU handle used during memory configuration.</i></param>
+        /// <param name="logger">🖨️ <i>Diagnostic logger for scene management events.</i></param>
         public VulkanScene(
             Vk             vkApi,
             Device         vkDevice,
@@ -125,10 +114,12 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResource.VkScene
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE
-        // ════════════════════════════════════════════════════════════
-        /// <inheritdoc />
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Disposes managed mesh resources and cleans up allocated GPU scene assets.
+        /// </summary>
         public void Dispose()
         {
             TriangleMesh.Dispose();

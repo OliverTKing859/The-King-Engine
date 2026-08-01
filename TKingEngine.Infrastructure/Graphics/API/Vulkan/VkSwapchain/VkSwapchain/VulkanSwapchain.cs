@@ -12,114 +12,100 @@ using TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchainMana
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain
 {
     /// <summary>
-    /// Represents a Vulkan swapchain and its associated image resources.
-    /// Owns the native VkSwapchainKHR handle, swapchain images, and image views.
-    /// 
-    /// This class does NOT manage swapchain lifecycle timing or recreation.
-    /// Those responsibilities are handled by VulkanSwapchainManager.
+    ///     🌋 <b>Vulkan swapchain resource node</b> responsible for owning the native
+    ///     <c>VkSwapchainKHR</c> handle and its associated image resources.
     /// </summary>
     /// <remarks>
-    /// This class owns only native Vulkan swapchain-related resources such as:
-    /// <list type="bullet">
-    /// <item><description><c>VkSwapchainKHR</c></description></item>
-    /// <item><description><c>VkImage</c> handles</description></item>
-    /// <item><description><c>VkImageView</c> handles</description></item>
-    /// </list>
-    /// <para>
-    /// Swapchain orchestration, synchronization, recreation timing,
-    /// and lifecycle management are handled externally by
-    /// <see cref="VulkanSwapchainManager"/>.
-    /// </para>
+    ///     <para>
+    ///         The <see cref="VulkanSwapchain"/> encapsulates the GPU resources directly
+    ///         associated with a Vulkan swapchain:
+    ///         <list type="bullet">
+    ///             <item>
+    ///                 <description>🌋 <i>Native <c>VkSwapchainKHR</c> handle.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <description>🖼️ <i>Swapchain images retrieved from the Vulkan driver.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <description>🔎 <i>Image views created for swapchain images.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <description>🛣️ <i>Render pass and framebuffer resources derived from the swapchain configuration.</i></description>
+    ///             </item>
+    ///         </list>
+    ///     </para>
+    ///
+    ///     <para>
+    ///         The class does <b>not</b> manage swapchain recreation timing,
+    ///         resize detection, or external lifecycle orchestration.
+    ///         These responsibilities belong to <see cref="VulkanSwapchainManager"/>.
+    ///     </para>
+    ///
     ///     <para>
     ///         🧱 Related components:
-    ///         <see cref="VulkanBackend"/>
+    ///         <seealso cref="VulkanSwapchainManager"/>
+    ///         <seealso cref="VulkanRenderPass"/>
+    ///         <seealso cref="VulkanFrameBuffer"/>
     ///     </para>
     /// </remarks>
     internal sealed unsafe class VulkanSwapchain
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ Console Logger
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Logger instance used for Vulkan swapchain diagnostics.</i></summary>
         private readonly        ILogger     logger;
-        // ═══ Logging Category
+        /// <summary>📦 <i>Logging category assigned to Vulkan operations.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
-        // ═══ Logging Context
+        /// <summary>🧭 <i>Logging context identifying swapchain related messages.</i></summary>
         private static readonly string      LogContext = "Swapchain";
 
-        // ═══ Silk.NET Vulkan API reference
+        /// <summary>🛠️ <i>Silk.NET Vulkan API entry point used for native operations.</i></summary>
         private readonly Vk     vkApi;
-        // ═══ Logical device for swapchain creation/destruction
+        /// <summary>🔌 <i>Logical Vulkan device used for resource ownership and destruction.</i></summary>
         private readonly Device vkDevice;
 
-        // ═══ VK_KHR_swapchain extension wrapper
+        /// <summary>🪢 <i>VK_KHR_swapchain extension wrapper used for swapchain operations.</i></summary>
         private readonly KhrSwapchain khrSwapchain;
-        // ═══ Native Vulkan swapchain handle (VkSwapchainKHR)
-        private          SwapchainKHR handle;
 
-        // ═══ Current swapchain creation snapshot
+        /// <summary>⛓️ <i>Native Vulkan swapchain handle owned by this resource.</i></summary>
+        private SwapchainKHR handle;
+        /// <summary>📦 <i>Immutable configuration snapshot used during swapchain creation.</i></summary>
         private SwapchainBuildInfo buildInfo;
 
-        // ════════════════════════════════════════════════════════════
-        // PUBLIC / PROPERTIES
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Gets the native Vulkan swapchain handle (VkSwapchainKHR).
-        /// This handle is owned by the VulkanSwapchain instance and is recreated
-        /// whenever the swapchain is rebuilt due to resize or surface changes.
-        /// </summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>⛓️ Native Vulkan swapchain handle owned by this instance.</summary>
         public SwapchainKHR Handle => handle;
 
-        /// <summary>
-        /// Gets the Vulkan swapchain images retrieved from the driver.
-        /// </summary>
-        /// <remarks>
-        /// These image handles are owned by the Vulkan driver and must not
-        /// be destroyed manually.
-        /// </remarks>
+        /// <summary>🖼️ Swapchain images retrieved from the Vulkan driver.</summary>
         public Image[]     Images      { get; private set; } = [];
-        /// <summary>
-        /// Gets the image views created for each swapchain image.
-        /// </summary>
+        /// <summary>🔎 Image views created for each swapchain image.</summary>
         public ImageView[] ImageViews  { get; private set; } = [];
-        /// <summary>
-        /// Gets the pixel format selected for the swapchain images.
-        /// </summary>
+        /// <summary>🎨 Selected pixel format used by swapchain images.</summary>
         public Format      ImageFormat { get; private set; }
 
-        /// <summary>
-        /// Gets the resolved render extent of the swapchain.
-        /// </summary>
+        /// <summary>📋 Resolved rendering extent of the swapchain.</summary>
         public Extent2D Extent { get; private set; }
 
-        /// <summary>
-        /// Gets the render pass derived from the current swapchain format.
-        /// </summary>
+        /// <summary>🛣️ Render pass created from the current swapchain image format.</summary>
         public VulkanRenderPass?  RenderPass { get; private set; }
 
-        /// <summary>
-        /// Gets the framebuffers created for the current swapchain images.
-        /// </summary>
+        /// <summary>🖌️ Framebuffer resources created for the current swapchain images.</summary>
         public VulkanFrameBuffer? FrameBuffer { get; private set; }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        /// Initializes a new instance of the <see cref="VulkanSwapchain"/> class.
+        ///     🐣 Initializes a new <see cref="VulkanSwapchain"/> resource node with the
+        ///     required Vulkan API dependencies and diagnostic services.
         /// </summary>
-        /// <param name="vkApi">
-        /// Global Vulkan API entry point.
-        /// </param>
-        /// <param name="vkDevice">
-        /// Logical Vulkan device.
-        /// </param>
-        /// <param name="khrSwapchain">
-        /// VK_KHR_swapchain extension wrapper.
-        /// </param>
-        /// <param name="logger">
-        /// Engine logger implementation.
-        /// </param>
+        /// <param name="vkApi">🛠️ Vulkan API entry point used for native resource operations.</param>
+        /// <param name="vkDevice">🔌 Logical Vulkan device owning created resources.</param>
+        /// <param name="khrSwapchain">🪢 Vulkan swapchain extension wrapper.</param>
+        /// <param name="logger">🖨️ Engine logger used for diagnostics.</param>
         public VulkanSwapchain(
             Vk           vkApi,
             Device       vkDevice,
@@ -133,19 +119,26 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain
             this.logger       = logger;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // BUILD
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        /// Builds the Vulkan swapchain and all dependent image views.
+        ///     🏗️ Builds the Vulkan swapchain resource and creates all dependent
+        ///     image-based resources.
         /// </summary>
-        /// <param name="buildInfo">
-        /// Immutable swapchain creation snapshot.
-        /// </param>
         /// <remarks>
-        /// This method must only be called by
-        /// <see cref="VulkanSwapchainManager"/>.
+        ///     <para>
+        ///         Passed as a readonly reference (<c>in</c>) so higher-level managers
+        ///         can safely provide immutable configuration without
+        ///         exposing long-lived GPU resource ownership.
+        ///     </para>
+        ///
+        ///     <para>
+        ///         This method is controlled externally by
+        ///         <see cref="VulkanSwapchainManager"/>.
+        ///     </para>
         /// </remarks>
+        /// <param name="buildInfo">📦 Immutable configuration container whose own fields cannot be reassigned after construction. Referenced arrays are treated as read-only by convention.</param>
         internal void Build(in SwapchainBuildInfo buildInfo)
         {
             this.buildInfo = buildInfo;
@@ -169,15 +162,22 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // DESTROY PARTIAL
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        /// Destroys all Vulkan resources owned by this swapchain.
+        ///     🧹 Destroys all Vulkan resources owned by this swapchain instance.
         /// </summary>
         /// <remarks>
-        /// This method must only be called by
-        /// <see cref="VulkanSwapchainManager"/>.
+        ///     <para>
+        ///         Releases framebuffer, render pass, image views, and the native
+        ///         swapchain handle before resetting internal state.
+        ///     </para>
+        ///
+        ///     <para>
+        ///         This method is controlled externally by
+        ///         <see cref="VulkanSwapchainManager"/>.
+        ///     </para>
         /// </remarks>
         internal void Destroy()
         {
@@ -200,18 +200,12 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // PRIVATE — SWAPCHAIN CREATION
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Creates the native Vulkan swapchain handle.
-        /// </summary>
-        /// <param name="info">
-        /// Immutable swapchain creation snapshot.
-        /// </param>
-        /// <exception cref="InvalidOperationException">
-        /// Thrown when Vulkan swapchain creation fails.
-        /// </exception>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>⛓️ Creates the native Vulkan swapchain handle.</summary>
+        /// <param name="info">📦 Immutable swapchain creation configuration.</param>
+        /// <exception cref="InvalidOperationException">Thrown when swapchain creation fails.</exception>
         private void CreateSwapchain(in SwapchainBuildInfo info)
         {
             logger.Debug(
@@ -354,14 +348,24 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // PRIVATE — CHOOSE SURFACE FORMAT
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🎨 Selects the preferred surface format from the formats supported by the
+        ///     presentation surface.
+        /// </summary>
+        /// <remarks>
+        ///     The selection prioritizes the engine's preferred SDR format before
+        ///     falling back to other compatible formats when necessary.
+        /// </remarks>
+        /// <param name="formats">🎨 Available surface formats reported by the Vulkan driver.</param>
+        /// <returns>🎨 The selected surface format.</returns>
         private static SurfaceFormatKHR ChooseSurfaceFormat(SurfaceFormatKHR[] formats)
         {
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             // PRIORITY 1 — Ideal format (standard modern swapchain)
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             for (int i = 0; i < formats.Length; i++)
             {
                 var f = formats[i];
@@ -372,9 +376,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain
                 }
             }
 
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             // PRIORITY 2 — Alternative SRGB formats
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             for (int i = 0; i < formats.Length; i++)
             {
                 var f = formats[i];
@@ -384,15 +388,25 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain
                 }
             }
 
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             // PRIORITY 3 — Fallback: just pick first available format
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             return formats[0];
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // PRIVATE — CHOOSE SURFACE FORMAT WITH HDR 🌞
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🎨 Selects the preferred surface format with HDR support when available.
+        /// </summary>
+        /// <remarks>
+        ///     HDR-compatible formats are preferred when supported by the presentation
+        ///     surface. Otherwise, the selection falls back to the standard SDR format
+        ///     selection implemented by <see cref="ChooseSurfaceFormat"/>.
+        /// </remarks>
+        /// <param name="formats">🎨 Available surface formats reported by the Vulkan driver.</param>
+        /// <returns>🎨 The selected HDR or fallback surface format.</returns>
         private static SurfaceFormatKHR ChooseSurfaceFormatWithHDR(SurfaceFormatKHR[] formats)
         {
             // HDR candidate (future-proof)
@@ -410,44 +424,49 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain
             return ChooseSurfaceFormat(formats);
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // PRIVATE — CHOOSE PRESENT MODES
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     ⛓️ Selects the preferred presentation mode for the swapchain.
+        /// </summary>
+        /// <remarks>
+        ///     The selection prioritizes lower-latency presentation modes before
+        ///     falling back to the Vulkan-guaranteed presentation mode when required.
+        /// </remarks>
+        /// <param name="modes">⛓️ Presentation modes supported by the presentation surface.</param>
+        /// <returns>⛓️ The selected presentation mode.</returns>
         private static PresentModeKHR ChoosePresentMode(PresentModeKHR[] modes)
         {
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             // PRIORITY 1 — Low latency, best modern option
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             for (int i = 0; i < modes.Length; i++)
             {
                 if (modes[i] == PresentModeKHR.MailboxKhr)
                     return modes[i];
             }
 
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             // PRIORITY 2 — Reduced latency fallback
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             for (int i = 0; i < modes.Length; i++)
             {
                 if (modes[i] == PresentModeKHR.ImmediateKhr)
                     return modes[i];
             }
 
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             // PRIORITY 3 — Guaranteed Vulkan baseline
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             return PresentModeKHR.FifoKhr;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // PRIVATE — IMAGE RETRIEVAL
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Retrieves all swapchain image handles from the Vulkan driver.
-        /// </summary>
-        /// <exception cref="InvalidOperationException">
-        /// Thrown when image retrieval fails or no images are returned.
-        /// </exception>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖼️ Retrieves swapchain image handles from the Vulkan driver.</summary>
+        /// <exception cref="InvalidOperationException">Thrown when image retrieval fails.</exception>
         private void RetrieveSwapchainImages()
         {
             logger.Debug(
@@ -526,15 +545,11 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // PRIVATE — IMAGE VIEW CREATION
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Creates one image view for every swapchain image.
-        /// </summary>
-        /// <exception cref="InvalidOperationException">
-        /// Thrown when Vulkan image view creation fails.
-        /// </exception>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔎 Creates image views for all owned swapchain images.</summary>
+        /// <exception cref="InvalidOperationException">Thrown when image view creation fails.</exception>
         private void CreateImageViews()
         {
             logger.Debug(
@@ -618,12 +633,10 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // PRIVATE — RENDER PASS CREATION
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Creates the swapchain render pass from the current swapchain format.
-        /// </summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🛣️ Creates the render pass based on the current swapchain format.</summary>
         private void CreateRenderPass()
         {
             RenderPass = new VulkanRenderPass(
@@ -640,12 +653,10 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // PRIVATE — FRAME BUFFER CREATION
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Creates the framebuffers for all swapchain images.
-        /// </summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖌️ Creates framebuffer resources for the current swapchain images.</summary>
         private void CreateFrameBuffer()
         {
             FrameBuffer = new VulkanFrameBuffer(
@@ -664,11 +675,11 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // PRIVATE — DESTROY HELPERS
-        // ════════════════════════════════════════════════════════════
-        /// </summary>
-        /// Destroys the framebuffers owned by this swapchain node.
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Destroys framebuffer resources owned by this swapchain.
         /// </summary>
         internal void DestroyFrameBuffer()
         {
@@ -676,9 +687,11 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain
             FrameBuffer = null;
         }
 
-        // ════════════════════════════════════════════════════════════
-        /// </summary>
-        /// Destroys the render pass owned by this swapchain node.
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DESTROY RENDERPASS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Destroys the render pass resource owned by this swapchain.
         /// </summary>
         internal void DestroyRenderPass()
         {
@@ -686,14 +699,15 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain
             RenderPass = null;
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DESTROY IMAGE VIEWS
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        /// Destroys all image views created for the swapchain images.
+        ///     🧹 Destroys all image views created for swapchain images.
         /// </summary>
         /// <remarks>
-        /// The native swapchain handle itself remains alive so it may still be
-        /// passed into <c>OldSwapchain</c> during recreation.
-        /// This method must only be called by
-        /// <see cref="VulkanSwapchainManager"/>.
+        ///     The native swapchain handle remains alive until
+        ///     <see cref="DestroyHandle"/> is called.
         /// </remarks>
         internal void DestroyImageViews()
         {
@@ -725,14 +739,12 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DESTROY HANDLE
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        /// Destroys the native <c>VkSwapchainKHR</c> handle.
+        ///     🧹 Destroys the native <c>VkSwapchainKHR</c> handle.
         /// </summary>
-        /// <remarks>
-        /// This method must only be called by
-        /// <see cref="VulkanSwapchainManager"/>.
-        /// </remarks>
         internal void DestroyHandle()
         {
             // ═══ Prevent duplicate destruction
@@ -754,9 +766,11 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        // RESET STATE
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        /// Resets all resource state after destruction.
+        ///     🧹 Resets all managed resource state after destruction.
         /// </summary>
         private void ResetState()
         {
@@ -766,9 +780,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain
             Extent      = default;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // 🧠 ARCHITECTURE — GPU RESOURCE NODE SYSTEM (TODO)
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         //
         // CURRENT STATE:
         // - Swapchain acts as a combined resource container
@@ -801,6 +815,6 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain
         //    - Multi-swapchain support (multi-window)
         //    - Frame-in-flight dependency graph
         //
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
     }
 }

@@ -6,31 +6,41 @@ using System;
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDiagnostics.VkValidation
 {
     /// <summary>
-    ///     Provides access to Vulkan validation layers and utility methods
-    ///     for verifying their availability on the current system.
+    ///     🛠️ Utility class responsible for verifying that all required Vulkan validation layers defined by the engine are available on the current Vulkan runtime.
     /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         Provides verification helpers used during instance initialization
+    ///         to ensure required validation layers are supported before enabling them.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="Vk"/>
+    ///     </para>
+    /// </remarks>
     internal static class VulkanValidationLayers
     {
-        /// <summary>
-        ///     Provides Vulkan validation layer definitions and helper methods
-        ///     for verifying validation layer support during instance creation.
-        /// </summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        // VALIDATE LAYER
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>✅ <i>Configured list of Vulkan validation layers required by the engine during instance creation.</i></summary>
         public static readonly string[] Enabled =
         [
             "VK_LAYER_KHRONOS_validation"
         ];
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // ARE SUPPORTED
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Determines whether all validation layers listed in
-        ///     <see cref="Enabled"/> are supported by the Vulkan runtime.
+        ///     🔍 Verifies whether every validation layer configured in <see cref="Enabled"/> is supported by the current Vulkan runtime.
         /// </summary>
-        /// <param name="api">
-        ///     The Vulkan API instance used to query available validation layers.
-        /// </param>
-        /// <returns>
-        ///     <see langword="true"/> if all required validation layers are available;
-        ///     otherwise <see langword="false"/>.
-        /// </returns>
+        /// <remarks>
+        ///     Queries system instance layers using <see cref="Vk.EnumerateInstanceLayerProperties(uint*, LayerProperties*)"/>
+        ///     and performs string matching against required layer definitions.
+        /// </remarks>
+        /// <param name="api">🛠️ <i>The Vulkan API entry point used to query available instance layers.</i></param>
+        /// <returns><see langword="true"/> if all required validation layers are present; otherwise, <see langword="false"/>.</returns>
         public static unsafe bool AreSupported(Vk api)
         {
             ArgumentNullException.ThrowIfNull(api);
@@ -58,9 +68,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDiagnostics.VkValidat
                     // ═══ Search the current required layer in the available layer list
                     for (int j = 0; j < layerCount; j++)
                     {
-                        string currentLayer =
-                            SilkMarshal.PtrToString((nint)availablePtr[j].LayerName)
-                            ?? string.Empty;
+                        string currentLayer = SilkMarshal.PtrToString((nint)availablePtr[j].LayerName)?? string.Empty;
 
                         if (currentLayer == requiredLayer)
                         {

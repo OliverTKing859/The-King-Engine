@@ -4,12 +4,12 @@ Siehe auch:
 Tags:
   - Documentation
   - Infrastructure
-  - Renderer
+  - Graphics
   - Backend
   - Resolver
 ---
 
-# 🛠️ Renderer-Backend-Auflösungssystem (Graphics Backend Layer)
+# 🛠️ Graphics-Backend-Auflösungssystem (Graphics Backend Layer)
 
 Die Dokumentation beschreibt die Zusammenstellung und Auflösung von Grafik-Backends innerhalb der `TKingEngine.Infrastructure.Graphics.Backend`-Infrastruktur sowie der zugehörigen Abstraktionen.
 
@@ -30,7 +30,7 @@ Die Dokumentation beschreibt die Zusammenstellung und Auflösung von Grafik-Back
 
 ### ❓ Warum existiert diese Klasse?
 
-Das System aus `RendererBackendContext`, `RendererBackendResolver` und `RendererBackendServices` existiert, um eine Entkopplung zwischen abstrakten Grafik-Einstellungen (`GraphicsBackendSettings`) und der konkreten Erzeugung spezifischer Render-Backends (wie `VulkanBackend`) zu schaffen. 
+Das System aus `GraphicsBackendContext`, `GraphicsBackendResolver` und `GraphicsBackendServices` existiert, um eine Entkopplung zwischen abstrakten Grafik-Einstellungen (`GraphicsBackendSettings`) und der konkreten Erzeugung spezifischer Render-Backends (wie `VulkanBackend`) zu schaffen. 
 
 Es kapselt Laufzeit-Abhängigkeiten, die erst nach der Initialisierung des Fenstersystems verfügbar sind.
 
@@ -38,9 +38,9 @@ Es kapselt Laufzeit-Abhängigkeiten, die erst nach der Initialisierung des Fenst
 
 * **Verträge / Schnittstellen**:
     
-    * `IRendererBackendResolver` – *Vertrag zur Auflösung konkreter `IRendererBackend`-Instanzen basierend auf Einstellungen.*
+    * `IGraphicsBackendResolver` – *Vertrag zur Auflösung konkreter `IRendererBackend`-Instanzen basierend auf Einstellungen.*
         
-    * `IRendererBackendServices` – *Service-Vertrag zur Erzeugung von `IRendererBackendResolver`-Instanzen.*
+    * `IGraphicsBackendServices` – *Service-Vertrag zur Erzeugung von `IGraphicsBackendResolver`-Instanzen.*
         
     * `INativeWindowHandle` – *Abstraktion für den Zugriff auf native Fenster-Handles.*
         
@@ -50,16 +50,16 @@ Es kapselt Laufzeit-Abhängigkeiten, die erst nach der Initialisierung des Fenst
         
 * **Klasseneigenschaften**:
     
-    * `RendererBackendContext` (`sealed`) – *Reine Datenklasse / Container für Laufzeit-Abhängigkeiten.*
+    * `GraphicsBackendContext` (`sealed`) – *Reine Datenklasse / Container für Laufzeit-Abhängigkeiten.*
         
-    * `RendererBackendResolver` (`sealed`, implementiert `IRendererBackendResolver`) – *Konkreter Resolver zur Auswertung von Einstellungen.*
+    * `GraphicsBackendResolver` (`sealed`, implementiert `IGraphicsBackendResolver`) – *Konkreter Resolver zur Auswertung von Einstellungen.*
         
-    * `RendererBackendServices` (`sealed`, implementiert `IRendererBackendServices`) – *Factory-Service zur Verkapselung der Context- und Resolver-Erstellung.*
+    * `GraphicsBackendServices` (`sealed`, implementiert `IGraphicsBackendServices`) – *Factory-Service zur Verkapselung der Context- und Resolver-Erstellung.*
         
 
 #### **Schnittstellen-Dokumentationen**
 
-##### `IRendererBackendResolver`
+##### `IGraphicsBackendResolver`
 
 * `IRendererBackend Resolve(GraphicsBackendSettings settings)`: Löst eine konkrete Backend-Instanz basierend auf den übergebenen Einstellungen auf.
 

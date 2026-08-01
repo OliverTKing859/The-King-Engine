@@ -32,7 +32,7 @@ Verstöße dagegen sind keine Stilfrage — sie brechen die Architektur.
 
 ## 📦 TKingEngine.Assets
 
-> 🚧 Status: Geplant
+> 🚧 Status: Klassen nicht implementiert
 >
 > Diese Schicht existiert architektonisch bereits,
 > ist aber aktuell noch nicht implementiert.

@@ -193,7 +193,7 @@ namespace TKingEngine.Root.Engine
                 <ICursorBackendServices>(new CursorBackendServices());
 
             orchestrator.ServiceRegistry.Register
-                <IRendererBackendServices>(new RendererBackendServices());
+                <IGraphicsBackendServices>(new GraphicsBackendServices());
 
             // ════════════════════════════════════════════════════════════════════════════════
 

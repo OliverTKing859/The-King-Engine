@@ -17,17 +17,17 @@ namespace TKingEngine.Infrastructure.Graphics.Backend
     ///     </para>
     ///     <para>
     ///         ⚙️ <i>Execution flow:</i>
-    ///         Evaluates incoming settings types and uses the shared <see cref="RendererBackendContext"/>
+    ///         Evaluates incoming settings types and uses the shared <see cref="GraphicsBackendContext"/>
     ///         to supply required runtime handles during construction.
     ///     </para>
     ///     <para>
     ///         🧱 <i>Related classes:</i>
-    ///         <seealso cref="IRendererBackendResolver"/>
-    ///         <seealso cref="RendererBackendContext"/>
+    ///         <seealso cref="IGraphicsBackendResolver"/>
+    ///         <seealso cref="GraphicsBackendContext"/>
     ///         <seealso cref="VulkanBackend"/>
     ///     </para>
     /// </remarks>
-    public sealed class RendererBackendResolver : IRendererBackendResolver
+    public sealed class GraphicsBackendResolver : IGraphicsBackendResolver
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
@@ -40,18 +40,18 @@ namespace TKingEngine.Infrastructure.Graphics.Backend
         private static readonly string      LogContext  = "RendererBackendResolver";
 
         /// <summary>📦 <i>Deferred backend dependencies and handles context.</i></summary>
-        private readonly RendererBackendContext context;
+        private readonly GraphicsBackendContext context;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="RendererBackendResolver"/> class.
+        ///     🐣 Initializes a new instance of the <see cref="GraphicsBackendResolver"/> class.
         /// </summary>
         /// <param name="context">📦 <i>Deferred context containing initialization handles.</i></param>
         /// <param name="logger">🖨️ <i>Shared logging service for operational output.</i></param>
-        public RendererBackendResolver(
-            RendererBackendContext context,
+        public GraphicsBackendResolver(
+            GraphicsBackendContext context,
             ILogger                logger
             )
         {

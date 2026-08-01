@@ -7,67 +7,59 @@ using TKingEngine.Abstractions.Infrastructure.Logger;
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandPool
 {
     /// <summary>
-    ///     Creates and manages the native Vulkan <c>CommandPool</c>.
-    ///
-    ///     The command pool is associated with a specific graphics queue family
-    ///     and acts as the allocation source for Vulkan command buffers used
-    ///     during rendering.
-    ///
-    ///     This class owns only the native command pool handle.
-    ///     Command buffer allocation, recording, and overall lifecycle
-    ///     orchestration are handled by higher-level rendering systems.
+    ///     🌋 <b>Vulkan Command Pool</b> encapsulates a native Vulkan command pool used for command buffer allocation.
     /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         Encapsulates native <c>VkCommandPool</c> creation bound to a dedicated graphics queue family index.
+    ///         Serves as the backing memory pool from which primary and secondary command buffers are allocated.
+    ///     </para>
+    ///     <para>
+    ///         ⚙️ <i>Behavior:</i> Configures <see cref="CommandPoolCreateFlags.ResetCommandBufferBit"/> during creation to allow
+    ///         individual command buffers to be reset independently without destroying or resetting the underlying pool.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="VkCommand.VkCommandBuffer.VulkanCommandBuffer"/>
+    ///     </para>
+    /// </remarks>
     internal sealed unsafe class VulkanCommandPool : IDisposable
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ Console Logger
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     logger;
-        // ═══ Logging Category
+        /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
-        // ═══ Logging Context
+        /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "CommandPool";
 
-        // ═══ Silk.NET Vulkan API reference
+        /// <summary>🛠️ <i>Silk.NET Vulkan API reference.</i></summary>
         private readonly Vk     vkApi;
-        // ═══ Logical Vulkan device used for command pool operations
+        /// <summary>🔌 <i>Logical Vulkan device context handle.</i></summary>
         private readonly Device vkDevice;
 
-        // ═══ Disposal guard — prevents double-free of the VkCommandPool handle
+        /// <summary>🔽 <i>Disposal status guard preventing redundant object teardown.</i></summary>
         private bool isDisposed;
 
-        // ════════════════════════════════════════════════════════════
-        // PUBLIC / PROPERTIES
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Gets the native <c>CommandPool</c> handle owned by this instance.
-        ///     Valid until <see cref="Dispose"/> is called.
-        /// </summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>📦 Native Vulkan command pool handle.</summary>
         public CommandPool Handle { get; private set; }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Initializes a new instance of <see cref="VulkanCommandPool"/>
-        ///     and creates the native <c>CommandPool</c>.
+        ///     🐣 Initializes a new instance of the <see cref="VulkanCommandPool"/> class and instantiates the native command pool.
         /// </summary>
-        /// <param name="vkApi">
-        ///     The Silk.NET Vulkan API entry point.
-        /// </param>
-        /// <param name="vkDevice">
-        ///     The logical Vulkan device used for command pool creation.
-        /// </param>
-        /// <param name="graphicsFamilyIndex">
-        ///     The queue family index of the graphics queue the pool will submit to.
-        /// </param>
-        /// <param name="logger">
-        ///     The engine logger.
-        /// </param>
-        /// <exception cref="InvalidOperationException">
-        ///     Thrown when Vulkan command pool creation fails.
-        /// </exception>
+        /// <param name="vkApi">🛠️ <i>The Silk.NET Vulkan API entry point used for native object creation.</i></param>
+        /// <param name="vkDevice">🔌 <i>The logical Vulkan device context hosting the command pool.</i></param>
+        /// <param name="graphicsFamilyIndex">🚦 <i>The queue family index of the targeted graphics submission queue.</i></param>
+        /// <param name="logger">🖨️ <i>The engine logger instance used for diagnostics and status reporting.</i></param>
+        /// <exception cref="InvalidOperationException">💥 Thrown when native Vulkan command pool creation fails.</exception>
         public VulkanCommandPool(
             Vk      vkApi,
             Device  vkDevice,
@@ -88,18 +80,14 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandPool
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // ALLOCATION
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Creates the native Vulkan <c>CommandPool</c> for the specified
-        ///     graphics queue family.
-        ///
-        ///     The pool is created with
-        ///     <see cref="CommandPoolCreateFlags.ResetCommandBufferBit"/>
-        ///     enabled so that individual command buffers can be reset
-        ///     independently without resetting the entire pool.
+        ///     🛠️ Creates the underlying native Vulkan command pool for the target queue family.
         /// </summary>
+        /// <param name="graphicsFamilyIndex">🚦 <i>The queue family index bound to the new command pool.</i></param>
+        /// <exception cref="InvalidOperationException">💥 Thrown when native command pool creation fails.</exception>
         private void CreateCommandPool(uint graphicsFamilyIndex)
         {
             // ════════════════════════════════════════════════════════════
@@ -114,9 +102,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandPool
                 QueueFamilyIndex = graphicsFamilyIndex
             };
 
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             // STEP 2 — CREATE COMMAND POOL
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             CommandPool commandPool;
 
             Result result = vkApi.CreateCommandPool(
@@ -149,10 +137,12 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandPool
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE
-        // ════════════════════════════════════════════════════════════
-        /// <inheritdoc />
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Releases native <see cref="CommandPool"/> handles allocated by this instance.
+        /// </summary>
         public void Dispose()
         {
             if (isDisposed)
