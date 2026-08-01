@@ -7,24 +7,38 @@ using TKingEngine.Abstractions.Infrastructure.Logger;
 namespace TKingEngine.Modules.Graphics.Render
 {
     /// <summary>
-    ///     🔄 Drives the engine render lifecycle and delegates
-    ///     frame execution to the active renderer backend.
+    ///     🧠 <b>High-level manager</b> responsible for driving the <b>engine render lifecycle</b> and delegating graphics execution.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         This component is graphics API agnostic and contains
-    ///         no backend selection or graphics API specific logic.
+    ///         ⚙️ Operates as an API-agnostic coordinator between the core loop and backend infrastructure,
+    ///         handling initialization, per-frame processing, and resource teardown without exposing driver specifics.
     ///     </para>
     ///
     ///     <para>
-    ///         A fully constructed <see cref="IRendererBackend"/>
-    ///         instance is injected by the composition pipeline and
-    ///         owned by this manager for its entire lifetime.
+    ///         The <b>render lifecycle flow</b> proceeds sequentially across operations:
+    ///         <list type="number">
+    ///             <item>
+    ///                 <term><see cref="Initialize"/></term>
+    ///                 <description>🟢 <i>Initializes the active renderer backend.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="Render"/></term>
+    ///                 <description>🖥️ <i>Begins a frame cycle, delegates rendering to the backend, and closes the cycle.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="Dispose"/></term>
+    ///                 <description>🧹 <i>Delegates backend shutdown and resource cleanup.</i></description>
+    ///             </item>
+    ///         </list>
     ///     </para>
     ///
     ///     <para>
-    ///         Layer:
-    ///         TKingEngine.Modules.Graphics → TKingEngine.Abstractions
+    ///         🧱 <i>Related interfaces &amp; classes:</i>
+    ///         <seealso cref="IRendererBackend"/>
+    ///         <seealso cref="IEngineFrameCycle"/>
+    ///         <seealso cref="IInitializable"/>
+    ///         <seealso cref="IRenderable"/>
     ///     </para>
     /// </remarks>
     public sealed class RenderManager :
@@ -32,44 +46,41 @@ namespace TKingEngine.Modules.Graphics.Render
         IRenderable,
         IDisposable
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ 🧠 Console Logger
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console Logger instance used for diagnostic messaging.</i></summary>
         private readonly ILogger            logger;
-        // ═══ 📦 Logging Category
+        /// <summary>📑 <i>Logging Category associated with graphics operations.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Render;
-        // ═══ 🧭 Logging Context
+        /// <summary>🧭 <i>Logging Context identifier for the manager module.</i></summary>
         private static readonly string      LogContext = "Manager";
 
-        // ═══ ⚙️ Graphic Backend
-        private readonly IRendererBackend backend;
+        /// <summary>🛠️ <i>Active low-level graphics API backend instance.</i></summary>
+        private readonly IRendererBackend  backend;
 
-        // ═══ 🔄 Engine-level frame lifecycle — increments FrameId, creates FrameContext
-        private readonly IFrameLifecycle frameLifecycle;
+        /// <summary>🔄 <i>Engine frame lifecycle service managing timing and contexts.</i></summary>
+        private readonly IEngineFrameCycle frameLifecycle;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     ⚙️ Initializes a new instance of the
-        ///     <see cref="RenderManager"/> class.
+        ///     🐣 Initializes a new instance of the <see cref="RenderManager"/> class with required dependencies.
         /// </summary>
-        /// <param name="backend">
-        ///     Fully configured renderer backend responsible for
-        ///     executing all rendering operations.
-        /// </param>
-        /// <param name="frameLifecycle">
-        ///     Engine frame lifecycle service responsible for
-        ///     frame creation and synchronization.
-        /// </param>
-        /// <param name="logger">
-        ///     Shared engine logger instance.
-        /// </param>
+        /// <remarks>
+        ///     <para>
+        ///         Receives renderer backend, frame lifecycle service,
+        ///         and logging dependencies through dependency injection.
+        ///     </para>
+        /// </remarks>
+        /// <param name="backend">🛠️ <i>Fully configured renderer backend executing low-level draw calls.</i></param>
+        /// <param name="frameLifecycle">🔄 <i>Frame lifecycle manager driving frame creation and teardown.</i></param>
+        /// <param name="logger">🖨️ <i>Logging service instance used for engine diagnostics.</i></param>
         public RenderManager(
-            IRendererBackend backend,
-            IFrameLifecycle  frameLifecycle,
-            ILogger          logger
+            IRendererBackend  backend,
+            IEngineFrameCycle frameLifecycle,
+            ILogger           logger
             )
         {
             this.backend        = backend;
@@ -77,9 +88,9 @@ namespace TKingEngine.Modules.Graphics.Render
             this.logger         = logger;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // INITIALIZABLE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void Initialize()
         {
@@ -98,17 +109,14 @@ namespace TKingEngine.Modules.Graphics.Render
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // RENDERABLE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void Render(
-            double alpha
-            )
+        public void Render(double alpha)
         {
             // ═══ Begin a new engine frame and create the frame context
-            FrameContext frameContext =
-                frameLifecycle.BeginFrame((float)alpha);
+            FrameContext frameContext = frameLifecycle.BeginFrame();
 
             logger.Trace(
                 LogCategory,
@@ -117,17 +125,15 @@ namespace TKingEngine.Modules.Graphics.Render
             );
 
             // ═══ Delegate rendering to the active backend
-            backend.RenderFrame(
-                frameContext
-            );
+            backend.RenderFrame(frameContext);
 
             // ═══ Signal end of frame — reserved for future cleanup hooks
             frameLifecycle.EndFrame();
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSABLE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void Dispose()
         {

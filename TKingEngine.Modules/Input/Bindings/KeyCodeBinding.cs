@@ -8,158 +8,110 @@ using TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices.Type;
 namespace TKingEngine.Modules.Input.Bindings
 {
     /// <summary>
-    ///     ⌨️ Represents a keyboard-based input binding consisting of
-    ///     a primary key and optional modifier keys.
+    ///     🧱 Concrete <b>keyboard binding implementation</b> representing a primary key combined with optional modifier keys.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         This binding is evaluated through <see cref="InputAnalyzer"/>
-    ///         and acts as a high-level abstraction for gameplay actions.
+    ///         The <see cref="KeyCodeBinding"/> translates low-level keyboard inputs into high-level binding evaluations via an <see cref="InputAnalyzer"/>.
     ///     </para>
-    ///
     ///     <para>
-    ///         Example bindings:
+    ///         Activation requires both the primary key and all specified modifier keys to be active simultaneously.
     ///     </para>
-    ///
-    ///     <list type="bullet">
-    ///         <item>
-    ///             <description><c>W</c></description>
-    ///         </item>
-    ///     <item>
-    ///     <description><c>CTRL + C</c></description>
-    ///     </item>
-    ///         <item>
-    ///             <description><c>SHIFT + SPACE</c></description>
-    ///         </item>
-    ///     </list>
-    ///
     ///     <para>
-    ///         This class is part of the high-level input binding layer
-    ///         inside <see cref="TKingEngine.Modules.Input"/>.
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="InputBinding"/>
+    ///         <seealso cref="KeyCode"/>
+    ///         <seealso cref="InputToken"/>
     ///     </para>
     /// </remarks>
-    public sealed class KeyCodeBinding :
-        InputBinding
+    public sealed class KeyCodeBinding : InputBinding
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ 📦 Cached main token for allocation-free evaluation
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        /// 📦  <i>Cached hardware device token for the primary input.</i>
+        /// </summary>
+        /// <remarks>
+        ///     Only the primary input token is cached.
+        ///     Modifier tokens are currently created during evaluation.
+        /// </remarks
         private readonly InputToken mainToken;
 
-        // ════════════════════════════════════════════════════════════
-        // PUBLIC / PROPERTIES
-        // ════════════════════════════════════════════════════════════
-        /// <summary>⌨️ Gets the primary keyboard key of this binding.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>⌨️ Gets the primary keyboard key code required for binding evaluation.</summary>
         public KeyCode Key { get; }
 
-        /// <summary>⌨️ Gets the modifier keys required for activation.</summary>
-        /// <remarks>
-        ///     All modifiers must be held down simultaneously
-        ///     for the binding to become active.
-        /// </remarks>
+        /// <summary>⌨️ Gets the collection of modifier keyboard key codes required for activation.</summary>
         public KeyCode[] Modifiers { get; }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     ⌨️ Creates a new keyboard binding.
+        ///     🐣 Initializes a new instance of the <see cref="KeyCodeBinding"/> class with a specified primary key and optional modifier keys.
         /// </summary>
-        /// <param name="key">
-        ///     Primary keyboard key.
-        /// </param>
-        /// <param name="modifiers">
-        ///     Optional modifier keys required for activation.
-        /// </param>
+        /// <param name="key">⌨️ <i>The primary keyboard key code.</i></param>
+        /// <param name="modifiers">⌨️ <i>Optional array of modifier key codes that must be held concurrently.</i></param>
         public KeyCodeBinding(
-            KeyCode key,
+                   KeyCode   key,
             params KeyCode[] modifiers
             )
         {
             Key       = key;
             Modifiers = modifiers ?? Array.Empty<KeyCode>();
 
-            mainToken = new InputToken(
-                InputDeviceType.Keyboard,
-                (int)key
-            );
+            mainToken = new InputToken(InputDeviceType.Keyboard,(int)key);
         }
 
-        /// <inheritdoc />
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // KIND
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override BindingKind Kind
             => BindingKind.Button;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // DIGITAL INPUT
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public override bool IsHeld(
-            InputAnalyzer analyzer
-            )
-            => analyzer.IsDown(
-                mainToken
-                )
-            && ModifiersDown(
-                analyzer
-            );
+        public override bool IsHeld(InputAnalyzer analyzer)
+            => analyzer.IsDown(mainToken)
+            && ModifiersDown(analyzer);
 
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public override bool IsPressed(
-            InputAnalyzer analyzer
-            )
-            => analyzer.IsPressed(
-                mainToken
-                )
-            && ModifiersDown(
-                analyzer
-            );
+        public override bool IsPressed(InputAnalyzer analyzer)
+            => analyzer.IsPressed(mainToken)
+            && ModifiersDown(analyzer);
 
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public override bool IsReleased(
-            InputAnalyzer analyzer
-            )
-            => analyzer.IsReleased(
-                mainToken
-                )
-            && ModifiersDown(
-                analyzer
-            );
+        public override bool IsReleased(InputAnalyzer analyzer)
+            => analyzer.IsReleased(mainToken)
+            && ModifiersDown(analyzer);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // TIMING
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public override float GetHoldTime(
-            InputAnalyzer analyzer
-            )
-            => analyzer.GetHoldTime(
-                mainToken
-            );
+        public override double GetHoldTime(InputAnalyzer analyzer)
+            => analyzer.GetHoldTime(mainToken);
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public override bool IsLongPressed(InputAnalyzer analyzer)
+            => analyzer.IsLongPressed(mainToken);
 
         /// <inheritdoc />
-        public override bool IsLongPressed(
-            InputAnalyzer analyzer
-            )
-            => analyzer.IsLongPressed(
-                mainToken
-            );
+        public override bool IsDoublePressed(InputAnalyzer analyzer)
+            => analyzer.IsDoublePressed(mainToken);
 
-        /// <inheritdoc />
-        public override bool IsDoublePressed(
-            InputAnalyzer analyzer
-            )
-            => analyzer.IsDoublePressed(
-                mainToken
-            );
-
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // SERIALIZATION
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override string Serialize()
         {
@@ -183,21 +135,15 @@ namespace TKingEngine.Modules.Input.Bindings
             return sb.ToString();
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // INTERNAL HELPERS
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     ⌨️ Checks whether all modifier keys are currently held down.
+        ///     👋 Evaluates whether all registered modifier key conditions are currently met.
         /// </summary>
-        /// <param name="analyzer">
-        ///     Active input analyzer used for evaluation.
-        /// </param>
-        /// <returns>
-        ///     <c>true</c> if all modifier keys are active.
-        /// </returns>
-        private bool ModifiersDown(
-            InputAnalyzer analyzer
-            )
+        /// <param name="analyzer">🧠 <i>Active input analyzer instance providing device state evaluation.</i></param>
+        /// <returns><c>true</c> if all configured modifier keys are pressed; otherwise, <c>false</c>.</returns>
+        private bool ModifiersDown(InputAnalyzer analyzer)
         {
             for (int i = 0; i < Modifiers.Length; i++)
             {

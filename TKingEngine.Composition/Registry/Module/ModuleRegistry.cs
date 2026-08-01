@@ -4,69 +4,50 @@ using TKingEngine.Composition.Lifecycle;
 namespace TKingEngine.Composition.Registry.Module
 {
     /// <summary>
-    ///     Default implementation of <see cref="IModuleRegistry"/>.
+    ///     🧱 Concrete write-only implementation of <see cref="IModuleRegistry"/> that stores
+    ///     registered module instances within the shared <see cref="ModuleContext"/>.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Stores module instances inside the shared
-    ///         <see cref="ModuleContext"/> used by the engine bootstrap process.
+    ///         Acts as the primary registration gateway during engine bootstrap. Registration
+    ///         order is determined externally by the engine bootstrap process. Module retrieval is intentionally segregated
+    ///         and performed exclusively via <see cref="ModuleContext"/> and <see cref="IModuleContext"/>.
     ///     </para>
+    ///
     ///     <para>
-    ///         This class is write-only by design. Module retrieval is performed
-    ///         exclusively through <see cref="ModuleContext"/> and
-    ///         <see cref="Abstractions.Core.Modules.Context.IModuleContext"/>.
-    ///     </para>
-    ///     <para>
-    ///         Registration order is controlled by the engine orchestrator.
-    ///     /// </para>
-    ///     <para>
-    ///         Layer: <c>TKingEngine.Core</c>.
+    ///         🧱 <i>Related types:</i>
+    ///         <seealso cref="IModuleRegistry"/>
+    ///         <seealso cref="ModuleContext"/>
+    ///         <seealso cref="IModuleContext"/>
     ///     </para>
     /// </remarks>
     public class ModuleRegistry : IModuleRegistry
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ Registered engine modules indexed by type
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🧩 <i>Shared module context instance receiving registered modules.</i></summary>
         private readonly ModuleContext moduleContext;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Initializes a new instance of the <see cref="ModuleRegistry"/> class.
+        ///     🐣 Initializes a new instance of the <see cref="ModuleRegistry"/> class
+        ///     bound to the specified module context.
         /// </summary>
-        /// <param name="moduleContext">
-        ///     Shared module context that receives all registered module instances.
-        /// </param>
-        /// <exception cref="ArgumentNullException">
-        ///     Thrown when <paramref name="moduleContext"/> is <see langword="null"/>.
-        /// </exception>
-        public ModuleRegistry(
-            ModuleContext moduleContext
-            )
+        /// <param name="moduleContext">🧩 <i>Shared module context that receives registered module instances.</i></param>
+        public ModuleRegistry(ModuleContext moduleContext)
         {
             this.moduleContext = moduleContext;
         }
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // REGISTRATION
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Registers a module instance into the runtime context.
-        /// </summary>
-        /// <typeparam name="TModule">
-        ///     Module type.
-        /// </typeparam>
-        /// <param name="runtimeModule">
-        ///     Module instance.
-        /// </param>
-        public void Register<TModule>(
-            TModule runtimeModule
-            )
-            where TModule : class, IModule
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public void Register<TModule>(TModule module) where TModule : class, IModule
         {
-            moduleContext.Modules[typeof(TModule)] = runtimeModule;
+            moduleContext.Modules[typeof(TModule)] = module;
         }
     }
 }

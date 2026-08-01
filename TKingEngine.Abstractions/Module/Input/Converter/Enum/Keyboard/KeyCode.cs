@@ -1,147 +1,279 @@
 ﻿namespace TKingEngine.Abstractions.Module.Input.Converter.Enum.Keyboard
 {
     /// <summary>
-    /// Represents keyboard key identifiers.
+    ///     ⌨️ Platform-agnostic enumeration of physical keyboard key identifiers.
     /// </summary>
     /// <remarks>
-    /// This enum provides a platform-agnostic representation of keyboard input.
-    /// It is designed to map cleanly to underlying systems (e.g. GLFW, Win32, SDL).
-    ///
-    /// IMPORTANT:
-    /// Values should remain stable to avoid breaking input bindings.
-    ///
-    /// Part of the Abstraction Layer (<see cref="Abstractions"/>).
+    ///     <para>
+    ///         Provides a standardized representation of keyboard inputs across supported operating systems
+    ///         and low-level backends (such as GLFW, Win32, or SDL).
+    ///     </para>
+    ///     <para>
+    ///         ⚠️ <i>Constraint:</i> Enum values MUST remain stable to prevent breaking persistent input bindings and configuration maps.
+    ///     </para>
     /// </remarks>
     public enum KeyCode
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // LETTERS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>Key A.</summary>
-        A, B, C, D, E, F, G, H, I, J, K, L, M,
-        /// <summary>Key N.</summary>
-        N, O, P, Q, R, S, T, U, V, W, X, Y, Z,
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>⌨️ The letter 'A' key.</summary>
+        A,
+        /// <summary>⌨️ The letter 'B' key.</summary>
+        B,
+        /// <summary>⌨️ The letter 'C' key.</summary>
+        C,
+        /// <summary>⌨️ The letter 'D' key.</summary>
+        D,
+        /// <summary>⌨️ The letter 'E' key.</summary>
+        E,
+        /// <summary>⌨️ The letter 'F' key.</summary>
+        F,
+        /// <summary>⌨️ The letter 'G' key.</summary>
+        G,
+        /// <summary>⌨️ The letter 'H' key.</summary>
+        H,
+        /// <summary>⌨️ The letter 'I' key.</summary>
+        I,
+        /// <summary>⌨️ The letter 'J' key.</summary>
+        J,
+        /// <summary>⌨️ The letter 'K' key.</summary>
+        K,
+        /// <summary>⌨️ The letter 'L' key.</summary>
+        L,
+        /// <summary>⌨️ The letter 'M' key.</summary>
+        M,
 
-        // ════════════════════════════════════════════════════════════
+        /// <summary>⌨️ The letter 'N' key.</summary>
+        N,
+        /// <summary>⌨️ The letter 'O' key.</summary>
+        O,
+        /// <summary>⌨️ The letter 'P' key.</summary>
+        P,
+        /// <summary>⌨️ The letter 'Q' key.</summary>
+        Q,
+        /// <summary>⌨️ The letter 'R' key.</summary>
+        R,
+        /// <summary>⌨️ The letter 'S' key.</summary>
+        S,
+        /// <summary>⌨️ The letter 'T' key.</summary>
+        T,
+        /// <summary>⌨️ The letter 'U' key.</summary>
+        U,
+        /// <summary>⌨️ The letter 'V' key.</summary>
+        V,
+        /// <summary>⌨️ The letter 'W' key.</summary>
+        W,
+        /// <summary>⌨️ The letter 'X' key.</summary>
+        X,
+        /// <summary>⌨️ The letter 'Y' key.</summary>
+        Y,
+        /// <summary>⌨️ The letter 'Z' key.</summary>
+        Z,
+
+        // ════════════════════════════════════════════════════════════════════════════════
         // NUMBER ROW
-        // ════════════════════════════════════════════════════════════
-        /// <summary>Number key 0.</summary>
-        Number0, Number1, Number2, Number3, Number4,
-        Number5, Number6, Number7, Number8, Number9,
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>⌨️ The top-row number '0' key.</summary>
+        Number0,
+        /// <summary>⌨️ The top-row number '1' key.</summary>
+        Number1,
+        /// <summary>⌨️ The top-row number '2' key.</summary>
+        Number2,
+        /// <summary>⌨️ The top-row number '3' key.</summary>
+        Number3,
+        /// <summary>⌨️ The top-row number '4' key.</summary>
+        Number4,
+        /// <summary>⌨️ The top-row number '5' key.</summary>
+        Number5,
+        /// <summary>⌨️ The top-row number '6' key.</summary>
+        Number6,
+        /// <summary>⌨️ The top-row number '7' key.</summary>
+        Number7,
+        /// <summary>⌨️ The top-row number '8' key.</summary>
+        Number8,
+        /// <summary>⌨️ The top-row number '9' key.</summary>
+        Number9,
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FUNCTION KEYS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>Function key F1.</summary>
-        F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12,
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>⌨️ The function key 'F1'.</summary>
+        F1,
+        /// <summary>⌨️ The function key 'F2'.</summary>
+        F2,
+        /// <summary>⌨️ The function key 'F3'.</summary>
+        F3,
+        /// <summary>⌨️ The function key 'F4'.</summary>
+        F4,
+        /// <summary>⌨️ The function key 'F5'.</summary>
+        F5,
+        /// <summary>⌨️ The function key 'F6'.</summary>
+        F6,
+        /// <summary>⌨️ The function key 'F7'.</summary>
+        F7,
+        /// <summary>⌨️ The function key 'F8'.</summary>
+        F8,
+        /// <summary>⌨️ The function key 'F9'.</summary>
+        F9,
+        /// <summary>⌨️ The function key 'F10'.</summary>
+        F10,
+        /// <summary>⌨️ The function key 'F11'.</summary>
+        F11,
+        /// <summary>⌨️ The function key 'F12'.</summary>
+        F12,
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // MODIFIERS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>Left Shift key.</summary>
-        LeftShift, RightShift,
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>⌨️ The left Shift modifier key.</summary>
+        LeftShift,
+        /// <summary>⌨️ The right Shift modifier key.</summary>
+        RightShift,
 
-        /// <summary>Left Control key.</summary>
-        LeftControl, RightControl,
+        /// <summary>⌨️ The left Control modifier key.</summary>
+        LeftControl,
+        /// <summary>⌨️ The right Control modifier key.</summary>
+        RightControl,
 
-        /// <summary>Left Alt key.</summary>
-        LeftAlt, RightAlt,
+        /// <summary>⌨️ The left Alt modifier key.</summary>
+        LeftAlt,
+        /// <summary>⌨️ The right Alt modifier key.</summary>
+        RightAlt,
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // NAVIGATION
-        // ════════════════════════════════════════════════════════════
-        /// <summary>Arrow Up key.</summary>
-        Up, Down, Left, Right,
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>⬆️ The Up arrow directional key.</summary>
+        Up,
+        /// <summary>⬇️ The Down arrow directional key.</summary>
+        Down,
+        /// <summary>⬅️ The Left arrow directional key.</summary>
+        Left,
+        /// <summary>➡️ The Right arrow directional key.</summary>
+        Right,
 
-        /// <summary>Home key.</summary>
-        Home, End, PageUp, PageDown,
+        /// <summary>⌨️ The Home navigation key.</summary>
+        Home,
+        /// <summary>⌨️ The End navigation key.</summary>
+        End,
 
-        /// <summary>Insert key.</summary>
-        Insert, Delete,
+        /// <summary>⌨️ The Page Up navigation key.</summary>
+        PageUp,
+        /// <summary>⌨️ The Page Down navigation key.</summary>
+        PageDown,
 
-        // ════════════════════════════════════════════════════════════
+        /// <summary>⌨️ The Insert key.</summary>
+        Insert,
+        /// <summary>⌨️ The Delete key.</summary>
+        Delete,
+
+        // ════════════════════════════════════════════════════════════════════════════════
         // SPECIAL
-        // ════════════════════════════════════════════════════════════
-        /// <summary>Space bar.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>⌨️ The Spacebar key.</summary>
         Space,
 
-        /// <summary>Enter/Return key.</summary>
+        /// <summary>⌨️ The Enter / Return key.</summary>
         Enter,
 
-        /// <summary>Escape key.</summary>
+        /// <summary>⌨️ The Escape key.</summary>
         Escape,
 
-        /// <summary>Tab key.</summary>
+        /// <summary>⌨️ The Tabular key.</summary>
         Tab,
 
-        /// <summary>Backspace key.</summary>
+        /// <summary>⌨️ The Backspace key.</summary>
         Backspace,
 
-        /// <summary>Caps Lock key.</summary>
+        /// <summary>⌨️ The Caps Lock toggle key.</summary>
         CapsLock,
 
-        /// <summary>Num Lock key.</summary>
+        /// <summary>⌨️ The Num Lock toggle key.</summary>
         NumLock,
 
-        /// <summary>Scroll Lock key.</summary>
+        /// <summary>⌨️ The Scroll Lock toggle key.</summary>
         ScrollLock,
 
-        /// <summary>Print Screen key.</summary>
+        /// <summary>⌨️ The Print Screen key.</summary>
         PrintScreen,
 
-        /// <summary>Pause/Break key.</summary>
+        /// <summary>⌨️ The Pause / Break key.</summary>
         Pause,
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // NUMPAD
-        // ════════════════════════════════════════════════════════════
-        /// <summary>Numpad key 0.</summary>
-        Numpad0, Numpad1, Numpad2, Numpad3, Numpad4,
-        Numpad5, Numpad6, Numpad7, Numpad8, Numpad9,
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>⌨️ The numeric keypad '0' key.</summary>
+        Numpad0,
+        /// <summary>⌨️ The numeric keypad '1' key.</summary>
+        Numpad1,
+        /// <summary>⌨️ The numeric keypad '2' key.</summary>
+        Numpad2,
+        /// <summary>⌨️ The numeric keypad '3' key.</summary>
+        Numpad3,
+        /// <summary>⌨️ The numeric keypad '4' key.</summary>
+        Numpad4,
+        /// <summary>⌨️ The numeric keypad '5' key.</summary>
+        Numpad5,
+        /// <summary>⌨️ The numeric keypad '6' key.</summary>
+        Numpad6,
+        /// <summary>⌨️ The numeric keypad '7' key.</summary>
+        Numpad7,
+        /// <summary>⌨️ The numeric keypad '8' key.</summary>
+        Numpad8,
+        /// <summary>⌨️ The numeric keypad '9' key.</summary>
+        Numpad9,
 
-        /// <summary>Numpad operators.</summary>
-        NumpadAdd, NumpadSubtract, NumpadMultiply, NumpadDivide,
+        /// <summary>⌨️ The numeric keypad addition key (+).</summary>
+        NumpadAdd,
+        /// <summary>⌨️ The numeric keypad subtraction key (-).</summary>
+        NumpadSubtract,
+        /// <summary>⌨️ The numeric keypad multiplication key (*).</summary>
+        NumpadMultiply,
+        /// <summary>⌨️ The numeric keypad division key (/).summary>
+        NumpadDivide,
 
-        /// <summary>Numpad Enter key.</summary>
+        /// <summary>⌨️ The numeric keypad Enter key.</summary>
         NumpadEnter,
 
-        /// <summary>Numpad decimal separator.</summary>
+        /// <summary>⌨️ The numeric keypad decimal separator key (.).</summary>
         NumpadDecimal,
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // SYMBOLS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>Grave accent (`) key.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>⌨️ The Grave accent key (`).</summary>
         Grave,
 
-        /// <summary>Minus (-) key.</summary>
+        /// <summary>⌨️ The Minus symbol key (-).</summary>
         Minus,
 
-        /// <summary>Equals (=) key.</summary>
+        /// <summary>⌨️ The Equals symbol key (=).</summary>
         Equals,
 
-        /// <summary>Left bracket ([) key.</summary>
+        /// <summary>⌨️ The Left bracket key ([).</summary>
         LeftBracket,
 
-        /// <summary>Right bracket (]) key.</summary>
+        /// <summary>⌨️ The Right bracket key (]).</summary>
         RightBracket,
 
-        /// <summary>Backslash (\) key.</summary>
+        /// <summary>⌨️ The Backslash symbol key (\).</summary>
         Backslash,
 
-        /// <summary>Semicolon (;) key.</summary>
+        /// <summary>⌨️ The Semicolon symbol key (;).</summary>
         Semicolon,
 
-        /// <summary>Apostrophe (') key.</summary>
+        /// <summary>⌨️ The Apostrophe symbol key (').</summary>
         Apostrophe,
 
-        /// <summary>Comma (,) key.</summary>
+        /// <summary>⌨️ The Comma symbol key (,).</summary>
         Comma,
 
-        /// <summary>Period (.) key.</summary>
+        /// <summary>⌨️ The Period symbol key (.).</summary>
         Period,
 
-        /// <summary>Slash (/) key.</summary>
+        /// <summary>⌨️ The Forward slash symbol key (/).</summary>
         Slash
     }
 }

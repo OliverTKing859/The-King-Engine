@@ -12,74 +12,87 @@ using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCore.VkExtensions;
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDevice.VkPhysicalLogicalDevice
 {
     /// <summary>
-    ///     Handles Vulkan physical device selection, logical device creation,
-    ///     and queue family resolution for graphics and presentation.
+    ///     🔌 Hardware adapter responsible for physical GPU selection, queue family resolution, and logical device creation.
     /// </summary>
     /// <remarks>
-    ///     Owns: <c>VkPhysicalDevice</c> selection, <c>VkDevice</c>, graphics queue, present queue,
-    ///     and the resolved queue family indices.<br/>
-    ///     Does NOT own the <c>VkInstance</c> or <c>VkSurfaceKHR</c> — those are injected.
+    ///     <para>
+    ///         Executes physical GPU enumeration to find devices supporting mandatory presentation and
+    ///         graphics queue families. Constructs the logical Vulkan <see cref="Device"/> and retrieves the required queue handles.
+    ///     </para>
+    ///     <para>
+    ///         The selection process follows a multi-step resolution pipeline:
+    ///         <list type="number">
+    ///             <item>
+    ///                 <term><see cref="SelectPhysicalDevice"/></term>
+    ///                 <description>📼 <i>Enumerates system hardware and selects a compatible GPU.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="TryFindQueueFamilies"/></term>
+    ///                 <description>🚦 <i>Queries queue family indices supporting graphics and surface presentation.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="CreateLogicalDevice"/></term>
+    ///                 <description>🔌 <i>Constructs the logical device context and retrieves queue handles.</i></description>
+    ///             </item>
+    ///         </list>
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="VulkanDeviceContext"/>
+    ///         <seealso cref="VulkanExtensions"/>
+    ///         <seealso cref="IDisposable"/>
+    ///     </para>
     /// </remarks>
     internal sealed unsafe class VulkanPhysicalLogicalDevice : IDisposable
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ Console Logger
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     logger;
-        // ═══ Logging Category
+        /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
-        // ═══ Logging Context
+        /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "DeviceContext";
 
-        // ═══ Silk.NET Vulkan API entry point — required for raw vkQueueSubmit
+        /// <summary>🛠️ <i>Silk.NET Vulkan API entry point for direct queue commands.</i></summary>
         private readonly Vk vkApi;
 
-        // ═══ Disposal guard
+        /// <summary>🔽 <i>Tracks the disposal state of the device context.</i></summary>
         private bool isDisposed;
 
-        // ════════════════════════════════════════════════════════════
-        // PUBLIC PROPERTIES
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Selected physical GPU.
-        /// </summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>📼 Selected physical GPU adapter handle.</summary>
         public PhysicalDevice PhysicalDevice { get; private set; }
-        /// <summary>
-        ///     Created logical Vulkan device.
-        /// </summary>
+        /// <summary>🔌 Active logical Vulkan device instance for hardware execution.</summary>
         public Device         LogicalDevice  { get; private set; }
-        /// <summary>
-        ///     Queue family index for graphics commands.
-        /// </summary>
         
+        /// <summary>🚦 Queue family index utilized for graphics operations.</summary>
         public uint GraphicsFamily { get; private set; }
-        /// <summary>
-        ///     Queue family index for presentation.
-        /// </summary>
+        /// <summary>🚦 Queue family index utilized for surface presentation.</summary>
         public uint PresentFamily  { get; private set; }
-        
-        /// <summary>
-        ///     Graphics submission queue.
-        /// </summary>
-        public Queue GraphicsQueue { get; private set; }
 
-        /// <summary>
-        ///     Presentation queue.
-        /// </summary>
+        /// <summary>🎯 Queue handle used to submit rendering and graphics commands.</summary>
+        public Queue GraphicsQueue { get; private set; }
+        /// <summary>🎯 Queue handle used to submit presentation commands to display surfaces.</summary>
         public Queue PresentQueue  { get; private set; }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Selects a suitable physical device, creates a logical device,
-        ///     and retrieves the graphics and present queues.
+        ///     🐣 Initializes a new instance of the <see cref="VulkanPhysicalLogicalDevice"/> class.
         /// </summary>
-        /// <param name="vkApi">Silk.NET Vulkan API entry point.</param>
-        /// <param name="vkInstance">The active <c>VkInstance</c>.</param>
-        /// <param name="surfaceKHR">The presentation surface used to query present support.</param>
-        /// <param name="logger">Engine logger.</param>
+        /// <remarks>
+        ///     Performs full device setup by selecting a viable <see cref="PhysicalDevice"/> matching surface
+        ///     requirements, initializing the native <see cref="Device"/>, and extracting dispatch queues.
+        /// </remarks>
+        /// <param name="vkApi">🛠️ <i>Silk.NET Vulkan API entry point instance.</i></param>
+        /// <param name="vkInstance">🪢 <i>Active Vulkan native instance.</i></param>
+        /// <param name="surfaceKHR">🪞 <i>Target display surface for queue support matching.</i></param>
+        /// <param name="logger">🖨️ <i>Engine logger instance for graphics diagnostics.</i></param>
         public VulkanPhysicalLogicalDevice(
             Vk         vkApi,
             Instance   vkInstance,
@@ -104,9 +117,17 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDevice.VkPhysicalLogi
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // PHYSICAL DEVICE SELECTION
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🔍 Enumerates available GPU physical devices and selects the first adapter fulfilling queue requirements.
+        /// </summary>
+        /// <param name="instance">🪢 <i>Native Vulkan instance handle.</i></param>
+        /// <param name="vkSurface">🪞 <i>Native display surface handle.</i></param>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown when no Vulkan-capable GPU or mandatory surface extension is found on the host system.
+        /// </exception>
         private void SelectPhysicalDevice(
             Instance instance,
             SurfaceKHR vkSurface
@@ -200,6 +221,18 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDevice.VkPhysicalLogi
             );
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // TRY FIND QUEUE FAMILIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🔍 Evaluates a physical device to locate compatible graphics and presentation queue family indices.
+        /// </summary>
+        /// <param name="vkDevice">📼 <i>Physical device to evaluate.</i></param>
+        /// <param name="vkSurface">🪞 <i>Display surface context.</i></param>
+        /// <param name="khrSurface">🗃️ <i>Surface KHR extension instance.</i></param>
+        /// <param name="graphicsFamily">🚦 <i>Output graphics family index if resolved.</i></param>
+        /// <param name="presentFamily">🚦 <i>Output presentation family index if resolved.</i></param>
+        /// <returns><see langword="true"/> if both required queue families are supported; otherwise, <see langword="false"/>.</returns>
         private bool TryFindQueueFamilies(
             PhysicalDevice vkDevice,
             SurfaceKHR     vkSurface,
@@ -267,9 +300,16 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDevice.VkPhysicalLogi
                    presentFamily != uint.MaxValue;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // LOGICAL DEVICE CREATION
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🏗️ Creates the logical Vulkan device, enables required device extensions and retrieves graphics and presentation queue handles.
+        /// </summary>
+        /// <param name="vkSurface">🪞 <i>Native display surface handle.</i></param>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown when native logical device creation fails.
+        /// </exception>
         private void CreateLogicalDevice(SurfaceKHR vkSurface)
         {
             // ═══ Unique queue families (graphics may equal present)
@@ -302,9 +342,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDevice.VkPhysicalLogi
                 }
             }
 
-            byte** deviceExtensions = VulkanExtensions.ToPointerArray(
-                VulkanExtensions.DeviceExtensions
-            );
+            byte** deviceExtensions = VulkanExtensions.ToPointerArray(VulkanExtensions.DeviceExtensions);
 
             PhysicalDeviceFeatures features = new();
 
@@ -371,9 +409,12 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDevice.VkPhysicalLogi
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // WAIT IDLE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🚧 Blocks execution until all submitted operations on the logical device have finished.
+        /// </summary>
         public void WaitIdle()
         {
             vkApi.DeviceWaitIdle(LogicalDevice);
@@ -385,11 +426,15 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDevice.VkPhysicalLogi
             );
         }
 
-
-        // ════════════════════════════════════════════════════════════
-        // Dispose
-        // ════════════════════════════════════════════════════════════
-        /// <inheritdoc />
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DISPOSE
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Releases the logical Vulkan device and all queue handles owned by this object.
+        /// </summary>
+        /// <remarks>
+        ///     The physical device itself is not destroyed because it is owned by the Vulkan implementation.
+        /// </remarks>
         public void Dispose()
         {
             if (isDisposed) return;

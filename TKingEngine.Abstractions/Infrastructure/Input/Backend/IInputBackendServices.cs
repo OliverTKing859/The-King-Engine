@@ -5,32 +5,30 @@ using TKingEngine.Abstractions.Module.Window.InputContext;
 namespace TKingEngine.Abstractions.Infrastructure.Input.Backend
 {
     /// <summary>
-    ///     ⚙️ Entry-point abstraction for input backend construction.
+    ///     🤝 Factory service interface for composing input backend context parameters and constructing resolvers.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         The input module interacts only with this abstraction.
-    ///         Internal types such as <see cref="InputBackendContext"/> and
-    ///         <see cref="InputBackendResolver"/> are never referenced
-    ///         by higher-level modules.
+    ///         Provides an entry-point abstraction allowing higher-level modules to initialize input backend resolution systems
+    ///         without binding directly to concrete context construction types.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Related types:</i>
+    ///         <seealso cref="IInputBackendResolver"/>
+    ///         <seealso cref="IWindowInputContext"/>
+    ///         <seealso cref="InputDeviceConfig"/>
     ///     </para>
     /// </remarks>
     public interface IInputBackendServices
     {
         /// <summary>
-        ///     🧠 Creates a fully initialized input backend resolver
-        ///     using the provided runtime dependencies.
+        ///     🏗️ Constructs a new <see cref="IInputBackendResolver"/> bound to an initialized execution context.
         /// </summary>
-        /// <param name="windowInputContextProvider">
-        ///     Deferred provider for the native window input context.
-        /// </param>
-        /// <param name="deviceConfig">
-        ///     Controls which hardware device types are enabled.
-        /// </param>
-        /// <param name="logger">
-        ///     Shared engine logger for diagnostics.
-        /// </param>
-        /// <returns>Fully constructed input backend resolver.</returns>
+        /// <param name="windowInputContext">🪟 <i>Deferred provider handle for the native window input context.</i></param>
+        /// <param name="deviceConfig">📦 <i>Configuration controlling enabled input device hardware types.</i></param>
+        /// <param name="logger">🖨️ <i>Central diagnostic logging service provider.</i></param>
+        /// <returns>Fully initialized <see cref="IInputBackendResolver"/> instance ready for backend resolution.</returns>
         IInputBackendResolver CreateResolver(
             IWindowInputContext windowInputContext,
             InputDeviceConfig   deviceConfig,

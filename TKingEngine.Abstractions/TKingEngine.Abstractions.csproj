@@ -10,4 +10,8 @@
     <Folder Include="Infrastructure\Graphics\API\DirectX12\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\TKingEngine.Mathematics\TKingEngine.Mathematics.csproj" />
+  </ItemGroup>
+
 </Project>

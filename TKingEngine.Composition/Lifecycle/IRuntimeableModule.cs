@@ -3,27 +3,29 @@
 namespace TKingEngine.Composition.Lifecycle
 {
     /// <summary>
-    ///     ⚙️ Defines a module that participates in the engine runtime phase
-    ///     by registering systems into the centralized runtime registry.
+    ///     🤝 Defines a module that registers execution systems into the
+    ///     centralized execution pipeline during Phase 6 (Runtime).
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Runtime modules describe behavior without knowledge of execution
-    ///         order or loop orchestration.
+    ///         Runtime modules declare execution behavior without hardcoding loop order
+    ///         or managing system routing directly.
     ///     </para>
-    ///     
     ///     <para>
-    ///         The orchestrator is responsible for execution ordering and system routing.
+    ///         The engine orchestrator manages system execution order and dispatching.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="IActivatableModule"/>
+    ///         <seealso cref="IRuntimeRegistry"/>
     ///     </para>
     /// </remarks>
     public interface IRuntimeableModule
     {
         /// <summary>
-        ///     ⚙️ Registers runtime systems into the provided registry.
+        ///     🔁 Registers runtime systems into the provided central engine registry.
         /// </summary>
-        /// <param name="registry">
-        ///     Central runtime registry provided by the orchestrator.
-        /// </param>
+        /// <param name="registry">📚 <i>Central runtime registry provided by the orchestrator.</i></param>
         void Runtime(IRuntimeRegistry registry);
     }
 }

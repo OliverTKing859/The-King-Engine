@@ -3,85 +3,71 @@
 namespace TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices
 {
     /// <summary>
-    ///     ⚙️ Generic abstraction for all input devices in the engine.
+    ///     🤝 Generic abstraction interface for all input hardware devices within the engine.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Implementations of <see cref="IInputDevice"/> encapsulate platform-specific input systems
-    ///         (e.g. keyboard, mouse, gamepad) and forward events into an <see cref="IInputSink"/>.
+    ///         Defines the foundational contract for hardware input devices independent of the underlying backend implementation.
+    ///         It enables uniform device initialization, lifecycle management, and event forwarding into an <see cref="IInputSink"/>.
     ///     </para>
-    ///
     ///     <para>
-    ///         Devices may operate in event-driven, polling-based, or hybrid mode depending on
-    ///         the underlying platform capabilities.
+    ///         The execution sequence for an input device lifecycle follows a structured progression:
+    ///         <list type="number">
+    ///             <item>
+    ///                 <term><see cref="Initialize"/></term>
+    ///                 <description>🟢 <i>Prepares internal hardware bindings and backend device states.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="RegisterEvents"/></term>
+    ///                 <description>🔌 <i>Connects hardware event callbacks to the active input sink.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="Poll"/></term>
+    ///                 <description>🔄 <i>Performs device-specific polling when required and forwards the collected input state into the active input sink.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="UnregisterEvents"/></term>
+    ///                 <description>🧹 <i>Detaches active callbacks from the sink to prevent dangling handlers.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="IDisposable.Dispose"/></term>
+    ///                 <description>🧹 <i>Releases unmanaged backend handles and device resources.</i></description>
+    ///             </item>
+    ///         </list>
     ///     </para>
-    ///
     ///     <para>
-    ///         Lifecycle:
-    ///     </para>
-    ///
-    ///     <list type="bullet">
-    ///         <item>
-    ///             <description>
-    ///                 <see cref="Initialize"/> — prepares the device for usage.
-    ///             </description>
-    ///         </item>
-    ///         <item>
-    ///             <description>
-    ///                 <see cref="RegisterEvents"/> — connects the device to an input sink.
-    ///             </description>
-    ///         </item>
-    ///         <item>
-    ///             <description>
-    ///                 <see cref="Poll"/> — performs high-frequency or manual state updates.
-    ///             </description>
-    ///         </item>
-    ///         <item>
-    ///             <description>
-    ///                 <see cref="IDisposable.Dispose"/> — releases unmanaged resources.
-    ///             </description>
-    ///         </item>
-    ///     </list>
-    ///
-    ///     <para>
-    ///         Part of the Abstraction Layer (<see cref="Abstractions"/>).
+    ///         🧱 <i>Related interfaces:</i>
+    ///         <seealso cref="IInputSink"/>
+    ///         <seealso cref="IDisposable"/>
     ///     </para>
     /// </remarks>
-    public interface IInputDevice :
-        IDisposable
+    public interface IInputDevice : IDisposable
     {
-        // ════════════════════════════════════════════════════════════
-        // PUBLIC / PROPERTIES
-        // ════════════════════════════════════════════════════════════
-        /// <summary>📦 Gets the human-readable device name.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>📄 Human-readable identifier of the hardware device.</summary>
         string Name { get; }
 
-        /// <summary>⚙️ Gets a value indicating whether the device is currently connected.</summary>
+        /// <summary>🚩 Indicates whether the underlying physical or virtual device is currently connected.</summary>
         bool IsConnected { get; }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // LIFECYCLE
-        // ════════════════════════════════════════════════════════════
-        /// <summary>⚙️ Initializes the input device.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🟢 Prepares internal backend handles and allocates required device resources.</summary>
         void Initialize();
-
         /// <summary>
-        ///     🔄 Registers event callbacks to the specified input sink.
+        ///     🔌 Attaches hardware event callbacks to the specified target input sink.
         /// </summary>
-        /// <param name="sink">Target input sink receiving device events.</param>
-        void RegisterEvents(
-            IInputSink sink
-        );
-
-        /// <summary>🔄 Unregisters all previously attached event callbacks.</summary>
+        /// <param name="sink">🧩 <i>Target input sink receiving forwarded raw input events.</i></param>
+        void RegisterEvents(IInputSink sink);
+        /// <summary>🧹 Detaches all registered event callbacks from the currently attached input sink.</summary>
         void UnregisterEvents();
-
         /// <summary>
-        ///     🚀 Polls the current input state and forwards it to the given sink.
+        ///     🔄 Queries current hardware state snapshots and pushes polled updates into the given sink.
         /// </summary>
-        /// <param name="sink">Target input sink receiving polled input data.</param>
-        void Poll(
-            IInputSink sink
-        );
+        /// <param name="sink">🧩 <i>Target input sink receiving polled state data.</i></param>
+        void Poll(IInputSink sink);
     }
 }

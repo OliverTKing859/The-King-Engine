@@ -1,62 +1,45 @@
 ﻿namespace TKingEngine.Abstractions.Module.Input.Converter.Enum.Mouse
 {
     /// <summary>
-    ///     Represents mouse button identifiers.
+    ///     🖱️ Platform-agnostic enumeration of physical and extended mouse buttons.
     /// </summary>
     /// <remarks>
-    ///     This enumeration defines standard mouse buttons supported by the engine.
-    ///     Additional buttons (e.g. Button4, Button5) typically correspond to side buttons.
-    ///
-    ///     Part of the Abstraction Layer (<see cref="Abstractions"/>).
+    ///     <para>
+    ///         Defines standard primary, secondary, and scroll buttons, alongside generic high-index extra side buttons.
+    ///     </para>
     /// </remarks>
     public enum MouseButton
     {
-        // ════════════════════════════════════════════════════════════
-        // STANDARDS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>Primary (left) mouse button.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        // STANDARDS BUTTONS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖱️ Primary (left) mouse button.</summary>
         Left,
-
-        /// <summary>Secondary (right) mouse button.</summary>
+        /// <summary>🖱️ Secondary (right) mouse button.</summary>
         Right,
-
-        /// <summary>Middle mouse button (usually scroll wheel click).</summary>
+        /// <summary>🖱️ Middle mouse button (wheel press).</summary>
         Middle,
 
-        // ════════════════════════════════════════════════════════════
-        // NUMBER BUTTONS
-        // ════════════════════════════════════════════════════════════
-        // ════════════════════════════════════════════════════════════
-        // EXTRA LEFT BUTTONS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>Additional mouse button (typically side button).</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        // EXTRA BUTTONS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖱️ Extended mouse button 4 (typically thumb/side forward button).</summary>
         Button4,
-
-        /// <summary>Additional mouse button (typically side button).</summary>
+        /// <summary>🖱️ Extended mouse button 5 (typically thumb/side back button).</summary>
         Button5,
-
-        // ════════════════════════════════════════════════════════════
-        // EXTRA NUMBER BUTTONS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>Additional mouse button (typically side button).</summary>
+        /// <summary>🖱️ Extended generic mouse button 6.</summary>
         Button6,
-
-        /// <summary>Additional mouse button (typically side button).</summary>
+        /// <summary>🖱️ Extended generic mouse button 7.</summary>
         Button7,
-
-        /// <summary>Additional mouse button (typically side button).</summary>
+        /// <summary>🖱️ Extended generic mouse button 8.</summary>
         Button8,
-
-        /// <summary>Additional mouse button (typically side button).</summary>
+        /// <summary>🖱️ Extended generic mouse button 9.</summary>
         Button9,
-
-        /// <summary>Additional mouse button (typically side button).</summary>
+        /// <summary>🖱️ Extended generic mouse button 10.</summary>
         Button10,
-
-        /// <summary>Additional mouse button (typically side button).</summary>
+        /// <summary>🖱️ Extended generic mouse button 11.</summary>
         Button11,
-
-        /// <summary>Additional mouse button (typically side button).</summary>
+        /// <summary>🖱️ Extended generic mouse button 12.</summary>
         Button12
     }
 }

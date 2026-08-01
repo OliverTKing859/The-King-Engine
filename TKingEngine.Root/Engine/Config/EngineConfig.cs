@@ -4,6 +4,7 @@ using TKingEngine.Abstractions.Infrastructure.Cursor.Backend.Settings;
 using TKingEngine.Abstractions.Infrastructure.Graphics.API.Vulkan.Settings;
 using TKingEngine.Abstractions.Infrastructure.Graphics.Backend.Config;
 using TKingEngine.Abstractions.Infrastructure.Graphics.Backend.Settings;
+using TKingEngine.Abstractions.Infrastructure.Input.API.SilkNet.Settings;
 using TKingEngine.Abstractions.Infrastructure.Windowing.API.SilkNet.Settings;
 using TKingEngine.Abstractions.Infrastructure.Windowing.Backend.Config;
 using TKingEngine.Abstractions.Infrastructure.Windowing.Backend.Settings;
@@ -54,5 +55,6 @@ namespace TKingEngine.Root.Engine.Config
         // ════════════════════════════════════════════════════════════
         // INPUT
         // ════════════════════════════════════════════════════════════
+        // public static CursorBackendSettings InputBackend { get; } = new SilkNetInputSettings();
     }
 }

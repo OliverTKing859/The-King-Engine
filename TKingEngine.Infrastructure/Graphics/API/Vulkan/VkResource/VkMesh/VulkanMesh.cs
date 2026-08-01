@@ -1,63 +1,49 @@
 ﻿using System;
+
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResource.VkVertexBuffer;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResource.VkMesh
 {
     /// <summary>
-    ///     Represents a renderable mesh resource.
-    ///
-    ///     A mesh owns the vertex buffer containing the GPU vertex data
-    ///     and exposes the total vertex count required for draw calls.
+    ///     🎲 <b>Renderable geometry container</b> combining vertex resources
+    ///     with draw-related metadata.
     /// </summary>
     /// <remarks>
-    ///     This version supports vertex-only rendering.
-    ///
-    ///     Future versions may additionally own:
-    ///     <list type="bullet">
-    ///         <item><description>Index buffers</description></item>
-    ///         <item><description>Material references</description></item>
-    ///         <item><description>Bounding volumes</description></item>
-    ///         <item><description>Multiple sub-meshes</description></item>
-    ///     </list>
+    ///     <para>
+    ///         Binds structural vertex data with operational draw metadata, managing underlying buffer lifetimes
+    ///         and presenting required element counts for non-indexed rendering passes.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="VulkanVertexBuffer"/>
+    ///         <seealso cref="IDisposable"/>
+    ///     </para>
     /// </remarks>
     internal sealed class VulkanMesh : IDisposable
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ Disposal guard
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔽 <i>Disposal status flag tracking mesh resource state.</i></summary>
         private bool isDisposed;
 
-        // ════════════════════════════════════════════════════════════
-        // PUBLIC PROPERTIES
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Gets the GPU vertex buffer that stores the mesh vertex data.
-        /// </summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>📦 Backing GPU vertex buffer storing raw geometric mesh data.</summary>
         public VulkanVertexBuffer VertexBuffer { get; }
-        /// <summary>
-        ///     Gets the total number of vertices contained in the mesh.
-        /// </summary>
-        /// <remarks>
-        ///     Used when issuing non-indexed draw calls.
-        /// </remarks>
+        /// <summary>🔢 Total count of vertices contained within the mesh for rendering.</summary>
         public uint               VertexCount  { get; }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Initializes a new instance of <see cref="VulkanMesh"/>.
+        ///     🐣 Initializes a new instance of <see cref="VulkanMesh"/> with backing buffer references and vertex counts.
         /// </summary>
-        /// <param name="vertexBuffer">
-        ///     GPU vertex buffer containing the mesh geometry.
-        /// </param>
-        /// <param name="vertexCount">
-        ///     Total number of vertices stored in the vertex buffer.
-        /// </param>
-        /// <exception cref="ArgumentNullException">
-        ///     Thrown when <paramref name="vertexBuffer"/> is null.
-        /// </exception>
+        /// <param name="vertexBuffer">📦 <i>Allocated vertex buffer holding geometric data.</i></param>
+        /// <param name="vertexCount">🔢 <i>Total number of vertices contained in the buffer.</i></param>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="vertexBuffer"/> is null.</exception>
         public VulkanMesh(
             VulkanVertexBuffer vertexBuffer,
             uint               vertexCount
@@ -69,10 +55,12 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResource.VkMesh
             VertexCount  = vertexCount;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE
-        // ════════════════════════════════════════════════════════════
-        /// <inheritdoc />
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Disposes the associated vertex buffer and releases GPU mesh allocations.
+        /// </summary>
         public void Dispose()
         {
             if (isDisposed)
@@ -83,7 +71,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResource.VkMesh
             isDisposed = true;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // ═══ TODO:
         //
         // ═══ Index Buffer Support
@@ -103,6 +91,6 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResource.VkMesh
         //
         // ═══ Instanced Rendering
         // ═══ Shared mesh geometry across many entities.
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
     }
 }

@@ -3,23 +3,32 @@
 namespace TKingEngine.Abstractions.Infrastructure.Input.Backend
 {
     /// <summary>
-    ///     ⚙️ Resolves the appropriate input backend
-    ///     from abstract backend settings.
+    ///     🤝 Contract for resolving concrete input backend drivers based on abstract backend configuration settings.
     /// </summary>
     /// <remarks>
-    ///     Acts as the single composition seam between the module layer
-    ///     and the infrastructure layer. Directly constructs the backend —
-    ///     no factory layer in between.
+    ///     <para>
+    ///         Serves as the central architectural composition seam between higher-level module layers and low-level engine
+    ///         infrastructure subsystems.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         Implementations analyze abstract configuration objects to dynamically map and construct appropriate low-level
+    ///         hardware abstraction backends without exposing backend-specific instantiation details.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Related types:</i>
+    ///         <seealso cref="IInputBackend"/>
+    ///         <seealso cref="InputBackendSettings"/>
+    ///     </para>
     /// </remarks>
     public interface IInputBackendResolver
     {
         /// <summary>
-        ///     🔄 Resolves a concrete backend from the given settings.
+        ///     🛠️ Resolves an <see cref="IInputBackend"/> matching the provided backend settings.
         /// </summary>
-        /// <param name="settings">Backend configuration settings.</param>
-        /// <returns>Resolved backend implementation.</returns>
-        IInputBackend Resolve(
-            InputBackendSettings settings
-        );
+        /// <param name="settings">📦 <i>Abstract input backend configuration settings.</i></param>
+        /// <returns>Resolved concrete input backend implementation instance.</returns>
+        IInputBackend Resolve(InputBackendSettings settings);
     }
 }

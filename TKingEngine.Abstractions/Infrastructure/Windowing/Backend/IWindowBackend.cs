@@ -9,6 +9,7 @@ namespace TKingEngine.Abstractions.Infrastructure.Windowing.Backend
     ///     <para>
     ///         All window backends (Silk.NET, GLFW, SDL) must implement
     ///         this interface and provide an engine-facing <see cref="IWindow"/>.
+    ///         The backend owns the lifetime of the concrete window implementation.
     ///     </para>
     ///
     ///     <para>

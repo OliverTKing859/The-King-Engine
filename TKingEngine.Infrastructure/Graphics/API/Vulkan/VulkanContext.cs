@@ -25,92 +25,158 @@ using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSynchronization;
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
 {
     /// <summary>
-    ///     Composition root for all Vulkan runtime objects.
+    ///     🏗️ <b>Composition root</b> for all Vulkan runtime objects. Wires subsystems and exposes frame rendering.
     /// </summary>
     /// <remarks>
-    ///     Wires together the existing Vulkan subsystems in the correct
-    ///     construction order and exposes a minimal frame-rendering API to
-    ///     <see cref="VulkanBackend"/>.
-    ///
-    ///     This class is the ONLY place where individual Vulkan subsystems are
-    ///     instantiated.  It does not contain any Vulkan logic itself — it only
-    ///     connects existing components.
-    ///
-    ///     Construction order (must be preserved for correct resource lifetimes):
-    ///       1. VulkanContext        — VkInstance + DebugMessenger
-    ///       2. VulkanSurface        — VkSurfaceKHR
-    ///       3. VulkanDeviceContext  — physical/logical device, queues
-    ///       4. VulkanSwapchainManager
-    ///       5. VulkanCommandPool
-    ///       6. VulkanCommandBuffer
-    ///       7. VulkanCommandRecorder
-    ///       8. VulkanSynchronization
-    ///       9. Initial swapchain build  → render pass handle
-    ///      10. VulkanGraphicsPipeline
-    ///      11. VulkanScene
-    ///      12. VulkanRendererResources  (data container, no ownership)
-    ///      13. KhrSwapchain extension   (for VulkanRenderer)
-    ///      14. VulkanRenderer
-    ///
-    ///     Disposal is performed in reverse order.
-    ///
-    ///     Layer: TKingEngine.Infrastructure (Vulkan integration seam)
+    ///     <para>
+    ///         🧠 Instantiates and connects all individual Vulkan subsystems in strict construction order,
+    ///         exposing a minimal API for <see cref="VulkanBackend"/> without containing raw Vulkan logic.
+    ///     </para>
+    ///     <para>
+    ///         Subsystems are constructed in sequential order:
+    ///         <list type="number">
+    ///             <item>
+    ///                 <term><see cref="VulkanDeviceContext"/></term>
+    ///                 <description>🌋 <i>VkInstance and DebugMessenger setup.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="VulkanSurface"/></term>
+    ///                 <description>🪞 <i>OS window surface connection (VkSurfaceKHR).</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="VulkanPhysicalLogicalDevice"/></term>
+    ///                 <description>📼 <i>Physical and logical device selection and queues.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="VulkanSwapchainManager"/></term>
+    ///                 <description>⛓️ <i>Swapchain initialization and recreation handler.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="VulkanCommandPool"/></term>
+    ///                 <description>💾 <i>Command memory allocator for graphics queue.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="VulkanCommandBuffer"/></term>
+    ///                 <description>📦 <i>Primary buffer allocation for frame rendering commands.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="VulkanCommandRecorder"/></term>
+    ///                 <description>📹 <i>GPU command recorder utility.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="VulkanSynchronization"/></term>
+    ///                 <description>🔄️ <i>Frame synchronization primitives (Fences, Semaphores).</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term>Swapchain RenderPass</term>
+    ///                 <description>🛣️ <i>Initial render pass configuration from swapchain.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="VulkanGraphicsPipeline"/></term>
+    ///                 <description>🐍 <i>Graphics pipeline and shader state binding.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="VulkanScene"/></term>
+    ///                 <description>🌄 <i>Scene geometry and vertex buffers.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="VulkanRendererResources"/></term>
+    ///                 <description>📦 <i>Subsystem resource data container.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="KhrSwapchain"/></term>
+    ///                 <description>🗃️ <i>KHR swapchain device extension binding.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="VulkanRenderer"/></term>
+    ///                 <description>🪄 <i>Per-frame orchestration renderer.</i></description>
+    ///             </item>
+    ///         </list>
+    ///     </para>
+    ///     <para>
+    ///         ⚠️ Disposal MUST be executed in exact reverse construction order to ensure safe resource teardown.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="VulkanBackend"/>
+    ///         <seealso cref="VulkanRenderer"/>
+    ///         <seealso cref="VulkanSwapchainManager"/>
+    ///     </para>
     /// </remarks>
-    internal sealed unsafe class VulkanContext :
-        IDisposable
+    internal sealed unsafe class VulkanContext : IDisposable
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ Console Logger
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console Logger instance.</i></summary>
         private readonly        ILogger     logger;
-        // ═══ Logging Category
+        /// <summary>📦 <i>Logging Category for Vulkan context.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
-        // ═══ Logging Context
-        private static readonly string      LogContext  = "CoreContext";
+        /// <summary>🧭 <i>Logging Context identifier.</i></summary>
+        private static readonly string      LogContext  = "VulkanContext";
 
-        // ═══ Owned Vulkan subsystems (dispose in reverse construction order)
+        /// <summary>🌋 <i>Vulkan API instance and validation layer context.</i></summary>
         private readonly VulkanDeviceContext          vkContext;
+        /// <summary>🪞 <i>Native window surface connection.</i></summary>
         private readonly VulkanSurface                vkSurface;
+        /// <summary>📼 <i>Physical GPU and logical device representation.</i></summary>
         private readonly VulkanPhysicalLogicalDevice  vkDevice;
+        /// <summary>⛓️ <i>Swapchain lifecycle and image presentation manager.</i></summary>
         private readonly VulkanSwapchainManager       vkSwapchain;
+        /// <summary>💾 <i>Graphics command pool allocator.</i></summary>
         private readonly VulkanCommandPool            vkCommandPool;
+        /// <summary>📦 <i>Primary command buffer container.</i></summary>
         private readonly VulkanCommandBuffer          vkCommandBuffer;
+        /// <summary>📹 <i>GPU command recorder pipeline.</i></summary>
         private readonly VulkanCommandRecorder        vkCommandRecorder;
+        /// <summary>🔄️ <i>Frame synchronization semaphores and fences.</i></summary>
         private readonly VulkanSynchronization        vkSynchronization;
+        /// <summary>🐍 <i>Graphics pipeline layout and shader configuration.</i></summary>
         private readonly VulkanGraphicsPipeline       vkGraphicsPipeline;
+        /// <summary>🌄 <i>Scene mesh data and GPU vertex allocation.</i></summary>
         private readonly VulkanScene                  vkScene;
-
-        // ═══ Per-frame renderer (stateless apart from currentFrame index)
-        private readonly VulkanRenderer renderer;
-
-        // ═══ Disposal guard
+        /// <summary>🪄 <i>Per-frame rendering execution pipeline.</i></summary>
+        private readonly VulkanRenderer               vkRenderer;
+        /// <summary>📦 <i>Resources for the frame rendering</i></summary>
+        private readonly VulkanRendererResources      vkRendererResources;
+        /// <summary>🔽 <i>Disposal guard status flag.</i></summary>
         private bool isDisposed;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTION CONSTANTS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Fallback dimensions passed to the swapchain manager on startup.
-        ///     The first window-resize event replaces these with the real values.
-        /// </summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>📋 <i>Initial fallback swapchain width.</i></summary>
         private const uint DefaultWidth  = 1280;
+        /// <summary>📋 <i>Initial fallback swapchain height.</i></summary>
         private const uint DefaultHeight = 720;
 
-        /// <summary>
-        ///     SPIR-V shader paths relative to the application working directory.
-        ///     These files must be copied to the output folder by the build system.
-        /// </summary>
+        /// <summary>💻 <i>Relative file path to compiled vertex SPIR-V shader.</i></summary>
         private const string VertexShaderPath   = "Graphics/API/Vulkan/Assets/Shaders/Triangle/triangle.vert.spv";
+        /// <summary>💻 <i>Relative file path to compiled fragment SPIR-V shader.</i></summary>
         private const string FragmentShaderPath = "Graphics/API/Vulkan/Assets/Shaders/Triangle/triangle.frag.spv";
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Constructs and wires all Vulkan subsystems.
-        ///     GPU resources are allocated here — call only once per backend lifetime.
+        ///     🐣 Constructs the complete Vulkan runtime graph by creating,
+        ///     connecting, and initializing all required Vulkan subsystems.
         /// </summary>
+        /// <remarks>
+        ///     <para>
+        ///         Performs deterministic sequence initialization of device, surface, swapchain, pipeline,
+        ///         and synchronization objects.
+        ///     </para>
+        ///     <para>
+        ///         ⚠️ This constructor allocates underlying GPU resources and MUST be called only once per backend lifetime.
+        ///     </para>
+        /// </remarks>
+        /// <param name="logger">🖨️ <i>Logging instance used for Vulkan diagnostic outputs.</i></param>
+        /// <param name="nativeWindowHandle">🪟 <i>Handle to the native OS window for surface creation.</i></param>
+        /// <param name="eventBus">🎆 <i>Event bus for subscribing to window and swapchain resize events.</i></param>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown when initial render pass creation fails or when required device extensions are unavailable.
+        /// </exception>
         public VulkanContext(
             ILogger             logger,
             INativeWindowHandle nativeWindowHandle,
@@ -119,27 +185,23 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
         {
             this.logger = logger;
 
-            vkContext
-                = new VulkanDeviceContext(logger);
+            vkContext = new VulkanDeviceContext(logger);
 
-            vkSurface
-                = new VulkanSurface(
+            vkSurface = new VulkanSurface(
                 vkContext.Api,
                 vkContext.Instance.Handle,
                 nativeWindowHandle,
                 logger
             );
 
-            vkDevice
-                = new VulkanPhysicalLogicalDevice(
+            vkDevice = new VulkanPhysicalLogicalDevice(
                 vkContext.Api,
                 vkContext.Instance.Handle,
                 vkSurface.Handle,
                 logger
             );
 
-            vkSwapchain
-                = new VulkanSwapchainManager(
+            vkSwapchain = new VulkanSwapchainManager(
                 vkContext.Api,
                 vkContext.Instance.Handle,
                 vkDevice.PhysicalDevice,
@@ -153,30 +215,26 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
                 DefaultHeight
             );
 
-            vkCommandPool
-                = new VulkanCommandPool(
+            vkCommandPool = new VulkanCommandPool(
                 vkContext.Api,
                 vkDevice.LogicalDevice,
                 vkDevice.GraphicsFamily,
                 logger
             );
 
-            vkCommandBuffer
-                = new VulkanCommandBuffer(
+            vkCommandBuffer = new VulkanCommandBuffer(
                 vkContext.Api,
                 vkDevice.LogicalDevice,
                 vkCommandPool.Handle,
                 logger
             );
 
-            vkCommandRecorder
-                = new VulkanCommandRecorder(
+            vkCommandRecorder = new VulkanCommandRecorder(
                 vkContext.Api,
                 logger
             );
 
-            vkSynchronization
-                = new VulkanSynchronization(
+            vkSynchronization = new VulkanSynchronization(
                 vkContext.Api,
                 vkDevice.LogicalDevice,
                 logger
@@ -187,9 +245,8 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
             RenderPass initialRenderPass; 
             
             if (vkSwapchain.Swapchain?.RenderPass?.Handle != null)
-            {
                 initialRenderPass = vkSwapchain.Swapchain.RenderPass.Handle;
-            }
+
             else
             {
                 logger.Error(
@@ -222,14 +279,13 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
 
             vkScene
                 = new VulkanScene(
-                vkContext.Api,
-                vkDevice.LogicalDevice,
-                vkDevice.PhysicalDevice,
-                logger
+                    vkContext.Api,
+                    vkDevice.LogicalDevice,
+                    vkDevice.PhysicalDevice,
+                    logger
             );
 
-            var resources
-                = new VulkanRendererResources(
+            vkRendererResources = new VulkanRendererResources(
                 vkContext,
                 vkSurface,
                 vkDevice,
@@ -243,9 +299,11 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
             );
 
             if (!vkContext.Api.TryGetDeviceExtension(
-                vkContext.Instance.Handle,
-                vkDevice.LogicalDevice,
-                out KhrSwapchain khrSwapchain))
+                    vkContext.Instance.Handle,
+                    vkDevice.LogicalDevice,
+                    out KhrSwapchain khrSwapchain
+                    )
+                )
             {
                 logger.Error(
                     LogCategory,
@@ -260,8 +318,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
                 );
             }
 
-            renderer
-                = new VulkanRenderer(
+            vkRenderer = new VulkanRenderer(
                 vkContext.Api,
                 vkDevice.LogicalDevice,
                 vkDevice.GraphicsQueue,
@@ -283,30 +340,33 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // PUBLIC API  —  consumed by VulkanBackend only
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Executes one complete Vulkan render frame (Acquire → Record → Submit → Present).
-        ///     The <paramref name="frameContext"/> carries engine-level timing; GPU resources
-        ///     are managed internally.
+        ///     🔄️ Executes one complete frame rendering cycle (Acquire → Record → Submit → Present).
         /// </summary>
-        public void Render(
-            FrameContext frameContext
-            )
+        /// <remarks>
+        ///     Delegates render loop execution to internal <see cref="VulkanRenderer"/> while utilizing frame timing metadata.
+        /// </remarks>
+        /// <param name="frameContext">⌛ <i>Context providing current frame timing and frame ID metadata.</i></param>
+        public void Render(FrameContext frameContext)
         {
             // FrameContext data (FrameId, DeltaTime) is available here for future use,
             // e.g. per-frame uniform buffer updates.
-            renderer.RenderFrame();
+            vkRenderer.RenderFrame();
         }
 
         /// <summary>
-        ///     Marks the swapchain as dirty with the new target size.
-        ///     Actual GPU recreation is deferred to the next safe frame boundary via
-        ///     <see cref="VulkanSwapchainManager.EnsureSwapchain"/>.
+        ///     ⛓️ Flags the current swapchain state as dirty for recreation on the next frame boundary.
         /// </summary>
+        /// <remarks>
+        ///     Actual GPU surface recreation is deferred until safe execution via <see cref="VulkanSwapchainManager.EnsureSwapchain"/>.
+        /// </remarks>
+        /// <param name="width">📋 <i>Target frame width in pixels.</i></param>
+        /// <param name="height">📋 <i>Target frame height in pixels.</i></param>
         public void RecreateSwapchain(
-            uint width = DefaultWidth,
+            uint width  = DefaultWidth,
             uint height = DefaultHeight
             )
         {
@@ -316,12 +376,17 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // SHADER HELPERS
-        // ════════════════════════════════════════════════════════════
-        private ShaderModule LoadShaderModule(
-            string path
-            )
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     💻 Reads a SPIR-V shader file from disk and creates a Vulkan shader module.
+        /// </summary>
+        /// <param name="path">📂 <i>Path to the SPIR-V compiled binary file.</i></param>
+        /// <returns>💻 <i>The created Vulkan shader module handle.</i></returns>
+        /// <exception cref="FileNotFoundException">Thrown when shader bytecode file is missing.</exception>
+        /// <exception cref="InvalidOperationException">Thrown when Vulkan shader creation fails.</exception>
+        private ShaderModule LoadShaderModule(string path)
         {
             if (!File.Exists(path))
             {
@@ -339,9 +404,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
                 );
             }
 
-            byte[] code = File.ReadAllBytes(
-                path
-            );
+            byte[] code = File.ReadAllBytes(path);
 
             fixed (byte* codePtr = code)
             {
@@ -383,9 +446,14 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
             }
         }
 
-        private void DestroyShaderModule(
-            ShaderModule module
-            )
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DESTROY SHADER
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Destroys an allocated Vulkan shader module after pipeline compilation.
+        /// </summary>
+        /// <param name="module">💻 <i>Shader module to destroy.</i></param>
+        private void DestroyShaderModule(ShaderModule module)
         {
             if (module.Handle != 0)
             {
@@ -397,10 +465,15 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
             }
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE
-        // ════════════════════════════════════════════════════════════
-        /// <inheritdoc />
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Waits for GPU idle and releases all allocated Vulkan resources in reverse construction order.
+        /// </summary>
+        /// <remarks>
+        ///     Blocks CPU execution via <c>vkDeviceWaitIdle</c> before destroying handles to prevent execution errors.
+        /// </remarks>
         public void Dispose()
         {
             if (isDisposed) return;
@@ -418,6 +491,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
             );
 
             // Dispose in strict reverse construction order.
+            // Disposes owned Vulkan resources.
             vkScene.Dispose();
             vkGraphicsPipeline.Dispose();
             vkSynchronization.Dispose();
@@ -434,6 +508,5 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
                 "VulkanCoreContext disposed."
             );
         }
-
     }
 }

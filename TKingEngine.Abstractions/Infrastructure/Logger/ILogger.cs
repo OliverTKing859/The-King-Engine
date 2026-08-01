@@ -1,80 +1,141 @@
 ﻿namespace TKingEngine.Abstractions.Infrastructure.Logger
 {
     /// <summary>
-    ///     Provides structured logging functionality for engine and game systems.
+    ///     🤝 <b>Contract interface</b> defining structured diagnostic logging operations across engine and game subsystems.
     /// </summary>
     /// <remarks>
-    ///     The logger supports multiple severity levels, category-based filtering,
-    ///     and runtime configuration of enabled log output.
-    ///     
-    ///     It is designed for real-time engine diagnostics and should be used
-    ///     for both development feedback and runtime issue tracking.
+    ///     <para>
+    ///         Defines the core logging API utilized by engine infrastructure, modules, and application systems. Supports category 
+    ///         tagging, severity-based thresholds, and fine-grained runtime rule suppression.
+    ///     </para>
+    ///     <para>
+    ///         Implementations act as diagnostic gateways for tracking operational lifecycle state, non-fatal anomalies, 
+    ///         and critical engine failures.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related types:</i>
+    ///         <seealso cref="LogLevel"/>
+    ///         <seealso cref="LogCategory"/>
+    ///     </para>
     /// </remarks>
     public interface ILogger
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONFIG
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Minimum log level that will be processed by the logger.
-        /// </summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🎚️ <i>Minimum severity threshold required for log processing.</i></summary>
         LogLevel MinimumLevel { get; set; }
 
-        /// <summary>
-        ///     Enables or disables debug-level logging globally.
-        /// </summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔼 <i>Global switch enabling or suppressing debug-level log emission.</i></summary>
         bool IsEnableDebug { get; set; }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // LOG METHODS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>Writes a trace-level log entry.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🖨️ Emits a high-density <b>trace message</b> for detailed diagnostic tracking.
+        /// </summary>
+        /// <param name="category">📑 <i>Domain category originating the event.</i></param>
+        /// <param name="context">📜 <i>Subsystem or component context name.</i></param>
+        /// <param name="message">💬 <i>Diagnostic trace content.</i></param>
         void Trace(LogCategory category, string context, string message);
 
-        /// <summary>Writes a debug-level log entry.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🖨️ Emits a <b>debug message</b> intended for development and troubleshooting context.
+        /// </summary>
+        /// <param name="category">📑 <i>Domain category originating the event.</i></param>
+        /// <param name="context">📜 <i>Subsystem or component context name.</i></param>
+        /// <param name="message">💬 <i>Debug statement payload.</i></param>
         void Debug(LogCategory category, string context, string message);
 
-        /// <summary>Writes an informational log entry.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🖨️ Emits an <b>informational log entry</b> describing routine system events.
+        /// </summary>
+        /// <param name="category">📑 <i>Domain category originating the event.</i></param>
+        /// <param name="context">📜 <i>Subsystem or component context name.</i></param>
+        /// <param name="message">💬 <i>Informational statement content.</i></param>
         void Info(LogCategory category, string context, string message);
 
-        /// <summary>Writes a warning log entry.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🖨️ Emits a <b>warning message</b> highlighting unexpected occurrences or non-fatal issues.
+        /// </summary>
+        /// <param name="category">📑 <i>Domain category originating the event.</i></param>
+        /// <param name="context">📜 <i>Subsystem or component context name.</i></param>
+        /// <param name="message">💬 <i>Warning description payload.</i></param>
         void Warn(LogCategory category, string context, string message);
 
-
-        /// <summary>Writes an error log entry.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🖨️ Emits an <b>error message</b> describing a recoverable subsystem failure.
+        /// </summary>
+        /// <param name="category">📑 <i>Domain category originating the event.</i></param>
+        /// <param name="context">📜 <i>Subsystem or component context name.</i></param>
+        /// <param name="message">💬 <i>Operational error details.</i></param>
         void Error(LogCategory category, string context, string message);
 
-        /// <summary>Writes an error log entry with exception details.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🖨️ Emits an <b>error message with exception details</b> for caught operational exceptions.
+        /// </summary>
+        /// <param name="category">📑 <i>Domain category originating the event.</i></param>
+        /// <param name="context">📜 <i>Subsystem or component context name.</i></param>
+        /// <param name="message">💬 <i>Operational error description.</i></param>
+        /// <param name="ex">💥 <i>Exception instance associated with the failure.</i></param>
         void Error(LogCategory category, string context, string message, Exception ex);
 
-
-        /// <summary>Writes a fatal log entry indicating a critical engine failure.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🖨️ Emits a <b>fatal error log entry</b> describing an unrecoverable subsystem failure.
+        /// </summary>
+        /// <param name="category">📑 <i>Domain category originating the event.</i></param>
+        /// <param name="context">📜 <i>Subsystem or component context name.</i></param>
+        /// <param name="message">💬 <i>Critical failure description.</i></param>
         void Fatal(LogCategory category, string context, string message);
 
-        /// <summary>Writes a fatal log entry with exception details.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🖨️ Emits a <b>fatal error log entry with exception details</b> preceding emergency recovery or panic handling.
+        /// </summary>
+        /// <param name="category">📑 <i>Domain category originating the event.</i></param>
+        /// <param name="context">📜 <i>Subsystem or component context name.</i></param>
+        /// <param name="message">💬 <i>Critical failure description.</i></param>
+        /// <param name="ex">💥 <i>Critical exception triggering the fatal condition.</i></param>
         void Fatal(LogCategory category, string context, string message, Exception ex);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // RULES / FILTERING
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Enables logging output for a specific category.
+        ///     🖨️ Re-enables diagnostic output for a specified <b>category name</b>.
         /// </summary>
+        /// <param name="category">📄 <i>Target logging category string.</i></param>
         void EnableCategory(string category);
 
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Disables logging output for a specific category.
+        ///     🖨️ Suppresses diagnostic output for a specified <b>category name</b>.
         /// </summary>
+        /// <param name="category">📄 <i>Target logging category string to suppress.</i></param>
         void DisableCategory(string category);
 
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Enables logging for a category at a specific log level.
+        ///     🖨️ Re-enables diagnostic output for a specific <b>category and log severity combination</b>.
         /// </summary>
+        /// <param name="category">📄 <i>Target logging category name.</i></param>
+        /// <param name="level">🎚️ <i>Log severity level to restore.</i></param>
         void Enable(string category, LogLevel level);
 
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Disables logging for a category at a specific log level.
+        ///     🖨️ Suppresses diagnostic output for a specific <b>category and log severity combination</b>.
         /// </summary>
+        /// <param name="category">📄 <i>Target logging category name.</i></param>
+        /// <param name="level">🎚️ <i>Log severity level to suppress.</i></param>
         void Disable(string category, LogLevel level);
     }
 }

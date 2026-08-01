@@ -10,53 +10,67 @@ using TKingEngine.Abstractions.Infrastructure.Logger;
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDiagnostics.VkDebugMessenger
 {
     /// <summary>
-    ///     Creates and manages a Vulkan debug messenger using
-    ///     <c>VK_EXT_debug_utils</c>.
-    ///
-    ///     The messenger receives validation, performance,
-    ///     and general diagnostic messages from the Vulkan runtime
-    ///     and forwards them to the engine logging system.
+    ///     ⚠️ Manages the complete lifecycle of the Vulkan debug messenger, including native callback registration, message routing and resource cleanup via VK_EXT_debug_utils.
     /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         Captures general diagnostic messages, validation errors, performance warnings and runtime events emitted by the Vulkan validation layers.
+    ///     </para>
+    ///     <para>
+    ///         ⚠️ <i>Constraints:</i> Must maintain the pinned native callback delegate in memory
+    ///         throughout its entire operational lifetime to prevent garbage collection sweeps.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="ILogger"/>
+    ///         <seealso cref="ExtDebugUtils"/>
+    ///         <seealso cref="DebugUtilsMessengerEXT"/>
+    ///     </para>
+    /// </remarks>
     internal sealed unsafe class VulkanDebugMessenger : IDisposable
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ Console Logger
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console logger instance used for forwarding diagnostics.</i></summary>
         private readonly        ILogger     logger;
-        // ═══ Logging Category
+        /// <summary>📦 <i>Log category assigned to Vulkan diagnostics.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
-        // ═══ Logging Context
+        /// <summary>🧭 <i>Log context string identifying debug messenger output.</i></summary>
         private static readonly string      LogContext  = "DebugMessenger";
 
-        // ═══ Silk.NET Vulkan API reference
+        /// <summary>🛠️ <i>Silk.NET Vulkan API function entry reference.</i></summary>
         private readonly Vk       vkApi;
-        // ═══ Native Vulkan instance handle
+        /// <summary>🪢 <i>Active Vulkan instance handle bound to the messenger.</i></summary>
         private readonly Instance vkInstance;
 
-        // ═══ Pinned delegate – must stay alive as long as the messenger exists
+        /// <summary>🎆 <i>Pinned native delegate reference kept alive to prevent garbage collection.</i></summary>
         private readonly DebugUtilsMessengerCallbackFunctionEXT callbackDelegate;
-        // ═══ Loaded EXT debug utils extension wrapper
+        /// <summary>🗃️ <i>Loaded EXT_debug_utils extension wrapper instance.</i></summary>
         private readonly ExtDebugUtils                          debugUtilsExtension;
 
-        // ═══ Native debug messenger handle
+        /// <summary>⚠️ <i>Native handle pointing to the active Vulkan debug messenger.</i></summary>
         private DebugUtilsMessengerEXT handle;
 
-        // ═══ Disposed guard
+        /// <summary>🔽 <i>Disposal status flag preventing redundant unbinding calls.</i></summary>
         private bool isDisposed;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Initializes a new <see cref="VulkanDebugMessenger"/> and registers
-        ///     the debug callback with the Vulkan runtime.
+        ///     🐣 Initializes a new instance of the <see cref="VulkanDebugMessenger"/> class
+        ///     and registers the native diagnostic callback with the Vulkan instance.
         /// </summary>
-        /// <param name="vkApi">The Silk.NET Vulkan API entry point.</param>
-        /// <param name="vkInstance">The active Vulkan instance.</param>
-        /// <param name="logger">The engine logger used to forward validation messages.</param>
-        ///     <exception cref="InvalidOperationException">
-        ///     Thrown when <c>VK_EXT_debug_utils</c> is not available or messenger creation fails.
+        /// <remarks>
+        ///     Resolves the <c>VK_EXT_debug_utils</c> extension instance and automatically
+        ///     executes internal messenger creation.
+        /// </remarks>
+        /// <param name="vkApi">🛠️ <i>The Silk.NET Vulkan API entry point.</i></param>
+        /// <param name="vkInstance">🪢 <i>The active Vulkan instance handle.</i></param>
+        /// <param name="logger">🖨️ <i>Engine logger used to process diagnostic events.</i></param>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown when <c>VK_EXT_debug_utils</c> is missing or native creation fails.
         /// </exception>
         public VulkanDebugMessenger(
             Vk       vkApi,
@@ -97,12 +111,11 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDiagnostics.VkDebugMe
             );
         }
 
-        // ════════════════════════════════════════════════════════════
-        // PRIVATE METHODS
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CREATE MESSENGER
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Creates and registers the Vulkan debug messenger
-        ///     using the <c>VK_EXT_debug_utils</c> extension.
+        ///     ⚙️ Configures creation structures and allocates the native messenger handle.
         /// </summary>
         private void CreateMessenger()
         {
@@ -151,45 +164,34 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDiagnostics.VkDebugMe
             );
         }
 
-        // ════════════════════════════════════════════════════════════
-        // CALLBACK
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DEBUG CALL BACK
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Native Vulkan debug callback invoked by the Vulkan runtime.
-        ///     Routes validation, performance, and diagnostic messages
-        ///     to the engine logger using the appropriate log level.
+        ///     👋 Receives diagnostic events directly from the Vulkan runtime and forwards them to the engine logging infrastructure.
         /// </summary>
         private uint DebugCallback(
             DebugUtilsMessageSeverityFlagsEXT   severity,
             DebugUtilsMessageTypeFlagsEXT       type,
             DebugUtilsMessengerCallbackDataEXT* callbackData,
-            void* userData
+            void*                               userData
             )
         {
-            string message =
-                SilkMarshal.PtrToString((nint)callbackData->PMessage)
-                ?? string.Empty;
+            string message = SilkMarshal.PtrToString((nint)callbackData->PMessage) ?? string.Empty;
 
             List<string> categories = [];
 
             if (type.HasFlag(DebugUtilsMessageTypeFlagsEXT.ValidationBitExt))
-            {
                 categories.Add("VALIDATION");
-            }
 
             if (type.HasFlag(DebugUtilsMessageTypeFlagsEXT.PerformanceBitExt))
-            {
                 categories.Add("PERFORMANCE");
-            }
 
             if (type.HasFlag(DebugUtilsMessageTypeFlagsEXT.GeneralBitExt))
-            {
                 categories.Add("GENERAL");
-            }
 
             string category = categories.Count > 0
-                ? string.Join("|", categories)
-                : "UNKNOWN";
+                ? string.Join("|", categories) : "UNKNOWN";
 
             // ═══ Route to the appropriate log level based on Vulkan severity
             if (severity.HasFlag(DebugUtilsMessageSeverityFlagsEXT.ErrorBitExt))
@@ -220,10 +222,15 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDiagnostics.VkDebugMe
             return Vk.False;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE
-        // ════════════════════════════════════════════════════════════
-        /// <inheritdoc />
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Destroys the native Vulkan debug messenger, releases the loaded debug-utils extension and performs final cleanup of native resources.
+        /// </summary>
+        /// <remarks>
+        ///     Ensures clean teardown of native hooks during application shutdown or driver reset.
+        /// </remarks>
         public void Dispose()
         {
             if (isDisposed)

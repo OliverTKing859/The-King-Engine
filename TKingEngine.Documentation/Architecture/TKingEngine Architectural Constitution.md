@@ -32,7 +32,7 @@ Verstöße dagegen sind keine Stilfrage — sie brechen die Architektur.
 
 ## 📦 TKingEngine.Assets
 
-> 🚧 Status: Geplant
+> 🚧 Status: Klassen nicht implementiert
 >
 > Diese Schicht existiert architektonisch bereits,
 > ist aber aktuell noch nicht implementiert.
@@ -670,7 +670,7 @@ Sie zeigen Entwicklern sofort beim Hovern im Code,
 welche Rolle eine Komponente einnimmt und welche Schichten-Regeln für sie gelten.
 
 | Emoji | Architektur-Rolle | Bedeutung & Funktion in der TKingEngine |
-|:-----:|:---|:---|
+|:-:|:--|:--|
 | 🧠 | **Architecture & Orchestration** | Kennzeichnet den globalen `EngineOrchestrator` (Core) oder Struktur-Manager, die übergreifende Ablaufentscheidungen treffen. |
 | ⚙️ | **System Logic & Core Engine** | Markiert Kern-Logik und Backend-Engine-Systeme aus der **Core**-Schicht (z. B. `EngineLoop`, `Time`). |
 | 📦 | **Data, State & Context** | Kennzeichnet reine Zustände und Datencontainer ohne Verhalten. (Z. B. DTOs in **Abstractions** oder die Vulkan/DX12-`Contexts` in **Infrastructure**). |

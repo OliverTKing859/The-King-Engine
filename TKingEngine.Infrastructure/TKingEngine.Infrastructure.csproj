@@ -27,6 +27,7 @@
     <PackageReference Include="Silk.NET.Core" Version="2.23.0" />
     <PackageReference Include="Silk.NET.Input" Version="2.23.0" />
     <PackageReference Include="Silk.NET.Maths" Version="2.23.0" />
+    <PackageReference Include="Silk.NET.OpenAL" Version="2.23.0" />
     <PackageReference Include="Silk.NET.OpenGL" Version="2.23.0" />
     <PackageReference Include="Silk.NET.Vulkan" Version="2.23.0" />
     <PackageReference Include="Silk.NET.Vulkan.Extensions.EXT" Version="2.23.0" />
@@ -36,11 +37,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\TKingEngine.Abstractions\TKingEngine.Abstractions.csproj" />
+    <Folder Include="Graphics\API\DirectX12\" />
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Graphics\API\DirectX12\" />
+    <ProjectReference Include="..\TKingEngine.Abstractions\TKingEngine.Abstractions.csproj" />
   </ItemGroup>
 
 </Project>

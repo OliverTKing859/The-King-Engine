@@ -5,34 +5,46 @@ using TKingEngine.Abstractions.Module.Input.Converter.Enum.Mouse;
 namespace TKingEngine.Abstractions.Module.Input.Action
 {
     /// <summary>
-    /// Fluent binding builder returned by <see cref="IInputActionMap.Register"/>.
+    ///     🤝 Fluent binding builder interface for attaching physical device controls to a semantic input action.
     /// </summary>
     /// <remarks>
-    /// <para>
-    /// Allows chaining multiple bindings onto a single action:
-    /// </para>
-    /// <code>
-    /// map.Register("Jump", InputActionType.Pressed)
-    ///    .AddKey(KeyCode.Space)
-    ///    .AddGamepad(GamepadButton.A);
-    /// </code>
-    /// <para>
-    /// Layer: <c>TKingEngine.Abstractions</c>.
-    /// Implemented by <c>TKingEngine.Modules.Input.Actions.InputAction</c>.
-    /// </para>
+    ///     <para>
+    ///         Defines the public contract for chaining device bindings onto an input action.
+    ///         It abstracts physical inputs across keyboard, mouse, and gamepad peripherals.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="IInputActionMap"/>
+    ///     </para>
     /// </remarks>
     public interface IInputAction
     {
-        /// <summary>Adds a keyboard binding.</summary>
+        /// <summary>
+        ///     ⌨️ Attaches a primary keyboard key and optional modifier keys to this action.
+        /// </summary>
+        /// <param name="key">⌨️ <i>The primary key code.</i></param>
+        /// <param name="modifiers">⌨️ <i>Optional modifier keys required for activation.</i></param>
+        /// <returns>🤝 <i>Self reference for fluent method chaining.</i></returns>
         IInputAction AddKey(KeyCode key, params KeyCode[] modifiers);
-
-        /// <summary>Adds a mouse button binding.</summary>
+        /// <summary>
+        ///     🖱️ Attaches a primary mouse button and optional modifier buttons to this action.
+        /// </summary>
+        /// <param name="button">🖱️ <i>The primary mouse button.</i></param>
+        /// <param name="modifiers">🖱️ <i>Optional modifier buttons required for activation.</i></param>
+        /// <returns>🤝 <i>Self reference for fluent method chaining.</i></returns>
         IInputAction AddMouse(MouseButton button, params MouseButton[] modifiers);
-
-        /// <summary>Adds a gamepad button binding.</summary>
+        /// <summary>
+        ///     🎮 Attaches a primary gamepad button and optional modifier buttons to this action.
+        /// </summary>
+        /// <param name="button">🎮 <i>The primary gamepad button.</i></param>
+        /// <param name="modifiers">🎮 <i>Optional modifier buttons required for activation.</i></param>
+        /// <returns>🤝 <i>Self reference for fluent method chaining.</i></returns>
         IInputAction AddGamepad(GamepadButton button, params GamepadButton[] modifiers);
-
-        /// <summary>Adds a gamepad axis binding.</summary>
+        /// <summary>
+        ///     🕹️ Attaches an analog gamepad axis control to this action.
+        /// </summary>
+        /// <param name="axis">🕹️ <i>The targeted analog gamepad axis.</i></param>
+        /// <returns>🤝 <i>Self reference for fluent method chaining.</i></returns>
         IInputAction AddAxis(GamepadAxis axis);
     }
 }

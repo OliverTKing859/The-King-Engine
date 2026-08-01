@@ -1,193 +1,130 @@
 ﻿using TKingEngine.Abstractions.Module.Input.Binding.Kind;
 
 using TKingEngine.Modules.Input.Analyzer;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace TKingEngine.Modules.Input.Bindings
 {
     /// <summary>
-    ///     🧠 Base abstraction for all input bindings inside the
-    ///     <see cref="TKingEngine.Modules.Input"/> system.
+    ///     🏛️ <b>Abstract base class</b> representing a hardware-independent input binding within the input system.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         An <see cref="InputBinding"/> represents a high-level gameplay action
-    ///         that can be evaluated independently of the underlying hardware device.
+    ///         An <see cref="InputBinding"/> defines a high-level gameplay action abstraction that can be evaluated 
+    ///         independently of specific hardware input devices.
     ///     </para>
-    ///     
     ///     <para>
-    ///         Concrete implementations may represent:
+    ///         The input binding infrastructure provides the foundation for:
+    ///         <list type="bullet">
+    ///             <item>
+    ///                 <description>Device-agnostic gameplay action evaluation</description>
+    ///             </item>
+    ///             <item>
+    ///                 <description>Runtime remapping and rebinding systems</description>
+    ///             </item>
+    ///             <item>
+    ///                 <description>Input state persistence and serialization</description>
+    ///             </item>
+    ///         </list>
     ///     </para>
-    ///     
-    ///     <list type="bullet">
-    ///         <item>
-    ///             <description>Keyboard keys</description>
-    ///         </item>
-    ///         <item>
-    ///             <description>Mouse buttons</description>
-    ///         </item>
-    ///         <item>
-    ///             <description>Gamepad buttons</description>
-    ///         </item>
-    ///         <item>
-    ///             <description>Analog gamepad axes</description>
-    ///         </item>
-    ///     </list>
-    ///     
     ///     <para>
-    ///         The binding system acts as the foundation for:
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="KeyCodeBinding"/>
+    ///         <seealso cref="MouseButtonBinding"/>
+    ///         <seealso cref="GamepadButtonBinding"/>
+    ///         <seealso cref="InputAnalyzer"/>
     ///     </para>
-    ///     
-    ///     <list type="bullet">
-    ///         <item>
-    ///             <description>Gameplay input abstraction</description>
-    ///         </item>
-    ///         <item>
-    ///             <description>Rebinding systems</description>
-    ///         </item>
-    ///         <item>
-    ///             <description>Input serialization</description>
-    ///         </item>
-    ///         <item>
-    ///             <description>Device-independent action mapping</description>
-    ///         </item>
-    ///     </list>
     /// </remarks>
     public abstract class InputBinding
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // KIND
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     ⚙️ Gets the classification of this binding.
+        ///     ⚙️ Gets the functional classification kind of this input binding.
         /// </summary>
+        /// <value>
+        ///     The <see cref="BindingKind"/> that defines how this binding is processed by the input pipeline.
+        /// </value>
         /// <remarks>
-        ///     Used to separate execution paths inside the input system
-        ///     (e.g. Button vs Axis processing).
-        ///     
-        ///     This allows the engine to avoid unnecessary polymorphic evaluation
-        ///     in hot-path input loops.
+        ///     Categorizes execution paths inside the input system to avoid unnecessary polymorphic evaluation in high-performance hot loops.
         /// </remarks>
         public abstract BindingKind Kind { get; }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // DIGITAL INPUT CONTRACT
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔼 Checks whether this binding is currently held down.
+        ///     🔼 Evaluates whether this binding is currently maintained in a held state.
         /// </summary>
-        /// <param name="analyzer">
-        ///     🧠 Active input analyzer used for evaluation.
-        /// </param>
-        /// <returns>
-        ///     <c>true</c> if the binding is currently active.
-        /// </returns>
-        public abstract bool IsHeld(
-            InputAnalyzer analyzer
-        );
+        /// <param name="analyzer">🧠 <i>Active input analyzer instance providing raw device states.</i></param>
+        /// <returns><c>true</c> if the binding conditions are active; otherwise, <c>false</c>.</returns>
+        public abstract bool IsHeld(InputAnalyzer analyzer);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🚩 Checks whether this binding was pressed during the current frame.
+        ///     🚩 Evaluates whether this binding was initially pressed during the current frame.
         /// </summary>
-        /// <param name="analyzer">
-        ///     🧠 Active input analyzer used for evaluation.
-        /// </param>
-        /// <returns>
-        ///     <c>true</c> if the binding transitioned from up to down.
-        /// </returns>
-        public abstract bool IsPressed(
-            InputAnalyzer analyzer
-        );
+        /// <param name="analyzer">🧠 <i>Active input analyzer instance providing raw device states.</i></param>
+        /// <returns><c>true</c> if the binding state transitioned from inactive to active; otherwise, <c>false</c>.</returns>
+        public abstract bool IsPressed(InputAnalyzer analyzer);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔽 Checks whether this binding was released during the current frame.
+        ///     🔽 Evaluates whether this binding was released during the current frame.
         /// </summary>
-        /// <param name="analyzer">
-        ///     🧠 Active input analyzer used for evaluation.
-        /// </param>
-        /// <returns>
-        ///     <c>true</c> if the binding transitioned from down to up.
-        /// </returns>
-        public abstract bool IsReleased(
-            InputAnalyzer analyzer
-        );
+        /// <param name="analyzer">🧠 <i>Active input analyzer instance providing raw device states.</i></param>
+        /// <returns><c>true</c> if the binding state transitioned from active to inactive; otherwise, <c>false</c>.</returns>
+        public abstract bool IsReleased(InputAnalyzer analyzer);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // TIMING CONTRACT
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     ⏱️ Gets the accumulated hold duration of this binding.
+        ///     ⌛ Calculates the total continuous duration in seconds that this binding has been active.
         /// </summary>
-        /// <param name="analyzer">
-        ///     Active input analyzer used for evaluation.
-        /// </param>
-        /// <returns>
-        ///     Hold duration in seconds.
-        /// </returns>
-        public abstract float GetHoldTime(
-            InputAnalyzer analyzer
-        );
+        /// <param name="analyzer">🧠 <i>Active input analyzer instance providing timing evaluation state.</i></param>
+        /// <returns>The accumulated active hold time expressed in seconds.</returns>
+        public abstract double GetHoldTime(InputAnalyzer analyzer);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🚩 Checks whether this binding qualifies as a long press.
+        ///     🚩 Evaluates whether this binding meets the long-press threshold criteria.
         /// </summary>
-        /// <param name="analyzer">
-        ///     Active input analyzer used for evaluation.
-        /// </param>
-        /// <returns>
-        ///     <c>true</c> if the hold duration exceeded the configured threshold.
-        /// </returns>
-        public abstract bool IsLongPressed(
-            InputAnalyzer analyzer
-        );
+        /// <param name="analyzer">🧠 <i>Active input analyzer instance providing timing evaluation state.</i></param>
+        /// <returns><c>true</c> if the hold duration exceeds the long-press time window; otherwise, <c>false</c>.</returns>
+        public abstract bool IsLongPressed(InputAnalyzer analyzer);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🚩 Checks whether this binding was double-pressed.
+        ///     🚩 Evaluates whether this binding experienced a double-press sequence within the configured window.
         /// </summary>
-        /// <param name="analyzer">
-        ///     Active input analyzer used for evaluation.
-        /// </param>
-        /// <returns>
-        ///     <c>true</c> if two valid presses occurred inside the allowed time window.
-        /// </returns>
-        public abstract bool IsDoublePressed(
-            InputAnalyzer analyzer
-        );
+        /// <param name="analyzer">🧠 <i>Active input analyzer instance providing timing evaluation state.</i></param>
+        /// <returns><c>true</c> if two activation triggers occurred within the double-press timing interval; otherwise, <c>false</c>.</returns>
+        public abstract bool IsDoublePressed(InputAnalyzer analyzer);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // ANALOG CONTRACT
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🎮 Gets the analog axis value of this binding.
+        ///     🎮 Evaluates the normalized analog axis value for this binding.
         /// </summary>
-        /// <param name="analyzer">
-        ///     Active input analyzer used for evaluation.
-        /// </param>
-        /// <returns>
-        ///     Analog value in the range [-1, 1].
-        /// </returns>
+        /// <param name="analyzer">🧠 <i>Active input analyzer instance providing analog hardware metrics.</i></param>
+        /// <returns>A normalized float value between -1.0f and 1.0f representing axis deflection.</returns>
         /// <remarks>
-        ///     Digital bindings return <c>0f</c> by default.
-        ///     Analog bindings such as gamepad sticks or triggers
-        ///     should override this method.
+        ///     Digital bindings return 0.0f by default.
+        ///     Analog bindings such as <see cref = "GamepadAxisBinding" /> override this method to provide live axis values.
         /// </remarks>
-        public virtual float GetAxis(
-            InputAnalyzer analyzer
-        ) => 0f;
+        public virtual float GetAxis(InputAnalyzer analyzer)
+            => 0f;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // SERIALIZATION
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     📦 Serializes this binding into a persistent string representation.
+        ///     📦 Serializes the binding configuration into a compact string representation suitable for persistence or rebinding.
         /// </summary>
-        /// <returns>
-        ///     Serialized binding data used for configuration files,
-        ///     save systems, or input rebinding persistence.
-        /// </returns>
+        /// <returns>A formatted string representing the serialized binding state suitable for storage or remapping.</returns>
         public abstract string Serialize();
     }
 }

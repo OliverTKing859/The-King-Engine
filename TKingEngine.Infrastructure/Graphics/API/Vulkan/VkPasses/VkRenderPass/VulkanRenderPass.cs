@@ -7,63 +7,96 @@ using TKingEngine.Abstractions.Infrastructure.Logger;
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPasses.VkRenderPass
 {
     /// <summary>
-    /// Creates and manages the native Vulkan render pass (<c>VkRenderPass</c>).
-    /// Defines attachment descriptions, subpasses, and synchronization dependencies
-    /// required for swapchain rendering.
-    /// 
-    /// This class owns ONLY the Vulkan render pass handle.
-    /// Lifecycle orchestration is handled externally by the render system or swapchain manager.
+    ///     🛣️ <b>Native Vulkan render pass wrapper</b> responsible for describing the rendering workflow and managing the underlying <c>VkRenderPass</c> handle.
     /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         Encapsulates the creation of Vulkan attachment descriptions,
+    ///         layout transitions, subpass definitions,
+    ///         and synchronization dependencies required for swapchain rendering.
+    ///     </para>
+    ///     <para>
+    ///         The internal initialization pipeline consists of five explicit setup steps:
+    ///         <list type="number">
+    ///             <item>
+    ///                 <term>Color Attachment Description</term>
+    ///                 <description>🌈 <i>Defines format, sample counts, clear/store load operations, and presentation layout transitions.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term>Color Attachment Reference</term>
+    ///                 <description>📍 <i>Maps the attachment index to optimal subpass color write layout.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term>Subpass Description</term>
+    ///                 <description>🐍 <i>Binds the attachment references to the graphics pipeline stage.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term>Subpass Dependency</term>
+    ///                 <description>🚧 <i>Configures pipeline stage and memory access masks for swapchain presentation synchronization.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term>Render Pass Creation</term>
+    ///                 <description>🏗️ <i>Submits create info to the logical Vulkan device and allocates the native handle.</i></description>
+    ///             </item>
+    ///         </list>
+    ///     </para>
+    ///     <para>
+    ///         ⚠️ <i>This class owns <b>ONLY</b> the native <see cref="Handle"/> and does not manage swapchain or framebuffers lifecycle.</i>
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="IDisposable"/>
+    ///         <seealso cref="ILogger"/>
+    ///     </para>
+    /// </remarks>
     internal sealed unsafe class VulkanRenderPass : IDisposable
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ Console Logger
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     logger;
-        // ═══ Logging Category
+        /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
-        // ═══ Logging Context
+        /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext = "RenderPass";
 
-        // ═══ Silk.NET Vulkan API reference
+        /// <summary>🛠️ <i>Silk.NET Vulkan API function table reference.</i></summary>
         private readonly Vk     vkApi;
-        // ═══ Logical device for swapchain creation
+        /// <summary>🔌 <i>Logical Vulkan device reference used for handle management.</i></summary>
         private readonly Device vkDevice;
 
-        // ═══ Disposal guard — prevents double-free of the VkRenderPass handle
+        /// <summary>🔽 <i>Disposal guard tracking handle lifecycle state.</i></summary>
         private bool isDisposed;
 
-        // ════════════════════════════════════════════════════════════
-        // PUBLIC PROPERTIES
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        /// Gets the native <c>VkRenderPass</c> handle owned by this instance.
-        /// Valid until <see cref="Dispose"/> is called.
+        ///     🛣️ Gets the native Vulkan render pass handle owned by this instance.
         /// </summary>
+        /// <value>
+        ///     The underlying Vulkan <see cref="RenderPass"/> handle, or <c>default</c> if disposed.
+        /// </value>
         public RenderPass Handle { get; private set; }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        /// Initializes a new instance of <see cref="VulkanRenderPass"/>
-        /// and creates the native <c>VkRenderPass</c>.
+        ///     🐣 Immediately invokes <see cref="CreateRenderPass"/> to allocate the native <c>VkRenderPass</c> handle using the provided swapchain image format.
         /// </summary>
-        /// <param name="vkApi">
-        /// The Vulkan API entry point.
-        /// </param>
-        /// <param name="vkDevice">
-        /// The logical Vulkan device used for render pass creation.
-        /// </param>
-        /// <param name="swapchainImageFormat">
-        /// The swapchain image format used for the color attachment.
-        /// </param>
-        /// <param name="logger">
-        /// The engine logger.
-        /// </param>
+        /// <remarks>
+        ///     <para>
+        ///         Immediately constructs the native <c>VkRenderPass</c> handle using the provided swapchain image format.
+        ///     </para>
+        /// </remarks>
+        /// <param name="vkApi">🛠️ <i>The primary Vulkan API entry point.</i></param>
+        /// <param name="vkDevice">🔌 <i>The logical Vulkan device used to allocate native resources.</i></param>
+        /// <param name="swapchainImageFormat">⛓️ <i>The target swapchain image format for color attachments.</i></param>
+        /// <param name="logger">🖨️ <i>Engine logging system for operational diagnostics.</i></param>
         /// <exception cref="InvalidOperationException">
-        /// Thrown when Vulkan render pass creation fails.
+        ///     💥 Thrown when the Vulkan API fails to create the native render pass handle.
         /// </exception>
         public VulkanRenderPass(
             Vk      vkApi,
@@ -85,32 +118,24 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPasses.VkRenderPass
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // RENDER PASS CREATION
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        /// Creates the Vulkan render pass with:
-        /// <list type="bullet">
-        /// <item>
-        /// <description>
-        /// One color attachment targeting the swapchain.
-        /// </description>
-        /// </item>
-        /// <item>
-        /// <description>
-        /// One graphics subpass.
-        /// </description>
-        /// </item>
-        /// <item>
-        /// <description>
-        /// One external dependency for presentation synchronization.
-        /// </description>
-        /// </item>
-        /// </list>
+        ///     🏗️ Configures attachment descriptions, subpasses, and dependencies to construct the native <c>VkRenderPass</c>.
         /// </summary>
-        /// <param name="swapchainImageFormat">
-        /// The image format used by the swapchain color attachment.
-        /// </param>
+        /// <remarks>
+        ///     <para>
+        ///         Builds a single-subpass render pass containing one color attachment
+        ///         configured for direct rendering to swapchain images.
+        ///         The current implementation intentionally omits depth,
+        ///         resolve attachments and multisampling.
+        ///     </para>
+        /// </remarks>
+        /// <param name="swapchainImageFormat">⛓️ <i>The color attachment image format matching the swapchain.</i></param>
+        /// <exception cref="InvalidOperationException">
+        ///     💥 Thrown when <see cref="Vk.CreateRenderPass"/> returns a non-success Vulkan result code.
+        /// </exception>
         private void CreateRenderPass(Format swapchainImageFormat)
         {
             // ═══ TODO:
@@ -131,9 +156,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPasses.VkRenderPass
             // ═══ TODO:
             // ═══ Support HDR render targets
 
-            // ════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════
             // STEP 1 — COLOR ATTACHMENT DESCRIPTION
-            // ════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════
             AttachmentDescription colorAttachment = new()
             {
                 // ═══ Match the swapchain image format exactly
@@ -154,9 +179,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPasses.VkRenderPass
                 FinalLayout    = ImageLayout.PresentSrcKhr
             };
 
-            // ════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════
             // STEP 2 — COLOR ATTACHMENT REFERENCE
-            // ════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════
             AttachmentReference colorAttachmentRef = new()
             {
                 // ═══ Index into the attachment descriptions array (= colorAttachment)
@@ -165,9 +190,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPasses.VkRenderPass
                 Layout     = ImageLayout.ColorAttachmentOptimal
             };
 
-            // ════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════
             // STEP 3 — SUBPASS DESCRIPTION
-            // ════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════
             SubpassDescription subpass = new()
             {
                 // ═══ This subpass belongs to the graphics pipeline
@@ -181,9 +206,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPasses.VkRenderPass
                 // ═══ PDepthStencilAttachment, PResolveAttachments, etc.
             };
 
-            // ════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════
             // STEP 4 — SUBPASS DEPENDENCY
-            // ════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════
             SubpassDependency dependency = new()
             {
                 // ═══ Operations outside the render pass (e.g. the presentation engine releasing the image)
@@ -203,9 +228,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPasses.VkRenderPass
                 DstAccessMask = AccessFlags.ColorAttachmentWriteBit
             };
 
-            // ════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════
             // STEP 5 — RENDER PASS CREATE INFO
-            // ════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════
             RenderPassCreateInfo renderPassCreateInfo = new()
             {
                 SType           = StructureType.RenderPassCreateInfo,
@@ -254,10 +279,19 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPasses.VkRenderPass
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE
-        // ════════════════════════════════════════════════════════════
-        /// <inheritdoc />
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Destroys the owned native <c>VkRenderPass</c> object
+        ///     and releases the Vulkan resource associated with this wrapper.
+        /// </summary>
+        /// <remarks>
+        ///     <para>
+        ///         Guarantees idempotent destruction of the native handle to prevent double-free conditions.
+        ///         Resets <see cref="Handle"/> to <c>default</c> upon completion.
+        ///     </para>
+        /// </remarks>
         public void Dispose()
         {
             if (isDisposed)

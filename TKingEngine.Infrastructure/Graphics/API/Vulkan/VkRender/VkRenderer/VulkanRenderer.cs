@@ -1,4 +1,6 @@
-﻿using Silk.NET.Vulkan;
+﻿using Silk.NET.Input;
+using Silk.NET.OpenAL;
+using Silk.NET.Vulkan;
 
 using Silk.NET.Vulkan.Extensions.KHR;
 
@@ -15,162 +17,173 @@ using TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkFrameBuffer;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchainManager;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSynchronization;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRender.VkRenderer
 {
     /// <summary>
-    ///     Orchestrates the per-frame Vulkan rendering workflow for the TKing Engine.
+    ///     🪄 Central <b>Vulkan renderer</b> orchestrating the full per-frame rendering cycle.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         <see cref="VulkanRenderer"/> is the single point of authority for the
-    ///         <c>Acquire → Record → Submit → Present</c> frame loop. It does NOT own
-    ///         any Vulkan resource. Every handle it uses (swapchain, render pass,
-    ///         framebuffers, command buffer, synchronization primitives) is injected
-    ///         at construction time and managed by its respective dedicated class.
+    ///         <see cref="VulkanRenderer"/> acts as the primary coordinator for the entire per-frame graphics pipeline,
+    ///         executing the sequential <i>Acquire → Record → Submit → Present</i> workflow.
     ///     </para>
     ///     <para>
-    ///         Frame sequence executed by <see cref="RenderFrame"/>:
+    ///         This class does not directly own low-level Vulkan resources. All GPU handles (such as swapchain,
+    ///         render pass, framebuffers, command buffers, and synchronization primitives) are injected at construction time
+    ///         and managed by their respective dedicated owner components.
     ///     </para>
-    ///     <list type="number">
-    ///         <item><description>Guard against window minimization and stale swapchains.</description></item>
-    ///         <item><description>Wait for the in-flight GPU fence (CPU–GPU sync).</description></item>
-    ///         <item><description>Acquire the next available swapchain image.</description></item>
-    ///         <item><description>Reset the in-flight fence for reuse.</description></item>
-    ///         <item><description>Reset the command buffer.</description></item>
-    ///         <item><description>Begin command buffer recording.</description></item>
-    ///         <item><description>Record render pass (clear colour only — no pipelines, no draw calls).</description></item>
-    ///         <item><description>End command buffer recording.</description></item>
-    ///         <item><description>Submit the command buffer to the graphics queue.</description></item>
-    ///         <item><description>Present the rendered image to the presentation queue.</description></item>
-    ///         <item><description>Log successful frame completion.</description></item>
-    ///     </list>
     ///     <para>
-    ///         Future extensions: pipeline binding, draw calls,
-    ///         depth buffering, explicit swapchain recreation callbacks.
+    ///         The primary frame loop in <see cref="RenderFrame"/> executes the following sequential stages:
+    ///         <list type="number">
+    ///             <item>
+    ///                 <term><see cref="VulkanSwapchainManager.EnsureSwapchain"/></term>
+    ///                 <description>⛓️ <i>Validates swapchain state and guards against window minimization.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="VulkanSynchronization.WaitForFrameFence"/></term>
+    ///                 <description>🚧 <i>Blocks CPU execution until the previous frame's GPU work completes.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="KhrSwapchain.AcquireNextImage"/></term>
+    ///                 <description>⛓️ <i>Acquires the next available swapchain image index.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="VulkanSynchronization.ResetFrameFence"/></term>
+    ///                 <description>🚧 <i>Resets the in-flight fence for GPU signaling.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="VulkanCommandBuffer.Reset"/></term>
+    ///                 <description>📦 <i>Resets the frame's primary command buffer.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="VulkanCommandBuffer.Begin"/></term>
+    ///                 <description>📦 <i>Begins recording state on the command buffer.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="VulkanCommandRecorder.BeginRenderPass"/></term>
+    ///                 <description>🛣️ <i>Begins render pass recording and sets frame viewport and scissor bounds.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="Vk.CmdBindPipeline"/></term>
+    ///                 <description>🐍 <i>Binds the active graphics pipeline.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="Vk.CmdBindVertexBuffers"/></term>
+    ///                 <description>📦 <i>Binds geometry vertex buffers from the active scene.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="Vk.CmdDraw"/></term>
+    ///                 <description>🎲 <i>Issues GPU draw calls for active scene geometry.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="VulkanCommandRecorder.EndRenderPass"/></term>
+    ///                 <description>🛣️ <i>Ends render pass command recording. Attachment layout transitions are handled by Vulkan render pass dependencies.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="VulkanCommandBuffer.End"/></term>
+    ///                 <description>📦 <i>Finalizes command buffer recording into an executable state.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="Vk.QueueSubmit"/></term>
+    ///                 <description>🎯 <i>Submits recorded command buffers to the graphics queue with semaphores.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="KhrSwapchain.QueuePresent"/></term>
+    ///                 <description>⛓️ <i>Presents the rendered image to the presentation queue.</i></description>
+    ///             </item>
+    ///         </list>
+    ///     </para>
+    ///     <para>
+    ///         ⚠️ <b>Main Thread Only:</b> RenderFrame must be executed from the engine rendering thread that owns the Vulkan device and presentation context.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="VulkanSwapchainManager"/>
+    ///         <seealso cref="VulkanCommandBuffer"/>
+    ///         <seealso cref="VulkanCommandRecorder"/>
+    ///         <seealso cref="VulkanSynchronization"/>
+    ///         <seealso cref="VulkanGraphicsPipeline"/>
+    ///         <seealso cref="VulkanScene"/>
     ///     </para>
     /// </remarks>
     internal sealed unsafe class VulkanRenderer
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ Console Logger
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     logger;
-        // ═══ Logging Category
+        /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
-        // ═══ Logging Context
+        /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "Renderer";
 
-        // ═══ Silk.NET Vulkan API entry point — required for raw vkQueueSubmit
-        private readonly Vk     vkApi;
-        // ═══ Logical device — required for vkAcquireNextImageKHR
-        private readonly Device vkDevice;
+        /// <summary>🛠️ <i>Silk.NET Vulkan API entry point for direct queue submission calls.</i></summary>
+        private readonly Vk                     vkApi;
+        /// <summary>🔌 <i>Logical device required for image acquisition and queue execution.</i></summary>
+        private readonly Silk.NET.Vulkan.Device vkDevice;
 
-        // ═══ Owns the binary semaphores and the in-flight fence
+        /// <summary>🔄️ <i>Synchronization manager owning frame semaphores and fences.</i></summary>
         private readonly VulkanSynchronization vkSynchronization;
-        // ═══ Current frame index for multi-frame-in-flight synchronization
+        /// <summary>🔄️ <i>The renderer uses a multi-frame-in-flight model where currentFrame selects synchronization resources for the active frame.</i></summary>
         private int                            currentFrame = 0;
 
-        // ═══ Graphics queue — receives the submitted command buffer
+        /// <summary>🎯 <i>Graphics queue accepting command buffer submissions.</i></summary>
         private readonly Queue graphicsQueue;
-        // ═══ Presentation queue — receives the present request
+        /// <summary>🎯 <i>Presentation queue receiving rendered images.</i></summary>
         private readonly Queue presentQueue;
 
-        // ═══ VK_KHR_swapchain extension — wraps AcquireNextImage and QueuePresent
+        /// <summary>🗃️ <i>VK_KHR_swapchain extension wrapper for image acquisition and presentation.</i></summary>
         private readonly KhrSwapchain           khrSwapchain;
-        // ═══ Manages swapchain lifecycle; exposes extent, render pass and framebuffers
+        /// <summary>⛓️ <i>Swapchain manager handling swapchain lifecycle, extent, and framebuffers.</i></summary>
         private readonly VulkanSwapchainManager vkSwapchainManager;
 
-        // ═══ Owns the primary VkCommandBuffer used for all per-frame recording
+        /// <summary>📦 <i>Primary command buffer wrapper managing per-frame recording state.</i></summary>
         private readonly VulkanCommandBuffer   vkCommandBuffer;
-        // ═══ Stateless recorder that emits vkCmd* calls into a command buffer
+        /// <summary>📹 <i>Stateless recorder emitting render commands into command buffers.</i></summary>
         private readonly VulkanCommandRecorder vkCommandRecorder;
 
-        // ═══ Encapsulates Vulkan graphics pipeline state including shaders
+        /// <summary>🐍 <i>Graphics pipeline encapsulating shaders, rasterization, and pipeline state.</i></summary>
         private readonly VulkanGraphicsPipeline vkGraphicsPipeline;
+        /// <summary>🌄 <i>Scene data provider supplying renderable geometry resources required during command recording.</i></summary>
+        private readonly VulkanScene            vkScene;
 
-        // ═══ CPU-side scene container for Vulkan rendering.
-        private readonly VulkanScene vkScene;
-
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTANTS
-        // ════════════════════════════════════════════════════════════
-        // ═══ Indefinite fence wait — standard pattern for single-frame-in-flight
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚧 <i>Indefinite timeout value for fence CPU synchronization blocks.</i></summary>
         private const ulong FenceTimeoutInfinite        = ulong.MaxValue;
-        // ═══ Indefinite image acquisition timeout — matches fence timeout policy
+        /// <summary>⛓️ <i>Indefinite timeout value for swapchain image acquisition calls.</i></summary>
         private const ulong ImageAcquireTimeoutInfinite = ulong.MaxValue;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Initializes a new instance of <see cref="VulkanRenderer"/>.
+        ///     🚀 Initializes a new instance of the <see cref="VulkanRenderer"/> class with all required GPU services.
         /// </summary>
         /// <remarks>
         ///     <para>
-        ///         The renderer stores references to all injected dependencies but does not
-        ///         create, own, or destroy any Vulkan resource itself. All objects passed
-        ///         here must remain valid for the entire lifetime of this renderer.
+        ///         Stores references to injected Vulkan abstractions and device queues without taking direct lifetime ownership of underlying native handles.
         ///     </para>
         /// </remarks>
-        /// <param name="vkApi">
-        ///     The Silk.NET Vulkan API entry point used to issue raw Vulkan commands
-        ///     not covered by Silk extension wrappers (e.g. <c>vkQueueSubmit</c>).
-        /// </param>
-        /// <param name="vkDevice">
-        ///     The logical Vulkan device. Required for swapchain image acquisition.
-        /// </param>
-        /// <param name="graphicsQueue">
-        ///     The Vulkan queue on which command buffers are submitted for GPU execution.
-        ///     Must belong to a graphics-capable queue family.
-        /// </param>
-        /// <param name="presentQueue">
-        ///     The Vulkan queue used for swapchain image presentation.
-        ///     May be identical to <paramref name="graphicsQueue"/> on hardware where
-        ///     graphics and present share a queue family.
-        /// </param>
-        /// <param name="khrSwapchain">
-        ///     Silk.NET wrapper for the <c>VK_KHR_swapchain</c> device extension.
-        ///     Used to acquire swapchain images and submit present requests.
-        /// </param>
-        /// <param name="vkSwapchainManager">
-        ///     Manages the full swapchain lifecycle, including deferred recreation,
-        ///     render pass, and framebuffer ownership. The renderer reads — but never
-        ///     modifies — the state exposed through this manager.
-        /// </param>
-        /// <param name="vkCommandBuffer">
-        ///     Wrapper around the primary <c>VkCommandBuffer</c> used for recording
-        ///     per-frame render commands. Exposes <c>Reset</c>, <c>Begin</c>, and <c>End</c>.
-        /// </param>
-        /// <param name="vkCommandRecorder">
-        ///     Stateless helper responsible for recording individual <c>vkCmd*</c> commands
-        ///     (e.g. <c>vkCmdBeginRenderPass</c>, <c>vkCmdEndRenderPass</c>) into a
-        ///     provided <c>VkCommandBuffer</c> handle.
-        /// </param>
-        /// <param name="vkSynchronization">
-        ///     Owns the three synchronization primitives needed for single-frame-in-flight
-        ///     rendering: <c>imageAvailableSemaphore</c>, <c>renderFinishedSemaphore</c>,
-        ///     and <c>inFlightFence</c>.
-        /// </param>
-        /// <param name="vkGraphicsPipeline">
-        ///     Encapsulates the fully created Vulkan graphics pipeline including
-        ///     shader stages, input assembly, rasterizer and color blending state.
-        ///     This object represents immutable GPU pipeline state and is bound
-        ///     per-frame during rendering.
-        /// </param>
-        /// <param name="vkScene">
-        ///     Provides renderable scene data (meshes, vertex buffers, draw counts).
-        ///     Acts as CPU-side scene representation that feeds GPU resources
-        ///     during command buffer recording.
-        /// </param>
-        /// <param name="logger">
-        ///     Engine logger. All log calls from this class use the category
-        ///     <c>"VULKAN:Renderer"</c>.
-        /// </param>
+        /// <param name="vkApi">🛠️ <i>Silk.NET Vulkan API entry point used for unmanaged API execution.</i></param>
+        /// <param name="vkDevice">🔌 <i>Logical device reference used for image acquisition and execution commands.</i></param>
+        /// <param name="graphicsQueue">🎯 <i>Graphics queue handle receiving command buffer submissions.</i></param>
+        /// <param name="presentQueue">🎯 <i>Presentation queue handle receiving swapchain present operations.</i></param>
+        /// <param name="khrSwapchain">🗃️ <i>Silk.NET extension wrapper for swapchain acquisition and presentation.</i></param>
+        /// <param name="vkSwapchainManager">⛓️ <i>Manager controlling swapchain lifecycle, render passes, and framebuffers.</i></param>
+        /// <param name="vkCommandBuffer">📦 <i>Primary command buffer wrapper providing recording lifecycle calls.</i></param>
+        /// <param name="vkCommandRecorder">📹 <i>Recorder helper executing raw Vulkan command recordings.</i></param>
+        /// <param name="vkSynchronization">🔄️ <i>Synchronization manager providing semaphores and fences.</i></param>
+        /// <param name="vkGraphicsPipeline">🐍 <i>Compiled graphics pipeline state bound during frame rendering.</i></param>
+        /// <param name="vkScene">🌄 <i>Scene container storing renderable mesh geometry and vertex buffers.</i></param>
+        /// <param name="logger">🧠 <i>Logging service instance used for rendering diagnostic output.</i></param>
         public VulkanRenderer(
             Vk                     vkApi,
-            Device                 vkDevice,
+            Silk.NET.Vulkan.Device vkDevice,
             Queue                  graphicsQueue,
             Queue                  presentQueue,
             KhrSwapchain           khrSwapchain,
@@ -203,58 +216,31 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRender.VkRenderer
             );
         }
 
-        // ════════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════════════
         // PUBLIC FRAME LOOP
-        // ════════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Executes a complete single-frame rendering cycle.
+        ///     🪄 Executes a complete single-frame Vulkan rendering cycle across all pipeline stages.
         /// </summary>
         /// <remarks>
         ///     <para>
-        ///         This method must be called once per engine tick from the main game loop.
-        ///         It is not thread-safe and must always be called from the same thread that
-        ///         owns the Vulkan logical device and the presentation surface.
+        ///         Performs CPU-GPU fence synchronization, image acquisition, command buffer recording, queue submission, and swapchain presentation.
         ///     </para>
         ///     <para>
-        ///         The method returns early (without throwing) under the following conditions:
+        ///         The frame execution safely aborts early without throwing exceptions if the window is minimized or if the swapchain becomes out-of-date/suboptimal (<c>VK_ERROR_OUT_OF_DATE_KHR</c> or <c>VK_SUBOPTIMAL_KHR</c>).
         ///     </para>
-        ///     <list type="bullet">
-        ///         <item>
-        ///             <description>
-        ///                 The window is currently minimized — the swapchain has a zero extent
-        ///                 and no valid images can be acquired.
-        ///             </description>
-        ///         </item>
-        ///         <item>
-        ///             <description>
-        ///                 The swapchain is out of date or suboptimal at image acquisition
-        ///                 (<c>VK_ERROR_OUT_OF_DATE_KHR</c> or <c>VK_SUBOPTIMAL_KHR</c>).
-        ///                 Swapchain recreation is handled by <see cref="VulkanSwapchainManager"/>
-        ///                 at the beginning of the next frame.
-        ///             </description>
-        ///         </item>
-        ///         <item>
-        ///             <description>
-        ///                 The swapchain is out of date or suboptimal at presentation
-        ///                 (<c>VK_ERROR_OUT_OF_DATE_KHR</c> or <c>VK_SUBOPTIMAL_KHR</c>).
-        ///             </description>
-        ///         </item>
-        ///     </list>
+        ///     <para>
+        ///         🎯 <b>Main Thread Only</b>
+        ///     </para>
         /// </remarks>
         /// <exception cref="InvalidOperationException">
-        ///     Thrown when <c>vkQueueSubmit</c> returns a non-success Vulkan result.
-        ///     A failed queue submission indicates an unrecoverable rendering error.
+        ///     Thrown when queue submission fails or when swapchain state becomes internally inconsistent.
         /// </exception>
         public void RenderFrame()
         {
-            // ════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════════
             // GUARD — SWAPCHAIN VALIDITY AND MINIMIZATION CHECK
-            // ════════════════════════════════════════════════════════════════
-            // ═══ EnsureSwapchain processes any deferred swapchain recreation
-            // ═══ requests that were queued by resize events on the event bus.
-            // ═══ Returns false when the window is minimized (zero extent) —
-            // ═══ rendering must be skipped entirely in that state because
-            // ═══ Vulkan cannot acquire images from a zero-extent swapchain.
+            // ════════════════════════════════════════════════════════════════════════════════════
             if (!vkSwapchainManager.EnsureSwapchain())
             {
                 logger.Trace(
@@ -266,13 +252,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRender.VkRenderer
                 return;
             }
 
-            // ════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════════
             // RESOLVE ACTIVE SWAPCHAIN RESOURCES
-            // ════════════════════════════════════════════════════════════════
-            // ═══ Capture the active swapchain, render pass, and framebuffer
-            // ═══ references once per frame to avoid repeated null-checks and
-            // ═══ repeated property dereferencing in the hot path below.
-            // ═══ All three are guaranteed non-null after a successful EnsureSwapchain().
+            // ════════════════════════════════════════════════════════════════════════════════════
             VulkanSwapchain activeSwapchain = vkSwapchainManager.Swapchain
                 ?? throw new InvalidOperationException(
                     "EnsureSwapchain() returned true but Swapchain is null. " +
@@ -291,14 +273,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRender.VkRenderer
                     "This indicates an internal engine state inconsistency."
             );
 
-            // ════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════════
             // STEP 1 — WAIT FOR GPU COMPLETION (CPU–GPU FENCE)
-            // ════════════════════════════════════════════════════════════════
-            // ═══ Block the CPU thread until the GPU signals that the previous
-            // ═══ frame has fully completed execution. This prevents the CPU
-            // ═══ from overwriting command buffers or semaphores still in use.
-            // ═══ WaitForFrameFence internally calls vkWaitForFences with an
-            // ═══ indefinite timeout and throws on failure.
+            // ════════════════════════════════════════════════════════════════════════════════════
             logger.Trace(
                 LogCategory,
                 LogContext,
@@ -307,20 +284,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRender.VkRenderer
 
             vkSynchronization.WaitForFrameFence(currentFrame);
 
-            // ════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════════
             // STEP 2 — ACQUIRE NEXT SWAPCHAIN IMAGE
-            // ════════════════════════════════════════════════════════════════
-            // ═══ Request the next available swapchain image from the
-            // ═══ presentation engine. The image will be ready for writing
-            // ═══ once imageAvailableSemaphore is signaled.
-            // ═══
-            // ═══ VK_ERROR_OUT_OF_DATE_KHR — the swapchain is no longer
-            // ═══ compatible with the surface (e.g. after a resize). Return
-            // ═══ early; the swapchain manager will recreate it next frame.
-            // ═══
-            // ═══ VK_SUBOPTIMAL_KHR — the swapchain still works but is no
-            // ═══ longer a perfect match. Log and return; the manager will
-            // ═══ handle recreation at the next safe frame boundary.
+            // ════════════════════════════════════════════════════════════════════════════════════
             logger.Trace(
                 LogCategory,
                 LogContext,
@@ -374,14 +340,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRender.VkRenderer
                 $"STEP 2 | Swapchain image acquired successfully. ImageIndex: {imageIndex}"
             );
 
-            // ════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════════
             // STEP 3 — RESET THE IN-FLIGHT FENCE
-            // ════════════════════════════════════════════════════════════════
-            // ═══ The fence must be reset to the unsignaled state AFTER a
-            // ═══ successful image acquisition and BEFORE the next queue
-            // ═══ submission that will signal it again. Resetting before
-            // ═══ acquisition would create a race condition on the very first
-            // ═══ frame where the fence starts in the signaled state.
+            // ════════════════════════════════════════════════════════════════════════════════════
             logger.Trace(
                 LogCategory,
                 LogContext,
@@ -390,13 +351,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRender.VkRenderer
 
             vkSynchronization.ResetFrameFence(currentFrame);
 
-            // ════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════════
             // STEP 4 — RESET THE COMMAND BUFFER
-            // ════════════════════════════════════════════════════════════════
-            // ═══ Return the command buffer to its initial (empty) state so
-            // ═══ new commands can be recorded into it. This is valid because
-            // ═══ the parent VkCommandPool was created with
-            // ═══ VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT.
+            // ════════════════════════════════════════════════════════════════════════════════════
             logger.Trace(
                 LogCategory,
                 LogContext,
@@ -405,13 +362,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRender.VkRenderer
 
             vkCommandBuffer.Reset(currentFrame);
 
-            // ════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════════
             // STEP 5 — BEGIN COMMAND BUFFER RECORDING
-            // ════════════════════════════════════════════════════════════════
-            // ═══ Transition the command buffer to the recording state.
-            // ═══ VulkanCommandBuffer.Begin() internally uses
-            // ═══ VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT, which is optimal
-            // ═══ for per-frame single-submit workloads.
+            // ════════════════════════════════════════════════════════════════════════════════════
             logger.Trace(
                 LogCategory,
                 LogContext,
@@ -420,15 +373,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRender.VkRenderer
 
             vkCommandBuffer.Begin(currentFrame);
 
-            // ════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════════
             // STEP 6 — RECORD RENDER PASS (CLEAR ONLY)
-            // ════════════════════════════════════════════════════════════════
-            // ═══ Record a complete render pass that clears the colour attachment
-            // ═══ to solid black (RGBA = 0, 0, 0, 1). No pipelines, no draw
-            // ═══ calls, and no shaders are involved at this stage.
-            // ═══
-            // ═══ The framebuffer selected here MUST correspond to the image
-            // ═══ index that was acquired in STEP 2 — they are paired 1:1.
+            // ════════════════════════════════════════════════════════════════════════════════════
             logger.Trace(
                 LogCategory,
                 LogContext,
@@ -477,18 +424,18 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRender.VkRenderer
                 swapchainExtent
             );
 
-            // ════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════════
             // STEP 6.1 — BIND PIPELINE
-            // ════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════════
             vkApi.CmdBindPipeline(
                 commandBufferHandle,
                 PipelineBindPoint.Graphics,
                 vkGraphicsPipeline.Handle
             );
 
-            // ════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════════
             // STEP 6.2 — BIND VERTEX BUFFER
-            // ════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════════
             ulong offset = 0;
 
             var buffer = vkScene.TriangleMesh.VertexBuffer.Buffer;
@@ -501,9 +448,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRender.VkRenderer
                 ref offset
             );
 
-            // ════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════════
             // STEP 6.3 — DRAW CALL
-            // ════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════════
             vkApi.CmdDraw(
                 commandBufferHandle,
                 vertexCount: vkScene.TriangleMesh.VertexCount,
@@ -512,17 +459,17 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRender.VkRenderer
                 firstInstance: 0
             );
 
-            // ════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════════
             // END RENDER PASS
-            // ════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════════
             // ═══ End the render pass. At this point all colour attachment stores
             // ═══ are finalised and the image layout transitions to PresentSrcKhr
             // ═══ as specified in the render pass dependency chain.
             vkCommandRecorder.EndRenderPass(commandBufferHandle);
 
-            // ════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════════
             // STEP 7 — END COMMAND BUFFER RECORDING
-            // ════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════════
             // ═══ Finalise the command buffer. After this call the buffer is
             // ═══ in the executable state and may be submitted to a queue.
 
@@ -534,28 +481,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRender.VkRenderer
 
             vkCommandBuffer.End(currentFrame);
 
-            // ════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════════
             // STEP 8 — SUBMIT COMMAND BUFFER TO THE GRAPHICS QUEUE
-            // ════════════════════════════════════════════════════════════════
-            // ═══ Build and submit a VkSubmitInfo that wires up the three
-            // ═══ synchronization objects:
-            // ═══
-            // ═══   Wait  semaphore : imageAvailableSemaphore
-            // ═══     → GPU stalls colour-attachment writes until the presentation
-            // ═══       engine signals that the image is ready.
-            // ═══
-            // ═══   Signal semaphore : renderFinishedSemaphore
-            // ═══     → Signaled when all GPU commands have completed, unblocking
-            // ═══       the presentation engine.
-            // ═══
-            // ═══   Signal fence : inFlightFence
-            // ═══     → Signaled when the GPU is done, allowing the CPU to proceed
-            // ═══       on the next frame (STEP 1 of the next iteration).
-            // ═══
-            // ═══   Wait stage : PipelineStageColorAttachmentOutputBit
-            // ═══     → The wait is deferred to the earliest stage that actually
-            // ═══       writes to the colour attachment, maximising GPU parallelism
-            // ═══       by allowing earlier stages to run ahead of the wait.
+            // ════════════════════════════════════════════════════════════════════════════════════
             logger.Trace(
                 LogCategory,
                 LogContext,
@@ -619,20 +547,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRender.VkRenderer
                 "STEP 8 | Command buffer submitted to graphics queue successfully."
             );
 
-            // ════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════════
             // STEP 9 — PRESENT THE RENDERED IMAGE
-            // ════════════════════════════════════════════════════════════════
-            // ═══ Request that the presentation engine display the rendered image
-            // ═══ identified by imageIndex. The present engine will not begin
-            // ═══ reading the image until renderFinishedSemaphore is signaled,
-            // ═══ which is guaranteed to happen after STEP 8 completes on the GPU.
-            // ═══
-            // ═══ VK_ERROR_OUT_OF_DATE_KHR — the surface has changed (e.g. resize)
-            // ═══ and the swapchain can no longer be used for presentation.
-            // ═══ The swapchain manager will handle recreation next frame.
-            // ═══
-            // ═══ VK_SUBOPTIMAL_KHR — the swapchain is still usable but not ideal.
-            // ═══ Treat as recoverable; recreation will be scheduled next frame.
+            // ════════════════════════════════════════════════════════════════════════════════════
             logger.Trace(
                 LogCategory,
                 LogContext,
@@ -690,11 +607,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRender.VkRenderer
                 return;
             }
 
-            // ════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════════
             // STEP 10 — LOG SUCCESSFUL FRAME COMPLETION
-            // ════════════════════════════════════════════════════════════════
-            // ═══ All ten steps completed without error. One frame has been
-            // ═══ fully acquired, recorded, submitted, and presented.
+            // ════════════════════════════════════════════════════════════════════════════════════
             currentFrame = (currentFrame + 1) % VulkanSynchronization.MaxFramesInFlight;
 
             logger.Trace(
@@ -705,28 +620,5 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRender.VkRenderer
                 $"Extent: {swapchainExtent.Width}×{swapchainExtent.Height}"
             );
         }
-
-        // ════════════════════════════════════════════════════════════
-        // FUTURE RENDERING FEATURES
-        // ════════════════════════════════════════════════════════════
-        // ═══ Descriptor set layouts
-        // ═══ Descriptor pools
-        // ═══ Descriptor sets
-        // ═══ Uniform buffers
-        // ═══ Texture sampling
-        // ═══ Push constants
-        // ═══ Dynamic rendering
-        // ═══ Depth buffering
-        // ═══ Index buffers
-        // ═══ Instanced rendering
-        // ═══ Frustum culling
-        // ═══ Material system
-        // ═══ PBR shading
-        // ═══ Shadow mapping
-        // ═══ Deferred rendering
-        // ═══ HDR rendering
-        // ═══ Post-processing pipeline
-        // ═══ Multi-threaded command recording
-        // ════════════════════════════════════════════════════════════
     }
 }

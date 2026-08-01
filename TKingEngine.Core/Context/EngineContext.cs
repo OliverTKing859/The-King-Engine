@@ -6,59 +6,66 @@ using TKingEngine.Core.Loop;
 namespace TKingEngine.Core.Context
 {
     /// <summary>
-    ///     Central runtime context that aggregates all engine-wide services
-    ///     required during the execution of the <see cref="EngineLoop"/>.
+    ///     🧱 <b>Central runtime context container</b> aggregating shared engine-wide services required during <see cref="EngineLoop"/> execution.
     /// </summary>
     /// <remarks>
-    ///     The context acts as a lightweight dependency container for runtime systems.
-    ///     It does not manage lifetimes but provides access to shared engine services
-    ///     such as time, events, and platform windowing.
+    ///     <para>
+    ///         The <b>engine context</b> acts as a lightweight dependency aggregation object passed across loop phases
+    ///         to provide unified access to core subsystems such as event routing and frame timing services.
+    ///     </para>
     ///     
-    ///     ⚠️ Main-thread only.
-    ///     Coordinates the engine execution pipeline and lifecycle dispatch.
+    ///     <para>
+    ///         It does not own or manage object lifetimes directly, but serves as a central access point
+    ///         for runtime services during execution pipeline steps.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Related classes and interfaces:</i>
+    ///         <seealso cref="EngineLoop"/>
+    ///         <seealso cref="IEventBus"/>
+    ///         <seealso cref="ITime"/>
+    ///         <seealso cref="IFixedTime"/>
+    ///         <seealso cref="IFrameTime"/>
+    ///     </para>
     /// </remarks>
     public sealed class EngineContext
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // SUBSYSTEMS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Publish/subscribe bus for engine-internal and game-level events.
-        /// </summary>
-        public IEventBus     Events { get; }
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🎆 Publish/subscribe event bus instance handling engine and runtime communication.</summary>
+        public IEventBus  Events    { get; }
 
-        /// <summary>
-        ///     Frame timing: delta time, elapsed time, and frame count.
-        ///     Updated at the start of every <see cref="EngineLoop"/> update tick.
-        /// </summary>
-        public ITime         Time { get; }
+        /// <summary>⌛ Variable-step timing provider exposing scaled and unscaled frame delta values.</summary>
+        public ITime      Time      { get; }
 
-        /// <summary>
-        ///     Fixed-step timing: accumulator, fixed delta, and interpolation alpha.
-        ///     Drives the deterministic physics / simulation tick inside the loop.
-        /// </summary>
-        public IFixedTime    FixedTime { get; }
+        /// <summary>⏱️ Fixed-step timing provider driving deterministic simulation and physics updates.</summary>
+        public IFixedTime FixedTime { get; }
 
-        // ════════════════════════════════════════════════════════════
+        /// <summary>⌛ Sequential frame identification provider tracking runtime frame indices.</summary>
+        public IFrameTime FrameTime { get; }
+
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Initialises a new <see cref="EngineContext"/> with all required subsystems.
+        ///     🐣 Initializes a new instance of the <see cref="EngineContext"/> class with all aggregated runtime subsystem instances.
         /// </summary>
-        /// <param name="services">Engine-wide service locator.</param>
-        /// <param name="events">Publish/subscribe event bus.</param>
-        /// <param name="time">Variable-step frame timing.</param>
-        /// <param name="fixedTime">Fixed-step simulation timing.</param>
-        /// <param name="window">Window and platform-event surface.</param>
+        /// <param name="events">🎆 <i>Event bus service handling event subscriptions and dispatching.</i></param>
+        /// <param name="time">⌛ <i>Variable-step frame timing service.</i></param>
+        /// <param name="fixedTime">⏱️ <i>Fixed-step simulation timing service.</i></param>
+        /// <param name="frameTime">⌛ <i>Frame time measurement and metrics service.</i></param>
         public EngineContext(
-            IEventBus     events,
-            ITime         time,
-            IFixedTime    fixedTime
+            IEventBus  events,
+            ITime      time,
+            IFixedTime fixedTime,
+            IFrameTime frameTime
             )
         {
             Events    = events;
             Time      = time;
             FixedTime = fixedTime;
+            FrameTime = frameTime;
         }
     }
 }

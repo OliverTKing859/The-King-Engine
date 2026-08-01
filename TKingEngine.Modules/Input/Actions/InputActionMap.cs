@@ -8,63 +8,64 @@ using TKingEngine.Abstractions.Module.Input.Action.Type;
 namespace TKingEngine.Modules.Input.Actions
 {
     /// <summary>
-    ///     ⚙️ Manages a grouped collection of <see cref="InputAction"/> instances with priority-based execution order.
+    ///     🧱 Priority-ordered container that groups related <see cref="InputAction"/> instances into domain contexts.
     /// </summary>
     /// <remarks>
-    ///     The <see cref="InputActionMap"/> is a structural container inside the input pipeline.
-    ///     It groups related actions (e.g. movement, combat, UI) and controls their evaluation order
-    ///     through a deterministic priority system.
-    ///
-    ///     This class is evaluated by <see cref="InputRegistry"/> and does not contain any raw input logic itself.
-    ///     It is purely responsible for organization, lookup and lifecycle control.
+    ///     <para>
+    ///         Organizes input actions into logical categories (such as UI, Combat, or Vehicle control).
+    ///         Maintains a deterministic execution priority and lifecycle control during frame processing.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="IInputActionMap"/>
+    ///         <seealso cref="InputAction"/>
+    ///     </para>
     /// </remarks>
     public sealed class InputActionMap : IInputActionMap
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ 🧠 Console Logger
-        private readonly ILogger            logger;
-        // ═══ 📦 Logging Category
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console Logger.</i></summary>
+        private readonly        ILogger     logger;
+        /// <summary>📑 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
-        // ═══ 🧭 Logging Context
+        /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "ActionMap";
 
 
-        // ═══ 📦 Internal storage for all registered input actions
+        /// <summary>📚 <i>Internal list storing registered input actions.</i></summary>
         private readonly List<InputAction>               actions      = new(16);
-        // ═══ 🧭 Fast lookup table for O(1) access by action name
+        /// <summary>🔍 <i>Lookup dictionary for fast action access by name.</i></summary>
         private readonly Dictionary<string, InputAction> actionLookup = new(16);
 
-        // ════════════════════════════════════════════════════════════
-        // ═══ 📦 Deterministic creation order
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>⏱️ <i>Index defining deterministic creation order.</i></summary>
         internal ulong CreationIndex { get; }
 
-        // ════════════════════════════════════════════════════════════
-        // PUBLIC / PROPERTIES
-        // ════════════════════════════════════════════════════════════
-        /// <summary>📄 Unique name identifier of this action map.</summary>
-        public string Name { get; }
-
-        /// <summary>⚙️ Determines execution order (lower = earlier).</summary>
-        public int Priority { get; }
-
-        /// <summary>🔼 Indicates whether this action map is currently active.</summary>
-        public bool Enabled { get; private set; } = true;
-
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>📄 Unique identifier name of this action map.</summary>
+        public string Name     { get; }
+        /// <summary>📊 Priority ranking dictating execution order during input evaluation.</summary>
+        public int    Priority { get; }
+        
+        /// <summary>🔼 Indicates whether this action map is active for frame evaluation.</summary>
+        public bool Enabled     { get; private set; } = true;
         /// <summary>🚩 Indicates whether this action map has been destroyed.</summary>
         public bool IsDestroyed { get; private set; }
 
-
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🚀 Creates a new instance of <see cref="InputActionMap"/>.
+        ///     🐣 Initializes a new instance of the <see cref="InputActionMap"/> class.
         /// </summary>
-        /// <param name="mapName">Unique map identifier.</param>
-        /// <param name="logger">Engine logger instance for diagnostics.</param>
-        /// <param name="priority">Evaluation priority (lower = earlier execution).</param>
+        /// <param name="mapName">📄 <i>Unique action map identifier.</i></param>
+        /// <param name="priority">📊 <i>Evaluation priority sorting rank.</i></param>
+        /// <param name="creationIndex">⏱️ <i>Deterministic creation sequence index.</i></param>
+        /// <param name="logger">🖨️ <i>Logging service instance for diagnostics.</i></param>
         public InputActionMap(
             string  mapName,
             int     priority,
@@ -85,17 +86,14 @@ namespace TKingEngine.Modules.Input.Actions
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // PUBLIC API - ACTION MANAGEMENT
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     📦 Adds a new <see cref="InputAction"/> to this map.
+        ///     📜 Adds an existing <see cref="InputAction"/> instance to this map.
         /// </summary>
-        /// <param name="action">Action instance to register.</param>
-        /// <returns>The current map instance for fluent chaining.</returns>
-        /// <remarks>
-        ///     Duplicate names are ignored to ensure deterministic lookup behavior.
-        /// </remarks>
+        /// <param name="action">🧱 <i>Action instance to register.</i></param>
+        /// <returns>🧱 <i>Self instance for method chaining.</i></returns>
         public InputActionMap Add(InputAction action)
         {
             if (actionLookup.ContainsKey(action.Name))
@@ -115,12 +113,12 @@ namespace TKingEngine.Modules.Input.Actions
             return this;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     📦 Adds multiple <see cref="InputAction"/> instances.
+        ///     📜 Registers multiple <see cref="InputAction"/> instances into this map.
         /// </summary>
-        /// <param name="inputActions">Collection of actions to register.</param>
-        /// <returns>The current map instance.</returns>
+        /// <param name="inputActions">📚 <i>Collection of input actions to register.</i></param>
+        /// <returns>🧱 <i>Self instance for method chaining.</i></returns>
         public InputActionMap AddRange(IEnumerable<InputAction> inputActions)
         {
             foreach (var action in inputActions)
@@ -131,59 +129,56 @@ namespace TKingEngine.Modules.Input.Actions
             return this;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🧭 Retrieves an action by its unique name.
+        ///     🔍 Retrieves a registered action by its unique name identifier.
         /// </summary>
-        /// <param name="actionName">Action identifier.</param>
-        /// <returns>The found <see cref="InputAction"/> or null if not found.</returns>
+        /// <param name="actionName">📄 <i>Name of the action to locate.</i></param>
+        /// <returns>🧱 <i>The matching action instance, or null if not found.</i></returns>
         public InputAction? GetAction(string actionName)
             => actionLookup.TryGetValue(actionName, out var action)
-                ? action
-                : null;
+                ? action : null;
 
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     📜 Registers a new action or returns an existing one if already present.
         /// </summary>
-        /// <param name="mapName">Unique action name.</param>
+        /// <param name="actionMapName">Unique action name.</param>
         /// <param name="actionType">Behavior type of the action.</param>
         /// <returns>The existing or newly created <see cref="InputAction"/>.</returns>
         /// <remarks>
         ///     This method guarantees uniqueness per map.
         /// </remarks>
         public IInputAction Register(
-            string mapName,
+            string          actionMapName,
             InputActionType actionType
             )
         {
-            if (actionLookup.TryGetValue(
-                mapName,
-                out var existing
-                ))
+            if (actionLookup.TryGetValue(actionMapName,out var existing))
             {
                 logger.Warn(
                     LogCategory,
                     LogContext,
-                    $"Action '{mapName}' already exists in map '{Name}'"
+                    $"Action '{actionMapName}' already exists in map '{Name}'"
                 );
 
                 return existing;
             }
 
             var action = new InputAction(
-                mapName,
+                actionMapName,
                 actionType
             );
 
             actions.Add(action);
-            actionLookup[mapName] = action;
+            actionLookup[actionMapName] = action;
 
             return action;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // STATE CONTROL
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void Enable()
         {
@@ -198,6 +193,7 @@ namespace TKingEngine.Modules.Input.Actions
             );
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void Disable()
         {
@@ -212,6 +208,7 @@ namespace TKingEngine.Modules.Input.Actions
             );
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void SetEnabled(bool value)
         {
@@ -227,12 +224,10 @@ namespace TKingEngine.Modules.Input.Actions
             );
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔄 Clears all registered actions and resets their internal state.
+        ///     🧹 Removes all registered actions after clearing their event subscriptions.
         /// </summary>
-        /// <remarks>
-        ///     This is typically used during engine shutdown or scene reload.
-        /// </remarks>
         public void Clear()
         {
             for (int i = 0; i < actions.Count; i++)
@@ -242,9 +237,9 @@ namespace TKingEngine.Modules.Input.Actions
             actionLookup.Clear();
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     ⚠️ Permanently destroys this action map and clears all data.
+        ///     🧹 Permanently destroys this action map and clears all underlying storage.
         /// </summary>
         public void Destroy()
         {
@@ -262,17 +257,14 @@ namespace TKingEngine.Modules.Input.Actions
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // EVALUATE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     ⚙️ Evaluates all actions in this map using the provided input analyzer.
+        ///     ⚙️ Evaluates all registered actions within this map against current hardware states.
         /// </summary>
-        /// <param name="analyzer">Input analysis context.</param>
-        /// <remarks>
-        ///     Called exclusively by <see cref="InputRegistry"/>.
-        ///     This method must remain allocation-free and deterministic.
-        /// </remarks>
+        /// <param name="analyzer">🛠️ <i>Input analysis context instance.</i></param>
+        /// <returns>🚩 <i>True if an action in this map was consumed; false otherwise.</i></returns>
         internal bool Evaluate(InputAnalyzer analyzer)
         {
             if (IsDestroyed)

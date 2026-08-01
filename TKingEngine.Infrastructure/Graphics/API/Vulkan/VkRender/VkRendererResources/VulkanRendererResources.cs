@@ -12,136 +12,110 @@ using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSynchronization;
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRender.VkRendererResources
 {
     /// <summary>
-    /// Represents the complete Vulkan resource graph used by the renderer backend.
-    ///
-    /// The <see cref="VulkanRendererResources"/> class groups all major Vulkan
-    /// systems that participate in rendering, including:
-    /// - Vulkan context and instance management
-    /// - Surface integration
-    /// - Physical and logical device services
-    /// - Swapchain management
-    /// - Command recording infrastructure
-    /// - Synchronization primitives
-    ///
-    /// This object serves as the ownership boundary for Vulkan runtime resources
-    /// and simplifies resource management throughout the renderer backend.
+    ///     🧱 Central dependency container aggregating references to core
+    ///     <b>Vulkan renderer subsystems</b>.
     /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         📦 <see cref="VulkanRendererResources"/> provides a single access point
+    ///         for passing initialized Vulkan backend components into renderer systems.
+    ///         The class does not own or dispose native Vulkan resources:
+    ///         <list type="bullet">
+    ///             <item>
+    ///                 <description><b>API Context:</b> Vulkan instance, loader access, and debug infrastructure.</description>
+    ///             </item>
+    ///             <item>
+    ///                 <description><b>Surface:</b> Native window presentation surface integration.</description>
+    ///             </item>
+    ///             <item>
+    ///                 <description><b>Device Execution:</b> Physical device selection, logical device operations, and queue management.</description>
+    ///             </item>
+    ///             <item>
+    ///                 <description><b>Swapchain &amp; Pipeline:</b> Frame presentation resources and graphics pipeline state.</description>
+    ///             </item>
+    ///             <item>
+    ///                 <description><b>Command Processing:</b> Pools, primary buffers, and command recording services.</description>
+    ///             </item>
+    ///             <item>
+    ///                 <description><b>Synchronization &amp; Scene:</b> Fences, semaphores, and active renderable scene state.</description>
+    ///             </item>
+    ///         </list>
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="VulkanDeviceContext"/>
+    ///         <seealso cref="VulkanSurface"/>
+    ///         <seealso cref="VulkanPhysicalLogicalDevice"/>
+    ///         <seealso cref="VulkanSwapchainManager"/>
+    ///         <seealso cref="VulkanCommandPool"/>
+    ///         <seealso cref="VulkanCommandBuffer"/>
+    ///         <seealso cref="VulkanCommandRecorder"/>
+    ///         <seealso cref="VulkanSynchronization"/>
+    ///         <seealso cref="VulkanGraphicsPipeline"/>
+    ///         <seealso cref="VulkanScene"/>
+    ///     </para>
+    /// </remarks>
     internal sealed class VulkanRendererResources
     {
-        // ════════════════════════════════════════════════════════════
-        // PUBLIC / PROPERTIES
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Gets the Vulkan context containing the API entry point,
-        /// instance, and debug infrastructure.
-        /// </summary>
-        public VulkanDeviceContext          VKContext          { get; }
-        /// <summary>
-        /// Gets the Vulkan presentation surface used for swapchain creation
-        /// and platform window integration.
-        /// </summary>
-        public VulkanSurface          VKSurface          { get; }
-        /// <summary>
-        /// Gets the Vulkan device context containing the selected physical device,
-        /// logical device, and queue information.
-        /// </summary>
-        public VulkanPhysicalLogicalDevice    VKDevice           { get; }
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>📒 <i>Vulkan API context holding the instance and debug messenger infrastructure.</i></summary>
+        public VulkanDeviceContext         VKContext          { get; }
+        /// <summary>🪞 <i>Vulkan presentation surface bound to the native OS window.</i></summary>
+        public VulkanSurface               VKSurface          { get; }
+        /// <summary>🔌 <i>Vulkan device context containing physical device services and logical device queues.</i></summary>
+        public VulkanPhysicalLogicalDevice VKDevice           { get; }
+        /// <summary>⛓️ <i>Swapchain manager handling presentation images, image views, and framebuffers.</i></summary>
+        public VulkanSwapchainManager      VKSwapchain        { get; }
+        /// <summary>💾 <i>Command pool managing memory allocations for Vulkan command buffers.</i></summary>
+        public VulkanCommandPool           VKCommandPool      { get; }
+        /// <summary>📦 <i>Primary command buffer instance used for recording rendering passes.</i></summary>
+        public VulkanCommandBuffer         VKCommandBuffer    { get; }
+        /// <summary>📹 <i>Command recorder service providing high-level Vulkan render command recording.</i></summary>
+        public VulkanCommandRecorder       VKCommandRecorder  { get; }
+        /// <summary>🔄️ <i>Synchronization primitives coordinating frame execution between CPU and GPU.</i></summary>
+        public VulkanSynchronization       VKSynchronization  { get; }
+        /// <summary>🐍 <i>Graphics pipeline state and layout used during geometry rendering.</i></summary>
+        public VulkanGraphicsPipeline      VKGraphicsPipeline { get; }
+        /// <summary>🌄 <i>Renderable scene data and geometry resources consumed by the renderer.</i></summary>
+        public VulkanScene                 VKScene            { get; }
 
-        /// <summary>
-        /// Gets the swapchain manager responsible for presentation images,
-        /// image views, framebuffers, and render pass resources.
-        /// </summary>
-        public VulkanSwapchainManager VKSwapchain        { get; }
-
-        /// <summary>
-        /// Gets the command pool used to allocate Vulkan command buffers.
-        /// </summary>
-        public VulkanCommandPool      VKCommandPool      { get; }
-        /// <summary>
-        /// Gets the primary command buffer used for rendering operations.
-        /// </summary>
-        public VulkanCommandBuffer    VKCommandBuffer    { get; }
-        /// <summary>
-        /// Gets the command recording service responsible for generating
-        /// Vulkan rendering commands.
-        /// </summary>
-        public VulkanCommandRecorder  VKCommandRecorder  { get; }
-
-        /// <summary>
-        /// Gets the synchronization resources used to coordinate CPU and GPU
-        /// frame execution.
-        /// </summary>
-        public VulkanSynchronization  VKSynchronization  { get; }
-
-        /// <summary>
-        /// Gets the Vulkan graphics pipeline containing the pipeline state
-        /// and pipeline layout used for rendering.
-        /// </summary>
-        public VulkanGraphicsPipeline VKGraphicsPipeline { get; }
-
-        /// <summary>
-        /// Gets the active Vulkan scene containing renderable meshes
-        /// and scene resources.
-        /// </summary>
-        public VulkanScene            VKScene            { get; }
-
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        /// Initializes a new instance of
-        /// <see cref="VulkanRendererResources"/> and stores references
-        /// to all Vulkan systems required by the renderer.
-        /// <para>
-        /// This object acts as a centralized resource container,
-        /// simplifying dependency management across renderer components.
-        /// </para>
+        ///     🐣 Initializes a new instance of the <see cref="VulkanRendererResources"/> class
+        ///     with all required Vulkan subsystem dependencies.
         /// </summary>
-        /// <param name="vkContext">
-        /// The Vulkan context containing the Vulkan API entry point,
-        /// instance, and debug infrastructure.
-        /// </param>
-        /// <param name="vkSurface">
-        /// The Vulkan surface used for presentation.
-        /// </param>
-        /// <param name="vkDevice">
-        /// The Vulkan device context containing physical and logical device services.
-        /// </param>
-        /// <param name="vkSwapchain">
-        /// The swapchain manager responsible for presentation resources.
-        /// </param>
-        /// <param name="vkCommandPool">
-        /// The command pool used for command buffer allocation.
-        /// </param>
-        /// <param name="vkCommandBuffer">
-        /// The primary command buffer wrapper used for rendering.
-        /// </param>
-        /// <param name="vkCommandRecorder">
-        /// The command recording service responsible for Vulkan render commands.
-        /// </param>
-        /// <param name="vkSynchronization">
-        /// The synchronization resources used for frame execution.
-        /// </param>
-        /// <param name="vkGraphicsPipeline">
-        /// The graphics pipeline used for rendering.
-        /// </param>
-        /// <param name="vkScene">
-        /// The active scene containing renderable resources.
-        /// </param>
-        // ════════════════════════════════════════════════════════════
-        // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        /// <remarks>
+        ///     <para>
+        ///         This constructor acts as the central assembly point for the renderer backend,
+        ///         storing references to essential Vulkan execution contexts and infrastructure objects.
+        ///     </para>
+        /// </remarks>
+        /// <param name="vkContext">📒 <i>Vulkan API entry point, instance, and debug messenger context.</i></param>
+        /// <param name="vkSurface">🪞 <i>Vulkan surface used for OS window integration and presentation.</i></param>
+        /// <param name="vkDevice">🔌 <i>Logical and physical device container managing GPU hardware queues.</i></param>
+        /// <param name="vkSwapchain">⛓️ <i>Swapchain manager governing render targets and presentation images.</i></param>
+        /// <param name="vkCommandPool">💾 <i>Command pool allocator for generating command buffers.</i></param>
+        /// <param name="vkCommandBuffer">📦 <i>Primary Vulkan command buffer wrapper for draw calls.</i></param>
+        /// <param name="vkCommandRecorder">📹 <i>Command recorder service driving render command generation.</i></param>
+        /// <param name="vkSynchronization">🔄️ <i>Synchronization primitives ensuring CPU-GPU frame alignment.</i></param>
+        /// <param name="vkGraphicsPipeline">🐍 <i>Compiled graphics pipeline state object and pipeline layout.</i></param>
+        /// <param name="vkScene">🌄 <i>Renderable scene container providing geometry and mesh resources.</i></param>
         public VulkanRendererResources(
-            VulkanDeviceContext          vkContext,
-            VulkanSurface          vkSurface,
-            VulkanPhysicalLogicalDevice    vkDevice,
-            VulkanSwapchainManager vkSwapchain,
-            VulkanCommandPool      vkCommandPool,
-            VulkanCommandBuffer    vkCommandBuffer,
-            VulkanCommandRecorder  vkCommandRecorder,
-            VulkanSynchronization  vkSynchronization,
-            VulkanGraphicsPipeline vkGraphicsPipeline,
-            VulkanScene            vkScene
+            VulkanDeviceContext         vkContext,
+            VulkanSurface               vkSurface,
+            VulkanPhysicalLogicalDevice vkDevice,
+            VulkanSwapchainManager      vkSwapchain,
+            VulkanCommandPool           vkCommandPool,
+            VulkanCommandBuffer         vkCommandBuffer,
+            VulkanCommandRecorder       vkCommandRecorder,
+            VulkanSynchronization       vkSynchronization,
+            VulkanGraphicsPipeline      vkGraphicsPipeline,
+            VulkanScene                 vkScene
             )
         {
             VKContext          = vkContext;
@@ -156,7 +130,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRender.VkRendererReso
             VKScene            = vkScene;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // ═══ Future:
         // ═══ DescriptorSetLayout
         // ═══ DescriptorPool
@@ -164,6 +138,6 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkRender.VkRendererReso
         // ═══ Texture resources
         // ═══ Uniform buffers
         // ═══ Material system
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
     }
 }

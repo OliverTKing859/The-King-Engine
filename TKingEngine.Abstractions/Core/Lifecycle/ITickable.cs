@@ -1,27 +1,30 @@
 namespace TKingEngine.Abstractions.Core.Lifecycle
 {
     /// <summary>
-    /// Defines a contract for objects that require per-frame update logic.
+    ///     🤝 <b>Lifecycle contract</b> for components requiring continuous variable-step runtime updates.
     /// </summary>
     /// <remarks>
-    /// This interface is part of the core engine lifecycle and is executed
-    /// during the main update loop.
-    /// 
-    /// Implementations should contain time-dependent logic such as:
-    /// - Game logic updates
-    /// - Physics simulation steps
-    /// - AI processing
-    /// 
-    /// Avoid heavy allocations or blocking operations inside <see cref="Tick(double)"/>.
+    ///     <para>
+    ///         Defines the main per-frame update phase within the engine's primary execution loop.
+    ///     </para>
+    ///     <para>
+    ///         Implementations contain time-dependent gameplay, dynamic state transitions, and core processing logic.
+    ///         Heavy allocations and blocking operations should be avoided within this callback to prevent frame drops.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related interfaces:</i>
+    ///         <seealso cref="IInitializable"/>
+    ///         <seealso cref="IPreTickable"/>
+    ///         <seealso cref="IFixedTickable"/>
+    ///         <seealso cref="IPostTickable"/>
+    ///     </para>
     /// </remarks>
     public interface ITickable
     {
         /// <summary>
-        /// Updates the state of the object using the provided delta time.
+        ///     🔄 Updates component state using the provided variable frame delta time.
         /// </summary>
-        /// <param name="deltaTime">
-        /// The elapsed time in seconds since the last update tick.
-        /// </param>
+        /// <param name="deltaTime">⌛ <i>The elapsed time in seconds since the last frame update.</i></param>
         void Tick(double deltaTime);
     }
 }

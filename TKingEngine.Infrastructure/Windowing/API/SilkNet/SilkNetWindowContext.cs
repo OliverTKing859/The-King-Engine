@@ -3,37 +3,34 @@
 namespace TKingEngine.Infrastructure.Windowing.API.SilkNet
 {
     /// <summary>
-    ///     🚧 [BLUEPRINT] Reserved for future Silk.NET-specific window context.
+    ///     🧱 Blueprint placeholder reserved for future Silk.NET-specific window runtime state.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         This class is intentionally left empty and serves as a placeholder
-    ///         for future Silk.NET-specific window state management.
+    ///         This class serves as a structural blueprint and placeholder for future
+    ///         Silk.NET-specific runtime context storage within the infrastructure layer.
     ///     </para>
-    ///
     ///     <para>
-    ///         Currently, all window lifetime and backend concerns are handled by:
+    ///         Currently, window lifetime, construction, and backend concerns are decoupled and handled by:
+    ///         <list type="bullet">
+    ///             <item>
+    ///                 <term><see cref="WindowBackendContext"/></term>
+    ///                 <description>📒 <i>Deferred window construction context.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="SilkNetWindowBackend"/></term>
+    ///                 <description>🛠️ <i>Backend wrapper delegating calls to the device implementation.</i></description>
+    ///             </item>
+    ///         </list>
     ///     </para>
-    ///
-    ///     <list type="bullet">
-    ///         <item><see cref="WindowBackendContext"/> — Deferred window construction context</item>
-    ///         <item><see cref="SilkNetWindowBackend"/> — Backend wrapper around <c>WindowDevice</c></item>
-    ///         <item><see cref="WindowDevice"/> — Silk.NET window implementation</item>
-    ///     </list>
-    ///
     ///     <para>
-    ///         If you need to store Silk.NET-specific runtime state (e.g. native
-    ///         window handles, input context caching, or monitor info), add it here.
+    ///         <b>Design Note:</b> Unlike the renderer architecture, the windowing system does not require
+    ///         a separate active context layer because window creation is synchronous and occurs during the <b>Activate</b> phase.
     ///     </para>
-    ///
     ///     <para>
-    ///         <strong>Design Note:</strong> Unlike the renderer architecture,
-    ///         the window system does not require a separate context layer because
-    ///         window creation is synchronous and happens during the Activate phase.
-    ///     </para>
-    ///
-    ///     <para>
-    ///         Layer: <c>TKingEngine.Infrastructure</c> (Silk.NET seam).
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="WindowBackendContext"/>
+    ///         <seealso cref="SilkNetWindowBackend"/>
     ///     </para>
     /// </remarks>
     internal sealed class SilkNetWindowContext
@@ -41,13 +38,15 @@ namespace TKingEngine.Infrastructure.Windowing.API.SilkNet
         // ════════════════════════════════════════════════════════════
         // BLUEPRINT EXAMPLE: Future Silk.NET-specific state
         // ════════════════════════════════════════════════════════════
-        // /// <summary>Native Silk.NET window handle.</summary>
+        // /// <summary>🪟 Native Silk.NET window handle.</summary>
         // public IWindow? NativeWindow { get; set; }
         //
-        // /// <summary>Cached input context for this window.</summary>
+        // /// <summary>⌨️ Cached input context for this window.</summary>
         // public IInputContext? NativeInput { get; set; }
         //
-        // /// <summary>Monitor the window is currently displayed on.</summary>
+        // /// <summary>🖥️ Monitor the window is currently displayed on.</summary>
         // public IMonitor? CurrentMonitor { get; set; }
+        // Intentionally empty.
+        // Reserved for future backend runtime state.
     }
 }

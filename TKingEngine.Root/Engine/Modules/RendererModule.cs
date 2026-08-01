@@ -1,11 +1,12 @@
 ﻿using TKingEngine.Abstractions.Core.Event;
+using TKingEngine.Abstractions.Core.Time;
 using TKingEngine.Abstractions.Infrastructure.Graphics.Backend;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 
 using TKingEngine.Composition.Context;
+using TKingEngine.Composition.Context.Services;
 using TKingEngine.Composition.Lifecycle;
 using TKingEngine.Composition.Registry.Runtime;
-using TKingEngine.Composition.Services;
 
 using TKingEngine.Core.Frame;
 
@@ -16,37 +17,54 @@ using TKingEngine.Root.Engine.Config;
 namespace TKingEngine.Root.Engine.Modules
 {
     /// <summary>
-    ///     ⚙️ Pure orchestration module for the render subsystem.
+    ///     🖥️ Pure orchestration module responsible for managing the <b>render subsystem lifecycle</b>,
+    ///     decoupling backend resolution, and wiring per-frame rendering pipeline components.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         RendererModule is a pure orchestration layer.
-    ///         It does not construct backends, does not access native window handles,
-    ///         and has no knowledge of graphics APIs such as Vulkan or OpenGL.
+    ///         RendererModule resolves the configured graphics backend,
+    ///         creates the frame execution pipeline, and registers rendering
+    ///         execution through the runtime registry.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         The primary responsibilities of this module include:
+    ///         <list type="number">
+    ///             <item>
+    ///                 <term><see cref="IGraphicsBackendResolver"/></term>
+    ///                 <description>🛠️ <i>Resolves the configured <see cref="IRendererBackend"/> via composition services during <see cref="Activate"/>.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="RenderManager"/></term>
+    ///                 <description>🧠 <i>Wraps the active backend instance inside a managed render loop controller.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="IRuntimeRegistry"/></term>
+    ///                 <description>🔁 <i>Registers initialization and per-frame execution stages into the engine pipeline during <see cref="Runtime"/>.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="Dispose"/></term>
+    ///                 <description>🧹 <i>Tears down and releases owned render management resources during engine shutdown.</i></description>
+    ///             </item>
+    ///         </list>
+    ///     </para>
+    ///
+    ///     <para>
+    ///         The module remains independent from concrete graphics APIs and
+    ///         delegates rendering operations to the active backend and manager.
     ///     </para>
     ///     
     ///     <para>
-    ///         Responsibility is strictly limited to:
+    ///         GPU initialization occurs exclusively during Activate after the
+    ///         window subsystem has provided the required native handle.
     ///     </para>
-    ///     
-    ///     <list type="number">
-    ///         <item>
-    ///             Resolve the correct <see cref="IRendererBackend"/> via services.
-    ///         </item>
-    ///         <item>
-    ///             Wrap backend into a <see cref="RenderManager"/>.
-    ///         </item>
-    ///         <item>
-    ///             Register runtime systems via <see cref="IRuntimeRegistry"/>.
-    ///         </item>
-    ///         <item>
-    ///             Dispose owned resources during shutdown.
-    ///         </item>
-    ///     </list>
-    ///     
+    ///
     ///     <para>
-    ///         Graphics backend switching is fully data-driven via
-    ///         <see cref="EngineConfig.Graphics"/> without code changes.
+    ///         🖥️ <i>Related classes:</i>
+    ///         <seealso cref="IRendererBackend"/>
+    ///         <seealso cref="IGraphicsBackendServices"/>
+    ///         <seealso cref="RenderManager"/>
+    ///         <seealso cref="EngineFrameCycle"/>
     ///     </para>
     /// </remarks>
     internal class RendererModule :
@@ -59,54 +77,73 @@ namespace TKingEngine.Root.Engine.Modules
         IRuntimeableModule,
         IDisposableModule
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ Console Logger
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     logger;
-        // ═══ Logging Category
+        /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Root;
-        // ═══ Logging Context
+        /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "RendererModule";
 
-        // ═══ Engine EventBus
+        /// <summary>📡 <i>Engine-wide event bus for dispatching graphics lifecycle events.</i></summary>
         private readonly        IEventBus   eventBus;
 
-        // ═══ Backend service factory — stored in Wire(), consumed in Activate().
-        private IRendererBackendServices backendServices = null!;
+        /// <summary>⏱️ <i>Core timing service used for total elapsed time tracking.</i></summary>
+        private readonly ITime      time;
+        /// <summary>⏳ <i>Fixed time step provider used for deterministic physics and logic ticks.</i></summary>
+        private readonly IFixedTime fixedTime;
+        /// <summary>📊 <i>Frame timing information provider used for delta time rendering calculations.</i></summary>
+        private readonly IFrameTime frameTime;
 
-        // ════════════════════════════════════════════════════════════
+        /// <summary>🏭 <i>Backend service factory resolved during Wire phase and consumed in Activate phase.</i></summary>
+        private IGraphicsBackendServices backendServices = null!;
+
+        // ════════════════════════════════════════════════════════════════════════════════
         // WIRED DEPENDENCY
-        // ════════════════════════════════════════════════════════════
-        // ═══ Window is needed only for Native Window.
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🪟 <i>Wired dependency providing native window handle access for swapchain binding.</i></summary>
         private WindowModule window = null!;
 
-        // ════════════════════════════════════════════════════════════
-        // PUBLIC API
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public string           Name => "Renderer";
 
-        /// <summary>Active graphics backend. Available after Activate().</summary>
+        /// <summary>🛠️ Active graphics renderer backend instance. Available after the <see cref="Activate"/> phase.</summary>
         public IRendererBackend Backend { get; private set; } = null!;
 
-        /// <summary>Main render manager driving per-frame rendering.</summary>
+        /// <summary>🧠 Main render manager driving per-frame rendering and lifecycle execution.</summary>
         public RenderManager    Manager { get; private set; } = null!;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Initializes the renderer module.
+        ///     🐣 Initializes a new instance of the <see cref="RendererModule"/> class
+        ///     with essential system logging, messaging, and time-tracking services.
         /// </summary>
-        /// <param name="logger">Shared engine logger.</param>
+        /// <param name="logger">🖨️ <i>Shared engine logging instance for diagnostic output.</i></param>
+        /// <param name="eventBus">📡 <i>Global event bus instance for system event processing.</i></param>
+        /// <param name="time">⏱️ <i>High-resolution engine timing service.</i></param>
+        /// <param name="fixedTime">⏳ <i>Fixed update interval time tracking provider.</i></param>
+        /// <param name="frameTime">📊 <i>Per-frame delta time and performance measurement provider.</i></param>
         public RendererModule(
-            ILogger   logger,
-            IEventBus eventBus
+            ILogger    logger,
+            IEventBus  eventBus,
+            ITime      time,
+            IFixedTime fixedTime,
+            IFrameTime frameTime
             )
         {
             this.logger   = logger;
             this.eventBus = eventBus;
+
+            this.time      = time;
+            this.fixedTime = fixedTime;
+            this.frameTime = frameTime;
 
             logger.Debug(
                 LogCategory,
@@ -114,16 +151,15 @@ namespace TKingEngine.Root.Engine.Modules
                 "RendererModule constructed"
             );
         }
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // LIFECYCLE
-        // ════════════════════════════════════════════════════════════
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // BUILD
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Build phase is intentionally empty for the renderer module,
-        ///     as no GPU or backend initialization is allowed at this stage.
+        ///     Intentionally skipped. No GPU allocations or backend initializations are permitted at this early stage.
         /// </remarks>
         public void Build()
         {
@@ -134,14 +170,13 @@ namespace TKingEngine.Root.Engine.Modules
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONFIG
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     No configuration is required at this stage.
-        ///     Renderer configuration is fully handled during Activate phase
-        ///     via EngineConfig.Graphics.
+        ///     Intentionally skipped. Renderer configuration is deferred to the <see cref="Activate"/> phase
+        ///     where parameters are read directly from <see cref="EngineConfig.Graphics"/>.
         /// </remarks>
         public void Config()
         {
@@ -152,17 +187,19 @@ namespace TKingEngine.Root.Engine.Modules
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // WIRE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Resolves required engine modules from the composition context.
-        ///     This phase does not allocate GPU resources or initialize rendering.
+        ///     Resolves the required <see cref="WindowModule"/> and <see cref="IGraphicsBackendServices"/> from
+        ///     composition context and service providers. GPU resources are not yet allocated.
         /// </remarks>
+        /// <param name="context">🧩 <i>Shared module context used for resolving peer module dependencies.</i></param>
+        /// <param name="services">🧷 <i>Shared service container providing backend service resolution.</i></param>
         public void Wire(
-            IModuleContext context,
-            IModuleServices services
+            IModuleContext  context,
+            IServiceContext services
             )
         {
             logger.Info(
@@ -176,8 +213,8 @@ namespace TKingEngine.Root.Engine.Modules
                 context.Get<WindowModule>();
 
             // ═══ Resolve renderer backend service from composition container
-            backendServices
-                = services.Get<IRendererBackendServices>();
+            backendServices =
+                services.Get<IGraphicsBackendServices>();
 
             logger.Info(
                 LogCategory,
@@ -186,14 +223,14 @@ namespace TKingEngine.Root.Engine.Modules
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // VALIDATE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Ensures that all required dependencies (such as WindowModule)
-        ///     have been resolved successfully during Wire phase.
+        ///     Ensures that <see cref="WindowModule"/> was successfully resolved during the <see cref="Wire"/> phase.
         /// </remarks>
+        /// <exception cref="ArgumentNullException">Thrown if <see cref="window"/> was not wired properly.</exception>
         public void Validate()
         {
             logger.Info(
@@ -203,6 +240,7 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             ArgumentNullException.ThrowIfNull(window);
+            ArgumentNullException.ThrowIfNull(backendServices);
 
             logger.Info(
                 LogCategory,
@@ -211,19 +249,16 @@ namespace TKingEngine.Root.Engine.Modules
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // ACTIVATE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Renderer backend is resolved through IRendererBackendServices.
-        ///     RenderManager is constructed after backend resolution.
-        ///     
-        ///     This phase performs no loop registration or frame execution.
-        ///     Those responsibilities are handled in Runtime phase.
+        ///     Instantiates the backend resolver with the native window handle from <see cref="WindowModule"/>,
+        ///     resolves the concrete <see cref="IRendererBackend"/>, constructs the <see cref="EngineFrameCycle"/>,
+        ///     and initializes the core <see cref="RenderManager"/>.
         /// </remarks>
-        public void Activate(
-            )
+        public void Activate()
         {
             logger.Info(
                 LogCategory,
@@ -233,18 +268,19 @@ namespace TKingEngine.Root.Engine.Modules
 
             // ═══ Build the resolver now that the native window handle is ready.
             var resolver = backendServices.CreateResolver(
-                windowHandleProvider: window.Facade.GetNativeHandle(),
-                eventBusProvider: eventBus,
-                logger: logger
+                windowHandle: window.Facade.GetNativeHandle(),
+                eventBus:     eventBus,
+                logger:               logger
             );
             
-            Backend = resolver.Resolve(
-                EngineConfig.Graphics
-            );
+            Backend = resolver.Resolve(EngineConfig.Graphics);
 
             // ═══ Engine-level frame lifecycle — backend-agnostic, no graphics types.
-            var frameLifecycle
-                = new EngineFrameLifecycle();
+            var frameLifecycle = new EngineFrameCycle(
+                    time,
+                    fixedTime,
+                    frameTime
+            );
 
             Manager = new RenderManager(
                 Backend,
@@ -259,14 +295,15 @@ namespace TKingEngine.Root.Engine.Modules
             );
         }
 
-        // ════════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // RUNTIME
-        // ════════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Registers RenderManager into the engine runtime pipeline.
-        ///     This includes initialization and per-frame render execution hooks.
+        ///     Registers <see cref="Manager"/> as an initializable and render-executable target inside the
+        ///     <see cref="IRuntimeRegistry"/> pipeline.
         /// </remarks>
+        /// <param name="registry">📚 <i>Central runtime registry for hooking render execution stages.</i></param>
         public void Runtime(
             IRuntimeRegistry registry
             )
@@ -278,14 +315,10 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             // ═══ Register initialization stage (backend-independent lifecycle hook)
-            registry.RegisterInitializable(
-                Manager!
-            );
+            registry.RegisterInitializable(Manager!);
 
             // ═══ Register render pipeline execution
-            registry.RegisterRender(
-                Manager!
-            );
+            registry.RegisterRender(Manager!);
 
             logger.Info(
                 LogCategory,
@@ -294,13 +327,13 @@ namespace TKingEngine.Root.Engine.Modules
             );
         }
 
-        // ════════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE
-        // ════════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Releases renderer-specific resources including RenderManager.
-        ///     Backend cleanup is handled transitively by the backend implementation.
+        ///     Disposes the <see cref="RenderManager"/> and clears internal references to the backend instance.
+        ///     Transitive GPU resource teardown is handled by the backend system.
         /// </remarks>
         public void Dispose()
         {
@@ -311,6 +344,7 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             Manager?.Dispose();
+
             Manager = null!;
             Backend = null!;
 

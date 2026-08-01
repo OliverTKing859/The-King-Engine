@@ -3,9 +3,9 @@ using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Module.Input.API;
 
 using TKingEngine.Composition.Context;
+using TKingEngine.Composition.Context.Services;
 using TKingEngine.Composition.Lifecycle;
 using TKingEngine.Composition.Registry.Runtime;
-using TKingEngine.Composition.Services;
 
 using TKingEngine.Modules.Cursor;
 using TKingEngine.Modules.Cursor.Facade;
@@ -16,40 +16,51 @@ using TKingEngine.Root.Engine.Config;
 namespace TKingEngine.Root.Engine.Modules
 {
     /// <summary>
-    ///     ⚙️ Pure orchestration module for the cursor subsystem.
+    ///     🖱️ Pure orchestration module responsible for managing the <b>cursor subsystem lifecycle</b>,
+    ///     backend resolution, mode states, and visibility context updates.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         CursorModule is a pure orchestration layer.
-    ///         It does not reference Silk.NET types directly and has no knowledge
-    ///         of platform-specific cursor APIs.
+    ///         <b>CursorModule</b> acts as a high-level orchestration layer over OS and window cursor controls.
+    ///         It abstracts platform-specific APIs and avoids direct references to underlying windowing frameworks (e.g. Silk.NET).
     ///     </para>
     ///
     ///     <para>
-    ///         Responsibility is strictly limited to:
+    ///         The primary responsibilities of this module include:
+    ///         <list type="number">
+    ///             <item>
+    ///                 <term>Dependency Resolution</term>
+    ///                 <description>🛠️ <i>Resolves prerequisite modules (<see cref="WindowModule"/>, <see cref="InputModule"/>) during <see cref="Wire"/>.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term>Backend Activation</term>
+    ///                 <description>🚀 <i>Resolves the concrete <see cref="ICursorBackend"/> via backend services during <see cref="Activate"/>.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term>Manager Instantiation</term>
+    ///                 <description>🧠 <i>Wraps cursor state and native device controls into a unified <see cref="CursorManager"/>.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term>Runtime Execution</term>
+    ///                 <description>🔁 <i>Hooks cursor mode/visibility update checks into the engine pre-update phase via <see cref="Runtime"/>.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term>Resource Cleanup</term>
+    ///                 <description>🧹 <i>Clears subsystem references safely upon shutdown via <see cref="Dispose"/>.</i></description>
+    ///             </item>
+    ///         </list>
     ///     </para>
     ///
-    ///     <list type="number">
-    ///         <item>
-    ///             Resolve module dependencies (Window, Input) during Wire phase.
-    ///         </item>
-    ///         <item>
-    ///             Resolve the correct <see cref="ICursorBackend"/> via services during Activate.
-    ///         </item>
-    ///         <item>
-    ///             Wrap the backend controller into a <see cref="CursorManager"/>.
-    ///         </item>
-    ///         <item>
-    ///             Register the cursor manager in the runtime loop.
-    ///         </item>
-    ///         <item>
-    ///             Dispose owned resources during shutdown.
-    ///         </item>
-    ///     </list>
+    ///     <para>
+    ///         Cursor backend selection is fully data-driven via <see cref="EngineConfig.CursorBackend"/>,
+    ///         allowing runtime or configuration switching without code modifications.
+    ///     </para>
     ///
     ///     <para>
-    ///         Cursor backend switching is fully data-driven via
-    ///         <see cref="EngineConfig.CursorBackend"/> without code changes.
+    ///         ⚙️ <i>Related classes:</i>
+    ///         <seealso cref="CursorManager"/>
+    ///         <seealso cref="CursorState"/>
+    ///         <seealso cref="CursorFacade"/>
     ///     </para>
     /// </remarks>
     internal sealed class CursorModule :
@@ -62,51 +73,48 @@ namespace TKingEngine.Root.Engine.Modules
         IRuntimeableModule,
         IDisposableModule
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ Console Logger
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     logger;
-        // ═══ Logging Category
+        /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Root;
-        // ═══ Logging Context
+        /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "CursorModule";
 
-        // ════════════════════════════════════════════════════════════
-        // WIRED DEPENDENCY
-        // ════════════════════════════════════════════════════════════
-        // ═══ Window system used for cursor binding
-        private WindowModule window = null!;
-        // ═══ Input system — source of IInputMouseState + IInputMouseDeltaControl
-        private InputModule  input  = null!;
-
-        // ═══ Cursor backend service factory — stored in Wire(), consumed in Activate().
+        /// <summary>🏭 <i>Cursor backend service factory resolved in Wire phase and consumed in Activate phase.</i></summary>
         private ICursorBackendServices cursorBackendServices = null!;
 
-        // ════════════════════════════════════════════════════════════
-        // PUBLIC API
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        // WIRED DEPENDENCY
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🪟 <i>Wired dependency providing the window host environment required for cursor binding.</i></summary>
+        private WindowModule window = null!;
+        /// <summary>🎮 <i>Wired dependency providing mouse state and delta reset controls.</i></summary>
+        private InputModule  input  = null!;
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public string        Name    => "Cursor";
 
-        /// <summary>???</summary>
+        /// <summary>🎯 Safe facade exposing high-level cursor manipulation (modes, position, visibility) to gameplay code.</summary>
         public CursorFacade  Cursor  { get; private set; } = null!;
-
-        /// <summary>???</summary>
+        /// <summary>💾 Central cursor state holding active modes, positional offsets, and hardware capabilities.</summary>
         public CursorState   State   { get; private set; } = null!;
-        /// <summary>Cursor abstraction used by gameplay and UI systems.</summary>
+        /// <summary>🧠 Subsystem manager driving per-frame cursor processing and hardware synchronization.</summary>
         public CursorManager Manager { get; private set; } = null!;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Initializes the cursor module with a shared engine logger.
+        ///     🐣 Initializes a new instance of the <see cref="CursorModule"/> class.
         /// </summary>
-        /// <param name="logger">Shared engine logger.</param>
-        public CursorModule(
-            ILogger logger
-            )
+        /// <param name="logger">🖨️ <i>Shared engine logger used for cursor lifecycle tracking.</i></param>
+        public CursorModule(ILogger logger)
         {
             this.logger = logger;
 
@@ -117,17 +125,15 @@ namespace TKingEngine.Root.Engine.Modules
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // LIFECYCLE
-        // ════════════════════════════════════════════════════════════
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // BUILD
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Cursor module does not perform any build-time initialization.
-        ///     All required dependencies are resolved during the Wire phase,
-        ///     where access to the module context is available.
+        ///     Intentionally skipped. All module dependencies are resolved during the <see cref="Wire"/> phase.
         /// </remarks>
         public void Build()
         {
@@ -138,14 +144,13 @@ namespace TKingEngine.Root.Engine.Modules
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONFIG
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Configuration phase is intentionally skipped.
-        ///     Cursor behavior is fully defined by runtime input state
-        ///     and window binding during activation.
+        ///     Intentionally skipped. Cursor behavior is dynamically driven by runtime input states
+        ///     and window context attachments during activation.
         /// </remarks>
         public void Config()
         {
@@ -156,23 +161,19 @@ namespace TKingEngine.Root.Engine.Modules
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // WIRE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Resolves required module dependencies and constructs the cursor backend resolver.
-        ///
-        ///     No backend devices are created in this phase. State and Manager are
-        ///     constructed during Activate once the backend is available.
-        ///
-        ///     <see cref="IInput"/> is passed directly as the delta control provider —
-        ///     no cast or fallback is required because <see cref="IInput"/> already
-        ///     implements <see cref="IInputMouseDeltaResetControl"/>.
+        ///     Resolves required <see cref="WindowModule"/> and <see cref="InputModule"/> dependencies,
+        ///     alongside the <see cref="ICursorBackendServices"/> factory. No native devices or state instances are created yet.
         /// </remarks>
+        /// <param name="context">🧩 <i>Shared module context used to resolve dependent modules.</i></param>
+        /// <param name="services">🧷 <i>Shared service container used to resolve backend services.</i></param>
         public void Wire(
             IModuleContext  context,
-            IModuleServices services
+            IServiceContext services
             )
         {
             logger.Info(
@@ -187,8 +188,7 @@ namespace TKingEngine.Root.Engine.Modules
 
             // ═══ Store backend services — resolver is created in Activate()
             //     once input.InputContext is available
-            cursorBackendServices =
-                services.Get<ICursorBackendServices>();
+            cursorBackendServices = services.Get<ICursorBackendServices>();
 
             logger.Info(
                 LogCategory,
@@ -197,16 +197,14 @@ namespace TKingEngine.Root.Engine.Modules
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // VALIDATE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Ensures that required dependencies (WindowModule, InputModule)
-        ///     are correctly wired before activation.
-        ///     
-        ///     Missing dependencies indicate a broken bootstrap sequence.
+        ///     Verifies that <see cref="WindowModule"/> and <see cref="ICursorBackendServices"/> were successfully resolved.
         /// </remarks>
+        /// <exception cref="ArgumentNullException">Thrown if any mandatory structural dependency is missing.</exception>
         public void Validate()
         {
             logger.Info(
@@ -215,8 +213,20 @@ namespace TKingEngine.Root.Engine.Modules
                 "Validate started"
             );
 
-            ArgumentNullException.ThrowIfNull(window,                nameof(window));
-            ArgumentNullException.ThrowIfNull(cursorBackendServices, nameof(cursorBackendServices));
+            ArgumentNullException.ThrowIfNull(
+                window,
+                nameof(window)
+            );
+
+            ArgumentNullException.ThrowIfNull(
+                cursorBackendServices,
+                nameof(cursorBackendServices)
+            );
+
+            ArgumentNullException.ThrowIfNull(
+                input,
+                nameof(input)
+            );
 
             logger.Info(
                 LogCategory,
@@ -225,16 +235,13 @@ namespace TKingEngine.Root.Engine.Modules
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // ACTIVATE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Binds the cursor system to the active mouse device provided
-        ///     by the input module.
-        ///     
-        ///     If no mouse device is available, the cursor system is safely disabled.
-        ///     No runtime loop registration is performed here.
+        ///     Creates the backend resolver using window and input contexts, resolves the configured <see cref="ICursorBackend"/>,
+        ///     and initializes <see cref="State"/>, <see cref="Manager"/>, and <see cref="Cursor"/>.
         /// </remarks>
         public void Activate()
         {
@@ -253,9 +260,7 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             // ═══ Backend is resolved via abstraction layer (no direct cursor API dependency)
-            var backend = resolver.Resolve(
-                EngineConfig.CursorBackend
-            );
+            var backend = resolver.Resolve(EngineConfig.CursorBackend);
 
             // ═══ CursorState — IInput serves as both IInputMouseState and IInputMouseDeltaResetControl
             State = new CursorState(
@@ -266,10 +271,7 @@ namespace TKingEngine.Root.Engine.Modules
                 input:        input.Input
             );
 
-            Manager = new CursorManager(
-                logger,
-                State
-            );
+            Manager = new CursorManager(State);
 
             Cursor = new CursorFacade(State);
 
@@ -280,17 +282,15 @@ namespace TKingEngine.Root.Engine.Modules
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // RUNTIME
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Cursor module does not register any runtime systems.
-        ///     All cursor updates are driven indirectly through input and window systems.
+        ///     Registers <see cref="Manager"/> to execute during the pre-update frame phase to apply pending mode or lock changes.
         /// </remarks>
-        public void Runtime(
-            IRuntimeRegistry registry
-            )
+        /// <param name="registry">📚 <i>Central runtime registry provided by the engine orchestrator.</i></param>
+        public void Runtime(IRuntimeRegistry registry)
         {
             logger.Info(
                 LogCategory,
@@ -307,13 +307,13 @@ namespace TKingEngine.Root.Engine.Modules
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Cursor module does not own unmanaged resources directly.
-        ///     Disposal is handled implicitly by the underlying window and input systems.
+        ///     Clears internal manager and service references. Hardware resource cleanup is handled
+        ///     transitively by the parent window/input backend systems.
         /// </remarks>
         public void Dispose()
         {
@@ -323,8 +323,13 @@ namespace TKingEngine.Root.Engine.Modules
                 "Dispose started"
             );
 
-            Manager               = null!;
-            window                = null!;
+            Cursor  = null!;
+            State   = null!;
+            Manager = null!;
+
+            window = null!;
+            input  = null!;
+
             cursorBackendServices = null!;
 
             logger.Info(

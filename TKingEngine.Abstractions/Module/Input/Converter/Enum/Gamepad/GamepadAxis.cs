@@ -1,32 +1,32 @@
 ﻿namespace TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad
 {
     /// <summary>
-    /// Represents analog gamepad input axes.
+    ///     🕹️ Platform-agnostic enumeration of continuous analog gamepad input axes.
     /// </summary>
     /// <remarks>
-    /// Axis values are typically normalized to the range [-1, 1] for sticks
-    /// and [0, 1] for triggers.
-    ///
-    /// Part of the Abstraction Layer (<see cref="Abstractions"/>).
+    ///     <para>
+    ///         Defines primary thumbstick motion axes and analog triggers.
+    ///     </para>
+    ///     <para>
+    ///         Values are normalized across backends: thumbstick axes operate within the range [-1.0, 1.0], 
+    ///         and trigger axes operate within the range [0.0, 1.0].
+    ///     </para>
     /// </remarks>
     public enum GamepadAxis
     {
-        /// <summary>Left stick horizontal axis.</summary>
+        /// <summary>🕹️ Horizontal displacement axis of the left thumbstick.</summary>
         LeftStickX,
-
-        /// <summary>Left stick vertical axis.</summary>
+        /// <summary>🕹️ Vertical displacement axis of the left thumbstick.</summary>
         LeftStickY,
 
-        /// <summary>Right stick horizontal axis.</summary>
+        /// <summary>🕹️ Horizontal displacement axis of the right thumbstick.</summary>
         RightStickX,
-
-        /// <summary>Right stick vertical axis.</summary>
+        /// <summary>🕹️ Vertical displacement axis of the right thumbstick.</summary>
         RightStickY,
 
-        /// <summary>Left trigger analog axis.</summary>
+        /// <summary>🕹️ Continuous pressure depth axis of the left analog trigger.</summary>
         LeftTrigger,
-
-        /// <summary>Right trigger analog axis.</summary>
+        /// <summary>🕹️ Continuous pressure depth axis of the right analog trigger.</summary>
         RightTrigger
     }
 }

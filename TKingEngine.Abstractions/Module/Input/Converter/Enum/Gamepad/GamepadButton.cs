@@ -1,65 +1,72 @@
 ﻿namespace TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad
 {
     /// <summary>
-    /// Represents digital gamepad button inputs.
+    ///     🎮 Standardized digital gamepad and controller buttons.
     /// </summary>
     /// <remarks>
-    /// Layout follows a standardized Xbox-style controller mapping.
-    /// Platform-specific differences are normalized in the Infrastructure Layer.
-    ///
-    /// Part of the Abstraction Layer (<see cref="Abstractions"/>).
+    ///     <para>
+    ///         Follows an Xbox-style layout convention. Platform-specific differences across backends are normalized
+    ///         within the Infrastructure Layer.
+    ///     </para>
     /// </remarks>
     public enum GamepadButton
     {
-        /// <summary>Bottom face button.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        // ABXY BUTTONS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🎮 Bottom face button (A / Cross).</summary>
         A,
-
-        /// <summary>Right face button.</summary>
+        /// <summary>🎮 Right face button (B / Circle).</summary>
         B,
-
-        /// <summary>Top face button.</summary>
+        /// <summary>🎮 Top face button (Y / Triangle).</summary>
         Y,
-
-        /// <summary>Left face button.</summary>
+        /// <summary>🎮 Left face button (X / Square).</summary>
         X,
 
-        /// <summary>Left shoulder (bumper).</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        // BUMBERS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🎮 Left shoulder bumper button.</summary>
         LeftBumper,
-
-        /// <summary>Right shoulder (bumper).</summary>
+        /// <summary>🎮 Right shoulder bumper button.</summary>
         RightBumper,
 
-        /// <summary>Left trigger (digital threshold).</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        // TRIGGERS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🎮 Left analog trigger acting as a digital threshold button.</summary>
         LeftTrigger,
-
-        /// <summary>Right trigger (digital threshold).</summary>
+        /// <summary>🎮 Right analog trigger acting as a digital threshold button.</summary>
         RightTrigger,
 
-        /// <summary>Left stick press.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        // STICKS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🎮 Left thumbstick press action.</summary>
         LeftStick,
-
-        /// <summary>Right stick press.</summary>
+        /// <summary>🎮 Right thumbstick press action.</summary>
         RightStick,
 
-        /// <summary>D-Pad up.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        // D-PAD BUTTONS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>⬆️ Directional pad up button.</summary>
         DPadUp,
-
-        /// <summary>D-Pad down.</summary>
+        /// <summary>⬇️ Directional pad down button.</summary>
         DPadDown,
-
-        /// <summary>D-Pad left.</summary>
+        /// <summary>⬅️ Directional pad left button.</summary>
         DPadLeft,
-
-        /// <summary>D-Pad right.</summary>
+        /// <summary>➡️ Directional pad right button.</summary>
         DPadRight,
 
-        /// <summary>Menu / Start button.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        // SYSTEM BUTTONS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🎮 Primary menu or Start action button.</summary>
         Start,
-
-        /// <summary>Back / Select button.</summary>
+        /// <summary>🎮 Secondary menu, Back, or Select action button.</summary>
         Back,
-
-        /// <summary>System / Guide button.</summary>
+        /// <summary>🎮 System-level Guide or Home button.</summary>
         Guide
     }
 }

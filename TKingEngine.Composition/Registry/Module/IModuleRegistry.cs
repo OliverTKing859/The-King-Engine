@@ -3,35 +3,28 @@
 namespace TKingEngine.Composition.Registry.Module
 {
     /// <summary>
-    ///     Defines the registration contract for lifecycle-managed modules
-    ///     during engine bootstrap.
+    ///     🤝 Contract for the write-only module registryresponsible
+    ///     for registering engine module instances during bootstrap composition.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         The registry is responsible for storing module instances
-    ///         so they can later be resolved through
+    ///         Defines the registration entry point used during engine startup to store module
+    ///         instances. Registered modules are subsequently queried at runtime via
     ///         <see cref="Context.IModuleContext"/>.
     ///     </para>
     ///     <para>
-    ///         Registration typically occurs exclusively inside the
-    ///         engine composition root during startup.
-    ///     </para>
-    ///     <para>
-    ///         Layer: <c>TKingEngine.Abstractions</c>.
+    ///         🧱 <i>Related types:</i>
+    ///         <seealso cref="Context.IModuleContext"/>
+    ///         <seealso cref="IModule"/>
     ///     </para>
     /// </remarks>
     public interface IModuleRegistry
     {
         /// <summary>
-        ///     Registers a module instance into the engine module registry.
+        ///     📜 Registers a module instance into the engine module registry.
         /// </summary>
-        /// <typeparam name="TModule">
-        ///     Concrete module type.
-        /// </typeparam>
-        /// <param name="module">
-        ///     Module instance to register.
-        /// </param>
-        void Register<TModule>(TModule module)
-            where TModule : class, IModule;
+        /// <typeparam name="TModule">The concrete module type implementing <see cref="IModule"/>.</typeparam>
+        /// <param name="module">🧩 <i>The module instance to register.</i></param>
+        void Register<TModule>(TModule module) where TModule : class, IModule;
     }
 }

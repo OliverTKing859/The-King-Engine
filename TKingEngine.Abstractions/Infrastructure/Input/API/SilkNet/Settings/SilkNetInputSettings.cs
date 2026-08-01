@@ -3,14 +3,17 @@
 namespace TKingEngine.Abstractions.Infrastructure.Input.API.SilkNet.Settings
 {
     /// <summary>
-    ///     ⚙️ Marker type that selects the Silk.NET input backend.
+    ///     🧱 Concrete marker settings for selecting and configuring the Silk.NET input backend.
     /// </summary>
     /// <remarks>
-    ///     Device configuration is provided separately via
-    ///     <c>InputBackendContext.DeviceConfig</c>.
+    ///     <para>
+    ///         Identifies the Silk.NET provider within the input pipeline architecture while device settings are passed via dedicated contexts.
+    ///     </para>
     ///
-    ///     Layer: <c>TKingEngine.Abstractions</c>
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="InputBackendSettings"/>
+    ///     </para>
     /// </remarks>
-    public sealed class SilkNetInputSettings :
-        InputBackendSettings { }
+    public sealed class SilkNetInputSettings : InputBackendSettings { }
 }

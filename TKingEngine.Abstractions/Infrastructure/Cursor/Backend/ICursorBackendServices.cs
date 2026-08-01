@@ -5,38 +5,29 @@ using TKingEngine.Abstractions.Module.Window.InputContext;
 namespace TKingEngine.Abstractions.Infrastructure.Cursor.Backend
 {
     /// <summary>
-    ///     ⚙️ Entry-point abstraction for cursor backend construction.
+    ///     🧷 Contract providing entry-point factory operations for cursor backend resolvers.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         The cursor module interacts only with this abstraction.
-    ///         Internal types such as <c>CursorBackendContext</c> and
-    ///         <c>CursorBackendResolver</c> are never referenced
-    ///         by higher-level modules.
+    ///         Exposes higher-level construction methods for setting up cursor backend infrastructure
+    ///         without exposing internal wiring types directly to consuming engine modules.
     ///     </para>
-    ///
     ///     <para>
-    ///         Layer: <c>TKingEngine.Abstractions</c>.
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="ICursorBackendResolver"/>
+    ///         <seealso cref="IWindowInputContext"/>
+    ///         <seealso cref="IInput"/>
     ///     </para>
     /// </remarks>
     public interface ICursorBackendServices
     {
         /// <summary>
-        ///     🧠 Creates a fully initialized cursor backend resolver
-        ///     using the provided runtime dependencies.
+        ///     🏗️ Creates and configures a new <see cref="ICursorBackendResolver"/> instance.
         /// </summary>
-        /// <param name="windowInputContextProvider">
-        ///     Deferred factory function providing the native window input context.
-        ///     Evaluated lazily during backend device creation.
-        /// </param>
-        /// <param name="deltaControlProvider">
-        ///     Deferred factory function providing the <see cref="IInputMouseDeltaResetControl"/>
-        ///     from the input backend. Evaluated lazily during device creation.
-        /// </param>
-        /// <param name="logger">
-        ///     Logger used for initialization and backend diagnostics.
-        /// </param>
-        /// <returns>Fully constructed cursor backend resolver instance.</returns>
+        /// <param name="windowInputContext">🪟 <i>Deferred native window input context handle.</i></param>
+        /// <param name="deltaControl">🖱️ <i>Deferred input delta reset controller.</i></param>
+        /// <param name="logger">🖨️ <i>Logger instance for backend lifecycle diagnostics.</i></param>
+        /// <returns>🛠️ <i>A fully constructed backend resolver instance.</i></returns>
         ICursorBackendResolver CreateResolver(
             IWindowInputContext windowInputContext,
             IInput              deltaControl,

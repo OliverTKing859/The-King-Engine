@@ -1,23 +1,26 @@
-﻿using TKingEngine.Abstractions.Core.Mathematics;
-using TKingEngine.Abstractions.Module.Cursor.Modes;
+﻿using TKingEngine.Abstractions.Module.Cursor.Modes;
+
+using TKingEngine.Mathematics.Albredo;
 
 namespace TKingEngine.Abstractions.Infrastructure.Cursor.Backend.Devices
 {
     /// <summary>
-    ///     ⚙️ Engine-facing abstraction for hardware cursor control.
+    ///     🤝 Abstraction contract for low-level hardware cursor manipulation.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         This is the clean transport contract between CursorState (engine logic)
-    ///         and a concrete platform backend (Silk.NET, GLFW, SDL).
+    ///         Defines the low-level execution contract between high-level engine cursor state management 
+    ///         and concrete windowing/input backends (e.g., Silk.NET, GLFW, SDL).
     ///     </para>
     ///     <para>
-    ///         Implementations handle ONLY hardware writes:
-    ///         cursor mode changes and position teleports.
-    ///         All engine logic lives in <c>CursorState</c>.
+    ///         Implementations of this interface are strictly restricted to low-level hardware writes, 
+    ///         including platform cursor mode updates and position teleports. All state logic and boundary checks 
+    ///         remain entirely within the engine domain.
     ///     </para>
     ///     <para>
-    ///         Layer: <c>TKingEngine.Abstractions</c> (infrastructure seam).
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="CursorMode"/>
+    ///         <seealso cref="Vec2D{T}"/>
     ///     </para>
     /// </remarks>
     public interface ICursorDevice
@@ -26,21 +29,18 @@ namespace TKingEngine.Abstractions.Infrastructure.Cursor.Backend.Devices
         // CURSOR MODE
         // ════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Applies the given engine cursor mode to the platform cursor.
+        ///     🖱️ Applies the specified <see cref="CursorMode"/> to the underlying platform cursor.
         /// </summary>
-        void SetMode(
-            CursorMode cursorMode
-        );
+        /// <param name="cursorMode">🗺️ <i>The target cursor mode to apply.</i></param>
+        void SetMode(CursorMode cursorMode);
 
         // ════════════════════════════════════════════════════════════════
         // POSITION CONFINEMENT
         // ════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Teleports the cursor to the given position and suppresses
-        ///     the resulting delta spike.
+        ///     🖱️ Teleports the hardware cursor to the specified screen position.
         /// </summary>
-        void ConstrainPosition(
-            Vec2D<float> position
-        );
+        /// <param name="position">🧮 <i>The targeted 2D screen coordinate in pixels.</i></param>
+        void ConstrainPosition(Vec2D<double> position);
     }
 }

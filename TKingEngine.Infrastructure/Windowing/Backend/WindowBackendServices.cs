@@ -7,30 +7,27 @@ using TKingEngine.Abstractions.Infrastructure.Windowing.Backend.Config;
 namespace TKingEngine.Infrastructure.Windowing.Backend
 {
     /// <summary>
-    ///     ⚙️ Entry point for window backend construction.
+    ///     🧷 Composition service producing window backend resolvers from runtime dependencies.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         <see cref="WindowBackendServices"/> is the single intentional seam
-    ///         between <c>TKingEngine.Root</c> and <c>TKingEngine.Infrastructure</c>.
+    ///         <see cref="WindowBackendServices"/> acts as the composition gateway for window backend instantiation,
+    ///         encapsulating runtime dependencies into a deferred construction context.
     ///     </para>
     ///
     ///     <para>
-    ///         It builds a <see cref="WindowBackendContext"/> from runtime
-    ///         dependencies and returns a ready-to-use <see cref="IWindowBackendResolver"/>.
-    ///     </para>
-    ///
-    ///     <para>
-    ///         Layer: <c>TKingEngine.Infrastructure</c> (composition seam boundary).
+    ///         🧱 <i>Related types:</i>
+    ///         <seealso cref="IWindowBackendServices"/>
+    ///         <seealso cref="WindowBackendContext"/>
+    ///         <seealso cref="WindowBackendResolver"/>
     ///     </para>
     /// </remarks>
-    public sealed class WindowBackendServices :
-        IWindowBackendServices
+    public sealed class WindowBackendServices : IWindowBackendServices
     {
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // BACKEND SERVICE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public IWindowBackendResolver CreateResolver(
             WindowConfig            windowConfig,
