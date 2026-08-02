@@ -1,44 +1,24 @@
 ﻿namespace TKingEngine.Abstractions.Infrastructure.Input.Backend.Config
 {
     /// <summary>
-    ///     ⚙️ Configuration flags controlling which physical input devices
-    ///     are enabled inside the Silk.NET input subsystem.
+    ///     📦 Configuration container specifying physical input device creation flags during subsystem boot.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         It acts as a lightweight DTO within the Infrastructure Layer and is used
-    ///         exclusively for engine startup composition decisions.
-    ///     </para>
-    ///
-    ///     <para>
-    ///         The system is intentionally static at runtime. Hot-plug or dynamic device
-    ///         management is not supported yet but may be introduced in future iterations.
+    ///         Acts as a lightweight startup options object within the infrastructure layer to govern
+    ///         which physical hardware handlers are instantiated during engine bootstrapping.
     ///     </para>
     /// </remarks>
     public sealed class InputDeviceConfig
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // DEVICE FLAGS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>⌨️ Enables or disables keyboard device creation.</summary>
-        /// <remarks>
-        ///     When disabled, no keyboard device is instantiated and
-        ///     keyboard events will not be registered in the input pipeline.
-        /// </remarks>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>⌨️ Controls instantiation and event routing for physical keyboard devices.</summary>
         public bool EnableKeyboard { get; init; } = true;
-
-        /// <summary>🖱️ Enables or disables mouse device creation.</summary>
-        /// <remarks>
-        ///     When disabled, mouse input including movement and button events
-        ///     will not be available inside the engine.
-        /// </remarks>
+        /// <summary>🖱️ Controls instantiation and event routing for physical mouse devices.</summary>
         public bool EnableMouse    { get; init; } = true;
-
-        /// <summary>🎮 Enables or disables gamepad device creation.</summary>
-        /// <remarks>
-        ///     When disabled, no gamepad devices are instantiated and all
-        ///     gamepad input is ignored by the input system.
-        /// </remarks>
+        /// <summary>🎮 Controls instantiation and event routing for connected gamepads and controllers.</summary>
         public bool EnableGamepad  { get; init; } = true;
     }
 }

@@ -4,31 +4,34 @@ using TKingEngine.Abstractions.Module.Window.InputContext;
 namespace TKingEngine.Infrastructure.Windowing.API.SilkNet.InputContext
 {
     /// <summary>
-    ///     📦 Wraps a native Silk.NET input context and exposes it
-    ///     through the engine window input abstraction.
+    ///     ⌨️ Infrastructure adapter wrapping Silk.NET input contexts for engine input module consumption.
     /// </summary>
-    internal sealed class SilkNetWindowInputContext
-        : IWindowInputContext
+    /// <remarks>
+    ///     <para>
+    ///         Serves as an abstraction container for exposing a native Silk.NET <see cref="IInputContext"/> 
+    ///         instance to internal engine input handling sub-systems.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related contracts:</i>
+    ///         <seealso cref="IWindowInputContext"/>
+    ///     </para>
+    /// </remarks>
+    internal sealed class SilkNetWindowInputContext : IWindowInputContext
     {
-        // ════════════════════════════════════════════════════════════
-        // PUBLIC / PROPERTIES
-        // ════════════════════════════════════════════════════════════
-        /// <summary>📦 Gets the underlying native Silk.NET input context.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🛠️ Gets the underlying native Silk.NET input context handle.</summary>
         public IInputContext Native { get; }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     ⚙️ Initializes a new instance of the
-        ///     <see cref="SilkNetWindowInputContext"/> class.
+        ///     🐣 Initializes a new instance of the <see cref="SilkNetWindowInputContext"/> class.
         /// </summary>
-        /// <param name="native">
-        ///     Native Silk.NET input context.
-        /// </param>
-        public SilkNetWindowInputContext(
-            IInputContext native
-            )
+        /// <param name="native">🛠️ <i>The native Silk.NET input context instance to wrap.</i></param>
+        public SilkNetWindowInputContext(IInputContext native)
         {
             Native = native;
         }

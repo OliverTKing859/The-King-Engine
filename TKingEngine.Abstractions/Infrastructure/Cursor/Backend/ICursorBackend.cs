@@ -3,21 +3,20 @@
 namespace TKingEngine.Abstractions.Infrastructure.Cursor.Backend
 {
     /// <summary>
-    ///     ⚙️ Abstraction over a concrete cursor backend implementation.
+    ///     🤝 Contract for an infrastructure-layer cursor backend providing access to a hardware cursor device.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         All cursor backends (Silk.NET, GLFW, SDL) must implement
-    ///         this interface and provide an engine-facing <see cref="ICursorDevice"/>.
+    ///         📄 Defines the abstraction seam for platform-specific cursor implementations (e.g., Silk.NET, GLFW, SDL).
+    ///         Acts as an abstraction layer exposing a platform-specific <see cref="ICursorDevice"/> implementation.
     ///     </para>
-    ///
     ///     <para>
-    ///         The backend is a pure transport layer — it holds no cursor logic.
-    ///         All logic lives in <c>TKingEngine.Modules.Cursor.CursorManager</c>.
+    ///         ⚙️ <i>Behavior:</i> Implementations are state-neutral transport layers. Higher-level cursor domain logic 
+    ///         is encapsulated within the managing module systems.
     ///     </para>
-    ///
     ///     <para>
-    ///         Layer: <c>TKingEngine.Abstractions</c> (infrastructure seam).
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="ICursorDevice"/>
     ///     </para>
     /// </remarks>
     public interface ICursorBackend
@@ -26,7 +25,7 @@ namespace TKingEngine.Abstractions.Infrastructure.Cursor.Backend
         // DEVICE
         // ════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🖱️ Engine-facing cursor device provided by this backend.
+        ///     🖱️ Provides the platform-specific cursor device instance managed by this backend.
         /// </summary>
         ICursorDevice Device { get; }
     }

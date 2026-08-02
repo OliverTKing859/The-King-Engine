@@ -1,37 +1,33 @@
-﻿using TKingEngine.Abstractions.Core.Mathematics;
+﻿using TKingEngine.Mathematics.Albredo;
 
 namespace TKingEngine.Abstractions.Module.Input.API
 {
     /// <summary>
-    ///     🖱️ Read-only real-time mouse position and movement state.
+    ///     🤝 Interface exposing read-only real-time mouse position and directional delta vectors.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Exposes frame-snapshot cursor position and per-frame delta
-    ///         directly from the engine input state — bypassing the action pipeline.
+    ///         Exposes snapshot cursor coordinates and per-frame directional delta directly from the internal
+    ///         engine input state, bypassing the semantic action map pipeline for low-latency queries.
     ///     </para>
     ///
     ///     <para>
-    ///         Consumers: Camera systems, cursor modules, free-look controllers.
-    ///     </para>
-    ///
-    ///     <para>
-    ///         ⚠️ This is continuous state, not a semantic action.
-    ///         Do NOT bind this through <c>InputActionMap</c>.
+    ///         ⚠️ <i>Notice:</i> Represents continuous hardware movement state rather than a semantic action.
+    ///         Should be queried directly by camera systems, cursors, or free-look controllers.
     ///     </para>
     /// </remarks>
     public interface IInputMouseState
     {
-        // ════════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════════════
         // MOUSE POSITION
-        // ════════════════════════════════════════════════════════════════════
-        /// <summary>🖱️ Current cursor position in screen space (this frame).</summary>
-        Vec2D<float> Position { get; }
+        // ════════════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖱️ Current cursor position in screen space for the active frame.</summary>
+        Vec2D<double> Position { get; }
 
-        // ════════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════════════
         // MOUSE DELTA
-        // ════════════════════════════════════════════════════════════════════
-        /// <summary>🖱️ Accumulated cursor movement delta since last frame.</summary>
-        Vec2D<float> MouseDelta { get; }
+        // ════════════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖱️ Accumulated cursor movement delta for the current frame.</summary>
+        Vec2D<double> MouseDelta { get; }
     }
 }

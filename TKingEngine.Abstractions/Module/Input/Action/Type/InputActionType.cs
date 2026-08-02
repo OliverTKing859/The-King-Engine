@@ -1,37 +1,27 @@
 ﻿namespace TKingEngine.Abstractions.Module.Input.Action.Type
 {
     /// <summary>
-    /// Defines how an input action is interpreted.
+    ///     🏷️ Defines the evaluation behavior and gesture model for an input action.
     /// </summary>
     /// <remarks>
-    /// Used by the input system to determine the evaluation logic
-    /// for a given action binding.
-    ///
-    /// Example:
-    /// - <see cref="Pressed"/> → Trigger once on down event
-    /// - <see cref="Held"/> → Continuous while active
-    /// - <see cref="Axis"/> → Analog input (e.g. movement)
-    ///
-    /// Part of the Abstraction Layer (<see cref="Abstractions"/>).
+    ///     <para>
+    ///         Dictates how raw hardware input states are interpreted during frame evaluation
+    ///         (e.g., single-frame triggers, continuous holding, double presses, or continuous analog values).
+    ///     </para>
     /// </remarks>
     public enum InputActionType
     {
-        /// <summary>Triggered once when pressed.</summary>
+        /// <summary>⚙️ Evaluates to active on the single frame when pressed.</summary>
         Pressed,
-
-        /// <summary>Active while held.</summary>
+        /// <summary>⚙️ Evaluates to active continuously while held down.</summary>
         Held,
-
-        /// <summary>Triggered once when released.</summary>
+        /// <summary>⚙️ Evaluates to active on the single frame when released.</summary>
         Released,
-
-        /// <summary>Triggered after holding for a duration.</summary>
+        /// <summary>⚙️ Evaluates to active after being continuously held for a duration threshold.</summary>
         LongPress,
-
-        /// <summary>Triggered on rapid double press.</summary>
+        /// <summary>⚙️ Evaluates to active upon two rapid press triggers within a time window.</summary>
         DoublePress,
-
-        /// <summary>Represents analog input.</summary>
+        /// <summary>🕹️ Evaluates continuous dynamic scalar values from analog controls.</summary>
         Axis
     }
 }

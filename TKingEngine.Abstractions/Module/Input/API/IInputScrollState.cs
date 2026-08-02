@@ -1,32 +1,27 @@
-﻿using TKingEngine.Abstractions.Core.Mathematics;
+﻿using TKingEngine.Mathematics.Albredo;
 
 namespace TKingEngine.Abstractions.Module.Input.API
 {
     /// <summary>
-    ///     🖱️ Read-only instantaneous scroll wheel state.
+    ///     🤝 Interface exposing read-only instantaneous mouse scroll wheel delta vectors.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Exposes the scroll delta for the current frame directly from
-    ///         engine input state — bypassing the action pipeline.
+    ///         Exposes real-time scroll movement delta for the current frame directly from the internal
+    ///         engine input state, bypassing the semantic action map pipeline.
     ///     </para>
     ///
     ///     <para>
-    ///         X = horizontal scroll, Y = vertical scroll.
-    ///         Resets to <see cref="Vec2D{T}.Zero"/> each frame via <c>CommitFrame</c>.
-    ///     </para>
-    ///
-    ///     <para>
-    ///         ⚠️ This is instantaneous frame state, not a semantic action.
-    ///         Do NOT bind this through <c>InputActionMap</c>.
+    ///         Vector components represent horizontal (<c>X</c>) and vertical (<c>Y</c>) scrolling offsets.
+    ///         Values automatically reset to zero at the end of each frame cycle.
     ///     </para>
     /// </remarks>
     public interface IInputScrollState
     {
-        // ════════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════════════
         // SCROLL DELTA
-        // ════════════════════════════════════════════════════════════════════
-        /// <summary>🖱️ Scroll wheel delta for the current frame (X = horizontal, Y = vertical).</summary>
-        Vec2D<float> ScrollDelta { get; }
+        // ════════════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖱️ Scroll wheel movement delta for the current frame (X = horizontal, Y = vertical).</summary>
+        Vec2D<double> ScrollDelta { get; }
     }
 }

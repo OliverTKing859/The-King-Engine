@@ -8,142 +8,131 @@ using TKingEngine.Abstractions.Core.Event;
 using TKingEngine.Abstractions.Infrastructure.Graphics.API.Vulkan.Swapchain;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Module.Window.Event;
+
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchainManager
 {
     /// <summary>
-    /// Central orchestrator responsible for the complete Vulkan swapchain lifecycle.
+    ///     🧠 Central manager responsible for orchestrating the complete Vulkan swapchain lifecycle.
     /// </summary>
     /// <remarks>
-    /// This manager owns swapchain creation, recreation, synchronization boundaries,
-    /// resize handling, and destruction.
-    /// <para>
-    /// Resize events are received through the engine event bus and converted into
-    /// deferred swapchain invalidation requests using a dirty-flag system.
-    /// </para>
-    /// <para>
-    /// Actual GPU resource recreation is executed safely at the beginning of the
-    /// next render frame via <see cref="EnsureSwapchain"/>.
-    /// </para>
-    /// 
-    /// Future extensions:
-    /// - Frames in Flight synchronization
-    /// - VK_ERROR_OUT_OF_DATE_KHR handling
-    /// - VK_SUBOPTIMAL_KHR handling
-    /// - Dynamic rendering support
-    /// - RenderGraph integration
-    /// - Multi-window rendering
+    ///     <para>
+    ///         The <b>VulkanSwapchainManager</b> owns the creation, deferred recreation, synchronization boundaries,
+    ///         window resize conversion, and teardown of Vulkan swapchain resources.
+    ///     </para>
+    ///     <para>
+    ///         Window resize events from the engine event bus are translated into thread-safe dirty flags,
+    ///         deferring actual GPU resource allocation until <see cref="EnsureSwapchain"/> is invoked at a safe frame boundary.
+    ///     </para>
+    ///     <para>
+    ///         <list type="bullet">
+    ///             <item>
+    ///                 <term><see cref="EnsureSwapchain"/></term>
+    ///                 <description>🔄 <i>Evaluates dirty state and safe frame execution before rendering.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="OnSwapchainInvalidated"/></term>
+    ///                 <description>⛓️ <i>Flags deferred recreation and stores updated dimensions.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="Dispose"/></term>
+    ///                 <description>🧹 <i>Flushes GPU queues and disposes of active swapchain resources.</i></description>
+    ///             </item>
+    ///         </list>
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="IVulkanSwapchainInvalidationHandler"/>
+    ///         <seealso cref="VulkanSwapchain"/>
+    ///     </para>
     /// </remarks>
-    internal sealed unsafe class VulkanSwapchainManager : IVulkanSwapchainInvalidationHandler, IDisposable
+    internal sealed unsafe class VulkanSwapchainManager :
+        IVulkanSwapchainInvalidationHandler,
+        IDisposable
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ Console Logger
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console Logger instance.</i></summary>
         private readonly        ILogger     logger;
-        // ═══ Logging Category
+        /// <summary>📦 <i>Logging Category for Vulkan operations.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
-        // ═══ Logging Context
+        /// <summary>🧭 <i>Logging Context identifier for swapchain management.</i></summary>
         private static readonly string      LogContext  = "SwapchainManager";
-        // ═══ Engine Event
+        /// <summary>🎆 <i>Engine event bus for subscribing to window events.</i></summary>
         private readonly        IEventBus   eventBus;
 
-        // ═══ Silk.NET Vulkan API reference
+        /// <summary>🛠️ <i>Global Silk.NET Vulkan API function loader reference.</i></summary>
         private readonly Vk       vkApi;
-        // ═══ Vulkan instance owning this surface
+        /// <summary>🪢 <i>Vulkan instance handle owning the presentation surface.</i></summary>
         private readonly Instance vkInstance;
 
-        // ═══ Physical device used for capability queries
+        /// <summary>📼 <i>Physical GPU handle used for capability queries.</i></summary>
         private readonly PhysicalDevice vkPhysicalDevice;
-        // ═══ Logical device for swapchain creation
+        /// <summary>🔌 <i>Logical Vulkan device handle used for swapchain creation.</i></summary>
         private readonly Device         vkDevice;
 
-        // ═══ KHR swapchain extension
+        /// <summary>🗃️ <i>VK_KHR_swapchain device extension wrapper.</i></summary>
         private readonly KhrSwapchain khrSwapchain;
-        // ═══ KHR surface extension for capability queries
+        /// <summary>🗃️ <i>VK_KHR_surface instance extension wrapper for surface capability queries.</i></summary>
         private readonly KhrSurface   khrSurface;
-        // ═══ Target presentation surface
+        /// <summary>🪞 <i>Target presentation window surface handle.</i></summary>
         private readonly SurfaceKHR   vkSurface;
 
-        // ═══ Queue family index used for graphics commands
+        /// <summary>🚦 <i>Queue family index used for graphics command submission.</i></summary>
         private readonly uint graphicsFamily;
-        // ═══ Queue family index used for presentation
+        /// <summary>🚦 <i>Queue family index used for presentation to the display surface.</i></summary>
         private readonly uint presentFamily;
 
-        // ═══ Current swapchain resource
+        /// <summary>⛓️ <i>Currently managed active Vulkan swapchain resource.</i></summary>
         private VulkanSwapchain? swapchain;
 
-        // ═══ Dirty-flag state: set by OnSwapchainInvalidated, consumed by EnsureSwapchain
+        /// <summary>🚩 <i>Atomic dirty-flag state marking pending swapchain recreation (1 = dirty, 0 = clean).</i></summary>
         private int  swapchainDirty;
 
+        /// <summary>📋 <i>Pending target framebuffer width in pixels.</i></summary>
         private uint pendingWidth;
+        /// <summary>📋 <i>Pending target framebuffer height in pixels.</i></summary>
         private uint pendingHeight;
 
-        // ═══ Disposal guard
+        /// <summary>🔽 <i>Disposal guard state indicating whether this instance has been cleaned up.</i></summary>
         private bool isDisposed;
 
-        // ════════════════════════════════════════════════════════════
-        // PUBLIC / PROPERTIES
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Gets the currently active Vulkan swapchain resource.
-        /// </summary>
-        /// <remarks>
-        /// Returns <see langword="null"/> before the initial swapchain build.
-        /// </remarks>
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>⛓️ Active Vulkan swapchain resource currently managed by this instance.</summary>
         public VulkanSwapchain? Swapchain => swapchain;
 
-        /// <summary>
-        /// Gets whether the window is currently minimized.
-        /// </summary>
-        /// <remarks>
-        /// Rendering and presentation must be skipped while minimized because
-        /// Vulkan surfaces cannot create valid swapchains with a zero extent.
-        /// </remarks>
+        /// <summary>🚩 Indicates whether the target window is currently minimized with zero extent.</summary>
         public bool IsMinimized { get; private set; }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        /// Initializes a new instance of the <see cref="VulkanSwapchainManager"/> class.
+        ///     🐣 Initializes a new instance of the <see cref="VulkanSwapchainManager"/> class and constructs the initial swapchain.
         /// </summary>
-        /// <param name="vkApi">
-        /// Global Vulkan API entry point.
-        /// </param>
-        /// <param name="vkInstance">
-        /// Vulkan instance owning the presentation surface.
-        /// </param>
-        /// <param name="vkPhysicalDevice">
-        /// Physical GPU selected by the engine.
-        /// </param>
-        /// <param name="vkDevice">
-        /// Logical Vulkan device.
-        /// </param>
-        /// <param name="vkSurface">
-        /// Vulkan presentation surface.
-        /// </param>
-        /// <param name="graphicsFamily">
-        /// Queue family index used for graphics commands.
-        /// </param>
-        /// <param name="presentFamily">
-        /// Queue family index used for presentation.
-        /// </param>
-        /// <param name="eventBus">
-        /// Engine-wide event bus.
-        /// </param>
-        /// <param name="logger">
-        /// Engine logger implementation.
-        /// </param>
-        /// <param name="initialWidth">
-        /// Initial framebuffer width in pixels.
-        /// </param>
-        /// <param name="initialHeight">
-        /// Initial framebuffer height in pixels.
-        /// </param>
+        /// <remarks>
+        ///     <para>
+        ///         Acquires required Vulkan extensions (<c>VK_KHR_swapchain</c> and <c>VK_KHR_surface</c>),
+        ///         subscribes to window resize events on the engine event bus, and performs the first swapchain creation.
+        ///     </para>
+        /// </remarks>
+        /// <param name="vkApi">🛠️ <i>Global Vulkan API entry point.</i></param>
+        /// <param name="vkInstance">🪢 <i>Vulkan instance owning the presentation surface.</i></param>
+        /// <param name="vkPhysicalDevice">📼 <i>Physical GPU selected by the engine.</i></param>
+        /// <param name="vkDevice">🔌 <i>Logical Vulkan device context.</i></param>
+        /// <param name="vkSurface">🪞 <i>Vulkan window presentation surface.</i></param>
+        /// <param name="graphicsFamily">🚦 <i>Queue family index supporting graphics operations.</i></param>
+        /// <param name="presentFamily">🚦 <i>Queue family index supporting surface presentation.</i></param>
+        /// <param name="eventBus">🎆 <i>Engine event bus for cross-module signaling.</i></param>
+        /// <param name="logger">🖨️ <i>Engine logging system instance.</i></param>
+        /// <param name="initialWidth">📋 <i>Initial target framebuffer width in pixels.</i></param>
+        /// <param name="initialHeight">📋 <i>Initial target framebuffer height in pixels.</i></param>
         /// <exception cref="InvalidOperationException">
-        /// Thrown when required Vulkan extensions are unavailable.
+        ///     💥 Thrown when required Vulkan extensions (<c>VK_KHR_swapchain</c> or <c>VK_KHR_surface</c>) are unavailable.
         /// </exception>
         public VulkanSwapchainManager(
             Vk             vkApi,
@@ -207,9 +196,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain
             khrSurface = khrSurfaceExt;
 
             // ═══ Subscribe to resize events — no Vulkan code in the publisher
-            eventBus.Subscribe<WindowResizedEvent>(
-                OnWindowResized
-            );
+            eventBus.Subscribe<WindowResizedEvent>(OnWindowResized);
 
             // ═══ Create initial swapchain
             BuildInitialSwapchain();
@@ -221,22 +208,20 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FRAME-START
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        /// Ensures that the swapchain is valid before rendering begins.
+        ///     🔄 Ensures that a valid swapchain exists before rendering the next frame.
         /// </summary>
         /// <remarks>
-        /// This method must be called at the beginning of every render frame,
-        /// before any rendering or presentation commands are submitted.
-        /// <para>
-        /// Deferred swapchain recreation requests are processed here safely.
-        /// </para>
+        ///     <para>
+        ///         MUST be invoked on the main render thread prior to recording or submitting rendering commands.
+        ///         If the swapchain was invalidated by a resize event, this method triggers <see cref="RecreateSwapchain"/> safely.
+        ///     </para>
         /// </remarks>
         /// <returns>
-        /// <see langword="true"/> when rendering may continue;
-        /// otherwise <see langword="false"/> when rendering must be skipped.
+        ///     <b>true</b> if rendering can proceed; otherwise <b>false</b> if rendering must be skipped (e.g., when minimized).
         /// </returns>
         public bool EnsureSwapchain()
         {
@@ -251,11 +236,11 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain
             return true;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // BUILD
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        /// Builds the swapchain for the first time (no previous handle).
+        ///     🏗️ Builds the initial swapchain instance without referencing a previous handle.
         /// </summary>
         private void BuildInitialSwapchain()
         {
@@ -263,16 +248,17 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain
             swapchain                    = CreateSwapchain(buildInfo);
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // SWAPCHAIN LIFECYCLE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        /// Recreates the Vulkan swapchain and all dependent resources.
+        ///     ⚙️ Rebuilds the Vulkan swapchain while preserving the previous handle until all dependent resources have been recreated.
         /// </summary>
         /// <remarks>
-        /// The recreation process keeps the old native swapchain alive temporarily
-        /// so the Vulkan driver may recycle internal memory using
-        /// <c>OldSwapchain</c>.
+        ///     <para>
+        ///         Flushes all pending GPU execution queues via <c>DeviceWaitIdle</c>, preserves the old swapchain handle
+        ///         for driver memory optimization, recreates dependent framebuffers and image views, and frees obsolete resources.
+        ///     </para>
         /// </remarks>
         private void RecreateSwapchain()
         {
@@ -294,9 +280,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain
             // ═══ TODO:
             // ═══ Handle VK_SUBOPTIMAL_KHR
 
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             // RECREATE SWAPCHAIN
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             logger.Trace(
                 LogCategory,
                 LogContext,
@@ -317,7 +303,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain
 
             // ═══ Recreate swapchain
             SwapchainBuildInfo buildInfo = QueryBuildInfo(oldHandle);
-            swapchain = CreateSwapchain(buildInfo);
+            swapchain                    = CreateSwapchain(buildInfo);
 
             // ═══ Destroy old swapchain handle last
             if (oldHandle.Handle != 0)
@@ -336,15 +322,12 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain
             }
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        /// Creates and builds a new swapchain resource.
+        ///     🏗️ Instantiates and initializes a new <see cref="VulkanSwapchain"/> instance from build parameters.
         /// </summary>
-        /// <param name="buildInfo">
-        /// Immutable swapchain creation data snapshot.
-        /// </param>
-        /// <returns>
-        /// Fully initialized Vulkan swapchain resource.
-        /// </returns>
+        /// <param name="buildInfo">📋 <i>Immutable snapshot of query parameters and surface properties.</i></param>
+        /// <returns>🚀 <i>Fully constructed Vulkan swapchain resource wrapper.</i></returns>
         private VulkanSwapchain CreateSwapchain(in SwapchainBuildInfo buildInfo)
         {
             logger.Debug(
@@ -371,28 +354,25 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain
             return swapchain;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // EVENT BUS BRIDGE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        /// Receives resize events from the engine event bus.
+        ///     🎆 Event handler bridging window resize event payloads to the swapchain invalidation interface.
         /// </summary>
-        /// <param name="e">
-        /// Resize event payload.
-        /// </param>
+        /// <param name="e">📋 <i>Window resized event payload containing updated dimensions.</i></param>
         private void OnWindowResized(WindowResizedEvent e)
             => OnSwapchainInvalidated(e.Width, e.Height);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // SWAPCHAIN INVALIDATION HANDLER
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        /// This method never performs immediate GPU operations.
-        /// <para>
-        /// Instead, it stores the new framebuffer size and marks the
-        /// swapchain for deferred recreation at the next safe frame boundary.
-        /// </para>
+        ///     <para>
+        ///         Updates pending swapchain dimensions and atomically sets the dirty flag.
+        ///         If dimensions are zero (e.g., window minimization), setting <see cref="IsMinimized"/> disables rendering.
+        ///     </para>
         /// </remarks>
         public void OnSwapchainInvalidated(uint width, uint height)
         {
@@ -412,7 +392,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain
 
             IsMinimized = false;
 
-            pendingWidth = width;
+            pendingWidth  = width;
             pendingHeight = height;
 
             Interlocked.Exchange(ref swapchainDirty, 1);
@@ -424,20 +404,16 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // QUERY BUILD INFO
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        /// Queries all Vulkan surface capabilities required for swapchain creation.
+        ///     🔍 Queries physical GPU surface capabilities, formats, and present modes to form a build parameter snapshot.
         /// </summary>
-        /// <param name="previousSwapchain">
-        /// Previous swapchain handle used for Vulkan driver optimization.
-        /// </param>
-        /// <returns>
-        /// Immutable snapshot containing all swapchain creation data.
-        /// </returns>
+        /// <param name="previousSwapchain">⛓️ <i>Previous swapchain handle used for driver allocation optimizations.</i></param>
+        /// <returns>📦 <i>Immutable snapshot of all swapchain construction parameters.</i></returns>
         /// <exception cref="InvalidOperationException">
-        /// Thrown when required surface information cannot be queried.
+        ///     💥 Thrown when physical surface capabilities, formats, or present modes fail to query or return empty.
         /// </exception>
         private SwapchainBuildInfo QueryBuildInfo(
             SwapchainKHR previousSwapchain
@@ -450,7 +426,10 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain
             );
 
             Result capResult = khrSurface.GetPhysicalDeviceSurfaceCapabilities(
-                vkPhysicalDevice, vkSurface, out SurfaceCapabilitiesKHR caps);
+                vkPhysicalDevice,
+                vkSurface,
+                out SurfaceCapabilitiesKHR caps
+            );
 
             if (capResult != Result.Success)
             {
@@ -553,24 +532,20 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain
             };
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        /// Releases all swapchain-related resources owned by this manager.
+        ///     🧹 Unsubscribes from engine events, waits for GPU completion, and releases all managed swapchain resources.
         /// </summary>
         public void Dispose()
         {
             if (isDisposed)
                 return;
 
-            vkApi.DeviceWaitIdle(
-                vkDevice
-            );
+            vkApi.DeviceWaitIdle(vkDevice);
 
-            eventBus.Unsubscribe<WindowResizedEvent>(
-                OnWindowResized
-            );
+            eventBus.Unsubscribe<WindowResizedEvent>(OnWindowResized);
 
             swapchain?.Destroy();
 

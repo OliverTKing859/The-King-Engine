@@ -1,39 +1,28 @@
 ﻿namespace TKingEngine.Abstractions.Core.Time
 {
     /// <summary>
-    ///     Provides variable-step timing information for the engine runtime.
+    ///     🤝 <b>Variable-step timing contract</b> exposing real-time and scaled frame timing metrics.
     /// </summary>
     /// <remarks>
-    ///     This interface represents the frame-based timing system used during
-    ///     engine execution. It provides both scaled and unscaled delta time
-    ///     values and tracks frame progression.
+    ///     <para>
+    ///         🏛️ Provides frame-based delta measurements for variable-rate updates and non-deterministic visual logic.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Related contracts:</i>
+    ///         <seealso cref="IFixedTime"/>
+    ///         <seealso cref="IFrameTime"/>
+    ///     </para>
     /// </remarks>
     public interface ITime
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Scaled delta time for the current frame.
-        /// </summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>⏳ Current frame delta time after engine timing adjustments.</summary>
         double DeltaTime { get; }
 
-        /// <summary>
-        /// Unscaled real-world delta time for the current frame.
-        /// </summary>
+        /// <summary>⌛ Unscaled real-world delta time for the current frame in seconds.</summary>
         double UnscaledDeltaTime { get; }
-
-        /// <summary>
-        /// Total number of frames processed since initialization.
-        /// </summary>
-        ulong FrameCount { get; }
-
-        // ════════════════════════════════════════════════════════════
-        // METHODS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Advances the frame timing using raw platform delta time.
-        /// </summary>
-        void BeginFrame(double rawDeltaTime);
     }
 }

@@ -10,66 +10,91 @@ using TKingEngine.Abstractions.Module.Window.Handle;
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSurface
 {
     /// <summary>
-    ///     Creates and manages a Vulkan presentation surface
-    ///     (<c>SurfaceKHR</c>).
-    ///
-    ///     The surface acts as the connection between a native
-    ///     operating system window and the Vulkan presentation system,
-    ///     allowing rendered images to be displayed on screen.
+    ///     🪞 <b>Vulkan presentation surface wrapper</b> responsible for creating
+    ///     and managing the lifetime of a native Vulkan <c>VkSurfaceKHR</c> handle.
     /// </summary>
     /// <remarks>
-    ///     Supports Windows (Win32) via <c>vkCreateWin32SurfaceKHR</c>.
-    ///     The structure is prepared for future platform extensions (X11, Wayland).
-    ///     Does not contain rendering or swapchain logic.
+    ///     <para>
+    ///         The <b>VulkanSurface</b> encapsulates the creation and destruction of a native <c>VkSurfaceKHR</c> handle.
+    ///         Converts platform-specific native window handles into a Vulkan presentation surface required for swapchain creation,
+    ///         The created surface acts as the presentation target used by Vulkan swapchains and presentation queues.
+    ///     </para>
+    ///     <para>
+    ///         The creation workflow is dispatched through platform-specific initialization routines:
+    ///         <list type="number">
+    ///             <item>
+    ///                 <term><see cref="CreateSurface"/></term>
+    ///                 <description>🛠️ <i>Evaluates host OS platform constraints and routes execution.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="CreateWin32Surface"/></term>
+    ///                 <description>🪟 <i>Instantiates native Win32 surface handles via <c>VK_KHR_win32_surface</c>.</i></description>
+    ///             </item>
+    ///         </list>
+    ///     </para>
+    ///     <para>
+    ///         ⚠️ <i>Lifecycle Warning:</i> The surface lifetime is dependent on the parent Vulkan instance.
+    ///         The surface must be destroyed before destroying the associated instance.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="INativeWindowHandle"/>
+    ///         <seealso cref="IDisposable"/>
+    ///     </para>
     /// </remarks>
     internal sealed unsafe class VulkanSurface : IDisposable
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ Console Logger
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     logger;
-        // ═══ Logging Category
+        /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
-        // ═══ Logging Context
+        /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "Surface";
 
-        // ═══ Silk.NET Vulkan API reference
+        /// <summary>🛠️ <i>Silk.NET Vulkan API entry point reference.</i></summary>
         private readonly Vk       vkApi;
-        // ═══ Vulkan instance owning this surface
+        /// <summary>🪢 <i>Parent Vulkan instance owning this surface handle.</i></summary>
         private readonly Instance vkInstance;
 
-        // ═══ Loaded KHR surface extension used for surface management
+        /// <summary>🗃️ <i>Loaded KHR surface extension dispatch table.</i></summary>
         private readonly KhrSurface khrSurface;
 
-        // ═══ Disposal guard
+        /// <summary>🚩 <i>Disposal status guard.</i></summary>
         private bool isDisposed;
 
-        // ════════════════════════════════════════════════════════════
-        // PUBLIC PROPERTIES
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Gets the native <c>SurfaceKHR</c> handle owned by this instance.
-        ///     Valid until <see cref="Dispose"/> is called.
-        /// </summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🪞 Native Vulkan presentation surface handle owned by this instance.</summary>
         public SurfaceKHR Handle { get; private set; }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Initializes a new instance of the <see cref="VulkanSurface"/> class
-        ///     and creates a <c>VkSurfaceKHR</c> from the provided native window handle.
+        ///     🐣 Initializes a new instance of the <see cref="VulkanSurface"/> class and creates an operational native surface handle.
         /// </summary>
-        /// <param name="vkApi">The active <see cref="Vk"/> API entry point.</param>
-        /// <param name="vkInstance">The Vulkan instance to associate the surface with.</param>
-        /// <param name="nativeWindow">The platform-specific native window handle.</param>
-        /// <param name="logger">The engine logger for diagnostics.</param>
+        /// <remarks>
+        ///     <para>
+        ///         Validates required Vulkan surface extensions and creates a platform-specific
+        ///         presentation surface from the supplied native window handle.
+        ///     </para>
+        /// </remarks>
+        /// <param name="vkApi">🛠️ <i>Active Vulkan API entry point instance.</i></param>
+        /// <param name="vkInstance">🪢 <i>Vulkan instance associated with the surface lifetime.</i></param>
+        /// <param name="nativeWindow">🪟 <i>Platform-specific native window handle container.</i></param>
+        /// <param name="logger">🖨️ <i>Diagnostic logging provider.</i></param>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when the current platform is not supported.
+        ///     💥 Thrown when execution occurs on an unsupported operating system platform.
         /// </exception>
         /// <exception cref="InvalidOperationException">
-        ///     Thrown when the <c>VK_KHR_surface</c> extension is not available.
+        ///     💥 Thrown when the required <c>VK_KHR_surface</c> extension is missing on the instance.
+        /// </exception>
+        /// <exception cref="ArgumentNullException">
+        ///     Thrown when required dependencies are null.
         /// </exception>
         public VulkanSurface(
             Vk                  vkApi,
@@ -108,14 +133,17 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSurface
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // SURFACE CREATION
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Dispatches surface creation to the appropriate platform-specific path.
+        ///     🛠️ Evaluates host platform runtime environments and dispatches creation to platform-specific extension handlers.
         /// </summary>
-        /// <param name="nativeWindow">The native window handle to create the surface from.</param>
-        /// <returns>The created <see cref="SurfaceKHR"/>.</returns>
+        /// <param name="nativeWindow">🪟 <i>Native window handle containing platform-specific window references.</i></param>
+        /// <returns>🪞 <i>The newly constructed <see cref="SurfaceKHR"/> handle.</i></returns>
+        /// <exception cref="PlatformNotSupportedException">
+        ///     💥 Thrown when the current runtime platform lacks native Vulkan presentation support.
+        /// </exception>
         private SurfaceKHR CreateSurface(INativeWindowHandle nativeWindow)
         {
             // ═══ Dispatch to the platform-specific surface implementation
@@ -137,14 +165,16 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSurface
                 $"{LogCategory}:{LogContext} Vulkan surface creation is not supported on platform: {RuntimeInformation.OSDescription}");
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CREATE WIN32 SURFACE
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Creates a Win32 Vulkan surface using <c>vkCreateWin32SurfaceKHR</c>.
+        ///     🪟 Allocates a Win32-specific Vulkan surface using <c>vkCreateWin32SurfaceKHR</c>.
         /// </summary>
-        /// <param name="nativeWindow">The native window handle containing <c>HWND</c> and <c>HINSTANCE</c>.</param>
-        /// <returns>The created <see cref="SurfaceKHR"/>.</returns>
+        /// <param name="nativeWindow">🪟 <i>Native window container containing valid <c>HWND</c> and <c>HINSTANCE</c> handles.</i></param>
+        /// <returns>🪞 <i>The allocated Win32 <see cref="SurfaceKHR"/> handle.</i></returns>
         /// <exception cref="InvalidOperationException">
-        ///     Thrown when <c>VK_KHR_win32_surface</c> is not available or surface creation fails.
+        ///     💥 Thrown when <c>VK_KHR_win32_surface</c> is missing or window handles are uninitialized.
         /// </exception>
         private SurfaceKHR CreateWin32Surface(INativeWindowHandle nativeWindow)
         {
@@ -221,10 +251,18 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSurface
             return surface;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE
-        // ════════════════════════════════════════════════════════════
-        /// <inheritdoc />
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Destroys the underlying native <see cref="SurfaceKHR"/> handle and releases associated surface resources.
+        /// </summary>
+        /// <remarks>
+        ///     <para>
+        ///         Safely invokes <c>DestroySurface</c> on the KHR surface extension dispatch table if the handle is valid.
+        ///         Guarantees idempotent execution through internal state protection.
+        ///     </para>
+        /// </remarks>
         public void Dispose()
         {
             if (isDisposed)

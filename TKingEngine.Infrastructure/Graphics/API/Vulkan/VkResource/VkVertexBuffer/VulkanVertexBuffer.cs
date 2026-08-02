@@ -5,69 +5,68 @@ using System;
 using TKingEngine.Abstractions.Infrastructure.Graphics;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 
-using Buffer = Silk.NET.Vulkan.Buffer;
+using Buffer =
+    Silk.NET.Vulkan.Buffer;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResource.VkVertexBuffer
 {
     /// <summary>
-    ///     Creates and owns a Vulkan vertex buffer together with its
-    ///     backing device memory.
-    ///
-    ///     Vertex data is uploaded during construction and remains
-    ///     available for rendering until the resource is disposed.
+    ///     📦 <b>Vulkan vertex buffer resource</b> managing native buffer creation,
+    ///     host-visible memory allocation and initial vertex data upload.
     /// </summary>
     /// <remarks>
-    ///     Current implementation uses host-visible memory for simplicity.
-    ///
-    ///     Future versions should use:
-    ///     <list type="bullet">
-    ///         <item><description>Staging buffers</description></item>
-    ///         <item><description>Device-local memory</description></item>
-    ///         <item><description>Dedicated transfer queues</description></item>
-    ///     </list>
-    ///     for significantly improved rendering performance.
+    ///     <para>
+    ///         Allocates native Vulkan buffers alongside host-visible backing memory, uploading vertex data directly
+    ///         during construction and maintaining valid buffer state until explicit disposal.
+    ///     </para>
+    ///     <para>
+    ///         <b>Memory Model & Optimization Strategy:</b>
+    ///         <list type="bullet">
+    ///             <item><description><i>Current Implementation: Uses host-visible, host-coherent memory for simplified synchronous transfers.</i></description></item>
+    ///             <item><description><i>Future Target: Staging buffers, device-local memory allocation, and dedicated transfer queues.</i></description></item>
+    ///         </list>
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="Vertex"/>
+    ///         <seealso cref="IDisposable"/>
+    ///     </para>
     /// </remarks>
     internal sealed unsafe class VulkanVertexBuffer : IDisposable
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ Console Logger
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console Logger instance.</i></summary>
         private readonly        ILogger     logger;
-        // ═══ Logging Category
+        /// <summary>📦 <i>Logging Category for Vulkan operations.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
-        // ═══ Logging Context
+        /// <summary>🧭 <i>Logging Context identifier for vertex buffers.</i></summary>
         private static readonly string      LogContext  = "VertexBuffer";
 
-        // ═══ Silk.NET Vulkan API reference
+        /// <summary>🛠️ <i>Silk.NET Vulkan API function table reference.</i></summary>
         private readonly Vk             vkApi;
-        // ═══ Logical device for swapchain creation
+        /// <summary>🔌 <i>Logical Vulkan device handling resource operations.</i></summary>
         private readonly Device         vkDevice;
-        // ═══ Physical device used for capability queries
+        /// <summary>📼 <i>Physical GPU hardware handle for memory queries.</i></summary>
         private readonly PhysicalDevice vkPhysicalDevice;
 
-        // ═══ Disposal guard
+        /// <summary>🔽 <i>Disposal status flag tracking resource teardown.</i></summary>
         private bool isDisposed;
 
-        // ════════════════════════════════════════════════════════════
-        // PUBLIC / PROPERTIES
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Gets the native Vulkan vertex buffer handle.
-        /// </summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>📦 Native Vulkan handle representing the underlying vertex buffer object.</summary>
         public Buffer       Buffer { get; private set; }
 
-        /// <summary>
-        ///     Gets the Vulkan device memory backing the vertex buffer.
-        /// </summary>
+        /// <summary>💿 Reserved GPU device memory backing the vertex buffer allocation.</summary>
         public DeviceMemory Memory { get; private set; }
 
-        /// <summary>
-        ///     Gets the total size of the vertex buffer in bytes.
-        /// </summary>
+        /// <summary>📋 Total memory size of the allocated vertex buffer expressed in bytes.</summary>
         public ulong Size { get; }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // ═══ TODO:
         //
         // ═══ Staging Buffer Upload
@@ -87,33 +86,21 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResource.VkVertexBuff
         //
         // ═══ Memory Allocator Integration
         // ═══ Replace raw Vulkan allocations with allocator-based management.
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Creates a Vulkan vertex buffer and uploads the provided
-        /// vertex data into GPU-accessible memory.
+        ///     🐣 Constructs a new <see cref="VulkanVertexBuffer"/> and transfers contiguous vertex data to GPU memory.
         /// </summary>
-        /// <param name="vkApi">
-        ///     Vulkan API entry point.
-        /// </param>
-        /// <param name="vkDevice">
-        ///     Logical Vulkan device.
-        /// </param>
-        /// <param name="vkPhysicalDevice">
-        ///     Physical Vulkan device used for memory selection.
-        /// </param>
-        /// <param name="vertices">
-        ///     Vertex data to upload.
-        /// </param>
-        /// <param name="logger">
-        ///     Engine logger.
-        /// </param>
+        /// <param name="vkApi">🛠️ <i>Vulkan API entry point function bindings.</i></param>
+        /// <param name="vkDevice">🔌 <i>Logical device instance creating GPU resources.</i></param>
+        /// <param name="vkPhysicalDevice">📼 <i>Physical device handle providing memory capability metadata.</i></param>
+        /// <param name="vertices">📐 <i>Contiguous span containing vertex structures to upload.</i></param>
+        /// <param name="logger">🖨️ <i>Diagnostic logger for resource creation events.</i></param>
         /// <exception cref="InvalidOperationException">
-        ///     Thrown when buffer creation, memory allocation,
-        ///     memory mapping, or memory type selection fails.
+        ///     Thrown when buffer creation, memory allocation, mapping, or memory type selection fails.
         /// </exception>
         public VulkanVertexBuffer(
             Vk                   vkApi,
@@ -256,9 +243,16 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResource.VkVertexBuff
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // MEMORY TYPE SELECTION
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🛠️ Resolves the memory type index matching required memory flags and hardware filters.
+        /// </summary>
+        /// <param name="typeFilter">🚩 <i>Bitmask defining compatible memory types retrieved from GPU requirements.</i></param>
+        /// <param name="properties">🚩 <i>Required Vulkan memory property flags.</i></param>
+        /// <returns>Matching hardware memory index suitable for allocation.</returns>
+        /// <exception cref="InvalidOperationException">Thrown when no compatible physical GPU memory type matches criteria.</exception>
         private uint FindMemoryType(
             uint                typeFilter,
             MemoryPropertyFlags properties
@@ -289,10 +283,12 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResource.VkVertexBuff
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE
-        // ════════════════════════════════════════════════════════════
-        /// <inheritdoc />
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Releases underlying Vulkan buffer handles and frees allocated GPU memory.
+        /// </summary>
         public void Dispose()
         {
             if (isDisposed)

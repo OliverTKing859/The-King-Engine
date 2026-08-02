@@ -5,18 +5,20 @@ using System;
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCore.VkExtensions
 {
     /// <summary>
-    ///     Provides utility methods for managing Vulkan extension and
-    ///     validation layer name arrays.
-    ///
-    ///     Handles conversion between managed string arrays and the
-    ///     unmanaged UTF-8 pointer arrays required by the Vulkan API.
+    ///     🛠️ Utility class for converting managed Vulkan string arrays into unmanaged UTF-8 pointer arrays and releasing the allocated memory.
     /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         Handles conversion between managed string arrays and the unmanaged UTF-8 pointer arrays required by the Vulkan API.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="SilkMarshal"/>
+    ///     </para>
+    /// </remarks>
     internal static class VulkanExtensions
     {
-        /// <summary>
-        ///     Default Vulkan instance extensions required by the current
-        ///     engine platform implementation.
-        /// </summary>
+        /// <summary>🗃️ Default Vulkan instance extensions required by the engine platform.</summary>
         public static readonly string[] InstanceExtensions =
         [
             "VK_KHR_surface",
@@ -24,23 +26,27 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCore.VkExtensions
             "VK_EXT_debug_utils"
         ];
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🗃️ Default Vulkan device extensions required by the engine.</summary>
         public static readonly string[] DeviceExtensions =
         [
             "VK_KHR_swapchain"
         ];
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // TO POINTER ARRAY
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Allocates an unmanaged pointer array from a managed string array,
-        ///     marshalling each string into a null-terminated UTF-8 byte pointer.
+        ///     👋 Allocates an unmanaged pointer array from a managed string array, marshalling each string into a null-terminated UTF-8 byte pointer.
         /// </summary>
-        /// <param name="extensions">The extension or layer names to marshal.</param>
-        /// <returns>
-        ///     A pointer to an unmanaged array of UTF-8 string pointers.
-        ///     Must be freed via <see cref="FreePointerArray"/> after use.
-        /// </returns>
-        /// <exception cref="ArgumentNullException">
-        ///     Thrown when <paramref name="extensions"/> is null.
-        /// </exception>
+        /// <remarks>
+        ///     <para>
+        ///         Memory allocated by this method must be released using <see cref="FreePointerArray"/> to prevent unmanaged memory leaks.
+        ///     </para>
+        /// </remarks>
+        /// <param name="extensions">🗃️ <i>The extension or layer names to marshal.</i></param>
+        /// <returns>A pointer to an unmanaged array of UTF-8 string pointers.</returns>
+        /// <exception cref="ArgumentNullException">💥 Thrown when <paramref name="extensions"/> is null.</exception>
         public static unsafe byte** ToPointerArray(string[] extensions)
         {
             ArgumentNullException.ThrowIfNull(extensions);
@@ -59,13 +65,19 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCore.VkExtensions
             return ptr;
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FREE POINTER ARRAY
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Frees all individual string pointers and the outer pointer array
-        ///     previously allocated by <see cref="ToPointerArray"/>.
+        ///     🧹 Releases all UTF-8 string pointers and the outer unmanaged pointer array previously created by <see cref="ToPointerArray"/>.
+        ///     After this call the passed pointer becomes invalid and must no longer be accessed.
         /// </summary>
-        /// <param name="ptr">The pointer array to release.</param>
-        /// <param name="length">The number of entries in the array.</param>
-        public static unsafe void FreePointerArray(byte** ptr, int length)
+        /// <param name="ptr">🗃️ <i>The pointer array to release.</i></param>
+        /// <param name="length">🔢 <i>The number of entries in the array.</i></param>
+        public static unsafe void FreePointerArray(
+            byte** ptr,
+            int    length
+            )
         {
             for (int i = 0; i < length; i++)
             {

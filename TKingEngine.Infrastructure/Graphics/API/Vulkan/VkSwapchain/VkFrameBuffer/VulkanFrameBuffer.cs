@@ -7,57 +7,90 @@ using TKingEngine.Abstractions.Infrastructure.Logger;
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkFrameBuffer
 {
     /// <summary>
-    /// Manages Vulkan framebuffers for each swapchain image.
-    /// Each framebuffer binds exactly one <see cref="ImageView"/> to a <see cref="RenderPass"/>.
+    ///     🖌️ Encapsulates creation, management, and lifetime of Vulkan <b>framebuffers</b>
+    ///     bound to the image views of a specific Vulkan swapchain and a compatible render pass.
     /// </summary>
     /// <remarks>
-    /// Framebuffers are recreated whenever the swapchain changes.
-    /// This class does not manage swapchain lifetime or render pass ownership.
+    ///     <para>
+    ///         The <b>VulkanFrameBuffer</b> binds individual <see cref="ImageView"/> attachments to a compatible
+    ///         <see cref="RenderPass"/>, enabling the GPU rendering pipeline to output color and depth data.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         Execution steps and lifecycle methods:
+    ///         <list type="number">
+    ///             <item>
+    ///                 <term><see cref="CreateFramebuffers"/></term>
+    ///                 <description>🖌️ <i>Allocates native Vulkan framebuffers for each swapchain image view.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="Dispose"/></term>
+    ///                 <description>🧹 <i>Destroys all allocated framebuffer handles and releases GPU resources.</i></description>
+    ///             </item>
+    ///         </list>
+    ///     </para>
+    ///
+    ///     <para>
+    ///         ⚠️ <b>Constraints:</b> Framebuffers must be recreated whenever the swapchain extent or render pass configuration changes.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="Vk"/>
+    ///         <seealso cref="Device"/>
+    ///         <seealso cref="RenderPass"/>
+    ///         <seealso cref="ImageView"/>
+    ///         <seealso cref="Framebuffer"/>
+    ///     </para>
     /// </remarks>
     internal sealed unsafe class VulkanFrameBuffer : IDisposable
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ Console Logger
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     logger;
-        // ═══ Logging Category
+        /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
-        // ═══ Logging Context
+        /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "FrameBuffer";
 
-        // ═══ Silk.NET Vulkan API reference
+        /// <summary>🛠️ <i>Silk.NET Vulkan API function table reference.</i></summary>
         private readonly Vk         vkApi;
-        // ═══ Logical device for swapchain creation
+        /// <summary>🔌 <i>Logical Vulkan device reference.</i></summary>
         private readonly Device     vkDevice;
-        // ═══ Render pass the framebuffers are compatible with
+        /// <summary>🛣️ <i>Compatible render pass used for framebuffer creation.</i></summary>
         private readonly RenderPass renderPass;
 
-        // ═══ Disposal guard
+        /// <summary>🔽 <i>Disposal status guard flag.</i></summary>
         private bool isDisposed;
 
-        // ════════════════════════════════════════════════════════════
-        // PUBLIC / PROPERTIES
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Gets all Vulkan framebuffers, one per swapchain image.
-        /// </summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖌️ Array of created Vulkan framebuffer handles.</summary>
         public Framebuffer[] Framebuffers { get; private set; } = [];
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        /// Creates one Vulkan framebuffer per swapchain image view.
+        ///     🐣 Initializes the framebuffer manager, allocates all  <see cref="VulkanFrameBuffer"/> immediately
+        ///     and exposes the resulting framebuffer collection for rendering.
         /// </summary>
-        /// <param name="vkApi">Vulkan API entry point.</param>
-        /// <param name="vkDevice">Logical Vulkan device.</param>
-        /// <param name="renderPass">Compatible render pass.</param>
-        /// <param name="imageViews">Swapchain image views.</param>
-        /// <param name="extent2D">Swapchain resolution.</param>
-        /// <param name="logger">Engine logger.</param>
+        /// <remarks>
+        ///     <para>
+        ///         Validates parameters and immediately initiates the allocation of native Vulkan framebuffer resources.
+        ///     </para>
+        /// </remarks>
+        /// <param name="vkApi">🛠️ <i>Vulkan API function table reference.</i></param>
+        /// <param name="vkDevice">🔌 <i>Logical Vulkan device handling resource creation.</i></param>
+        /// <param name="renderPass">🛣️ <i>Compatible render pass defining attachment layouts.</i></param>
+        /// <param name="imageViews">🔎 <i>Array of image views acting as render target attachments.</i></param>
+        /// <param name="extent2D">📋 <i>Two-dimensional dimensions of the target framebuffers.</i></param>
+        /// <param name="logger">🖨️ <i>Logger instance for diagnostics and reporting.</i></param>
         /// <exception cref="InvalidOperationException">
-        /// Thrown when Vulkan reports a failure during framebuffer creation.
+        ///     💥 Thrown when <paramref name="imageViews"/> is null/empty or when Vulkan framebuffer allocation fails.
         /// </exception>
         public VulkanFrameBuffer(
             Vk          vkApi,
@@ -82,14 +115,16 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkFrameBuff
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FRAMEBUFFER CREATION
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        /// Creates one framebuffer per swapchain image view.
+        ///     👋 Allocates Vulkan framebuffer handles for each swapchain image view.
         /// </summary>
+        /// <param name="imageViews">🔎 <i>Array of image views acting as attachments.</i></param>
+        /// <param name="extent2D">📋 <i>Dimensions for the framebuffers.</i></param>
         /// <exception cref="InvalidOperationException">
-        /// Thrown when framebuffer creation fails.
+        ///     💥 Thrown when <paramref name="imageViews"/> is null/empty or Vulkan API creation fails.
         /// </exception>
         private void CreateFramebuffers(ImageView[] imageViews, Extent2D extent2D)
         {
@@ -153,10 +188,17 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkFrameBuff
             }
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE
-        // ════════════════════════════════════════════════════════════
-        /// <inheritdoc />
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Destroys all native Vulkan framebuffer handles, clears the managed framebuffer collection and guarantees idempotent disposal.
+        /// </summary>
+        /// <remarks>
+        ///     <para>
+        ///         Safe to invoke multiple times; subsequent calls after the first disposal are ignored.
+        ///     </para>
+        /// </remarks>
         public void Dispose()
         {
             if (isDisposed)

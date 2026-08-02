@@ -1,24 +1,26 @@
 namespace TKingEngine.Abstractions.Core.Lifecycle
 {
     /// <summary>
-    /// Defines a contract for objects that require explicit initialization.
+    ///     🤝 <b>Lifecycle contract</b> for engine components requiring explicit one-time startup initialization.
     /// </summary>
     /// <remarks>
-    /// <see cref="IInitializable"/> is part of the engine startup lifecycle.
-    /// 
-    /// Implementations should:
-    /// - Allocate resources
-    /// - Initialize dependencies
-    /// - Prepare internal state
-    /// 
-    /// This method is expected to be called exactly once before any
-    /// <see cref="ITickable"/> or <see cref="IRenderable"/> execution.
+    ///     <para>
+    ///         Represents the initial setup phase within the engine runtime lifecycle.
+    ///     </para>
+    ///     <para>
+    ///         Implementations use this entry point to allocate required resources, prepare internal state,
+    ///         and bind dependencies prior to entering active execution loops.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related interfaces:</i>
+    ///         <seealso cref="IPreTickable"/>
+    ///         <seealso cref="ITickable"/>
+    ///         <seealso cref="IPostTickable"/>
+    ///     </para>
     /// </remarks>
     public interface IInitializable
     {
-        /// <summary>
-        /// Initializes the object and its required resources.
-        /// </summary>
+        /// <summary>🟢 Performs one-time setup and allocates system resources required for execution.</summary>
         void Initialize();
     }
 }

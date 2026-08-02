@@ -1,30 +1,28 @@
 ﻿namespace TKingEngine.Composition.Lifecycle
 {
     /// <summary>
-    ///     ⚙️ Defines a module that supports deterministic resource disposal
-    ///     during engine or backend shutdown.
+    ///     🤝 Defines a module that handles <b>deterministic resource cleanup</b>
+    ///     during Phase 7 (Dispose) of the engine shutdown sequence.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Modules implementing this interface are responsible for releasing
-    ///         all owned unmanaged resources, including GPU handles, native memory,
-    ///         and driver-allocated objects.
+    ///         Modules implementing this contract are responsible for releasing owned unmanaged resources,
+    ///         including GPU handles, native buffers, and driver allocations.
     ///     </para>
-    ///     
     ///     <para>
-    ///         Disposal is managed exclusively by the orchestrator in reverse
-    ///         registration order.
+    ///         Disposal is executed exclusively by the orchestrator in <b>reverse registration order</b>.
     ///     </para>
-    ///     
     ///     <para>
-    ///         Modules must not dispose other modules or shared dependencies.
+    ///         ⚠️ Modules must <b>NOT</b> manually dispose sibling modules or shared external dependencies.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="IRuntimeableModule"/>
     ///     </para>
     /// </remarks>
     public interface IDisposableModule
     {
-        /// <summary>
-        ///     ⚙️ Releases all resources owned by this module.
-        /// </summary>
+        /// <summary>🧹 Releases resources owned by the module during shutdown.</summary>
         void Dispose();
     }
 }

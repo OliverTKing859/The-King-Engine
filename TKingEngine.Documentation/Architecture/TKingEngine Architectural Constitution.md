@@ -17,22 +17,22 @@ Jede Schicht hat eine klar definierte Aufgabe und
 darf nur bestimmte andere Schichten kennen.
 Verstöße dagegen sind keine Stilfrage — sie brechen die Architektur.
 
-| Ebene / Schicht    | Leitfrage                | Aufgabe                               |
-|--------------------|--------------------------|---------------------------------------|
-| 📦 Assets          | **WOHER**                | Asset-Pipeline                        |
-| 🧱 Abstractions    | **WAS**                  | Verträge (Contracts)                  |
-| 📜 Composition     | **WIE (Lifecycle-Form)** | Lifecycle-Vertrag & Register          |
-| ⚙️ Core            | **WANN**                 | Herz der Engine                       |
-| 🧩 Modules         | **WIE (Feature)**        | Bausteine der Engine                  |
-| 🔌 Infrastructure  | **WOMIT**                | Übersetzer zu externer Technik        |
-| 🚀 Root            | **WER**                  | Zünder / Composition Root             |
-| 🎮 Game (CyA, ...) | **WARUM**                | Spiellogik                            |
+| Ebene / Schicht    | Leitfrage                | Aufgabe                        |
+| ------------------ | ------------------------ | ------------------------------ |
+| 📦 Assets          | **WOHER**                | Asset-Pipeline                 |
+| 🧱 Abstractions    | **WAS**                  | Verträge (Contracts)           |
+| 📜 Composition     | **WIE (Lifecycle-Form)** | Lifecycle-Vertrag & Register   |
+| ⚙️ Core            | **WANN**                 | Herz der Engine                |
+| 🧩 Modules         | **WIE (Feature)**        | Bausteine der Engine           |
+| 🔌 Infrastructure  | **WOMIT**                | Übersetzer zu externer Technik |
+| 🚀 Root            | **WER**                  | Zünder / Composition Root      |
+| 🎮 Game (CyA, ...) | **WARUM**                | Spiellogik                     |
 
 ---
 
 ## 📦 TKingEngine.Assets
 
-> 🚧 Status: Geplant
+> 🚧 Status: Klassen nicht implementiert
 >
 > Diese Schicht existiert architektonisch bereits,
 > ist aber aktuell noch nicht implementiert.
@@ -670,7 +670,7 @@ Sie zeigen Entwicklern sofort beim Hovern im Code,
 welche Rolle eine Komponente einnimmt und welche Schichten-Regeln für sie gelten.
 
 | Emoji | Architektur-Rolle | Bedeutung & Funktion in der TKingEngine |
-|:-----:|:---|:---|
+|:-:|:--|:--|
 | 🧠 | **Architecture & Orchestration** | Kennzeichnet den globalen `EngineOrchestrator` (Core) oder Struktur-Manager, die übergreifende Ablaufentscheidungen treffen. |
 | ⚙️ | **System Logic & Core Engine** | Markiert Kern-Logik und Backend-Engine-Systeme aus der **Core**-Schicht (z. B. `EngineLoop`, `Time`). |
 | 📦 | **Data, State & Context** | Kennzeichnet reine Zustände und Datencontainer ohne Verhalten. (Z. B. DTOs in **Abstractions** oder die Vulkan/DX12-`Contexts` in **Infrastructure**). |

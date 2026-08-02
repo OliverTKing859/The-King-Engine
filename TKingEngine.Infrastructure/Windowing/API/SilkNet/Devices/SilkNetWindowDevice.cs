@@ -3,7 +3,6 @@ using Silk.NET.Windowing;
 
 using System;
 
-using TKingEngine.Abstractions.Core.Mathematics;
 using TKingEngine.Abstractions.Infrastructure.Graphics.API.OpenGL.Settings;
 using TKingEngine.Abstractions.Infrastructure.Graphics.API.Vulkan.Settings;
 using TKingEngine.Abstractions.Infrastructure.Graphics.Backend.Config;
@@ -17,6 +16,8 @@ using TKingEngine.Infrastructure.Windowing.API.SilkNet.Helpers;
 using TKingEngine.Infrastructure.Windowing.API.SilkNet.InputContext;
 using TKingEngine.Infrastructure.Windowing.API.SilkNet.NativeHandle;
 
+using TKingEngine.Mathematics.Albredo;
+
 using EngineWindow =
     TKingEngine.Abstractions.Module.Window.API.IWindow;
 
@@ -26,46 +27,66 @@ using SilkNetWindow =
 namespace TKingEngine.Infrastructure.Windowing.API.SilkNet.Window
 {
     /// <summary>
-    ///     🧭 Provides conversion extensions between the engine's
-    ///     independent <see cref="Vec2D{T}"/> math type and the native
-    ///     vector struct required by Silk.NET's windowing API
-    ///     (<c>Silk.NET.Windowing</c>).
+    ///     🪟 Concrete windowing device implementation utilizing Silk.NET as the underlying platform backend.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         ⚠️ This adapter exists ONLY because Silk.NET's windowing
-    ///         surface (<c>IWindow.Size</c>, <c>IWindow.Position</c>,
-    ///         <c>WindowOptions.Size</c>) is typed against
-    ///         <c>Silk.NET.Maths.Vector2D&lt;T&gt;</c>. It is NOT a
-    ///         reintroduction of Silk.NET.Maths as the engine's math
-    ///         library — the engine's own <see cref="Vec2D{T}"/>
-    ///         remains the single source of truth everywhere else.
+    ///         ⚙️ Concrete Silk.NET adapter responsible for native window creation, lifecycle forwarding, graphics backend configuration and platform resource exposure.
     ///     </para>
     ///     <para>
-    ///         This class must stay confined to the
-    ///         <c>Infrastructure.Windowing.API.SilkNet</c> boundary and
-    ///         must never be referenced from Core or Abstractions.
+    ///         The primary lifecycle phases of the native window map directly to engine event delegations:
+    ///         <list type="number">
+    ///             <item>
+    ///                 <term><see cref="Loaded"/></term>
+    ///                 <description>🟢 <i>Triggered when the native window finish loading resources.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="Updated"/></term>
+    ///                 <description>⌛ <i>Invoked on every frame delta update step.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="Rendered"/></term>
+    ///                 <description>🖥️ <i>Invoked during the rendering pass step.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="OnResize"/></term>
+    ///                 <description>📦 <i>Dispatched when window dimension boundaries change.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="OnClose"/></term>
+    ///                 <description>🧹 <i>Dispatched when the window lifecycle is terminating.</i></description>
+    ///             </item>
+    ///         </list>
+    ///     </para>
+    ///     <para>
+    ///         ⛔ Main Thread Only:
+    ///         All window creation, pump execution, centering, and rendering calls must occur on the main execution thread.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related components:</i>
+    ///         <seealso cref="EngineWindow"/>
+    ///         <seealso cref="SilkNetNativeWindowHandle"/>
+    ///         <seealso cref="SilkNetWindowInputContext"/>
     ///     </para>
     /// </remarks>
-    internal sealed class SilkNetWindowDevice
-        : EngineWindow
+    internal sealed class SilkNetWindowDevice : EngineWindow
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ 🧠 Console Logger
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Logging service instance for diagnostics.</i></summary>
         private readonly        ILogger     logger;
-        // ═══ 📦 Logging Category
+        /// <summary>📦 <i>Log category for window infrastructure operations.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Window;
-        // ═══ 🧭 Logging Context
+        /// <summary>🧭 <i>Log context string for Silk.NET windowing operations.</i></summary>
         private static readonly string      LogContext  = "SilkNET";
 
-        // ═══ ⚙️ Native Silk.NET window
+        /// <summary>🛠️ <i>Underlying Silk.NET native window instance.</i></summary>
         private readonly SilkNetWindow window;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // EVENTS
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public event Action?             Loaded;
 
@@ -81,26 +102,30 @@ namespace TKingEngine.Infrastructure.Windowing.API.SilkNet.Window
         /// <inheritdoc />
         public event Action<Vec2D<int>>? OnResize;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
-        // ════════════════════════════════════════════════════════════
-        /// <summary>📦 Gets the current window size.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>📦 Current window dimension extent in pixels.</summary>
         public Vec2D<int> Size   => window.Size.ToAbstraction();
 
-        /// <summary>📦 Gets a value indicating whether the window is open.</summary>
+        /// <summary>🔼 Indicates whether the window is currently open and running.</summary>
         public bool       IsOpen => !window.IsClosing;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     ⚙️ Initializes a new Silk.NET window instance and
-        ///     configures the graphics backend integration.
+        ///     🐣 Initializes a new instance of the <see cref="SilkNetWindowDevice"/> class.
         /// </summary>
-        /// <param name="windowConfig">Backend-independent window configuration (title, size, etc.).</param>
-        /// <param name="rendererConfig">Backend-independent renderer configuration (VSync, etc.).</param>
-        /// <param name="graphicsSettings">Graphics backend settings (OpenGL / Vulkan).</param>
-        /// <param name="logger">The <see cref="ILogger"/> instance for logging.</param>
+        /// <remarks>
+        ///     Configures native windowing options, matches hardware graphics API parameters (OpenGL/Vulkan), 
+        ///     instantiates the native Silk.NET surface, and registers event forwarding callbacks.
+        /// </remarks>
+        /// <param name="windowConfig">📦 <i>Configuration specifications for window state and dimensions.</i></param>
+        /// <param name="rendererConfig">⚙️ <i>Renderer settings including VSync toggles.</i></param>
+        /// <param name="graphicsSettings">🛠️ <i>Target graphics backend setup parameters.</i></param>
+        /// <param name="logger">🖨️ <i>Logging context provider.</i></param>
+        /// <exception cref="ArgumentException">Thrown when an unsupported graphics settings type is supplied.</exception>
         public SilkNetWindowDevice(
             WindowConfig            windowConfig,
             RendererConfig          rendererConfig,
@@ -172,9 +197,9 @@ namespace TKingEngine.Infrastructure.Windowing.API.SilkNet.Window
             window.Resize  += size =>      OnResize?.Invoke(size.ToAbstraction());
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // PUBLIC API
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void Run()
             => window.Run();
@@ -214,9 +239,9 @@ namespace TKingEngine.Infrastructure.Windowing.API.SilkNet.Window
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // NATIVE HANDLE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public INativeWindowHandle GetNativeHandle()
         {
@@ -235,14 +260,12 @@ namespace TKingEngine.Infrastructure.Windowing.API.SilkNet.Window
                 );
             }
 
-            return new SilkNetNativeWindowHandle(
-                native
-            );
+            return new SilkNetNativeWindowHandle(native);
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // INPUT CONTEXT
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public IWindowInputContext CreateInput()
             => new SilkNetWindowInputContext(window.CreateInput());

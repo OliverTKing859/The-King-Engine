@@ -1,17 +1,19 @@
 ﻿namespace TKingEngine.Abstractions.Module.Window.InputContext
 {
     /// <summary>
-    ///     ⚙️ Abstraction layer between window system and input pipeline.
+    ///     🤝 Contract defining the input context bridge bound to a specific platform window instance.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         <see cref="IWindowInputContext"/> provides a bridge that allows the window system
-    ///         to expose platform-specific input capabilities to the engine input layer.
+    ///         Provides a backend-agnostic marker contract representing a platform-specific window input context used by the engine input subsystem.
     ///     </para>
-    ///
     ///     <para>
-    ///         This context is used during input backend initialization to bind
-    ///         window events (mouse, keyboard, focus, etc.) into the input pipeline.
+    ///         Used during input subsystem initialization to bind low-level window events (keyboard, mouse, focus)
+    ///         to high-level engine input dispatchers.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related types:</i>
+    ///         <seealso cref="TKingEngine.Abstractions.Module.Window.API.IWindow"/>
     ///     </para>
     /// </remarks>
     public interface IWindowInputContext { }

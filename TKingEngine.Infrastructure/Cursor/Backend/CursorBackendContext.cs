@@ -1,46 +1,53 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Logger;
+﻿using Silk.NET.OpenAL;
+using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Module.Input.API;
 using TKingEngine.Abstractions.Module.Window.InputContext;
 
 namespace TKingEngine.Infrastructure.Cursor.Backend
 {
     /// <summary>
-    ///     ⚙️ Deferred construction context for initializing a cursor backend.
+    ///     📦 Runtime context containing dependencies required for cursor backend construction.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Captures all required dependencies for cursor backend creation
-    ///         during the engine Activate phase.
+    ///         Captures all essential execution context elements required to instantiate a concrete
+    ///         cursor backend during the engine activation phase.
     ///     </para>
-    ///
     ///     <para>
-    ///         Both the window input context and the delta control are provided
-    ///         via deferred delegates, as they are not valid until the window
-    ///         and input systems have completed loading.
+    ///         Stores runtime handles required during backend construction.
+    ///         The contained services may themselves expose deferred behavior,
+    ///         but this context performs no lazy resolution.
     ///     </para>
-    ///
     ///     <para>
-    ///         Layer: <c>TKingEngine.Infrastructure</c> — bridge between core engine
-    ///         composition and platform-specific cursor backends.
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="IWindowInputContext"/>
+    ///         <seealso cref="IInput"/>
+    ///         <seealso cref="ILogger"/>
     ///     </para>
     /// </remarks>
     public sealed class CursorBackendContext
     {
-        // ════════════════════════════════════════════════════════════
-        // PUBLIC / PROPERTIES
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🪟 Deferred native window input context provider.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🪟 Native window input context handle.</summary>
         public IWindowInputContext InputContext { get; }
 
-        /// <summary>🎯 Deferred delta control provider from input backend.</summary>
+        /// <summary>🖱️ Input delta reset control handle.</summary>
         public IInput              DeltaControl { get; }
 
-        /// <summary>🧠 Shared engine logger for diagnostics and backend tracing.</summary>
+        /// <summary>🖨️ Shared engine logger instance.</summary>
         public ILogger             Logger { get; }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🐣 Initializes a new instance of the <see cref="CursorBackendContext"/> class.
+        /// </summary>
+        /// <param name="inputContext">🪟 <i>Native window input context provider.</i></param>
+        /// <param name="deltaControl">🖱️ <i>Input backend delta reset controller.</i></param>
+        /// <param name="logger">🖨️ <i>Logger used for backend diagnostics and tracing.</i></param>
         public CursorBackendContext(
             IWindowInputContext inputContext,
             IInput              deltaControl,

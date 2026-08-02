@@ -5,45 +5,62 @@ using TKingEngine.Abstractions.Infrastructure.Logger;
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandRecorder
 {
     /// <summary>
-    ///     Records Vulkan rendering commands into command buffers.
-    ///
-    ///     This class provides a high-level recording API for common render pass
-    ///     operations and encapsulates the underlying Vulkan command recording calls.
-    ///     It is responsible for translating engine rendering actions into
-    ///     <c>vkCmd*</c> commands while providing diagnostic logging for debugging
-    ///     and validation purposes.
-    ///
-    ///     The recorder does not own command buffers, render passes, or framebuffers.
-    ///     All supplied Vulkan resources must be valid and in the correct state
-    ///     before recording commands.
+    ///     🌋 <b>Vulkan Command Recorder</b> responsible for recording low-level Vulkan vkCmd* commands into active command buffers.
     /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         Provides a lightweight abstraction for recording frequently used Vulkan command operations.
+    ///         By executing <c>vkCmd*</c> API calls onto active command buffers while emitting trace diagnostics.
+    ///     </para>
+    ///     <para>
+    ///         The primary command operations supported by this recorder include:
+    ///         <list type="bullet">
+    ///             <item>
+    ///                 <term><see cref="SetViewport"/></term>
+    ///                 <description>🖥️ <i>Sets dynamic viewport dimensions for the active render pipeline.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="SetScissor"/></term>
+    ///                 <description>🖥️ <i>Sets dynamic scissor rectangles for clipping active rendering regions.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="BeginRenderPass"/></term>
+    ///                 <description>🔁 <i>Begins a native Vulkan render pass using designated attachments and clear values.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="EndRenderPass"/></term>
+    ///                 <description>🧹 <i>Finalizes render pass recording state inside the current command buffer.</i></description>
+    ///             </item>
+    ///         </list>
+    ///     </para>
+    ///     <para>
+    ///         ⚠️ <i>Constraints:</i> The recorder assumes that command recording has already begun and performs no validation of Vulkan object states.
+    ///         All supplied native handles must be valid and properly bound prior to calling recording methods.
+    ///     </para>
+    /// </remarks>
     internal sealed unsafe class VulkanCommandRecorder
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ Console Logger
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     logger;
-        // ═══ Logging Category
+        /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
-        // ═══ Logging Context
+        /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "CommandRecorder";
 
-        // ═══ Silk.NET Vulkan API reference
+        /// <summary>🛠️ <i>Silk.NET Vulkan API reference.</i></summary>
         private readonly Vk vkApi;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Initializes a new instance of <see cref="VulkanCommandRecorder"/>.
+        ///     🐣 Initializes a new instance of the <see cref="VulkanCommandRecorder"/> class with Vulkan API bindings and logging diagnostics.
         /// </summary>
-        /// <param name="vkApi">
-        ///     The Silk.NET Vulkan API entry point.
-        /// </param>
-        /// <param name="logger">
-        ///     The engine logger used for diagnostics.
-        /// </param>
+        /// <param name="vkApi">🛠️ <i>The Silk.NET Vulkan API entry point used for issuing command buffer operations.</i></param>
+        /// <param name="logger">🖨️ <i>The engine logger instance used for recording diagnostics and call traces.</i></param>
         public VulkanCommandRecorder(
             Vk      vkApi,
             ILogger logger
@@ -53,6 +70,14 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandReco
             this.logger = logger;
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // SET VIEWPORT
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🖥️ Records a dynamic viewport state command (<c>vkCmdSetViewport</c>) into the target command buffer.
+        /// </summary>
+        /// <param name="commandBuffer">📦 <i>The active command buffer currently in the recording state.</i></param>
+        /// <param name="extent">📋 <i>The 2D extent specifying the dimensions of the rendered viewport region.</i></param>
         public void SetViewport(
             CommandBuffer commandBuffer,
             Extent2D      extent
@@ -82,17 +107,14 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandReco
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        // SET SCISSOR
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Records a <c>vkCmdSetScissor</c> command into the supplied command buffer.
-        ///     Must be called before any draw commands when the pipeline uses dynamic scissor state.
+        ///     🖥️ Records a dynamic scissor region command (<c>vkCmdSetScissor</c>) into the target command buffer.
         /// </summary>
-        /// <param name="commandBuffer">
-        ///     The command buffer to record into. Must be in the recording state.
-        /// </param>
-        /// <param name="extent">
-        ///     The swapchain extent used to define the scissor rectangle.
-        /// </param>
+        /// <param name="commandBuffer">📦 <i>The active command buffer currently in the recording state.</i></param>
+        /// <param name="extent">📋 <i>The 2D extent defining the visible clipping rectangle for draw operations.</i></param>
         public void SetScissor(
             CommandBuffer commandBuffer,
             Extent2D      extent
@@ -118,30 +140,21 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandReco
             );
         }
 
-
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // RECORDING
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Records a <c>vkCmdBeginRenderPass</c> command into the supplied command buffer.
-        ///     The render pass area covers the full <paramref name="extent"/> and uses
-        ///     <paramref name="clearValue"/> as the colour clear value for attachment 0.
+        ///     🔁 Records a render pass initialization command (<c>vkCmdBeginRenderPass</c>) into the target command buffer.
         /// </summary>
-        /// <param name="commandBuffer">
-        ///     The command buffer to record into. Must be in the recording state.
-        /// </param>
-        /// <param name="renderPass">
-        ///     The render pass to begin.
-        /// </param>
-        /// <param name="framebuffer">
-        ///     The framebuffer compatible with <paramref name="renderPass"/> for this frame.
-        /// </param>
-        /// <param name="extent2D">
-        ///     The render area extent (width × height) — typically the swapchain extent.
-        /// </param>
-        /// <param name="clearValue">
-        ///     The clear value applied to the colour attachment at the start of the render pass.
-        /// </param>
+        /// <remarks>
+        ///     Configures inline subpass execution over the full area defined by <paramref name="extent2D"/> and applies
+        ///     the initial <paramref name="clearValue"/> to color attachment 0.
+        /// </remarks>
+        /// <param name="commandBuffer">📦 <i>The target command buffer currently open for command recording.</i></param>
+        /// <param name="renderPass">🛣️ <i>The native render pass structure defining attachments and subpasses.</i></param>
+        /// <param name="framebuffer">🖌️ <i>The target framebuffer object compatible with the specified render pass.</i></param>
+        /// <param name="extent2D">📋 <i>The render area resolution covering the full framebuffer attachment.</i></param>
+        /// <param name="clearValue">📦 <i>The initial clear color payload applied during pass initialization.</i></param>
         public void BeginRenderPass(
             CommandBuffer commandBuffer,
             RenderPass    renderPass,
@@ -150,15 +163,15 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandReco
             ClearValue    clearValue
             )
         {
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             // STEP 1 — CLEAR VALUE
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             // ═══ Stack-allocate a single clear value for the colour attachment (index 0)
             ClearValue clearValueBeginRenderPass = clearValue;
 
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             // STEP 2 — RENDER PASS BEGIN INFO
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             RenderPassBeginInfo renderPassBeginInfo = new()
             {
                 SType       = StructureType.RenderPassBeginInfo,
@@ -177,9 +190,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandReco
                 PClearValues    = &clearValueBeginRenderPass
             };
 
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             // STEP 3 — RECORD BEGIN RENDER PASS
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             // ═══ Inline: subpass commands are recorded inline (no secondary command buffers)
             vkApi.CmdBeginRenderPass(
                 commandBuffer,
@@ -194,15 +207,13 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandReco
             );
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // END RENDERPASS
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Records a <c>vkCmdEndRenderPass</c> command into the supplied command buffer.
-        ///     Must be called after all subpass draw commands and before
-        ///     <c>VulkanCommandBuffer.End()</c>.
+        ///     🧹 Records a render pass completion command (<c>vkCmdEndRenderPass</c>) into the target command buffer.
         /// </summary>
-        /// <param name="commandBuffer">
-        ///     The command buffer to record into. Must be in the recording state and
-        ///     inside an active render pass.
-        /// </param>
+        /// <param name="commandBuffer">📦 <i>The target command buffer executing within an active render pass context.</i></param>
         public void EndRenderPass(CommandBuffer commandBuffer)
         {
             vkApi.CmdEndRenderPass(commandBuffer);

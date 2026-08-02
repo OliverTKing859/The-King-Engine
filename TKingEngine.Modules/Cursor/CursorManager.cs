@@ -6,56 +6,63 @@ using TKingEngine.Modules.Cursor.State;
 namespace TKingEngine.Modules.Cursor
 {
     /// <summary>
-    ///     Module-level manager responsible for coordinating cursor state during the engine lifecycle.
-    ///     Bridges <see cref="ISilkNetCursorController"/> (Infrastructure layer) with the Input system.
+    ///     🧠 Module-level manager responsible for integrating cursor confinement processing into the engine lifecycle.
     /// </summary>
     /// <remarks>
-    ///     This manager runs inside the <see cref="IPreTickable"/> phase to ensure cursor constraints
-    ///     are applied before gameplay logic executes.
+    ///     <para>
+    ///         The CursorManager executes during the PreTick phase to ensure cursor confinement is processed before downstream systems consume input.
+    ///     </para>
+    ///     <para>
+    ///         Lifecycle pipeline processing:
+    ///         <list type="number">
+    ///             <item>
+    ///                 <term><see cref="PreTick"/></term>
+    ///                 <description>🔄 <i>Enforces cursor window boundary confinement ahead of main tick processing.</i></description>
+    ///             </item>
+    ///         </list>
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related types:</i>
+    ///         <seealso cref="CursorState"/>
+    ///         <seealso cref="IPreTickable"/>
+    ///     </para>
     /// </remarks>
-    public sealed class CursorManager :
-        IPreTickable
+    public sealed class CursorManager : IPreTickable
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ Console Logger
-        private readonly        ILogger     logger;
-        // ═══ Logging Category
-        private static readonly LogCategory LogCategory = LogCategory.Cursor;
-        // ═══ Logging Context
-        private static readonly string      LogContext = "Manager";
-
-        // ═══ Engine Input State
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>📦 <i>Internal cursor operational state provider.</i></summary>
+        
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         private readonly CursorState state;
-
-
+        /// <summary>📦 Gets the internal cursor state tracking object.</summary>
         public CursorState State => state;
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Creates a new instance of <see cref="CursorManager"/>.
+        ///     🐣 Creates a new instance of <see cref="CursorManager"/>.
         /// </summary>
-        /// <param name="controller">Platform cursor controller implementation.</param>
-        /// <param name="logger">Engine logger instance.</param>
-        public CursorManager(
-            ILogger     logger,
-            CursorState state
-            )
+        /// <param name="state">Shared cursor state instance used during engine execution.</param>
+        public CursorManager(CursorState state)
         {
-            this.logger     = logger;
-            this.state      = state;
+            this.state = state;
         }
 
-        // ════════════════════════════════════════════════════════════
-        // PUBLIC API
-        // ════════════════════════════════════════════════════════════
-
-        /// <inheritdoc />
-        public void TickPre(
-            double delta
-            )
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PRETICK
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc/>
+        /// <remarks>
+        ///     <para>
+        ///         The delta parameter is currently unused because confinement does not depend on elapsed frame time.
+        ///     </para>
+        /// </remarks>
+        /// <param name="delta">⌛ <i>The elapsed frame time delta in seconds.</i></param>
+        public void PreTick(double delta)
         {
             state.ApplyConfinement();
         }

@@ -1,57 +1,63 @@
 ﻿using TKingEngine.Abstractions.Infrastructure.Logger;
+
 using TKingEngine.Composition.Lifecycle;
 
 namespace TKingEngine.Composition.Context
 {
     /// <summary>
-    ///     Runtime module registry that provides type-based access
-    ///     to engine modules during execution.
+    ///     🧱 Concrete runtime implementation of <see cref="IModuleContext"/> providing
+    ///     type-based lookup and resolution of active engine modules.
     /// </summary>
     /// <remarks>
-    ///     Modules are registered during engine bootstrap and accessed
-    ///     during runtime via generic lookup methods.
-    ///     
-    ///     ⚠️ Main-thread only.
-    ///     Coordinates the engine execution pipeline and lifecycle dispatch.
+    ///     <para>
+    ///         🧠 Acts as the central query store holding module instances indexed by their
+    ///         runtime type. Modules are registered during bootstrap composition and accessed
+    ///         during runtime execution through generic resolution routines.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Related types:</i>
+    ///         <seealso cref="IModuleContext"/>
+    ///         <seealso cref="IModule"/>
+    ///     </para>
     /// </remarks>
-    public sealed class ModuleContext :
-        IModuleContext
+    public sealed class ModuleContext : IModuleContext
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ Console Logger
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     logger;
-        // ═══ Logging Category
+        /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Module;
-        // ═══ Logging Context
+        /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "ModuleContext";
 
-        // ═══ Registered engine modules indexed by type
+        /// <summary>📚 <i>Registered engine modules indexed by their runtime type.</i></summary>
         internal Dictionary<Type, IModule> Modules { get; } = new();
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Initialises the Module registry.
+        ///     🐣 Initializes a new instance of the <see cref="ModuleContext"/> class
+        ///     with the required logging infrastructure.
         /// </summary>
-        /// <param name="logger">
-        ///     Engine-wide logger used for diagnostic output during module resolution.
-        /// </param>
-        public ModuleContext(
-            ILogger logger
-            )
+        /// <param name="logger">🖨️ <i>Logger instance used for module resolution diagnostics and error reporting.</i></param>
+        public ModuleContext(ILogger logger)
         {
             this.logger = logger;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // RESOLUTION
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public TModule Get<TModule>()
-            where TModule : class, IModule
+        /// <returns>The registered module instance of type <typeparamref name="TModule"/>.</returns>
+        /// <exception cref="InvalidOperationException">
+        ///     💥 Thrown when the requested module is not registered within the context.
+        /// </exception>
+        public TModule Get<TModule>() where TModule : class, IModule
         {
             var type = typeof(TModule);
 
@@ -73,24 +79,27 @@ namespace TKingEngine.Composition.Context
             return (TModule)m;
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public bool TryGet<TModule>(out TModule? runtimeModule)
-            where TModule : class, IModule
+        /// <returns><b>True</b> if the module exists within the context; otherwise, <b>false</b>.</returns>
+        public bool TryGet<TModule>(out TModule? module) where TModule : class, IModule
         {
             if (Modules.TryGetValue(typeof(TModule), out var raw))
             {
-                runtimeModule = (TModule)raw;
+                module = (TModule)raw;
                 return true;
             }
 
-            runtimeModule = default;
+            module = default;
+
             return false;
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public bool Has<TModule>()
-            where TModule : class, IModule
+        /// <returns><b>True</b> if the module is registered; otherwise, <b>false</b>.</returns>
+        public bool Has<TModule>() where TModule : class, IModule
             => Modules.ContainsKey(typeof(TModule)
-            );
+        );
     }
 }

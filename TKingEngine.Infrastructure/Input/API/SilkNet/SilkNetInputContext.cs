@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+
 using TKingEngine.Abstractions.Infrastructure.Input.Backend.Config;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Module.Input.API;
@@ -18,65 +19,59 @@ using SilkInputContext =
 namespace TKingEngine.Infrastructure.Input.API.SilkNet
 {
     /// <summary>
-    ///     ⚙️ Contains all Silk.NET specific input code.
-    ///     Responsible for device creation, hookup and native callbacks.
+    ///     🛠️ Encapsulated <b>Silk.NET device factory and context wrapper</b> handling native
+    ///     device instantiation, callbacks, and hardware lifecycle wiring.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         This is the ONLY class allowed to reference
-    ///         <c>Silk.NET.Input</c> types directly.
+    ///         Acts as the strict technical boundary enforcing that native <c>Silk.NET.Input</c> types
+    ///         are not exposed outside the infrastructure seam.
     ///     </para>
-    ///
     ///     <para>
-    ///         <see cref="SilkNetInputBackend"/> delegates to this context.
-    ///     </para>
-    ///
-    ///     <para>
-    ///         Layer: <c>TKingEngine.Infrastructure</c> (Silk.NET seam)
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="SilkNetInputBackend"/>
+    ///         <seealso cref="SilkNetMouseDevice"/>
+    ///         <seealso cref="SilkNetKeyboardDevice"/>
+    ///         <seealso cref="SilkNetGamepadDevice"/>
     ///     </para>
     /// </remarks>
     internal sealed class SilkNetInputContext
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ Console Logger
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     logger;
-        // ═══ Logging Category
+        /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
-        // ═══ Logging Context
+        /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "SilkNetInputContext";
 
-        // ═══ Native Silk.NET input context
+        /// <summary>🛠️ <i>Native Silk.NET input context handle.</i></summary>
         private readonly SilkInputContext  nativeContext;
-        // ═══ Device creation configuration
+        /// <summary>📦 <i>Configuration determining hardware device creation behavior.</i></summary>
         private readonly InputDeviceConfig deviceConfig;
 
-        // ═══ 🎯 Cached mouse device — exposed as IInputMouseDeltaControl
+        /// <summary>🖱️ <i>Cached mouse device instance used for delta control capabilities.</i></summary>
         private SilkNetMouseDevice? mouseDevice;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Initializes the Silk.NET input context.
+        ///     🐣 Initializes a new instance of the <see cref="SilkNetInputContext"/> class,
+        ///     unwrapping abstract window context handles into native Silk.NET interfaces.
         /// </summary>
-        /// <param name="windowInputContext">
-        ///     Window input context cast to the native Silk.NET
-        ///     <c>IInputContext</c> at the infrastructure seam.
-        /// </param>
-        /// <param name="deviceConfig">
-        ///     Controls which hardware device types are enabled.
-        /// </param>
-        /// <param name="logger">Engine logger for diagnostics.</param>
+        /// <param name="windowInputContext">🪟 <i>Window input context to be cast to native Silk.NET handles.</i></param>
+        /// <param name="deviceConfig">📦 <i>Configuration flags controlling enabled hardware device types.</i></param>
+        /// <param name="logger">🖨️ <i>Engine diagnostic logger instance.</i></param>
         public SilkNetInputContext(
             IWindowInputContext windowInputContext,
             InputDeviceConfig   deviceConfig,
             ILogger             logger
             )
         {
-            var silkNetWindowContext =
-                (SilkNetWindowInputContext)windowInputContext;
+            var silkNetWindowContext = (SilkNetWindowInputContext)windowInputContext;
 
             // ═══ Infrastructure seam: cast the abstract window input context
             //     to the native Silk.NET IInputContext.
@@ -85,16 +80,13 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
             this.logger        = logger;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // DEVICE CREATION
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Creates all configured engine input devices from
-        ///     the native Silk.NET input context.
+        ///     🏗️ Instantiates and registers all configured input devices from the underlying native input context.
         /// </summary>
-        /// <returns>
-        ///     Read-only collection of all successfully created devices.
-        /// </returns>
+        /// <returns>Read-only collection of successfully initialized <see cref="IInputDevice"/> instances.</returns>
         public IReadOnlyList<IInputDevice> CreateDevices()
         {
             logger.Debug(
@@ -150,13 +142,15 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
             return devices;
         }
 
-        // ════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // DELTA CONTROL
-        // ════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🎯 Returns the mouse device as <see cref="IInputMouseDeltaControl"/>.
-        ///     Must be called AFTER <see cref="CreateDevices"/>.
+        ///     🎯 Returns the initialized mouse device as an <see cref="IInputMouseDeltaResetControl"/> handle.
         /// </summary>
+        /// <returns>
+        ///     The mouse device delta control interface if initialized; otherwise, <see langword="null"/>.
+        /// </returns>
         public IInputMouseDeltaResetControl? GetMouseDeltaControl()
             => mouseDevice;
     }

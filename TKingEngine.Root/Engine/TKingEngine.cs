@@ -1,81 +1,88 @@
-﻿using TKingEngine.Abstractions.Core.Game;
+﻿using TKingEngine.Abstractions.Game;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Core.Loop;
-using TKingEngine.Root.Engine.Logging;
+using TKingEngine.Root.Engine.Config.Logging;
 
 namespace TKingEngine.Root.Engine
 {
     /// <summary>
-    ///     Entry point and outermost shell of the TKingEngine runtime.
-    ///     Owns the <see cref="EngineLoop"/> and exposes the two public surfaces
-    ///     a host application ever needs: <see cref="Run"/> and <see cref="Start"/>.
+    ///     🧱 <b>Outermost shell and runtime entry point</b> of the engine.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         The engine is constructed exclusively through <see cref="Bootstrapper.Create"/>.
-    ///         Direct instantiation is intentionally restricted to keep the wiring
-    ///         logic centralised in the bootstrapper.
+    ///         This wrapper owns the centralized <see cref="EngineLoop"/> and exposes the primary public 
+    ///         control points required to initialize and run the host application.
     ///     </para>
+    ///
     ///     <para>
-    ///         Layer dependency: <c>TKingEngine.Root</c> → <c>TKingEngine.Core</c>.
-    ///         This class must not reference any infrastructure or module assembly directly.
+    ///         The class is built exclusively through the bootstrapping framework. Direct construction 
+    ///         outside the bootstrapper layout is restricted to maintain a clean composition boundary.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         ⚠️ <b>Layer Dependency:</b> The root assembly references core logic layers but must 
+    ///         never hold direct reference dependencies to specific infrastructure implementations.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="EngineBootstrap"/>
+    ///         <seealso cref="EngineLoop"/>
     ///     </para>
     /// </remarks>
     public sealed class TKingEngine
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ The loop drives the window, update, and render ticks for the entire session.
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔄 <i>Main execution loop driving window updates, telemetry, and rendering cycles.</i></summary>
         private readonly EngineLoop loop;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Initialises the engine with a fully configured <see cref="EngineLoop"/>.
+        ///     🐣 Initializes a new instance of the <see cref="TKingEngine"/> class.
         /// </summary>
-        /// <param name="loop">
-        ///     The pre-wired loop produced by <see cref="Bootstrapper.Create"/>.
-        ///     Must not be <see langword="null"/>.
-        /// </param>
+        /// <remarks>
+        ///     <para>
+        ///         This receives the active pipeline loop already constructed and wired by 
+        ///         the bootstrap loader.
+        ///     </para>
+        /// </remarks>
+        /// <param name="loop">🔄 <i>The pre-wired update execution engine loop.</i></param>
         public TKingEngine(EngineLoop loop)
         {
             this.loop = loop;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // PUBLIC API
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Starts the native window and blocks until the window is closed.
+        ///     🔄 Starts the native window interface and blocks until a close state is reached.
         /// </summary>
         /// <remarks>
-        ///     Delegates directly to <see cref="EngineLoop.Run"/>, which registers
-        ///     window callbacks and enters the platform event loop.
+        ///     <para>
+        ///         This method delegates execution directly to the underlying runtime loop. It hooks 
+        ///         the window pipeline and keeps control of the thread until module shutdown.
+        ///     </para>
         /// </remarks>
         public void Run() => loop.Run();
 
         /// <summary>
-        ///     Convenience factory that bootstraps a fully wired engine for <paramref name="game"/>
-        ///     and immediately starts it.
+        ///     🚀 Bootstraps a fully wired engine instance and immediately initiates runtime execution.
         /// </summary>
-        /// <param name="game">
-        ///     The game implementation to run.
-        ///     <see cref="Bootstrapper.Create"/> calls <see cref="IGame.Initialize"/> before
-        ///     this method returns.
-        /// </param>
         /// <remarks>
-        ///     Equivalent to:
-        ///     <code>
-        ///         Bootstrapper.Create(game).Run();
-        ///     </code>
-        ///     Prefer this overload for simple host applications that have no need to
-        ///     inspect or extend the engine instance before starting it.
+        ///     <para>
+        ///         This represents a convenience helper route for host backends. It instantiates default 
+        ///         diagnostic logging systems, executes the bootstrap process, and triggers the main-thread update loop.
+        ///     </para>
         /// </remarks>
-        public static void Start(IGame game)
+        /// <param name="game">🎮 <i>The user game application instance to configure and run.</i></param>
+        public static void Start(IGameApplication game)
         {
-            ILogger logger = EngineLogging.CreateDevelopmentLogger();
+            ILogger logger = ConfigEngineLogging.CreateDevelopmentLogger();
 
             var engine = new EngineBootstrap(logger).Build(game);
 

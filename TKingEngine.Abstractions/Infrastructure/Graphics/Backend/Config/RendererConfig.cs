@@ -1,30 +1,22 @@
 ﻿namespace TKingEngine.Abstractions.Infrastructure.Graphics.Backend.Config
 {
     /// <summary>
-    ///     ⚙️ Backend-independent renderer configuration.
+    ///     📋 Immutable backend-independent configuration record for graphic rendering behavior.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Passed to <see cref="IRendererBackendResolver.Resolve"/>
-    ///         to configure backend rendering behavior.
+    ///         Passed to backend resolvers to configure framework-agnostic rendering parameters
+    ///         such as VSync, sample counts, and presentation behavior without coupling to concrete APIs.
     ///     </para>
     ///
     ///     <para>
-    ///         Contains platform-agnostic settings such as VSync, MSAA,
-    ///         and target resolution.
-    ///     </para>
-    ///
-    ///     <para>
-    ///         No Vulkan / OpenGL types may appear here.
-    ///     </para>
-    ///
-    ///     <para>
-    ///         Layer: <c>TKingEngine.Abstractions</c>.
+    ///         🧱 <i>Related interfaces:</i>
+    ///         <seealso cref="TKingEngine.Abstractions.Infrastructure.Graphics.Backend.IRendererBackend"/>
     ///     </para>
     /// </remarks>
     public sealed record RendererConfig
     {
-        /// <summary>🔄 Whether vertical sync (VSync) is enabled.</summary>
+        /// <summary>🔼 Enables or disables vertical synchronization with the display refresh rate.</summary>
         public bool VSync { get; init; } = true;
 
         // Future: MSAA sample count, target framerate, HDR, etc.

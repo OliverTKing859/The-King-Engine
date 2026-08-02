@@ -1,18 +1,16 @@
 ﻿namespace TKingEngine.Abstractions.Infrastructure.Cursor.Backend.Settings
 {
     /// <summary>
-    ///     ⚙️ Base class for cursor backend configuration.
+    ///     🏛️ Abstract base configuration contract for cursor management backends.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Concrete settings types (e.g. <c>SilkNetCursorSettings</c>)
-    ///         extend this class and are passed to
-    ///         <see cref="ICursorBackendResolver.Resolve"/> to select and
-    ///         construct the matching cursor backend.
+    ///         Serves as a polymorphic baseline passed to resolver mechanisms to construct and select matching backend cursor services.
     ///     </para>
     ///
     ///     <para>
-    ///         Layer: <c>TKingEngine.Abstractions</c>.
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="TKingEngine.Abstractions.Infrastructure.Cursor.API.SilkNet.Settings.SilkNetCursorSettings"/>
     ///     </para>
     /// </remarks>
     public abstract class CursorBackendSettings { }

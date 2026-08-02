@@ -1,35 +1,36 @@
-﻿using TKingEngine.Composition.Services;
-
-namespace TKingEngine.Composition.Lifecycle
+﻿namespace TKingEngine.Composition.Lifecycle
 {
     /// <summary>
-    ///     ⚙️ Defines a module that supports runtime activation during the
-    ///     engine startup sequence after all core systems are initialized.
+    ///     🤝 Defines a module that supports <b>runtime activation</b> during Phase 5
+    ///     of the engine startup lifecycle.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Activation occurs after window creation and GPU context initialization.
-    ///         At this point, all required engine infrastructure is available.
+    ///         Activation occurs after critical subsystems (such as window creation and GPU context initialization)
+    ///         are operational. At this stage, full infrastructure functionality is accessible.
     ///     </para>
-    ///     
     ///     <para>
-    ///         This phase is intended for binding external devices, initializing
-    ///         runtime resources, and preparing execution-ready state.
+    ///         Intended for binding native devices, initializing runtime-bound resources, and preparing operational state.
     ///     </para>
-    ///     
     ///     <para>
-    ///         ⚠️ Loop system registration is explicitly forbidden in this phase.
-    ///         Use <see cref="IRuntimeableModule"/> for runtime system registration.
+    ///         ⚠️ Engine loop system registration is explicitly <b>forbidden</b> during this phase.
+    ///         Use <see cref="IRuntimeableModule"/> for registering update systems into the engine loop.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="IValidatableModule"/>
+    ///         <seealso cref="IRuntimeableModule"/>
     ///     </para>
     /// </remarks>
     public interface IActivatableModule
     {
         /// <summary>
-        ///     ⚙️ Activates the module and initializes runtime-bound resources.
+        ///     🚀 Activates operational components and initializes runtime-bound resources.
         /// </summary>
-        /// <param name="services">
-        ///     Shared module service container used for resolving runtime dependencies.
-        /// </param>
+        /// <remarks>
+        ///     Activation is intended for resources that require initialized
+        ///     engine infrastructure.
+        /// </remarks>
         void Activate();
     }
 }

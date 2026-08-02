@@ -1,44 +1,33 @@
 ﻿namespace TKingEngine.Abstractions.Module.Input.Binding.Kind
 {
     /// <summary>
-    /// Defines the classification of an input binding inside the input system.
+    ///     📑 <b>Classification enum</b> defining the structural input type for bindings within the input system.
     /// </summary>
     /// <remarks>
-    /// This enum is used to separate execution paths inside the
-    /// <see cref="TKingEngine.Modules.Input"/> system.
-    ///
-    /// It enables optimized evaluation by splitting:
-    /// <list type="bullet">
-    /// <item>
-    /// <description><see cref="Button"/> → Digital input (pressed / held / released)</description>
-    /// </item>
-    /// <item>
-    /// <description><see cref="Axis"/> → Analog input (continuous float values)</description>
-    /// </item>
-    /// </list>
-    ///
-    /// This separation avoids unnecessary polymorphic checks in
-    /// hot-path input processing and improves cache-friendly iteration.
+    ///     <para>
+    ///         This enumeration categorizes bindings to establish clean separation of execution paths 
+    ///         inside the input processing backend.
+    ///     </para>
+    ///     <para>
+    ///         Evaluating distinct binding models separately optimizes hot-path performance:
+    ///         <list type="bullet">
+    ///             <item>
+    ///                 <description><i><see cref="Button"/></i> — Evaluates boolean state transitions (pressed, held, released).</description>
+    ///             </item>
+    ///             <item>
+    ///                 <description><i><see cref="Axis"/></i> — Evaluates continuous single-axis floating-point data.</description>
+    ///             </item>
+    ///         </list>
+    ///     </para>
+    ///     <para>
+    ///         🚀 This explicit separation avoids runtime polymorphic dispatch and maintains cache-friendly iteration across input buffers.
+    ///     </para>
     /// </remarks>
     public enum BindingKind
     {
-        /// <summary>
-        /// Represents a digital input binding.
-        /// </summary>
-        /// <remarks>
-        /// Used for discrete inputs such as keyboard keys, mouse buttons,
-        /// and gamepad buttons. Evaluated using boolean state transitions.
-        /// </remarks>
+        /// <summary>🎚️ <i>Digital button input binding evaluated via discrete boolean state transitions.</i></summary>
         Button,
-
-        /// <summary>
-        /// Represents an analog input binding.
-        /// </summary>
-        /// <remarks>
-        /// Used for continuous inputs such as gamepad sticks or triggers.
-        /// Produces floating-point values in the range [-1, 1].
-        /// Evaluated separately from button bindings for performance and clarity.
-        /// </remarks>
+        /// <summary>🕹️ <i>Analog axis input binding producing continuous floating-point values in range [-1.0, 1.0].</i></summary>
         Axis
     }
 }

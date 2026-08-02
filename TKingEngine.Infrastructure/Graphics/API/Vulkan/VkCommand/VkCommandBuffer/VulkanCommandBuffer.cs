@@ -8,85 +8,82 @@ using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSynchronization;
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandBuffer
 {
     /// <summary>
-    ///     Allocates and manages a single primary Vulkan
-    ///     <c>CommandBuffer</c>.
-    ///
-    ///     The command buffer is allocated from a supplied
-    ///     <c>CommandPool</c> and provides a simplified API
-    ///     for command recording and lifecycle management.
-    ///
-    ///     Responsibilities:
-    ///     <list type="bullet">
-    ///         <item><description>Owns exactly one primary command buffer.</description></item>
-    ///         <item><description>Tracks command recording state.</description></item>
-    ///         <item><description>Provides begin, end, and reset operations.</description></item>
-    ///     </list>
-    ///
-    ///     This class owns the command buffer handle but does not own
-    ///     the originating command pool.
+    ///     🌋 <b>Vulkan Command Buffer</b> handles allocation, recording lifecycle, recording state tracking and reset operations for per-frame Vulkan command buffers.
     /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         Allocates primary native <c>VkCommandBuffer</c> handles per flight frame from an external <see cref="VulkanCommandPool.VulkanCommandPool"/>.
+    ///         Provides explicit lifecycle control for single-frame recording operations.
+    ///     </para>
+    ///     <para>
+    ///         The primary lifecycle states managed by this class include:
+    ///         <list type="bullet">
+    ///             <item>
+    ///                 <term><see cref="Begin"/></term>
+    ///                 <description>🚀 <i>Opens command recording state with single-submit flag settings.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="End"/></term>
+    ///                 <description>🧹 <i>Finalizes recording state, preparing buffers for queue submission.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="Reset"/></term>
+    ///                 <description>📦 <i>Resets command buffer state back to unrecorded initial status.</i></description>
+    ///             </item>
+    ///         </list>
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="VulkanCommandPool.VulkanCommandPool"/>
+    ///         <seealso cref="VkCommandRecorder.VulkanCommandRecorder"/>
+    ///         <seealso cref="VulkanSynchronization"/>
+    ///     </para>
+    /// </remarks>
     internal sealed unsafe class VulkanCommandBuffer : IDisposable
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ Console Logger
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     logger;
-        // ═══ Logging Category
+        /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
-        // ═══ Logging Context
+        /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "CommandBuffer";
 
-        // ═══ Silk.NET Vulkan API reference
+        /// <summary>🛠️ <i>Silk.NET Vulkan API reference.</i></summary>
         private readonly Vk          vkApi;
-        // ═══ Logical device used for command buffer allocation and freeing
+        /// <summary>🔌 <i>Logical Vulkan device context handle.</i></summary>
         private readonly Device      vkDevice;
-        // ═══ The pool this buffer was allocated from (not owned here)
+        /// <summary>💾 <i>Parent command pool hosting buffer memory.</i></summary>
         private readonly CommandPool commandPool;
 
-        // ═══ Tracks whether the command buffer is currently in the recording state
+        /// <summary>🚩 <i>Recording state indicator flag.</i></summary>
         private bool isRecording;
 
-        // ═══ Disposal guard — prevents double-free of the VkCommandBuffer handle
+        /// <summary>🔽 <i>Disposal status guard preventing redundant object teardown.</i></summary>
         private bool isDisposed;
 
-        // ════════════════════════════════════════════════════════════
-        // PUBLIC / PROPERTIES
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Gets the native <c>CommandBuffer</c> handle owned by this instance.
-        ///     Valid until <see cref="Dispose"/> is called.
-        /// </summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>📦 Array of native Vulkan command buffer handles mapped per frame in flight.</summary>
         public CommandBuffer[] Handles { get; private set; } = [];
 
-        /// <summary>
-        ///     Gets a value indicating whether this command buffer is currently
-        ///     in the recording state (between <see cref="Begin"/> and <see cref="End"/>).
-        /// </summary>
+        /// <summary>🚩 Gets a value indicating whether the command buffer is currently in the recording state.</summary>
         public bool IsRecording => isRecording;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Initializes a new instance of <see cref="VulkanCommandBuffer"/>
-        ///     and allocates the native primary <c>VkCommandBuffer</c> from the supplied pool.
+        ///     🐣 Initializes a new instance of the <see cref="VulkanCommandBuffer"/> class and allocates primary command buffers.
         /// </summary>
-        /// <param name="vkApi">
-        ///     The Silk.NET Vulkan API entry point.
-        /// </param>
-        /// <param name="vkDevice">
-        ///     The logical Vulkan device used for command buffer allocation.
-        /// </param>
-        /// <param name="commandPool">
-        ///     The command pool to allocate from. Not owned by this instance.
-        /// </param>
-        /// <param name="logger">
-        ///     The engine logger.
-        /// </param>
-        /// <exception cref="InvalidOperationException">
-        ///     Thrown when Vulkan command buffer allocation fails.
-        /// </exception>
+        /// <param name="vkApi">🛠️ <i>The Silk.NET Vulkan API entry point used for buffer allocation.</i></param>
+        /// <param name="vkDevice">🔌 <i>The logical Vulkan device context managing the native objects.</i></param>
+        /// <param name="commandPool">💾 <i>The parent native command pool allocation source.</i></param>
+        /// <param name="logger">🖨️ <i>The engine logger instance used for recording allocation diagnostics.</i></param>
+        /// <exception cref="InvalidOperationException">💥 Thrown when native command buffer allocation fails.</exception>
         public VulkanCommandBuffer(
             Vk          vkApi,
             Device      vkDevice,
@@ -108,18 +105,18 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandBuff
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // ALLOCATION
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Allocates a single primary Vulkan
-        ///     <c>CommandBuffer</c> from the configured command pool.
+        ///     🛠️ Allocates primary command buffers from the parent pool for all frames in flight.
         /// </summary>
+        /// <exception cref="InvalidOperationException">💥 Thrown when native buffer allocation fails.</exception>
         private void AllocateCommandBuffer()
         {
-            // ════════════════════════════════════════════════════════════
-            // STEP 1 — COMMAND BUFFER ALLOCATE INFO
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
+            // COMMAND BUFFER ALLOCATE INFO
+            // ════════════════════════════════════════════════════════════════════════════════
             CommandBufferAllocateInfo commandBufferAllocateInfo = new()
             {
                 SType              = StructureType.CommandBufferAllocateInfo,
@@ -162,17 +159,15 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandBuff
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // RECORDING
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Begins recording commands into this command buffer.
-        ///     Sets usage to <see cref="CommandBufferUsageFlags.OneTimeSubmitBit"/> so
-        ///     the buffer is optimal for single-frame, single-submit workloads.
+        ///     🚀 Begins recording using the engine's current one-time submission strategy.
         /// </summary>
+        /// <param name="frameIndex">🔢 <i>The active frame in flight index corresponding to the targeted command buffer handle.</i></param>
         /// <exception cref="InvalidOperationException">
-        ///     Thrown when the command buffer is already in the recording state,
-        ///     or when Vulkan reports a failure.
+        ///     💥 Thrown when the buffer is already in the recording state or native begin operations fail.
         /// </exception>
         public void Begin(int frameIndex)
         {
@@ -183,9 +178,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandBuff
                 );
             }
 
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             // COMMAND BUFFER BEGIN INFO
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             CommandBufferBeginInfo commandBufferBeginInfo = new()
             {
                 SType = StructureType.CommandBufferBeginInfo,
@@ -221,13 +216,15 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandBuff
             );
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // END RECORDING
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Ends recording of this command buffer.
-        ///     The buffer is ready for submission to a queue after this call.
+        ///     🧹 Finalizes command recording for the specified frame index, enabling queue submission.
         /// </summary>
+        /// <param name="frameIndex">🔢 <i>The active frame in flight index corresponding to the targeted command buffer handle.</i></param>
         /// <exception cref="InvalidOperationException">
-        ///     Thrown when the command buffer is not currently in the recording state,
-        ///     or when Vulkan reports a failure.
+        ///     💥 Thrown when the buffer is not in the recording state or native end operations fail.
         /// </exception>
         public void End(int frameIndex)
         {
@@ -264,14 +261,15 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandBuff
             );
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // RESET
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Resets this command buffer to its initial state so it can be re-recorded.
-        ///     The pool must have been created with
-        ///     <see cref="CommandPoolCreateFlags.ResetCommandBufferBit"/> for this to be valid.
+        ///     📦 Resets the specified command buffer to its initial unrecorded state.
         /// </summary>
+        /// <param name="frameIndex">🔢 <i>The active frame in flight index corresponding to the targeted command buffer handle.</i></param>
         /// <exception cref="InvalidOperationException">
-        ///     Thrown when the command buffer is currently in the recording state (call
-        ///     <see cref="End"/> first), or when Vulkan reports a failure.
+        ///     💥 Thrown when attempting to reset while actively recording or when native reset calls fail.
         /// </exception>
         public void Reset(int frameIndex)
         {
@@ -285,7 +283,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandBuff
             Result result = vkApi.ResetCommandBuffer(
                 Handles[frameIndex],
                 CommandBufferResetFlags.None
-                );
+            );
             
             if (result != Result.Success)
             {
@@ -307,10 +305,12 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandBuff
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE
-        // ════════════════════════════════════════════════════════════
-        /// <inheritdoc />
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Frees all allocated primary command buffers back to their originating command pool.
+        /// </summary>
         public void Dispose()
         {
             if (isDisposed)

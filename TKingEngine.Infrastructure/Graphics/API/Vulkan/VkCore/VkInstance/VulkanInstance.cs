@@ -10,51 +10,60 @@ using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDiagnostics.VkValidation;
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCore.VkInstance
 {
     /// <summary>
-    ///     Creates and manages the native Vulkan <c>Instance</c>.
-    ///
-    ///     The instance represents the root Vulkan object and is responsible
-    ///     for enabling instance-level extensions, validation layers,
-    ///     and application metadata required by the Vulkan runtime.
-    ///
-    ///     This class owns the native instance handle and releases it
-    ///     when disposed.
+    ///     🪢 Creates, owns and manages the lifetime of the native Vulkan <see cref="Instance"/> handle.
     /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         The instance represents the root Vulkan object and is responsible for enabling instance-level extensions,
+    ///         validation layers, and application metadata required by the Vulkan runtime.
+    ///     </para>
+    ///     <para>
+    ///         ⚠️ <b>Einschränkungen:</b>
+    ///         <list type="bullet">
+    ///             <item><description>🔒 Internally Synchronized: Unmanaged memory allocation occurs during initialization.</description></item>
+    ///             <item><description>🧹 Owns the Vulkan <see cref="Instance"/> handle and temporarily allocates unmanaged memory during creation.</description></item>
+    ///         </list>
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="Vk"/>
+    ///         <seealso cref="VulkanExtensions"/>
+    ///         <seealso cref="VulkanValidationLayers"/>
+    ///         <seealso cref="IDisposable"/>
+    ///     </para>
+    /// </remarks>
     internal sealed unsafe class VulkanInstance : IDisposable
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ Console Logger
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     logger;
-        // ═══ Logging Category
+        /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
-        // ═══ Logging Context
+        /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "Instance";
 
-        // ═══ Silk.NET Vulkan API reference
+        /// <summary>🛠️ <i>Silk.NET Vulkan API entry point reference.</i></summary>
         private readonly Vk vkApi;
 
-        // ═══ Disposal guard
+        /// <summary>🔽 <i>Disposal status guard flag.</i></summary>
         private bool isDisposed;
 
-        // ════════════════════════════════════════════════════════════
-        // PUBLIC / PROPERTIES
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Gets the native Vulkan <c>Instance</c> handle owned by this instance.
-        ///     Valid until <see cref="Dispose"/> is called.
-        /// </summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🪢 Gets the native Vulkan Instance handle owned by this object.</summary>
         public Instance Handle { get; private set; }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Initializes a new instance of the <see cref="VulkanInstance"/> class,
-        ///     enabling all required extensions and validation layers if supported.
+        ///     🐣 Initializes a new instance of the <see cref="VulkanInstance"/> class, enabling all required extensions and validation layers.
         /// </summary>
-        /// <param name="vkApi">The Silk.NET Vulkan API entry point.</param>
-        /// <param name="logger">The engine logger used for diagnostics.</param>
+        /// <param name="vkApi">🛠️ <i>The Silk.NET Vulkan API entry point.</i></param>
+        /// <param name="logger">🖨️ <i>The engine logger used for diagnostics.</i></param>
         public VulkanInstance(
             Vk      vkApi,
             ILogger logger
@@ -72,16 +81,13 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCore.VkInstance
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CREATE INSTANCE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Creates the native Vulkan instance and enables all required
-        ///     instance extensions and supported validation layers.
+        ///     🏗️ Creates the native Vulkan Instance using the configured instance extensions and all supported validation layers.
         /// </summary>
-        /// <exception cref="InvalidOperationException">
-        ///     Thrown when Vulkan instance creation fails.
-        /// </exception>
+        /// <exception cref="InvalidOperationException">💥 Thrown when Vulkan instance creation fails.</exception>
         private void CreateInstance()
         {
             // ═══ Convert managed strings to unmanaged UTF-8 memory for Vulkan
@@ -92,14 +98,11 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCore.VkInstance
             bool validationSupported = VulkanValidationLayers.AreSupported(vkApi);
 
             // ═══ Build unmanaged extension name array required by Vulkan
-            byte** extensionPtr = VulkanExtensions.ToPointerArray(
-                VulkanExtensions.InstanceExtensions
-            );
+            byte** extensionPtr = VulkanExtensions.ToPointerArray(VulkanExtensions.InstanceExtensions);
 
             // ═══ Build unmanaged validation layer array when available
             byte** validatePtr = validationSupported
-                ? VulkanExtensions.ToPointerArray(VulkanValidationLayers.Enabled)
-                : null;
+                ? VulkanExtensions.ToPointerArray(VulkanValidationLayers.Enabled) : null;
 
             try
             {
@@ -118,20 +121,17 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCore.VkInstance
                     SType                   = StructureType.InstanceCreateInfo,
                     PApplicationInfo        = &appInfo,
 
-                    EnabledExtensionCount   =
-                        (uint)VulkanExtensions.InstanceExtensions.Length,
+                    EnabledExtensionCount   = (uint)VulkanExtensions.InstanceExtensions.Length,
 
                     PpEnabledExtensionNames = extensionPtr,
 
-                    EnabledLayerCount       = validationSupported
-                        ? (uint)VulkanValidationLayers.Enabled.Length
-                        : 0,
+                    EnabledLayerCount       = validationSupported ? (uint)VulkanValidationLayers.Enabled.Length : 0,
 
                     PpEnabledLayerNames     = validatePtr
                 };
 
                 Result result = vkApi.CreateInstance(
-                    in createInfo,
+                    in           createInfo,
                     null,
                     out Instance instance
                     );
@@ -177,10 +177,12 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCore.VkInstance
             }
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE
-        // ════════════════════════════════════════════════════════════
-        /// <inheritdoc />
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Destroys the owned Vulkan Instance handle.
+        /// </summary>
         public void Dispose()
         {
             if (isDisposed)

@@ -1,63 +1,59 @@
 ﻿using System;
+
 using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Infrastructure.Windowing.API.SilkNet.Settings;
 using TKingEngine.Abstractions.Infrastructure.Windowing.Backend;
 using TKingEngine.Abstractions.Infrastructure.Windowing.Backend.Config;
 using TKingEngine.Abstractions.Infrastructure.Windowing.Backend.Settings;
+
 using TKingEngine.Infrastructure.Windowing.API.SilkNet;
 
 namespace TKingEngine.Infrastructure.Windowing.Backend
 {
     /// <summary>
-    ///     ⚙️ Resolves a concrete window backend from abstract window settings.
+    ///     🛠️ Concrete resolver responsible for mapping backend settings to platform-specific window backend implementations.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         <see cref="WindowBackendResolver"/> is the single intentional seam
-    ///         between <c>TKingEngine.Root</c> and <c>TKingEngine.Infrastructure</c>.
+    ///         <see cref="WindowBackendResolver"/> serves as an intentional composition boundary between root engine
+    ///         configuration and concrete windowing API implementations.
+    ///     </para>
+
+    ///     <para>
+    ///         It evaluates incoming <see cref="WindowBackendSettings"/>, selects the matching backend implementation
+    ///         and constructs it using the deferred <see cref="WindowBackendContext"/>.
     ///     </para>
     ///
     ///     <para>
-    ///         It maps <see cref="WindowBackendSettings"/> directly to a concrete
-    ///         <see cref="IWindowBackend"/> — no factory layer in between.
-    ///     </para>
-    ///
-    ///     <para>
-    ///         All construction-time dependencies (graphics settings, logger) are
-    ///         provided via <see cref="WindowBackendContext"/> and resolved during
-    ///         the Activate phase.
-    ///     </para>
-    ///
-    ///     <para>
-    ///         Layer: <c>TKingEngine.Infrastructure</c> (composition seam boundary).
+    ///         🧱 <i>Related types:</i>
+    ///         <seealso cref="IWindowBackendResolver"/>
+    ///         <seealso cref="WindowBackendContext"/>
+    ///         <seealso cref="SilkNetWindowBackend"/>
     ///     </para>
     /// </remarks>
-    public sealed class WindowBackendResolver :
-        IWindowBackendResolver
+    public sealed class WindowBackendResolver : IWindowBackendResolver
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ 🧠 Console Logger
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console Logger instance.</i></summary>
         private readonly        ILogger     logger;
-        // ═══ 📦 Logging Category
+        /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Backend;
-        // ═══ 🧭 Logging Context
+        /// <summary>🧭 <i>Logging Context identifier.</i></summary>
         private static readonly string      LogContext  = "WindowBackendResolver";
 
-        // ═══ ⚙️ Deferred backend construction context
+        /// <summary>📋 <i>Deferred context holding backend construction parameters.</i></summary>
         private readonly WindowBackendContext context;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🚀 Initializes a new instance of <see cref="WindowBackendResolver"/>.
+        ///     🐣 Initializes a new instance of the <see cref="WindowBackendResolver"/> class with execution context and logger.
         /// </summary>
-        /// <param name="context">
-        ///     Deferred backend construction context (graphics settings, logger).
-        /// </param>
-        /// <param name="logger">Shared engine logger.</param>
+        /// <param name="context">📋 <i>Deferred context containing backend initialization parameters.</i></param>
+        /// <param name="logger">🖨️ <i>Shared engine logger for diagnostic output.</i></param>
         public WindowBackendResolver(
             WindowBackendContext context,
             ILogger              logger
@@ -67,9 +63,9 @@ namespace TKingEngine.Infrastructure.Windowing.Backend
             this.logger  = logger;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // BACKEND RESOLVER
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public IWindowBackend Resolve(
             WindowBackendSettings settings,
@@ -107,13 +103,11 @@ namespace TKingEngine.Infrastructure.Windowing.Backend
             return backend;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // HELPER
-        // ════════════════════════════════════════════════════════════
-        /// <summary>❌ Throws an exception for unsupported backend settings types.</summary>
-        private IWindowBackend ThrowUnsupportedSettings(
-            string settingsName
-            )
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>💥 Logs the failure and throws a <see cref="NotSupportedException"/> for unsupported backend settings.</summary>
+        private IWindowBackend ThrowUnsupportedSettings(string settingsName)
         {
             string message =
                 $"No backend registered for settings type '{settingsName}'. " +

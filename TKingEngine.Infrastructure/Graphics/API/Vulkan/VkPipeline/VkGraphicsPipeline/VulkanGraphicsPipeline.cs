@@ -10,81 +10,78 @@ using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResource.VkVertex;
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPipeline.VkGraphicsPipeline
 {
     /// <summary>
-    ///     Represents a complete Vulkan graphics pipeline including pipeline layout,
-    ///     shader stages, fixed-function state, and render pass binding.
+    ///     🐍 Encapsulates a native Vulkan graphics pipeline state object,
+    ///     managing shader stages, fixed-function configuration,
+    ///     and pipeline resource layout definitions.
     /// </summary>
     /// <remarks>
-    ///     This pipeline defines the GPU execution configuration for rendering:
-    ///     vertex processing, rasterization, fragment shading, and output blending.
     ///     <para>
-    ///         The pipeline is tightly bound to a specific render pass and must be recreated
-    ///         when render pass or swapchain configuration changes.
+    ///         This class coordinates the complete GPU execution pipeline for rendering operations,
+    ///         including vertex input layout processing, rasterization settings, fragment shading,
+    ///         dynamic state tracking, and output color blending.
+    ///     </para>
+    ///     <para>
+    ///         The pipeline is compatible with a specific render pass and subpass.
+    ///         It must be recreated when incompatible render pass configurations
+    ///         or pipeline states change.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="VulkanVertexDescription"/>
+    ///         <seealso cref="RenderPass"/>
+    ///         <seealso cref="ShaderModule"/>
     ///     </para>
     /// </remarks>
     internal sealed unsafe class VulkanGraphicsPipeline : IDisposable
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ Console Logger
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     logger;
-        // ═══ Logging Category
+        /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
-        // ═══ Logging Context
+        /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string LogContext = "GraphicsPipeline";
 
-        // ═══ Silk.NET Vulkan API reference
+        /// <summary>🛠️ <i>Silk.NET Vulkan API function table reference.</i></summary>
         private readonly Vk     vkApi;
-        // ═══ Logical device for swapchain creation
+        /// <summary>🔌 <i>Logical Vulkan device owning pipeline resources.</i></summary>
         private readonly Device vkDevice;
 
-        // ════════════════════════════════════════════════════════════
-        // PUBLIC PROPERTIES
-        // ════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Native Vulkan graphics pipeline handle.
-        /// </summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🐍 Native Vulkan graphics pipeline handle.</summary>
         public Pipeline       Handle { get; private set; }
-        /// <summary>
-        ///     Pipeline layout defining descriptor sets and push constants.
-        /// </summary>
+        /// <summary>📖 Pipeline layout handle defining resource bindings and push constants.</summary>
         public PipelineLayout Layout { get; private set; }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Initializes a new instance of the <see cref="VulkanGraphicsPipeline"/> class
-        ///     and creates the Vulkan pipeline layout together with the graphics pipeline.
+        ///     🐣 Initializes a new instance of the <see cref="VulkanGraphicsPipeline"/> class
+        ///     and constructs the underlying Vulkan pipeline layout and graphics pipeline state.
         /// </summary>
         /// <remarks>
-        ///     The created graphics pipeline is bound to the specified render pass and
-        ///     shader modules. It defines the fixed-function rendering state used for
-        ///     rasterization, blending, viewport handling, and vertex processing.
         ///     <para>
-        ///         The pipeline remains valid until <see cref="Dispose"/> is called.
+        ///         Links shader stages, pipeline layout,
+        ///         vertex input configuration and render pass compatibility
+        ///         into a single Vulkan graphics pipeline object.
+        ///     </para>
+        ///     <para>
+        ///         The allocated pipeline state remains active and valid until explicitly freed via <see cref="Dispose"/>.
         ///     </para>
         /// </remarks>
-        /// <param name="vkApi">
-        ///     Vulkan API entry point used for pipeline creation.
-        /// </param>
-        /// <param name="vkDevice">
-        ///     Logical Vulkan device that owns the created resources.
-        /// </param>
-        /// <param name="renderPass">
-        ///     Render pass that this graphics pipeline is compatible with.
-        /// </param>
-        /// <param name="vertexShader">
-        ///     Compiled vertex shader module.
-        /// </param>
-        /// <param name="fragmentShader">
-        ///     Compiled fragment shader module.
-        /// </param>
-        /// <param name="logger">
-        ///     Engine logger used for diagnostics and error reporting.
-        /// </param>
+        /// <param name="vkApi">🛠️ <i>Vulkan API entry point used for pipeline creation.</i></param>
+        /// <param name="vkDevice">🔌 <i>Logical device responsible for owning the allocated GPU state.</i></param>
+        /// <param name="renderPass">🛣️ <i>Render pass instance compatible with this graphics pipeline.</i></param>
+        /// <param name="vertexShader">💻 <i>Compiled vertex shader module for geometry processing.</i></param>
+        /// <param name="fragmentShader">💻 <i>Compiled fragment shader module for pixel shading.</i></param>
+        /// <param name="logger">🖨️ <i>Logging service instance used for operational diagnostics.</i></param>
         /// <exception cref="InvalidOperationException">
-        ///     Thrown when pipeline layout or graphics pipeline creation fails.
+        ///     💥 Thrown when pipeline layout creation or graphics pipeline instantiation fails.
         /// </exception>
         public VulkanGraphicsPipeline(
             Vk           vkApi,
@@ -120,9 +117,21 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPipeline.VkGraphicsPi
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // PIPELINE LAYOUT
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     📖 Creates the Vulkan pipeline layout used for descriptor set
+        ///     and push constant bindings.
+        /// </summary>
+        /// <remarks>
+        ///     Currently creates an empty layout.
+        ///     Descriptor set layouts and push constants will be added
+        ///     when the resource binding system is implemented.
+        /// </remarks>
+        /// <exception cref="InvalidOperationException">
+        ///     💥 Thrown when the native Vulkan API fails to create the pipeline layout.
+        /// </exception>
         private void CreatePipelineLayout()
         {
             logger.Debug(
@@ -164,9 +173,26 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPipeline.VkGraphicsPi
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // GRAPHICS PIPELINE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🐍 Creates the native Vulkan graphics pipeline object
+        ///     from predefined shader modules and pipeline state descriptions.
+        /// </summary>
+        /// <remarks>
+        ///     Currently uses a minimal forward rendering configuration:
+        ///     - No depth testing
+        ///     - No MSAA
+        ///     - Single color attachment blending
+        ///     Future versions may extend this with additional pipeline states.
+        /// </remarks>
+        /// <param name="renderPass">🛣️ <i>Render pass configuration bound to this pipeline execution state.</i></param>
+        /// <param name="vertexShader">💻 <i>Shader module handling vertex transformations.</i></param>
+        /// <param name="fragmentShader">💻 <i>Shader module handling pixel fragment evaluations.</i></param>
+        /// <exception cref="InvalidOperationException">
+        ///     💥 Thrown when the native Vulkan API fails to compile the graphics pipeline.
+        /// </exception>
         private void CreateGraphicsPipeline(
             RenderPass   renderPass,
             ShaderModule vertexShader,
@@ -182,11 +208,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPipeline.VkGraphicsPi
             byte* entryPoint = (byte*)SilkMarshal.StringToPtr("main");
 
 
-            VertexInputBindingDescription bindingDescription =
-                VulkanVertexDescription.GetBindingDescription();
+            VertexInputBindingDescription bindingDescription = VulkanVertexDescription.GetBindingDescription();
 
-            VertexInputAttributeDescription[] attributeDescription =
-                VulkanVertexDescription.GetAttributeDescriptions();
+            VertexInputAttributeDescription[] attributeDescription = VulkanVertexDescription.GetAttributeDescriptions();
 
             fixed (VertexInputAttributeDescription* attributePtr = attributeDescription)
             {
@@ -338,10 +362,16 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPipeline.VkGraphicsPi
             SilkMarshal.Free((nint)entryPoint);
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE
-        // ════════════════════════════════════════════════════════════
-        /// <inheritdoc />
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Destroys native Vulkan pipeline and pipeline layout handles and releases underlying GPU resources.
+        /// </summary>
+        /// <remarks>
+        ///     Destruction order follows Vulkan ownership rules:
+        ///     Graphics pipeline is destroyed before pipeline layout.
+        /// </remarks>
         public void Dispose()
         {
             if (Handle.Handle != 0)
@@ -368,7 +398,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPipeline.VkGraphicsPi
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // ═══ TODO:
         //
         // ═══ Descriptor Set Layouts

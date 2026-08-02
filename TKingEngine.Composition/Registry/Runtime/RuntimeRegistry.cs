@@ -4,58 +4,72 @@ using TKingEngine.Abstractions.Core.Loop;
 namespace TKingEngine.Composition.Registry.Runtime
 {
     /// <summary>
-    ///     Internal bridge between <see cref="IRuntimeRegistry"/> and
-    ///     <see cref="IEngineLoopBuilder"/>.
+    ///     🧱 Concrete facade implementation of <see cref="IRuntimeRegistry"/> that forwards
+    ///     module system registrations to the internal engine loop builder.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Forwards lifecycle registrations from engine modules directly to the 
-    ///         strongly-typed <see cref="IEngineLoopBuilder"/> API.
+    ///         ⚙️ Serves as the operational facade between module lifecycle callbacks and the strongly-typed
+    ///         <see cref="IEngineLoopRegistry"/> container. Shields modules from direct loop construction logic.
     ///     </para>
+    ///
     ///     <para>
-    ///         Modules remain fully decoupled from <c>EngineLoopBuilder</c>
-    ///         and all lifecycle interfaces (<c>IInitializable</c>, <c>IPreTickable</c>, etc.).
+    ///         🧱 <i>Related types:</i>
+    ///         <seealso cref="IRuntimeRegistry"/>
+    ///         <seealso cref="IEngineLoopRegistry"/>
     ///     </para>
     /// </remarks>
     public sealed class RuntimeRegistry : IRuntimeRegistry
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ Engine loop builder — target for all runtime registrations.
-        private readonly IEngineLoopBuilder builder;
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔄 <i>Target engine loop registry receiving all runtime system registrations.</i></summary>
+        private readonly IEngineLoopRegistry registry;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Initializes a new instance of the <see cref="RuntimeRegistry"/> class.
+        ///     🐣 Initializes a new instance of the <see cref="RuntimeRegistry"/> class
+        ///     bound to the specified engine loop registry.
         /// </summary>
-        /// <param name="builder">
-        ///     The target engine loop builder where runtime systems are registered.
-        /// </param>
-        public RuntimeRegistry(IEngineLoopBuilder builder)
+        /// <param name="registry">🔄 <i>Target engine loop registry instance for system binding.</i></param>
+        public RuntimeRegistry(IEngineLoopRegistry registry)
         {
-            this.builder = builder;
+            this.registry = registry;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // REGISTERS
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public void RegisterInitializable(IInitializable system)
-            => builder.RegisterInitializable(system);
+            => registry.RegisterInitializable(system);
 
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public void RegisterPreUpdate(IPreTickable system)
-            => builder.RegisterPreUpdate(system);
+            => registry.RegisterPreUpdate(system);
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc/>
+        public void RegisterUpdate(ITickable system)
+            => registry.RegisterUpdate(system);
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc/>
+        public void RegisterFixedUpdate(IFixedTickable system)
+            => registry.RegisterFixedUpdate(system);
+
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public void RegisterPostUpdate(IPostTickable system)
-            => builder.RegisterPostUpdate(system);
+            => registry.RegisterPostUpdate(system);
 
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public void RegisterRender(IRenderable system)
-            => builder.RegisterRenderable(system);
+            => registry.RegisterRenderable(system);
     }
 }

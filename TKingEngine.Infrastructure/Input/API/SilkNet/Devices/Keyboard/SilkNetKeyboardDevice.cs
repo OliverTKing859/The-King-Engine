@@ -8,61 +8,72 @@ using TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Keyboard;
 namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Keyboard
 {
     /// <summary>
-    ///     🧠 Silk.NET-based keyboard device translating hardware input into engine events.
+    ///     ⌨️ <b>Silk.NET backend implementation</b> of a physical keyboard input device.
     /// </summary>
     /// <remarks>
-    ///     This device translates raw <see cref="IKeyboard"/> events into
-    ///     engine-level input events defined in <see cref="Abstractions.Input.Sink"/>.
-    /// 
-    ///     Responsibilities:
-    ///     - Key press and release handling
-    ///     - Key mapping via <see cref="SilkNetKeyConverter"/>
-    /// 
-    ///     Design:
-    ///     This device is fully event-driven and does not require polling.
+    ///     <para>
+    ///         Translates raw <see cref="IKeyboard"/> events into engine-level input signals
+    ///         dispatched via <see cref="IInputSink"/>.
+    ///     </para>
+    ///     <para>
+    ///         <b>Key responsibilities:</b>
+    ///         <list type="bullet">
+    ///             <item><description>⌨️ <i>Translates native Silk.NET key codes into engine key structures.</i></description></item>
+    ///             <item><description>🎆 <i>Dispatches event-driven key press and release notifications.</i></description></item>
+    ///         </list>
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="SilkNetInputDevice"/>
+    ///         <seealso cref="SilkNetKeyConverter"/>
+    ///     </para>
     /// </remarks>
     internal sealed class SilkNetKeyboardDevice : SilkNetInputDevice
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
-        // ════════════════════════════════════════════════════════════
-        // ═══ 📦 Logging Category
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console and diagnostic logger instance.</i></summary>
+        protected               ILogger     Logger        { get; }
+        /// <summary>📦 <i>Logging category for keyboard input diagnostics.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
-        // ═══ 🧭 Logging Context
+        /// <summary>🧭 <i>Logging context identifier for keyboard operations.</i></summary>
         private static readonly string      LogContext  = "KeyboardDevice";
 
-        // ═══ Silk.Net Device
+        /// <summary>⌨️ <i>Underlying Silk.NET keyboard device handle.</i></summary>
         private readonly IKeyboard? keyboard;
 
-        // ════════════════════════════════════════════════════════════
-        // PUBLIC / PROPERTIES
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override string Name        => keyboard?.Name ?? "Unknown Keyboard";
         /// <inheritdoc />
         public override bool   IsConnected => keyboard is not null;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Initializes a new instance of the keyboard device.
+        ///     🐣 Initializes a new instance of the <see cref="SilkNetKeyboardDevice"/> class
+        ///     using the provided Silk.NET input context and engine logger.
         /// </summary>
-        /// <param name="context">Silk.NET input context providing hardware access.</param>
-        /// <param name="logger">Engine logger instance.</param>
+        /// <param name="context">🧭 <i>Silk.NET input context providing hardware access.</i></param>
+        /// <param name="logger">🖨️ <i>Engine logger instance for diagnostic output.</i></param>
         internal SilkNetKeyboardDevice(
             IInputContext context,
             ILogger       logger
             ) : base(logger)
         {
             keyboard = context.Keyboards.Count > 0 
-                ? context.Keyboards[0] 
-                : null;
+                ? context.Keyboards[0] : null;
+
+            Logger = logger;
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // INITIALIZE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override void Initialize()
         {
@@ -84,13 +95,11 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Keyboard
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // REGISTER EVENTS
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public override void RegisterEvents(
-            IInputSink sink
-            )
+        public override void RegisterEvents(IInputSink sink)
         {
             if (keyboard is null)
             {
@@ -116,6 +125,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Keyboard
             );
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override void UnregisterEvents()
         {
@@ -135,48 +145,42 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Keyboard
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // INPUT POLLING (NOT USED)
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override void Poll(IInputSink sink) { } // ═══ Keyboard uses event-driven input
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // INPUT EVENTS
-        // ════════════════════════════════════════════════════════════
-        // ═══ Keyboard button input
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>👋 <i>Handles raw key press events and translates them to engine key actions.</i></summary>
         private void OnKeyDown(
             IKeyboard keyboard,
-            Key key,
-            int scancode
+            Key       key,
+            int       scancode
             )
         {
-            var keyCode = SilkNetKeyConverter.Convert(
-                key
-            );
+            var keyCode = SilkNetKeyConverter.Convert(key);
 
             if (!keyCode.HasValue) return;
 
-            sink?.OnKeyDown(
-                keyCode.Value
-            );
+            sink?.OnKeyDown(keyCode.Value);
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>👋 <i>Handles raw key release events and translates them to engine key actions.</i></summary>
         private void OnKeyUp(
             IKeyboard kb,
             Key       key,
             int       scancode
             )
         {
-            var keyCode = SilkNetKeyConverter.Convert(
-                key
-            );
+            var keyCode = SilkNetKeyConverter.Convert(key);
 
             if (!keyCode.HasValue) return;
 
-            sink?.OnKeyUp(
-                keyCode.Value
-            );
+            sink?.OnKeyUp(keyCode.Value);
         }
     }
 }

@@ -1,27 +1,30 @@
 namespace TKingEngine.Abstractions.Core.Lifecycle
 {
     /// <summary>
-    /// Defines a contract for objects that participate in the rendering pipeline.
+    ///     🤝 <b>Lifecycle contract</b> for objects participating in visual frame rendering pipeline passes.
     /// </summary>
     /// <remarks>
-    /// This interface is called during the render phase of the engine loop.
-    /// 
-    /// The <see cref="Render(double)"/> method may be called independently of
-    /// <see cref="ITickable"/> updates to support interpolation.
-    /// 
-    /// Implementations should:
-    /// - Avoid modifying game state
-    /// - Only perform rendering-related logic
-    /// - Use interpolation where applicable
+    ///     <para>
+    ///         Invoked during the rendering phase of the engine loop, independent of fixed logic simulation ticks.
+    ///     </para>
+    ///     <para>
+    ///         Implementations receive an interpolation factor (<c>alpha</c>) to smoothly render visual states
+    ///         positioned between the previous and current fixed simulation states.
+    ///     </para>
+    ///     <para>
+    ///         ⚠️ Implementations should strictly avoid modifying game or simulation state inside this method.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related interfaces:</i>
+    ///         <seealso cref="ITickable"/>
+    ///     </para>
     /// </remarks>
     public interface IRenderable
     {
         /// <summary>
-        /// Renders the object using an interpolation factor.
+        ///     🔄 Renders visual state using an interpolation factor for frame smoothing.
         /// </summary>
-        /// <param name="alpha">
-        /// Interpolation factor between the previous and current state (0.0 - 1.0).
-        /// </param>
+        /// <param name="alpha">⏱️ <i>Interpolation factor between previous and current simulation state (0.0 to 1.0).</i></param>
         void Render(double alpha);
     }
 }

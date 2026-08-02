@@ -3,36 +3,30 @@
 namespace TKingEngine.Abstractions.Infrastructure.Graphics.API.OpenGL.Settings
 {
     /// <summary>
-    /// Defines configuration settings for the OpenGL context.
+    ///     📦 Configuration settings container for initializing the OpenGL graphics context.
     /// </summary>
     /// <remarks>
-    /// This configuration is consumed during window/context creation in the <see cref="TKingEngine.Infrastructure"/> layer.
-    /// It allows fine-grained control over the graphics API version and debugging capabilities.
+    ///     <para>
+    ///         Consumed during graphics context and surface initialization.
+    ///         Allows fine-grained control over API target versions and diagnostic debug contexts.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="GraphicsBackendSettings"/>
+    ///     </para>
     /// </remarks>
     public sealed class OpenGLSettings : GraphicsBackendSettings
     {
         // ════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════
-        /// <summary>
-        /// Gets the requested major OpenGL version.
-        /// </summary>
-        /// <example>4 for OpenGL 4.x</example>
+        /// <summary>📦 Requested major OpenGL API version.</summary>
         public int GLMajorVersion { get; init; } = 4;
-
-        /// <summary>
-        /// Gets the requested minor OpenGL version.
-        /// </summary>
-        /// <example>6 for OpenGL 4.6</example>
+        /// <summary>📦 Requested minor OpenGL API version.</summary>
         public int GLMinorVersion { get; init; } = 6;
 
-        /// <summary>
-        /// Gets a value indicating whether a debug context should be created.
-        /// </summary>
-        /// <remarks>
-        /// When enabled, additional validation and debug callbacks can be used.
-        /// This may reduce performance and should only be used during development.
-        /// </remarks>
+        /// <summary>🎚️ Enables or disables the creation of an OpenGL diagnostic debug context.</summary>
         public bool DebugContext { get; init; }
     }
 }
