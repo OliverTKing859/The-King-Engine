@@ -17,16 +17,16 @@ Jede Schicht hat eine klar definierte Aufgabe und
 darf nur bestimmte andere Schichten kennen.
 Verstöße dagegen sind keine Stilfrage — sie brechen die Architektur.
 
-| Ebene / Schicht    | Leitfrage                | Aufgabe                               |
-|--------------------|--------------------------|---------------------------------------|
-| 📦 Assets          | **WOHER**                | Asset-Pipeline                        |
-| 🧱 Abstractions    | **WAS**                  | Verträge (Contracts)                  |
-| 📜 Composition     | **WIE (Lifecycle-Form)** | Lifecycle-Vertrag & Register          |
-| ⚙️ Core            | **WANN**                 | Herz der Engine                       |
-| 🧩 Modules         | **WIE (Feature)**        | Bausteine der Engine                  |
-| 🔌 Infrastructure  | **WOMIT**                | Übersetzer zu externer Technik        |
-| 🚀 Root            | **WER**                  | Zünder / Composition Root             |
-| 🎮 Game (CyA, ...) | **WARUM**                | Spiellogik                            |
+| Ebene / Schicht    | Leitfrage                | Aufgabe                        |
+| ------------------ | ------------------------ | ------------------------------ |
+| 📦 Assets          | **WOHER**                | Asset-Pipeline                 |
+| 🧱 Abstractions    | **WAS**                  | Verträge (Contracts)           |
+| 📜 Composition     | **WIE (Lifecycle-Form)** | Lifecycle-Vertrag & Register   |
+| ⚙️ Core            | **WANN**                 | Herz der Engine                |
+| 🧩 Modules         | **WIE (Feature)**        | Bausteine der Engine           |
+| 🔌 Infrastructure  | **WOMIT**                | Übersetzer zu externer Technik |
+| 🚀 Root            | **WER**                  | Zünder / Composition Root      |
+| 🎮 Game (CyA, ...) | **WARUM**                | Spiellogik                     |
 
 ---
 
