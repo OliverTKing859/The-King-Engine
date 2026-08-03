@@ -93,6 +93,8 @@ namespace TKingEngine.Core.Time
         /// <param name="fixedDeltaTime">⏱️ <i>Target fixed simulation step duration in seconds (defaults to 60 Hz).</i></param>
         public EngineTimeManager(double fixedDeltaTime = 1.0 / 60.0)
         {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(fixedDeltaTime);
+
             FixedDeltaTime = fixedDeltaTime;
         }
 
@@ -105,6 +107,8 @@ namespace TKingEngine.Core.Time
         /// </remarks>
         public void BeginFrame(double rawDeltaTime)
         {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(rawDeltaTime);
+
             rawDeltaTime = Math.Min(rawDeltaTime, MaxDeltaTime);
 
             UnscaledDeltaTime = rawDeltaTime;

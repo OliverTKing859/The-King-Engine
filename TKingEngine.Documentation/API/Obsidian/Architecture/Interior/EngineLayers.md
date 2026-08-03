@@ -15,11 +15,11 @@ tags:
 
 ## 🧱 TKE.Abstraction (veraltet)
 
-> Status: ✅ Stabil aber veraltetes Konzept
+> Status: ✅ Stabil, jedoch veraltetes Konzept
 
-Der #Abstraction enthält ausschließlich Verträge, Strukturen, Settings - **keine Logik**, **keine Abhängigkeiten**, **keine konkreten Klassen**.
+Der `#Abstraction`-Layer enthält ausschließlich Verträge, Datenstrukturen und Konfigurationen – jedoch keinerlei Logik, Abhängigkeiten oder konkrete Klassen.
 
- Aktuell beinhaltet es folgende Funktionen:
+Aktuelle **Komponenten**:
 
 * `Interfaces`
     
@@ -28,13 +28,11 @@ Der #Abstraction enthält ausschließlich Verträge, Strukturen, Settings - **ke
 * `Enums`
       
 
-Die *Abstraktionsschicht* beantwortet folgende Frage: "*Was sollte das überhaupt beinhalten*".
+**Zentrale Fragestellung:** "*Was sollte das überhaupt beinhalten?*"
 
-Es gibt sozusagen vor welche **Konzepte die Engine** überhaupt beinhaltet.
+Die Abstraktionsschicht definiert visionsartig, welche Konzepte und Bausteine die Engine grundsätzlich umfasst. Sie besitzt aktuell keine Abhängigkeiten und soll auch künftig vollständig isoliert bleiben.
 
-Aktuell kennt und soll auch **keine Abhängigkeiten** kennen.
-
-> **Abstractionen** dürfen von keiner anderen Engine-Schicht wissen. Sie ist die Basis, auf der alle anderen aufbauen.
+> **Grundsatz:** **Abstraktionen** dürfen von keiner anderen Engine-Schicht wissen. Sie bildet das Fundament, auf dem alle übrigen Schichten aufbauen.
 
 ---
 
@@ -42,21 +40,17 @@ Aktuell kennt und soll auch **keine Abhängigkeiten** kennen.
 
 > Status: 🔮 Zukunft
 
-Der #API Engine-Layer ist der öffentliche Zugang zu den gesamten Features der **Module**, der Engine.
+Der #API -Engine-Layer fungiert als öffentlicher Zugang zu den gesammelten Features der Module und der Engine. Ab dieser Schicht beginnt die Kopplung zwischen der Engine und dem eigentlichen Spiel.
 
-Ab hier beginnt die Bindung zwischen Engine und Game selbst. 
+Aktuelle **Komponenten**:
 
-Aktuell beinhaltet es folgende Funktionen:
-
-* Nichts, es ist nur eine Idee zur Ordnung der alten #Abstraction Layer.
+* Derzeit keine implementationsseitigen Inhalten – dient aktuell als Ordnungskonzept zur Restrukturierung des veralteten #Abstraction -Layers.
   
-Die **API**-Schicht beantwortet folgende Frage: "*Wo bekomme ich die Nutzung-Features der Engine*".
+**Zentrale Fragestellung:** "*Wo bekomme ich die Nutzungs-Features der Engine?*"
 
-Es ist der Schlüssel für die Nutzung der **Module** in der Engine selbst, um die Nutzung der Engine überhaupt zu ermöglichen.
+Sie stellt den zentralen Schlüssel zur Verwendung der Engine-Module dar und macht die Engine für die Anwendung überhaupt erst nutzbar. Die Schicht weist aktuell keine Abhängigkeiten auf.
 
-Aktuell kennt die Engine keine Abhängigkeiten.
-
-> **API**-Schicht beinhaltet **keine Klassen**, nur Interfaces, um die Neutralität zwischen **Engine** und **Game** zu ermöglichen. Das die Engine **nicht wissen** muss was das Game macht sondern es nur befolgt.
+> **Grundsatz:** Die **API**-Schicht beinhaltet ausschließlich Interfaces (keine Klassen), um eine strikte Neutralität zwischen Engine und Spiel zu gewährleisten. Die Engine muss somit nicht wissen, was das Spiel tut, sondern führt lediglich dessen Vorgaben aus.
 
 ---
 
@@ -64,11 +58,9 @@ Aktuell kennt die Engine keine Abhängigkeiten.
 
 > Status: 🔮 Zukunft
 
-Der #Assets Layer ist die Konstrolle der Engine, wie das Verhalten der Engine-Ressourcen verwaltet wird.
+Der #Assets -Layer übernimmt die Steuerung und Verwaltung sämtlicher Engine-Ressourcen. Er kontrolliert Asset-Pfade, Asset-Caching sowie die gesamte Asset-Pipeline.
 
-Es beeinflusst den Pfad der Assets, Asset-Cache und Asset-Pipeline.
-
-Es Lädt die Assets von:
+### Unterstützte Formate (Loaders):
 
 * **Texture**
     
@@ -76,16 +68,14 @@ Es Lädt die Assets von:
     
 * **Shader**
       
-* **JSON** (oder ähnliche Formate)
+* **JSON** (und vergleichbare Formate)
     
 
-Die **Assets** beantworten folgende Frage: "*Woher kommen die Ressourcen der Anwendung*".
+**Zentrale Fragestellung:** "*Woher kommen die Ressourcen der Anwendung?*"
 
-Es ist für die **Engine** das **Aussehen**.
+Diese Schicht repräsentiert das visuelle Erscheinungsbild der Engine. Da die Integration noch bevorsteht, existieren aktuell keine Abhängigkeiten.
 
-Aktuell hat es keine Abhängigkeiten, da es noch nicht integriert worden ist.
-
-> **Assets** beinhalten von dem **Game** oder der **Engine** das am meisten **Festspeicher** lastigste Element. Aber ist auch gleichzeitig einer der **Wichtigsten** Elemente eines **Programmes**.
+> **Grundsatz:** Assets stellen sowohl für das Spiel als auch für die Engine die speicherintensivsten Elemente dar, sind jedoch zeitgleich essenzielle Komponenten der Anwendung.
 
 ---
 
@@ -93,29 +83,27 @@ Aktuell hat es keine Abhängigkeiten, da es noch nicht integriert worden ist.
 
 > Status: ✅ Stabil
 
-Der #Composition ist ein **Engine-Layer** das der **Engine Komponenten** erlaubt. Es beinhaltet **Klassen** als auch **Verträge** in **gemeinsamer Nutzung**. 
+Der #Composition -Layer ermöglicht ein komponentenbasiertes Design innerhalb der Engine. Er stellt sowohl konkrete Klassen als auch Verträge zur gemeinsamen Nutzung bereit und definiert die Verbindungsglieder zwischen [[EngineLayers#TKE.Root|TKE.Root]] und den übrigen Engine-Schichten.
 
-Hier wird definiert, was verschiedene Layer zwischen dem [[EngineLayers#TKE.Root|TKE.Root]] und den **Engine Layern** in Verbindung zueinander brauchen.
-
-Aktuell beinhaltet es folgende Funktionen:
+Aktuelle **Komponenten**:
 
 * #Module - *Das Module selbst als Komponente.*
     
-* #Runtime - *Für die Module*
+* #Runtime - Laufzeitumgebung für die Module
     
-* #Service - *Für die Module für die Resolver, mehrerer Wrapper Arten.*
+* #Service - Service-Infrastruktur für Resolver und verschiedene Wrapper-Typen
     
 
-Der **Composition** beantwortet diese Frage: "*Wie bringe ich verschiedene Komponenten der Engine zusammen?*"
+**Zentrale Fragestellung:** "*Wie bringe ich verschiedene Komponenten der Engine zusammen?*"
 
-Es ist der Engine Komponenten-Center, um verschiedene Funktionen und Features in eine geordnete, saubere und Konsistente Bindung zu den Layer der Engine zu schaffen.
+Als zentraler Komponenten-Hub sorgt diese Schicht für eine geordnete, saubere und konsistente Bindung zwischen den einzelnen Funktionsbereichen und Layern.
 
-Aktuell kennt die Engine folgende Abhängigkeiten:
+Aktuelle Abhängigkeiten:
 
 * #Abstraction (ab Arch. 4.0, #Internal)
     
 
-> Composition beinhaltet keine Runtime bzw. Lifecycle an sich, permanente DI Container, Game-Logic, sondern es ist eine sogenannte Vermittlungsschicht. 
+> **Grundsatz:** Composition ist eine reines Vermittlungsschicht (_Mediator_). Sie beinhaltet weder eine eigene Runtime bzw. Lifecycle-Steuerung noch permanente DI-Container oder Game-Logik.
 
 ---
 
@@ -123,9 +111,9 @@ Aktuell kennt die Engine folgende Abhängigkeiten:
 
 > Status: ✅ Stabil
 
-Der #Core ist das Herz der #Engine. 
+Der #Core -Layer bildet das Herzstück und das Gehirn der #Engine. 
 
-Aktuell beinhaltet es folgende Funktionen:
+Aktuelle **Komponenten**:
 
 * #Time
     
@@ -140,18 +128,18 @@ Aktuell beinhaltet es folgende Funktionen:
 * #Event - *Bus*
     
 
-Der **Core** beantwortet diese Frage: "*Wie läuft die Engine eigentlich?*".
+Zentrale Fragestellung: "*Wie läuft die Engine eigentlich?*".
 
-Es ist sozusagen der #Cycle der **Engine** selbst.
+Er steuert und treibt die zentralen Ausführungszyklen ( #Cycle ) der Engine für die unterschiedlichen Einsatzzwecke an.
 
-Aktuell kennt die Engine folgende Abhängigkeiten:
+Aktuelle Abhängigkeiten:
 
 * #Abstraction (ab Arch. 4.0, #Internal)
     
 * #Composition 
       
 
-> **Core** ist damit das **Hirn der Engine** - es treibt die Cycles der Engine an verschiedener Benutzungen.
+> **Grundsatz:** Der Core ist die Steuerzentrale – er treibt die Engine-Cycles über verschiedene Nutzungsszenarien hinweg an.
 
 ---
 
@@ -159,17 +147,18 @@ Aktuell kennt die Engine folgende Abhängigkeiten:
 
 > Status: 🔮 Zukunft
 
-Der Layer #Graphics ist das **Herzstück**, um überhaupt etwas **darzustellen**. Hier werden die **GPU-APIs** zu **Engine-Graphics-API** umgebaut. 
+Der Layer #Graphics -Layer ist das Kernstück für jegliche visuelle Darstellung. Seine Aufgabe ist es, native GPU-APIs in eine vereinfachte, modulare Engine-Graphics-API zu übersetzen.
 
-Aktuell beinhaltet es **gar nichts**.
+Aktuelle Komponenten:
 
-Der **Graphics-Layer** beantwortet diese Frage: "*Was stelle ich da?*"
+* Derzeit keine **Komponenten** vorhanden.
+    
 
-Es bindet die **GPU** mit der **Engine**, um zu versuchen eine **Performante** und zu **gleich vereinfachte** und **modulares Render System** zu **ermöglichen**.
+**Zentrale Fragestellung:** "*Was stelle ich da?*"
 
-Aktuell kennt es **keine Abhängigkeiten**
+Er bindet die GPU an die Engine an, um ein performantes, aber gleichzeitig zugängliches und modulares Render-System bereitzustellen. Aktuell bestehen keine Abhängigkeiten.
 
-> **Graphics** ist von der Engine die **Renderer** - es beeinflusst die Darstellung des Programmes.
+> **Grundsatz:** Graphics ist das Rendering-System der Engine – es kontrolliert die komplette visuelle Ausgabe der Anwendung.
 
 ---
 
@@ -177,25 +166,26 @@ Aktuell kennt es **keine Abhängigkeiten**
 
 > Status: 🔮 Zukunft
 
-Der #Internal Layer ist die **geschlossene Schnittstelle** innerhalb der Engine ohne das es je ein anderes Game oder Anwender sehen kann. Im Vergleich zu [[EngineLayers#🎮 TKE.API (Architecture 4.0)|TKE.API]] die für die** Öffentlichkeit zuständig** ist. Ist **Internal** für die untergeordnete **Schnittstelle der Engine verantwortlich**.
+Der #Internal -Layer ist die geschlossene Schnittstelle innerhalb der Engine. Im Gegensatz zur öffentlichen [[EngineLayers#🎮 TKE.API (Architecture 4.0)|TKE.API]] ist dieser Bereich für die Außenwelt (Spieleentwickler, Modder) unsichtbar und regelt die untergeordneten, internen Engine-Schnittstellen.
 
-Aktuell beinhaltet es gar nichts
+Aktuelle Komponenten:**
 
-Der **Internal** beantwortet diese Frage: "*Wo sind die Engine relevanten Schnittstellen?*"
+* Derzeit keine **Komponenten** vorhanden.
+    
 
-Der **Internal** sorgt für die **geschlossene API** der Engine, die ein Modder oder ein Game-Designer **nicht nutzen** soll für seine Anwendung.
+**Zentrale Fragestellung:** "*Wo sind die Engine relevanten Schnittstellen?*"
 
-Aktuell kennt es **keine Abhängigkeiten** und es *soll* auch keine kennen.
+Er stellt eine gekapselte API bereit, die vor dem Zugriff durch Spiele-Designer oder Modder geschützt ist. Es bestehen aktuell keine Abhängigkeiten (soll auch künftig frei von externen Abhängigkeiten bleiben).
 
-> Internal ist für die Engine die eigentliche Schnittstelle um einige Bindungen zu erschaffen.
+> **Grundsatz:** Internal ist das gerüstbildende Bindeglied für systeminterne Prozesse der Engine.
 
 ---
 
 ## TKE.Infrastructure
 
-Der #Infrastructure Layer ist der **Übersetzer der Wrapper** zur **Engine**. Die **Infrastruktur** beinhaltet einen **Resolver System**, der an die #Service **verbunden** ist. Damit es möglich ist mit **Config und Settings**, die **API-Unabhängigkeit** zu **gewährleisten** und **Einstellungen** zu den **Engine Settings** zu beeinflussen.
+Der #Infrastructure -Layer dient als Übersetzer zwischen externen Wrappern und der Engine. Er beinhaltet ein Resolver-System mit Anbindung an die #Service -Struktur. Über Konfigurationen und Settings wird so eine vollständige API-Unabhängigkeit garantiert.
 
-Aktuell **beinhaltet** es folgendes:
+Aktuelle **Komponenten**:
 
 * #SilkNet - für #Input
       
@@ -206,11 +196,11 @@ Aktuell **beinhaltet** es folgendes:
 * #SilkNet - für #Graphics (Vulkan)
     
 
-Die **Infrastruktur** beantwortet folgende Frage: "*Wie bekommt die Engine, ihre Inputs?*"
+Zentrale Fragestellung: "*Wie bekommt die Engine, ihre Inputs?*"
 
-Die **Schicht** kennt nur die **Außenwelt** und ist die **Wall für die Engine**.
+Diese Schicht bildet das direkte Interface zur Außenwelt und agiert als schützende Schutzmauer (`Wall`) für die Engine.
 
-Aktuell kennt es folgende Abhängigkeiten:
+Aktuelle Abhängigkeiten:
 
 * **Wrapper**
       
@@ -223,7 +213,7 @@ Aktuell kennt es folgende Abhängigkeiten:
     * #Abstraction
           
 
-> Die Infrastruktur ist die Übersetzungsschicht der Engine zu Wrappern.
+> **Grundsatz:** Die Infrastruktur ist die dedizierte Übersetzungsschicht zwischen der Engine und Drittanbieter-Wrappern.
 
 ---
 
@@ -231,9 +221,9 @@ Aktuell kennt es folgende Abhängigkeiten:
 
 > Status: ✅ Stabil
 
-Die #Mathematics ist die **mathematische unabhängige Umrechnung** für viele **Anwendungen** der **Engine und Game** selbst.
+Der #Mathematics -Layer bietet mathematische Berechnungen und Datentypen, die sowohl von der Engine als auch vom Spiel völlig unabhängig genutzt werden können.
 
-Aktuell beinhaltet es folgendes:
+Aktuelle **Komponenten**:
 
 * **Mathematics**
       
@@ -260,13 +250,11 @@ Aktuell beinhaltet es folgendes:
     * [[Ray]] (`Raycast`)
           
 
-Die **Mathematik** beantwortet folgende Frage: "*Welche Umrechnungen nutze ich?*".
+Zentrale Fragestellung: "*Welche Umrechnungen nutze ich?*".
 
-Um **nicht** von **Wrapper** und **System** selbst abhängig zu sein, gibt es eine **eigenes Layer** für die **Mathematik**
+Um sich nicht von externen Wrappern oder dem zugrundeliegenden System abhängig zu machen, stellt die Engine ihre eigene mathematische Bibliothek bereit. Es bestehen keine Abhängigkeiten (soll auch künftig frei von Abhängigkeiten bleiben).
 
-Aktuell kennt es keine **Abhängigkeiten** und es soll auch keine kennen.
-
-> **Mathematics** ist für die Engine die **Mathematische Schnittstelle** für viele Anwendungen.
+> **Grundsatz:** Mathematics dient als zentrale mathematische Schnittstelle für vielfältige Anwendungsfälle innerhalb der Engine.
 
 ---
 
@@ -274,9 +262,9 @@ Aktuell kennt es keine **Abhängigkeiten** und es soll auch keine kennen.
 
 > Status: ✅ Stabil
 
-Der #Module Layer ist für Engine die eigentlichen **Features**. Es ist ein **Modulares Konzept**, was dafür sorgt das man ständig die **Engine erweitern** kann. **Ohne** das man immer **wieder** die Engine **Architektur** neu **umbauen** muss.
+Der #Module -Layer enthält die eigentlichen Features der Engine. Das modulare Konzept erlaubt eine stetige Erweiterung der Engine, ohne dass das grundlegende Architekturdesign angepasst werden muss.
 
-Aktuell beinhaltet es folgendes:
+Aktuelle **Komponenten**:
 
 * #Window
     
@@ -287,28 +275,26 @@ Aktuell beinhaltet es folgendes:
 * #Renderer
     
 
-Das **Module** beantwortet folgende Frage: "*Was sind die Features der Engine*".
+Zentrale Fragestellung: "*Was sind die Features der Engine*".
 
-Jedes **Module besitzt** einen **Manager** der die **Zustände verwaltet**, die **Runtime-Ereignisse** verarbeitet und die **Daten weiterleitet** an die **Module** Klasse selbst.
+Jedes Modul besitzt einen eigenen Manager, der die internen Zustände verwaltet, Laufzeit-Ereignisse verarbeitet und Daten an die jeweilige Modul-Klasse weiterleitet.
 
-Aktuell kennt folgende Abhängigkeiten:
+Aktuelle Abhängigkeiten:
 
 * #Abstraction (ab Arch. 4.0, #Internal)
     
 
-> **Module** beinhaltet den **Source-Code** der einzelnen Module, die sie zur **Berechnung** der eigentlichen **Features** von Nöten sind.
+> **Grundsatz:** Der Module-Layer beherbergt den Quellcode der einzelnen Features, der für die konkreten Berechnungen notwendig ist.
 
 ---
 
 ## TKE.Root
 
-Der #Root ist der **Zusammenschluss** aller **Schichten** und der **Zünder** der **Engine**.
+Der #Root -Layer ist der Zusammenschluss aller Schichten und fungiert als "Zünder" der Engine. Er bringt sämtliche Komponenten zusammen, um ein geordnetes Hochfahren (_Bootstrapping_) zu garantieren.
 
-Er ist die **Schicht**, die **alle Schichten** einer **Engine zusammenbringt**, um eine **ausgewogene Aktivierung** zu **gewährleisten**
+Aktuelle Komponenten:
 
-Aktuell beinhaltet es folgendes:
-
-* #Module für die Runtime (Nicht der eigentliche Source-Code)
+* #Module für die Runtime (nicht der eigentliche Source-Code)
     
     * #Window
         
@@ -320,14 +306,14 @@ Aktuell beinhaltet es folgendes:
         
 * #Bootstrapper
     
-* #TKingEngine (Main) (Der Zünder)
+* #TKingEngine (Main / Der Zünder)
     
 
-Der **Root** beantwortet folgende Frage: "*Wie kommt alles zusammen?*".
+Zentrale Fragestellung: "*Wie kommt alles zusammen?*".
 
-Jedes **Module** kommt hier zusammen in der **`EngineBootstrapper`** als **Methode**.
+In der Methode des `EngineBootstrapper` laufen alle Module der Engine zusammen.
 
-Aktuell kennt folgende Abhängigkeiten:
+Aktuelle Abhängigkeiten:
 
 * #Abstraction
     
@@ -337,7 +323,68 @@ Aktuell kennt folgende Abhängigkeiten:
     
 * #Module
     
-* NICHT #Infrastructure
+* (Explizit **NICHT** #Infrastructure )
     
+
+---
+## Abhängigkeitdiagramm
+
+```mermaid
+graph TD
+    classDef stable fill:#2e7d32,stroke:#1b5e20,stroke-width:2px,color:#fff;
+    classDef future fill:#1565c0,stroke:#0d47a1,stroke-width:2px,color:#fff;
+    classDef defaultLayer fill:#37474f,stroke:#263238,stroke-width:2px,color:#fff;
+
+    subgraph Legende
+        L1[✅ Stabil / Existiert]:::stable
+        L2[🔮 Zukunft / In Planung]:::future
+        L3[Standard Layer]:::defaultLayer
+    end
+
+    %% Layer Definitionen
+    Root["🚀 TKE.Root"]:::defaultLayer
+    Module["🧩 TKE.Module"]:::stable
+    Core["⚙️ TKE.Core"]:::stable
+    Composition["📜 TKE.Composition"]:::stable
+    Infra["🛠️ TKE.Infrastructure"]:::defaultLayer
+    
+    %% Zukunfts-Layer
+    API["🎮 TKE.API (Arch 4.0)"]:::future
+    Internal["🔒 TKE.Internal (Arch 4.0)"]:::future
+    Graphics["🖌️ TKE.Graphics (Arch 5.0)"]:::future
+    Assets["🖼️ TKE.Assets"]:::future
+
+    %% Bisheriges/Isoliertes
+    Abstraction["🧱 TKE.Abstraction (veraltet)"]:::stable
+    Math["📐 TKE.Mathematics"]:::stable
+
+    %% Abhängigkeiten definieren (A --> B : A benötigt B)
+    Root --> Module
+    Root --> Core
+    Root --> Composition
+    Root --> Abstraction
+
+    Module --> Abstraction
+    Module -.->|Arch 4.0| Internal
+
+    Core --> Abstraction
+    Core --> Composition
+    Core -.->|Arch 4.0| Internal
+
+    Composition --> Abstraction
+    Composition -.->|Arch 4.0| Internal
+
+    Infra --> Abstraction
+    Infra -.->|Extern| SilkNet["SilkNet (Wrapper)"]
+    Infra -.->|Extern| Stb["StbImageSharp"]
+
+    %% Isolierte Layer ohne eingehende Engine-Abhängigkeiten
+    subgraph Keine Abhängigkeiten / Isoliert
+        Math
+        API
+        Graphics
+        Assets
+    end
+```
 
 ---

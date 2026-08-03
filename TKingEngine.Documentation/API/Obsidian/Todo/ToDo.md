@@ -1,6 +1,6 @@
-# Time-Manager
+# ~~Time-Manager~~
 
-- `ArgumentOutOfRangeException.ThrowIfNegativeOrZero(fixedDeltaTime);`
+~~- `ArgumentOutOfRangeException.ThrowIfNegativeOrZero(fixedDeltaTime);`~~
 
 # Service fehlt IService
 

@@ -17,9 +17,9 @@ Die Klasse `EngineTimeManager` und ihre Schnittstellen (`ITime`, `IFixedTime`, `
 
 ### ❓ Wo befindet sich diese Klasse?
 
-- **Engine Layer**: `Abstractions` / `Core`
+* **Engine Layer**: `Abstractions` / `Core`
     
-- **Namespace**:
+* **Namespace**:
     
     * Schnittstellen: `TKingEngine.Abstractions.Core.Time`
         
@@ -32,29 +32,38 @@ Die Interfaces und die ausführende Klasse kapseln die Logik zur Zeitmessung und
 
 ### ❓ Welche Beziehungen hat die Klasse zu anderen Klassen?
 
-- **Verträge / Schnittstellen**:
-    - `ITime` – *Öffentlicher Vertrag für variable Frame-Zeiten (`DeltaTime`, `UnscaledDeltaTime`).*
+* **Verträge / Schnittstellen**:
+      
+    * `ITime` – *Öffentlicher Vertrag für variable Frame-Zeiten (`DeltaTime`, `UnscaledDeltaTime`).*
         
-    - `IFixedTime` – *Öffentlicher Vertrag für deterministische Festschritte (`FixedDeltaTime`, `ConsumeFixedTicks()`, `GetInterpolationAlpha()`).*
+    * `IFixedTime` – *Öffentlicher Vertrag für deterministische Festschritte (`FixedDeltaTime`, `ConsumeFixedTicks()`, `GetInterpolationAlpha()`).*
         
-    - `IFrameTime` – *Öffentlicher Vertrag für synchrone Frame-Indizes (`FrameID`).*
+    * `IFrameTime` – *Öffentlicher Vertrag für synchrone Frame-Indizes (`FrameID`).*
         
-    - `ITimeUpdater` – *Interne Steuerungsschnittstelle für Treiber-Loops (`BeginFrame()`, `Reset()`).*
+    * `ITimeUpdater` – *Interne Steuerungsschnittstelle für Treiber-Loops (`BeginFrame()`, `Reset()`).*
         
-
-- **Klasseneigenschaften**:
-    - `sealed` (Kann nicht vererbt werden).
+* **Klasseneigenschaften**:
+      
+    * `sealed` (Kann nicht vererbt werden).
         
 
 ### ❓ Warum wurde diese Architektur entschieden?
 
 Durch die Aufteilung in getrennte Schnittstellen (`ITime`, `IFixedTime`, `IFrameTime`, `ITimeUpdater`) erhalten konsumierende Module (z. B. Gameplay-Systeme oder Renderer) nur Lesezugriff auf die für sie relevanten Zeitwerte. Die schreibenden Methoden (`BeginFrame`, `Reset`) sind im Schnittstellendesign für den Steuerungsloop isoliert (`ITimeUpdater`).
 
-- **Alternativen (Entscheidung)**: Ein monolithisches Zeitobjekt mit frei schreibbaren Properties wurde verworfen, um unerwünschte Manipulationen von Zeitwerten außerhalb des Haupt-Loops zu verhindern.
+* **Alternativen (Entscheidung)**: Ein monolithisches Zeitobjekt mit frei schreibbaren Properties wurde verworfen, um unerwünschte Manipulationen von Zeitwerten außerhalb des Haupt-Loops zu verhindern.
+    
 
 ### ❓ Fehlerverhalten?
 
-Die Klasse bereinigt Timing-Extrema automatisch. Wenn durch Systemauslastung oder Debugger-Pausen extrem hohe Zeitwerte (`rawDeltaTime`) übergeben werden, deckelt `EngineTimeManager` diese auf maximal $0.25$ Sekunden (`MaxDeltaTime`), um die Begrenzung der maximale Simulationsaufholung nach langen Pausen..
+Die Klasse verwendet das **Fail-Fast-Prinzip** und validiert ungültige Eingaben bereits beim Eintritt:
+
+* Der Konstruktor löst eine `ArgumentOutOfRangeException` aus, wenn `fixedDeltaTime` kleiner oder gleich `0` ist. Dadurch werden Divisionen durch `0` sowie ungültige Festschritt-Konfigurationen verhindert.
+    
+* `BeginFrame(double rawDeltaTime)` löst eine `ArgumentOutOfRangeException` aus, wenn eine negative Deltazeit übergeben wird. Negative Zeitwerte stellen einen Fehler des aufrufenden Systems dar und werden daher nicht stillschweigend akzeptiert.
+    
+
+Zusätzlich bereinigt die Klasse Timing-Extrema automatisch. Wenn durch Systemauslastung oder Debugger-Pausen extrem hohe Zeitwerte (`rawDeltaTime`) übergeben werden, deckelt `EngineTimeManager` diese auf maximal $0.25$ Sekunden (`MaxDeltaTime`), um die Begrenzung der maximalen Simulationsaufholung nach langen Pausen sicherzustellen.
 
 ---
 
@@ -68,82 +77,77 @@ Der `EngineTimeManager` sammelt die vom Fenstersystem gemessene Verstreich-Zeit 
 
 1. **`BeginFrame`(`double rawDeltaTime`)**:
     
-    - Begrenzt den Wert von `rawDeltaTime` auf maximal $0.25$ Sekunden (`MaxDeltaTime`).
+    * Validiert, dass `rawDeltaTime` nicht negativ ist.
         
-    - Setzt `DeltaTime` und `UnscaledDeltaTime` auf diesen Wert.
+    * Begrenzt den Wert von `rawDeltaTime` auf maximal $0.25$ Sekunden (`MaxDeltaTime`).
         
-    - Inkrementiert `FrameID` um $1$.
+    * Setzt `DeltaTime` und `UnscaledDeltaTime` auf diesen Wert.
         
-    - Addiert das gedrosselte Delta zum internen `accumulator`.
+    * Inkrementiert `FrameID` um $1$.
         
-
-
+    * Addiert das gedrosselte Delta zum internen `accumulator`.
+        
 2. **`ConsumeFixedTicks()`**:
         
-    - Prüft in einer Schleife, ob der `accumulator` mindestens `FixedDeltaTime` groß ist.
+    * Prüft in einer Schleife, ob der `accumulator` mindestens `FixedDeltaTime` groß ist.
         
-    - Zieht pro Schritt `FixedDeltaTime` ab, erhöht den globalen `TickCount` und gibt die Anzahl abgearbeiteter Ticks zurück.
+    * Zieht pro Schritt `FixedDeltaTime` ab, erhöht den globalen `TickCount` und gibt die Anzahl abgearbeiteter Ticks zurück.
         
-    - Bricht ab, sobald `MaxTicksPerFrame` ($5$ Ticks) erreicht sind, um eine Überlastungsschleife ("Spiral of Death") zu verhindern.
+    * Bricht ab, sobald `MaxTicksPerFrame` ($5$ Ticks) erreicht sind, um eine Überlastungsschleife ("Spiral of Death") zu verhindern.
         
-
 3. **`GetInterpolationAlpha()`**:
     
-    - Rechnet $\text{alpha} = \frac{\text{accumulator}}{\text{FixedDeltaTime}}$ aus, um einen Wert im Bereich $[0, 1]$ für das Zwischenrahmen-Rendering zu liefern.
+    * Rechnet $\text{alpha} = \frac{\text{accumulator}}{\text{FixedDeltaTime}}$ aus, um einen Wert im Bereich $[0, 1]$ für das Zwischenrahmen-Rendering zu liefern.
         
-
 4. **`Reset()`**:
     
-    -  Setzt `DeltaTime`, `UnscaledDeltaTime`, `FrameID`, `TickCount` und `accumulator` auf $0$ zurück.
+    *  Setzt `DeltaTime`, `UnscaledDeltaTime`, `FrameID`, `TickCount` und `accumulator` auf $0$ zurück.
         
-- **Was darf sie nicht tätigen?**: Sie führt selbst keine Spiellogik, Physiksimulationen oder Renderaufrufe aus.
+* **Was darf sie nicht tätigen?**: Sie führt selbst keine Spiellogik, Physiksimulationen oder Renderaufrufe aus.
     
-- **Macht sie für eine andere Klasse Aufgaben oder für sich?**: Sie verarbeitet mathematisch reine Zeitwerte für den gesamten Engine-Loop.
+* **Macht sie für eine andere Klasse Aufgaben oder für sich?**: Sie verarbeitet mathematisch reine Zeitwerte für den gesamten Engine-Loop.
     
 
 ### ❓ Welche Verantwortungen besitzt die Klasse?
 
-- **Verantwortlich für**:
+* **Verantwortlich für**:
     
-    - Exakte Zeitmessung und Bereitstellung variabler Deltazeiten.
+    * Exakte Zeitmessung und Bereitstellung variabler Deltazeiten.
         
-    - Akkumulation realer Zeit in diskrete `FixedDeltaTime`-Inkremente.
+    * Akkumulation realer Zeit in diskrete `FixedDeltaTime`-Inkremente.
         
-    - Schutz der Treiberschleife vor unendlichen Festschritt-Schleifen (`MaxTicksPerFrame`).
+    * Schutz der Treiberschleife vor unendlichen Festschritt-Schleifen (`MaxTicksPerFrame`).
         
-    - Berechnung des visuellen Interpolationsfaktors `alpha`.
+    * Berechnung des visuellen Interpolationsfaktors `alpha`.
         
-    - Inkrementierung von `FrameID` und `TickCount`.
+    * Inkrementierung von `FrameID` und `TickCount`.
         
-
-- **Ausdrücklich nicht verantwortlich für**:
+* **Ausdrücklich nicht verantwortlich für**:
     
-    - Das eigentliche Erfassen der Systemzeit über native Treiber (Verantwortung des `IWindowHost` / `EngineLoop`).
+    * Das eigentliche Erfassen der Systemzeit über native Treiber (Verantwortung des `IWindowHost` / `EngineLoop`).
         
-    - Das Aufrufen von `Update()` oder `FixedUpdate()` auf Komponenten (Verantwortung von `EngineLoop`).
+    * Das Aufrufen von `Update()` oder `FixedUpdate()` auf Komponenten (Verantwortung von `EngineLoop`).
         
 
 ### ❓ Welche IO-Daten (Input & Output) fließen durch?
 
-- **Input**:
+* **Input**:
     
-    - `rawDeltaTime` (`double`) via `BeginFrame`.
+    * `rawDeltaTime` (`double`) via `BeginFrame`.  *(muss ≥ 0 sein).*
         
-    - Konfigurationswert `fixedDeltaTime` (`double`) im Konstruktor (Standard: $\frac{1}{60} \approx 0.01667 \text{ s}$).
+    * Konfigurationswert `fixedDeltaTime` (`double`) im Konstruktor (muss > 0 sein; Standard: $\frac{1}{60} \approx 0.01667 \text{ s}$).
         
-
-
-- **Output**:
+* **Output**:
     
-    - `DeltaTime` & `UnscaledDeltaTime` (`double`).
+    * `DeltaTime` & `UnscaledDeltaTime` (`double`).
         
-    - `FixedDeltaTime` (`double`).
+    * `FixedDeltaTime` (`double`).
         
-    - `FrameID` & `TickCount` (`ulong`).
+    * `FrameID` & `TickCount` (`ulong`).
         
-    - Anzahl konsumierter Ticks (`int`) via `ConsumeFixedTicks()`.
+    * Anzahl konsumierter Ticks (`int`) via `ConsumeFixedTicks()`.
         
-    - Interpolationsfaktor (`double`) via `GetInterpolationAlpha()`.
+    * Interpolationsfaktor (`double`) via `GetInterpolationAlpha()`.
         
 
 ---
@@ -157,21 +161,25 @@ Der `EngineTimeManager` sammelt die vom Fenstersystem gemessene Verstreich-Zeit 
 
 ### ❓ Hat es besondere Performance Regeln?
 
-- Alle Methoden führen reine Gleitkomma-Arithmetik durch. Es entstehen keinerlei Heap-Allokationen (GC-frei).
+* Alle Methoden führen reine Gleitkomma-Arithmetik durch. Es entstehen keinerlei Heap-Allokationen (GC-frei).
     
 
 ### ❓ Gibt es bestimmte Vorraussetzungen?
 
-- `FixedDeltaTime` muss ein Wert $> 0$ sein (Standard ist $\frac{1}{60}$ Sekunden für $60 \text{ Hz}$).
+* `FixedDeltaTime` muss ein Wert $> 0$ sein (Standard ist $\frac{1}{60}$ Sekunden für $60 \text{ Hz}$).
     
 
 ### ❓ Welche Garantien bzw. Invarianten gelten?
 
-- **Festschritt-Garantie**: Ein Konsum-Schritt reduziert den Akkumulator stets exakt um den Betrag `FixedDeltaTime`.
+* **Festschritt-Garantie**: Ein Konsum-Schritt reduziert den Akkumulator stets exakt um den Betrag `FixedDeltaTime`.
     
-- **Spiral-of-Death Schutz**: Pro `ConsumeFixedTicks()`-Aufruf werden niemals mehr als `MaxTicksPerFrame` ($5$) Ticks verarbeitet.
+* **Spiral-of-Death Schutz**: Pro `ConsumeFixedTicks()`-Aufruf werden niemals mehr als `MaxTicksPerFrame` ($5$) Ticks verarbeitet.
     
-- **Deltazeit-Abdeckelung**: `DeltaTime` überschreitet niemals den Schwellenwert von $0.25$ Sekunden.
+* **Deltazeit-Abdeckelung**: `DeltaTime` überschreitet niemals den Schwellenwert von $0.25$ Sekunden.
+    
+* **Konfigurationsgarantie**: `FixedDeltaTime` ist stets größer als `0`.
+    
+* **Zeitgarantie**: `rawDeltaTime` kann niemals negativ verarbeitet werden.
     
 
 ---
@@ -239,13 +247,15 @@ Manager -.->|implementiert| ITimeUpdater
 
 ```
 
-- **Interfaces**:
+* **Interfaces**:
     
-    - `ITime`
+    * `ITime`
         
-    - `IFixedTime`
+    * `IFixedTime`
         
-    - `IFrameTime`
+    * `IFrameTime`
         
-    - `ITimeUpdater`
+    * `ITimeUpdater`
         
+
+---

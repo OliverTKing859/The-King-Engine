@@ -16,7 +16,7 @@
               "state": {
                 "file": "API/Obsidian/Todo/ToDo.md",
                 "mode": "source",
-                "source": false
+                "source": true
               },
               "pinned": true,
               "icon": "lucide-file",
@@ -32,7 +32,7 @@
               "state": {
                 "file": "API/Obsidian/Todo/Todo Vulkan.md",
                 "mode": "source",
-                "source": false
+                "source": true
               },
               "pinned": true,
               "icon": "lucide-file",
@@ -40,41 +40,21 @@
             }
           },
           {
-            "id": "8864faa8e36af31d",
+            "id": "b0356b0563784de4",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "API/Obsidian/Architecture/Interior/EngineLayers.md",
+                "file": "API/Obsidian/Architecture/Engine/Core/Time/EngineTimeManager.md",
                 "mode": "source",
-                "source": false
+                "source": true
               },
               "icon": "lucide-file",
-              "title": "EngineLayers"
+              "title": "EngineTimeManager"
             }
           }
         ],
         "currentTab": 2
-      },
-      {
-        "id": "ce79c701dc5b5abf",
-        "type": "tabs",
-        "children": [
-          {
-            "id": "91004b54bb9c7ea3",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "Architecture/TKingEngine Architectural Constitution.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "TKingEngine Architectural Constitution"
-            }
-          }
-        ]
       }
     ],
     "direction": "vertical"
@@ -108,7 +88,7 @@
             "state": {
               "type": "search",
               "state": {
-                "query": "tag:#Vec2D",
+                "query": "Komponenten",
                 "matchingCase": false,
                 "explainSearch": false,
                 "collapseAll": false,
@@ -238,12 +218,12 @@
       "bases:Neue Base erstellen": false
     }
   },
-  "active": "8864faa8e36af31d",
+  "active": "b0356b0563784de4",
   "lastOpenFiles": [
-    "Architecture/TKingEngine Architectural Constitution.md",
-    "API/Obsidian/Architecture/Interior/EngineLayers.md",
-    "API/Obsidian/Todo/ToDo.md",
     "API/Obsidian/Todo/Todo Vulkan.md",
+    "API/Obsidian/Architecture/Interior/EngineLayers.md",
+    "Architecture/TKingEngine Architectural Constitution.md",
+    "API/Obsidian/Todo/ToDo.md",
     "API/Obsidian/Architecture/Interior",
     "API/Obsidian/Architecture/Markdown/Markdown Architektur.md",
     "API/Obsidian/Architecture/Engine/Infrastructure/Graphics/API/Vulkan/VulkanSwapchain/VulkanSwapchain.md",
