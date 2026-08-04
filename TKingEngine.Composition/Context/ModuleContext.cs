@@ -1,6 +1,5 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Logger;
-
-using TKingEngine.Composition.Registry.Module;
+﻿using TKingEngine.Abstractions.Composition;
+using TKingEngine.Abstractions.Infrastructure.Logger;
 
 namespace TKingEngine.Composition.Context
 {

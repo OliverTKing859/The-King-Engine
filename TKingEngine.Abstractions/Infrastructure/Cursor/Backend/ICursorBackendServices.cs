@@ -1,4 +1,5 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Logger;
+﻿using TKingEngine.Abstractions.Composition;
+using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Module.Input.API;
 using TKingEngine.Abstractions.Module.Window.InputContext;
 
@@ -19,7 +20,7 @@ namespace TKingEngine.Abstractions.Infrastructure.Cursor.Backend
     ///         <seealso cref="IInput"/>
     ///     </para>
     /// </remarks>
-    public interface ICursorBackendServices
+    public interface ICursorBackendServices : IService
     {
         /// <summary>
         ///     🏗️ Creates and configures a new <see cref="ICursorBackendResolver"/> instance.

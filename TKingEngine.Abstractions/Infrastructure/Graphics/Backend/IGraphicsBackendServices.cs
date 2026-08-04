@@ -1,4 +1,5 @@
-﻿using TKingEngine.Abstractions.Core.Event;
+﻿using TKingEngine.Abstractions.Composition;
+using TKingEngine.Abstractions.Core.Event;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Module.Window.Handle;
 
@@ -20,7 +21,7 @@ namespace TKingEngine.Abstractions.Infrastructure.Graphics.Backend
     ///         <seealso cref="IEventBus"/>
     ///     </para>
     /// </remarks>
-    public interface IGraphicsBackendServices
+    public interface IGraphicsBackendServices : IService
     {
         /// <summary>
         ///     🏗️ Constructs a new <see cref="IGraphicsBackendResolver"/> bound to runtime dependencies.

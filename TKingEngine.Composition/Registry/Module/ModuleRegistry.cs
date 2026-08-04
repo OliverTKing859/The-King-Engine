@@ -1,5 +1,5 @@
-﻿using TKingEngine.Composition.Context;
-using TKingEngine.Composition.Lifecycle;
+﻿using TKingEngine.Abstractions.Composition;
+using TKingEngine.Composition.Context;
 
 namespace TKingEngine.Composition.Registry.Module
 {

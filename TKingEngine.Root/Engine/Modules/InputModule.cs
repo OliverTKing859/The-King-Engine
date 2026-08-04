@@ -1,4 +1,5 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Input.API.SilkNet.Settings;
+﻿using TKingEngine.Abstractions.Composition;
+using TKingEngine.Abstractions.Infrastructure.Input.API.SilkNet.Settings;
 using TKingEngine.Abstractions.Infrastructure.Input.Backend;
 using TKingEngine.Abstractions.Infrastructure.Input.Backend.Config;
 using TKingEngine.Abstractions.Infrastructure.Logger;
@@ -7,7 +8,6 @@ using TKingEngine.Abstractions.Module.Input.API;
 using TKingEngine.Composition.Context;
 using TKingEngine.Composition.Context.Services;
 using TKingEngine.Composition.Lifecycle;
-using TKingEngine.Composition.Registry.Module;
 using TKingEngine.Composition.Registry.Runtime;
 
 using TKingEngine.Modules.Input;

@@ -1,4 +1,5 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Input.Backend.Config;
+﻿using TKingEngine.Abstractions.Composition;
+using TKingEngine.Abstractions.Infrastructure.Input.Backend.Config;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Module.Window.InputContext;
 
@@ -20,7 +21,7 @@ namespace TKingEngine.Abstractions.Infrastructure.Input.Backend
     ///         <seealso cref="InputDeviceConfig"/>
     ///     </para>
     /// </remarks>
-    public interface IInputBackendServices
+    public interface IInputBackendServices : IService
     {
         /// <summary>
         ///     🏗️ Constructs a new <see cref="IInputBackendResolver"/> bound to an initialized execution context.

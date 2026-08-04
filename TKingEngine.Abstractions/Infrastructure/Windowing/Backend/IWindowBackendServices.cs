@@ -1,4 +1,5 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Graphics.Backend.Config;
+﻿using TKingEngine.Abstractions.Composition;
+using TKingEngine.Abstractions.Infrastructure.Graphics.Backend.Config;
 using TKingEngine.Abstractions.Infrastructure.Graphics.Backend.Settings;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Infrastructure.Windowing.Backend.Config;
@@ -22,7 +23,7 @@ namespace TKingEngine.Abstractions.Infrastructure.Windowing.Backend
     ///         <seealso cref="GraphicsBackendSettings"/>
     ///     </para>
     /// </remarks>
-    public interface IWindowBackendServices
+    public interface IWindowBackendServices : IService
     {
         /// <summary>
         ///     🏗️ Builds a fully operational resolver bound to provided runtime configurations.

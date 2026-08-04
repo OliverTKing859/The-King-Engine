@@ -1,4 +1,5 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Logger;
+﻿using TKingEngine.Abstractions.Composition;
+using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Infrastructure.Windowing.Backend;
 using TKingEngine.Abstractions.Module.Window.API;
 using TKingEngine.Abstractions.Module.Window.Handle;
@@ -7,7 +8,6 @@ using TKingEngine.Abstractions.Module.Window.InputContext;
 using TKingEngine.Composition.Context;
 using TKingEngine.Composition.Context.Services;
 using TKingEngine.Composition.Lifecycle;
-using TKingEngine.Composition.Registry.Module;
 using TKingEngine.Composition.Registry.Runtime;
 
 using TKingEngine.Modules.Window;
