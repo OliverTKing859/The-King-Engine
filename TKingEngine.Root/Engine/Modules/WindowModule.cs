@@ -7,6 +7,7 @@ using TKingEngine.Abstractions.Module.Window.InputContext;
 using TKingEngine.Composition.Context;
 using TKingEngine.Composition.Context.Services;
 using TKingEngine.Composition.Lifecycle;
+using TKingEngine.Composition.Registry.Module;
 using TKingEngine.Composition.Registry.Runtime;
 
 using TKingEngine.Modules.Window;
@@ -34,14 +35,6 @@ namespace TKingEngine.Root.Engine.Modules
     ///                 <description>🛠️ <i>Resolves the configured <see cref="IWindowBackend"/> via composition services.</i></description>
     ///             </item>
     ///             <item>
-    ///                 <term><see cref="WindowManager"/></term>
-    ///                 <description>🧠 <i>Wraps the active backend instance inside a managed lifecycle controller.</i></description>
-    ///             </item>
-    ///             <item>
-    ///                 <term><see cref="Manager"/></term>
-    ///                 <description>🧭 <i>Exposes window management controls to dependent engine modules.</i></description>
-    ///             </item>
-    ///             <item>
     ///                 <term><see cref="Dispose"/></term>
     ///                 <description>🧹 <i>Tears down and nullifies owned references during engine shutdown.</i></description>
     ///             </item>
@@ -62,7 +55,6 @@ namespace TKingEngine.Root.Engine.Modules
     ///         🧱 <i>Related classes:</i>
     ///         <seealso cref="IWindowBackend"/>
     ///         <seealso cref="IWindowBackendResolver"/>
-    ///         <seealso cref="WindowManager"/>
     ///         <seealso cref="WindowFacade"/>
     ///     </para>
     /// </remarks>

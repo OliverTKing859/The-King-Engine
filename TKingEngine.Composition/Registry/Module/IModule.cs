@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Composition.Lifecycle
+﻿namespace TKingEngine.Composition.Registry.Module
 {
     /// <summary>
     ///     🤝 Base contract for all lifecycle-managed engine modules.

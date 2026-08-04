@@ -7,6 +7,7 @@ using TKingEngine.Abstractions.Module.Input.API;
 using TKingEngine.Composition.Context;
 using TKingEngine.Composition.Context.Services;
 using TKingEngine.Composition.Lifecycle;
+using TKingEngine.Composition.Registry.Module;
 using TKingEngine.Composition.Registry.Runtime;
 
 using TKingEngine.Modules.Input;

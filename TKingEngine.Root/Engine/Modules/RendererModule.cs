@@ -6,6 +6,7 @@ using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Composition.Context;
 using TKingEngine.Composition.Context.Services;
 using TKingEngine.Composition.Lifecycle;
+using TKingEngine.Composition.Registry.Module;
 using TKingEngine.Composition.Registry.Runtime;
 
 using TKingEngine.Core.Frame;
@@ -209,8 +210,7 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             // ═══ Resolves window module from composition context (required for native handle access)
-            window =
-                context.Get<WindowModule>();
+            window = context.Get<WindowModule>();
 
             // ═══ Resolve renderer backend service from composition container
             backendServices =
