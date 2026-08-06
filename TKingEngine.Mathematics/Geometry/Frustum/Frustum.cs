@@ -3,29 +3,10 @@ using System.Runtime.CompilerServices;
 
 using TKingEngine.Mathematics.Albredo;
 using TKingEngine.Mathematics.Albredo.Vector3;
+using TKingEngine.Mathematics.Constants;
 
-namespace TKingEngine.Mathematics.Geometry
+namespace TKingEngine.Mathematics.Geometry.Frustum
 {
-    // ════════════════════════════════════════════════════════════════════════════════
-    // FRUSTUM PLANE INDEX
-    // ════════════════════════════════════════════════════════════════════════════════
-    /// <summary>🚩 Identifies one of the six planes defining a <see cref="Frustum{T}"/> bounding volume.</summary>
-    public enum FrustumPlane
-    {
-        /// <summary>⬅️ Left Component</summary>
-        Left,
-        /// <summary>➡️ Right Component</summary>
-        Right,
-        /// <summary>⬇️ Bottom Component</summary>
-        Bottom,
-        /// <summary>⬆️ Top Component</summary>
-        Top,
-        /// <summary>↙️ Near Component</summary>
-        Near,
-        /// <summary>↗️ Far Component</summary>
-        Far
-    }
-
     // ════════════════════════════════════════════════════════════════════════════════
     // FRUSTUM
     // ════════════════════════════════════════════════════════════════════════════════
@@ -198,12 +179,12 @@ namespace TKingEngine.Mathematics.Geometry
         /// <returns>🚩 <i>True if the coordinate location is entirely contained within the frustum; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Contains(Vec3F<T> point)
-            => Left.DistanceToPoint(point)   >= T.Zero
-            && Right.DistanceToPoint(point)  >= T.Zero
-            && Bottom.DistanceToPoint(point) >= T.Zero
-            && Top.DistanceToPoint(point)    >= T.Zero
-            && Near.DistanceToPoint(point)   >= T.Zero
-            && Far.DistanceToPoint(point)    >= T.Zero;
+            => Left.DistanceToPoint(point)   >= -MathConstants<T>.GeometryEpsilon
+            && Right.DistanceToPoint(point)  >= -MathConstants<T>.GeometryEpsilon
+            && Bottom.DistanceToPoint(point) >= -MathConstants<T>.GeometryEpsilon
+            && Top.DistanceToPoint(point)    >= -MathConstants<T>.GeometryEpsilon
+            && Near.DistanceToPoint(point)   >= -MathConstants<T>.GeometryEpsilon
+            && Far.DistanceToPoint(point)    >= -MathConstants<T>.GeometryEpsilon;
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
@@ -220,12 +201,12 @@ namespace TKingEngine.Mathematics.Geometry
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Intersects(Aabb<T> box)
         {
-            return IsInFrontOfOrIntersecting(Left, box)
-                && IsInFrontOfOrIntersecting(Right, box)
+            return IsInFrontOfOrIntersecting(Left,   box)
+                && IsInFrontOfOrIntersecting(Right,  box)
                 && IsInFrontOfOrIntersecting(Bottom, box)
-                && IsInFrontOfOrIntersecting(Top, box)
-                && IsInFrontOfOrIntersecting(Near, box)
-                && IsInFrontOfOrIntersecting(Far, box);
+                && IsInFrontOfOrIntersecting(Top,    box)
+                && IsInFrontOfOrIntersecting(Near,   box)
+                && IsInFrontOfOrIntersecting(Far,    box);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -245,7 +226,7 @@ namespace TKingEngine.Mathematics.Geometry
                 plane.Normal.Z >= T.Zero ? box.Max.Z : box.Min.Z
             );
 
-            return plane.DistanceToPoint(positiveVertex) >= T.Zero;
+            return plane.DistanceToPoint(positiveVertex) >= -MathConstants<T>.GeometryEpsilon;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

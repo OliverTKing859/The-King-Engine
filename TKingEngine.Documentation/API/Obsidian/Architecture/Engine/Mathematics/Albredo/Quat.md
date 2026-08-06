@@ -1,5 +1,6 @@
 ---
 Datum: 27.07.2026
+Aktualisiert: 06.08.2026
 Siehe auch:
   - "[[Vec2]]"
   - "[[Vec2F]]"
@@ -21,7 +22,7 @@ tags:
 
 Die Struktur `Quat<T>` stellt einen generischen Quaternion-Datentyp innerhalb der Mathematik-Abstraktion der `TKingEngine` dar.
 
-Sie dient zur Beschreibung von dreidimensionalen Rotationen, Orientierungen und Interpolationen ohne Abhängigkeit von externen Mathematik-Bibliotheken.
+Sie dient zur Beschreibung von dreidimensionalen Rotationen, Orientierungen und Interpolationen ohne Abhängigkeit von externen Mathematikbibliotheken.
 
 Die Implementierung basiert vollständig auf .NET Generic Math und verwendet einen Gleitkomma-Typ `T`, welcher durch `IFloatingPointIeee754<T>` eingeschränkt wird.
 
@@ -29,25 +30,25 @@ Die Implementierung basiert vollständig auf .NET Generic Math und verwendet ein
 
 ### ❓ Wo befindet sich diese Klasse?
 
-- **Engine Layer**:
+* **Engine Layer**:
     
-    - `Mathematics`
+    * `Mathematics`
         
-- **Namespace**:
+* **Namespace**:
     
-    - `TKingEngine.Mathematics.Albredo`
+    * `TKingEngine.Mathematics.Albredo`
         
-- **Typ**:
+* **Typ**:
     
-    - `readonly struct`
+    * `readonly struct`
         
-- **Generischer Parameter**:
+* **Generischer Parameter**:
     
-    - `T`
+    * `T`
         
-        - Muss `IFloatingPointIeee754<T>` implementieren.
+        * Muss `IFloatingPointIeee754<T>` implementieren.
             
-        - Vorgesehene Typen sind Gleitkommatypen wie `float` oder `double`.
+        * Vorgesehene Typen sind Gleitkommatypen wie `float` oder `double`.
             
 
 ### ❓ Warum existiert diese Klasse?
@@ -56,15 +57,19 @@ Die Implementierung basiert vollständig auf .NET Generic Math und verwendet ein
 
 Die Struktur kapselt Operationen für:
 
-- dreidimensionale Rotation.
+* dreidimensionale Rotation.
     
-- Objektorientierung.
+* Objektorientierung.
     
-- Kamera-Rotation.
+* Kamera-Rotation.
     
-- Rotationsinterpolation.
+* Rotationsinterpolation.
     
-- Zusammensetzung mehrerer Rotationen.
+* Zusammensetzung mehrerer Rotationen.
+    
+* Unterstützung verschiedener Gleitkommatypen über Generic Math.
+    
+* Robuste Rotationsberechnungen durch numerische Stabilitätsprüfungen mittels `MathConstants<T>`.
     
 
 Quaternionen werden verwendet, um Rotationen ohne Gimbal Lock darzustellen und stabile Rotationsberechnungen zu ermöglichen.
@@ -75,30 +80,30 @@ Quaternion-Werte sollen vor einer GPU-Verwendung in Matrizen umgewandelt werden.
 
 ### ❓ Welche Beziehungen hat die Klasse zu anderen Klassen?
 
-- **Verträge / Schnittstellen**:
+* **Verträge / Schnittstellen**:
     
-    - `IEquatable<Quat<T>>`
+    * `IEquatable<Quat<T>>`
         
-        - Ermöglicht typisierte Gleichheitsvergleiche zwischen Quaternionen.
+        * Ermöglicht typisierte Gleichheitsvergleiche zwischen Quaternionen.
             
-- **Abhängige mathematische Typen**:
+* **Abhängige mathematische Typen**:
     
-    - `Vec3D<T>`
+    * `Vec3F<T>`
         
-        - Wird für Rotationsachsen, Richtungsvektoren und Vektorrotationen verwendet.
+        * Wird für Rotationsachsen, Richtungsvektoren und Vektorrotationen verwendet.
             
-- **Externe Typkonflikte**:
+* **Externe Typkonflikte**:
     
-    - `System.Numerics.Quaternion`
+    * `System.Numerics.Quaternion`
         
-        - Existiert mit gleichem Namen.
+        * Existiert mit gleichem Namen.
             
-        - Bei gleichzeitiger Verwendung muss der Typname qualifiziert werden.
+        * Bei gleichzeitiger Verwendung muss der Typname qualifiziert werden.
             
 
 ### ❓ Hat die Klasse Gemeinsamkeiten mit einer anderen Klasse?
 
-- Nicht relevant.
+* Nicht relevant.
     
 
 ### ❓ Warum wurde diese Architektur entschieden?
@@ -109,43 +114,40 @@ Die Struktur wurde umgesetzt, um eine eigene generische Quaternion-Implementieru
 
 Dadurch besitzt die Engine:
 
-- Keine Abhängigkeit von externen Mathematik-Bibliotheken.
+* Keine Abhängigkeit von externen Mathematikbibliotheken.
     
-- Unterstützung verschiedener Gleitkommatypen über Generic Math.
+* Unterstützung verschiedener Gleitkommatypen über Generic Math.
     
-- Eine eigene einheitliche mathematische Abstraktion.
+* Eine eigene einheitliche mathematische Abstraktion.
     
 
 #### Hätte es Alternativen gegeben?
 
-- Eine Verwendung von `System.Numerics.Quaternion` wäre möglich gewesen.
+* Eine Verwendung von `System.Numerics.Quaternion` wäre möglich gewesen.
     
-- Diese Alternative wurde nicht verwendet, da die Engine eine eigene generische Mathematik-Schicht besitzt.
+* Diese Alternative wurde nicht verwendet, da die Engine eine eigene generische Mathematik-Schicht besitzt.
     
 
 ### ❓ Fehlerverhalten?
 
-- Bei Quaternionen mit Länge `0`:
+* Bei einer ungültigen Rotationsachse in `FromAxisAngle()`:
     
-    - `Normalize()` gibt `Identity` zurück.
+    * Wenn die Achse nahezu keine Länge besitzt, wird `Identity` zurückgegeben.
         
-    - `Inverse()` gibt `Identity` zurück.
+* Bei Quaternionen mit nahezu Länge `0`:
+    
+    * `Normalize()` gibt `Identity` zurück.
+        
+    * `Inverse()` gibt `Identity` zurück.
+        
+* Bei degenerierten Richtungsvektoren in `LookRotation()`:
+    
+    * Ist der Forward-Vektor ungültig, wird `Identity` zurückgegeben.
+        
+    * Ist der Up-Vektor parallel zum Forward-Vektor, wird automatisch eine alternative Referenzachse verwendet.
         
 
-- Bei einer ungültigen Rotationsachse in `FromAxisAngle()`:
-    
-    - Wenn die Achse keine Länge besitzt, wird `Identity` zurückgegeben.
-        
-
-- Bei degenerierten Richtungsvektoren in `LookRotation()`:
-    
-    - Eine alternative X-Achsen-Kreuzung wird verwendet.
-        
-
-- Es existiert keine explizite Exception-Behandlung.
-    
-- Fehler werden nicht über `try-catch` behandelt.
-    
+Die Klasse verwendet numerische Epsilon-Grenzen aus `MathConstants<T>`, um instabile Berechnungen und Divisionen durch nahezu Null zu vermeiden.
 
 ---
 
@@ -155,13 +157,13 @@ Dadurch besitzt die Engine:
 
 `Quat<T>` speichert eine Quaternion über vier unveränderliche Komponenten:
 
-- `X`
+* `X`
     
-- `Y`
+* `Y`
     
-- `Z`
+* `Z`
     
-- `W`
+* `W`
     
 
 Die Struktur ist als `readonly struct` definiert.
@@ -170,17 +172,17 @@ Dadurch können Quaternion-Werte nicht nach der Erstellung verändert werden.
 
 Die wichtigsten Funktionen sind:
 
-- Erzeugung von Rotationen.
+* Erzeugung von Rotationen.
     
-- Normalisierung.
+* Normalisierung.
     
-- Kombination von Rotationen.
+* Kombination von Rotationen.
     
-- Rotation von Vektoren.
+* Rotation von Vektoren.
     
-- Interpolation zwischen Rotationen.
+* Interpolation zwischen Rotationen.
     
-- Vergleich von Quaternionen.
+* Vergleich von Quaternionen.
     
 
 ## ❓ Welche Prozesse führt sie aus?
@@ -189,32 +191,34 @@ Die wichtigsten Funktionen sind:
 
 Die Struktur kann direkt über den Konstruktor erstellt werden:
 
-- Übergabe von:
+* Übergabe von:
     
-    - `x`
+    * `x`
         
-    - `y`
+    * `y`
         
-    - `z`
+    * `z`
         
-    - `w`
+    * `w`
         
 
 Zusätzlich existieren Factory-Methoden:
 
-- `FromAxisAngle()`
+* `FromAxisAngle()`
     
-    - Erstellt Rotation aus Achse und Winkel.
+    * Erstellt Rotation aus Achse und Winkel.
         
 
-- `FromEuler()`
+* `FromEuler()`
     
-    - Erstellt Rotation aus Yaw, Pitch und Roll.
+    * Erstellt Rotation aus Yaw, Pitch und Roll.
         
 
-- `LookRotation()`
+* `LookRotation()`
     
-    - Erstellt Rotation aus Forward- und Up-Vektor.
+    * Erstellt eine Orientierung aus Forward- und Up-Vektor.
+        
+    * Degenerierte Eingaben werden erkannt und möglichst robust behandelt.
         
 
 ### 2. Normalisierung
@@ -223,34 +227,34 @@ Die Struktur kann Quaternionen auf Einheitslänge bringen.
 
 Methode:
 
-- `Normalize()`
+* `Normalize()`
     
 
 Verhalten:
 
-- Berechnet Länge.
+* Berechnet die Länge.
     
-- Teilt Komponenten durch die Länge.
+* Verwendet numerische Epsilon-Grenzen zur Stabilitätsprüfung.
     
-- Gibt bei Länge `0` die Identitätsrotation zurück.
+* Gibt bei einer nahezu Null-Länge die Identitätsrotation zurück.
     
 
 ### 3. Rotationsoperationen
 
 Unterstützte Operationen:
 
-- Multiplikation zweier Quaternionen.
+* Multiplikation zweier Quaternionen.
     
 
 ```text
 Quat * Quat
 ```
 
-- Rotation eines Vektors.
+* Rotation eines Vektors.
     
 
 ```text
-Quat * Vec3D
+Quat * Vec3F
 ```
 
 Die Vektorrotation verwendet eine optimierte Quaternion-Vektor-Berechnung ohne temporäres Quaternion-Objekt.
@@ -259,30 +263,30 @@ Die Vektorrotation verwendet eine optimierte Quaternion-Vektor-Berechnung ohne t
 
 Unterstützte Interpolationen:
 
-- `Lerp()`
+* `Lerp()`
     
-    - Lineare Interpolation.
+    * Lineare Interpolation.
         
-    - Normalisiert das Ergebnis.
+    * Normalisiert das Ergebnis.
         
-- `Slerp()`
+* `Slerp()`
     
-    - Sphärische Interpolation.
+    * Sphärische Interpolation.
         
-    - Behält konstante Winkelgeschwindigkeit bei.
+    * Behält konstante Winkelgeschwindigkeit bei.
         
-    - Verwendet bei nahezu identischen Quaternionen automatisch `Lerp()`.
+    * Verwendet bei nahezu identischen Quaternionen automatisch `Lerp()`.
         
 
 ### ❓ Was darf sie nicht tätigen?
 
-- Keine GPU-Datenrepräsentation bereitstellen.
+* Keine GPU-Datenrepräsentation bereitstellen.
     
-- Keine direkte GPU-Upload-Logik durchführen.
+* Keine direkte GPU-Upload-Logik durchführen.
     
-- Keine Objektverwaltung übernehmen.
+* Keine Objektverwaltung übernehmen.
     
-- Keine Transformationshierarchie verwalten.
+* Keine Transformationshierarchie verwalten.
     
 
 ### ❓ Macht sie für eine andere Klasse Aufgaben oder für sich?
@@ -295,78 +299,78 @@ Sie stellt mathematische Operationen bereit, die von anderen Systemen wie Transf
 
 ### Verantwortlich für:
 
-- Speicherung einer Quaternion.
+* Speicherung einer Quaternion.
     
-- Quaternion-Erstellung.
+* Quaternion-Erstellung.
     
-- Quaternion-Mathematik.
+* Quaternion-Mathematik.
     
-- Rotationsberechnung.
+* Rotationsberechnung.
     
-- Interpolation zwischen Rotationen.
+* Interpolation zwischen Rotationen.
     
-- Vergleich von Quaternion-Werten.
+* Vergleich von Quaternion-Werten.
     
 
 ### Ausdrücklich nicht verantwortlich für:
 
-- Verwaltung von Objekten.
+* Verwaltung von Objekten.
     
-- Speicherung von Transformationszuständen.
+* Speicherung von Transformationszuständen.
     
-- GPU-Kommunikation.
+* GPU-Kommunikation.
     
-- Rendering.
+* Rendering.
     
-- Animationsteuerung.
+* Animationsteuerung.
     
 
 ## ❓ Welche IO-Daten (`Input & Output`) Daten fließen durch?
 
 ### Input:
 
-- Quaternion-Komponenten:
+* Quaternion-Komponenten:
     
-    - `X`
+    * `X`
         
-    - `Y`
+    * `Y`
         
-    - `Z`
+    * `Z`
         
-    - `W`
+    * `W`
         
-- Rotationsparameter:
+* Rotationsparameter:
     
-    - Achse (`Vec3D<T>`)
+    * Achse (`Vec3F<T>`)
         
-    - Winkel (`T`)
+    * Winkel (`T`)
         
-    - Euler-Winkel (`T`)
+    * Euler-Winkel (`T`)
         
-    - Richtungsvektoren (`Vec3D<T>`)
+    * Richtungsvektoren (`Vec3F<T>`)
         
-- Andere Quaternionen:
+* Andere Quaternionen:
     
-    - `Quat<T>`
+    * `Quat<T>`
         
 
 ### Output:
 
-- Neue Quaternionen:
+* Neue Quaternionen:
     
-    - `Quat<T>`
+    * `Quat<T>`
         
-- Rotierte Vektoren:
+* Rotierte Vektoren:
     
-    - `Vec3D<T>`
+    * `Vec3F<T>`
         
-- Skalare Werte:
+* Skalare Werte:
     
-    - Länge (`T`)
+    * Länge (`T`)
         
-    - Skalarprodukt (`T`)
+    * Skalarprodukt (`T`)
         
-    - Vergleichswerte (`bool`)
+    * Vergleichswerte (`bool`)
         
 
 ### Datenfluss:
@@ -384,7 +388,7 @@ Quat<T>
       +--> Quaternion Operationen
       |
       v
-Quat<T> / Vec3D<T>
+Quat<T> / Vec3F<T>
 ```
 
 ---
@@ -400,52 +404,62 @@ Quat<T> / Vec3D<T>
 
 Die Struktur verwendet:
 
-- `readonly struct`
+* `readonly struct`
     
-    - Vermeidet Referenztypen und Heap-Allokationen.
+    * Vermeidet Referenztypen und Heap-Allokationen.
         
-- `MethodImplOptions.AggressiveInlining`
+* `MethodImplOptions.AggressiveInlining`
     
-    - Für viele mathematische Operationen aktiviert.
+    * Für viele mathematische Operationen aktiviert.
         
-- Keine externen Mathematikbibliotheken.
+* Keine externen Mathematikbibliotheken.
     
-- `LengthSquared()` vermeidet unnötige Quadratwurzelberechnungen.
+* `LengthSquared()` vermeidet unnötige Quadratwurzelberechnungen.
+    
+* Numerische Stabilitätsprüfungen erfolgen über `MathConstants<T>`, wodurch unnötige Divisionen durch nahezu Null vermieden werden.
     
 
 ## ❓ Gibt es bestimmte Voraussetzungen?
 
-- Der Typparameter `T` muss `IFloatingPointIeee754<T>` implementieren.
+* Der Typparameter `T` muss `IFloatingPointIeee754<T>` implementieren.
     
-- Eingaben müssen gültige mathematische Werte darstellen.
+* Rotationsachsen sollten eine von Null verschiedene Länge besitzen.
     
+* Forward-Vektoren in `LookRotation()` sollten nicht der Nullvektor sein.
+    
+* Up-Vektoren sollten möglichst nicht parallel zum Forward-Vektor sein.
+    
+
+Die Implementierung behandelt diese Grenzfälle soweit möglich automatisch.
 
 Besonders:
 
-- Rotationsachsen sollten nicht degeneriert sein.
+* Rotationsachsen sollten nicht degeneriert sein.
     
-- Richtungsvektoren in `LookRotation()` sollten eine gültige Orientierung beschreiben.
+* Richtungsvektoren in `LookRotation()` sollten eine gültige Orientierung beschreiben.
     
 
 ## ❓ Welche Garantien bzw. Invarianten gelten?
 
-- Quaternion-Komponenten bleiben nach Erstellung unverändert.
+* Quaternion-Komponenten bleiben nach Erstellung unverändert.
     
-- `Identity` repräsentiert immer:
+* `Identity` repräsentiert immer:
     
 
 ```text
 (0, 0, 0, 1)
 ```
 
-- Normalisierte Quaternionen besitzen Einheitslänge.
+* Normalisierte Quaternionen besitzen Einheitslänge.
     
-- Rotationsergebnisse werden durch Quaternion-Operationen erzeugt.
+* Rotationsergebnisse werden durch Quaternion-Operationen erzeugt.
     
-- Quaternion-Multiplikation ist nicht kommutativ.
+* Quaternion-Multiplikation ist nicht kommutativ.
     
-    - Die Reihenfolge der Multiplikation beeinflusst das Ergebnis.
+    * Die Reihenfolge der Multiplikation beeinflusst das Ergebnis.
         
+* Degenerierte Eingaben führen niemals zu NaN-basierter Quaternion-Mathematik, sondern werden durch definierte Fallbacks behandelt.
+    
 
 ---
 
@@ -478,11 +492,11 @@ Der Datenfluss besteht ausschließlich aus mathematischen Eingaben und Ergebniss
 ```mermaid
 graph TD
 
-    Vec3D[Vec3D<T>] -->|Achse / Richtung| Quat[Quat<T>]
+    Vec3F[Vec3F<T>] -->|Achse / Richtung| Quat[Quat<T>]
     RotationData[Rotationsdaten] --> Quat
 
     Quat -->|Rotation| ResultQuat[Quat<T>]
-    Quat -->|Vektor Rotation| ResultVector[Vec3D<T>]
+    Quat -->|Vektor Rotation| ResultVector[Vec3F<T>]
 
 ```
 
@@ -490,11 +504,11 @@ graph TD
 
 Das Diagramm beschreibt die mathematische Verarbeitung:
 
-- Vektoren und Rotationsdaten erzeugen Quaternionen.
+* Vektoren und Rotationsdaten erzeugen Quaternionen.
     
-- Quaternionen erzeugen neue Rotationen.
+* Quaternionen erzeugen neue Rotationen.
     
-- Quaternionen können Vektoren transformieren.
+* Quaternionen können Vektoren transformieren.
     
 
 ---
@@ -503,29 +517,29 @@ Das Diagramm beschreibt die mathematische Verarbeitung:
 
 ## ❓ Wie sieht die Verbindung der Klasse zu anderen Daten/Komponenten aus?
 
-- **Klassen**:
+* **Klassen**:
     
-    - `Vec3D<T>`
+    * `Vec3F<T>`
         
-        - Wird für Rotationsachsen und Vektorrotation verwendet.
+        * Wird für Rotationsachsen und Vektorrotation verwendet.
             
-- **Interfaces**:
+* **Interfaces**:
     
-    - `IEquatable<Quat<T>>`
+    * `IEquatable<Quat<T>>`
         
-        - Definiert Gleichheitsvergleich.
+        * Definiert Gleichheitsvergleich.
             
-- **Weitere Dokumentation**:
+* **Weitere Dokumentation**:
     
-    - `Vec3D<T>` Mathematik-Struktur
+    * `Vec3F<T>` Mathematik-Struktur
         
-        - Verwandter mathematischer Datentyp.
+        * Verwandter mathematischer Datentyp.
             
 
 ```mermaid
 graph TD
 
-    Vec3D[Vec3D<T>]
+    Vec3F[Vec3F<T>]
         .-> Quat[Quat<T>]
 
     Equality[IEquatable<Quat<T>>]

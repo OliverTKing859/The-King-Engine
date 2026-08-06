@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 
 using TKingEngine.Mathematics.Albredo;
 using TKingEngine.Mathematics.Albredo.Vector3;
+using TKingEngine.Mathematics.Constants;
 
 namespace TKingEngine.Mathematics.Geometry
 {
@@ -214,12 +215,20 @@ namespace TKingEngine.Mathematics.Geometry
         );
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🔄 Grows the spatial volume of this bounding box uniformly outward along all axes by a specified scalar margin amount.</summary>
-        /// <param name="amount">📦 <i>The margin scalar amount to expand outward by.</i></param>
-        /// <returns>🔄 <i>A new uniformly scaled, larger bounding box.</i></returns>
+        /// <summary>
+        ///     🔄 Expands this bounding box uniformly outward along all axes by a specified margin amount.
+        /// </summary>
+        /// <param name="amount">📦 <i>The positive expansion margin applied to all sides.</i></param>
+        /// <returns>🔄 <i>A new enlarged bounding box instance.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Aabb<T> Grow(T amount)
+        public Aabb<T> Inflate(T amount)
         {
+            if (amount < T.Zero)
+                throw new ArgumentOutOfRangeException(
+                    nameof(amount),
+                    "Inflation amount must be non-negative."
+            );
+
             Vec3F<T> delta = new(
                 amount,
                 amount,
@@ -229,6 +238,33 @@ namespace TKingEngine.Mathematics.Geometry
             return new Aabb<T>(
                 Min.Sub(delta),
                 Max.Add(delta)
+            );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🔄 Contracts this bounding box uniformly inward along all axes by a specified margin amount.
+        /// </summary>
+        /// <param name="amount">📦 <i>The positive contraction margin applied to all sides.</i></param>
+        /// <returns>🔄 <i>A new reduced bounding box instance.</i></returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Aabb<T> Shrink(T amount)
+        {
+            if (amount < T.Zero)
+                throw new ArgumentOutOfRangeException(
+                    nameof(amount),
+                    "Shrink amount must be non-negative."
+            );
+
+            Vec3F<T> delta = new(
+                amount,
+                amount,
+                amount
+            );
+
+            return new Aabb<T>(
+                Min.Add(delta),
+                Max.Sub(delta)
             );
         }
 
@@ -311,7 +347,7 @@ namespace TKingEngine.Mathematics.Geometry
             ref T tMin,
             ref T tMax)
         {
-            if (T.Abs(direction) < T.Epsilon)
+            if (T.Abs(direction) < MathConstants<T>.GeometryEpsilon)
             {
                 // ═══ Ray is parallel to this axis's slab — only valid if
                 // ═══ the origin already lies within it.

@@ -1,5 +1,4 @@
-﻿using System.Collections.ObjectModel;
-using System.Numerics;
+﻿using System.Numerics;
 
 namespace TKingEngine.Mathematics.Constants
 {    
@@ -46,5 +45,11 @@ namespace TKingEngine.Mathematics.Constants
         /// </summary>
         public static readonly T NormalizationEpsilon
             = T.CreateChecked(1e-8);
+
+        /// <summary>
+        ///     🧭 Small tolerance preventing normalization of nearly zero-Squared vectors.
+        /// </summary>
+        public static readonly T NormalizationEpsilonSquared
+            = NormalizationEpsilon * NormalizationEpsilon;
     }
 }

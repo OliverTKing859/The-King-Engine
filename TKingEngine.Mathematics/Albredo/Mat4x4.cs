@@ -4,6 +4,7 @@ using System.Runtime.InteropServices;
 
 using TKingEngine.Mathematics.Albredo.Vector3;
 using TKingEngine.Mathematics.Albredo.Vector4;
+using TKingEngine.Mathematics.Constants;
 
 namespace TKingEngine.Mathematics.Albredo
 {
@@ -333,9 +334,7 @@ namespace TKingEngine.Mathematics.Albredo
         /// <param name="angleRadians">📦 <i>The rotation angle measured in radians.</i></param>
         /// <returns>🏗️ <i>A new X-axis rotation matrix.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Mat4x4<T> CreateRotationX(
-            T angleRadians
-            )
+        public static Mat4x4<T> CreateRotationX(T angleRadians)
         {
             T sin = T.Sin(angleRadians);
             T cos = T.Cos(angleRadians);
@@ -422,8 +421,26 @@ namespace TKingEngine.Mathematics.Albredo
             Vec3F<T> up
             )
         {
+            Vec3F<T> forward = eye.Sub(target);
+
+            if (forward.LengthSquared() <= MathConstants<T>.NormalizationEpsilon)
+                return Identity;
+
             Vec3F<T> zAxis = eye.Sub(target).Normalize();   // ═══ backward
             Vec3F<T> xAxis = up.Cross(zAxis).Normalize();   // ═══ right
+
+            if (xAxis.LengthSquared() <= MathConstants<T>.NormalizationEpsilon)
+            {
+                xAxis = Vec3F<T>.UnitX.Cross(zAxis);
+
+                if (xAxis.LengthSquared() <= MathConstants<T>.NormalizationEpsilon)
+                {
+                    xAxis = Vec3F<T>.UnitY.Cross(zAxis);
+                }
+            }
+
+            xAxis = xAxis.Normalize();
+
             Vec3F<T> yAxis = zAxis.Cross(xAxis);            // ═══ up (re-orthogonalized)
 
             return new Mat4x4<T>(
@@ -454,6 +471,30 @@ namespace TKingEngine.Mathematics.Albredo
             T far
             )
         {
+            if (aspectRatio <= T.Zero)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(aspectRatio),
+                    "Aspect ratio must be greater than zero."
+                );
+            }
+
+            if (near <= T.Zero)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(near),
+                    "Near plane distance must be greater than zero."
+                );
+            }
+
+            if (far <= near)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(far),
+                    "Far plane distance must be greater than the near plane."
+                );
+            }
+
             T two    = T.One  + T.One;
             T yScale = T.One  / T.Tan(fovYRadians / two);
             T xScale = yScale / aspectRatio;
@@ -533,7 +574,7 @@ namespace TKingEngine.Mathematics.Albredo
                     M13 * num9 +
                     M14 * num10;
 
-            if (det == T.Zero)
+            if (det <= MathConstants<T>.IntersectionEpsilon)
                 return Identity;
 
             T invDet = T.One / det;
@@ -628,12 +669,19 @@ namespace TKingEngine.Mathematics.Albredo
             T z = point.X * M13 + point.Y * M23 + point.Z * M33 + M43;
             T w = point.X * M14 + point.Y * M24 + point.Z * M34 + M44;
 
-            if (w == T.One || w == T.Zero)
+            if (T.Abs(w - T.One) <= MathConstants<T>.Epsilon)
                 return new Vec3F<T>(
                     x,
                     y,
                     z
-                );
+            );
+
+            if (T.Abs(w) <= MathConstants<T>.IntersectionEpsilon)
+                return new Vec3F<T>(
+                    x,
+                    y,
+                    z
+            );
 
             return new Vec3F<T>(
                 x / w,

@@ -6,14 +6,14 @@
 
 ~~Wie bei IModule sollte es auch einen IService geben.~~
 
-# MathConstant
+# ~~MathConstant~~
 
-public static class MathConstants/<T/>
-    where T : IFloatingPointIeee754/<T/>
+~~public static class MathConstants/<T/>~~
+    ~~where T : IFloatingPointIeee754/<T/>~~
 
-`GeometryEpsilon `
-`IntersectionEpsilon `
-`NormalizationEpsilon `
+~~`GeometryEpsilon `~~
+~~`IntersectionEpsilon `~~
+~~`NormalizationEpsilon `~~
 
 # RendererModule
 

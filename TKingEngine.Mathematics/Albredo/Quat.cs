@@ -2,6 +2,7 @@
 using System.Runtime.CompilerServices;
 
 using TKingEngine.Mathematics.Albredo.Vector3;
+using TKingEngine.Mathematics.Constants;
 
 namespace TKingEngine.Mathematics.Albredo
 {
@@ -109,10 +110,10 @@ namespace TKingEngine.Mathematics.Albredo
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Quat<T> FromAxisAngle(
             Vec3F<T> axis,
-            T angleRadians
+            T        angleRadians
             )
         {
-            if (axis.LengthSquared() == T.Zero)
+            if (axis.LengthSquared() <= MathConstants<T>.NormalizationEpsilon)
                 return Identity;
 
             Vec3F<T> normalizedAxis = axis.Normalize();
@@ -190,7 +191,7 @@ namespace TKingEngine.Mathematics.Albredo
 
             Vec3F<T> r = up.Cross(f);
 
-            if (r.LengthSquared() == T.Zero)
+            if (r.LengthSquared() <= MathConstants<T>.NormalizationEpsilon)
             {
                 r = Vec3F<T>.UnitX.Cross(f).Normalize();
             }
@@ -296,9 +297,12 @@ namespace TKingEngine.Mathematics.Albredo
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Quat<T> Normalize()
         {
-            T length = Length();
-            if (length == T.Zero)
+            T lengthSquared = LengthSquared();
+
+            if (lengthSquared <= MathConstants<T>.NormalizationEpsilonSquared)
                 return Identity;
+
+            T length = T.Sqrt(lengthSquared);
 
             return new Quat<T>(
                 X / length,
@@ -351,7 +355,7 @@ namespace TKingEngine.Mathematics.Albredo
         {
             T lengthSquared = LengthSquared();
 
-            if (lengthSquared == T.Zero)
+            if (lengthSquared <= MathConstants<T>.NormalizationEpsilon)
                 return Identity;
 
             Quat<T> conjugate = Conjugate();

@@ -2,7 +2,9 @@
 using System.Runtime.CompilerServices;
 
 using TKingEngine.Mathematics.Albredo.Vector3;
+using TKingEngine.Mathematics.Constants;
 using TKingEngine.Mathematics.Geometry;
+using TKingEngine.Mathematics.Geometry.Frustum;
 
 namespace TKingEngine.Mathematics.Intersections
 {
@@ -59,7 +61,7 @@ namespace TKingEngine.Mathematics.Intersections
 
             T lengthSquared = direction.LengthSquared();
 
-            if (lengthSquared <= T.Epsilon)
+            if (lengthSquared <= MathConstants<T>.NormalizationEpsilonSquared)
             {
                 throw new ArgumentException(
                     "Ray direction cannot be zero.",
@@ -128,7 +130,7 @@ namespace TKingEngine.Mathematics.Intersections
 
             // ═══ Closest point on the (infinite) ray line is already further
             // ═══ from the sphere's axis than the radius — no intersection.
-            if (distanceSquaredToCenterLine > radiusSquared)
+            if (distanceSquaredToCenterLine > radiusSquared + MathConstants<T>.IntersectionEpsilon)
             {
                 distance = T.Zero;
 
@@ -140,7 +142,7 @@ namespace TKingEngine.Mathematics.Intersections
             T tExit     = tCenter + halfChord;
 
             // Sphere is entirely behind the ray's origin.
-            if (tExit < T.Zero)
+            if (tExit < -MathConstants<T>.IntersectionEpsilon)
             {
                 distance = T.Zero;
 
