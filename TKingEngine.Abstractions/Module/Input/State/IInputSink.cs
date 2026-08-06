@@ -3,8 +3,7 @@ using TKingEngine.Abstractions.Module.Input.API;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Keyboard;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Mouse;
-
-using TKingEngine.Mathematics.Albredo;
+using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Abstractions.Module.Input.State
 {
@@ -50,8 +49,8 @@ namespace TKingEngine.Abstractions.Module.Input.State
         /// <param name="position">🖱️ <i>The absolute cursor position in screen space.</i></param>
         /// <param name="delta">🖱️ <i>The movement delta relative to the last sample.</i></param>
         void OnMouseMove(
-            Vec2D<double> position,
-            Vec2D<double> delta
+            Vec2F<double> position,
+            Vec2F<double> delta
         );
 
         /// <summary>🖱️ Handles mouse button press input events.</summary>
@@ -64,7 +63,7 @@ namespace TKingEngine.Abstractions.Module.Input.State
 
         /// <summary>🖱️ Handles mouse wheel scrolling input events.</summary>
         /// <param name="delta">🖱️ <i>The scroll delta vector containing horizontal and vertical offsets.</i></param>
-        void OnScroll(Vec2D<double> delta);
+        void OnScroll(Vec2F<double> delta);
 
         // ════════════════════════════════════════════════════════════
         // GAMEPAD INPUT

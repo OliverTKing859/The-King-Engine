@@ -1,7 +1,7 @@
 ﻿using System.Numerics;
 using System.Runtime.CompilerServices;
 
-using TKingEngine.Mathematics.Albredo;
+using TKingEngine.Mathematics.Albredo.Vector3;
 
 namespace TKingEngine.Mathematics.Geometry
 {
@@ -49,7 +49,7 @@ namespace TKingEngine.Mathematics.Geometry
         IFloatingPointIeee754<T>
     {
         /// <summary>📦 The Normal - Immutable normalized perpendicular vector of the plane.</summary>
-        public readonly Vec3D<T> Normal;
+        public readonly Vec3F<T> Normal;
 
         /// <summary>📦 The Distance Term - Immutable scalar offset; for a normalized plane, <c>-D</c> defines the signed distance from origin coordinates along the normal vector.</summary>
         public readonly T        D;
@@ -64,7 +64,7 @@ namespace TKingEngine.Mathematics.Geometry
         /// <param name="d">📦 <i>The scalar distance offset constant.</i></param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Plane(
-            Vec3D<T> normal,
+            Vec3F<T> normal,
             T        d
             )
         {
@@ -80,8 +80,8 @@ namespace TKingEngine.Mathematics.Geometry
         /// <param name="pointOnPlane">📦 <i>A coordinate point lying exactly on the plane's surface.</i></param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Plane(
-            Vec3D<T> normal,
-            Vec3D<T> pointOnPlane
+            Vec3F<T> normal,
+            Vec3F<T> pointOnPlane
             )
         {
             Normal =  normal;
@@ -100,18 +100,18 @@ namespace TKingEngine.Mathematics.Geometry
         /// <returns>🏗️ <i>A new normalized spatial plane instance.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Plane<T> FromPoints(
-            Vec3D<T> a,
-            Vec3D<T> b,
-            Vec3D<T> c
+            Vec3F<T> a,
+            Vec3F<T> b,
+            Vec3F<T> c
             )
         {
-            Vec3D<T> cross = b.Sub(a).Cross(c.Sub(a));
+            Vec3F<T> cross = b.Sub(a).Cross(c.Sub(a));
 
             if (cross.LengthSquared() <= T.Epsilon)
                 throw new ArgumentException(
                     "The three points must not be collinear.");
 
-            Vec3D<T> normal = cross.Normalize();
+            Vec3F<T> normal = cross.Normalize();
 
             return new Plane<T>(
                 normal,
@@ -154,7 +154,7 @@ namespace TKingEngine.Mathematics.Geometry
         /// <param name="point">📦 <i>Target position coordinate point to evaluate.</i></param>
         /// <returns>🔍 <i>A positive distance scalar value if in front; otherwise a negative scalar if behind.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public T DistanceToPoint(Vec3D<T> point)
+        public T DistanceToPoint(Vec3F<T> point)
             => Normal.Dot(point) + D;
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -169,7 +169,7 @@ namespace TKingEngine.Mathematics.Geometry
         /// <returns>🚩 <i>The plane classification side of the tested coordinate.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public PlaneSide ClassifyPoint(
-            Vec3D<T> point,
+            Vec3F<T> point,
             T        epsilon
             )
         {
@@ -204,8 +204,8 @@ namespace TKingEngine.Mathematics.Geometry
         /// <returns>🚩 <i>True if the ray pierces the plane at a non-negative distance; otherwise false (meaning the ray is parallel or the plane is behind the origin).</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Raycast(
-            Vec3D<T> origin,
-            Vec3D<T> direction,
+            Vec3F<T> origin,
+            Vec3F<T> direction,
             out T    distance
             )
         {

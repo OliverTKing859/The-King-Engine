@@ -1,7 +1,7 @@
 ﻿using TKingEngine.Abstractions.Composition;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 
-namespace TKingEngine.Composition.Context
+namespace TKingEngine.Composition.Context.Modules
 {
     /// <summary>
     ///     🧱 Concrete runtime implementation of <see cref="IModuleContext"/> providing

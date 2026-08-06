@@ -6,8 +6,7 @@ using TKingEngine.Abstractions.Infrastructure.Graphics.Backend;
 using TKingEngine.Abstractions.Infrastructure.Input.Backend;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Infrastructure.Windowing.Backend;
-
-using TKingEngine.Composition.Context;
+using TKingEngine.Composition.Context.Modules;
 using TKingEngine.Composition.Registry.Runtime;
 
 using TKingEngine.Core.Context;

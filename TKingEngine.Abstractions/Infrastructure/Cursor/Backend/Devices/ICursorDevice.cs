@@ -1,6 +1,6 @@
 ﻿using TKingEngine.Abstractions.Module.Cursor.Modes;
 
-using TKingEngine.Mathematics.Albredo;
+using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Abstractions.Infrastructure.Cursor.Backend.Devices
 {
@@ -20,7 +20,7 @@ namespace TKingEngine.Abstractions.Infrastructure.Cursor.Backend.Devices
     ///     <para>
     ///         🧱 <i>Related classes:</i>
     ///         <seealso cref="CursorMode"/>
-    ///         <seealso cref="Vec2D{T}"/>
+    ///         <seealso cref="Vec2F{T}"/>
     ///     </para>
     /// </remarks>
     public interface ICursorDevice
@@ -41,6 +41,6 @@ namespace TKingEngine.Abstractions.Infrastructure.Cursor.Backend.Devices
         ///     🖱️ Teleports the hardware cursor to the specified screen position.
         /// </summary>
         /// <param name="position">🧮 <i>The targeted 2D screen coordinate in pixels.</i></param>
-        void ConstrainPosition(Vec2D<double> position);
+        void ConstrainPosition(Vec2F<double> position);
     }
 }

@@ -1,4 +1,4 @@
-﻿using TKingEngine.Mathematics.Albredo;
+﻿using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Abstractions.Module.Input.API
 {
@@ -22,6 +22,6 @@ namespace TKingEngine.Abstractions.Module.Input.API
         // SCROLL DELTA
         // ════════════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖱️ Scroll wheel movement delta for the current frame (X = horizontal, Y = vertical).</summary>
-        Vec2D<double> ScrollDelta { get; }
+        Vec2F<double> ScrollDelta { get; }
     }
 }

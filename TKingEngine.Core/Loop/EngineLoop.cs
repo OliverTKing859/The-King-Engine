@@ -6,8 +6,7 @@ using TKingEngine.Abstractions.Module.Window.Event;
 
 using TKingEngine.Core.Context;
 using TKingEngine.Core.Lifecycle;
-
-using TKingEngine.Mathematics.Albredo;
+using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Core.Loop
 {
@@ -248,7 +247,7 @@ namespace TKingEngine.Core.Loop
         ///     Publishes a <see cref="WindowResizedEvent"/> to decouple windowing events from GPU-specific backends.
         /// </remarks>
         /// <param name="size">New window dimensions in pixels.</param>
-        private void OnResize(Vec2D<int> size)
+        private void OnResize(Vec2I<int> size)
         {
             context.Events.Publish(
                 new WindowResizedEvent

@@ -2,6 +2,7 @@
 using System.Runtime.CompilerServices;
 
 using TKingEngine.Mathematics.Albredo;
+using TKingEngine.Mathematics.Albredo.Vector3;
 
 namespace TKingEngine.Mathematics.Geometry
 {
@@ -132,7 +133,7 @@ namespace TKingEngine.Mathematics.Geometry
         {
             // ═══ Row-vector convention → combine columns, not rows.
             Plane<T> left = new Plane<T>(
-                new Vec3D<T>(
+                new Vec3F<T>(
                     vp.M11 + vp.M14,
                     vp.M21 + vp.M24,
                     vp.M31 + vp.M34),
@@ -140,7 +141,7 @@ namespace TKingEngine.Mathematics.Geometry
                 ).Normalize();
 
             Plane<T> right = new Plane<T>(
-                new Vec3D<T>(
+                new Vec3F<T>(
                     vp.M14 - vp.M11,
                     vp.M24 - vp.M21,
                     vp.M34 - vp.M31),
@@ -148,7 +149,7 @@ namespace TKingEngine.Mathematics.Geometry
                 ).Normalize();
 
             Plane<T> bottom = new Plane<T>(
-                new Vec3D<T>(
+                new Vec3F<T>(
                     vp.M12 + vp.M14,
                     vp.M22 + vp.M24,
                     vp.M32 + vp.M34),
@@ -156,7 +157,7 @@ namespace TKingEngine.Mathematics.Geometry
                 ).Normalize();
 
             Plane<T> top = new Plane<T>(
-                new Vec3D<T>(
+                new Vec3F<T>(
                     vp.M14 - vp.M12,
                     vp.M24 - vp.M22,
                     vp.M34 - vp.M32),
@@ -164,7 +165,7 @@ namespace TKingEngine.Mathematics.Geometry
                 ).Normalize();
 
             Plane<T> near = new Plane<T>(
-                new Vec3D<T>(
+                new Vec3F<T>(
                     vp.M13,
                     vp.M23,
                     vp.M33),
@@ -172,7 +173,7 @@ namespace TKingEngine.Mathematics.Geometry
                 ).Normalize();
 
             Plane<T> far = new Plane<T>(
-                new Vec3D<T>(
+                new Vec3F<T>(
                     vp.M14 - vp.M13,
                     vp.M24 - vp.M23,
                     vp.M34 - vp.M33),
@@ -196,7 +197,7 @@ namespace TKingEngine.Mathematics.Geometry
         /// <param name="point">📦 <i>Target position coordinate point to test.</i></param>
         /// <returns>🚩 <i>True if the coordinate location is entirely contained within the frustum; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool Contains(Vec3D<T> point)
+        public bool Contains(Vec3F<T> point)
             => Left.DistanceToPoint(point)   >= T.Zero
             && Right.DistanceToPoint(point)  >= T.Zero
             && Bottom.DistanceToPoint(point) >= T.Zero
@@ -238,7 +239,7 @@ namespace TKingEngine.Mathematics.Geometry
             Aabb<T>  box
             )
         {
-            Vec3D<T> positiveVertex = new(
+            Vec3F<T> positiveVertex = new(
                 plane.Normal.X >= T.Zero ? box.Max.X : box.Min.X,
                 plane.Normal.Y >= T.Zero ? box.Max.Y : box.Min.Y,
                 plane.Normal.Z >= T.Zero ? box.Max.Z : box.Min.Z

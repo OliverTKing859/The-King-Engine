@@ -15,9 +15,7 @@ using TKingEngine.Abstractions.Module.Window.InputContext;
 using TKingEngine.Infrastructure.Windowing.API.SilkNet.Helpers;
 using TKingEngine.Infrastructure.Windowing.API.SilkNet.InputContext;
 using TKingEngine.Infrastructure.Windowing.API.SilkNet.NativeHandle;
-
-using TKingEngine.Mathematics.Albredo;
-
+using TKingEngine.Mathematics.Albredo.Vector2;
 using EngineWindow =
     TKingEngine.Abstractions.Module.Window.API.IWindow;
 
@@ -100,13 +98,13 @@ namespace TKingEngine.Infrastructure.Windowing.API.SilkNet.Window
         public event Action?             OnClose;
 
         /// <inheritdoc />
-        public event Action<Vec2D<int>>? OnResize;
+        public event Action<Vec2I<int>>? OnResize;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 Current window dimension extent in pixels.</summary>
-        public Vec2D<int> Size   => window.Size.ToAbstraction();
+        public Vec2I<int> Size   => window.Size.ToAbstraction();
 
         /// <summary>🔼 Indicates whether the window is currently open and running.</summary>
         public bool       IsOpen => !window.IsClosing;
@@ -180,7 +178,7 @@ namespace TKingEngine.Infrastructure.Windowing.API.SilkNet.Window
             var options = WindowOptions.Default with
             {
                 Title        = windowConfig.Title,
-                Size         = new Vec2D<int>(windowConfig.Width, windowConfig.Height).ToSilk(),
+                Size         = new Vec2I<int>(windowConfig.Width, windowConfig.Height).ToSilk(),
                 VSync        = rendererConfig.VSync,
                 WindowState  = windowConfig.Fullscreen ? WindowState.Fullscreen : WindowState.Normal,
                 WindowBorder = windowConfig.Borderless ? WindowBorder.Hidden : WindowBorder.Resizable,
@@ -225,7 +223,7 @@ namespace TKingEngine.Infrastructure.Windowing.API.SilkNet.Window
             var size = window.Size;
             var bounds = monitor.Bounds.Size;
 
-            var centered = new Vec2D<int>(
+            var centered = new Vec2I<int>(
                 (bounds.X - size.X) / 2,
                 (bounds.Y - size.Y) / 2
                 );

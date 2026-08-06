@@ -7,10 +7,9 @@ using TKingEngine.Abstractions.Infrastructure.Cursor.Backend.Devices;
 
 using TKingEngine.Infrastructure.Cursor.API.SilkNet.Converter;
 
-using TKingEngine.Mathematics.Albredo;
-
 using EngineCursorMode =
     TKingEngine.Abstractions.Module.Cursor.Modes.CursorMode;
+using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Infrastructure.Cursor.API.SilkNet.Device
 {
@@ -78,7 +77,7 @@ namespace TKingEngine.Infrastructure.Cursor.API.SilkNet.Device
 
         // ════════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void ConstrainPosition(Vec2D<double> position)
+        public void ConstrainPosition(Vec2F<double> position)
         {
             if (mouse is null)
                 return;

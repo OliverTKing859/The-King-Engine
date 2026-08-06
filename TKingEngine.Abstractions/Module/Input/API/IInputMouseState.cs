@@ -1,4 +1,4 @@
-﻿using TKingEngine.Mathematics.Albredo;
+﻿using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Abstractions.Module.Input.API
 {
@@ -22,12 +22,12 @@ namespace TKingEngine.Abstractions.Module.Input.API
         // MOUSE POSITION
         // ════════════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖱️ Current cursor position in screen space for the active frame.</summary>
-        Vec2D<double> Position { get; }
+        Vec2F<double> Position { get; }
 
         // ════════════════════════════════════════════════════════════════════════════════════════
         // MOUSE DELTA
         // ════════════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖱️ Accumulated cursor movement delta for the current frame.</summary>
-        Vec2D<double> MouseDelta { get; }
+        Vec2F<double> MouseDelta { get; }
     }
 }

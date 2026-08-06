@@ -8,7 +8,7 @@ using TKingEngine.Abstractions.Module.Input.State;
 
 using TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Mouse;
 
-using TKingEngine.Mathematics.Albredo;
+using TKingEngine.Mathematics.Albredo.Vector2;
 
 using SilkMouseButton =
     Silk.NET.Input.MouseButton;
@@ -228,12 +228,12 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
                 hasInitialPosition = true;
 
                 sink?.OnMouseMove(
-                    new Vec2D<double>(
+                    new Vec2F<double>(
                         position.X,
                         position.Y
                     ),
 
-                    new Vec2D<double>(
+                    new Vec2F<double>(
                         0,
                         0
                     ));
@@ -241,7 +241,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
                 return;
             }
 
-            var current = new Vec2D<double>(
+            var current = new Vec2F<double>(
                 position.X,
                 position.Y
             );
@@ -254,7 +254,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
 
                 sink?.OnMouseMove(
                     current,
-                    new Vec2D<double>(
+                    new Vec2F<double>(
                     0,
                     0
                 ));
@@ -266,7 +266,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
             var deltaVector = position - lastPosition;
             lastPosition    = position;
 
-            var delta = new Vec2D<double>(
+            var delta = new Vec2F<double>(
                 deltaVector.X,
                 deltaVector.Y
             );
@@ -285,7 +285,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
             )
         {
             sink?.OnScroll(
-                new Vec2D<double>(
+                new Vec2F<double>(
                     scroll.X,
                     scroll.Y
                 )

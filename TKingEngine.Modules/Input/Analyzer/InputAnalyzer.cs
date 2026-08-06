@@ -6,9 +6,8 @@ using TKingEngine.Abstractions.Module.Input.Composition;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Keyboard;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Mouse;
-
-using TKingEngine.Mathematics.Albredo;
 using TKingEngine.Modules.Input.Analyzer.Constants;
+using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Modules.Input.Analyzer
 {
@@ -412,7 +411,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         /// <param name="deadzone">Radial deadzone cutoff threshold.</param>
         /// <param name="curve">Exponential response curve factor for stick sensitivity.</param>
         /// <returns>Processed 2D double vector representing stick deflection.</returns>
-        public Vec2D<double> GetLeftStick(
+        public Vec2F<double> GetLeftStick(
             double deadzone = InputConstants.DefaultDeadzone,
             double curve    = 1.8
             )
@@ -424,7 +423,7 @@ namespace TKingEngine.Modules.Input.Analyzer
 
             var stick = ApplyRadialDeadzone(x, y, deadzone);
 
-            return new Vec2D<double>(
+            return new Vec2F<double>(
                 ApplyCurve(stick.X, curve),
                 ApplyCurve(stick.Y, curve)
             );
@@ -437,7 +436,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         /// <param name="deadzone">Radial deadzone cutoff threshold.</param>
         /// <param name="curve">Exponential response curve factor for stick sensitivity.</param>
         /// <returns>Processed 2D double vector representing stick deflection.</returns>
-        public Vec2D<double> GetRightStick(
+        public Vec2F<double> GetRightStick(
             double deadzone = InputConstants.DefaultDeadzone,
             double curve    = 1.8
             )
@@ -449,7 +448,7 @@ namespace TKingEngine.Modules.Input.Analyzer
 
             var stick = ApplyRadialDeadzone(x, y, deadzone);
 
-            return new Vec2D<double>(
+            return new Vec2F<double>(
                 ApplyCurve(stick.X, curve),
                 ApplyCurve(stick.Y, curve)
             );
@@ -477,7 +476,7 @@ namespace TKingEngine.Modules.Input.Analyzer
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>👋 <i>Applies radial deadzone clamping and normalization to a 2D axis input.</i></summary>
-        private static Vec2D<double> ApplyRadialDeadzone(
+        private static Vec2F<double> ApplyRadialDeadzone(
             double x,
             double y,
             double deadzone
@@ -486,14 +485,14 @@ namespace TKingEngine.Modules.Input.Analyzer
             double magnitude = Math.Sqrt(x * x + y * y);
 
             if (magnitude < deadzone)
-                return new Vec2D<double>(0, 0);
+                return new Vec2F<double>(0, 0);
 
             double normalizedX = x / magnitude;
             double normalizedY = y / magnitude;
 
             double scaled = (magnitude - deadzone) / (1 - deadzone);
 
-            return new Vec2D<double>(
+            return new Vec2F<double>(
                 normalizedX * scaled,
                 normalizedY * scaled
             );

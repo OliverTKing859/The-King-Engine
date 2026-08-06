@@ -7,8 +7,7 @@ using TKingEngine.Modules.Input.Actions;
 using TKingEngine.Modules.Input.Context;
 using TKingEngine.Modules.Input.Registry;
 using TKingEngine.Modules.Input.State;
-
-using TKingEngine.Mathematics.Albredo;
+using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Modules.Input.Facade
 {
@@ -222,14 +221,14 @@ namespace TKingEngine.Modules.Input.Facade
         /// <remarks>
         ///     Reads directly from the hardware state snapshot without action evaluation overhead.
         /// </remarks>
-        public Vec2D<double> Position
+        public Vec2F<double> Position
             => state.MousePosition;
 
         /// <inheritdoc />
         /// <remarks>
         ///     Reflects the accumulated movement vector during the current frame step.
         /// </remarks>
-        public Vec2D<double> MouseDelta
+        public Vec2F<double> MouseDelta
             => state.MouseDelta;
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -258,7 +257,7 @@ namespace TKingEngine.Modules.Input.Facade
         /// <remarks>
         ///     Retrieves the raw 2D scroll vector accumulated during the active frame.
         /// </remarks>
-        public Vec2D<double> ScrollDelta
+        public Vec2F<double> ScrollDelta
             => state.ScrollDelta;
 
         // ════════════════════════════════════════════════════════════════════════════════

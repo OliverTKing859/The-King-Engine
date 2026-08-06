@@ -1,11 +1,17 @@
 ---
 Datum: 27.07.2026
 Siehe auch:
+  - "[[Vec2]]"
+  - "[[Vec2F]]"
+  - "[[Vec2I]]"
+  - "[[Vec3]]"
+  - "[[Vec3F]]"
+  - "[[Vec3I]]"
+  - "[[Vec4]]"
+  - "[[Vec4F]]"
+  - "[[Vec4I]]"
   - "[[Frustum]]"
   - "[[Quat]]"
-  - "[[Vec2D]]"
-  - "[[Vec3D]]"
-  - "[[Vec4D]]"
 tags:
   - Documentation
   - Mathematics

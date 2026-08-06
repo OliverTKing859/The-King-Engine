@@ -2,9 +2,9 @@
 
 ~~- `ArgumentOutOfRangeException.ThrowIfNegativeOrZero(fixedDeltaTime);`~~
 
-# Service fehlt IService
+# ~~Service fehlt IService~~
 
-Wie bei IModule sollte es auch einen IService geben.
+~~Wie bei IModule sollte es auch einen IService geben.~~
 
 # MathConstant
 

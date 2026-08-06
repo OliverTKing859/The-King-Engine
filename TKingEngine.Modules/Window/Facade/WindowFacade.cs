@@ -1,8 +1,7 @@
 ﻿using TKingEngine.Abstractions.Module.Window.API;
 using TKingEngine.Abstractions.Module.Window.Handle;
 using TKingEngine.Abstractions.Module.Window.InputContext;
-
-using TKingEngine.Mathematics.Albredo;
+using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Modules.Window.Facade
 {
@@ -33,7 +32,7 @@ namespace TKingEngine.Modules.Window.Facade
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 Current window size in pixels.</summary>
-        public Vec2D<int> Size   => window.Size;
+        public Vec2I<int> Size   => window.Size;
 
         /// <summary>🚩 Indicates whether the native platform window is currently open.</summary>
         public bool       IsOpen => window.IsOpen;
@@ -131,7 +130,7 @@ namespace TKingEngine.Modules.Window.Facade
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🪟 Raised when the native window dimensions change, delivering the updated pixel size.</summary>
-        public event Action<Vec2D<int>>? OnResize
+        public event Action<Vec2I<int>>? OnResize
         {
             add    => window.OnResize += value;
             remove => window.OnResize -= value;

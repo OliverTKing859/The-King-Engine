@@ -1,100 +1,38 @@
 ﻿using System.Numerics;
 using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
 
-namespace TKingEngine.Mathematics.Albredo
+namespace TKingEngine.Mathematics.Albredo.Vector2
 {
-    // ════════════════════════════════════════════════════════════════════════════════
-    // VECTOR 2D (GPU LAYOUT)
-    // ════════════════════════════════════════════════════════════════════════════════
     /// <summary>
-    ///     📋 <b>Sequential 2D float vector layout</b> designed for native GPU buffer packing and vertex attribute transport.
+    ///     📋 <b>Generic immutable 2D integer vector struct</b> powering CPU-side discrete mathematics,
+    ///     grid coordinates, chunk indexing, tile maps, and integer-based calculations.
     /// </summary>
+    /// <typeparam name="T">
+    ///     <i>Numeric scalar type constrained to the .NET generic math interface
+    ///     <see cref="INumber{TSelf}"/>.</i>
+    /// </typeparam>
     /// <remarks>
     ///     <para>
-    ///         This value type guarantees a contiguous sequential byte arrangement (<c>x, y</c>) matching standard 32-bit floating-point GPU vertex formats.
+    ///         Provides high-performance immutable vector operations utilizing .NET Generic Math
+    ///         for integral and discrete numeric types.
     ///     </para>
     ///     <para>
-    ///         It is explicitly tailored as an interop data structure for native graphics APIs rather than CPU gameplay calculations.
+    ///         Unlike <see cref="Vec2F{T}"/>, this type intentionally omits floating-point specific
+    ///         operations such as normalization, interpolation, and length calculations.
     ///     </para>
     ///     <para>
-    ///         ⚠️ Dedicated to GPU data transport. For generic CPU-side vector algebra, use <see cref="Vec2D{T}"/>.
+    ///         Implements an immutable design pattern where all algebraic modifications produce
+    ///         new result instances.
     ///     </para>
     ///     <para>
     ///         🧱 <i>Related types:</i>
-    ///         <seealso cref="Vec2D{T}"/>
+    ///         <seealso cref="Vec2F{T}"/>
+    ///         <seealso cref="Vec2"/>
     ///     </para>
     /// </remarks>
-    [StructLayout(LayoutKind.Sequential)]
-    public struct Vec2D
-    {
-        /// <summary>📦 The X Component - Horizontal position component value.</summary>
-        public float X;
-        /// <summary>📦 The Y Component - Vertical position component value.</summary>
-        public float Y;
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // CONSTRUTOR
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="Vec2D"/> struct with specified component values.
-        /// </summary>
-        /// <param name="x">📦 <i>Initial X horizontal vector component value.</i></param>
-        /// <param name="y">📦 <i>Initial Y vertical vector component value.</i></param>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Vec2D(
-            float x,
-            float y
-            )
-        {
-            X = x;
-            Y = y;
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🚀 Gets a vector instance with both components set to zero.</summary>
-        public static Vec2D Zero
-            => new(
-                0f,
-                0f
-        );
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🚀 Gets a vector instance with both components set to one.</summary>
-        public static Vec2D One
-            => new(
-                1f,
-                1f
-        );
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc/>
-        public override readonly string ToString()
-            => $"({X}, {Y})";
-    }
-
-    // ════════════════════════════════════════════════════════════════════════════════
-    // VECTOR 2D (GENERIC / CPU MATH)
-    // ════════════════════════════════════════════════════════════════════════════════
-    /// <summary>
-    ///     📋 <b>Generic immutable 2D vector struct</b> powering CPU-side mathematics, gameplay calculations, and physics simulations.
-    /// </summary>
-    /// <typeparam name="T"><i>Numeric scalar type constrained to .NET generic math interface <see cref="INumber{TSelf}"/>.</i></typeparam>
-    /// <remarks>
-    ///     <para>
-    ///         Provides high-performance vector operations utilizing .NET Generic Math, operating independently of external graphics or vendor libraries.
-    ///     </para>
-    ///     <para>
-    ///         Implements an immutable design pattern where all algebraic modifications produce new result instances.
-    ///     </para>
-    ///     <para>
-    ///         🧱 <i>Related types:</i>
-    ///         <seealso cref="Vec2D"/>
-    ///     </para>
-    /// </remarks>
-    public readonly struct Vec2D<T> :
-        IEquatable<Vec2D<T>> where T :
-        INumber<T>
+    public readonly struct Vec2I<T>
+        : IEquatable<Vec2I<T>>
+        where T : INumber<T>
     {
         /// <summary>📦 The X Component - Immutable horizontal component value.</summary>
         public readonly T X;
@@ -105,12 +43,12 @@ namespace TKingEngine.Mathematics.Albredo
         // CONSTRUTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="Vec2D{T}"/> struct with specified scalar component values.
+        ///     🐣 Initializes a new instance of the <see cref="Vec2I{T}"/> struct with specified scalar component values.
         /// </summary>
-        /// <param name="x">📦 <i>x - Horizontal scalar component value.</i></param>
-        /// <param name="y">📦 <i>y - Vertical scalar component value.</i></param>
+        /// <param name="x">📦 <i>X - Horizontal scalar component value.</i></param>
+        /// <param name="y">📦 <i>Y - Vertical scalar component value.</i></param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Vec2D(
+        public Vec2I(
             T x,
             T y
             )
@@ -123,7 +61,7 @@ namespace TKingEngine.Mathematics.Albredo
         // STATIC CONSTANTS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🚀 Gets a vector instance with all components set to zero.</summary>
-        public static Vec2D<T> Zero
+        public static Vec2I<T> Zero
             => new(
                 T.Zero,
                 T.Zero
@@ -131,7 +69,7 @@ namespace TKingEngine.Mathematics.Albredo
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🚀 Gets a vector instance with all components set to one.</summary>
-        public static Vec2D<T> One
+        public static Vec2I<T> One
             => new(
                 T.One,
                 T.One
@@ -139,7 +77,7 @@ namespace TKingEngine.Mathematics.Albredo
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🧭 Gets a unit vector pointing along the positive X-axis.</summary>
-        public static Vec2D<T> UnitX
+        public static Vec2I<T> UnitX
             => new(
                 T.One,
                 T.Zero
@@ -147,20 +85,20 @@ namespace TKingEngine.Mathematics.Albredo
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🧭 Gets a unit vector pointing along the positive Y-axis.</summary>
-        public static Vec2D<T> UnitY
+        public static Vec2I<T> UnitY
             => new(
                 T.Zero,
                 T.One
         );
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // CORE ALGEBRA (IMMUTABLE STYLE)
+        // CORE ALGEBRA
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Calculates the component-wise addition of this vector and another instance.</summary>
         /// <param name="other">📦 <i>The second vector operand to add.</i></param>
         /// <returns>🔄 <i>A new vector containing the added component sums.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Vec2D<T> Add(Vec2D<T> other)
+        public Vec2I<T> Add(Vec2I<T> other)
             => new(
                 X + other.X,
                 Y + other.Y
@@ -171,18 +109,18 @@ namespace TKingEngine.Mathematics.Albredo
         /// <param name="other">📦 <i>The second vector operand to subtract.</i></param>
         /// <returns>🔄 <i>A new vector containing the component differences.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Vec2D<T> Sub(Vec2D<T> other)
+        public Vec2I<T> Sub(Vec2I<T> other)
             => new(
-                X - other.X,
-                Y - other.Y
+               X - other.X,
+               Y - other.Y
         );
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Scales both vector components uniformly by a scalar factor.</summary>
         /// <param name="scalar">📦 <i>The scalar value to multiply components by.</i></param>
-        /// <returns>🔄 <i>A new vector scaled by the provided scalar value.</i></returns>
+        /// <returns>🔄 <i>A new scaled vector instance.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Vec2D<T> Scale(T scalar)
+        public Vec2I<T> Scale(T scalar)
             => new(
                 X * scalar,
                 Y * scalar
@@ -190,9 +128,9 @@ namespace TKingEngine.Mathematics.Albredo
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Inverts the sign of both vector components.</summary>
-        /// <returns>🔄 <i>A new vector with component-wise negated values.</i></returns>
+        /// <returns>🔄 <i>A new vector with negated component values.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Vec2D<T> Negate()
+        public Vec2I<T> Negate()
             => new(
                 -X,
                 -Y
@@ -202,7 +140,7 @@ namespace TKingEngine.Mathematics.Albredo
         /// <summary>🔄 Converts each component value to its absolute magnitude.</summary>
         /// <returns>🔄 <i>A new vector containing absolute component values.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Vec2D<T> Abs()
+        public Vec2I<T> Abs()
             => new(
                 T.Abs(X),
                 T.Abs(Y)
@@ -212,126 +150,32 @@ namespace TKingEngine.Mathematics.Albredo
         // PRODUCTS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>👋 Calculates the scalar dot product between this vector and another instance.</summary>
-        /// <param name="other">📦 <i>The target vector operand for dot product calculation.</i></param>
-        /// <returns>👋 <i>The resulting scalar dot product value.</i></returns>
+        /// <param name="other">📦 <i>The target vector operand.</i></param>
+        /// <returns>👋 <i>The resulting scalar dot product.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public T Dot(Vec2D<T> other)
+        public T Dot(Vec2I<T> other)
             => X * other.X
              + Y * other.Y;
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>👋 Calculates the 2D scalar cross product (perpendicular dot product) relative to another vector.</summary>
-        /// <param name="other">📦 <i>The target vector operand for 2D cross product calculation.</i></param>
-        /// <returns>👋 <i>The scalar cross product result, where positive indicates a counter-clockwise relative orientation.</i></returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public T Cross(Vec2D<T> other)
+        /// <summary>👋 Calculates the 2D scalar cross product (perpendicular dot product).</summary>
+        /// <param name="other">📦 <i>The target vector operand.</i></param>
+        /// <returns>👋 <i>The resulting scalar cross product.</i></returns>
+        public T Cross(Vec2I<T> other)
             => X * other.Y
             -  Y * other.X;
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // LENGTH / NORMALIZATION
+        // UTILITY
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🚀 Calculates the squared length magnitude of the vector to avoid square root computation overhead.</summary>
-        /// <returns>🚀 <i>The squared vector magnitude value.</i></returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public T LengthSquared()
-            => X * X
-            +  Y * Y;
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🚀 Calculates the exact length (magnitude) of the vector.</summary>
-        /// <returns>🚀 <i>The length of the vector cast back to component type <typeparamref name="T"/>.</i></returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public T Length()
-        {
-            double lengthSquared =
-                double.CreateChecked(
-                    LengthSquared()
-            );
-
-            return T.CreateChecked(
-                System.Math.Sqrt(lengthSquared)
-            );
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🚀 Normalizes the vector into a unit-length vector pointing in the same direction.</summary>
-        /// <returns>🚀 <i>A unit vector with length 1.0, or <see cref="Zero"/> if the length is zero.</i></returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Vec2D<T> Normalize()
-        {
-            T length = Length();
-
-            return length == T.Zero ? Zero :
-                new Vec2D<T>(
-                    X / length,
-                    Y / length
-            );
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // DISTANCE
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🔍 Calculates the Euclidean distance between this vector coordinate and another target point.</summary>
-        /// <param name="other">📦 <i>The target coordinate vector instance.</i></param>
-        /// <returns>🔍 <i>The distance scalar value.</i></returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public T Distance(Vec2D<T> other)
-            => Sub(other).Length();
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🔍 Calculates the squared distance between this vector coordinate and another target point.</summary>
-        /// <param name="other">📦 <i>The target coordinate vector instance.</i></param>
-        /// <returns>🔍 <i>The squared distance scalar value.</i></returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public T DistanceSquared(Vec2D<T> other)
-            => Sub(other).LengthSquared();
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // INTERPOLATION / UTILITY
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🔄 Performs linear interpolation between two vector endpoints given an interpolation weight factor.</summary>
-        /// <param name="a">📦 <i>The start boundary vector instance.</i></param>
-        /// <param name="b">📦 <i>The target boundary vector instance.</i></param>
-        /// <param name="t">📦 <i>Interpolation weight factor ranging from 0.0 to 1.0.</i></param>
-        /// <returns>🔄 <i>The linearly interpolated vector result.</i></returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vec2D<T> Lerp(
-            Vec2D<T> a,
-            Vec2D<T> b,
-            T        t
-            )
-            => new(
-                a.X + (b.X - a.X) * t,
-                a.Y + (b.Y - a.Y) * t
-        );
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🔄 Calculates the reflection trajectory vector off a surface defined by the provided normal vector.</summary>
-        /// <param name="normal">🧭 <i>The normalized surface normal vector instance.</i></param>
-        /// <returns>🔄 <i>The reflected directional vector.</i></returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Vec2D<T> Reflect(Vec2D<T> normal)
-        {
-            T two = T.One + T.One;
-            T dot = Dot(normal);
-
-            return Sub(
-                normal.Scale(
-                    two *dot
-                )
-            );
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🔄 Restricts each vector component within specified minimum and maximum boundary vectors.</summary>
+        /// <summary>🔄 Restricts each vector component within specified minimum and maximum bounds.</summary>
         /// <param name="min">📦 <i>Lower component bounds.</i></param>
         /// <param name="max">📦 <i>Upper component bounds.</i></param>
         /// <returns>🔄 <i>A new clamped vector instance.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Vec2D<T> Clamp(
-            Vec2D<T> min,
-            Vec2D<T> max
+        public Vec2I<T> Clamp(
+            Vec2I<T> min,
+            Vec2I<T> max
             )
             => new(
                 T.Clamp(X, min.X, max.X),
@@ -339,14 +183,14 @@ namespace TKingEngine.Mathematics.Albredo
         );
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🔄 Determines component-wise minimum values across two vector instances.</summary>
-        /// <param name="a">📦 <i>First vector instance to evaluate.</i></param>
-        /// <param name="b">📦 <i>Second vector instance to evaluate.</i></param>
-        /// <returns>🔄 <i>A new vector with component-wise minimums.</i></returns>
+        /// <summary>🔄 Determines the component-wise minimum values across two vector instances.</summary>
+        /// <param name="a">📦 <i>First vector instance.</i></param>
+        /// <param name="b">📦 <i>Second vector instance.</i></param>
+        /// <returns>🔄 <i>A vector containing the minimum component values.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vec2D<T> Min(
-            Vec2D<T> a,
-            Vec2D<T> b
+        public static Vec2I<T> Min(
+            Vec2I<T> a,
+            Vec2I<T> b
             )
             => new(
                 T.Min(a.X, b.X),
@@ -354,14 +198,14 @@ namespace TKingEngine.Mathematics.Albredo
         );
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🔄 Determines component-wise maximum values across two vector instances.</summary>
-        /// <param name="a">📦 <i>First vector instance to evaluate.</i></param>
-        /// <param name="b">📦 <i>Second vector instance to evaluate.</i></param>
-        /// <returns>🔄 <i>A new vector with component-wise maximums.</i></returns>
+        /// <summary>🔄 Determines the component-wise maximum values across two vector instances.</summary>
+        /// <param name="a">📦 <i>First vector instance.</i></param>
+        /// <param name="b">📦 <i>Second vector instance.</i></param>
+        /// <returns>🔄 <i>A vector containing the maximum component values.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vec2D<T> Max(
-            Vec2D<T> a,
-            Vec2D<T> b
+        public static Vec2I<T> Max(
+            Vec2I<T> a,
+            Vec2I<T> b
             )
             => new(
                 T.Max(a.X, b.X),
@@ -376,8 +220,8 @@ namespace TKingEngine.Mathematics.Albredo
         /// <param name="b">📦 <i>Second vector operand.</i></param>
         /// <returns>🔄 <i>Sum vector result.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vec2D<T> operator
-            +  (Vec2D<T> a, Vec2D<T> b)
+        public static Vec2I<T> operator
+            +  (Vec2I<T> a, Vec2I<T> b)
             => a.Add(b);
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -386,8 +230,8 @@ namespace TKingEngine.Mathematics.Albredo
         /// <param name="b">📦 <i>Subtrahend vector operand.</i></param>
         /// <returns>🔄 <i>Difference vector result.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vec2D<T> operator
-            -  (Vec2D<T> a, Vec2D<T> b)
+        public static Vec2I<T> operator
+            -  (Vec2I<T> a, Vec2I<T> b)
             => a.Sub(b);
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -395,8 +239,8 @@ namespace TKingEngine.Mathematics.Albredo
         /// <param name="a">📦 <i>Target vector operand.</i></param>
         /// <returns>🔄 <i>Negated vector result.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vec2D<T> operator
-            -  (Vec2D<T> a)
+        public static Vec2I<T> operator
+            -  (Vec2I<T> a)
             => a.Negate();
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -405,8 +249,8 @@ namespace TKingEngine.Mathematics.Albredo
         /// <param name="scalar">📦 <i>Scalar operand.</i></param>
         /// <returns>🔄 <i>Scaled vector result.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vec2D<T> operator
-            *  ( Vec2D<T> a, T scalar)
+        public static Vec2I<T> operator
+            *  (Vec2I<T> a, T scalar)
             => a.Scale(scalar);
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -415,8 +259,8 @@ namespace TKingEngine.Mathematics.Albredo
         /// <param name="a">📦 <i>Vector operand.</i></param>
         /// <returns>🔄 <i>Scaled vector result.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vec2D<T> operator
-            *  (T scalar,  Vec2D<T> a)
+        public static Vec2I<T> operator
+            *  (T scalar, Vec2I<T> a)
             => a.Scale(scalar);
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -425,8 +269,8 @@ namespace TKingEngine.Mathematics.Albredo
         /// <param name="scalar">📦 <i>Scalar divisor.</i></param>
         /// <returns>🔄 <i>Divided vector result.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vec2D<T> operator
-            /  (Vec2D<T> a, T scalar)
+        public static Vec2I<T> operator
+            /  (Vec2I<T> a, T scalar)
             => new(
                 a.X / scalar,
                 a.Y / scalar
@@ -439,7 +283,7 @@ namespace TKingEngine.Mathematics.Albredo
         /// <returns>🚩 <i>True if both X and Y components are equal; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool operator
-            == (Vec2D<T> a, Vec2D<T> b)
+            == (Vec2I<T> a, Vec2I<T> b)
             => a.Equals(b);
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -449,33 +293,30 @@ namespace TKingEngine.Mathematics.Albredo
         /// <returns>🚩 <i>True if any component differs; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool operator
-            != (Vec2D<T> a, Vec2D<T> b)
+            != (Vec2I<T> a, Vec2I<T> b)
             => !a.Equals(b);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // EQUALITY / DIAGNOSTICS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🚩 Evaluates equality against another vector of the same numeric component type.</summary>
-        /// <param name="other">📦 <i>Target vector instance to compare.</i></param>
-        /// <returns>🚩 <i>True if X and Y components match; otherwise false.</i></returns>
+        /// <param name="other">📦 <i>The target vector instance to compare.</i></param>
+        /// <returns>🚩 <i>True if both X and Y components are equal; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool Equals(Vec2D<T> other)
+        public bool Equals(Vec2I<T> other)
             => X == other.X
             && Y == other.Y;
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override bool Equals(object? obj)
-            => obj is Vec2D<T> other
+            => obj is Vec2I<T> other
             && Equals(other);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override int GetHashCode()
-            => HashCode.Combine(
-                X,
-                Y
-        );
+            => HashCode.Combine(X, Y);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>

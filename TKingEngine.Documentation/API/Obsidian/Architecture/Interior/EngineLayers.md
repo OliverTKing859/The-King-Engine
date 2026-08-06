@@ -30,6 +30,11 @@ Aktuelle **Komponenten**:
 
 **Zentrale Fragestellung:** "*Was sollte das überhaupt beinhalten?*"
 
+Aktuelle **Abhängigkeiten**:
+
+* #Mathematics
+      
+
 Die Abstraktionsschicht definiert visionsartig, welche Konzepte und Bausteine die Engine grundsätzlich umfasst. Sie besitzt aktuell keine Abhängigkeiten und soll auch künftig vollständig isoliert bleiben.
 
 > **Grundsatz:** **Abstraktionen** dürfen von keiner anderen Engine-Schicht wissen. Sie bildet das Fundament, auf dem alle übrigen Schichten aufbauen.
@@ -47,6 +52,11 @@ Aktuelle **Komponenten**:
 * Derzeit keine implementationsseitigen Inhalten – dient aktuell als Ordnungskonzept zur Restrukturierung des veralteten #Abstraction -Layers.
   
 **Zentrale Fragestellung:** "*Wo bekomme ich die Nutzungs-Features der Engine?*"
+
+Aktuelle **Abhängigkeiten**:
+
+* Zukunft
+      
 
 Sie stellt den zentralen Schlüssel zur Verwendung der Engine-Module dar und macht die Engine für die Anwendung überhaupt erst nutzbar. Die Schicht weist aktuell keine Abhängigkeiten auf.
 
@@ -75,6 +85,11 @@ Der #Assets -Layer übernimmt die Steuerung und Verwaltung sämtlicher Engine-Re
 
 Diese Schicht repräsentiert das visuelle Erscheinungsbild der Engine. Da die Integration noch bevorsteht, existieren aktuell keine Abhängigkeiten.
 
+Aktuelle **Abhängigkeiten**:
+
+* Zukunft
+      
+
 > **Grundsatz:** Assets stellen sowohl für das Spiel als auch für die Engine die speicherintensivsten Elemente dar, sind jedoch zeitgleich essenzielle Komponenten der Anwendung.
 
 ---
@@ -98,7 +113,7 @@ Aktuelle **Komponenten**:
 
 Als zentraler Komponenten-Hub sorgt diese Schicht für eine geordnete, saubere und konsistente Bindung zwischen den einzelnen Funktionsbereichen und Layern.
 
-Aktuelle Abhängigkeiten:
+Aktuelle **Abhängigkeiten**:
 
 * #Abstraction (ab Arch. 4.0, #Internal)
     
@@ -132,7 +147,7 @@ Zentrale Fragestellung: "*Wie läuft die Engine eigentlich?*".
 
 Er steuert und treibt die zentralen Ausführungszyklen ( #Cycle ) der Engine für die unterschiedlichen Einsatzzwecke an.
 
-Aktuelle Abhängigkeiten:
+Aktuelle **Abhängigkeiten**:
 
 * #Abstraction (ab Arch. 4.0, #Internal)
     
@@ -143,13 +158,37 @@ Aktuelle Abhängigkeiten:
 
 ---
 
+## TKE.Documentation (Architecture 4.0)
+
+> Status: ✅ Stabil
+
+Der Layer #Documentation -Layer ist eine reine Dokumentationsschicht. Es gibt kein Source Code bzw. kein Funktionscode. 
+
+Aktuelle **Komponenten**:
+
+* Aufgrund das es eine reine Dokumentationsschicht ist, braucht es keine Komponenten.
+    
+
+**Zentrale Fragestellung:** "*Wo kann ich nach Informationen nachgucken*"
+
+Es ist für Entwickler und LLMs, um Grundlegende Informationen der Engine Systeme nachzugucken.
+
+Aktuelle **Abhängigkeiten**:
+
+*   Aufgrund das es eine reine Dokumentationsschicht ist, braucht es keine Abhängigkeiten.
+      
+
+ > **Grundsatz:** Dokumentationen ist eine in Format Markdown Dokumentation der Engine für wichtige Informationen, Existenz und Design der Engine.
+
+---
+
 ## TKE.Graphics (Architecture 5.0)
 
 > Status: 🔮 Zukunft
 
 Der Layer #Graphics -Layer ist das Kernstück für jegliche visuelle Darstellung. Seine Aufgabe ist es, native GPU-APIs in eine vereinfachte, modulare Engine-Graphics-API zu übersetzen.
 
-Aktuelle Komponenten:
+Aktuelle **Komponenten**:
 
 * Derzeit keine **Komponenten** vorhanden.
     
@@ -157,6 +196,11 @@ Aktuelle Komponenten:
 **Zentrale Fragestellung:** "*Was stelle ich da?*"
 
 Er bindet die GPU an die Engine an, um ein performantes, aber gleichzeitig zugängliches und modulares Render-System bereitzustellen. Aktuell bestehen keine Abhängigkeiten.
+
+Aktuelle **Abhängigkeiten**:
+
+* Zukunft
+      
 
 > **Grundsatz:** Graphics ist das Rendering-System der Engine – es kontrolliert die komplette visuelle Ausgabe der Anwendung.
 
@@ -168,7 +212,7 @@ Er bindet die GPU an die Engine an, um ein performantes, aber gleichzeitig zugä
 
 Der #Internal -Layer ist die geschlossene Schnittstelle innerhalb der Engine. Im Gegensatz zur öffentlichen [[EngineLayers#🎮 TKE.API (Architecture 4.0)|TKE.API]] ist dieser Bereich für die Außenwelt (Spieleentwickler, Modder) unsichtbar und regelt die untergeordneten, internen Engine-Schnittstellen.
 
-Aktuelle Komponenten:**
+Aktuelle **Komponenten**:
 
 * Derzeit keine **Komponenten** vorhanden.
     
@@ -176,6 +220,11 @@ Aktuelle Komponenten:**
 **Zentrale Fragestellung:** "*Wo sind die Engine relevanten Schnittstellen?*"
 
 Er stellt eine gekapselte API bereit, die vor dem Zugriff durch Spiele-Designer oder Modder geschützt ist. Es bestehen aktuell keine Abhängigkeiten (soll auch künftig frei von externen Abhängigkeiten bleiben).
+
+Aktuelle **Abhängigkeiten**:
+
+* Zukunft
+      
 
 > **Grundsatz:** Internal ist das gerüstbildende Bindeglied für systeminterne Prozesse der Engine.
 
@@ -200,7 +249,7 @@ Zentrale Fragestellung: "*Wie bekommt die Engine, ihre Inputs?*"
 
 Diese Schicht bildet das direkte Interface zur Außenwelt und agiert als schützende Schutzmauer (`Wall`) für die Engine.
 
-Aktuelle Abhängigkeiten:
+Aktuelle **Abhängigkeiten**:
 
 * **Wrapper**
       
@@ -227,11 +276,11 @@ Aktuelle **Komponenten**:
 
 * **Mathematics**
       
-    * [[Vec2D]] (Vector2)
+    * [[Vec2]], [[Vec2F]], [[Vec2I]],  (Vector2)
           
-    * [[Vec3D]] (Vector3)
+    * [[Vec3]], [[Vec3F]], [[Vec3I]], (Vector3)
           
-    * [[Vec4D]] (Vector4)
+    * [[Vec4]], [[Vec4F]], [[Vec4I]], (Vector4)
           
     * [[Quat]] (Quaternion)
           
@@ -251,6 +300,11 @@ Aktuelle **Komponenten**:
           
 
 Zentrale Fragestellung: "*Welche Umrechnungen nutze ich?*".
+
+Aktuelle **Abhängigkeiten**:
+
+* Es hat keine Abhängigkeiten
+      
 
 Um sich nicht von externen Wrappern oder dem zugrundeliegenden System abhängig zu machen, stellt die Engine ihre eigene mathematische Bibliothek bereit. Es bestehen keine Abhängigkeiten (soll auch künftig frei von Abhängigkeiten bleiben).
 
@@ -323,7 +377,7 @@ Aktuelle Abhängigkeiten:
     
 * #Module
     
-* (Explizit **NICHT** #Infrastructure )
+* #Infrastructure 
     
 
 ---
@@ -336,55 +390,67 @@ graph TD
     classDef defaultLayer fill:#37474f,stroke:#263238,stroke-width:2px,color:#fff;
 
     subgraph Legende
-        L1[✅ Stabil / Existiert]:::stable
-        L2[🔮 Zukunft / In Planung]:::future
-        L3[Standard Layer]:::defaultLayer
+        L1[✅ Stabil]:::stable
+        L2[🔮 Zukunft]:::future
+        L3[Standard]:::defaultLayer
     end
 
-    %% Layer Definitionen
+    %% Layer
     Root["🚀 TKE.Root"]:::defaultLayer
     Module["🧩 TKE.Module"]:::stable
     Core["⚙️ TKE.Core"]:::stable
     Composition["📜 TKE.Composition"]:::stable
-    Infra["🛠️ TKE.Infrastructure"]:::defaultLayer
-    
-    %% Zukunfts-Layer
-    API["🎮 TKE.API (Arch 4.0)"]:::future
-    Internal["🔒 TKE.Internal (Arch 4.0)"]:::future
-    Graphics["🖌️ TKE.Graphics (Arch 5.0)"]:::future
+    Infrastructure["🛠️ TKE.Infrastructure"]:::defaultLayer
+
+    API["🎮 TKE.API"]:::future
+    Internal["🔒 TKE.Internal"]:::future
+    Graphics["🖌️ TKE.Graphics"]:::future
     Assets["🖼️ TKE.Assets"]:::future
 
-    %% Bisheriges/Isoliertes
-    Abstraction["🧱 TKE.Abstraction (veraltet)"]:::stable
-    Math["📐 TKE.Mathematics"]:::stable
+    Abstraction["🧱 TKE.Abstraction"]:::stable
+    Mathematics["📐 TKE.Mathematics"]:::stable
 
-    %% Abhängigkeiten definieren (A --> B : A benötigt B)
+    SilkNet["Silk.NET"]
+    Stb["StbImageSharp"]
+
+    %% Root
     Root --> Module
     Root --> Core
     Root --> Composition
+    Root --> Infrastructure
     Root --> Abstraction
 
-    Module --> Abstraction
-    Module -.->|Arch 4.0| Internal
+    %% Module
+    Module --> Internal
 
-    Core --> Abstraction
+    %% Core
     Core --> Composition
-    Core -.->|Arch 4.0| Internal
+    Core --> Internal
 
-    Composition --> Abstraction
-    Composition -.->|Arch 4.0| Internal
+    %% Composition
+    Composition --> Internal
 
-    Infra --> Abstraction
-    Infra -.->|Extern| SilkNet["SilkNet (Wrapper)"]
-    Infra -.->|Extern| Stb["StbImageSharp"]
+    %% Infrastructure
+    Infrastructure --> Abstraction
+    Infrastructure --> SilkNet
+    Infrastructure --> Stb
 
-    %% Isolierte Layer ohne eingehende Engine-Abhängigkeiten
-    subgraph Keine Abhängigkeiten / Isoliert
-        Math
-        API
-        Graphics
-        Assets
-    end
+    %% Abstraction
+    Abstraction --> Mathematics
+
+    %% Zukunft
+    API --> Module
+    API --> Core
+    API --> Graphics
+    API --> Assets
+
+    Graphics --> Internal
+    Graphics --> Mathematics
+
+    Assets --> Mathematics
+
+    %% Isolierte Basisschicht
+    Mathematics
 ```
 
 ---

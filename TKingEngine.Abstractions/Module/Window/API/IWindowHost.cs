@@ -1,4 +1,4 @@
-﻿using TKingEngine.Mathematics.Albredo;
+﻿using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Abstractions.Module.Window.API
 {
@@ -19,7 +19,7 @@ namespace TKingEngine.Abstractions.Module.Window.API
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 Gets the current width and height of the window in pixels.</summary>
-        Vec2D<int> Size { get; }
+        Vec2I<int> Size { get; }
 
         /// <summary>🚩 Gets a value indicating whether the window is currently open and running.</summary>
         bool IsOpen     { get; }
@@ -51,6 +51,6 @@ namespace TKingEngine.Abstractions.Module.Window.API
         /// <summary>⚠️ Raised when the native window receives a request to close.</summary>
         event Action?             OnClose;
         /// <summary>🪟 Raised when window dimensions change, delivering updated pixel dimensions.</summary>
-        event Action<Vec2D<int>>? OnResize;
+        event Action<Vec2I<int>>? OnResize;
     }
 }

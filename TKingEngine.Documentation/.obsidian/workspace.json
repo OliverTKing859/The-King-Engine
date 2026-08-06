@@ -40,21 +40,16 @@
             }
           },
           {
-            "id": "b0356b0563784de4",
+            "id": "bc0f48a21fb3a548",
             "type": "leaf",
             "state": {
-              "type": "markdown",
-              "state": {
-                "file": "API/Obsidian/Architecture/Engine/Core/Time/EngineTimeManager.md",
-                "mode": "source",
-                "source": true
-              },
-              "icon": "lucide-file",
-              "title": "EngineTimeManager"
+              "type": "graph",
+              "state": {},
+              "icon": "lucide-git-fork",
+              "title": "Graph-Ansicht"
             }
           }
-        ],
-        "currentTab": 2
+        ]
       }
     ],
     "direction": "vertical"
@@ -88,7 +83,7 @@
             "state": {
               "type": "search",
               "state": {
-                "query": "Komponenten",
+                "query": "",
                 "matchingCase": false,
                 "explainSearch": false,
                 "collapseAll": false,
@@ -218,44 +213,44 @@
       "bases:Neue Base erstellen": false
     }
   },
-  "active": "b0356b0563784de4",
+  "active": "a307e7afb39846a4",
   "lastOpenFiles": [
     "API/Obsidian/Todo/Todo Vulkan.md",
+    "API/Obsidian/Architecture/Engine/Mathematics/Albredo/Vector3/Vec3F.md",
     "API/Obsidian/Architecture/Interior/EngineLayers.md",
-    "Architecture/TKingEngine Architectural Constitution.md",
+    "API/Obsidian/Architecture/Engine/Mathematics/Albredo/Quat.md",
+    "API/Obsidian/Architecture/Engine/Mathematics/Intersections/Ray.md",
+    "API/Obsidian/Architecture/Engine/Mathematics/Geometry/Plane.md",
+    "API/Obsidian/Architecture/Engine/Mathematics/Geometry/Frustum.md",
+    "API/Obsidian/Architecture/Engine/Mathematics/Geometry/Aabb.md",
+    "API/Obsidian/Architecture/Engine/Mathematics/Albredo/Mat4x4.md",
+    "API/Obsidian/Architecture/Engine/Mathematics/Albredo/Vector4/Vec4.md",
+    "Vec4D.md",
+    "API/Obsidian/Architecture/Engine/Mathematics/Albredo/Vec4D.md",
+    "API/Obsidian/Architecture/Engine/Mathematics/Albredo/Vector4/Vec4F.md",
+    "API/Obsidian/Architecture/Engine/Mathematics/Albredo/Vector4/Vec4I.md",
+    "API/Obsidian/Architecture/Engine/Mathematics/Albredo/Vector2/Vec2.md",
+    "API/Obsidian/Architecture/Engine/Mathematics/Albredo/Vector2/Vec2F.md",
+    "API/Obsidian/Architecture/Engine/Mathematics/Albredo/Vector2/Vec2I.md",
+    "API/Obsidian/Architecture/Engine/Mathematics/Albredo/Vector3/Vec3I.md",
+    "API/Obsidian/Architecture/Engine/Mathematics/Albredo/Vector3/Vec3.md",
+    "API/Obsidian/Architecture/Engine/Mathematics/Albredo/Vec3D.md",
+    "API/Obsidian/Architecture/Engine/Mathematics/Albredo/Vector4",
+    "API/Obsidian/Architecture/Engine/Mathematics/Albredo/Vector3",
+    "API/Obsidian/Architecture/Engine/Mathematics/Albredo/Vector2.md",
+    "API/Obsidian/Architecture/Engine/Mathematics/Albredo/Vector2",
     "API/Obsidian/Todo/ToDo.md",
-    "API/Obsidian/Architecture/Interior",
-    "API/Obsidian/Architecture/Markdown/Markdown Architektur.md",
-    "API/Obsidian/Architecture/Engine/Infrastructure/Graphics/API/Vulkan/VulkanSwapchain/VulkanSwapchain.md",
-    "API/Obsidian/Architecture/Engine/Infrastructure/Graphics/API/Vulkan/VulkanRenderer/VulkanRenderer.md",
-    "API/Obsidian/Architecture/Engine/Infrastructure/Graphics/API/Vulkan/VulkanRenderer/VulkanRendererResource.md",
-    "API/Obsidian/Architecture/Engine/Infrastructure/Graphics/API/Vulkan/VulkanRenderer",
-    "API/Obsidian/Architecture/Engine/Infrastructure/Graphics/API/Vulkan/VulkanBackend.md",
-    "API/Obsidian/Architecture/XML/XML Prompt.md",
-    "API/Obsidian/Architecture/XML/XML Emoji Vokabular.md",
-    "API/Obsidian/Architecture/XML/XML Architektur.md",
-    "API/Obsidian/Architecture/Engine/Infrastructure/Graphics/API/Vulkan/VulkanSynchronization.md",
-    "API/Obsidian/Architecture/Engine/Infrastructure/Graphics/Backend/GraphicsBackend.md",
-    "API/Obsidian/Architecture/Engine/Infrastructure/Graphics/API/Vulkan/VulkanSwapchain/VulkanSwapchainManager.md",
-    "API/Obsidian/Architecture/Engine/Infrastructure/Graphics/API/Vulkan/VulkanSurface.md",
-    "API/Obsidian/Architecture/Engine/Infrastructure/Graphics/API/Vulkan/VulkanShader.md",
-    "API/Obsidian/Architecture/Engine/Infrastructure/Graphics/API/Vulkan/VulkanResource.md",
-    "API/Obsidian/Architecture/Engine/Infrastructure/Graphics/API/Vulkan/VulkanPipeline.md",
-    "API/Obsidian/Architecture/Engine/Infrastructure/Graphics/API/Vulkan/VulkanPasses.md",
-    "API/Obsidian/Architecture/Engine/Infrastructure/Graphics/API/Vulkan/VulkanDiagnostics.md",
-    "API/Obsidian/Architecture/Engine/Infrastructure/Graphics/API/Vulkan/VulkanDevice.md",
-    "API/Obsidian/Architecture/Engine/Infrastructure/Graphics/API/Vulkan/VulkanCore.md",
-    "API/Obsidian/Architecture/Engine/Infrastructure/Graphics/API/Vulkan/VulkanCommand.md",
-    "API/Obsidian/Architecture/Markdown/Markdown Prompt.md",
-    "API/Obsidian/Architecture/Engine/Infrastructure/Graphics/API/Vulkan/VulkanSwapchain",
+    "API/Obsidian/Architecture/Engine/Composition/Lifecycle/ModuleLifecycle.md",
+    "API/Obsidian/Architecture/Engine/Composition/Module/ModuleContext & ModuleService.md",
     "API/Obsidian/Architecture/Engine/EngineArchitecture.md",
+    "API/Obsidian/Architecture/Engine/Core/Time/EngineTimeManager.md",
+    "API/Obsidian/Architecture/Interior",
+    "API/Obsidian/Architecture/Engine/Infrastructure/Graphics/API/Vulkan/VulkanRenderer",
+    "API/Obsidian/Architecture/Engine/Infrastructure/Graphics/API/Vulkan/VulkanSwapchain",
     "API/Obsidian/Architecture/Engine/Infrastructure/Graphics/API/DirectX12",
     "API/Obsidian/Architecture/Engine/Infrastructure/Graphics/API/Vulkan",
     "API/Obsidian/Architecture/Engine/Infrastructure/Graphics/API/OpenGL",
     "API/Obsidian/Architecture/Engine/Infrastructure/Graphics/Backend",
-    "API/Obsidian/Architecture/Engine/Infrastructure/Graphics/API",
-    "API/Obsidian/Architecture/Engine/Infrastructure/Graphics",
-    "API/Obsidian/Architecture/Engine/Infrastructure/Logger",
     "API/Obsidian/Architecture/Engine/Unbenannt.canvas",
     "Unbenannt 1.canvas",
     "Unbenannt.canvas"

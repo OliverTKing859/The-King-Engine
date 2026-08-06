@@ -5,8 +5,7 @@ using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Keyboard;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Mouse;
 using TKingEngine.Abstractions.Module.Input.State;
-
-using TKingEngine.Mathematics.Albredo;
+using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Modules.Input.State
 {
@@ -86,12 +85,12 @@ namespace TKingEngine.Modules.Input.State
         internal ulong PreviousMouseButtons;
 
         /// <summary>📦 Absolute mouse cursor position in display coordinates.</summary>
-        internal Vec2D<double> MousePosition;
+        internal Vec2F<double> MousePosition;
 
         /// <summary>📦 Accumulated mouse movement offset delta across current frame.</summary>
-        internal Vec2D<double> MouseDelta;
+        internal Vec2F<double> MouseDelta;
         /// <summary>📦 Accumulated mouse scroll delta across current frame.</summary>
-        internal Vec2D<double> ScrollDelta;
+        internal Vec2F<double> ScrollDelta;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // GAMEPAD STATE TRACKING
@@ -148,8 +147,8 @@ namespace TKingEngine.Modules.Input.State
             PreviousGamepadButtons = CurrentGamepadButtons;
 
             // ═══ Reset per-frame accumulators
-            MouseDelta  = Vec2D<double>.Zero;
-            ScrollDelta = Vec2D<double>.Zero;
+            MouseDelta  = Vec2F<double>.Zero;
+            ScrollDelta = Vec2F<double>.Zero;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -222,8 +221,8 @@ namespace TKingEngine.Modules.Input.State
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnMouseMove(
-            Vec2D<double> position,
-            Vec2D<double> delta
+            Vec2F<double> position,
+            Vec2F<double> delta
             )
         {
             MousePosition = position;
@@ -234,7 +233,7 @@ namespace TKingEngine.Modules.Input.State
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void OnScroll(Vec2D<double> delta)
+        public void OnScroll(Vec2F<double> delta)
             => ScrollDelta
             += delta;
 

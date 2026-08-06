@@ -4,7 +4,7 @@ using TKingEngine.Abstractions.Module.Cursor.Modes;
 using TKingEngine.Abstractions.Module.Input.API;
 using TKingEngine.Abstractions.Module.Window.API;
 
-using TKingEngine.Mathematics.Albredo;
+using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Modules.Cursor.State
 {
@@ -160,7 +160,7 @@ namespace TKingEngine.Modules.Cursor.State
             if (clampedX != pos.X || clampedY != pos.Y)
             {
                 cursorDevice.ConstrainPosition(
-                    new Vec2D<double>(clampedX, clampedY)
+                    new Vec2F<double>(clampedX, clampedY)
                 );
             }
         }

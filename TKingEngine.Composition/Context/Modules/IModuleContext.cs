@@ -1,6 +1,6 @@
 ﻿using TKingEngine.Abstractions.Composition;
 
-namespace TKingEngine.Composition.Context
+namespace TKingEngine.Composition.Context.Modules
 {
     /// <summary>
     ///     🤝 Contract for the read-only shared module context enabling type-based

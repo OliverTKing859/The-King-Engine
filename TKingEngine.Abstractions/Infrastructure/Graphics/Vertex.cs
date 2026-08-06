@@ -1,6 +1,7 @@
 ﻿using System.Runtime.InteropServices;
 
-using TKingEngine.Mathematics.Albredo;
+using TKingEngine.Mathematics.Albredo.Vector2;
+using TKingEngine.Mathematics.Albredo.Vector3;
 
 namespace TKingEngine.Abstractions.Infrastructure.Graphics
 {
@@ -16,7 +17,7 @@ namespace TKingEngine.Abstractions.Infrastructure.Graphics
     ///     </para>
     ///     <para>
     ///         🧱 <i>Related classes:</i>
-    ///         <seealso cref="Vec2D"/>
+    ///         <seealso cref="Vec2"/>
     ///         <seealso cref="Vec3D"/>
     ///     </para>
     /// </remarks>
@@ -27,10 +28,10 @@ namespace TKingEngine.Abstractions.Infrastructure.Graphics
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🧮 Two-dimensional spatial coordinate vector of the vertex.</summary>
-        public Vec2D Position;
+        public Vec2 Position;
 
         /// <summary>🧮 Color value representation in three-dimensional RGB color space.</summary>
-        public Vec3D Color;
+        public Vec3 Color;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -41,8 +42,8 @@ namespace TKingEngine.Abstractions.Infrastructure.Graphics
         /// <param name="position">🧮 <i>Spatial position coordinates in 2D space.</i></param>
         /// <param name="color">🧮 <i>RGB color component representation.</i></param>
         public Vertex(
-            Vec2D position,
-            Vec3D color
+            Vec2 position,
+            Vec3 color
             )
         {
             Position = position;
