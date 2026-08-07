@@ -1,3 +1,5 @@
+using System.Timers;
+using TKingEngine.Abstractions.Core.Frame;
 using TKingEngine.Abstractions.Core.Time;
 using TKingEngine.Abstractions.Game;
 using TKingEngine.Abstractions.Infrastructure.Logger;
@@ -106,9 +108,7 @@ namespace TKingEngine.Core.Loop
             this.game        = game;
             this.logger      = logger;
 
-            Lifecycle = new EngineLifecycle(
-                logger
-            );
+            Lifecycle = new EngineLifecycle(logger);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -217,13 +217,14 @@ namespace TKingEngine.Core.Loop
         // ONRENDER
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔄 Dispatches the render phase using interpolation alpha.
+        /// 🔄 Builds the current <see cref="FrameContext"/> and dispatches the render phase.
         /// </summary>
         /// <remarks>
-        ///     Extracts the current interpolation fraction from <see cref="EngineContext.FixedTime"/>
-        ///     to render frame states smoothly between fixed physics steps.
+        ///     Creates an immutable frame snapshot from the current <see cref="EngineContext"/>
+        ///     timing state, including frame identification, variable delta time,
+        ///     fixed-step interpolation, and framebuffer dimensions.
         /// </remarks>
-        /// <param name="delta">⌛ <i>Elapsed delta time in seconds since the previous render frame.</i></param>
+        /// <param name="delta">⌛ <i>Elapsed time reported by the window render callback since the previous render frame.</i></param>
         private void OnRender(double delta)
         {
             logger.Trace(
@@ -232,9 +233,16 @@ namespace TKingEngine.Core.Loop
                 "OnRender"
             );
 
-            double alpha = context.FixedTime.GetInterpolationAlpha();
+            FrameContext frameContext = new()
+            {
+                FrameId   = context.FrameTime.FrameID,
+                DeltaTime = (double)context.Time.DeltaTime,
+                Alpha     = (double)context.FixedTime.GetInterpolationAlpha(),
+                Width     = 0,
+                Height    = 0
+            };
 
-            Lifecycle.Render(alpha);
+            Lifecycle.Render(frameContext);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

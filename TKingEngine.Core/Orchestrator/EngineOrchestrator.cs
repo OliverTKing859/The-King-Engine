@@ -356,9 +356,7 @@ namespace TKingEngine.Core.Orchestrator
         ///     to register its execution components.
         /// </remarks>
         /// <param name="registry">📜 <i>Runtime registry used by modules to register runtime execution components.</i></param>
-        public void RunRuntimePhase(
-            IRuntimeRegistry registry
-            )
+        public void RunRuntimePhase(IRuntimeRegistry registry)
         {
             logger.Info(
                 LogCategory,

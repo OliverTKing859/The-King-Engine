@@ -155,16 +155,12 @@ namespace TKingEngine.Root.Engine
             // MODULE REGISTRATION
             // ════════════════════════════════════════════════════════════════════════════════
             orchestrator.Register(new WindowModule(logger));
+
             orchestrator.Register(new InputModule(logger));
+
             orchestrator.Register(new CursorModule(logger));
-            orchestrator.Register(new RendererModule(
-                logger,
-                eventBus,
-                timeManager,
-                timeManager,
-                timeManager
-                )
-            );
+
+            orchestrator.Register(new RendererModule(logger,eventBus));
 
             logger.Info(
                 LogCategory,

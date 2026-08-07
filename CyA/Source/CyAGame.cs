@@ -1,5 +1,6 @@
 ﻿using CyA.Source.Module.Input.Context;
 using CyA.Source.Module.Input.Handle;
+using TKingEngine.Abstractions.Core.Frame;
 using TKingEngine.Abstractions.Core.Game.Context;
 using TKingEngine.Abstractions.Core.Lifecycle;
 using TKingEngine.Abstractions.Game;
@@ -314,7 +315,11 @@ namespace CyA.Source
         public void PostTick(double postDeltaTime)
         { }
 
-        public void Render(double alpha)
+        // ════════════════════════════════════════════════════════════════════════════════
+        // RENDER
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public void Render(FrameContext frameContext)
         { }
     }
 }

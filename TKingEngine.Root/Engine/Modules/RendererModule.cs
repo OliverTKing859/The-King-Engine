@@ -1,15 +1,12 @@
 ﻿using TKingEngine.Abstractions.Composition;
 using TKingEngine.Abstractions.Core.Event;
-using TKingEngine.Abstractions.Core.Time;
 using TKingEngine.Abstractions.Infrastructure.Graphics.Backend;
 using TKingEngine.Abstractions.Infrastructure.Logger;
+
 using TKingEngine.Composition.Context.Modules;
 using TKingEngine.Composition.Context.Services;
 using TKingEngine.Composition.Lifecycle;
-using TKingEngine.Composition.Registry.Module;
 using TKingEngine.Composition.Registry.Runtime;
-
-using TKingEngine.Core.Frame;
 
 using TKingEngine.Modules.Graphics.Render;
 
@@ -91,13 +88,6 @@ namespace TKingEngine.Root.Engine.Modules
         /// <summary>📡 <i>Engine-wide event bus for dispatching graphics lifecycle events.</i></summary>
         private readonly        IEventBus   eventBus;
 
-        /// <summary>⏱️ <i>Core timing service used for total elapsed time tracking.</i></summary>
-        private readonly ITime      time;
-        /// <summary>⏳ <i>Fixed time step provider used for deterministic physics and logic ticks.</i></summary>
-        private readonly IFixedTime fixedTime;
-        /// <summary>📊 <i>Frame timing information provider used for delta time rendering calculations.</i></summary>
-        private readonly IFrameTime frameTime;
-
         /// <summary>🏭 <i>Backend service factory resolved during Wire phase and consumed in Activate phase.</i></summary>
         private IGraphicsBackendServices backendServices = null!;
 
@@ -128,23 +118,13 @@ namespace TKingEngine.Root.Engine.Modules
         /// </summary>
         /// <param name="logger">🖨️ <i>Shared engine logging instance for diagnostic output.</i></param>
         /// <param name="eventBus">📡 <i>Global event bus instance for system event processing.</i></param>
-        /// <param name="time">⏱️ <i>High-resolution engine timing service.</i></param>
-        /// <param name="fixedTime">⏳ <i>Fixed update interval time tracking provider.</i></param>
-        /// <param name="frameTime">📊 <i>Per-frame delta time and performance measurement provider.</i></param>
         public RendererModule(
             ILogger    logger,
-            IEventBus  eventBus,
-            ITime      time,
-            IFixedTime fixedTime,
-            IFrameTime frameTime
+            IEventBus  eventBus
             )
         {
             this.logger   = logger;
             this.eventBus = eventBus;
-
-            this.time      = time;
-            this.fixedTime = fixedTime;
-            this.frameTime = frameTime;
 
             logger.Debug(
                 LogCategory,
@@ -270,21 +250,13 @@ namespace TKingEngine.Root.Engine.Modules
             var resolver = backendServices.CreateResolver(
                 windowHandle: window.Facade.GetNativeHandle(),
                 eventBus:     eventBus,
-                logger:               logger
+                logger:       logger
             );
             
             Backend = resolver.Resolve(EngineConfig.Graphics);
 
-            // ═══ Engine-level frame lifecycle — backend-agnostic, no graphics types.
-            var frameLifecycle = new EngineFrameCycle(
-                    time,
-                    fixedTime,
-                    frameTime
-            );
-
             Manager = new RenderManager(
                 Backend,
-                frameLifecycle,
                 logger
             );
 
@@ -304,9 +276,7 @@ namespace TKingEngine.Root.Engine.Modules
         ///     <see cref="IRuntimeRegistry"/> pipeline.
         /// </remarks>
         /// <param name="registry">📚 <i>Central runtime registry for hooking render execution stages.</i></param>
-        public void Runtime(
-            IRuntimeRegistry registry
-            )
+        public void Runtime(IRuntimeRegistry registry)
         {
             logger.Info(
                 LogCategory,

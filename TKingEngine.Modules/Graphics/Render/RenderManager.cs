@@ -36,7 +36,6 @@ namespace TKingEngine.Modules.Graphics.Render
     ///     <para>
     ///         🧱 <i>Related interfaces &amp; classes:</i>
     ///         <seealso cref="IRendererBackend"/>
-    ///         <seealso cref="IEngineFrameCycle"/>
     ///         <seealso cref="IInitializable"/>
     ///         <seealso cref="IRenderable"/>
     ///     </para>
@@ -59,9 +58,6 @@ namespace TKingEngine.Modules.Graphics.Render
         /// <summary>🛠️ <i>Active low-level graphics API backend instance.</i></summary>
         private readonly IRendererBackend  backend;
 
-        /// <summary>🔄 <i>Engine frame lifecycle service managing timing and contexts.</i></summary>
-        private readonly IEngineFrameCycle frameLifecycle;
-
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
@@ -75,16 +71,13 @@ namespace TKingEngine.Modules.Graphics.Render
         ///     </para>
         /// </remarks>
         /// <param name="backend">🛠️ <i>Fully configured renderer backend executing low-level draw calls.</i></param>
-        /// <param name="frameLifecycle">🔄 <i>Frame lifecycle manager driving frame creation and teardown.</i></param>
         /// <param name="logger">🖨️ <i>Logging service instance used for engine diagnostics.</i></param>
         public RenderManager(
             IRendererBackend  backend,
-            IEngineFrameCycle frameLifecycle,
             ILogger           logger
             )
         {
             this.backend        = backend;
-            this.frameLifecycle = frameLifecycle;
             this.logger         = logger;
         }
 
@@ -113,11 +106,8 @@ namespace TKingEngine.Modules.Graphics.Render
         // RENDERABLE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void Render(double alpha)
+        public void Render(FrameContext frameContext)
         {
-            // ═══ Begin a new engine frame and create the frame context
-            FrameContext frameContext = frameLifecycle.BeginFrame();
-
             logger.Trace(
                 LogCategory,
                 LogContext,
@@ -126,9 +116,6 @@ namespace TKingEngine.Modules.Graphics.Render
 
             // ═══ Delegate rendering to the active backend
             backend.RenderFrame(frameContext);
-
-            // ═══ Signal end of frame — reserved for future cleanup hooks
-            frameLifecycle.EndFrame();
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

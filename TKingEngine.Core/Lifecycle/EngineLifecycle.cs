@@ -1,3 +1,4 @@
+using TKingEngine.Abstractions.Core.Frame;
 using TKingEngine.Abstractions.Core.Lifecycle;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 
@@ -282,14 +283,16 @@ namespace TKingEngine.Core.Lifecycle
         ///     🔄 <b>Dispatches</b> the render phase to all registered <see cref="IRenderable"/> systems.
         /// </summary>
         /// <remarks>
-        ///     Invoked once per variable frame with sub-step alpha for visual state smoothing.
+        ///     Invokes each registered renderable system once per render frame and provides
+        ///     the immutable <see cref="FrameContext"/> snapshot for visual state evaluation
+        ///     and rendering.
         /// </remarks>
-        /// <param name="alpha">⌛ <i>Interpolation factor bounded in [0, 1] derived from the fixed-step remainder.</i></param>
-        public void Render(double alpha)
+        /// <param name="alpha">📋 <i>Immutable frame state containing frame timing, interpolation, and framebuffer information.</i></param>
+        public void Render(FrameContext frameContext)
         {
             for (int i = 0; i < render.Count; i++)
             {
-                render[i].Render(alpha);
+                render[i].Render(frameContext);
             }
         }
 

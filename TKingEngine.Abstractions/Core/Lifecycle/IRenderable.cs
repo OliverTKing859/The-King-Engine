@@ -1,3 +1,5 @@
+using TKingEngine.Abstractions.Core.Frame;
+
 namespace TKingEngine.Abstractions.Core.Lifecycle
 {
     /// <summary>
@@ -22,9 +24,9 @@ namespace TKingEngine.Abstractions.Core.Lifecycle
     public interface IRenderable
     {
         /// <summary>
-        ///     🔄 Renders visual state using an interpolation factor for frame smoothing.
+        ///     🔄 Renders the current visual frame using the provided frame state.
         /// </summary>
-        /// <param name="alpha">⏱️ <i>Interpolation factor between previous and current simulation state (0.0 to 1.0).</i></param>
-        void Render(double alpha);
+        /// <param name="alpha">📋 <i>Immutable frame state containing timing, interpolation, and framebuffer information.</i></param>
+        void Render(FrameContext frameContext);
     }
 }
