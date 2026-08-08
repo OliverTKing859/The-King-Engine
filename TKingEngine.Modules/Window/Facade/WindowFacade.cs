@@ -69,8 +69,8 @@ namespace TKingEngine.Modules.Window.Facade
         // CREATE INPUT
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🎮 Creates an input context associated with the underlying window implementation.</summary>
-        public IWindowInputContext CreateInput()
-            => window.CreateInput();
+        public IWindowInputContext GetInput()
+            => window.GetInput();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // OPERATIONS

@@ -82,7 +82,9 @@ namespace TKingEngine.Infrastructure.Windowing.API.SilkNet.Window
         private static readonly string      LogContext  = "SilkNET";
 
         /// <summary>🛠️ <i>Underlying Silk.NET native window instance.</i></summary>
-        private readonly SilkNetWindow window;
+        private readonly SilkNetWindow        window;
+
+        private          IWindowInputContext? inputContext;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // EVENTS
@@ -133,7 +135,7 @@ namespace TKingEngine.Infrastructure.Windowing.API.SilkNet.Window
             ILogger                 logger
             )
         {
-            this.logger = logger;
+            this.logger       = logger;
 
             GraphicsAPI api;
 
@@ -190,11 +192,40 @@ namespace TKingEngine.Infrastructure.Windowing.API.SilkNet.Window
             window = Silk.NET.Windowing.Window.Create(options);
 
             // ═══ 🔄 Forward Silk.NET lifecycle events to engine events
-            window.Load    += () =>        Loaded?.Invoke();
+            window.Load    += OnWindowLoad;
             window.Update  += deltaTime => Updated?.Invoke(deltaTime);
             window.Render  += deltaTime => Rendered?.Invoke(deltaTime);
             window.Closing += () =>        OnClose?.Invoke();
             window.Resize  += size =>      OnResize?.Invoke(size.ToAbstraction());
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // ON WINDOW LOAD
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🟢 Initializes the window-associated Silk.NET input context after the native
+        ///     window has completed its initialization phase.
+        /// </summary>
+        /// <remarks>
+        ///     <para>
+        ///         Silk.NET requires the underlying native window/view to be fully
+        ///         initialized before <see cref="SilkNetWindow.CreateInput"/> can be called.
+        ///     </para>
+        ///     <para>
+        ///         The input context is therefore created during the window's
+        ///         <c>Load</c> lifecycle event rather than during construction.
+        ///     </para>
+        ///     <para>
+        ///         The engine <see cref="Loaded"/> event is invoked only after the input 
+        ///         context has been successfully created, ensuring that dependent systems 
+        ///         can safely access <see cref="GetInput"/> during their initialization. 
+        ///     </para> 
+        /// </remarks>
+        private void OnWindowLoad()
+        {
+            inputContext = new SilkNetWindowInputContext(window.CreateInput());
+
+            Loaded?.Invoke();
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -267,7 +298,10 @@ namespace TKingEngine.Infrastructure.Windowing.API.SilkNet.Window
         // INPUT CONTEXT
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public IWindowInputContext CreateInput()
-            => new SilkNetWindowInputContext(window.CreateInput());
+        public IWindowInputContext GetInput()
+        {
+            ArgumentNullException.ThrowIfNull(inputContext);
+            return inputContext;
+        }
     }
 }

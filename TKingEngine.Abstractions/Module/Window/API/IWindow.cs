@@ -45,6 +45,6 @@ namespace TKingEngine.Abstractions.Module.Window.API
         /// <summary>
         ///     🎮 Provides an input context associated with this window.
         /// </summary>
-        IWindowInputContext CreateInput();
+        IWindowInputContext GetInput();
     }
 }

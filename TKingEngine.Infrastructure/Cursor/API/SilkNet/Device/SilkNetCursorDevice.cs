@@ -2,14 +2,13 @@
 
 using System.Numerics;
 
-using TKingEngine.Abstractions.Module.Input.API;
 using TKingEngine.Abstractions.Infrastructure.Cursor.Backend.Devices;
-
+using TKingEngine.Abstractions.Module.Input.API;
 using TKingEngine.Infrastructure.Cursor.API.SilkNet.Converter;
+using TKingEngine.Mathematics.Albredo.Vector2;
 
 using EngineCursorMode =
     TKingEngine.Abstractions.Module.Cursor.Modes.CursorMode;
-using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Infrastructure.Cursor.API.SilkNet.Device
 {
@@ -67,6 +66,11 @@ namespace TKingEngine.Infrastructure.Cursor.API.SilkNet.Device
         public void SetMode(EngineCursorMode cursorMode)
         {
             if (mouse is null)
+                return;
+
+            var cursor = mouse.Cursor;
+
+            if (cursor is null)
                 return;
 
             mouse.Cursor.CursorMode = CursorConverter.ToSilkNetMode(cursorMode);

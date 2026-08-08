@@ -121,7 +121,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public IWindowInputContext InputContext
         {
-            get => inputContext ??= Facade.CreateInput();
+            get => inputContext ??= Facade.GetInput();
         }
 
         /// <summary>
@@ -259,10 +259,7 @@ namespace TKingEngine.Root.Engine.Modules
                 "Validate started"
             );
 
-            ArgumentNullException.ThrowIfNull(
-                Backend,
-                nameof(Backend)
-            );
+            ArgumentNullException.ThrowIfNull(Backend,nameof(Backend));
 
             logger.Info(
                 LogCategory,

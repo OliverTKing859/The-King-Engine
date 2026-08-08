@@ -1,6 +1,8 @@
 ﻿using TKingEngine.Abstractions.Composition;
 using TKingEngine.Abstractions.Infrastructure.Cursor.Backend;
 using TKingEngine.Abstractions.Infrastructure.Logger;
+using TKingEngine.Abstractions.Module.Input.API;
+using TKingEngine.Abstractions.Module.Window.API;
 
 using TKingEngine.Composition.Context.Modules;
 using TKingEngine.Composition.Context.Services;
@@ -86,13 +88,11 @@ namespace TKingEngine.Root.Engine.Modules
         /// <summary>🏭 <i>Cursor backend service factory resolved in Wire phase and consumed in Activate phase.</i></summary>
         private ICursorBackendServices cursorBackendServices = null!;
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // WIRED DEPENDENCY
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🪟 <i>Wired dependency providing the window host environment required for cursor binding.</i></summary>
-        private WindowModule window = null!;
+        private IWindow window = null!;
+
         /// <summary>🎮 <i>Wired dependency providing mouse state and delta reset controls.</i></summary>
-        private InputModule  input  = null!;
+        private IInput  input  = null!;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -182,9 +182,12 @@ namespace TKingEngine.Root.Engine.Modules
                 "Wire started"
             );
 
-            // ═══ Resolve window module
-            window = context.Get<WindowModule>();
-            input  = context.Get<InputModule>();
+            // ═══ Wired Modules
+            var inputModule = context.Get<InputModule>();
+            input = inputModule.Facade;
+
+            var windowModule = context.Get<WindowModule>();
+            window = windowModule.Facade;
 
             // ═══ Store backend services — resolver is created in Activate()
             //     once input.InputContext is available
@@ -213,20 +216,11 @@ namespace TKingEngine.Root.Engine.Modules
                 "Validate started"
             );
 
-            ArgumentNullException.ThrowIfNull(
-                window,
-                nameof(window)
-            );
+            ArgumentNullException.ThrowIfNull(window,nameof(window));
 
-            ArgumentNullException.ThrowIfNull(
-                cursorBackendServices,
-                nameof(cursorBackendServices)
-            );
+            ArgumentNullException.ThrowIfNull(cursorBackendServices,nameof(cursorBackendServices));
 
-            ArgumentNullException.ThrowIfNull(
-                input,
-                nameof(input)
-            );
+            ArgumentNullException.ThrowIfNull(input,nameof(input));
 
             logger.Info(
                 LogCategory,
@@ -254,9 +248,9 @@ namespace TKingEngine.Root.Engine.Modules
             // ═══ Build the resolver now that both prerequisites are ready.
             var resolver =
                 cursorBackendServices.CreateResolver(
-                windowInputContext: window.InputContext,
-                deltaControl: input.Input,
-                logger: logger
+                window.GetInput(),
+                input,
+                logger
             );
 
             // ═══ Backend is resolved via abstraction layer (no direct cursor API dependency)
@@ -264,11 +258,11 @@ namespace TKingEngine.Root.Engine.Modules
 
             // ═══ CursorState — IInput serves as both IInputMouseState and IInputMouseDeltaResetControl
             State = new CursorState(
-                logger:       logger,
-                mouseState:   input.Input,
-                windowHost:   window.Facade,
-                cursorDevice: backend.Device,
-                input:        input.Input
+                logger,
+                input,
+                window,
+                backend.Device,
+                input
             );
 
             Manager = new CursorManager(State);

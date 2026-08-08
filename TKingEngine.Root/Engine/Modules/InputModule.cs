@@ -4,7 +4,7 @@ using TKingEngine.Abstractions.Infrastructure.Input.Backend;
 using TKingEngine.Abstractions.Infrastructure.Input.Backend.Config;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Module.Input.API;
-
+using TKingEngine.Abstractions.Module.Window.API;
 using TKingEngine.Composition.Context.Modules;
 using TKingEngine.Composition.Context.Services;
 using TKingEngine.Composition.Lifecycle;
@@ -81,11 +81,8 @@ namespace TKingEngine.Root.Engine.Modules
         /// <summary>🏭 <i>Backend service factory resolved during Wire phase and consumed in Activate phase.</i></summary>
         private IInputBackendServices backendServices = null!;
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // WIRED DEPENDENCY
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🪟 <i>Wired dependency providing the native window input context required for device attachment.</i></summary>
-        private WindowModule          window   = null!;
+        private IWindow               window          = null!;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -190,8 +187,8 @@ namespace TKingEngine.Root.Engine.Modules
                 "Wire started"
             );
 
-            window = context.Get<WindowModule>();
-
+            var windowModule = context.Get<WindowModule>();
+            window = windowModule.Facade;
 
             State    = new InputState(logger);
 
@@ -222,8 +219,7 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
 
-            backendServices =
-                services.Get<IInputBackendServices>();
+            backendServices = services.Get<IInputBackendServices>();
 
             logger.Info(
                 LogCategory,
@@ -247,15 +243,9 @@ namespace TKingEngine.Root.Engine.Modules
                 "Validate started"
             );
 
-            ArgumentNullException.ThrowIfNull(
-                Manager,
-                nameof(Manager)
-            );
+            ArgumentNullException.ThrowIfNull(Manager,nameof(Manager));
 
-            ArgumentNullException.ThrowIfNull(
-                Facade,
-                nameof(Facade)
-            );
+            ArgumentNullException.ThrowIfNull(Facade,nameof(Facade));
 
             logger.Info(
                 LogCategory,
@@ -282,19 +272,18 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             var resolver = backendServices.CreateResolver(
-                    windowInputContext: window.InputContext,
-                    deviceConfig: new InputDeviceConfig
+                    window.GetInput(),
+                    new InputDeviceConfig
                     {
                         EnableKeyboard = true,
                         EnableMouse = true,
                         EnableGamepad = false
                     },
-                    logger: logger
+                    logger
             );
 
             // ═══ Backend is resolved via abstraction — no direct API dependency
-            var backend =
-                resolver.Resolve(new SilkNetInputSettings());
+            var backend = resolver.Resolve(new SilkNetInputSettings());
 
             // ═══ Initialize backend: creates SNInputContext + all devices
             backend.Initialize();

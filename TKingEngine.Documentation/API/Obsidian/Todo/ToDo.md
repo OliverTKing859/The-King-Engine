@@ -21,9 +21,8 @@
 
 ~~- Damit Window sozusagen abgelöst ist von dem Renderer.~~
 
-- Das gleiche gilt für Input und Cursor auch
+~~- Das gleiche gilt für Input und Cursor auch~~
     
-
 ~~`ITime`, `IFixedTime` und `IFrameTime` sollen rüber zum Manager, er ist dafür zuständig als der Module, der Orchestriert.~~
 
 # InputModule

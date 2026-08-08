@@ -60,10 +60,9 @@ namespace TKingEngine.Root.Engine.Modules
     ///
     ///     <para>
     ///         🖥️ <i>Related classes:</i>
-    ///         <seealso cref="IRendererBackend"/>
+    ///         <seealso cref="IGraphicsBackend"/>
     ///         <seealso cref="IGraphicsBackendServices"/>
     ///         <seealso cref="RenderManager"/>
-    ///         <seealso cref="EngineFrameCycle"/>
     ///     </para>
     /// </remarks>
     internal class RendererModule :
@@ -187,7 +186,6 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             var windowModule = context.Get<WindowModule>();
-
             window = windowModule.Facade;
 
             // ═══ Resolve renderer backend service from composition container
@@ -216,8 +214,9 @@ namespace TKingEngine.Root.Engine.Modules
                 "Validate started"
             );
 
-            ArgumentNullException.ThrowIfNull(window);
-            ArgumentNullException.ThrowIfNull(backendServices);
+            ArgumentNullException.ThrowIfNull(window, nameof(window));
+
+            ArgumentNullException.ThrowIfNull(backendServices, nameof(backendServices));
 
             logger.Info(
                 LogCategory,

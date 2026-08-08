@@ -50,7 +50,7 @@ Die bereitgestellten Klassen bilden das native Windowing-Subsystem auf Basis von
     
 * **`SilkNetWindowInputContext`**: Adapter zur Bereitstellung des nativen `IInputContext` von Silk.NET für das Engine-Eingabesystem.
     
-* **`SilkNetWindowMappingExtensions`**: Bietet High-Performance-Konvertierungserweiterungen zwischen den internen Math-Typen (`Vec2D<T>`) und den Silk.NET-Vektortypen (`Vector2D<T>`).
+* **`SilkNetWindowMappingExtensions`**: Bietet High-Performance-Konvertierungserweiterungen zwischen den internen Math-Typen (`Vec2I<T>`) und den Silk.NET-Vektortypen (`Vector2D<T>`).
     
 
 ### ❓ Welche Beziehungen hat die Klasse zu anderen Klassen?
@@ -98,11 +98,20 @@ Definiert den Vertrag zum Auslesen nativer OS-Fenster-Handles.
         
 
 ##### `IWindowInputContext`
+
 Marker-/Bridge-Schnittstelle zur Anbindung von Fenster-Eingabekontexten an die Engine.
+
+Der Input-Kontext wird vom `IWindow` bereitgestellt und über `GetInput()` abgerufen. Die konkrete Erstellung und Verwaltung des zugrunde liegenden Silk.NET `IInputContext` bleibt vollständig innerhalb der Windowing-Infrastruktur.
 
 ### ❓ Warum wurde diese Architektur entschieden?
 
 * **Kapselung & Boundary Neutrality**: Die Konvertierung von Vektoren und das Auslesen nativer Handles sind strikt auf den `SilkNet`-Namespace beschränkt, damit keine Abhängigkeiten von Silk.NET in den Core- oder Abstractions-Layer sickern.
+    
+* **Window-owned Input Context**: Der Input-Kontext gehört zum Lebenszyklus des Fensters und wird deshalb vom `IWindow` bereitgestellt. Andere Module müssen den nativen Input-Kontext nicht selbst erzeugen.
+    
+* **Get-orientierte API**: Höhere Module greifen ausschließlich über `IWindow.GetInput()` auf den bereits erzeugten Input-Kontext zu. Dadurch wird verhindert, dass mehrere Systeme unabhängig voneinander eigene Input-Kontexte für dasselbe Fenster erzeugen.
+    
+* **Lifecycle-Synchronisation**: Da Silk.NET den Input-Kontext erst nach Initialisierung des nativen Fensters erstellen kann, wird die Erstellung an das `Load`-Event des Fensters gebunden.
     
 * **Entkopplung der Grafik-Backends**: `INativeWindowHandle` erlaubt backend-unabhängigen Komponenten den Zugriff auf native Fenster-Handles, ohne von Silk.NET abhängig zu sein.
     
@@ -112,6 +121,20 @@ Marker-/Bridge-Schnittstelle zur Anbindung von Fenster-Eingabekontexten an die E
 * **`SilkNetWindowDevice` Konstruktor**:
     
     * Überprüft `GraphicsBackendSettings`. Übergibt der Aufrufer einen ununterstützten Typ (weder `OpenGLSettings` noch `VulkanSettings`), wird ein Fehler über den `ILogger` protokolliert und eine `ArgumentException` geworfen.
+        
+* `**OnWindowLoad()**`:
+    
+    * Erstellt den `SilkNetWindowInputContext` über `window.CreateInput()`.
+        
+    * Die Erstellung erfolgt erst während des nativen `Load`-Lifecycle-Events, nachdem das Fenster initialisiert wurde.
+        
+    * Erst nach erfolgreicher Erstellung des Input-Kontexts wird das Engine-`Loaded`-Event ausgelöst.
+        
+* `**GetInput()**`:
+    
+    * Gibt den bereits während `OnWindowLoad()` erstellten `IWindowInputContext` zurück.
+        
+    * Die Methode erzeugt keinen neuen Input-Kontext.
         
 * **`GetNativeHandle()`**:
     
@@ -128,22 +151,56 @@ Marker-/Bridge-Schnittstelle zur Anbindung von Fenster-Eingabekontexten an die E
 
 ### ❓ Wie funktioniert die Klasse?
 
-`SilkNetWindowDevice` instanziiert intern über `Silk.NET.Windowing.Window.Create(options)` ein Silk.NET-Fenster, basierend auf den übergebenen `WindowConfig`-, `RendererConfig`- und `GraphicsBackendSettings`-Objekten. Die Events von Silk.NET (`Load`, `Update`, `Render`, `Closing`, `Resize`) werden direkt auf die eigenen Events geforwardet.
+`SilkNetWindowDevice` instanziiert intern über `Silk.NET.Windowing.Window.Create(options)` ein Silk.NET-Fenster, basierend auf den übergebenen `WindowConfig`-, `RendererConfig`- und `GraphicsBackendSettings`-Objekten.
+
+Die nativen Silk.NET-Lifecycle-Events (`Load`, `Update`, `Render`, `Closing`, `Resize`) werden auf die Engine-Events geforwardet.
+
+Der zugehörige Silk.NET-Input-Kontext wird nicht während der Konstruktion erzeugt. Stattdessen wird er während des `Load`-Events über `OnWindowLoad()` erstellt und anschließend über `GetInput()` zur Verfügung gestellt.
+
+Dadurch besitzt das Windowing-Subsystem die Verantwortung über den Lebenszyklus des Input-Kontexts, während andere Module lediglich dessen abstrakten Zugriff verwenden.
 
 ### ❓ Welche Prozesse führt sie aus?
 
-1. **Konfiguration & Instanziierung**: Mappt Engine-Grafikeinstellungen (OpenGL Core Profile/Debug, Vulkan Versionen) auf Silk.NET `GraphicsAPI`-Objekte und erstellt das Fenster.
+1. **Konfiguration & Instanziierung**:
     
-2. **Event-Forwarding**: Reicht native Silk.NET-Lifecycle-Events an Engine-Delegates weiter.
+    * Mappt Engine-Grafikeinstellungen (OpenGL Core Profile/Debug, Vulkan Versionen) auf Silk.NET `GraphicsAPI`-Objekte.
+        
+    * Erstellt das native Silk.NET-Fenster.
+        
+2. **Lifecycle-Verbindung**:
     
-3. **Zentrierung (`Center`)**: Berechnet aus Monitor-Bounds und Fenstergröße die zentrierte Position und wendet diese an.
+    * Registriert `OnWindowLoad()` am nativen Silk.NET `Load`-Event.
+        
+    * Leitet anschließend das Engine-`Loaded`-Event weiter.
+        
+    * Leitet `Update`, `Render`, `Resize` und `Closing` ebenfalls an die Engine weiter.
+        
+3. **Input-Kontext-Erstellung**:
     
-4. **Native Handle Adapter Creation (`GetNativeHandle`)**: Kapselt die native Silk.NET `INativeWindow`-Instanz in eine `SilkNetNativeWindowHandle`-Klasse.
+    * Erstellt während `OnWindowLoad()` genau einen `SilkNetWindowInputContext`.
+        
+    * Dieser kapselt den nativen Silk.NET `IInputContext`.
+        
+    * Der bereits erzeugte Kontext wird intern gespeichert.
+        
+4. **Input-Kontext-Bereitstellung**:
     
-5. **Input-Kontext-Erstellung (`CreateInput`)**: Kapselt Silk.NET `IInputContext` in eine `SilkNetWindowInputContext`-Instanz.
+    * `GetInput()` liefert den gespeicherten `IWindowInputContext`.
+        
+    * Andere Module müssen keinen eigenen Silk.NET-Input-Kontext erzeugen.
+        
+5. **Zentrierung (**`**Center**`**)**:
     
-* **Macht sie für eine andere Klasse Aufgaben oder für sich?**: Sie fungiert als Adapter- und Brückenkomponente zwischen Silk.NET und dem Windowing-Abstraktionslayer der Engine.
+    * Berechnet aus Monitor-Bounds und Fenster-Größe die zentrierte Position.
+        
+    * Wendet diese Position auf das native Fenster an.
+        
+6. **Native Handle Adapter Creation (**`**GetNativeHandle**`**)**:
     
+    * Kapselt die native Silk.NET `INativeWindow`-Instanz in eine `SilkNetNativeWindowHandle`-Klasse.
+        
+* **Macht sie für eine andere Klasse Aufgaben oder für sich?**: Sie fungiert als Adapter- und Brückenkomponente zwischen Silk.NET und dem Windowing-Abstraktionslayer der Engine. Die Erstellung und Lebenszyklusverwaltung des Fenster-Input-Kontexts erfolgt innerhalb des Windowing-Subsystems. Andere Module erhalten ausschließlich über `GetInput()` Zugriff auf diesen Kontext.
+      
 
 ### ❓ Welche Verantwortungen besitzt die Klasse?
 
@@ -151,17 +208,25 @@ Marker-/Bridge-Schnittstelle zur Anbindung von Fenster-Eingabekontexten an die E
     
     * Verwalten des OS-Fensterlebenszyklus.
         
+    * Erstellen und Verwalten des Fenster-Input-Kontexts.
+        
     * Bereitstellung von Input-Kontexten und nativen Handles.
+        
+    * Bereitstellung nativer Fenster-Handles über `GetNativeHandle()`.
         
     * Transformation der Engine-Grafik-Backend-Konfigurationen in Silk.NET GraphicsAPI-Konfigurationen.
         
-    * Konvertierung von Engine-Vektoren (`Vec2D<int>`) zu Silk.NET-Vektoren (`Vector2D<int>`) und umgekehrt.
+    * Konvertierung der Engine-Vektoren zu Silk.NET-Vektoren und umgekehrt.
+        
+    * Weiterleitung der nativen Silk.NET-Lifecycle-Events.
         
 * **Ausdrücklich nicht verantwortlich für**:
     
     * Direct Loop Execution Management des Gesamtsystems.
         
     * Eingabeverarbeitung oder Event-Dispatching auf High-Level-Ebene (reine Weitergabe des Kontextes).
+        
+    * Verwaltung einzelner Tastatur-, Maus- oder Gamepad-Geräte.
         
     * Konkrete Rendering-Befehlsausführung.
         
@@ -176,17 +241,19 @@ Marker-/Bridge-Schnittstelle zur Anbindung von Fenster-Eingabekontexten an die E
         
     * Native Silk.NET `Vector2D<int>` bei Resize-Events.
         
+    * Silk.NET `IInputContext` wird intern während der Window-Load-Phase erzeugt.
+        
 * **Output**:
     
     * `INativeWindowHandle` via `GetNativeHandle()`.
         
     * `IWindowInputContext` via `CreateInput()`.
         
-    * `Vec2D<int>` über `Size` Property und `OnResize` Event.
+    * `Vec2I<int>` über `Size` Property und `OnResize` Event.
           
     * Engine-Lifecycle-Events (Loaded, Updated, Rendered, OnResize und OnClose).
         
-* **Datenfluss**: Grafikeinstellungen und Konfigurationen fließen hinein, Silk.NET verarbeitet die OS-Fenstersignale, und `SilkNetWindowDevice` gibt abstrakte Events, Handles und Dimensionen an die Engine weiter.
+* **Datenfluss**: Grafikeinstellungen und Window-Konfigurationen fließen in `SilkNetWindowDevice`. Silk.NET erzeugt und initialisiert das native Fenster. Nach dem `Load`-Event wird der zugehörige Input-Kontext erzeugt und intern gespeichert. Andere Engine-Module greifen anschließend über `GetInput()` auf diesen gemeinsamen Kontext zu.
     
 
 ---
@@ -200,13 +267,25 @@ Marker-/Bridge-Schnittstelle zur Anbindung von Fenster-Eingabekontexten an die E
 
 ### ❓ Gibt es bestimmte Vorraussetzungen?
 
-* `GetNativeHandle()` darf erst aufgerufen werden, nachdem das Fenster vollständig initialisiert wurde (d. h. nachdem das `Loaded`-Event ausgelöst wurde).
+* `GetNativeHandle()` darf erst aufgerufen werden, nachdem das Fenster vollständig initialisiert wurde, d. h. nachdem das `Loaded`-Event ausgelöst wurde.
+    
+* `GetInput()` darf erst nach erfolgreicher Ausführung von `OnWindowLoad()` verwendet werden.
+    
+* Der Input-Kontext wird vom `SilkNetWindowDevice` einmalig während der Window-Load-Phase erzeugt.
     
 
 ### ❓ Welche Garantien bzw. Invarianten gelten?
 
+* **Garantien**:
+    
+    * Das Fenster besitzt genau einen zugehörigen Input-Kontext.
+          
+    * Der Input-Kontext wird vor dem Engine-`Loaded`-Event erstellt.
+          
 * **Invarianten**:
     
+    * `GetInput()` erzeugt keinen neuen Kontext, sondern liefert die bereits initialisierte Instanz zurück.
+        
     * Nicht verfügbare plattformspezifische Handles liefern den von der jeweiligen Implementierung vorgesehenen leeren Wert (`null` oder `0`).
         
 
@@ -218,18 +297,46 @@ Marker-/Bridge-Schnittstelle zur Anbindung von Fenster-Eingabekontexten an die E
 
 `SilkNetWindowDevice` verknüpft native Silk.NET Lifecycle-Phasen mit den Engine-Events:
 
-1. **Initialization**: Fenstererzeugung im Konstruktor.
+1. **Initialization**:
     
-2. **`Loaded`**: Native Ressourcen wurden geladen.
+    * Konfiguration des Fensters.
+        
+    * Erstellung des nativen Silk.NET-Fensters.
+        
+    * Registrierung der Lifecycle-Callbacks.
+        
+2. **`Loaded`**:
     
-3. **`Updated`**: Frame-Delta Update-Schritt.
+    * Silk.NET initialisiert das native Fenster.
+        
+    * `OnWindowLoad()` wird ausgeführt.
+        
+    * Der Silk.NET `IInputContext` wird erstellt.
+        
+    * `SilkNetWindowInputContext` wird gespeichert.
+        
+    * Anschließend wird das Engine-`Loaded`-Event ausgelöst.
+        
+3. `**GetInput()**`
+   
+    * Engine-Module können den bereits initialisierten Input-Kontext über die `IWindow`-Abstraktion beziehen.
+          
+4. **`Updated`**:
     
-4. **`Rendered`**: Rendering-Pass.
+    * Frame-Delta Update-Schritt.
+        
+5. **`Rendered`**:
     
-5. **`OnResize`**: Bei Boundary-Änderungen.
+    * Rendering-Pass.
+        
+6. **`OnResize`**:
     
-6. **`OnClose`**: Beendigung des Fensterlebenszyklus.
-    
+    * Weiterleitung von Fenstergrößenänderungen.
+        
+7. **`OnClose`**:
+       
+    * Beendigung des Fensterlebenszyklus.
+        
 
 ### ❓ Welche Aufgabe hat die Klasse in diesem Cycle?
 
@@ -243,20 +350,32 @@ Sie leitet die nativen OS/Silk.NET-Signale als Engine-Events weiter, um der Engi
 
 Das Diagramm beschreibt den Daten- und Eventfluss vom Erstellen des Fensters bis zur Weitergabe der nativen Kontexte:
 
-```
+```mermaid
+graph TD
 
-[WindowConfig / Settings] ➔ [SilkNetWindowDevice] ➔ (Creates Native Silk Window)
+Config["WindowConfig / Settings"]
+    --> Device["SilkNetWindowDevice"]
+    
+Device
+    -->|creates| NativeWindow["Silk.NET Native Window"]
+    
+NativeWindow
+    -->|Load| OnLoad["OnWindowLoad"]
+    
+OnLoad
+    -->|CreateInput| InputContext["SilkNetWindowInputContext"]
+    
+InputContext
+    -->|stored| Device
+    
+Device
+    --> Events["Engine Events<br/>Loaded / Updated / Rendered / Resize / Close"]
 
-│
-
-┌────────────────────────────┼────────────────────────────┐
-
-▼ ▼ ▼
-
-[Engine Events] [SilkNetNativeWindowHandle] [SilkNetWindowInputContext]
-
-(Loaded, Updated, etc.) (Exposes HWND/XWindow/etc.) (Exposes IInputContext)
-
+Device
+    -->|GetInput| WindowInput["IWindowInputContext"]
+    
+WindowInput
+    --> InputModule["InputModule / CursorModule"]
 ```
 
 ---
