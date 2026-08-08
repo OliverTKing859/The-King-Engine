@@ -1,6 +1,7 @@
 ﻿using TKingEngine.Abstractions.Core.Event;
 using TKingEngine.Abstractions.Infrastructure.Graphics.Backend;
 using TKingEngine.Abstractions.Infrastructure.Logger;
+using TKingEngine.Abstractions.Module.Window.API;
 using TKingEngine.Abstractions.Module.Window.Handle;
 
 namespace TKingEngine.Infrastructure.Graphics.Backend
@@ -31,17 +32,17 @@ namespace TKingEngine.Infrastructure.Graphics.Backend
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public IGraphicsBackendResolver CreateResolver(
-            INativeWindowHandle windowHandle,
-            IEventBus           eventBus,
-            ILogger             logger
+            IWindow   window,
+            IEventBus eventBus,
+            ILogger   logger
             )
         {
             // ═══ Build renderer execution context
             var rendererContext =
                 new GraphicsBackendContext(
-                windowHandle: windowHandle,
-                eventBus:     eventBus,
-                logger:       logger
+                window,
+                eventBus,
+                logger
             );
 
             // ═══ Create backend resolver bound to the execution context

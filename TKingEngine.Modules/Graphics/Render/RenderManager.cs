@@ -35,7 +35,7 @@ namespace TKingEngine.Modules.Graphics.Render
     ///
     ///     <para>
     ///         🧱 <i>Related interfaces &amp; classes:</i>
-    ///         <seealso cref="IRendererBackend"/>
+    ///         <seealso cref="IGraphicsBackend"/>
     ///         <seealso cref="IInitializable"/>
     ///         <seealso cref="IRenderable"/>
     ///     </para>
@@ -56,7 +56,7 @@ namespace TKingEngine.Modules.Graphics.Render
         private static readonly string      LogContext = "Manager";
 
         /// <summary>🛠️ <i>Active low-level graphics API backend instance.</i></summary>
-        private readonly IRendererBackend  backend;
+        private readonly IGraphicsBackend  backend;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -73,7 +73,7 @@ namespace TKingEngine.Modules.Graphics.Render
         /// <param name="backend">🛠️ <i>Fully configured renderer backend executing low-level draw calls.</i></param>
         /// <param name="logger">🖨️ <i>Logging service instance used for engine diagnostics.</i></param>
         public RenderManager(
-            IRendererBackend  backend,
+            IGraphicsBackend  backend,
             ILogger           logger
             )
         {

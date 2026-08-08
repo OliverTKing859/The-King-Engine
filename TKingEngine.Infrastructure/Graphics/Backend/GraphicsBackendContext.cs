@@ -1,6 +1,6 @@
 ﻿using TKingEngine.Abstractions.Core.Event;
 using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Window.Handle;
+using TKingEngine.Abstractions.Module.Window.API;
 
 namespace TKingEngine.Infrastructure.Graphics.Backend
 {
@@ -20,7 +20,7 @@ namespace TKingEngine.Infrastructure.Graphics.Backend
     ///     <para>
     ///         🧱 <i>Related classes:</i>
     ///         <seealso cref="GraphicsBackendResolver"/>
-    ///         <seealso cref="INativeWindowHandle"/>
+    ///         <seealso cref="IWindow"/>
     ///         <seealso cref="IEventBus"/>
     ///     </para>
     /// </remarks>
@@ -30,13 +30,13 @@ namespace TKingEngine.Infrastructure.Graphics.Backend
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🪟 Native window handle provider resolved after window system initialization.</summary>
-        public INativeWindowHandle WindowHandle { get; }
+        public IWindow   Window   { get; }
 
         /// <summary>🎆 Engine event bus instance available during runtime activation.</summary>
-        public IEventBus           EventBus { get; }
+        public IEventBus EventBus { get; }
 
         /// <summary>🖨️ Diagnostic logger instance assigned for backend operation tracing.</summary>
-        public ILogger             Logger { get; }
+        public ILogger   Logger   { get; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -44,18 +44,18 @@ namespace TKingEngine.Infrastructure.Graphics.Backend
         /// <summary>
         ///     🐣 Initializes a new instance of the <see cref="GraphicsBackendContext"/> class.
         /// </summary>
-        /// <param name="windowHandle">🪟 <i>Native window handle provider instance.</i></param>
+        /// <param name="window">🪟 <i>Native window handle provider instance.</i></param>
         /// <param name="eventBus">🎆 <i>Central engine event bus provider instance.</i></param>
         /// <param name="logger">🖨️ <i>Shared logging service for backend diagnostics.</i></param>
         public GraphicsBackendContext(
-            INativeWindowHandle windowHandle,
-            IEventBus           eventBus,
-            ILogger             logger
+            IWindow   window,
+            IEventBus eventBus,
+            ILogger   logger
             )
         {
-            WindowHandle = windowHandle;
-            EventBus     = eventBus;
-            Logger       = logger;
+            Window   = window;
+            EventBus = eventBus;
+            Logger   = logger;
         }
     }
 }

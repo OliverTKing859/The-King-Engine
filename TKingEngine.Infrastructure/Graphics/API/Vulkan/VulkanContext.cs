@@ -7,7 +7,7 @@ using System.IO;
 using TKingEngine.Abstractions.Core.Event;
 using TKingEngine.Abstractions.Core.Frame;
 using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Window.Handle;
+using TKingEngine.Abstractions.Module.Window.API;
 
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandBuffer;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandPool;
@@ -172,15 +172,15 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
         ///     </para>
         /// </remarks>
         /// <param name="logger">🖨️ <i>Logging instance used for Vulkan diagnostic outputs.</i></param>
-        /// <param name="nativeWindowHandle">🪟 <i>Handle to the native OS window for surface creation.</i></param>
+        /// <param name="window">🪟 <i>Handle to the native OS window for surface creation.</i></param>
         /// <param name="eventBus">🎆 <i>Event bus for subscribing to window and swapchain resize events.</i></param>
         /// <exception cref="InvalidOperationException">
         ///     Thrown when initial render pass creation fails or when required device extensions are unavailable.
         /// </exception>
         public VulkanContext(
-            ILogger             logger,
-            INativeWindowHandle nativeWindowHandle,
-            IEventBus           eventBus
+            ILogger   logger,
+            IWindow   window,
+            IEventBus eventBus
             )
         {
             this.logger = logger;
@@ -190,7 +190,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
             vkSurface = new VulkanSurface(
                 vkContext.Api,
                 vkContext.Instance.Handle,
-                nativeWindowHandle,
+                window,
                 logger
             );
 

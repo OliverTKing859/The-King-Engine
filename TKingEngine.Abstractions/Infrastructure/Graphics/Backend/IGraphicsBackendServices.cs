@@ -1,6 +1,7 @@
 ﻿using TKingEngine.Abstractions.Composition;
 using TKingEngine.Abstractions.Core.Event;
 using TKingEngine.Abstractions.Infrastructure.Logger;
+using TKingEngine.Abstractions.Module.Window.API;
 using TKingEngine.Abstractions.Module.Window.Handle;
 
 namespace TKingEngine.Abstractions.Infrastructure.Graphics.Backend
@@ -26,14 +27,14 @@ namespace TKingEngine.Abstractions.Infrastructure.Graphics.Backend
         /// <summary>
         ///     🏗️ Constructs a new <see cref="IGraphicsBackendResolver"/> bound to runtime dependencies.
         /// </summary>
-        /// <param name="windowHandle">🪟 <i>Delivering the native window handle.</i></param>
+        /// <param name="window">🪟 <i>Delivering the native window handle.</i></param>
         /// <param name="eventBus">🎆 <i>Delivering the central engine event bus.</i></param>
         /// <param name="logger">🖨️ <i>Logger instance dedicated to backend diagnostic tracing.</i></param>
         /// <returns>🛠️ <i>A fully wired renderer backend resolver instance.</i></returns>
         IGraphicsBackendResolver CreateResolver(
-            INativeWindowHandle windowHandle,
-            IEventBus           eventBus,
-            ILogger             logger
+            IWindow   window,
+            IEventBus eventBus,
+            ILogger   logger
         );
     }
 }

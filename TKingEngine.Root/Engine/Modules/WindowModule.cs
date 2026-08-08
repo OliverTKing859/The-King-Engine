@@ -236,11 +236,6 @@ namespace TKingEngine.Root.Engine.Modules
 
             Facade = new WindowFacade(Backend.Window);
 
-            // Manager = new WindowManager(
-            //     logger,
-            //     Facade
-            // );
-
             logger.Info(
                 LogCategory,
                 LogContext,
@@ -268,13 +263,6 @@ namespace TKingEngine.Root.Engine.Modules
                 Backend,
                 nameof(Backend)
             );
-
-            /*
-             * ArgumentNullException.ThrowIfNull(
-             *     Manager,
-             *    nameof(Manager)
-             * );
-             */
 
             logger.Info(
                 LogCategory,
@@ -333,7 +321,6 @@ namespace TKingEngine.Root.Engine.Modules
                 "Dispose started"
             );
 
-            // Manager = null!;
             Backend = null!;
 
             inputContext = null;

@@ -2,6 +2,7 @@
 using TKingEngine.Abstractions.Core.Event;
 using TKingEngine.Abstractions.Infrastructure.Graphics.Backend;
 using TKingEngine.Abstractions.Infrastructure.Logger;
+using TKingEngine.Abstractions.Module.Window.API;
 
 using TKingEngine.Composition.Context.Modules;
 using TKingEngine.Composition.Context.Services;
@@ -87,15 +88,11 @@ namespace TKingEngine.Root.Engine.Modules
 
         /// <summary>📡 <i>Engine-wide event bus for dispatching graphics lifecycle events.</i></summary>
         private readonly        IEventBus   eventBus;
+        /// <summary>🪟 <i>Providing native window handle.</i></summary>
+        private                 IWindow     window = null!;
 
         /// <summary>🏭 <i>Backend service factory resolved during Wire phase and consumed in Activate phase.</i></summary>
         private IGraphicsBackendServices backendServices = null!;
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // WIRED DEPENDENCY
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🪟 <i>Wired dependency providing native window handle access for swapchain binding.</i></summary>
-        private WindowModule window = null!;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -104,7 +101,7 @@ namespace TKingEngine.Root.Engine.Modules
         public string           Name => "Renderer";
 
         /// <summary>🛠️ Active graphics renderer backend instance. Available after the <see cref="Activate"/> phase.</summary>
-        public IRendererBackend Backend { get; private set; } = null!;
+        public IGraphicsBackend Backend { get; private set; } = null!;
 
         /// <summary>🧠 Main render manager driving per-frame rendering and lifecycle execution.</summary>
         public RenderManager    Manager { get; private set; } = null!;
@@ -189,12 +186,12 @@ namespace TKingEngine.Root.Engine.Modules
                 "Wire started"
             );
 
-            // ═══ Resolves window module from composition context (required for native handle access)
-            window = context.Get<WindowModule>();
+            var windowModule = context.Get<WindowModule>();
+
+            window = windowModule.Facade;
 
             // ═══ Resolve renderer backend service from composition container
-            backendServices =
-                services.Get<IGraphicsBackendServices>();
+            backendServices = services.Get<IGraphicsBackendServices>();
 
             logger.Info(
                 LogCategory,
@@ -248,9 +245,9 @@ namespace TKingEngine.Root.Engine.Modules
 
             // ═══ Build the resolver now that the native window handle is ready.
             var resolver = backendServices.CreateResolver(
-                windowHandle: window.Facade.GetNativeHandle(),
-                eventBus:     eventBus,
-                logger:       logger
+                window,
+                eventBus,
+                logger
             );
             
             Backend = resolver.Resolve(EngineConfig.Graphics);

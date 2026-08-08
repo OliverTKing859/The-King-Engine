@@ -40,7 +40,7 @@ namespace TKingEngine.Abstractions.Infrastructure.Graphics.Backend
     ///         <seealso cref="System.IDisposable"/>
     ///     </para>
     /// </remarks>
-    public interface IRendererBackend : IDisposable
+    public interface IGraphicsBackend : IDisposable
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // METHODS

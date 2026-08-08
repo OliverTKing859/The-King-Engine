@@ -15,7 +15,9 @@ using TKingEngine.Abstractions.Module.Window.InputContext;
 using TKingEngine.Infrastructure.Windowing.API.SilkNet.Helpers;
 using TKingEngine.Infrastructure.Windowing.API.SilkNet.InputContext;
 using TKingEngine.Infrastructure.Windowing.API.SilkNet.NativeHandle;
+
 using TKingEngine.Mathematics.Albredo.Vector2;
+
 using EngineWindow =
     TKingEngine.Abstractions.Module.Window.API.IWindow;
 

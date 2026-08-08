@@ -4,6 +4,7 @@ using TKingEngine.Abstractions.Infrastructure.Graphics.API.Vulkan.Settings;
 using TKingEngine.Abstractions.Infrastructure.Graphics.Backend;
 using TKingEngine.Abstractions.Infrastructure.Graphics.Backend.Settings;
 using TKingEngine.Abstractions.Infrastructure.Logger;
+
 using TKingEngine.Infrastructure.Graphics.API.Vulkan;
 
 namespace TKingEngine.Infrastructure.Graphics.Backend
@@ -63,7 +64,7 @@ namespace TKingEngine.Infrastructure.Graphics.Backend
         // BACKEND RESOLVER
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public IRendererBackend Resolve(GraphicsBackendSettings settings)
+        public IGraphicsBackend Resolve(GraphicsBackendSettings settings)
         {
             logger.Debug(
                 LogCategory,
@@ -73,11 +74,11 @@ namespace TKingEngine.Infrastructure.Graphics.Backend
 
             // ═══ ⚙️ Resolve deferred runtime dependencies (safe during Activate phase)
 
-            IRendererBackend backend = settings switch
+            IGraphicsBackend backend = settings switch
             {
                 VulkanSettings =>
                     new VulkanBackend(
-                        context.WindowHandle,
+                        context.Window,
                         context.EventBus,
                         context.Logger
                     ),
@@ -106,7 +107,7 @@ namespace TKingEngine.Infrastructure.Graphics.Backend
         /// <param name="settingsName">📄 <i>The type name of the unhandled settings instance.</i></param>
         /// <returns>🛠️ <i>Never returns; strictly throws <see cref="NotSupportedException"/>.</i></returns>
         /// <exception cref="NotSupportedException">💥 <i>Always thrown to indicate a missing backend mapping</i></exception>
-        private IRendererBackend ThrowUnsupportedSettings(string settingsName)
+        private IGraphicsBackend ThrowUnsupportedSettings(string settingsName)
         {
             string message =
                 $"No backend registered for settings type '{settingsName}'. " +

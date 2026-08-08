@@ -11,7 +11,7 @@
     ///
     ///     <para>
     ///         🧱 <i>Related interfaces:</i>
-    ///         <seealso cref="TKingEngine.Abstractions.Infrastructure.Graphics.Backend.IRendererBackend"/>
+    ///         <seealso cref="TKingEngine.Abstractions.Infrastructure.Graphics.Backend.IGraphicsBackend"/>
     ///     </para>
     /// </remarks>
     public sealed record RendererConfig
