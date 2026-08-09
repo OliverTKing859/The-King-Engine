@@ -6,7 +6,9 @@ using TKingEngine.Abstractions.Module.Input.Composition;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Keyboard;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Mouse;
+
 using TKingEngine.Modules.Input.Analyzer.Constants;
+
 using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Modules.Input.Analyzer
@@ -340,40 +342,64 @@ namespace TKingEngine.Modules.Input.Analyzer
         // MULTI KEY API (Chord based)
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🎮 Checks whether a combo chord was triggered during the current frame.
+        ///     🎮 Checks whether an input chord was triggered during the current frame.
         /// </summary>
         /// <remarks>
-        ///     Requires the main token to be pressed on this frame (rising edge) while all modifier tokens are held down.
+        ///     A chord is triggered when all contained tokens are currently held
+        ///     and at least one token was pressed during the current frame.
         /// </remarks>
-        /// <param name="chord">⚙️ <i>The input chord definition to evaluate.</i></param>
-        /// <returns><see langword="true"/> if the combo chord was triggered; otherwise, <see langword="false"/>.</returns>
+        /// <param name="chord">⚙️ <i>The input chord to evaluate.</i></param>
+        /// <returns>
+        ///     <see langword="true"/> if all chord tokens are active and at least one
+        ///     token was pressed during the current frame; otherwise, <see langword="false"/>.
+        /// </returns>
         public bool IsComboPressed(InputChord chord)
         {
-            if (!IsPressed(chord.Main))
+            var tokens = chord.Tokens;
+
+            if (tokens.Length == 0)
                 return false;
 
-            // ═══ ReadOnlySpan<InputToken> – no allocation, no enumerator boxing
-            foreach (var mod in chord.Modifiers)
-                if (!IsDown(mod))
+            bool pressed = false;
+
+            // ═══ Every token must be held.
+            // ═══ At least one token must have been pressed this frame.
+            foreach (var token in tokens)
+            {
+                if (!IsDown(token))
                     return false;
 
-            return true;
+                if (IsPressed(token))
+                    pressed = true;
+            }
+
+            return pressed;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🎮 Checks whether a combo chord is currently held (all component tokens active).
+        ///     🎮 Checks whether an input chord is currently held.
         /// </summary>
-        /// <param name="chord">⚙️ <i>The input chord definition to evaluate.</i></param>
-        /// <returns><see langword="true"/> if all tokens in the chord are held; otherwise, <see langword="false"/>.</returns>
+        /// <remarks>
+        ///     Every token contained in the chord must currently be held down.
+        /// </remarks>
+        /// <param name="chord">⚙️ <i>The input chord to evaluate.</i></param>
+        /// <returns>
+        ///     <see langword="true"/> if all chord tokens are currently held;
+        ///     otherwise, <see langword="false"/>.
+        /// </returns>
         public bool IsComboHeld(InputChord chord)
         {
-            if (!IsDown(chord.Main))
+            var tokens = chord.Tokens;
+
+            if (tokens.Length == 0)
                 return false;
 
-            foreach (var mod in chord.Modifiers)
-                if (!IsDown(mod))
+            foreach (var token in tokens)
+            {
+                if (!IsDown(token))
                     return false;
+            }
 
             return true;
         }
