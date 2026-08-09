@@ -88,7 +88,7 @@ namespace TKingEngine.Modules.Input.Bindings.Gamepad
         // ANALOG INPUT
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public override float GetAxis(InputAnalyzer analyzer)
+        public override double GetAxis(InputAnalyzer analyzer)
             => analyzer.GetAxis(
                 Axis,
                 Deadzone

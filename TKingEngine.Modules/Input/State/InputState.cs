@@ -169,7 +169,7 @@ namespace TKingEngine.Modules.Input.State
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void OnGamepadAxis(GamepadAxis axis, float value)
+        public void OnGamepadAxis(GamepadAxis axis, double value)
             => Gamepad.OnGamepadAxis(axis, value);
     }
 }

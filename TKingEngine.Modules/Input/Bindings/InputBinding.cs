@@ -118,7 +118,7 @@ namespace TKingEngine.Modules.Input.Bindings
         ///     Digital bindings return 0.0f by default.
         ///     Analog bindings such as <see cref = "GamepadAxisBinding" /> override this method to provide live axis values.
         /// </remarks>
-        public virtual float GetAxis(InputAnalyzer analyzer)
+        public virtual double GetAxis(InputAnalyzer analyzer)
             => 0f;
 
         // ════════════════════════════════════════════════════════════════════════════════

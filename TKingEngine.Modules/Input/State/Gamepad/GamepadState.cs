@@ -28,7 +28,7 @@ namespace TKingEngine.Modules.Input.State.Gamepad
         ///     📦 Fixed-size array storing current analog gamepad axis positions.
         ///     The array is allocated once during initialization and reused afterwards.
         /// </summary>
-        internal readonly float[] Axes = new float[Enum.GetValues<GamepadAxis>().Length];
+        internal readonly double[] Axes = new double[Enum.GetValues<GamepadAxis>().Length];
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -99,7 +99,7 @@ namespace TKingEngine.Modules.Input.State.Gamepad
         /// <inheritdoc />
         public void OnGamepadAxis(
             GamepadAxis axis,
-            float       value
+            double      value
             )
         {
             int index = (int)axis;

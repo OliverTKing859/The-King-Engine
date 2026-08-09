@@ -36,7 +36,7 @@ namespace TKingEngine.Abstractions.Module.Input.State.Gamepad
         /// <param name="value">🚀 <i>The normalized axis value ranging from -1.0 to 1.0.</i></param>
         void OnGamepadAxis(
             GamepadAxis axis,
-            float       value
+            double       value
         );
 
         /// <summary>🎮 Handles gamepad button press input events.</summary>
