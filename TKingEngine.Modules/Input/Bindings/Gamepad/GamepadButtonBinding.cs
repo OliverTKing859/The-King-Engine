@@ -5,7 +5,7 @@ using TKingEngine.Abstractions.Module.Input.Binding.Kind;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
 using TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices.Type;
 
-namespace TKingEngine.Modules.Input.Bindings
+namespace TKingEngine.Modules.Input.Bindings.Gamepad
 {
     /// <summary>
     ///     🧱 Concrete <b>gamepad button binding implementation</b> representing a primary gamepad button and optional modifier buttons.

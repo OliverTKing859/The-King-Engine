@@ -7,6 +7,7 @@ using TKingEngine.Modules.Input.Actions;
 using TKingEngine.Modules.Input.Context;
 using TKingEngine.Modules.Input.Registry;
 using TKingEngine.Modules.Input.State;
+
 using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Modules.Input.Facade
@@ -105,10 +106,7 @@ namespace TKingEngine.Modules.Input.Facade
             params string[]    mapNames
             )
         {
-            contextManager.RegisterContext(
-                handle,
-                mapNames
-            );
+            contextManager.RegisterContext(handle, mapNames);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -136,11 +134,7 @@ namespace TKingEngine.Modules.Input.Facade
         /// </summary>
         private InputAction? ResolveAction(InputActionHandle handle)
         {
-            if (handleCache.TryGetValue(
-                        handle,
-                out var cached
-                ))
-
+            if (handleCache.TryGetValue(handle, out var cached))
                 return cached;
 
             var action = registry.GetAction(
@@ -167,10 +161,7 @@ namespace TKingEngine.Modules.Input.Facade
             string name,
             int    priority = 0
             )
-            => registry.CreateMap(
-                name,
-                priority
-            );
+            => registry.CreateMap(name, priority);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
@@ -186,32 +177,27 @@ namespace TKingEngine.Modules.Input.Facade
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public bool IsActionPressed(InputActionHandle handle)
-            => ResolveAction(handle)?.JustPressed
-            == true;
+            => ResolveAction(handle)?.JustPressed == true;
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public bool IsActionHeld(InputActionHandle handle)
-            => ResolveAction(handle)?.IsHeld
-            == true;
+            => ResolveAction(handle)?.IsHeld == true;
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public bool IsActionReleased(InputActionHandle handle)
-            => ResolveAction(handle)?.JustReleased
-            == true;
+            => ResolveAction(handle)?.JustReleased == true;
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public bool IsActionDoublePressed(InputActionHandle handle)
-            => ResolveAction(handle)?.IsDoublePressed
-            == true;
+            => ResolveAction(handle)?.IsDoublePressed == true;
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public bool IsActionLongPressed(InputActionHandle handle)
-            => ResolveAction(handle)?.IsLongPressed
-            == true;
+            => ResolveAction(handle)?.IsLongPressed == true;
 
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -222,14 +208,14 @@ namespace TKingEngine.Modules.Input.Facade
         ///     Reads directly from the hardware state snapshot without action evaluation overhead.
         /// </remarks>
         public Vec2F<double> Position
-            => state.MousePosition;
+            => state.Mouse.MousePosition;
 
         /// <inheritdoc />
         /// <remarks>
         ///     Reflects the accumulated movement vector during the current frame step.
         /// </remarks>
         public Vec2F<double> MouseDelta
-            => state.MouseDelta;
+            => state.Mouse.MouseDelta;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // DELTA CONTROL — wired by InputModule after Activate
@@ -258,7 +244,7 @@ namespace TKingEngine.Modules.Input.Facade
         ///     Retrieves the raw 2D scroll vector accumulated during the active frame.
         /// </remarks>
         public Vec2F<double> ScrollDelta
-            => state.ScrollDelta;
+            => state.Mouse.ScrollDelta;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE

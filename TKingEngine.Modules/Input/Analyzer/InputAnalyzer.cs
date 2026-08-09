@@ -249,13 +249,13 @@ namespace TKingEngine.Modules.Input.Analyzer
             return token.Device switch
             {
                 InputDeviceType.Keyboard =>
-                    state.GetCurrentKey(token.Code),
+                    state.Keyboard.GetCurrentKey(token.Code),
 
                 InputDeviceType.Mouse =>
-                    (state.CurrentMouseButtons & (1UL << token.Code)) != 0,
+                    (state.Mouse.CurrentMouseButtons & (1UL << token.Code)) != 0,
 
                 InputDeviceType.Gamepad =>
-                    (state.CurrentGamepadButtons & (1UL << token.Code)) != 0,
+                    (state.Gamepad.CurrentGamepadButtons & (1UL << token.Code)) != 0,
 
                 _ => false
             };
@@ -272,16 +272,16 @@ namespace TKingEngine.Modules.Input.Analyzer
             return token.Device switch
             {
                 InputDeviceType.Keyboard =>
-                    state.GetCurrentKey(token.Code) &&
-                    !state.GetPreviousKey(token.Code),
+                    state.Keyboard.GetCurrentKey(token.Code) &&
+                    !state.Keyboard.GetPreviousKey(token.Code),
 
                 InputDeviceType.Mouse =>
-                    (state.CurrentMouseButtons  & (1UL << token.Code)) != 0 &&
-                    (state.PreviousMouseButtons & (1UL << token.Code)) == 0,
+                    (state.Mouse.CurrentMouseButtons  & (1UL << token.Code)) != 0 &&
+                    (state.Mouse.PreviousMouseButtons & (1UL << token.Code)) == 0,
 
                 InputDeviceType.Gamepad =>
-                    (state.CurrentGamepadButtons  & (1UL << token.Code)) != 0 &&
-                    (state.PreviousGamepadButtons & (1UL << token.Code)) == 0,
+                    (state.Gamepad.CurrentGamepadButtons  & (1UL << token.Code)) != 0 &&
+                    (state.Gamepad.PreviousGamepadButtons & (1UL << token.Code)) == 0,
 
                 _ => false
             };
@@ -298,16 +298,16 @@ namespace TKingEngine.Modules.Input.Analyzer
             return token.Device switch
             {
                 InputDeviceType.Keyboard =>
-                    !state.GetCurrentKey(token.Code) &&
-                    state.GetPreviousKey(token.Code),
+                    !state.Keyboard.GetCurrentKey(token.Code) &&
+                    state.Keyboard.GetPreviousKey(token.Code),
 
                 InputDeviceType.Mouse =>
-                    (state.CurrentMouseButtons  & (1UL << token.Code)) == 0 &&
-                    (state.PreviousMouseButtons & (1UL << token.Code)) != 0,
+                    (state.Mouse.CurrentMouseButtons  & (1UL << token.Code)) == 0 &&
+                    (state.Mouse.PreviousMouseButtons & (1UL << token.Code)) != 0,
 
                 InputDeviceType.Gamepad =>
-                    (state.CurrentGamepadButtons  & (1UL << token.Code)) == 0 &&
-                    (state.PreviousGamepadButtons & (1UL << token.Code)) != 0,
+                    (state.Gamepad.CurrentGamepadButtons  & (1UL << token.Code)) == 0 &&
+                    (state.Gamepad.PreviousGamepadButtons & (1UL << token.Code)) != 0,
 
                 _ => false
             };
@@ -394,10 +394,10 @@ namespace TKingEngine.Modules.Input.Analyzer
         {
             int index = (int)axis;
 
-            if ((uint)index >= (uint)state.Axes.Length)
+            if ((uint)index >= (uint)state.Gamepad.Axes.Length)
                 return 0;
 
-            var value = state.Axes[index];
+            var value = state.Gamepad.Axes[index];
 
             return MathF.Abs(value) < deadzone ? 0 : value;
         }

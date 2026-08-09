@@ -1,6 +1,9 @@
 ﻿using TKingEngine.Abstractions.Module.Input.Binding.Kind;
 
 using TKingEngine.Modules.Input.Analyzer;
+using TKingEngine.Modules.Input.Bindings.Gamepad;
+using TKingEngine.Modules.Input.Bindings.Keyboard;
+using TKingEngine.Modules.Input.Bindings.Mouse;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace TKingEngine.Modules.Input.Bindings

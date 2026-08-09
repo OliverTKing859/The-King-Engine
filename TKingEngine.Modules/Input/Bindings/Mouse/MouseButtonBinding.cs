@@ -5,7 +5,7 @@ using TKingEngine.Abstractions.Module.Input.Binding.Kind;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Mouse;
 using TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices.Type;
 
-namespace TKingEngine.Modules.Input.Bindings
+namespace TKingEngine.Modules.Input.Bindings.Mouse
 {
     /// <summary>
     ///     🧱 Concrete <b>mouse button binding implementation</b> representing a primary mouse button and optional modifier buttons.

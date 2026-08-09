@@ -2,9 +2,9 @@
 
 ~~Ist abhängig von Silk.Net, `SilkNetInputSettings`, dass muss unter `EngineConfig` aufgerufen werden.~~
 
-# InputState
+# ~~InputState~~
 
-Verantwortungen trennen zwischen der HauptState und Mouse, Keys, Gamepad
+~~Verantwortungen trennen zwischen der HauptState und Mouse, Keys, Gamepad~~
 
 # InputAnalyzer
 

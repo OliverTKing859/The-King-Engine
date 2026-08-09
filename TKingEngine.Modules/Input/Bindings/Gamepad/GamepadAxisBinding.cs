@@ -1,10 +1,9 @@
 ﻿using TKingEngine.Abstractions.Module.Input.Binding.Kind;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
-
 using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Analyzer.Constants;
 
-namespace TKingEngine.Modules.Input.Bindings
+namespace TKingEngine.Modules.Input.Bindings.Gamepad
 {
     /// <summary>
     ///     🧱 Concrete <b>gamepad axis binding implementation</b> providing continuous analog input metrics.

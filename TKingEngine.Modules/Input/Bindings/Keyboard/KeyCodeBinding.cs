@@ -5,7 +5,7 @@ using TKingEngine.Abstractions.Module.Input.Binding.Kind;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Keyboard;
 using TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices.Type;
 
-namespace TKingEngine.Modules.Input.Bindings
+namespace TKingEngine.Modules.Input.Bindings.Keyboard
 {
     /// <summary>
     ///     🧱 Concrete <b>keyboard binding implementation</b> representing a primary key combined with optional modifier keys.

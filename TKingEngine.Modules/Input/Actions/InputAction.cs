@@ -1,11 +1,14 @@
-﻿using TKingEngine.Modules.Input.Analyzer;
-using TKingEngine.Modules.Input.Bindings;
-
-using TKingEngine.Abstractions.Module.Input.Action;
+﻿using TKingEngine.Abstractions.Module.Input.Action;
 using TKingEngine.Abstractions.Module.Input.Action.Type;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Keyboard;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Mouse;
+
+using TKingEngine.Modules.Input.Analyzer;
+using TKingEngine.Modules.Input.Bindings;
+using TKingEngine.Modules.Input.Bindings.Gamepad;
+using TKingEngine.Modules.Input.Bindings.Mouse;
+using TKingEngine.Modules.Input.Bindings.Keyboard;
 
 namespace TKingEngine.Modules.Input.Actions
 {
@@ -29,7 +32,7 @@ namespace TKingEngine.Modules.Input.Actions
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>⚙️ <i>Threshold used to filter small floating-point noise from axis input.</i></summary>
-        private const double AxisChangeEpsilon                  = 0.001;
+        private const double AxisChangeEpsilon                 = 0.001;
         /// <summary>📦 <i>Stores all digital button-based input bindings.</i></summary>
         private readonly List<InputBinding> buttonBindings     = new(4);
         /// <summary>📦 <i>Stores all analog axis-based input bindings.</i></summary>
@@ -362,7 +365,7 @@ namespace TKingEngine.Modules.Input.Actions
                 AxisChanged?.Invoke(this, value);
 
             wasActive = IsActive;
-            IsActive = isActive;
+            IsActive  = isActive;
 
             lastAxisValue = value;
         }
