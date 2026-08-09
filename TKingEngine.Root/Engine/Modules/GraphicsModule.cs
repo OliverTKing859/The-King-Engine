@@ -65,7 +65,7 @@ namespace TKingEngine.Root.Engine.Modules
     ///         <seealso cref="RenderManager"/>
     ///     </para>
     /// </remarks>
-    internal class RendererModule :
+    internal class GraphicsModule :
         IModule,
         IBuildableModule,
         IConfigurableModule,
@@ -109,12 +109,12 @@ namespace TKingEngine.Root.Engine.Modules
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="RendererModule"/> class
+        ///     🐣 Initializes a new instance of the <see cref="GraphicsModule"/> class
         ///     with essential system logging, messaging, and time-tracking services.
         /// </summary>
         /// <param name="logger">🖨️ <i>Shared engine logging instance for diagnostic output.</i></param>
         /// <param name="eventBus">📡 <i>Global event bus instance for system event processing.</i></param>
-        public RendererModule(
+        public GraphicsModule(
             ILogger    logger,
             IEventBus  eventBus
             )
@@ -153,7 +153,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// <inheritdoc />
         /// <remarks>
         ///     Intentionally skipped. Renderer configuration is deferred to the <see cref="Activate"/> phase
-        ///     where parameters are read directly from <see cref="EngineConfig.Graphics"/>.
+        ///     where parameters are read directly from <see cref="EngineConfig.GraphicsSettings"/>.
         /// </remarks>
         public void Config()
         {
@@ -186,7 +186,7 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             var windowModule = context.Get<WindowModule>();
-            window = windowModule.Facade;
+            window           = windowModule.Facade;
 
             // ═══ Resolve renderer backend service from composition container
             backendServices = services.Get<IGraphicsBackendServices>();
@@ -231,8 +231,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// <inheritdoc />
         /// <remarks>
         ///     Instantiates the backend resolver with the native window handle from <see cref="WindowModule"/>,
-        ///     resolves the concrete <see cref="IRendererBackend"/>, constructs the <see cref="EngineFrameCycle"/>,
-        ///     and initializes the core <see cref="RenderManager"/>.
+        ///     resolves the concrete <see cref="IGraphicsBackend"/>, and initializes the core <see cref="RenderManager"/>.
         /// </remarks>
         public void Activate()
         {
@@ -249,7 +248,7 @@ namespace TKingEngine.Root.Engine.Modules
                 logger
             );
             
-            Backend = resolver.Resolve(EngineConfig.Graphics);
+            Backend = resolver.Resolve(EngineConfig.GraphicsSettings);
 
             Manager = new RenderManager(
                 Backend,

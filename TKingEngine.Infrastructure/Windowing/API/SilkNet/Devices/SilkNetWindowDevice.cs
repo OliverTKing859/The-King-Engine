@@ -130,7 +130,7 @@ namespace TKingEngine.Infrastructure.Windowing.API.SilkNet.Window
         /// <exception cref="ArgumentException">Thrown when an unsupported graphics settings type is supplied.</exception>
         public SilkNetWindowDevice(
             WindowConfig            windowConfig,
-            RendererConfig          rendererConfig,
+            GraphicsConfig          rendererConfig,
             GraphicsBackendSettings graphicsSettings,
             ILogger                 logger
             )

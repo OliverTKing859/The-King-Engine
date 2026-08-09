@@ -53,7 +53,7 @@ namespace TKingEngine.Infrastructure.Windowing.API.SilkNet
         /// <param name="logger">🖨️ <i>Diagnostic logging service instance.</i></param>
         public SilkNetWindowBackend(
             WindowConfig            windowConfig,
-            RendererConfig          rendererConfig,
+            GraphicsConfig          rendererConfig,
             GraphicsBackendSettings graphicsSettings,
             ILogger                 logger
             )

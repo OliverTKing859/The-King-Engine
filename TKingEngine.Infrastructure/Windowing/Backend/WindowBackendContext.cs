@@ -36,7 +36,7 @@ namespace TKingEngine.Infrastructure.Windowing.Backend
         public WindowConfig            WindowConfig { get; }
 
         /// <summary>🖥️ <i>Backend-independent renderer configuration settings.</i></summary>
-        public RendererConfig          RendererConfig { get; }
+        public GraphicsConfig          RendererConfig { get; }
 
         /// <summary>📦 <i>Graphics backend settings used during backend construction.</i></summary>
         public GraphicsBackendSettings GraphicsSettings { get; }
@@ -56,7 +56,7 @@ namespace TKingEngine.Infrastructure.Windowing.Backend
         /// <param name="logger">🖨️ <i>Logging service instance used for backend diagnostics.</i></param>
         public WindowBackendContext(
             WindowConfig            windowConfig,
-            RendererConfig          rendererConfig,
+            GraphicsConfig          rendererConfig,
             GraphicsBackendSettings graphicsSettings,
             ILogger                 logger
             )

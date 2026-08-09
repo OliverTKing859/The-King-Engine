@@ -54,7 +54,7 @@ namespace TKingEngine.Root.Engine.Modules
     ///     </para>
     ///
     ///     <para>
-    ///         Cursor backend selection is fully data-driven via <see cref="EngineConfig.CursorBackend"/>,
+    ///         Cursor backend selection is fully data-driven via <see cref="EngineConfig.CursorSettings"/>,
     ///         allowing runtime or configuration switching without code modifications.
     ///     </para>
     ///
@@ -254,7 +254,7 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             // ═══ Backend is resolved via abstraction layer (no direct cursor API dependency)
-            var backend = resolver.Resolve(EngineConfig.CursorBackend);
+            var backend = resolver.Resolve(EngineConfig.CursorSettings);
 
             // ═══ CursorState — IInput serves as both IInputMouseState and IInputMouseDeltaResetControl
             State = new CursorState(

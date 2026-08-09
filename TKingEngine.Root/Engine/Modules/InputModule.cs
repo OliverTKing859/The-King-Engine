@@ -1,10 +1,10 @@
 ﻿using TKingEngine.Abstractions.Composition;
-using TKingEngine.Abstractions.Infrastructure.Input.API.SilkNet.Settings;
 using TKingEngine.Abstractions.Infrastructure.Input.Backend;
 using TKingEngine.Abstractions.Infrastructure.Input.Backend.Config;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Module.Input.API;
 using TKingEngine.Abstractions.Module.Window.API;
+
 using TKingEngine.Composition.Context.Modules;
 using TKingEngine.Composition.Context.Services;
 using TKingEngine.Composition.Lifecycle;
@@ -16,6 +16,8 @@ using TKingEngine.Modules.Input.Context;
 using TKingEngine.Modules.Input.Facade;
 using TKingEngine.Modules.Input.Registry;
 using TKingEngine.Modules.Input.State;
+
+using TKingEngine.Root.Engine.Config;
 
 namespace TKingEngine.Root.Engine.Modules
 {
@@ -188,7 +190,7 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             var windowModule = context.Get<WindowModule>();
-            window = windowModule.Facade;
+            window           = windowModule.Facade;
 
             State    = new InputState(logger);
 
@@ -271,8 +273,7 @@ namespace TKingEngine.Root.Engine.Modules
                 "Activate started"
             );
 
-            var resolver = backendServices.CreateResolver(
-                    window.GetInput(),
+            var resolver = backendServices.CreateResolver(window.GetInput(),
                     new InputDeviceConfig
                     {
                         EnableKeyboard = true,
@@ -283,7 +284,7 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             // ═══ Backend is resolved via abstraction — no direct API dependency
-            var backend = resolver.Resolve(new SilkNetInputSettings());
+            var backend = resolver.Resolve(EngineConfig.InputSettings);
 
             // ═══ Initialize backend: creates SNInputContext + all devices
             backend.Initialize();

@@ -1,33 +1,6 @@
-# ~~Time-Manager~~
+# ~~InputModule~~
 
-~~- `ArgumentOutOfRangeException.ThrowIfNegativeOrZero(fixedDeltaTime);`~~
-
-# ~~Service fehlt IService~~
-
-~~Wie bei IModule sollte es auch einen IService geben.~~
-
-# ~~MathConstant~~
-
-~~public static class MathConstants/<T/>~~
-    ~~where T : IFloatingPointIeee754/<T/>~~
-
-~~`GeometryEpsilon `~~
-~~`IntersectionEpsilon `~~
-~~`NormalizationEpsilon `~~
-
-# ~~RendererModule~~
-
-~~`IWindowHandleProvider` für den Handle an sich erschaffen.~~
-
-~~- Damit Window sozusagen abgelöst ist von dem Renderer.~~
-
-~~- Das gleiche gilt für Input und Cursor auch~~
-    
-~~`ITime`, `IFixedTime` und `IFrameTime` sollen rüber zum Manager, er ist dafür zuständig als der Module, der Orchestriert.~~
-
-# InputModule
-
-Ist abhängig von Silk.Net, `SilkNetInputSettings`, dass muss unter `EngineConfig` aufgerufen werden.
+~~Ist abhängig von Silk.Net, `SilkNetInputSettings`, dass muss unter `EngineConfig` aufgerufen werden.~~
 
 # InputState
 
@@ -44,7 +17,7 @@ Und nach verbesserungen durchsehen. Vielleicht sogar auch hier wieder Tastatur, 
 
 ### Verbesserung
 
-Im Konstruktor zusätzlich
+Im Konstruktor zusätzlichhttps://chatgpt.com/c/6a77d7c2-2020-83ed-a34b-7e2fc677c474
 
 ```
 private readonly InputToken[] modifierTokens;
@@ -516,10 +489,6 @@ logger
 
 ---
 
-Das wirkt doppelt.
-
-Hier sollte nur eine Loggerquelle existieren.
-
 # InputBackend
 
 ## ⚠️ Kleinigkeit
@@ -572,6 +541,10 @@ oder
 Resolver bekommt Logger.
 
 Beides ist redundant.
+
+---
+---
+---
 
 # WindowDevice
 

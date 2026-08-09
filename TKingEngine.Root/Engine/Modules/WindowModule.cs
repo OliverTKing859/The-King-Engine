@@ -223,15 +223,15 @@ namespace TKingEngine.Root.Engine.Modules
                 = services.Get<IWindowBackendServices>();
 
             resolver = backendServices.CreateResolver(
-                windowConfig:     EngineConfig.Window,
-                rendererConfig:   EngineConfig.Renderer,
-                graphicsSettings: EngineConfig.Graphics,
+                windowConfig:     EngineConfig.WindowConfig,
+                rendererConfig:   EngineConfig.GraphicsConfig,
+                graphicsSettings: EngineConfig.GraphicsSettings,
                 logger:           logger
             );
 
             Backend = resolver.Resolve(
-                EngineConfig.WindowBackend,
-                EngineConfig.Window
+                EngineConfig.WindowSettings,
+                EngineConfig.WindowConfig
             );
 
             Facade = new WindowFacade(Backend.Window);

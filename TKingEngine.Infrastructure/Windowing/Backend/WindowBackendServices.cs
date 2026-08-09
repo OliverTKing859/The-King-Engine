@@ -31,7 +31,7 @@ namespace TKingEngine.Infrastructure.Windowing.Backend
         /// <inheritdoc />
         public IWindowBackendResolver CreateResolver(
             WindowConfig            windowConfig,
-            RendererConfig          rendererConfig,
+            GraphicsConfig          rendererConfig,
             GraphicsBackendSettings graphicsSettings,
             ILogger                 logger
             )

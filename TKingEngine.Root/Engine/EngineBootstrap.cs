@@ -161,7 +161,7 @@ namespace TKingEngine.Root.Engine
 
             orchestrator.Register(new CursorModule(logger));
 
-            orchestrator.Register(new RendererModule(logger,eventBus));
+            orchestrator.Register(new GraphicsModule(logger,eventBus));
 
             logger.Info(
                 LogCategory,

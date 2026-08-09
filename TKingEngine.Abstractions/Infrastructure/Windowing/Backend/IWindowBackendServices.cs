@@ -19,7 +19,7 @@ namespace TKingEngine.Abstractions.Infrastructure.Windowing.Backend
     ///         🧱 <i>Related types:</i>
     ///         <seealso cref="IWindowBackendResolver"/>
     ///         <seealso cref="WindowConfig"/>
-    ///         <seealso cref="RendererConfig"/>
+    ///         <seealso cref="GraphicsConfig"/>
     ///         <seealso cref="GraphicsBackendSettings"/>
     ///     </para>
     /// </remarks>
@@ -35,7 +35,7 @@ namespace TKingEngine.Abstractions.Infrastructure.Windowing.Backend
         /// <returns>🛠️ <i>A configured window backend resolver ready for invocation.</i></returns>
         IWindowBackendResolver CreateResolver(
             WindowConfig            windowConfig,
-            RendererConfig          rendererConfig,
+            GraphicsConfig          rendererConfig,
             GraphicsBackendSettings graphicsSettings,
             ILogger                 logger
         );

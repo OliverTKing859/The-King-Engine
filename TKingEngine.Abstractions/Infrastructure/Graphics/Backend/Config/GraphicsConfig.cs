@@ -14,7 +14,7 @@
     ///         <seealso cref="TKingEngine.Abstractions.Infrastructure.Graphics.Backend.IGraphicsBackend"/>
     ///     </para>
     /// </remarks>
-    public sealed record RendererConfig
+    public sealed record GraphicsConfig
     {
         /// <summary>🔼 Enables or disables vertical synchronization with the display refresh rate.</summary>
         public bool VSync { get; init; } = true;
