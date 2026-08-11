@@ -1,9 +1,11 @@
-﻿using TKingEngine.Modules.Input.Analyzer;
-
-using TKingEngine.Abstractions.Module.Input.Composition;
-using TKingEngine.Abstractions.Module.Input.Binding.Kind;
+﻿using TKingEngine.Abstractions.Module.Input.Binding.Kind;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Keyboard;
 using TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices.Type;
+
+using TKingEngine.Composition.Input.Token;
+using TKingEngine.Composition.Input.Chord;
+
+using TKingEngine.Modules.Input.Analyzer;
 
 namespace TKingEngine.Modules.Input.Bindings.Keyboard
 {
@@ -30,40 +32,41 @@ namespace TKingEngine.Modules.Input.Bindings.Keyboard
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        /// 📦  <i>Cached hardware device token for the primary input.</i>
+        ///     📦 Cached input chord containing all keyboard tokens of this binding. 
         /// </summary>
-        /// <remarks>
-        ///     Only the primary input token is cached.
-        ///     Modifier tokens are currently created during evaluation.
-        /// </remarks
-        private readonly InputToken mainToken;
+        private readonly InputChord chord;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>⌨️ Gets the primary keyboard key code required for binding evaluation.</summary>
-        public KeyCode Key { get; }
+        /// <inheritdoc />
+        public override InputChord Chord => chord;
 
-        /// <summary>⌨️ Gets the collection of modifier keyboard key codes required for activation.</summary>
-        public KeyCode[] Modifiers { get; }
+        /// <summary>⌨️ Gets the keyboard keys contained within this binding</summary>
+        public KeyCode[] Keys { get; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="KeyCodeBinding"/> class with a specified primary key and optional modifier keys.
+        ///     🐣 Initializes a new instance of the <see cref="KeyCodeBinding"/> class.
         /// </summary>
-        /// <param name="key">⌨️ <i>The primary keyboard key code.</i></param>
-        /// <param name="modifiers">⌨️ <i>Optional array of modifier key codes that must be held concurrently.</i></param>
-        public KeyCodeBinding(
-                   KeyCode   key,
-            params KeyCode[] modifiers
-            )
+        /// <param name="keys">⌨️ <i>Keyboard keys that form the input chord.</i></param>
+        public KeyCodeBinding(params KeyCode[] keys)
         {
-            Key       = key;
-            Modifiers = modifiers ?? Array.Empty<KeyCode>();
+            Keys = keys ?? Array.Empty<KeyCode>();
 
-            mainToken = new InputToken(InputDeviceType.Keyboard,(int)key);
+            var tokens = new InputToken[Keys.Length];
+
+            for (int i = 0; i < Keys.Length; i++)
+            {
+                tokens[i] = new InputToken(
+                    InputDeviceType.Keyboard,
+                    (int)Keys[i]
+                );
+            }
+
+            chord = new InputChord(tokens);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -78,36 +81,27 @@ namespace TKingEngine.Modules.Input.Bindings.Keyboard
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override bool IsHeld(InputAnalyzer analyzer)
-            => analyzer.IsDown(mainToken)
-            && ModifiersDown(analyzer);
+            => analyzer.IsComboHeld(chord);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override bool IsPressed(InputAnalyzer analyzer)
-            => analyzer.IsPressed(mainToken)
-            && ModifiersDown(analyzer);
+            => analyzer.IsComboPressed(chord);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override bool IsReleased(InputAnalyzer analyzer)
-            => analyzer.IsReleased(mainToken)
-            && ModifiersDown(analyzer);
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // TIMING
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
-        public override double GetHoldTime(InputAnalyzer analyzer)
-            => analyzer.GetHoldTime(mainToken);
+            => analyzer.IsComboHeld(chord) == true;
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override bool IsLongPressed(InputAnalyzer analyzer)
-            => analyzer.IsLongPressed(mainToken);
+            => analyzer.IsLongPressed(chord);
 
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override bool IsDoublePressed(InputAnalyzer analyzer)
-            => analyzer.IsDoublePressed(mainToken);
+            => analyzer.IsDoublePressed(chord);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // SERIALIZATION
@@ -115,48 +109,19 @@ namespace TKingEngine.Modules.Input.Bindings.Keyboard
         /// <inheritdoc />
         public override string Serialize()
         {
-            if (Modifiers.Length == 0)
-                return $"Key:{(int)Key}";
-
             var sb = new System.Text.StringBuilder();
 
-            sb.Append("Key:");
-            sb.Append((int)Key);
-            sb.Append("|Mods:");
+            sb.Append("Keys:");
 
-            for (int i = 0; i < Modifiers.Length; i++)
+            for (int i = 0; i < Keys.Length; i++)
             {
-                sb.Append((int)Modifiers[i]);
+                sb.Append((int)Keys[i]);
 
-                if (i < Modifiers.Length - 1)
+                if (i < Keys.Length - 1)
                     sb.Append(',');
             }
 
             return sb.ToString();
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // INTERNAL HELPERS
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     👋 Evaluates whether all registered modifier key conditions are currently met.
-        /// </summary>
-        /// <param name="analyzer">🧠 <i>Active input analyzer instance providing device state evaluation.</i></param>
-        /// <returns><c>true</c> if all configured modifier keys are pressed; otherwise, <c>false</c>.</returns>
-        private bool ModifiersDown(InputAnalyzer analyzer)
-        {
-            for (int i = 0; i < Modifiers.Length; i++)
-            {
-                var m = Modifiers[i];
-
-                if (!analyzer.IsDown(
-                    new InputToken(InputDeviceType.Keyboard, (int)m)))
-                {
-                    return false;
-                }
-            }
-
-            return true;
         }
     }
 }

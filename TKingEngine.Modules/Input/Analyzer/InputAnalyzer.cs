@@ -1,12 +1,13 @@
 ﻿using TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices.Type;
 using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Input.Composition;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
-using TKingEngine.Abstractions.Module.Input.Converter.Enum.Keyboard;
-using TKingEngine.Abstractions.Module.Input.Converter.Enum.Mouse;
+
+using TKingEngine.Composition.Input.Chord;
+using TKingEngine.Composition.Input.Constant;
+using TKingEngine.Composition.Input.Token;
+
 using TKingEngine.Mathematics.Albredo.Vector2;
 
-using TKingEngine.Modules.Input.Analyzer.Constants;
 using TKingEngine.Modules.Input.Analyzer.Gamepad;
 using TKingEngine.Modules.Input.Analyzer.Keyboard;
 using TKingEngine.Modules.Input.Analyzer.Mouse;
@@ -250,6 +251,70 @@ namespace TKingEngine.Modules.Input.Analyzer
                 _ => false
             };
         }
+        
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🚩 Checks whether an input chord has been held beyond the long-press threshold.
+        /// </summary>
+        /// <param name="chord">
+        ///     ⚙️ <i>The input chord definition to evaluate.</i>
+        /// </param>
+        /// <returns>
+        ///     <see langword="true"/> if all chord tokens are currently held
+        ///     and the chord satisfies the long-press threshold;
+        ///     otherwise, <see langword="false"/>.
+        /// </returns>
+        internal bool IsLongPressed(InputChord chord)
+        {
+            var tokens = chord.Tokens;
+
+            if (tokens.Length == 0)
+                return false;
+
+            for (int i = 0; i < tokens.Length; i++)
+            {
+                var token = tokens[i];
+
+                if (!IsDown(token))
+                    return false;
+
+                if (!IsLongPressed(token))
+                    return false;
+            }
+
+            return true;
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🚩 Checks whether an input chord was double pressed during the current frame.
+        /// </summary>
+        /// <remarks>
+        ///     A chord is considered double pressed when every token contained in the
+        ///     chord produces a double-press event during the current frame.
+        /// </remarks>
+        /// <param name="chord">
+        ///     ⚙️ <i>The input chord definition to evaluate.</i>
+        /// </param>
+        /// <returns>
+        ///     <see langword="true"/> if every token in the chord was double pressed
+        ///     during the current frame; otherwise, <see langword="false"/>.
+        /// </returns>
+        internal bool IsDoublePressed(InputChord chord)
+        {
+            var tokens = chord.Tokens;
+
+            if (tokens.Length == 0)
+                return false;
+
+            for (int i = 0; i < tokens.Length; i++)
+            {
+                if (!IsDoublePressed(tokens[i]))
+                    return false;
+            }
+
+            return true;
+        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // MULTI KEY API (CHORD BASED)
@@ -278,8 +343,10 @@ namespace TKingEngine.Modules.Input.Analyzer
 
             bool pressed = false;
 
-            foreach (var token in tokens)
+            for (int i = 0; i < tokens.Length; i++)
             {
+                var token = tokens[i];
+
                 if (!IsDown(token))
                     return false;
 
@@ -311,8 +378,10 @@ namespace TKingEngine.Modules.Input.Analyzer
             if (tokens.Length == 0)
                 return false;
 
-            foreach (var token in tokens)
+            for (int i = 0; i < tokens.Length; i++)
             {
+                var token = tokens[i];
+
                 if (!IsDown(token))
                     return false;
             }

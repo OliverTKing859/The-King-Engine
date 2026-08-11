@@ -130,32 +130,25 @@ namespace TKingEngine.Modules.Input.Actions
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public IInputAction AddKey(
-                   KeyCode   key,
-            params KeyCode[] modifiers)
+        public IInputAction AddKey(params KeyCode[] keys)
         {
-            buttonBindings.Add(new KeyCodeBinding(key, modifiers));
+            buttonBindings.Add(new KeyCodeBinding(keys));
             return this;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public IInputAction AddMouse(
-                   MouseButton   button,
-            params MouseButton[] modifiers)
+        public IInputAction AddMouse(params MouseButton[] buttons)
         {
-            buttonBindings.Add(new MouseButtonBinding(button, modifiers));
+            buttonBindings.Add(new MouseButtonBinding(buttons));
             return this;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public IInputAction AddGamepad(
-                   GamepadButton   button,
-            params GamepadButton[] modifiers
-            )
+        public IInputAction AddGamepad(params GamepadButton[] buttons)
         {
-            buttonBindings.Add(new GamepadButtonBinding(button, modifiers));
+            buttonBindings.Add(new GamepadButtonBinding(buttons));
             return this;
         }
 

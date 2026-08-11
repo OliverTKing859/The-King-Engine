@@ -1,6 +1,6 @@
 ﻿using TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices.Type;
 
-namespace TKingEngine.Abstractions.Module.Input.Composition
+namespace TKingEngine.Composition.Input.Token
 {
     /// <summary>
     ///     📋 Immutable representation of a single engine input identifier.

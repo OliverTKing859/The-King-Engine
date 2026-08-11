@@ -1,9 +1,9 @@
-﻿using TKingEngine.Modules.Input.Analyzer;
-
-using TKingEngine.Abstractions.Module.Input.Composition;
+﻿using TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices.Type;
 using TKingEngine.Abstractions.Module.Input.Binding.Kind;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
-using TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices.Type;
+using TKingEngine.Composition.Input.Chord;
+using TKingEngine.Composition.Input.Token;
+using TKingEngine.Modules.Input.Analyzer;
 
 namespace TKingEngine.Modules.Input.Bindings.Gamepad
 {
@@ -30,40 +30,41 @@ namespace TKingEngine.Modules.Input.Bindings.Gamepad
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        /// 📦  <i>Cached hardware device token for the primary input.</i>
+        ///     📦 Cached input chord containing all gamepad tokens of this binding. 
         /// </summary>
-        /// <remarks>
-        ///     Only the primary input token is cached.
-        ///     Modifier tokens are currently created during evaluation.
-        /// </remarks
-        private readonly InputToken mainToken;
+        private readonly InputChord chord;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🎮 Gets the primary gamepad button required for binding evaluation.</summary>
-        public GamepadButton Button { get; }
+        /// <inheritdoc />
+        public override InputChord Chord => chord;
 
         /// <summary>🎮 Gets the collection of modifier gamepad buttons required for activation.</summary>
-        public GamepadButton[] Modifiers { get; }
+        public GamepadButton[] Buttons { get; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="GamepadButtonBinding"/> class with a specified primary gamepad button and optional modifier buttons.
+        ///     🐣 Initializes a new instance of the <see cref="GamepadButtonBinding"/> class.
         /// </summary>
-        /// <param name="button">🎮 <i>The primary gamepad button.</i></param>
-        /// <param name="modifiers">🎮 <i>Optional array of modifier buttons that must be held concurrently.</i></param>
-        public GamepadButtonBinding(
-                   GamepadButton   button,
-            params GamepadButton[] modifiers
-            )
+        /// <param name="buttons">🎮 <i>Gamepad buttons that form the input chord.</i></param>
+        public GamepadButtonBinding(params GamepadButton[] buttons)
         {
-            Button    = button;
-            Modifiers = modifiers ?? Array.Empty<GamepadButton>();
+            Buttons = buttons ?? Array.Empty<GamepadButton>();
 
-            mainToken = new InputToken(InputDeviceType.Gamepad,(int)button);
+            var tokens = new InputToken[Buttons.Length];
+
+            for (int i = 0; i < Buttons.Length; i++)
+            {
+                tokens[i] = new InputToken(
+                    InputDeviceType.Gamepad,
+                    (int)Buttons[i]
+                );
+            }
+
+            chord = new InputChord(tokens);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -78,37 +79,27 @@ namespace TKingEngine.Modules.Input.Bindings.Gamepad
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override bool IsHeld(InputAnalyzer analyzer)
-            => analyzer.IsDown(mainToken)
-            && ModifiersDown(analyzer);
+            => analyzer.IsComboHeld(chord);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override bool IsPressed(InputAnalyzer analyzer)
-            => analyzer.IsPressed(mainToken)
-            && ModifiersDown(analyzer);
+            => analyzer.IsComboPressed(chord);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override bool IsReleased(InputAnalyzer analyzer)
-            => analyzer.IsReleased(mainToken)
-            && ModifiersDown(analyzer);
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // TIMING
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
-        public override double GetHoldTime(InputAnalyzer analyzer)
-            => analyzer.GetHoldTime(mainToken);
+            => analyzer.IsComboHeld(chord) == false;
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override bool IsLongPressed(InputAnalyzer analyzer)
-            => analyzer.IsLongPressed(mainToken);
+            => analyzer.IsLongPressed(chord);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override bool IsDoublePressed(InputAnalyzer analyzer)
-            => analyzer.IsDoublePressed(mainToken);
+            => analyzer.IsDoublePressed(chord);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // SERIALIZATION
@@ -116,47 +107,19 @@ namespace TKingEngine.Modules.Input.Bindings.Gamepad
         /// <inheritdoc />
         public override string Serialize()
         {
-            if (Modifiers.Length == 0)
-                return $"Gamepad:{(int)Button}";
-
             var sb = new System.Text.StringBuilder();
 
-            sb.Append("Gamepad:");
-            sb.Append((int)Button);
-            sb.Append("|Mods:");
+            sb.Append("Buttons:");
 
-            for (int i = 0; i < Modifiers.Length; i++)
+            for (int i = 0; i < Buttons.Length; i++)
             {
-                sb.Append((int)Modifiers[i]);
+                sb.Append((int)Buttons[i]);
 
-                if (i < Modifiers.Length - 1)
+                if (i < Buttons.Length - 1)
                     sb.Append(',');
             }
 
             return sb.ToString();
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // INTERNAL HELPERS
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     👋 Evaluates whether all registered modifier gamepad button conditions are currently met.
-        /// </summary>
-        /// <param name="analyzer">🧠 <i>Active input analyzer instance providing device state evaluation.</i></param>
-        /// <returns><c>true</c> if all configured modifier buttons are held; otherwise, <c>false</c>.</returns>
-        private bool ModifiersDown(InputAnalyzer analyzer)
-        {
-            for (int i = 0; i < Modifiers.Length; i++)
-            {
-                var m = Modifiers[i];
-
-                if (!analyzer.IsDown(new InputToken(InputDeviceType.Gamepad, (int)m)))
-                {
-                    return false;
-                }
-            }
-
-            return true;
         }
     }
 }

@@ -1,9 +1,10 @@
 ﻿using TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices.Type;
 using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Input.Composition;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Mouse;
 
-using TKingEngine.Modules.Input.Analyzer.Constants;
+using TKingEngine.Composition.Input.Constant;
+using TKingEngine.Composition.Input.Token;
+
 using TKingEngine.Modules.Input.State;
 
 namespace TKingEngine.Modules.Input.Analyzer.Mouse

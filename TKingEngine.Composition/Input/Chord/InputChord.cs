@@ -1,4 +1,6 @@
-﻿namespace TKingEngine.Abstractions.Module.Input.Composition
+﻿using TKingEngine.Composition.Input.Token;
+
+namespace TKingEngine.Composition.Input.Chord
 {
     /// <summary>
     ///     📋 Value-type input combination containing a primary token
@@ -41,9 +43,7 @@
         ///     🐣 Initializes a new instance of the <see cref="InputChord"/> struct with main and modifier tokens.
         /// </summary>
         /// <param name="tokens">Input tokens that must be active for the chord to match.</param>
-        public InputChord(
-            params InputToken[] tokens
-            )
+        public InputChord(params InputToken[] tokens)
         {
             if (tokens is null || tokens.Length == 0)
             {

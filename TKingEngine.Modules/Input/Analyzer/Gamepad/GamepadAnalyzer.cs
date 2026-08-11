@@ -1,11 +1,12 @@
 ﻿using TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices.Type;
 using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Input.Composition;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
+
+using TKingEngine.Composition.Input.Constant;
+using TKingEngine.Composition.Input.Token;
 
 using TKingEngine.Mathematics.Albredo.Vector2;
 
-using TKingEngine.Modules.Input.Analyzer.Constants;
 using TKingEngine.Modules.Input.State;
 
 namespace TKingEngine.Modules.Input.Analyzer.Gamepad

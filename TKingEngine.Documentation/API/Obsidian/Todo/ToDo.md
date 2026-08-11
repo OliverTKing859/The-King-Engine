@@ -1,26 +1,6 @@
-# InputBinding
-
-## Verbesserung
-
-```
-private readonly InputToken[] modifierTokens;
-```
-
-erzeugen.
-
-Dann wird später nur noch
-
-```
-modifierTokens[i]
-```
-
-verwendet.
-
-Das würde die Dokumentation vollständig korrekt machen und gleichzeitig die Laufzeit-Allokationen (falls `InputToken` eine Klasse ist) eliminieren.
-
 # InputAction und InputActionMaps
 
-Nochmal nach der Architektur gucken.
+Nochmal nach der Architektur, Verantwortungen und wie man diese Klassen inhaltlich noch verbessern könnte.
 
 # InputRegistry
 
