@@ -91,7 +91,7 @@ namespace TKingEngine.Modules.Input.Bindings.Mouse
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override bool IsReleased(InputAnalyzer analyzer)
-            => analyzer.IsComboHeld(chord) == false;
+            => analyzer.IsComboReleased(chord);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />

@@ -91,7 +91,7 @@ namespace TKingEngine.Modules.Input.Bindings.Keyboard
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override bool IsReleased(InputAnalyzer analyzer)
-            => analyzer.IsComboHeld(chord) == true;
+            => analyzer.IsComboReleased(chord);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />

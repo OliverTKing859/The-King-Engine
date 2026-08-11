@@ -251,7 +251,9 @@ namespace TKingEngine.Modules.Input.Analyzer
                 _ => false
             };
         }
-        
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CHORD STATE API
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🚩 Checks whether an input chord has been held beyond the long-press threshold.
@@ -323,47 +325,36 @@ namespace TKingEngine.Modules.Input.Analyzer
         ///     🎮 Checks whether an input chord was triggered during the current frame.
         /// </summary>
         /// <remarks>
-        ///     Every token contained in the chord must currently be held,
-        ///     while at least one token must have produced a rising edge
-        ///     during the current frame.
+        ///     All modifier tokens must currently be held while the primary token
+        ///     must produce a rising edge during the current frame.
         /// </remarks>
         /// <param name="chord">
         ///     ⚙️ <i>The input chord definition to evaluate.</i>
         /// </param>
         /// <returns>
-        ///     <see langword="true"/> if the chord was triggered;
-        ///     otherwise, <see langword="false"/>.
+        ///     <see langword="true"/> if all modifiers are held and the primary
+        ///     token was pressed; otherwise, <see langword="false"/>.
         /// </returns>
         internal bool IsComboPressed(InputChord chord)
         {
-            var tokens = chord.Tokens;
-
-            if (tokens.Length == 0)
+            if (chord.Count == 0)
                 return false;
 
-            bool pressed = false;
+            var modifiers = chord.ModifierTokens;
 
-            for (int i = 0; i < tokens.Length; i++)
+            for (int i = 0; i < modifiers.Length; i++)
             {
-                var token = tokens[i];
-
-                if (!IsDown(token))
+                if (!IsDown(modifiers[i]))
                     return false;
-
-                if (IsPressed(token))
-                    pressed = true;
             }
 
-            return pressed;
+            return IsPressed(chord.PrimaryToken);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🎮 Checks whether an input chord is currently held.
         /// </summary>
-        /// <remarks>
-        ///     Every token contained in the chord must currently be held down.
-        /// </remarks>
         /// <param name="chord">
         ///     ⚙️ <i>The input chord definition to evaluate.</i>
         /// </param>
@@ -373,20 +364,48 @@ namespace TKingEngine.Modules.Input.Analyzer
         /// </returns>
         internal bool IsComboHeld(InputChord chord)
         {
-            var tokens = chord.Tokens;
-
-            if (tokens.Length == 0)
+            if (chord.Count == 0)
                 return false;
+
+            var tokens = chord.Tokens;
 
             for (int i = 0; i < tokens.Length; i++)
             {
-                var token = tokens[i];
-
-                if (!IsDown(token))
+                if (!IsDown(tokens[i]))
                     return false;
             }
 
             return true;
+        }
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🎮 Checks whether an input chord was released during the current frame.
+        /// </summary>
+        /// <remarks>
+        ///     Modifier tokens must remain held while the primary token produces
+        ///     a falling edge during the current frame.
+        /// </remarks>
+        /// <param name="chord">
+        ///     ⚙️ <i>The input chord definition to evaluate.</i>
+        /// </param>
+        /// <returns>
+        ///     <see langword="true"/> if all modifiers are held and the primary
+        ///     token was released; otherwise, <see langword="false"/>.
+        /// </returns>
+        internal bool IsComboReleased(InputChord chord)
+        {
+            if (chord.Count == 0)
+                return false;
+
+            var modifiers = chord.ModifierTokens;
+
+            for (int i = 0; i < modifiers.Length; i++)
+            {
+                if (!IsDown(modifiers[i]))
+                    return false;
+            }
+
+            return IsReleased(chord.PrimaryToken);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

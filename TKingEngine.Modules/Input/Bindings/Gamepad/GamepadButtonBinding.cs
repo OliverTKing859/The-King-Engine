@@ -89,7 +89,7 @@ namespace TKingEngine.Modules.Input.Bindings.Gamepad
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override bool IsReleased(InputAnalyzer analyzer)
-            => analyzer.IsComboHeld(chord) == false;
+            => analyzer.IsComboReleased(chord);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />

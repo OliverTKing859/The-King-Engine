@@ -93,8 +93,8 @@ namespace CyA.Source
 
             var map = input.CreateMap("Gameplay", 50);
 
-            map.Register("MoveForward", InputActionType.Held)
-                .AddKey(KeyCode.W)
+            map.Register("MoveForward", InputActionType.Pressed)
+                .AddKey(KeyCode.LeftControl, KeyCode.LeftShift, KeyCode.W)
                 .AddAxis(GamepadAxis.LeftStickY);
 
             map.Register("MoveBackward", InputActionType.Held)

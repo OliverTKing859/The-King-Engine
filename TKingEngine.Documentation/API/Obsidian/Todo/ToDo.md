@@ -1,3 +1,449 @@
+Ja. **Jetzt wird es deutlich sauberer.** Und ich würde deine Idee sogar etwas stärker formulieren:
+
+> Ein `InputChord` besteht aus **Modifier-Tokens** und genau **einem Primary-Token**.
+> Der Primary-Token ist der zuletzt angegebene Token und definiert den eigentlichen Trigger.
+
+Damit wird aus:
+
+```csharp
+AddKey(KeyCode.LeftControl, KeyCode.LeftShift, KeyCode.A)
+```
+
+semantisch:
+
+```text
+Modifier: CTRL  → Held
+Modifier: SHIFT → Held
+Primary:  A     → Pressed
+```
+
+Und genau das gehört in `InputChord`, **nicht** in `InputAction` und auch nicht in `InputBinding`.
+
+Ein wichtiger Punkt bei deinem bisherigen Code: Du sortierst momentan **alle Tokens**. Damit geht die Information verloren, welcher Token der Primary war. Wir sollten also **vor dem Sortieren** den letzten Token herausnehmen und nur die Modifier sortieren.
+
+Ich würde es so aufbauen.
+
+### `InputChord` – erste Erweiterung
+
+```csharp id="48172"
+using TKingEngine.Composition.Input.Token;
+
+namespace TKingEngine.Composition.Input.Chord
+{
+    /// <summary>
+    ///     📋 Value-type input combination containing a primary token
+    ///     and ordered modifier tokens.
+    /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         An <see cref="InputChord"/> defines complex input patterns such as
+    ///         hotkey combinations and multi-device input actions.
+    ///     </para>
+    ///     <para>
+    ///         The final token supplied to the constructor is treated as the
+    ///         primary token. All preceding tokens are treated as modifiers.
+    ///     </para>
+    ///     <para>
+    ///         Example:
+    ///         <c>CTRL + SHIFT + A</c>
+    ///         becomes <c>CTRL</c> and <c>SHIFT</c> as modifiers and
+    ///         <c>A</c> as the primary token.
+    ///     </para>
+    ///     <para>
+    ///         The primary token is the trigger input while modifier tokens
+    ///         must remain active for the chord to match.
+    ///     </para>
+    /// </remarks>
+    public readonly record struct InputChord
+    {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
+
+        /// <summary>
+        ///     📦 <i>Ordered token storage containing modifiers followed by the primary token.</i>
+        /// </summary>
+        private readonly InputToken[] tokens;
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+
+        /// <summary>
+        ///     📄 Gets a read-only span containing all chord tokens.
+        /// </summary>
+        /// <remarks>
+        ///     Modifier tokens are stored first and the primary token is stored last.
+        /// </remarks>
+        public ReadOnlySpan<InputToken> Tokens
+            => tokens;
+
+        /// <summary>
+        ///     📄 Gets the primary trigger token of this chord.
+        /// </summary>
+        public InputToken PrimaryToken
+            => tokens.Length > 0
+                ? tokens[^1]
+                : default;
+
+        /// <summary>
+        ///     📄 Gets a read-only span containing all modifier tokens.
+        /// </summary>
+        public ReadOnlySpan<InputToken> ModifierTokens
+            => tokens.Length > 1
+                ? tokens.AsSpan(0, tokens.Length - 1)
+                : ReadOnlySpan<InputToken>.Empty;
+
+        /// <summary>
+        ///     📄 Gets the number of tokens contained in the chord.
+        /// </summary>
+        public int Count
+            => tokens.Length;
+
+        /// <summary>
+        ///     🚩 Indicates whether this chord contains multiple input tokens.
+        /// </summary>
+        public bool IsCombo
+            => tokens.Length > 1;
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
+
+        /// <summary>
+        ///     🐣 Initializes a new instance of the <see cref="InputChord"/> struct.
+        /// </summary>
+        /// <param name="tokens">
+        ///     Input tokens forming the chord. The final token becomes the primary token.
+        /// </param>
+        public InputChord(params InputToken[] tokens)
+        {
+            if (tokens is null || tokens.Length == 0)
+            {
+                this.tokens = Array.Empty<InputToken>();
+                return;
+            }
+
+            if (tokens.Length == 1)
+            {
+                this.tokens = new[]
+                {
+                    tokens[0]
+                };
+
+                return;
+            }
+
+            var copy = new InputToken[tokens.Length - 1];
+
+            Array.Copy(
+                tokens,
+                0,
+                copy,
+                0,
+                tokens.Length - 1
+            );
+
+            Array.Sort(copy, Compare);
+
+            this.tokens = new InputToken[tokens.Length];
+
+            Array.Copy(
+                copy,
+                0,
+                this.tokens,
+                0,
+                copy.Length
+            );
+
+            // Primary token always remains last.
+            this.tokens[^1] = tokens[^1];
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // COMPARISON
+        // ════════════════════════════════════════════════════════════════════════════════
+
+        /// <summary>
+        ///     👋 Compares two modifier tokens deterministically by device type and code.
+        /// </summary>
+        private static int Compare(
+            InputToken a,
+            InputToken b
+            )
+        {
+            int deviceCompare = a.Device.CompareTo(b.Device);
+
+            return deviceCompare != 0
+                ? deviceCompare
+                : a.Code.CompareTo(b.Code);
+        }
+    }
+}
+```
+
+Damit haben wir jetzt eine sehr wichtige Eigenschaft:
+
+```csharp
+new InputChord(
+    CTRL,
+    SHIFT,
+    A
+);
+```
+
+ergibt intern:
+
+```text
+tokens[0] = CTRL
+tokens[1] = SHIFT
+tokens[2] = A
+               ↑
+          PrimaryToken
+```
+
+Die Modifier dürfen weiterhin sortiert werden, weil ihre Reihenfolge semantisch egal ist.
+
+---
+
+## Und jetzt wird der Analyzer richtig schön
+
+Dein bisheriges:
+
+```csharp
+IsComboPressed(InputChord chord)
+```
+
+war:
+
+```text
+alle Down
++
+irgendeiner Pressed
+```
+
+Das können wir jetzt ersetzen durch die gewünschte Semantik:
+
+```text
+Modifier:
+    IsDown()
+
+Primary:
+    IsPressed()
+```
+
+Der Boilerplate dafür:
+
+```csharp id="62037"
+/// <summary>
+///     🎮 Checks whether an input chord was triggered during the current frame.
+/// </summary>
+/// <remarks>
+///     All modifier tokens must currently be held while the primary token
+///     must produce a rising edge during the current frame.
+/// </remarks>
+/// <param name="chord">
+///     ⚙️ <i>The input chord definition to evaluate.</i>
+/// </param>
+/// <returns>
+///     <see langword="true"/> if all modifiers are held and the primary
+///     token was pressed; otherwise, <see langword="false"/>.
+/// </returns>
+internal bool IsComboPressed(InputChord chord)
+{
+    if (chord.Count == 0)
+        return false;
+
+    var modifiers = chord.ModifierTokens;
+
+    for (int i = 0; i < modifiers.Length; i++)
+    {
+        if (!IsDown(modifiers[i]))
+            return false;
+    }
+
+    return IsPressed(chord.PrimaryToken);
+}
+```
+
+Das ist jetzt exakt deine gewünschte Semantik.
+
+### Held
+
+```csharp id="8m0f6s"
+/// <summary>
+///     🎮 Checks whether an input chord is currently held.
+/// </summary>
+/// <param name="chord">
+///     ⚙️ <i>The input chord definition to evaluate.</i>
+/// </param>
+/// <returns>
+///     <see langword="true"/> if all chord tokens are currently held;
+///     otherwise, <see langword="false"/>.
+/// </returns>
+internal bool IsComboHeld(InputChord chord)
+{
+    if (chord.Count == 0)
+        return false;
+
+    var tokens = chord.Tokens;
+
+    for (int i = 0; i < tokens.Length; i++)
+    {
+        if (!IsDown(tokens[i]))
+            return false;
+    }
+
+    return true;
+}
+```
+
+### Released
+
+Und hier können wir endlich deinen aktuellen Fehler beheben:
+
+```csharp id="af4q0x"
+/// <summary>
+///     🎮 Checks whether an input chord was released during the current frame.
+/// </summary>
+/// <remarks>
+///     Modifier tokens must remain held while the primary token produces
+///     a falling edge during the current frame.
+/// </remarks>
+/// <param name="chord">
+///     ⚙️ <i>The input chord definition to evaluate.</i>
+/// </param>
+/// <returns>
+///     <see langword="true"/> if all modifiers are held and the primary
+///     token was released; otherwise, <see langword="false"/>.
+/// </returns>
+internal bool IsComboReleased(InputChord chord)
+{
+    if (chord.Count == 0)
+        return false;
+
+    var modifiers = chord.ModifierTokens;
+
+    for (int i = 0; i < modifiers.Length; i++)
+    {
+        if (!IsDown(modifiers[i]))
+            return false;
+    }
+
+    return IsReleased(chord.PrimaryToken);
+}
+```
+
+Dann wird `KeyCodeBinding` entsprechend:
+
+```csharp id="p9v3nq"
+public override bool IsPressed(InputAnalyzer analyzer)
+    => analyzer.IsComboPressed(chord);
+
+public override bool IsHeld(InputAnalyzer analyzer)
+    => analyzer.IsComboHeld(chord);
+
+public override bool IsReleased(InputAnalyzer analyzer)
+    => analyzer.IsComboReleased(chord);
+```
+
+---
+
+## Und `IsCombo`?
+
+Das ist jetzt plötzlich sehr einfach.
+
+`InputChord` weiß:
+
+```csharp id="l8u3c"
+public bool IsCombo => tokens.Length > 1;
+```
+
+Das ist **keine Hardware-Auswertung**. Es ist eine strukturelle Eigenschaft des Chords.
+
+Das ist ein wichtiger Unterschied:
+
+```text
+InputChord
+    ↓
+"Bin ich strukturell ein Combo?"
+    → IsCombo
+```
+
+während:
+
+```text
+InputAnalyzer
+    ↓
+"Hat das Combo gerade ausgelöst?"
+    → IsComboPressed()
+```
+
+Das gefällt mir wesentlich besser als `InputBinding.IsCombo`.
+
+---
+
+### Und damit bekommen wir später genau diese API
+
+```csharp id="9d5a0p"
+input.Register("Dodge", InputActionType.Pressed)
+    .AddKey(
+        KeyCode.LeftControl,
+        KeyCode.LeftShift,
+        KeyCode.A
+    );
+```
+
+Intern:
+
+```text
+InputAction
+    Type = Pressed
+
+InputBinding
+    └── InputChord
+        ├── LeftControl → Modifier
+        ├── LeftShift   → Modifier
+        └── A           → Primary
+```
+
+Analyzer:
+
+```text
+LeftControl → Down?    ✓
+LeftShift   → Down?    ✓
+A           → Pressed? ✓
+
+=> Action ausgelöst
+=> IsCombo = true
+```
+
+Und bei:
+
+```csharp
+.AddKey(KeyCode.A)
+```
+
+gibt es keinen Modifier:
+
+```text
+A → Primary
+```
+
+also:
+
+```text
+Count = 1
+IsCombo = false
+```
+
+**Das ist meiner Meinung nach jetzt eine sehr klare Grundlage.**
+
+Ein Punkt würde ich aber bewusst noch **nicht** anfassen: `LongPress` und `DoublePress` bei einem Combo. Dafür haben wir mit `PrimaryToken` jetzt endlich die Grundlage, um später sauber zu entscheiden, ob `CTRL + A` bedeutet „A long-pressed, während CTRL gehalten wird“ bzw. „A double-pressed, während CTRL gehalten wird“. Das würde ich erst im nächsten Schritt festlegen, statt jetzt voreilig Logik einzubauen.
+
+
+---
+
 # InputAction und InputActionMaps
 
 Nochmal nach der Architektur, Verantwortungen und wie man diese Klassen inhaltlich noch verbessern könnte.
