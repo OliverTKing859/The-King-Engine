@@ -206,7 +206,7 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
         // TIMING API
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>⏱️ Gets the continuous hold duration of a mouse button.</summary>
-        internal double GetHoldTime(InputToken token)
+        private double GetHoldTime(InputToken token)
             => token.Device == InputDeviceType.Mouse
             ?  holdTimes[token.Code] : 0d;
 

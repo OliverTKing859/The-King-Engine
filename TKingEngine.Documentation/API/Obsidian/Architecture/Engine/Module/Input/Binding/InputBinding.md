@@ -1,6 +1,6 @@
 ---
 Datum: 30.07.2026
-Aktualisiert: 10.08.2026
+Aktualisiert: 12.08.2026
 Siehe auch:
   - "[[InputActions]]"
   - "[[InputAnalyzer]]"
@@ -18,11 +18,22 @@ Tags:
 
 # ⚙️ Input-Bindings System (`InputBinding`, `KeyCodeBinding`, `MouseButtonBinding`, `GamepadButtonBinding`, `GamepadAxisBinding`)
 
-Das Binding-System stellt die hardwareunabhängige Abstraktionsschicht für Eingaben innerhalb des Input-Moduls der TKingEngine dar. Es übersetzt physische Hardware-Signale (Tastatur, Maus, Gamepad) über den `InputAnalyzer` in universelle, spiellogische Aktionen.
+Das Binding-System stellt die hardwareunabhängige Abstraktionsschicht für Eingaben innerhalb des Input-Moduls der TKingEngine dar. Es beschreibt, **welche Eingabekombination** eine logische Aktion repräsentiert und delegiert deren Auswertung an den `InputAnalyzer`.
 
-Neben direkten Zustandsabfragen unterstützt das Binding-System auch **zeitbasierte Eingabeauswertungen** wie `GetHoldTime`, `IsLongPressed` und `IsDoublePressed`.
+Die zentrale Abstraktion bildet `InputBinding`. Jedes Binding besitzt einen `InputChord`, welcher sämtliche zugehörigen `InputToken` zusammenfasst. Dadurch können mehrere Eingaben als zusammengehörige Kombination behandelt werden, beispielsweise:
 
-Modifier innerhalb eines Bindings werden dabei ausschließlich als **gehaltene Zusatzbedingungen** ausgewertet. Der primäre Input bleibt der eigentliche Trigger für zeitbasierte Aktionen. Dadurch kann beispielsweise `Ctrl + Shift + S` als Double- oder Long-Press von `S` interpretiert werden, während `Ctrl` und `Shift` lediglich gehalten werden müssen.
+* `CTRL + SHIFT + A`
+    
+* `CTRL + Gamepad.A`
+    
+* `Mouse.Left + Keyboard.Shift`
+    
+* `Gamepad.LeftShoulder + Gamepad.A`
+    
+
+Der `InputChord` definiert dabei sowohl die enthaltenen Tokens als auch den `InputActionType` des Bindings. Über `TriggerType` kann der konfigurierte Trigger-Typ direkt vom Binding abgefragt werden.
+
+Die eigentliche Zustands- und Zeitlogik verbleibt vollständig im `InputAnalyzer`. Das Binding selbst besitzt keine eigene Frame-Historie und speichert keine Hardwarezustände.
 
 ---
 
@@ -34,16 +45,45 @@ Modifier innerhalb eines Bindings werden dabei ausschließlich als **gehaltene Z
     
 * **Namespace**: 
     
-    * **Schnittstelle**: Nicht vorhanden, Verweise auf Enums/Tokens in `TKingEngine.Abstractions.*`
+    * **Schnittstelle**: Nicht vorhanden. Verweise auf Enums, Tokens und Chords befinden sich in  `TKingEngine.Composition.*`.
         
-    * **Implementierung**: `TKingEngine.Modules.Input.Bindings`
+    * **Implementierung**:
         
+        * `TKingEngine.Modules.Input.Bindings`
+            
+        * `TKingEngine.Modules.Input.Bindings.Keyboard`
+            
+        * `TKingEngine.Modules.Input.Bindings.Mouse`
+            
+        * `TKingEngine.Modules.Input.Bindings.Gamepad`
+            
 
 ### ❓ Warum existiert diese Klasse?
 
-Das System existiert, um Hardware-Eingaben vom eigentlichen Gameplay-Code zu entkoppeln. Es ermöglicht hardwareunabhängige Auswertungen von Aktionen, zeitlichen Eingabezuständen, Achsenausschlägen sowie Laufzeit-Remapping und Serialisierung/Persistenz von Eingabekonfigurationen.
+Das Binding-System existiert, um physische Eingabegeräte von der eigentlichen Gameplay-Logik zu entkoppeln.
 
-Die Bindings beschreiben dabei die gewünschte Eingabekonfiguration, während der `InputAnalyzer` die tatsächlichen Zustände und zeitlichen Informationen bereitstellt.
+Ein Binding beschreibt eine konkrete Eingabekonfiguration. Die darin enthaltenen Eingaben werden als `InputToken` innerhalb eines `InputChord` repräsentiert. Der `InputAnalyzer` wertet diesen Chord anschließend anhand des aktuellen Hardware- und Zeitkontexts aus.
+
+Dadurch können Eingabekombinationen unabhängig von ihrer späteren Verwendung als Gameplay-Aktion beschrieben und ausgewertet werden.
+
+Das System bildet die Grundlage für:
+
+* Hardwareunabhängige Eingabeauswertung
+    
+* Eingabekombinationen und Chords
+    
+* Trigger-Auswertung
+    
+* digitale Zustandsabfragen
+    
+* zeitbasierte Eingabeauswertungen
+    
+* analoge Eingaben
+    
+* Laufzeit-Remapping
+    
+* Serialisierung und Persistenz von Bindings
+    
 
 ### ❓ Welche Beziehungen hat die Klasse zu anderen Klassen?
 
@@ -51,23 +91,27 @@ Die Bindings beschreiben dabei die gewünschte Eingabekonfiguration, während de
     
     * `InputBinding` – *Abstrakte Basisklasse aller Eingabe-Bindings.*
         
-    * `KeyCodeBinding` ==> `InputBinding` – *Konkrete Klasse für Tastatur-Bindings.*
+    * `KeyCodeBinding` ==> `InputBinding` – *Konkretes Binding für Keyboard-Keys.*
         
-    * `MouseButtonBinding` ==> `InputBinding` – *Konkrete Klasse für Maus-Button-Bindings.*
+    * `MouseButtonBinding` ==> `InputBinding` – *Konkretes Binding für Maus-Buttons.*
         
-    * `GamepadButtonBinding` ==> `InputBinding` – *Konkrete Klasse für Gamepad-Button-Bindings.*
+    * `GamepadButtonBinding` ==> `InputBinding` – *Konkretes Binding für Gamepad-Buttons.*
         
-    * `GamepadAxisBinding` ==> `InputBinding` – *Konkrete Klasse für Gamepad-Achsen-Bindings.*
+    * `GamepadAxisBinding` ==> `InputBinding` – *Konkretes Binding für Gamepad-Achsen.*
         
 * **Abhängigkeiten / Assoziationen**:
     
-    * `InputAnalyzer` – *Wird in allen Evaluierungsmethoden als Parameter übergeben, um Geräte-, Zustands- und Zeitinformationen abzufragen.*
+    * `InputChord` – _Enthält die zugehörigen Input-Tokens und den Trigger-Typ des Bindings._
         
-    * `InputToken` – *Wird von `KeyCodeBinding`, `MouseButtonBinding` und `GamepadButtonBinding` intern als Device-Token verwendet.*
+    * `InputToken` – *Repräsentiert ein einzelnes Hardware-Input innerhalb eines Chords.*
         
-    * `BindingKind` – *Enum zur funktionalen Klassifizierung (`Button` vs. `Axis`).*
+    * `InputAnalyzer` – *Führt die eigentliche Zustands-, Trigger- und Zeit-Auswertung durch.*
         
-    * `KeyCode`, `MouseButton`, `GamepadButton`, `GamepadAxis` – *Hardwarespezifische Enums zur Spezifikation des Haupt-Inputs und der Modifikatoren.*
+    * `BindingKind` – *Klassifiziert das Binding funktional als Button oder Axis.*
+        
+    * `InputActionType` – *Definiert die Trigger-Auswertungsart des Chords.*
+        
+    * `KeyCode`, `MouseButton`, `GamepadButton`, `GamepadAxis` – *Hardwarebezogene Typen zur Konfiguration der jeweiligen Bindings.*
         
 * **Klasseneigenschaften**:
     
@@ -84,26 +128,36 @@ Die Bindings beschreiben dabei die gewünschte Eingabekonfiguration, während de
 
 ### ❓ Warum wurde diese Architektur entschieden?
 
-Es wurde eine abstrakte Basisklasse mit konkreten, als `sealed` deklarierten Spezialisierungen gewählt, um die Vererbungshierarchie flach zu halten und JIT-Inlining sowie Optimierungen zu begünstigen. 
+Die Architektur verwendet eine abstrakte Basisklasse mit spezialisierten, als `sealed` deklarierten Implementierungen. Die konkrete Hardwarebeschreibung wird beim Erstellen eines Bindings in `InputToken` und anschließend in einem `InputChord` abgebildet.
+
+Der zentrale Vorteil besteht darin, dass die Bindings selbst keine gerätespezifische Zustandslogik implementieren müssen. Sie stellen lediglich die Konfiguration bereit und delegieren die Auswertung an den `InputAnalyzer`.
 
 * **Gründe für das Design:**
     
-    * **Performance-Optimierung:** Das primäre `InputToken` wird im Konstruktor erzeugt und wiederverwendet. Modifier-Token werden derzeit während der Auswertung erzeugt.
+    * **Zentrale Chord-Repräsentation:** Mehrere Hardware-Inputs werden einheitlich als `InputToken[]` innerhalb eines `InputChord` repräsentiert.
         
-    * **Zentrale Zustandsanalyse:** Hardware- und Zeitlogik verbleibt im `InputAnalyzer` bzw. den spezialisierten Device-Analyzern. Bindings speichern keine eigenen Frame-Zustände.
+    * **Hardware-Abstraktion:** Das Binding muss die eigentliche Hardwarezustandslogik nicht kennen.
         
-    * **Modifier-Trennung:** Modifier werden als gehaltene Zusatzbedingungen behandelt, während der primäre Input den eigentlichen Trigger für `Pressed`, `LongPressed` und `DoublePressed` bildet.
+    * **Zentrale Zustandsanalyse:** Zustands- und Zeitinformationen verbleiben im `InputAnalyzer` und dessen Device-Analyzern.
         
-    * **Klassifizierung:** Über `BindingKind` kann die Engine Verzweigungen direkt steuern, ohne aufwendige RTTI- oder Polymorphie-Kaskaden nutzen zu müssen.
+    * **Trigger-Zentralisierung:** Der `InputActionType` wird am `InputChord` hinterlegt und über `InputBinding.TriggerType` bereitgestellt.
         
-    * **Vermeidung von Mehrfach-Allokation:** Beim Fehlschlagen von Modifikatoren im Konstruktor wird direkt `Array.Empty<T>()` zugewiesen.
+    * **Direkte Chord-Auswertung:** `IsTriggered()` kann den vollständigen `InputChord` direkt an den Analyzer übergeben.
+        
+    * **Klassifizierung:** `BindingKind` ermöglicht eine funktionale Unterscheidung zwischen Button- und Axis-Bindings.
+        
+    * **Flache Vererbung:** Die konkreten Bindings sind `sealed`, wodurch die Vererbungshierarchie bewusst begrenzt wird.
+        
+    * **Keine lokale Zustandsverwaltung:** Bindings speichern weder Frame-Historien noch zeitliche Eingabezustände.
         
 
 ### ❓ Fehlerverhalten?
 
-Alle Auswertungsmethoden setzen einen gültigen `InputAnalyzer` voraus. Wird `null` übergeben, löst der erste Zugriff auf den Analyzer eine `NullReferenceException` aus.
+Die Auswertungsmethoden setzen eine gültige `InputAnalyzer`-Instanz voraus.
 
-Im Binding-System selbst findet keine separate Fehlerbehandlung für Zustands- oder Zeitabfragen statt. Die Auswertung wird an den `InputAnalyzer` delegiert.
+Wird `null` übergeben, führt der Zugriff auf den Analyzer zu einer `NullReferenceException`. Das Binding-System führt keine separate Fehlerbehandlung für einen ungültigen Analyzer durch.
+
+Bei der Konstruktion eines `KeyCodeBinding` werden `null`-Arrays über `Array.Empty<KeyCode>()` abgefangen.
 
 ---
 
@@ -111,81 +165,138 @@ Im Binding-System selbst findet keine separate Fehlerbehandlung für Zustands- o
 
 ### ❓ Wie funktioniert die Klasse?
 
-* `**InputBinding**`: Definiert die abstrakte Schnittstelle für digitale Abfragen (`IsHeld`, `IsPressed`, `IsReleased`), zeitbasierte Auswertungen (`GetHoldTime`, `IsLongPressed`, `IsDoublePressed`), analoge Werte (`GetAxis`, Standard-Rückgabe `0f`) sowie die Serialisierung (`Serialize`).
+* **`InputBinding`**:
     
-* `**KeyCodeBinding**` / `**MouseButtonBinding**` / `**GamepadButtonBinding**`: Erstellen ein `InputToken` für den primären Schlüssel bzw. Button.
+    * Besitzt einen `InputChord`.
+        
+    * Stellt dessen `TriggerType` bereit.
+        
+    * Definiert den abstrakten Vertrag für digitale Zustände.
+        
+    * Definiert `IsTriggered()` für die Trigger-Auswertung des vollständigen Chords.
+        
+    * Stellt mit `GetAxis()` einen analogen Vertrag bereit.
+        
+    * Definiert `Serialize()` zur Persistierung der Binding-Konfiguration.
+        
+* **`KeyCodeBinding`**:
     
-* Bei einer digitalen Auswertung wird zunächst der primäre Input anhand des jeweiligen Zustands geprüft. Zusätzlich müssen alle in `Modifiers` hinterlegten Inputs über `analyzer.IsDown(...)` gehalten werden.
-    
-* Bei `GetHoldTime` wird die zeitliche Information des primären Inputs über den `InputAnalyzer` abgefragt.
-    
-* Bei `IsLongPressed` wird der primäre Input auf Überschreitung des Long-Press-Schwellwerts geprüft. Modifier müssen lediglich gehalten werden.
-    
-* Bei `IsDoublePressed` muss der primäre Input einen Double-Press auslösen. Modifier müssen ebenfalls lediglich gehalten werden.
-    
-* `**GamepadAxisBinding**`: Reicht digitale und zeitbasierte Abfragen als inaktiv bzw. `0d` zurück und leitet `GetAxis` direkt an `analyzer.GetAxis(Axis, Deadzone)` weiter.
-    
+    * Speichert die enthaltenen `KeyCode`-Werte im `Keys`-Array.
+        
+    * Wandelt jeden Key in einen `InputToken` um.
+        
+    * Alle Tokens werden anschließend in einem `InputChord` zusammengefasst.
+        
+    * Digitale Zustandsabfragen werden an die entsprechenden `IsCombo...`-Methoden des `InputAnalyzer` delegiert.
+        
+    * Die Serialisierung verbindet die enthaltenen Keys mit `+`.
+        
 
-Die zeitliche Analyse wird nicht vom Binding selbst durchgeführt. Der Binding-Ausdruck beschreibt lediglich, **welcher Input als Trigger und welche Inputs als gehaltene Zusatzbedingungen gelten**.
+Der entscheidende Unterschied zur vorherigen Architektur besteht darin, dass Bindings nicht mehr selbst zwischen einem primären Input und einem separaten `Modifiers`-Array unterscheiden. **Die gesamte Eingabekombination wird durch den `InputChord` repräsentiert.**
+
+Der `InputActionType` befindet sich ebenfalls am `InputChord` und bestimmt die konfigurierte Trigger-Auswertung.
 
 ### ❓ Welche Prozesse führt sie aus?
 
-1. **Konstruktion**: Erzeugung und Caching des primären `InputToken`. Modifier-Arrays werden gegen `null` abgesichert.
+1. **Konstruktion**:
     
-2. **Eingabe-Auswertung (Digital)**: Prüfung des primären Inputs und anschließende Prüfung aller Modifier auf `IsDown`.
+    * Hardwarewerte werden in `InputToken` umgewandelt.
+        
+    * Die Tokens werden zu einem `InputChord` zusammengefasst.
+        
+    * Der konfigurierte `InputActionType` wird am Chord hinterlegt.
+        
+2. **Digitale Auswertung**:
     
-3. **Zeit-Auswertung**: Weiterleitung von `GetHoldTime`, `IsLongPressed` und `IsDoublePressed` des primären Inputs an den `InputAnalyzer`.
+    * Das Binding übergibt seinen `InputChord` an den `InputAnalyzer`.
+        
+    * Je nach Abfrage wird `IsComboHeld`, `IsComboPressed`, `IsComboReleased`, `IsComboLongPressed` oder `IsComboDoublePressed` verwendet.
+        
+3. **Trigger-Auswertung**:
     
-4. **Modifier-Auswertung**: Modifier werden unabhängig von ihrer eigenen zeitlichen Historie ausschließlich als gehaltene Bedingungen berücksichtigt.
+    * `IsTriggered()` übergibt den vollständigen Chord an `analyzer.IsChordTriggered(Chord)`.
+        
+    * Der konfigurierte `TriggerType` wird dabei über den Chord berücksichtigt.
+        
+4. **Analoge Auswertung**:
     
-5. **Eingabe-Auswertung (Analog)**: Abfrage von kontinuierlichen Werten unter Einbeziehung des konfigurierten Deadzone-Schwellenwerts.
+    * `GetAxis()` stellt einen virtuellen Standardwert von `0.0` bereit.
+        
+    * Spezialisierte Axis-Bindings können diese Methode überschreiben und einen tatsächlichen Achsenwert liefern.
+        
+5. **Serialisierung**:
     
-6. **Serialisierung**: Generierung eines standardisierten Zeichenfolgen-Formats für die Binding-Konfiguration.
+    * Das konkrete Binding erzeugt eine String-Repräsentation seiner Konfiguration.
+        
+    * Bei `KeyCodeBinding` werden die Keys mit `+` verbunden.
+        
+* **Was darf sie nicht tätigen?**
     
-* **Was darf sie nicht tätigen?**: Bindings dürfen keine eigenen Hardware-Zustände, Frame-Historien oder zeitlichen Eingabezustände speichern oder verwalten.
+    * Bindings dürfen keine eigenen Hardwarezustände, Frame-Historien oder zeitlichen Eingabezustände verwalten.
+        
+* **Macht sie für eine andere Klasse Aufgaben oder für sich?**
     
-* **Macht sie für eine andere Klasse Aufgaben oder für sich?**: Sie berechnen die für das Binding definierte Eingabebedingung auf Grundlage der vom `InputAnalyzer` bereitgestellten Zustands- und Zeitinformationen.
+    * Das Binding beschreibt die Eingabekonfiguration und delegiert deren Auswertung an den `InputAnalyzer`. Der Analyzer besitzt die Verantwortung für die tatsächliche Zustands- und Zeitlogik.
+        
 
 ### ❓ Welche Verantwortungen besitzt die Klasse?
 
 * **Verantwortlich für**:
     
-    * Definition der Auswertungslogik für spezifische Eingabetypen und Modifikationskombinationen.
+    * Repräsentation einer hardwareunabhängigen Eingabekonfiguration.
         
-    * Festlegung des primären Inputs als Trigger.
+    * Aufbau des zugehörigen `InputChord`.
         
-    * Festlegung von Modifiern als gehaltene Zusatzbedingungen.
+    * Bereitstellung des konfigurierten `TriggerType`.
         
-    * Entkopplung von physischer Taste/Achse und logischer Auswertung.
+    * Definition des Evaluierungsvertrags.
         
-    * Umwandlung des eigenen Zustands in ein textuelles Format für Serialisierung und Rebinding.
+    * Delegation der Zustands- und Trigger-Auswertung an den `InputAnalyzer`.
+        
+    * Bereitstellung einer Serialisierungsrepräsentation.
+        
+    * Klassifizierung des Bindings über `BindingKind`.
         
 * **Ausdrücklich nicht verantwortlich für**:
     
-    * Erfassung, Aktualisierung oder Verwaltung von rohen Hardware-Zuständen (Verantwortung des `InputAnalyzer`).
+    * Erfassung roher Hardwarezustände.
         
-    * Speichern der Historie von Frame-Zuständen.
+    * Aktualisierung von Keyboard-, Mouse- oder Gamepad-Zuständen.
         
-    * Berechnung von Hold-Dauer, Long-Press- oder Double-Press-Zuständen.
+    * Speicherung von Frame-Historien.
         
-    * Eigenständige Verwaltung der zeitlichen Eingabehistorie.
+    * Speicherung zeitlicher Eingabehistorien.
+        
+    * Eigenständige Berechnung von Long-Press- oder Double-Press-Zuständen.
+        
+    * Verwaltung des globalen Input-Lifecycles.
+        
+    * Interpretation einer Binding-Konfiguration als konkrete Gameplay-Aktion.
         
 
 ### ❓ Welche IO-Daten (Input & Output) fließen durch?
 
-* **Input**:
+* **Input bei der Instanziierung**:
     
-    * `InputAnalyzer analyzer` (bei allen Evaluierungsmethoden).
+    * `InputActionType`
         
-    * `KeyCode`, `MouseButton`, `GamepadButton`, `GamepadAxis` sowie `double deadzone` (bei Instanziierung).
+    * `KeyCode[]`, `MouseButton[]`, `GamepadButton[]` oder entsprechende Hardwaretypen.
         
-    * Optionale Modifier für digitale Bindings.
+    * Bei Axis-Bindings zusätzlich die konfigurierte Achse bzw. deren Parameter.
+        
+* **Input bei der Auswertung**:
+    
+    * `InputAnalyzer analyzer`
+        
+* **Interne Repräsentation**:
+    
+    * `InputToken[]`
+        
+    * `InputChord`
         
 * **Output**:
     
-    * `bool` bei digitalen und zeitlichen Statusprüfungen.
-        
-    * `double` bei `GetHoldTime`.
+    * `bool` bei `IsHeld`, `IsPressed`, `IsReleased`, `IsLongPressed`, `IsDoublePressed` und `IsTriggered`.
         
     * `double` bei `GetAxis`.
         
@@ -193,6 +304,26 @@ Die zeitliche Analyse wird nicht vom Binding selbst durchgeführt. Der Binding-A
         
 * **Datenfluss**: Der `InputAnalyzer` stellt den aktuellen Zustands- und Zeitkontext bereit. Das Binding kombiniert den primären Trigger mit den gehaltenen Modifiern und gibt das Ergebnis als primitives Datenformat zurück.
     
+
+```text
+Hardware-Konfiguration
+        │
+        ▼
+   InputToken[]
+        │
+        ▼
+   InputChord
+        │
+        ▼
+ InputBinding
+        │
+        ▼
+ InputAnalyzer
+        │
+        ▼
+Zustands-/Trigger-Auswertung
+```
+
 
 ---
 
@@ -202,46 +333,56 @@ Die zeitliche Analyse wird nicht vom Binding selbst durchgeführt. Der Binding-A
 
 * **Nicht explizit thread-sicher**.
     
-* Bindings sind im Wesentlichen zustandslos bezüglich der Frame- und Zeitinformationen. Diese befinden sich im `InputAnalyzer` bzw. den spezialisierten Device-Analyzern.
+* Bindings besitzen selbst keine Frame- oder Zeit-Historie.
     
-* Werden die Referenzdaten eines Bindings während einer Auswertung verändert, ist das Verhalten undefiniert.
+* Zustands- und Zeitinformationen werden vom `InputAnalyzer` bereitgestellt.
+    
+* Eine gleichzeitige Veränderung der Binding-Konfiguration während einer Auswertung ist nicht vorgesehen.
     
 
 ### ❓ Hat es besondere Performance Regeln?
 
-* Das primäre `InputToken` wird einmalig im Konstruktor erzeugt.
+* `InputToken` werden bei der Konstruktion des Bindings erzeugt und im `InputChord` hinterlegt.
     
-* Modifier werden weiterhin als zusätzliche Token bzw. Eingaben während der Auswertung berücksichtigt.
+* Die Auswertung wird an den zentralen `InputAnalyzer` delegiert.
     
-* Die zeitliche Analyse erzeugt keine eigene Historie innerhalb des Bindings.
+* Das Binding erzeugt für die eigentliche Zustandsabfrage keine eigene Eingabehistorie.
     
-* `GamepadAxisBinding` vermeidet Schleifen und prüft Achsen direkt.
+* Die konkrete Binding-Implementierung kann durch `sealed` zusätzliche Optimierungsmöglichkeiten für den JIT bieten.
     
-* Bei der Serialisierung wird `StringBuilder` verwendet, sofern Modifikatoren vorhanden sind.
+* `BindingKind` erlaubt der übergeordneten Pipeline eine funktionale Klassifizierung von Button- und Axis-Bindings.
+    
+* Die Serialisierung erfolgt abhängig vom konkreten Binding anhand seiner gespeicherten Konfiguration.
     
 
 ### ❓ Gibt es bestimmte Vorraussetzungen?
 
-* Für die Auswertung muss eine funktionstüchtige und valide Instanz des `InputAnalyzer` übergeben werden.
+* Für jede Auswertung muss eine gültige `InputAnalyzer`-Instanz vorhanden sein.
     
-* Für zeitbasierte Bindings muss der jeweilige Device-Analyzer zuvor im aktuellen Update-Zyklus aktualisiert worden sein.
+* Der `InputAnalyzer` muss zuvor mit den aktuellen Device-Zuständen aktualisiert worden sein.
     
-* Modifier müssen für eine erfolgreiche Binding-Auswertung aktuell gehalten werden.
+* Die im `InputChord` enthaltenen Tokens müssen gültige Hardware-Inputs repräsentieren.
+    
+* Bei zeitbasierten Abfragen müssen die entsprechenden zeitlichen Informationen vom Analyzer verfügbar sein.
     
 
 ### ❓ Welche Garantien bzw. Invarianten gelten?
 
-* **Invariante**: Ein Digital-Binding (`KeyCodeBinding`, `MouseButtonBinding`, `GamepadButtonBinding`) hat immer den `Kind`-Wert `BindingKind.Button`.
+* **Invariante:** Ein Digital-Binding (`KeyCodeBinding`, `MouseButtonBinding`, `GamepadButtonBinding`) besitzt `BindingKind.Button`.
     
-* **Invariante**: Ein Achsen-Binding (`GamepadAxisBinding`) hat immer den `Kind`-Wert `BindingKind.Axis`.
+* **Invariante:** Ein Axis-Binding (`GamepadAxisBinding`) besitzt `BindingKind.Axis`.
     
-* **Garantie**: `Modifiers` ist niemals `null` und fällt bei fehlenden Modifikatoren auf `Array.Empty<T>()` zurück.
+* **Garantie:** `InputBinding.Chord` enthält die für das Binding definierten Eingabetokens.
     
-* **Garantie**: Zeitbasierte Abfragen beziehen sich auf den primären Input des Bindings.
+* **Garantie:** `TriggerType` entspricht immer `Chord.TriggerType`.
     
-* **Garantie**: Modifier beeinflussen zeitbasierte Abfragen nur durch ihren gehaltenen Zustand. Sie müssen nicht selbst lang oder doppelt gedrückt werden.
+* **Garantie:** Die digitale Auswertung eines Bindings wird auf Grundlage seines vollständigen `InputChord` durchgeführt.
     
-* **Abhängigkeit**: Für eine erfolgreiche zeitbasierte Binding-Auswertung müssen die definierten Modifier gehalten werden und der primäre Trigger die jeweilige Bedingung erfüllen.
+* **Garantie:** Zeitbasierte Auswertungen werden durch den `InputAnalyzer` bestimmt und nicht im Binding selbst gespeichert.
+    
+* **Garantie:** Ein `null`-Array von `KeyCodeBinding` wird auf `Array.Empty<KeyCode>()` abgebildet.
+    
+* **Abhängigkeit:** Eine korrekte Auswertung setzt einen gültigen und aktuellen `InputAnalyzer` voraus.
     
 
 ---
@@ -250,7 +391,9 @@ Die zeitliche Analyse wird nicht vom Binding selbst durchgeführt. Der Binding-A
 
 Nicht relevant.
 
-Die Bindings besitzen keinen eigenen Orchestrator- oder Lifecycle-Cycle. Die für die Auswertung benötigten Zustands- und Zeitinformationen werden vom `InputAnalyzer` innerhalb des Input-Update-Zyklus bereitgestellt.
+Die Bindings besitzen keinen eigenen Orchestrator- oder Lifecycle-Cycle.
+
+Sie werden innerhalb des Input-Systems abgefragt, während der `InputAnalyzer` die aktuellen Hardware-, Zustands- und Zeitinformationen bereitstellt.
 
 ---
 
@@ -258,7 +401,25 @@ Die Bindings besitzen keinen eigenen Orchestrator- oder Lifecycle-Cycle. Die fü
 
 Nicht relevant.
 
-Die Bindings besitzen keine eigene unabhängige Verarbeitungspipeline. Der relevante Datenfluss erfolgt über den `InputAnalyzer` zu den jeweiligen Device-Analyzern.
+Die Bindings besitzen keine eigenständige Verarbeitungspipeline.
+
+Der relevante Datenfluss erfolgt über:
+
+```text
+InputBinding
+      │
+      ▼
+InputChord
+      │
+      ▼
+InputAnalyzer
+      │
+      ├── KeyboardAnalyzer
+      ├── MouseAnalyzer
+      └── GamepadAnalyzer
+```
+
+Die konkrete Binding-Klasse definiert dabei hauptsächlich die Struktur und Weiterleitung der Eingabekonfiguration.
 
 ---
 
@@ -273,27 +434,25 @@ graph TD
     InputBinding ==> GamepadButtonBinding
     InputBinding ==> GamepadAxisBinding
 
-    KeyCodeBinding .-> BindingKind
-    MouseButtonBinding .-> BindingKind
-    GamepadButtonBinding .-> BindingKind
-    GamepadAxisBinding .-> BindingKind
-
-    KeyCodeBinding --> InputAnalyzer
-    MouseButtonBinding --> InputAnalyzer
-    GamepadButtonBinding --> InputAnalyzer
-    GamepadAxisBinding --> InputAnalyzer
+    InputBinding --> InputChord
+    InputChord --> InputToken
+    InputChord --> InputActionType
 
     KeyCodeBinding --> InputToken
     MouseButtonBinding --> InputToken
-    GamepadButtonBinding --> InputToke
-    
+    GamepadButtonBinding --> InputToken
+
+    InputBinding --> InputAnalyzer
+
     InputAnalyzer --> KeyboardAnalyzer
     InputAnalyzer --> MouseAnalyzer
     InputAnalyzer --> GamepadAnalyzer
-    
+
     KeyboardAnalyzer --> InputState
     MouseAnalyzer --> InputState
     GamepadAnalyzer --> InputState
+
+    InputBinding --> BindingKind
 ```
 
 * **Klassen**:

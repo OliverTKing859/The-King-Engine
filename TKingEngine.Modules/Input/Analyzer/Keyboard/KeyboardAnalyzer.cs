@@ -199,7 +199,7 @@ namespace TKingEngine.Modules.Input.Analyzer.Keyboard
         // TIMING API
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>⏱️ Gets the continuous hold duration of a keyboard key.</summary>
-        internal double GetHoldTime(InputToken token)
+        private double GetHoldTime(InputToken token)
             => token.Device == InputDeviceType.Keyboard
             ?  holdTimes[token.Code] : 0d;
 

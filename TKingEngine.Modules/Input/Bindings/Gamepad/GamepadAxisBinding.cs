@@ -1,4 +1,5 @@
-﻿using TKingEngine.Abstractions.Module.Input.Binding.Kind;
+﻿using TKingEngine.Abstractions.Module.Input.Action.Type;
+using TKingEngine.Abstractions.Module.Input.Binding.Kind;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
 
 using TKingEngine.Composition.Input.Chord;
@@ -28,21 +29,11 @@ namespace TKingEngine.Modules.Input.Bindings.Gamepad
     ///     </para>
     /// </remarks>
     public sealed class GamepadAxisBinding : InputBinding
-    {        
-        // ════════════════════════════════════════════════════════════════════════════════
-        // FIELDS
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     📦 Cached input chord containing all keyboard tokens of this binding. 
-        /// </summary>
-        private readonly InputChord chord;
-
+    {       
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
-        public override InputChord Chord => chord;
-        
+
         /// <summary>🎮 Gets the target gamepad analog axis.</summary>
         public GamepadAxis Axis { get; }
 
@@ -58,8 +49,9 @@ namespace TKingEngine.Modules.Input.Bindings.Gamepad
         /// <param name="axis">🎮 <i>The target gamepad analog axis.</i></param>
         /// <param name="deadzone">⚙️ <i>The deadzone threshold value used to filter mechanical drift.</i></param>
         public GamepadAxisBinding(
-            GamepadAxis axis,
-            double      deadzone = InputConstants.DefaultDeadzone
+            InputActionType triggerType,
+            GamepadAxis     axis,
+            double          deadzone = InputConstants.DefaultDeadzone
             )
         {
             Axis     = axis;

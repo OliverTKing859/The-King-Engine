@@ -1,6 +1,7 @@
-﻿using TKingEngine.Abstractions.Module.Input.Binding.Kind;
+﻿using TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices.Type;
+using TKingEngine.Abstractions.Module.Input.Action.Type;
+using TKingEngine.Abstractions.Module.Input.Binding.Kind;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Mouse;
-using TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices.Type;
 
 using TKingEngine.Composition.Input.Chord;
 using TKingEngine.Composition.Input.Token;
@@ -29,21 +30,17 @@ namespace TKingEngine.Modules.Input.Bindings.Mouse
     public sealed class MouseButtonBinding : InputBinding
     {
         // ════════════════════════════════════════════════════════════════════════════════
-        // FIELDS
+        // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     📦 Cached input chord containing all mouse buttons tokens of this binding. 
-        /// </summary>
-        private readonly InputChord chord;
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // PUBLIC / PROPERTIES
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
-        public override InputChord Chord => chord;
-
         /// <summary>🖱️ Gets the collection of modifier mouse buttons required for activation.</summary>
         public MouseButton[] Buttons { get; }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // KIND
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public override BindingKind Kind
+            => BindingKind.Button;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -52,10 +49,13 @@ namespace TKingEngine.Modules.Input.Bindings.Mouse
         ///     🐣 Initializes a new instance of the <see cref="MouseButtonBinding"/> class.
         /// </summary>
         /// <param name="button">🖱️ <i>Mouse buttons that form the input chord.</i></param>
-        public MouseButtonBinding(params MouseButton[] buttons)
+        public MouseButtonBinding(
+            InputActionType      triggerType,
+            params MouseButton[] buttons
+            )
         {
             Buttons = buttons ?? Array.Empty<MouseButton>();
-
+            
             var tokens = new InputToken[Buttons.Length];
 
             for (int i = 0; i < Buttons.Length; i++)
@@ -66,42 +66,38 @@ namespace TKingEngine.Modules.Input.Bindings.Mouse
                 );
             }
 
-            chord = new InputChord(tokens);
+            Chord = new InputChord(
+                triggerType,
+                tokens
+            );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // KIND
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
-        public override BindingKind Kind
-            => BindingKind.Button;
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // DIGITAL INPUT
+        // DIGITAL EVALUATION
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override bool IsHeld(InputAnalyzer analyzer)
-            => analyzer.IsComboHeld(chord);
+            => analyzer.IsComboHeld(Chord);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override bool IsPressed(InputAnalyzer analyzer)
-            => analyzer.IsComboPressed(chord);
+            => analyzer.IsComboPressed(Chord);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override bool IsReleased(InputAnalyzer analyzer)
-            => analyzer.IsComboReleased(chord);
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
-        public override bool IsLongPressed(InputAnalyzer analyzer)
-            => analyzer.IsLongPressed(chord);
+            => analyzer.IsComboReleased(Chord);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override bool IsDoublePressed(InputAnalyzer analyzer)
-            => analyzer.IsDoublePressed(chord);
+            => analyzer.IsComboDoublePressed(Chord);
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public override bool IsLongPressed(InputAnalyzer analyzer)
+            => analyzer.IsComboLongPressed(Chord);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // SERIALIZATION
@@ -109,19 +105,10 @@ namespace TKingEngine.Modules.Input.Bindings.Mouse
         /// <inheritdoc />
         public override string Serialize()
         {
-            var sb = new System.Text.StringBuilder();
-
-            sb.Append("Buttons:");
-
-            for (int i = 0; i < Buttons.Length; i++)
-            {
-                sb.Append((int)Buttons[i]);
-
-                if (i < Buttons.Length - 1)
-                    sb.Append(',');
-            }
-
-            return sb.ToString();
+            return string.Join(
+                "+",
+                Buttons
+            );
         }
     }
 }

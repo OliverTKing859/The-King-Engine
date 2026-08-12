@@ -1,9 +1,11 @@
-﻿using TKingEngine.Abstractions.Module.Input.Binding.Kind;
-using TKingEngine.Abstractions.Module.Input.Converter.Enum.Keyboard;
-using TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices.Type;
+﻿using TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices.Type;
 
-using TKingEngine.Composition.Input.Token;
+using TKingEngine.Abstractions.Module.Input.Action.Type;
+using TKingEngine.Abstractions.Module.Input.Binding.Kind;
+using TKingEngine.Abstractions.Module.Input.Converter.Enum.Keyboard;
+
 using TKingEngine.Composition.Input.Chord;
+using TKingEngine.Composition.Input.Token;
 
 using TKingEngine.Modules.Input.Analyzer;
 
@@ -29,21 +31,16 @@ namespace TKingEngine.Modules.Input.Bindings.Keyboard
     public sealed class KeyCodeBinding : InputBinding
     {
         // ════════════════════════════════════════════════════════════════════════════════
-        // FIELDS
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     📦 Cached input chord containing all keyboard tokens of this binding. 
-        /// </summary>
-        private readonly InputChord chord;
-
-        // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
-        public override InputChord Chord => chord;
-
         /// <summary>⌨️ Gets the keyboard keys contained within this binding</summary>
         public KeyCode[] Keys { get; }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // KIND
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public override BindingKind Kind => BindingKind.Button;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -52,7 +49,11 @@ namespace TKingEngine.Modules.Input.Bindings.Keyboard
         ///     🐣 Initializes a new instance of the <see cref="KeyCodeBinding"/> class.
         /// </summary>
         /// <param name="keys">⌨️ <i>Keyboard keys that form the input chord.</i></param>
-        public KeyCodeBinding(params KeyCode[] keys)
+        /// <param name="triggerType">🏷️ <i>Evaluation type applied to the primary key.</i></param>
+        public KeyCodeBinding(
+            InputActionType  triggerType,
+            params KeyCode[] keys
+            )
         {
             Keys = keys ?? Array.Empty<KeyCode>();
 
@@ -66,42 +67,38 @@ namespace TKingEngine.Modules.Input.Bindings.Keyboard
                 );
             }
 
-            chord = new InputChord(tokens);
+            Chord = new InputChord(
+                triggerType,
+                tokens
+            );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // KIND
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
-        public override BindingKind Kind
-            => BindingKind.Button;
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // DIGITAL INPUT
+        // DIGITAL EVALUATION
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override bool IsHeld(InputAnalyzer analyzer)
-            => analyzer.IsComboHeld(chord);
+            => analyzer.IsComboHeld(Chord);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override bool IsPressed(InputAnalyzer analyzer)
-            => analyzer.IsComboPressed(chord);
+            => analyzer.IsComboPressed(Chord);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override bool IsReleased(InputAnalyzer analyzer)
-            => analyzer.IsComboReleased(chord);
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
-        public override bool IsLongPressed(InputAnalyzer analyzer)
-            => analyzer.IsLongPressed(chord);
+            => analyzer.IsComboReleased(Chord);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override bool IsDoublePressed(InputAnalyzer analyzer)
-            => analyzer.IsDoublePressed(chord);
+            => analyzer.IsComboDoublePressed(Chord);
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public override bool IsLongPressed(InputAnalyzer analyzer)
+            => analyzer.IsComboLongPressed(Chord);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // SERIALIZATION
@@ -109,19 +106,10 @@ namespace TKingEngine.Modules.Input.Bindings.Keyboard
         /// <inheritdoc />
         public override string Serialize()
         {
-            var sb = new System.Text.StringBuilder();
-
-            sb.Append("Keys:");
-
-            for (int i = 0; i < Keys.Length; i++)
-            {
-                sb.Append((int)Keys[i]);
-
-                if (i < Keys.Length - 1)
-                    sb.Append(',');
-            }
-
-            return sb.ToString();
+            return string.Join(
+                "+",
+                Keys
+            );
         }
     }
 }

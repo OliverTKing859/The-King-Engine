@@ -1,5 +1,6 @@
 ﻿using TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices.Type;
 using TKingEngine.Abstractions.Infrastructure.Logger;
+using TKingEngine.Abstractions.Module.Input.Action.Type;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
 
 using TKingEngine.Composition.Input.Chord;
@@ -126,6 +127,51 @@ namespace TKingEngine.Modules.Input.Analyzer
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
+        // CHORD TRIGGERED
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🔄 Updates all specialized device analyzers for the current frame.
+        /// </summary>
+        /// <param name="delta">⌛ <i>Delta time of the current frame in seconds.</i></param>
+        /// <param name="time">⏱️ <i>Accumulated engine runtime in seconds.</i></param>
+        internal bool IsChordTriggered(InputChord chord)
+        {
+            if (chord.Count == 0)
+                return false;
+
+            var modifiers = chord.ModifierTokens;
+
+            // ═══ Modifiers are always held.
+            for (int i = 0; i < modifiers.Length; i++)
+            {
+                if (!IsDown(modifiers[i]))
+                    return false;
+            }
+
+            // ═══ Primary token determines the trigger semantics.
+            return chord.TriggerType switch
+            {
+                InputActionType.Pressed
+                    => IsPressed(chord.PrimaryToken),
+
+                InputActionType.Held
+                    => IsDown(chord.PrimaryToken),
+
+                InputActionType.Released
+                    => IsReleased(chord.PrimaryToken),
+
+                InputActionType.LongPress
+                    => IsLongPressed(chord.PrimaryToken),
+
+                InputActionType.DoublePress
+                    => IsDoublePressed(chord.PrimaryToken),
+
+                _ => false
+
+            };
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
         // TOKEN STATE API
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
@@ -191,26 +237,6 @@ namespace TKingEngine.Modules.Input.Analyzer
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // TIMING API
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     ⏱️ Gets the continuous hold duration of an input token.
-        /// </summary>
-        /// <param name="token">⚙️ <i>The input token to measure.</i></param>
-        /// <returns>Hold duration in seconds.</returns>
-        internal double GetHoldTime(InputToken token)
-        {
-            return token.Device switch
-            {
-                InputDeviceType.Keyboard => keyboard.GetHoldTime(token),
-                InputDeviceType.Mouse    => mouse.GetHoldTime(token),
-                InputDeviceType.Gamepad  => gamepad.GetHoldTime(token),
-
-                _ => 0d
-            };
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🚩 Checks whether an input token has exceeded the long-press threshold.
         /// </summary>
@@ -253,71 +279,26 @@ namespace TKingEngine.Modules.Input.Analyzer
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // CHORD STATE API
+        // TIMING API
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🚩 Checks whether an input chord has been held beyond the long-press threshold.
+        ///     ⏱️ Gets the continuous hold duration of an input token.
         /// </summary>
-        /// <param name="chord">
-        ///     ⚙️ <i>The input chord definition to evaluate.</i>
-        /// </param>
-        /// <returns>
-        ///     <see langword="true"/> if all chord tokens are currently held
-        ///     and the chord satisfies the long-press threshold;
-        ///     otherwise, <see langword="false"/>.
-        /// </returns>
-        internal bool IsLongPressed(InputChord chord)
+        /// <param name="token">⚙️ <i>The input token to measure.</i></param>
+        /// <returns>Hold duration in seconds.</returns>
+        /*
+        internal double GetHoldTime(InputToken token)
         {
-            var tokens = chord.Tokens;
-
-            if (tokens.Length == 0)
-                return false;
-
-            for (int i = 0; i < tokens.Length; i++)
+            return token.Device switch
             {
-                var token = tokens[i];
+                InputDeviceType.Keyboard => keyboard.GetHoldTime(token),
+                InputDeviceType.Mouse => mouse.GetHoldTime(token),
+                InputDeviceType.Gamepad => gamepad.GetHoldTime(token),
 
-                if (!IsDown(token))
-                    return false;
-
-                if (!IsLongPressed(token))
-                    return false;
-            }
-
-            return true;
+                _ => 0d
+            };
         }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🚩 Checks whether an input chord was double pressed during the current frame.
-        /// </summary>
-        /// <remarks>
-        ///     A chord is considered double pressed when every token contained in the
-        ///     chord produces a double-press event during the current frame.
-        /// </remarks>
-        /// <param name="chord">
-        ///     ⚙️ <i>The input chord definition to evaluate.</i>
-        /// </param>
-        /// <returns>
-        ///     <see langword="true"/> if every token in the chord was double pressed
-        ///     during the current frame; otherwise, <see langword="false"/>.
-        /// </returns>
-        internal bool IsDoublePressed(InputChord chord)
-        {
-            var tokens = chord.Tokens;
-
-            if (tokens.Length == 0)
-                return false;
-
-            for (int i = 0; i < tokens.Length; i++)
-            {
-                if (!IsDoublePressed(tokens[i]))
-                    return false;
-            }
-
-            return true;
-        }
-
+        */
         // ════════════════════════════════════════════════════════════════════════════════
         // MULTI KEY API (CHORD BASED)
         // ════════════════════════════════════════════════════════════════════════════════
@@ -377,6 +358,7 @@ namespace TKingEngine.Modules.Input.Analyzer
 
             return true;
         }
+
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🎮 Checks whether an input chord was released during the current frame.
@@ -406,6 +388,50 @@ namespace TKingEngine.Modules.Input.Analyzer
             }
 
             return IsReleased(chord.PrimaryToken);
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="chord"></param>
+        /// <returns></returns>
+        internal bool IsComboDoublePressed(InputChord chord)
+        {
+            if (chord.Count == 0)
+                return false;
+
+            var modifiers = chord.ModifierTokens;
+
+            for (int i = 0; i < modifiers.Length; i++)
+            {
+                if (!IsDown(modifiers[i]))
+                    return false;
+            }
+
+            return IsDoublePressed(chord.PrimaryToken);
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="chord"></param>
+        /// <returns></returns>
+        internal bool IsComboLongPressed(InputChord chord)
+        {
+            if (chord.Count == 0)
+                return false;
+
+            var modifiers = chord.ModifierTokens;
+
+            for (int i = 0; i < modifiers.Length; i++)
+            {
+                if (!IsDown(modifiers[i]))
+                    return false;
+            }
+
+            return IsLongPressed(chord.PrimaryToken);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

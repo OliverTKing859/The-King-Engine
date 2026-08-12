@@ -1,6 +1,8 @@
 ﻿using TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices.Type;
+using TKingEngine.Abstractions.Module.Input.Action.Type;
 using TKingEngine.Abstractions.Module.Input.Binding.Kind;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
+using TKingEngine.Abstractions.Module.Input.Converter.Enum.Mouse;
 using TKingEngine.Composition.Input.Chord;
 using TKingEngine.Composition.Input.Token;
 using TKingEngine.Modules.Input.Analyzer;
@@ -27,21 +29,17 @@ namespace TKingEngine.Modules.Input.Bindings.Gamepad
     public sealed class GamepadButtonBinding : InputBinding
     {
         // ════════════════════════════════════════════════════════════════════════════════
-        // FIELDS
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     📦 Cached input chord containing all gamepad tokens of this binding. 
-        /// </summary>
-        private readonly InputChord chord;
-
-        // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
-        public override InputChord Chord => chord;
-
         /// <summary>🎮 Gets the collection of modifier gamepad buttons required for activation.</summary>
         public GamepadButton[] Buttons { get; }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // KIND
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public override BindingKind Kind
+            => BindingKind.Button;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -50,9 +48,12 @@ namespace TKingEngine.Modules.Input.Bindings.Gamepad
         ///     🐣 Initializes a new instance of the <see cref="GamepadButtonBinding"/> class.
         /// </summary>
         /// <param name="buttons">🎮 <i>Gamepad buttons that form the input chord.</i></param>
-        public GamepadButtonBinding(params GamepadButton[] buttons)
+        public GamepadButtonBinding(
+            InputActionType        triggerType,
+            params GamepadButton[] buttons
+            )
         {
-            Buttons = buttons ?? Array.Empty<GamepadButton>();
+            Buttons = Buttons ?? Array.Empty<GamepadButton>();
 
             var tokens = new InputToken[Buttons.Length];
 
@@ -64,42 +65,38 @@ namespace TKingEngine.Modules.Input.Bindings.Gamepad
                 );
             }
 
-            chord = new InputChord(tokens);
+            Chord = new InputChord(
+                triggerType,
+                tokens
+            );
         }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // KIND
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
-        public override BindingKind Kind
-            => BindingKind.Button;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // DIGITAL INPUT
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override bool IsHeld(InputAnalyzer analyzer)
-            => analyzer.IsComboHeld(chord);
+            => analyzer.IsComboHeld(Chord);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override bool IsPressed(InputAnalyzer analyzer)
-            => analyzer.IsComboPressed(chord);
+            => analyzer.IsComboPressed(Chord);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override bool IsReleased(InputAnalyzer analyzer)
-            => analyzer.IsComboReleased(chord);
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
-        public override bool IsLongPressed(InputAnalyzer analyzer)
-            => analyzer.IsLongPressed(chord);
+            => analyzer.IsComboReleased(Chord);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override bool IsDoublePressed(InputAnalyzer analyzer)
-            => analyzer.IsDoublePressed(chord);
+            => analyzer.IsComboDoublePressed(Chord);
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public override bool IsLongPressed(InputAnalyzer analyzer)
+            => analyzer.IsComboLongPressed(Chord);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // SERIALIZATION

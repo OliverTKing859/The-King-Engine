@@ -1,4 +1,5 @@
-﻿using TKingEngine.Abstractions.Module.Input.Binding.Kind;
+﻿using TKingEngine.Abstractions.Module.Input.Action.Type;
+using TKingEngine.Abstractions.Module.Input.Binding.Kind;
 
 using TKingEngine.Composition.Input.Chord;
 
@@ -37,16 +38,18 @@ namespace TKingEngine.Modules.Input.Bindings
     public abstract class InputBinding
     {
         // ════════════════════════════════════════════════════════════════════════════════
-        // CHORD
+        // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🎹 Gets the input chord associated with this binding.
-        /// </summary>
+        /// <summary>🎹 Gets the input chord associated with this binding.</summary>
         /// <remarks>
         ///     The chord contains all input tokens required to evaluate the binding.
         ///     No distinction is made between primary and modifier inputs.
         /// </remarks>
-        public abstract InputChord Chord { get; }
+        public InputChord Chord { get; protected set; }
+
+        /// <summary>🏷️ Gets the trigger evaluation type of the primary chord token.</summary>
+        public InputActionType TriggerType
+            => Chord.TriggerType;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // KIND
@@ -105,6 +108,27 @@ namespace TKingEngine.Modules.Input.Bindings
         /// <param name="analyzer">🧠 <i>Active input analyzer instance providing timing evaluation state.</i></param>
         /// <returns><c>true</c> if two activation triggers occurred within the double-press timing interval; otherwise, <c>false</c>.</returns>
         public abstract bool IsDoublePressed(InputAnalyzer analyzer);
+        
+        // ════════════════════════════════════════════════════════════════════════════════
+        // TRIGGER EVALUATION
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🎯 Evaluates the binding according to the trigger type defined
+        ///     by the primary token of its input chord.
+        /// </summary>
+        /// <remarks>
+        ///     Modifier tokens are always evaluated as held inputs.
+        ///     The configured trigger type applies only to the primary token.
+        /// </remarks>
+        /// <param name="analyzer">
+        ///     🧠 <i>Active input analyzer instance providing raw device states.</i>
+        /// </param>
+        /// <returns>
+        ///     <see langword="true"/> if the complete binding satisfies its
+        ///     configured trigger condition; otherwise, <see langword="false"/>.
+        /// </returns>
+        public bool IsTriggered(InputAnalyzer analyzer)
+            => analyzer.IsChordTriggered(Chord);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // ANALOG CONTRACT

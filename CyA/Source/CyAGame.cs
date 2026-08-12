@@ -218,13 +218,6 @@ namespace CyA.Source
                     "GO"
                 );
 
-            if (input.IsActionHeld(GameplayHandles.MoveForward))
-                logger.Info(
-                    LogCategory,
-                    LogContext,
-                    "GO"
-                );
-
             if (input.IsActionHeld(GameplayHandles.MoveBackward))
                 logger.Info(
                     LogCategory,

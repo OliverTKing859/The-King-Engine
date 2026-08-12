@@ -211,7 +211,7 @@ namespace TKingEngine.Modules.Input.Analyzer.Gamepad
         // TIMING API
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>⏱️ Gets the continuous hold duration of a gamepad button.</summary>
-        internal double GetHoldTime(InputToken token)
+        private double GetHoldTime(InputToken token)
             => token.Device == InputDeviceType.Gamepad
             ?  holdTimes[token.Code] : 0d;
 
