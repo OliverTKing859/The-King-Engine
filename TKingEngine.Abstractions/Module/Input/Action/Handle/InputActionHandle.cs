@@ -1,4 +1,6 @@
-﻿namespace TKingEngine.Abstractions.Module.Input.Action.Handle
+﻿using TKingEngine.Abstractions.Module.Input.Map;
+
+namespace TKingEngine.Abstractions.Module.Input.Action.Handle
 {
     /// <summary>
     ///     🏷️ Represents a compile-time-safe, allocation-free reference to a registered input action.
@@ -35,7 +37,7 @@
     ///     <para>
     ///         🧱 <i>Related classes:</i>
     ///         <seealso cref="IInputAction"/>
-    ///         <seealso cref="IInputActionMap"/>
+    ///         <seealso cref="IInputMaps"/>
     ///     </para>
     /// </remarks>
     public readonly record struct InputActionHandle

@@ -1,45 +1,36 @@
 ﻿using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Input.API;
-using TKingEngine.Abstractions.Module.Input.Context.Handle;
-
+using TKingEngine.Abstractions.Module.Input.Context;
+using TKingEngine.Abstractions.Module.Input.Registry;
 using TKingEngine.Modules.Input.Registry;
 
 namespace TKingEngine.Modules.Input.Context
 {
     /// <summary>
-    ///     🧠 <b>Context manager</b> responsible for resolving input contexts
-    ///     and forwarding activation commands to associated action maps.
+    ///     🧠 <b>Context manager</b> responsible for registering and selecting
+    ///     complete input-map whitelists.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Coordinates context-based activation requests by resolving registered action maps
-    ///         through the input registry.
+    ///         The manager owns context definitions while <see cref="InputRegistry"/>
+    ///         remains responsible for action-map storage and evaluation.
     ///     </para>
     ///     <para>
-    ///         The primary operational workflow consists of:
-    ///         <list type="number">
-    ///             <item>
-    ///                 <term><see cref="RegisterContext"/></term>
-    ///                 <description>📜 <i>Registers input context definitions bound to unique handles.</i></description>
-    ///             </item>
-    ///             <item>
-    ///                 <term><see cref="EnableContext"/></term>
-    ///                 <description>🗺️ <i>Looks up mapped action maps and activates them within the input registry.</i></description>
-    ///             </item>
-    ///             <item>
-    ///                 <term><see cref="DisableContext"/></term>
-    ///                 <description>🗺️ <i>Looks up mapped action maps and deactivates them within the input registry.</i></description>
-    ///             </item>
-    ///         </list>
+    ///         An input context defines the complete set of action maps permitted
+    ///         to participate in input evaluation.
+    ///     </para>
+    ///     <para>
+    ///         Selecting a context replaces the previously selected input state.
+    ///         Individual contexts and action maps are never manually enabled
+    ///         or disabled by this manager.
     ///     </para>
     ///     <para>
     ///         🧱 <i>Related classes:</i>
-    ///         <seealso cref="IInputContextService"/>
+    ///         <seealso cref="IInputMapContextService"/>
     ///         <seealso cref="InputRegistry"/>
-    ///         <seealso cref="InputContext"/>
+    ///         <seealso cref="InputMapContext"/>
     ///     </para>
     /// </remarks>
-    public sealed class InputContextManager : IInputContextService
+    public sealed class InputMapContextManager : IInputMapContextService
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
@@ -52,30 +43,36 @@ namespace TKingEngine.Modules.Input.Context
         private static readonly string      LogContext  = "ContextManager";
 
         /// <summary>📚 <i>Engine input registry providing map resolution.</i></summary>
-        private readonly InputRegistry registry;
+        private readonly IInputRegistry registry;
         /// <summary>📦 <i>Dictionary storing registered input contexts keyed by handle.</i></summary>
-        private readonly Dictionary<InputContextHandle, InputContext> contexts = new();
+        private readonly Dictionary<InputContextHandle, InputMapContext> contexts = new();
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public IInputMapContext? CurrentContext { get; private set; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="InputContextManager"/> class
+        ///     🐣 Initializes a new instance of the <see cref="InputMapContextManager"/> class
         ///     with required registry and logging dependencies.
         /// </summary>
         /// <param name="registry">📚 <i>Input registry used to enable or disable action maps.</i></param>
         /// <param name="logger">🖨️ <i>Engine logger used for diagnostics and context tracking.</i></param>
-        public InputContextManager(
+        public InputMapContextManager(
             InputRegistry registry,
             ILogger       logger
             )
         {
-            this.logger   = logger;
             this.registry = registry;
+            this.logger   = logger;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // IINPUTREGISTRY - CONTEXT SYSTEM
+        // REGISTER CONTEXT
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void RegisterContext(
@@ -83,23 +80,44 @@ namespace TKingEngine.Modules.Input.Context
             params string[]    mapNames
             )
         {
+            ArgumentNullException.ThrowIfNull(mapNames);
+
             if (contexts.ContainsKey(handle))
             {
                 logger.Warn(
                     LogCategory,
                     LogContext,
-                    $"Context '{handle.Name}' already registered – skipping"
+                    $"Context '{handle.Name}' already registered"
                 );
 
                 return;
             }
 
-            var context = new InputContext(
-                handle.Name,
-                mapNames
-            );
+            for (int i = 0; i < mapNames.Length; i++)
+            {
+                var mapName = mapNames[i];
 
-            contexts[handle] = context;
+                ArgumentException.ThrowIfNullOrWhiteSpace(mapName);
+
+                if (registry.GetMap(mapName) is null)
+                {
+                    logger.Error(
+                        LogCategory,
+                        LogContext,
+                        $"{LogCategory}:{LogContext} " +
+                        $"Context '{handle.Name}' references unknown action map '{mapName}'."
+                    );
+
+                    throw new InvalidOperationException(
+                        $"{LogCategory}:{LogContext} " +
+                        $"Context '{handle.Name}' references unknown action map '{mapName}'."
+                    );
+                }
+            }
+
+            var context = new InputMapContext(handle.Name, mapNames);
+
+            contexts.Add(handle, context);
 
             logger.Debug(
                 LogCategory,
@@ -109,7 +127,36 @@ namespace TKingEngine.Modules.Input.Context
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // IINPUT – CONTEXT SWITCHING
+        // SET CONTEXT
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public void SetContext(InputContextHandle handle)
+        {
+            if (!contexts.TryGetValue(handle, out var context))
+            {
+                logger.Warn(
+                    LogCategory,
+                    LogContext,
+                    $"SetContext: context '{handle.Name}' not found"
+                );
+
+                return;
+            }
+
+            registry.SetMapWhitelist(context.MapNames);
+
+            CurrentContext = context;
+
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                $"Input context set to '{context.Name}'"
+            );
+        }
+
+        /*
+        // ════════════════════════════════════════════════════════════════════════════════
+        // ENABLE CONTEXT
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void EnableContext(InputContextHandle handle)
@@ -128,22 +175,7 @@ namespace TKingEngine.Modules.Input.Context
             var mapNames = context.MapNames;
 
             for (int i = 0; i < mapNames.Count; i++)
-            {
-                var map = registry.GetMap(mapNames[i]);
-
-                if (map is null)
-                {
-                    logger.Warn(
-                        LogCategory,
-                        LogContext,
-                        $"EnableContext '{handle.Name}': map '{mapNames[i]}' not found"
-                    );
-
-                    continue;
-                }
-
-                map.Enable();
-            }
+                registry.GetMap(mapNames[i]);
 
             logger.Debug(
                 LogCategory,
@@ -151,7 +183,10 @@ namespace TKingEngine.Modules.Input.Context
                 $"Context '{handle.Name}' enabled"
             );
         }
-
+        
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DISABLE CONTEXT
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void DisableContext(InputContextHandle handle)
         {
@@ -169,21 +204,7 @@ namespace TKingEngine.Modules.Input.Context
             var mapNames = context.MapNames;
 
             for (int i = 0; i < mapNames.Count; i++)
-            {
-                var map = registry.GetMap(mapNames[i]);
-
-                if (map is null)
-                {
-                    logger.Warn(
-                        LogCategory,
-                        LogContext,
-                        $"DisableContext '{handle.Name}': map '{mapNames[i]}' not found"
-                    );
-                    continue;
-                }
-
-                map.Disable();
-            }
+                registry.GetMap(mapNames[i]);
 
             logger.Debug(
                 LogCategory,
@@ -191,5 +212,6 @@ namespace TKingEngine.Modules.Input.Context
                 $"Context '{handle.Name}' disabled"
             );
         }
+        */
     }
 }

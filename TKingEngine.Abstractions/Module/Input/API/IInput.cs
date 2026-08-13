@@ -33,8 +33,8 @@
     ///     <para>
     ///         🧱 <i>Related interfaces:</i>
     ///         <seealso cref="IInputQuery"/>
-    ///         <seealso cref="IInputRegistry"/>
-    ///         <seealso cref="IInputContextService"/>
+    ///         <seealso cref="IInputCreateMap"/>
+    ///         <seealso cref="IInputContext"/>
     ///         <seealso cref="IInputMouseState"/>
     ///         <seealso cref="IInputScrollState"/>
     ///         <seealso cref="IInputMouseDeltaResetControl"/>
@@ -42,8 +42,8 @@
     /// </remarks>
     public interface IInput :
         IInputQuery,
-        IInputRegistry,
-        IInputContextService,
+        IInputCreateMap,
+        IInputContext,
         IInputMouseState,
         IInputScrollState,
         IInputMouseDeltaResetControl

@@ -1,22 +1,27 @@
-﻿using TKingEngine.Abstractions.Module.Input.Action.Type;
+﻿using TKingEngine.Abstractions.Module.Input.Action;
+using TKingEngine.Abstractions.Module.Input.Action.Type;
 
-namespace TKingEngine.Abstractions.Module.Input.Action
+namespace TKingEngine.Abstractions.Module.Input.Map
 {
     /// <summary>
     ///     🤝 Registration interface for managing and declaring grouped input action bindings.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Serves as the bootstrap interface for registering semantic action names,
-    ///         configuring their activation types, and toggling entire input maps.
+    ///         Serves as the bootstrap interface for registering semantic action names
+    ///         and configuring their activation types.
+    ///     </para>
+    ///     <para>
+    ///         Action-map evaluation is controlled by the active input context and its
+    ///         map whitelist. Individual maps do not expose activation state.
     ///     </para>
     ///     <para>
     ///         🧱 <i>Related classes:</i>
-    ///         <seealso cref="IInputAction"/>
-    ///         <seealso cref="InputActionType"/>
+    ///         <seealso cref="IInputAction" />
+    ///         <seealso cref="InputActionType" />
     ///     </para>
     /// </remarks>
-    public interface IInputActionMap
+    public interface IInputMaps
     {
         /// <summary>📄 Unique identifier name of this action map.</summary>
         string Name { get; }
@@ -31,7 +36,7 @@ namespace TKingEngine.Abstractions.Module.Input.Action
             string          actionName,
             InputActionType actionType
         );
-
+        /*
         /// <summary>
         ///     🔼 Enables this action map for active frame evaluation.
         /// </summary>
@@ -41,11 +46,6 @@ namespace TKingEngine.Abstractions.Module.Input.Action
         ///     🔽 Disables this action map to bypass evaluation.
         /// </summary>
         void Disable();
-
-        /// <summary>
-        ///     🎚️ Explicitly sets whether this action map is enabled for evaluation.
-        /// </summary>
-        /// <param name="value">🚩 <i>True to enable evaluation; false to disable.</i></param>
-        void SetEnabled(bool value);
+        */
     }
 }

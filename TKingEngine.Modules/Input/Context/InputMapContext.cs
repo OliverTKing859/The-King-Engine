@@ -3,26 +3,24 @@
 namespace TKingEngine.Modules.Input.Context
 {
     /// <summary>
-    ///     🗺️ <b>Internal container</b> grouping action map identifiers under a named input context.
+    ///     🗺️ <b>Internal immutable definition</b> of an input context whitelist.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Represents a registered input context definition used by the context management service.
-    ///         Activation and deactivation are performed externally through <see cref="InputContextManager"/>.
+    ///         Stores the static set of action map identifiers permitted by the context.
     ///     </para>
     ///     <para>
-    ///         🧱 <i>Related classes:</i>
-    ///         <seealso cref="IInputContext"/>
-    ///         <seealso cref="InputContextManager"/>
+    ///         The context does not contain activation state. Runtime input state is
+    ///         controlled by <see cref="InputMapContextManager" /> and applied by the registry.
     ///     </para>
     /// </remarks>
-    internal sealed class InputContext :IInputContext
+    internal sealed class InputMapContext : IInputMapContext
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>📦 <i>Collection of registered action map names.</i></summary>
-        private readonly List<string> mapNames;
+        /// <summary>📦 <i>Immutable collection of allowed action map identifiers.</i></summary>
+        private readonly string[] mapNames;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -38,18 +36,31 @@ namespace TKingEngine.Modules.Input.Context
         // CONTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="InputContext"/> class
-        ///     with a specific context identifier and its controlled action map names.
+        ///     🐣 Initializes a new immutable input context definition.
         /// </summary>
-        /// <param name="name">📄 <i>Display and lookup name of this context definition.</i></param>
-        /// <param name="mapNames">📦 <i>Collection of action map names associated with this context.</i></param>
-        public InputContext(
+        /// <param name="name">📄 <i>Unique identifier of the input context.</i></param>
+        /// <param name="mapNames">📦 <i>Action map identifiers associated with the context.</i></param>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the context name or one of the map names is invalid.
+        /// </exception>
+        /// <exception cref="ArgumentNullException">
+        ///     Thrown when <paramref name="mapNames"/> is null.
+        /// </exception>
+        public InputMapContext(
             string              name,
             IEnumerable<string> mapNames
             )
         {
-            Name          = name;
-            this.mapNames = new List<string>(mapNames);
+            ArgumentException.ThrowIfNullOrWhiteSpace(name);
+            ArgumentNullException.ThrowIfNull(mapNames);
+
+            var names = mapNames.ToArray();
+
+            for (int i = 0; i < names.Length; i++)
+                ArgumentException.ThrowIfNullOrWhiteSpace(names[i]);
+
+            Name = name;
+            this.mapNames = names;
         }
     }
 }

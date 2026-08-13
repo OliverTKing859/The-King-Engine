@@ -1,14 +1,15 @@
-﻿using TKingEngine.Abstractions.Module.Input.Action;
-using TKingEngine.Abstractions.Module.Input.Action.Handle;
+﻿using TKingEngine.Abstractions.Module.Input.Action.Handle;
 using TKingEngine.Abstractions.Module.Input.API;
-using TKingEngine.Abstractions.Module.Input.Context.Handle;
+using TKingEngine.Abstractions.Module.Input.Context;
 
 using TKingEngine.Modules.Input.Actions;
 using TKingEngine.Modules.Input.Context;
-using TKingEngine.Modules.Input.Registry;
 using TKingEngine.Modules.Input.State;
+using TKingEngine.Modules.Input.Registry;
 
 using TKingEngine.Mathematics.Albredo.Vector2;
+using TKingEngine.Abstractions.Module.Input.Map;
+
 
 namespace TKingEngine.Modules.Input.Facade
 {
@@ -48,7 +49,7 @@ namespace TKingEngine.Modules.Input.Facade
     ///         🧱 <i>Related types:</i>
     ///         <seealso cref="IInput"/>
     ///         <seealso cref="InputRegistry"/>
-    ///         <seealso cref="InputContextManager"/>
+    ///         <seealso cref="InputMapContextManager"/>
     ///         <seealso cref="InputState"/>
     ///     </para>
     /// </remarks>
@@ -62,7 +63,7 @@ namespace TKingEngine.Modules.Input.Facade
         /// <summary>📚 <i>Central registry holding registered action maps and actions.</i></summary>
         private readonly InputRegistry       registry;
         /// <summary>🧭 <i>Manager responsible for context lifetime and map activation.</i></summary>
-        private readonly InputContextManager contextManager;
+        private readonly InputMapContextManager contextManager;
         /// <summary>📦 <i>Real-time snapshot container for hardware mouse and scroll state.</i></summary>
         private readonly InputState          state;
 
@@ -84,7 +85,7 @@ namespace TKingEngine.Modules.Input.Facade
         /// <param name="state">📦 <i>Shared hardware state containing raw pointer and scroll inputs.</i></param>
         public InputFacade(
             InputRegistry       registry,
-            InputContextManager contextManager,
+            InputMapContextManager contextManager,
             InputState          state
             )
         {
@@ -111,20 +112,11 @@ namespace TKingEngine.Modules.Input.Facade
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔼 Enables an input context to evaluate its associated action maps.
+        /// 
         /// </summary>
-        /// <param name="handle">🧭 <i>Handle of the target context to activate.</i></param>
-        public void EnableContext(InputContextHandle handle)
-            => contextManager.EnableContext(handle);
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🔽 Disables an active input context from evaluating its action maps.
-        /// </summary>
-        /// <param name="handle">🧭 <i>Handle of the target context to deactivate.</i></param>
-        public void DisableContext(InputContextHandle handle)
-            => contextManager.DisableContext(handle);
-
+        /// <param name="handle"></param>
+        public void SetContext(InputContextHandle handle)
+            => contextManager.SetContext(handle);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CACHE RESOLVER
@@ -157,7 +149,7 @@ namespace TKingEngine.Modules.Input.Facade
         /// <param name="name">📄 <i>Unique identifier for the action map.</i></param>
         /// <param name="priority">📊 <i>Evaluation priority order relative to other maps.</i></param>
         /// <returns>🤝 <i>The newly created input action map contract.</i></returns>
-        public IInputActionMap CreateMap(
+        public IInputMaps CreateMap(
             string name,
             int    priority = 0
             )
@@ -169,7 +161,7 @@ namespace TKingEngine.Modules.Input.Facade
         /// </summary>
         /// <param name="name">📄 <i>Unique name of the target action map.</i></param>
         /// <returns>🤝 <i>The matching action map, or <c>null</c> if not registered.</i></returns>
-        public IInputActionMap? GetMap(string name)
+        public IInputMaps? GetMap(string name)
             => registry.GetMap(name);
 
         // ════════════════════════════════════════════════════════════════════════════════

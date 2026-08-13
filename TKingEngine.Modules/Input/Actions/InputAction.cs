@@ -9,6 +9,7 @@ using TKingEngine.Modules.Input.Bindings;
 using TKingEngine.Modules.Input.Bindings.Gamepad;
 using TKingEngine.Modules.Input.Bindings.Mouse;
 using TKingEngine.Modules.Input.Bindings.Keyboard;
+using TKingEngine.Modules.Input.Map;
 
 namespace TKingEngine.Modules.Input.Actions
 {
@@ -22,7 +23,7 @@ namespace TKingEngine.Modules.Input.Actions
     ///     <para>
     ///         🧱 <i>Related classes:</i>
     ///         <seealso cref="IInputAction"/>
-    ///         <seealso cref="InputActionMap"/>
+    ///         <seealso cref="InputMaps"/>
     ///         <seealso cref="InputActionType"/>
     ///     </para>
     /// </remarks>

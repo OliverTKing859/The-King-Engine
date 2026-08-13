@@ -147,26 +147,10 @@ namespace CyA.Source
             // ════════════════════════════════════════════════════════════════════════════════
             input.RegisterContext(
                 InputContexts.Gameplay,
-                "Gameplay",
-                "Camera"
+                "Gameplay"
             );
 
-            input.RegisterContext(
-                InputContexts.Inventory,
-                "Gameplay",
-                "Inventory"
-            );
-
-            input.RegisterContext(
-                InputContexts.Menu,
-                "Menu"
-            );
-
-            input.EnableContext(InputContexts.Gameplay);
-
-            // Example for Future Context Input Layer
-            // input.DisableContext(InputContexts.Gameplay);
-            // input.EnableContext(InputContexts.Menu);
+            input.SetContext(InputContexts.Gameplay);
 
             logger.Info(
                 LogCategory,

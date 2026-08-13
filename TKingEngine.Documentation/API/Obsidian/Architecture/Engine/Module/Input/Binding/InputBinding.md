@@ -3,8 +3,9 @@ Datum: 30.07.2026
 Aktualisiert: 12.08.2026
 Siehe auch:
   - "[[InputActions]]"
+  - "[[InputMaps]]"
   - "[[InputAnalyzer]]"
-  - "[[InputContext]]"
+  - "[[InputMapContext]]"
   - "[[InputFacade]]"
   - "[[InputManager]]"
   - "[[InputRegistry]]"

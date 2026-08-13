@@ -99,7 +99,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// <summary>🔍 Processing layer responsible for edge detection (pressed/released) and transition analytics.</summary>
         public InputAnalyzer       Analyzer       { get; private set; } = null!;
         /// <summary>🔀 Handles active input contexts, state isolation, and dynamic context switching.</summary>
-        public InputContextManager ContextManager { get; private set; } = null!;
+        public InputMapContextManager ContextManager { get; private set; } = null!;
         /// <summary>🧠 Main lifecycle manager driving per-frame device polling and update loops.</summary>
         public InputManager        Manager        { get; private set; } = null!;
         /// <summary>🎮 Internal facade providing unified, read-only input state access.</summary>
@@ -201,7 +201,7 @@ namespace TKingEngine.Root.Engine.Modules
                 logger
             );
 
-            ContextManager = new InputContextManager(
+            ContextManager = new InputMapContextManager(
                 Registry,
                 logger
             );

@@ -1,6 +1,7 @@
 ﻿using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Keyboard;
 using TKingEngine.Abstractions.Module.Input.Converter.Enum.Mouse;
+using TKingEngine.Abstractions.Module.Input.Map;
 
 namespace TKingEngine.Abstractions.Module.Input.Action
 {
@@ -14,7 +15,7 @@ namespace TKingEngine.Abstractions.Module.Input.Action
     ///     </para>
     ///     <para>
     ///         🧱 <i>Related classes:</i>
-    ///         <seealso cref="IInputActionMap"/>
+    ///         <seealso cref="IInputMaps"/>
     ///     </para>
     /// </remarks>
     public interface IInputAction

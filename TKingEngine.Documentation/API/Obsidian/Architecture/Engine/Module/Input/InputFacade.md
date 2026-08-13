@@ -2,9 +2,10 @@
 Datum: 30.07.2026
 Siehe auch:
   - "[[InputActions]]"
+  - "[[InputMaps]]"
   - "[[InputAnalyzer]]"
   - "[[InputBinding]]"
-  - "[[InputContext]]"
+  - "[[InputMapContext]]"
   - "[[InputManager]]"
   - "[[InputRegistry]]"
   - "[[InputState]]"

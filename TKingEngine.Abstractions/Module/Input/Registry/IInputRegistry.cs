@@ -1,8 +1,7 @@
-﻿using System.Reflection.Metadata;
-using TKingEngine.Abstractions.Core.Game;
-using TKingEngine.Abstractions.Module.Input.Action;
+﻿using TKingEngine.Abstractions.Module.Input.Action;
+using TKingEngine.Abstractions.Module.Input.Map;
 
-namespace TKingEngine.Abstractions.Module.Input.API
+namespace TKingEngine.Abstractions.Module.Input.Registry
 {
     /// <summary>
     ///     🤝 Contract defining the setup and registration interface for input action maps and bindings.
@@ -38,31 +37,19 @@ namespace TKingEngine.Abstractions.Module.Input.API
     ///     </para>
     ///     <para>
     ///         🧱 <i>Related classes:</i>
-    ///         <seealso cref="IInputActionMap"/>
+    ///         <seealso cref="IInputMaps"/>
     ///     </para>
     /// </remarks>
     public interface IInputRegistry
     {
         // ════════════════════════════════════════════════════════════════════════════════
-        // MAP MANAGEMENT
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🗺️ Creates a new input action map if none exists; otherwise returns the previously registered instance.
-        /// </summary>
-        /// <param name="name">📄 <i>Unique action map identifier.</i></param>
-        /// <param name="priority">📊 <i>Evaluation order priority where higher values execute first.</i></param>
-        /// <returns>A fluent <see cref="IInputActionMap"/> instance for configuring input actions.</returns>
-        IInputActionMap CreateMap(
-            string name,
-            int    priority = 0
-        );
-
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔍 Retrieves an existing action map by its unique name identifier.
         /// </summary>
         /// <param name="name">📄 <i>Target action map identifier.</i></param>
-        /// <returns>The matching <see cref="IInputActionMap"/> instance, or <c>null</c> if not found.</returns>
-        IInputActionMap? GetMap(string name);
+        /// <returns>The matching <see cref="IInputMaps"/> instance, or <c>null</c> if not found.</returns>
+        IInputMaps? GetMap(string name);
+
+        void SetMapWhitelist(IReadOnlyList<string> mapNames);
     }
 }
