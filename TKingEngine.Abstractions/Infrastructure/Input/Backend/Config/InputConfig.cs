@@ -9,7 +9,7 @@
     ///         which physical hardware handlers are instantiated during engine bootstrapping.
     ///     </para>
     /// </remarks>
-    public sealed class InputDeviceConfig
+    public sealed class InputConfig
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // DEVICE FLAGS

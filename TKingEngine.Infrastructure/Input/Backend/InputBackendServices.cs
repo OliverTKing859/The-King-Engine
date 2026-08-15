@@ -36,7 +36,7 @@ namespace TKingEngine.Infrastructure.Input.Backend
         /// <returns>A new <see cref="InputBackendResolver"/> configured with the created context. </returns>
         public IInputBackendResolver CreateResolver(
             IWindowInputContext windowInputContext,
-            InputDeviceConfig   deviceConfig,
+            InputConfig   deviceConfig,
             ILogger             logger
             )
         {

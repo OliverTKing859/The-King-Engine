@@ -18,7 +18,7 @@ namespace TKingEngine.Abstractions.Infrastructure.Input.Backend
     ///         🧱 <i>Related types:</i>
     ///         <seealso cref="IInputBackendResolver"/>
     ///         <seealso cref="IWindowInputContext"/>
-    ///         <seealso cref="InputDeviceConfig"/>
+    ///         <seealso cref="InputConfig"/>
     ///     </para>
     /// </remarks>
     public interface IInputBackendServices : IService
@@ -32,7 +32,7 @@ namespace TKingEngine.Abstractions.Infrastructure.Input.Backend
         /// <returns>Fully initialized <see cref="IInputBackendResolver"/> instance ready for backend resolution.</returns>
         IInputBackendResolver CreateResolver(
             IWindowInputContext windowInputContext,
-            InputDeviceConfig   deviceConfig,
+            InputConfig   deviceConfig,
             ILogger             logger
         );
     }

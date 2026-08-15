@@ -1,6 +1,5 @@
 ﻿using TKingEngine.Abstractions.Composition;
 using TKingEngine.Abstractions.Infrastructure.Input.Backend;
-using TKingEngine.Abstractions.Infrastructure.Input.Backend.Config;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Module.Input.API;
 using TKingEngine.Abstractions.Module.Window.API;
@@ -13,6 +12,7 @@ using TKingEngine.Composition.Registry.Runtime;
 using TKingEngine.Modules.Input;
 using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Context;
+using TKingEngine.Modules.Input.Device;
 using TKingEngine.Modules.Input.Facade;
 using TKingEngine.Modules.Input.Registry;
 using TKingEngine.Modules.Input.State;
@@ -92,18 +92,20 @@ namespace TKingEngine.Root.Engine.Modules
         /// <inheritdoc />
         public string              Name =>        "Input";
 
-        /// <summary>💾 Raw input state container tracking current frame input across all devices.</summary>
-        public InputState          State          { get; private set; } = null!;
-        /// <summary>📚 Registry maintaining abstract input bindings and user-defined action mappings.</summary>
-        public InputRegistry       Registry       { get; private set; } = null!;
         /// <summary>🔍 Processing layer responsible for edge detection (pressed/released) and transition analytics.</summary>
-        public InputAnalyzer       Analyzer       { get; private set; } = null!;
+        public InputAnalyzer          Analyzer       { get; private set; } = null!;
         /// <summary>🔀 Handles active input contexts, state isolation, and dynamic context switching.</summary>
         public InputMapContextManager ContextManager { get; private set; } = null!;
-        /// <summary>🧠 Main lifecycle manager driving per-frame device polling and update loops.</summary>
-        public InputManager        Manager        { get; private set; } = null!;
+        /// <summary>🎮 Internal device manager responsible for hardware input device lifecycle and backend integration.</summary>
+        public InputDevice            Device         { get; private set; } = null!;
         /// <summary>🎮 Internal facade providing unified, read-only input state access.</summary>
-        public InputFacade         Facade         { get; private set; } = null!;
+        public InputFacade            Facade         { get; private set; } = null!;
+        /// <summary>🧠 Main lifecycle manager driving per-frame device polling and update loops.</summary>
+        public InputManager           Manager        { get; private set; } = null!;
+        /// <summary>💾 Raw input state container tracking current frame input across all devices.</summary>
+        public InputState             State          { get; private set; } = null!;
+        /// <summary>📚 Registry maintaining abstract input bindings and user-defined action mappings.</summary>
+        public InputRegistry          Registry       { get; private set; } = null!;
 
         /// <summary>
         ///     🛡️ Public API facade — the single finalized <see cref="IInput"/> surface exposed to all other engine modules.
@@ -192,21 +194,12 @@ namespace TKingEngine.Root.Engine.Modules
             var windowModule = context.Get<WindowModule>();
             window           = windowModule.Facade;
 
-            State    = new InputState(logger);
-
-            Registry = new InputRegistry(logger);
-
-            Analyzer = new InputAnalyzer(
-                State,
-                logger
-            );
-
-            ContextManager = new InputMapContextManager(
-                Registry,
-                logger
-            );
-
-            Facade = new InputFacade(
+            Device         = new InputDevice(logger);
+            State          = new InputState(logger);
+            Analyzer       = new InputAnalyzer(State, logger);
+            Registry       = new InputRegistry(logger);
+            ContextManager = new InputMapContextManager(Registry,logger);
+            Facade         = new InputFacade(
                 Registry,
                 ContextManager,
                 State
@@ -214,6 +207,7 @@ namespace TKingEngine.Root.Engine.Modules
 
             Manager = new InputManager(
                 logger,
+                Device,
                 State,
                 Analyzer,
                 Registry,
@@ -273,14 +267,10 @@ namespace TKingEngine.Root.Engine.Modules
                 "Activate started"
             );
 
-            var resolver = backendServices.CreateResolver(window.GetInput(),
-                    new InputDeviceConfig
-                    {
-                        EnableKeyboard = true,
-                        EnableMouse = true,
-                        EnableGamepad = false
-                    },
-                    logger
+            var resolver = backendServices.CreateResolver(
+                window.GetInput(),
+                EngineConfig.InputConfig,
+                logger
             );
 
             // ═══ Backend is resolved via abstraction — no direct API dependency
@@ -289,9 +279,9 @@ namespace TKingEngine.Root.Engine.Modules
             // ═══ Initialize backend: creates SNInputContext + all devices
             backend.Initialize();
 
-            Manager.AttachDevices(backend.GetDevices());
+            Device.AttachDevices(backend.GetDevices());
 
-            Manager.AttachDeltaControl(backend.GetMouseDeltaControl());
+            Device.AttachDeltaControl(backend.GetMouseDeltaControl());
 
             Input = Facade;
 

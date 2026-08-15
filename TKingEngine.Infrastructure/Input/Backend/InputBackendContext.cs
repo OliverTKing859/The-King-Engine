@@ -21,7 +21,7 @@ namespace TKingEngine.Infrastructure.Input.Backend
     ///     <para>
     ///         🧱 <i>Related types:</i>
     ///         <seealso cref="IWindowInputContext"/>
-    ///         <seealso cref="InputDeviceConfig"/>
+    ///         <seealso cref="InputConfig"/>
     ///         <seealso cref="ILogger"/>
     ///     </para>
     /// </remarks>
@@ -34,7 +34,7 @@ namespace TKingEngine.Infrastructure.Input.Backend
         public IWindowInputContext WindowInputContext { get; }
 
         /// <summary>📦 Device configuration settings controlling enabled hardware input types.</summary>
-        public InputDeviceConfig   DeviceConfig       { get; }
+        public InputConfig   DeviceConfig       { get; }
 
         /// <summary>🖨️ Shared engine logger instance for input infrastructure diagnostics.</summary>
         public ILogger             Logger             { get; }
@@ -51,7 +51,7 @@ namespace TKingEngine.Infrastructure.Input.Backend
         /// <param name="logger">🖨️ <i>Central diagnostic logging service provider.</i></param>
         public InputBackendContext(
             IWindowInputContext windowInputContext,
-            InputDeviceConfig   deviceConfig,
+            InputConfig   deviceConfig,
             ILogger             logger
             )
         {

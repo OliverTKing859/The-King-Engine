@@ -79,7 +79,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public IReadOnlyList<IInputDevice> GetDevices()
+        public IReadOnlyList<IInputDeviceBackend> GetDevices()
         {
             if (silkNetInputContext is null)
             {

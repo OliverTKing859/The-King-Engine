@@ -314,8 +314,10 @@ namespace TKingEngine.Modules.Input.Registry
         /// </remarks>
         public void Clear()
         {
-            foreach (var map in maps.Values)
-                map.Destroy();
+            var valueList = maps.Values.ToList();
+
+            for (int i = 0; i < valueList.Count; i++)
+                valueList[i].Destroy();
 
             maps.Clear();
             sortedMaps.Clear();

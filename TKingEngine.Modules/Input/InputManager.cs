@@ -1,13 +1,11 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices;
-using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Input.API;
+﻿using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Module.Input.Manager;
 
 using TKingEngine.Modules.Input.Analyzer;
+using TKingEngine.Modules.Input.Device;
 using TKingEngine.Modules.Input.Facade;
 using TKingEngine.Modules.Input.Registry;
 using TKingEngine.Modules.Input.State;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace TKingEngine.Modules.Input
 {
@@ -24,14 +22,6 @@ namespace TKingEngine.Modules.Input
     ///     <para>
     ///         The internal subsystem pipeline operates in sequential stages:
     ///         <list type="number">
-    ///             <item>
-    ///                 <term><see cref="AttachDevices"/></term>
-    ///                 <description>📦 <i>Attaches active device instances to the manager context.</i></description>
-    ///             </item>
-    ///             <item>
-    ///                 <term><see cref="AttachDeltaControl"/></term>
-    ///                 <description>🔌 <i>Wires optional backend mouse delta reset controls into the facade.</i></description>
-    ///             </item>
     ///             <item>
     ///                 <term><see cref="Initialize"/></term>
     ///                 <description>🟢 <i>Initializes attached hardware devices and binds state event handlers.</i></description>
@@ -71,28 +61,19 @@ namespace TKingEngine.Modules.Input
         /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "Manager";
 
-        /// <summary>📦 <i>Engine input state buffer.</i></summary>
-        private readonly InputState        state;
         /// <summary>⚙️ <i>Input pattern and gesture analyzer.</i></summary>
-        private readonly InputAnalyzer     analyzer;
-        /// <summary>📜 <i>Input action map execution registry.</i></summary>
-        private readonly InputRegistry     registry;
+        private readonly InputAnalyzer analyzer;
+        /// <summary></summary>
+        private readonly InputDevice   device;
         /// <summary>🛠️ <i>Input subsystem public facade.</i></summary>
-        private readonly InputFacade       facade;
-
-        /// <summary>📚 <i>Active input devices registered with the engine.</i></summary>
-        private IReadOnlyList<IInputDevice> devices = [];
+        private readonly InputFacade   facade;
+        /// <summary>📜 <i>Input action map execution registry.</i></summary>
+        private readonly InputRegistry registry;
+        /// <summary>📦 <i>Engine input state buffer.</i></summary>
+        private readonly InputState    state;
 
         /// <summary>⌛ <i>Accumulated engine time in seconds for time-based detection.</i></summary>
         private double elapsedTime;
-        /// <summary>🚩 <i>One-shot warning flag for missing attached devices.</i></summary>
-        private bool   warnedNoDevices;
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // PROPERTIES
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>📚 Active input devices registered with the engine subsystem.</summary>
-        public IReadOnlyList<IInputDevice> Devices => devices;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -113,69 +94,26 @@ namespace TKingEngine.Modules.Input
         /// <param name="facade">🛠️ <i>Facade providing simplified input access and control bindings.</i></param>
         public InputManager(
             ILogger       logger,
+            InputDevice   device,
             InputState    state,
             InputAnalyzer analyzer,
             InputRegistry registry,
             InputFacade   facade
             )
         {
-            this.logger = logger;
+            ArgumentNullException.ThrowIfNull(logger);
+            ArgumentNullException.ThrowIfNull(device);
+            ArgumentNullException.ThrowIfNull(state);
+            ArgumentNullException.ThrowIfNull(analyzer);
+            ArgumentNullException.ThrowIfNull(registry);
+            ArgumentNullException.ThrowIfNull(facade);
 
+            this.logger   = logger;
+            this.device   = device;
             this.state    = state;
             this.analyzer = analyzer;
             this.registry = registry;
             this.facade   = facade;
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // DEVICE ATTACHMENT
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc/>
-        /// <remarks>
-        ///     <para>
-        ///         Must be called during module wiring before <see cref="Initialize"/>. Replaces any existing
-        ///         device bindings and resets internal warning state flags.
-        ///     </para>
-        /// </remarks>
-        /// <param name="inputDevices">📚 <i>Read-only list of hardware input devices to register.</i></param>
-        public void AttachDevices(IReadOnlyList<IInputDevice> inputDevices)
-        {
-            devices         = inputDevices;
-            warnedNoDevices = false;
-
-            logger.Info(
-                LogCategory,
-                LogContext,
-                $"{devices.Count} input device(s) attached"
-            );
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // DELTA CONTROL ATTACHMENT
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc/>
-        /// <remarks>
-        ///     <para>
-        ///         Internal backend wiring is managed entirely by <see cref="InputManager"/> without exposing
-        ///         platform-specific reset logic to external engine modules.
-        ///     </para>
-        ///     <para>
-        ///         If the current platform or backend does not support delta resetting, this method acts as a safe no-op.
-        ///     </para>
-        /// </remarks>
-        /// <param name="deltaControl">🖱️ <i>Optional mouse delta control instance for resetting hardware pointer motion.</i></param>
-        public void AttachDeltaControl(IInputMouseDeltaResetControl? deltaControl)
-        {
-            if (deltaControl is not null)
-                facade.SetDeltaControl(deltaControl);
-
-            logger.Info(
-                LogCategory,
-                LogContext,
-                deltaControl is not null
-                    ? "Mouse delta control attached"
-                    : "Mouse delta control not available — skipped"
-            );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -194,24 +132,10 @@ namespace TKingEngine.Modules.Input
         /// </exception>
         public void Initialize()
         {
-            if (devices.Count == 0)
-            {
-                logger.Error(
-                    LogCategory,
-                    LogContext,
-                    "Initialize failed: no devices attached"
-                );
+            device.Initialize(state);
 
-                throw new InvalidOperationException(
-                    $"{LogCategory}:{LogContext} AttachDevices() must be called before Initialize()"
-                );
-            }
-
-            for (int i = 0; i < devices.Count; i++)
-            {
-                devices[i].Initialize();
-                devices[i].RegisterEvents(state);
-            }
+            if (device.DeltaControl is not null)
+                facade.SetDeltaControl(device.DeltaControl);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -253,27 +177,11 @@ namespace TKingEngine.Modules.Input
         /// <param name="delta">⌛ <i>Frame delta time in seconds.</i></param>
         public void PreTick(double delta)
         {
-            if (devices.Count == 0)
-            {
-                if (!warnedNoDevices)
-                {
-                    logger.Warn(
-                        LogCategory,
-                        LogContext,
-                        "No input devices attached. Input system is inactive."
-                    );
-                    warnedNoDevices = true;
-                }
-
-                return;
-            }
-
             // ═══ Accumulate engine time – required for time-based input detection
             elapsedTime += delta;
 
             // ═══ Poll all devices – index loop avoids IReadOnlyList enumerator allocation
-            for (int i = 0; i < devices.Count; i++)
-                devices[i].Poll(state);
+            device.Poll(state);
 
             // ═══ Analyze processed input
             analyzer.Update(delta, elapsedTime);
@@ -311,33 +219,11 @@ namespace TKingEngine.Modules.Input
         /// </remarks>
         public void Dispose()
         {
-            logger.Debug(
-                LogCategory,
-                LogContext,
-                $"InputManager disposing: {devices.Count} device(s)"
-            );
-
             facade.Dispose();
 
             registry.Clear();
 
-            for (int i = 0; i < devices.Count; i++)
-            {
-                try
-                {
-                    devices[i].UnregisterEvents();
-                    devices[i].Dispose();
-                }
-                catch (Exception ex)
-                {
-                    logger.Error(
-                        LogCategory,
-                        LogContext,
-                        $"Device dispose failed: ",
-                        ex
-                    );
-                }
-            }
+            device.Dispose();
 
             logger.Debug(
                 LogCategory,

@@ -32,13 +32,13 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices
     ///     </para>
     ///     <para>
     ///         🧱 <i>Related classes:</i>
-    ///         <seealso cref="IInputDevice"/>
+    ///         <seealso cref="IInputDeviceBackend"/>
     ///         <seealso cref="IInputSink"/>
     ///         <seealso cref="ILogger"/>
     ///     </para>
     /// </remarks>
     public abstract class SilkNetInputDevice :
-        IInputDevice,
+        IInputDeviceBackend,
         IDisposable
     {
         // ════════════════════════════════════════════════════════════════════════════════

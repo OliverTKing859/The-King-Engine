@@ -5,6 +5,7 @@ using TKingEngine.Abstractions.Infrastructure.Graphics.API.Vulkan.Settings;
 using TKingEngine.Abstractions.Infrastructure.Graphics.Backend.Config;
 using TKingEngine.Abstractions.Infrastructure.Graphics.Backend.Settings;
 using TKingEngine.Abstractions.Infrastructure.Input.API.SilkNet.Settings;
+using TKingEngine.Abstractions.Infrastructure.Input.Backend.Config;
 using TKingEngine.Abstractions.Infrastructure.Input.Backend.Settings;
 using TKingEngine.Abstractions.Infrastructure.Windowing.API.SilkNet.Settings;
 using TKingEngine.Abstractions.Infrastructure.Windowing.Backend.Config;
@@ -51,5 +52,12 @@ namespace TKingEngine.Root.Engine.Config
         // INPUT BACKEND
         // ════════════════════════════════════════════════════════════════════════════════
         public static InputBackendSettings  InputSettings  { get; } = new SilkNetInputSettings();
+
+        public static InputConfig InputConfig { get; } = new InputConfig
+        {
+            EnableKeyboard = true,
+            EnableMouse    = true,
+            EnableGamepad  = false
+        };
     }
 }

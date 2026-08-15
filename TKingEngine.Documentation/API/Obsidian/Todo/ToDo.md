@@ -1,35 +1,3 @@
-# InputManager
-
-## Größte Schwäche ⚠️
-
-`InputManager` ist aktuell gleichzeitig:
-
-- Lifecycle Controller
-- Device Owner
-- Configuration Entry Point
-- Runtime Pipeline Coordinator
-
-Das ist noch vertretbar, aber die Grenze wird bei Wachstum kritisch.
-
-Der erste Kandidat zum Auslagern wäre:
-
-```
-InputConfiguration
-        |
-        +-- AttachDevices()
-        +-- AttachDeltaControl()
-```
-
-Dann bleibt:
-
-```
-InputManager
-    |
-    + Lifecycle
-    + Runtime Processing
-```
-
-Das würde die Architektur deutlich näher an eine Engine-taugliche Struktur bringen.
 
 # InputFacade
 
@@ -74,6 +42,8 @@ Das ist kein Fehler, aber eine kleine Verletzung des Facade-Musters.
 # Exceptions und Logger.Error
 
 Alle Error mit Logger sollten den Vorgang weiterlaufen lassen aber Exceptions sind für abstürze gedacht. Da nochmal eine geregelte Dokumentation und Architektur aus Exceptions erstellen.
+
+# Public API Layer und die Interfaces der Input System einordnen
 
 # InputConverter
 

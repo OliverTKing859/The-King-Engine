@@ -41,7 +41,7 @@ namespace TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices
     ///         <seealso cref="IDisposable"/>
     ///     </para>
     /// </remarks>
-    public interface IInputDevice : IDisposable
+    public interface IInputDeviceBackend : IDisposable
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES

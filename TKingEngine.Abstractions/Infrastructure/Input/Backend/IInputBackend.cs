@@ -32,7 +32,7 @@ namespace TKingEngine.Abstractions.Infrastructure.Input.Backend
     ///     </para>
     ///     <para>
     ///         🧱 <i>Related interfaces:</i>
-    ///         <seealso cref="IInputDevice"/>
+    ///         <seealso cref="IInputDeviceBackend"/>
     ///         <seealso cref="IInputMouseDeltaResetControl"/>
     ///     </para>
     /// </remarks>
@@ -52,8 +52,8 @@ namespace TKingEngine.Abstractions.Infrastructure.Input.Backend
         /// <summary>
         ///     📦 Returns a read-only list of hardware input devices created by the backend.
         /// </summary>
-        /// <returns>Read-only collection of created <see cref="IInputDevice"/> instances.</returns>
-        IReadOnlyList<IInputDevice> GetDevices();
+        /// <returns>Read-only collection of created <see cref="IInputDeviceBackend"/> instances.</returns>
+        IReadOnlyList<IInputDeviceBackend> GetDevices();
 
         // ════════════════════════════════════════════════════════════════════════════════════
         // DELTA CONTROL

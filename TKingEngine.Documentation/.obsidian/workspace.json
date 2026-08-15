@@ -38,23 +38,9 @@
               "icon": "lucide-file",
               "title": "Todo Vulkan"
             }
-          },
-          {
-            "id": "ecce91d4a6ce2d22",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "API/Obsidian/Architecture/Engine/Module/Input/Map/InputMapContext.md",
-                "mode": "source",
-                "source": true
-              },
-              "icon": "lucide-file",
-              "title": "InputMapContext"
-            }
           }
         ],
-        "currentTab": 2
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -218,26 +204,33 @@
       "bases:Neue Base erstellen": false
     }
   },
-  "active": "ecce91d4a6ce2d22",
+  "active": "31cdb9b5fcc7099f",
   "lastOpenFiles": [
-    "API/Obsidian/Architecture/Markdown/Markdown Architektur.md",
-    "API/Obsidian/Architecture/Engine/Module/Input/Registry/InputRegistry.md",
-    "API/Obsidian/Architecture/Engine/Module/Input/Map/InputMapContext.md",
+    "API/Obsidian/Architecture/Engine/Root/Module/InputModule.md",
     "API/Obsidian/Todo/Todo Vulkan.md",
-    "API/Obsidian/Architecture/Engine/Module/Input/Map/InputMaps.md",
-    "API/Obsidian/Architecture/Engine/Module/Input/Map",
-    "API/Obsidian/Architecture/Engine/Module/Input/Registry/Unbenannt.md",
-    "API/Obsidian/Architecture/Engine/Module/Input/Analyzer/InputAnalyzer.md",
-    "API/Obsidian/Architecture/Engine/Module/Input/Registry",
-    "API/Obsidian/Architecture/Engine/Module/Input/InputManager.md",
+    "API/Obsidian/Architecture/Engine/Module/Input/Device/InputDevice.md",
+    "API/Obsidian/Architecture/Engine/Module/Input/Device/Unbenannt.md",
+    "API/Obsidian/Architecture/Markdown/Markdown Architektur.md",
+    "API/Obsidian/Architecture/Engine/Module/Input/Manager/InputManager.md",
     "API/Obsidian/Architecture/Engine/Module/Input/InputFacade.md",
     "API/Obsidian/Architecture/Engine/Module/Input/State/InputState.md",
+    "API/Obsidian/Architecture/Engine/Module/Input/Registry/InputRegistry.md",
+    "API/Obsidian/Architecture/Engine/Module/Input/Map/InputMaps.md",
+    "API/Obsidian/Architecture/Engine/Module/Input/Map/InputMapContext.md",
     "API/Obsidian/Architecture/Engine/Module/Input/Binding/InputBinding.md",
+    "API/Obsidian/Architecture/Engine/Module/Input/Analyzer/InputAnalyzer.md",
     "API/Obsidian/Architecture/Engine/Module/Input/Actions/InputActions.md",
+    "API/Obsidian/Architecture/Engine/Module/Input/Manager/Unbenannt.md",
+    "obj/Debug/net10.0/gmy4s5cf.rhh~",
+    "API/Obsidian/Architecture/Engine/Module/Input/Device",
+    "API/Obsidian/Architecture/Engine/Module/Input/Manager",
+    "API/Obsidian/Todo/ToDo.md",
+    "API/Obsidian/Architecture/Engine/Module/Input/Map",
+    "API/Obsidian/Architecture/Engine/Module/Input/Registry/Unbenannt.md",
+    "API/Obsidian/Architecture/Engine/Module/Input/Registry",
     "API/Obsidian/Architecture/Engine/Module/Input/Binding/Unbenannt.md",
     "API/Obsidian/Architecture/Engine/Module/Input/Analyzer/Unbenannt.md",
     "API/Obsidian/Architecture/Engine/Module/Input/Actions",
-    "API/Obsidian/Todo/ToDo.md",
     "API/Obsidian/Architecture/Engine/Module/Input/Binding",
     "Architecture/TKingEngine Architectural Constitution.md",
     "API/Obsidian/Architecture/Interior/EngineLayers.md",
@@ -247,14 +240,8 @@
     "API/Obsidian/Architecture/Engine/Module/Input/InputState/Mouse/MouseState.md",
     "API/Obsidian/Architecture/Engine/Module/Input/InputState/Gamepad/GamepadState.md",
     "API/Obsidian/Architecture/Engine/Module/Input/InputState/Gamepad",
-    "API/Obsidian/Architecture/Engine/Module/Input/InputState/Mouse",
-    "API/Obsidian/Architecture/Engine/Module/Input/InputState/Keyboard",
-    "API/Obsidian/Architecture/Engine/Module/Input/State",
     "API/Obsidian/Architecture/Engine/Infrastructure/Window/API/SilkNet/SNWindowDevice.md",
     "API/Obsidian/Architecture/Engine/Mathematics/Geometry/Frustum.md",
-    "API/Obsidian/Architecture/Engine/Mathematics/Geometry/Plane.md",
-    "API/Obsidian/Architecture/Engine/Mathematics/Intersections/Ray.md",
-    "API/Obsidian/Architecture/Engine/Mathematics/Geometry/Aabb.md",
     "API/Obsidian/Architecture/Engine/Unbenannt.canvas",
     "Unbenannt 1.canvas",
     "Unbenannt.canvas"
