@@ -1,22 +1,24 @@
 ﻿namespace TKingEngine.Abstractions.Module.Input.API
 {
     /// <summary>
-    ///     🤝 Capability contract providing backend control for suppressing mouse movement delta calculations.
+    ///     🤝 Provides control operations for runtime mouse input state.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Defines infrastructure-agnostic methods to reset or suppress mouse movement deltas across frame updates.
-    ///         Used to prevent artificial movement spikes during cursor repositioning, warp operations, or window focus shifts.
+    ///         Represents the control-side capability required by the input facade
+    ///         to manipulate transient mouse state.
+    ///     </para>
+    ///     <para>
+    ///         This abstraction intentionally exposes only operations that are
+    ///         required by higher-level input services.
     ///     </para>
     /// </remarks>
-    public interface IInputMouseDeltaResetControl
+    public interface IInputMouseReset
     {
         // ════════════════════════════════════════════════════════════════════════════════════
         // DELTA RESET
         // ════════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     👋 Provides backend control for suppressing the next mouse movement delta calculation.
-        /// </summary>
-        void DeltaPositionReset();
+        /// <summary>👋 Resets the accumulated mouse movement delta.</summary>
+        void ResetDelta();
     }
 }

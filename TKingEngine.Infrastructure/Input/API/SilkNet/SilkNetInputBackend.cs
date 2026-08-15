@@ -1,11 +1,11 @@
-﻿using Microsoft.DotNet.PlatformAbstractions;
-using Silk.NET.OpenAL;
-using System;
+﻿using System;
 using System.Collections.Generic;
+
 using TKingEngine.Abstractions.Infrastructure.Input.Backend;
 using TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Module.Input.API;
+
 using TKingEngine.Infrastructure.Input.Backend;
 
 namespace TKingEngine.Infrastructure.Input.API.SilkNet
@@ -103,7 +103,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
         // DELTA CONTROL
         // ════════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public IInputMouseDeltaResetControl? GetMouseDeltaControl()
+        public IInputMouseReset GetMouseDeltaControl()
         {
             if (silkNetInputContext is null)
             {

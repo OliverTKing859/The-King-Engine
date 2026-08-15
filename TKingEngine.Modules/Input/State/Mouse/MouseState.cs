@@ -12,11 +12,11 @@ namespace TKingEngine.Modules.Input.State.Mouse
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console Logger.</i></summary>
-        private readonly ILogger logger;
+        private readonly        ILogger     logger;
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
         /// <summary>🧭 <i>Logging Context.</i></summary>
-        private static readonly string LogContext = "MouseState";
+        private static readonly string      LogContext  = "MouseState";
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -33,6 +33,8 @@ namespace TKingEngine.Modules.Input.State.Mouse
         internal Vec2F<double> MouseDelta;
         /// <summary>📦 Accumulated mouse scroll delta across current frame.</summary>
         internal Vec2F<double> ScrollDelta;
+
+
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -115,8 +117,12 @@ namespace TKingEngine.Modules.Input.State.Mouse
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
+        public void ResetDelta()
+            => MouseDelta = Vec2F<double>.Zero;
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
         public void OnScroll(Vec2F<double> delta)
             => ScrollDelta += delta;
-
     }
 }

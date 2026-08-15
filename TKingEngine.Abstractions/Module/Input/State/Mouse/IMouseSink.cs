@@ -49,9 +49,11 @@ namespace TKingEngine.Abstractions.Module.Input.State.Mouse
         /// <param name="button">🖱️ <i>The mouse button that was released.</i></param>
         void OnMouseButtonUp(MouseButton button);
 
+        /// <summary>🖱️ Resets the accumulated mouse movement delta for the current frame.</summary>
+        void ResetDelta();
+
         /// <summary>🖱️ Handles mouse wheel scrolling input events.</summary>
         /// <param name="delta">🖱️ <i>The scroll delta vector containing horizontal and vertical offsets.</i></param>
         void OnScroll(Vec2F<double> delta);
-
     }
 }

@@ -37,7 +37,7 @@
     ///         <seealso cref="IInputContext"/>
     ///         <seealso cref="IInputMouseState"/>
     ///         <seealso cref="IInputScrollState"/>
-    ///         <seealso cref="IInputMouseDeltaResetControl"/>
+    ///         <seealso cref="IInputMouseReset"/>
     ///     </para>
     /// </remarks>
     public interface IInput :
@@ -46,7 +46,7 @@
         IInputContext,
         IInputMouseState,
         IInputScrollState,
-        IInputMouseDeltaResetControl
+        IInputMouseReset
     {
     }
 }

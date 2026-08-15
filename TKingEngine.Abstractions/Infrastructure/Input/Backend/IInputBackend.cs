@@ -33,7 +33,7 @@ namespace TKingEngine.Abstractions.Infrastructure.Input.Backend
     ///     <para>
     ///         🧱 <i>Related interfaces:</i>
     ///         <seealso cref="IInputDeviceBackend"/>
-    ///         <seealso cref="IInputMouseDeltaResetControl"/>
+    ///         <seealso cref="IInputMouseReset"/>
     ///     </para>
     /// </remarks>
     public interface IInputBackend
@@ -62,8 +62,8 @@ namespace TKingEngine.Abstractions.Infrastructure.Input.Backend
         ///     🎯 Retrieves the optional reset control interface for mouse delta suppression capabilities.
         /// </summary>
         /// <returns>
-        ///     An <see cref="IInputMouseDeltaResetControl"/> instance if supported by the backend; otherwise, <see langword="null"/>.
+        ///     An <see cref="IInputMouseReset"/> instance if supported by the backend; otherwise, <see langword="null"/>.
         /// </returns>
-        IInputMouseDeltaResetControl? GetMouseDeltaControl();
+        IInputMouseReset? GetMouseDeltaControl();
     }
 }

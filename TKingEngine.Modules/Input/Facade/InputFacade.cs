@@ -14,12 +14,14 @@ using TKingEngine.Abstractions.Module.Input.Map;
 namespace TKingEngine.Modules.Input.Facade
 {
     /// <summary>
-    ///     🧰 High-level facade providing input queries, context management, and runtime input services.
+    ///     🧰 High-level facade providing input queries, context management,
+    ///     and runtime input services.
     /// </summary>
     /// <remarks>
     ///     <para>
     ///         Acts as the primary entry point for runtime systems to query action states,
-    ///         delegate active input context management, and fetch real-time mouse/scroll delta data.
+    ///         delegate active input context management, and access real-time mouse
+    ///         and scroll input data.
     ///     </para>
     ///
     ///     <para>
@@ -35,14 +37,24 @@ namespace TKingEngine.Modules.Input.Facade
     ///                 <description>🧭 <i>Context switching and layer activation.</i></description>
     ///             </item>
     ///             <item>
-    ///                 <description>🖱️ <i>Direct real-time hardware state access (mouse position and scroll delta).</i></description>
+    ///                 <description>🖱️ <i>Direct real-time mouse state access.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <description>🎯 <i>Mouse delta control for cursor-oriented systems.</i></description>
     ///             </item>
     ///         </list>
     ///     </para>
     ///
     ///     <para>
-    ///         Mouse movement and scroll vectors are retrieved directly from <see cref="InputState"/>
-    ///         without passing through the action analyzer pipeline for maximum efficiency.
+    ///         Mouse movement and scroll vectors are retrieved directly from
+    ///         <see cref="InputState"/> without passing through the action analyzer
+    ///         pipeline.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         Mouse control operations are delegated through
+    ///         <see cref="IInputMouseReset"/> without exposing the underlying
+    ///         hardware backend to consumers of this facade.
     ///     </para>
     ///
     ///     <para>
@@ -51,6 +63,7 @@ namespace TKingEngine.Modules.Input.Facade
     ///         <seealso cref="InputRegistry"/>
     ///         <seealso cref="InputMapContextManager"/>
     ///         <seealso cref="InputState"/>
+    ///         <seealso cref="IInputMouseReset"/>
     ///     </para>
     /// </remarks>
     public sealed class InputFacade :
@@ -61,14 +74,11 @@ namespace TKingEngine.Modules.Input.Facade
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📚 <i>Central registry holding registered action maps and actions.</i></summary>
-        private readonly InputRegistry       registry;
+        private readonly InputRegistry          registry;
         /// <summary>🧭 <i>Manager responsible for context lifetime and map activation.</i></summary>
         private readonly InputMapContextManager contextManager;
         /// <summary>📦 <i>Real-time snapshot container for hardware mouse and scroll state.</i></summary>
-        private readonly InputState          state;
-
-        /// <summary>🛠️ <i>Backend reset control for clearing hardware mouse deltas.</i></summary>
-        private IInputMouseDeltaResetControl? deltaControl;
+        private readonly InputState             state;
 
         /// <summary>📦 <i>Local allocation-free cache for handle-to-action lookups.</i></summary>
         private readonly Dictionary<InputActionHandle, InputAction> handleCache = new();
@@ -77,18 +87,22 @@ namespace TKingEngine.Modules.Input.Facade
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="InputFacade"/> class
-        ///     with required registry, context, and state instances.
+        ///     🐣 Initializes a new instance of the <see cref="InputFacade"/> class.
         /// </summary>
         /// <param name="registry">📚 <i>Registry managing action maps and action lookups.</i></param>
         /// <param name="contextManager">🧭 <i>Manager controlling context activation and binding.</i></param>
         /// <param name="state">📦 <i>Shared hardware state containing raw pointer and scroll inputs.</i></param>
+        /// <param name="mouseControl">🖱️ <i>Mouse control capability used for delta manipulation.</i></param>
         public InputFacade(
-            InputRegistry       registry,
+            InputRegistry          registry,
             InputMapContextManager contextManager,
-            InputState          state
+            InputState             state
             )
         {
+            ArgumentNullException.ThrowIfNull(registry);
+            ArgumentNullException.ThrowIfNull(contextManager);
+            ArgumentNullException.ThrowIfNull(state);
+
             this.registry       = registry;
             this.contextManager = contextManager;
             this.state          = state;
@@ -112,9 +126,9 @@ namespace TKingEngine.Modules.Input.Facade
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        /// 
+        ///     🧭 Activates the specified input context.
         /// </summary>
-        /// <param name="handle"></param>
+        /// <param name="handle">🧭 <i>Handle identifying the context to activate.</i></param>
         public void SetContext(InputContextHandle handle)
             => contextManager.SetContext(handle);
 
@@ -122,7 +136,8 @@ namespace TKingEngine.Modules.Input.Facade
         // CACHE RESOLVER
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔍 <i>Resolves an action instance by handle using an internal cache and falls back to the registry when necessary.</i>
+        ///     🔍 Resolves an action instance by handle using an internal cache
+        ///     and falls back to the registry when necessary.
         /// </summary>
         private InputAction? ResolveAction(InputActionHandle handle)
         {
@@ -197,36 +212,29 @@ namespace TKingEngine.Modules.Input.Facade
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Reads directly from the hardware state snapshot without action evaluation overhead.
+        ///     Reads directly from the hardware state snapshot without action
+        ///     evaluation overhead.
         /// </remarks>
         public Vec2F<double> Position
             => state.Mouse.MousePosition;
 
         /// <inheritdoc />
         /// <remarks>
-        ///     Reflects the accumulated movement vector during the current frame step.
+        ///     Reflects the accumulated mouse movement during the current frame step.
         /// </remarks>
         public Vec2F<double> MouseDelta
             => state.Mouse.MouseDelta;
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // DELTA CONTROL — wired by InputModule after Activate
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🔌 Binds the backend reset controller for hardware mouse delta maintenance.
-        /// </summary>
-        /// <param name="control">🛠️ <i>The backend reset control interface.</i></param>
-        public void SetDeltaControl(IInputMouseDeltaResetControl control)
-        {
-            deltaControl = control;
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // IINPUTMOUSEDELTACONTROL
+        // MOUSE DELTA CONTROL
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void DeltaPositionReset()
-            => deltaControl?.DeltaPositionReset();
+        /// <remarks>
+        ///     Delegates mouse delta reset handling to the configured mouse control
+        ///     capability.
+        /// </remarks>
+        public void ResetDelta()
+            => state.Mouse.ResetDelta();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // SCROLL STATE (Real-time scroll state)

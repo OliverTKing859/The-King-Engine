@@ -58,7 +58,7 @@ namespace TKingEngine.Modules.Cursor.State
         /// <summary>🛠️ <i>Platform cursor device for hardware mode adjustments.</i></summary>
         private readonly ICursorDevice                cursorDevice;
         /// <summary>⚙️ <i>Input sub-system interface for delta manipulation.</i></summary>
-        private readonly IInput                       input;
+        private readonly IInputMouseReset           inputMouseControl;
 
         /// <summary>🖱️ <i>Currently active cursor operation mode.</i></summary>
         private CursorMode currentMode = CursorMode.Visible;
@@ -81,18 +81,18 @@ namespace TKingEngine.Modules.Cursor.State
         /// <param name="cursorDevice">🛠️ <i>Low-level hardware cursor device implementation.</i></param>
         /// <param name="input">⚙️ <i>Input pipeline control interface for resetting input deltas.</i></param>
         public CursorState(
-            ILogger          logger,
-            IInputMouseState mouseState,
-            IWindowHost      windowHost,
-            ICursorDevice    cursorDevice,
-            IInput           input
+            ILogger            logger,
+            IInputMouseState   mouseState,
+            IWindowHost        windowHost,
+            ICursorDevice      cursorDevice,
+            IInputMouseReset inputMouseControl
             )
         {
-            this.logger       = logger;
-            this.mouseState   = mouseState;
-            this.windowHost   = windowHost;
-            this.cursorDevice = cursorDevice;
-            this.input        = input;
+            this.logger            = logger;
+            this.mouseState        = mouseState;
+            this.windowHost        = windowHost;
+            this.cursorDevice      = cursorDevice;
+            this.inputMouseControl = inputMouseControl;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -114,7 +114,7 @@ namespace TKingEngine.Modules.Cursor.State
             cursorDevice.SetMode(cursorMode);
 
             // ═══ Prevent delta spike from mode-change cursor jump
-            input.DeltaPositionReset();
+            inputMouseControl.ResetDelta();
 
             logger.Debug(
                 LogCategory,

@@ -146,12 +146,12 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
         // DELTA CONTROL
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🎯 Returns the initialized mouse device as an <see cref="IInputMouseDeltaResetControl"/> handle.
+        ///     🎯 Returns the initialized mouse device as an <see cref="IInputMouseReset"/> handle.
         /// </summary>
         /// <returns>
         ///     The mouse device delta control interface if initialized; otherwise, <see langword="null"/>.
         /// </returns>
-        public IInputMouseDeltaResetControl? GetMouseDeltaControl()
+        public IInputMouseReset? GetMouseDeltaControl()
             => mouseDevice;
     }
 }

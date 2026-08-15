@@ -152,6 +152,11 @@ namespace TKingEngine.Modules.Input.State
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
+        public void ResetDelta()
+            => Mouse.ResetDelta();
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
         public void OnScroll(Vec2F<double> delta)
             => Mouse.OnScroll(delta);
 

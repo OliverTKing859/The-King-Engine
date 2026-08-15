@@ -78,10 +78,7 @@ namespace TKingEngine.Infrastructure.Cursor.API.SilkNet
                 // ═══ Resolve delta control (deferred — InputModule.Activate ran first)
                 var deltaControl = context.DeltaControl;
 
-                device = new SilkNetCursorDevice(
-                    mouse,
-                    deltaControl
-                );
+                device = new SilkNetCursorDevice(mouse);
 
                 logger.Debug(
                     LogCategory,

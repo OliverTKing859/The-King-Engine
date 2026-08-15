@@ -7,7 +7,7 @@ using TKingEngine.Modules.Input.Facade;
 using TKingEngine.Modules.Input.Registry;
 using TKingEngine.Modules.Input.State;
 
-namespace TKingEngine.Modules.Input
+namespace TKingEngine.Modules.Input.Manager
 {
     /// <summary>
     ///     🧠 <b>Central runtime coordinator</b> responsible for integrating
@@ -133,9 +133,6 @@ namespace TKingEngine.Modules.Input
         public void Initialize()
         {
             device.Initialize(state);
-
-            if (device.DeltaControl is not null)
-                facade.SetDeltaControl(device.DeltaControl);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

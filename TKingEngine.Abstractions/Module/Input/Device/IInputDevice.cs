@@ -44,6 +44,6 @@ namespace TKingEngine.Abstractions.Module.Input.Device
         ///     </para>
         /// </remarks>
         /// <param name="deltaControl">🖱️ <i>Optional mouse delta control instance for resetting hardware pointer motion.</i></param>
-        void AttachDeltaControl(IInputMouseDeltaResetControl? control);
+        void AttachDeltaControl(IInputMouseReset? control);
     }
 }

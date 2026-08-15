@@ -1,9 +1,9 @@
 ﻿using TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices;
 using TKingEngine.Abstractions.Infrastructure.Logger;
-
 using TKingEngine.Abstractions.Module.Input.API;
 using TKingEngine.Abstractions.Module.Input.Device;
 
+using TKingEngine.Modules.Input.Manager;
 using TKingEngine.Modules.Input.State;
 
 namespace TKingEngine.Modules.Input.Device
@@ -39,7 +39,7 @@ namespace TKingEngine.Modules.Input.Device
         /// <summary>📚 <i>Input devices owned by this manager.</i></summary>
         private IReadOnlyList<IInputDeviceBackend> devices = [];
         /// <summary>🖱️ <i>Optional backend mouse delta reset control.</i></summary>
-        private IInputMouseDeltaResetControl?      deltaControl;
+        private IInputMouseReset?      deltaControl;
 
         /// <summary>🚩 <i>Indicates whether the device manager has been initialized.</i></summary>
         private bool initialized;
@@ -53,11 +53,11 @@ namespace TKingEngine.Modules.Input.Device
         /// <summary>
         ///     📚 Gets the input devices currently owned by this manager.
         /// </summary>
-        internal IReadOnlyList<IInputDeviceBackend> Devices      => devices;
+        internal IReadOnlyList<IInputDeviceBackend> Devices => devices;
         /// <summary>
         ///     🖱️ Gets the optional backend mouse delta reset control.
         /// </summary>
-        internal IInputMouseDeltaResetControl?      DeltaControl => deltaControl;
+        internal IInputMouseReset? DeltaControl => deltaControl;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -220,7 +220,7 @@ namespace TKingEngine.Modules.Input.Device
                 $"{devices.Count} input device(s) attached"
             );
         }
-
+        
         // ════════════════════════════════════════════════════════════════════════════════
         // DELTA CONTROL ATTACHMENT
         // ════════════════════════════════════════════════════════════════════════════════
@@ -235,7 +235,7 @@ namespace TKingEngine.Modules.Input.Device
         ///     </para>
         /// </remarks>
         /// <param name="control">🖱️ <i>Backend-provided mouse delta reset control.</i></param>
-        public void AttachDeltaControl(IInputMouseDeltaResetControl? control)
+        public void AttachDeltaControl(IInputMouseReset? control)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
 

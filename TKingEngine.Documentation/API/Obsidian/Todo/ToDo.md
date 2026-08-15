@@ -1,44 +1,4 @@
 
-# InputFacade
-
-## 1. SetDeltaControl()
-
-Momentan:
-
-```
-public void SetDeltaControl(...)
-```
-
-Damit besitzt die Facade eine Write-Abhängigkeit.
-
-Architektonisch wäre sauberer:
-
-```
-InputModule
-      │
-      ▼
-MouseBackend
-      │
-      ▼
-InputState
-```
-
-anstatt
-
-```
-InputModule
-      │
-      ▼
-InputFacade
-      │
-      ▼
-MouseBackend
-```
-
-Die Facade sollte eigentlich möglichst **nur lesen und delegieren**.
-
-Das ist kein Fehler, aber eine kleine Verletzung des Facade-Musters.
-
 # Exceptions und Logger.Error
 
 Alle Error mit Logger sollten den Vorgang weiterlaufen lassen aber Exceptions sind für abstürze gedacht. Da nochmal eine geregelte Dokumentation und Architektur aus Exceptions erstellen.

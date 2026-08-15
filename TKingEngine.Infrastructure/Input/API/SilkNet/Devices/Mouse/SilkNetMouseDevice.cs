@@ -21,7 +21,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
     /// <remarks>
     ///     <para>
     ///         Translates native <see cref="IMouse"/> events into engine-level movement, button press,
-    ///         and scroll wheel notifications, while implementing <see cref="IInputMouseDeltaResetControl"/>
+    ///         and scroll wheel notifications, while implementing <see cref="IInputMouseReset"/>
     ///         to prevent artificial movement spikes.
     ///     </para>
     ///     <para>
@@ -35,13 +35,13 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
     ///     <para>
     ///         🧱 <i>Related classes:</i>
     ///         <seealso cref="SilkNetInputDevice"/>
-    ///         <seealso cref="IInputMouseDeltaResetControl"/>
+    ///         <seealso cref="IInputMouseReset"/>
     ///         <seealso cref="SilkNetMouseConverter"/>
     ///     </para>
     /// </remarks>
     internal sealed class SilkNetMouseDevice :
         SilkNetInputDevice,
-        IInputMouseDeltaResetControl
+        IInputMouseReset
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
@@ -54,7 +54,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
         private static readonly string      LogContext  = "MouseDevice";
 
         /// <summary>🖱️ <i>Underlying Silk.NET mouse device handle.</i></summary>
-        private readonly IMouse? mouse;
+        private readonly IMouse mouse;
 
         /// <summary>📦 <i>Cached absolute cursor position from the previous input frame.</i></summary>
         private Vector2 lastPosition;
@@ -67,7 +67,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖱️ Gets the underlying raw Silk.NET mouse instance.</summary>
-        public IMouse?         RawMouse    => mouse;
+        public IMouse          RawMouse    => mouse;
 
         /// <inheritdoc />
         public override string Name        => mouse?.Name ?? "Unknown Mouse";
@@ -86,7 +86,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
         /// <param name="logger">🖨️ <i>Engine logger instance for diagnostic output.</i></param>
         internal SilkNetMouseDevice(
             Silk.NET.Input.IInputContext context,
-            ILogger       logger
+            ILogger logger
             ) : base(logger)
         {
             mouse = context.Mice.Count > 0 
@@ -296,7 +296,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
         // RESET MOUSE DELTA
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void DeltaPositionReset()
+        public void ResetDelta()
         {
             if (mouse is null)
                 return;

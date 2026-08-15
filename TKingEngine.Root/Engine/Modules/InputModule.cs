@@ -9,11 +9,11 @@ using TKingEngine.Composition.Context.Services;
 using TKingEngine.Composition.Lifecycle;
 using TKingEngine.Composition.Registry.Runtime;
 
-using TKingEngine.Modules.Input;
 using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Context;
 using TKingEngine.Modules.Input.Device;
 using TKingEngine.Modules.Input.Facade;
+using TKingEngine.Modules.Input.Manager;
 using TKingEngine.Modules.Input.Registry;
 using TKingEngine.Modules.Input.State;
 

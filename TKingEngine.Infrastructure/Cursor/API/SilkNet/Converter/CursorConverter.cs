@@ -1,5 +1,4 @@
-﻿using Silk.NET.GLFW;
-using EngineCursorMode =
+﻿using EngineCursorMode =
     TKingEngine.Abstractions.Module.Cursor.Modes.CursorMode;
 
 using SilkNetCursorMode =
