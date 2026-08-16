@@ -1,5 +1,4 @@
 ﻿using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Input.Manager;
 
 using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Device;
@@ -43,13 +42,13 @@ namespace TKingEngine.Modules.Input.Manager
     ///     <para>
     ///         🧱 <i>Related classes:</i>
     ///         <seealso cref="IInputManager"/>
-    ///         <seealso cref="InputState"/>
-    ///         <seealso cref="InputAnalyzer"/>
-    ///         <seealso cref="InputRegistry"/>
-    ///         <seealso cref="InputFacade"/>
+    ///         <seealso cref="IInputState"/>
+    ///         <seealso cref="IInputAnalyzer"/>
+    ///         <seealso cref="IInputRegistry"/>
+    ///         <seealso cref="IInputFacade"/>
     ///     </para>
     /// </remarks>
-    public sealed class InputManager : IInputManager
+    internal sealed class InputManager : IInputManager
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
@@ -62,15 +61,15 @@ namespace TKingEngine.Modules.Input.Manager
         private static readonly string      LogContext  = "Manager";
 
         /// <summary>⚙️ <i>Input pattern and gesture analyzer.</i></summary>
-        private readonly InputAnalyzer analyzer;
+        private readonly IInputAnalyzer      analyzer;
         /// <summary></summary>
-        private readonly InputDevice   device;
+        private readonly IInputDeviceManager device;
         /// <summary>🛠️ <i>Input subsystem public facade.</i></summary>
-        private readonly InputFacade   facade;
+        private readonly IInputFacade        facade;
         /// <summary>📜 <i>Input action map execution registry.</i></summary>
-        private readonly InputRegistry registry;
+        private readonly IInputRegistry      registry;
         /// <summary>📦 <i>Engine input state buffer.</i></summary>
-        private readonly InputState    state;
+        private readonly IInputState         state;
 
         /// <summary>⌛ <i>Accumulated engine time in seconds for time-based detection.</i></summary>
         private double elapsedTime;
@@ -93,12 +92,12 @@ namespace TKingEngine.Modules.Input.Manager
         /// <param name="registry">📜 <i>Registry holding and processing active input action maps.</i></param>
         /// <param name="facade">🛠️ <i>Facade providing simplified input access and control bindings.</i></param>
         public InputManager(
-            ILogger       logger,
-            InputDevice   device,
-            InputState    state,
-            InputAnalyzer analyzer,
-            InputRegistry registry,
-            InputFacade   facade
+            ILogger             logger,
+            IInputDeviceManager device,
+            IInputState         state,
+            IInputAnalyzer      analyzer,
+            IInputRegistry      registry,
+            IInputFacade        facade
             )
         {
             ArgumentNullException.ThrowIfNull(logger);

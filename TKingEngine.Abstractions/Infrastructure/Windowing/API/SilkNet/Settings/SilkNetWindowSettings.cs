@@ -12,8 +12,8 @@ namespace TKingEngine.Abstractions.Infrastructure.Windowing.API.SilkNet.Settings
     ///
     ///     <para>
     ///         🧱 <i>Related classes:</i>
-    ///         <seealso cref="WindowBackendSettings"/>
+    ///         <seealso cref="WindowSettings"/>
     ///     </para>
     /// </remarks>
-    public sealed class SilkNetWindowSettings : WindowBackendSettings { }
+    public sealed class SilkNetWindowSettings : WindowSettings { }
 }

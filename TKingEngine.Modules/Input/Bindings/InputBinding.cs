@@ -1,9 +1,8 @@
 ﻿using TKingEngine.Abstractions.Module.Input.Action.Type;
-using TKingEngine.Abstractions.Module.Input.Binding.Kind;
-
-using TKingEngine.Composition.Input.Chord;
 
 using TKingEngine.Modules.Input.Analyzer;
+using TKingEngine.Modules.Input.Bindings.Kind;
+using TKingEngine.Modules.Input.Chord;
 
 namespace TKingEngine.Modules.Input.Bindings
 {
@@ -35,7 +34,7 @@ namespace TKingEngine.Modules.Input.Bindings
     ///         <item>Multi-token chord evaluation</item>
     ///     </list>
     /// </remarks>
-    public abstract class InputBinding
+    internal abstract class InputBinding : IInputBinding
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -50,6 +49,27 @@ namespace TKingEngine.Modules.Input.Bindings
         /// <summary>🏷️ Gets the trigger evaluation type of the primary chord token.</summary>
         public InputActionType TriggerType
             => Chord.TriggerType;
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // TRIGGER EVALUATION
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🎯 Evaluates the binding according to the trigger type defined
+        ///     by the primary token of its input chord.
+        /// </summary>
+        /// <remarks>
+        ///     Modifier tokens are always evaluated as held inputs.
+        ///     The configured trigger type applies only to the primary token.
+        /// </remarks>
+        /// <param name="analyzer">
+        ///     🧠 <i>Active input analyzer instance providing raw device states.</i>
+        /// </param>
+        /// <returns>
+        ///     <see langword="true"/> if the complete binding satisfies its
+        ///     configured trigger condition; otherwise, <see langword="false"/>.
+        /// </returns>
+        public bool IsTriggered(IInputAnalyzer analyzer)
+            => analyzer.IsChordTriggered(Chord);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // KIND
@@ -74,7 +94,7 @@ namespace TKingEngine.Modules.Input.Bindings
         /// </summary>
         /// <param name="analyzer">🧠 <i>Active input analyzer instance providing raw device states.</i></param>
         /// <returns><c>true</c> if all chord tokens are currently held; otherwise, <c>false</c>.</returns>
-        public abstract bool IsHeld(InputAnalyzer analyzer);
+        public abstract bool IsHeld(IInputAnalyzer analyzer);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
@@ -82,7 +102,7 @@ namespace TKingEngine.Modules.Input.Bindings
         /// </summary>
         /// <param name="analyzer">🧠 <i>Active input analyzer instance providing raw device states.</i></param>
         /// <returns><c>true</c> if the input chord was triggered; otherwise, <c>false</c>.</returns>
-        public abstract bool IsPressed(InputAnalyzer analyzer);
+        public abstract bool IsPressed(IInputAnalyzer analyzer);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
@@ -90,7 +110,7 @@ namespace TKingEngine.Modules.Input.Bindings
         /// </summary>
         /// <param name="analyzer">🧠 <i>Active input analyzer instance providing raw device states.</i></param>
         /// <returns><c>true</c> if the binding transitioned from an active state to an inactive state; otherwise, <c>false</c>.</returns>
-        public abstract bool IsReleased(InputAnalyzer analyzer);
+        public abstract bool IsReleased(IInputAnalyzer analyzer);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
@@ -98,7 +118,7 @@ namespace TKingEngine.Modules.Input.Bindings
         /// </summary>
         /// <param name="analyzer">🧠 <i>Active input analyzer instance providing timing evaluation state.</i></param>
         /// <returns><c>true</c> if the hold duration exceeds the long-press time window; otherwise, <c>false</c>.</returns>
-        public abstract bool IsLongPressed(InputAnalyzer analyzer);
+        public abstract bool IsLongPressed(IInputAnalyzer analyzer);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
@@ -107,29 +127,8 @@ namespace TKingEngine.Modules.Input.Bindings
         /// </summary>
         /// <param name="analyzer">🧠 <i>Active input analyzer instance providing timing evaluation state.</i></param>
         /// <returns><c>true</c> if two activation triggers occurred within the double-press timing interval; otherwise, <c>false</c>.</returns>
-        public abstract bool IsDoublePressed(InputAnalyzer analyzer);
+        public abstract bool IsDoublePressed(IInputAnalyzer analyzer);
         
-        // ════════════════════════════════════════════════════════════════════════════════
-        // TRIGGER EVALUATION
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🎯 Evaluates the binding according to the trigger type defined
-        ///     by the primary token of its input chord.
-        /// </summary>
-        /// <remarks>
-        ///     Modifier tokens are always evaluated as held inputs.
-        ///     The configured trigger type applies only to the primary token.
-        /// </remarks>
-        /// <param name="analyzer">
-        ///     🧠 <i>Active input analyzer instance providing raw device states.</i>
-        /// </param>
-        /// <returns>
-        ///     <see langword="true"/> if the complete binding satisfies its
-        ///     configured trigger condition; otherwise, <see langword="false"/>.
-        /// </returns>
-        public bool IsTriggered(InputAnalyzer analyzer)
-            => analyzer.IsChordTriggered(Chord);
-
         // ════════════════════════════════════════════════════════════════════════════════
         // ANALOG CONTRACT
         // ════════════════════════════════════════════════════════════════════════════════
@@ -143,7 +142,7 @@ namespace TKingEngine.Modules.Input.Bindings
         /// </remarks>
         /// <param name="analyzer">🧠 <i>Active input analyzer instance providing analog hardware metrics.</i></param>
         /// <returns>A normalized value between -1.0 and 1.0 representing axis deflection.</returns>
-        public virtual double GetAxis(InputAnalyzer analyzer)
+        public virtual double GetAxis(IInputAnalyzer analyzer)
             => 0.0;
 
         // ════════════════════════════════════════════════════════════════════════════════

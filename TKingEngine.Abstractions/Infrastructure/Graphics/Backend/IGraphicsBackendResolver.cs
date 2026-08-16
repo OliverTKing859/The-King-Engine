@@ -11,13 +11,13 @@ namespace TKingEngine.Abstractions.Infrastructure.Graphics.Backend
     ///         without exposing concrete backend implementations to higher-level modules.
     ///     </para>
     ///     <para>
-    ///         ⚙️ <i>Behavior:</i> It receives runtime <see cref="GraphicsBackendSettings"/> and maps them to the appropriate
+    ///         ⚙️ <i>Behavior:</i> It receives runtime <see cref="GraphicsSettings"/> and maps them to the appropriate
     ///         backend factory or instance.
     ///     </para>
     ///     <para>
     ///         🧱 <i>Related types:</i>
     ///         <seealso cref="IGraphicsBackend"/>
-    ///         <seealso cref="GraphicsBackendSettings"/>
+    ///         <seealso cref="GraphicsSettings"/>
     ///     </para>
     /// </remarks>
     public interface IGraphicsBackendResolver
@@ -28,6 +28,6 @@ namespace TKingEngine.Abstractions.Infrastructure.Graphics.Backend
         /// <param name="settings">📦 <i>Graphics backend configuration settings driving backend selection.</i></param>
         /// <returns>🖥️ <i>Returns a constructed renderer backend instance.</i></returns>
         /// <exception cref="NotSupportedException">💥 <i>Thrown when no backend factory is registered for the provided settings type.</i></exception>
-        IGraphicsBackend Resolve(GraphicsBackendSettings settings);
+        IGraphicsBackend Resolve(GraphicsSettings settings);
     }
 }

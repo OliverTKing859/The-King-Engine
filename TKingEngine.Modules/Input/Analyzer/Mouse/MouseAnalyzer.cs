@@ -1,11 +1,11 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices.Type;
-using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Input.Converter.Enum.Mouse;
+﻿using TKingEngine.Abstractions.Infrastructure.Logger;
 
-using TKingEngine.Composition.Input.Constant;
-using TKingEngine.Composition.Input.Token;
+using TKingEngine.API.Input.Mapping.Mouse;
 
+using TKingEngine.Modules.Device.Type;
+using TKingEngine.Modules.Input.Constant;
 using TKingEngine.Modules.Input.State;
+using TKingEngine.Modules.Input.Token;
 
 namespace TKingEngine.Modules.Input.Analyzer.Mouse
 {
@@ -39,7 +39,7 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
         private static readonly string LogContext = "MouseAnalyzer";
 
         /// <summary>📦 <i>Shared processed input state reference.</i></summary>
-        private readonly InputState state;
+        private readonly IInputState state;
 
         /// <summary>⌛ <i>Clamped frame delta time in seconds.</i></summary>
         private double deltaTime;
@@ -70,8 +70,8 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
         /// <param name="state">📦 <i>Input state containing current and previous mouse states.</i></param>
         /// <param name="logger">🖨️ <i>Engine logger instance.</i></param>
         public MouseAnalyzer(
-            InputState state,
-            ILogger    logger
+            IInputState state,
+            ILogger     logger
             )
         {
             this.state = state;
@@ -203,14 +203,6 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // TIMING API
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>⏱️ Gets the continuous hold duration of a mouse button.</summary>
-        private double GetHoldTime(InputToken token)
-            => token.Device == InputDeviceType.Mouse
-            ?  holdTimes[token.Code] : 0d;
-
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🚩 Checks whether a mouse button has been held beyond the long press threshold.</summary>
         internal bool IsLongPressed(InputToken token)
             => token.Device == InputDeviceType.Mouse
@@ -222,5 +214,12 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
             => token.Device == InputDeviceType.Mouse
             && doublePressed[token.Code];
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // HELPER | TIMING API
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>⏱️ Gets the continuous hold duration of a mouse button.</summary>
+        private double GetHoldTime(InputToken token)
+            => token.Device == InputDeviceType.Mouse
+            ? holdTimes[token.Code] : 0d;
     }
 }

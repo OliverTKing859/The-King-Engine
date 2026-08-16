@@ -11,6 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\TKingEngine.API\TKingEngine.API.csproj" />
     <ProjectReference Include="..\TKingEngine.Mathematics\TKingEngine.Mathematics.csproj" />
   </ItemGroup>
 

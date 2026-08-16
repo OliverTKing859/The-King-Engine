@@ -12,8 +12,8 @@ namespace TKingEngine.Abstractions.Infrastructure.Cursor.API.SilkNet.Settings
     ///
     ///     <para>
     ///         🧱 <i>Related classes:</i>
-    ///         <seealso cref="CursorBackendSettings"/>
+    ///         <seealso cref="CursorSettings"/>
     ///     </para>
     /// </remarks>
-    public sealed class SilkNetCursorSettings : CursorBackendSettings { }
+    public sealed class SilkNetCursorSettings : CursorSettings { }
 }

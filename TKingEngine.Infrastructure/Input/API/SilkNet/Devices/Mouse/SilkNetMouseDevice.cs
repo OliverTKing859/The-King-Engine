@@ -3,10 +3,11 @@
 using System.Numerics;
 
 using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Input.API;
-using TKingEngine.Abstractions.Module.Input.State;
 
 using TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Mouse;
+
+using TKingEngine.Internal.Input.Sink;
+using TKingEngine.Internal.Input.Sink.Mouse.Control;
 
 using TKingEngine.Mathematics.Albredo.Vector2;
 
@@ -41,7 +42,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
     /// </remarks>
     internal sealed class SilkNetMouseDevice :
         SilkNetInputDevice,
-        IInputMouseReset
+        IMouseDeltaControl
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS

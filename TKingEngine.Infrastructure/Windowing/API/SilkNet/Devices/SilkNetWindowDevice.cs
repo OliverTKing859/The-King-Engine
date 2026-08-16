@@ -129,10 +129,10 @@ namespace TKingEngine.Infrastructure.Windowing.API.SilkNet.Window
         /// <param name="logger">🖨️ <i>Logging context provider.</i></param>
         /// <exception cref="ArgumentException">Thrown when an unsupported graphics settings type is supplied.</exception>
         public SilkNetWindowDevice(
-            WindowConfig            windowConfig,
-            GraphicsConfig          rendererConfig,
-            GraphicsBackendSettings graphicsSettings,
-            ILogger                 logger
+            WindowConfig     windowConfig,
+            GraphicsConfig   rendererConfig,
+            GraphicsSettings graphicsSettings,
+            ILogger          logger
             )
         {
             this.logger       = logger;

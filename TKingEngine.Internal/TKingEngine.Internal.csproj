@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TKingEngine.API\TKingEngine.API.csproj" />
+    <ProjectReference Include="..\TKingEngine.Mathematics\TKingEngine.Mathematics.csproj" />
+  </ItemGroup>
+	
+  <ItemGroup>
+	  <InternalsVisibleTo Include="TKingEngine.Modules" />
+	  <InternalsVisibleTo Include="TKingEngine.Infrastructure" />
+	  <InternalsVisibleTo Include="TKingEngine.Root" />
+  </ItemGroup>
+	
+</Project>

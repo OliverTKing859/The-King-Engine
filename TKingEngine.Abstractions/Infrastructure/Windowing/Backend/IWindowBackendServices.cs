@@ -20,7 +20,7 @@ namespace TKingEngine.Abstractions.Infrastructure.Windowing.Backend
     ///         <seealso cref="IWindowBackendResolver"/>
     ///         <seealso cref="WindowConfig"/>
     ///         <seealso cref="GraphicsConfig"/>
-    ///         <seealso cref="GraphicsBackendSettings"/>
+    ///         <seealso cref="GraphicsSettings"/>
     ///     </para>
     /// </remarks>
     public interface IWindowBackendServices : IService
@@ -36,7 +36,7 @@ namespace TKingEngine.Abstractions.Infrastructure.Windowing.Backend
         IWindowBackendResolver CreateResolver(
             WindowConfig            windowConfig,
             GraphicsConfig          rendererConfig,
-            GraphicsBackendSettings graphicsSettings,
+            GraphicsSettings graphicsSettings,
             ILogger                 logger
         );
     }

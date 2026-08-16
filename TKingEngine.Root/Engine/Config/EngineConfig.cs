@@ -5,11 +5,12 @@ using TKingEngine.Abstractions.Infrastructure.Graphics.API.Vulkan.Settings;
 using TKingEngine.Abstractions.Infrastructure.Graphics.Backend.Config;
 using TKingEngine.Abstractions.Infrastructure.Graphics.Backend.Settings;
 using TKingEngine.Abstractions.Infrastructure.Input.API.SilkNet.Settings;
-using TKingEngine.Abstractions.Infrastructure.Input.Backend.Config;
-using TKingEngine.Abstractions.Infrastructure.Input.Backend.Settings;
 using TKingEngine.Abstractions.Infrastructure.Windowing.API.SilkNet.Settings;
 using TKingEngine.Abstractions.Infrastructure.Windowing.Backend.Config;
 using TKingEngine.Abstractions.Infrastructure.Windowing.Backend.Settings;
+
+using TKingEngine.Internal.Input.Backend.Config;
+using TKingEngine.Internal.Input.Backend.Settings;
 
 namespace TKingEngine.Root.Engine.Config
 {
@@ -19,7 +20,7 @@ namespace TKingEngine.Root.Engine.Config
         // ════════════════════════════════════════════════════════════════════════════════
         // GRAPHICS BACKEND / CONFIG
         // ════════════════════════════════════════════════════════════════════════════════
-        public static GraphicsBackendSettings GraphicsSettings { get; } = new VulkanSettings();
+        public static GraphicsSettings GraphicsSettings { get; } = new VulkanSettings();
 
         //public static GraphicsBackendSettings Graphics { get; } = new OpenGLSettings();
 
@@ -31,7 +32,7 @@ namespace TKingEngine.Root.Engine.Config
         // ════════════════════════════════════════════════════════════════════════════════
         // WINDOW BACKEND / CONFIG
         // ════════════════════════════════════════════════════════════════════════════════
-        public static WindowBackendSettings WindowSettings { get; } = new SilkNetWindowSettings();
+        public static WindowSettings WindowSettings { get; } = new SilkNetWindowSettings();
 
         public static WindowConfig WindowConfig { get; } = new WindowConfig
         {
@@ -46,12 +47,12 @@ namespace TKingEngine.Root.Engine.Config
         // ════════════════════════════════════════════════════════════════════════════════
         // CURSOR BACKEND
         // ════════════════════════════════════════════════════════════════════════════════
-        public static CursorBackendSettings CursorSettings { get; } = new SilkNetCursorSettings();
+        public static CursorSettings CursorSettings { get; } = new SilkNetCursorSettings();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // INPUT BACKEND
         // ════════════════════════════════════════════════════════════════════════════════
-        public static InputBackendSettings  InputSettings  { get; } = new SilkNetInputSettings();
+        public static InputSettings  InputSettings  { get; } = new SilkNetInputSettings();
 
         public static InputConfig InputConfig { get; } = new InputConfig
         {

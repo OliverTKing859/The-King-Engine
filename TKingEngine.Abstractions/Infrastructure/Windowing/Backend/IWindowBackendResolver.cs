@@ -8,13 +8,13 @@ namespace TKingEngine.Abstractions.Infrastructure.Windowing.Backend
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Defines the resolution mechanism to map abstract <see cref="WindowBackendSettings"/>
+    ///         Defines the resolution mechanism to map abstract <see cref="WindowSettings"/>
     ///         directly to a concrete <see cref="IWindowBackend"/> implementation.
     ///     </para>
     ///
     ///     <para>
     ///         🧱 <i>Related types:</i>
-    ///         <seealso cref="WindowBackendSettings"/>
+    ///         <seealso cref="WindowSettings"/>
     ///         <seealso cref="WindowConfig"/>
     ///         <seealso cref="IWindowBackend"/>
     ///     </para>
@@ -28,7 +28,7 @@ namespace TKingEngine.Abstractions.Infrastructure.Windowing.Backend
         /// <param name="config">🪟 <i>Backend-independent configuration parameters for the window instance.</i></param>
         /// <returns>🛠️ <i>A newly constructed window backend instance.</i></returns>
         IWindowBackend Resolve(
-            WindowBackendSettings settings,
+            WindowSettings settings,
             WindowConfig          config
         );
     }

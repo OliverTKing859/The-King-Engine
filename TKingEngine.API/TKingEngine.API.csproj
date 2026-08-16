@@ -7,10 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Input\Map\" />
-    <Folder Include="Input\Mouse\Position\" />
-    <Folder Include="Input\Mouse\Scroll\" />
-    <Folder Include="Input\Query\" />
+    <ProjectReference Include="..\TKingEngine.Mathematics\TKingEngine.Mathematics.csproj" />
   </ItemGroup>
-
 </Project>

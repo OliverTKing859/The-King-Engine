@@ -1,11 +1,9 @@
 ﻿using TKingEngine.Abstractions.Infrastructure.Logger;
 
-using TKingEngine.Modules.Input.Actions;
+using TKingEngine.Modules.Input.Action;
+using TKingEngine.Modules.Input.ActionMap;
 using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Map;
-
-using TKingEngine.Abstractions.Module.Input.Map;
-using TKingEngine.Abstractions.Module.Input.Registry;
 
 namespace TKingEngine.Modules.Input.Registry
 {
@@ -33,11 +31,11 @@ namespace TKingEngine.Modules.Input.Registry
     ///     <para>
     ///         🧱 <i>Related classes:</i>
     ///         <seealso cref="IInputRegistry"/>
-    ///         <seealso cref="InputMaps"/>
+    ///         <seealso cref="InputActionMap"/>
     ///         <seealso cref="InputAnalyzer"/>
     ///     </para>
     /// </remarks>
-    public sealed class InputRegistry : IInputRegistry
+    internal sealed class InputRegistry : IInputRegistry
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
@@ -54,11 +52,11 @@ namespace TKingEngine.Modules.Input.Registry
         ///     Uses ordinal string comparison because map identifiers are technical engine identifiers
         ///     rather than user-facing textual values.
         /// </remarks>
-        private readonly Dictionary<string, InputMaps> maps       = new();
+        private readonly Dictionary<string, IInputActionMap> maps         = new();
         /// <summary>📦 <i>Cached collection of action maps sorted by evaluation priority.</i></summary>
-        private readonly List<InputMaps>               sortedMaps = new();
+        private readonly List<IInputActionMap>               sortedMaps   = new();
         /// <summary>📋 <i>Whitelist containing the action maps permitted to participate in the current input evaluation state.</i></summary>
-        private readonly HashSet<string> mapWhitelist = new(StringComparer.Ordinal);
+        private readonly HashSet<string>                mapWhitelist = new(StringComparer.Ordinal);
 
         /// <summary>🚩 <i>Indicates whether the sorted map cache requires rebuilding.</i></summary>
         private bool  dirty = true;
@@ -82,7 +80,7 @@ namespace TKingEngine.Modules.Input.Registry
         // MAP MANAGEMENT
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🗺️ Creates and registers a new <see cref="InputMaps"/>.
+        ///     🗺️ Creates and registers a new <see cref="IInputActionMap"/>.
         /// </summary>
         /// <remarks>
         ///     <para>
@@ -96,12 +94,12 @@ namespace TKingEngine.Modules.Input.Registry
         /// <param name="name">📄 <i>Unique string identifier for the action map.</i></param>
         /// <param name="priority">📊 <i>Evaluation priority. Higher values are evaluated earlier.</i></param>
         /// <returns>
-        ///     The newly created or already registered <see cref="IInputMaps"/> instance.
+        ///     The newly created or already registered <see cref="IInputActionMap"/> instance.
         /// </returns>
         /// <exception cref="ArgumentException">
         ///     Thrown when <paramref name="name"/> is null, empty, or whitespace.
         /// </exception>
-        public IInputMaps CreateMap(
+        public IInputActionMap CreateMap(
             string name,
             int    priority = 0
             )
@@ -119,7 +117,7 @@ namespace TKingEngine.Modules.Input.Registry
                 return existingMap;
             }
 
-            var map = new InputMaps(
+            var map = new InputActionMap(
                 name,
                 priority,
                 creationCounter++,
@@ -145,13 +143,13 @@ namespace TKingEngine.Modules.Input.Registry
         /// </summary>
         /// <param name="name">📄 <i>Target action map identifier.</i></param>
         /// <returns>
-        ///     The matching <see cref="IInputMaps"/> instance,
+        ///     The matching <see cref="IInputActionMap"/> instance,
         ///     or <c>null</c> when no map with the specified identifier is registered.
         /// </returns>
         /// <exception cref="ArgumentException">
         ///     Thrown when <paramref name="name"/> is null, empty, or whitespace.
         /// </exception>
-        public IInputMaps? GetMap(string name)
+        public IInputActionMap GetMap(string name)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
@@ -181,7 +179,7 @@ namespace TKingEngine.Modules.Input.Registry
         ///     Thrown when <paramref name="mapName"/> or <paramref name="actionName"/>
         ///     is null, empty, or whitespace.
         /// </exception>
-        public InputAction? GetAction(
+        public IInputAction GetAction(
             string mapName,
             string actionName
             )
@@ -276,7 +274,7 @@ namespace TKingEngine.Modules.Input.Registry
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="analyzer"/> is null.
         /// </exception>
-        public void Process(InputAnalyzer analyzer)
+        public void Process(IInputAnalyzer analyzer)
         {
             ArgumentNullException.ThrowIfNull(analyzer);
 

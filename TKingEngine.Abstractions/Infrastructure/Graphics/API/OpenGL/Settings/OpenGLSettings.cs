@@ -13,10 +13,10 @@ namespace TKingEngine.Abstractions.Infrastructure.Graphics.API.OpenGL.Settings
     ///
     ///     <para>
     ///         🧱 <i>Related classes:</i>
-    ///         <seealso cref="GraphicsBackendSettings"/>
+    ///         <seealso cref="GraphicsSettings"/>
     ///     </para>
     /// </remarks>
-    public sealed class OpenGLSettings : GraphicsBackendSettings
+    public sealed class OpenGLSettings : GraphicsSettings
     {
         // ════════════════════════════════════════════════════════════
         // PROPERTIES

@@ -56,15 +56,15 @@ namespace TKingEngine.Infrastructure.Graphics.Backend
             ILogger                logger
             )
         {
-            this.context         = context;
-            this.logger          = logger;
+            this.context = context;
+            this.logger  = logger;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // BACKEND RESOLVER
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public IGraphicsBackend Resolve(GraphicsBackendSettings settings)
+        public IGraphicsBackend Resolve(GraphicsSettings settings)
         {
             logger.Debug(
                 LogCategory,

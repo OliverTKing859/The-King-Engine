@@ -1,5 +1,6 @@
 ﻿using CyA.Source.Module.Input.Context;
 using CyA.Source.Module.Input.Handle;
+
 using TKingEngine.Abstractions.Core.Frame;
 using TKingEngine.Abstractions.Core.Game.Context;
 using TKingEngine.Abstractions.Core.Lifecycle;
@@ -7,11 +8,13 @@ using TKingEngine.Abstractions.Game;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Module.Cursor.API;
 using TKingEngine.Abstractions.Module.Cursor.Modes;
-using TKingEngine.Abstractions.Module.Input.Action.Type;
-using TKingEngine.Abstractions.Module.Input.API;
-using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
-using TKingEngine.Abstractions.Module.Input.Converter.Enum.Keyboard;
-using TKingEngine.Abstractions.Module.Input.Converter.Enum.Mouse;
+
+using TKingEngine.API.Input;
+using TKingEngine.API.Input.Action.Type;
+using TKingEngine.API.Input.Mapping.Axis;
+using TKingEngine.API.Input.Mapping.Gamepad;
+using TKingEngine.API.Input.Mapping.Keyboard;
+using TKingEngine.API.Input.Mapping.Mouse;
 
 namespace CyA.Source
 {
@@ -75,11 +78,11 @@ namespace CyA.Source
         public void LoadServices(IGameServices context)
         {
 
-            logger       = context.Logger;
+            logger = context.Logger;
 
-            input        = context.Input;
+            input  = context.Input;
 
-            cursor       = context.Cursor;
+            cursor = context.Cursor;
 
             // ════════════════════════════════════════════════════════════════════════════════
             // GAMEPLAY MAP

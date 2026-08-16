@@ -3,10 +3,13 @@
 using System;
 
 using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Input.State;
-using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
+
+using TKingEngine.API.Input.Mapping.Axis;
+using TKingEngine.API.Input.Mapping.Gamepad;
 
 using TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Gamepad;
+
+using TKingEngine.Internal.Input.Sink;
 
 namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Gamepad
 {

@@ -20,7 +20,7 @@ namespace TKingEngine.Infrastructure.Windowing.Backend
     ///     </para>
 
     ///     <para>
-    ///         It evaluates incoming <see cref="WindowBackendSettings"/>, selects the matching backend implementation
+    ///         It evaluates incoming <see cref="WindowSettings"/>, selects the matching backend implementation
     ///         and constructs it using the deferred <see cref="WindowBackendContext"/>.
     ///     </para>
     ///
@@ -68,8 +68,8 @@ namespace TKingEngine.Infrastructure.Windowing.Backend
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public IWindowBackend Resolve(
-            WindowBackendSettings settings,
-            WindowConfig          config
+            WindowSettings settings,
+            WindowConfig   config
             )
         {
             logger.Debug(

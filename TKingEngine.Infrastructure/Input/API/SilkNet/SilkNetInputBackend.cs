@@ -1,12 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
 
-using TKingEngine.Abstractions.Infrastructure.Input.Backend;
-using TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices;
 using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Input.API;
 
-using TKingEngine.Infrastructure.Input.Backend;
+using TKingEngine.Infrastructure.Input.Backend.Context;
+
+using TKingEngine.Internal.Input.Backend;
+using TKingEngine.Internal.Input.Backend.Device;
+using TKingEngine.Internal.Input.Sink.Mouse.Control;
 
 namespace TKingEngine.Infrastructure.Input.API.SilkNet
 {
@@ -79,7 +80,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public IReadOnlyList<IInputDeviceBackend> GetDevices()
+        public IReadOnlyList<IInputDeviceCycle> GetDevices()
         {
             if (silkNetInputContext is null)
             {
@@ -103,7 +104,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
         // DELTA CONTROL
         // ════════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public IInputMouseReset GetMouseDeltaControl()
+        public IMouseDeltaControl GetMouseDeltaControl()
         {
             if (silkNetInputContext is null)
             {

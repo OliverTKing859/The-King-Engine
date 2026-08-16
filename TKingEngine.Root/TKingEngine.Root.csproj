@@ -11,6 +11,7 @@
     <ProjectReference Include="..\TKingEngine.Composition\TKingEngine.Composition.csproj" />
     <ProjectReference Include="..\TKingEngine.Core\TKingEngine.Core.csproj" />
     <ProjectReference Include="..\TKingEngine.Infrastructure\TKingEngine.Infrastructure.csproj" />
+    <ProjectReference Include="..\TKingEngine.Internal\TKingEngine.Internal.csproj" />
     <ProjectReference Include="..\TKingEngine.Modules\TKingEngine.Modules.csproj" />
   </ItemGroup>
 

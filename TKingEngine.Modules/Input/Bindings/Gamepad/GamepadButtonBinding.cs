@@ -1,11 +1,11 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices.Type;
-using TKingEngine.Abstractions.Module.Input.Action.Type;
-using TKingEngine.Abstractions.Module.Input.Binding.Kind;
-using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
-using TKingEngine.Abstractions.Module.Input.Converter.Enum.Mouse;
-using TKingEngine.Composition.Input.Chord;
-using TKingEngine.Composition.Input.Token;
+﻿using TKingEngine.API.Input.Action.Type;
+using TKingEngine.API.Input.Mapping.Gamepad;
+
+using TKingEngine.Modules.Device.Type;
 using TKingEngine.Modules.Input.Analyzer;
+using TKingEngine.Modules.Input.Bindings.Kind;
+using TKingEngine.Modules.Input.Chord;
+using TKingEngine.Modules.Input.Token;
 
 namespace TKingEngine.Modules.Input.Bindings.Gamepad
 {
@@ -26,7 +26,7 @@ namespace TKingEngine.Modules.Input.Bindings.Gamepad
     ///         <seealso cref="InputToken"/>
     ///     </para>
     /// </remarks>
-    public sealed class GamepadButtonBinding : InputBinding
+    internal sealed class GamepadButtonBinding : InputBinding
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -75,27 +75,27 @@ namespace TKingEngine.Modules.Input.Bindings.Gamepad
         // DIGITAL INPUT
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public override bool IsHeld(InputAnalyzer analyzer)
+        public override bool IsHeld(IInputAnalyzer analyzer)
             => analyzer.IsComboHeld(Chord);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public override bool IsPressed(InputAnalyzer analyzer)
+        public override bool IsPressed(IInputAnalyzer analyzer)
             => analyzer.IsComboPressed(Chord);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public override bool IsReleased(InputAnalyzer analyzer)
+        public override bool IsReleased(IInputAnalyzer analyzer)
             => analyzer.IsComboReleased(Chord);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public override bool IsDoublePressed(InputAnalyzer analyzer)
+        public override bool IsDoublePressed(IInputAnalyzer analyzer)
             => analyzer.IsComboDoublePressed(Chord);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public override bool IsLongPressed(InputAnalyzer analyzer)
+        public override bool IsLongPressed(IInputAnalyzer analyzer)
             => analyzer.IsComboLongPressed(Chord);
 
         // ════════════════════════════════════════════════════════════════════════════════

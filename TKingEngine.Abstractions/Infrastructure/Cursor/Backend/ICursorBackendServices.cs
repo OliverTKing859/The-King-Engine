@@ -1,7 +1,8 @@
 ﻿using TKingEngine.Abstractions.Composition;
 using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Input.API;
 using TKingEngine.Abstractions.Module.Window.InputContext;
+
+using TKingEngine.API.Input;
 
 namespace TKingEngine.Abstractions.Infrastructure.Cursor.Backend
 {

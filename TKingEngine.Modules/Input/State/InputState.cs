@@ -1,11 +1,13 @@
 ﻿using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
-using TKingEngine.Abstractions.Module.Input.Converter.Enum.Keyboard;
-using TKingEngine.Abstractions.Module.Input.Converter.Enum.Mouse;
-using TKingEngine.Abstractions.Module.Input.State;
+
+using TKingEngine.API.Input.Mapping.Axis;
+using TKingEngine.API.Input.Mapping.Gamepad;
+using TKingEngine.API.Input.Mapping.Keyboard;
+using TKingEngine.API.Input.Mapping.Mouse;
 
 using TKingEngine.Mathematics.Albredo.Vector2;
 
+using TKingEngine.Modules.Input.State.Axis;
 using TKingEngine.Modules.Input.State.Gamepad;
 using TKingEngine.Modules.Input.State.Keyboard;
 using TKingEngine.Modules.Input.State.Mouse;
@@ -51,29 +53,32 @@ namespace TKingEngine.Modules.Input.State
     ///         <seealso cref="GamepadAxis"/>
     ///     </para>
     /// </remarks>
-    public sealed class InputState : IInputSink
+    internal sealed class InputState : IInputState
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🖨️ <i>Console Logger.</i></summary>
-        private readonly        ILogger     logger;
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
         /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "State";
+        
+        /// <summary>⌨️ Keyboard input state.</summary>
+        private readonly IKeyboardState keyboard;
+        /// <summary>🖱️ Mouse input state.</summary>
+        private readonly IMouseState mouse;
+        /// <summary>🎮 Gamepad input state.</summary>
+        private readonly IGamepadState gamepad;
+        /// <summary>🎮 Gamepad input state.</summary>
+        private readonly IAxisState axis;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>⌨️ Keyboard input state.</summary>
-        internal KeyboardState Keyboard { get; }
-
-        /// <summary>🖱️ Mouse input state.</summary>
-        internal MouseState    Mouse    { get; }
-
-        /// <summary>🎮 Gamepad input state.</summary>
-        internal GamepadState  Gamepad  { get; }
+        public IKeyboardState Keyboard => keyboard;
+        public IMouseState    Mouse    => mouse;
+        public IGamepadState  Gamepad  => gamepad;
+        public IAxisState     Axis     => axis;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -84,11 +89,10 @@ namespace TKingEngine.Modules.Input.State
         /// <param name="logger">🖨️ <i>Logging service used for diagnostics and runtime input warnings.</i></param>
         public InputState(ILogger logger)
         {
-            this.logger = logger;
-
-            Keyboard = new KeyboardState(logger);
-            Mouse    = new MouseState(logger);
-            Gamepad  = new GamepadState(logger);
+            keyboard = new KeyboardState();
+            mouse    = new MouseState();
+            gamepad  = new GamepadState();
+            axis     = new AxisState(logger);
 
             logger.Debug(
                 LogCategory,
@@ -103,22 +107,24 @@ namespace TKingEngine.Modules.Input.State
         /// <summary>
         ///     🔄 Commits all device states for the current frame.
         /// </summary>
-        internal void CommitFrame()
+        public void CommitFrame()
         {
-            Keyboard.CommitFrame();
-            Mouse.CommitFrame();
-            Gamepad.CommitFrame();
+            keyboard.CommitFrame();
+            mouse.CommitFrame();
+            gamepad.CommitFrame();
+            axis.CommitFrame();
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔄 Performs post-processing for all device states.
         /// </summary>
-        internal void EndFrame()
+        public void EndFrame()
         {
-            Keyboard.EndFrame();
-            Mouse.EndFrame();
-            Gamepad.EndFrame();
+            keyboard.EndFrame();
+            mouse.EndFrame();
+            gamepad.EndFrame();
+            axis.EndFrame();
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -126,55 +132,55 @@ namespace TKingEngine.Modules.Input.State
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnKeyDown(KeyCode key)
-            => Keyboard.OnKeyDown(key);
+            => keyboard.OnKeyDown(key);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnKeyUp(KeyCode key)
-            => Keyboard.OnKeyUp(key);
+            => keyboard.OnKeyUp(key);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // IINPUTSINK – MOUSE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnMouseButtonDown(MouseButton button)
-            => Mouse.OnMouseButtonDown(button);
+            => mouse.OnMouseButtonDown(button);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnMouseButtonUp(MouseButton button)
-            => Mouse.OnMouseButtonUp(button);
+            => mouse.OnMouseButtonUp(button);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnMouseMove(Vec2F<double> position, Vec2F<double> delta)
-            => Mouse.OnMouseMove(position, delta);
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
-        public void ResetDelta()
-            => Mouse.ResetDelta();
+            => mouse.OnMouseMove(position, delta);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnScroll(Vec2F<double> delta)
-            => Mouse.OnScroll(delta);
+            => mouse.OnScroll(delta);
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public void ResetDelta()
+            => mouse.ResetDelta();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // IINPUTSINK – GAMEPAD
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnGamepadButtonDown(GamepadButton button)
-            => Gamepad.OnGamepadButtonDown(button);
+            => gamepad.OnGamepadButtonDown(button);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnGamepadButtonUp(GamepadButton button)
-            => Gamepad.OnGamepadButtonUp(button);
+            => gamepad.OnGamepadButtonUp(button);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void OnGamepadAxis(GamepadAxis axis, double value)
-            => Gamepad.OnGamepadAxis(axis, value);
+        public void OnGamepadAxis(GamepadAxis gamepadAxis, double value)
+            => axis.OnGamepadAxis(gamepadAxis, value);
     }
 }

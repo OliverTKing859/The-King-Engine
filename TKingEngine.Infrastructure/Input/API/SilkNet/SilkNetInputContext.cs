@@ -1,8 +1,6 @@
 ﻿using System.Collections.Generic;
 
-using TKingEngine.Abstractions.Infrastructure.Input.Backend.Config;
 using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Input.API;
 using TKingEngine.Abstractions.Module.Window.InputContext;
 
 using TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Gamepad;
@@ -10,11 +8,12 @@ using TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Keyboard;
 using TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse;
 using TKingEngine.Infrastructure.Windowing.API.SilkNet.InputContext;
 
-using IInputDeviceBackend =
-    TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices.IInputDeviceBackend;
+using TKingEngine.Internal.Input.Backend.Config;
+using TKingEngine.Internal.Input.Sink.Mouse.Control;
 
-using SilkInputContext =
-    Silk.NET.Input.IInputContext;
+using IInputDeviceCycle = TKingEngine.Internal.Input.Backend.Device.IInputDeviceCycle;
+
+using SilkInputContext = Silk.NET.Input.IInputContext;
 
 namespace TKingEngine.Infrastructure.Input.API.SilkNet
 {
@@ -86,8 +85,8 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
         /// <summary>
         ///     🏗️ Instantiates and registers all configured input devices from the underlying native input context.
         /// </summary>
-        /// <returns>Read-only collection of successfully initialized <see cref="IInputDeviceBackend"/> instances.</returns>
-        public IReadOnlyList<IInputDeviceBackend> CreateDevices()
+        /// <returns>Read-only collection of successfully initialized <see cref="IInputDeviceCycle"/> instances.</returns>
+        public IReadOnlyList<IInputDeviceCycle> CreateDevices()
         {
             logger.Debug(
                 LogCategory,
@@ -95,7 +94,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
                 "Creating Silk.NET input devices"
             );
 
-            var devices = new List<IInputDeviceBackend>();
+            var devices = new List<IInputDeviceCycle>();
 
             if (deviceConfig.EnableKeyboard)
             {
@@ -151,7 +150,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
         /// <returns>
         ///     The mouse device delta control interface if initialized; otherwise, <see langword="null"/>.
         /// </returns>
-        public IInputMouseReset? GetMouseDeltaControl()
+        public IMouseDeltaControl GetMouseDeltaControl()
             => mouseDevice;
     }
 }

@@ -25,7 +25,7 @@ namespace TKingEngine.Infrastructure.Cursor.Backend
     ///         🧱 <i>Related classes:</i>
     ///         <seealso cref="ICursorBackendResolver"/>
     ///         <seealso cref="CursorBackendContext"/>
-    ///         <seealso cref="CursorBackendSettings"/>
+    ///         <seealso cref="CursorSettings"/>
     ///     </para>
     /// </remarks>
     public sealed class CursorBackendResolver : ICursorBackendResolver
@@ -64,7 +64,7 @@ namespace TKingEngine.Infrastructure.Cursor.Backend
         // BACKEND RESOLVER
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public ICursorBackend Resolve(CursorBackendSettings settings)
+        public ICursorBackend Resolve(CursorSettings settings)
         {
             logger.Debug(
                 LogCategory,

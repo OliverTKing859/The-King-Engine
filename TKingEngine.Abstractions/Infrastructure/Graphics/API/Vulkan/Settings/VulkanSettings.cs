@@ -13,10 +13,10 @@ namespace TKingEngine.Abstractions.Infrastructure.Graphics.API.Vulkan.Settings
     ///
     ///     <para>
     ///         🧱 <i>Related classes:</i>
-    ///         <seealso cref="GraphicsBackendSettings"/>
+    ///         <seealso cref="GraphicsSettings"/>
     ///     </para>
     /// </remarks>
-    public sealed class VulkanSettings : GraphicsBackendSettings
+    public sealed class VulkanSettings : GraphicsSettings
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES

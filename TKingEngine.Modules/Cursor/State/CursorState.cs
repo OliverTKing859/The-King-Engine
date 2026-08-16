@@ -85,7 +85,7 @@ namespace TKingEngine.Modules.Cursor.State
             IInputMouseState   mouseState,
             IWindowHost        windowHost,
             ICursorDevice      cursorDevice,
-            IInputMouseReset inputMouseControl
+            IInputMouseReset   inputMouseControl
             )
         {
             this.logger            = logger;

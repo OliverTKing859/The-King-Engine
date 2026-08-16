@@ -30,10 +30,10 @@ namespace TKingEngine.Infrastructure.Windowing.Backend
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public IWindowBackendResolver CreateResolver(
-            WindowConfig            windowConfig,
-            GraphicsConfig          rendererConfig,
-            GraphicsBackendSettings graphicsSettings,
-            ILogger                 logger
+            WindowConfig     windowConfig,
+            GraphicsConfig   rendererConfig,
+            GraphicsSettings graphicsSettings,
+            ILogger          logger
             )
         {
             // ═══ Build window execution context

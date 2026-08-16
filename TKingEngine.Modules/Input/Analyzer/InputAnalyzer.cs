@@ -1,18 +1,19 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices.Type;
-using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Input.Action.Type;
-using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
+﻿using TKingEngine.Abstractions.Infrastructure.Logger;
 
-using TKingEngine.Composition.Input.Chord;
-using TKingEngine.Composition.Input.Constant;
-using TKingEngine.Composition.Input.Token;
+using TKingEngine.API.Input.Action.Type;
+using TKingEngine.API.Input.Mapping.Axis;
 
 using TKingEngine.Mathematics.Albredo.Vector2;
 
+using TKingEngine.Modules.Device.Type;
+using TKingEngine.Modules.Input.Analyzer.Axis;
 using TKingEngine.Modules.Input.Analyzer.Gamepad;
 using TKingEngine.Modules.Input.Analyzer.Keyboard;
 using TKingEngine.Modules.Input.Analyzer.Mouse;
+using TKingEngine.Modules.Input.Chord;
+using TKingEngine.Modules.Input.Constant;
 using TKingEngine.Modules.Input.State;
+using TKingEngine.Modules.Input.Token;
 
 namespace TKingEngine.Modules.Input.Analyzer
 {
@@ -56,7 +57,7 @@ namespace TKingEngine.Modules.Input.Analyzer
     ///     </para>
     ///     <para>
     ///         🧱 <i>Related classes:</i>
-    ///         <seealso cref="InputState"/>
+    ///         <seealso cref="IInputState"/>
     ///         <seealso cref="InputToken"/>
     ///         <seealso cref="InputChord"/>
     ///         <seealso cref="KeyboardAnalyzer"/>
@@ -64,7 +65,7 @@ namespace TKingEngine.Modules.Input.Analyzer
     ///         <seealso cref="GamepadAnalyzer"/>
     ///     </para>
     /// </remarks>
-    public sealed class InputAnalyzer
+    internal sealed class InputAnalyzer : IInputAnalyzer
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
@@ -80,6 +81,8 @@ namespace TKingEngine.Modules.Input.Analyzer
         private readonly MouseAnalyzer    mouse;
         /// <summary>🎮 <i>Gamepad-specific input analyzer.</i></summary>
         private readonly GamepadAnalyzer  gamepad;
+        /// <summary>🎮 <i></i></summary>
+        private readonly AxisAnalyzer     axis;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -91,15 +94,17 @@ namespace TKingEngine.Modules.Input.Analyzer
         /// <param name="state">📦 <i>Input state storage containing current and previous device states.</i></param>
         /// <param name="logger">🖨️ <i>Engine logger instance used for diagnostics.</i></param>
         public InputAnalyzer(
-            InputState state,
+            IInputState state,
             ILogger    logger
             )
         {
             keyboard = new KeyboardAnalyzer(state, logger);
 
-            mouse = new MouseAnalyzer(state, logger);
+            mouse    = new MouseAnalyzer(state, logger);
 
-            gamepad = new GamepadAnalyzer(state, logger);
+            gamepad  = new GamepadAnalyzer(state, logger);
+
+            axis     = new AxisAnalyzer(state, logger);
 
             logger.Debug(
                 LogCategory,
@@ -116,10 +121,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         /// </summary>
         /// <param name="delta">⌛ <i>Delta time of the current frame in seconds.</i></param>
         /// <param name="time">⏱️ <i>Accumulated engine runtime in seconds.</i></param>
-        internal void Update(
-            double delta,
-            double time
-            )
+        public void Update(double delta, double time)
         {
             keyboard.Update(delta, time);
             mouse.Update(delta, time);
@@ -134,7 +136,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         /// </summary>
         /// <param name="delta">⌛ <i>Delta time of the current frame in seconds.</i></param>
         /// <param name="time">⏱️ <i>Accumulated engine runtime in seconds.</i></param>
-        internal bool IsChordTriggered(InputChord chord)
+        public bool IsChordTriggered(InputChord chord)
         {
             if (chord.Count == 0)
                 return false;
@@ -182,7 +184,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         ///     <see langword="true"/> if the token is currently held;
         ///     otherwise, <see langword="false"/>.
         /// </returns>
-        internal bool IsDown(InputToken token)
+        public bool IsDown(InputToken token)
         {
             return token.Device switch
             {
@@ -203,7 +205,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         ///     <see langword="true"/> if the token produced a rising edge;
         ///     otherwise, <see langword="false"/>.
         /// </returns>
-        internal bool IsPressed(InputToken token)
+        public bool IsPressed(InputToken token)
         {
             return token.Device switch
             {
@@ -224,7 +226,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         ///     <see langword="true"/> if the token produced a falling edge;
         ///     otherwise, <see langword="false"/>.
         /// </returns>
-        internal bool IsReleased(InputToken token)
+        public bool IsReleased(InputToken token)
         {
             return token.Device switch
             {
@@ -245,7 +247,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         ///     <see langword="true"/> if the token is currently long pressed;
         ///     otherwise, <see langword="false"/>.
         /// </returns>
-        internal bool IsLongPressed(InputToken token)
+        public bool IsLongPressed(InputToken token)
         {
             return token.Device switch
             {
@@ -266,7 +268,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         ///     <see langword="true"/> if a double press was detected;
         ///     otherwise, <see langword="false"/>.
         /// </returns>
-        internal bool IsDoublePressed(InputToken token)
+        public bool IsDoublePressed(InputToken token)
         {
             return token.Device switch
             {
@@ -279,59 +281,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // TIMING API
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     ⏱️ Gets the continuous hold duration of an input token.
-        /// </summary>
-        /// <param name="token">⚙️ <i>The input token to measure.</i></param>
-        /// <returns>Hold duration in seconds.</returns>
-        /*
-        internal double GetHoldTime(InputToken token)
-        {
-            return token.Device switch
-            {
-                InputDeviceType.Keyboard => keyboard.GetHoldTime(token),
-                InputDeviceType.Mouse => mouse.GetHoldTime(token),
-                InputDeviceType.Gamepad => gamepad.GetHoldTime(token),
-
-                _ => 0d
-            };
-        }
-        */
-        // ════════════════════════════════════════════════════════════════════════════════
         // MULTI KEY API (CHORD BASED)
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🎮 Checks whether an input chord was triggered during the current frame.
-        /// </summary>
-        /// <remarks>
-        ///     All modifier tokens must currently be held while the primary token
-        ///     must produce a rising edge during the current frame.
-        /// </remarks>
-        /// <param name="chord">
-        ///     ⚙️ <i>The input chord definition to evaluate.</i>
-        /// </param>
-        /// <returns>
-        ///     <see langword="true"/> if all modifiers are held and the primary
-        ///     token was pressed; otherwise, <see langword="false"/>.
-        /// </returns>
-        internal bool IsComboPressed(InputChord chord)
-        {
-            if (chord.Count == 0)
-                return false;
-
-            var modifiers = chord.ModifierTokens;
-
-            for (int i = 0; i < modifiers.Length; i++)
-            {
-                if (!IsDown(modifiers[i]))
-                    return false;
-            }
-
-            return IsPressed(chord.PrimaryToken);
-        }
-
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🎮 Checks whether an input chord is currently held.
@@ -343,7 +293,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         ///     <see langword="true"/> if all chord tokens are currently held;
         ///     otherwise, <see langword="false"/>.
         /// </returns>
-        internal bool IsComboHeld(InputChord chord)
+        public bool IsComboHeld(InputChord chord)
         {
             if (chord.Count == 0)
                 return false;
@@ -361,6 +311,37 @@ namespace TKingEngine.Modules.Input.Analyzer
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
+        ///     🎮 Checks whether an input chord was triggered during the current frame.
+        /// </summary>
+        /// <remarks>
+        ///     All modifier tokens must currently be held while the primary token
+        ///     must produce a rising edge during the current frame.
+        /// </remarks>
+        /// <param name="chord">
+        ///     ⚙️ <i>The input chord definition to evaluate.</i>
+        /// </param>
+        /// <returns>
+        ///     <see langword="true"/> if all modifiers are held and the primary
+        ///     token was pressed; otherwise, <see langword="false"/>.
+        /// </returns>
+        public bool IsComboPressed(InputChord chord)
+        {
+            if (chord.Count == 0)
+                return false;
+
+            var modifiers = chord.ModifierTokens;
+
+            for (int i = 0; i < modifiers.Length; i++)
+            {
+                if (!IsDown(modifiers[i]))
+                    return false;
+            }
+
+            return IsPressed(chord.PrimaryToken);
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
         ///     🎮 Checks whether an input chord was released during the current frame.
         /// </summary>
         /// <remarks>
@@ -374,7 +355,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         ///     <see langword="true"/> if all modifiers are held and the primary
         ///     token was released; otherwise, <see langword="false"/>.
         /// </returns>
-        internal bool IsComboReleased(InputChord chord)
+        public bool IsComboReleased(InputChord chord)
         {
             if (chord.Count == 0)
                 return false;
@@ -396,7 +377,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         /// </summary>
         /// <param name="chord"></param>
         /// <returns></returns>
-        internal bool IsComboDoublePressed(InputChord chord)
+        public bool IsComboDoublePressed(InputChord chord)
         {
             if (chord.Count == 0)
                 return false;
@@ -418,7 +399,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         /// </summary>
         /// <param name="chord"></param>
         /// <returns></returns>
-        internal bool IsComboLongPressed(InputChord chord)
+        public bool IsComboLongPressed(InputChord chord)
         {
             if (chord.Count == 0)
                 return false;
@@ -447,13 +428,11 @@ namespace TKingEngine.Modules.Input.Analyzer
         /// <returns>
         ///     Filtered axis value within the range [-1.0, 1.0].
         /// </returns>
-        internal double GetAxis(
-            GamepadAxis axis,
+        public double GetAxis(
+            GamepadAxis gamepadAxis,
             double      deadzone = InputConstants.DefaultDeadzone
             )
-        {
-            return gamepad.GetAxis(axis, deadzone);
-        }
+            => axis.GetAxis(gamepadAxis, deadzone);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // GAMEPAD STICK API
@@ -464,16 +443,11 @@ namespace TKingEngine.Modules.Input.Analyzer
         /// <param name="deadzone">⚙️ <i>Radial deadzone threshold.</i></param>
         /// <param name="curve">⚙️ <i>Exponential response curve factor.</i></param>
         /// <returns>Processed left-stick vector.</returns>
-        internal Vec2F<double> GetLeftStick(
+        public Vec2F<double> GetLeftStick(
             double deadzone = InputConstants.DefaultDeadzone,
             double curve    = 1.8
             )
-        {
-            return gamepad.GetLeftStick(
-                deadzone,
-                curve
-            );
-        }
+            => axis.GetLeftStick(deadzone, curve);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
@@ -482,15 +456,10 @@ namespace TKingEngine.Modules.Input.Analyzer
         /// <param name="deadzone">⚙️ <i>Radial deadzone threshold.</i></param>
         /// <param name="curve">⚙️ <i>Exponential response curve factor.</i></param>
         /// <returns>Processed right-stick vector.</returns>
-        internal Vec2F<double> GetRightStick(
+        public Vec2F<double> GetRightStick(
             double deadzone = InputConstants.DefaultDeadzone,
             double curve    = 1.8
             )
-        {
-            return gamepad.GetRightStick(
-                deadzone,
-                curve
-            );
-        }
+            => axis.GetRightStick(deadzone, curve);
     }
 }

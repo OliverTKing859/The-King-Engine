@@ -23,7 +23,7 @@ namespace TKingEngine.Infrastructure.Windowing.Backend
     ///         🧱 <i>Related types:</i>
     ///         <seealso cref="WindowConfig"/>
     ///         <seealso cref="RendererConfig"/>
-    ///         <seealso cref="GraphicsBackendSettings"/>
+    ///         <seealso cref="Abstractions.Infrastructure.Graphics.Backend.Settings.GraphicsSettings"/>
     ///         <seealso cref="ILogger"/>
     ///     </para>
     /// </remarks>
@@ -33,16 +33,16 @@ namespace TKingEngine.Infrastructure.Windowing.Backend
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🪟 <i>Backend-independent window configuration settings.</i></summary>
-        public WindowConfig            WindowConfig { get; }
+        public WindowConfig     WindowConfig { get; }
 
         /// <summary>🖥️ <i>Backend-independent renderer configuration settings.</i></summary>
-        public GraphicsConfig          RendererConfig { get; }
+        public GraphicsConfig   RendererConfig { get; }
 
         /// <summary>📦 <i>Graphics backend settings used during backend construction.</i></summary>
-        public GraphicsBackendSettings GraphicsSettings { get; }
+        public GraphicsSettings GraphicsSettings { get; }
 
         /// <summary>🖨️ <i>Shared engine logger for backend diagnostics.</i></summary>
-        public ILogger                 Logger { get; }
+        public ILogger          Logger { get; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -57,7 +57,7 @@ namespace TKingEngine.Infrastructure.Windowing.Backend
         public WindowBackendContext(
             WindowConfig            windowConfig,
             GraphicsConfig          rendererConfig,
-            GraphicsBackendSettings graphicsSettings,
+            GraphicsSettings graphicsSettings,
             ILogger                 logger
             )
         {

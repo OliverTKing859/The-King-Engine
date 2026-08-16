@@ -9,11 +9,11 @@ namespace TKingEngine.Abstractions.Infrastructure.Cursor.Backend
     /// <remarks>
     ///     <para>
     ///         Defines the core infrastructure seam responsible for converting declarative 
-    ///         <see cref="CursorBackendSettings"/> into functional backend instances.
+    ///         <see cref="CursorSettings"/> into functional backend instances.
     ///     </para>
     ///     <para>
     ///         🧱 <i>Related classes:</i>
-    ///         <seealso cref="CursorBackendSettings"/>
+    ///         <seealso cref="CursorSettings"/>
     ///         <seealso cref="ICursorBackend"/>
     ///     </para>
     /// </remarks>
@@ -25,6 +25,6 @@ namespace TKingEngine.Abstractions.Infrastructure.Cursor.Backend
         /// <param name="settings">📦 <i>Abstract settings determining the concrete backend type.</i></param>
         /// <returns>🛠️ <i>Returns a configured backend instance ready for deferred device creation.</i></returns>
         /// <exception cref="System.NotSupportedException">💥 <i>Thrown when provided settings type is not mapped to a backend.</i></exception>
-        ICursorBackend Resolve(CursorBackendSettings settings);
+        ICursorBackend Resolve(CursorSettings settings);
     }
 }

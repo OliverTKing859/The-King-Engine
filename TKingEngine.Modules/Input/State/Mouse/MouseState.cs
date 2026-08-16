@@ -1,40 +1,28 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Input.Converter.Enum.Mouse;
-using TKingEngine.Abstractions.Module.Input.State.Mouse;
+﻿using TKingEngine.API.Input.Mapping.Mouse;
+
+using TKingEngine.Internal.Input.Sink.Mouse;
 
 using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Modules.Input.State.Mouse
 {
-    internal sealed class MouseState : IMouseSink
+    internal sealed class MouseState : IMouseSink, IMouseState
     {
-        // ════════════════════════════════════════════════════════════════════════════════
-        // FIELDS
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🖨️ <i>Console Logger.</i></summary>
-        private readonly        ILogger     logger;
-        /// <summary>📦 <i>Logging Category.</i></summary>
-        private static readonly LogCategory LogCategory = LogCategory.Input;
-        /// <summary>🧭 <i>Logging Context.</i></summary>
-        private static readonly string      LogContext  = "MouseState";
-
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>📦 Currently pressed mouse button bitfield mask.</summary>
-        internal ulong CurrentMouseButtons;
-        /// <summary>📦 Previously pressed mouse button bitfield mask from former frame.</summary>
-        internal ulong PreviousMouseButtons;
-
         /// <summary>📦 Absolute mouse cursor position in display coordinates.</summary>
-        internal Vec2F<double> MousePosition;
+        public Vec2F<double> MousePosition { get; private set; }
 
         /// <summary>📦 Accumulated mouse movement offset delta across current frame.</summary>
-        internal Vec2F<double> MouseDelta;
+        public Vec2F<double> MouseDelta { get; private set; }
         /// <summary>📦 Accumulated mouse scroll delta across current frame.</summary>
-        internal Vec2F<double> ScrollDelta;
+        public Vec2F<double> ScrollDelta { get; private set; }
 
-
+        /// <summary>📦 Currently pressed mouse button bitfield mask.</summary>
+        public ulong CurrentMouseButtons { get; private set; }
+        /// <summary>📦 Previously pressed mouse button bitfield mask from former frame.</summary>
+        public ulong PreviousMouseButtons { get; private set; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -43,16 +31,7 @@ namespace TKingEngine.Modules.Input.State.Mouse
         ///     🐣 Initializes a new instance of the <see cref="MouseState"/> class using the specified logging infrastructure.
         /// </summary>
         /// <param name="logger">🖨️ <i>Logging service used for diagnostics and runtime input warnings.</i></param>
-        public MouseState(ILogger logger)
-        {
-            this.logger = logger;
-
-            logger.Debug(
-                LogCategory,
-                LogContext,
-                "InputState initialized"
-            );
-        }
+        public MouseState() { }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // FRAME MANAGEMENT (called by InputManager)
@@ -64,7 +43,7 @@ namespace TKingEngine.Modules.Input.State.Mouse
         ///     Must be called once per frame by the owning input lifecycle manager
         ///     to synchronize previous and current input states.
         /// </remarks>
-        internal void CommitFrame()
+        public void CommitFrame()
         {
             // ═══ Mouse
             PreviousMouseButtons = CurrentMouseButtons;
@@ -78,7 +57,7 @@ namespace TKingEngine.Modules.Input.State.Mouse
         /// <summary>
         ///     🔄 Performs post-processing cleanup and finalization logic at the termination of the current frame update.
         /// </summary>
-        internal void EndFrame()
+        public void EndFrame()
         {
             // Reserved for future input post-processing pipeline
 

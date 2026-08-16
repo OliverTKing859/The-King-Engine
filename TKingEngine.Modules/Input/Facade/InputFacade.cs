@@ -1,14 +1,14 @@
-﻿using TKingEngine.Abstractions.Module.Input.Action.Handle;
-using TKingEngine.Abstractions.Module.Input.API;
-using TKingEngine.Abstractions.Module.Input.Context;
+﻿using TKingEngine.Mathematics.Albredo.Vector2;
 
-using TKingEngine.Modules.Input.Actions;
-using TKingEngine.Modules.Input.Context;
+using TKingEngine.Modules.Input.Map.Service;
 using TKingEngine.Modules.Input.State;
 using TKingEngine.Modules.Input.Registry;
 
-using TKingEngine.Mathematics.Albredo.Vector2;
-using TKingEngine.Abstractions.Module.Input.Map;
+using TKingEngine.API.Input.Action.Handle;
+using TKingEngine.API.Input.Context.Handle;
+using TKingEngine.Modules.Input.Action;
+using TKingEngine.Modules.Input.ActionMap;
+using TKingEngine.API.Input;
 
 
 namespace TKingEngine.Modules.Input.Facade
@@ -60,13 +60,14 @@ namespace TKingEngine.Modules.Input.Facade
     ///     <para>
     ///         🧱 <i>Related types:</i>
     ///         <seealso cref="IInput"/>
-    ///         <seealso cref="InputRegistry"/>
-    ///         <seealso cref="InputMapContextManager"/>
-    ///         <seealso cref="InputState"/>
+    ///         <seealso cref="IInputRegistry"/>
+    ///         <seealso cref="IInputMapContextManager"/>
+    ///         <seealso cref="IInputState"/>
     ///         <seealso cref="IInputMouseReset"/>
     ///     </para>
     /// </remarks>
-    public sealed class InputFacade :
+    internal sealed class InputFacade :
+        IInputFacade,
         IInput,
         IDisposable
     {
@@ -74,14 +75,14 @@ namespace TKingEngine.Modules.Input.Facade
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📚 <i>Central registry holding registered action maps and actions.</i></summary>
-        private readonly InputRegistry          registry;
+        private readonly IInputRegistry          registry;
         /// <summary>🧭 <i>Manager responsible for context lifetime and map activation.</i></summary>
-        private readonly InputMapContextManager contextManager;
+        private readonly IInputMapContextManager contextManager;
         /// <summary>📦 <i>Real-time snapshot container for hardware mouse and scroll state.</i></summary>
-        private readonly InputState             state;
+        private readonly IInputState             state;
 
         /// <summary>📦 <i>Local allocation-free cache for handle-to-action lookups.</i></summary>
-        private readonly Dictionary<InputActionHandle, InputAction> handleCache = new();
+        private readonly Dictionary<InputActionHandle, IInputAction> handleCache = new();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -94,9 +95,9 @@ namespace TKingEngine.Modules.Input.Facade
         /// <param name="state">📦 <i>Shared hardware state containing raw pointer and scroll inputs.</i></param>
         /// <param name="mouseControl">🖱️ <i>Mouse control capability used for delta manipulation.</i></param>
         public InputFacade(
-            InputRegistry          registry,
-            InputMapContextManager contextManager,
-            InputState             state
+            IInputRegistry          registry,
+            IInputMapContextManager contextManager,
+            IInputState             state
             )
         {
             ArgumentNullException.ThrowIfNull(registry);
@@ -133,29 +134,6 @@ namespace TKingEngine.Modules.Input.Facade
             => contextManager.SetContext(handle);
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // CACHE RESOLVER
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🔍 Resolves an action instance by handle using an internal cache
-        ///     and falls back to the registry when necessary.
-        /// </summary>
-        private InputAction? ResolveAction(InputActionHandle handle)
-        {
-            if (handleCache.TryGetValue(handle, out var cached))
-                return cached;
-
-            var action = registry.GetAction(
-                handle.Map,
-                handle.Action
-            );
-
-            if (action != null)
-                handleCache[handle] = action;
-
-            return action;
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
         // FACADE - MAPS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
@@ -164,7 +142,7 @@ namespace TKingEngine.Modules.Input.Facade
         /// <param name="name">📄 <i>Unique identifier for the action map.</i></param>
         /// <param name="priority">📊 <i>Evaluation priority order relative to other maps.</i></param>
         /// <returns>🤝 <i>The newly created input action map contract.</i></returns>
-        public IInputMaps CreateMap(
+        public IInputActionMap CreateMap(
             string name,
             int    priority = 0
             )
@@ -176,7 +154,7 @@ namespace TKingEngine.Modules.Input.Facade
         /// </summary>
         /// <param name="name">📄 <i>Unique name of the target action map.</i></param>
         /// <returns>🤝 <i>The matching action map, or <c>null</c> if not registered.</i></returns>
-        public IInputMaps? GetMap(string name)
+        public IInputActionMap GetMap(string name)
             => registry.GetMap(name);
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -206,7 +184,6 @@ namespace TKingEngine.Modules.Input.Facade
         public bool IsActionLongPressed(InputActionHandle handle)
             => ResolveAction(handle)?.IsLongPressed == true;
 
-
         // ════════════════════════════════════════════════════════════════════════════════
         // MOUSE STATE (Real-time mouse position / delta)
         // ════════════════════════════════════════════════════════════════════════════════
@@ -226,17 +203,6 @@ namespace TKingEngine.Modules.Input.Facade
             => state.Mouse.MouseDelta;
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // MOUSE DELTA CONTROL
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
-        /// <remarks>
-        ///     Delegates mouse delta reset handling to the configured mouse control
-        ///     capability.
-        /// </remarks>
-        public void ResetDelta()
-            => state.Mouse.ResetDelta();
-
-        // ════════════════════════════════════════════════════════════════════════════════
         // SCROLL STATE (Real-time scroll state)
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
@@ -245,6 +211,17 @@ namespace TKingEngine.Modules.Input.Facade
         /// </remarks>
         public Vec2F<double> ScrollDelta
             => state.Mouse.ScrollDelta;
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // MOUSE DELTA CONTROL
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        /// <remarks>
+        ///     Delegates mouse delta reset handling to the configured mouse control
+        ///     capability.
+        /// </remarks>
+        //public void ResetDelta()
+        //    => state.Mouse.ResetDelta();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE
@@ -259,6 +236,29 @@ namespace TKingEngine.Modules.Input.Facade
         public void Dispose()
         {
             handleCache.Clear();
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // HELPER | CACHE RESOLVER
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🔍 Resolves an action instance by handle using an internal cache
+        ///     and falls back to the registry when necessary.
+        /// </summary>
+        private IInputAction ResolveAction(InputActionHandle handle)
+        {
+            if (handleCache.TryGetValue(handle, out var cached))
+                return cached;
+
+            var action = registry.GetAction(
+                handle.Map,
+                handle.Action
+            );
+
+            if (action != null)
+                handleCache[handle] = action;
+
+            return action;
         }
     }
 }

@@ -52,10 +52,10 @@ namespace TKingEngine.Infrastructure.Windowing.API.SilkNet
         /// <param name="graphicsSettings">📦 <i>Graphics backend settings required for surface creation.</i></param>
         /// <param name="logger">🖨️ <i>Diagnostic logging service instance.</i></param>
         public SilkNetWindowBackend(
-            WindowConfig            windowConfig,
-            GraphicsConfig          rendererConfig,
-            GraphicsBackendSettings graphicsSettings,
-            ILogger                 logger
+            WindowConfig     windowConfig,
+            GraphicsConfig   rendererConfig,
+            GraphicsSettings graphicsSettings,
+            ILogger          logger
             )
         {
             Window = new SilkNetWindowDevice(

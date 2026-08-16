@@ -1,11 +1,11 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices.Type;
-using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Input.Converter.Enum.Keyboard;
+﻿using TKingEngine.Abstractions.Infrastructure.Logger;
 
-using TKingEngine.Composition.Input.Constant;
-using TKingEngine.Composition.Input.Token;
+using TKingEngine.API.Input.Mapping.Keyboard;
 
+using TKingEngine.Modules.Device.Type;
+using TKingEngine.Modules.Input.Constant;
 using TKingEngine.Modules.Input.State;
+using TKingEngine.Modules.Input.Token;
 
 namespace TKingEngine.Modules.Input.Analyzer.Keyboard
 {   
@@ -43,7 +43,7 @@ namespace TKingEngine.Modules.Input.Analyzer.Keyboard
         private static readonly string      LogContext  = "KeyboardAnalyzer";
 
         /// <summary>📦 <i>Shared processed input state reference.</i></summary>
-        private readonly InputState state;
+        private readonly IInputState state;
 
         /// <summary>⌛ <i>Clamped frame delta time in seconds.</i></summary>
         private double deltaTime;
@@ -74,11 +74,11 @@ namespace TKingEngine.Modules.Input.Analyzer.Keyboard
         /// <param name="state">📦 <i>Input state containing current and previous keyboard states.</i></param>
         /// <param name="logger">🖨️ <i>Engine logger instance.</i></param>
         public KeyboardAnalyzer(
-        InputState state,
+        IInputState state,
         ILogger    logger
             )
         {
-            this.state  = state;
+            this.state = state;
 
             holdTimes     = new double[Keys.Length];
             lastPressTime = new double[Keys.Length];
@@ -195,13 +195,6 @@ namespace TKingEngine.Modules.Input.Analyzer.Keyboard
             return token.Device == InputDeviceType.Keyboard
                 && IsReleased((KeyCode)token.Code);
         }
-        // ════════════════════════════════════════════════════════════════════════════════
-        // TIMING API
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>⏱️ Gets the continuous hold duration of a keyboard key.</summary>
-        private double GetHoldTime(InputToken token)
-            => token.Device == InputDeviceType.Keyboard
-            ?  holdTimes[token.Code] : 0d;
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🚩 Checks whether a keyboard key has been held beyond the long press threshold.</summary>
@@ -215,5 +208,12 @@ namespace TKingEngine.Modules.Input.Analyzer.Keyboard
             => token.Device == InputDeviceType.Keyboard
             && doublePressed[token.Code];
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // HELPER | TIMING API
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>⏱️ Gets the continuous hold duration of a keyboard key.</summary>
+        private double GetHoldTime(InputToken token)
+            => token.Device == InputDeviceType.Keyboard
+            ? holdTimes[token.Code] : 0d;
     }
 }
