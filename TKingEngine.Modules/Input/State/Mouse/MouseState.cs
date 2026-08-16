@@ -96,7 +96,7 @@ namespace TKingEngine.Modules.Input.State.Mouse
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void ResetDelta()
+        public void MouseResetDelta()
             => MouseDelta = Vec2F<double>.Zero;
 
         // ════════════════════════════════════════════════════════════════════════════════

@@ -1,10 +1,10 @@
-﻿using TKingEngine.Internal.Input.Sink.Mouse;
-using TKingEngine.Internal.Input.Sink.Mouse.Control;
+﻿using TKingEngine.Internal.Input;
+using TKingEngine.Internal.Input.Sink.Mouse;
 using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Modules.Input.State.Mouse
 {
-    internal interface IMouseState : IMouseSink, IMouseDeltaControl
+    internal interface IMouseState : IMouseSink, IMouseDeltaReset
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS

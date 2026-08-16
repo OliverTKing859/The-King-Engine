@@ -1,8 +1,9 @@
 ﻿using TKingEngine.Abstractions.Core.Game.Context;
 using TKingEngine.Abstractions.Core.Time;
 using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Cursor.API;
-using TKingEngine.Abstractions.Module.Input.API;
+
+using TKingEngine.API.Cursor;
+using TKingEngine.API.Input;
 
 namespace TKingEngine.Core.Game.Context
 {
@@ -32,7 +33,7 @@ namespace TKingEngine.Core.Game.Context
         public IInput   Input  { get; }
 
         /// <inheritdoc />
-        public ICursor? Cursor { get; }
+        public ICursor  Cursor { get; }
 
         /// <inheritdoc />
         public ITime    Time   { get; }

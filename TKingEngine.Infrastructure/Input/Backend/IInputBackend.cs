@@ -1,7 +1,6 @@
 ﻿using System.Collections.Generic;
 
 using TKingEngine.Internal.Input.Backend.Device;
-using TKingEngine.Internal.Input.Sink.Mouse.Control;
 
 namespace TKingEngine.Internal .Input.Backend
 {
@@ -27,7 +26,7 @@ namespace TKingEngine.Internal .Input.Backend
     ///                 <description>📦 <i>Retrieves the input devices created by the backend implementation.</i></description>
     ///             </item>
     ///             <item>
-    ///                 <term><see cref="GetMouseDeltaControl"/></term>
+    ///                 <term><see cref="GetMouseResetDelta"/></term>
     ///                 <description>🎯 <i>Queries mouse delta suppression features.</i></description>
     ///             </item>
     ///         </list>
@@ -35,7 +34,7 @@ namespace TKingEngine.Internal .Input.Backend
     ///     <para>
     ///         🧱 <i>Related interfaces:</i>
     ///         <seealso cref="IInputDeviceCycle"/>
-    ///         <seealso cref="IMouseDeltaControl"/>
+    ///         <seealso cref="IMouseDeltaReset"/>
     ///     </para>
     /// </remarks>
     internal interface IInputBackend
@@ -66,6 +65,6 @@ namespace TKingEngine.Internal .Input.Backend
         /// <returns>
         ///     An <see cref="IInputMouseReset"/> instance if supported by the backend; otherwise, <see langword="null"/>.
         /// </returns>
-        IMouseDeltaControl GetMouseDeltaControl();
+        IMouseDeltaReset GetMouseResetDelta();
     }
 }

@@ -5,9 +5,9 @@ using TKingEngine.Abstractions.Infrastructure.Logger;
 
 using TKingEngine.Infrastructure.Input.Backend.Context;
 
+using TKingEngine.Internal.Input;
 using TKingEngine.Internal.Input.Backend;
 using TKingEngine.Internal.Input.Backend.Device;
-using TKingEngine.Internal.Input.Sink.Mouse.Control;
 
 namespace TKingEngine.Infrastructure.Input.API.SilkNet
 {
@@ -104,14 +104,14 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
         // DELTA CONTROL
         // ════════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public IMouseDeltaControl GetMouseDeltaControl()
+        public IMouseDeltaReset GetMouseResetDelta()
         {
             if (silkNetInputContext is null)
             {
                 logger.Warn(
                     LogCategory,
                     LogContext,
-                    $"{nameof(GetMouseDeltaControl)}() called before {nameof(GetDevices)}(). " +
+                    $"{nameof(GetMouseResetDelta)}() called before {nameof(GetDevices)}(). " +
                     $"Returning null."
                 );
 

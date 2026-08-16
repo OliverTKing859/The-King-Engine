@@ -1,8 +1,6 @@
-﻿using EngineCursorMode =
-    TKingEngine.Abstractions.Module.Cursor.Modes.CursorMode;
+﻿using EngineCursorMode = TKingEngine.API.Cursor.Modes.CursorMode;
 
-using SilkNetCursorMode =
-    Silk.NET.Input.CursorMode;
+using SilkNetCursorMode = Silk.NET.Input.CursorMode;
 
 namespace TKingEngine.Infrastructure.Cursor.API.SilkNet.Converter
 {

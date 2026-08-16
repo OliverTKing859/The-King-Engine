@@ -101,7 +101,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// <summary>🎮 Internal device manager responsible for hardware input device lifecycle and backend integration.</summary>
         public IInputDeviceManager     DeviceManager  { get; private set; } = null!;
         /// <summary>🎮 Internal facade providing unified, read-only input state access.</summary>
-        public IInputFacade            Facade         { get; private set; } = null!;
+        public InputFacade            Facade         { get; private set; } = null!;
         /// <summary>🧠 Main lifecycle manager driving per-frame device polling and update loops.</summary>
         public IInputManager           Manager        { get; private set; } = null!;
         /// <summary>💾 Raw input state container tracking current frame input across all devices.</summary>
@@ -207,6 +207,8 @@ namespace TKingEngine.Root.Engine.Modules
                 State
             );
 
+            Input = Facade;
+
             Manager = new InputManager(
                 logger,
                 DeviceManager,
@@ -215,7 +217,6 @@ namespace TKingEngine.Root.Engine.Modules
                 Registry,
                 Facade
             );
-
 
             backendServices = services.Get<IInputBackendServices>();
 
@@ -283,9 +284,7 @@ namespace TKingEngine.Root.Engine.Modules
 
             DeviceManager.AttachDevices(backend.GetDevices());
 
-            DeviceManager.AttachDeltaControl(backend.GetMouseDeltaControl());
-
-            Input = Facade;
+            DeviceManager.AttachDeltaControl(backend.GetMouseResetDelta());
 
             logger.Info(
                 LogCategory,

@@ -2,15 +2,13 @@
 
 using System.Numerics;
 
-using TKingEngine.Abstractions.Infrastructure.Cursor.Backend.Devices;
-using TKingEngine.Abstractions.Module.Input.API;
-
 using TKingEngine.Infrastructure.Cursor.API.SilkNet.Converter;
+
+using TKingEngine.Internal.Cursor.Backend.Device;
 
 using TKingEngine.Mathematics.Albredo.Vector2;
 
-using EngineCursorMode =
-    TKingEngine.Abstractions.Module.Cursor.Modes.CursorMode;
+using EngineCursorMode = TKingEngine.API.Cursor.Modes.CursorMode;
 
 namespace TKingEngine.Infrastructure.Cursor.API.SilkNet.Device
 {

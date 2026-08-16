@@ -163,8 +163,8 @@ namespace TKingEngine.Modules.Input.State
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void ResetDelta()
-            => mouse.ResetDelta();
+        public void MouseResetDelta()
+            => mouse.MouseResetDelta();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // IINPUTSINK – GAMEPAD

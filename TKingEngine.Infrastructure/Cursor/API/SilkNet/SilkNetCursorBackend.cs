@@ -1,10 +1,11 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Cursor.Backend;
-using TKingEngine.Abstractions.Infrastructure.Cursor.Backend.Devices;
-using TKingEngine.Abstractions.Infrastructure.Logger;
+﻿using TKingEngine.Abstractions.Infrastructure.Logger;
 
 using TKingEngine.Infrastructure.Cursor.API.SilkNet.Device;
-using TKingEngine.Infrastructure.Cursor.Backend;
+using TKingEngine.Infrastructure.Cursor.Backend.Context;
 using TKingEngine.Infrastructure.Windowing.API.SilkNet.InputContext;
+
+using TKingEngine.Internal.Cursor.Backend;
+using TKingEngine.Internal.Cursor.Backend.Device;
 
 namespace TKingEngine.Infrastructure.Cursor.API.SilkNet
 {

@@ -1,9 +1,7 @@
 ﻿using TKingEngine.Abstractions.Core.Event;
 using TKingEngine.Abstractions.Core.Lifecycle;
 using TKingEngine.Abstractions.Game;
-using TKingEngine.Abstractions.Infrastructure.Cursor.Backend;
 using TKingEngine.Abstractions.Infrastructure.Graphics.Backend;
-using TKingEngine.Abstractions.Infrastructure.Input.Backend;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 using TKingEngine.Abstractions.Infrastructure.Windowing.Backend;
 
@@ -17,10 +15,12 @@ using TKingEngine.Core.Loop;
 using TKingEngine.Core.Orchestrator;
 using TKingEngine.Core.Time;
 
-using TKingEngine.Infrastructure.Cursor.Backend;
+using TKingEngine.Infrastructure.Cursor.Backend.Services;
 using TKingEngine.Infrastructure.Graphics.Backend;
-using TKingEngine.Infrastructure.Input.Backend;
+using TKingEngine.Infrastructure.Input.Backend.Services;
 using TKingEngine.Infrastructure.Windowing.Backend;
+
+using TKingEngine.Internal.Cursor.Backend;
 
 using TKingEngine.Root.Engine.Modules;
 

@@ -1,16 +1,18 @@
 ﻿using TKingEngine.Abstractions.Composition;
-using TKingEngine.Abstractions.Infrastructure.Cursor.Backend;
 using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Input.API;
 using TKingEngine.Abstractions.Module.Window.API;
+using TKingEngine.API.Cursor;
+using TKingEngine.API.Input;
 
 using TKingEngine.Composition.Context.Modules;
 using TKingEngine.Composition.Context.Services;
 using TKingEngine.Composition.Lifecycle;
 using TKingEngine.Composition.Registry.Runtime;
 
-using TKingEngine.Modules.Cursor;
+using TKingEngine.Internal.Cursor.Backend;
+
 using TKingEngine.Modules.Cursor.Facade;
+using TKingEngine.Modules.Cursor.Manager;
 using TKingEngine.Modules.Cursor.State;
 
 using TKingEngine.Root.Engine.Config;
@@ -101,11 +103,19 @@ namespace TKingEngine.Root.Engine.Modules
         public string        Name    => "Cursor";
 
         /// <summary>🎯 Safe facade exposing high-level cursor manipulation (modes, position, visibility) to gameplay code.</summary>
-        public CursorFacade  Cursor  { get; private set; } = null!;
+        public CursorFacade  Facade  { get; private set; } = null!;
         /// <summary>💾 Central cursor state holding active modes, positional offsets, and hardware capabilities.</summary>
-        public CursorState   State   { get; private set; } = null!;
+        public ICursorState   State   { get; private set; } = null!;
         /// <summary>🧠 Subsystem manager driving per-frame cursor processing and hardware synchronization.</summary>
-        public CursorManager Manager { get; private set; } = null!;
+        public ICursorManager Manager { get; private set; } = null!;
+
+        /// <summary>
+        ///     🛡️ Public API facade — the single finalized <see cref="IInput"/> surface exposed to all other engine modules.
+        /// </summary>
+        /// <remarks>
+        ///     Internally implements delta mouse controls. Other modules consume input solely through this interface.
+        /// </remarks>
+        public ICursor Cursor { get; private set; } = null!;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -184,7 +194,7 @@ namespace TKingEngine.Root.Engine.Modules
 
             // ═══ Wired Modules
             var inputModule = context.Get<InputModule>();
-            input = inputModule.Facade;
+            input = inputModule.Input;
 
             var windowModule = context.Get<WindowModule>();
             window = windowModule.Facade;
@@ -267,7 +277,9 @@ namespace TKingEngine.Root.Engine.Modules
 
             Manager = new CursorManager(State);
 
-            Cursor = new CursorFacade(State);
+            Facade = new CursorFacade(State);
+
+            Cursor = Facade;
 
             logger.Info(
                 LogCategory,
@@ -317,7 +329,7 @@ namespace TKingEngine.Root.Engine.Modules
                 "Dispose started"
             );
 
-            Cursor  = null!;
+            Facade = null!;
             State   = null!;
             Manager = null!;
 

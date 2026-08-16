@@ -3,12 +3,16 @@
 using TKingEngine.Modules.Input.Map.Service;
 using TKingEngine.Modules.Input.State;
 using TKingEngine.Modules.Input.Registry;
+using TKingEngine.Modules.Input.Action;
 
 using TKingEngine.API.Input.Action.Handle;
 using TKingEngine.API.Input.Context.Handle;
-using TKingEngine.Modules.Input.Action;
-using TKingEngine.Modules.Input.ActionMap;
 using TKingEngine.API.Input;
+using TKingEngine.API.Input.Mapping.Keyboard;
+using TKingEngine.API.Input.Mapping.Mouse;
+using TKingEngine.API.Input.Mapping.Gamepad;
+using TKingEngine.API.Input.Mapping.Axis;
+using TKingEngine.API.Input.Action.Type;
 
 
 namespace TKingEngine.Modules.Input.Facade
@@ -63,12 +67,12 @@ namespace TKingEngine.Modules.Input.Facade
     ///         <seealso cref="IInputRegistry"/>
     ///         <seealso cref="IInputMapContextManager"/>
     ///         <seealso cref="IInputState"/>
-    ///         <seealso cref="IInputMouseReset"/>
     ///     </para>
     /// </remarks>
     internal sealed class InputFacade :
         IInputFacade,
         IInput,
+        IInputRegisterMap,
         IDisposable
     {
         // ════════════════════════════════════════════════════════════════════════════════
@@ -76,6 +80,7 @@ namespace TKingEngine.Modules.Input.Facade
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📚 <i>Central registry holding registered action maps and actions.</i></summary>
         private readonly IInputRegistry          registry;
+
         /// <summary>🧭 <i>Manager responsible for context lifetime and map activation.</i></summary>
         private readonly IInputMapContextManager contextManager;
         /// <summary>📦 <i>Real-time snapshot container for hardware mouse and scroll state.</i></summary>
@@ -109,6 +114,31 @@ namespace TKingEngine.Modules.Input.Facade
             this.state          = state;
         }
 
+        public void CreateMap(string name, int priority = 0)
+            => registry.CreateMap(name, priority);
+
+        public IInputBindingBuilder Action(string mapName, string actionName, InputActionType actionType)
+        {
+            var map = registry.GetMap(mapName);
+
+            if (map == null)
+            {
+                throw new InvalidOperationException(
+                    $"Input map '{mapName}' does not exist."
+                );
+            }
+
+            map.Register(actionName, actionType);
+
+            return new BindingBuilder(
+                this,
+                mapName,
+                actionName
+            );
+        }
+
+        public IInputRegisterMap Register => this;
+
         // ════════════════════════════════════════════════════════════════════════════════
         // CONTEXT SYSTEM
         // ════════════════════════════════════════════════════════════════════════════════
@@ -132,30 +162,6 @@ namespace TKingEngine.Modules.Input.Facade
         /// <param name="handle">🧭 <i>Handle identifying the context to activate.</i></param>
         public void SetContext(InputContextHandle handle)
             => contextManager.SetContext(handle);
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // FACADE - MAPS
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🏗️ Creates and registers a new input action map with a specified evaluation priority.
-        /// </summary>
-        /// <param name="name">📄 <i>Unique identifier for the action map.</i></param>
-        /// <param name="priority">📊 <i>Evaluation priority order relative to other maps.</i></param>
-        /// <returns>🤝 <i>The newly created input action map contract.</i></returns>
-        public IInputActionMap CreateMap(
-            string name,
-            int    priority = 0
-            )
-            => registry.CreateMap(name, priority);
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🔍 Retrieves a registered input action map by its name.
-        /// </summary>
-        /// <param name="name">📄 <i>Unique name of the target action map.</i></param>
-        /// <returns>🤝 <i>The matching action map, or <c>null</c> if not registered.</i></returns>
-        public IInputActionMap GetMap(string name)
-            => registry.GetMap(name);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // FACADE – HANDLE BASED (preferred)
@@ -202,6 +208,9 @@ namespace TKingEngine.Modules.Input.Facade
         public Vec2F<double> MouseDelta
             => state.Mouse.MouseDelta;
 
+        public void MouseDeltaControl()
+            => state.Mouse.MouseResetDelta();
+
         // ════════════════════════════════════════════════════════════════════════════════
         // SCROLL STATE (Real-time scroll state)
         // ════════════════════════════════════════════════════════════════════════════════
@@ -211,17 +220,6 @@ namespace TKingEngine.Modules.Input.Facade
         /// </remarks>
         public Vec2F<double> ScrollDelta
             => state.Mouse.ScrollDelta;
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // MOUSE DELTA CONTROL
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
-        /// <remarks>
-        ///     Delegates mouse delta reset handling to the configured mouse control
-        ///     capability.
-        /// </remarks>
-        //public void ResetDelta()
-        //    => state.Mouse.ResetDelta();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE
@@ -259,6 +257,71 @@ namespace TKingEngine.Modules.Input.Facade
                 handleCache[handle] = action;
 
             return action;
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // HELPER CLASS
+        // ════════════════════════════════════════════════════════════════════════════════
+        private sealed class BindingBuilder : IInputBindingBuilder
+        {
+            private readonly InputFacade facade;
+
+            private readonly string mapName;
+            private readonly string actionName;
+
+            public BindingBuilder(
+                InputFacade facade,
+                string      mapName,
+                string      actionName)
+            {
+                this.facade     = facade;
+                this.mapName    = mapName;
+                this.actionName = actionName;
+            }
+
+            public IInputBindingBuilder AddKey(params KeyCode[] keys)
+            {
+                facade.registry.AddKey(
+                    mapName,
+                    actionName,
+                    keys
+                );
+
+                return this;
+            }
+
+            public IInputBindingBuilder AddMouse(params MouseButton[] buttons)
+            {
+                facade.registry.AddMouse(
+                    mapName,
+                    actionName,
+                    buttons
+                );
+
+                return this;
+            }
+
+            public IInputBindingBuilder AddGamepad(params GamepadButton[] buttons)
+            {
+                facade.registry.AddGamepad(
+                    mapName,
+                    actionName,
+                    buttons
+                );
+
+                return this;
+            }
+
+            public IInputBindingBuilder AddAxis(GamepadAxis axis)
+            {
+                facade.registry.AddAxis(
+                    mapName,
+                    actionName,
+                    axis
+                );
+
+                return this;
+            }
         }
     }
 }

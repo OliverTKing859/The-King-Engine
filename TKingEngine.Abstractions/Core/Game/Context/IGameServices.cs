@@ -1,7 +1,7 @@
 ﻿using TKingEngine.Abstractions.Core.Time;
 using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Cursor.API;
 
+using TKingEngine.API.Cursor;
 using TKingEngine.API.Input;
 
 namespace TKingEngine.Abstractions.Core.Game.Context
@@ -29,16 +29,16 @@ namespace TKingEngine.Abstractions.Core.Game.Context
     public interface IGameServices
     {
         /// <summary>🖨️ Central logging service for diagnostic and runtime log output.</summary>
-        ILogger  Logger { get; }
+        ILogger Logger { get; }
 
         /// <summary>🎮 High-level input abstraction for querying device states and user inputs.</summary>
-        IInput   Input  { get; }
+        IInput  Input  { get; }
 
         /// <summary>🖱️ Optional cursor controller managing platform-specific cursor behavior and visibility.</summary>
-        ICursor? Cursor { get; }
+        ICursor Cursor { get; }
 
         /// <summary>⌛ Variable-step timing service exposing delta time and frame metrics for gameplay logic.</summary>
-        ITime    Time   { get; }
+        ITime   Time   { get; }
 
         // ═══ 🚀 Planned rendering interface (currently disabled / under design).
 

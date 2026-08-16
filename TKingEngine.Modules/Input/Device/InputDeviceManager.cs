@@ -1,7 +1,9 @@
 ﻿using TKingEngine.Abstractions.Infrastructure.Logger;
 
+using TKingEngine.API.Input;
+using TKingEngine.Internal.Input;
 using TKingEngine.Internal.Input.Backend.Device;
-using TKingEngine.Internal.Input.Sink.Mouse.Control;
+
 using TKingEngine.Modules.Input.Manager;
 using TKingEngine.Modules.Input.State;
 
@@ -29,16 +31,16 @@ namespace TKingEngine.Modules.Input.Device
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console Logger.</i></summary>
-        private readonly ILogger logger;
+        private readonly        ILogger     logger;
         /// <summary>📑 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
         /// <summary>🧭 <i>Logging Context.</i></summary>
-        private static readonly string LogContext = "Device";
+        private static readonly string      LogContext = "Device";
 
         /// <summary>📚 <i>Input devices owned by this manager.</i></summary>
         private IReadOnlyList<IInputDeviceCycle> devices = [];
         /// <summary>🖱️ <i>Optional backend mouse delta reset control.</i></summary>
-        private IMouseDeltaControl deltaControl;
+        private IMouseDeltaReset deltaControl;
 
         /// <summary>🚩 <i>Indicates whether the device manager has been initialized.</i></summary>
         private bool initialized;
@@ -56,7 +58,7 @@ namespace TKingEngine.Modules.Input.Device
         /// <summary>
         ///     🖱️ Gets the optional backend mouse delta reset control.
         /// </summary>
-        internal IMouseDeltaControl DeltaControl => deltaControl;
+        internal IMouseDeltaReset DeltaControl => deltaControl;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -233,8 +235,8 @@ namespace TKingEngine.Modules.Input.Device
         ///         If the current platform or backend does not support delta resetting, this method acts as a safe no-op.
         ///     </para>
         /// </remarks>
-        /// <param name="control">🖱️ <i>Backend-provided mouse delta reset control.</i></param>
-        public void AttachDeltaControl(IMouseDeltaControl control)
+        /// <param name="resetDelta">🖱️ <i>Backend-provided mouse delta reset control.</i></param>
+        public void AttachDeltaControl(IMouseDeltaReset resetDelta)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
 
@@ -245,12 +247,12 @@ namespace TKingEngine.Modules.Input.Device
                 );
             }
 
-            deltaControl = control;
+            deltaControl = resetDelta;
 
             logger.Info(
                 LogCategory,
                 LogContext,
-                control is not null
+                resetDelta is not null
                     ? "Mouse delta control attached"
                     : "Mouse delta control not available — skipped"
             );

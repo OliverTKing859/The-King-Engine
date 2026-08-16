@@ -6,9 +6,9 @@ using TKingEngine.Abstractions.Core.Game.Context;
 using TKingEngine.Abstractions.Core.Lifecycle;
 using TKingEngine.Abstractions.Game;
 using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Cursor.API;
-using TKingEngine.Abstractions.Module.Cursor.Modes;
 
+using TKingEngine.API.Cursor;
+using TKingEngine.API.Cursor.Modes;
 using TKingEngine.API.Input;
 using TKingEngine.API.Input.Action.Type;
 using TKingEngine.API.Input.Mapping.Axis;
@@ -57,7 +57,7 @@ namespace CyA.Source
         private IInput   input  = null!;
 
         // ═══ Cursor
-        private ICursor? cursor = null!;
+        private ICursor  cursor = null!;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -94,55 +94,55 @@ namespace CyA.Source
                 input.GetType().FullName ?? input.GetType().Name
             );
 
-            var map = input.CreateMap("Gameplay", 50);
+            input.Register.CreateMap("Gameplay", 50);
 
-            map.Register("MoveForward", InputActionType.Pressed)
+            input.Register.Action("Gameplay", "MoveForward", InputActionType.Pressed)
                 .AddKey(KeyCode.LeftControl, KeyCode.LeftShift, KeyCode.W)
                 .AddAxis(GamepadAxis.LeftStickY);
 
-            map.Register("MoveBackward", InputActionType.Held)
+            input.Register.Action("Gameplay", "MoveBackward", InputActionType.Held)
                 .AddKey(KeyCode.S)
                 .AddAxis(GamepadAxis.LeftStickY);
 
-            map.Register("MoveLeft", InputActionType.Held)
+            input.Register.Action("Gameplay", "MoveLeft", InputActionType.Held)
                 .AddKey(KeyCode.A)
                 .AddAxis(GamepadAxis.LeftStickX);
 
-            map.Register("MoveRight", InputActionType.Held)
+            input.Register.Action("Gameplay", "MoveRight", InputActionType.Held)
                 .AddKey(KeyCode.D)
                 .AddAxis(GamepadAxis.LeftStickX);
 
-            map.Register("Sprint", InputActionType.Held)
+            input.Register.Action("Gameplay", "Sprint", InputActionType.Held)
                 .AddKey(KeyCode.LeftShift)
                 .AddGamepad(GamepadButton.Y);
 
-            map.Register("MoveUp", InputActionType.Held)
+            input.Register.Action("Gameplay", "MoveUp", InputActionType.Held)
                 .AddKey(KeyCode.Space)
                 .AddGamepad(GamepadButton.RightBumper);
 
-            map.Register("MoveDown", InputActionType.Held)
+            input.Register.Action("Gameplay", "MoveDown", InputActionType.Held)
                 .AddKey(KeyCode.LeftControl)
                 .AddGamepad(GamepadButton.LeftBumper);
 
             // ════════════════════════════════════════════════════════════════════════════════
-            map.Register("Jump", InputActionType.Pressed)
+            input.Register.Action("Gameplay", "Jump", InputActionType.Pressed)
                 .AddKey(KeyCode.Space);
 
-            map.Register("Attack", InputActionType.Pressed)
+            input.Register.Action("Gameplay", "Attack", InputActionType.Pressed)
                 .AddMouse(MouseButton.Left);
 
             // ════════════════════════════════════════════════════════════════════════════════
-            map.Register("MoveUpDouble", InputActionType.DoublePress)
+            input.Register.Action("Gameplay", "MoveUpDouble", InputActionType.DoublePress)
                 .AddKey(KeyCode.V);
 
-            map.Register("MoveUpLong", InputActionType.LongPress)
+            input.Register.Action("Gameplay", "MoveUpLong", InputActionType.LongPress)
                 .AddKey(KeyCode.C);
 
             // ════════════════════════════════════════════════════════════════════════════════
-            map.Register("ToggleCursorLock", InputActionType.Held)
+            input.Register.Action("Gameplay", "ToggleCursorLock", InputActionType.Held)
                 .AddKey(KeyCode.Escape);
 
-            map.Register("Debug", InputActionType.Held)
+            input.Register.Action("Gameplay", "Debug", InputActionType.Held)
                 .AddKey(KeyCode.F3, KeyCode.G);
 
             // ════════════════════════════════════════════════════════════════════════════════

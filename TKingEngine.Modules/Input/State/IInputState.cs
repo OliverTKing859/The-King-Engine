@@ -1,9 +1,9 @@
-﻿using TKingEngine.Modules.Input.State.Axis;
+﻿using TKingEngine.Internal.Input.Sink;
+
+using TKingEngine.Modules.Input.State.Axis;
 using TKingEngine.Modules.Input.State.Gamepad;
 using TKingEngine.Modules.Input.State.Keyboard;
 using TKingEngine.Modules.Input.State.Mouse;
-
-using TKingEngine.Internal.Input.Sink;
 
 namespace TKingEngine.Modules.Input.State
 {

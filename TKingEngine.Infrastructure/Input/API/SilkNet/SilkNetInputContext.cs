@@ -8,8 +8,8 @@ using TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Keyboard;
 using TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse;
 using TKingEngine.Infrastructure.Windowing.API.SilkNet.InputContext;
 
+using TKingEngine.Internal.Input;
 using TKingEngine.Internal.Input.Backend.Config;
-using TKingEngine.Internal.Input.Sink.Mouse.Control;
 
 using IInputDeviceCycle = TKingEngine.Internal.Input.Backend.Device.IInputDeviceCycle;
 
@@ -52,7 +52,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
         private readonly InputConfig deviceConfig;
 
         /// <summary>🖱️ <i>Cached mouse device instance used for delta control capabilities.</i></summary>
-        private SilkNetMouseDevice? mouseDevice;
+        private SilkNetMouseDevice  mouseDevice;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -150,7 +150,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
         /// <returns>
         ///     The mouse device delta control interface if initialized; otherwise, <see langword="null"/>.
         /// </returns>
-        public IMouseDeltaControl GetMouseDeltaControl()
+        public IMouseDeltaReset GetMouseDeltaControl()
             => mouseDevice;
     }
 }

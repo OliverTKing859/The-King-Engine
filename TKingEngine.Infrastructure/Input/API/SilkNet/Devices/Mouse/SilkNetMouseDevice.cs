@@ -5,14 +5,12 @@ using System.Numerics;
 using TKingEngine.Abstractions.Infrastructure.Logger;
 
 using TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Mouse;
-
+using TKingEngine.Internal.Input;
 using TKingEngine.Internal.Input.Sink;
-using TKingEngine.Internal.Input.Sink.Mouse.Control;
 
 using TKingEngine.Mathematics.Albredo.Vector2;
 
-using SilkMouseButton =
-    Silk.NET.Input.MouseButton;
+using SilkMouseButton = Silk.NET.Input.MouseButton;
 
 namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
 {
@@ -42,7 +40,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
     /// </remarks>
     internal sealed class SilkNetMouseDevice :
         SilkNetInputDevice,
-        IMouseDeltaControl
+        IMouseDeltaReset
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
@@ -297,7 +295,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
         // RESET MOUSE DELTA
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void ResetDelta()
+        public void MouseResetDelta()
         {
             if (mouse is null)
                 return;

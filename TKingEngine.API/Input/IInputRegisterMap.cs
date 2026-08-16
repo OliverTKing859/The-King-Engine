@@ -1,0 +1,15 @@
+﻿using TKingEngine.API.Input.Action.Type;
+
+namespace TKingEngine.API.Input
+{
+    public interface IInputRegisterMap
+    {
+        void CreateMap(string name, int priority = 0);
+
+        IInputBindingBuilder Action(
+            string          mapName,
+            string          actionName,
+            InputActionType actionType
+        );
+    }
+}

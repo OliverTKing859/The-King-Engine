@@ -1,5 +1,6 @@
-﻿using TKingEngine.Internal.Input.Backend.Device;
-using TKingEngine.Internal.Input.Sink.Mouse.Control;
+﻿using TKingEngine.Internal.Input;
+using TKingEngine.Internal.Input.Backend.Device;
+
 using TKingEngine.Modules.Input.State;
 
 namespace TKingEngine.Modules.Input.Device
@@ -51,6 +52,6 @@ namespace TKingEngine.Modules.Input.Device
         ///     </para>
         /// </remarks>
         /// <param name="deltaControl">🖱️ <i>Optional mouse delta control instance for resetting hardware pointer motion.</i></param>
-        void AttachDeltaControl(IMouseDeltaControl control);
+        void AttachDeltaControl(IMouseDeltaReset mouseResetDelta);
     }
 }
