@@ -1,8 +1,7 @@
 ﻿using TKingEngine.API.Cursor.Modes;
-
 using TKingEngine.Mathematics.Albredo.Vector2;
 
-namespace TKingEngine.Internal.Cursor.Backend.Device
+namespace TKingEngine.Internal.Cursor.Device
 {
     /// <summary>
     ///     🤝 Abstraction contract for low-level hardware cursor manipulation.

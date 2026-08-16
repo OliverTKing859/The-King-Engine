@@ -1,4 +1,4 @@
-﻿using TKingEngine.Internal.Cursor.Backend.Settings;
+﻿using TKingEngine.Internal.Cursor.Settings;
 
 namespace TKingEngine.Internal.Cursor.Backend
 {

@@ -3,9 +3,7 @@ using TKingEngine.Abstractions.Module.Window.API;
 
 using TKingEngine.API.Cursor.Modes;
 using TKingEngine.API.Input;
-
-using TKingEngine.Internal.Cursor.Backend.Device;
-
+using TKingEngine.Internal.Cursor.Device;
 using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Modules.Cursor.State
@@ -54,13 +52,13 @@ namespace TKingEngine.Modules.Cursor.State
         private static readonly string      LogContext  = "Manager";
 
         /// <summary>📦 <i>Real-time mouse input state supplier.</i></summary>
-        private readonly IInputMouseState   mouseState;
+        private readonly IInputMouseState     mouseState;
         /// <summary>🪟 <i>Window host interface providing boundary metrics.</i></summary>
-        private readonly IWindowHost        windowHost;
-        /// <summary>🛠️ <i>Platform cursor device for hardware mode adjustments.</i></summary>
-        private readonly ICursorDevice      cursorDevice;
+        private readonly IWindowHost          windowHost;
+        /// <summary>🛠️ <i>Internal cursor device control abstraction.</i></summary>
+        private readonly ICursorDeviceControl deviceControl;
         /// <summary>⚙️ <i>Input sub-system interface for delta manipulation.</i></summary>
-        private readonly IMouseDeltaControl deltaControl;
+        private readonly IMouseDeltaControl   deltaControl;
 
         /// <summary>🖱️ <i>Currently active cursor operation mode.</i></summary>
         private CursorMode currentMode = CursorMode.Visible;
@@ -80,21 +78,22 @@ namespace TKingEngine.Modules.Cursor.State
         /// <param name="logger">🖨️ <i>Logging instance used for cursor state diagnostics.</i></param>
         /// <param name="mouseState">📦 <i>Real-time mouse state provider.</i></param>
         /// <param name="windowHost">🪟 <i>Window host providing bounding rectangle metrics.</i></param>
+        /// <param name="deviceControl">🛠️ <i>Internal cursor device control abstraction.</i></param>
         /// <param name="cursorDevice">🛠️ <i>Low-level hardware cursor device implementation.</i></param>
-        /// <param name="input">⚙️ <i>Input pipeline control interface for resetting input deltas.</i></param>
+        /// <param name="deltaControl">⚙️ <i>Input pipeline control interface for resetting input deltas.</i></param>
         public CursorState(
-            ILogger            logger,
-            IInputMouseState   mouseState,
-            IWindowHost        windowHost,
-            ICursorDevice      cursorDevice,
-            IMouseDeltaControl deltaControl
+            ILogger              logger,
+            IInputMouseState     mouseState,
+            IWindowHost          windowHost,
+            ICursorDeviceControl deviceControl,
+            IMouseDeltaControl   deltaControl
             )
         {
-            this.logger       = logger;
-            this.mouseState   = mouseState;
-            this.windowHost   = windowHost;
-            this.cursorDevice = cursorDevice;
-            this.deltaControl = deltaControl;
+            this.logger        = logger;
+            this.mouseState    = mouseState;
+            this.windowHost    = windowHost;
+            this.deviceControl = deviceControl;
+            this.deltaControl  = deltaControl;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -113,7 +112,7 @@ namespace TKingEngine.Modules.Cursor.State
             currentMode = cursorMode;
 
             // ═══ Delegate mode change to backend device (NO Silk.NET here)
-            cursorDevice.SetMode(cursorMode);
+            deviceControl.SetMode(cursorMode);
 
             // ═══ Prevent delta spike from mode-change cursor jump
             deltaControl.MouseDeltaControl();
@@ -161,8 +160,11 @@ namespace TKingEngine.Modules.Cursor.State
             // ═══ Only teleport when cursor is actually outside window bounds
             if (clampedX != pos.X || clampedY != pos.Y)
             {
-                cursorDevice.ConstrainPosition(
-                    new Vec2F<double>(clampedX, clampedY)
+                deviceControl.ConstrainPosition(
+                    new Vec2F<double>(
+                        clampedX,
+                        clampedY
+                    )
                 );
             }
         }

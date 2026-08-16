@@ -1,6 +1,4 @@
-﻿using TKingEngine.Internal.Cursor.API.SilkNet.Settings;
-
-namespace TKingEngine.Internal.Cursor.Backend.Settings
+﻿namespace TKingEngine.Internal.Cursor.Settings
 {
     /// <summary>
     ///     🏛️ Abstract base configuration contract for cursor management backends.

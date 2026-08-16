@@ -2,13 +2,14 @@
 using TKingEngine.Abstractions.Infrastructure.Graphics.API.Vulkan.Settings;
 using TKingEngine.Abstractions.Infrastructure.Graphics.Backend.Config;
 using TKingEngine.Abstractions.Infrastructure.Graphics.Backend.Settings;
-using TKingEngine.Abstractions.Infrastructure.Input.API.SilkNet.Settings;
 using TKingEngine.Abstractions.Infrastructure.Windowing.API.SilkNet.Settings;
 using TKingEngine.Abstractions.Infrastructure.Windowing.Backend.Config;
 using TKingEngine.Abstractions.Infrastructure.Windowing.Backend.Settings;
 
-using TKingEngine.Internal.Cursor.API.SilkNet.Settings;
-using TKingEngine.Internal.Cursor.Backend.Settings;
+using TKingEngine.Infrastructure.Cursor.API.SilkNet.Settings;
+using TKingEngine.Infrastructure.Input.API.SilkNet.Settings;
+
+using TKingEngine.Internal.Cursor.Settings;
 using TKingEngine.Internal.Input.Backend.Config;
 using TKingEngine.Internal.Input.Backend.Settings;
 

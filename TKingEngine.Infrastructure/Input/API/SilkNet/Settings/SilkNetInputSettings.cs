@@ -1,6 +1,6 @@
 ﻿using TKingEngine.Internal.Input.Backend.Settings;
 
-namespace TKingEngine.Abstractions.Infrastructure.Input.API.SilkNet.Settings
+namespace TKingEngine.Infrastructure.Input.API.SilkNet.Settings
 {
     /// <summary>
     ///     🧱 Concrete marker settings for selecting and configuring the Silk.NET input backend.

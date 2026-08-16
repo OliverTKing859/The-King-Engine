@@ -1,4 +1,4 @@
-﻿using TKingEngine.Internal.Cursor.Backend.Device;
+﻿using TKingEngine.Internal.Cursor.Device;
 
 namespace TKingEngine.Internal.Cursor.Backend
 {
@@ -27,6 +27,6 @@ namespace TKingEngine.Internal.Cursor.Backend
         /// <summary>
         ///     🖱️ Provides the platform-specific cursor device instance managed by this backend.
         /// </summary>
-        ICursorDevice Device { get; }
+        ICursorDevice GetDevice();
     }
 }
