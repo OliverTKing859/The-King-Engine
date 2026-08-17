@@ -1,6 +1,5 @@
-﻿using TKingEngine.API.Input.Action.Type;
-using TKingEngine.API.Input.Mapping.Gamepad;
-
+﻿using TKingEngine.API.Module.Input.Action.Type;
+using TKingEngine.API.Module.Input.Mapping.Gamepad;
 using TKingEngine.Modules.Device.Type;
 using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Bindings.Kind;

@@ -1,4 +1,4 @@
-﻿using TKingEngine.API.Logger.Category;
+﻿using TKingEngine.API.Infrastructure.Logger.Category;
 
 namespace TKingEngine.Infrastructure.Logger.Extensions
 {

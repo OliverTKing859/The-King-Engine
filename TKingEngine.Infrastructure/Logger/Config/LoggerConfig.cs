@@ -1,6 +1,5 @@
 ﻿using System.Collections.Generic;
-
-using TKingEngine.API.Logger.Level;
+using TKingEngine.API.Infrastructure.Logger.Level;
 using TKingEngine.Infrastructure.Logger.Console;
 
 namespace TKingEngine.Infrastructure.Logger.Config

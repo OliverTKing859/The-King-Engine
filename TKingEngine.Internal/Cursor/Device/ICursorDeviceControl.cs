@@ -1,4 +1,4 @@
-﻿using TKingEngine.API.Cursor.Modes;
+﻿using TKingEngine.API.Module.Cursor.Modes;
 using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Internal.Cursor.Device

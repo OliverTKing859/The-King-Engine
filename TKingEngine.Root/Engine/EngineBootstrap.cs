@@ -1,17 +1,15 @@
-﻿using TKingEngine.Abstractions.Core.Event;
-using TKingEngine.Abstractions.Core.Lifecycle;
-using TKingEngine.Abstractions.Game;
-
-using TKingEngine.API.Logger;
-using TKingEngine.API.Logger.Category;
+﻿using TKingEngine.API.Core.Event;
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
 
 using TKingEngine.Composition.Context.Modules;
 using TKingEngine.Composition.Registry.Runtime;
 
 using TKingEngine.Core.Context;
 using TKingEngine.Core.Events;
-using TKingEngine.Core.Game.Context;
+using TKingEngine.Core.Game.Services;
 using TKingEngine.Core.Loop;
+using TKingEngine.Core.Loop.Registry;
 using TKingEngine.Core.Orchestrator;
 using TKingEngine.Core.Time;
 
@@ -19,7 +17,8 @@ using TKingEngine.Infrastructure.Cursor.Backend.Services;
 using TKingEngine.Infrastructure.Graphics.Backend.Services;
 using TKingEngine.Infrastructure.Input.Backend.Services;
 using TKingEngine.Infrastructure.Window.Backend.Services;
-
+using TKingEngine.Internal.Core.Game.Application;
+using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Cursor.Backend;
 
 using TKingEngine.Root.Engine.Modules;
@@ -79,7 +78,7 @@ namespace TKingEngine.Root.Engine
     ///         <seealso cref="EngineLoop"/>
     ///     </para>
     /// </remarks>
-    public sealed class EngineBootstrap
+    internal sealed class EngineBootstrap
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
@@ -114,7 +113,7 @@ namespace TKingEngine.Root.Engine
         {
             this.logger = logger;
 
-            eventBus    = new EngineEventBus();
+            eventBus    = new EventBus();
             timeManager = new EngineTimeManager();
         }
 

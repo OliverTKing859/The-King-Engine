@@ -1,5 +1,4 @@
-﻿using TKingEngine.API.Logger;
-
+﻿using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.Infrastructure.Window.Backend.Resolver;
 
 using TKingEngine.Internal.Graphics.Config;

@@ -1,8 +1,6 @@
 ﻿using TKingEngine.Abstractions.Infrastructure.Windowing.Backend;
-
-using TKingEngine.API.Logger;
-using TKingEngine.API.Window;
-
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Module.Window;
 using TKingEngine.Infrastructure.Window.API.SilkNet.Devices;
 
 using TKingEngine.Internal.Graphics.Config;

@@ -1,6 +1,5 @@
-﻿using TKingEngine.API.Cursor;
-using TKingEngine.API.Cursor.Modes;
-
+﻿using TKingEngine.API.Module.Cursor;
+using TKingEngine.API.Module.Cursor.Modes;
 using TKingEngine.Modules.Cursor.State;
 
 namespace TKingEngine.Modules.Cursor.Facade

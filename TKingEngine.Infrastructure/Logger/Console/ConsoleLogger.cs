@@ -1,7 +1,7 @@
 ﻿using System;
-using TKingEngine.API.Logger;
-using TKingEngine.API.Logger.Category;
-using TKingEngine.API.Logger.Level;
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Infrastructure.Logger.Level;
 using TKingEngine.Infrastructure.Logger.Config;
 using TKingEngine.Infrastructure.Logger.Extensions;
 

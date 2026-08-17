@@ -1,21 +1,21 @@
 ﻿using CyA.Source.Module.Input.Context;
 using CyA.Source.Module.Input.Handle;
 
-using TKingEngine.Abstractions.Core.Frame;
-using TKingEngine.Abstractions.Core.Game.Context;
-using TKingEngine.Abstractions.Core.Lifecycle;
-using TKingEngine.Abstractions.Game;
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Module.Cursor;
+using TKingEngine.API.Module.Cursor.Modes;
+using TKingEngine.API.Module.Input;
+using TKingEngine.API.Module.Input.Action.Type;
+using TKingEngine.API.Module.Input.Mapping.Axis;
+using TKingEngine.API.Module.Input.Mapping.Gamepad;
+using TKingEngine.API.Module.Input.Mapping.Keyboard;
+using TKingEngine.API.Module.Input.Mapping.Mouse;
 
-using TKingEngine.API.Cursor;
-using TKingEngine.API.Cursor.Modes;
-using TKingEngine.API.Input;
-using TKingEngine.API.Input.Action.Type;
-using TKingEngine.API.Input.Mapping.Axis;
-using TKingEngine.API.Input.Mapping.Gamepad;
-using TKingEngine.API.Input.Mapping.Keyboard;
-using TKingEngine.API.Input.Mapping.Mouse;
-using TKingEngine.API.Logger;
-using TKingEngine.API.Logger.Category;
+using TKingEngine.Internal.Core.Frame;
+using TKingEngine.Internal.Core.Game.Application;
+using TKingEngine.Internal.Core.Game.Services;
+using TKingEngine.Internal.Core.Lifecycle.Cycles;
 
 namespace CyA.Source
 {
@@ -35,7 +35,7 @@ namespace CyA.Source
     ///
     ///     The engine controls the lifecycle and invokes <see cref="LoadServices"/> and <see cref="Update(float)"/>.
     /// </remarks>
-    public sealed class CyAGame :
+    internal sealed class CyAGame :
         IGameApplication,
         IInitializable,
         IPreTickable,

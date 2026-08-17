@@ -6,4 +6,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\TKingEngine.API\TKingEngine.API.csproj" />
+    <ProjectReference Include="..\TKingEngine.Internal\TKingEngine.Internal.csproj" />
+  </ItemGroup>
+
 </Project>

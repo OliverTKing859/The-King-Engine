@@ -1,5 +1,6 @@
-﻿using TKingEngine.Abstractions.Composition;
-using TKingEngine.Composition.Context.Services;
+﻿using TKingEngine.Composition.Context.Services;
+
+using TKingEngine.Internal.Composition.Service;
 
 namespace TKingEngine.Composition.Registry.Services
 {

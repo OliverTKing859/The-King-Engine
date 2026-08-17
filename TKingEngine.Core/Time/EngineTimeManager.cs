@@ -1,4 +1,5 @@
-﻿using TKingEngine.Abstractions.Core.Time;
+﻿using TKingEngine.Core.Time.Timing;
+using TKingEngine.Internal.Core.Time;
 
 namespace TKingEngine.Core.Time
 {
@@ -39,7 +40,7 @@ namespace TKingEngine.Core.Time
     ///         </para>
     ///     </para>
     /// </remarks>
-    public sealed class EngineTimeManager :
+    internal sealed class EngineTimeManager :
         IEngineTime,
         ITimeUpdater
     {

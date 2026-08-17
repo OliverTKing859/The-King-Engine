@@ -1,6 +1,5 @@
 ﻿using System;
-
-using TKingEngine.Abstractions.Core.Frame;
+using TKingEngine.Internal.Core.Frame;
 
 namespace TKingEngine.Infrastructure.Graphics.Backend
 {

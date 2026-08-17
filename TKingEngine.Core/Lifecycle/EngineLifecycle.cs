@@ -1,7 +1,8 @@
-using TKingEngine.Abstractions.Core.Frame;
-using TKingEngine.Abstractions.Core.Lifecycle;
-using TKingEngine.API.Logger;
-using TKingEngine.API.Logger.Category;
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
+
+using TKingEngine.Internal.Core.Frame;
+using TKingEngine.Internal.Core.Lifecycle.Cycles;
 
 namespace TKingEngine.Core.Lifecycle
 {

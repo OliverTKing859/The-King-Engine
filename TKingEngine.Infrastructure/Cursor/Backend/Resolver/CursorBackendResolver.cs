@@ -1,8 +1,6 @@
 ﻿using System;
-
-using TKingEngine.API.Logger;
-using TKingEngine.API.Logger.Category;
-
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Infrastructure.Cursor.API.SilkNet;
 using TKingEngine.Infrastructure.Cursor.API.SilkNet.Settings;
 using TKingEngine.Infrastructure.Cursor.Backend.Context;

@@ -1,14 +1,13 @@
-using TKingEngine.Abstractions.Core.Frame;
-using TKingEngine.Abstractions.Core.Time;
-using TKingEngine.Abstractions.Game;
-
-using TKingEngine.API.Logger;
-using TKingEngine.API.Logger.Category;
-using TKingEngine.API.Window;
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Module.Window;
 
 using TKingEngine.Core.Context;
 using TKingEngine.Core.Lifecycle;
+using TKingEngine.Core.Time.Timing;
 
+using TKingEngine.Internal.Core.Frame;
+using TKingEngine.Internal.Core.Game.Application;
 using TKingEngine.Internal.Window.Event;
 
 using TKingEngine.Mathematics.Albredo.Vector2;
@@ -54,7 +53,7 @@ namespace TKingEngine.Core.Loop
     ///         <seealso cref="IWindow"/>
     ///     </para>
     /// </remarks>
-    public sealed class EngineLoop
+    internal sealed class EngineLoop
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS

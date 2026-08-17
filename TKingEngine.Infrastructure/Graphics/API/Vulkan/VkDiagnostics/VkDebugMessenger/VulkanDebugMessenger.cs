@@ -4,8 +4,8 @@ using Silk.NET.Vulkan.Extensions.EXT;
 
 using System;
 using System.Collections.Generic;
-using TKingEngine.API.Logger;
-using TKingEngine.API.Logger.Category;
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDiagnostics.VkDebugMessenger
 {

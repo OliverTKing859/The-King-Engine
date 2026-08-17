@@ -1,4 +1,4 @@
-﻿using TKingEngine.Abstractions.Composition;
+﻿using TKingEngine.Internal.Composition.Module;
 
 namespace TKingEngine.Composition.Registry.Module
 {

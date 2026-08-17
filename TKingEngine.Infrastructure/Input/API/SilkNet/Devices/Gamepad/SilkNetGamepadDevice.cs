@@ -1,11 +1,10 @@
 ﻿using Silk.NET.Input;
 
 using System;
-
-using TKingEngine.API.Input.Mapping.Axis;
-using TKingEngine.API.Input.Mapping.Gamepad;
-using TKingEngine.API.Logger;
-using TKingEngine.API.Logger.Category;
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Module.Input.Mapping.Axis;
+using TKingEngine.API.Module.Input.Mapping.Gamepad;
 using TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Gamepad;
 
 using TKingEngine.Internal.Input.Sink;

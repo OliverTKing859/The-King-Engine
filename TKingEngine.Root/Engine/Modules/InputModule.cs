@@ -1,8 +1,6 @@
-﻿using TKingEngine.Abstractions.Composition;
-
-using TKingEngine.API.Input;
-using TKingEngine.API.Logger;
-using TKingEngine.API.Logger.Category;
+﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Module.Input;
 
 using TKingEngine.Composition.Context.Modules;
 using TKingEngine.Composition.Context.Services;
@@ -11,6 +9,7 @@ using TKingEngine.Composition.Registry.Runtime;
 
 using TKingEngine.Infrastructure.Input.Backend.Services;
 
+using TKingEngine.Internal.Composition.Module;
 using TKingEngine.Internal.Window;
 
 using TKingEngine.Modules.Input.Analyzer;

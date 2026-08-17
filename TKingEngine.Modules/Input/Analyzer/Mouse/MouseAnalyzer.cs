@@ -1,6 +1,6 @@
-﻿using TKingEngine.API.Input.Mapping.Mouse;
-using TKingEngine.API.Logger;
-using TKingEngine.API.Logger.Category;
+﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Module.Input.Mapping.Mouse;
 using TKingEngine.Modules.Device.Type;
 using TKingEngine.Modules.Input.Constant;
 using TKingEngine.Modules.Input.State;

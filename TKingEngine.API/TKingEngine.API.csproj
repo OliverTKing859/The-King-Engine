@@ -11,8 +11,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Input\Mouse\" />
-    <Folder Include="Input\Query\" />
-    <Folder Include="Graphics\" />
+    <Folder Include="Module\Input\Mouse\" />
+    <Folder Include="Module\Input\Query\" />
+    <Folder Include="Module\Graphics\" />
   </ItemGroup>
 </Project>

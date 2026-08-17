@@ -1,4 +1,4 @@
-﻿using TKingEngine.API.Input.Mapping.Gamepad;
+﻿using TKingEngine.API.Module.Input.Mapping.Gamepad;
 
 namespace TKingEngine.Internal.Input.Sink.Gamepad
 {

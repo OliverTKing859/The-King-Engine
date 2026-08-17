@@ -1,8 +1,8 @@
-﻿using TKingEngine.API.Input.Action.Handle;
+﻿using TKingEngine.API.Module.Input.Action.Handle;
 
 namespace CyA.Source.Module.Input.Handle
 {
-    public static class GameplayHandles
+    internal static class GameplayHandles
     {
         // ════════════════════════════════════════════════════════════
         // MAP

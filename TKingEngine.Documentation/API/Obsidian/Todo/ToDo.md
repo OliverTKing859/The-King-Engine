@@ -3,7 +3,17 @@
 
 Alle Error mit Logger sollten den Vorgang weiterlaufen lassen aber Exceptions sind für abstürze gedacht. Da nochmal eine geregelte Dokumentation und Architektur aus Exceptions erstellen.
 
-# Public API Layer und die Interfaces der Input System einordnen
+# Window Overhaul oder später?
+
+# XMLs neu schreiben in den relevantentesten Klassen und dessen bei denen es fehlt
+
+Input -> Cursor -> Window -> Internal -> Public API
+
+## Dokumentationen
+
+Input -> Cursor -> Window -> Internal -> Public API
+
+Module Build, die Funktion erklären, wegen vorzeitige Objekt erstellung ohne Wired Abhängigkeiten von anderen
 
 # InputConverter
 
@@ -902,3 +912,8 @@ dynamische Backends
 kommen,
 
 würde man stattdessen Factories registrieren.
+
+
+# CyA referenziert von TKE.Internal über deren Public
+
+# CyA muss mehr Schutzgrade bekommen gegenüber die Engine.

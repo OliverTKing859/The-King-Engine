@@ -1,13 +1,14 @@
-﻿using TKingEngine.Abstractions.Composition;
-using TKingEngine.API.Logger;
-using TKingEngine.API.Logger.Category;
-using TKingEngine.Composition.Context;
+﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
+
 using TKingEngine.Composition.Context.Modules;
 using TKingEngine.Composition.Context.Services;
 using TKingEngine.Composition.Lifecycle;
 using TKingEngine.Composition.Registry.Module;
 using TKingEngine.Composition.Registry.Runtime;
 using TKingEngine.Composition.Registry.Services;
+
+using TKingEngine.Internal.Composition.Module;
 
 namespace TKingEngine.Core.Orchestrator
 {
@@ -63,7 +64,7 @@ namespace TKingEngine.Core.Orchestrator
     ///         <seealso cref="IServiceRegistry"/>
     ///     </para>
     /// </remarks>
-    public sealed class EngineOrchestrator
+    internal sealed class EngineOrchestrator
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS

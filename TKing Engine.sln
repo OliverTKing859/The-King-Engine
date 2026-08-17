@@ -11,8 +11,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TKingEngine.Root", "TKingEn
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TKingEngine.Documentation", "TKingEngine.Documentation\TKingEngine.Documentation.csproj", "{4AEFEA63-A777-4A3C-9856-19A878F45EAE}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TKingEngine.Abstractions", "TKingEngine.Abstractions\TKingEngine.Abstractions.csproj", "{19FAE59E-57B5-F1E1-9970-BFF0C4FC403E}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TKingEngine.Core", "TKingEngine.Core\TKingEngine.Core.csproj", "{2FF4EBC1-3CAF-3AD4-B680-DB1B14877ECA}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TKingEngine.Modules", "TKingEngine.Modules\TKingEngine.Modules.csproj", "{839E3E44-A10E-115C-E7D8-3F6692B93C75}"
@@ -51,10 +49,6 @@ Global
 		{4AEFEA63-A777-4A3C-9856-19A878F45EAE}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4AEFEA63-A777-4A3C-9856-19A878F45EAE}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4AEFEA63-A777-4A3C-9856-19A878F45EAE}.Release|Any CPU.Build.0 = Release|Any CPU
-		{19FAE59E-57B5-F1E1-9970-BFF0C4FC403E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{19FAE59E-57B5-F1E1-9970-BFF0C4FC403E}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{19FAE59E-57B5-F1E1-9970-BFF0C4FC403E}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{19FAE59E-57B5-F1E1-9970-BFF0C4FC403E}.Release|Any CPU.Build.0 = Release|Any CPU
 		{2FF4EBC1-3CAF-3AD4-B680-DB1B14877ECA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{2FF4EBC1-3CAF-3AD4-B680-DB1B14877ECA}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2FF4EBC1-3CAF-3AD4-B680-DB1B14877ECA}.Release|Any CPU.ActiveCfg = Release|Any CPU

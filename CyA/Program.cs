@@ -21,7 +21,7 @@ namespace CyA
         /// <remarks>
         /// Starts the engine and hands over control to the runtime loop.
         /// </remarks>
-        static void Main()
+        public static void Main()
         {
             TKingEngine.Root.Engine.TKingEngine.Start(new CyAGame());
         }

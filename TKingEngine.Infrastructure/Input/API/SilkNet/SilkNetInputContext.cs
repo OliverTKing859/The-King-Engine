@@ -1,8 +1,6 @@
 ﻿using System.Collections.Generic;
-
-using TKingEngine.API.Logger;
-using TKingEngine.API.Logger.Category;
-
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Gamepad;
 using TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Keyboard;
 using TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse;

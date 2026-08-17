@@ -1,9 +1,9 @@
-﻿using TKingEngine.Abstractions.Composition;
-using TKingEngine.Abstractions.Core.Event;
-
-using TKingEngine.API.Logger;
+﻿using TKingEngine.API.Core.Event;
+using TKingEngine.API.Infrastructure.Logger;
 
 using TKingEngine.Infrastructure.Graphics.Backend.Resolver;
+
+using TKingEngine.Internal.Composition.Service;
 using TKingEngine.Internal.Window;
 
 namespace TKingEngine.Infrastructure.Graphics.Backend.Services

@@ -1,4 +1,4 @@
-﻿using TKingEngine.API.Input.Mapping.Axis;
+﻿using TKingEngine.API.Module.Input.Mapping.Axis;
 
 namespace TKingEngine.Internal.Input.Sink.Axis
 {

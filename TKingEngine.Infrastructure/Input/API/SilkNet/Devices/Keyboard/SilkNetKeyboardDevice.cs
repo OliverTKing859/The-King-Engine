@@ -1,6 +1,6 @@
 ﻿using Silk.NET.Input;
-using TKingEngine.API.Logger;
-using TKingEngine.API.Logger.Category;
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Keyboard;
 
 using TKingEngine.Internal.Input.Sink;

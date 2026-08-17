@@ -1,8 +1,7 @@
-﻿using TKingEngine.Abstractions.Composition;
-using TKingEngine.Abstractions.Core.Event;
+﻿using TKingEngine.API.Core.Event;
 
-using TKingEngine.API.Logger;
-using TKingEngine.API.Logger.Category;
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
 
 using TKingEngine.Composition.Context.Modules;
 using TKingEngine.Composition.Context.Services;
@@ -12,6 +11,8 @@ using TKingEngine.Composition.Registry.Runtime;
 using TKingEngine.Infrastructure.Graphics.Backend;
 using TKingEngine.Infrastructure.Graphics.Backend.Resolver;
 using TKingEngine.Infrastructure.Graphics.Backend.Services;
+
+using TKingEngine.Internal.Composition.Module;
 using TKingEngine.Internal.Window;
 
 using TKingEngine.Modules.Graphics.Manager;

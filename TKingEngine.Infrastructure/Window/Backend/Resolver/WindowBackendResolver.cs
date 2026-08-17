@@ -1,10 +1,8 @@
 ﻿using System;
 
 using TKingEngine.Abstractions.Infrastructure.Windowing.Backend;
-
-using TKingEngine.API.Logger;
-using TKingEngine.API.Logger.Category;
-
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Infrastructure.Window.API.SilkNet;
 using TKingEngine.Infrastructure.Window.API.SilkNet.Settings;
 using TKingEngine.Infrastructure.Window.Backend.Context;

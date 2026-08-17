@@ -1,6 +1,5 @@
-﻿using TKingEngine.API.Input.Action.Type;
-using TKingEngine.API.Input.Mapping.Axis;
-
+﻿using TKingEngine.API.Module.Input.Action.Type;
+using TKingEngine.API.Module.Input.Mapping.Axis;
 using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Bindings.Kind;
 using TKingEngine.Modules.Input.Constant;

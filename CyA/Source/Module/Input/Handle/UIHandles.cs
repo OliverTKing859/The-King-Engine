@@ -1,6 +1,6 @@
 ﻿namespace CyA.Source.Module.Input.Handle
 {
-    public static class UIHandles
+    internal static class UIHandles
     {
         // ════════════════════════════════════════════════════════════
         // MAP

@@ -1,7 +1,5 @@
 ﻿using System.Runtime.CompilerServices;
-
-using TKingEngine.API.Input.Mapping.Keyboard;
-
+using TKingEngine.API.Module.Input.Mapping.Keyboard;
 using TKingEngine.Internal.Input.Sink.Keyboard;
 
 

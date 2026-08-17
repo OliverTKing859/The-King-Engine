@@ -1,4 +1,4 @@
-﻿using TKingEngine.API.Input.Mapping.Keyboard;
+﻿using TKingEngine.API.Module.Input.Mapping.Keyboard;
 
 namespace TKingEngine.Internal.Input.Sink.Keyboard
 {

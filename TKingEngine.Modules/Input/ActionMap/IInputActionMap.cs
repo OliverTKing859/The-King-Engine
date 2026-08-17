@@ -1,7 +1,6 @@
 ﻿using TKingEngine.Modules.Input.Action;
 using TKingEngine.Modules.Input.Analyzer;
-
-using TKingEngine.API.Input.Action.Type;
+using TKingEngine.API.Module.Input.Action.Type;
 
 namespace TKingEngine.Modules.Input.ActionMap
 {

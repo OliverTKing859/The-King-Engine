@@ -4,15 +4,14 @@ using TKingEngine.Modules.Input.Map.Service;
 using TKingEngine.Modules.Input.State;
 using TKingEngine.Modules.Input.Registry;
 using TKingEngine.Modules.Input.Action;
-
-using TKingEngine.API.Input.Action.Handle;
-using TKingEngine.API.Input.Context.Handle;
-using TKingEngine.API.Input;
-using TKingEngine.API.Input.Mapping.Keyboard;
-using TKingEngine.API.Input.Mapping.Mouse;
-using TKingEngine.API.Input.Mapping.Gamepad;
-using TKingEngine.API.Input.Mapping.Axis;
-using TKingEngine.API.Input.Action.Type;
+using TKingEngine.API.Module.Input;
+using TKingEngine.API.Module.Input.Action.Handle;
+using TKingEngine.API.Module.Input.Action.Type;
+using TKingEngine.API.Module.Input.Context.Handle;
+using TKingEngine.API.Module.Input.Mapping.Axis;
+using TKingEngine.API.Module.Input.Mapping.Gamepad;
+using TKingEngine.API.Module.Input.Mapping.Keyboard;
+using TKingEngine.API.Module.Input.Mapping.Mouse;
 
 
 namespace TKingEngine.Modules.Input.Facade

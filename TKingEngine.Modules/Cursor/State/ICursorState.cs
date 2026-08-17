@@ -1,4 +1,4 @@
-﻿using TKingEngine.API.Cursor.Modes;
+﻿using TKingEngine.API.Module.Cursor.Modes;
 
 namespace TKingEngine.Modules.Cursor.State
 {

@@ -1,7 +1,7 @@
-using TKingEngine.Abstractions.Core.Event;
-using TKingEngine.Abstractions.Core.Time;
+using TKingEngine.API.Core.Event;
 
 using TKingEngine.Core.Loop;
+using TKingEngine.Core.Time.Timing;
 
 namespace TKingEngine.Core.Context
 {
@@ -28,7 +28,7 @@ namespace TKingEngine.Core.Context
     ///         <seealso cref="IFrameTime"/>
     ///     </para>
     /// </remarks>
-    public sealed class EngineContext
+    internal sealed class EngineContext
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // SUBSYSTEMS

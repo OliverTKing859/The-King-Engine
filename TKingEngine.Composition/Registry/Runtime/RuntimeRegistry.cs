@@ -1,5 +1,5 @@
-﻿using TKingEngine.Abstractions.Core.Lifecycle;
-using TKingEngine.Abstractions.Core.Loop;
+﻿using TKingEngine.Internal.Core.Lifecycle.Cycles;
+using TKingEngine.Internal.Core.Loop.Registry;
 
 namespace TKingEngine.Composition.Registry.Runtime
 {

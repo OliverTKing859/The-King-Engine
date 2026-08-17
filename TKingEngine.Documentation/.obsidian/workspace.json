@@ -38,9 +38,37 @@
               "icon": "lucide-file",
               "title": "Todo Vulkan"
             }
+          },
+          {
+            "id": "d5eeafd42e08c5fc",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.14.0.0 - 0.15.0.0 Changelog Halbjahres-Bilanz.md",
+                "mode": "source",
+                "source": true
+              },
+              "icon": "lucide-file",
+              "title": "0.14.0.0 - 0.15.0.0 Changelog Halbjahres-Bilanz"
+            }
+          },
+          {
+            "id": "4cfbb0d246b63c0d",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.15.0.0 - 0.16.0.0 Changelog.md",
+                "mode": "source",
+                "source": true
+              },
+              "icon": "lucide-file",
+              "title": "0.15.0.0 - 0.16.0.0 Changelog"
+            }
           }
         ],
-        "currentTab": 1
+        "currentTab": 3
       }
     ],
     "direction": "vertical"
@@ -204,13 +232,23 @@
       "bases:Neue Base erstellen": false
     }
   },
-  "active": "31cdb9b5fcc7099f",
+  "active": "4cfbb0d246b63c0d",
   "lastOpenFiles": [
+    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.14.0.0 - 0.15.0.0 Changelog Halbjahres-Bilanz.md",
+    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.15.0.0 - 0.16.0.0 Changelog.md",
+    "API/Obsidian/Todo/Todo Vulkan.md",
+    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.10.0.0 - 0.11.0.0 Changelog.md",
+    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.11.0.0 - 0.12.0.0 Changelog.md",
+    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.12.0.0 - 0.13.0.0 Changelog.md",
+    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.13.0.0 - 0.14.0.0 Changelog.md",
+    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.16.0.0 - 0.17.0.0 Changelog.md",
+    "API/Obsidian/Architecture/Interior/Layer/Unbenannt.md",
+    "API/Obsidian/Architecture/Interior/Layer/EngineLayers.md",
+    "API/Obsidian/Architecture/Interior/Layer",
     "API/Obsidian/Architecture/Engine/Module/Input/Facade/InputFacade.md",
     "API/Obsidian/Architecture/Engine/Module/Input/Facade/Unbenannt.md",
     "API/Obsidian/Architecture/Markdown/Markdown Architektur.md",
     "API/Obsidian/Architecture/Engine/Module/Input/Facade",
-    "API/Obsidian/Todo/Todo Vulkan.md",
     "API/Obsidian/Architecture/Engine/Root/Module/InputModule.md",
     "API/Obsidian/Architecture/Engine/Module/Input/Device/InputDevice.md",
     "API/Obsidian/Architecture/Engine/Module/Input/Device/Unbenannt.md",
@@ -228,20 +266,10 @@
     "API/Obsidian/Architecture/Engine/Module/Input/Manager",
     "API/Obsidian/Todo/ToDo.md",
     "API/Obsidian/Architecture/Engine/Module/Input/Map",
-    "API/Obsidian/Architecture/Engine/Module/Input/Registry/Unbenannt.md",
     "API/Obsidian/Architecture/Engine/Module/Input/Registry",
-    "API/Obsidian/Architecture/Engine/Module/Input/Binding/Unbenannt.md",
-    "API/Obsidian/Architecture/Engine/Module/Input/Analyzer/Unbenannt.md",
     "API/Obsidian/Architecture/Engine/Module/Input/Actions",
     "API/Obsidian/Architecture/Engine/Module/Input/Binding",
-    "Architecture/TKingEngine Architectural Constitution.md",
-    "API/Obsidian/Architecture/Interior/EngineLayers.md",
     "API/Obsidian/Architecture/Engine/Module/Input/Analyzer",
-    "API/Obsidian/Todo/ukz5zcjv.vjv~",
-    "API/Obsidian/Architecture/Engine/Module/Input/InputState/Keyboard/KeyboardState.md",
-    "API/Obsidian/Architecture/Engine/Module/Input/InputState/Mouse/MouseState.md",
-    "API/Obsidian/Architecture/Engine/Module/Input/InputState/Gamepad/GamepadState.md",
-    "API/Obsidian/Architecture/Engine/Infrastructure/Window/API/SilkNet/SNWindowDevice.md",
     "API/Obsidian/Architecture/Engine/Unbenannt.canvas",
     "Unbenannt 1.canvas",
     "Unbenannt.canvas"

@@ -1,9 +1,8 @@
-﻿using TKingEngine.API.Cursor.Modes;
-using TKingEngine.API.Input;
-using TKingEngine.API.Logger;
-using TKingEngine.API.Logger.Category;
-using TKingEngine.API.Window;
-
+﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Module.Cursor.Modes;
+using TKingEngine.API.Module.Input;
+using TKingEngine.API.Module.Window;
 using TKingEngine.Internal.Cursor.Device;
 using TKingEngine.Internal.Window;
 

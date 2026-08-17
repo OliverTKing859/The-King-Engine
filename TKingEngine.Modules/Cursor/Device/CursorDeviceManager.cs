@@ -1,7 +1,6 @@
-﻿using TKingEngine.API.Cursor.Modes;
-using TKingEngine.API.Logger;
-using TKingEngine.API.Logger.Category;
-
+﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Module.Cursor.Modes;
 using TKingEngine.Internal.Cursor.Device;
 using TKingEngine.Mathematics.Albredo.Vector2;
 

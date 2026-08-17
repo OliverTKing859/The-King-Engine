@@ -1,7 +1,6 @@
 ﻿using System.Collections.Frozen;
 using System.Collections.Generic;
-
-using EngineMouseButton = TKingEngine.API.Input.Mapping.Mouse.MouseButton;
+using EngineMouseButton = TKingEngine.API.Module.Input.Mapping.Mouse.MouseButton;
 
 using SilkMouseButton = Silk.NET.Input.MouseButton;
 

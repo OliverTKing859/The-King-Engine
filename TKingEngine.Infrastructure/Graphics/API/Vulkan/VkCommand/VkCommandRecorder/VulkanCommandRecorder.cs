@@ -1,6 +1,6 @@
 ﻿using Silk.NET.Vulkan;
-using TKingEngine.API.Logger;
-using TKingEngine.API.Logger.Category;
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandRecorder
 {

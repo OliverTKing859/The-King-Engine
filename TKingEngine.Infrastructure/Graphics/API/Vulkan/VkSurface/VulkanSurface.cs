@@ -3,9 +3,8 @@ using Silk.NET.Vulkan.Extensions.KHR;
 
 using System;
 using System.Runtime.InteropServices;
-
-using TKingEngine.API.Logger;
-using TKingEngine.API.Logger.Category;
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Internal.Window;
 using TKingEngine.Internal.Window.Context.Handle;
 

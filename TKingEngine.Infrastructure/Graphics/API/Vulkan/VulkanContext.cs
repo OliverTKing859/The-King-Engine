@@ -4,11 +4,9 @@ using Silk.NET.Vulkan.Extensions.KHR;
 using System;
 using System.IO;
 
-using TKingEngine.Abstractions.Core.Event;
-using TKingEngine.Abstractions.Core.Frame;
-
-using TKingEngine.API.Logger;
-using TKingEngine.API.Logger.Category;
+using TKingEngine.API.Core.Event;
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
 
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandBuffer;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandPool;
@@ -23,6 +21,7 @@ using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSurface;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchainManager;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSynchronization;
 
+using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Window;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan

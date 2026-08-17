@@ -1,4 +1,4 @@
-﻿using EngineCursorMode = TKingEngine.API.Cursor.Modes.CursorMode;
+﻿using EngineCursorMode = TKingEngine.API.Module.Cursor.Modes.CursorMode;
 
 using SilkNetCursorMode = Silk.NET.Input.CursorMode;
 
