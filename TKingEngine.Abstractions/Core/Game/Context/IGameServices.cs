@@ -1,8 +1,8 @@
 ﻿using TKingEngine.Abstractions.Core.Time;
-using TKingEngine.Abstractions.Infrastructure.Logger;
 
 using TKingEngine.API.Cursor;
 using TKingEngine.API.Input;
+using TKingEngine.API.Logger;
 
 namespace TKingEngine.Abstractions.Core.Game.Context
 {

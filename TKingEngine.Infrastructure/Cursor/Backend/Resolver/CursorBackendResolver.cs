@@ -1,12 +1,14 @@
 ﻿using System;
 
-using TKingEngine.Abstractions.Infrastructure.Logger;
+using TKingEngine.API.Logger;
+using TKingEngine.API.Logger.Category;
 
 using TKingEngine.Infrastructure.Cursor.API.SilkNet;
 using TKingEngine.Infrastructure.Cursor.API.SilkNet.Settings;
 using TKingEngine.Infrastructure.Cursor.Backend.Context;
 
 using TKingEngine.Internal.Cursor.Backend;
+using TKingEngine.Internal.Cursor.Device;
 using TKingEngine.Internal.Cursor.Settings;
 
 namespace TKingEngine.Infrastructure.Cursor.Backend.Resolver

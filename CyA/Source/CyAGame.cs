@@ -5,7 +5,6 @@ using TKingEngine.Abstractions.Core.Frame;
 using TKingEngine.Abstractions.Core.Game.Context;
 using TKingEngine.Abstractions.Core.Lifecycle;
 using TKingEngine.Abstractions.Game;
-using TKingEngine.Abstractions.Infrastructure.Logger;
 
 using TKingEngine.API.Cursor;
 using TKingEngine.API.Cursor.Modes;
@@ -15,6 +14,8 @@ using TKingEngine.API.Input.Mapping.Axis;
 using TKingEngine.API.Input.Mapping.Gamepad;
 using TKingEngine.API.Input.Mapping.Keyboard;
 using TKingEngine.API.Input.Mapping.Mouse;
+using TKingEngine.API.Logger;
+using TKingEngine.API.Logger.Category;
 
 namespace CyA.Source
 {

@@ -1,7 +1,6 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Logger;
-
-using TKingEngine.API.Input.Mapping.Axis;
-
+﻿using TKingEngine.API.Input.Mapping.Axis;
+using TKingEngine.API.Logger;
+using TKingEngine.API.Logger.Category;
 using TKingEngine.Mathematics.Albredo.Vector2;
 
 using TKingEngine.Modules.Input.Analyzer.Gamepad;

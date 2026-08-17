@@ -1,7 +1,10 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.API.Cursor.Modes;
+﻿using TKingEngine.API.Cursor.Modes;
+using TKingEngine.API.Logger;
+using TKingEngine.API.Logger.Category;
+
 using TKingEngine.Internal.Cursor.Device;
 using TKingEngine.Mathematics.Albredo.Vector2;
+
 namespace TKingEngine.Modules.Cursor.Device
 {
     internal class CursorDeviceManager : ICursorDeviceControl, IDisposable
@@ -40,11 +43,15 @@ namespace TKingEngine.Modules.Cursor.Device
         /// <param name="logger">
         ///     🖨️ <i>Logging instance used for cursor device lifecycle diagnostics.</i>
         /// </param>
-        public CursorDeviceManager(ILogger logger)
+        public CursorDeviceManager(
+            ILogger       logger,
+            ICursorDevice device
+            )
         {
             ArgumentNullException.ThrowIfNull(logger);
 
             this.logger = logger;
+            this.device = device;
         }
 
 

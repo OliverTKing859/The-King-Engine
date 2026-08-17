@@ -1,9 +1,9 @@
 ﻿using TKingEngine.Abstractions.Core.Event;
 using TKingEngine.Abstractions.Core.Lifecycle;
 using TKingEngine.Abstractions.Game;
-using TKingEngine.Abstractions.Infrastructure.Graphics.Backend;
-using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Infrastructure.Windowing.Backend;
+
+using TKingEngine.API.Logger;
+using TKingEngine.API.Logger.Category;
 
 using TKingEngine.Composition.Context.Modules;
 using TKingEngine.Composition.Registry.Runtime;
@@ -16,9 +16,9 @@ using TKingEngine.Core.Orchestrator;
 using TKingEngine.Core.Time;
 
 using TKingEngine.Infrastructure.Cursor.Backend.Services;
-using TKingEngine.Infrastructure.Graphics.Backend;
+using TKingEngine.Infrastructure.Graphics.Backend.Services;
 using TKingEngine.Infrastructure.Input.Backend.Services;
-using TKingEngine.Infrastructure.Windowing.Backend;
+using TKingEngine.Infrastructure.Window.Backend.Services;
 
 using TKingEngine.Internal.Cursor.Backend;
 
@@ -217,7 +217,7 @@ namespace TKingEngine.Root.Engine
             var loop = new EngineLoop(
                 engineContext,
                 timeManager,
-                window.Facade,
+                window.Window,
                 game,
                 logger
             );

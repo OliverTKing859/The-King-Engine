@@ -6,8 +6,9 @@ using System.IO;
 
 using TKingEngine.Abstractions.Core.Event;
 using TKingEngine.Abstractions.Core.Frame;
-using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Window.API;
+
+using TKingEngine.API.Logger;
+using TKingEngine.API.Logger.Category;
 
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandBuffer;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandPool;
@@ -21,6 +22,8 @@ using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResource.VkScene;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSurface;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchainManager;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSynchronization;
+
+using TKingEngine.Internal.Window;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
 {
@@ -178,9 +181,9 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
         ///     Thrown when initial render pass creation fails or when required device extensions are unavailable.
         /// </exception>
         public VulkanContext(
-            ILogger   logger,
-            IWindow   window,
-            IEventBus eventBus
+            ILogger        logger,
+            IWindowContext windowContext,
+            IEventBus      eventBus
             )
         {
             this.logger = logger;
@@ -190,7 +193,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
             vkSurface = new VulkanSurface(
                 vkContext.Api,
                 vkContext.Instance.Handle,
-                window,
+                windowContext,
                 logger
             );
 

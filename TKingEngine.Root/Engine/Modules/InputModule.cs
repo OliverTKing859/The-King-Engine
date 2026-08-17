@@ -1,8 +1,8 @@
 ﻿using TKingEngine.Abstractions.Composition;
-using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Window.API;
 
 using TKingEngine.API.Input;
+using TKingEngine.API.Logger;
+using TKingEngine.API.Logger.Category;
 
 using TKingEngine.Composition.Context.Modules;
 using TKingEngine.Composition.Context.Services;
@@ -10,6 +10,8 @@ using TKingEngine.Composition.Lifecycle;
 using TKingEngine.Composition.Registry.Runtime;
 
 using TKingEngine.Infrastructure.Input.Backend.Services;
+
+using TKingEngine.Internal.Window;
 
 using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Device;
@@ -86,13 +88,13 @@ namespace TKingEngine.Root.Engine.Modules
         private IInputBackendServices backendServices = null!;
 
         /// <summary>🪟 <i>Wired dependency providing the native window input context required for device attachment.</i></summary>
-        private IWindow               window          = null!;
+        private IWindowContext        windowContext = null!;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public string              Name =>        "Input";
+        public string                  Name =>        "Input";
 
         /// <summary>🔍 Processing layer responsible for edge detection (pressed/released) and transition analytics.</summary>
         public IInputAnalyzer          Analyzer       { get; private set; } = null!;
@@ -100,14 +102,14 @@ namespace TKingEngine.Root.Engine.Modules
         public IInputMapContextManager ContextManager { get; private set; } = null!;
         /// <summary>🎮 Internal device manager responsible for hardware input device lifecycle and backend integration.</summary>
         public IInputDeviceManager     DeviceManager  { get; private set; } = null!;
-        /// <summary>🎮 Internal facade providing unified, read-only input state access.</summary>
-        public InputFacade            Facade         { get; private set; } = null!;
         /// <summary>🧠 Main lifecycle manager driving per-frame device polling and update loops.</summary>
         public IInputManager           Manager        { get; private set; } = null!;
         /// <summary>💾 Raw input state container tracking current frame input across all devices.</summary>
         public IInputState             State          { get; private set; } = null!;
         /// <summary>📚 Registry maintaining abstract input bindings and user-defined action mappings.</summary>
         public IInputRegistry          Registry       { get; private set; } = null!;
+        /// <summary>🎮 Internal facade providing unified, read-only input state access.</summary>
+        public InputFacade Facade { get; private set; } = null!;
 
         /// <summary>
         ///     🛡️ Public API facade — the single finalized <see cref="IInput"/> surface exposed to all other engine modules.
@@ -148,10 +150,38 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Build()
         {
-            logger.Debug(
+            logger.Info(
                 LogCategory,
                 LogContext,
-                "Build skipped"
+                "Build started"
+            );
+
+            DeviceManager  = new InputDeviceManager(logger);
+            State          = new InputState(logger);
+            Analyzer       = new InputAnalyzer(State, logger);
+            Registry       = new InputRegistry(logger);
+            ContextManager = new InputMapContextManager(Registry, logger);
+            Facade         = new InputFacade(
+                Registry,
+                ContextManager,
+                State
+            );
+
+            Manager = new InputManager(
+                logger,
+                DeviceManager,
+                State,
+                Analyzer,
+                Registry,
+                Facade
+            );
+
+            Input = Facade;
+
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Build completed"
             );
         }
 
@@ -194,31 +224,10 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             var windowModule = context.Get<WindowModule>();
-            window           = windowModule.Facade;
 
-            DeviceManager  = new InputDeviceManager(logger);
-            State          = new InputState(logger);
-            Analyzer       = new InputAnalyzer(State, logger);
-            Registry       = new InputRegistry(logger);
-            ContextManager = new InputMapContextManager(Registry,logger);
-            Facade         = new InputFacade(
-                Registry,
-                ContextManager,
-                State
-            );
+            windowContext    = windowModule.Context;
 
-            Input = Facade;
-
-            Manager = new InputManager(
-                logger,
-                DeviceManager,
-                State,
-                Analyzer,
-                Registry,
-                Facade
-            );
-
-            backendServices = services.Get<IInputBackendServices>();
+            backendServices  = services.Get<IInputBackendServices>();
 
             logger.Info(
                 LogCategory,
@@ -271,7 +280,7 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             var resolver = backendServices.CreateResolver(
-                window.GetInput(),
+                windowContext.GetInput(),
                 EngineConfig.InputConfig,
                 logger
             );

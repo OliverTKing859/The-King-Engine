@@ -19,6 +19,7 @@
 	
   <ItemGroup>
     <Folder Include="Input\Sink\Mouse\Control\" />
+    <Folder Include="Core\" />
   </ItemGroup>
 	
 </Project>

@@ -1,15 +1,16 @@
 ﻿using System.Collections.Generic;
 
-using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Window.InputContext;
+using TKingEngine.API.Logger;
+using TKingEngine.API.Logger.Category;
 
 using TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Gamepad;
 using TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Keyboard;
 using TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse;
-using TKingEngine.Infrastructure.Windowing.API.SilkNet.InputContext;
+using TKingEngine.Infrastructure.Window.API.SilkNet.InputContext;
 
 using TKingEngine.Internal.Input;
 using TKingEngine.Internal.Input.Backend.Config;
+using TKingEngine.Internal.Window.Context.InputContext;
 
 using IInputDeviceCycle = TKingEngine.Internal.Input.Backend.Device.IInputDeviceCycle;
 
@@ -66,7 +67,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
         /// <param name="logger">🖨️ <i>Engine diagnostic logger instance.</i></param>
         public SilkNetInputContext(
             IWindowInputContext windowInputContext,
-            InputConfig   deviceConfig,
+            InputConfig         deviceConfig,
             ILogger             logger
             )
         {

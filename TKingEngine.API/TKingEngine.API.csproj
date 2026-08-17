@@ -13,5 +13,6 @@
   <ItemGroup>
     <Folder Include="Input\Mouse\" />
     <Folder Include="Input\Query\" />
+    <Folder Include="Graphics\" />
   </ItemGroup>
 </Project>

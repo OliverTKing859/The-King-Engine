@@ -1,7 +1,6 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Logger;
-
-using TKingEngine.API.Input.Mapping.Axis;
-
+﻿using TKingEngine.API.Input.Mapping.Axis;
+using TKingEngine.API.Logger;
+using TKingEngine.API.Logger.Category;
 using TKingEngine.Internal.Input.Sink.Axis;
 
 namespace TKingEngine.Modules.Input.State.Axis

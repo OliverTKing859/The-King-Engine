@@ -1,12 +1,10 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Window.InputContext;
-
-using TKingEngine.API.Input;
-
+﻿using TKingEngine.API.Input;
+using TKingEngine.API.Logger;
 using TKingEngine.Infrastructure.Cursor.Backend.Context;
 using TKingEngine.Infrastructure.Cursor.Backend.Resolver;
 
 using TKingEngine.Internal.Cursor.Backend;
+using TKingEngine.Internal.Window;
 
 namespace TKingEngine.Infrastructure.Cursor.Backend.Services
 {
@@ -32,14 +30,14 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Services
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public ICursorBackendResolver CreateResolver(
-            IWindowInputContext windowInputContext,
-            IMouseDeltaControl  deltaControl,
-            ILogger             logger
+            IWindowContext     windowContext,
+            IMouseDeltaControl deltaControl,
+            ILogger            logger
             )
         {
             // ═══ Build cursor execution context
             var cursorContext = new CursorBackendContext(
-                windowInputContext,
+                windowContext,
                 deltaControl,
                 logger
             );

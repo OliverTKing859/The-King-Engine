@@ -1,10 +1,9 @@
 ﻿using TKingEngine.Abstractions.Composition;
-using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Window.InputContext;
 
 using TKingEngine.API.Input;
+using TKingEngine.API.Logger;
 
-using TKingEngine.Internal.Input;
+using TKingEngine.Internal.Window;
 
 namespace TKingEngine.Internal.Cursor.Backend
 {
@@ -19,7 +18,7 @@ namespace TKingEngine.Internal.Cursor.Backend
     ///     <para>
     ///         🧱 <i>Related classes:</i>
     ///         <seealso cref="ICursorBackendResolver"/>
-    ///         <seealso cref="IWindowInputContext"/>
+    ///         <seealso cref="IWindowContext"/>
     ///         <seealso cref="IInput"/>
     ///     </para>
     /// </remarks>
@@ -33,7 +32,7 @@ namespace TKingEngine.Internal.Cursor.Backend
         /// <param name="logger">🖨️ <i>Logger instance for backend lifecycle diagnostics.</i></param>
         /// <returns>🛠️ <i>A fully constructed backend resolver instance.</i></returns>
         ICursorBackendResolver CreateResolver(
-            IWindowInputContext windowInputContext,
+            IWindowContext      windowContext,
             IMouseDeltaControl  deltaControl,
             ILogger             logger
         );

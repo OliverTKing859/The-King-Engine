@@ -1,4 +1,5 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Logger;
+﻿using TKingEngine.API.Logger;
+using TKingEngine.API.Logger.Category;
 
 using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Device;

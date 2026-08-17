@@ -1,5 +1,7 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Infrastructure.Logger;
+﻿using TKingEngine.API.Logger;
+using TKingEngine.API.Logger.Level;
+
+using TKingEngine.Infrastructure.Logger.Console;
 
 namespace TKingEngine.Root.Engine.Config.Logging
 {

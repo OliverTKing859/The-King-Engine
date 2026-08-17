@@ -1,9 +1,7 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Window.InputContext;
+﻿using TKingEngine.API.Input;
+using TKingEngine.API.Logger;
 
-using TKingEngine.API.Input;
-
-using TKingEngine.Internal.Input;
+using TKingEngine.Internal.Window;
 
 namespace TKingEngine.Infrastructure.Cursor.Backend.Context
 {
@@ -22,7 +20,7 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Context
     ///     </para>
     ///     <para>
     ///         🧱 <i>Related classes:</i>
-    ///         <seealso cref="IWindowInputContext"/>
+    ///         <seealso cref="IWindowContext"/>
     ///         <seealso cref="IInput"/>
     ///         <seealso cref="ILogger"/>
     ///     </para>
@@ -33,7 +31,7 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Context
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🪟 Native window input context handle.</summary>
-        public IWindowInputContext InputContext { get; }
+        public IWindowContext      WindowContext { get; }
 
         /// <summary>🖱️ Input delta reset control handle.</summary>
         public IMouseDeltaControl  DeltaControl { get; }
@@ -51,14 +49,14 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Context
         /// <param name="deltaControl">🖱️ <i>Input backend delta reset controller.</i></param>
         /// <param name="logger">🖨️ <i>Logger used for backend diagnostics and tracing.</i></param>
         public CursorBackendContext(
-            IWindowInputContext inputContext,
-            IMouseDeltaControl  deltaControl,
-            ILogger             logger
+            IWindowContext     windowContext,
+            IMouseDeltaControl deltaControl,
+            ILogger            logger
             )
         {
-            InputContext = inputContext;
-            DeltaControl = deltaControl;
-            Logger       = logger;
+            WindowContext = windowContext;
+            DeltaControl  = deltaControl;
+            Logger        = logger;
         }
     }
 }

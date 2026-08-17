@@ -5,9 +5,8 @@ using Silk.NET.Vulkan;
 using Silk.NET.Vulkan.Extensions.KHR;
 
 using System;
-
-using TKingEngine.Abstractions.Infrastructure.Logger;
-
+using TKingEngine.API.Logger;
+using TKingEngine.API.Logger.Category;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandBuffer;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkCommand.VkCommandRecorder;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPasses.VkRenderPass;

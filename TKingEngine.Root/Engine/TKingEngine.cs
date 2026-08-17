@@ -1,5 +1,5 @@
 ﻿using TKingEngine.Abstractions.Game;
-using TKingEngine.Abstractions.Infrastructure.Logger;
+using TKingEngine.API.Logger;
 using TKingEngine.Core.Loop;
 using TKingEngine.Root.Engine.Config.Logging;
 

@@ -1,13 +1,16 @@
-using System.Timers;
 using TKingEngine.Abstractions.Core.Frame;
 using TKingEngine.Abstractions.Core.Time;
 using TKingEngine.Abstractions.Game;
-using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Window.API;
-using TKingEngine.Abstractions.Module.Window.Event;
+
+using TKingEngine.API.Logger;
+using TKingEngine.API.Logger.Category;
+using TKingEngine.API.Window;
 
 using TKingEngine.Core.Context;
 using TKingEngine.Core.Lifecycle;
+
+using TKingEngine.Internal.Window.Event;
+
 using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Core.Loop
@@ -48,7 +51,7 @@ namespace TKingEngine.Core.Loop
     ///         <seealso cref="EngineContext"/>
     ///         <seealso cref="ITimeUpdater"/>
     ///         <seealso cref="IGameApplication"/>
-    ///         <seealso cref="IWindowHost"/>
+    ///         <seealso cref="IWindow"/>
     ///     </para>
     /// </remarks>
     public sealed class EngineLoop
@@ -66,9 +69,7 @@ namespace TKingEngine.Core.Loop
         /// <summary>⏱️ <i>Updates frame timing and advances engine time state.</i></summary>
         private readonly ITimeUpdater timeUpdater;
         /// <summary>🪟 <i>Platform window host abstraction.</i></summary>
-        private readonly IWindowHost  window;
-        /// <summary>🎮 <i>Core game entry point instance.</i></summary>
-        private readonly IGameApplication        game;
+        private readonly IWindow      window;
         
         /// <summary>📒 <i>Shared runtime context container.</i></summary>
         private readonly EngineContext context;
@@ -96,7 +97,7 @@ namespace TKingEngine.Core.Loop
         public EngineLoop(
             EngineContext    context,
             ITimeUpdater     timeUpdater,
-            IWindowHost      window,
+            IWindow          window,
             IGameApplication game,
             ILogger          logger
             )
@@ -105,7 +106,6 @@ namespace TKingEngine.Core.Loop
             this.context     = context;
             this.window      = window;
 
-            this.game        = game;
             this.logger      = logger;
 
             Lifecycle = new EngineLifecycle(logger);

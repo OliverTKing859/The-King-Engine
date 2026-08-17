@@ -1,8 +1,11 @@
 ﻿using TKingEngine.Abstractions.Core.Event;
 using TKingEngine.Abstractions.Core.Frame;
-using TKingEngine.Abstractions.Infrastructure.Graphics.Backend;
-using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Window.API;
+
+using TKingEngine.API.Logger;
+
+using TKingEngine.Infrastructure.Graphics.Backend;
+
+using TKingEngine.Internal.Window;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
 {
@@ -30,11 +33,11 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🪟 <i>Native OS window handle for surface construction.</i></summary>
-        private readonly IWindow window;
+        private readonly IWindowContext windowContext;
         /// <summary>🎆 <i>Event bus for engine interaction and lifecycle notifications.</i></summary>
-        private readonly IEventBus           eventBus;
+        private readonly IEventBus      eventBus;
         /// <summary>🖨️ <i>Console Logger instance.</i></summary>
-        private readonly ILogger             logger;
+        private readonly ILogger        logger;
 
         /// <summary>🌋 <i>Encapsulated Vulkan runtime orchestration context instance.</i></summary>
         private VulkanContext? vkCoreContext;
@@ -48,18 +51,18 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
         /// <remarks>
         ///     Actual GPU initialization is deferred until <see cref="Initialize"/> is invoked by the engine lifecycle.
         /// </remarks>
-        /// <param name="window">🪟 <i>Native window handle instance.</i></param>
+        /// <param name="windowContext">🪟 <i>Native window handle instance.</i></param>
         /// <param name="eventBus">🎆 <i>Global engine event bus instance.</i></param>
         /// <param name="logger">🖨️ <i>Logging interface instance.</i></param>
         public VulkanBackend(
-            IWindow   window,
-            IEventBus eventBus,
-            ILogger   logger
+            IWindowContext windowContext,
+            IEventBus      eventBus,
+            ILogger        logger
         )
         {
-            this.window   = window;
-            this.eventBus = eventBus;
-            this.logger   = logger;
+            this.windowContext = windowContext;
+            this.eventBus      = eventBus;
+            this.logger        = logger;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -73,7 +76,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
             vkCoreContext =
                 new VulkanContext(
                 logger,
-                window,
+                windowContext,
                 eventBus
             );
         }

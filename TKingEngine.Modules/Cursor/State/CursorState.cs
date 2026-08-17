@@ -1,9 +1,12 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Window.API;
-
-using TKingEngine.API.Cursor.Modes;
+﻿using TKingEngine.API.Cursor.Modes;
 using TKingEngine.API.Input;
+using TKingEngine.API.Logger;
+using TKingEngine.API.Logger.Category;
+using TKingEngine.API.Window;
+
 using TKingEngine.Internal.Cursor.Device;
+using TKingEngine.Internal.Window;
+
 using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Modules.Cursor.State
@@ -54,7 +57,9 @@ namespace TKingEngine.Modules.Cursor.State
         /// <summary>📦 <i>Real-time mouse input state supplier.</i></summary>
         private readonly IInputMouseState     mouseState;
         /// <summary>🪟 <i>Window host interface providing boundary metrics.</i></summary>
-        private readonly IWindowHost          windowHost;
+        private readonly IWindowContext       windowContext;
+        /// <summary>🪟 <i>Window host interface providing boundary metrics.</i></summary>
+        private readonly IWindow              window;
         /// <summary>🛠️ <i>Internal cursor device control abstraction.</i></summary>
         private readonly ICursorDeviceControl deviceControl;
         /// <summary>⚙️ <i>Input sub-system interface for delta manipulation.</i></summary>
@@ -77,21 +82,22 @@ namespace TKingEngine.Modules.Cursor.State
         /// </summary>
         /// <param name="logger">🖨️ <i>Logging instance used for cursor state diagnostics.</i></param>
         /// <param name="mouseState">📦 <i>Real-time mouse state provider.</i></param>
-        /// <param name="windowHost">🪟 <i>Window host providing bounding rectangle metrics.</i></param>
+        /// <param name="window">🪟 <i>Window host providing bounding rectangle metrics.</i></param>
         /// <param name="deviceControl">🛠️ <i>Internal cursor device control abstraction.</i></param>
-        /// <param name="cursorDevice">🛠️ <i>Low-level hardware cursor device implementation.</i></param>
         /// <param name="deltaControl">⚙️ <i>Input pipeline control interface for resetting input deltas.</i></param>
         public CursorState(
             ILogger              logger,
             IInputMouseState     mouseState,
-            IWindowHost          windowHost,
+            IWindowContext       windowContext,
+            IWindow              window,
             ICursorDeviceControl deviceControl,
             IMouseDeltaControl   deltaControl
             )
         {
             this.logger        = logger;
             this.mouseState    = mouseState;
-            this.windowHost    = windowHost;
+            this.windowContext = windowContext;
+            this.window        = window;
             this.deviceControl = deviceControl;
             this.deltaControl  = deltaControl;
         }
@@ -111,7 +117,7 @@ namespace TKingEngine.Modules.Cursor.State
         {
             currentMode = cursorMode;
 
-            // ═══ Delegate mode change to backend device (NO Silk.NET here)
+            // ═══ Delegate mode change to backend device (NO Silk.NET here)awd 
             deviceControl.SetMode(cursorMode);
 
             // ═══ Prevent delta spike from mode-change cursor jump
@@ -152,7 +158,7 @@ namespace TKingEngine.Modules.Cursor.State
                 return;
 
             var pos  = mouseState.Position;
-            var size = windowHost.Size;
+            var size = window.Size;
 
             var clampedX = Math.Clamp(pos.X, 0, size.X);
             var clampedY = Math.Clamp(pos.Y, 0, size.Y);

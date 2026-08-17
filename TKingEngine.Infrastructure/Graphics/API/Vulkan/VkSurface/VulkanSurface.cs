@@ -4,9 +4,10 @@ using Silk.NET.Vulkan.Extensions.KHR;
 using System;
 using System.Runtime.InteropServices;
 
-using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Window.API;
-using TKingEngine.Abstractions.Module.Window.Handle;
+using TKingEngine.API.Logger;
+using TKingEngine.API.Logger.Category;
+using TKingEngine.Internal.Window;
+using TKingEngine.Internal.Window.Context.Handle;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSurface
 {
@@ -39,7 +40,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSurface
     ///     </para>
     ///     <para>
     ///         🧱 <i>Related classes:</i>
-    ///         <seealso cref="IWindow"/>
+    ///         <seealso cref="Abstractions.Module.Window.API.IWindow"/>
     ///         <seealso cref="IDisposable"/>
     ///     </para>
     /// </remarks>
@@ -98,10 +99,10 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSurface
         ///     Thrown when required dependencies are null.
         /// </exception>
         public VulkanSurface(
-            Vk       vkApi,
-            Instance vkInstance,
-            IWindow  window,
-            ILogger  logger
+            Vk             vkApi,
+            Instance       vkInstance,
+            IWindowContext window,
+            ILogger        logger
             )
         {
             this.vkApi      = vkApi;

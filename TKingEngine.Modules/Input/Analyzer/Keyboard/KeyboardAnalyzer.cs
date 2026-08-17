@@ -1,7 +1,6 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Logger;
-
-using TKingEngine.API.Input.Mapping.Keyboard;
-
+﻿using TKingEngine.API.Input.Mapping.Keyboard;
+using TKingEngine.API.Logger;
+using TKingEngine.API.Logger.Category;
 using TKingEngine.Modules.Device.Type;
 using TKingEngine.Modules.Input.Constant;
 using TKingEngine.Modules.Input.State;

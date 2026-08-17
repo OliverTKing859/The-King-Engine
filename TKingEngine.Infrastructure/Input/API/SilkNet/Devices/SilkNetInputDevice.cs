@@ -1,7 +1,6 @@
 ﻿using System;
-
-using TKingEngine.Abstractions.Infrastructure.Logger;
-
+using TKingEngine.API.Logger;
+using TKingEngine.API.Logger.Category;
 using TKingEngine.Internal.Input.Backend.Device;
 using TKingEngine.Internal.Input.Sink;
 

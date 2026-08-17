@@ -1,8 +1,9 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Logger;
+﻿using TKingEngine.API.Logger;
+using TKingEngine.API.Logger.Category;
 
 using TKingEngine.Infrastructure.Cursor.API.SilkNet.Device;
 using TKingEngine.Infrastructure.Cursor.Backend.Context;
-using TKingEngine.Infrastructure.Windowing.API.SilkNet.InputContext;
+using TKingEngine.Infrastructure.Window.API.SilkNet.InputContext;
 
 using TKingEngine.Internal.Cursor.Backend;
 using TKingEngine.Internal.Cursor.Device;
@@ -70,9 +71,10 @@ namespace TKingEngine.Infrastructure.Cursor.API.SilkNet
             if (device is not null)
                 return device;
 
+            var inputContext = context.WindowContext.GetInput();
+
             // ═══ Resolve the native Silk.NET window input context.
-            var silkContext =
-                (SilkNetWindowInputContext)context.InputContext;
+            var silkContext = (SilkNetWindowInputContext)inputContext;
 
             // ═══ Resolve the first available mouse device.
             var mouse =
@@ -81,8 +83,7 @@ namespace TKingEngine.Infrastructure.Cursor.API.SilkNet
                     : null;
 
             // ═══ Create the platform cursor device.
-            device =
-                new SilkNetCursorDevice(mouse);
+            device = new SilkNetCursorDevice(mouse);
 
             logger.Debug(
                 LogCategory,

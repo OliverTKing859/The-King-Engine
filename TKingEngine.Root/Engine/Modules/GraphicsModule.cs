@@ -1,15 +1,20 @@
 ﻿using TKingEngine.Abstractions.Composition;
 using TKingEngine.Abstractions.Core.Event;
-using TKingEngine.Abstractions.Infrastructure.Graphics.Backend;
-using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Window.API;
+
+using TKingEngine.API.Logger;
+using TKingEngine.API.Logger.Category;
 
 using TKingEngine.Composition.Context.Modules;
 using TKingEngine.Composition.Context.Services;
 using TKingEngine.Composition.Lifecycle;
 using TKingEngine.Composition.Registry.Runtime;
 
-using TKingEngine.Modules.Graphics.Render;
+using TKingEngine.Infrastructure.Graphics.Backend;
+using TKingEngine.Infrastructure.Graphics.Backend.Resolver;
+using TKingEngine.Infrastructure.Graphics.Backend.Services;
+using TKingEngine.Internal.Window;
+
+using TKingEngine.Modules.Graphics.Manager;
 
 using TKingEngine.Root.Engine.Config;
 
@@ -88,7 +93,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// <summary>📡 <i>Engine-wide event bus for dispatching graphics lifecycle events.</i></summary>
         private readonly        IEventBus   eventBus;
         /// <summary>🪟 <i>Providing native window handle.</i></summary>
-        private                 IWindow     window = null!;
+        private IWindowContext window = null!;
 
         /// <summary>🏭 <i>Backend service factory resolved during Wire phase and consumed in Activate phase.</i></summary>
         private IGraphicsBackendServices backendServices = null!;
@@ -103,7 +108,7 @@ namespace TKingEngine.Root.Engine.Modules
         public IGraphicsBackend Backend { get; private set; } = null!;
 
         /// <summary>🧠 Main render manager driving per-frame rendering and lifecycle execution.</summary>
-        public RenderManager    Manager { get; private set; } = null!;
+        public GraphicsManager  Manager { get; private set; } = null!;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -143,7 +148,20 @@ namespace TKingEngine.Root.Engine.Modules
             logger.Debug(
                 LogCategory,
                 LogContext,
-                "Build skipped"
+                "Build started"
+            );
+
+            Manager = new GraphicsManager(
+                initialize: () => Backend.Initialize(),
+                render: frame  => Backend.RenderFrame(frame),
+                dispose: ()    => Backend.Dispose(),
+                logger: logger
+                );
+
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "Build completed"
             );
         }
 
@@ -186,7 +204,8 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             var windowModule = context.Get<WindowModule>();
-            window           = windowModule.Facade;
+            
+            window           = windowModule.Context;
 
             // ═══ Resolve renderer backend service from composition container
             backendServices = services.Get<IGraphicsBackendServices>();
@@ -214,9 +233,9 @@ namespace TKingEngine.Root.Engine.Modules
                 "Validate started"
             );
 
-            ArgumentNullException.ThrowIfNull(window, nameof(window));
-
+            //ArgumentNullException.ThrowIfNull(window, nameof(window));
             ArgumentNullException.ThrowIfNull(backendServices, nameof(backendServices));
+            ArgumentNullException.ThrowIfNull(Manager, nameof(Manager));
 
             logger.Info(
                 LogCategory,
@@ -250,11 +269,6 @@ namespace TKingEngine.Root.Engine.Modules
             
             Backend = resolver.Resolve(EngineConfig.GraphicsSettings);
 
-            Manager = new RenderManager(
-                Backend,
-                logger
-            );
-
             logger.Info(
                 LogCategory,
                 LogContext,
@@ -280,10 +294,10 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             // ═══ Register initialization stage (backend-independent lifecycle hook)
-            registry.RegisterInitializable(Manager!);
+            registry.RegisterInitializable(Manager);
 
             // ═══ Register render pipeline execution
-            registry.RegisterRender(Manager!);
+            registry.RegisterRender(Manager);
 
             logger.Info(
                 LogCategory,

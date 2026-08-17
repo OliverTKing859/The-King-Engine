@@ -10,8 +10,4 @@
 	  <Content Include="**\*.md" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="API\Obsidian\Todo\Module.Input\" />
-  </ItemGroup>
-
 </Project>

@@ -5,11 +5,10 @@ using System;
 using System.Threading;
 
 using TKingEngine.Abstractions.Core.Event;
-using TKingEngine.Abstractions.Infrastructure.Graphics.API.Vulkan.Swapchain;
-using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Window.Event;
-
+using TKingEngine.API.Logger;
+using TKingEngine.API.Logger.Category;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain;
+using TKingEngine.Internal.Window.Event;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchainManager
 {

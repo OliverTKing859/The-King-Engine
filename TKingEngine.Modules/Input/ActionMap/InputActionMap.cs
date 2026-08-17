@@ -1,7 +1,6 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Logger;
-
-using TKingEngine.API.Input.Action.Type;
-
+﻿using TKingEngine.API.Input.Action.Type;
+using TKingEngine.API.Logger;
+using TKingEngine.API.Logger.Category;
 using TKingEngine.Modules.Input.Action;
 using TKingEngine.Modules.Input.ActionMap;
 using TKingEngine.Modules.Input.Analyzer;
