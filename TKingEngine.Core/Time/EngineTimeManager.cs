@@ -1,4 +1,5 @@
-﻿using TKingEngine.Abstractions.Core.Time;
+﻿using TKingEngine.Core.Time.Timing;
+using TKingEngine.Internal.Core.Time;
 
 namespace TKingEngine.Core.Time
 {
@@ -30,16 +31,17 @@ namespace TKingEngine.Core.Time
     ///
     ///     <para>
     ///         🧱 <i>Related classes:</i>
-    ///         <seealso cref="ITime"/>
-    ///         <seealso cref="IFixedTime"/>
-    ///         <seealso cref="IFrameTime"/>
+    ///         <seealso cref="IEngineTime"/>
     ///         <seealso cref="ITimeUpdater"/>
+    ///         <para>
+    ///             <seealso cref="ITime"/>
+    ///             <seealso cref="IFixedTime"/>
+    ///             <seealso cref="IFrameTime"/>
+    ///         </para>
     ///     </para>
     /// </remarks>
-    public sealed class EngineTimeManager :
-        ITime,
-        IFixedTime,
-        IFrameTime,
+    internal sealed class EngineTimeManager :
+        IEngineTime,
         ITimeUpdater
     {
         // ════════════════════════════════════════════════════════════════════════════════
@@ -93,6 +95,8 @@ namespace TKingEngine.Core.Time
         /// <param name="fixedDeltaTime">⏱️ <i>Target fixed simulation step duration in seconds (defaults to 60 Hz).</i></param>
         public EngineTimeManager(double fixedDeltaTime = 1.0 / 60.0)
         {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(fixedDeltaTime);
+
             FixedDeltaTime = fixedDeltaTime;
         }
 
@@ -105,6 +109,8 @@ namespace TKingEngine.Core.Time
         /// </remarks>
         public void BeginFrame(double rawDeltaTime)
         {
+            ArgumentOutOfRangeException.ThrowIfNegative(rawDeltaTime);
+
             rawDeltaTime = Math.Min(rawDeltaTime, MaxDeltaTime);
 
             UnscaledDeltaTime = rawDeltaTime;

@@ -1,8 +1,8 @@
-﻿using TKingEngine.Abstractions.Module.Window.API;
-using TKingEngine.Abstractions.Module.Window.Handle;
-using TKingEngine.Abstractions.Module.Window.InputContext;
+﻿using TKingEngine.API.Module.Window;
+using TKingEngine.Internal.Window;
+using TKingEngine.Internal.Window.Context.Handle;
 
-using TKingEngine.Mathematics.Albredo;
+using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Modules.Window.Facade
 {
@@ -17,11 +17,11 @@ namespace TKingEngine.Modules.Window.Facade
     ///     <para>
     ///         🧱 <i>Related types:</i>
     ///         <seealso cref="IWindow"/>
-    ///         <seealso cref="IWindowHost"/>
+    ///         <seealso cref="IWindowContext"/>
     ///         <seealso cref="INativeWindowHandle"/>
     ///     </para>
     /// </remarks>
-    public sealed class WindowFacade : IWindow
+    internal sealed class WindowFacade : IWindow
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
@@ -33,7 +33,7 @@ namespace TKingEngine.Modules.Window.Facade
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 Current window size in pixels.</summary>
-        public Vec2D<int> Size   => window.Size;
+        public Vec2I<int> Size   => window.Size;
 
         /// <summary>🚩 Indicates whether the native platform window is currently open.</summary>
         public bool       IsOpen => window.IsOpen;
@@ -42,36 +42,13 @@ namespace TKingEngine.Modules.Window.Facade
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new facade that delegates all operations to the specified <see cref="IWindow"/> implementation.
+        ///     🐣 Initializes a new facade that delegates all operations to the specified <see cref="Abstractions.Module.Window.API.IWindow"/> implementation.
         /// </summary>
         /// <param name="window">🪟 <i>The underlying platform window instance to wrap and delegate calls to.</i></param>
         public WindowFacade(IWindow window)
         {
             this.window = window;
         }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // NATIVE HANDLE
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🔌 Retrieves the platform-specific native window handle from the underlying window implementation.
-        /// </summary>
-        /// <remarks>
-        ///     Delegates execution to <see cref="IWindow.GetNativeHandle"/>. Access must only occur after the window has finished initialization.
-        /// </remarks>
-        /// <returns>An <see cref="INativeWindowHandle"/> containing native window pointers for graphics API context setup.</returns>
-        /// <exception cref="InvalidOperationException">
-        ///     Thrown when called before the underlying window system has completed initialization.
-        /// </exception>
-        public INativeWindowHandle GetNativeHandle()
-            => window.GetNativeHandle();
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // CREATE INPUT
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🎮 Creates an input context associated with the underlying window implementation.</summary>
-        public IWindowInputContext CreateInput()
-            => window.CreateInput();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // OPERATIONS
@@ -131,7 +108,7 @@ namespace TKingEngine.Modules.Window.Facade
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🪟 Raised when the native window dimensions change, delivering the updated pixel size.</summary>
-        public event Action<Vec2D<int>>? OnResize
+        public event Action<Vec2I<int>>? OnResize
         {
             add    => window.OnResize += value;
             remove => window.OnResize -= value;

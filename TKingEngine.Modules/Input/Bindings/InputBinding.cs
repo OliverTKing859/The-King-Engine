@@ -1,53 +1,87 @@
-﻿using TKingEngine.Abstractions.Module.Input.Binding.Kind;
-
+﻿using TKingEngine.API.Module.Input.Action.Type;
 using TKingEngine.Modules.Input.Analyzer;
-using static System.Runtime.InteropServices.JavaScript.JSType;
+using TKingEngine.Modules.Input.Bindings.Kind;
+using TKingEngine.Modules.Input.Chord;
 
 namespace TKingEngine.Modules.Input.Bindings
 {
     /// <summary>
-    ///     🏛️ <b>Abstract base class</b> representing a hardware-independent input binding within the input system.
+    ///     🏛️ Abstract base class representing a hardware-independent input binding
+    ///     within the input system.
     /// </summary>
     /// <remarks>
-    ///     <para>
-    ///         An <see cref="InputBinding"/> defines a high-level gameplay action abstraction that can be evaluated 
-    ///         independently of specific hardware input devices.
-    ///     </para>
-    ///     <para>
-    ///         The input binding infrastructure provides the foundation for:
-    ///         <list type="bullet">
-    ///             <item>
-    ///                 <description>Device-agnostic gameplay action evaluation</description>
-    ///             </item>
-    ///             <item>
-    ///                 <description>Runtime remapping and rebinding systems</description>
-    ///             </item>
-    ///             <item>
-    ///                 <description>Input state persistence and serialization</description>
-    ///             </item>
-    ///         </list>
-    ///     </para>
-    ///     <para>
-    ///         🧱 <i>Related classes:</i>
-    ///         <seealso cref="KeyCodeBinding"/>
-    ///         <seealso cref="MouseButtonBinding"/>
-    ///         <seealso cref="GamepadButtonBinding"/>
-    ///         <seealso cref="InputAnalyzer"/>
-    ///     </para>
+    ///     An <see cref="InputBinding"/> defines a high-level gameplay input
+    ///     abstraction that can be evaluated independently of specific hardware
+    ///     input devices.
+    ///
+    ///     Each binding is represented by an <see cref="InputChord"/>, allowing
+    ///     multiple input tokens to participate in a single binding condition.
+    ///
+    ///     This permits combinations such as:
+    ///     <list type="bullet">
+    ///         <item>CTRL + SHIFT + A</item>
+    ///         <item>CTRL + Gamepad.A</item>
+    ///         <item>Mouse.Left + Keyboard.Shift</item>
+    ///         <item>Gamepad.LeftShoulder + Gamepad.A</item>
+    ///     </list>
+    ///
+    ///     The binding infrastructure provides the foundation for:
+    ///     <list type="bullet">
+    ///         <item>Device-agnostic gameplay action evaluation</item>
+    ///         <item>Runtime remapping and rebinding systems</item>
+    ///         <item>Input state persistence and serialization</item>
+    ///         <item>Multi-token chord evaluation</item>
+    ///     </list>
     /// </remarks>
-    public abstract class InputBinding
+    internal abstract class InputBinding : IInputBinding
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🎹 Gets the input chord associated with this binding.</summary>
+        /// <remarks>
+        ///     The chord contains all input tokens required to evaluate the binding.
+        ///     No distinction is made between primary and modifier inputs.
+        /// </remarks>
+        public InputChord Chord { get; protected set; }
+
+        /// <summary>🏷️ Gets the trigger evaluation type of the primary chord token.</summary>
+        public InputActionType TriggerType
+            => Chord.TriggerType;
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // TRIGGER EVALUATION
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🎯 Evaluates the binding according to the trigger type defined
+        ///     by the primary token of its input chord.
+        /// </summary>
+        /// <remarks>
+        ///     Modifier tokens are always evaluated as held inputs.
+        ///     The configured trigger type applies only to the primary token.
+        /// </remarks>
+        /// <param name="analyzer">
+        ///     🧠 <i>Active input analyzer instance providing raw device states.</i>
+        /// </param>
+        /// <returns>
+        ///     <see langword="true"/> if the complete binding satisfies its
+        ///     configured trigger condition; otherwise, <see langword="false"/>.
+        /// </returns>
+        public bool IsTriggered(IInputAnalyzer analyzer)
+            => analyzer.IsChordTriggered(Chord);
+
         // ════════════════════════════════════════════════════════════════════════════════
         // KIND
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     ⚙️ Gets the functional classification kind of this input binding.
         /// </summary>
-        /// <value>
-        ///     The <see cref="BindingKind"/> that defines how this binding is processed by the input pipeline.
-        /// </value>
         /// <remarks>
-        ///     Categorizes execution paths inside the input system to avoid unnecessary polymorphic evaluation in high-performance hot loops.
+        ///     The <see cref="BindingKind"/> defines how this binding is processed
+        ///     by the input pipeline.
+        ///
+        ///     Categorizing execution paths allows the input system to avoid
+        ///     unnecessary polymorphic evaluation inside high-performance hot loops.
         /// </remarks>
         public abstract BindingKind Kind { get; }
 
@@ -58,34 +92,24 @@ namespace TKingEngine.Modules.Input.Bindings
         ///     🔼 Evaluates whether this binding is currently maintained in a held state.
         /// </summary>
         /// <param name="analyzer">🧠 <i>Active input analyzer instance providing raw device states.</i></param>
-        /// <returns><c>true</c> if the binding conditions are active; otherwise, <c>false</c>.</returns>
-        public abstract bool IsHeld(InputAnalyzer analyzer);
+        /// <returns><c>true</c> if all chord tokens are currently held; otherwise, <c>false</c>.</returns>
+        public abstract bool IsHeld(IInputAnalyzer analyzer);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🚩 Evaluates whether this binding was initially pressed during the current frame.
+        ///     🚩 Evaluates whether this binding was triggered during the current frame.
         /// </summary>
         /// <param name="analyzer">🧠 <i>Active input analyzer instance providing raw device states.</i></param>
-        /// <returns><c>true</c> if the binding state transitioned from inactive to active; otherwise, <c>false</c>.</returns>
-        public abstract bool IsPressed(InputAnalyzer analyzer);
+        /// <returns><c>true</c> if the input chord was triggered; otherwise, <c>false</c>.</returns>
+        public abstract bool IsPressed(IInputAnalyzer analyzer);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔽 Evaluates whether this binding was released during the current frame.
         /// </summary>
         /// <param name="analyzer">🧠 <i>Active input analyzer instance providing raw device states.</i></param>
-        /// <returns><c>true</c> if the binding state transitioned from active to inactive; otherwise, <c>false</c>.</returns>
-        public abstract bool IsReleased(InputAnalyzer analyzer);
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // TIMING CONTRACT
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     ⌛ Calculates the total continuous duration in seconds that this binding has been active.
-        /// </summary>
-        /// <param name="analyzer">🧠 <i>Active input analyzer instance providing timing evaluation state.</i></param>
-        /// <returns>The accumulated active hold time expressed in seconds.</returns>
-        public abstract double GetHoldTime(InputAnalyzer analyzer);
+        /// <returns><c>true</c> if the binding transitioned from an active state to an inactive state; otherwise, <c>false</c>.</returns>
+        public abstract bool IsReleased(IInputAnalyzer analyzer);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
@@ -93,38 +117,41 @@ namespace TKingEngine.Modules.Input.Bindings
         /// </summary>
         /// <param name="analyzer">🧠 <i>Active input analyzer instance providing timing evaluation state.</i></param>
         /// <returns><c>true</c> if the hold duration exceeds the long-press time window; otherwise, <c>false</c>.</returns>
-        public abstract bool IsLongPressed(InputAnalyzer analyzer);
+        public abstract bool IsLongPressed(IInputAnalyzer analyzer);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🚩 Evaluates whether this binding experienced a double-press sequence within the configured window.
+        ///     🚩 Evaluates whether this binding experienced a double-press sequence
+        ///     within the configured timing window.
         /// </summary>
         /// <param name="analyzer">🧠 <i>Active input analyzer instance providing timing evaluation state.</i></param>
         /// <returns><c>true</c> if two activation triggers occurred within the double-press timing interval; otherwise, <c>false</c>.</returns>
-        public abstract bool IsDoublePressed(InputAnalyzer analyzer);
-
+        public abstract bool IsDoublePressed(IInputAnalyzer analyzer);
+        
         // ════════════════════════════════════════════════════════════════════════════════
         // ANALOG CONTRACT
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🎮 Evaluates the normalized analog axis value for this binding.
         /// </summary>
-        /// <param name="analyzer">🧠 <i>Active input analyzer instance providing analog hardware metrics.</i></param>
-        /// <returns>A normalized float value between -1.0f and 1.0f representing axis deflection.</returns>
         /// <remarks>
-        ///     Digital bindings return 0.0f by default.
-        ///     Analog bindings such as <see cref = "GamepadAxisBinding" /> override this method to provide live axis values.
+        ///     Digital bindings return 0.0 by default.
+        ///     Analog bindings such as <see cref="GamepadAxisBinding"/> override this
+        ///     method to provide live axis values.
         /// </remarks>
-        public virtual float GetAxis(InputAnalyzer analyzer)
-            => 0f;
+        /// <param name="analyzer">🧠 <i>Active input analyzer instance providing analog hardware metrics.</i></param>
+        /// <returns>A normalized value between -1.0 and 1.0 representing axis deflection.</returns>
+        public virtual double GetAxis(IInputAnalyzer analyzer)
+            => 0.0;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // SERIALIZATION
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     📦 Serializes the binding configuration into a compact string representation suitable for persistence or rebinding.
+        ///     📦 Serializes the binding configuration into a compact string representation
+        ///     suitable for persistence or rebinding.
         /// </summary>
-        /// <returns>A formatted string representing the serialized binding state suitable for storage or remapping.</returns>
+        /// <returns>A formatted string representing the serialized binding state.</returns>
         public abstract string Serialize();
     }
 }

@@ -1,10 +1,12 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Cursor.Backend.Devices;
-using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Cursor.Modes;
-using TKingEngine.Abstractions.Module.Input.API;
-using TKingEngine.Abstractions.Module.Window.API;
+﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Module.Cursor.Modes;
+using TKingEngine.API.Module.Input;
+using TKingEngine.API.Module.Window;
+using TKingEngine.Internal.Cursor.Device;
+using TKingEngine.Internal.Window;
 
-using TKingEngine.Mathematics.Albredo;
+using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Modules.Cursor.State
 {
@@ -39,7 +41,7 @@ namespace TKingEngine.Modules.Cursor.State
     ///         <seealso cref="IWindowHost"/>
     ///     </para>
     /// </remarks>
-    public sealed class CursorState
+    internal sealed class CursorState : ICursorState
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
@@ -52,13 +54,15 @@ namespace TKingEngine.Modules.Cursor.State
         private static readonly string      LogContext  = "Manager";
 
         /// <summary>📦 <i>Real-time mouse input state supplier.</i></summary>
-        private readonly IInputMouseState             mouseState;
+        private readonly IInputMouseState     mouseState;
         /// <summary>🪟 <i>Window host interface providing boundary metrics.</i></summary>
-        private readonly IWindowHost                  windowHost;
-        /// <summary>🛠️ <i>Platform cursor device for hardware mode adjustments.</i></summary>
-        private readonly ICursorDevice                cursorDevice;
+        private readonly IWindowContext       windowContext;
+        /// <summary>🪟 <i>Window host interface providing boundary metrics.</i></summary>
+        private readonly IWindow              window;
+        /// <summary>🛠️ <i>Internal cursor device control abstraction.</i></summary>
+        private readonly ICursorDeviceControl deviceControl;
         /// <summary>⚙️ <i>Input sub-system interface for delta manipulation.</i></summary>
-        private readonly IInput                       input;
+        private readonly IMouseDeltaControl   deltaControl;
 
         /// <summary>🖱️ <i>Currently active cursor operation mode.</i></summary>
         private CursorMode currentMode = CursorMode.Visible;
@@ -77,22 +81,24 @@ namespace TKingEngine.Modules.Cursor.State
         /// </summary>
         /// <param name="logger">🖨️ <i>Logging instance used for cursor state diagnostics.</i></param>
         /// <param name="mouseState">📦 <i>Real-time mouse state provider.</i></param>
-        /// <param name="windowHost">🪟 <i>Window host providing bounding rectangle metrics.</i></param>
-        /// <param name="cursorDevice">🛠️ <i>Low-level hardware cursor device implementation.</i></param>
-        /// <param name="input">⚙️ <i>Input pipeline control interface for resetting input deltas.</i></param>
+        /// <param name="window">🪟 <i>Window host providing bounding rectangle metrics.</i></param>
+        /// <param name="deviceControl">🛠️ <i>Internal cursor device control abstraction.</i></param>
+        /// <param name="deltaControl">⚙️ <i>Input pipeline control interface for resetting input deltas.</i></param>
         public CursorState(
-            ILogger          logger,
-            IInputMouseState mouseState,
-            IWindowHost      windowHost,
-            ICursorDevice    cursorDevice,
-            IInput           input
+            ILogger              logger,
+            IInputMouseState     mouseState,
+            IWindowContext       windowContext,
+            IWindow              window,
+            ICursorDeviceControl deviceControl,
+            IMouseDeltaControl   deltaControl
             )
         {
-            this.logger       = logger;
-            this.mouseState   = mouseState;
-            this.windowHost   = windowHost;
-            this.cursorDevice = cursorDevice;
-            this.input        = input;
+            this.logger        = logger;
+            this.mouseState    = mouseState;
+            this.windowContext = windowContext;
+            this.window        = window;
+            this.deviceControl = deviceControl;
+            this.deltaControl  = deltaControl;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -110,11 +116,11 @@ namespace TKingEngine.Modules.Cursor.State
         {
             currentMode = cursorMode;
 
-            // ═══ Delegate mode change to backend device (NO Silk.NET here)
-            cursorDevice.SetMode(cursorMode);
+            // ═══ Delegate mode change to backend device (NO Silk.NET here)awd 
+            deviceControl.SetMode(cursorMode);
 
             // ═══ Prevent delta spike from mode-change cursor jump
-            input.DeltaPositionReset();
+            deltaControl.MouseDeltaControl();
 
             logger.Debug(
                 LogCategory,
@@ -151,7 +157,7 @@ namespace TKingEngine.Modules.Cursor.State
                 return;
 
             var pos  = mouseState.Position;
-            var size = windowHost.Size;
+            var size = window.Size;
 
             var clampedX = Math.Clamp(pos.X, 0, size.X);
             var clampedY = Math.Clamp(pos.Y, 0, size.Y);
@@ -159,8 +165,11 @@ namespace TKingEngine.Modules.Cursor.State
             // ═══ Only teleport when cursor is actually outside window bounds
             if (clampedX != pos.X || clampedY != pos.Y)
             {
-                cursorDevice.ConstrainPosition(
-                    new Vec2D<double>(clampedX, clampedY)
+                deviceControl.ConstrainPosition(
+                    new Vec2F<double>(
+                        clampedX,
+                        clampedY
+                    )
                 );
             }
         }

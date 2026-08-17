@@ -1,13 +1,16 @@
-using TKingEngine.Abstractions.Core.Time;
-using TKingEngine.Abstractions.Game;
-using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Window.API;
-using TKingEngine.Abstractions.Module.Window.Event;
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Module.Window;
 
 using TKingEngine.Core.Context;
 using TKingEngine.Core.Lifecycle;
+using TKingEngine.Core.Time.Timing;
 
-using TKingEngine.Mathematics.Albredo;
+using TKingEngine.Internal.Core.Frame;
+using TKingEngine.Internal.Core.Game.Application;
+using TKingEngine.Internal.Window.Event;
+
+using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Core.Loop
 {
@@ -47,10 +50,10 @@ namespace TKingEngine.Core.Loop
     ///         <seealso cref="EngineContext"/>
     ///         <seealso cref="ITimeUpdater"/>
     ///         <seealso cref="IGameApplication"/>
-    ///         <seealso cref="IWindowHost"/>
+    ///         <seealso cref="IWindow"/>
     ///     </para>
     /// </remarks>
-    public sealed class EngineLoop
+    internal sealed class EngineLoop
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
@@ -65,9 +68,7 @@ namespace TKingEngine.Core.Loop
         /// <summary>⏱️ <i>Updates frame timing and advances engine time state.</i></summary>
         private readonly ITimeUpdater timeUpdater;
         /// <summary>🪟 <i>Platform window host abstraction.</i></summary>
-        private readonly IWindowHost  window;
-        /// <summary>🎮 <i>Core game entry point instance.</i></summary>
-        private readonly IGameApplication        game;
+        private readonly IWindow      window;
         
         /// <summary>📒 <i>Shared runtime context container.</i></summary>
         private readonly EngineContext context;
@@ -95,7 +96,7 @@ namespace TKingEngine.Core.Loop
         public EngineLoop(
             EngineContext    context,
             ITimeUpdater     timeUpdater,
-            IWindowHost      window,
+            IWindow          window,
             IGameApplication game,
             ILogger          logger
             )
@@ -104,12 +105,9 @@ namespace TKingEngine.Core.Loop
             this.context     = context;
             this.window      = window;
 
-            this.game        = game;
             this.logger      = logger;
 
-            Lifecycle = new EngineLifecycle(
-                logger
-            );
+            Lifecycle = new EngineLifecycle(logger);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -218,13 +216,14 @@ namespace TKingEngine.Core.Loop
         // ONRENDER
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔄 Dispatches the render phase using interpolation alpha.
+        /// 🔄 Builds the current <see cref="FrameContext"/> and dispatches the render phase.
         /// </summary>
         /// <remarks>
-        ///     Extracts the current interpolation fraction from <see cref="EngineContext.FixedTime"/>
-        ///     to render frame states smoothly between fixed physics steps.
+        ///     Creates an immutable frame snapshot from the current <see cref="EngineContext"/>
+        ///     timing state, including frame identification, variable delta time,
+        ///     fixed-step interpolation, and framebuffer dimensions.
         /// </remarks>
-        /// <param name="delta">⌛ <i>Elapsed delta time in seconds since the previous render frame.</i></param>
+        /// <param name="delta">⌛ <i>Elapsed time reported by the window render callback since the previous render frame.</i></param>
         private void OnRender(double delta)
         {
             logger.Trace(
@@ -233,9 +232,16 @@ namespace TKingEngine.Core.Loop
                 "OnRender"
             );
 
-            double alpha = context.FixedTime.GetInterpolationAlpha();
+            FrameContext frameContext = new()
+            {
+                FrameId   = context.FrameTime.FrameID,
+                DeltaTime = (double)context.Time.DeltaTime,
+                Alpha     = (double)context.FixedTime.GetInterpolationAlpha(),
+                Width     = 0,
+                Height    = 0
+            };
 
-            Lifecycle.Render(alpha);
+            Lifecycle.Render(frameContext);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -248,7 +254,7 @@ namespace TKingEngine.Core.Loop
         ///     Publishes a <see cref="WindowResizedEvent"/> to decouple windowing events from GPU-specific backends.
         /// </remarks>
         /// <param name="size">New window dimensions in pixels.</param>
-        private void OnResize(Vec2D<int> size)
+        private void OnResize(Vec2I<int> size)
         {
             context.Events.Publish(
                 new WindowResizedEvent

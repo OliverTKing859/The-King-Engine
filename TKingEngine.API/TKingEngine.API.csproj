@@ -1,0 +1,18 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TKingEngine.Mathematics\TKingEngine.Mathematics.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Module\Input\Mouse\" />
+    <Folder Include="Module\Input\Query\" />
+    <Folder Include="Module\Graphics\" />
+  </ItemGroup>
+</Project>

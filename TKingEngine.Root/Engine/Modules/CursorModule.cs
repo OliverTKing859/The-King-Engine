@@ -1,14 +1,21 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Cursor.Backend;
-using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Input.API;
+﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Module.Cursor;
+using TKingEngine.API.Module.Input;
+using TKingEngine.API.Module.Window;
 
-using TKingEngine.Composition.Context;
+using TKingEngine.Composition.Context.Modules;
 using TKingEngine.Composition.Context.Services;
 using TKingEngine.Composition.Lifecycle;
 using TKingEngine.Composition.Registry.Runtime;
+using TKingEngine.Internal.Composition.Module;
+using TKingEngine.Internal.Cursor.Backend;
+using TKingEngine.Internal.Cursor.Device;
+using TKingEngine.Internal.Window;
 
-using TKingEngine.Modules.Cursor;
+using TKingEngine.Modules.Cursor.Device;
 using TKingEngine.Modules.Cursor.Facade;
+using TKingEngine.Modules.Cursor.Manager;
 using TKingEngine.Modules.Cursor.State;
 
 using TKingEngine.Root.Engine.Config;
@@ -52,7 +59,7 @@ namespace TKingEngine.Root.Engine.Modules
     ///     </para>
     ///
     ///     <para>
-    ///         Cursor backend selection is fully data-driven via <see cref="EngineConfig.CursorBackend"/>,
+    ///         Cursor backend selection is fully data-driven via <see cref="EngineConfig.CursorSettings"/>,
     ///         allowing runtime or configuration switching without code modifications.
     ///     </para>
     ///
@@ -86,13 +93,14 @@ namespace TKingEngine.Root.Engine.Modules
         /// <summary>🏭 <i>Cursor backend service factory resolved in Wire phase and consumed in Activate phase.</i></summary>
         private ICursorBackendServices cursorBackendServices = null!;
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // WIRED DEPENDENCY
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🪟 <i>Wired dependency providing the window host environment required for cursor binding.</i></summary>
-        private WindowModule window = null!;
+        /// <summary>🪟 <i></i></summary>
+        private IWindowContext windowContext = null!;
+
+        /// <summary>🪟 <i></i></summary>
+        private IWindow window = null!;
+
         /// <summary>🎮 <i>Wired dependency providing mouse state and delta reset controls.</i></summary>
-        private InputModule  input  = null!;
+        private IInput  input  = null!;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -100,12 +108,24 @@ namespace TKingEngine.Root.Engine.Modules
         /// <inheritdoc />
         public string        Name    => "Cursor";
 
+        /// <summary>🧩 Internal cursor device lifecycle manager.</summary>
+        public CursorDeviceManager DeviceManager { get; private set; } = null!;
         /// <summary>🎯 Safe facade exposing high-level cursor manipulation (modes, position, visibility) to gameplay code.</summary>
-        public CursorFacade  Cursor  { get; private set; } = null!;
+        public CursorFacade        Facade        { get; private set; } = null!;
         /// <summary>💾 Central cursor state holding active modes, positional offsets, and hardware capabilities.</summary>
-        public CursorState   State   { get; private set; } = null!;
+        public ICursorState        State         { get; private set; } = null!;
         /// <summary>🧠 Subsystem manager driving per-frame cursor processing and hardware synchronization.</summary>
-        public CursorManager Manager { get; private set; } = null!;
+        public ICursorManager      Manager       { get; private set; } = null!;
+        /// <summary>💾 Central cursor state holding active modes, positional offsets, and hardware capabilities.</summary>
+        public ICursorDevice       Device { get; private set; } = null!;
+
+        /// <summary>
+        ///     🛡️ Public API facade — the single finalized <see cref="IInput"/> surface exposed to all other engine modules.
+        /// </summary>
+        /// <remarks>
+        ///     Internally implements delta mouse controls. Other modules consume input solely through this interface.
+        /// </remarks>
+        public ICursor Cursor { get; private set; } = null!;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -137,10 +157,20 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Build()
         {
-            logger.Debug(
+            logger.Info(
                 LogCategory,
                 LogContext,
-                "Build skipped"
+                "Build started"
+            );
+
+            // ═══ Create internal device manager.
+            //     No concrete hardware device exists yet.
+            DeviceManager = new CursorDeviceManager(logger, Device);
+
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Build completed"
             );
         }
 
@@ -182,9 +212,30 @@ namespace TKingEngine.Root.Engine.Modules
                 "Wire started"
             );
 
-            // ═══ Resolve window module
-            window = context.Get<WindowModule>();
-            input  = context.Get<InputModule>();
+            // ═══ Wired Modules
+            var inputModule = context.Get<InputModule>();
+            input = inputModule.Input;
+
+            var windowModule = context.Get<WindowModule>();
+
+            windowContext = windowModule.Context;
+            window        = windowModule.Window;
+
+            // ═══ CursorState — IInput serves as both IInputMouseState and IInputMouseDeltaResetControl
+            State = new CursorState(
+                logger,
+                input,
+                windowContext,
+                window,
+                DeviceManager,
+                input
+            );
+
+            Manager = new CursorManager(State);
+
+            Facade = new CursorFacade(State);
+
+            Cursor = Facade;
 
             // ═══ Store backend services — resolver is created in Activate()
             //     once input.InputContext is available
@@ -213,20 +264,12 @@ namespace TKingEngine.Root.Engine.Modules
                 "Validate started"
             );
 
-            ArgumentNullException.ThrowIfNull(
-                window,
-                nameof(window)
-            );
-
-            ArgumentNullException.ThrowIfNull(
-                cursorBackendServices,
-                nameof(cursorBackendServices)
-            );
-
-            ArgumentNullException.ThrowIfNull(
-                input,
-                nameof(input)
-            );
+            ArgumentNullException.ThrowIfNull(input,                 nameof(input));
+            ArgumentNullException.ThrowIfNull(cursorBackendServices, nameof(cursorBackendServices));
+            ArgumentNullException.ThrowIfNull(DeviceManager,         nameof(DeviceManager));
+            ArgumentNullException.ThrowIfNull(State,                 nameof(State));
+            ArgumentNullException.ThrowIfNull(Manager,               nameof(Manager));
+            ArgumentNullException.ThrowIfNull(Facade,                nameof(Facade));
 
             logger.Info(
                 LogCategory,
@@ -254,26 +297,17 @@ namespace TKingEngine.Root.Engine.Modules
             // ═══ Build the resolver now that both prerequisites are ready.
             var resolver =
                 cursorBackendServices.CreateResolver(
-                windowInputContext: window.InputContext,
-                deltaControl: input.Input,
-                logger: logger
+                windowContext,
+                input,
+                logger
             );
 
             // ═══ Backend is resolved via abstraction layer (no direct cursor API dependency)
-            var backend = resolver.Resolve(EngineConfig.CursorBackend);
+            var backend = resolver.Resolve(EngineConfig.CursorSettings);
 
-            // ═══ CursorState — IInput serves as both IInputMouseState and IInputMouseDeltaResetControl
-            State = new CursorState(
-                logger:       logger,
-                mouseState:   input.Input,
-                windowHost:   window.Facade,
-                cursorDevice: backend.Device,
-                input:        input.Input
-            );
-
-            Manager = new CursorManager(State);
-
-            Cursor = new CursorFacade(State);
+            // ═══ Supply the concrete hardware device to the device manager.
+            //     CursorState remains completely unaware of the backend.
+            DeviceManager.AttachDevice(backend.GetDevice());
 
             logger.Info(
                 LogCategory,
@@ -323,12 +357,14 @@ namespace TKingEngine.Root.Engine.Modules
                 "Dispose started"
             );
 
-            Cursor  = null!;
-            State   = null!;
-            Manager = null!;
+            Facade        = null!;
+            State         = null!;
+            Manager       = null!;
+            Cursor        = null!;
+            DeviceManager = null!;
 
-            window = null!;
-            input  = null!;
+            windowContext = null!;
+            input         = null!;
 
             cursorBackendServices = null!;
 

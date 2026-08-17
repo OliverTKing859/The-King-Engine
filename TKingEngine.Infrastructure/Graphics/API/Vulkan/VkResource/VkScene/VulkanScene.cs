@@ -1,12 +1,11 @@
 ﻿using Silk.NET.Vulkan;
 
 using System;
-
-using TKingEngine.Abstractions.Infrastructure.Graphics;
-using TKingEngine.Abstractions.Infrastructure.Logger;
-
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResource.VkMesh;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResource.VkVertexBuffer;
+using TKingEngine.Internal.Graphics;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkResource.VkScene
 {

@@ -1,8 +1,8 @@
 ﻿using Silk.NET.Vulkan;
 
 using System;
-
-using TKingEngine.Abstractions.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkPasses.VkRenderPass
 {

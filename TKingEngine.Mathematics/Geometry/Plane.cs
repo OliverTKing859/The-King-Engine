@@ -1,7 +1,9 @@
 ﻿using System.Numerics;
 using System.Runtime.CompilerServices;
 
-using TKingEngine.Mathematics.Albredo;
+using TKingEngine.Mathematics.Albredo.Vector3;
+using TKingEngine.Mathematics.Constants;
+using TKingEngine.Mathematics.Geometry.Frustum;
 
 namespace TKingEngine.Mathematics.Geometry
 {
@@ -49,7 +51,7 @@ namespace TKingEngine.Mathematics.Geometry
         IFloatingPointIeee754<T>
     {
         /// <summary>📦 The Normal - Immutable normalized perpendicular vector of the plane.</summary>
-        public readonly Vec3D<T> Normal;
+        public readonly Vec3F<T> Normal;
 
         /// <summary>📦 The Distance Term - Immutable scalar offset; for a normalized plane, <c>-D</c> defines the signed distance from origin coordinates along the normal vector.</summary>
         public readonly T        D;
@@ -64,12 +66,23 @@ namespace TKingEngine.Mathematics.Geometry
         /// <param name="d">📦 <i>The scalar distance offset constant.</i></param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Plane(
-            Vec3D<T> normal,
+            Vec3F<T> normal,
             T        d
             )
         {
-            Normal = normal.Normalize();
-            D      = d / normal.Length();
+            T length = normal.Length();
+
+            if (length <= MathConstants<T>.NormalizationEpsilon)
+            {
+                Normal = Vec3F<T>.Zero;
+                D      = T.Zero;
+                return;
+            }
+
+            T inverseLength = T.One / length;
+
+            Normal = normal * inverseLength;
+            D      = d      * inverseLength;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -80,8 +93,8 @@ namespace TKingEngine.Mathematics.Geometry
         /// <param name="pointOnPlane">📦 <i>A coordinate point lying exactly on the plane's surface.</i></param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Plane(
-            Vec3D<T> normal,
-            Vec3D<T> pointOnPlane
+            Vec3F<T> normal,
+            Vec3F<T> pointOnPlane
             )
         {
             Normal =  normal;
@@ -100,18 +113,18 @@ namespace TKingEngine.Mathematics.Geometry
         /// <returns>🏗️ <i>A new normalized spatial plane instance.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Plane<T> FromPoints(
-            Vec3D<T> a,
-            Vec3D<T> b,
-            Vec3D<T> c
+            Vec3F<T> a,
+            Vec3F<T> b,
+            Vec3F<T> c
             )
         {
-            Vec3D<T> cross = b.Sub(a).Cross(c.Sub(a));
+            Vec3F<T> cross = b.Sub(a).Cross(c.Sub(a));
 
-            if (cross.LengthSquared() <= T.Epsilon)
+            if (cross.LengthSquared() <= MathConstants<T>.NormalizationEpsilonSquared)
                 throw new ArgumentException(
                     "The three points must not be collinear.");
 
-            Vec3D<T> normal = cross.Normalize();
+            Vec3F<T> normal = cross.Normalize();
 
             return new Plane<T>(
                 normal,
@@ -132,15 +145,16 @@ namespace TKingEngine.Mathematics.Geometry
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Plane<T> Normalize()
         {
-            T length = Normal.Length();
+            T lengthSquared = Normal.LengthSquared();
 
-            if (length <= T.Epsilon)
+            if (lengthSquared <= MathConstants<T>.NormalizationEpsilonSquared)
                 return this;
 
+            T inverseLength = T.One / T.Sqrt(lengthSquared);
+
             return new Plane<T>(
-                Normal.Scale(
-                    T.One / length),
-                    D / length
+                Normal * inverseLength,
+                D * inverseLength
             );
         }
 
@@ -154,7 +168,7 @@ namespace TKingEngine.Mathematics.Geometry
         /// <param name="point">📦 <i>Target position coordinate point to evaluate.</i></param>
         /// <returns>🔍 <i>A positive distance scalar value if in front; otherwise a negative scalar if behind.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public T DistanceToPoint(Vec3D<T> point)
+        public T DistanceToPoint(Vec3F<T> point)
             => Normal.Dot(point) + D;
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -169,19 +183,38 @@ namespace TKingEngine.Mathematics.Geometry
         /// <returns>🚩 <i>The plane classification side of the tested coordinate.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public PlaneSide ClassifyPoint(
-            Vec3D<T> point,
+            Vec3F<T> point,
             T        epsilon
             )
         {
             T distance = DistanceToPoint(point);
 
-            if (distance > epsilon)
+            if (distance >  epsilon)
                 return PlaneSide.Front;
 
             if (distance < -epsilon)
                 return PlaneSide.Back;
 
             return PlaneSide.On;
+        }
+        
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🔍 Evaluates which orientation side of this plane a specified coordinate point resides on, within a given tolerance.
+        /// </summary>
+        /// <remarks>
+        ///     ⚠️ This classification assumes that this plane is already normalized.
+        /// </remarks>
+        /// <param name="point">📦 <i>Target position coordinate point to test.</i></param>
+        /// <param name="epsilon">📦 <i>Tolerance scalar margin.</i></param>
+        /// <returns>🚩 <i>The plane classification side of the tested coordinate.</i></returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public PlaneSide ClassifyPoint(Vec3F<T> point)
+        {
+            return ClassifyPoint(
+                point,
+                MathConstants<T>.GeometryEpsilon
+            );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -204,14 +237,14 @@ namespace TKingEngine.Mathematics.Geometry
         /// <returns>🚩 <i>True if the ray pierces the plane at a non-negative distance; otherwise false (meaning the ray is parallel or the plane is behind the origin).</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Raycast(
-            Vec3D<T> origin,
-            Vec3D<T> direction,
+            Vec3F<T> origin,
+            Vec3F<T> direction,
             out T    distance
             )
         {
             T denominator =Normal.Dot(direction);
 
-            if (T.Abs(denominator) < T.Epsilon)
+            if (T.Abs(denominator) < MathConstants<T>.IntersectionEpsilon)
             {
                 distance = T.Zero;
 
@@ -254,7 +287,7 @@ namespace TKingEngine.Mathematics.Geometry
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Equals(Plane<T> other)
             => Normal.Equals(other.Normal)
-            && D == other.D;
+            && T.Abs(D - other.D) <= MathConstants<T>.Epsilon;
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>

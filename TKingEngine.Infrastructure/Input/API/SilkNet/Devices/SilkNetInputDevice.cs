@@ -1,7 +1,8 @@
 ﻿using System;
-using TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices;
-using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Input.State;
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.Internal.Input.Backend.Device;
+using TKingEngine.Internal.Input.Sink;
 
 namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices
 {
@@ -32,13 +33,13 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices
     ///     </para>
     ///     <para>
     ///         🧱 <i>Related classes:</i>
-    ///         <seealso cref="IInputDevice"/>
+    ///         <seealso cref="IInputDeviceCycle"/>
     ///         <seealso cref="IInputSink"/>
     ///         <seealso cref="ILogger"/>
     ///     </para>
     /// </remarks>
-    public abstract class SilkNetInputDevice :
-        IInputDevice,
+    internal abstract class SilkNetInputDevice :
+        IInputDeviceCycle,
         IDisposable
     {
         // ════════════════════════════════════════════════════════════════════════════════
@@ -58,7 +59,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices
         // SHARED STATE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🧩 Active input sink reference used for event propagation.</summary>
-        protected IInputSink? sink;
+        protected IInputSink sink;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES

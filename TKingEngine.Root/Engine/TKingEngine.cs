@@ -1,6 +1,9 @@
-﻿using TKingEngine.Abstractions.Game;
-using TKingEngine.Abstractions.Infrastructure.Logger;
+﻿using TKingEngine.API.Infrastructure.Logger;
+
 using TKingEngine.Core.Loop;
+
+using TKingEngine.Internal.Core.Game.Application;
+
 using TKingEngine.Root.Engine.Config.Logging;
 
 namespace TKingEngine.Root.Engine
@@ -51,7 +54,7 @@ namespace TKingEngine.Root.Engine
         ///     </para>
         /// </remarks>
         /// <param name="loop">🔄 <i>The pre-wired update execution engine loop.</i></param>
-        public TKingEngine(EngineLoop loop)
+        internal TKingEngine(EngineLoop loop)
         {
             this.loop = loop;
         }

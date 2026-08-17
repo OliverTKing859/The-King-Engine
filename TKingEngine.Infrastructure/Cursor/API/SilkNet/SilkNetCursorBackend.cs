@@ -1,10 +1,11 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Cursor.Backend;
-using TKingEngine.Abstractions.Infrastructure.Cursor.Backend.Devices;
-using TKingEngine.Abstractions.Infrastructure.Logger;
-
+﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Infrastructure.Cursor.API.SilkNet.Device;
-using TKingEngine.Infrastructure.Cursor.Backend;
-using TKingEngine.Infrastructure.Windowing.API.SilkNet.InputContext;
+using TKingEngine.Infrastructure.Cursor.Backend.Context;
+using TKingEngine.Infrastructure.Window.API.SilkNet.InputContext;
+
+using TKingEngine.Internal.Cursor.Backend;
+using TKingEngine.Internal.Cursor.Device;
 
 namespace TKingEngine.Infrastructure.Cursor.API.SilkNet
 {
@@ -37,7 +38,7 @@ namespace TKingEngine.Infrastructure.Cursor.API.SilkNet
         private static readonly string      LogContext  = "SilkNetCursorBackend";
 
         /// <summary>🖱️ <i>Lazily instantiated cursor device representation.</i></summary>
-        private ICursorDevice?                device;
+        private ICursorDevice                 device;
         /// <summary>🧱 <i>Deferred backend construction context holding runtime dependencies.</i></summary>
         private readonly CursorBackendContext context;
 
@@ -63,34 +64,34 @@ namespace TKingEngine.Infrastructure.Cursor.API.SilkNet
         // ICURSORBACKEND
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public ICursorDevice Device
+        public ICursorDevice GetDevice()
         {
-            get
-            {
-                if (device is not null)
-                    return device;
-
-                // ═══ Resolve window input context (deferred — window is now open)
-                var silkContext = (SilkNetWindowInputContext)context.InputContext;
-                var mouse       = silkContext.Native.Mice.Count > 0
-                    ? silkContext.Native.Mice[0] : null;
-
-                // ═══ Resolve delta control (deferred — InputModule.Activate ran first)
-                var deltaControl = context.DeltaControl;
-
-                device = new SilkNetCursorDevice(
-                    mouse,
-                    deltaControl
-                );
-
-                logger.Debug(
-                    LogCategory,
-                    LogContext,
-                    $"SilkNetCursorDevice created (mouse: {(mouse is not null ? mouse.Name : "none")})"
-                );
-
+            // ═══ Return already-created device.
+            if (device is not null)
                 return device;
-            }
+
+            var inputContext = context.WindowContext.GetInput();
+
+            // ═══ Resolve the native Silk.NET window input context.
+            var silkContext = (SilkNetWindowInputContext)inputContext;
+
+            // ═══ Resolve the first available mouse device.
+            var mouse =
+                silkContext.Native.Mice.Count > 0
+                    ? silkContext.Native.Mice[0]
+                    : null;
+
+            // ═══ Create the platform cursor device.
+            device = new SilkNetCursorDevice(mouse);
+
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                $"SilkNetCursorDevice created " +
+                $"(mouse: {(mouse is not null ? mouse.Name : "none")})"
+            );
+
+            return device;
         }
     }
 }

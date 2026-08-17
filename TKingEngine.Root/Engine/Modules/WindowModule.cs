@@ -1,16 +1,23 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Infrastructure.Windowing.Backend;
-using TKingEngine.Abstractions.Module.Window.API;
-using TKingEngine.Abstractions.Module.Window.Handle;
-using TKingEngine.Abstractions.Module.Window.InputContext;
+﻿using TKingEngine.Abstractions.Infrastructure.Windowing.Backend;
 
-using TKingEngine.Composition.Context;
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Module.Window;
+
+using TKingEngine.Composition.Context.Modules;
 using TKingEngine.Composition.Context.Services;
 using TKingEngine.Composition.Lifecycle;
 using TKingEngine.Composition.Registry.Runtime;
 
-using TKingEngine.Modules.Window;
+using TKingEngine.Infrastructure.Window.Backend.Resolver;
+using TKingEngine.Infrastructure.Window.Backend.Services;
+using TKingEngine.Internal.Composition.Module;
+using TKingEngine.Internal.Window.Context.Handle;
+using TKingEngine.Internal.Window.Context.InputContext;
+
+using TKingEngine.Modules.Window.Context;
 using TKingEngine.Modules.Window.Facade;
+
 using TKingEngine.Root.Engine.Config;
 
 namespace TKingEngine.Root.Engine.Modules
@@ -34,14 +41,6 @@ namespace TKingEngine.Root.Engine.Modules
     ///                 <description>🛠️ <i>Resolves the configured <see cref="IWindowBackend"/> via composition services.</i></description>
     ///             </item>
     ///             <item>
-    ///                 <term><see cref="WindowManager"/></term>
-    ///                 <description>🧠 <i>Wraps the active backend instance inside a managed lifecycle controller.</i></description>
-    ///             </item>
-    ///             <item>
-    ///                 <term><see cref="Manager"/></term>
-    ///                 <description>🧭 <i>Exposes window management controls to dependent engine modules.</i></description>
-    ///             </item>
-    ///             <item>
     ///                 <term><see cref="Dispose"/></term>
     ///                 <description>🧹 <i>Tears down and nullifies owned references during engine shutdown.</i></description>
     ///             </item>
@@ -62,7 +61,6 @@ namespace TKingEngine.Root.Engine.Modules
     ///         🧱 <i>Related classes:</i>
     ///         <seealso cref="IWindowBackend"/>
     ///         <seealso cref="IWindowBackendResolver"/>
-    ///         <seealso cref="WindowManager"/>
     ///         <seealso cref="WindowFacade"/>
     ///     </para>
     /// </remarks>
@@ -105,52 +103,14 @@ namespace TKingEngine.Root.Engine.Modules
         /// <summary>🧠 High-level manager abstraction governing the native window lifecycle.</summary>
         // public WindowManager  Manager { get; private set; } = null!;
         /// <summary>🪟 Unified API facade bridging the native window instance and engine modules.</summary>
-        public WindowFacade   Facade   { get; private set; } = null!;
+        public WindowFacade   Facade  { get; private set; } = null!;
+        /// <summary>🪟 </summary>
+        public WindowContext  Context { get; private set; } = null!;
 
         /// <summary>🛠️ Active window backend instance. Available after the <see cref="Wire"/> phase.</summary>
         public IWindowBackend Backend { get; private set; } = null!;
         /// <summary>🪟 Low-level window interface provided by the active backend.</summary>
-        public IWindow        Window { get; private set; } = null!;
-
-        /// <summary>
-        ///     🎮 Lazily initializes and caches the underlying native input context for this window.
-        /// </summary>
-        /// <remarks>
-        ///     <para>
-        ///         Must <b>ONLY</b> be accessed during <b>Activate() or later phases</b> — never during Wire().
-        ///         The native view is not initialized until the window loading event triggers prior to <see cref="Activate"/>.
-        ///     </para>
-        ///     <para>
-        ///         Ensures exactly one input context creation occurs across all dependent modules.
-        ///     </para>
-        ///     <para>
-        ///         ⛔ Main-Thread <b>ONLY</b>.
-        ///     </para>
-        /// </remarks>
-        public IWindowInputContext InputContext
-        {
-            get => inputContext ??= Facade.CreateInput();
-        }
-
-        /// <summary>
-        ///     🖼️ Lazily retrieves and caches the platform-specific native window handle.
-        /// </summary>
-        /// <remarks>
-        ///     <para>
-        ///         Must <b>ONLY</b> be accessed during <b>Activate() or later phases</b> — never during Wire().
-        ///         The native window handle is invalid until the underlying window view has completed initialization.
-        ///     </para>
-        ///     <para>
-        ///         Shared across graphics and rendering modules requiring platform window binding.
-        ///     </para>
-        ///     <para>
-        ///         ⛔ Main-Thread <b>ONLY</b>.
-        ///     </para>
-        /// </remarks>
-        public INativeWindowHandle NativeHandle
-        {
-            get => nativeHandle ??= Facade.GetNativeHandle();
-        }
+        public IWindow        Window  { get; private set; } = null!;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -227,27 +187,25 @@ namespace TKingEngine.Root.Engine.Modules
                 "Wire started"
             );
 
-            var backendServices
-                = services.Get<IWindowBackendServices>();
+            var backendServices = services.Get<IWindowBackendServices>();
 
             resolver = backendServices.CreateResolver(
-                windowConfig:     EngineConfig.Window,
-                rendererConfig:   EngineConfig.Renderer,
-                graphicsSettings: EngineConfig.Graphics,
+                windowConfig:     EngineConfig.WindowConfig,
+                rendererConfig:   EngineConfig.GraphicsConfig,
+                graphicsSettings: EngineConfig.GraphicsSettings,
                 logger:           logger
             );
 
             Backend = resolver.Resolve(
-                EngineConfig.WindowBackend,
-                EngineConfig.Window
+                EngineConfig.WindowSettings,
+                EngineConfig.WindowConfig
             );
+
+            Context = new WindowContext(Backend.WindowContext);
 
             Facade = new WindowFacade(Backend.Window);
 
-            // Manager = new WindowManager(
-            //     logger,
-            //     Facade
-            // );
+            Window = Facade;
 
             logger.Info(
                 LogCategory,
@@ -272,17 +230,7 @@ namespace TKingEngine.Root.Engine.Modules
                 "Validate started"
             );
 
-            ArgumentNullException.ThrowIfNull(
-                Backend,
-                nameof(Backend)
-            );
-
-            /*
-             * ArgumentNullException.ThrowIfNull(
-             *     Manager,
-             *    nameof(Manager)
-             * );
-             */
+            ArgumentNullException.ThrowIfNull(Backend,nameof(Backend));
 
             logger.Info(
                 LogCategory,
@@ -341,7 +289,6 @@ namespace TKingEngine.Root.Engine.Modules
                 "Dispose started"
             );
 
-            // Manager = null!;
             Backend = null!;
 
             inputContext = null;

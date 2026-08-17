@@ -1,4 +1,6 @@
-﻿namespace TKingEngine.Composition.Context.Services
+﻿using TKingEngine.Internal.Composition.Service;
+
+namespace TKingEngine.Composition.Context.Services
 {
     /// <summary>
     ///     🤝 Contract for the runtime service lookup interface providing
@@ -23,7 +25,7 @@
         ///     🔍 Retrieves a registered engine service by its type.
         /// </summary>
         /// <typeparam name="TService">The target service class type.</typeparam>
-        TService Get<TService>() where TService : class;
+        TService Get<TService>() where TService : class, IService;
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
@@ -31,13 +33,13 @@
         /// </summary>
         /// <typeparam name="TService">The target service class type.</typeparam>
         /// <param name="service">🧷 <i>Output parameter containing the service instance if found; otherwise, <c>null</c>.</i></param>
-        bool TryGet<TService>(out TService? service) where TService : class;
+        bool TryGet<TService>(out TService? service) where TService : class, IService;
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔍 Checks whether a service of the specified type is registered within the container.
         /// </summary>
         /// <typeparam name="TService">The target service class type.</typeparam>
-        bool Has<TService>() where TService : class;
+        bool Has<TService>() where TService : class, IService;
     }
 }

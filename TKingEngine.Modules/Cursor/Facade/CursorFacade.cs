@@ -1,5 +1,5 @@
-﻿using TKingEngine.Abstractions.Module.Cursor.API;
-using TKingEngine.Abstractions.Module.Cursor.Modes;
+﻿using TKingEngine.API.Module.Cursor;
+using TKingEngine.API.Module.Cursor.Modes;
 using TKingEngine.Modules.Cursor.State;
 
 namespace TKingEngine.Modules.Cursor.Facade
@@ -19,13 +19,13 @@ namespace TKingEngine.Modules.Cursor.Facade
     ///         <seealso cref="CursorMode"/>
     ///     </para>
     /// </remarks>
-    public sealed class CursorFacade : ICursor
+    internal sealed class CursorFacade : ICursorFacade, ICursor
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 <i>Internal state provider and backend command dispatcher.</i></summary>
-        private readonly CursorState state;
+        private readonly ICursorState state;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -34,7 +34,7 @@ namespace TKingEngine.Modules.Cursor.Facade
         ///     🐣 Initializes a new instance of the <see cref="CursorFacade"/> class wrapping the specified cursor state container.
         /// </summary>
         /// <param name="state">📦 <i>Internal state container and logic execution target.</i></param>
-        public CursorFacade(CursorState state)
+        public CursorFacade(ICursorState state)
         {
             this.state = state;
         }

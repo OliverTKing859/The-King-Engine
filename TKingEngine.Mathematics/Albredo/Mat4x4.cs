@@ -2,6 +2,10 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
+using TKingEngine.Mathematics.Albredo.Vector3;
+using TKingEngine.Mathematics.Albredo.Vector4;
+using TKingEngine.Mathematics.Constants;
+
 namespace TKingEngine.Mathematics.Albredo
 {
     // ════════════════════════════════════════════════════════════════════════════════
@@ -291,7 +295,7 @@ namespace TKingEngine.Mathematics.Albredo
         /// <param name="translation">📦 <i>Three-dimensional position displacement offsets.</i></param>
         /// <returns>🏗️ <i>A new translation matrix instance.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Mat4x4<T> CreateTranslation(Vec3D<T> translation)
+        public static Mat4x4<T> CreateTranslation(Vec3F<T> translation)
             => new(
                 T.One,         T.Zero,        T.Zero,        T.Zero,
                 T.Zero,        T.One,         T.Zero,        T.Zero,
@@ -304,7 +308,7 @@ namespace TKingEngine.Mathematics.Albredo
         /// <param name="scale">📦 <i>Scaling factors on the X, Y, and Z axes.</i></param>
         /// <returns>🏗️ <i>A new scaling matrix instance.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Mat4x4<T> CreateScale(Vec3D<T> scale)
+        public static Mat4x4<T> CreateScale(Vec3F<T> scale)
             => new(
                 scale.X, T.Zero,  T.Zero,  T.Zero,
                 T.Zero,  scale.Y, T.Zero,  T.Zero,
@@ -318,7 +322,7 @@ namespace TKingEngine.Mathematics.Albredo
         /// <returns>🏗️ <i>A new uniform scaling matrix instance.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Mat4x4<T> CreateScale(T scale)
-            => CreateScale(new Vec3D<T>(
+            => CreateScale(new Vec3F<T>(
                 scale,
                 scale,
                 scale
@@ -330,9 +334,7 @@ namespace TKingEngine.Mathematics.Albredo
         /// <param name="angleRadians">📦 <i>The rotation angle measured in radians.</i></param>
         /// <returns>🏗️ <i>A new X-axis rotation matrix.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Mat4x4<T> CreateRotationX(
-            T angleRadians
-            )
+        public static Mat4x4<T> CreateRotationX(T angleRadians)
         {
             T sin = T.Sin(angleRadians);
             T cos = T.Cos(angleRadians);
@@ -414,14 +416,32 @@ namespace TKingEngine.Mathematics.Albredo
         /// <returns>🏗️ <i>A new right-handed view matrix instance.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Mat4x4<T> CreateLookAt(
-            Vec3D<T> eye,
-            Vec3D<T> target,
-            Vec3D<T> up
+            Vec3F<T> eye,
+            Vec3F<T> target,
+            Vec3F<T> up
             )
         {
-            Vec3D<T> zAxis = eye.Sub(target).Normalize();   // ═══ backward
-            Vec3D<T> xAxis = up.Cross(zAxis).Normalize();   // ═══ right
-            Vec3D<T> yAxis = zAxis.Cross(xAxis);            // ═══ up (re-orthogonalized)
+            Vec3F<T> forward = eye.Sub(target);
+
+            if (forward.LengthSquared() <= MathConstants<T>.NormalizationEpsilon)
+                return Identity;
+
+            Vec3F<T> zAxis = eye.Sub(target).Normalize();   // ═══ backward
+            Vec3F<T> xAxis = up.Cross(zAxis).Normalize();   // ═══ right
+
+            if (xAxis.LengthSquared() <= MathConstants<T>.NormalizationEpsilon)
+            {
+                xAxis = Vec3F<T>.UnitX.Cross(zAxis);
+
+                if (xAxis.LengthSquared() <= MathConstants<T>.NormalizationEpsilon)
+                {
+                    xAxis = Vec3F<T>.UnitY.Cross(zAxis);
+                }
+            }
+
+            xAxis = xAxis.Normalize();
+
+            Vec3F<T> yAxis = zAxis.Cross(xAxis);            // ═══ up (re-orthogonalized)
 
             return new Mat4x4<T>(
                  xAxis.X,         yAxis.X,         zAxis.X,        T.Zero,
@@ -451,6 +471,30 @@ namespace TKingEngine.Mathematics.Albredo
             T far
             )
         {
+            if (aspectRatio <= T.Zero)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(aspectRatio),
+                    "Aspect ratio must be greater than zero."
+                );
+            }
+
+            if (near <= T.Zero)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(near),
+                    "Near plane distance must be greater than zero."
+                );
+            }
+
+            if (far <= near)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(far),
+                    "Far plane distance must be greater than the near plane."
+                );
+            }
+
             T two    = T.One  + T.One;
             T yScale = T.One  / T.Tan(fovYRadians / two);
             T xScale = yScale / aspectRatio;
@@ -530,7 +574,7 @@ namespace TKingEngine.Mathematics.Albredo
                     M13 * num9 +
                     M14 * num10;
 
-            if (det == T.Zero)
+            if (det <= MathConstants<T>.IntersectionEpsilon)
                 return Identity;
 
             T invDet = T.One / det;
@@ -618,21 +662,28 @@ namespace TKingEngine.Mathematics.Albredo
         /// <param name="point">📦 <i>The three-dimensional spatial coordinate point to transform.</i></param>
         /// <returns>🔄 <i>The transformed three-dimensional spatial coordinate.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Vec3D<T> TransformPoint(Vec3D<T> point)
+        public Vec3F<T> TransformPoint(Vec3F<T> point)
         {
             T x = point.X * M11 + point.Y * M21 + point.Z * M31 + M41;
             T y = point.X * M12 + point.Y * M22 + point.Z * M32 + M42;
             T z = point.X * M13 + point.Y * M23 + point.Z * M33 + M43;
             T w = point.X * M14 + point.Y * M24 + point.Z * M34 + M44;
 
-            if (w == T.One || w == T.Zero)
-                return new Vec3D<T>(
+            if (T.Abs(w - T.One) <= MathConstants<T>.Epsilon)
+                return new Vec3F<T>(
                     x,
                     y,
                     z
-                );
+            );
 
-            return new Vec3D<T>(
+            if (T.Abs(w) <= MathConstants<T>.IntersectionEpsilon)
+                return new Vec3F<T>(
+                    x,
+                    y,
+                    z
+            );
+
+            return new Vec3F<T>(
                 x / w,
                 y / w,
                 z / w
@@ -646,7 +697,7 @@ namespace TKingEngine.Mathematics.Albredo
         /// <param name="direction">📦 <i>The direction vector to transform.</i></param>
         /// <returns>🔄 <i>The transformed direction vector.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Vec3D<T> TransformDirection(Vec3D<T> direction)
+        public Vec3F<T> TransformDirection(Vec3F<T> direction)
             => new(
                 direction.X * M11 + direction.Y * M21 + direction.Z * M31,
                 direction.X * M12 + direction.Y * M22 + direction.Z * M32,
@@ -663,7 +714,7 @@ namespace TKingEngine.Mathematics.Albredo
         /// <param name="normal">🧭 <i>The three-dimensional surface normal vector to transform.</i></param>
         /// <returns>🔄 <i>The transformed normal vector.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Vec3D<T> TransformNormal(Vec3D<T> normal)
+        public Vec3F<T> TransformNormal(Vec3F<T> normal)
             => TransformDirection(normal);
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -687,8 +738,8 @@ namespace TKingEngine.Mathematics.Albredo
         /// <param name="m">📦 <i>The target transform matrix.</i></param>
         /// <returns>🔄 <i>The transformed heterogeneous output coordinate.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vec4D<T> operator
-            *  (Vec4D<T>  v, Mat4x4<T> m)
+        public static Vec4F<T> operator
+            *  (Vec4F<T>  v, Mat4x4<T> m)
             => new(
                 v.X * m.M11 + v.Y * m.M21 + v.Z * m.M31 + v.W * m.M41,
                 v.X * m.M12 + v.Y * m.M22 + v.Z * m.M32 + v.W * m.M42,

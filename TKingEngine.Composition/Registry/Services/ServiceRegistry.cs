@@ -1,5 +1,7 @@
 ﻿using TKingEngine.Composition.Context.Services;
 
+using TKingEngine.Internal.Composition.Service;
+
 namespace TKingEngine.Composition.Registry.Services
 {
     /// <summary>
@@ -43,7 +45,7 @@ namespace TKingEngine.Composition.Registry.Services
         // SERVICE REGISTRATION
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void Register<TService>(TService instance) where TService : class
+        public void Register<TService>(TService instance) where TService : class, IService
         {
             services.Services[typeof(TService)] = instance;
         }

@@ -1,20 +1,26 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Input.API.SilkNet.Settings;
-using TKingEngine.Abstractions.Infrastructure.Input.Backend;
-using TKingEngine.Abstractions.Infrastructure.Input.Backend.Config;
-using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Input.API;
+﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Module.Input;
 
-using TKingEngine.Composition.Context;
+using TKingEngine.Composition.Context.Modules;
 using TKingEngine.Composition.Context.Services;
 using TKingEngine.Composition.Lifecycle;
 using TKingEngine.Composition.Registry.Runtime;
 
-using TKingEngine.Modules.Input;
+using TKingEngine.Infrastructure.Input.Backend.Services;
+
+using TKingEngine.Internal.Composition.Module;
+using TKingEngine.Internal.Window;
+
 using TKingEngine.Modules.Input.Analyzer;
-using TKingEngine.Modules.Input.Context;
+using TKingEngine.Modules.Input.Device;
 using TKingEngine.Modules.Input.Facade;
+using TKingEngine.Modules.Input.Manager;
+using TKingEngine.Modules.Input.Map.Service;
 using TKingEngine.Modules.Input.Registry;
 using TKingEngine.Modules.Input.State;
+
+using TKingEngine.Root.Engine.Config;
 
 namespace TKingEngine.Root.Engine.Modules
 {
@@ -80,30 +86,29 @@ namespace TKingEngine.Root.Engine.Modules
         /// <summary>🏭 <i>Backend service factory resolved during Wire phase and consumed in Activate phase.</i></summary>
         private IInputBackendServices backendServices = null!;
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // WIRED DEPENDENCY
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🪟 <i>Wired dependency providing the native window input context required for device attachment.</i></summary>
-        private WindowModule          window   = null!;
+        private IWindowContext        windowContext = null!;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public string              Name =>        "Input";
+        public string                  Name =>        "Input";
 
-        /// <summary>💾 Raw input state container tracking current frame input across all devices.</summary>
-        public InputState          State          { get; private set; } = null!;
-        /// <summary>📚 Registry maintaining abstract input bindings and user-defined action mappings.</summary>
-        public InputRegistry       Registry       { get; private set; } = null!;
         /// <summary>🔍 Processing layer responsible for edge detection (pressed/released) and transition analytics.</summary>
-        public InputAnalyzer       Analyzer       { get; private set; } = null!;
+        public IInputAnalyzer          Analyzer       { get; private set; } = null!;
         /// <summary>🔀 Handles active input contexts, state isolation, and dynamic context switching.</summary>
-        public InputContextManager ContextManager { get; private set; } = null!;
+        public IInputMapContextManager ContextManager { get; private set; } = null!;
+        /// <summary>🎮 Internal device manager responsible for hardware input device lifecycle and backend integration.</summary>
+        public IInputDeviceManager     DeviceManager  { get; private set; } = null!;
         /// <summary>🧠 Main lifecycle manager driving per-frame device polling and update loops.</summary>
-        public InputManager        Manager        { get; private set; } = null!;
+        public IInputManager           Manager        { get; private set; } = null!;
+        /// <summary>💾 Raw input state container tracking current frame input across all devices.</summary>
+        public IInputState             State          { get; private set; } = null!;
+        /// <summary>📚 Registry maintaining abstract input bindings and user-defined action mappings.</summary>
+        public IInputRegistry          Registry       { get; private set; } = null!;
         /// <summary>🎮 Internal facade providing unified, read-only input state access.</summary>
-        public InputFacade         Facade         { get; private set; } = null!;
+        public InputFacade Facade { get; private set; } = null!;
 
         /// <summary>
         ///     🛡️ Public API facade — the single finalized <see cref="IInput"/> surface exposed to all other engine modules.
@@ -144,10 +149,38 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Build()
         {
-            logger.Debug(
+            logger.Info(
                 LogCategory,
                 LogContext,
-                "Build skipped"
+                "Build started"
+            );
+
+            DeviceManager  = new InputDeviceManager(logger);
+            State          = new InputState(logger);
+            Analyzer       = new InputAnalyzer(State, logger);
+            Registry       = new InputRegistry(logger);
+            ContextManager = new InputMapContextManager(Registry, logger);
+            Facade         = new InputFacade(
+                Registry,
+                ContextManager,
+                State
+            );
+
+            Manager = new InputManager(
+                logger,
+                DeviceManager,
+                State,
+                Analyzer,
+                Registry,
+                Facade
+            );
+
+            Input = Facade;
+
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Build completed"
             );
         }
 
@@ -189,40 +222,11 @@ namespace TKingEngine.Root.Engine.Modules
                 "Wire started"
             );
 
-            window = context.Get<WindowModule>();
+            var windowModule = context.Get<WindowModule>();
 
+            windowContext    = windowModule.Context;
 
-            State    = new InputState(logger);
-
-            Registry = new InputRegistry(logger);
-
-            Analyzer = new InputAnalyzer(
-                State,
-                logger
-            );
-
-            ContextManager = new InputContextManager(
-                Registry,
-                logger
-            );
-
-            Facade = new InputFacade(
-                Registry,
-                ContextManager,
-                State
-            );
-
-            Manager = new InputManager(
-                logger,
-                State,
-                Analyzer,
-                Registry,
-                Facade
-            );
-
-
-            backendServices =
-                services.Get<IInputBackendServices>();
+            backendServices  = services.Get<IInputBackendServices>();
 
             logger.Info(
                 LogCategory,
@@ -246,15 +250,9 @@ namespace TKingEngine.Root.Engine.Modules
                 "Validate started"
             );
 
-            ArgumentNullException.ThrowIfNull(
-                Manager,
-                nameof(Manager)
-            );
+            ArgumentNullException.ThrowIfNull(Manager,nameof(Manager));
 
-            ArgumentNullException.ThrowIfNull(
-                Facade,
-                nameof(Facade)
-            );
+            ArgumentNullException.ThrowIfNull(Facade,nameof(Facade));
 
             logger.Info(
                 LogCategory,
@@ -281,28 +279,20 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             var resolver = backendServices.CreateResolver(
-                    windowInputContext: window.InputContext,
-                    deviceConfig: new InputDeviceConfig
-                    {
-                        EnableKeyboard = true,
-                        EnableMouse = true,
-                        EnableGamepad = false
-                    },
-                    logger: logger
+                windowContext.GetInput(),
+                EngineConfig.InputConfig,
+                logger
             );
 
             // ═══ Backend is resolved via abstraction — no direct API dependency
-            var backend =
-                resolver.Resolve(new SilkNetInputSettings());
+            var backend = resolver.Resolve(EngineConfig.InputSettings);
 
             // ═══ Initialize backend: creates SNInputContext + all devices
             backend.Initialize();
 
-            Manager.AttachDevices(backend.GetDevices());
+            DeviceManager.AttachDevices(backend.GetDevices());
 
-            Manager.AttachDeltaControl(backend.GetMouseDeltaControl());
-
-            Input = Facade;
+            DeviceManager.AttachDeltaControl(backend.GetMouseResetDelta());
 
             logger.Info(
                 LogCategory,

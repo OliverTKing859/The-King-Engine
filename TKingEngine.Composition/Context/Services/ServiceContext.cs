@@ -1,4 +1,7 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Logger;
+﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
+
+using TKingEngine.Internal.Composition.Service;
 
 namespace TKingEngine.Composition.Context.Services
 {
@@ -29,7 +32,7 @@ namespace TKingEngine.Composition.Context.Services
         private static readonly string      LogContext = "ServiceContext";
 
         /// <summary>🧺 <i>Registered engine services indexed by their runtime type.</i></summary>
-        internal Dictionary<Type, object> Services { get; } = new();
+        internal Dictionary<Type, IService> Services { get; } = new();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -52,7 +55,7 @@ namespace TKingEngine.Composition.Context.Services
         /// <exception cref="InvalidOperationException">
         ///     💥 Thrown when the requested service is not registered.
         /// </exception>
-        public TService Get<TService>() where TService : class
+        public TService Get<TService>() where TService : class, IService
         {
             var type = typeof(TService);
 
@@ -75,7 +78,7 @@ namespace TKingEngine.Composition.Context.Services
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <returns><b>True</b> if the service exists within the registry; otherwise, <b>false</b>.</returns>
-        public bool TryGet<TService>(out TService? service) where TService : class
+        public bool TryGet<TService>(out TService? service) where TService : class, IService
         {
             if (Services.TryGetValue(typeof(TService),out var raw))
             {
@@ -92,7 +95,7 @@ namespace TKingEngine.Composition.Context.Services
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <returns><b>True</b> if the service is registered; otherwise, <b>false</b>.</returns>
-        public bool Has<TService>() where TService : class
+        public bool Has<TService>() where TService : class, IService
             => Services.ContainsKey(typeof(TService));
     }
 }

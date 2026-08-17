@@ -4,12 +4,13 @@ using Silk.NET.Vulkan.Extensions.KHR;
 using System;
 using System.Threading;
 
-using TKingEngine.Abstractions.Core.Event;
-using TKingEngine.Abstractions.Infrastructure.Graphics.API.Vulkan.Swapchain;
-using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Window.Event;
+using TKingEngine.API.Core.Event;
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
 
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchain;
+
+using TKingEngine.Internal.Window.Event;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VKSwapchain.VkSwapchainManager
 {

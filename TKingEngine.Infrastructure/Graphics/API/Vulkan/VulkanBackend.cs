@@ -1,8 +1,9 @@
-﻿using TKingEngine.Abstractions.Core.Event;
-using TKingEngine.Abstractions.Core.Frame;
-using TKingEngine.Abstractions.Infrastructure.Graphics.Backend;
-using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Window.Handle;
+﻿using TKingEngine.API.Core.Event;
+using TKingEngine.API.Infrastructure.Logger;
+
+using TKingEngine.Infrastructure.Graphics.Backend;
+using TKingEngine.Internal.Core.Frame;
+using TKingEngine.Internal.Window;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
 {
@@ -24,17 +25,17 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
     ///         <seealso cref="VulkanContext"/>
     ///     </para>
     /// </remarks>
-    internal sealed class VulkanBackend : IRendererBackend
+    internal sealed class VulkanBackend : IGraphicsBackend
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🪟 <i>Native OS window handle for surface construction.</i></summary>
-        private readonly INativeWindowHandle nativeWindowHandle;
+        private readonly IWindowContext windowContext;
         /// <summary>🎆 <i>Event bus for engine interaction and lifecycle notifications.</i></summary>
-        private readonly IEventBus           eventBus;
+        private readonly IEventBus      eventBus;
         /// <summary>🖨️ <i>Console Logger instance.</i></summary>
-        private readonly ILogger             logger;
+        private readonly ILogger        logger;
 
         /// <summary>🌋 <i>Encapsulated Vulkan runtime orchestration context instance.</i></summary>
         private VulkanContext? vkCoreContext;
@@ -48,18 +49,18 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
         /// <remarks>
         ///     Actual GPU initialization is deferred until <see cref="Initialize"/> is invoked by the engine lifecycle.
         /// </remarks>
-        /// <param name="nativeWindowHandle">🪟 <i>Native window handle instance.</i></param>
+        /// <param name="windowContext">🪟 <i>Native window handle instance.</i></param>
         /// <param name="eventBus">🎆 <i>Global engine event bus instance.</i></param>
         /// <param name="logger">🖨️ <i>Logging interface instance.</i></param>
         public VulkanBackend(
-            INativeWindowHandle nativeWindowHandle,
-            IEventBus           eventBus,
-            ILogger             logger
+            IWindowContext windowContext,
+            IEventBus      eventBus,
+            ILogger        logger
         )
         {
-            this.nativeWindowHandle = nativeWindowHandle;
-            this.eventBus           = eventBus;
-            this.logger             = logger;
+            this.windowContext = windowContext;
+            this.eventBus      = eventBus;
+            this.logger        = logger;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -73,7 +74,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan
             vkCoreContext =
                 new VulkanContext(
                 logger,
-                nativeWindowHandle,
+                windowContext,
                 eventBus
             );
         }

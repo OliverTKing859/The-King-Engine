@@ -1,11 +1,18 @@
 ---
 Datum: 27.07.2026
+Aktualisiert: 06.08.2026
 Siehe auch:
+  - "[[Vec2]]"
+  - "[[Vec2F]]"
+  - "[[Vec2I]]"
+  - "[[Vec3]]"
+  - "[[Vec3F]]"
+  - "[[Vec3I]]"
+  - "[[Vec4]]"
+  - "[[Vec4F]]"
+  - "[[Vec4I]]"
   - "[[Frustum]]"
   - "[[Quat]]"
-  - "[[Vec2D]]"
-  - "[[Vec3D]]"
-  - "[[Vec4D]]"
 tags:
   - Documentation
   - Mathematics
@@ -18,18 +25,17 @@ Die Strukturen `Mat4x4` und `Mat4x4<T>` stellen 4×4-Matrizen innerhalb der Math
 
 Dabei besitzen beide Strukturen unterschiedliche Verantwortungen:
 
-- `Mat4x4`
+* `Mat4x4`
     
-    - GPU-orientierte Speicherrepräsentation.
+    * GPU-orientierte Speicherrepräsentation.
         
-    - Dient ausschließlich als natives Datenlayout für Grafik-APIs.
+    * Dient ausschließlich als natives Datenlayout für Grafik-APIs.
         
-
-- `Mat4x4<T>`
+* `Mat4x4<T>`
     
-    - Generische CPU-Mathematikstruktur.
+    * Generische CPU-Mathematikstruktur.
         
-    - Dient für Transformationen, Kameraberechnungen und Projektionsmatrizen.
+    * Dient für Transformationen, Kameraberechnungen und Projektionsmatrizen.
         
 
 Beide Strukturen verwenden dieselbe Matrixkomponenten-Struktur mit 16 Elementen (`M11` bis `M44`), besitzen jedoch unterschiedliche Einsatzbereiche.
@@ -38,27 +44,25 @@ Beide Strukturen verwenden dieselbe Matrixkomponenten-Struktur mit 16 Elementen 
 
 ### ❓ Wo befindet sich diese Klasse?
 
-- **Engine Layer**:
+* **Engine Layer**:
     
-    - `Mathematics`
+    * `Mathematics`
         
-
-- **Namespace**:
+* **Namespace**:
     
-    - `TKingEngine.Mathematics.Albredo`
+    * `TKingEngine.Mathematics.Albredo`
         
-
-- **Enthaltene Strukturen**:
+* **Enthaltene Strukturen**:
     
-    - `Mat4x4`
+    * `Mat4x4`
         
-        - Nicht generisch.
+        * Nicht generisch.
             
-        - GPU Layout Struktur.
+        * GPU Layout Struktur.
             
-    - `Mat4x4<T>`
+    * `Mat4x4<T>`
         
-        - Generische CPU Mathematik-Struktur.
+        * Generische CPU Mathematik-Struktur.
             
 
 ### ❓ Warum existiert diese Klasse?
@@ -69,13 +73,13 @@ Beide Strukturen verwenden dieselbe Matrixkomponenten-Struktur mit 16 Elementen 
 
 Die Struktur garantiert:
 
-- Sequentielle Speicheranordnung.
+* Sequentielle Speicheranordnung.
     
-- 16 zusammenhängende `float` Werte.
+* 16 zusammenhängende `float` Werte.
     
-- Direkte Eignung für native GPU Buffer.
+* Direkte Eignung für native GPU Buffer.
     
-- Verwendung für Uniform Buffers und Push Constants.
+* Verwendung für Uniform Buffers und Push Constants.
     
 
 Die Struktur besitzt keine mathematischen Transformationsoperationen.
@@ -86,21 +90,21 @@ Die Struktur besitzt keine mathematischen Transformationsoperationen.
 
 Sie stellt Operationen bereit für:
 
-- Translation.
+* Translation.
     
-- Skalierung.
+* Skalierung.
     
-- Rotation.
+* Rotation.
     
-- Kameraansichten.
+* Kameraansichten.
     
-- Perspektivprojektionen.
+* Perspektivprojektionen.
     
-- Matrixmultiplikation.
+* Matrixmultiplikation.
     
-- Invertierung.
+* Invertierung.
     
-- Vektortransformationen.
+* Vektortransformationen.
     
 
 Die Implementierung verwendet .NET Generic Math und besitzt keine Abhängigkeit zu externen Grafik- oder Mathematik-Bibliotheken.
@@ -109,50 +113,50 @@ Die Implementierung verwendet .NET Generic Math und besitzt keine Abhängigkeit 
 
 #### Hat die Klasse Verträge oder Abstraktionen?
 
-- `Mat4x4`
+* `Mat4x4`
     
-    - Keine Interfaces.
+    * Keine Interfaces.
     
-- `Mat4x4<T>
+* `Mat4x4<T>
     
-    - `IEquatable<Mat4x4<T>>`
+    * `IEquatable<Mat4x4<T>>`
         
-        - Ermöglicht typisierten Gleichheitsvergleich.
+        * Ermöglicht typisierten Gleichheitsvergleich.
             
 
 #### Hat die Klasse Gemeinsamkeiten mit einer anderen Klasse?
 
 Gemeinsamkeiten:
 
-- `Mat4x4`
+* `Mat4x4`
     
-- `Mat4x4<T>`
+* `Mat4x4<T>`
     
 
 Beide:
 
-- Repräsentieren eine 4×4 Matrix.
+* Repräsentieren eine 4×4 Matrix.
     
-- Verwenden die Komponenten:
+* Verwenden die Komponenten:
     
-    - `M11`
+    * `M11`
         
-    - `M12`
+    * `M12`
         
-    - `M13`
+    * `M13`
         
-    - `M14`
+    * `M14`
         
-    - bis
+    * bis
         
-    - `M44`
+    * `M44`
         
 
 Unterschied:
 
-- `Mat4x4` verwendet fest `float`.
+* `Mat4x4` verwendet fest `float`.
     
-- `Mat4x4<T>` verwendet einen generischen Gleitkommatyp.
+* `Mat4x4<T>` verwendet einen generischen Gleitkommatyp.
     
 
 #### ❓ Warum wurde diese Architektur entschieden?
@@ -161,9 +165,9 @@ Unterschied:
 
 Die Trennung zwischen `Mat4x4` und `Mat4x4<T>` ermöglicht eine klare Trennung zwischen:
 
-- CPU-Mathematik.
+* CPU-Mathematik.
     
-- GPU-Datenübertragung.
+* GPU-Datenübertragung.
     
 
 `Mat4x4<T>` bleibt unabhängig von Grafik-APIs und ermöglicht mathematische Berechnungen mit unterschiedlichen Gleitkommatypen.
@@ -174,22 +178,38 @@ Die Trennung zwischen `Mat4x4` und `Mat4x4<T>` ermöglicht eine klare Trennung z
 
 #### `Mat4x4`
 
-- Keine explizite Fehlerbehandlung vorhanden.
+* Keine explizite Fehlerbehandlung vorhanden.
+    
 
 #### `Mat4x4<T>`
 
 Bei ungültigen Zuständen:
 
-- Matrixindex außerhalb des Bereichs in `this[row, col]`:
+* Matrixindex außerhalb des Bereichs in `this[row, col]`:
     
-    - Wirft `ArgumentOutOfRangeException`.
+    * Wirft `ArgumentOutOfRangeException`.
         
-- Matrix ohne Inverse:
+* Matrix ohne Inverse:
     
-    - `Invert()` gibt `Identity` zurück.
+    * `Invert()` gibt `Identity` zurück.
         
-- Keine explizite `try-catch` Fehlerbehandlung vorhanden.
+* Keine explizite `try-catch` Fehlerbehandlung vorhanden.
     
+
+#### `CreatePerspective()`
+
+* `aspectRatio <= 0`
+    
+    * `ArgumentOutOfRangeException`
+        
+* `near <= 0`
+    
+    * `ArgumentOutOfRangeException`
+        
+* `far <= near`
+    
+    * `ArgumentOutOfRangeException`
+        
 
 ---
 
@@ -203,9 +223,9 @@ Bei ungültigen Zuständen:
 
 Die Struktur besitzt:
 
-- Öffentliche Matrixkomponenten.
+* Öffentliche Matrixkomponenten.
     
-- Einen Konstruktor zur Initialisierung aller Werte.
+* Einen Konstruktor zur Initialisierung aller Werte.
     
 
 Sie führt keine mathematischen Operationen aus.
@@ -216,11 +236,11 @@ Sie führt keine mathematischen Operationen aus.
 
 Die Struktur besitzt:
 
-- `readonly` Felder.
+* `readonly` Felder.
     
-- Generische Gleitkommaarithmetik.
+* Generische Gleitkommaarithmetik.
     
-- Methoden zur Erstellung und Verarbeitung von Matrizen.
+* Methoden zur Erstellung und Verarbeitung von Matrizen.
     
 
 Alle Operationen erzeugen neue Matrixinstanzen.
@@ -231,106 +251,120 @@ Alle Operationen erzeugen neue Matrixinstanzen.
 
 Unterstützte Factory-Methoden:
 
-- `Identity
+* `Identity
     
-    - Erstellt eine Identitätsmatrix.
+    * Erstellt eine Identitätsmatrix.
         
-- `CreateTranslation()`
+* `CreateTranslation()`
     
-    - Erstellt eine Verschiebungsmatrix.
+    * Erstellt eine Verschiebungsmatrix.
         
-- `CreateScale()
+* `CreateScale()
     
-    - Erstellt eine Skalierungsmatrix.
+    * Erstellt eine Skalierungsmatrix.
         
-- `CreateRotationX()`
+* `CreateRotationX()`
     
-    - Erstellt X-Achsenrotation.
+    * Erstellt X-Achsenrotation.
         
-- `CreateRotationY()`
+* `CreateRotationY()`
     
-    - Erstellt Y-Achsenrotation.
+    * Erstellt Y-Achsenrotation.
         
-- `CreateRotationZ()`
+* `CreateRotationZ()`
     
-    - Erstellt Z-Achsenrotation.
+    * Erstellt Z-Achsenrotation.
         
-- `CreateFromQuaternion()`
+* `CreateFromQuaternion()`
     
-    - Erstellt Rotationsmatrix aus `Quat<T>`.
+    * Erstellt Rotationsmatrix aus `Quat<T>`.
         
 
 #### Kamera- und Projektionserstellung
 
-- `CreateLookAt()`
+* `CreateLookAt()`
     
-    - Erstellt eine rechtsdrehende View-Matrix.
+    * Erstellt eine rechtsdrehende View-Matrix.
         
-- `CreatePerspective()`
-    
-    - Erstellt eine perspektivische Projektionsmatrix.
+    * Liegen `eye` und `target` praktisch auf derselben Position,
         
-    - Verwendet:
-        
-        - Rechtsgängiges Koordinatensystem.
+        * wird `Identity` zurückgegeben.
             
-        - Depth Range `0..1`.
+    * Ist der Up-Vektor parallel zur Blickrichtung,
+        
+        * wird automatisch ein alternativer Achsenvektor gewählt.
+            
+* `CreatePerspective()`
+    
+    * Erstellt eine perspektivische Projektionsmatrix
+        
+        * Rechtsgängige Perspektivprojektion mit **Depth Range 0..1 (Vulkan / Direct3D)**.
+        
+    * Verwendet:
+        
+        * Rechtsgängiges Koordinatensystem.
+            
+        * Depth Range `0..1`.
             
 
 #### Matrixoperationen
 
-- `Transpose()`
+* `Transpose()`
     
-    - Vertauscht Zeilen und Spalten.
+    * Vertauscht Zeilen und Spalten.
         
-- `Determinant()`
+* `Determinant()`
     
-    - Berechnet Determinante.
+    * Berechnet Determinante.
         
-- `Invert()`
+* `Invert()`
     
-    - Berechnet inverse Matrix.
+    * Berechnet inverse Matrix.
         
-- `Multiply()`
+* `Multiply()`
     
-    - Kombiniert zwei Matrizen.
+    * Kombiniert zwei Matrizen.
         
 
 #### Vektortransformationen
 
-- `TransformPoint()`
+* `TransformPoint()`
     
-    - Transformiert einen Punkt.
+    * Transformiert einen Punkt.
         
-    - Setzt implizit `W = 1`.
+    * Setzt implizit `W = 1`.
         
-- `TransformDirection()`
+    * Führt nach der Transformation eine Perspektivdivision (`x/w`, `y/w`, `z/w`) durch.
+        
+* `TransformDirection()`
     
-    - Transformiert eine Richtung.
+    * Transformiert eine Richtung.
         
-    - Ignoriert Translation.
+    * Ignoriert Translation.
         
-- `TransformNormal()`
+* `TransformNormal()`
     
-    - Transformiert Normalen.
+    * Transformiert Normalen.
         
+        * Für korrekte Normalentransformation unter nicht-uniformer Skalierung muss die Matrix bereits die Inverse-Transpose der Model-Matrix darstellen.
+            
 
 ### ❓ Was darf sie nicht tätigen?
 
 #### `Mat4x4`
 
-- Keine CPU-Mathematikoperationen durchführen.
+* Keine CPU-Mathematikoperationen durchführen.
     
-- Keine Transformationen berechnen.
+* Keine Transformationen berechnen.
     
 
 #### `Mat4x4<T>`
 
-- Keine GPU-Datenübertragung durchführen.
+* Keine GPU-Datenübertragung durchführen.
     
-- Keine Rendering-Kommunikation übernehmen.
+* Keine Rendering-Kommunikation übernehmen.
     
-- Keine Ressourcenverwaltung durchführen.
+* Keine Ressourcenverwaltung durchführen.
     
 
 ### ❓ Macht sie für eine andere Klasse Aufgaben oder für sich?
@@ -339,11 +373,11 @@ Die Strukturen stellen ausschließlich mathematische Datenoperationen bereit.
 
 Sie unterstützen andere Systeme durch:
 
-- Transformationsberechnung.
+* Transformationsberechnung.
     
-- Kamera-Matrix-Erstellung.
+* Kamera-Matrix-Erstellung.
     
-- GPU-Datenvorbereitung über `Mat4x4`.
+* GPU-Datenvorbereitung über `Mat4x4`.
     
 
 ### ❓ Welche Verantwortungen besitzt die Klasse?
@@ -352,35 +386,39 @@ Sie unterstützen andere Systeme durch:
 
 `Mat4x4`
 
-- GPU-kompatible Speicherung einer Matrix.
+* GPU-kompatible Speicherung einer Matrix.
     
-- Sicherstellung des sequentiellen Layouts.
+* Sicherstellung des sequentiellen Layouts.
     
 
 `Mat4x4<T>`
 
-- Speicherung einer generischen 4×4 Matrix.
+* Speicherung einer generischen 4×4 Matrix.
     
-- Durchführung mathematischer Matrixoperationen.
+* Durchführung mathematischer Matrixoperationen.
     
-- Erstellung von Transformationsmatrizen.
+* Erstellung von Transformationsmatrizen.
     
-- Transformation von Vektordaten.
+* Transformation von Vektordaten.
+    
+* Berechnung von View-Matrizen.
+    
+* Berechnung von Projektionsmatrizen.
     
 
 ---
 
 #### Ausdrücklich nicht verantwortlich für:
 
-- Rendering.
+* Rendering.
     
-- GPU-Kommunikation.
+* GPU-Kommunikation.
     
-- Bufferverwaltung.
+* Bufferverwaltung.
     
-- Objekt- oder Szenenverwaltung.
+* Objekt- oder Szenenverwaltung.
     
-- Transformationshierarchien.
+* Transformationshierarchien.
     
 
 ---
@@ -389,50 +427,50 @@ Sie unterstützen andere Systeme durch:
 
 #### Input:
 
-- Matrixkomponenten:
+* Matrixkomponenten:
     
-    - `M11` bis `M44`
+    * `M11` bis `M44`
         
-- Vektordaten:
+* Vektordaten:
     
-    - `Vec3D<T>`
+    * `Vec3F<T>`
         
-    - `Vec4D<T>`
+    * `Vec4F<T>`
         
-- Rotationsdaten:
+* Rotationsdaten:
     
-    - `Quat<T>`
+    * `Quat<T>`
         
-- Transformationswerte:
+* Transformationswerte:
     
-    - Skalierung.
+    * Skalierung.
         
-    - Position.
+    * Position.
         
-    - Winkel.
+    * Winkel.
         
-    - Kameraparameter.
+    * Kameraparameter.
         
 
 ---
 
 #### Output:
 
-- Neue Matrizen:
+* Neue Matrizen:
     
-    - `Mat4x4<T>`
+    * `Mat4x4<T>`
         
-- Transformierte Vektoren:
+* Transformierte Vektoren:
     
-    - `Vec3D<T>`
+    * `Vec3F<T>`
         
-    - `Vec4D<T>`
+    * `Vec4F<T>`
         
-- Skalare Werte:
+* Skalare Werte:
     
-    - Determinante (`T`)
+    * Determinante (`T`)
         
-    - Vergleichswerte (`bool`)
+    * Vergleichswerte (`bool`)
         
 
 ---
@@ -476,23 +514,27 @@ Ja.
 
 `Mat4x4<T>` verwendet:
 
-- `readonly struct`
+* `readonly struct`
     
-    - Keine Heap-Allokationen.
+    * Keine Heap-Allokationen.
         
-- `MethodImplOptions.AggressiveInlining`
+* `MethodImplOptions.AggressiveInlining`
     
-    - Für häufig genutzte mathematische Operationen.
+    * Für häufig genutzte mathematische Operationen.
         
-- Wertbasierte Rückgabe neuer Matrizen.
+* Wertbasierte Rückgabe neuer Matrizen.
     
 
 `Mat4x4` verwendet:
 
-- `StructLayout(LayoutKind.Sequential)`
+* `StructLayout(LayoutKind.Sequential)`
     
-    - Garantiert Speicherlayout.
+    * Garantiert Speicherlayout.
         
+* Alle Methoden erzeugen ausschließlich Value Types.
+    
+* Keine Heap-Allokationen während normaler Matrixoperationen.
+    
 
 ---
 
@@ -500,14 +542,14 @@ Ja.
 
 #### `Mat4x4`
 
-- Muss für GPU-Kommunikation verwendet werden.
+* Muss für GPU-Kommunikation verwendet werden.
     
 
 ---
 
 #### `Mat4x4<T>`
 
-- `T` muss:
+* `T` muss:
     
 
 ```text
@@ -516,41 +558,45 @@ IFloatingPointIeee754<T>
 
 implementieren.
 
-- Kamerafunktionen erwarten gültige Koordinaten.
+* Kamerafunktionen erwarten gültige Koordinaten.
     
-- Perspektivprojektion erwartet:
+* Perspektivprojektion erwartet:
     
-    - Positiven Near-Wert.
+    * Positiven Near-Wert.
         
-    - Far-Wert größer als Near.
+    * Far-Wert größer als Near.
         
 
 ---
 
 ### ❓ Welche Garantien bzw. Invarianten gelten?
 
-- `Mat4x4<T>` bleibt unveränderlich.
+* `Mat4x4<T>` bleibt unveränderlich.
     
-- Die Matrix besitzt immer 16 Komponenten.
+* Die Matrix besitzt immer 16 Komponenten.
     
-- `Identity` stellt keine geometrische Transformation dar.
+* `Identity` stellt keine geometrische Transformation dar.
     
-- Matrixoperationen erzeugen neue Instanzen.
+* Matrixoperationen erzeugen neue Instanzen.
     
-- Die Matrix verwendet:
+* Die Matrix verwendet:
     
-    - Row-vector Multiplikation.
+    * Row-vector Multiplikation.
         
-    - Row-major Speicherung.
+    * Row-major Speicherung.
         
-- Translation befindet sich in:
+* Translation befindet sich in:
     
-    - `M41`
+    * `M41`
         
-    - `M42`
+    * `M42`
         
-    - `M43`
+    * `M43`
         
+* Rechtshändiges Koordinatensystem.
+    
+* Tiefenbereich `0..1`.
+    
 
 ---
 
@@ -583,8 +629,8 @@ Nicht relevant.
 ```mermaid
 graph TD
 
-    Vec3D[Vec3D<T>] --> Matrix[Mat4x4<T>]
-    Vec4D[Vec4D<T>] --> Matrix
+    Vec3F[Vec3F<T>] --CreateTranslation / CreateRotation / CreateScale--> Matrix[Mat4x4<T>]
+    Vec4F[Vec4F<T>] --> Matrix
 
     Quaternion[Quat<T>] --> Matrix
 
@@ -600,13 +646,13 @@ graph TD
 
 Das Diagramm beschreibt:
 
-- Eingang von mathematischen Daten.
+* Eingang von mathematischen Daten.
     
-- Erstellung und Verarbeitung von Matrizen.
+* Erstellung und Verarbeitung von Matrizen.
     
-- Weitergabe transformierter Daten.
+* Weitergabe transformierter Daten.
     
-- Übergang in das GPU-kompatible Layout.
+* Übergang in das GPU-kompatible Layout.
     
 
 ---
@@ -617,35 +663,35 @@ Das Diagramm beschreibt:
 
 #### Klassen:
 
-- `Vec3D<T>`
+* `Vec3F<T>`
     
-    - Wird für Translation, Skalierung und Transformation verwendet.
+    * Wird für Translation, Skalierung und Transformation verwendet.
         
-- `Vec4D<T>`
+* `Vec4F<T>`
     
-    - Wird für homogene Vektortransformationen verwendet.
+    * Wird für homogene Vektortransformationen verwendet.
         
-- `Quat<T>`
+* `Quat<T>`
     
-    - Wird zur Erstellung von Rotationsmatrizen verwendet.
+    * Wird zur Erstellung von Rotationsmatrizen verwendet.
         
 
 ---
 
 #### Interfaces:
 
-- `IEquatable<Mat4x4<T>>`
+* `IEquatable<Mat4x4<T>>`
     
 
 ---
 
 #### Weitere Dokumentation:
 
-- `Vec3D<T>`
+* `Vec3F<T>`
     
-- `Vec4D<T>`
+* `Vec4F<T>`
     
-- `Quat<T>`
+* `Quat<T>`
     
 
 ---
@@ -653,10 +699,10 @@ Das Diagramm beschreibt:
 ```mermaid
 graph TD
 
-    Vec3D[Vec3D<T>]
+    Vec3F[Vec3F<T>]
         .-> Mat4x4[Mat4x4<T>]
 
-    Vec4D[Vec4D<T>]
+    Vec4F[Vec4F<T>]
         .-> Mat4x4
 
     Quat[Quat<T>]

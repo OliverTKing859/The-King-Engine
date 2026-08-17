@@ -41,7 +41,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\TKingEngine.Abstractions\TKingEngine.Abstractions.csproj" />
+    <ProjectReference Include="..\TKingEngine.Internal\TKingEngine.Internal.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+	  <InternalsVisibleTo Include="TKingEngine.Root" />
+  </ItemGroup>
 </Project>

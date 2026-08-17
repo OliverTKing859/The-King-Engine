@@ -1,9 +1,10 @@
 ---
 Datum: 28.07.2026
+Aktualisiert: 05.08.2026
 Siehe auch:
   - "[[ModuleLifecycle]]"
   - "[[ModuleRegistry & ServiceRegistry]]"
-Tags
+Tags:
   - Documentation
   - Composition
   - Context
@@ -19,14 +20,24 @@ Die Schnittstellen `IModuleContext` und `IServiceContext` sowie ihre Implementie
 
 ### ❓ Wo befindet sich diese Klasse?
 
-* **Engine Layer**: `Composition`
-    
 * **Namespace**:
     
-    * **Schnittstellen**: `TKingEngine.Composition.Context`, `TKingEngine.Composition.Context.Services`
+    * **Grundverträge**:
         
-    * **Implementierungen**: `TKingEngine.Composition.Context`, `TKingEngine.Composition.Context.Services`
+        * `TKingEngine.Abstractions.Composition`
+            
+    * **Schnittstellen**:
         
+        * `TKingEngine.Composition.Context`
+            
+        * `TKingEngine.Composition.Context.Services`
+            
+    * **Implementierungen**:
+        
+        * `TKingEngine.Composition.Context`
+            
+        * `TKingEngine.Composition.Context.Services`
+            
 
 ### ❓ Warum existiert diese Klasse?
 
@@ -40,7 +51,9 @@ Diese Klassen existieren, um Systemen und Modulen einen **typsicheren, lesenden 
         
     * `IServiceContext` – _Vertrag für den typsicheren Lesezugriff auf Infrastruktur-Services._
         
-    * `IModule` – _Grundlegende Modul-Schnittstelle (Typ-Constraint für `IModuleContext`)._
+    * `IModule` – Grundlegende Modul-Schnittstelle aller Engine-Module (Typ-Constraint für `IModuleContext`).
+        
+    * `IService` – Marker-Schnittstelle aller registrierbaren Infrastruktur-Services (Typ-Constraint für `IServiceContext`).
         
 * **Klasseneigenschaften**:
     
@@ -57,7 +70,15 @@ Bietet Methoden zum Abfragen, Prüfen und sicheren Auslesen von `IModule`-Instan
 
 ##### `IServiceContext`
 
-Bietet Methoden zum Abfragen, Prüfen und sicheren Auslesen von universellen Service-Instanzen (`class`) über ihren Typ.
+Bietet Methoden zum Abfragen, Prüfen und sicheren Auslesen registrierter Infrastruktur-Services (`IService`) über ihren Laufzeittyp.
+
+##### `IService`
+
+Marker-Schnittstelle für alle registrierbaren Infrastruktur-Services der Engine.
+
+Sie besitzt bewusst keine Methoden oder Eigenschaften und dient ausschließlich als gemeinsamer Basistyp für den Composition-Layer. Dadurch können ServiceContext, ServiceRegistry und alle generischen Registrierungs- und Auflösungsmechanismen ausschließlich gültige Engine-Services akzeptieren.
+
+Die Schnittstelle stellt sicher, dass beliebige Klassen nicht versehentlich als Engine-Service registriert werden können und bildet den gemeinsamen Vertrag zwischen `TKingEngine.Abstractions` und der Composition-Schicht.
 
 ### ❓ Warum wurde diese Architektur entschieden?
 
@@ -72,6 +93,8 @@ Der Lookup-Layer wurde entworfen, um Modul- und Service-Abfragen strikt von der 
 * **Performance:** Direktes Mapping über `Dictionary<Type, T>` ermöglicht $O(1)$ Zugriffszeiten.
     
 * **Entkopplung:** Service-Konsumenten kennen nur die Schnittstellen `IModuleContext` und `IServiceContext`, nicht aber deren Konkretisierung oder den Registrierungsmechanismus.
+    
+* **Einheitliche Engine-Verträge:** Sowohl Module (`IModule`) als auch Infrastruktur-Services (`IService`) besitzen gemeinsame Basisschnittstellen innerhalb von `TKingEngine.Abstractions`. Dadurch können alle Composition-Komponenten generisch, typsicher und ohne Abhängigkeit zu konkreten Implementierungen arbeiten.
     
 
 ### ❓ Fehlerverhalten?
@@ -113,7 +136,7 @@ Sowohl `ModuleContext` als auch `ModuleServices` speichern interne Lookup-Tabell
 
 * **Verantwortlich für**:
     
-    * Bereitstellung des schnellen, typsicheren Lesezugriffs auf registrierte Module und Services.
+    * Bereitstellung des schnellen, typsicheren Lesezugriffs auf registrierte `IModule`- und `IService`-Instanzen.
         
     * Diagnose-Logging und Exception-Handling bei fehlerhaften/fehlenden Modul- oder Service-Aufrufen.
         
@@ -159,7 +182,7 @@ Sowohl `ModuleContext` als auch `ModuleServices` speichern interne Lookup-Tabell
 
 * Die Instanzen müssen vor der Laufzeitphase von der Engine instanziiert und mit den entsprechenden Modul- und Service-Instanzen befüllt worden sein.
     
-* Ein gültiger `ILogger` muss dem Konstruktor übergeben werden.
+* Jeder registrierte Infrastruktur-Service muss `IService` implementieren.
     
 
 ### ❓ Welche Garantien bzw. Invarianten gelten?
@@ -201,7 +224,7 @@ graph TD
     Services .->|implements| IServices[IServiceContext]
     
     Context -->|2 Lookup via Type, IModule| DictM[Dictionary<Type, IModule>]
-    Services -->|2 Lookup via Type, Object| DictS[Dictionary<Type, object>]
+    Services -->|2 Lookup via Type, IService| DictS[Dictionary<Type, IService>]
     
     DictM -->|3 Return Instance| ModuleInst[IModule Instance]
     DictS -->|3 Return Instance| ServiceInst[Service Instance]
@@ -217,6 +240,8 @@ graph TD
     * `IServiceContext`
         
     * `IModule`
+        
+    * `IService`
         
 
 ---

@@ -1,11 +1,14 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Logger;
+﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
 
-using TKingEngine.Composition.Context;
+using TKingEngine.Composition.Context.Modules;
 using TKingEngine.Composition.Context.Services;
 using TKingEngine.Composition.Lifecycle;
 using TKingEngine.Composition.Registry.Module;
 using TKingEngine.Composition.Registry.Runtime;
 using TKingEngine.Composition.Registry.Services;
+
+using TKingEngine.Internal.Composition.Module;
 
 namespace TKingEngine.Core.Orchestrator
 {
@@ -61,7 +64,7 @@ namespace TKingEngine.Core.Orchestrator
     ///         <seealso cref="IServiceRegistry"/>
     ///     </para>
     /// </remarks>
-    public sealed class EngineOrchestrator
+    internal sealed class EngineOrchestrator
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
@@ -354,9 +357,7 @@ namespace TKingEngine.Core.Orchestrator
         ///     to register its execution components.
         /// </remarks>
         /// <param name="registry">📜 <i>Runtime registry used by modules to register runtime execution components.</i></param>
-        public void RunRuntimePhase(
-            IRuntimeRegistry registry
-            )
+        public void RunRuntimePhase(IRuntimeRegistry registry)
         {
             logger.Info(
                 LogCategory,

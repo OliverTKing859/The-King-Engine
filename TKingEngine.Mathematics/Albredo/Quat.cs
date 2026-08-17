@@ -1,6 +1,9 @@
 ﻿using System.Numerics;
 using System.Runtime.CompilerServices;
 
+using TKingEngine.Mathematics.Albredo.Vector3;
+using TKingEngine.Mathematics.Constants;
+
 namespace TKingEngine.Mathematics.Albredo
 {
     // ════════════════════════════════════════════════════════════
@@ -106,14 +109,14 @@ namespace TKingEngine.Mathematics.Albredo
         /// <returns>🏗️ <i>A quaternion representing the requested axis-angle rotation.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Quat<T> FromAxisAngle(
-            Vec3D<T> axis,
-            T angleRadians
+            Vec3F<T> axis,
+            T        angleRadians
             )
         {
-            if (axis.LengthSquared() == T.Zero)
+            if (axis.LengthSquared() <= MathConstants<T>.NormalizationEpsilon)
                 return Identity;
 
-            Vec3D<T> normalizedAxis = axis.Normalize();
+            Vec3F<T> normalizedAxis = axis.Normalize();
 
 
             T two  = T.One + T.One;
@@ -156,9 +159,9 @@ namespace TKingEngine.Mathematics.Albredo
             T rollZ
             )
         {
-            Quat<T> qYaw   = FromAxisAngle(Vec3D<T>.UnitY, yawY);
-            Quat<T> qPitch = FromAxisAngle(Vec3D<T>.UnitX, pitchX);
-            Quat<T> qRoll  = FromAxisAngle(Vec3D<T>.UnitZ, rollZ);
+            Quat<T> qYaw   = FromAxisAngle(Vec3F<T>.UnitY, yawY);
+            Quat<T> qPitch = FromAxisAngle(Vec3F<T>.UnitX, pitchX);
+            Quat<T> qRoll  = FromAxisAngle(Vec3F<T>.UnitZ, rollZ);
 
             return qRoll * qPitch * qYaw;
         }
@@ -180,22 +183,22 @@ namespace TKingEngine.Mathematics.Albredo
         /// <returns>🏗️ <i>A quaternion representing the requested look rotation.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Quat<T> LookRotation(
-            Vec3D<T> forward,
-            Vec3D<T> up
+            Vec3F<T> forward,
+            Vec3F<T> up
             )
         {
-            Vec3D<T> f = forward.Normalize();
+            Vec3F<T> f = forward.Normalize();
 
-            Vec3D<T> r = up.Cross(f);
+            Vec3F<T> r = up.Cross(f);
 
-            if (r.LengthSquared() == T.Zero)
+            if (r.LengthSquared() <= MathConstants<T>.NormalizationEpsilon)
             {
-                r = Vec3D<T>.UnitX.Cross(f).Normalize();
+                r = Vec3F<T>.UnitX.Cross(f).Normalize();
             }
 
             r = r.Normalize();
 
-            Vec3D<T> u = f.Cross(r);
+            Vec3F<T> u = f.Cross(r);
 
             // ═══ Standard "Shepperd's method" — derive a quaternion from
             // ═══ the three orthonormal basis vectors (matrix columns)
@@ -294,9 +297,12 @@ namespace TKingEngine.Mathematics.Albredo
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Quat<T> Normalize()
         {
-            T length = Length();
-            if (length == T.Zero)
+            T lengthSquared = LengthSquared();
+
+            if (lengthSquared <= MathConstants<T>.NormalizationEpsilonSquared)
                 return Identity;
+
+            T length = T.Sqrt(lengthSquared);
 
             return new Quat<T>(
                 X / length,
@@ -349,7 +355,7 @@ namespace TKingEngine.Mathematics.Albredo
         {
             T lengthSquared = LengthSquared();
 
-            if (lengthSquared == T.Zero)
+            if (lengthSquared <= MathConstants<T>.NormalizationEpsilon)
                 return Identity;
 
             Quat<T> conjugate = Conjugate();
@@ -390,9 +396,9 @@ namespace TKingEngine.Mathematics.Albredo
         /// <param name="vector">🧭 <i>The vector to rotate.</i></param>
         /// <returns>🔄 <i>The rotated vector.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Vec3D<T> RotateVector(Vec3D<T> vector)
+        public Vec3F<T> RotateVector(Vec3F<T> vector)
         {
-            Vec3D<T> qAxis = new(
+            Vec3F<T> qAxis = new(
                 X,
                 Y,
                 Z
@@ -400,7 +406,7 @@ namespace TKingEngine.Mathematics.Albredo
 
             T two = T.One + T.One;
 
-            Vec3D<T> t = qAxis.Cross(vector) * two;
+            Vec3F<T> t = qAxis.Cross(vector) * two;
 
             return vector + (t * W) + qAxis.Cross(t);
         }
@@ -526,8 +532,8 @@ namespace TKingEngine.Mathematics.Albredo
         /// <param name="v">🧭 <i>The vector to rotate.</i></param>
         /// <returns>🔄 <i>The rotated vector result.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vec3D<T> operator
-            *  (Quat<T> q, Vec3D<T> v)
+        public static Vec3F<T> operator
+            *  (Quat<T> q, Vec3F<T> v)
             => q.RotateVector(v);
 
         // ════════════════════════════════════════════════════════════

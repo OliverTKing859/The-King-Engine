@@ -1,20 +1,18 @@
 ﻿using System.Collections.Generic;
-
-using TKingEngine.Abstractions.Infrastructure.Input.Backend.Config;
-using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Input.API;
-using TKingEngine.Abstractions.Module.Window.InputContext;
-
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Gamepad;
 using TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Keyboard;
 using TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse;
-using TKingEngine.Infrastructure.Windowing.API.SilkNet.InputContext;
+using TKingEngine.Infrastructure.Window.API.SilkNet.InputContext;
 
-using IInputDevice =
-    TKingEngine.Abstractions.Infrastructure.Input.Backend.Devices.IInputDevice;
+using TKingEngine.Internal.Input;
+using TKingEngine.Internal.Input.Backend.Config;
+using TKingEngine.Internal.Window.Context.InputContext;
 
-using SilkInputContext =
-    Silk.NET.Input.IInputContext;
+using IInputDeviceCycle = TKingEngine.Internal.Input.Backend.Device.IInputDeviceCycle;
+
+using SilkInputContext = Silk.NET.Input.IInputContext;
 
 namespace TKingEngine.Infrastructure.Input.API.SilkNet
 {
@@ -50,10 +48,10 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
         /// <summary>🛠️ <i>Native Silk.NET input context handle.</i></summary>
         private readonly SilkInputContext  nativeContext;
         /// <summary>📦 <i>Configuration determining hardware device creation behavior.</i></summary>
-        private readonly InputDeviceConfig deviceConfig;
+        private readonly InputConfig deviceConfig;
 
         /// <summary>🖱️ <i>Cached mouse device instance used for delta control capabilities.</i></summary>
-        private SilkNetMouseDevice? mouseDevice;
+        private SilkNetMouseDevice  mouseDevice;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -67,7 +65,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
         /// <param name="logger">🖨️ <i>Engine diagnostic logger instance.</i></param>
         public SilkNetInputContext(
             IWindowInputContext windowInputContext,
-            InputDeviceConfig   deviceConfig,
+            InputConfig         deviceConfig,
             ILogger             logger
             )
         {
@@ -86,8 +84,8 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
         /// <summary>
         ///     🏗️ Instantiates and registers all configured input devices from the underlying native input context.
         /// </summary>
-        /// <returns>Read-only collection of successfully initialized <see cref="IInputDevice"/> instances.</returns>
-        public IReadOnlyList<IInputDevice> CreateDevices()
+        /// <returns>Read-only collection of successfully initialized <see cref="IInputDeviceCycle"/> instances.</returns>
+        public IReadOnlyList<IInputDeviceCycle> CreateDevices()
         {
             logger.Debug(
                 LogCategory,
@@ -95,7 +93,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
                 "Creating Silk.NET input devices"
             );
 
-            var devices = new List<IInputDevice>();
+            var devices = new List<IInputDeviceCycle>();
 
             if (deviceConfig.EnableKeyboard)
             {
@@ -146,12 +144,12 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
         // DELTA CONTROL
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🎯 Returns the initialized mouse device as an <see cref="IInputMouseDeltaResetControl"/> handle.
+        ///     🎯 Returns the initialized mouse device as an <see cref="IInputMouseReset"/> handle.
         /// </summary>
         /// <returns>
         ///     The mouse device delta control interface if initialized; otherwise, <see langword="null"/>.
         /// </returns>
-        public IInputMouseDeltaResetControl? GetMouseDeltaControl()
+        public IMouseDeltaReset GetMouseDeltaControl()
             => mouseDevice;
     }
 }

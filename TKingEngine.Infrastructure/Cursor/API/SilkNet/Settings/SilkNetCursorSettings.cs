@@ -1,0 +1,19 @@
+﻿using TKingEngine.Internal.Cursor.Settings;
+
+namespace TKingEngine.Infrastructure.Cursor.API.SilkNet.Settings
+{
+    /// <summary>
+    ///     🧱 Concrete marker settings for selecting and initializing the Silk.NET cursor backend.
+    /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         Used during backend resolution to route cursor handling directly to the Silk.NET implementation seam.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="CursorSettings"/>
+    ///     </para>
+    /// </remarks>
+    internal sealed class SilkNetCursorSettings : CursorSettings { }
+}

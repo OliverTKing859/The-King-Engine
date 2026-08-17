@@ -3,9 +3,10 @@ using Silk.NET.Vulkan.Extensions.KHR;
 
 using System;
 using System.Runtime.InteropServices;
-
-using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Window.Handle;
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.Internal.Window;
+using TKingEngine.Internal.Window.Context.Handle;
 
 namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSurface
 {
@@ -38,7 +39,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSurface
     ///     </para>
     ///     <para>
     ///         🧱 <i>Related classes:</i>
-    ///         <seealso cref="INativeWindowHandle"/>
+    ///         <seealso cref="Abstractions.Module.Window.API.IWindow"/>
     ///         <seealso cref="IDisposable"/>
     ///     </para>
     /// </remarks>
@@ -85,7 +86,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSurface
         /// </remarks>
         /// <param name="vkApi">🛠️ <i>Active Vulkan API entry point instance.</i></param>
         /// <param name="vkInstance">🪢 <i>Vulkan instance associated with the surface lifetime.</i></param>
-        /// <param name="nativeWindow">🪟 <i>Platform-specific native window handle container.</i></param>
+        /// <param name="window">🪟 <i>Platform-specific native window handle container.</i></param>
         /// <param name="logger">🖨️ <i>Diagnostic logging provider.</i></param>
         /// <exception cref="PlatformNotSupportedException">
         ///     💥 Thrown when execution occurs on an unsupported operating system platform.
@@ -97,10 +98,10 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSurface
         ///     Thrown when required dependencies are null.
         /// </exception>
         public VulkanSurface(
-            Vk                  vkApi,
-            Instance            vkInstance,
-            INativeWindowHandle nativeWindow,
-            ILogger             logger
+            Vk             vkApi,
+            Instance       vkInstance,
+            IWindowContext window,
+            ILogger        logger
             )
         {
             this.vkApi      = vkApi;
@@ -124,7 +125,7 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkSurface
 
             this.khrSurface = khrSurface;
 
-            Handle = CreateSurface(nativeWindow);
+            Handle = CreateSurface(window.GetNativeHandle());
 
             logger.Info(
                 LogCategory,

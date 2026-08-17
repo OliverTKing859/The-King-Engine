@@ -2,6 +2,8 @@
 using System.Runtime.CompilerServices;
 
 using TKingEngine.Mathematics.Albredo;
+using TKingEngine.Mathematics.Albredo.Vector3;
+using TKingEngine.Mathematics.Constants;
 
 namespace TKingEngine.Mathematics.Geometry
 {
@@ -32,10 +34,10 @@ namespace TKingEngine.Mathematics.Geometry
         IMinMaxValue<T>
     {
         /// <summary>📦 The Minimum Corner - Immutable lower coordinate boundaries of the bounding box.</summary>
-        public readonly Vec3D<T> Min;
+        public readonly Vec3F<T> Min;
 
         /// <summary>📦 The Maximum Corner - Immutable upper coordinate boundaries of the bounding box.</summary>
-        public readonly Vec3D<T> Max;
+        public readonly Vec3F<T> Max;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -47,8 +49,8 @@ namespace TKingEngine.Mathematics.Geometry
         /// <param name="max">📦 <i>Initial maximum bounds coordinate of the box.</i></param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Aabb(
-            Vec3D<T> min,
-            Vec3D<T> max
+            Vec3F<T> min,
+            Vec3F<T> max
             )
         {
             Min = min;
@@ -61,13 +63,13 @@ namespace TKingEngine.Mathematics.Geometry
         /// <summary>🚀 Gets an inverted empty bounding box instance acting as a mathematical starting accumulator for coordinate consolidation loops.</summary>
         public static Aabb<T> Empty
             => new(
-                new Vec3D<T>(
+                new Vec3F<T>(
                     T.MaxValue,
                     T.MaxValue,
                     T.MaxValue
             ),
 
-                new Vec3D<T>(
+                new Vec3F<T>(
                     T.MinValue,
                     T.MinValue,
                     T.MinValue
@@ -81,7 +83,7 @@ namespace TKingEngine.Mathematics.Geometry
         /// <param name="points">📦 <i>Array span of three-dimensional coordinate values.</i></param>
         /// <returns>🏗️ <i>A new minimal bounding box enclosing all supplied coordinates.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Aabb<T> FromPoints(ReadOnlySpan<Vec3D<T>> points)
+        public static Aabb<T> FromPoints(ReadOnlySpan<Vec3F<T>> points)
         {
             if (points.IsEmpty)
                 throw new ArgumentException(
@@ -105,8 +107,8 @@ namespace TKingEngine.Mathematics.Geometry
         /// <returns>🏗️ <i>A new bounding box instance.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Aabb<T> FromCenterExtents(
-            Vec3D<T> center,
-            Vec3D<T> extents
+            Vec3F<T> center,
+            Vec3F<T> extents
             )
         {
             if (extents.X < T.Zero ||
@@ -128,13 +130,13 @@ namespace TKingEngine.Mathematics.Geometry
         // DERIVED PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📄 Gets the spatial center coordinate point of the bounding box.</summary>
-        public Vec3D<T> Center
+        public Vec3F<T> Center
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get
             {
                 T two = T.One + T.One;
-                return new Vec3D<T>(
+                return new Vec3F<T>(
                     (Min.X + Max.X) / two,
                     (Min.Y + Max.Y) / two,
                     (Min.Z + Max.Z) / two
@@ -144,7 +146,7 @@ namespace TKingEngine.Mathematics.Geometry
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📄 Gets the full spatial size of the bounding box along every coordinate axis.</summary>
-        public Vec3D<T> Size
+        public Vec3F<T> Size
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get => Max.Sub(Min);
@@ -152,15 +154,15 @@ namespace TKingEngine.Mathematics.Geometry
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📄 Gets the absolute half-extents of the bounding box along every coordinate axis.</summary>
-        public Vec3D<T> Extents
+        public Vec3F<T> Extents
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get
             {
                 T        two  = T.One + T.One;
-                Vec3D<T> size = Size;
+                Vec3F<T> size = Size;
 
-                return new Vec3D<T>(
+                return new Vec3F<T>(
                     size.X / two,
                     size.Y / two,
                     size.Z / two
@@ -175,7 +177,7 @@ namespace TKingEngine.Mathematics.Geometry
         /// <param name="point">📦 <i>Target position coordinate point to test.</i></param>
         /// <returns>🚩 <i>True if the coordinate location is contained within boundaries; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool Contains(Vec3D<T> point)
+        public bool Contains(Vec3F<T> point)
             => point.X >= Min.X && point.X <= Max.X
             && point.Y >= Min.Y && point.Y <= Max.Y
             && point.Z >= Min.Z && point.Z <= Max.Z;
@@ -197,8 +199,8 @@ namespace TKingEngine.Mathematics.Geometry
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Aabb<T> Union(Aabb<T> other)
             => new(
-                Vec3D<T>.Min(Min, other.Min),
-                Vec3D<T>.Max(Max, other.Max)
+                Vec3F<T>.Min(Min, other.Min),
+                Vec3F<T>.Max(Max, other.Max)
         );
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -206,20 +208,28 @@ namespace TKingEngine.Mathematics.Geometry
         /// <param name="point">📦 <i>Additional target coordinate point to enclose.</i></param>
         /// <returns>🔄 <i>A new expanded bounding box instance.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Aabb<T> Expand(Vec3D<T> point)
+        public Aabb<T> Expand(Vec3F<T> point)
             => new(
-                Vec3D<T>.Min(Min, point),
-                Vec3D<T>.Max(Max, point)
+                Vec3F<T>.Min(Min, point),
+                Vec3F<T>.Max(Max, point)
         );
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🔄 Grows the spatial volume of this bounding box uniformly outward along all axes by a specified scalar margin amount.</summary>
-        /// <param name="amount">📦 <i>The margin scalar amount to expand outward by.</i></param>
-        /// <returns>🔄 <i>A new uniformly scaled, larger bounding box.</i></returns>
+        /// <summary>
+        ///     🔄 Expands this bounding box uniformly outward along all axes by a specified margin amount.
+        /// </summary>
+        /// <param name="amount">📦 <i>The positive expansion margin applied to all sides.</i></param>
+        /// <returns>🔄 <i>A new enlarged bounding box instance.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Aabb<T> Grow(T amount)
+        public Aabb<T> Inflate(T amount)
         {
-            Vec3D<T> delta = new(
+            if (amount < T.Zero)
+                throw new ArgumentOutOfRangeException(
+                    nameof(amount),
+                    "Inflation amount must be non-negative."
+            );
+
+            Vec3F<T> delta = new(
                 amount,
                 amount,
                 amount
@@ -232,11 +242,38 @@ namespace TKingEngine.Mathematics.Geometry
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🔄 Contracts this bounding box uniformly inward along all axes by a specified margin amount.
+        /// </summary>
+        /// <param name="amount">📦 <i>The positive contraction margin applied to all sides.</i></param>
+        /// <returns>🔄 <i>A new reduced bounding box instance.</i></returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Aabb<T> Shrink(T amount)
+        {
+            if (amount < T.Zero)
+                throw new ArgumentOutOfRangeException(
+                    nameof(amount),
+                    "Shrink amount must be non-negative."
+            );
+
+            Vec3F<T> delta = new(
+                amount,
+                amount,
+                amount
+            );
+
+            return new Aabb<T>(
+                Min.Add(delta),
+                Max.Sub(delta)
+            );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔍 Identifies the closest available spatial position coordinate on or inside the bounding box from a specified external coordinate point.</summary>
         /// <param name="point">📦 <i>The external position coordinate point to project onto boundaries.</i></param>
         /// <returns>🔍 <i>A cloned or clamped coordinate point residing within boundary fields.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Vec3D<T> ClosestPoint(Vec3D<T> point)
+        public Vec3F<T> ClosestPoint(Vec3F<T> point)
             => point.Clamp(
                 Min,
                 Max
@@ -247,7 +284,7 @@ namespace TKingEngine.Mathematics.Geometry
         /// <param name="point">📦 <i>The external coordinate point to measure distance from.</i></param>
         /// <returns>🔍 <i>The squared distance scalar value; zero if the target coordinate resides inside boundaries.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public T DistanceSquared(Vec3D<T> point)
+        public T DistanceSquared(Vec3F<T> point)
             => ClosestPoint(point).DistanceSquared(point);
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -255,7 +292,7 @@ namespace TKingEngine.Mathematics.Geometry
         /// <param name="point">📦 <i>The external coordinate point to measure distance from.</i></param>
         /// <returns>🔍 <i>The distance scalar value; zero if the target coordinate resides inside boundaries.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public T Distance(Vec3D<T> point)
+        public T Distance(Vec3F<T> point)
             => ClosestPoint(point).Distance(point);
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -268,8 +305,8 @@ namespace TKingEngine.Mathematics.Geometry
         /// <returns>🚩 <i>True if the query ray successfully pierces the bounds of the bounding box; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Raycast(
-            Vec3D<T> origin,
-            Vec3D<T> direction,
+            Vec3F<T> origin,
+            Vec3F<T> direction,
             out T    distance
             )
         {
@@ -310,7 +347,7 @@ namespace TKingEngine.Mathematics.Geometry
             ref T tMin,
             ref T tMax)
         {
-            if (T.Abs(direction) < T.Epsilon)
+            if (T.Abs(direction) < MathConstants<T>.GeometryEpsilon)
             {
                 // ═══ Ray is parallel to this axis's slab — only valid if
                 // ═══ the origin already lies within it.
@@ -342,10 +379,10 @@ namespace TKingEngine.Mathematics.Geometry
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Aabb<T> TransformedBy(Mat4x4<T> matrix)
         {
-            Vec3D<T> center  = Center;
-            Vec3D<T> extents = Extents;
+            Vec3F<T> center  = Center;
+            Vec3F<T> extents = Extents;
 
-            Vec3D<T> newCenter = matrix.TransformPoint(center);
+            Vec3F<T> newCenter = matrix.TransformPoint(center);
 
             T newExtendsX =
                 T.Abs(extents.X * matrix.M11) +
@@ -360,7 +397,7 @@ namespace TKingEngine.Mathematics.Geometry
                 T.Abs(extents.Y * matrix.M23) +
                 T.Abs(extents.Z * matrix.M33);
 
-            Vec3D<T> newExtents = new(
+            Vec3F<T> newExtents = new(
                 newExtendsX,
                 newExtendsY,
                 newExtendsZ

@@ -1,16 +1,21 @@
 ﻿using CyA.Source.Module.Input.Context;
 using CyA.Source.Module.Input.Handle;
-using TKingEngine.Abstractions.Core.Game.Context;
-using TKingEngine.Abstractions.Core.Lifecycle;
-using TKingEngine.Abstractions.Game;
-using TKingEngine.Abstractions.Infrastructure.Logger;
-using TKingEngine.Abstractions.Module.Cursor.API;
-using TKingEngine.Abstractions.Module.Cursor.Modes;
-using TKingEngine.Abstractions.Module.Input.Action.Type;
-using TKingEngine.Abstractions.Module.Input.API;
-using TKingEngine.Abstractions.Module.Input.Converter.Enum.Gamepad;
-using TKingEngine.Abstractions.Module.Input.Converter.Enum.Keyboard;
-using TKingEngine.Abstractions.Module.Input.Converter.Enum.Mouse;
+
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Module.Cursor;
+using TKingEngine.API.Module.Cursor.Modes;
+using TKingEngine.API.Module.Input;
+using TKingEngine.API.Module.Input.Action.Type;
+using TKingEngine.API.Module.Input.Mapping.Axis;
+using TKingEngine.API.Module.Input.Mapping.Gamepad;
+using TKingEngine.API.Module.Input.Mapping.Keyboard;
+using TKingEngine.API.Module.Input.Mapping.Mouse;
+
+using TKingEngine.Internal.Core.Frame;
+using TKingEngine.Internal.Core.Game.Application;
+using TKingEngine.Internal.Core.Game.Services;
+using TKingEngine.Internal.Core.Lifecycle.Cycles;
 
 namespace CyA.Source
 {
@@ -30,7 +35,7 @@ namespace CyA.Source
     ///
     ///     The engine controls the lifecycle and invokes <see cref="LoadServices"/> and <see cref="Update(float)"/>.
     /// </remarks>
-    public sealed class CyAGame :
+    internal sealed class CyAGame :
         IGameApplication,
         IInitializable,
         IPreTickable,
@@ -53,7 +58,7 @@ namespace CyA.Source
         private IInput   input  = null!;
 
         // ═══ Cursor
-        private ICursor? cursor = null!;
+        private ICursor  cursor = null!;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -74,11 +79,11 @@ namespace CyA.Source
         public void LoadServices(IGameServices context)
         {
 
-            logger       = context.Logger;
+            logger = context.Logger;
 
-            input        = context.Input;
+            input  = context.Input;
 
-            cursor       = context.Cursor;
+            cursor = context.Cursor;
 
             // ════════════════════════════════════════════════════════════════════════════════
             // GAMEPLAY MAP
@@ -90,55 +95,55 @@ namespace CyA.Source
                 input.GetType().FullName ?? input.GetType().Name
             );
 
-            var map = input.CreateMap("Gameplay", 50);
+            input.Register.CreateMap("Gameplay", 50);
 
-            map.Register("MoveForward", InputActionType.Held)
-                .AddKey(KeyCode.W)
+            input.Register.Action("Gameplay", "MoveForward", InputActionType.Pressed)
+                .AddKey(KeyCode.LeftControl, KeyCode.LeftShift, KeyCode.W)
                 .AddAxis(GamepadAxis.LeftStickY);
 
-            map.Register("MoveBackward", InputActionType.Held)
+            input.Register.Action("Gameplay", "MoveBackward", InputActionType.Held)
                 .AddKey(KeyCode.S)
                 .AddAxis(GamepadAxis.LeftStickY);
 
-            map.Register("MoveLeft", InputActionType.Held)
+            input.Register.Action("Gameplay", "MoveLeft", InputActionType.Held)
                 .AddKey(KeyCode.A)
                 .AddAxis(GamepadAxis.LeftStickX);
 
-            map.Register("MoveRight", InputActionType.Held)
+            input.Register.Action("Gameplay", "MoveRight", InputActionType.Held)
                 .AddKey(KeyCode.D)
                 .AddAxis(GamepadAxis.LeftStickX);
 
-            map.Register("Sprint", InputActionType.Held)
+            input.Register.Action("Gameplay", "Sprint", InputActionType.Held)
                 .AddKey(KeyCode.LeftShift)
                 .AddGamepad(GamepadButton.Y);
 
-            map.Register("MoveUp", InputActionType.Held)
+            input.Register.Action("Gameplay", "MoveUp", InputActionType.Held)
                 .AddKey(KeyCode.Space)
                 .AddGamepad(GamepadButton.RightBumper);
 
-            map.Register("MoveDown", InputActionType.Held)
+            input.Register.Action("Gameplay", "MoveDown", InputActionType.Held)
                 .AddKey(KeyCode.LeftControl)
                 .AddGamepad(GamepadButton.LeftBumper);
 
             // ════════════════════════════════════════════════════════════════════════════════
-            map.Register("Jump", InputActionType.Pressed)
+            input.Register.Action("Gameplay", "Jump", InputActionType.Pressed)
                 .AddKey(KeyCode.Space);
 
-            map.Register("Attack", InputActionType.Pressed)
+            input.Register.Action("Gameplay", "Attack", InputActionType.Pressed)
                 .AddMouse(MouseButton.Left);
 
             // ════════════════════════════════════════════════════════════════════════════════
-            map.Register("MoveUpDouble", InputActionType.DoublePress)
+            input.Register.Action("Gameplay", "MoveUpDouble", InputActionType.DoublePress)
                 .AddKey(KeyCode.V);
 
-            map.Register("MoveUpLong", InputActionType.LongPress)
+            input.Register.Action("Gameplay", "MoveUpLong", InputActionType.LongPress)
                 .AddKey(KeyCode.C);
 
             // ════════════════════════════════════════════════════════════════════════════════
-            map.Register("ToggleCursorLock", InputActionType.Held)
+            input.Register.Action("Gameplay", "ToggleCursorLock", InputActionType.Held)
                 .AddKey(KeyCode.Escape);
 
-            map.Register("Debug", InputActionType.Held)
+            input.Register.Action("Gameplay", "Debug", InputActionType.Held)
                 .AddKey(KeyCode.F3, KeyCode.G);
 
             // ════════════════════════════════════════════════════════════════════════════════
@@ -146,26 +151,10 @@ namespace CyA.Source
             // ════════════════════════════════════════════════════════════════════════════════
             input.RegisterContext(
                 InputContexts.Gameplay,
-                "Gameplay",
-                "Camera"
+                "Gameplay"
             );
 
-            input.RegisterContext(
-                InputContexts.Inventory,
-                "Gameplay",
-                "Inventory"
-            );
-
-            input.RegisterContext(
-                InputContexts.Menu,
-                "Menu"
-            );
-
-            input.EnableContext(InputContexts.Gameplay);
-
-            // Example for Future Context Input Layer
-            // input.DisableContext(InputContexts.Gameplay);
-            // input.EnableContext(InputContexts.Menu);
+            input.SetContext(InputContexts.Gameplay);
 
             logger.Info(
                 LogCategory,
@@ -208,13 +197,6 @@ namespace CyA.Source
                     LogCategory,
                     LogContext,
                     "Cursor Mode"
-                );
-
-            if (input.IsActionHeld(GameplayHandles.MoveForward))
-                logger.Info(
-                    LogCategory,
-                    LogContext,
-                    "GO"
                 );
 
             if (input.IsActionHeld(GameplayHandles.MoveForward))
@@ -314,7 +296,11 @@ namespace CyA.Source
         public void PostTick(double postDeltaTime)
         { }
 
-        public void Render(double alpha)
+        // ════════════════════════════════════════════════════════════════════════════════
+        // RENDER
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public void Render(FrameContext frameContext)
         { }
     }
 }

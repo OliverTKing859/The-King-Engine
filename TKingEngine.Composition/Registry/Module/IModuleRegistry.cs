@@ -1,4 +1,4 @@
-﻿using TKingEngine.Composition.Lifecycle;
+﻿using TKingEngine.Internal.Composition.Module;
 
 namespace TKingEngine.Composition.Registry.Module
 {
@@ -10,11 +10,11 @@ namespace TKingEngine.Composition.Registry.Module
     ///     <para>
     ///         Defines the registration entry point used during engine startup to store module
     ///         instances. Registered modules are subsequently queried at runtime via
-    ///         <see cref="Context.IModuleContext"/>.
+    ///         <see cref="Context.Modules.IModuleContext"/>.
     ///     </para>
     ///     <para>
     ///         🧱 <i>Related types:</i>
-    ///         <seealso cref="Context.IModuleContext"/>
+    ///         <seealso cref="Context.Modules.IModuleContext"/>
     ///         <seealso cref="IModule"/>
     ///     </para>
     /// </remarks>

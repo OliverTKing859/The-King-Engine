@@ -1,4 +1,6 @@
-﻿namespace TKingEngine.Composition.Registry.Services
+﻿using TKingEngine.Internal.Composition.Service;
+
+namespace TKingEngine.Composition.Registry.Services
 {
     /// <summary>
     ///     🤝 Contract for infrastructure and engine-wide services
@@ -17,6 +19,6 @@
         /// </summary>
         /// <typeparam name="TService">Type of the service contract or implementation to register.</typeparam>
         /// <param name="instance">🧷 <i>The service instance to register.</i></param>
-        void Register<TService>(TService instance) where TService : class;
+        void Register<TService>(TService instance) where TService : class, IService;
     }
 }

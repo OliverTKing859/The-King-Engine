@@ -1,16 +1,13 @@
 ﻿using Silk.NET.Input;
 
 using System.Numerics;
-
-using TKingEngine.Abstractions.Module.Input.API;
-using TKingEngine.Abstractions.Infrastructure.Cursor.Backend.Devices;
-
 using TKingEngine.Infrastructure.Cursor.API.SilkNet.Converter;
 
-using TKingEngine.Mathematics.Albredo;
+using TKingEngine.Internal.Cursor.Device;
 
-using EngineCursorMode =
-    TKingEngine.Abstractions.Module.Cursor.Modes.CursorMode;
+using TKingEngine.Mathematics.Albredo.Vector2;
+
+using EngineCursorMode = TKingEngine.API.Module.Cursor.Modes.CursorMode;
 
 namespace TKingEngine.Infrastructure.Cursor.API.SilkNet.Device
 {
@@ -40,9 +37,7 @@ namespace TKingEngine.Infrastructure.Cursor.API.SilkNet.Device
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖱️ <i>Silk.NET hardware mouse interface used for write-only cursor modifications.</i></summary>
-        private readonly IMouse? mouse;
-        /// <summary>⌨️ <i>Input system service used for delta suppression after cursor state transitions.</i></summary>
-        private readonly IInput  deltaControl;
+        private readonly IMouse mouse;
 
         // ════════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -52,13 +47,9 @@ namespace TKingEngine.Infrastructure.Cursor.API.SilkNet.Device
         /// </summary>
         /// <param name="mouse">🖱️ <i>The underlying Silk.NET mouse instance, or <see langword="null"/> if uninitialized.</i></param>
         /// <param name="deltaControl">⌨️ <i>Input system service responsible for resetting pointer deltas.</i></param>
-        internal SilkNetCursorDevice(
-            IMouse? mouse,
-            IInput  deltaControl
-            )
+        internal SilkNetCursorDevice(IMouse mouse)
         {
             this.mouse = mouse;
-            this.deltaControl = deltaControl;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════════
@@ -70,15 +61,17 @@ namespace TKingEngine.Infrastructure.Cursor.API.SilkNet.Device
             if (mouse is null)
                 return;
 
-            mouse.Cursor.CursorMode = CursorConverter.ToSilkNetMode(cursorMode);
+            var cursor = mouse.Cursor;
 
-            // ═══ Prevent delta spike from mode-change cursor jump
-            deltaControl.DeltaPositionReset();
+            if (cursor is null)
+                return;
+
+            mouse.Cursor.CursorMode = CursorConverter.ToSilkNetMode(cursorMode);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void ConstrainPosition(Vec2D<double> position)
+        public void ConstrainPosition(Vec2F<double> position)
         {
             if (mouse is null)
                 return;
@@ -87,9 +80,6 @@ namespace TKingEngine.Infrastructure.Cursor.API.SilkNet.Device
                 (float)position.X,
                 (float)position.Y
             );
-
-            // ═══ Prevent delta spike from teleport
-            deltaControl.DeltaPositionReset();
         }
     }
 }

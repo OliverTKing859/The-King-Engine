@@ -54,6 +54,8 @@ Das `InputModule` wurde geschaffen, um den kompletten Lebenszyklus der Eingabeve
     * `WindowModule` – *Liefert den nativen `InputContext` des Fensters zur Bindung der Hardware-Geräte.*
         
     * `IInputBackendServices` & `IInputBackendResolver` – *Dienste zur dynamischen Auflösung und Erzeugung des konkreten Input-Backends (z. B. Silk.NET).*
+          
+    * `InputDevice` – *Verwaltet den Lebenszyklus der vom Backend bereitgestellten Eingabegeräte, einschließlich Geräteanbindung, Initialisierung, Polling, Event-Registrierung und Entsorgung.*
         
     * `InputState` – *Rohdaten-Container zur Nachverfolgung der aktuellen Eingabezustände.*
         

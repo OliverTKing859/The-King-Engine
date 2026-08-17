@@ -13,7 +13,7 @@
     ///         public static class UIHandles       { ... }
     ///     </code>
     /// </remarks>
-    public static class EngineHandles
+    internal static class EngineHandles
     {
         // ════════════════════════════════════════════════════════════
         // MAP
