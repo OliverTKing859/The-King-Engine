@@ -27,11 +27,15 @@ Tags:
 
 #### Zu dokumentierende Ausnahmen
 
-* 🎯 **Main Thread Only** – Das Programmelement darf ausschließlich vom Main Thread verwendet werden.
+* **⚠️ Einschränkungen & Warnungen** - **Wichtiger Warnmarker:** Signalisiert Architektur-Ausnahmen, Thread-Grenzen oder kritische Schichten-Restriktionen.
     
-* ✅ **Thread-Safe** – Gleichzeitiger Zugriff aus mehreren Threads wird unterstützt.
+* **♻️ Thread-Sicher (Thread-Safe)** - Signalisiert, dass eine Komponente oder Methode bedenkenlos von mehreren Threads gleichzeitig aufgerufen werden kann.
     
-* 🔒 **Internally Synchronized** – Thread-Sicherheit wird durch interne Synchronisation gewährleistet.
+* **❗Nicht-Thread-Sicher (Not-Thread-Safe)** - Signalisiert, dass eine Komponente oder Methode nicht von mehreren Threads gleichzeitig aufgerufen werden sollte.
+    
+* **⛔ Nur Haupt-Thread (Main Thread)** - **Kritischer Marker:** Signalisiert, dass eine Komponente exklusiv auf dem Engine-Main-Thread aufgerufen werden muss.
+    
+* **🔒 Intern Synchronisiert** - Kennzeichnet Komponenten, die intern über Locks oder Mutexe selbst für ihre Thread-Sicherheit sorgen.
     
 
 ### 🎯 Begründung

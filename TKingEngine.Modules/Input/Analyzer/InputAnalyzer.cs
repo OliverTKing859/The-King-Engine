@@ -2,6 +2,7 @@
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Input.Action.Type;
 using TKingEngine.API.Module.Input.Mapping.Axis;
+
 using TKingEngine.Mathematics.Albredo.Vector2;
 
 using TKingEngine.Modules.Device.Type;
@@ -9,10 +10,10 @@ using TKingEngine.Modules.Input.Analyzer.Axis;
 using TKingEngine.Modules.Input.Analyzer.Gamepad;
 using TKingEngine.Modules.Input.Analyzer.Keyboard;
 using TKingEngine.Modules.Input.Analyzer.Mouse;
-using TKingEngine.Modules.Input.Chord;
+using TKingEngine.Modules.Input.Composition.Chord;
+using TKingEngine.Modules.Input.Composition.Token;
 using TKingEngine.Modules.Input.Constant;
 using TKingEngine.Modules.Input.State;
-using TKingEngine.Modules.Input.Token;
 
 namespace TKingEngine.Modules.Input.Analyzer
 {
@@ -22,46 +23,78 @@ namespace TKingEngine.Modules.Input.Analyzer
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         The <see cref="InputAnalyzer"/> coordinates the specialized
-    ///         device analyzers and exposes their functionality through a
-    ///         unified input API.
+    ///         The <see cref="InputAnalyzer"/> is the central coordination layer
+    ///         of the input analysis pipeline. It receives high-level input
+    ///         queries and delegates device-specific evaluation to the
+    ///         specialized analyzers.
     ///     </para>
     ///     <para>
-    ///         Device-specific state evaluation and temporal analysis are
-    ///         delegated to:
-    ///         <see cref="KeyboardAnalyzer"/>,
-    ///         <see cref="MouseAnalyzer"/>, and
-    ///         <see cref="GamepadAnalyzer"/>.
-    ///     </para>
-    ///     <para>
-    ///         The analyzer itself is responsible for:
+    ///         The specialized analyzers are:
     ///         <list type="bullet">
     ///             <item>
-    ///                 <description>Coordinating device analyzers</description>
+    ///                 <description>
+    ///                     ⌨️ <see cref="KeyboardAnalyzer"/> — keyboard button state
+    ///                     and temporal analysis.
+    ///                 </description>
     ///             </item>
     ///             <item>
-    ///                 <description>Routing token queries to the correct device analyzer</description>
+    ///                 <description>
+    ///                     🖱️ <see cref="MouseAnalyzer"/> — mouse button state
+    ///                     and temporal analysis.
+    ///                 </description>
     ///             </item>
     ///             <item>
-    ///                 <description>Evaluating cross-device input chords</description>
+    ///                 <description>
+    ///                     🎮 <see cref="GamepadAnalyzer"/> — gamepad button state
+    ///                     and temporal analysis.
+    ///                 </description>
     ///             </item>
     ///             <item>
-    ///                 <description>Providing the unified input facade to higher-level systems</description>
+    ///                 <description>
+    ///                     🎚️ <see cref="AxisAnalyzer"/> — gamepad axis and
+    ///                     analog stick processing.
+    ///                 </description>
     ///             </item>
     ///         </list>
     ///     </para>
     ///     <para>
-    ///         This system belongs to the high-level gameplay input layer
-    ///         inside TKingEngine.Modules.Input.
+    ///         The facade is responsible for:
+    ///         <list type="bullet">
+    ///             <item>
+    ///                 <description>Coordinating specialized analyzers</description>
+    ///             </item>
+    ///             <item>
+    ///                 <description>Updating device-specific temporal analysis</description>
+    ///             </item>
+    ///             <item>
+    ///                 <description>Routing token queries by input device type</description>
+    ///             </item>
+    ///             <item>
+    ///                 <description>Evaluating input chords and modifier combinations</description>
+    ///             </item>
+    ///             <item>
+    ///                 <description>Exposing processed gamepad axis values</description>
+    ///             </item>
+    ///             <item>
+    ///                 <description>Exposing processed analog stick vectors</description>
+    ///             </item>
+    ///         </list>
+    ///     </para>
+    ///     <para>
+    ///         Input device state itself is not owned by this analyzer. The
+    ///         analyzer operates on the shared <see cref="IInputState"/> supplied
+    ///         during construction.
     ///     </para>
     ///     <para>
     ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="IInputAnalyzer"/>
     ///         <seealso cref="IInputState"/>
     ///         <seealso cref="InputToken"/>
     ///         <seealso cref="InputChord"/>
     ///         <seealso cref="KeyboardAnalyzer"/>
     ///         <seealso cref="MouseAnalyzer"/>
     ///         <seealso cref="GamepadAnalyzer"/>
+    ///         <seealso cref="AxisAnalyzer"/>
     ///     </para>
     /// </remarks>
     internal sealed class InputAnalyzer : IInputAnalyzer
@@ -71,31 +104,38 @@ namespace TKingEngine.Modules.Input.Analyzer
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 <i>Logging category assigned to input processing.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
-        /// <summary>🧭 <i>Logging context identifier for the analyzer.</i></summary>
+        /// <summary>🧭 <i>Logging context identifier for the input analyzer.</i></summary>
         private static readonly string      LogContext  = "Analyzer";
 
-        /// <summary>📦 <i>Keyboard-specific input analyzer.</i></summary>
+        /// <summary>⌨️ <i>Keyboard-specific input analyzer.</i></summary>
         private readonly KeyboardAnalyzer keyboard;
         /// <summary>🖱️ <i>Mouse-specific input analyzer.</i></summary>
         private readonly MouseAnalyzer    mouse;
-        /// <summary>🎮 <i>Gamepad-specific input analyzer.</i></summary>
+        /// <summary>🎮 <i>Gamepad button-specific input analyzer.</i></summary>
         private readonly GamepadAnalyzer  gamepad;
-        /// <summary>🎮 <i></i></summary>
+        /// <summary>🎚️ <i>Gamepad axis and analog stick analyzer.</i></summary>
         private readonly AxisAnalyzer     axis;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="InputAnalyzer"/>
-        ///     with specialized device analyzers.
+        ///     🐣 Initializes a new instance of the <see cref="InputAnalyzer"/> class
+        ///     and creates the specialized input analyzers.
         /// </summary>
-        /// <param name="state">📦 <i>Input state storage containing current and previous device states.</i></param>
-        /// <param name="logger">🖨️ <i>Engine logger instance used for diagnostics.</i></param>
-        public InputAnalyzer(
-            IInputState state,
-            ILogger    logger
-            )
+        /// <param name="state">
+        ///     📦 <i>Shared input state containing current and previous device states
+        ///     and analog axis values.</i>
+        /// </param>
+        /// <param name="logger">🖨️ <i>Engine logger instance used by the analyzer components.</i></param>
+        /// <remarks>
+        ///     <para>
+        ///         The created analyzers share the supplied input state and logger.
+        ///         Device-specific processing remains encapsulated within their
+        ///         respective analyzer classes.
+        ///     </para>
+        /// </remarks>
+        public InputAnalyzer(IInputState state, ILogger logger)
         {
             keyboard = new KeyboardAnalyzer(state, logger);
 
@@ -115,11 +155,18 @@ namespace TKingEngine.Modules.Input.Analyzer
         // ════════════════════════════════════════════════════════════════════════════════
         // UPDATE PIPELINE
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🔄 Updates all specialized device analyzers for the current frame.
-        /// </summary>
-        /// <param name="delta">⌛ <i>Delta time of the current frame in seconds.</i></param>
-        /// <param name="time">⏱️ <i>Accumulated engine runtime in seconds.</i></param>
+        /// <inheritdoc />
+        /// <remarks>
+        ///     <para>
+        ///         The update is forwarded to the keyboard, mouse, and gamepad
+        ///         analyzers so their temporal state remains synchronized with
+        ///         the current frame.
+        ///     </para>
+        ///     <para>
+        ///         Axis processing does not require a separate update step because
+        ///         its values are evaluated directly from the current input state.
+        ///     </para>
+        /// </remarks>
         public void Update(double delta, double time)
         {
             keyboard.Update(delta, time);
@@ -130,11 +177,24 @@ namespace TKingEngine.Modules.Input.Analyzer
         // ════════════════════════════════════════════════════════════════════════════════
         // CHORD TRIGGERED
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🔄 Updates all specialized device analyzers for the current frame.
-        /// </summary>
-        /// <param name="delta">⌛ <i>Delta time of the current frame in seconds.</i></param>
-        /// <param name="time">⏱️ <i>Accumulated engine runtime in seconds.</i></param>
+        /// <inheritdoc />
+        /// <remarks>
+        ///     <para>
+        ///         Modifier tokens are always required to be held.
+        ///         The <see cref="InputChord.PrimaryToken"/> is evaluated according
+        ///         to <see cref="InputChord.TriggerType"/>.
+        ///     </para>
+        ///     <para>
+        ///         Supported trigger types are:
+        ///         <list type="bullet">
+        ///             <item><description>Pressed</description></item>
+        ///             <item><description>Held</description></item>
+        ///             <item><description>Released</description></item>
+        ///             <item><description>LongPress</description></item>
+        ///             <item><description>DoublePress</description></item>
+        ///         </list>
+        ///     </para>
+        /// </remarks>
         public bool IsChordTriggered(InputChord chord)
         {
             if (chord.Count == 0)
@@ -175,14 +235,11 @@ namespace TKingEngine.Modules.Input.Analyzer
         // ════════════════════════════════════════════════════════════════════════════════
         // TOKEN STATE API
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🔼 Checks whether an input token is currently held down.
-        /// </summary>
-        /// <param name="token">⚙️ <i>The input token to evaluate.</i></param>
-        /// <returns>
-        ///     <see langword="true"/> if the token is currently held;
-        ///     otherwise, <see langword="false"/>.
-        /// </returns>
+        /// <inheritdoc />
+        /// <remarks>
+        ///     The query is routed to the analyzer associated with
+        ///     <see cref="InputToken.Device"/>.
+        /// </remarks>
         public bool IsDown(InputToken token)
         {
             return token.Device switch
@@ -196,14 +253,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🚩 Checks whether an input token was pressed during the current frame.
-        /// </summary>
-        /// <param name="token">⚙️ <i>The input token to evaluate.</i></param>
-        /// <returns>
-        ///     <see langword="true"/> if the token produced a rising edge;
-        ///     otherwise, <see langword="false"/>.
-        /// </returns>
+        /// <inheritdoc />
         public bool IsPressed(InputToken token)
         {
             return token.Device switch
@@ -217,14 +267,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🔽 Checks whether an input token was released during the current frame.
-        /// </summary>
-        /// <param name="token">⚙️ <i>The input token to evaluate.</i></param>
-        /// <returns>
-        ///     <see langword="true"/> if the token produced a falling edge;
-        ///     otherwise, <see langword="false"/>.
-        /// </returns>
+        /// <inheritdoc />
         public bool IsReleased(InputToken token)
         {
             return token.Device switch
@@ -238,14 +281,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🚩 Checks whether an input token has exceeded the long-press threshold.
-        /// </summary>
-        /// <param name="token">⚙️ <i>The input token to evaluate.</i></param>
-        /// <returns>
-        ///     <see langword="true"/> if the token is currently long pressed;
-        ///     otherwise, <see langword="false"/>.
-        /// </returns>
+        /// <inheritdoc />
         public bool IsLongPressed(InputToken token)
         {
             return token.Device switch
@@ -259,14 +295,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🚩 Checks whether an input token was double pressed during the current frame.
-        /// </summary>
-        /// <param name="token">⚙️ <i>The input token to evaluate.</i></param>
-        /// <returns>
-        ///     <see langword="true"/> if a double press was detected;
-        ///     otherwise, <see langword="false"/>.
-        /// </returns>
+        /// <inheritdoc />
         public bool IsDoublePressed(InputToken token)
         {
             return token.Device switch
@@ -282,16 +311,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         // ════════════════════════════════════════════════════════════════════════════════
         // MULTI KEY API (CHORD BASED)
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🎮 Checks whether an input chord is currently held.
-        /// </summary>
-        /// <param name="chord">
-        ///     ⚙️ <i>The input chord definition to evaluate.</i>
-        /// </param>
-        /// <returns>
-        ///     <see langword="true"/> if all chord tokens are currently held;
-        ///     otherwise, <see langword="false"/>.
-        /// </returns>
+        /// <inheritdoc />
         public bool IsComboHeld(InputChord chord)
         {
             if (chord.Count == 0)
@@ -309,20 +329,11 @@ namespace TKingEngine.Modules.Input.Analyzer
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🎮 Checks whether an input chord was triggered during the current frame.
-        /// </summary>
+        /// <inheritdoc />
         /// <remarks>
-        ///     All modifier tokens must currently be held while the primary token
-        ///     must produce a rising edge during the current frame.
+        ///     Modifier tokens are evaluated as held inputs while the primary
+        ///     token must produce a press transition.
         /// </remarks>
-        /// <param name="chord">
-        ///     ⚙️ <i>The input chord definition to evaluate.</i>
-        /// </param>
-        /// <returns>
-        ///     <see langword="true"/> if all modifiers are held and the primary
-        ///     token was pressed; otherwise, <see langword="false"/>.
-        /// </returns>
         public bool IsComboPressed(InputChord chord)
         {
             if (chord.Count == 0)
@@ -340,20 +351,11 @@ namespace TKingEngine.Modules.Input.Analyzer
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🎮 Checks whether an input chord was released during the current frame.
-        /// </summary>
+        /// <inheritdoc />
         /// <remarks>
-        ///     Modifier tokens must remain held while the primary token produces
-        ///     a falling edge during the current frame.
+        ///     Modifier tokens are evaluated as held inputs while the primary
+        ///     token must produce a release transition.
         /// </remarks>
-        /// <param name="chord">
-        ///     ⚙️ <i>The input chord definition to evaluate.</i>
-        /// </param>
-        /// <returns>
-        ///     <see langword="true"/> if all modifiers are held and the primary
-        ///     token was released; otherwise, <see langword="false"/>.
-        /// </returns>
         public bool IsComboReleased(InputChord chord)
         {
             if (chord.Count == 0)
@@ -371,11 +373,11 @@ namespace TKingEngine.Modules.Input.Analyzer
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="chord"></param>
-        /// <returns></returns>
+        /// <inheritdoc />
+        /// <remarks>
+        ///     Modifier tokens are evaluated as held inputs while the primary
+        ///     token must produce a double-press event.
+        /// </remarks>
         public bool IsComboDoublePressed(InputChord chord)
         {
             if (chord.Count == 0)
@@ -393,11 +395,11 @@ namespace TKingEngine.Modules.Input.Analyzer
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="chord"></param>
-        /// <returns></returns>
+        /// <inheritdoc />
+        /// <remarks>
+        ///     Modifier tokens are evaluated as held inputs while the primary
+        ///     token determines the long-press state.
+        /// </remarks>
         public bool IsComboLongPressed(InputChord chord)
         {
             if (chord.Count == 0)
@@ -417,16 +419,10 @@ namespace TKingEngine.Modules.Input.Analyzer
         // ════════════════════════════════════════════════════════════════════════════════
         // GAMEPAD AXIS API
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🎮 Gets the processed value of a gamepad axis.
-        /// </summary>
-        /// <param name="axis">⚙️ <i>Target gamepad axis.</i></param>
-        /// <param name="deadzone">
-        ///     ⚙️ <i>Deadzone threshold used to filter analog drift.</i>
-        /// </param>
-        /// <returns>
-        ///     Filtered axis value within the range [-1.0, 1.0].
-        /// </returns>
+        /// <inheritdoc />#
+        /// <remarks>
+        ///     Axis processing is delegated to the <see cref="AxisAnalyzer"/>.
+        /// </remarks>
         public double GetAxis(
             GamepadAxis gamepadAxis,
             double      deadzone = InputConstants.DefaultDeadzone
@@ -436,12 +432,10 @@ namespace TKingEngine.Modules.Input.Analyzer
         // ════════════════════════════════════════════════════════════════════════════════
         // GAMEPAD STICK API
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🕹️ Gets the processed left analog stick vector.
-        /// </summary>
-        /// <param name="deadzone">⚙️ <i>Radial deadzone threshold.</i></param>
-        /// <param name="curve">⚙️ <i>Exponential response curve factor.</i></param>
-        /// <returns>Processed left-stick vector.</returns>
+        /// <inheritdoc />
+        /// <remarks>
+        ///     Processing is delegated to the <see cref="AxisAnalyzer"/>.
+        /// </remarks>
         public Vec2F<double> GetLeftStick(
             double deadzone = InputConstants.DefaultDeadzone,
             double curve    = 1.8
@@ -449,12 +443,10 @@ namespace TKingEngine.Modules.Input.Analyzer
             => axis.GetLeftStick(deadzone, curve);
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🕹️ Gets the processed right analog stick vector.
-        /// </summary>
-        /// <param name="deadzone">⚙️ <i>Radial deadzone threshold.</i></param>
-        /// <param name="curve">⚙️ <i>Exponential response curve factor.</i></param>
-        /// <returns>Processed right-stick vector.</returns>
+        /// <inheritdoc />
+        /// <remarks>
+        ///     Processing is delegated to the <see cref="AxisAnalyzer"/>.
+        /// </remarks>
         public Vec2F<double> GetRightStick(
             double deadzone = InputConstants.DefaultDeadzone,
             double curve    = 1.8

@@ -3,6 +3,7 @@ using TKingEngine.API.Module.Input.Mapping.Axis;
 using TKingEngine.API.Module.Input.Mapping.Gamepad;
 using TKingEngine.API.Module.Input.Mapping.Keyboard;
 using TKingEngine.API.Module.Input.Mapping.Mouse;
+
 using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Bindings;
 using TKingEngine.Modules.Input.Bindings.Axis;
@@ -12,60 +13,92 @@ using TKingEngine.Modules.Input.Bindings.Mouse;
 
 namespace TKingEngine.Modules.Input.Action
 {
+
+    /// <summary>
+    ///     🧱 <b>Concrete logical input action</b> that manages registered input bindings
+    ///     and evaluates their runtime state.
+    /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         ⚙️ The <b>InputAction</b> evaluates either digital button bindings or
+    ///         analog axis bindings according to its configured <see cref="Type"/>.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         📦 Digital input evaluation tracks the current and previous active states,
+    ///         allowing <see cref="IsHeld"/>, <see cref="JustPressed"/>, and
+    ///         <see cref="JustReleased"/> to represent state transitions.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🕹️ Axis evaluation combines all registered axis bindings, clamps the resulting
+    ///         value to the range from <c>-1</c> to <c>1</c>, and determines whether the action
+    ///         is active using an internal change threshold.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         📦 <see cref="Reset"/> clears the registered bindings and runtime state.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Implemented contract:</i>
+    ///         <seealso cref="IInputAction"/>
+    ///     </para>
+    /// </remarks>
     internal sealed class InputAction : IInputAction
-    {        
+    {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>⚙️ <i>Threshold used to filter small floating-point noise from axis input.</i></summary>
+        /// <summary>⚙️ <i>Threshold used to filter small floating-point changes from axis input.</i></summary>
         private const double AxisChangeEpsilon = 0.001;
 
-        /// <summary>📦 <i>Stores all digital button-based input bindings.</i></summary>
+        /// <summary>📦 <i>Stores all registered digital button input bindings.</i></summary>
         private readonly List<IInputBinding> buttonBindings = new(4);
-        /// <summary>📦 <i>Stores all analog axis-based input bindings.</i></summary>
+        /// <summary>📦 <i>Stores all registered analog axis input bindings.</i></summary>
         private readonly List<IAxisBinding>  axisBindings   = new(2);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // RUNTIME STATE
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>📦 <i>Previous frame active state used for state transition detection.</i></summary>
+        /// <summary>📦 <i>Previous evaluated active state used for state transition detection.</i></summary>
         private bool   wasActive;
-
-        /// <summary>📦 Current evaluated active state of this input action.</summary>
+        /// <summary>📦 <i>Current evaluated active state of this input action.</i></summary>
         private bool   isActive;
-
-        /// <summary>📦 Last evaluated axis value used for epsilon change thresholds.</summary>
+        /// <summary>📦 <i>Last evaluated axis value used to track the current analog state.</i></summary>
         private double lastAxisValue;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>📄 Unique identifier name of this input action.</summary>
+        /// <inheritdoc />
         public string          Name     { get; }
-        /// <summary>🏷️ Behavioral evaluation type assigned to this action.</summary>
+        /// <inheritdoc />
         public InputActionType Type     { get; }
-        /// <summary>🚩 Indicates whether this action was consumed during the current evaluation frame.</summary>
+        /// <inheritdoc />
         public bool            Consumed { get; private set; }
 
-        /// <summary>🚩 Indicates whether the action is currently active.</summary>
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
         public bool IsHeld          => isActive;
-        /// <summary>🚩 Indicates whether the action became active in the current frame.</summary>
+        /// <inheritdoc />
         public bool JustPressed     => isActive && !wasActive;
-        /// <summary>🚩 Indicates whether the action became inactive in the current frame.</summary>
+        /// <inheritdoc />
         public bool JustReleased    => !isActive && wasActive;
-        /// <summary>🚩 Indicates whether a valid double-press gesture was evaluated in the current frame.</summary>
+        /// <inheritdoc />
         public bool IsDoublePressed { get; set; }
-        /// <summary>🚩 Indicates whether a valid long-press gesture was evaluated in the current frame.</summary>
+        /// <inheritdoc />
         public bool IsLongPressed   { get; set; }
-        
+
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="InputAction"/> class.
+        ///     🐣 Initializes a new instance of the <see cref="InputAction"/> class
+        ///     with the specified name and behavioral evaluation type.
         /// </summary>
-        /// <param name="actionName">📄 <i>Unique action identifier.</i></param>
-        /// <param name="actionType">🏷️ <i>Behavioral activation model.</i></param>
+        /// <param name="actionName">📄 <i>Unique identifier assigned to the input action.</i></param>
+        /// <param name="actionType">🏷️ <i>Behavioral evaluation type assigned to the input action.</i></param>
         public InputAction(
             string          actionName,
             InputActionType actionType
@@ -81,7 +114,6 @@ namespace TKingEngine.Modules.Input.Action
         // BINDINGS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-
         public void AddKey(params KeyCode[] keys)
         {
             ArgumentNullException.ThrowIfNull(keys);
@@ -136,14 +168,14 @@ namespace TKingEngine.Modules.Input.Action
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSUMPTION
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>📦 Marks this input action as consumed for the remainder of the evaluation frame.</summary>
+        /// <inheritdoc />
         public void Consume()
             => Consumed = true;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // RESET
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🔄 Clears all event subscriptions while preserving registered bindings and runtime configuration.</summary>
+        /// <inheritdoc />
         public void Reset()
         {
             Consumed = false;
@@ -163,10 +195,7 @@ namespace TKingEngine.Modules.Input.Action
         // ════════════════════════════════════════════════════════════════════════════════
         // EVALUATION
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     ⚙️ Evaluates binding state against current raw hardware inputs.
-        /// </summary>
-        /// <param name="analyzer">🛠️ <i>Input state analyzer component.</i></param>
+        /// <inheritdoc />
         public void Evaluate(IInputAnalyzer analyzer)
         {
             ArgumentNullException.ThrowIfNull(analyzer);
@@ -188,10 +217,8 @@ namespace TKingEngine.Modules.Input.Action
         // ════════════════════════════════════════════════════════════════════════════════
         // BUTTON
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     👋 Evaluates button-based digital bindings.
-        /// </summary>
-        /// <param name="analyzer">🛠️ <i>Input analyzer context.</i></param>
+        /// <summary>👋 Evaluates the registered digital button bindings.</summary>
+        /// <param name="analyzer">🛠️ <i>Input analyzer used to evaluate button bindings.</i></param>
         private void EvaluateButton(IInputAnalyzer analyzer)
         {
             bool active = false;
@@ -229,10 +256,8 @@ namespace TKingEngine.Modules.Input.Action
         // ════════════════════════════════════════════════════════════════════════════════
         // AXIS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     👋 Evaluates analog axis-based bindings.
-        /// </summary>
-        /// <param name="analyzer">🛠️ <i>Input analyzer context.</i></param>
+        /// <summary>🕹️ Evaluates the registered analog axis bindings.</summary>
+        /// <param name="analyzer">🛠️ <i>Input analyzer used to evaluate axis bindings.</i></param>
         private void EvaluateAxis(IInputAnalyzer analyzer)
         {
             double value = 0;

@@ -1,33 +1,60 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Input.Mapping.Gamepad;
+
 using TKingEngine.Modules.Device.Type;
+using TKingEngine.Modules.Input.Composition.Token;
 using TKingEngine.Modules.Input.Constant;
 using TKingEngine.Modules.Input.State;
-using TKingEngine.Modules.Input.Token;
 
 namespace TKingEngine.Modules.Input.Analyzer.Gamepad
 {
     /// <summary>
-    ///     🎮 <b>Gamepad input analysis system</b> converting stored gamepad state
-    ///     into high-level digital and analog input queries.
+    ///     🎮 <b>Gamepad input analysis system</b> responsible for evaluating
+    ///     gamepad button states and deriving temporal input conditions.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         The <see cref="GamepadAnalyzer"/> evaluates gamepad button transitions
-    ///         and analog axis data stored in <see cref="InputState"/>.
+    ///         ⚙️ The <see cref="GamepadAnalyzer"/> evaluates current and previous
+    ///         gamepad button states provided by <see cref="IInputState"/> to determine
+    ///         frame-based and temporal gamepad input conditions.
     ///     </para>
+    ///
     ///     <para>
-    ///         Responsibilities include:
+    ///         Its analysis includes:
     ///         <list type="bullet">
-    ///             <item><description>Pressed / Held / Released button evaluation</description></item>
-    ///             <item><description>Hold duration tracking</description></item>
-    ///             <item><description>Long press detection</description></item>
-    ///             <item><description>Double press detection</description></item>
-    ///             <item><description>Analog axis deadzone filtering</description></item>
-    ///             <item><description>Radial stick deadzone processing</description></item>
-    ///             <item><description>Analog response curves</description></item>
+    ///             <item>
+    ///                 <description>🔼 Current button hold state.</description>
+    ///             </item>
+    ///             <item>
+    ///                 <description>🚩 Button press transitions.</description>
+    ///             </item>
+    ///             <item>
+    ///                 <description>🔽 Button release transitions.</description>
+    ///             </item>
+    ///             <item>
+    ///                 <description>⏱️ Continuous button hold duration.</description>
+    ///             </item>
+    ///             <item>
+    ///                 <description>🚩 Long-press detection.</description>
+    ///             </item>
+    ///             <item>
+    ///                 <description>🚩 Double-press detection.</description>
+    ///             </item>
     ///         </list>
+    ///     </para>
+    ///
+    ///     <para>
+    ///         The analyzer accepts both <see cref="GamepadButton"/> values and
+    ///         <see cref="InputToken"/> instances for gamepad-specific queries.
+    ///         Tokens belonging to other input devices are not evaluated as
+    ///         gamepad input.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         ⚠️ <b>Timing behavior:</b> Frame delta time is clamped to
+    ///         <see cref="InputConstants.MaxDeltaTime"/> before temporal analysis
+    ///         is performed.
     ///     </para>
     /// </remarks>
     internal sealed class GamepadAnalyzer
@@ -35,32 +62,32 @@ namespace TKingEngine.Modules.Input.Analyzer.Gamepad
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>📦 <i>Logging category assigned to input processing.</i></summary>
+        /// <summary>📦 <i>Logging category assigned to gamepad input analysis.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
-        /// <summary>🧭 <i>Logging context identifier for gamepad analysis.</i></summary>
+        /// <summary>🧭 <i>Logging context identifier for the gamepad analyzer.</i></summary>
         private static readonly string      LogContext  = "GamepadAnalyzer";
-        
-        /// <summary>📦 <i>Shared processed input state reference.</i></summary>
+
+        /// <summary>📦 <i>Shared input state used to evaluate current and previous gamepad button states.</i></summary>
         private readonly IInputState state;
 
-        /// <summary>⌛ <i>Clamped frame delta time in seconds.</i></summary>
+        /// <summary>⌛ <i>Clamped frame delta time used for temporal input calculations.</i></summary>
         private double deltaTime;
-        /// <summary>⏱️ <i>Accumulated total engine execution time in seconds.</i></summary>
+        /// <summary>⏱️ <i>Current accumulated engine runtime used for press timing.</i></summary>
         private double currentTime;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // STORAGE
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>⌛ <i>Hold duration cache per gamepad button in seconds.</i></summary>
+        /// <summary>⌛ <i>Accumulated hold duration for each gamepad button in seconds.</i></summary>
         private readonly double[] holdTimes;
-        /// <summary>⏱️ <i>Timestamp cache of the last recorded gamepad button press.</i></summary>
+        /// <summary>⏱️ <i>Timestamp of the most recently recorded press for each gamepad button.</i></summary>
         private readonly double[] lastPressTime;
-        /// <summary>🚩 <i>Flags tracking whether a gamepad button was previously pressed.</i></summary>
+        /// <summary>🚩 <i>Tracks whether each gamepad button has an active previous press for double-press detection.</i></summary>
         private readonly bool[] everPressed;
-        /// <summary>🚩 <i>Double-press flags valid for the current frame.</i></summary>
+        /// <summary>🚩 <i>Stores double-press results generated during the current frame.</i></summary>
         private readonly bool[] doublePressed;
-        
-        /// <summary>🎮 <i>Cached gamepad button enum values.</i></summary>
+
+        /// <summary>🎮 <i>Cached set of all available gamepad button values.</i></summary>
         private static readonly GamepadButton[] Buttons = Enum.GetValues<GamepadButton>();
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -69,8 +96,8 @@ namespace TKingEngine.Modules.Input.Analyzer.Gamepad
         /// <summary>
         ///     🐣 Initializes a new instance of the <see cref="GamepadAnalyzer"/> class.
         /// </summary>
-        /// <param name="state">📦 <i>Input state containing current and previous gamepad states.</i></param>
-        /// <param name="logger">🖨️ <i>Engine logger instance.</i></param>
+        /// <param name="state">📦 <i>Input state providing current and previous gamepad button states.</i></param>
+        /// <param name="logger">🖨️ <i>Engine logger used to report analyzer initialization.</i></param>
         public GamepadAnalyzer(
             IInputState state,
             ILogger     logger
@@ -95,9 +122,9 @@ namespace TKingEngine.Modules.Input.Analyzer.Gamepad
         // UPDATE PIPELINE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔄 Updates temporal gamepad input analysis for the current frame.
+        ///     🔄 Updates temporal gamepad input analysis for the current engine frame.
         /// </summary>
-        /// <param name="delta">⌛ <i>Frame delta time in seconds.</i></param>
+        /// <param name="delta">⌛ <i>Elapsed frame time in seconds.</i></param>
         /// <param name="time">⏱️ <i>Accumulated engine runtime in seconds.</i></param>
         public void Update(
             double delta,
@@ -114,7 +141,10 @@ namespace TKingEngine.Modules.Input.Analyzer.Gamepad
         // ════════════════════════════════════════════════════════════════════════════════
         // INTERNAL UPDATE
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🔄 Updates temporal state for a specific gamepad button.</summary>
+        /// <summary>
+        ///     🔄 Updates the temporal analysis state of a specific gamepad button.
+        /// </summary>
+        /// <param name="button">🎮 <i>Gamepad button whose temporal state is evaluated.</i></param>
         private void UpdateButton(GamepadButton button)
         {
             int index = (int)button;
@@ -150,7 +180,8 @@ namespace TKingEngine.Modules.Input.Analyzer.Gamepad
         // ════════════════════════════════════════════════════════════════════════════════
         // STATE API
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🔼 Checks whether a gamepad button is currently held down.</summary>
+        /// <summary>🔼 Determines whether a gamepad button is currently held down.</summary>
+        /// <param name="button">🎮 <i>Gamepad button to evaluate.</i></param>
         internal bool IsDown(GamepadButton button)
         {
             ulong mask = 1UL << (int)button;
@@ -159,7 +190,11 @@ namespace TKingEngine.Modules.Input.Analyzer.Gamepad
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🚩 Checks whether a gamepad button was pressed during the current frame.</summary>
+        /// <summary>
+        ///     🚩 Determines whether a gamepad button transitioned to the pressed state
+        ///     during the current frame.
+        /// </summary>
+        /// <param name="button">🎮 <i>Gamepad button to evaluate.</i></param>
         internal bool IsPressed(GamepadButton button)
         {
             ulong mask = 1UL << (int)button;
@@ -169,7 +204,11 @@ namespace TKingEngine.Modules.Input.Analyzer.Gamepad
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🔽 Checks whether a gamepad button was released during the current frame.</summary>
+        /// <summary>
+        ///     🔽 Determines whether a gamepad button transitioned to the released state
+        ///     during the current frame.
+        /// </summary>
+        /// <param name="button">🎮 <i>Gamepad button to evaluate.</i></param>
         internal bool IsReleased(GamepadButton button)
         {
             ulong mask = 1UL << (int)button;
@@ -181,7 +220,8 @@ namespace TKingEngine.Modules.Input.Analyzer.Gamepad
         // ════════════════════════════════════════════════════════════════════════════════
         // TOKEN API
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🔼 Checks whether a gamepad input token is currently held.</summary>
+        /// <summary>🔼 Determines whether a gamepad input token is currently held.</summary>
+        /// <param name="token">🎮 <i>Input token identifying the gamepad input to evaluate.</i></param>
         internal bool IsDown(InputToken token)
         {
             return token.Device == InputDeviceType.Gamepad
@@ -189,7 +229,11 @@ namespace TKingEngine.Modules.Input.Analyzer.Gamepad
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🚩 Checks whether a gamepad input token was pressed this frame.</summary>
+        /// <summary>
+        ///     🚩 Determines whether a gamepad input token was pressed during
+        ///     the current frame.
+        /// </summary>
+        /// <param name="token">🎮 <i>Input token identifying the gamepad input to evaluate.</i></param>
         internal bool IsPressed(InputToken token)
         {
             return token.Device == InputDeviceType.Gamepad
@@ -197,7 +241,11 @@ namespace TKingEngine.Modules.Input.Analyzer.Gamepad
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🔽 Checks whether a gamepad input token was released this frame.</summary>
+        /// <summary>
+        ///     🔽 Determines whether a gamepad input token was released during
+        ///     the current frame.
+        /// </summary>
+        /// <param name="token">🎮 <i>Input token identifying the gamepad input to evaluate.</i></param>
         internal bool IsReleased(InputToken token)
         {
             return token.Device == InputDeviceType.Gamepad
@@ -205,13 +253,21 @@ namespace TKingEngine.Modules.Input.Analyzer.Gamepad
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🚩 Checks whether a gamepad button has been held beyond the long press threshold.</summary>
+        /// <summary>
+        ///     🚩 Determines whether a gamepad input token has remained held
+        ///     for at least the configured long-press threshold.
+        /// </summary>
+        /// <param name="token">🎮 <i>Input token identifying the gamepad input to evaluate.</i></param>
         internal bool IsLongPressed(InputToken token)
             => token.Device == InputDeviceType.Gamepad
             && GetHoldTime(token) >= InputConstants.LongPressThreshold;
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🚩 Checks whether a gamepad button was double pressed during the current frame.</summary>
+        /// <summary>
+        ///     🚩 Determines whether a gamepad input token was detected as
+        ///     double-pressed during the current frame.
+        /// </summary>
+        /// <param name="token">🎮 <i>Input token identifying the gamepad input to evaluate.</i></param>
         internal bool IsDoublePressed(InputToken token)
             => token.Device == InputDeviceType.Gamepad
             && doublePressed[token.Code];
@@ -219,7 +275,8 @@ namespace TKingEngine.Modules.Input.Analyzer.Gamepad
         // ════════════════════════════════════════════════════════════════════════════════
         // HELPER | TIMING API
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>⏱️ Gets the continuous hold duration of a gamepad button.</summary>
+        /// <summary>⏱️ Gets the accumulated hold duration of a gamepad input token in seconds.</summary>
+        /// <param name="token">🎮 <i>Input token whose hold duration is requested.</i></param>
         private double GetHoldTime(InputToken token)
             => token.Device == InputDeviceType.Gamepad
             ? holdTimes[token.Code] : 0d;

@@ -1,46 +1,74 @@
 ﻿using TKingEngine.API.Module.Input.Mapping.Mouse;
+
 using TKingEngine.Internal.Input.Sink.Mouse;
 
 using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Modules.Input.State.Mouse
 {
+    /// <summary>
+    ///     🧱 <b>Mouse input state</b> responsible for tracking cursor position,
+    ///     per-frame movement and scroll deltas, and current and previous button states.
+    /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         📦 The state stores the absolute cursor position together with
+    ///         <b>frame-relative movement and scroll accumulators</b>.
+    ///         Multiple mouse movement or scroll events received during the same
+    ///         frame are accumulated into their respective deltas.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🔄 <see cref="CommitFrame"/> transfers the current mouse button state
+    ///         into the previous frame state and resets the per-frame movement and
+    ///         scroll accumulators.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Related interfaces:</i>
+    ///         <seealso cref="IMouseState"/>
+    ///         <seealso cref="IMouseSink"/>
+    ///     </para>
+    /// </remarks>
     internal sealed class MouseState : IMouseSink, IMouseState
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>📦 Absolute mouse cursor position in display coordinates.</summary>
+        /// <inheritdoc />
         public Vec2F<double> MousePosition { get; private set; }
-
-        /// <summary>📦 Accumulated mouse movement offset delta across current frame.</summary>
+        /// <inheritdoc />
         public Vec2F<double> MouseDelta { get; private set; }
-        /// <summary>📦 Accumulated mouse scroll delta across current frame.</summary>
+        /// <inheritdoc />
         public Vec2F<double> ScrollDelta { get; private set; }
 
-        /// <summary>📦 Currently pressed mouse button bitfield mask.</summary>
+        /// <inheritdoc />
         public ulong CurrentMouseButtons { get; private set; }
-        /// <summary>📦 Previously pressed mouse button bitfield mask from former frame.</summary>
+        /// <inheritdoc />
         public ulong PreviousMouseButtons { get; private set; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="MouseState"/> class using the specified logging infrastructure.
+        ///     🐣 Initializes a new instance of the <see cref="MouseState"/> class.
         /// </summary>
-        /// <param name="logger">🖨️ <i>Logging service used for diagnostics and runtime input warnings.</i></param>
         public MouseState() { }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // FRAME MANAGEMENT (called by InputManager)
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🔄 Snapshots current frame input state into previous frame history buffers and clears relative frame deltas.
-        /// </summary>
+        /// <inheritdoc />
         /// <remarks>
-        ///     Must be called once per frame by the owning input lifecycle manager
-        ///     to synchronize previous and current input states.
+        ///     <para>
+        ///         Commits the current mouse button state as the previous frame state
+        ///         and resets the current frame movement and scroll accumulators.
+        ///     </para>
+        ///
+        ///     <para>
+        ///         This operation establishes the temporal boundary between consecutive
+        ///         input frames.
+        ///     </para>
         /// </remarks>
         public void CommitFrame()
         {
@@ -53,9 +81,7 @@ namespace TKingEngine.Modules.Input.State.Mouse
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🔄 Performs post-processing cleanup and finalization logic at the termination of the current frame update.
-        /// </summary>
+        /// <inheritdoc />
         public void EndFrame()
         {
             // Reserved for future input post-processing pipeline

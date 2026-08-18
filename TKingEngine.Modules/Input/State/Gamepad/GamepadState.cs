@@ -1,37 +1,56 @@
 ﻿using TKingEngine.API.Module.Input.Mapping.Gamepad;
+
 using TKingEngine.Internal.Input.Sink.Gamepad;
 
 namespace TKingEngine.Modules.Input.State.Gamepad
 {
+    /// <summary>
+    ///     🎮 <b>Gamepad input state</b> responsible for tracking the current and previous
+    ///     frame state of gamepad buttons.
+    /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         📦 Gamepad button states are represented as a bitmask, allowing individual
+    ///         buttons to be tracked through their corresponding <see cref="GamepadButton"/>
+    ///         indices.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🔄 <see cref="CommitFrame"/> transfers the current button state into the
+    ///         previous frame state, establishing the temporal boundary between frames.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Related interfaces:</i>
+    ///         <seealso cref="IGamepadState"/>
+    ///         <seealso cref="IGamepadSink"/>
+    ///     </para>
+    /// </remarks>
     internal sealed class GamepadState : IGamepadState, IGamepadSink
-    {      
+    {
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>📦 Currently pressed gamepad button bitfield mask.</summary>
+        /// <inheritdoc />
         public ulong CurrentGamepadButtons { get; private set; }
-        /// <summary>📦 Previously pressed gamepad button bitfield mask from former frame.</summary>
+        /// <inheritdoc />
         public ulong PreviousGamepadButtons { get; private set; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="GamepadState"/> class using the specified logging infrastructure.
+        ///     🐣 Initializes a new instance of the <see cref="GamepadState"/> class.
         /// </summary>
-        /// <param name="logger">🖨️ <i>Logging service used for diagnostics and runtime input warnings.</i></param>
-        public GamepadState()
-        {}
+        public GamepadState() { }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // FRAME MANAGEMENT (called by InputManager)
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🔄 Snapshots current frame input state into previous frame history buffers and clears relative frame deltas.
-        /// </summary>
+        /// <inheritdoc />
         /// <remarks>
-        ///     Must be called once per frame by the owning input lifecycle manager
-        ///     to synchronize previous and current input states.
+        ///     This operation establishes the temporal boundary between consecutive
+        ///     gamepad input frames.
         /// </remarks>
         public void CommitFrame()
         {
@@ -40,19 +59,10 @@ namespace TKingEngine.Modules.Input.State.Gamepad
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🔄 Performs post-processing cleanup and finalization logic at the termination of the current frame update.
-        /// </summary>
+        /// <inheritdoc />
         public void EndFrame()
         {
             // Reserved for future input post-processing pipeline
-
-            // Future:
-            // - Mouse smoothing!!!
-            // - Input filtering
-            // - Raw input post-processing
-            // - Gesture cleanup
-            // - Temporal buffering
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

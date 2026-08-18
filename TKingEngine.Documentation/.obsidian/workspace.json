@@ -40,35 +40,53 @@
             }
           },
           {
-            "id": "d5eeafd42e08c5fc",
+            "id": "ea181540bfc3b6b8",
             "type": "leaf",
+            "pinned": true,
             "state": {
               "type": "markdown",
               "state": {
-                "file": "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.14.0.0 - 0.15.0.0 Changelog Halbjahres-Bilanz.md",
+                "file": "API/Obsidian/Architecture/XML/XML Architektur.md",
                 "mode": "source",
                 "source": true
               },
+              "pinned": true,
               "icon": "lucide-file",
-              "title": "0.14.0.0 - 0.15.0.0 Changelog Halbjahres-Bilanz"
+              "title": "XML Architektur"
             }
           },
           {
-            "id": "4cfbb0d246b63c0d",
+            "id": "d38735f075c4acea",
+            "type": "leaf",
+            "pinned": true,
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "API/Obsidian/Architecture/XML/XML Emoji Vokabular.md",
+                "mode": "source",
+                "source": true
+              },
+              "pinned": true,
+              "icon": "lucide-file",
+              "title": "XML Emoji Vokabular"
+            }
+          },
+          {
+            "id": "902305b1b0869621",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.15.0.0 - 0.16.0.0 Changelog.md",
+                "file": "API/Obsidian/Architecture/XML/XML Prompt.md",
                 "mode": "source",
                 "source": true
               },
               "icon": "lucide-file",
-              "title": "0.15.0.0 - 0.16.0.0 Changelog"
+              "title": "XML Prompt"
             }
           }
         ],
-        "currentTab": 3
+        "currentTab": 4
       }
     ],
     "direction": "vertical"
@@ -232,11 +250,20 @@
       "bases:Neue Base erstellen": false
     }
   },
-  "active": "4cfbb0d246b63c0d",
+  "active": "902305b1b0869621",
   "lastOpenFiles": [
-    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.14.0.0 - 0.15.0.0 Changelog Halbjahres-Bilanz.md",
-    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.15.0.0 - 0.16.0.0 Changelog.md",
+    "API/Obsidian/Architecture/XML/XML Emoji Vokabular.md",
+    "API/Obsidian/Architecture/XML/XML Architektur.md",
+    "API/Obsidian/Architecture/XML/XML Prompt.md",
+    "API/Obsidian/Architecture/Code/Architektur/Code Architektur.md",
+    "API/Obsidian/Architecture/Code/Logger/Logger & Exceptions Architektur.md",
+    "API/Obsidian/Architecture/Code/Architektur",
+    "API/Obsidian/Todo/ToDo.md",
+    "API/Obsidian/Architecture/XML/XML Threading.md",
     "API/Obsidian/Todo/Todo Vulkan.md",
+    "API/Obsidian/Architecture/XML/XML Muster.md",
+    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.15.0.0 - 0.16.0.0 Changelog.md",
+    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.14.0.0 - 0.15.0.0 Changelog Halbjahres-Bilanz.md",
     "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.10.0.0 - 0.11.0.0 Changelog.md",
     "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.11.0.0 - 0.12.0.0 Changelog.md",
     "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.12.0.0 - 0.13.0.0 Changelog.md",
@@ -254,22 +281,13 @@
     "API/Obsidian/Architecture/Engine/Module/Input/Device/Unbenannt.md",
     "API/Obsidian/Architecture/Engine/Module/Input/Manager/InputManager.md",
     "API/Obsidian/Architecture/Engine/Module/Input/State/InputState.md",
-    "API/Obsidian/Architecture/Engine/Module/Input/Registry/InputRegistry.md",
-    "API/Obsidian/Architecture/Engine/Module/Input/Map/InputMaps.md",
-    "API/Obsidian/Architecture/Engine/Module/Input/Map/InputMapContext.md",
-    "API/Obsidian/Architecture/Engine/Module/Input/Binding/InputBinding.md",
-    "API/Obsidian/Architecture/Engine/Module/Input/Analyzer/InputAnalyzer.md",
-    "API/Obsidian/Architecture/Engine/Module/Input/Actions/InputActions.md",
-    "API/Obsidian/Architecture/Engine/Module/Input/Manager/Unbenannt.md",
     "obj/Debug/net10.0/gmy4s5cf.rhh~",
     "API/Obsidian/Architecture/Engine/Module/Input/Device",
     "API/Obsidian/Architecture/Engine/Module/Input/Manager",
-    "API/Obsidian/Todo/ToDo.md",
     "API/Obsidian/Architecture/Engine/Module/Input/Map",
     "API/Obsidian/Architecture/Engine/Module/Input/Registry",
     "API/Obsidian/Architecture/Engine/Module/Input/Actions",
     "API/Obsidian/Architecture/Engine/Module/Input/Binding",
-    "API/Obsidian/Architecture/Engine/Module/Input/Analyzer",
     "API/Obsidian/Architecture/Engine/Unbenannt.canvas",
     "Unbenannt 1.canvas",
     "Unbenannt.canvas"

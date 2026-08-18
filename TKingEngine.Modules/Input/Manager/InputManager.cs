@@ -10,39 +10,43 @@ using TKingEngine.Modules.Input.State;
 namespace TKingEngine.Modules.Input.Manager
 {
     /// <summary>
-    ///     🧠 <b>Central runtime coordinator</b> responsible for integrating
-    ///     input devices, lifecycle execution, state synchronization,
-    ///     and communication between input subsystem services.
+    ///     🧠 <b>Central input subsystem coordinator</b> responsible for integrating
+    ///     device management, input state handling, pattern analysis, action map
+    ///     processing, and facade lifetime management during runtime execution.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         ⚙️ Serves as the concrete runtime implementation of <see cref="IInputManager"/>, linking low-level
-    ///         hardware peripherals with high-level engine action processing through distinct execution stages.
+    ///         ⚙️ Provides the concrete runtime implementation of <see cref="IInputManager"/>
+    ///         and coordinates the internal input services required to process hardware
+    ///         input throughout the engine frame lifecycle.
     ///     </para>
+    ///
     ///     <para>
-    ///         The internal subsystem pipeline operates in sequential stages:
+    ///         🔄 The runtime input pipeline is executed through the following stages:
     ///         <list type="number">
     ///             <item>
     ///                 <term><see cref="Initialize"/></term>
-    ///                 <description>🟢 <i>Initializes attached hardware devices and binds state event handlers.</i></description>
+    ///                 <description>🟢 <i>Initializes the input device subsystem and connects it to the shared input state.</i></description>
     ///             </item>
     ///             <item>
     ///                 <term><see cref="PreTick"/></term>
-    ///                 <description>🔄 <i>Polls inputs, updates analyzer, and dispatches action maps before simulation.</i></description>
+    ///                 <description>🔄 <i>Polls devices, updates input analysis, processes action maps, and commits the current frame state.</i></description>
     ///             </item>
     ///             <item>
     ///                 <term><see cref="PostTick"/></term>
-    ///                 <description>🔄 <i>Finalizes frame state buffers and clears transient frame deltas.</i></description>
+    ///                 <description>🔄 <i>Finalizes transient state handling at the end of the current input frame.</i></description>
     ///             </item>
     ///             <item>
     ///                 <term><see cref="Dispose"/></term>
-    ///                 <description>🧹 <i>Clears action maps, shuts down facade services, and releases devices.</i></description>
+    ///                 <description>🧹 <i>Releases input services and clears registered action processing state during teardown.</i></description>
     ///             </item>
     ///         </list>
     ///     </para>
+    ///
     ///     <para>
-    ///         🧱 <i>Related classes:</i>
+    ///         🧱 <i>Related components:</i>
     ///         <seealso cref="IInputManager"/>
+    ///         <seealso cref="IInputDeviceManager"/>
     ///         <seealso cref="IInputState"/>
     ///         <seealso cref="IInputAnalyzer"/>
     ///         <seealso cref="IInputRegistry"/>
@@ -54,44 +58,46 @@ namespace TKingEngine.Modules.Input.Manager
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🖨️ <i>Console Logger.</i></summary>
+        /// <summary>🖨️ <i>Logger used for input manager diagnostics.</i></summary>
         private readonly        ILogger     logger;
-        /// <summary>📑 <i>Logging Category.</i></summary>
+        /// <summary>📦 <i>Logging category assigned to the input subsystem.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
-        /// <summary>🧭 <i>Logging Context.</i></summary>
+        /// <summary>🧭 <i>Logging context identifying the input manager.</i></summary>
         private static readonly string      LogContext  = "Manager";
 
-        /// <summary>⚙️ <i>Input pattern and gesture analyzer.</i></summary>
+        /// <summary>⚙️ <i>Analyzer responsible for interpreting processed input patterns and timing conditions.</i></summary>
         private readonly IInputAnalyzer      analyzer;
-        /// <summary></summary>
+        /// <summary>🎮 <i>Manager responsible for initializing, polling, and releasing input devices.</i></summary>
         private readonly IInputDeviceManager device;
-        /// <summary>🛠️ <i>Input subsystem public facade.</i></summary>
+        /// <summary>🛠️ <i>Facade providing the input subsystem's higher-level access layer.</i></summary>
         private readonly IInputFacade        facade;
-        /// <summary>📜 <i>Input action map execution registry.</i></summary>
+        /// <summary>📜 <i>Registry responsible for processing registered input action maps.</i></summary>
         private readonly IInputRegistry      registry;
-        /// <summary>📦 <i>Engine input state buffer.</i></summary>
+        /// <summary>📦 <i>Input state container holding the current frame state and frame transitions.</i></summary>
         private readonly IInputState         state;
 
-        /// <summary>⌛ <i>Accumulated engine time in seconds for time-based detection.</i></summary>
+        /// <summary>⌛ <i>Accumulated engine time used for time-dependent input analysis.</i></summary>
         private double elapsedTime;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="InputManager"/> class with required sub-services.
+        ///     🐣 Initializes a new instance of the <see cref="InputManager"/> class
+        ///     with the services required for runtime input processing.
         /// </summary>
         /// <remarks>
         ///     <para>
-        ///         Injects required internal core components including state buffers, pattern analyzers,
-        ///         action map registries, and high-level facades required for full runtime operations.
+        ///         🧩 The manager receives its input subsystem dependencies through
+        ///         constructor injection and retains them for the complete runtime lifetime.
         ///     </para>
         /// </remarks>
-        /// <param name="logger">🖨️ <i>Logging instance used for input manager diagnostics.</i></param>
-        /// <param name="state">📦 <i>State container used for tracking raw and processed input frame states.</i></param>
-        /// <param name="analyzer">⚙️ <i>Analyzer responsible for interpreting gesture and timing events.</i></param>
-        /// <param name="registry">📜 <i>Registry holding and processing active input action maps.</i></param>
-        /// <param name="facade">🛠️ <i>Facade providing simplified input access and control bindings.</i></param>
+        /// <param name="logger">🖨️ <i>Logger used for input subsystem diagnostics.</i></param>
+        /// <param name="device">🎮 <i>Input device manager responsible for device lifecycle and hardware polling.</i></param>
+        /// <param name="state">📦 <i>Input state container used for current and previous frame state handling.</i></param>
+        /// <param name="analyzer">⚙️ <i>Input analyzer responsible for processing input patterns and timing information.</i></param>
+        /// <param name="registry">📜 <i>Input registry responsible for processing registered action maps.</i></param>
+        /// <param name="facade">🛠️ <i>Input facade responsible for higher-level input subsystem access.</i></param>
         public InputManager(
             ILogger             logger,
             IInputDeviceManager device,
@@ -120,15 +126,16 @@ namespace TKingEngine.Modules.Input.Manager
         // INITIALIZION
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🟢 Initializes attached hardware devices and registers state event handlers.
+        ///     🟢 Initializes the input device subsystem and associates it with the shared input state.
         /// </summary>
         /// <remarks>
         ///     <para>
-        ///         Executes device setup and binds input state event callbacks across all attached hardware controllers.
+        ///         🎮 Delegates device initialization to <see cref="IInputDeviceManager"/>
+        ///         using the manager's shared <see cref="IInputState"/> instance.
         ///     </para>
         /// </remarks>
         /// <exception cref="InvalidOperationException">
-        ///     💥 <i>Thrown when no input devices were attached prior to calling <see cref="Initialize"/>.</i>
+        ///     💥 <i>Thrown when the input device subsystem cannot be initialized because no input devices are attached.</i>
         /// </exception>
         public void Initialize()
         {
@@ -139,39 +146,40 @@ namespace TKingEngine.Modules.Input.Manager
         // PRE TICKABLE  →  BeginFrame
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔄 Updates input state, analyzes gestures, and processes action maps before the main frame simulation tick.
+        ///     🔄 Processes the complete input update stage before the main simulation tick.
         /// </summary>
         /// <remarks>
         ///     <para>
-        ///         Executes sequential pre-simulation tick operations:
+        ///         ⚙️ The pre-tick stage processes the input subsystem in a fixed sequence:
         ///         <list type="number">
         ///             <item>
         ///                 <term>Time accumulation</term>
-        ///                 <description>⌛ <i>Accumulates total engine execution time for time-based evaluation.</i></description>
+        ///                 <description>⌛ <i>Adds the current frame delta to the accumulated engine time used by input analysis.</i></description>
         ///             </item>
         ///             <item>
-        ///                 <term>Hardware polling</term>
-        ///                 <description>🎮 <i>Polls raw input hardware device states into <see cref="InputState"/>.</i></description>
+        ///                 <term>Device polling</term>
+        ///                 <description>🎮 <i>Updates the shared input state with the current hardware device state.</i></description>
         ///             </item>
         ///             <item>
-        ///                 <term>Pattern analysis</term>
-        ///                 <description>⚙️ <i>Analyzes input dynamics and gesture conditions via <see cref="InputAnalyzer"/>.</i></description>
+        ///                 <term>Input analysis</term>
+        ///                 <description>⚙️ <i>Updates the input analyzer using the current frame delta and accumulated engine time.</i></description>
         ///             </item>
         ///             <item>
-        ///                 <term>Action map execution</term>
-        ///                 <description>📜 <i>Evaluates active action maps through <see cref="InputRegistry"/>.</i></description>
+        ///                 <term>Action processing</term>
+        ///                 <description>📜 <i>Processes registered action maps against the updated input analysis.</i></description>
         ///             </item>
         ///             <item>
-        ///                 <term>Frame state commit</term>
-        ///                 <description>📦 <i>Snapshots state buffers for edge detection in the next frame.</i></description>
+        ///                 <term>Frame commit</term>
+        ///                 <description>📦 <i>Commits the current input state for subsequent frame transition evaluation.</i></description>
         ///             </item>
         ///         </list>
         ///     </para>
+        ///
         ///     <para>
-        ///         🚀 <i>Performance-critical execution path. Implementations should avoid unnecessary allocations and logging during frame processing.</i>
+        ///         🚀 <i>Performance-sensitive runtime path executed once per input frame.</i>
         ///     </para>
         /// </remarks>
-        /// <param name="delta">⌛ <i>Frame delta time in seconds.</i></param>
+        /// <param name="delta">⌛ <i>Elapsed time in seconds since the previous frame.</i></param>
         public void PreTick(double delta)
         {
             // ═══ Accumulate engine time – required for time-based input detection
@@ -194,9 +202,9 @@ namespace TKingEngine.Modules.Input.Manager
         // POST TICKABLE → END FRAME
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔄 Completes frame processing by finalizing transient input state handling.
+        ///     🔄 Finalizes transient input state handling for the current frame.
         /// </summary>
-        /// <param name="delta">⌛ <i>Frame delta time in seconds.</i></param>
+        /// <param name="delta">⌛ <i>Elapsed time in seconds since the previous frame.</i></param>
         public void PostTick(double delta)
         {
             state.EndFrame();
@@ -206,12 +214,12 @@ namespace TKingEngine.Modules.Input.Manager
         // DISPOSE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🧹 Releases all attached hardware devices, clears action registries, and disposes facade services.
+        ///     🧹 Releases input subsystem resources and clears registered action processing state.
         /// </summary>
         /// <remarks>
         ///     <para>
-        ///         Clears registered action bindings, shuts down facade sub-services, and safely disposes
-        ///         all hardware devices during engine teardown.
+        ///         🧩 Teardown is performed by disposing the input facade,
+        ///         clearing the input registry, and releasing all managed input devices.
         ///     </para>
         /// </remarks>
         public void Dispose()

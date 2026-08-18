@@ -1,5 +1,6 @@
 ﻿using TKingEngine.API.Module.Input.Action.Type;
 using TKingEngine.API.Module.Input.Mapping.Axis;
+
 using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Bindings.Kind;
 using TKingEngine.Modules.Input.Constant;
@@ -7,44 +8,50 @@ using TKingEngine.Modules.Input.Constant;
 namespace TKingEngine.Modules.Input.Bindings.Axis
 {
     /// <summary>
-    ///     🧱 Concrete <b>gamepad axis binding implementation</b> providing continuous analog input metrics.
+    ///     🧱 Concrete <b>gamepad axis binding</b> representing a continuous analog input.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         The <see cref="AxisBinding"/> maps continuous physical controller inputs (such as analog thumbsticks or triggers) 
-    ///         to normalized float values using an <see cref="InputAnalyzer"/>.
+    ///         The <see cref="AxisBinding"/> associates a <see cref="GamepadAxis"/> with a
+    ///         configurable <see cref="Deadzone"/> and evaluates its analog value through
+    ///         an <see cref="IInputAnalyzer"/>.
     ///     </para>
+    ///
     ///     <para>
-    ///         Unlike digital button bindings, axis bindings evaluate signal intensity and apply threshold filtering 
-    ///         via a configured deadzone parameter.
+    ///         Unlike digital button bindings, an axis binding does not report digital
+    ///         button states. Its input is exposed through <see cref="GetAxis(IInputAnalyzer)"/>
+    ///         as a continuous analog value.
     ///     </para>
+    ///
     ///     <para>
     ///         🧱 <i>Related classes:</i>
     ///         <seealso cref="InputBinding"/>
+    ///         <seealso cref="IAxisBinding"/>
     ///         <seealso cref="GamepadAxis"/>
-    ///         <seealso cref="InputAnalyzer"/>
+    ///         <seealso cref="IInputAnalyzer"/>
     ///     </para>
     /// </remarks>
     internal sealed class AxisBinding : InputBinding, IAxisBinding
-    {       
+    {
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-
-        /// <summary>🎮 Gets the target gamepad analog axis.</summary>
+        /// <summary>🎮 <i>Target gamepad analog axis represented by this binding.</i></summary>
         public GamepadAxis Axis { get; }
 
-        /// <summary>⚙️ Gets the deadzone threshold used for analog filtering.</summary>
+        /// <summary>⚙️ <i>Deadzone threshold applied when evaluating the analog input.</i></summary>
         public double Deadzone { get; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="AxisBinding"/> class with a specified analog axis and deadzone threshold.
+        ///     🐣 Initializes a new instance of the <see cref="AxisBinding"/> class
+        ///     for the specified gamepad axis and deadzone threshold.
         /// </summary>
-        /// <param name="axis">🎮 <i>The target gamepad analog axis.</i></param>
-        /// <param name="deadzone">⚙️ <i>The deadzone threshold value used to filter mechanical drift.</i></param>
+        /// <param name="triggerType">🏷️ <i>Input action type associated with the binding.</i></param>
+        /// <param name="axis">🎮 <i>Target gamepad analog axis represented by the binding.</i></param>
+        /// <param name="deadzone">⚙️ <i>Deadzone threshold applied when evaluating the analog input.</i></param>
         public AxisBinding(
             InputActionType triggerType,
             GamepadAxis     axis,
@@ -67,7 +74,7 @@ namespace TKingEngine.Modules.Input.Bindings.Axis
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Axis bindings never report digital button states.
+        ///     Axis bindings do not report digital button states.
         /// </remarks>
         public override bool IsHeld(IInputAnalyzer analyzer)
             => false;
@@ -75,7 +82,7 @@ namespace TKingEngine.Modules.Input.Bindings.Axis
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Axis bindings never report digital button states.
+        ///     Axis bindings do not report digital button states.
         /// </remarks>
         public override bool IsPressed(IInputAnalyzer analyzer)
             => false;
@@ -83,7 +90,7 @@ namespace TKingEngine.Modules.Input.Bindings.Axis
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Axis bindings never report digital button states.
+        ///     Axis bindings do not report digital button states.
         /// </remarks>
         public override bool IsReleased(IInputAnalyzer analyzer)
             => false;
@@ -91,7 +98,7 @@ namespace TKingEngine.Modules.Input.Bindings.Axis
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Axis bindings never report digital button states.
+        ///     Axis bindings do not report digital button states.
         /// </remarks>
         public override bool IsLongPressed(IInputAnalyzer analyzer)
             => false;
@@ -99,7 +106,7 @@ namespace TKingEngine.Modules.Input.Bindings.Axis
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Axis bindings never report digital button states.
+        ///     Axis bindings do not report digital button states.
         /// </remarks>
         public override bool IsDoublePressed(IInputAnalyzer analyzer)
             => false;

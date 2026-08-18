@@ -19,15 +19,19 @@ Kommentare dienen dazu, Implementierungsdetails oder Entscheidungen zu dokumenti
 
 ### 📜 Regeln
 
-- Jeder Inline-Kommentar **MUSS** das folgende Format verwenden:
+* Jeder Inline-Kommentar **MUSS** das folgende Format verwenden:
+    
 
 ```csharp
     // ═══ This is a comment
 ```
 
-- Alle Kommentare **MÜSSEN** in **US-Englisch** geschrieben werden.
-- Kommentare **SOLLTEN** nur verwendet werden, wenn die Absicht des Codes nicht unmittelbar ersichtlich ist.
-- Das Präfix `═══` ist Bestandteil des Kommentarstils und **DARF NICHT** weggelassen werden.
+* Alle Kommentare **MÜSSEN** in **US-Englisch** geschrieben werden.
+    
+* Kommentare **SOLLTEN** nur verwendet werden, wenn die Absicht des Codes nicht unmittelbar ersichtlich ist.
+    
+* Das Präfix `═══` ist Bestandteil des Kommentarstils und **DARF NICHT** weggelassen werden.
+    
 
 ### 🎯 Begründung
 
@@ -47,12 +51,18 @@ Zu einem Trennabschnitt geschrieben. ([[Code Architektur#⚙️ METHODS / FUNKTI
 
 ### 📜 Regeln
 
-- Jeder größere Abschnitt einer Klasse **MUSS** mit einer Abschnittsüberschrift beginnen.
-- Das Präfix '═' **MUSS** mindestens **80 Zeichen** lang bestehen.
-- Abschnittsüberschriften **MÜSSEN** vollständig in **Großbuchstaben** geschrieben werden.
-- Der Titel **MUSS** den Inhalt des Abschnitts möglichst eindeutig beschreiben.
-- Alle Abschnittsüberschriften **MÜSSEN** in **US-Englisch** geschrieben werden.
-- Gehören mehrere Methoden zum selben logischen Bereich, **DARF** dafür **KEINE** zusätzliche Abschnittsüberschrift erstellt werden. Stattdessen werden sie innerhalb desselben Abschnitts zusammengefasst. ([[Code Architektur#⚙️ METHODS / FUNKTION|Siehe unten]])
+* Jeder größere Abschnitt einer Klasse **MUSS** mit einer Abschnittsüberschrift beginnen.
+    
+* Das Präfix '═' **MUSS** mindestens **80 Zeichen** lang bestehen.
+    
+* Abschnittsüberschriften **MÜSSEN** vollständig in **Großbuchstaben** geschrieben werden.
+    
+* Der Titel **MUSS** den Inhalt des Abschnitts möglichst eindeutig beschreiben.
+    
+* Alle Abschnittsüberschriften **MÜSSEN** in **US-Englisch** geschrieben werden.
+    
+* Gehören mehrere Methoden zum selben logischen Bereich, **DARF** dafür **KEINE** zusätzliche Abschnittsüberschrift erstellt werden. Stattdessen werden sie innerhalb desselben Abschnitts zusammengefasst. ([[Code Architektur#⚙️ METHODS / FUNKTION|Siehe unten]])
+    
 
 ### 🧩 Referenz
 
@@ -61,7 +71,6 @@ Zu einem Trennabschnitt geschrieben. ([[Code Architektur#⚙️ METHODS / FUNKTI
 // SECTION HEADER
 // ════════════════════════════════════════════════════════════════════════════════
 ```
-
 ### 🎯 Begründung
 
 Abschnittsüberschriften dienen ausschließlich der Navigation innerhalb einer Klasse.
@@ -93,13 +102,20 @@ Eine Klasse besteht aus mehreren klar definierten Blöcken.
 
 ### 📜 Standard-Reihenfolge
 
-- [[Code Architektur#📂 USING|Using]]
-- [[Code Architektur#📄 FIELDS und PROPERTIES|Fields]]
-- [[Code Architektur#📄 FIELDS und PROPERTIES|Properties]]
-- [[Code Architektur#🎆 EVENTS|Events]] *(falls vorhanden)*
-- [[Code Architektur#🐣 CONSTRUCTOR|Constructor]]
-- [[Code Architektur#⚙️ METHODS / FUNKTION|Methods / Functions]] ![[Code Architektur#^1|¹]]
-- [[Code Architektur#👋 HELPER|Helper]] *(falls erforderlich)
+* [[Code Architektur#📂 USING|Using]]
+    
+* [[Code Architektur#📄 FIELDS und PROPERTIES|Fields]]
+    
+* [[Code Architektur#📄 FIELDS und PROPERTIES|Properties]]
+    
+* [[Code Architektur#🎆 EVENTS|Events]] *(falls vorhanden)*
+    
+* [[Code Architektur#🐣 CONSTRUCTOR|Constructor]]
+    
+* [[Code Architektur#⚙️ METHODS / FUNKTION|Methods / Functions]] ![[Code Architektur#^1|¹]]
+    
+* [[Code Architektur#👋 HELPER|Helper]] *(falls erforderlich)
+    
 
 #### 🎯 Begründung
 
@@ -122,14 +138,20 @@ Die `using`-Direktiven bilden den Einstieg jeder Datei und werden nach ihrer log
 
 #### 📜 Regeln
 
-- Namespaces mit derselben Abstraktionsebene **MÜSSEN** zusammen gruppiert werden.
-- Zwischen unterschiedlichen Gruppen **MUSS** genau eine Leerzeile eingefügt werden.
-- Innerhalb der **TKingEngine** erfolgt die Gruppierung anhand des ersten Namespace-Abschnitts nach `TKingEngine.`.
+* Namespaces mit derselben Abstraktionsebene **MÜSSEN** zusammen gruppiert werden.
     
-- Wrapper, externe Bibliotheken und .NET-Namespaces bilden jeweils eigene Gruppen.
-- Bestehen Namenskonflikte und werden Aliase (`using XYZ = ...`) verwendet, zählen diese weiterhin zu ihrer ursprünglichen Gruppe.
-- Wenn es unter den `Using Variable Names` zu langer Namespace existiert, so **SOLLE** es eine Zeile weiter unten geschrieben werden. 
-    - **Referenz**: `EngineC`
+* Zwischen unterschiedlichen Gruppen **MUSS** genau eine Leerzeile eingefügt werden.
+    
+* Innerhalb der **TKingEngine** erfolgt die Gruppierung anhand des ersten Namespace-Abschnitts nach `TKingEngine.`.
+    
+* Wrapper, externe Bibliotheken und .NET-Namespaces bilden jeweils eigene Gruppen.
+    
+* Bestehen Namenskonflikte und werden Aliase (`using XYZ = ...`) verwendet, zählen diese weiterhin zu ihrer ursprünglichen Gruppe.
+    
+* Wenn es unter den `Using Variable Names` zu langer Namespace existiert, so **SOLLE** es eine Zeile weiter unten geschrieben werden. 
+    
+    * **Referenz**: `EngineC`
+        
 
 #### 🧩 Referenz
 
@@ -173,11 +195,16 @@ sodass Typen, Bezeichner und Zuweisungen übersichtliche visuelle Spalten bilden
 
 #### 📜 Regeln
 
-- Private Felder **MÜSSEN** vor den Properties deklariert werden.
-- Properties **MÜSSEN** unmittelbar nach den Feldern folgen.
-- Zusammengehörige Felder **SOLLTEN** vertikal ausgerichtet werden.
-- XML-Dokumentationen (`<summary>`) **SOLLTEN** verwendet werden, wenn die Bedeutung eines Feldes oder einer Property nicht unmittelbar ersichtlich ist.
-- Die Reihenfolge innerhalb dieses Abschnitts **SOLLTE** konsistent bleiben.
+* Private Felder **MÜSSEN** vor den Properties deklariert werden.
+    
+* Properties **MÜSSEN** unmittelbar nach den Feldern folgen.
+    
+* Zusammengehörige Felder **SOLLTEN** vertikal ausgerichtet werden.
+    
+* XML-Dokumentationen (`<summary>`) **SOLLTEN** verwendet werden, wenn die Bedeutung eines Feldes oder einer Property nicht unmittelbar ersichtlich ist.
+    
+* Die Reihenfolge innerhalb dieses Abschnitts **SOLLTE** konsistent bleiben.
+    
 
 #### 🧩 Referenz
 
@@ -217,11 +244,15 @@ Da Events weder zum internen Zustand einer Klasse noch zu ihrer eigentlichen Fun
 bilden sie einen eigenen Abschnitt zwischen den Properties und dem Constructor.
 #### 📜 Regeln
 
-- Der Abschnitt `EVENTS` **WIRD NUR** erstellt, wenn mindestens ein Event vorhanden ist.
-- Events **MÜSSEN** nach den Properties und vor dem Constructor stehen.
-- Mehrere Events **SOLLTEN** vertikal ausgerichtet werden.
-- Events **SOLLTEN** möglichst eindeutig benannt werden, sodass ihre Aufgabe unmittelbar verständlich ist.
-- 
+* Der Abschnitt `EVENTS` **WIRD NUR** erstellt, wenn mindestens ein Event vorhanden ist.
+    
+* Events **MÜSSEN** nach den Properties und vor dem Constructor stehen.
+    
+* Mehrere Events **SOLLTEN** vertikal ausgerichtet werden.
+    
+* Events **SOLLTEN** möglichst eindeutig benannt werden, sodass ihre Aufgabe unmittelbar verständlich ist.
+    
+
 #### 🧩 Referenz
 
 ```csharp
@@ -254,14 +285,20 @@ Der Constructor ist dafür verantwortlich, benötigte Abhängigkeiten entgegenzu
 
 #### 📜 Regeln
 
-- Der `Constructor` **MUSS** nach [[Code Architektur#📄 FIELDS und PROPERTIES|Fields und Properties]] und optional nach [[Code Architektur#🎆 EVENTS|Events]] stehen.
-- Constructor-Parameter **SOLLTEN** untereinander geschrieben werden, wenn dadurch die Lesbarkeit verbessert wird.
+* Der `Constructor` **MUSS** nach [[Code Architektur#📄 FIELDS und PROPERTIES|Fields und Properties]] und optional nach [[Code Architektur#🎆 EVENTS|Events]] stehen.
+    
+* Constructor-Parameter **SOLLTEN** untereinander geschrieben werden, wenn dadurch die Lesbarkeit verbessert wird.
+    
 
-- Wenn es nur eine Zuweisung gibt, **SOLL** es nicht einmal vertikal ausgerichtet werden.
-- Zusammengehörige Zuweisungen **SOLLTEN** vertikal ausgerichtet werden.
+* Wenn es nur eine Zuweisung gibt, **SOLL** es nicht einmal vertikal ausgerichtet werden.
+    
+* Zusammengehörige Zuweisungen **SOLLTEN** vertikal ausgerichtet werden.
+    
 
-- Nicht zusammengehörige Initialisierungen **MÜSSEN** durch eine Leerzeile voneinander getrennt werden.
-- Der Constructor **DARF NICHT** Logik enthalten, die nicht zur Initialisierung der Klasse gehört.
+* Nicht zusammengehörige Initialisierungen **MÜSSEN** durch eine Leerzeile voneinander getrennt werden.
+    
+* Der Constructor **DARF NICHT** Logik enthalten, die nicht zur Initialisierung der Klasse gehört.
+    
 
 #### 🧩 Referenz
 
@@ -304,14 +341,20 @@ sondern die konkrete Aufgabe oder das System, zu dem die Methoden gehören.
 
 #### 📜 Regeln
 
-- Methoden **MÜSSEN** nach dem [[Code Architektur#🐣 CONSTRUCTOR|Constructor]] stehen.
-- Methoden **SOLLTEN** nach ihrer logischen Funktion gruppiert werden.
-- Eine Abschnittsüberschrift **MUSS** die tatsächliche Verantwortung der enthaltenen Methoden beschreiben.
-- Zusammengehörige Methoden **SOLLTEN** innerhalb desselben Abschnitts bleiben.
+* Methoden **MÜSSEN** nach dem [[Code Architektur#🐣 CONSTRUCTOR|Constructor]] stehen.
     
-- **NUR** wenn es mehr als eine Methodenparameterlisten gibt, wird es untereinander aufgelistet.
-- Lange Parameterlisten **MÜSSEN** über mehrere Zeilen formatiert werden.
-- Die schließende Klammer einer mehrzeiligen Methodendefinition **MUSS** in einer eigenen Zeile stehen.
+* Methoden **SOLLTEN** nach ihrer logischen Funktion gruppiert werden.
+    
+* Eine Abschnittsüberschrift **MUSS** die tatsächliche Verantwortung der enthaltenen Methoden beschreiben.
+    
+* Zusammengehörige Methoden **SOLLTEN** innerhalb desselben Abschnitts bleiben.
+    
+* **NUR** wenn es mehr als eine Methodenparameterlisten gibt, wird es untereinander aufgelistet.
+    
+* Lange Parameterlisten **MÜSSEN** über mehrere Zeilen formatiert werden.
+    
+* Die schließende Klammer einer mehrzeiligen Methodendefinition **MUSS** in einer eigenen Zeile stehen.
+    
 
 #### 🧩 Referenz
 
@@ -372,11 +415,16 @@ Sie unterstützen ausschließlich andere Methoden innerhalb derselben Klasse.
 
 #### 📜 Regeln
 
-- Helper-Methoden **MÜSSEN** am Ende einer Klasse stehen.
-- Helper-Methoden **MÜSSEN** immer `private` sein.
-- Helper-Methoden **DÜRFEN NICHT** direkt von außerhalb der Klasse aufgerufen werden.
-- Helper-Methoden **SOLLTEN** nur erstellt werden, wenn sie die Lesbarkeit verbessern oder wiederverwendbare interne Logik kapseln.
-- Die gleiche Formatierungsregel wie bei [[Code Architektur#⚙️ METHODS / FUNKTION|Methoden & Funktionen]] **MUSS** angewendet werden.
+* Helper-Methoden **MÜSSEN** am Ende einer Klasse stehen.
+    
+* Helper-Methoden **MÜSSEN** immer `private` sein.
+    
+* Helper-Methoden **DÜRFEN NICHT** direkt von außerhalb der Klasse aufgerufen werden.
+    
+* Helper-Methoden **SOLLTEN** nur erstellt werden, wenn sie die Lesbarkeit verbessern oder wiederverwendbare interne Logik kapseln.
+    
+* Die gleiche Formatierungsregel wie bei [[Code Architektur#⚙️ METHODS / FUNKTION|Methoden & Funktionen]] **MUSS** angewendet werden.
+    
 
 #### 🧩 Referenz
 
@@ -389,6 +437,7 @@ class ABC
     private void HelperMethodeExampleABC() { }
 }
 ```
+
 #### 🎯 Begründung
 
 Die Trennung von öffentlichen Methoden und internen Hilfsmethoden sorgt dafür,

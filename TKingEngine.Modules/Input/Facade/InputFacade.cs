@@ -1,70 +1,78 @@
 ﻿using TKingEngine.Mathematics.Albredo.Vector2;
 
-using TKingEngine.Modules.Input.Map.Service;
 using TKingEngine.Modules.Input.State;
 using TKingEngine.Modules.Input.Registry;
 using TKingEngine.Modules.Input.Action;
+
 using TKingEngine.API.Module.Input;
 using TKingEngine.API.Module.Input.Action.Handle;
 using TKingEngine.API.Module.Input.Action.Type;
-using TKingEngine.API.Module.Input.Context.Handle;
+using TKingEngine.API.Module.Input.Map.Handle;
 using TKingEngine.API.Module.Input.Mapping.Axis;
 using TKingEngine.API.Module.Input.Mapping.Gamepad;
 using TKingEngine.API.Module.Input.Mapping.Keyboard;
 using TKingEngine.API.Module.Input.Mapping.Mouse;
 
+using TKingEngine.Modules.Input.ActionMap.Set.Manager;
+
 
 namespace TKingEngine.Modules.Input.Facade
 {
     /// <summary>
-    ///     🧰 High-level facade providing input queries, context management,
-    ///     and runtime input services.
+    ///     🧰 <b>High-level input facade</b> providing action queries,
+    ///     action map registration, input context management, and direct
+    ///     runtime access to mouse and scroll state.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Acts as the primary entry point for runtime systems to query action states,
-    ///         delegate active input context management, and access real-time mouse
-    ///         and scroll input data.
+    ///         🧭 Acts as the primary runtime access layer between consumers of the
+    ///         input subsystem and its internal registry, context manager, and state
+    ///         services.
     ///     </para>
     ///
     ///     <para>
-    ///         The main responsibilities of this facade are grouped as follows:
+    ///         🧩 The facade provides the following responsibilities:
     ///         <list type="bullet">
     ///             <item>
-    ///                 <description>🔍 <i>Handle-based action state queries.</i></description>
+    ///                 <description>📜 <i>Creates action maps and registers actions through the input registry.</i></description>
     ///             </item>
     ///             <item>
-    ///                 <description>🗺️ <i>Action map lookup and registration delegates.</i></description>
+    ///                 <description>🗺️ <i>Provides a fluent binding entry point for assigning input sources to actions.</i></description>
     ///             </item>
     ///             <item>
-    ///                 <description>🧭 <i>Context switching and layer activation.</i></description>
+    ///                 <description>🧭 <i>Registers and activates input map-set contexts.</i></description>
     ///             </item>
     ///             <item>
-    ///                 <description>🖱️ <i>Direct real-time mouse state access.</i></description>
+    ///                 <description>🔍 <i>Resolves action instances and exposes their runtime trigger states through handles.</i></description>
     ///             </item>
     ///             <item>
-    ///                 <description>🎯 <i>Mouse delta control for cursor-oriented systems.</i></description>
+    ///                 <description>🖱️ <i>Provides direct access to current mouse position, mouse movement, and scroll state.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <description>🧹 <i>Releases facade-owned lookup cache state during disposal.</i></description>
     ///             </item>
     ///         </list>
     ///     </para>
     ///
     ///     <para>
-    ///         Mouse movement and scroll vectors are retrieved directly from
-    ///         <see cref="InputState"/> without passing through the action analyzer
-    ///         pipeline.
+    ///         🖱️ Mouse position, mouse delta, and scroll delta are obtained directly
+    ///         from the shared <see cref="IInputState"/> rather than through action
+    ///         evaluation.
     ///     </para>
     ///
     ///     <para>
-    ///         Mouse control operations are delegated through
-    ///         <see cref="IInputMouseReset"/> without exposing the underlying
-    ///         hardware backend to consumers of this facade.
+    ///         🔍 Handle-based action queries resolve actions through an internal
+    ///         cache and fall back to <see cref="IInputRegistry"/> when an action
+    ///         has not yet been cached.
     ///     </para>
     ///
     ///     <para>
     ///         🧱 <i>Related types:</i>
+    ///         <seealso cref="IInputFacade"/>
     ///         <seealso cref="IInput"/>
+    ///         <seealso cref="IInputRegisterMap"/>
     ///         <seealso cref="IInputRegistry"/>
-    ///         <seealso cref="IInputMapContextManager"/>
+    ///         <seealso cref="IInputMapSetManager"/>
     ///         <seealso cref="IInputState"/>
     ///     </para>
     /// </remarks>
@@ -77,30 +85,30 @@ namespace TKingEngine.Modules.Input.Facade
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>📚 <i>Central registry holding registered action maps and actions.</i></summary>
+        /// <summary>📚 <i>Registry responsible for action map and action registration and lookup.</i></summary>
         private readonly IInputRegistry          registry;
 
-        /// <summary>🧭 <i>Manager responsible for context lifetime and map activation.</i></summary>
-        private readonly IInputMapContextManager contextManager;
-        /// <summary>📦 <i>Real-time snapshot container for hardware mouse and scroll state.</i></summary>
+        /// <summary>🧭 <i>Manager responsible for input context registration and activation.</i></summary>
+        private readonly IInputMapSetManager contextManager;
+        /// <summary>📦 <i>Shared input state containing real-time mouse and scroll information.</i></summary>
         private readonly IInputState             state;
 
-        /// <summary>📦 <i>Local allocation-free cache for handle-to-action lookups.</i></summary>
+        /// <summary>📦 <i>Local cache storing resolved action instances by their input handles.</i></summary>
         private readonly Dictionary<InputActionHandle, IInputAction> handleCache = new();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="InputFacade"/> class.
+        ///     🐣 Initializes a new instance of the <see cref="InputFacade"/> class
+        ///     with the services required for high-level input access.
         /// </summary>
-        /// <param name="registry">📚 <i>Registry managing action maps and action lookups.</i></param>
-        /// <param name="contextManager">🧭 <i>Manager controlling context activation and binding.</i></param>
-        /// <param name="state">📦 <i>Shared hardware state containing raw pointer and scroll inputs.</i></param>
-        /// <param name="mouseControl">🖱️ <i>Mouse control capability used for delta manipulation.</i></param>
+        /// <param name="registry">📚 <i>Registry responsible for action maps, actions, and input bindings.</i></param>
+        /// <param name="contextManager">🧭 <i>Manager responsible for input context registration and activation.</i></param>
+        /// <param name="state">📦 <i>Shared input state containing real-time pointer and scroll data.</i></param>
         public InputFacade(
             IInputRegistry          registry,
-            IInputMapContextManager contextManager,
+            IInputMapSetManager contextManager,
             IInputState             state
             )
         {
@@ -113,9 +121,26 @@ namespace TKingEngine.Modules.Input.Facade
             this.state          = state;
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // MAP REGISTRATION
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
         public void CreateMap(string name, int priority = 0)
             => registry.CreateMap(name, priority);
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // ACTION REGISTRATION
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        /// <remarks>
+        ///     <para>
+        ///         🧩 The returned binding builder retains the selected map and action
+        ///         identifiers and delegates subsequent binding operations to the registry.
+        ///     </para>
+        /// </remarks>
+        /// <exception cref="InvalidOperationException">
+        ///     💥 <i>Thrown when the specified input map does not exist.</i>
+        /// </exception>
         public IInputBindingBuilder Action(string mapName, string actionName, InputActionType actionType)
         {
             var map = registry.GetMap(mapName);
@@ -136,34 +161,30 @@ namespace TKingEngine.Modules.Input.Facade
             );
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // MAP REGISTRATION ACCESS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
         public IInputRegisterMap Register => this;
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // CONTEXT SYSTEM
+        // REGISTER MAP-SET
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     📜 Registers an input context and binds it to a set of target action maps.
-        /// </summary>
+        /// <inheritdoc />
         /// <param name="handle">🧭 <i>Unique handle identifying the input context.</i></param>
         /// <param name="mapNames">🗺️ <i>Names of the action maps associated with this context.</i></param>
-        public void RegisterContext(
-            InputContextHandle handle,
-            params string[]    mapNames
-            )
-        {
-            contextManager.RegisterContext(handle, mapNames);
-        }
+        public void RegisterMapSet(InputMapSetHandle handle, params string[] mapNames)
+            => contextManager.RegisterMapSet(handle, mapNames);
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🧭 Activates the specified input context.
-        /// </summary>
-        /// <param name="handle">🧭 <i>Handle identifying the context to activate.</i></param>
-        public void SetContext(InputContextHandle handle)
-            => contextManager.SetContext(handle);
+        // SET ACTION-MAP-SET
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public void SetActionMapSet(InputMapSetHandle handle)
+            => contextManager.SetActiveMapSet(handle);
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // FACADE – HANDLE BASED (preferred)
+        // ACTION STATE QUERIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public bool IsActionPressed(InputActionHandle handle)
@@ -190,7 +211,7 @@ namespace TKingEngine.Modules.Input.Facade
             => ResolveAction(handle)?.IsLongPressed == true;
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // MOUSE STATE (Real-time mouse position / delta)
+        // MOUSE STATE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
@@ -200,6 +221,7 @@ namespace TKingEngine.Modules.Input.Facade
         public Vec2F<double> Position
             => state.Mouse.MousePosition;
 
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
         ///     Reflects the accumulated mouse movement during the current frame step.
@@ -207,11 +229,13 @@ namespace TKingEngine.Modules.Input.Facade
         public Vec2F<double> MouseDelta
             => state.Mouse.MouseDelta;
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
         public void MouseDeltaControl()
             => state.Mouse.MouseResetDelta();
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // SCROLL STATE (Real-time scroll state)
+        // SCROLL STATE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
@@ -223,25 +247,31 @@ namespace TKingEngine.Modules.Input.Facade
         // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🧹 Clears internal handle lookup caches upon service teardown.
-        /// </summary>
+        /// <inheritdoc />
         /// <remarks>
-        ///     Does not dispose registered action maps, as their lifetime is managed by the registry.
-        ///     Releases only local runtime caches.
+        ///     <para>
+        ///         📦 Registered action maps and actions are not disposed by the facade.
+        ///         Their lifetime remains managed by <see cref="IInputRegistry"/>.
+        ///     </para>
         /// </remarks>
         public void Dispose()
-        {
-            handleCache.Clear();
-        }
+            => handleCache.Clear();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // HELPER | CACHE RESOLVER
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔍 Resolves an action instance by handle using an internal cache
-        ///     and falls back to the registry when necessary.
+        ///     🔍 Resolves an input action from its handle using the local cache
+        ///     before querying the input registry.
         /// </summary>
+        /// <remarks>
+        ///     <para>
+        ///         📦 Successfully resolved actions are stored in the local cache
+        ///         for subsequent lookups using the same handle.
+        ///     </para>
+        /// </remarks>
+        /// <param name="handle">🔍 <i>Handle identifying the action to resolve.</i></param>
+        /// <returns>🔍 <i>The resolved input action, or <see langword="null"/> when no matching action exists.</i></returns>
         private IInputAction ResolveAction(InputActionHandle handle)
         {
             if (handleCache.TryGetValue(handle, out var cached))
@@ -261,13 +291,37 @@ namespace TKingEngine.Modules.Input.Facade
         // ════════════════════════════════════════════════════════════════════════════════
         // HELPER CLASS
         // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧰 Internal binding builder that delegates input source registration
+        ///     to the owning <see cref="InputFacade"/>.
+        /// </summary>
+        /// <remarks>
+        ///     <para>
+        ///         🧩 The builder retains the target map and action names established
+        ///         by <see cref="InputFacade.Action"/> and uses them for subsequent
+        ///         binding operations.
+        ///     </para>
+        /// </remarks>
         private sealed class BindingBuilder : IInputBindingBuilder
         {
+            /// <summary>🧰 <i>Owning input facade used to access the input registry.</i></summary>
             private readonly InputFacade facade;
 
+            /// <summary>📄 <i>Name of the target input map.</i></summary>
             private readonly string mapName;
+            /// <summary>📄 <i>Name of the target input action.</i></summary>
             private readonly string actionName;
-
+            
+            // ════════════════════════════════════════════════════════════════════════════════
+            // CONSTRUCTOR
+            // ════════════════════════════════════════════════════════════════════════════════
+            /// <summary>
+            ///     🐣 Initializes a new instance of the <see cref="BindingBuilder"/> class
+            ///     for a specific input map and action.
+            /// </summary>
+            /// <param name="facade">🧰 <i>Owning input facade used for binding delegation.</i></param>
+            /// <param name="mapName">📄 <i>Name of the input map receiving the binding.</i></param>
+            /// <param name="actionName">📄 <i>Name of the action receiving the binding.</i></param>
             public BindingBuilder(
                 InputFacade facade,
                 string      mapName,
@@ -278,6 +332,12 @@ namespace TKingEngine.Modules.Input.Facade
                 this.actionName = actionName;
             }
 
+            // ════════════════════════════════════════════════════════════════════════════════
+            // KEYBOARD
+            // ════════════════════════════════════════════════════════════════════════════════
+            /// <inheritdoc />
+            /// <param name="keys">⌨️ <i>Keyboard keys to associate with the action.</i></param>
+            /// <returns>🧰 <i>This binding builder for continued binding configuration.</i></returns>
             public IInputBindingBuilder AddKey(params KeyCode[] keys)
             {
                 facade.registry.AddKey(
@@ -289,6 +349,12 @@ namespace TKingEngine.Modules.Input.Facade
                 return this;
             }
 
+            // ════════════════════════════════════════════════════════════════════════════════
+            // MOUSE
+            // ════════════════════════════════════════════════════════════════════════════════
+            /// <inheritdoc />
+            /// <param name="buttons">🖱️ <i>Mouse buttons to associate with the action.</i></param>
+            /// <returns>🧰 <i>This binding builder for continued binding configuration.</i></returns>
             public IInputBindingBuilder AddMouse(params MouseButton[] buttons)
             {
                 facade.registry.AddMouse(
@@ -300,6 +366,12 @@ namespace TKingEngine.Modules.Input.Facade
                 return this;
             }
 
+            // ════════════════════════════════════════════════════════════════════════════════
+            // GAMEPAD
+            // ════════════════════════════════════════════════════════════════════════════════
+            /// <inheritdoc />
+            /// <param name="buttons">🎮 <i>Gamepad buttons to associate with the action.</i></param>
+            /// <returns>🧰 <i>This binding builder for continued binding configuration.</i></returns>
             public IInputBindingBuilder AddGamepad(params GamepadButton[] buttons)
             {
                 facade.registry.AddGamepad(
@@ -311,6 +383,10 @@ namespace TKingEngine.Modules.Input.Facade
                 return this;
             }
 
+            // ════════════════════════════════════════════════════════════════════════════════
+            // AXIS
+            // ════════════════════════════════════════════════════════════════════════════════
+            /// <inheritdoc />
             public IInputBindingBuilder AddAxis(GamepadAxis axis)
             {
                 facade.registry.AddAxis(

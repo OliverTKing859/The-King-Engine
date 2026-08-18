@@ -3,6 +3,8 @@
 
 Alle Error mit Logger sollten den Vorgang weiterlaufen lassen aber Exceptions sind für abstürze gedacht. Da nochmal eine geregelte Dokumentation und Architektur aus Exceptions erstellen.
 
+# Input ContextMap und so, gucken wegen Namen, weil ContextMap hört sich unpassend an
+
 # Window Overhaul oder später?
 
 # XMLs neu schreiben in den relevantentesten Klassen und dessen bei denen es fehlt

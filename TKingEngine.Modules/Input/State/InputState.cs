@@ -4,6 +4,7 @@ using TKingEngine.API.Module.Input.Mapping.Axis;
 using TKingEngine.API.Module.Input.Mapping.Gamepad;
 using TKingEngine.API.Module.Input.Mapping.Keyboard;
 using TKingEngine.API.Module.Input.Mapping.Mouse;
+
 using TKingEngine.Mathematics.Albredo.Vector2;
 
 using TKingEngine.Modules.Input.State.Axis;
@@ -14,42 +15,49 @@ using TKingEngine.Modules.Input.State.Mouse;
 namespace TKingEngine.Modules.Input.State
 {
     /// <summary>
-    ///     📦 <b>Frame-based input state container</b> storing processed device input states
-    ///     received through <see cref="IInputSink"/> and providing high-performance queries
-    ///     for keyboard, mouse, and gamepad states.
+    ///     📦 <b>Frame-based input state container</b> coordinating the processed
+    ///     keyboard, mouse, gamepad, and analog axis states.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Stores high-frequency input events emitted during frame execution and provides deterministic state switching between frame ticks.
-    ///         Keyboard keys are represented in a 128-bit bitmask layout using two 64-bit segments to prevent heap allocations.
+    ///         ⚙️ <b>InputState</b> acts as the central state container for the
+    ///         engine input system. Incoming input events are forwarded to the
+    ///         corresponding device-specific state while frame management is
+    ///         propagated across all contained states.
     ///     </para>
     ///
     ///     <para>
-    ///         The lifecycle execution per frame consists of:
-    ///         <list type="number">
+    ///         The contained input states are:
+    ///         <list type="bullet">
     ///             <item>
-    ///                 <term><see cref = "CommitFrame" /></ term >
-    ///                 < description >
-    ///                     🔄 Copies current button states into previous frame history
-    ///                     and resets per - frame accumulated values.
-    ///                 </description>
+    ///                 <term><see cref="IKeyboardState"/></term>
+    ///                 <description>⌨️ <i>Tracks the current and previous keyboard key states.</i></description>
     ///             </item>
     ///             <item>
-    ///                 <term><see cref = "EndFrame" /></ term >
-    ///                 < description >
-    ///                     🔄 Reserved lifecycle callback for future input post-processing.
-    ///                 </description>
+    ///                 <term><see cref="IMouseState"/></term>
+    ///                 <description>🖱️ <i>Tracks cursor position, movement and scroll deltas, and mouse button states.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="IGamepadState"/></term>
+    ///                 <description>🎮 <i>Tracks the current and previous gamepad button states.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="IAxisState"/></term>
+    ///                 <description>🕹️ <i>Tracks the current values of supported gamepad analog axes.</i></description>
     ///             </item>
     ///         </list>
     ///     </para>
     ///
     ///     <para>
-    ///         🧱 <i>Related classes:</i>
+    ///         🩷 Frame management is propagated through <see cref="CommitFrame"/>
+    ///         and <see cref="EndFrame"/> so that all contained device states
+    ///         participate in the same input frame lifecycle.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Related interfaces:</i>
+    ///         <seealso cref="IInputState"/>
     ///         <seealso cref="IInputSink"/>
-    ///         <seealso cref="KeyCode"/>
-    ///         <seealso cref="MouseButton"/>
-    ///         <seealso cref="GamepadButton"/>
-    ///         <seealso cref="GamepadAxis"/>
     ///     </para>
     /// </remarks>
     internal sealed class InputState : IInputState
@@ -57,35 +65,39 @@ namespace TKingEngine.Modules.Input.State
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>📦 <i>Logging Category.</i></summary>
+        /// <summary>📦 <i>Logging category assigned to the input state container.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
-        /// <summary>🧭 <i>Logging Context.</i></summary>
+        /// <summary>🧭 <i>Logging context identifying the input state container.</i></summary>
         private static readonly string      LogContext  = "State";
-        
-        /// <summary>⌨️ Keyboard input state.</summary>
+
+        /// <summary>⌨️ <i>Keyboard input state.</i></summary>
         private readonly IKeyboardState keyboard;
-        /// <summary>🖱️ Mouse input state.</summary>
-        private readonly IMouseState mouse;
-        /// <summary>🎮 Gamepad input state.</summary>
-        private readonly IGamepadState gamepad;
-        /// <summary>🎮 Gamepad input state.</summary>
-        private readonly IAxisState axis;
+        /// <summary>🖱️ <i>Mouse input state.</i></summary>
+        private readonly IMouseState    mouse;
+        /// <summary>🎮 <i>Gamepad button input state.</i></summary>
+        private readonly IGamepadState  gamepad;
+        /// <summary>🕹️ <i>Gamepad analog axis input state.</i></summary>
+        private readonly IAxisState     axis;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
         public IKeyboardState Keyboard => keyboard;
+        /// <inheritdoc />
         public IMouseState    Mouse    => mouse;
+        /// <inheritdoc />
         public IGamepadState  Gamepad  => gamepad;
+        /// <inheritdoc />
         public IAxisState     Axis     => axis;
-
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="InputState"/> class using the specified logging infrastructure.
+        ///     🐣 Initializes a new instance of the <see cref="InputState"/> class
+        ///     and creates all supported device-specific input states.
         /// </summary>
-        /// <param name="logger">🖨️ <i>Logging service used for diagnostics and runtime input warnings.</i></param>
+        /// <param name="logger">🖨️ <i>Logging service used by the input state system.</i></param>
         public InputState(ILogger logger)
         {
             keyboard = new KeyboardState();
@@ -103,9 +115,7 @@ namespace TKingEngine.Modules.Input.State
         // ════════════════════════════════════════════════════════════════════════════════
         // FRAME MANAGEMENT
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🔄 Commits all device states for the current frame.
-        /// </summary>
+        /// <inheritdoc />
         public void CommitFrame()
         {
             keyboard.CommitFrame();
@@ -115,9 +125,7 @@ namespace TKingEngine.Modules.Input.State
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🔄 Performs post-processing for all device states.
-        /// </summary>
+        /// <inheritdoc />
         public void EndFrame()
         {
             keyboard.EndFrame();

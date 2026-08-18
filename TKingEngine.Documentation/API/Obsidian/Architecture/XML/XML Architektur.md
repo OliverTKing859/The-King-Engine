@@ -292,11 +292,21 @@ werden diese in der Klassen-XML als `<list>` mit `<term>` und `<description>` er
     Wird hauptsächlich für öffentliche APIs verwendet, wenn die Nutzung nicht eindeutig ist.
 4. ⚠️ **Besondere Einschränkungen (optional)**
     Dieser Abschnitt wird nur verwendet, wenn besondere Voraussetzungen bestehen, beispielsweise:
-    * 🎯 Main Thread Only
-    * ✅ Thread-Safe
-    * 🔒 Internally Synchronized
+    
+    * **⚠️ Einschränkungen & Warnungen** - **Wichtiger Warnmarker:** Signalisiert Architektur-Ausnahmen, Thread-Grenzen oder kritische Schichten-Restriktionen.
+        
+    * **♻️ Thread-Sicher (Thread-Safe)** - Signalisiert, dass eine Komponente oder Methode bedenkenlos von mehreren Threads gleichzeitig aufgerufen werden kann.
+        
+    * **❗Nicht-Thread-Sicher (Not-Thread-Safe)** - Signalisiert, dass eine Komponente oder Methode nicht von mehreren Threads gleichzeitig aufgerufen werden sollte.
+        
+    * **⛔ Nur Haupt-Thread (Main Thread)** - **Kritischer Marker:** Signalisiert, dass eine Komponente exklusiv auf dem Engine-Main-Thread aufgerufen werden muss.
+        
+    * **🔒 Intern Synchronisiert** - Kennzeichnet Komponenten, die intern über Locks oder Mutexe selbst für ihre Thread-Sicherheit sorgen.
+        
     * Plattformabhängigkeiten
+          
     * Besondere Lebenszyklusregeln
+          
 5. 🧱 **Beziehungen**  
     Verweist auf verwandte Klassen, Interfaces oder Systeme mit `<see>` und `<seealso>`.
 

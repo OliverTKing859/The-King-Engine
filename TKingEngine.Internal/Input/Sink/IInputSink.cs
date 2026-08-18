@@ -6,24 +6,43 @@ using TKingEngine.Internal.Input.Sink.Mouse;
 namespace TKingEngine.Internal.Input.Sink
 {
     /// <summary>
-    ///     🤝 <b>Input event sink interface</b> defining callbacks for receiving
-    ///     normalized keyboard, mouse, and gamepad input events.
+    ///     🤝 <b>Input event sink contract</b> combining the keyboard, mouse,
+    ///     gamepad button, and gamepad axis input sink interfaces.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Acts as the abstraction boundary between platform input backends
-    ///         and the engine input state system.
+    ///         ⚙️ Defines the complete normalized input event surface used by the
+    ///         engine input state system to receive device-specific input events.
     ///     </para>
     ///
     ///     <para>
-    ///         Implementations are expected to be <b>allocation-free</b>, <b>high-frequency safe</b>, and executed synchronously.
+    ///         The contract is composed of the following device-specific sinks:
+    ///         <list type="bullet">
+    ///             <item>
+    ///                 <term><see cref="IKeyboardSink"/></term>
+    ///                 <description>⌨️ <i>Receives keyboard key press and release events.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="IMouseSink"/></term>
+    ///                 <description>🖱️ <i>Receives mouse movement, button, and scroll events.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="IGamepadSink"/></term>
+    ///                 <description>🎮 <i>Receives gamepad button press and release events.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="IAxisSink"/></term>
+    ///                 <description>🕹️ <i>Receives gamepad analog axis value changes.</i></description>
+    ///             </item>
+    ///         </list>
     ///     </para>
     ///
     ///     <para>
-    ///         🧱 <i>Related classes:</i>
+    ///         🧱 <i>Related interfaces:</i>
     ///         <seealso cref="IKeyboardSink"/>
     ///         <seealso cref="IMouseSink"/>
     ///         <seealso cref="IGamepadSink"/>
+    ///         <seealso cref="IAxisSink"/>
     ///     </para>
     /// </remarks>
     internal interface IInputSink :
@@ -31,6 +50,5 @@ namespace TKingEngine.Internal.Input.Sink
         IMouseSink,
         IGamepadSink,
         IAxisSink
-    {
-    }
+    { }
 }

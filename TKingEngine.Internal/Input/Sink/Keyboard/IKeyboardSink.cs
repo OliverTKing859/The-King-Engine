@@ -3,22 +3,16 @@
 namespace TKingEngine.Internal.Input.Sink.Keyboard
 {
     /// <summary>
-    ///     ⌨️ <b>Keyboard input sink interface</b> defining callbacks for receiving
-    ///     normalized keyboard input events.
+    ///     🤝 <b>Keyboard input sink contract</b> for receiving keyboard key events.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Acts as the keyboard-specific abstraction boundary between input
-    ///         backends and the engine input state system.
+    ///         ⌨️ Defines the keyboard-specific callbacks used to forward key press
+    ///         and release events into an input state or other keyboard input consumer.
     ///     </para>
     ///
     ///     <para>
-    ///         Implementations are expected to be <b>allocation-free</b>,
-    ///         <b>high-frequency safe</b>, and executed synchronously.
-    ///     </para>
-    ///
-    ///     <para>
-    ///         🧱 <i>Related interfaces:</i>
+    ///         🧱 <i>Related interface:</i>
     ///         <seealso cref="IInputSink"/>
     ///     </para>
     /// </remarks>
@@ -27,12 +21,11 @@ namespace TKingEngine.Internal.Input.Sink.Keyboard
         // ════════════════════════════════════════════════════════════
         // KEYBOARD INPUT
         // ════════════════════════════════════════════════════════════
-        /// <summary>⌨️ Handles keyboard key press input events.</summary>
-        /// <param name="key">⌨️ <i>The key that was pressed.</i></param>
+        /// <summary>⌨️ Handles a keyboard key press event.</summary>
+        /// <param name="key">⌨️ <i>Keyboard key that was pressed.</i></param>
         void OnKeyDown(KeyCode key);
-
-        /// <summary>⌨️ Handles keyboard key release input events.</summary>
-        /// <param name="key">⌨️ <i>The key that was released.</i></param>
+        /// <summary>⌨️ Handles a keyboard key release event.</summary>
+        /// <param name="key">⌨️ <i>Keyboard key that was released.</i></param>
         void OnKeyUp(KeyCode key);
     }
 }

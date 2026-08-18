@@ -1,27 +1,34 @@
 ﻿using TKingEngine.API.Module.Input.Action.Type;
 using TKingEngine.API.Module.Input.Mapping.Mouse;
+
 using TKingEngine.Modules.Device.Type;
 using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Bindings.Kind;
-using TKingEngine.Modules.Input.Chord;
-using TKingEngine.Modules.Input.Token;
+using TKingEngine.Modules.Input.Composition.Chord;
+using TKingEngine.Modules.Input.Composition.Token;
 
 namespace TKingEngine.Modules.Input.Bindings.Mouse
 {
     /// <summary>
-    ///     🧱 Concrete <b>mouse button binding implementation</b> representing a primary mouse button and optional modifier buttons.
+    ///     🧱 Concrete <b>mouse button binding</b> representing a mouse button input chord.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         The <see cref="MouseButtonBinding"/> maps hardware mouse clicks to high-level action definitions using an <see cref="InputAnalyzer"/>.
+    ///         The <see cref="MouseButtonBinding"/> stores the mouse buttons that form an
+    ///         <see cref="InputChord"/> and evaluates the resulting combination through an
+    ///         <see cref="IInputAnalyzer"/>.
     ///     </para>
+    ///
     ///     <para>
-    ///         Activation occurs when the primary mouse button and all associated modifier buttons are held concurrently.
+    ///         The binding is evaluated as a <b>button binding</b> and supports the digital
+    ///         states defined by the inherited <see cref="InputBinding"/> contract.
     ///     </para>
+    ///
     ///     <para>
     ///         🧱 <i>Related classes:</i>
     ///         <seealso cref="InputBinding"/>
     ///         <seealso cref="MouseButton"/>
+    ///         <seealso cref="InputChord"/>
     ///         <seealso cref="InputToken"/>
     ///     </para>
     /// </remarks>
@@ -30,7 +37,7 @@ namespace TKingEngine.Modules.Input.Bindings.Mouse
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🖱️ Gets the collection of modifier mouse buttons required for activation.</summary>
+        /// <summary>🖱️ Mouse buttons contained within this binding.</summary>
         public MouseButton[] Buttons { get; }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -44,9 +51,11 @@ namespace TKingEngine.Modules.Input.Bindings.Mouse
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="MouseButtonBinding"/> class.
+        ///     🐣 Initializes a new instance of the <see cref="MouseButtonBinding"/> class
+        ///     from a mouse input chord.
         /// </summary>
-        /// <param name="button">🖱️ <i>Mouse buttons that form the input chord.</i></param>
+        /// <param name="triggerType">🏷️ <i>Input action type used to evaluate the binding.</i></param>
+        /// <param name="buttons">🖱️ <i>Mouse buttons that form the input chord.</i></param>
         public MouseButtonBinding(
             InputActionType      triggerType,
             params MouseButton[] buttons
@@ -102,11 +111,6 @@ namespace TKingEngine.Modules.Input.Bindings.Mouse
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override string Serialize()
-        {
-            return string.Join(
-                "+",
-                Buttons
-            );
-        }
+            => string.Join("+", Buttons);
     }
 }

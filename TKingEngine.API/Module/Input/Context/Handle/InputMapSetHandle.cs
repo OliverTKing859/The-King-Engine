@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.API.Module.Input.Context.Handle
+﻿namespace TKingEngine.API.Module.Input.Map.Handle
 {
     /// <summary>
     ///     📋 Strongly-typed immutable identifier representing a registered input context.
@@ -23,7 +23,7 @@
     ///         </code>
     ///     </para>
     /// </remarks>
-    public readonly record struct InputContextHandle
+    public readonly record struct InputMapSetHandle
     {
         /// <summary>
         ///     📄 Unique identifier of the referenced input context.
@@ -31,13 +31,13 @@
         public string Name { get; }
 
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="InputContextHandle"/> struct.
+        ///     🐣 Initializes a new instance of the <see cref="InputMapSetHandle"/> struct.
         /// </summary>
         /// <param name="name">📄 <i>Unique identifier of the input context.</i></param>
         /// <exception cref="ArgumentException">
         ///     Thrown when <paramref name="name"/> is null, empty, or consists only of whitespace.
         /// </exception>
-        public InputContextHandle(string name)
+        public InputMapSetHandle(string name)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(name);
             

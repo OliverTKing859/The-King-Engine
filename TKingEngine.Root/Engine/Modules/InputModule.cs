@@ -11,7 +11,8 @@ using TKingEngine.Infrastructure.Input.Backend.Services;
 
 using TKingEngine.Internal.Composition.Module;
 using TKingEngine.Internal.Window;
-
+using TKingEngine.Modules.Input.ActionMap.Set;
+using TKingEngine.Modules.Input.ActionMap.Set.Manager;
 using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Device;
 using TKingEngine.Modules.Input.Facade;
@@ -98,7 +99,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// <summary>🔍 Processing layer responsible for edge detection (pressed/released) and transition analytics.</summary>
         public IInputAnalyzer          Analyzer       { get; private set; } = null!;
         /// <summary>🔀 Handles active input contexts, state isolation, and dynamic context switching.</summary>
-        public IInputMapContextManager ContextManager { get; private set; } = null!;
+        public IInputMapSetManager ContextManager { get; private set; } = null!;
         /// <summary>🎮 Internal device manager responsible for hardware input device lifecycle and backend integration.</summary>
         public IInputDeviceManager     DeviceManager  { get; private set; } = null!;
         /// <summary>🧠 Main lifecycle manager driving per-frame device polling and update loops.</summary>
@@ -159,7 +160,7 @@ namespace TKingEngine.Root.Engine.Modules
             State          = new InputState(logger);
             Analyzer       = new InputAnalyzer(State, logger);
             Registry       = new InputRegistry(logger);
-            ContextManager = new InputMapContextManager(Registry, logger);
+            ContextManager = new InputMapSetManager(Registry, logger);
             Facade         = new InputFacade(
                 Registry,
                 ContextManager,

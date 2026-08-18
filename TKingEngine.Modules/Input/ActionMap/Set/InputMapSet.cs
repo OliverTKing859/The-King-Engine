@@ -1,25 +1,37 @@
-﻿using TKingEngine.Modules.Input.Map.Service;
-
-namespace TKingEngine.Modules.Input.Map.Context
+﻿namespace TKingEngine.Modules.Input.Map.Set
 {
     /// <summary>
-    ///     🗺️ <b>Internal immutable definition</b> of an input context whitelist.
+    ///     🧱 <b>Immutable input context definition</b> containing the action maps
+    ///     permitted for input evaluation.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Stores the static set of action map identifiers permitted by the context.
+    ///         📦 The input context stores the <b>static identifiers</b> of the action
+    ///         maps associated with the context.
     ///     </para>
+    ///
     ///     <para>
-    ///         The context does not contain activation state. Runtime input state is
-    ///         controlled by <see cref="InputMapContextManager" /> and applied by the registry.
+    ///         🧩 The stored map identifiers are copied during construction and exposed
+    ///         through <see cref="MapNames" /> as a read-only collection.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🩷 The class contains no activation or runtime input state.
+    ///         Context activation and runtime state are handled by the corresponding
+    ///         input map management system.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🤝 Implements <see cref="IInputMapSet" /> as the internal contract
+    ///         for input context definitions.
     ///     </para>
     /// </remarks>
-    internal sealed class InputMapContext : IInputMapContext
+    internal sealed class InputMapSet : IInputMapSet
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>📦 <i>Immutable collection of allowed action map identifiers.</i></summary>
+        /// <summary>📦 <i>Copied collection of action map identifiers permitted by the context.</i></summary>
         private readonly string[] mapNames;
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -36,20 +48,19 @@ namespace TKingEngine.Modules.Input.Map.Context
         // CONTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new immutable input context definition.
+        ///     🐣 Initializes a new <see cref="InputMapSet" /> with a context name
+        ///     and its associated action map identifiers.
         /// </summary>
         /// <param name="name">📄 <i>Unique identifier of the input context.</i></param>
-        /// <param name="mapNames">📦 <i>Action map identifiers associated with the context.</i></param>
+        /// <param name="mapNames">📦 <i>Action map identifiers permitted by the input context.</i></param>
         /// <exception cref="ArgumentException">
-        ///     Thrown when the context name or one of the map names is invalid.
+        ///     Thrown when <paramref name="name" /> or an action map identifier is null,
+        ///     empty, or consists only of whitespace.
         /// </exception>
         /// <exception cref="ArgumentNullException">
-        ///     Thrown when <paramref name="mapNames"/> is null.
+        ///     Thrown when <paramref name="mapNames" /> is null.
         /// </exception>
-        public InputMapContext(
-            string              name,
-            IEnumerable<string> mapNames
-            )
+        public InputMapSet(string name, IEnumerable<string> mapNames)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(name);
             ArgumentNullException.ThrowIfNull(mapNames);
@@ -59,7 +70,7 @@ namespace TKingEngine.Modules.Input.Map.Context
             for (int i = 0; i < names.Length; i++)
                 ArgumentException.ThrowIfNullOrWhiteSpace(names[i]);
 
-            Name = name;
+            Name          = name;
             this.mapNames = names;
         }
     }

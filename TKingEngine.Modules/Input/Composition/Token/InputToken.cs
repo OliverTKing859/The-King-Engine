@@ -1,20 +1,23 @@
 ﻿using TKingEngine.Modules.Device.Type;
 
-namespace TKingEngine.Modules.Input.Token
+namespace TKingEngine.Modules.Input.Composition.Token
 {
     /// <summary>
-    ///     📋 Immutable representation of a single engine input identifier.
+    ///     📋 Immutable value type representing a single engine input identifier.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         An <see cref="InputToken"/> unifies diverse hardware inputs (keyboard keys, mouse buttons, gamepad triggers)
-    ///         into a common data structure for uniform evaluation in the input pipeline.
+    ///         📦 An <see cref="InputToken"/> combines an input device category with
+    ///         its device-specific integer code into one input identifier.
     ///     </para>
+    ///
     ///     <para>
-    ///         This structure is immutable, lightweight, and Lightweight value type optimized for fast comparisons and storage.
+    ///         The token provides a common representation for hardware inputs used
+    ///         throughout the input composition and analysis pipeline.
     ///     </para>
+    ///
     ///     <para>
-    ///         🧱 <i>Related classes:</i>
+    ///         🧱 <i>Related types:</i>
     ///         <seealso cref="InputDeviceType"/>
     ///         <seealso cref="InputChord"/>
     ///     </para>
@@ -24,10 +27,10 @@ namespace TKingEngine.Modules.Input.Token
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>📄 Gets the originating hardware device category.</summary>
+        /// <summary>📄 Gets the originating input device category.</summary>
         public InputDeviceType Device { get; }
 
-        /// <summary>📄 Gets the device-specific hardware button or key code.</summary>
+        /// <summary>📄 Gets the device-specific input code.</summary>
         public int Code { get; }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -36,12 +39,9 @@ namespace TKingEngine.Modules.Input.Token
         /// <summary>
         ///     🐣 Initializes a new instance of the <see cref="InputToken"/> struct.
         /// </summary>
-        /// <param name="device">Source input device type classification.</param>
-        /// <param name="code">Device-specific integer identifier code.</param>
-        public InputToken(
-            InputDeviceType device,
-            int             code
-            )
+        /// <param name="device">🧩 <i>Input device category associated with the token.</i></param>
+        /// <param name="code">📦 <i>Device-specific integer code identifying the input.</i></param>
+        public InputToken(InputDeviceType device, int code)
         {
             Device = device;
             Code   = code;

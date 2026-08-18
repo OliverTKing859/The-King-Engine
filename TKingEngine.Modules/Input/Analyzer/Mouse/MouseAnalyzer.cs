@@ -1,30 +1,60 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Input.Mapping.Mouse;
+
 using TKingEngine.Modules.Device.Type;
+using TKingEngine.Modules.Input.Composition.Token;
 using TKingEngine.Modules.Input.Constant;
 using TKingEngine.Modules.Input.State;
-using TKingEngine.Modules.Input.Token;
 
 namespace TKingEngine.Modules.Input.Analyzer.Mouse
 {
     /// <summary>
-    ///     🖱️ <b>Mouse input analysis system</b> converting stored mouse state
-    ///     into high-level mouse input queries.
+    ///     🖱️ <b>Mouse input analysis system</b> responsible for evaluating
+    ///     mouse button states and deriving temporal input conditions.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         The <see cref="MouseAnalyzer"/> evaluates mouse button transitions
-    ///         stored in <see cref="InputState"/> and provides temporal button analysis.
+    ///         ⚙️ The <see cref="MouseAnalyzer"/> evaluates current and previous
+    ///         mouse button states provided by <see cref="IInputState"/> to determine
+    ///         frame-based and temporal mouse input conditions.
     ///     </para>
+    ///
     ///     <para>
-    ///         Responsibilities include:
+    ///         Its analysis includes:
     ///         <list type="bullet">
-    ///             <item><description>Pressed / Held / Released state evaluation</description></item>
-    ///             <item><description>Hold duration tracking</description></item>
-    ///             <item><description>Long press detection</description></item>
-    ///             <item><description>Double press detection</description></item>
+    ///             <item>
+    ///                 <description>🔼 Current button hold state.</description>
+    ///             </item>
+    ///             <item>
+    ///                 <description>🚩 Button press transitions.</description>
+    ///             </item>
+    ///             <item>
+    ///                 <description>🔽 Button release transitions.</description>
+    ///             </item>
+    ///             <item>
+    ///                 <description>⏱️ Continuous button hold duration.</description>
+    ///             </item>
+    ///             <item>
+    ///                 <description>🚩 Long-press detection.</description>
+    ///             </item>
+    ///             <item>
+    ///                 <description>🚩 Double-press detection.</description>
+    ///             </item>
     ///         </list>
+    ///     </para>
+    ///
+    ///     <para>
+    ///         The analyzer accepts both <see cref="MouseButton"/> values and
+    ///         <see cref="InputToken"/> instances for mouse-specific queries.
+    ///         Tokens belonging to other input devices are not evaluated as
+    ///         mouse input.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         ⚠️ <b>Timing behavior:</b> Frame delta time is clamped to
+    ///         <see cref="InputConstants.MaxDeltaTime"/> before temporal analysis
+    ///         is performed.
     ///     </para>
     /// </remarks>
     internal sealed class MouseAnalyzer
@@ -32,32 +62,32 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>📦 <i>Logging category assigned to input processing.</i></summary>
+        /// <summary>📦 <i>Logging category assigned to mouse input analysis.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
-        /// <summary>🧭 <i>Logging context identifier for mouse analysis.</i></summary>
+        /// <summary>🧭 <i>Logging context identifier for the mouse analyzer.</i></summary>
         private static readonly string LogContext = "MouseAnalyzer";
 
-        /// <summary>📦 <i>Shared processed input state reference.</i></summary>
+        /// <summary>📦 <i>Shared input state used to evaluate current and previous mouse button states.</i></summary>
         private readonly IInputState state;
 
-        /// <summary>⌛ <i>Clamped frame delta time in seconds.</i></summary>
+        /// <summary>⌛ <i>Clamped frame delta time used for temporal input calculations.</i></summary>
         private double deltaTime;
-        /// <summary>⏱️ <i>Accumulated total engine execution time in seconds.</i></summary>
+        /// <summary>⏱️ <i>Current accumulated engine runtime used for press timing.</i></summary>
         private double currentTime;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // STORAGE
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>⌛ <i>Hold duration cache per mouse button in seconds.</i></summary>
+        /// <summary>⌛ <i>Accumulated hold duration for each mouse button in seconds.</i></summary>
         private readonly double[] holdTimes;
-        /// <summary>⏱️ <i>Timestamp cache of the last recorded mouse button press.</i></summary>
+        /// <summary>⏱️ <i>Timestamp of the most recently recorded press for each mouse button.</i></summary>
         private readonly double[] lastPressTime;
-        /// <summary>🚩 <i>Flags tracking whether a mouse button was previously pressed.</i></summary>
+        /// <summary>🚩 <i>Tracks whether each mouse button has an active previous press for double-press detection.</i></summary>
         private readonly bool[] everPressed;
-        /// <summary>🚩 <i>Double-press flags valid for the current frame.</i></summary>
+        /// <summary>🚩 <i>Stores double-press results generated during the current frame.</i></summary>
         private readonly bool[] doublePressed;
 
-        /// <summary>🖱️ <i>Cached mouse button enum values.</i></summary>
+        /// <summary>🖱️ <i>Cached set of all available mouse button values.</i></summary>
         private static readonly MouseButton[] Buttons = Enum.GetValues<MouseButton>();
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -66,8 +96,8 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
         /// <summary>
         ///     🐣 Initializes a new instance of the <see cref="MouseAnalyzer"/> class.
         /// </summary>
-        /// <param name="state">📦 <i>Input state containing current and previous mouse states.</i></param>
-        /// <param name="logger">🖨️ <i>Engine logger instance.</i></param>
+        /// <param name="state">📦 <i>Input state providing current and previous mouse button states.</i></param>
+        /// <param name="logger">🖨️ <i>Engine logger used to report analyzer initialization.</i></param>
         public MouseAnalyzer(
             IInputState state,
             ILogger     logger
@@ -92,9 +122,9 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
         // UPDATE PIPELINE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔄 Updates temporal mouse input analysis for the current frame.
+        ///     🔄 Updates temporal mouse input analysis for the current engine frame.
         /// </summary>
-        /// <param name="delta">⌛ <i>Frame delta time in seconds.</i></param>
+        /// <param name="delta">⌛ <i>Elapsed frame time in seconds.</i></param>
         /// <param name="time">⏱️ <i>Accumulated engine runtime in seconds.</i></param>
         internal void Update(
             double delta,
@@ -111,7 +141,10 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
         // ════════════════════════════════════════════════════════════════════════════════
         // INTERNAL UPDATE
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🔄 Updates temporal state for a specific mouse button.</summary>
+        /// <summary>
+        ///     🔄 Updates the temporal analysis state of a specific mouse button.
+        /// </summary>
+        /// <param name="button">🖱️ <i>Mouse button whose temporal state is evaluated.</i></param>
         private void UpdateButton(MouseButton button)
         {
             int index = (int)button;
@@ -147,7 +180,8 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
         // ════════════════════════════════════════════════════════════════════════════════
         // STATE API
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🔼 Checks whether a mouse button is currently held down.</summary>
+        /// <summary>🔼 Determines whether a mouse button is currently held down.</summary>
+        /// <param name="button">🖱️ <i>Mouse button to evaluate.</i></param>
         internal bool IsDown(MouseButton button)
         {
             ulong mask = 1UL << (int)button;
@@ -156,7 +190,11 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🚩 Checks whether a mouse button was pressed during the current frame.</summary>
+        /// <summary>
+        ///     🚩 Determines whether a mouse button transitioned to the pressed state
+        ///     during the current frame.
+        /// </summary>
+        /// <param name="button">🖱️ <i>Mouse button to evaluate.</i></param>
         internal bool IsPressed(MouseButton button)
         {
             ulong mask = 1UL << (int)button;
@@ -166,7 +204,11 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🔽 Checks whether a mouse button was released during the current frame.</summary>
+        /// <summary>
+        ///     🔽 Determines whether a mouse button transitioned to the released state
+        ///     during the current frame.
+        /// </summary>
+        /// <param name="button">🖱️ <i>Mouse button to evaluate.</i></param>
         internal bool IsReleased(MouseButton button)
         {
             ulong mask = 1UL << (int)button;
@@ -178,7 +220,8 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
         // ════════════════════════════════════════════════════════════════════════════════
         // TOKEN API
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🔼 Checks whether a mouse input token is currently held.</summary>
+        /// <summary>🔼 Determines whether a mouse input token is currently held.</summary>
+        /// <param name="token">🖱️ <i>Input token identifying the mouse input to evaluate.</i></param>
         internal bool IsDown(InputToken token)
         {
             return token.Device == InputDeviceType.Mouse
@@ -186,7 +229,11 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🚩 Checks whether a mouse input token was pressed this frame.</summary>
+        /// <summary>
+        ///     🚩 Determines whether a mouse input token was pressed during
+        ///     the current frame.
+        /// </summary>
+        /// <param name="token">🖱️ <i>Input token identifying the mouse input to evaluate.</i></param>
         internal bool IsPressed(InputToken token)
         {
             return token.Device == InputDeviceType.Mouse
@@ -194,7 +241,11 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🔽 Checks whether a mouse input token was released this frame.</summary>
+        /// <summary>
+        ///     🔽 Determines whether a mouse input token was released during
+        ///     the current frame.
+        /// </summary>
+        /// <param name="token">🖱️ <i>Input token identifying the mouse input to evaluate.</i></param>
         internal bool IsReleased(InputToken token)
         {
             return token.Device == InputDeviceType.Mouse
@@ -202,13 +253,21 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🚩 Checks whether a mouse button has been held beyond the long press threshold.</summary>
+        /// <summary>
+        ///     🚩 Determines whether a mouse input token has remained held
+        ///     for at least the configured long-press threshold.
+        /// </summary>
+        /// <param name="token">🖱️ <i>Input token identifying the mouse input to evaluate.</i></param>
         internal bool IsLongPressed(InputToken token)
             => token.Device == InputDeviceType.Mouse
             && GetHoldTime(token) >= InputConstants.LongPressThreshold;
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🚩 Checks whether a mouse button was double pressed during the current frame.</summary>
+        /// <summary>
+        ///     🚩 Determines whether a mouse input token was detected as
+        ///     double-pressed during the current frame.
+        /// </summary>
+        /// <param name="token">🖱️ <i>Input token identifying the mouse input to evaluate.</i></param>
         internal bool IsDoublePressed(InputToken token)
             => token.Device == InputDeviceType.Mouse
             && doublePressed[token.Code];
@@ -216,7 +275,8 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
         // ════════════════════════════════════════════════════════════════════════════════
         // HELPER | TIMING API
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>⏱️ Gets the continuous hold duration of a mouse button.</summary>
+        /// <summary>⏱️ Gets the accumulated hold duration of a mouse input token in seconds.</summary>
+        /// <param name="token">🖱️ <i>Input token whose hold duration is requested.</i></param>
         private double GetHoldTime(InputToken token)
             => token.Device == InputDeviceType.Mouse
             ? holdTimes[token.Code] : 0d;

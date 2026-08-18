@@ -26,8 +26,6 @@ Schreibe es mir in den Klassen-Format C# auf, alles auf eine normalen Dokumenten
 
 Alles soweit verstanden?
 
-NUR DIE XML's ANHAND DER ARCHITEKTUR NEU ÜBERSCHREIBEN. DU ANALYSIERST NICHT DEN CODE, UM FEHLER ZU FIXEN.
-
 "", "".
 
 'Die beiden Markdown Dateien ([[XML Architektur|XML Architektur]], [[XML Emoji Vokabular| Emoji Vokabular]]) reinkopieren'
