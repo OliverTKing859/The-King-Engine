@@ -134,9 +134,6 @@ namespace TKingEngine.Modules.Input.Manager
         ///         using the manager's shared <see cref="IInputState"/> instance.
         ///     </para>
         /// </remarks>
-        /// <exception cref="InvalidOperationException">
-        ///     💥 <i>Thrown when the input device subsystem cannot be initialized because no input devices are attached.</i>
-        /// </exception>
         public void Initialize()
         {
             device.Initialize(state);

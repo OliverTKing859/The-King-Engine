@@ -90,9 +90,9 @@ namespace TKingEngine.Root.Engine.Modules
         /// <summary>🛠️ <i>Resolver strategy used to instantiate the window backend.</i></summary>
         private IWindowBackendResolver resolver = null!;
         /// <summary>🎮 <i>Lazy-cached native input context backing field.</i></summary>
-        private IWindowInputContext?   inputContext;
+        private IWindowInputContext? inputContext;
         /// <summary>🖼️ <i>Lazy-cached native window handle backing field.</i></summary>
-        private INativeWindowHandle?   nativeHandle;
+        private INativeWindowHandle? nativeHandle;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES

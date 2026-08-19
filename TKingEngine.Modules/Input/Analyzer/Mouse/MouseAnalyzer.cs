@@ -103,6 +103,9 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
             ILogger     logger
             )
         {
+            ArgumentNullException.ThrowIfNull(state);
+            ArgumentNullException.ThrowIfNull(logger);
+
             this.state = state;
 
             holdTimes     = new double[Buttons.Length];

@@ -1,6 +1,8 @@
 ---
 Datum: 18.08.2026
 tags:
+  - Logger
+  - Exception
   - Architecture
   - Code
 ---

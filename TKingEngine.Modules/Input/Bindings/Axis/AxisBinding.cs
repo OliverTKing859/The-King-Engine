@@ -58,7 +58,21 @@ namespace TKingEngine.Modules.Input.Bindings.Axis
             double          deadzone = InputConstants.DefaultDeadzone
             )
         {
-            Axis     = axis;
+            if (!Enum.IsDefined(axis))
+                throw new ArgumentOutOfRangeException(
+                    nameof(axis),
+                    axis,
+                    "Invalid gamepad axis."
+                );
+
+            if (deadzone is < 0.0 or > 1.0)
+                throw new ArgumentOutOfRangeException(
+                    nameof(deadzone),
+                    deadzone,
+                    "Deadzone must be between 0.0 and 1.0."
+                );
+
+            Axis = axis;
             Deadzone = deadzone;
         }
 

@@ -137,6 +137,9 @@ namespace TKingEngine.Modules.Input.Analyzer
         /// </remarks>
         public InputAnalyzer(IInputState state, ILogger logger)
         {
+            ArgumentNullException.ThrowIfNull(state);
+            ArgumentNullException.ThrowIfNull(logger);
+
             keyboard = new KeyboardAnalyzer(state, logger);
 
             mouse    = new MouseAnalyzer(state, logger);

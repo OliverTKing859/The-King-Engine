@@ -100,10 +100,13 @@ namespace TKingEngine.Modules.Input.State
         /// <param name="logger">🖨️ <i>Logging service used by the input state system.</i></param>
         public InputState(ILogger logger)
         {
-            keyboard = new KeyboardState();
-            mouse    = new MouseState();
-            gamepad  = new GamepadState();
+            ArgumentNullException.ThrowIfNull(logger);
+
+            keyboard = new KeyboardState(logger);
+            mouse    = new MouseState(logger);
+            gamepad  = new GamepadState(logger);
             axis     = new AxisState(logger);
+            
 
             logger.Debug(
                 LogCategory,

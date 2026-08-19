@@ -188,27 +188,27 @@ namespace TKingEngine.Modules.Input.Facade
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public bool IsActionPressed(InputActionHandle handle)
-            => ResolveAction(handle)?.JustPressed == true;
+            => ResolveAction(handle).JustPressed;
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public bool IsActionHeld(InputActionHandle handle)
-            => ResolveAction(handle)?.IsHeld == true;
+            => ResolveAction(handle).IsHeld;
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public bool IsActionReleased(InputActionHandle handle)
-            => ResolveAction(handle)?.JustReleased == true;
+            => ResolveAction(handle).JustReleased;
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public bool IsActionDoublePressed(InputActionHandle handle)
-            => ResolveAction(handle)?.IsDoublePressed == true;
+            => ResolveAction(handle).IsDoublePressed;
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public bool IsActionLongPressed(InputActionHandle handle)
-            => ResolveAction(handle)?.IsLongPressed == true;
+            => ResolveAction(handle).IsLongPressed;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // MOUSE STATE
@@ -282,8 +282,7 @@ namespace TKingEngine.Modules.Input.Facade
                 handle.Action
             );
 
-            if (action != null)
-                handleCache[handle] = action;
+            handleCache[handle] = action;
 
             return action;
         }
@@ -327,6 +326,10 @@ namespace TKingEngine.Modules.Input.Facade
                 string      mapName,
                 string      actionName)
             {
+                ArgumentNullException.ThrowIfNull(facade);
+                ArgumentException.ThrowIfNullOrWhiteSpace(mapName);
+                ArgumentException.ThrowIfNullOrWhiteSpace(actionName);
+
                 this.facade     = facade;
                 this.mapName    = mapName;
                 this.actionName = actionName;

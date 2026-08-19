@@ -61,7 +61,15 @@ namespace TKingEngine.Modules.Input.Bindings.Mouse
             params MouseButton[] buttons
             )
         {
-            Buttons = buttons ?? Array.Empty<MouseButton>();
+            ArgumentNullException.ThrowIfNull(buttons);
+
+            if (buttons.Length == 0)
+                throw new ArgumentException(
+                    "At least one keyboard key is required.",
+                    nameof(buttons)
+                );
+
+            Buttons = buttons;
             
             var tokens = new InputToken[Buttons.Length];
 

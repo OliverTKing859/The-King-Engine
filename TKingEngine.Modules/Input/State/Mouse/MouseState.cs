@@ -1,7 +1,7 @@
-﻿using TKingEngine.API.Module.Input.Mapping.Mouse;
-
+﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Module.Input.Mapping.Mouse;
 using TKingEngine.Internal.Input.Sink.Mouse;
-
 using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Modules.Input.State.Mouse
@@ -33,6 +33,16 @@ namespace TKingEngine.Modules.Input.State.Mouse
     internal sealed class MouseState : IMouseSink, IMouseState
     {
         // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console logger used for axis state diagnostics.</i></summary>
+        private readonly        ILogger     logger;
+        /// <summary>📦 <i>Logging category assigned to the input state.</i></summary>
+        private static readonly LogCategory LogCategory = LogCategory.Input;
+        /// <summary>🧭 <i>Logging context identifying the axis state source.</i></summary>
+        private static readonly string      LogContext  = "MouseState";
+
+        // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
@@ -53,7 +63,18 @@ namespace TKingEngine.Modules.Input.State.Mouse
         /// <summary>
         ///     🐣 Initializes a new instance of the <see cref="MouseState"/> class.
         /// </summary>
-        public MouseState() { }
+        public MouseState(ILogger logger)
+        {
+            ArgumentNullException.ThrowIfNull(logger);
+
+            this.logger = logger;
+
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "MouseState initialized"
+            );
+        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // FRAME MANAGEMENT (called by InputManager)

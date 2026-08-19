@@ -61,7 +61,15 @@ namespace TKingEngine.Modules.Input.Bindings.Gamepad
             params GamepadButton[] buttons
             )
         {
-            Buttons = Buttons ?? Array.Empty<GamepadButton>();
+            ArgumentNullException.ThrowIfNull(buttons);
+
+            if (buttons.Length == 0)
+                throw new ArgumentException(
+                    "At least one keyboard key is required.",
+                    nameof(buttons)
+                );
+
+            Buttons = buttons;
 
             var tokens = new InputToken[Buttons.Length];
 

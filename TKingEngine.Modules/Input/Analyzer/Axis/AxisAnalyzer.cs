@@ -68,6 +68,9 @@ namespace TKingEngine.Modules.Input.Analyzer.Axis
             ILogger     logger
             )
         {
+            ArgumentNullException.ThrowIfNull(state);
+            ArgumentNullException.ThrowIfNull(logger);
+
             this.state = state;
 
             logger.Debug(

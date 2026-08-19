@@ -64,12 +64,14 @@ namespace TKingEngine.Modules.Input.State.Axis
         /// <param name="logger">🖨️ <i>Logging service used for axis state diagnostics.</i></param>
         public AxisState(ILogger logger)
         {
+            ArgumentNullException.ThrowIfNull(logger);
+
             this.logger = logger;
 
             logger.Debug(
                 LogCategory,
                 LogContext,
-                "InputState initialized"
+                "AxisState initialized"
             );
         }
 

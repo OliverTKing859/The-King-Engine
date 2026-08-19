@@ -70,7 +70,7 @@ namespace TKingEngine.Modules.Input.Registry
         ///     The registered <see cref="IInputActionMap"/>, or <c>null</c> when no
         ///     matching map exists.
         /// </returns>
-        IInputActionMap GetMap(string name);
+        IInputActionMap? GetMap(string name);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // REGISTER ACTION

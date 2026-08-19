@@ -155,18 +155,23 @@ namespace TKingEngine.Modules.Input.Map
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <exception cref="ArgumentException">
-        ///     Thrown when <paramref name="actionName"/> is null, empty, or consists only of whitespace.
+        ///     Thrown when <paramref name="actionName"/> is null, empty,
+        ///     or consists only of whitespace.
+        /// </exception>
+        /// <exception cref="KeyNotFoundException">
+        ///     Thrown when no input action with the specified name is registered
+        ///     in this action map.
         /// </exception>
         public IInputAction GetAction(string actionName)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(actionName);
 
-            return actionLookup.TryGetValue(
-                actionName,
-                out var action
-            )
-                ? action
-                : null;
+            if (actionLookup.TryGetValue(actionName, out var action))
+                return action;
+
+            throw new KeyNotFoundException(
+                $"Input action '{actionName}' does not exist in map '{Name}'."
+            );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

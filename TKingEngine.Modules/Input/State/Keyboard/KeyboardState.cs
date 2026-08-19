@@ -1,5 +1,7 @@
 ﻿using System.Runtime.CompilerServices;
 
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Input.Mapping.Keyboard;
 
 using TKingEngine.Internal.Input.Sink.Keyboard;
@@ -35,6 +37,13 @@ namespace TKingEngine.Modules.Input.State.Keyboard
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console logger used for axis state diagnostics.</i></summary>
+        private readonly        ILogger     logger;
+        /// <summary>📦 <i>Logging category assigned to the input state.</i></summary>
+        private static readonly LogCategory LogCategory = LogCategory.Input;
+        /// <summary>🧭 <i>Logging context identifying the axis state source.</i></summary>
+        private static readonly string      LogContext  = "KeyboardState";
+
         /// <summary>⚙️ <i>Number of bits contained in each keyboard state segment.</i></summary>
         private const int BitSegmentSize = 64;
 
@@ -57,7 +66,18 @@ namespace TKingEngine.Modules.Input.State.Keyboard
         /// <summary>
         ///     🐣 Initializes a new instance of the <see cref="KeyboardState"/> class.
         /// </summary>
-        public KeyboardState() { }
+        public KeyboardState(ILogger logger)
+        {
+            ArgumentNullException.ThrowIfNull(logger);
+
+            this.logger = logger;
+
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "KeyboardState initialized"
+            );
+        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // FRAME MANAGEMENT (called by InputManager)

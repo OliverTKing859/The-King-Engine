@@ -65,7 +65,11 @@ namespace TKingEngine.Modules.Input.Bindings
         ///     <see cref="Chord"/>.
         /// </remarks>
         public bool IsTriggered(IInputAnalyzer analyzer)
-            => analyzer.IsChordTriggered(Chord);
+        {
+            ArgumentNullException.ThrowIfNull(analyzer);
+
+            return analyzer.IsChordTriggered(Chord);
+        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // DIGITAL INPUT CONTRACT

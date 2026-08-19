@@ -11,6 +11,14 @@ Alle Error mit Logger sollten den Vorgang weiterlaufen lassen aber Exceptions si
 
 Input -> Cursor -> Window -> Internal -> Public API
 
+Module & Infrastructure
+
+# Exceptions und Logger.Error
+
+Input -> Cursor -> Window -> Modules -> Core
+
+Module & Infrastructure
+
 ## Dokumentationen
 
 Input -> Cursor -> Window -> Internal -> Public API

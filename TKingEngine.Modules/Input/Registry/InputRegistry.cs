@@ -180,9 +180,12 @@ namespace TKingEngine.Modules.Input.Registry
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
-            return maps.TryGetValue(name, out var map)
-                ? map
-                : null;
+            if (maps.TryGetValue(name, out var map))
+                return map;
+
+            throw new KeyNotFoundException(
+                $"Input map '{name}' does not exist."
+            );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -195,7 +198,7 @@ namespace TKingEngine.Modules.Input.Registry
             InputActionType actionType
             )
         {
-            var map = GetRequiredMap(mapName);
+            var map = GetMap(mapName);
 
             return map.Register(
                 actionName,
@@ -219,7 +222,7 @@ namespace TKingEngine.Modules.Input.Registry
         public IInputAction GetAction(
             string mapName,
             string actionName
-        )
+            )
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(actionName);
 
@@ -340,8 +343,6 @@ namespace TKingEngine.Modules.Input.Registry
         {
             ArgumentNullException.ThrowIfNull(mapNames);
 
-            mapWhitelist.Clear();
-
             for (int i = 0; i < mapNames.Count; i++)
             {
                 var mapName = mapNames[i];
@@ -349,20 +350,15 @@ namespace TKingEngine.Modules.Input.Registry
                 ArgumentException.ThrowIfNullOrWhiteSpace(mapName);
 
                 if (!maps.ContainsKey(mapName))
-                {
-                    logger.Error(
-                        LogCategory,
-                        LogContext,
-                        $"Cannot add unknown map '{mapName}' to input whitelist."
-                    );
-
                     throw new InvalidOperationException(
                         $"Cannot add unknown map '{mapName}' to input whitelist."
-                    );
-                }
-
-                mapWhitelist.Add(mapName);
+                );
             }
+
+            mapWhitelist.Clear();
+
+            for (int i = 0; i < mapNames.Count; i++)
+                mapWhitelist.Add(mapNames[i]);
 
             logger.Debug(
                 LogCategory,
@@ -445,31 +441,6 @@ namespace TKingEngine.Modules.Input.Registry
         // HELPERS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔍 Resolves a registered input action map and requires it to exist.
-        /// </summary>
-        /// <param name="mapName">📄 <i>Identifier of the required action map.</i></param>
-        /// <returns>
-        ///     The registered <see cref="IInputActionMap"/> instance.
-        /// </returns>
-        /// <exception cref="InvalidOperationException">
-        ///     Thrown when the specified input action map does not exist.
-        /// </exception>
-        private IInputActionMap GetRequiredMap(string mapName)
-        {
-            var map = GetMap(mapName);
-
-            if (map is null)
-            {
-                throw new InvalidOperationException(
-                    $"Input map '{mapName}' does not exist."
-                );
-            }
-
-            return map;
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
         ///     🔍 Resolves a registered input action and requires it to exist within the specified map.
         /// </summary>
         /// <param name="mapName">📄 <i>Identifier of the action map containing the action.</i></param>
@@ -491,11 +462,9 @@ namespace TKingEngine.Modules.Input.Registry
             );
 
             if (action is null)
-            {
                 throw new InvalidOperationException(
                     $"Input action '{actionName}' does not exist in map '{mapName}'."
-                );
-            }
+            );
 
             return action;
         }

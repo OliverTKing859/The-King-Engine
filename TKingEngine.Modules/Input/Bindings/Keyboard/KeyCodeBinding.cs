@@ -60,7 +60,15 @@ namespace TKingEngine.Modules.Input.Bindings.Keyboard
             params KeyCode[] keys
             )
         {
-            Keys = keys ?? Array.Empty<KeyCode>();
+            ArgumentNullException.ThrowIfNull(keys);
+
+            if (keys.Length == 0)
+                throw new ArgumentException(
+                    "At least one keyboard key is required.",
+                    nameof(keys)
+                );
+
+            Keys = keys;
 
             var tokens = new InputToken[Keys.Length];
 

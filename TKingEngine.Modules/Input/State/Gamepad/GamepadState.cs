@@ -1,5 +1,6 @@
-﻿using TKingEngine.API.Module.Input.Mapping.Gamepad;
-
+﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Module.Input.Mapping.Gamepad;
 using TKingEngine.Internal.Input.Sink.Gamepad;
 
 namespace TKingEngine.Modules.Input.State.Gamepad
@@ -29,6 +30,16 @@ namespace TKingEngine.Modules.Input.State.Gamepad
     internal sealed class GamepadState : IGamepadState, IGamepadSink
     {
         // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console logger used for axis state diagnostics.</i></summary>
+        private readonly        ILogger     logger;
+        /// <summary>📦 <i>Logging category assigned to the input state.</i></summary>
+        private static readonly LogCategory LogCategory = LogCategory.Input;
+        /// <summary>🧭 <i>Logging context identifying the axis state source.</i></summary>
+        private static readonly string      LogContext  = "GamepadState";
+
+        // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
@@ -42,7 +53,18 @@ namespace TKingEngine.Modules.Input.State.Gamepad
         /// <summary>
         ///     🐣 Initializes a new instance of the <see cref="GamepadState"/> class.
         /// </summary>
-        public GamepadState() { }
+        public GamepadState(ILogger logger)
+        {
+            ArgumentNullException.ThrowIfNull(logger);
+
+            this.logger = logger;
+
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "GamepadState initialized"
+            );
+        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // FRAME MANAGEMENT (called by InputManager)
