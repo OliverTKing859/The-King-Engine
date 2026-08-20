@@ -207,9 +207,12 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Gamepad
         // INPUT POLLING (ANALOG + TRIGGERS)
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
-        public override void Poll(IInputSink sink)
+        public override void Poll()
         {
             if (gamepad is null)
+                return;
+
+            if (sink is null)
                 return;
 
             // ═══ ANALOG STICKS

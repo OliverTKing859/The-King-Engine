@@ -167,7 +167,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Keyboard
         // INPUT POLLING (NOT USED)
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
-        public override void Poll(IInputSink sink) { } // ═══ Keyboard uses event-driven input
+        public override void Poll() { } // ═══ Keyboard uses event-driven input
 
         // ════════════════════════════════════════════════════════════════════════════════
         // INPUT EVENTS

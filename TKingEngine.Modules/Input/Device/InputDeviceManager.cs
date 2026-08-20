@@ -195,16 +195,15 @@ namespace TKingEngine.Modules.Input.Device
         /// <exception cref="ArgumentNullException">
         ///     💥 <i>Thrown when <paramref name="state"/> is <see langword="null"/>.</i>
         /// </exception>
-        public void Poll(IInputState state)
+        public void Poll()
         {
             ObjectDisposedException.ThrowIf(disposed, this);
-            ArgumentNullException.ThrowIfNull(state);
 
             if (!initialized || devices.Count == 0)
                 return;
 
             for (int i = 0; i < devices.Count; i++)
-                devices[i].Poll(state);
+                devices[i].Poll();
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

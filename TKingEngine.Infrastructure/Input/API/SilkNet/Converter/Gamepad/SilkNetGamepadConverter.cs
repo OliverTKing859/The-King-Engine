@@ -5,6 +5,8 @@ using System.Collections.Generic;
 
 using TKingEngine.API.Module.Input.Mapping.Gamepad;
 
+using TKingEngine.Infrastructure.Input.Backend.Converter.Helper;
+
 namespace TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Gamepad
 {
     /// <summary>
@@ -27,7 +29,8 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Gamepad
         // LOOKUP TABLE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 <i>Frozen lookup table mapping Silk.NET gamepad buttons to engine gamepad buttons.</i></summary>
-        private static readonly FrozenDictionary<ButtonName, GamepadButton> Map = Build();
+        private static readonly FrozenDictionary<ButtonName, GamepadButton> Map =
+            ConverterBuilder.Build(GetMappings());
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONVERSION API
@@ -46,26 +49,6 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Gamepad
         /// </returns>
         internal static bool TryConvert(ButtonName button, out GamepadButton value)
             => Map.TryGetValue(button, out value);
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // BUILD MAP
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🏗️ Builds the frozen lookup table containing the defined gamepad button mappings.
-        /// </summary>
-        /// <returns>
-        ///     A <see cref="FrozenDictionary{TKey, TValue}"/> containing the
-        ///     Silk.NET-to-engine gamepad button mappings.
-        /// </returns>
-        private static FrozenDictionary<ButtonName, GamepadButton> Build()
-        {
-            var dict = new Dictionary<ButtonName, GamepadButton>();
-
-            foreach (var (k, v) in GetMappings())
-                dict[k] = v;
-
-            return dict.ToFrozenDictionary();
-        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // MAPPING SOURCE

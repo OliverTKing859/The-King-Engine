@@ -5,6 +5,8 @@ using System.Collections.Generic;
 
 using TKingEngine.API.Module.Input.Mapping.Keyboard;
 
+using TKingEngine.Infrastructure.Input.Backend.Converter.Helper;
+
 namespace TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Keyboard
 {
     /// <summary>
@@ -28,7 +30,8 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Keyboard
         // LOOKUP TABLE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 <i>Frozen lookup table mapping Silk.NET keys to engine key codes.</i></summary>
-        private static readonly FrozenDictionary<Key, KeyCode> Map = Build();
+        private static readonly FrozenDictionary<Key, KeyCode> Map =
+            ConverterBuilder.Build(GetMappings());
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONVERSION API
@@ -44,26 +47,6 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Keyboard
         /// </returns>
         internal static bool TryConvert(Key key, out KeyCode value)
             => Map.TryGetValue(key, out value);
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // BUILD MAP
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🏗️ Builds the frozen lookup table containing the defined keyboard mappings.
-        /// </summary>
-        /// <returns>
-        ///     A <see cref="FrozenDictionary{TKey, TValue}"/> containing the
-        ///     Silk.NET-to-engine key mappings.
-        /// </returns>
-        private static FrozenDictionary<Key, KeyCode> Build()
-        {
-            var dictionary = new Dictionary<Key, KeyCode>();
-
-            foreach (var (key, value) in GetMappings())
-                dictionary[key] = value;
-
-            return dictionary.ToFrozenDictionary();
-        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // MAPPING SOURCE

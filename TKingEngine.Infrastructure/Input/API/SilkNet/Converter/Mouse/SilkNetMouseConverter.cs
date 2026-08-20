@@ -1,6 +1,8 @@
 ﻿using System.Collections.Frozen;
 using System.Collections.Generic;
 
+using TKingEngine.Infrastructure.Input.Backend.Converter.Helper;
+
 using EngineMouseButton = TKingEngine.API.Module.Input.Mapping.Mouse.MouseButton;
 
 using SilkMouseButton   = Silk.NET.Input.MouseButton;
@@ -27,7 +29,8 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Mouse
         // LOOKUP TABLE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 <i>Frozen lookup table mapping Silk.NET mouse buttons to engine mouse buttons.</i></summary>
-        private static readonly FrozenDictionary<SilkMouseButton, EngineMouseButton> Map = Build();
+        private static readonly FrozenDictionary<SilkMouseButton, EngineMouseButton> Map =
+            ConverterBuilder.Build(GetMappings());
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONVERSION API
@@ -45,26 +48,6 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Mouse
         /// </returns>
         internal static bool TryConvert(SilkMouseButton button, out EngineMouseButton value)
             => Map.TryGetValue(button, out value);
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // BUILD MAP
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🏗️ Builds the frozen lookup table containing the defined mouse button mappings.
-        /// </summary>
-        /// <returns>
-        ///     A <see cref="FrozenDictionary{TKey, TValue}"/> containing the
-        ///     Silk.NET-to-engine mouse button mappings.
-        /// </returns>
-        private static FrozenDictionary<SilkMouseButton, EngineMouseButton> Build()
-        {
-            var dict = new Dictionary<SilkMouseButton, EngineMouseButton>();
-
-            foreach (var (k, v) in GetMappings())
-                dict[k] = v;
-
-            return dict.ToFrozenDictionary();
-        }
 
         // ════════════════════════════════════════════════════════════
         // MAPPING SOURCE

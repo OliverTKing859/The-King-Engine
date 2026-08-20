@@ -59,7 +59,7 @@ namespace TKingEngine.Modules.Input.Device
         /// <param name="state">
         ///     📦 <i>Input state container receiving the current device state.</i>
         /// </param>
-        void Poll(IInputState state);
+        void Poll();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE

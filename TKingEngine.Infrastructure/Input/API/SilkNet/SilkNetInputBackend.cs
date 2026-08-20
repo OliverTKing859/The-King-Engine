@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 
-using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
 using TKingEngine.Infrastructure.Input.Backend.Context;

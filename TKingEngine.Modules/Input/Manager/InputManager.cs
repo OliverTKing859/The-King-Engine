@@ -183,7 +183,7 @@ namespace TKingEngine.Modules.Input.Manager
             elapsedTime += delta;
 
             // ═══ Poll all devices – index loop avoids IReadOnlyList enumerator allocation
-            device.Poll(state);
+            device.Poll();
 
             // ═══ Analyze processed input
             analyzer.Update(delta, elapsedTime);

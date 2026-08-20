@@ -71,16 +71,12 @@ namespace TKingEngine.Modules.Cursor.Device
         /// </summary>
         /// <param name="logger">🖨️ <i>Logging instance used for cursor device lifecycle diagnostics.</i></param>
         /// <param name="device">🛠️ <i>Initial cursor device associated with the manager.</i></param>
-        public CursorDeviceManager(
-            ILogger       logger,
-            ICursorDevice device
+        public CursorDeviceManager(ILogger logger
             )
         {
             ArgumentNullException.ThrowIfNull(logger);
-            ArgumentNullException.ThrowIfNull(device);
 
             this.logger = logger;
-            this.device = device;
         }
 
 

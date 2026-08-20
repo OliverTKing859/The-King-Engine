@@ -173,7 +173,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices
         public abstract void UnregisterEvents();
 
         /// <inheritdoc/>
-        public abstract void Poll(IInputSink sink);
+        public abstract void Poll();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE
