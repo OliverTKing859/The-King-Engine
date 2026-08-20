@@ -1,6 +1,8 @@
 ﻿using System;
+
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+
 using TKingEngine.Internal.Input.Backend.Device;
 using TKingEngine.Internal.Input.Sink;
 
@@ -50,7 +52,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
         /// <summary>🧭 <i>Logging Context.</i></summary>
-        private static readonly string      LogContext  = "InputDevice";
+        protected abstract string LogContext { get; }
 
         /// <summary>🚩 <i>Internal guard flag preventing duplicate event sink registrations.</i></summary>
         private bool isRegistered;
@@ -59,7 +61,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices
         // SHARED STATE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🧩 Active input sink reference used for event propagation.</summary>
-        protected IInputSink sink;
+        protected IInputSink? sink;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -106,7 +108,6 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices
             }
 
             this.sink    = sink;
-
             isRegistered = true;
 
             logger.Trace(

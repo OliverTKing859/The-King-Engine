@@ -2,6 +2,7 @@
 
 using System.Collections.Frozen;
 using System.Collections.Generic;
+
 using TKingEngine.API.Module.Input.Mapping.Keyboard;
 
 namespace TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Keyboard
@@ -32,42 +33,47 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Keyboard
         // CONVERSION API
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🗺️ Converts a backend-native <see cref="Key"/> into an engine <see cref="KeyCode"/>.
+        ///     🗺️ Attempts to convert a backend-native <see cref="Key"/>
+        ///     into an engine <see cref="KeyCode"/>.
         /// </summary>
-        /// <param name="key">⌨️ <i>The Silk.NET key input value to map.</i></param>
+        /// <param name="key">
+        ///     ⌨️ <i>The Silk.NET key input value to map.</i>
+        /// </param>
+        /// <param name="value">
+        ///     🎯 The converted <see cref="KeyCode"/> when the mapping succeeds;
+        ///     otherwise, the default value.
+        /// </param>
         /// <returns>
-        ///     The corresponding <see cref="KeyCode"/> if a valid mapping exists; otherwise, <see langword="null"/>.
+        ///     <see langword="true"/> if a valid mapping exists; otherwise,
+        ///     <see langword="false"/>.
         /// </returns>
-        internal static KeyCode? Convert(Key key)
-        {
-            return Map.TryGetValue(key, out var value)
-                ? value : null;
-        }
+        internal static bool TryConvert(Key key, out KeyCode value)
+            => Map.TryGetValue(key, out value);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // BUILD MAP
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     👋 Constructs the immutable frozen dictionary used for O(1) key lookups.
+        ///     🏗️ Constructs the immutable frozen dictionary used for O(1) key lookups.
         /// </summary>
-        /// <returns>An immutable map of mapped key pairings.</returns>
+        /// <returns>An immutable lookup map containing all defined key mappings.</returns>
         private static FrozenDictionary<Key, KeyCode> Build()
         {
-            var dict = new Dictionary<Key, KeyCode>();
+            var dictionary = new Dictionary<Key, KeyCode>();
 
-            foreach (var (k, v) in GetMappings())
-                dict[k] = v;
+            foreach (var (key, value) in GetMappings())
+                dictionary[key] = value;
 
-            return dict.ToFrozenDictionary();
+            return dictionary.ToFrozenDictionary();
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // MAPPING SOURCE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     👋 Yields all key-value mapping definitions between Silk.NET keys and engine key codes.
+        ///     📚 Yields all key-value mapping definitions between Silk.NET keys and engine key codes.
         /// </summary>
-        /// <returns>An enumerable sequence of key pair tuples.</returns>
+        /// <returns>An enumerable sequence of immutable key mapping pairs.</returns>
         private static IEnumerable<(Key, KeyCode)> GetMappings()
         {
             // ═══ Letter keys A-Z

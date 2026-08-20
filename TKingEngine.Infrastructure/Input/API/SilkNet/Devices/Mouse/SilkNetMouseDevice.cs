@@ -1,9 +1,12 @@
 ﻿using Silk.NET.Input;
 
 using System.Numerics;
+
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+
 using TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Mouse;
+
 using TKingEngine.Internal.Input;
 using TKingEngine.Internal.Input.Sink;
 
@@ -19,7 +22,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
     /// <remarks>
     ///     <para>
     ///         Translates native <see cref="IMouse"/> events into engine-level movement, button press,
-    ///         and scroll wheel notifications, while implementing <see cref="IInputMouseReset"/>
+    ///         and scroll wheel notifications, while implementing <see cref="IMouseDeltaReset"/>
     ///         to prevent artificial movement spikes.
     ///     </para>
     ///     <para>
@@ -33,7 +36,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
     ///     <para>
     ///         🧱 <i>Related classes:</i>
     ///         <seealso cref="SilkNetInputDevice"/>
-    ///         <seealso cref="IInputMouseReset"/>
+    ///         <seealso cref="IMouseDeltaReset"/>
     ///         <seealso cref="SilkNetMouseConverter"/>
     ///     </para>
     /// </remarks>
@@ -44,15 +47,13 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🖨️ <i>Console and diagnostic logger instance.</i></summary>
-        protected               ILogger     Logger        { get; }
         /// <summary>📦 <i>Logging category for mouse input diagnostics.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
         /// <summary>🧭 <i>Logging context identifier for mouse operations.</i></summary>
-        private static readonly string      LogContext  = "MouseDevice";
+        protected override string           LogContext  => "SilkNetMouse";
 
         /// <summary>🖱️ <i>Underlying Silk.NET mouse device handle.</i></summary>
-        private readonly IMouse mouse;
+        private readonly IMouse? mouse;
 
         /// <summary>📦 <i>Cached absolute cursor position from the previous input frame.</i></summary>
         private Vector2 lastPosition;
@@ -65,7 +66,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖱️ Gets the underlying raw Silk.NET mouse instance.</summary>
-        public IMouse          RawMouse    => mouse;
+        public IMouse?         RawMouse    => mouse;
 
         /// <inheritdoc />
         public override string Name        => mouse?.Name ?? "Unknown Mouse";
@@ -83,14 +84,13 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
         /// <param name="context">🧭 <i>Silk.NET input context providing hardware access.</i></param>
         /// <param name="logger">🖨️ <i>Engine logger instance for diagnostic output.</i></param>
         internal SilkNetMouseDevice(
-            Silk.NET.Input.IInputContext context,
-            ILogger logger
+            IInputContext context,
+            ILogger       logger
             ) : base(logger)
         {
             mouse = context.Mice.Count > 0 
-                ? context.Mice[0] : null;
-
-            Logger = logger;
+                ? context.Mice[0]
+                : null;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -188,12 +188,13 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
             SilkMouseButton mouseButton
             )
         {
-            var buttonCode = SilkNetMouseConverter.Convert(mouseButton);
-
-            if (!buttonCode.HasValue)
+            if (!SilkNetMouseConverter.TryConvert(mouseButton, out var buttonCode))
                 return;
 
-            sink?.OnMouseButtonDown(buttonCode.Value);
+            if (sink is null)
+                return;
+
+            sink.OnMouseButtonDown(buttonCode);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -203,12 +204,13 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
             SilkMouseButton mouseButton
             )
         {
-            var buttonCode = SilkNetMouseConverter.Convert(mouseButton);
-
-            if (!buttonCode.HasValue)
+            if (!SilkNetMouseConverter.TryConvert(mouseButton, out var buttonCode))
                 return;
 
-            sink?.OnMouseButtonUp(buttonCode.Value);
+            if (sink is null)
+                return;
+
+            sink.OnMouseButtonUp(buttonCode);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -220,12 +222,15 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
             Vector2 position
             )
         {
+            if (sink is null)
+                return;
+
             if (!hasInitialPosition)
             {
                 lastPosition       = position;
                 hasInitialPosition = true;
 
-                sink?.OnMouseMove(
+                sink.OnMouseMove(
                     new Vec2F<double>(
                         position.X,
                         position.Y
@@ -250,12 +255,10 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
                 lastPosition  = position;
                 skipNextDelta = false;
 
-                sink?.OnMouseMove(
+                sink.OnMouseMove(
                     current,
-                    new Vec2F<double>(
-                    0,
-                    0
-                ));
+                    new Vec2F<double>(0, 0)
+                );
 
                 return;
             }
@@ -269,10 +272,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
                 deltaVector.Y
             );
 
-            sink?.OnMouseMove(
-                current,
-                delta
-            );
+            sink.OnMouseMove(current, delta);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -282,7 +282,10 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
             ScrollWheel scroll
             )
         {
-            sink?.OnScroll(
+            if (sink is null)
+                return;
+
+            sink.OnScroll(
                 new Vec2F<double>(
                     scroll.X,
                     scroll.Y

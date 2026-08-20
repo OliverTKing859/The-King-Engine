@@ -1,6 +1,8 @@
 ﻿using Silk.NET.Input;
+
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+
 using TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Keyboard;
 
 using TKingEngine.Internal.Input.Sink;
@@ -33,12 +35,10 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Keyboard
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🖨️ <i>Console and diagnostic logger instance.</i></summary>
-        protected               ILogger     Logger        { get; }
         /// <summary>📦 <i>Logging category for keyboard input diagnostics.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
         /// <summary>🧭 <i>Logging context identifier for keyboard operations.</i></summary>
-        private static readonly string      LogContext  = "KeyboardDevice";
+        protected override string           LogContext  => "SilkNetKeyboard";
 
         /// <summary>⌨️ <i>Underlying Silk.NET keyboard device handle.</i></summary>
         private readonly IKeyboard? keyboard;
@@ -66,9 +66,8 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Keyboard
             ) : base(logger)
         {
             keyboard = context.Keyboards.Count > 0 
-                ? context.Keyboards[0] : null;
-
-            Logger = logger;
+                ? context.Keyboards[0]
+                : null;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -161,26 +160,30 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Keyboard
             int       scancode
             )
         {
-            var keyCode = SilkNetKeyConverter.Convert(key);
+            if (!SilkNetKeyConverter.TryConvert(key, out var keyCode))
+                return;
 
-            if (!keyCode.HasValue) return;
+            if (sink is null)
+                return;
 
-            sink?.OnKeyDown(keyCode.Value);
+            sink.OnKeyDown(keyCode);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>👋 <i>Handles raw key release events and translates them to engine key actions.</i></summary>
         private void OnKeyUp(
-            IKeyboard kb,
+            IKeyboard keyboard,
             Key       key,
             int       scancode
             )
         {
-            var keyCode = SilkNetKeyConverter.Convert(key);
+            if (!SilkNetKeyConverter.TryConvert(key, out var keyCode))
+                return;
 
-            if (!keyCode.HasValue) return;
+            if (sink is null)
+                return;
 
-            sink?.OnKeyUp(keyCode.Value);
+            sink.OnKeyUp(keyCode);
         }
     }
 }

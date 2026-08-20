@@ -268,7 +268,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// <remarks>
         ///     Resolves the concrete device backend via <see cref="IInputBackendServices"/>, applying configuration
         ///     to enable the keyboard and mouse. Devices are initialized and attached to the <see cref="Manager"/>,
-        ///     finalizing the <see cref="Input"/> facade mapping.
+        ///     which automatically detects and attaches mouse delta control capabilities.
         /// </remarks>
         public void Activate()
         {
@@ -292,7 +292,7 @@ namespace TKingEngine.Root.Engine.Modules
 
             DeviceManager.AttachDevices(backend.GetDevices());
 
-            DeviceManager.AttachDeltaControl(backend.GetMouseResetDelta());
+            //DeviceManager.AttachDeltaControl(backend.GetMouseResetDelta());
 
             logger.Info(
                 LogCategory,

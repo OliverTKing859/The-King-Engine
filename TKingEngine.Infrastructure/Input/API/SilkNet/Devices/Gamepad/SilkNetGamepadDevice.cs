@@ -1,10 +1,12 @@
 ﻿using Silk.NET.Input;
 
 using System;
+
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Input.Mapping.Axis;
 using TKingEngine.API.Module.Input.Mapping.Gamepad;
+
 using TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Gamepad;
 
 using TKingEngine.Internal.Input.Sink;
@@ -37,12 +39,10 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Gamepad
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🖨️ <i>Console and diagnostic logger instance.</i></summary>
-        protected               ILogger     Logger        { get; }
         /// <summary>📦 <i>Logging category for gamepad input diagnostics.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
         /// <summary>🧭 <i>Logging context identifier for gamepad operations.</i></summary>
-        private static readonly string      LogContext  = "GamepadDevice";
+        protected override string           LogContext  => "SilkNetGamepad";
 
         /// <summary>🎮 <i>Underlying Silk.NET gamepad device handle.</i></summary>
         private readonly IGamepad? gamepad;
@@ -71,7 +71,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Gamepad
         ///     🎚️ Gets or sets the threshold used to convert analog trigger pressure into digital button events.
         /// </summary>
         /// <value>A threshold value in the range <c>[0.0, 1.0]</c>.</value>
-        public double           TriggerThreshold { get; set; } = 0.5f;
+        public double          TriggerThreshold { get; set; } = 0.5f;
 
         /// <inheritdoc />
         public override string Name        => gamepad?.Name ?? "No Gamepad";
@@ -94,9 +94,8 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Gamepad
             ) : base(logger)
         {
             gamepad = context.Gamepads.Count > 0 
-                ? context.Gamepads[0] : null;
-
-            Logger = logger;
+                ? context.Gamepads[0]
+                : null;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -299,14 +298,13 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Gamepad
             Button   button
             )
         {
-            var buttonCode = SilkNetGamepadConverter.Convert(
-                button.Name
-            );
+            if (!SilkNetGamepadConverter.TryConvert(button.Name, out var buttonCode))
+                return;
 
-            if (buttonCode.HasValue)
-                sink?.OnGamepadButtonDown(
-                    buttonCode.Value
-            );
+            if (sink is null)
+                return;
+
+            sink.OnGamepadButtonDown(buttonCode);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -316,14 +314,13 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Gamepad
             Button   button
             )
         {
-            var buttonCode = SilkNetGamepadConverter.Convert(
-                button.Name
-            );
+            if (!SilkNetGamepadConverter.TryConvert(button.Name, out var buttonCode))
+                return;
 
-            if (buttonCode.HasValue)
-                sink?.OnGamepadButtonUp(
-                    buttonCode.Value
-            );
+            if (sink is null)
+                return;
+
+            sink.OnGamepadButtonUp(buttonCode);
         }
     }
 }

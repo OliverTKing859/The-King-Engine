@@ -77,12 +77,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "API/Obsidian/Architecture/Code/Logger/Logger & Exception Prompt.md",
+                "file": "API/Obsidian/Architecture/XML/XML Prompt.md",
                 "mode": "source",
                 "source": true
               },
               "icon": "lucide-file",
-              "title": "Logger & Exception Prompt"
+              "title": "XML Prompt"
             }
           }
         ],
@@ -252,11 +252,11 @@
   },
   "active": "902305b1b0869621",
   "lastOpenFiles": [
-    "API/Obsidian/Architecture/XML/XML Prompt.md",
     "API/Obsidian/Architecture/Code/Logger/Logger & Exception Prompt.md",
-    "API/Obsidian/Architecture/Code/Logger/Logger & Exceptions Architektur.md",
-    "API/Obsidian/Architecture/XML/XML Emoji Vokabular.md",
     "API/Obsidian/Architecture/XML/XML Architektur.md",
+    "API/Obsidian/Architecture/XML/XML Emoji Vokabular.md",
+    "API/Obsidian/Architecture/XML/XML Prompt.md",
+    "API/Obsidian/Architecture/Code/Logger/Logger & Exceptions Architektur.md",
     "API/Obsidian/Architecture/Code/Architektur/Code Architektur.md",
     "API/Obsidian/Architecture/Code/Architektur",
     "API/Obsidian/Todo/ToDo.md",

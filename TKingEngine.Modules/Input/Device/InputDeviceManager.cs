@@ -83,12 +83,12 @@ namespace TKingEngine.Modules.Input.Device
         /// <summary>📦 <i>Logging category used for device manager messages.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
         /// <summary>🧭 <i>Logging context identifying the input device subsystem.</i></summary>
-        private static readonly string      LogContext = "Device";
+        private static readonly string      LogContext = "DeviceManager";
 
         /// <summary>📚 <i>Input devices currently owned by the manager.</i></summary>
         private IReadOnlyList<IInputDeviceCycle> devices = [];
         /// <summary>🖱️ <i>Optional backend control for resetting mouse delta state.</i></summary>
-        private IMouseDeltaReset deltaControl;
+        private IMouseDeltaReset? deltaControl;
 
         /// <summary>🚩 <i>Indicates whether the device manager has been initialized.</i></summary>
         private bool initialized;
@@ -101,7 +101,7 @@ namespace TKingEngine.Modules.Input.Device
         /// <summary>📚 Gets the input devices currently owned by the manager.</summary>
         internal IReadOnlyList<IInputDeviceCycle> Devices => devices;
         /// <summary>🖱️ Gets the optional backend mouse delta reset control.</summary>
-        internal IMouseDeltaReset DeltaControl => deltaControl;
+        internal IMouseDeltaReset? DeltaControl => deltaControl;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -128,20 +128,24 @@ namespace TKingEngine.Modules.Input.Device
         /// <inheritdoc />
         /// <remarks>
         ///     <para>
-        ///         Each attached device is initialized before its events are registered
-        ///         with the supplied input state.
+        ///         The supplied collection becomes the device set used for
+        ///         subsequent initialization, polling, and disposal.
         ///     </para>
         ///
         ///     <para>
-        ///         If no devices are attached, initialization still completes and the
-        ///         manager enters its initialized state without activating hardware input.
+        ///         If any device implements <see cref="IMouseDeltaReset"/>,
+        ///         it will be automatically attached as the delta control.
+        ///     </para>
+        ///
+        ///     <para>
+        ///         ⚠️ Device attachment is only permitted before initialization.
         ///     </para>
         /// </remarks>
         /// <exception cref="ArgumentNullException">
-        ///     💥 <i>Thrown when <paramref name="state"/> is <see langword="null"/>.</i>
+        ///     💥 <i>Thrown when <paramref name="deviceCycle"/> is <see langword="null"/>.</i>
         /// </exception>
         /// <exception cref="InvalidOperationException">
-        ///     💥 <i>Thrown when the device manager has already been initialized.</i>
+        ///     💥 <i>Thrown when devices are attached after initialization.</i>
         /// </exception>
         public void Initialize(IInputState state)
         {
@@ -209,8 +213,8 @@ namespace TKingEngine.Modules.Input.Device
         /// <inheritdoc />
         /// <remarks>
         ///     <para>
-        ///         Each attached device is disposed after its registered events
-        ///         have been unregistered when the manager has been initialized.
+        ///         Each attached device is disposed through its own lifecycle contract.
+        ///         Device-specific cleanup, including event unregistration, is performed by the device itself.
         ///     </para>
         ///
         ///     <para>
@@ -236,11 +240,31 @@ namespace TKingEngine.Modules.Input.Device
 
             devices = deviceCycle;
 
+            // ═══ Auto-detect IMouseDeltaReset implementation
+            deltaControl = devices.OfType<IMouseDeltaReset>().FirstOrDefault();
+
             logger.Info(
                 LogCategory,
                 LogContext,
                 $"{devices.Count} input device(s) attached"
             );
+
+            if (deltaControl is not null)
+            {
+                logger.Info(
+                    LogCategory,
+                    LogContext,
+                    "Mouse delta control auto-attached"
+                );
+            }
+            else
+            {
+                logger.Info(
+                    LogCategory,
+                    LogContext,
+                    "No mouse delta control found — mouse delta reset unavailable"
+                );
+            }
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -323,9 +347,6 @@ namespace TKingEngine.Modules.Input.Device
             {
                 try
                 {
-                    if (initialized)
-                        devices[i].UnregisterEvents();
-
                     devices[i].Dispose();
                 }
                 catch (Exception ex)

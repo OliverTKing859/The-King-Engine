@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
+
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+
 using TKingEngine.Infrastructure.Input.Backend.Context;
 
 using TKingEngine.Internal.Input;
@@ -83,13 +85,6 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
         {
             if (silkNetInputContext is null)
             {
-                logger.Error(
-                    LogCategory,
-                    LogContext,
-                    $"{nameof(SilkNetInputBackend)}.{nameof(Initialize)}() " +
-                    $"must be called before {nameof(GetDevices)}()."
-                );
-
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} {nameof(SilkNetInputBackend)}.{nameof(Initialize)}() " +
                     $"must be called before {nameof(GetDevices)}()."
@@ -103,7 +98,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
         // DELTA CONTROL
         // ════════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public IMouseDeltaReset GetMouseResetDelta()
+        public IMouseDeltaReset? GetMouseResetDelta()
         {
             if (silkNetInputContext is null)
             {
@@ -117,7 +112,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
                 return null;
             }
 
-            return silkNetInputContext.GetMouseDeltaControl();
+            return null;
         }
     }
 }

@@ -2,6 +2,7 @@
 
 using System.Collections.Frozen;
 using System.Collections.Generic;
+
 using TKingEngine.API.Module.Input.Mapping.Gamepad;
 
 namespace TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Gamepad
@@ -38,12 +39,9 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Gamepad
         /// <returns>
         ///     The mapped <see cref="GamepadButton"/> value if supported; otherwise, <see langword="null"/>.
         /// </returns>
-        internal static GamepadButton? Convert(ButtonName name)
-        {
-            return Map.TryGetValue(name, out var value)
-                ? value : null;
-        }
-
+        internal static bool TryConvert(ButtonName button, out GamepadButton value)
+            => Map.TryGetValue(button, out value);
+        
         // ════════════════════════════════════════════════════════════════════════════════
         // BUILD MAP
         // ════════════════════════════════════════════════════════════════════════════════

@@ -1,8 +1,9 @@
 ﻿using System.Collections.Frozen;
 using System.Collections.Generic;
+
 using EngineMouseButton = TKingEngine.API.Module.Input.Mapping.Mouse.MouseButton;
 
-using SilkMouseButton = Silk.NET.Input.MouseButton;
+using SilkMouseButton   = Silk.NET.Input.MouseButton;
 
 namespace TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Mouse
 {
@@ -37,11 +38,8 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Mouse
         /// <returns>
         ///     The mapped <see cref="EngineMouseButton"/> value if recognized; otherwise, <see langword="null"/>.
         /// </returns>
-        internal static EngineMouseButton? Convert(SilkMouseButton button)
-        {
-            return Map.TryGetValue(button, out var value)
-                ? value : null;
-        }
+        internal static bool TryConvert(SilkMouseButton button, out EngineMouseButton value)
+            => Map.TryGetValue(button, out value);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // BUILD MAP
@@ -72,8 +70,10 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Mouse
             yield return (SilkMouseButton.Left,     EngineMouseButton.Left);
             yield return (SilkMouseButton.Right,    EngineMouseButton.Right);
             yield return (SilkMouseButton.Middle,   EngineMouseButton.Middle);
+
             yield return (SilkMouseButton.Button4,  EngineMouseButton.Button4); // ═══ Extended mouse side buttons
             yield return (SilkMouseButton.Button5,  EngineMouseButton.Button5); // ═══ Extended mouse side buttons
+
             yield return (SilkMouseButton.Button6,  EngineMouseButton.Button6);
             yield return (SilkMouseButton.Button7,  EngineMouseButton.Button7);
             yield return (SilkMouseButton.Button8,  EngineMouseButton.Button8);

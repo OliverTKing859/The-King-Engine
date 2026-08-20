@@ -91,14 +91,8 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDiagnostics.VkDebugMe
                 out debugUtilsExtension!
                 ))
             {
-                logger.Error(
-                    LogCategory,
-                    LogContext,
-                    "VK_EXT_debug_utils extension is missing."
-                );
-
                 throw new InvalidOperationException(
-                $"{LogCategory}:{LogContext} VK_EXT_debug_utils extension is not available on this Vulkan instance."
+                    $"{LogCategory}:{LogContext} VK_EXT_debug_utils extension is not available on this Vulkan instance."
                 );
             }
 
@@ -146,12 +140,6 @@ namespace TKingEngine.Infrastructure.Graphics.API.Vulkan.VkDiagnostics.VkDebugMe
 
             if (result is not Result.Success)
             {
-                logger.Error(
-                    LogCategory,
-                    LogContext,
-                    $"Failed to create debug messenger: {result}"
-                );
-
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Failed to create Vulkan debug messenger. Result: {result}"
                 );
