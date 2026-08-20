@@ -13,15 +13,34 @@ using TKingEngine.Internal.Input.Backend.Device;
 namespace TKingEngine.Infrastructure.Input.API.SilkNet
 {
     /// <summary>
-    ///     🛠️ Concrete <b>Silk.NET implementation of IInputBackend responsible for deferred initialization,
-    ///     native input context creation, and access to platform - specific input devices.
+    ///     🛠️ Concrete <b>Silk.NET input backend</b> responsible for deferred input initialization,
+    ///     native input context creation, and access to configured input devices.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Serves as an infrastructure integration seam, deferring all native resource allocation
-    ///         and Silk.NET initialization to <see cref="Initialize"/>. Construction-time parameters are stored
-    ///         internally until activation.
+    ///         The backend stores the construction-time <see cref="InputBackendContext"/> and
+    ///         defers native input resource creation until <see cref="Initialize"/> is invoked.
     ///     </para>
+    ///
+    ///     <para>
+    ///         Once initialized, <see cref="GetDevices"/> creates the configured input devices
+    ///         through the underlying <see cref="SilkNetInputContext"/>.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         <b>Initialization order:</b>
+    ///         <list type="number">
+    ///             <item>
+    ///                 <term><see cref="Initialize"/></term>
+    ///                 <description>🟢 <i>Creates the native Silk.NET input context.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="GetDevices"/></term>
+    ///                 <description>🏗️ <i>Creates the configured input devices from the initialized context.</i></description>
+    ///             </item>
+    ///         </list>
+    ///     </para>
+    ///
     ///     <para>
     ///         🧱 <i>Related classes:</i>
     ///         <seealso cref="SilkNetInputContext"/>
@@ -33,43 +52,39 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🖨️ <i>Console Logger.</i></summary>
-        private readonly        ILogger     logger;
-        /// <summary>📦 <i>Logging Category.</i></summary>
+        /// <summary>📦 <i>Input logging category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
-        /// <summary>🧭 <i>Logging Context.</i></summary>
+        /// <summary>🧭 <i>Logging context identifying this backend.</i></summary>
         private static readonly string      LogContext  = "SilkNetInputBackend";
 
-        /// <summary>📒 <i>Construction-time input backend context configuration.</i></summary>
-        private readonly InputBackendContext context;
-        /// <summary>⚙️ <i>Lazy-initialized native Silk.NET input context wrapper.</i></summary>
-        private SilkNetInputContext? silkNetInputContext;
+        /// <summary>📒 <i>Construction-time configuration and dependencies required by the input backend.</i></summary>
+        private readonly InputBackendContext  context;
+        /// <summary>⚙️ <i>Deferred Silk.NET input context created during initialization.</i></summary>
+        private          SilkNetInputContext? silkNetInputContext;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🐣 Initializes a new instance of the <see cref="SilkNetInputBackend"/> class
-        ///     storing deferred context parameters.
+        ///     with the context required for deferred input initialization.
         /// </summary>
         /// <remarks>
-        ///     No hardware devices or native Silk.NET API handles are allocated inside this constructor.
+        ///     Native input resources are not created by the constructor.
+        ///     They are allocated when <see cref="Initialize"/> is invoked.
         /// </remarks>
-        /// <param name="context">📒 <i>Context containing window input context and device configuration settings.</i></param>
-        /// <param name="logger">🖨️ <i>Engine diagnostic logger instance.</i></param>
-        public SilkNetInputBackend(
-            InputBackendContext context,
-            ILogger             logger
-            )
+        /// <param name="context">📒 <i>Input backend context containing the window input context and device configuration.</i></param>
+        public SilkNetInputBackend(InputBackendContext context)
         {
+            ArgumentNullException.ThrowIfNull(context);
+
             this.context = context;
-            this.logger  = logger;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // INPUT BACKEND
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
+        /// <inheritdoc/>
         public void Initialize()
         {
             silkNetInputContext = new SilkNetInputContext(
@@ -80,7 +95,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
+        /// <inheritdoc/>
         public IReadOnlyList<IInputDeviceCycle> GetDevices()
         {
             if (silkNetInputContext is null)
@@ -97,22 +112,8 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
         // ════════════════════════════════════════════════════════════════════════════════════
         // DELTA CONTROL
         // ════════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
+        /// <inheritdoc/>
         public IMouseDeltaReset? GetMouseResetDelta()
-        {
-            if (silkNetInputContext is null)
-            {
-                logger.Warn(
-                    LogCategory,
-                    LogContext,
-                    $"{nameof(GetMouseResetDelta)}() called before {nameof(GetDevices)}(). " +
-                    $"Returning null."
-                );
-
-                return null;
-            }
-
-            return null;
-        }
+            => null;
     }
 }

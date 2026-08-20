@@ -1,4 +1,5 @@
-﻿using TKingEngine.API.Infrastructure.Logger;
+﻿using System;
+using TKingEngine.API.Infrastructure.Logger;
 
 using TKingEngine.Infrastructure.Input.Backend.Context;
 using TKingEngine.Infrastructure.Input.Backend.Resolver;
@@ -9,12 +10,19 @@ using TKingEngine.Internal.Window.Context.InputContext;
 namespace TKingEngine.Infrastructure.Input.Backend.Services
 {
     /// <summary>
-    ///     🧷 Concrete infrastructure implementation responsible for manufacturing input backend context and resolving services.
+    ///     🧷 Concrete infrastructure service responsible for creating input backend resolver instances
+    ///     and assembling their required construction context.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Serves as an operational factory entry point within the infrastructure layer boundary.
-    ///         It encapsulates internal construction logic by packaging runtime dependencies into internal execution contexts.
+    ///         🏗️ Acts as an infrastructure-layer factory entry point that combines the supplied
+    ///         runtime dependencies into an <see cref="InputBackendContext"/> before creating
+    ///         the corresponding <see cref="InputBackendResolver"/>.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         The service encapsulates the construction of the internal backend context and
+    ///         resolver, keeping their dependency assembly within the infrastructure layer.
     ///     </para>
     ///
     ///     <para>
@@ -31,12 +39,13 @@ namespace TKingEngine.Infrastructure.Input.Backend.Services
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Packages input parameters into an <see cref="InputBackendContext"/> and instantiates an <see cref="InputBackendResolver"/>.
+        ///     🧷 Creates the internal <see cref="InputBackendContext"/> from the supplied
+        ///     runtime dependencies and uses it to construct an <see cref="InputBackendResolver"/>.
         /// </remarks>
-        /// <param name="windowInputContext">🪟 <i>Deferred native window input context instance.</i></param>
-        /// <param name="deviceConfig">📦 <i>Hardware capability and activation settings.</i></param>
-        /// <param name="logger">🖨️ <i>Diagnostic logging service instance.</i></param>
-        /// <returns>A new <see cref="InputBackendResolver"/> configured with the created context. </returns>
+        /// <param name="windowInputContext">🪟 <i>Native window input context supplied to the backend construction context.</i></param>
+        /// <param name="deviceConfig">📦 <i>Input device configuration supplied to the backend construction context.</i></param>
+        /// <param name="logger">🖨️ <i>Shared logger supplied to the backend construction context and resolver.</i></param>
+        /// <returns>🛠️ <i>A new <see cref="IInputBackendResolver"/> configured with the created backend context.</i></returns>
         public IInputBackendResolver CreateResolver(
             IWindowInputContext windowInputContext,
             InputConfig         deviceConfig,

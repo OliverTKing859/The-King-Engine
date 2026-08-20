@@ -8,16 +8,17 @@ using SilkMouseButton   = Silk.NET.Input.MouseButton;
 namespace TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Mouse
 {
     /// <summary>
-    ///     🛠️ Static conversion utility responsible for mapping <b>Silk.NET mouse buttons</b>
-    ///     to engine-specific <see cref="EngineMouseButton"/> representations.
+    ///     🛠️ Static conversion utility mapping <b>Silk.NET mouse buttons</b>
+    ///     to engine-specific <see cref="EngineMouseButton"/> values.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Provides deterministic translation from Silk.NET mouse button
-    ///         values to the engine-specific mouse button representation.
+    ///         🧩 Provides the conversion boundary between the Silk.NET mouse button
+    ///         representation and the engine's mouse mapping abstraction.
     ///     </para>
     ///     <para>
-    ///         Encapsulates backend button enumeration details behind the engine API abstraction.
+    ///         📦 Maintains the supported button mappings in a frozen lookup table
+    ///         for deterministic conversion during runtime input processing.
     ///     </para>
     /// </remarks>
     internal static class SilkNetMouseConverter
@@ -25,18 +26,22 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Mouse
         // ════════════════════════════════════════════════════════════════════════════════
         // LOOKUP TABLE
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>📦 <i>Immutable lookup table translating backend mouse buttons to engine representations.</i></summary>
+        /// <summary>📦 <i>Frozen lookup table mapping Silk.NET mouse buttons to engine mouse buttons.</i></summary>
         private static readonly FrozenDictionary<SilkMouseButton, EngineMouseButton> Map = Build();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONVERSION API
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🗺️ Converts a Silk.NET mouse button enum into its engine equivalent.
+        ///     🗺️ Attempts to map a Silk.NET mouse button to an engine <see cref="EngineMouseButton"/>.
         /// </summary>
-        /// <param name="button">🖱️ <i>The Silk.NET mouse button value.</i></param>
+        /// <param name="button">🖱️ <i>The Silk.NET mouse button to convert.</i></param>
+        /// <param name="value">
+        ///     🎯 <i>The mapped engine mouse button when a mapping exists; otherwise the default value.</i>
+        /// </param>
         /// <returns>
-        ///     The mapped <see cref="EngineMouseButton"/> value if recognized; otherwise, <see langword="null"/>.
+        ///     <see langword="true"/> when the mouse button has a defined engine mapping;
+        ///     otherwise, <see langword="false"/>.
         /// </returns>
         internal static bool TryConvert(SilkMouseButton button, out EngineMouseButton value)
             => Map.TryGetValue(button, out value);
@@ -45,9 +50,12 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Mouse
         // BUILD MAP
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     👋 Builds the underlying frozen dictionary containing all supported mouse mappings.
+        ///     🏗️ Builds the frozen lookup table containing the defined mouse button mappings.
         /// </summary>
-        /// <returns>An immutable dictionary populated with button pairings.</returns>
+        /// <returns>
+        ///     A <see cref="FrozenDictionary{TKey, TValue}"/> containing the
+        ///     Silk.NET-to-engine mouse button mappings.
+        /// </returns>
         private static FrozenDictionary<SilkMouseButton, EngineMouseButton> Build()
         {
             var dict = new Dictionary<SilkMouseButton, EngineMouseButton>();
@@ -62,9 +70,12 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Mouse
         // MAPPING SOURCE
         // ════════════════════════════════════════════════════════════
         /// <summary>
-        ///     👋 Defines all supported mouse button mappings between Silk.NET and the engine.
+        ///     🗺️ Provides the defined mappings between Silk.NET mouse buttons
+        ///     and engine <see cref="EngineMouseButton"/> values.
         /// </summary>
-        /// <returns>An enumerable sequence of mouse button pairs.</returns>
+        /// <returns>
+        ///     An enumerable sequence containing the supported mouse button mapping pairs.
+        /// </returns>
         private static IEnumerable<(SilkMouseButton, EngineMouseButton)> GetMappings()
         {
             yield return (SilkMouseButton.Left,     EngineMouseButton.Left);

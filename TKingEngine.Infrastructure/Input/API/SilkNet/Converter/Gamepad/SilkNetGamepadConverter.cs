@@ -8,17 +8,17 @@ using TKingEngine.API.Module.Input.Mapping.Gamepad;
 namespace TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Gamepad
 {
     /// <summary>
-    ///     🛠️ Static conversion utility responsible for mapping <b>Silk.NET gamepad buttons</b>
-    ///     to standardized engine <see cref="GamepadButton"/> values.
+    ///     🛠️ Static conversion utility mapping <b>Silk.NET gamepad buttons</b>
+    ///     to engine-specific <see cref="GamepadButton"/> values.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Provides a deterministic translation layer between Silk.NET gamepad
-    ///         button identifiers and the engine's internal gamepad representation.
+    ///         🧩 Provides the conversion boundary between Silk.NET gamepad button
+    ///         identifiers and the engine's gamepad mapping abstraction.
     ///     </para>
     ///     <para>
-    ///         Eliminates layout discrepancy overhead by projecting backend identifiers into
-    ///         a predictable engine schema during runtime processing.
+    ///         📦 Maintains the supported button mappings in a frozen lookup table
+    ///         for deterministic conversion during runtime input processing.
     ///     </para>
     /// </remarks>
     internal static class SilkNetGamepadConverter
@@ -26,29 +26,37 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Gamepad
         // ════════════════════════════════════════════════════════════════════════════════
         // LOOKUP TABLE
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>📦 <i>Immutable lookup dictionary for gamepad button conversions.</i></summary>
+        /// <summary>📦 <i>Frozen lookup table mapping Silk.NET gamepad buttons to engine gamepad buttons.</i></summary>
         private static readonly FrozenDictionary<ButtonName, GamepadButton> Map = Build();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONVERSION API
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🗺️ Converts a Silk.NET <see cref="ButtonName"/> into an engine <see cref="GamepadButton"/>.
+        ///     🗺️ Attempts to map a Silk.NET <see cref="ButtonName"/>
+        ///     to an engine <see cref="GamepadButton"/>.
         /// </summary>
-        /// <param name="name">🎮 <i>The Silk.NET gamepad button name to translate.</i></param>
+        /// <param name="button">🎮 <i>The Silk.NET gamepad button identifier to convert.</i></param>
+        /// <param name="value">
+        ///     🎯 <i>The mapped engine gamepad button when a mapping exists; otherwise the default value.</i>
+        /// </param>
         /// <returns>
-        ///     The mapped <see cref="GamepadButton"/> value if supported; otherwise, <see langword="null"/>.
+        ///     <see langword="true"/> when the button has a defined engine mapping;
+        ///     otherwise, <see langword="false"/>.
         /// </returns>
         internal static bool TryConvert(ButtonName button, out GamepadButton value)
             => Map.TryGetValue(button, out value);
-        
+
         // ════════════════════════════════════════════════════════════════════════════════
         // BUILD MAP
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     👋 Constructs the immutable frozen dictionary used for high-performance button lookups.
+        ///     🏗️ Builds the frozen lookup table containing the defined gamepad button mappings.
         /// </summary>
-        /// <returns>An immutable lookup table containing button mappings.</returns>
+        /// <returns>
+        ///     A <see cref="FrozenDictionary{TKey, TValue}"/> containing the
+        ///     Silk.NET-to-engine gamepad button mappings.
+        /// </returns>
         private static FrozenDictionary<ButtonName, GamepadButton> Build()
         {
             var dict = new Dictionary<ButtonName, GamepadButton>();
@@ -63,9 +71,12 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Gamepad
         // MAPPING SOURCE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     👋 Provides all supported mappings between Silk.NET button identifiers and engine gamepad buttons.
+        ///     🗺️ Provides the defined mappings between Silk.NET gamepad button identifiers
+        ///     and engine <see cref="GamepadButton"/> values.
         /// </summary>
-        /// <returns>An enumerable sequence of mapped gamepad button pairings.</returns>
+        /// <returns>
+        ///     An enumerable sequence containing the supported gamepad button mapping pairs.
+        /// </returns>
         private static IEnumerable<(ButtonName, GamepadButton)> GetMappings()
         {
             // ═══ Face buttons (Xbox layout)

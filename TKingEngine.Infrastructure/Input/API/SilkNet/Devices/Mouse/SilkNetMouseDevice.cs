@@ -1,5 +1,6 @@
 ﻿using Silk.NET.Input;
 
+using System;
 using System.Numerics;
 
 using TKingEngine.API.Infrastructure.Logger;
@@ -17,22 +18,44 @@ using SilkMouseButton = Silk.NET.Input.MouseButton;
 namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
 {
     /// <summary>
-    ///     🖱️ <b>Silk.NET backend implementation</b> of a physical mouse input device.
+    ///     🖱️ <b>Silk.NET mouse input device</b> responsible for translating
+    ///     native mouse events into engine-level movement, button, and scroll input signals.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Translates native <see cref="IMouse"/> events into engine-level movement, button press,
-    ///         and scroll wheel notifications, while implementing <see cref="IMouseDeltaReset"/>
-    ///         to prevent artificial movement spikes.
+    ///         The device obtains the first available <see cref="IMouse"/> from the
+    ///         provided Silk.NET input context and processes mouse input through
+    ///         event-driven callbacks.
     ///     </para>
+    ///
     ///     <para>
-    ///         <b>Key responsibilities:</b>
+    ///         Cursor movement is represented by both the current absolute position
+    ///         and the relative movement delta calculated from the previous position.
+    ///         The initial cursor position is captured without producing a movement delta.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧩 <b>Delta reset behavior:</b>
+    ///         <see cref="IMouseDeltaReset"/> is implemented to suppress the next
+    ///         calculated movement delta after the cursor position has been reset.
+    ///         This prevents artificial movement spikes caused by cursor repositioning.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         The device processes the following input signals:
     ///         <list type="bullet">
-    ///             <item><description>🖱️ <i>Processes cursor position changes and calculates frame movement deltas.</i></description></item>
-    ///             <item><description>🎆 <i>Dispatches mouse button down, up, and scroll wheel events.</i></description></item>
-    ///             <item><description>👋 <i>Suppresses the next calculated mouse delta after cursor repositioning or mode changes to avoid artificial movement spikes.</i></description></item>
+    ///             <item>
+    ///                 <description>🖱️ <i>Cursor position changes and relative movement deltas.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <description>🎆 <i>Mouse button press and release events.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <description>🎆 <i>Mouse scroll wheel movement.</i></description>
+    ///             </item>
     ///         </list>
     ///     </para>
+    ///
     ///     <para>
     ///         🧱 <i>Related classes:</i>
     ///         <seealso cref="SilkNetInputDevice"/>
@@ -55,23 +78,23 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
         /// <summary>🖱️ <i>Underlying Silk.NET mouse device handle.</i></summary>
         private readonly IMouse? mouse;
 
-        /// <summary>📦 <i>Cached absolute cursor position from the previous input frame.</i></summary>
+        /// <summary>📦 <i>Cached absolute cursor position from the previous input event.</i></summary>
         private Vector2 lastPosition;
-        /// <summary>🚩 <i>Flag indicating whether delta calculation should be suppressed on the next update.</i></summary>
+        /// <summary>🚩 <i>Indicates whether the next calculated mouse movement delta should be suppressed.</i></summary>
         private bool    skipNextDelta;
-        /// <summary>🚩 <i>Flag indicating whether initial cursor coordinates have been captured.</i></summary>
+        /// <summary>🚩 <i>Indicates whether the initial cursor position has been captured.</i></summary>
         private bool    hasInitialPosition;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🖱️ Gets the underlying raw Silk.NET mouse instance.</summary>
+        /// <summary>🖱️ Gets the underlying raw Silk.NET mouse device instance.</summary>
         public IMouse?         RawMouse    => mouse;
 
-        /// <inheritdoc />
+        /// <inheritdoc/>
         public override string Name        => mouse?.Name ?? "Unknown Mouse";
 
-        /// <inheritdoc />
+        /// <inheritdoc/>
         public override bool   IsConnected => mouse is not null;
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -81,13 +104,15 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
         ///     🐣 Initializes a new instance of the <see cref="SilkNetMouseDevice"/> class
         ///     using the provided Silk.NET input context and engine logger.
         /// </summary>
-        /// <param name="context">🧭 <i>Silk.NET input context providing hardware access.</i></param>
-        /// <param name="logger">🖨️ <i>Engine logger instance for diagnostic output.</i></param>
+        /// <param name="context">🧭 <i>Silk.NET input context providing access to available mouse devices.</i></param>
+        /// <param name="logger">🖨️ <i>Engine logger instance used for mouse diagnostics.</i></param>
         internal SilkNetMouseDevice(
             IInputContext context,
             ILogger       logger
             ) : base(logger)
         {
+            ArgumentNullException.ThrowIfNull(context);
+
             mouse = context.Mice.Count > 0 
                 ? context.Mice[0]
                 : null;
@@ -96,7 +121,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
         // ════════════════════════════════════════════════════════════════════════════════
         // INITIALIZE
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
+        /// <inheritdoc/>
         public override void Initialize()
         {
             if (!IsConnected)
@@ -122,7 +147,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
         // ════════════════════════════════════════════════════════════════════════════════
         // EVENT REGISTRATION
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
+        /// <inheritdoc/>
         public override void RegisterEvents(IInputSink sink)
         {
             if (mouse is null)
@@ -176,13 +201,13 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
         // ════════════════════════════════════════════════════════════════════════════════
         // INPUT POLLING (NOT USED)
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
+        /// <inheritdoc/>
         public override void Poll(IInputSink sink) { } // ═══ Mouse uses event-driven input
 
         // ════════════════════════════════════════════════════════════════════════════════
         // INPUT EVENTS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>👋 <i>Handles raw mouse button press events.</i></summary>
+        /// <summary>👋 Handles a native mouse button press event and forwards the converted button action to the input sink.</summary>
         private void OnMouseButtonDown(
             IMouse          mouse,
             SilkMouseButton mouseButton
@@ -198,7 +223,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>👋 <i>Handles raw mouse button release events.</i></summary>
+        /// <summary>👋 Handles a native mouse button press event and forwards the converted button action to the input sink.</summary>
         private void OnMouseButtonUp(
             IMouse          mouse,
             SilkMouseButton mouseButton
@@ -216,7 +241,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
         // ════════════════════════════════════════════════════════════════════════════════
         // CURSOR MOVEMENT
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>👋 <i>Processes raw cursor position changes and dispatches relative frame movement deltas.</i></summary>
+        /// <summary>👋 Handles a native mouse button release event and forwards the converted button action to the input sink.</summary>
         private void OnMouseMove(
             IMouse  mouse,
             Vector2 position
@@ -276,7 +301,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>👋 <i>Handles raw mouse scroll wheel events.</i></summary>
+        /// <summary>👋 Handles a native mouse scroll event and forwards the scroll movement to the input sink.</summary>
         private void OnScroll(
             IMouse      mouse,
             ScrollWheel scroll
@@ -296,7 +321,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse
         // ════════════════════════════════════════════════════════════════════════════════
         // RESET MOUSE DELTA
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
+        /// <inheritdoc/>
         public void MouseResetDelta()
         {
             if (mouse is null)
