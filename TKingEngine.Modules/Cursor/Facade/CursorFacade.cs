@@ -1,21 +1,24 @@
 ﻿using TKingEngine.API.Module.Cursor;
 using TKingEngine.API.Module.Cursor.Modes;
+
 using TKingEngine.Modules.Cursor.State;
 
 namespace TKingEngine.Modules.Cursor.Facade
 {
     /// <summary>
-    ///     🧱 High-level unified implementation facade delegating public cursor controls to the internal cursor state handler.
+    ///     🧰 High-level facade providing unified access to the cursor subsystem.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         The <b>CursorFacade</b> acts as the entry point for downstream systems seeking to change or query cursor behavior through the engine cursor subsystem.
-    ///         It hides complex state tracking, device resetting, and input delta suppression behind the public <see cref="ICursor"/> contract.
+    ///         The <b>CursorFacade</b> exposes the public <see cref="ICursor"/> contract
+    ///         while delegating cursor state operations to the underlying <see cref="ICursorState"/>
+    ///         implementation.
     ///     </para>
+    ///
     ///     <para>
     ///         🧱 <i>Related types:</i>
     ///         <seealso cref="ICursor"/>
-    ///         <seealso cref="CursorState"/>
+    ///         <seealso cref="ICursorState"/>
     ///         <seealso cref="CursorMode"/>
     ///     </para>
     /// </remarks>
@@ -24,18 +27,21 @@ namespace TKingEngine.Modules.Cursor.Facade
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>📦 <i>Internal state provider and backend command dispatcher.</i></summary>
+        /// <summary>📦 <i>Internal cursor state provider used to execute cursor operations.</i></summary>
         private readonly ICursorState state;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="CursorFacade"/> class wrapping the specified cursor state container.
+        ///     🐣 Initializes a new instance of the <see cref="CursorFacade"/> class
+        ///     with the specified cursor state provider.
         /// </summary>
-        /// <param name="state">📦 <i>Internal state container and logic execution target.</i></param>
+        /// <param name="state">📦 <i>Internal cursor state provider used to execute cursor operations.</i></param>
         public CursorFacade(ICursorState state)
         {
+            ArgumentNullException.ThrowIfNull(state);
+
             this.state = state;
         }
 
@@ -43,9 +49,9 @@ namespace TKingEngine.Modules.Cursor.Facade
         // SET CURSOR MODE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     ⚙️ Delegates cursor mode updates and delta resets to the underlying state instance.
+        ///     ⚙️ Sets the active <see cref="CursorMode"/> through the underlying cursor state.
         /// </summary>
-        /// <param name="mode">🖱️ <i>The desired cursor mode to apply.</i></param>
+        /// <param name="mode">🖱️ <i>The cursor mode to apply.</i></param>
         public void SetCursorMode(CursorMode mode)
             => state.SetCursorMode(mode);
 
@@ -53,7 +59,7 @@ namespace TKingEngine.Modules.Cursor.Facade
         // GET CURSOR MODE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🖱️ Queries the underlying cursor state container for the active mode.
+        ///     🖱️ Returns the active <see cref="CursorMode"/> from the underlying cursor state.
         /// </summary>
         /// <returns>The active <see cref="CursorMode"/> value.</returns>
         public CursorMode GetCursorMode()

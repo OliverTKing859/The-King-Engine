@@ -3,19 +3,15 @@
 
 Alle Error mit Logger sollten den Vorgang weiterlaufen lassen aber Exceptions sind für abstürze gedacht. Da nochmal eine geregelte Dokumentation und Architektur aus Exceptions erstellen.
 
-# Input ContextMap und so, gucken wegen Namen, weil ContextMap hört sich unpassend an
-
-# Window Overhaul oder später?
-
 # XMLs neu schreiben in den relevantentesten Klassen und dessen bei denen es fehlt
 
-Input -> Cursor -> Window -> Internal -> Public API
+Window -> Internal -> Public API
 
 Module & Infrastructure
 
 # Exceptions und Logger.Error
 
-Input -> Cursor -> Window -> Modules -> Core
+Window -> Modules -> Core
 
 Module & Infrastructure
 
@@ -924,6 +920,6 @@ kommen,
 würde man stattdessen Factories registrieren.
 
 
-# CyA referenziert von TKE.Internal über deren Public
-
 # CyA muss mehr Schutzgrade bekommen gegenüber die Engine.
+
+# Window Overhaul oder später?

@@ -1,33 +1,53 @@
 ﻿using System;
+
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+
 using TKingEngine.Infrastructure.Cursor.API.SilkNet;
 using TKingEngine.Infrastructure.Cursor.API.SilkNet.Settings;
 using TKingEngine.Infrastructure.Cursor.Backend.Context;
 
 using TKingEngine.Internal.Cursor.Backend;
-using TKingEngine.Internal.Cursor.Device;
 using TKingEngine.Internal.Cursor.Settings;
 
 namespace TKingEngine.Infrastructure.Cursor.Backend.Resolver
 {
     /// <summary>
-    ///     🛠️ Concrete resolver responsible for mapping cursor settings to platform backend implementations.
+    ///     🛠️ Resolves cursor settings into their corresponding concrete cursor backend implementations.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Serves as a direct composition boundary between engine configuration and 
-    ///         low-level graphics/windowing cursor backends.
+    ///         🧩 Implements <see cref="ICursorBackendResolver"/> as the composition boundary
+    ///         between abstract cursor settings and their concrete backend implementations.
     ///     </para>
+    ///
     ///     <para>
-    ///         Utilizes an internal <see cref="CursorBackendContext"/> to inject required deferred 
-    ///         dependencies directly into newly created backend instances.
+    ///         Backend instances are constructed with the shared <see cref="CursorBackendContext"/>
+    ///         and logger required by the resolved implementation.
     ///     </para>
+    ///
+    ///     <para>
+    ///         Currently supported backend settings include:
+    ///         <list type="bullet">
+    ///             <item>
+    ///                 <term><see cref="SilkNetCursorSettings"/></term>
+    ///                 <description>🛠️ <i>Resolves to <see cref="SilkNetCursorBackend"/>.</i></description>
+    ///             </item>
+    ///         </list>
+    ///     </para>
+    ///
+    ///     <para>
+    ///         Unsupported settings types are rejected with a
+    ///         <see cref="NotSupportedException"/>.
+    ///     </para>
+    ///
     ///     <para>
     ///         🧱 <i>Related classes:</i>
     ///         <seealso cref="ICursorBackendResolver"/>
     ///         <seealso cref="CursorBackendContext"/>
     ///         <seealso cref="CursorSettings"/>
+    ///         <seealso cref="SilkNetCursorSettings"/>
+    ///         <seealso cref="SilkNetCursorBackend"/>
     ///     </para>
     /// </remarks>
     internal sealed class CursorBackendResolver : ICursorBackendResolver
@@ -35,14 +55,14 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Resolver
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🖨️ <i>Console Logger.</i></summary>
+        /// <summary>🖨️ <i>Console logger used for backend resolution diagnostics.</i></summary>
         private readonly        ILogger     logger;
-        /// <summary>📦 <i>Logging Category.</i></summary>
+        /// <summary>📦 <i>Logging category assigned to cursor backend resolution.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Cursor;
-        /// <summary>🧭 <i>Logging Context.</i></summary>
+        /// <summary>🧭 <i>Logging context identifying the cursor backend resolver.</i></summary>
         private static readonly string      LogContext  = "CursorBackendResolver";
 
-        /// <summary>📦 <i>Deferred backend construction context.</i></summary>
+        /// <summary>📦 <i>Context containing the dependencies required for backend construction.</i></summary>
         private readonly CursorBackendContext context;
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -51,13 +71,16 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Resolver
         /// <summary>
         ///     🐣 Initializes a new instance of the <see cref="CursorBackendResolver"/> class.
         /// </summary>
-        /// <param name="context">📦 <i>Deferred construction context providing backend dependencies.</i></param>
-        /// <param name="logger">🖨️ <i>Shared engine logger for diagnostic output.</i></param>
+        /// <param name="context">📦 <i>Context providing the dependencies required for backend construction.</i></param>
+        /// <param name="logger">🖨️ <i>Shared engine logger used for resolution diagnostics.</i></param>
         public CursorBackendResolver(
             CursorBackendContext context,
             ILogger              logger
             )
         {
+            ArgumentNullException.ThrowIfNull(context);
+            ArgumentNullException.ThrowIfNull(logger);
+
             this.context = context;
             this.logger  = logger;
         }
@@ -68,6 +91,8 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Resolver
         /// <inheritdoc />
         public ICursorBackend Resolve(CursorSettings settings)
         {
+            ArgumentNullException.ThrowIfNull(settings);
+
             logger.Debug(
                 LogCategory,
                 LogContext,
@@ -100,7 +125,16 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Resolver
         // ════════════════════════════════════════════════════════════════════════════════
         // HELPER
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>💥 Throws an exception when encountering an unsupported settings type.</summary>
+        /// <summary>
+        ///     💥 Throws a <see cref="NotSupportedException"/> for an unregistered cursor settings type.
+        /// </summary>
+        /// <param name="settingsName">📄 <i>Name of the unsupported cursor settings type.</i></param>
+        /// <returns>
+        ///     💥 <i>Never returns; always throws a <see cref="NotSupportedException"/>.</i>
+        /// </returns>
+        /// <exception cref="NotSupportedException">
+        ///     💥 <i>Thrown when no cursor backend is registered for the specified settings type.</i>
+        /// </exception>
         private ICursorBackend ThrowUnsupportedSettings(string settingsName)
         {
             string message =

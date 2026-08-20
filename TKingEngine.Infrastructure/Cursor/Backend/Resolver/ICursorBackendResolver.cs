@@ -3,13 +3,14 @@
 namespace TKingEngine.Internal.Cursor.Backend
 {
     /// <summary>
-    ///     🛠️ Creates concrete cursor backend instances from abstract backend settings.
+    ///     🛠️ Defines the resolution contract for creating concrete cursor backend instances from cursor settings.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Defines the core infrastructure seam responsible for converting declarative 
-    ///         <see cref="CursorSettings"/> into functional backend instances.
+    ///         🧩 Converts abstract <see cref="CursorSettings"/> into a concrete
+    ///         <see cref="ICursorBackend"/> implementation.
     ///     </para>
+    ///
     ///     <para>
     ///         🧱 <i>Related classes:</i>
     ///         <seealso cref="CursorSettings"/>
@@ -19,11 +20,13 @@ namespace TKingEngine.Internal.Cursor.Backend
     internal interface ICursorBackendResolver
     {
         /// <summary>
-        ///     🛠️ Resolves a concrete <see cref="ICursorBackend"/> instance matching the given configuration.
+        ///     🛠️ Resolves a concrete <see cref="ICursorBackend"/> implementation for the specified cursor settings.
         /// </summary>
-        /// <param name="settings">📦 <i>Abstract settings determining the concrete backend type.</i></param>
-        /// <returns>🛠️ <i>Returns a configured backend instance ready for deferred device creation.</i></returns>
-        /// <exception cref="System.NotSupportedException">💥 <i>Thrown when provided settings type is not mapped to a backend.</i></exception>
+        /// <param name="settings">📦 <i>Cursor settings determining the backend implementation to resolve.</i></param>
+        /// <returns>🛠️ <i>The resolved cursor backend implementation.</i></returns>
+        /// <exception cref="System.NotSupportedException">
+        ///     💥 <i>Thrown when no backend implementation is registered for the provided settings type.</i>
+        /// </exception>
         ICursorBackend Resolve(CursorSettings settings);
     }
 }

@@ -22,7 +22,9 @@ Und auf die Interfaces/Abstracts/Structs/Unions zu achten, damit nicht Summary's
 Keine unnötigen Überlegungen oder Fantasien.
 Du darfst nicht den NICHT den Code verändern, nur analysieren für die XML's Dokumentation.
 
-Schreibe es mir in den Klassen-Format C# auf, alles auf eine normalen Dokumentenliste, damit ich es ab kopieren kann.
+Schreibe es mir in den Klassen-Format C# auf (Markdown ´´´C#´´´),  alles auf eine normalen Dokumentenliste, damit ich es ab kopieren kann.
+
+Schreibe mit einem ⭕-Emoji zeichen als Blank. Damit ich diese selbst eintragen kann, falls dir gerade keine passende einfällt.
 
 Alles soweit verstanden?
 
@@ -34,7 +36,7 @@ Alles soweit verstanden?
 
 # Prompt 2
 
-Hier ist/sind meine Klassen, überarbeite die alte XML zu einer neuen XML-Dokumentation: "  ". 
+Bitte schreibe unter der C# Format. Hier ist/sind meine Klassen, überarbeite die alte XML zu einer neuen XML-Dokumentation: "  ". 
 
 'Klasse'
 ''Interface, Abstraction, Struct, Union' (falls zusammenhängend)'

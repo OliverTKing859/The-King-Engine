@@ -8,6 +8,7 @@ using TKingEngine.Composition.Context.Modules;
 using TKingEngine.Composition.Context.Services;
 using TKingEngine.Composition.Lifecycle;
 using TKingEngine.Composition.Registry.Runtime;
+
 using TKingEngine.Internal.Composition.Module;
 using TKingEngine.Internal.Cursor.Backend;
 using TKingEngine.Internal.Cursor.Device;
@@ -231,7 +232,7 @@ namespace TKingEngine.Root.Engine.Modules
                 input
             );
 
-            Manager = new CursorManager(State);
+            Manager = new CursorManager(State, DeviceManager);
 
             Facade = new CursorFacade(State);
 
@@ -356,6 +357,8 @@ namespace TKingEngine.Root.Engine.Modules
                 LogContext,
                 "Dispose started"
             );
+
+            Manager.Dispose();
 
             Facade        = null!;
             State         = null!;

@@ -1,5 +1,7 @@
-﻿using TKingEngine.API.Infrastructure.Logger;
+﻿using System;
+using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+
 using TKingEngine.Infrastructure.Cursor.API.SilkNet.Device;
 using TKingEngine.Infrastructure.Cursor.Backend.Context;
 using TKingEngine.Infrastructure.Window.API.SilkNet.InputContext;
@@ -10,15 +12,28 @@ using TKingEngine.Internal.Cursor.Device;
 namespace TKingEngine.Infrastructure.Cursor.API.SilkNet
 {
     /// <summary>
-    ///     🛠️ Silk.NET implementation of <see cref="ICursorBackend"/> using lazy initialization for its cursor device.
+    ///     🛠️ Silk.NET implementation of the <see cref="ICursorBackend"/> interface
+    ///     responsible for providing the cursor device.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         📄 This backend defers the creation of the underlying until the first access to <see cref="ICursorDevice"/>.
-    ///         This ensures that window input contexts and delta controls are fully initialized and active prior to binding hardware input devices.
+    ///         🖱️ The backend creates the <see cref="SilkNetCursorDevice"/> lazily when
+    ///         <see cref="GetDevice"/> is first called.
     ///     </para>
+    ///
     ///     <para>
-    ///         🧱 <i>Related classes:</i>
+    ///         🧱 The required window input context is resolved from the supplied
+    ///         <see cref="CursorBackendContext"/> before the native Silk.NET mouse
+    ///         device is obtained.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         📦 Once created, the cursor device is retained and returned for
+    ///         subsequent calls to <see cref="GetDevice"/>.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Related types:</i>
     ///         <seealso cref="ICursorBackend"/>
     ///         <seealso cref="ICursorDevice"/>
     ///         <seealso cref="SilkNetCursorDevice"/>
@@ -38,7 +53,7 @@ namespace TKingEngine.Infrastructure.Cursor.API.SilkNet
         private static readonly string      LogContext  = "SilkNetCursorBackend";
 
         /// <summary>🖱️ <i>Lazily instantiated cursor device representation.</i></summary>
-        private ICursorDevice                 device;
+        private          ICursorDevice?       device;
         /// <summary>🧱 <i>Deferred backend construction context holding runtime dependencies.</i></summary>
         private readonly CursorBackendContext context;
 
@@ -47,15 +62,19 @@ namespace TKingEngine.Infrastructure.Cursor.API.SilkNet
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="SilkNetCursorBackend"/> class with required backend context and logging services.
+        ///     🐣 Initializes a new instance of the <see cref="SilkNetCursorBackend"/> class
+        ///     with the required backend context and logging service.
         /// </summary>
-        /// <param name="context">🧱 <i>Backend context carrying deferred window and input dependencies.</i></param>
-        /// <param name="logger">🖨️ <i>Logger instance used for diagnostic messaging during lazy device instantiation.</i></param>
+        /// <param name="context">🧱 <i>Backend context providing access to the window input context.</i></param>
+        /// <param name="logger">🖨️ <i>Logger used for diagnostic messages during cursor device creation.</i></param>
         public SilkNetCursorBackend(
             CursorBackendContext context,
             ILogger              logger
             )
         {
+            ArgumentNullException.ThrowIfNull(context);
+            ArgumentNullException.ThrowIfNull(logger);
+
             this.context = context;
             this.logger  = logger;
         }
