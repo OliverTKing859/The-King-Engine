@@ -1,17 +1,15 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Windowing.Backend;
-
-using TKingEngine.Internal.Window.Config;
+﻿using TKingEngine.Internal.Window.Config;
 using TKingEngine.Internal.Window.Settings;
 
 namespace TKingEngine.Infrastructure.Window.Backend.Resolver
 {
     /// <summary>
-    ///     🤝 Contract for resolving concrete window backend instances from abstract settings.
+    ///     🤝 Defines the contract for resolving concrete window backend instances from window settings.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Defines the resolution mechanism to map abstract <see cref="WindowSettings"/>
-    ///         directly to a concrete <see cref="IWindowBackend"/> implementation.
+    ///         ⚙️ Implementations translate a concrete <see cref="WindowSettings"/> type
+    ///         into the corresponding <see cref="IWindowBackend"/> implementation.
     ///     </para>
     ///
     ///     <para>
@@ -24,11 +22,13 @@ namespace TKingEngine.Infrastructure.Window.Backend.Resolver
     internal interface IWindowBackendResolver
     {
         /// <summary>
-        ///     🛠️ Resolves and instantiates an <see cref="IWindowBackend"/> matching the provided settings.
+        ///     🛠️ Resolves a concrete window backend for the specified settings.
         /// </summary>
-        /// <param name="settings">🛠️ <i>Abstract window backend settings specifying the concrete target type.</i></param>
-        /// <param name="config">🪟 <i>Backend-independent configuration parameters for the window instance.</i></param>
-        /// <returns>🛠️ <i>A newly constructed window backend instance.</i></returns>
+        /// <param name="settings">📦 Window backend settings used to determine the concrete backend implementation.</param>
+        /// <param name="config">🪟 Backend-independent configuration used to construct the window backend.</param>
+        /// <returns>
+        ///     🛠️ A newly constructed window backend matching the provided settings.
+        /// </returns>
         IWindowBackend Resolve(
             WindowSettings settings,
             WindowConfig   config

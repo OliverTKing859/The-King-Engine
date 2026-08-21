@@ -132,7 +132,8 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
 
             if (deviceConfig.EnableKeyboard)
             {
-                devices.Add(new SilkNetKeyboardDevice(
+                devices.Add(
+                    new SilkNetKeyboardDevice(
                     nativeContext,
                     logger
                 ));
@@ -146,7 +147,8 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
 
             if (deviceConfig.EnableMouse)
             {
-                devices.Add(new SilkNetMouseDevice(
+                devices.Add(
+                    new SilkNetMouseDevice(
                     nativeContext,
                     logger
                 ));
@@ -160,7 +162,8 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
 
             if (deviceConfig.EnableGamepad)
             {
-                devices.Add(new SilkNetGamepadDevice(
+                devices.Add(
+                    new SilkNetGamepadDevice(
                     nativeContext,
                     logger
                 ));

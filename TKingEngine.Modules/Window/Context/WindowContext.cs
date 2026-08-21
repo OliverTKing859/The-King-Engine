@@ -4,18 +4,42 @@ using TKingEngine.Internal.Window.Context.InputContext;
 
 namespace TKingEngine.Modules.Window.Context
 {
+    /// <summary>
+    ///     🧩 Provides the module-level implementation of the window context contract.
+    /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         <see cref="WindowContext"/> wraps an existing <see cref="IWindowContext"/>
+    ///         implementation and forwards window context operations to it.
+    ///     </para>
+    ///     <para>
+    ///         🔗 The wrapped context remains the source of the native window handle and
+    ///         window-associated input context.
+    ///     </para>
+    /// </remarks>
     internal sealed class WindowContext : IWindowContext
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🔗 The underlying window context used to provide window context operations.
+        /// </summary>
         private readonly IWindowContext context;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🏗️ Initializes a new instance of the <see cref="WindowContext"/> class.
+        /// </summary>
+        /// <param name="context">
+        ///     The underlying window context to wrap.
+        /// </param>
         public WindowContext(IWindowContext context)
         {
+            ArgumentNullException.ThrowIfNull(context);
+
             this.context = context;
         }
 
@@ -23,14 +47,14 @@ namespace TKingEngine.Modules.Window.Context
         // NATIVE HANDLE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔌 Retrieves the platform-specific native window handle from the underlying window implementation.
+        ///     🔌 Retrieves the native handle from the underlying window context.
         /// </summary>
-        /// <remarks>
-        ///     Delegates execution to <see cref="Abstractions.Module.Window.API.IWindow.GetNativeHandle"/>. Access must only occur after the window has finished initialization.
-        /// </remarks>
-        /// <returns>An <see cref="INativeWindowHandle"/> containing native window pointers for graphics API context setup.</returns>
+        /// <returns>
+        ///     An <see cref="INativeWindowHandle"/> representing the native window handle.
+        /// </returns>
         /// <exception cref="InvalidOperationException">
-        ///     Thrown when called before the underlying window system has completed initialization.
+        ///     Thrown when the underlying window context cannot provide a native window handle
+        ///     because the window has not been initialized.
         /// </exception>
         public INativeWindowHandle GetNativeHandle()
             => context.GetNativeHandle();
@@ -38,7 +62,12 @@ namespace TKingEngine.Modules.Window.Context
         // ════════════════════════════════════════════════════════════════════════════════
         // CREATE INPUT
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🎮 Creates an input context associated with the underlying window implementation.</summary>
+        /// <summary>
+        ///     🎮 Retrieves the input context from the underlying window context.
+        /// </summary>
+        /// <returns>
+        ///     An <see cref="IWindowInputContext"/> associated with the underlying window.
+        /// </returns>
         public IWindowInputContext GetInput()
             => context.GetInput();
 

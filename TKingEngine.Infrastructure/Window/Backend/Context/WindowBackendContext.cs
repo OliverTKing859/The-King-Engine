@@ -1,4 +1,6 @@
-﻿using TKingEngine.API.Infrastructure.Logger;
+﻿using System;
+using TKingEngine.API.Infrastructure.Logger;
+
 using TKingEngine.Infrastructure.Window.Backend.Resolver;
 
 using TKingEngine.Internal.Graphics.Config;
@@ -8,24 +10,25 @@ using TKingEngine.Internal.Window.Config;
 namespace TKingEngine.Infrastructure.Window.Backend.Context
 {
     /// <summary>
-    ///     📒 Context container holding deferred runtime dependencies required for window backend construction.
+    ///     📒 Provides the runtime dependencies required for window backend construction.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         <see cref="WindowBackendContext"/> captures all runtime dependencies
-    ///         required for window backend construction during the engine activation phase.
+    ///         📦 <see cref="WindowBackendContext"/> groups the configuration, graphics settings,
+    ///         and logging service required during window backend construction.
     ///     </para>
     ///
     ///     <para>
-    ///         It is passed to <see cref="WindowBackendResolver"/> to defer concrete platform initialization
-    ///         until all engine infrastructure subsystems are fully initialized.
+    ///         ⏳ The context is provided to <see cref="WindowBackendResolver"/> so that
+    ///         backend construction can be performed with the required runtime dependencies
+    ///         once the corresponding engine infrastructure is available.
     ///     </para>
     ///
     ///     <para>
     ///         🧱 <i>Related types:</i>
     ///         <seealso cref="WindowConfig"/>
-    ///         <seealso cref="RendererConfig"/>
-    ///         <seealso cref="Internal.Graphics.Settings.GraphicsSettings"/>
+    ///         <seealso cref="GraphicsConfig"/>
+    ///         <seealso cref="GraphicsSettings"/>
     ///         <seealso cref="ILogger"/>
     ///     </para>
     /// </remarks>
@@ -34,35 +37,40 @@ namespace TKingEngine.Infrastructure.Window.Backend.Context
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🪟 <i>Backend-independent window configuration settings.</i></summary>
+        /// <summary>🪟 Gets the backend-independent window configuration.</summary>
         public WindowConfig     WindowConfig { get; }
 
-        /// <summary>🖥️ <i>Backend-independent renderer configuration settings.</i></summary>
+        /// <summary>🖥️ Gets the backend-independent graphics renderer configuration.</summary>
         public GraphicsConfig   RendererConfig { get; }
 
-        /// <summary>📦 <i>Graphics backend settings used during backend construction.</i></summary>
+        /// <summary>📦 Gets the graphics settings used during window backend construction.</summary>
         public GraphicsSettings GraphicsSettings { get; }
 
-        /// <summary>🖨️ <i>Shared engine logger for backend diagnostics.</i></summary>
+        /// <summary>🖨️ Gets the shared engine logger used for backend diagnostics.</summary>
         public ILogger          Logger { get; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="WindowBackendContext"/> class with initialization dependencies.
+        ///     🐣 Initializes a new instance of the <see cref="WindowBackendContext"/> class.
         /// </summary>
-        /// <param name="windowConfig">🪟 <i>Backend-independent window configuration.</i></param>
-        /// <param name="rendererConfig">🖥️ <i>Backend-independent renderer configuration.</i></param>
-        /// <param name="graphicsSettings">📦 <i>Graphics settings passed down to window creation.</i></param>
-        /// <param name="logger">🖨️ <i>Logging service instance used for backend diagnostics.</i></param>
+        /// <param name="windowConfig">🪟 Backend-independent window configuration.</param>
+        /// <param name="rendererConfig">🖥️ Backend-independent graphics renderer configuration.</param>
+        /// <param name="graphicsSettings">📦 Graphics settings used during window backend construction.</param>
+        /// <param name="logger">🖨️ Shared engine logger used for backend diagnostics.</param>
         public WindowBackendContext(
-            WindowConfig            windowConfig,
-            GraphicsConfig          rendererConfig,
+            WindowConfig     windowConfig,
+            GraphicsConfig   rendererConfig,
             GraphicsSettings graphicsSettings,
-            ILogger                 logger
+            ILogger          logger
             )
         {
+            ArgumentNullException.ThrowIfNull(windowConfig);
+            ArgumentNullException.ThrowIfNull(rendererConfig);
+            ArgumentNullException.ThrowIfNull(graphicsSettings);
+            ArgumentNullException.ThrowIfNull(logger);
+
             WindowConfig     = windowConfig;
             RendererConfig   = rendererConfig;
             GraphicsSettings = graphicsSettings;

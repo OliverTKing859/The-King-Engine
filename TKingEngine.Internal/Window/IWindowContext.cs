@@ -5,15 +5,13 @@ using TKingEngine.Internal.Window.Context.InputContext;
 namespace TKingEngine.Internal.Window
 {
     /// <summary>
-    ///     🤝 Core contract defining full platform window capabilities within the engine abstractions layer.
+    ///     🤝 Defines the complete window context contract for accessing window capabilities,
+    ///     native window handles, and window-associated input contexts.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         <see cref="IWindowContext"/> extends <see cref="IWindow"/> to provide native OS handle access
-    ///         and input context creation capability.
-    ///     </para>
-    ///     <para>
-    ///         It defines the primary abstraction used by engine systems to interact with platform window implementations, native handles, and input context creation.
+    ///         <see cref="IWindowContext"/> extends <see cref="IWindow"/> with access to the
+    ///         native window handle and the input context associated with the window.
     ///     </para>
     ///     <para>
     ///         🧱 <i>Related types:</i>
@@ -28,15 +26,18 @@ namespace TKingEngine.Internal.Window
         // NATIVE HANDLE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔌 Retrieves a platform-agnostic handle wrapper containing native OS window pointers.
+        ///     🔌 Retrieves the native handle associated with the window.
         /// </summary>
         /// <remarks>
-        ///     Must only be invoked after window initialization is complete and <see cref="IWindow.Loaded"/> has fired.
+        ///     The returned handle provides access to the native window pointers required
+        ///     for platform-specific integrations.
         /// </remarks>
-        /// <returns>An <see cref="INativeWindowHandle"/> wrapping native OS window pointers.</returns>
+        /// <returns>
+        ///     An <see cref="INativeWindowHandle"/> representing the native window handle.
+        /// </returns>
         /// <exception cref="InvalidOperationException">
-        ///     Implementations should throw an <see cref="InvalidOperationException"/>
-        ///     if the native window has not yet been fully initialized.
+        ///     Thrown when the native window has not been initialized and its native handle
+        ///     is therefore not available.
         /// </exception>
         INativeWindowHandle GetNativeHandle();
 
@@ -44,8 +45,11 @@ namespace TKingEngine.Internal.Window
         // INPUT BRIDGE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🎮 Provides an input context associated with this window.
+        ///     🎮 Retrieves the input context associated with the window.
         /// </summary>
+        /// <returns>
+        ///     An <see cref="IWindowInputContext"/> associated with this window.
+        /// </returns>
         IWindowInputContext GetInput();
     }
 }

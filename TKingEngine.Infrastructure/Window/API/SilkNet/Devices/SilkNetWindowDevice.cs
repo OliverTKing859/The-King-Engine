@@ -4,6 +4,7 @@ using Silk.NET.Windowing;
 using System;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+
 using TKingEngine.Infrastructure.Graphics.API.OpenGL.Settings;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.Settings;
 using TKingEngine.Infrastructure.Window.API.SilkNet.Helpers;
@@ -19,51 +20,33 @@ using TKingEngine.Internal.Window.Context.InputContext;
 
 using TKingEngine.Mathematics.Albredo.Vector2;
 
-using EngineWindow = TKingEngine.API.Module.Window.IWindow;
+using EngineWindow  = TKingEngine.API.Module.Window.IWindow;
 
 using SilkNetWindow = Silk.NET.Windowing.IWindow;
 
 namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
 {
     /// <summary>
-    ///     🪟 Concrete windowing device implementation utilizing Silk.NET as the underlying platform backend.
+    ///     🪟 Provides the concrete window device implementation using Silk.NET as the
+    ///     underlying windowing backend.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         ⚙️ Concrete Silk.NET adapter responsible for native window creation, lifecycle forwarding, graphics backend configuration and platform resource exposure.
+    ///         <see cref="SilkNetWindowDevice"/> creates and controls the native Silk.NET
+    ///         window while exposing its functionality through the engine window abstractions.
     ///     </para>
     ///     <para>
-    ///         The primary lifecycle phases of the native window map directly to engine event delegations:
-    ///         <list type="number">
-    ///             <item>
-    ///                 <term><see cref="Loaded"/></term>
-    ///                 <description>🟢 <i>Triggered when the native window finish loading resources.</i></description>
-    ///             </item>
-    ///             <item>
-    ///                 <term><see cref="Updated"/></term>
-    ///                 <description>⌛ <i>Invoked on every frame delta update step.</i></description>
-    ///             </item>
-    ///             <item>
-    ///                 <term><see cref="Rendered"/></term>
-    ///                 <description>🖥️ <i>Invoked during the rendering pass step.</i></description>
-    ///             </item>
-    ///             <item>
-    ///                 <term><see cref="OnResize"/></term>
-    ///                 <description>📦 <i>Dispatched when window dimension boundaries change.</i></description>
-    ///             </item>
-    ///             <item>
-    ///                 <term><see cref="OnClose"/></term>
-    ///                 <description>🧹 <i>Dispatched when the window lifecycle is terminating.</i></description>
-    ///             </item>
-    ///         </list>
+    ///         It also provides access to the native window handle and creates the
+    ///         window-associated input context during the window load phase.
     ///     </para>
     ///     <para>
-    ///         ⛔ Main Thread Only:
-    ///         All window creation, pump execution, centering, and rendering calls must occur on the main execution thread.
+    ///         ⛔ Window creation, execution, centering, and rendering operations are intended
+    ///         to be performed on the main execution thread.
     ///     </para>
     ///     <para>
-    ///         🧱 <i>Related components:</i>
+    ///         🧱 <i>Related types:</i>
     ///         <seealso cref="EngineWindow"/>
+    ///         <seealso cref="IWindowContext"/>
     ///         <seealso cref="SilkNetNativeWindowHandle"/>
     ///         <seealso cref="SilkNetWindowInputContext"/>
     ///     </para>
@@ -73,16 +56,17 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🖨️ <i>Logging service instance for diagnostics.</i></summary>
+        /// <summary>🖨️ <i>Provides the logging service used by the window device.</i></summary>
         private readonly        ILogger     logger;
-        /// <summary>📦 <i>Log category for window infrastructure operations.</i></summary>
+        /// <summary>📦 <i>Defines the log category used for window infrastructure operations.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Window;
-        /// <summary>🧭 <i>Log context string for Silk.NET windowing operations.</i></summary>
+        /// <summary>🧭 <i>Defines the log context identifying Silk.NET window operations.</i></summary>
         private static readonly string      LogContext  = "SilkNET";
 
-        /// <summary>🛠️ <i>Underlying Silk.NET native window instance.</i></summary>
+        /// <summary>🛠️ <i>Stores the underlying Silk.NET window instance.</i></summary>
         private readonly SilkNetWindow        window;
 
+        /// <summary>🎮 <i>Stores the input context associated with the native window.</i></summary>
         private          IWindowInputContext? inputContext;
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -90,43 +74,54 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public event Action?             Loaded;
-
         /// <inheritdoc />
         public event Action<double>?     Updated;
-
         /// <inheritdoc />
         public event Action<double>?     Rendered;
-
         /// <inheritdoc />
         public event Action?             OnClose;
-
         /// <inheritdoc />
         public event Action<Vec2I<int>>? OnResize;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>📦 Current window dimension extent in pixels.</summary>
+        /// <inheritdoc />
         public Vec2I<int> Size   => window.Size.ToAbstraction();
-
-        /// <summary>🔼 Indicates whether the window is currently open and running.</summary>
+        /// <inheritdoc />
         public bool       IsOpen => !window.IsClosing;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
+
         /// <summary>
         ///     🐣 Initializes a new instance of the <see cref="SilkNetWindowDevice"/> class.
         /// </summary>
         /// <remarks>
-        ///     Configures native windowing options, matches hardware graphics API parameters (OpenGL/Vulkan), 
-        ///     instantiates the native Silk.NET surface, and registers event forwarding callbacks.
+        ///     <para>
+        ///         Configures the Silk.NET window according to the supplied window,
+        ///         renderer, and graphics settings.
+        ///     </para>
+        ///     <para>
+        ///         The selected graphics settings determine the graphics API configuration
+        ///         used when creating the native window.
+        ///     </para>
+        ///     <para>
+        ///         Silk.NET lifecycle callbacks are registered during initialization and
+        ///         forwarded through the corresponding engine window events.
+        ///     </para>
         /// </remarks>
-        /// <param name="windowConfig">📦 <i>Configuration specifications for window state and dimensions.</i></param>
-        /// <param name="rendererConfig">⚙️ <i>Renderer settings including VSync toggles.</i></param>
-        /// <param name="graphicsSettings">🛠️ <i>Target graphics backend setup parameters.</i></param>
-        /// <param name="logger">🖨️ <i>Logging context provider.</i></param>
-        /// <exception cref="ArgumentException">Thrown when an unsupported graphics settings type is supplied.</exception>
+        /// <param name="windowConfig">
+        ///     📦 Window configuration containing the window title, dimensions,
+        ///     fullscreen state, and border configuration.
+        /// </param>
+        /// <param name="rendererConfig">⚙️ Renderer configuration containing the VSync setting.</param>
+        /// <param name="graphicsSettings">🛠️ Graphics settings defining the graphics API and its version configuration.</param>
+        /// <param name="logger">🖨️ Logging service used for window infrastructure diagnostics.</param>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the supplied graphics settings type is not supported.
+        /// </exception>
         public SilkNetWindowDevice(
             WindowConfig     windowConfig,
             GraphicsConfig   rendererConfig,
@@ -134,6 +129,11 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
             ILogger          logger
             )
         {
+            ArgumentNullException.ThrowIfNull(windowConfig);
+            ArgumentNullException.ThrowIfNull(rendererConfig);
+            ArgumentNullException.ThrowIfNull(graphicsSettings);
+            ArgumentNullException.ThrowIfNull(logger);
+
             this.logger       = logger;
 
             GraphicsAPI api;
@@ -167,12 +167,6 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
 
                 default:
 
-                logger.Error(
-                    LogCategory,
-                    LogContext,
-                    $"Unsupported graphics backend settings type '{graphicsSettings.GetType().Name}'."
-                );
-
                 throw new ArgumentException(
                     $"{LogCategory}:{LogContext} Unsupported graphics backend settings type '{graphicsSettings.GetType().Name}'."
                 );
@@ -202,23 +196,19 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
         // ON WINDOW LOAD
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🟢 Initializes the window-associated Silk.NET input context after the native
-        ///     window has completed its initialization phase.
+        ///     🟢 Initializes the input context after the native Silk.NET window has completed
+        ///     its loading phase and then raises the engine <see cref="Loaded"/> event.
         /// </summary>
         /// <remarks>
         ///     <para>
-        ///         Silk.NET requires the underlying native window/view to be fully
-        ///         initialized before <see cref="SilkNetWindow.CreateInput"/> can be called.
+        ///         The Silk.NET input context is created from the native window during the
+        ///         window load callback.
         ///     </para>
         ///     <para>
-        ///         The input context is therefore created during the window's
-        ///         <c>Load</c> lifecycle event rather than during construction.
+        ///         The engine <see cref="Loaded"/> event is raised only after the input context
+        ///         has been created, allowing consumers to access <see cref="GetInput"/>
+        ///         during subsequent initialization.
         ///     </para>
-        ///     <para>
-        ///         The engine <see cref="Loaded"/> event is invoked only after the input 
-        ///         context has been successfully created, ensuring that dependent systems 
-        ///         can safely access <see cref="GetInput"/> during their initialization. 
-        ///     </para> 
         /// </remarks>
         private void OnWindowLoad()
         {
@@ -252,7 +242,7 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
                 return;
             }
 
-            var size = window.Size;
+            var size   = window.Size;
             var bounds = monitor.Bounds.Size;
 
             var centered = new Vec2I<int>(
@@ -276,19 +266,10 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
         public INativeWindowHandle GetNativeHandle()
         {
             if (window.Native is not { } native)
-            {
-                logger.Error(
-                    LogCategory,
-                    LogContext,
-                    "Cannot retrieve native handle before the window is initialised." +
-                    "Call GetNativeHandle() only after the window.Load event has fired."
-                );
-
                 throw new InvalidOperationException(
-                    $"{LogCategory}:{LogContext} Cannot retrieve native handle before the window is initialised." +
+                    $"{LogCategory}:{LogContext} Cannot retrieve native handle before the window is initialized. " +
                     "Call GetNativeHandle() only after the window.Load event has fired."
                 );
-            }
 
             return new SilkNetNativeWindowHandle(native);
         }
@@ -299,7 +280,12 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
         /// <inheritdoc />
         public IWindowInputContext GetInput()
         {
-            ArgumentNullException.ThrowIfNull(inputContext);
+            if (inputContext is null)
+                throw new InvalidOperationException(
+                    $"{LogCategory}:{LogContext} Cannot retrieve input context before the window is initialised. " +
+                    "Call GetInput() only after the window.Load event has fired."
+                );
+
             return inputContext;
         }
     }

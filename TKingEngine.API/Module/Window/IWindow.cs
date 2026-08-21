@@ -3,14 +3,17 @@
 namespace TKingEngine.API.Module.Window
 {
     /// <summary>
-    ///     🤝 Fundamental contract defining execution loop control, window metrics, and lifecycle events.
+    ///     🤝 Defines the fundamental window contract for window metrics, lifecycle control,
+    ///     and runtime lifecycle events.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         <see cref="IWindow"/> exposes essential runtime metrics, blocking loop initiation, and frame dispatch events.
+    ///         <see cref="IWindow"/> provides access to the current window state and exposes
+    ///         operations for controlling the window lifecycle.
     ///     </para>
     ///     <para>
-    ///         It provides a lightweight interface for modules requiring lifecycle signaling and timing updates without access to low-level native handles.
+    ///         It also defines events for window initialization, update and render ticks,
+    ///         close requests, and window size changes.
     ///     </para>
     /// </remarks>
     public interface IWindow
@@ -18,39 +21,59 @@ namespace TKingEngine.API.Module.Window
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>📦 Gets the current width and height of the window in pixels.</summary>
+        /// <summary>
+        ///     📦 Gets the current width and height of the window in pixels.
+        /// </summary>
         Vec2I<int> Size   { get; }
 
-        /// <summary>🚩 Gets a value indicating whether the window is currently open and running.</summary>
-        bool       IsOpen { get; }
+        /// <summary>
+        ///     🚩 Gets a value indicating whether the window is currently open.
+        /// </summary>
+        bool IsOpen { get; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // LIFECYCLE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🚀 Starts the main window execution loop. Implementations typically block until the window closes.
+        ///     🚀 Starts the window execution loop.
         /// </summary>
         /// <remarks>
-        ///     Continuously processes operating system event queues, triggering update and render ticks.
+        ///     The execution loop typically blocks until the window is closed and is
+        ///     responsible for processing window events and dispatching update and render ticks.
         /// </remarks>
         void Run();
-        /// <summary>🧹 Requests the window to initiate its shutdown and close sequence.</summary>
+        /// <summary>
+        ///     🧹 Requests the window to initiate its shutdown sequence.
+        /// </summary>
         void Close();
-        /// <summary>🧭 Positions the window at the center of the primary display monitor.</summary>
+        /// <summary>
+        ///     🧭 Positions the window at the center of the primary display monitor.
+        /// </summary>
         void Center();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // EVENTS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🟢 Raised once when window creation and underlying context initialization are complete.</summary>
+        /// <summary>
+        ///     🟢 Raised once when the window has been created and its underlying context
+        ///     initialization is complete.
+        /// </summary>
         event Action?             Loaded;
-        /// <summary>🔄 Raised during each frame update tick, providing elapsed delta time in seconds.</summary>
+        /// <summary>
+        ///     🔄 Raised during each update tick with the elapsed delta time in seconds.
+        /// </summary>
         event Action<double>?     Updated;
-        /// <summary>🖥️ Raised during each frame render tick, providing elapsed delta time in seconds.</summary>
+        /// <summary>
+        ///     🖥️ Raised during each render tick with the elapsed delta time in seconds.
+        /// </summary>
         event Action<double>?     Rendered;
-        /// <summary>⚠️ Raised when the native window receives a request to close.</summary>
+        /// <summary>
+        ///     ⚠️ Raised when the native window receives a request to close.
+        /// </summary>
         event Action?             OnClose;
-        /// <summary>🪟 Raised when window dimensions change, delivering updated pixel dimensions.</summary>
+        /// <summary>
+        ///     🪟 Raised when the window dimensions change, providing the updated pixel dimensions.
+        /// </summary>
         event Action<Vec2I<int>>? OnResize;
     }
 }

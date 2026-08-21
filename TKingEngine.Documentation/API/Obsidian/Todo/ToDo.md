@@ -5,148 +5,21 @@ Alle Error mit Logger sollten den Vorgang weiterlaufen lassen aber Exceptions si
 
 # XMLs neu schreiben in den relevantentesten Klassen und dessen bei denen es fehlt
 
-Window -> Internal -> Public API
+Internal -> Public API
 
 Module & Infrastructure
 
 # Exceptions und Logger.Error
 
-Window -> Modules -> Core
+Core
 
-Module & Infrastructure
+Infrastructure
 
 ## Dokumentationen
 
 Input -> Cursor -> Window -> Internal -> Public API
 
 Module Build, die Funktion erklären, wegen vorzeitige Objekt erstellung ohne Wired Abhängigkeiten von anderen
-
-# InputSilkNETBackend
-
-## 1. Schwerwiegender Fehler
-
-### `CreateDevices()`
-
-```
-var devices = new List<IInputDevice>();
-```
-
-Jeder Aufruf erzeugt neue Geräte.
-
----
-
-Die Dokumentation behauptet:
-
-> erzeugte Geräte
-
-Der Code macht:
-
-> erzeugt immer neue Geräte
-
-Das widerspricht sich.
-
----
-
-### Empfehlung
-
-Geräte einmal erzeugen.
-
-Beispielsweise
-
-```
-private IReadOnlyList<IInputDevice>? devices;
-```
-
-Dann
-
-```
-if(devices != null)
-    return devices;
-
-devices = ...
-return devices;
-```
-
-Dadurch:
-
-- nur eine Keyboard-Instanz
-- nur eine Mouse-Instanz
-- nur ein Gamepad
-- identische Objekte während der Laufzeit
-
-Das entspricht auch der Dokumentation.
-
----
-
-## 2. Schwerwiegender Fehler
-
-```
-private SilkNetMouseDevice? mouseDevice;
-```
-
-wird nie gesetzt.
-
----
-
-Dadurch:
-
-```
-GetMouseDeltaControl()
-```
-
-liefert immer
-
-```
-null
-```
-
----
-
-Das widerspricht ebenfalls der Dokumentation.
-
----
-
-Empfehlung
-
-Beim Erzeugen:
-
-```
-mouseDevice = new SilkNetMouseDevice(...);
-
-devices.Add(mouseDevice);
-```
-
----
-
-## 3. Logging
-
-Konstruktor
-
-```
-ILogger logger
-```
-
-und
-
-```
-context.Logger
-```
-
-existieren gleichzeitig.
-
-In `Initialize()` wird
-
-```
-context.Logger
-```
-
-weitergegeben.
-
-Andere Methoden nutzen
-
-```
-logger
-```
 
 ---
 

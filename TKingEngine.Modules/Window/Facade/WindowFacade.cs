@@ -1,4 +1,5 @@
 ﻿using TKingEngine.API.Module.Window;
+
 using TKingEngine.Internal.Window;
 using TKingEngine.Internal.Window.Context.Handle;
 
@@ -7,18 +8,16 @@ using TKingEngine.Mathematics.Albredo.Vector2;
 namespace TKingEngine.Modules.Window.Facade
 {
     /// <summary>
-    ///     🧰 Concrete facade that delegates all operations defined by <see cref="IWindow"/> to an underlying platform window implementation.
+    ///     🧰 Provides the module-level facade for an underlying <see cref="IWindow"/> implementation.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         <see cref="WindowFacade"/> provides a stable engine-facing wrapper around an underlying <see cref="IWindow"/> implementation.
-    ///         All properties, methods and events are transparently delegated while hiding the concrete backend implementation.
+    ///         <see cref="WindowFacade"/> implements <see cref="IWindow"/> by delegating
+    ///         window properties, lifecycle operations, and events to the wrapped window instance.
     ///     </para>
     ///     <para>
-    ///         🧱 <i>Related types:</i>
-    ///         <seealso cref="IWindow"/>
-    ///         <seealso cref="IWindowContext"/>
-    ///         <seealso cref="INativeWindowHandle"/>
+    ///         🔗 The facade does not implement the underlying window behavior itself;
+    ///         it forwards the defined operations to the wrapped <see cref="IWindow"/>.
     ///     </para>
     /// </remarks>
     internal sealed class WindowFacade : IWindow
@@ -26,27 +25,35 @@ namespace TKingEngine.Modules.Window.Facade
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🪟 <i>Underlying platform window delegate.</i></summary>
+        /// <summary>
+        ///     🪟 The underlying window implementation receiving delegated operations.
+        /// </summary>
         private readonly IWindow window;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>📦 Current window size in pixels.</summary>
+        /// <summary>
+        ///     📦 Gets the current size of the underlying window in pixels.
+        /// </summary>
         public Vec2I<int> Size   => window.Size;
 
-        /// <summary>🚩 Indicates whether the native platform window is currently open.</summary>
+        /// <summary>
+        ///     🚩 Gets a value indicating whether the underlying window is currently open.
+        /// </summary>
         public bool       IsOpen => window.IsOpen;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new facade that delegates all operations to the specified <see cref="Abstractions.Module.Window.API.IWindow"/> implementation.
+        ///     🐣 Initializes a new instance of the <see cref="WindowFacade"/> class.
         /// </summary>
-        /// <param name="window">🪟 <i>The underlying platform window instance to wrap and delegate calls to.</i></param>
+        /// <param name="window">🪟 The underlying <see cref="IWindow"/> implementation to wrap.</param>
         public WindowFacade(IWindow window)
         {
+            ArgumentNullException.ThrowIfNull(window);
+
             this.window = window;
         }
 
@@ -54,28 +61,34 @@ namespace TKingEngine.Modules.Window.Facade
         // OPERATIONS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🚀 Delegates execution to the wrapped window implementation, starting its native event loop.
+        ///     🚀 Starts the execution loop of the underlying window.
         /// </summary>
         /// <remarks>
-        ///     Delegates execution to the wrapped window instance. This call is blocking and drives the engine main loop.
+        ///     Delegates execution to the wrapped <see cref="IWindow"/> implementation.
         /// </remarks>
         public void Run()
             => window.Run();
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🧹 Signals the underlying native window to initiate its close sequence.</summary>
+        /// <summary>
+        ///     🧹 Requests the underlying window to initiate its shutdown sequence.
+        /// </summary>
         public void Close()
             => window.Close();
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🧭 Positions the native window at the center of the primary display screen.</summary>
+        /// <summary>
+        ///     🧭 Positions the underlying window at the center of the primary display monitor.
+        /// </summary>
         public void Center()
             => window.Center();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // EVENTS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🟢 Raised once when the native window and graphics context are fully initialized.</summary>
+        /// <summary>
+        ///     🟢 Raised when the underlying window has completed its initialization.
+        /// </summary>
         public event Action? Loaded
         {
             add    => window.Loaded += value;
@@ -83,7 +96,9 @@ namespace TKingEngine.Modules.Window.Facade
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🔄 Raised every update step with the elapsed delta time in seconds.</summary>
+        /// <summary>
+        ///     🔄 Raised for each update tick of the underlying window.
+        /// </summary>
         public event Action<double>? Updated
         {
             add    => window.Updated += value;
@@ -91,7 +106,9 @@ namespace TKingEngine.Modules.Window.Facade
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🖥️ Raised every render step with the elapsed delta time in seconds.</summary>
+        /// <summary>
+        ///     🖥️ Raised for each render tick of the underlying window.
+        /// </summary>
         public event Action<double>? Rendered
         {
             add    => window.Rendered += value;
@@ -99,7 +116,9 @@ namespace TKingEngine.Modules.Window.Facade
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>⚠️ Raised when the native window receives a close request.</summary>
+        /// <summary>
+        ///     ⚠️ Raised when the underlying window receives a request to close.
+        /// </summary>
         public event Action? OnClose
         {
             add    => window.OnClose += value;
@@ -107,7 +126,9 @@ namespace TKingEngine.Modules.Window.Facade
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🪟 Raised when the native window dimensions change, delivering the updated pixel size.</summary>
+        /// <summary>
+        ///     🪟 Raised when the dimensions of the underlying window change.
+        /// </summary>
         public event Action<Vec2I<int>>? OnResize
         {
             add    => window.OnResize += value;

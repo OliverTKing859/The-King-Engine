@@ -88,7 +88,7 @@
             }
           }
         ],
-        "currentTab": 2
+        "currentTab": 4
       }
     ],
     "direction": "vertical"
@@ -253,11 +253,11 @@
       "bases:Neue Base erstellen": false
     }
   },
-  "active": "902305b1b0869621",
+  "active": "d38735f075c4acea",
   "lastOpenFiles": [
+    "API/Obsidian/Architecture/XML/XML Prompt.md",
     "API/Obsidian/Architecture/XML/XML Emoji Vokabular.md",
     "API/Obsidian/Architecture/XML/XML Architektur.md",
-    "API/Obsidian/Architecture/XML/XML Prompt.md",
     "API/Obsidian/Architecture/Markdown/Markdown Prompt.md",
     "API/Obsidian/Todo/Todo Vulkan.md",
     "API/Obsidian/Todo/ToDo.md",
