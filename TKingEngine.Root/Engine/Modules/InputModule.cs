@@ -1,5 +1,4 @@
-﻿using Silk.NET.OpenAL;
-using TKingEngine.API.Infrastructure.Logger;
+﻿using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Input;
 

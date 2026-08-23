@@ -55,12 +55,11 @@ namespace TKingEngine.Infrastructure.Input.Backend.Services
             // ═══ Build input execution context
             var inputContext = new InputBackendContext(
                 windowInputContext,
-                deviceConfig,
-                logger
+                deviceConfig
             );
 
             // ═══ Create backend resolver bound to the execution context
-            return new InputBackendResolver(inputContext);
+            return new InputBackendResolver(logger, inputContext);
         }
     }
 }

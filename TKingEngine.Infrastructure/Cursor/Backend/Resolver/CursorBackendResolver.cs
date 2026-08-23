@@ -104,7 +104,7 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Resolver
                 SilkNetCursorSettings =>
                     new SilkNetCursorBackend(
                         context,
-                        context.Logger
+                        logger
                     ),
 
                 // GlfwCursorSettings =>

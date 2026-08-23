@@ -46,9 +46,6 @@ namespace TKingEngine.Infrastructure.Window.Backend.Context
         /// <summary>📦 Gets the graphics settings used during window backend construction.</summary>
         public GraphicsSettings GraphicsSettings { get; }
 
-        /// <summary>🖨️ Gets the shared engine logger used for backend diagnostics.</summary>
-        public ILogger          Logger { get; }
-
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
@@ -62,19 +59,16 @@ namespace TKingEngine.Infrastructure.Window.Backend.Context
         public WindowBackendContext(
             WindowConfig     windowConfig,
             GraphicsConfig   rendererConfig,
-            GraphicsSettings graphicsSettings,
-            ILogger          logger
+            GraphicsSettings graphicsSettings
             )
         {
             ArgumentNullException.ThrowIfNull(windowConfig);
             ArgumentNullException.ThrowIfNull(rendererConfig);
             ArgumentNullException.ThrowIfNull(graphicsSettings);
-            ArgumentNullException.ThrowIfNull(logger);
 
             WindowConfig     = windowConfig;
             RendererConfig   = rendererConfig;
             GraphicsSettings = graphicsSettings;
-            Logger           = logger;
         }
     }
 }

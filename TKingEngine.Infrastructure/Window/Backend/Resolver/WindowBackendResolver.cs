@@ -95,7 +95,7 @@ namespace TKingEngine.Infrastructure.Window.Backend.Resolver
                         config,
                         context.RendererConfig,
                         context.GraphicsSettings,
-                        context.Logger
+                        logger
                     ),
 
                 // GlfwWindowSettings =>

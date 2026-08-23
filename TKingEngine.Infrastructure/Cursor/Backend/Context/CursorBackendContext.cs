@@ -38,9 +38,6 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Context
         /// <summary>🖱️ Controller used to reset mouse input delta.</summary>
         public IMouseDeltaControl  DeltaControl { get; }
 
-        /// <summary>🖨️ Shared engine logger used for backend diagnostics.</summary>
-        public ILogger             Logger { get; }
-
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
@@ -52,13 +49,11 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Context
         /// <param name="logger">🖨️ <i>Shared logger used for backend diagnostics.</i></param>
         public CursorBackendContext(
             IWindowContext     windowContext,
-            IMouseDeltaControl deltaControl,
-            ILogger            logger
+            IMouseDeltaControl deltaControl
             )
         {
             WindowContext = windowContext;
             DeltaControl  = deltaControl;
-            Logger        = logger;
         }
     }
 }

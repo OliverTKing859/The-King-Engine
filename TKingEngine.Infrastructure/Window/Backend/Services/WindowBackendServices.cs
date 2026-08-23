@@ -55,10 +55,9 @@ namespace TKingEngine.Infrastructure.Window.Backend.Services
             // ═══ Build window execution context
             var windowContext =
                 new WindowBackendContext(
-                    windowConfig:     windowConfig,
-                    rendererConfig:   rendererConfig,
-                    graphicsSettings: graphicsSettings,
-                    logger:           logger
+                    windowConfig,
+                    rendererConfig,
+                    graphicsSettings
             );
 
             // ═══ Create backend resolver bound to the execution context

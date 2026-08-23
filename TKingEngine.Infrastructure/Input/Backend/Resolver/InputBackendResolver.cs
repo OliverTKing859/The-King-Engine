@@ -51,6 +51,8 @@ namespace TKingEngine.Infrastructure.Input.Backend.Resolver
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ Shared engine logger used for input infrastructure diagnostics.</summary>
+        private readonly        ILogger     logger;
         /// <summary>📦 <i>Logging category assigned to input backend resolution diagnostics.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Backend;
         /// <summary>🧭 <i>Logging context identifier used for input backend resolution diagnostics.</i></summary>
@@ -68,10 +70,11 @@ namespace TKingEngine.Infrastructure.Input.Backend.Resolver
         /// </summary>
         /// <param name="context">📒 <i>Deferred context providing the dependencies required for backend construction.</i></param>
         /// <param name="logger">🖨️ <i>Shared logger used for backend resolution diagnostics.</i></param>
-        public InputBackendResolver(InputBackendContext context)
+        public InputBackendResolver(ILogger logger, InputBackendContext context)
         {
             ArgumentNullException.ThrowIfNull(context);
 
+            this.logger  = logger;
             this.context = context;
         }
 
@@ -91,7 +94,7 @@ namespace TKingEngine.Infrastructure.Input.Backend.Resolver
         {
             ArgumentNullException.ThrowIfNull(settings);
 
-            context.Logger.Debug(
+            logger.Debug(
                 LogCategory,
                 LogContext,
                 $"Resolving input backend for settings type: '{settings.GetType().Name}'"
@@ -100,7 +103,7 @@ namespace TKingEngine.Infrastructure.Input.Backend.Resolver
             IInputBackend backend = settings switch
             {
                 SilkNetInputSettings =>
-                    new SilkNetInputBackend(context.Logger, context),
+                    new SilkNetInputBackend(logger, context),
 
                 // SDLInputSettings =>
                 //     new SDLInputBackend(context),
@@ -108,7 +111,7 @@ namespace TKingEngine.Infrastructure.Input.Backend.Resolver
                 _ => ThrowUnsupportedSettings(settings.GetType().Name)
             };
 
-            context.Logger.Info(
+            logger.Info(
                 LogCategory,
                 LogContext,
                 $"Input backend resolved: '{backend.GetType().Name}'"
@@ -133,7 +136,7 @@ namespace TKingEngine.Infrastructure.Input.Backend.Resolver
                 $"No input backend registered for settings type '{settingsName}'. " +
                 $"Add the corresponding case to InputBackendResolver.";
 
-            context.Logger.Error(
+            logger.Error(
                 LogCategory,
                 LogContext,
                 message

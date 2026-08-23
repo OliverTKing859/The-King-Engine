@@ -1,8 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-
-using TKingEngine.API.Infrastructure.Logger;
-using TKingEngine.API.Infrastructure.Logger.Category;
 
 using TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Gamepad;
 using TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Keyboard;
@@ -11,8 +7,6 @@ using TKingEngine.Infrastructure.Window.API.SilkNet.InputContext;
 
 using TKingEngine.Internal.Input.Backend.Config;
 using TKingEngine.Internal.Window.Context.InputContext;
-
-using IInputDeviceCycle = TKingEngine.Internal.Input.Backend.Device.IInputDeviceCycle;
 
 using SilkInputContext  = Silk.NET.Input.IInputContext;
 
