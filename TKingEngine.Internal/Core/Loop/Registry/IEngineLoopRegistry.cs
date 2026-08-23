@@ -3,11 +3,12 @@
 namespace TKingEngine.Internal.Core.Loop.Registry
 {
     /// <summary>
-    ///     🤝 <b>Lifecycle registration contract</b> defining methods to attach systems to execution phases.
+    ///     🤝 <b>Lifecycle registration contract</b> defining entry points for attaching systems to engine execution phases.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         🏛️ Exposes fine-grained registration entry points for systems participating in initialization, frame ticks, rendering, and teardown.
+    ///         🏛️ Exposes registration operations for initialization, frame processing,
+    ///         fixed-step execution, rendering, and resource disposal.
     ///     </para>
     ///
     ///     <para>
@@ -27,45 +28,45 @@ namespace TKingEngine.Internal.Core.Loop.Registry
         // REGISTRATION CONTRACTS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     📜 Registers a system for one-time initialization before the main execution loop starts.
+        ///     📜 Registers a system for one-time initialization before regular engine execution begins.
         /// </summary>
-        /// <param name="target">🟢 <i>Target system implementing the startup setup contract.</i></param>
+        /// <param name="target">🟢 <i>Target system participating in the initialization phase.</i></param>
         void RegisterInitializable(IInitializable target);
 
         /// <summary>
-        ///     📜 Registers a system for early frame execution prior to main updates.
+        ///     📜 Registers a system for pre-tick execution during frame processing.
         /// </summary>
-        /// <param name="target">⏱️ <i>Target system executing pre-update state preparation.</i></param>
+        /// <param name="target">⏱️ <i>Target system participating in the pre-tick phase.</i></param>
         void RegisterPreUpdate(IPreTickable target);
 
         /// <summary>
-        ///     📜 Registers a system for deterministic variable update execution.
+        ///     📜 Registers a system for variable-step tick execution.
         /// </summary>
-        /// <param name="target">🔄 <i>Target system driven by time intervals.</i></param>
+        /// <param name="target">🔄 <i>Target system participating in the main tick phase.</i></param>
         void RegisterUpdate(ITickable target);
 
         /// <summary>
-        ///     📜 Registers a system for deterministic fixed-step update execution.
+        ///     📜 Registers a system for fixed-step tick execution.
         /// </summary>
-        /// <param name="target">🔄 <i>Target system driven by fixed time step intervals.</i></param>
+        /// <param name="target">⏱️ <i>Target system participating in the fixed-tick phase.</i></param>
         void RegisterFixedUpdate(IFixedTickable target);
 
         /// <summary>
-        ///     📜 Registers a system for late frame cleanup after main updates conclude.
+        ///     📜 Registers a system for post-tick execution after the main update phase.
         /// </summary>
-        /// <param name="target">⏱️ <i>Target system executing post-update tasks.</i></param>
+        /// <param name="target">🔄 <i>Target system participating in the post-tick phase.</i></param>
         void RegisterPostUpdate(IPostTickable target);
 
         /// <summary>
-        ///     📜 Registers a system for sub-step visual interpolation rendering.
+        ///     📜 Registers a system for render-phase execution.
         /// </summary>
-        /// <param name="target">🔄 <i>Target system issuing draw instructions during render ticks.</i></param>
+        /// <param name="target">🖥️ <i>Target system participating in the render phase.</i></param>
         void RegisterRenderable(IRenderable target);
 
         /// <summary>
-        ///     📜 Registers a resource-holding system for orderly shutdown disposal.
+        ///     📜 Registers a system for disposal during engine shutdown.
         /// </summary>
-        /// <param name="target">🧹 <i>Target system releasing managed or native resources during engine teardown.</i></param>
+        /// <param name="target">🧹 <i>Target system participating in the disposal phase.</i></param>
         void RegisterDisposable(IDisposable target);
     }
 }

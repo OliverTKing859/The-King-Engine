@@ -3,24 +3,37 @@ using TKingEngine.API.Core.Event;
 namespace TKingEngine.Core.Events
 {
     /// <summary>
-    ///     🧱 <b>Concrete synchronous event bus implementation</b> managing struct-keyed subscriptions and event dispatching.
+    ///     🧱 <b>Synchronous event bus implementation</b> managing struct-based event subscriptions and dispatching.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Provides an execution-focused implementation of <see cref="IEventBus"/>, utilizing type-keyed internal mapping 
-    ///         to route value-type event notifications directly to their subscribed listeners.
+    ///         ⚙️ Implements <see cref="IEventBus"/> using an internal type-keyed registry
+    ///         to associate each struct event type with its registered callback handlers.
     ///     </para>
     ///
     ///     <para>
-    ///         To maintain callback safety during iterations, broadcasts create a temporary local snapshot array prior to invocation.
+    ///         🎆 Published events are dispatched synchronously to the handlers registered
+    ///         for the corresponding event payload type.
     ///     </para>
     ///
     ///     <para>
-    ///         ⚠️ <i>Thread-Safety Notice:</i> This class is not synchronized internally. Concurrent operations on multiple threads must be coordinated externally.
+    ///         🛡️ During publication, the registered handler collection is copied into a temporary
+    ///         snapshot before invocation, allowing the active handler collection to remain separate
+    ///         from the collection being iterated.
     ///     </para>
     ///
     ///     <para>
-    ///         🧱 <i>Related interfaces:</i>
+    ///         🧹 When the final handler for an event type is removed, its corresponding registry
+    ///         entry is removed as well.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         ⚠️ <i>Thread-Safety Notice:</i> The implementation does not synchronize access internally.
+    ///         Concurrent operations must therefore be coordinated externally.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Implemented interface:</i>
     ///         <seealso cref="IEventBus"/>
     ///     </para>
     /// </remarks>
@@ -29,14 +42,14 @@ namespace TKingEngine.Core.Events
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>📜 <i>Internal lookup table associating event payload Types with their type-erased handler lists.</i></summary>
+        /// <summary>📜 <i>Type-keyed registry storing the handler collection associated with each event payload type.</i></summary>
         private readonly Dictionary<Type, object> handlers = [];
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="EventBus"/> class with an empty subscription state.
+        ///     🐣 <b>Initializes a new instance</b> of the <see cref="EventBus"/> class with an empty subscription registry.
         /// </summary>
         public EventBus() { }
 
@@ -62,6 +75,8 @@ namespace TKingEngine.Core.Events
         /// <inheritdoc />
         public void Subscribe<T>(Action<T> handler) where T : struct
         {
+            ArgumentNullException.ThrowIfNull(handler);
+
             if (!handlers.TryGetValue(typeof(T), out var obj))
             {
                 obj                 = new List<Action<T>>();
@@ -80,6 +95,8 @@ namespace TKingEngine.Core.Events
         /// <inheritdoc />
         public void Unsubscribe<T>(Action<T> handler) where T : struct
         {
+            ArgumentNullException.ThrowIfNull(handler);
+
             if (!handlers.TryGetValue(typeof(T), out var obj))
                 return;
 
@@ -96,8 +113,9 @@ namespace TKingEngine.Core.Events
         // CLEAR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🧹 Clears all registered event subscriptions and empties the underlying lookup registry.
+        ///     🧹 <b>Clears</b> all registered event subscriptions and removes all event type entries from the registry.
         /// </summary>
-        public void Clear() => handlers.Clear();
+        public void Clear()
+            => handlers.Clear();
     }
 }

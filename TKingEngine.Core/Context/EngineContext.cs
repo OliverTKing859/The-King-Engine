@@ -10,13 +10,35 @@ namespace TKingEngine.Core.Context
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         The <b>engine context</b> acts as a lightweight dependency aggregation object passed across loop phases
-    ///         to provide unified access to core subsystems such as event routing and frame timing services.
+    ///         ⚙️ Provides unified access to core runtime services used throughout the engine execution loop,
+    ///         including event communication and frame timing.
     ///     </para>
-    ///     
+    ///
     ///     <para>
-    ///         It does not own or manage object lifetimes directly, but serves as a central access point
-    ///         for runtime services during execution pipeline steps.
+    ///         🔗 The context aggregates existing subsystem instances and exposes them through their respective
+    ///         service contracts without implementing or managing their underlying behavior.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Aggregated runtime services:</i>
+    ///         <list type="bullet">
+    ///             <item>
+    ///                 <term><see cref="Events"/></term>
+    ///                 <description>🎆 <i>Provides access to the engine event bus.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="Time"/></term>
+    ///                 <description>⌛ <i>Provides variable-step timing information.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="FixedTime"/></term>
+    ///                 <description>⏱️ <i>Provides fixed-step timing information.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="FrameTime"/></term>
+    ///                 <description>⌛ <i>Provides sequential frame timing information.</i></description>
+    ///             </item>
+    ///         </list>
     ///     </para>
     ///
     ///     <para>
@@ -33,28 +55,34 @@ namespace TKingEngine.Core.Context
         // ════════════════════════════════════════════════════════════════════════════════
         // SUBSYSTEMS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🎆 Publish/subscribe event bus instance handling engine and runtime communication.</summary>
+        /// <summary>🎆 Event bus service used for engine and runtime event communication.</summary>
         public IEventBus  Events    { get; }
 
-        /// <summary>⌛ Variable-step timing provider exposing scaled and unscaled frame delta values.</summary>
+        /// <summary>⌛ Variable-step timing service providing frame timing information.</summary>
         public ITime      Time      { get; }
 
-        /// <summary>⏱️ Fixed-step timing provider driving deterministic simulation and physics updates.</summary>
+        /// <summary>⏱️ Fixed-step timing service providing fixed-step execution timing.</summary>
         public IFixedTime FixedTime { get; }
 
-        /// <summary>⌛ Sequential frame identification provider tracking runtime frame indices.</summary>
+        /// <summary>⌛ Frame timing service providing sequential runtime frame information</summary>
         public IFrameTime FrameTime { get; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="EngineContext"/> class with all aggregated runtime subsystem instances.
+        ///     🐣 <b>Initializes a new instance</b> of the <see cref="EngineContext"/> class.
         /// </summary>
-        /// <param name="events">🎆 <i>Event bus service handling event subscriptions and dispatching.</i></param>
-        /// <param name="time">⌛ <i>Variable-step frame timing service.</i></param>
-        /// <param name="fixedTime">⏱️ <i>Fixed-step simulation timing service.</i></param>
-        /// <param name="frameTime">⌛ <i>Frame time measurement and metrics service.</i></param>
+        /// <remarks>
+        ///     <para>
+        ///         ⚙️ Aggregates the supplied runtime subsystem instances into a single context
+        ///         accessible during <see cref="EngineLoop"/> execution.
+        ///     </para>
+        /// </remarks>
+        /// <param name="events">🎆 <i>Event bus service used for event communication.</i></param>
+        /// <param name="time">⌛ <i>Variable-step timing service.</i></param>
+        /// <param name="fixedTime">⏱️ <i>Fixed-step timing service.</i></param>
+        /// <param name="frameTime">⌛ <i>Frame timing service.</i></param>
         public EngineContext(
             IEventBus  events,
             ITime      time,

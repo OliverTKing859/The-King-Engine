@@ -7,40 +7,46 @@ using TKingEngine.Internal.Core.Lifecycle.Cycles;
 namespace TKingEngine.Modules.Graphics.Manager
 {
     /// <summary>
-    ///     🧠 <b>High-level manager</b> responsible for driving the <b>engine render lifecycle</b> and delegating graphics execution.
+    ///     🧠 <b>High-level manager</b> responsible for coordinating the graphics render lifecycle.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         ⚙️ Operates as an API-agnostic coordinator between the core loop and backend infrastructure,
-    ///         handling initialization, per-frame processing, and resource teardown without exposing driver specifics.
+    ///         ⚙️ Coordinates initialization, frame rendering, and disposal by delegating
+    ///         each lifecycle operation to the corresponding supplied graphics operation.
     ///     </para>
     ///
     ///     <para>
-    ///         The <b>render lifecycle flow</b> proceeds sequentially across operations:
+    ///         🔄 The manager itself does not implement the delegated graphics operations.
+    ///         Instead, the required operations are supplied through the constructor and
+    ///         invoked during their respective lifecycle stages.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Lifecycle flow:</i>
     ///         <list type="number">
     ///             <item>
     ///                 <term><see cref="Initialize"/></term>
-    ///                 <description>🟢 <i>Initializes the active renderer backend.</i></description>
+    ///                 <description>🟢 <i>Invokes the supplied initialization operation.</i></description>
     ///             </item>
     ///             <item>
     ///                 <term><see cref="Render"/></term>
-    ///                 <description>🖥️ <i>Begins a frame cycle, delegates rendering to the backend, and closes the cycle.</i></description>
+    ///                 <description>🖥️ <i>Invokes the supplied rendering operation for the current frame.</i></description>
     ///             </item>
     ///             <item>
     ///                 <term><see cref="Dispose"/></term>
-    ///                 <description>🧹 <i>Delegates backend shutdown and resource cleanup.</i></description>
+    ///                 <description>🧹 <i>Invokes the supplied disposal operation.</i></description>
     ///             </item>
     ///         </list>
     ///     </para>
     ///
     ///     <para>
-    ///         🧱 <i>Related interfaces &amp; classes:</i>
-    ///         <seealso cref="IGraphicsBackend"/>
+    ///         🧱 <i>Implemented lifecycle contract:</i>
+    ///         <seealso cref="IRendererManager"/>
     ///         <seealso cref="IInitializable"/>
     ///         <seealso cref="IRenderable"/>
     ///     </para>
     /// </remarks>
-    internal sealed class GraphicsManager : IGraphicsManager
+    internal sealed class RendererManager : IRendererManager
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
@@ -52,41 +58,34 @@ namespace TKingEngine.Modules.Graphics.Manager
         /// <summary>🧭 <i>Logging Context identifier for the manager module.</i></summary>
         private static readonly string      LogContext = "Manager";
 
-
-        /// <summary>
-        ///     🟢 <i>Backend initialization operation supplied by the graphics module.</i>
-        /// </summary>
+        /// <summary>🟢 <i>Initialization operation delegated to the graphics implementation.</i></summary>
         private readonly Action initialize;
-
-        /// <summary>
-        ///     🖥️ <i>Backend frame rendering operation supplied by the graphics module.</i>
-        /// </summary>
+        /// <summary>🖥️ <i>Frame rendering operation delegated to the graphics implementation.</i></summary>
         private readonly Action<FrameContext> render;
-
-        /// <summary>
-        ///     🧹 <i>Backend disposal operation supplied by the graphics module.</i>
-        /// </summary>
+        /// <summary>🧹 <i>Disposal operation delegated to the graphics implementation.</i></summary>
         private readonly Action dispose;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="RenderManager"/> class with required dependencies.
+        ///     🐣 <b>Initializes a new instance</b> of the <see cref="RendererManager"/> class.
         /// </summary>
         /// <remarks>
         ///     <para>
-        ///         Receives renderer backend, frame lifecycle service,
-        ///         and logging dependencies through dependency injection.
+        ///         ⚙️ Receives the lifecycle operations and logging service required
+        ///         by the manager through its constructor dependencies.
         ///     </para>
         /// </remarks>
-        /// <param name="backend">🛠️ <i>Fully configured renderer backend executing low-level draw calls.</i></param>
-        /// <param name="logger">🖨️ <i>Logging service instance used for engine diagnostics.</i></param>
-        public GraphicsManager(
-            Action initialize,
+        /// <param name="initialize">🟢 <i>Initialization operation invoked during <see cref="Initialize"/>.</i></param>
+        /// <param name="render">🖥️ <i>Frame rendering operation invoked during <see cref="Render"/>.</i></param>
+        /// <param name="dispose">🧹 <i>Disposal operation invoked during <see cref="Dispose"/>.</i></param>
+        /// <param name="logger">🖨️ <i>Logger used for manager diagnostic messages.</i></param>
+        public RendererManager(
+            Action               initialize,
             Action<FrameContext> render,
-            Action dispose,
-            ILogger logger
+            Action               dispose,
+            ILogger              logger
             )
         {
             ArgumentNullException.ThrowIfNull(initialize);
@@ -143,13 +142,13 @@ namespace TKingEngine.Modules.Graphics.Manager
         /// <inheritdoc />
         public void Dispose()
         {
+            dispose();
+
             logger.Info(
                 LogCategory,
                 LogContext,
                 "RenderManager disposed."
             );
-
-            dispose();
         }
     }
 }

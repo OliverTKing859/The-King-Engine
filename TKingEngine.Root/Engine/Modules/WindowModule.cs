@@ -1,6 +1,4 @@
-﻿using TKingEngine.Abstractions.Infrastructure.Windowing.Backend;
-
-using TKingEngine.API.Infrastructure.Logger;
+﻿using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Window;
 
@@ -9,8 +7,10 @@ using TKingEngine.Composition.Context.Services;
 using TKingEngine.Composition.Lifecycle;
 using TKingEngine.Composition.Registry.Runtime;
 
+using TKingEngine.Infrastructure.Window.Backend;
 using TKingEngine.Infrastructure.Window.Backend.Resolver;
 using TKingEngine.Infrastructure.Window.Backend.Services;
+
 using TKingEngine.Internal.Composition.Module;
 using TKingEngine.Internal.Window.Context.Handle;
 using TKingEngine.Internal.Window.Context.InputContext;
@@ -23,45 +23,69 @@ using TKingEngine.Root.Engine.Config;
 namespace TKingEngine.Root.Engine.Modules
 {
     /// <summary>
-    ///     🧱 Pure orchestration module responsible for managing the <b>window subsystem lifecycle</b>
-    ///     and decoupling backend creation from high-level window management.
+    ///     🪟 <b>Window subsystem module</b> orchestrating window backend resolution,
+    ///     dependency wiring, window context construction, facade creation, and disposal.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         <b>WindowModule</b> resolves the configured window backend,
-    ///         creates the window facade and manager layer,
-    ///         and exposes controlled access to window-related services.
+    ///         ⚙️ Coordinates the window subsystem across the module lifecycle by
+    ///         resolving the configured <see cref="IWindowBackend"/>, creating the
+    ///         corresponding <see cref="WindowContext"/> and <see cref="WindowFacade"/>,
+    ///         and exposing the resulting window services to the engine.
     ///     </para>
     ///
     ///     <para>
-    ///         The primary responsibilities of this module include:
+    ///         The lifecycle proceeds through the module phases:
     ///         <list type="number">
     ///             <item>
-    ///                 <term><see cref="IWindowBackendResolver"/></term>
-    ///                 <description>🛠️ <i>Resolves the configured <see cref="IWindowBackend"/> via composition services.</i></description>
+    ///                 <term><see cref="Build"/></term>
+    ///                 <description>🏗️ <i>No construction operation is performed during this phase
+    ///                 because the window subsystem requires no early buffer allocations or pre-initialization.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="Config"/></term>
+    ///                 <description>🛠️ <i>No configuration operation is performed during
+    ///                 this phase; window configuration is consumed during <see cref="Wire"/>.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="Wire"/></term>
+    ///                 <description>🔌 <i>Resolves <see cref="IWindowBackendServices"/>,
+    ///                 creates the <see cref="IWindowBackendResolver"/>, resolves the
+    ///                 configured <see cref="IWindowBackend"/>, and constructs the <see cref="WindowContext"/> and <see cref="WindowFacade"/>.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="Validate"/></term>
+    ///                 <description>✅ <i>Verifies that the window backend has been
+    ///                 successfully resolved during <see cref="Wire"/>.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="Activate"/></term>
+    ///                 <description>🚀 <i>No activation operation is performed because
+    ///                 window initialization and backend setup are completed during <see cref="Wire"/>.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="Runtime"/></term>
+    ///                 <description>🔁 <i>No runtime registration is performed because
+    ///                 window events and messaging loops are managed by the underlying window backend.</i></description>
     ///             </item>
     ///             <item>
     ///                 <term><see cref="Dispose"/></term>
-    ///                 <description>🧹 <i>Tears down and nullifies owned references during engine shutdown.</i></description>
+    ///                 <description>🧹 <i>Clears the active backend and internally cached
+    ///                 native window and input context references during engine shutdown.</i></description>
     ///             </item>
     ///         </list>
     ///     </para>
     ///
     ///     <para>
-    ///         Backend selection is configuration-driven and independent
-    ///         from concrete windowing implementations.
-    ///     </para>
-    ///     
-    ///     <para>
-    ///         Input context and native handles are created lazily after
-    ///         successful window initialization.
-    ///     </para>
-    ///
-    ///     <para>
-    ///         🧱 <i>Related classes:</i>
+    ///         🧱 <i>Related classes and interfaces:</i>
     ///         <seealso cref="IWindowBackend"/>
     ///         <seealso cref="IWindowBackendResolver"/>
+    ///         <seealso cref="IWindowBackendServices"/>
+    ///         <seealso cref="IWindow"/>
     ///         <seealso cref="WindowFacade"/>
+    ///         <seealso cref="WindowContext"/>
+    ///         <seealso cref="IWindowInputContext"/>
+    ///         <seealso cref="INativeWindowHandle"/>
     ///     </para>
     /// </remarks>
     internal sealed class WindowModule :
@@ -77,21 +101,21 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🖨️ <i>Console Logger.</i></summary>
+        /// <summary>🖨️ <i>Logger used for window subsystem lifecycle diagnostics.</i></summary>
         private readonly        ILogger     logger;
-        /// <summary>📦 <i>Logging Category.</i></summary>
+        /// <summary>📦 <i>Logging category assigned to the window module.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Root;
-        /// <summary>🧭 <i>Logging Context.</i></summary>
+        /// <summary>🧭 <i>Logging context identifying this window module.</i></summary>
         private static readonly string      LogContext  = "WindowModule";
 
         // ════════════════════════════════════════════════════════════════════════════════
         // WIRED DEPENDENCY
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🛠️ <i>Resolver strategy used to instantiate the window backend.</i></summary>
+        /// <summary>🛠️ <i>Resolver strategy responsible for creating the configured window backend.</i></summary>
         private IWindowBackendResolver resolver = null!;
-        /// <summary>🎮 <i>Lazy-cached native input context backing field.</i></summary>
+        /// <summary>🎮 <i>Lazy-cached native input context reference associated with the window subsystem.</i></summary>
         private IWindowInputContext? inputContext;
-        /// <summary>🖼️ <i>Lazy-cached native window handle backing field.</i></summary>
+        /// <summary>🖼️ <i>Lazy-cached native window handle reference associated with the window subsystem.</i></summary>
         private INativeWindowHandle? nativeHandle;
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -100,16 +124,37 @@ namespace TKingEngine.Root.Engine.Modules
         /// <inheritdoc />
         public string         Name => "Window";
 
-        /// <summary>🧠 High-level manager abstraction governing the native window lifecycle.</summary>
-        // public WindowManager  Manager { get; private set; } = null!;
-        /// <summary>🪟 Unified API facade bridging the native window instance and engine modules.</summary>
+        /// <summary>
+        ///     🪟 <i>Unified window facade bridging the active native window instance
+        ///     with higher-level engine modules.</i>
+        /// </summary>
+        /// <remarks>
+        ///     The facade is created during <see cref="Wire"/> from the resolved
+        ///     <see cref="IWindowBackend"/>.
+        /// </remarks>
         public WindowFacade   Facade  { get; private set; } = null!;
-        /// <summary>🪟 </summary>
+        /// <summary>
+        ///     🪟 <i>Window context exposing the window-related context supplied by
+        ///     the active <see cref="IWindowBackend"/>.</i>
+        /// </summary>
+        /// <remarks>
+        ///     The context is created during <see cref="Wire"/> from the backend's
+        ///     window context.
+        /// </remarks>
         public WindowContext  Context { get; private set; } = null!;
 
-        /// <summary>🛠️ Active window backend instance. Available after the <see cref="Wire"/> phase.</summary>
+        /// <summary>
+        ///     🛠️ <i>Active window backend instance resolved during the
+        ///     <see cref="Wire"/> phase.</i>
+        /// </summary>
         public IWindowBackend Backend { get; private set; } = null!;
-        /// <summary>🪟 Low-level window interface provided by the active backend.</summary>
+        /// <summary>
+        ///     🪟 <i>Low-level window interface exposed through the active
+        ///     <see cref="WindowFacade"/>.</i>
+        /// </summary>
+        /// <remarks>
+        ///     References the same facade instance assigned during <see cref="Wire"/>.
+        /// </remarks>
         public IWindow        Window  { get; private set; } = null!;
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -122,6 +167,8 @@ namespace TKingEngine.Root.Engine.Modules
         /// <param name="logger">🖨️ <i>Shared logging instance used for window subsystem diagnostics.</i></param>
         public WindowModule(ILogger logger)
         {
+            ArgumentNullException.ThrowIfNull(logger);
+
             this.logger = logger;
 
             logger.Debug(
@@ -139,7 +186,8 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Intentionally skipped. The window subsystem requires no early buffer allocations or pre-initialization.
+        ///     🏗️ Intentionally skipped because the window subsystem requires no
+        ///     early buffer allocations or pre-initialization.
         /// </remarks>
         public void Build()
         {
@@ -155,7 +203,8 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Intentionally skipped. Window configuration parsing and setup are deferred to the <see cref="Wire"/> phase.
+        ///     🛠️ Intentionally skipped because window configuration parsing and
+        ///     setup are deferred to the <see cref="Wire"/> phase.
         /// </remarks>
         public void Config()
         {
@@ -171,10 +220,21 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Resolves <see cref="IWindowBackendServices"/> to create the backend resolver, resolves the concrete
-        ///     <see cref="IWindowBackend"/> based on engine configuration, and constructs both <see cref="WindowFacade"/> and <see cref="WindowManager"/>.
+        ///     🔌 Resolves <see cref="IWindowBackendServices"/> from the service context
+        ///     and creates the corresponding <see cref="IWindowBackendResolver"/>.
+        ///
+        ///     <para>
+        ///         The resolver uses the configured window and graphics settings to
+        ///         resolve the concrete <see cref="IWindowBackend"/>.
+        ///     </para>
+        ///
+        ///     <para>
+        ///         After backend resolution, the module creates the
+        ///         <see cref="WindowContext"/> from the backend window context and
+        ///         creates the <see cref="WindowFacade"/> from the backend window.
+        ///     </para>
         /// </remarks>
-        /// <param name="context">🧩 <i>Shared module context used for dependency resolution.</i></param>
+        /// <param name="context">🧩 <i>Shared module context used for module dependency resolution.</i></param>
         /// <param name="services">🧷 <i>Shared service container providing type-based service lookup.</i></param>
         public void Wire(
             IModuleContext  context,
@@ -219,23 +279,38 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Ensures that both the resolved <see cref="Backend"/> and created <see cref="Manager"/> instances are valid and non-null.
+        ///     🔍 Verifies that the window backend has been successfully resolved
+        ///     and assigned during the <see cref="Wire"/> phase.
         /// </remarks>
-        /// <exception cref="ArgumentNullException">Thrown if <see cref="Backend"/> or <see cref="Manager"/> failed to initialize during wiring.</exception>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown if <see cref="Backend"/> has not been initialized during
+        ///     <see cref="Wire"/>.
+        /// </exception>
         public void Validate()
         {
             logger.Info(
                 LogCategory,
                 LogContext,
-                "Validate started"
+                "Validate window module"
+            );
+            if (Backend is null)
+                throw new InvalidOperationException(
+                    "Window backend dependency is not initialized."
             );
 
-            ArgumentNullException.ThrowIfNull(Backend,nameof(Backend));
+            if (Context is null)
+                throw new InvalidOperationException(
+                    "Window context is not initialized."
+            );
 
-            logger.Info(
-                LogCategory,
-                LogContext,
-                "Validate completed"
+            if (Facade is null)
+                throw new InvalidOperationException(
+                    "Window facade is not initialized."
+            );
+
+            if (Window is null)
+                throw new InvalidOperationException(
+                    "Window instance is not initialized."
             );
         }
 
@@ -244,7 +319,8 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Intentionally skipped. Window initialization and backend setup are fully completed during the <see cref="Wire"/> phase.
+        ///     🚀 Intentionally skipped because window initialization and backend
+        ///     setup are fully completed during the <see cref="Wire"/> phase.
         /// </remarks>
         public void Activate()
         {
@@ -260,10 +336,15 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Intentionally skipped. The window subsystem does not register systems into the execution loop directly;
-        ///     window events and messaging loops are managed by the underlying backend.
+        ///     🔁 Intentionally skipped because the window subsystem does not register
+        ///     systems into the engine execution loop directly.
+        ///
+        ///     <para>
+        ///         Window events and messaging loops are managed by the underlying
+        ///         window backend.
+        ///     </para>
         /// </remarks>
-        /// <param name="registry">📚 <i>Central runtime registry provided by the orchestrator.</i></param>
+        /// <param name="registry">📚 <i>Central runtime registry provided by the module orchestrator.</i></param>
         public void Runtime(IRuntimeRegistry registry)
         {
             logger.Debug(
@@ -278,8 +359,13 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Clears internal references to the manager, backend, input context, and native window handles.
-        ///     Transitive backend disposal is handled by the backend system.
+        ///     🧹 Clears the active <see cref="Backend"/> reference together with
+        ///     the internally cached <see cref="IWindowInputContext"/> and
+        ///     <see cref="INativeWindowHandle"/> references.
+        ///
+        ///     <para>
+        ///         Transitive backend disposal is handled by the backend system.
+        ///     </para>
         /// </remarks>
         public void Dispose()
         {

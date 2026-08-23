@@ -1,16 +1,27 @@
 namespace TKingEngine.API.Core.Event
 {
     /// <summary>
-    ///     🤝 <b>Contract</b> for a lightweight publish/subscribe event system enabling decoupled engine communication.
+    ///     🤝 <b>Event communication contract</b> defining a lightweight publish/subscribe mechanism for decoupled engine communication.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         The event bus abstraction provides a pub/sub messaging interface that allows independent
-    ///         engine modules to communicate without establishing direct physical dependencies.
+    ///         ⚙️ Defines the operations required to register, remove, and invoke callbacks
+    ///         for strongly typed event payloads.
     ///     </para>
+    ///
     ///     <para>
-    ///         By restricting event payloads to value types (structs), implementations minimize heap allocations
-    ///         and avoid unnecessary garbage collection pressure during frequent execution loops.
+    ///         📦 Event payloads are restricted to value types through the <see langword="struct"/>
+    ///         constraint, allowing event data to be represented without requiring reference-type payload objects.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🔗 Implementations determine how subscriptions are stored and how published events
+    ///         are dispatched to their registered handlers.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Implemented by:</i>
+    ///         <seealso cref="TKingEngine.Core.Events.EventBus"/>
     ///     </para>
     /// </remarks>
     public interface IEventBus
@@ -19,28 +30,28 @@ namespace TKingEngine.API.Core.Event
         // SUBSCRIPTION
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     📜 Registers a target callback delegate to receive broadcasts of a specific struct event type.
+        ///     📜 <b>Registers</b> a callback handler for a specific struct event type.
         /// </summary>
-        /// <typeparam name="T">The value-type event payload to listen for.</typeparam>
-        /// <param name="handler">🎆 <i>Delegate invoked whenever the matching event type is published.</i></param>
+        /// <typeparam name="T">📦 <i>Value-type event payload received by the registered handler.</i></typeparam>
+        /// <param name="handler">🎆 <i>Callback invoked when an event of type <typeparamref name="T"/> is published.</i></param>
         void Subscribe<T>(Action<T> handler) where T : struct;
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     📜 Unregisters a previously added delegate subscription from a specific struct event type.
+        ///     📜 <b>Removes</b> a previously registered callback handler for a specific struct event type.
         /// </summary>
-        /// <typeparam name="T">The value-type event payload to unsubscribe from.</typeparam>
-        /// <param name="handler">🎆 <i>The active callback handler instance to remove.</i></param>
+        /// <typeparam name="T">📦 <i>Value-type event payload associated with the subscription.</i></typeparam>
+        /// <param name="handler">🎆 <i>Previously registered callback handler to remove.</i></param>
         void Unsubscribe<T>(Action<T> handler) where T : struct;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PUBLISH
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🎆 Synchronously broadcasts an event payload instance to all currently active subscribers.
+        ///     🎆 <b>Publishes</b> an event payload to the currently registered handlers for its event type.
         /// </summary>
-        /// <typeparam name="T">The value-type event payload type to broadcast.</typeparam>
-        /// <param name="eventData">📦 <i>The event instance containing state data for subscribers.</i></param>
+        /// <typeparam name="T">📦 <i>Value-type event payload being published.</i></typeparam>
+        /// <param name="eventData">📦 <i>Event payload instance supplied to the subscribed handlers.</i></param>
         void Publish<T>(T eventData) where T : struct;
     }
 }

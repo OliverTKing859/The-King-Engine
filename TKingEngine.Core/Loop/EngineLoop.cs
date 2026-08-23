@@ -15,42 +15,53 @@ using TKingEngine.Mathematics.Albredo.Vector2;
 namespace TKingEngine.Core.Loop
 {
     /// <summary>
-    ///     🔄 <b>Main execution loop</b> driving frame processing and lifecycle dispatch.
+    ///     🔄 <b>Main engine execution loop</b> connecting platform window callbacks with runtime timing and lifecycle dispatch.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         ⚙️ Connects platform window events directly to internal lifecycle tick phases and game updates:
+    ///         ⚙️ Coordinates the engine's frame execution by receiving platform window events,
+    ///         advancing runtime timing, and dispatching the corresponding lifecycle phases.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🔄 The execution flow is driven by the following window callbacks:
     ///         <list type="number">
     ///             <item>
     ///                 <term><see cref="OnLoad"/></term>
-    ///                 <description>🟢 <i>Centers window host and initializes registered systems.</i></description>
+    ///                 <description>🟢 <i>Centers the window, resets timing, and initializes registered lifecycle systems.</i></description>
     ///             </item>
     ///             <item>
     ///                 <term><see cref="OnUpdate"/></term>
-    ///                 <description>⏱️ <i>Advances frame timing through <see cref="ITimeUpdater"/>, executes variable updates, and consumes fixed ticks.</i></description>
+    ///                 <description>⏱️ <i>Advances frame timing and dispatches pre-tick, tick, fixed-tick, and post-tick phases.</i></description>
     ///             </item>
     ///             <item>
     ///                 <term><see cref="OnRender"/></term>
-    ///                 <description>🔄 <i>Dispatches render ticks using sub-step interpolation alpha.</i></description>
+    ///                 <description>🖥️ <i>Builds the current <see cref="FrameContext"/> and dispatches the render phase.</i></description>
     ///             </item>
     ///             <item>
     ///                 <term><see cref="OnResize"/></term>
-    ///                 <description>🎆 <i>Publishes window resize signals across the internal event bus.</i></description>
+    ///                 <description>🎆 <i>Publishes a <see cref="WindowResizedEvent"/> containing the new window dimensions.</i></description>
     ///             </item>
     ///             <item>
     ///                 <term><see cref="OnClose"/></term>
-    ///                 <description>🧹 <i>Triggers system disposal in reverse registration order.</i></description>
+    ///                 <description>🧹 <i>Dispatches lifecycle disposal during engine shutdown.</i></description>
     ///             </item>
     ///         </list>
     ///     </para>
     ///
     ///     <para>
-    ///         🧱 <i>Related classes:</i>
-    ///         <seealso cref="EngineLifecycle"/>
+    ///         🩷 Owns the <see cref="EngineLifecycle"/> instance responsible for dispatching
+    ///         registered engine systems across their individual lifecycle phases.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Related classes and interfaces:</i>
     ///         <seealso cref="EngineContext"/>
+    ///         <seealso cref="EngineLifecycle"/>
     ///         <seealso cref="ITimeUpdater"/>
     ///         <seealso cref="IGameApplication"/>
     ///         <seealso cref="IWindow"/>
+    ///         <seealso cref="FrameContext"/>
     ///     </para>
     /// </remarks>
     internal sealed class EngineLoop
@@ -58,49 +69,54 @@ namespace TKingEngine.Core.Loop
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🖨️ <i>Console logger instance.</i></summary>
+        /// <summary>🖨️ <i>Logger used for engine loop diagnostic messages.</i></summary>
         private readonly        ILogger     logger;
-        /// <summary>📦 <i>Logging Category.</i></summary>
+        /// <summary>📦 <i>Logging category used for engine loop messages.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Core;
-        /// <summary>🧭 <i>Logging Context.</i></summary>
+        /// <summary>🧭 <i>Logging context identifying the engine loop.</i></summary>
         private static readonly string      LogContext  = "EngineLoop";
-        
-        /// <summary>⏱️ <i>Updates frame timing and advances engine time state.</i></summary>
+
+        /// <summary>⏱️ <i>Timing updater responsible for advancing the runtime time state.</i></summary>
         private readonly ITimeUpdater timeUpdater;
-        /// <summary>🪟 <i>Platform window host abstraction.</i></summary>
+        /// <summary>🪟 <i>Platform window abstraction providing engine loop callbacks.</i></summary>
         private readonly IWindow      window;
-        
-        /// <summary>📒 <i>Shared runtime context container.</i></summary>
+
+        /// <summary>📒 <i>Shared runtime context providing timing and event services.</i></summary>
         private readonly EngineContext context;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🩷 Central lifecycle manager driving system tick execution.</summary>
+        /// <summary>🩷 Lifecycle dispatcher responsible for registering and executing engine systems.</summary>
         public EngineLifecycle Lifecycle { get; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="EngineLoop"/> class.
+        ///     🐣 <b>Initializes a new instance</b> of the <see cref="EngineLoop"/> class.
         /// </summary>
         /// <remarks>
-        ///     Wires core dependencies and creates the internal <see cref="EngineLifecycle"/> manager.
+        ///     ⚙️ Stores the supplied runtime dependencies and creates the associated
+        ///     <see cref="EngineLifecycle"/> dispatcher.
         /// </remarks>
-        /// <param name="context">📒 <i>Shared runtime context providing time, services, and event dispatchers.</i></param>
-        /// <param name="timeUpdater">⏱️ <i>Frame timing updater responsible for advancing runtime clocks.</i></param>
-        /// <param name="window">🪟 <i>Native window host providing platform message events.</i></param>
-        /// <param name="game">⚙️ <i>Target game instance receiving frame and fixed updates.</i></param>
-        /// <param name="logger">🖨️ <i>Logger service for runtime diagnostic output.</i></param>
+        /// <param name="context">📒 <i>Shared runtime context providing timing and event services.</i></param>
+        /// <param name="timeUpdater">⏱️ <i>Timing updater responsible for advancing runtime time state.</i></param>
+        /// <param name="window">🪟 <i>Platform window abstraction providing loop callbacks.</i></param>
+        /// <param name="game">⚙️ <i>Game application instance associated with the engine loop.</i></param>
+        /// <param name="logger">🖨️ <i>Logger used for runtime diagnostic output.</i></param>
         public EngineLoop(
             EngineContext    context,
             ITimeUpdater     timeUpdater,
             IWindow          window,
-            IGameApplication game,
             ILogger          logger
             )
         {
+            ArgumentNullException.ThrowIfNull(context);
+            ArgumentNullException.ThrowIfNull(timeUpdater);
+            ArgumentNullException.ThrowIfNull(window);
+            ArgumentNullException.ThrowIfNull(logger);
+
             this.timeUpdater = timeUpdater;
             this.context     = context;
             this.window      = window;
@@ -114,14 +130,20 @@ namespace TKingEngine.Core.Loop
         // RUN
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🚀 Binds window callbacks and enters the primary platform event loop.
+        ///     🚀 <b>Starts</b> the engine loop by binding platform window callbacks and entering the window event loop.
         /// </summary>
         /// <remarks>
         ///     <para>
-        ///         Blocks execution on the main thread until the platform window receives a close signal.
+        ///         🔗 Connects the window lifecycle callbacks to their corresponding internal
+        ///         engine loop handlers before starting <see cref="IWindow.Run"/>.
         ///     </para>
+        ///
         ///     <para>
-        ///         ⛔ Main-Thread <b>ONLY</b>.
+        ///         ⛔ <b>Main-thread only.</b>
+        ///     </para>
+        ///
+        ///     <para>
+        ///         The call remains active until the platform window loop terminates.
         ///     </para>
         /// </remarks>
         public void Run()
@@ -146,11 +168,21 @@ namespace TKingEngine.Core.Loop
         // ONLOAD
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🟢 Handles window load phase by centering host and initializing lifecycle systems.
+        ///     🟢 <b>Handles</b> the window load phase by preparing runtime timing and initializing lifecycle systems.
         /// </summary>
         /// <remarks>
-        ///     Invoked once when the native window and graphics context are ready.
-        ///     Resets runtime timing state and initializes all registered lifecycle systems before entering the frame loop.
+        ///     <para>
+        ///         Invoked when the native window and graphics context are ready.
+        ///     </para>
+        ///
+        ///     <para>
+        ///         🪟 Centers the platform window before resetting the runtime timing state.
+        ///     </para>
+        ///
+        ///     <para>
+        ///         🩷 Initializes all systems registered with <see cref="Lifecycle"/>
+        ///         before normal frame processing begins.
+        ///     </para>
         /// </remarks>
         private void OnLoad()
         {
@@ -179,21 +211,26 @@ namespace TKingEngine.Core.Loop
         // ONUPDATE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     ⏱️ Processes frame updates, pre/fixed/post ticks, and consumes fixed simulation steps.
+        ///     ⏱️ <b>Processes</b> the current update frame and dispatches the runtime lifecycle phases.
         /// </summary>
         /// <remarks>
-        ///     Processes the current frame by advancing runtime time through <see cref = "ITimeUpdater" />,
-        ///     dispatching lifecycle phases, and consuming deterministic fixed simulation steps.
+        ///     <para>
+        ///         ⚙️ Advances the runtime timing state through <see cref="ITimeUpdater.BeginFrame"/>,
+        ///         then dispatches the pre-tick and tick phases using the current variable delta time.
+        ///     </para>
+        ///
+        ///     <para>
+        ///         ⏱️ Consumes the available fixed simulation ticks and dispatches
+        ///         <see cref="EngineLifecycle.FixedTickUpdate"/> for each consumed tick.
+        ///     </para>
+        ///
+        ///     <para>
+        ///         🔄 Completes the update cycle by dispatching the post-tick phase.
+        ///     </para>
         /// </remarks>
-        /// <param name="deltatime">⌛ <i>Elapsed delta time in seconds since the previous frame.</i></param>
+        /// <param name="deltatime">⌛ <i>Elapsed delta time in seconds since the previous update frame.</i></param>
         private void OnUpdate(double deltatime)
         {
-            logger.Trace(
-                LogCategory,
-                LogContext,
-                "OnUpdate"
-            );
-
             timeUpdater.BeginFrame(deltatime);
 
             double tick = context.Time.DeltaTime;
@@ -205,9 +242,7 @@ namespace TKingEngine.Core.Loop
             int fixedTicks = context.FixedTime.ConsumeFixedTicks();
 
             for (int i = 0; i < fixedTicks; i++)
-            {
                 Lifecycle.FixedTickUpdate(context.FixedTime.FixedDeltaTime);
-            }
 
             Lifecycle.PostTickUpdate(tick);
         }
@@ -216,22 +251,23 @@ namespace TKingEngine.Core.Loop
         // ONRENDER
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        /// 🔄 Builds the current <see cref="FrameContext"/> and dispatches the render phase.
+        ///     🖥️ <b>Builds</b> the current <see cref="FrameContext"/> and dispatches the render phase.
         /// </summary>
         /// <remarks>
-        ///     Creates an immutable frame snapshot from the current <see cref="EngineContext"/>
-        ///     timing state, including frame identification, variable delta time,
-        ///     fixed-step interpolation, and framebuffer dimensions.
+        ///     <para>
+        ///         📋 Creates a frame context from the current runtime timing state,
+        ///         including the frame identifier, variable delta time, interpolation alpha,
+        ///         and framebuffer dimensions.
+        ///     </para>
+        ///
+        ///     <para>
+        ///         🔄 The resulting <see cref="FrameContext"/> is supplied to all systems
+        ///         registered for the render phase.
+        ///     </para>
         /// </remarks>
         /// <param name="delta">⌛ <i>Elapsed time reported by the window render callback since the previous render frame.</i></param>
         private void OnRender(double delta)
         {
-            logger.Trace(
-                LogCategory,
-                LogContext,
-                "OnRender"
-            );
-
             FrameContext frameContext = new()
             {
                 FrameId   = context.FrameTime.FrameID,
@@ -248,12 +284,19 @@ namespace TKingEngine.Core.Loop
         // ONRESIZE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🎆 Publishes window resize notifications onto the global event bus.
+        ///     🎆 <b>Publishes</b> a window resize event containing the new window dimensions.
         /// </summary>
         /// <remarks>
-        ///     Publishes a <see cref="WindowResizedEvent"/> to decouple windowing events from GPU-specific backends.
+        ///     <para>
+        ///         📦 Converts the supplied window dimensions into a <see cref="WindowResizedEvent"/>
+        ///         and publishes it through the runtime event bus.
+        ///     </para>
+        ///
+        ///     <para>
+        ///         🔗 Decouples the platform window resize callback from consumers of the resize notification.
+        ///     </para>
         /// </remarks>
-        /// <param name="size">New window dimensions in pixels.</param>
+        /// <param name="size">📐 <i>New window dimensions in pixels.</i></param>
         private void OnResize(Vec2I<int> size)
         {
             context.Events.Publish(
@@ -282,10 +325,17 @@ namespace TKingEngine.Core.Loop
         // ONCLOSE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🧹 Handles shutdown sequence by disposing registered systems in reverse order.
+        ///     🧹 <b>Handles</b> the engine shutdown phase by disposing registered lifecycle systems.
         /// </summary>
         /// <remarks>
-        ///     Invoked when a close signal is issued by the platform window to release all managed and unmanaged engine resources.
+        ///     <para>
+        ///         Invoked when the platform window issues its close signal.
+        ///     </para>
+        ///
+        ///     <para>
+        ///         🧹 Delegates shutdown to <see cref="EngineLifecycle.DisposeAll"/>,
+        ///         which disposes registered systems in reverse registration order.
+        ///     </para>
         /// </remarks>
         private void OnClose()
         {

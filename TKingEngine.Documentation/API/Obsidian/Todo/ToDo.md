@@ -1,28 +1,3 @@
-
-# Exceptions und Logger.Error
-
-Alle Error mit Logger sollten den Vorgang weiterlaufen lassen aber Exceptions sind für abstürze gedacht. Da nochmal eine geregelte Dokumentation und Architektur aus Exceptions erstellen.
-
-# XMLs neu schreiben in den relevantentesten Klassen und dessen bei denen es fehlt
-
-Internal -> Public API
-
-Module & Infrastructure
-
-# Exceptions und Logger.Error
-
-Core
-
-Infrastructure
-
-## Dokumentationen
-
-Input -> Cursor -> Window -> Internal -> Public API
-
-Module Build, die Funktion erklären, wegen vorzeitige Objekt erstellung ohne Wired Abhängigkeiten von anderen
-
----
-
 # InputBackend
 
 ## ⚠️ Kleinigkeit
@@ -677,7 +652,14 @@ kommen,
 
 würde man stattdessen Factories registrieren.
 
-
 # CyA muss mehr Schutzgrade bekommen gegenüber die Engine.
+
+## Dokumentationen
+
+Input -> Cursor -> Window -> Internal -> Public API
+
+Module Build, die Funktion erklären, wegen vorzeitige Objekt erstellung ohne Wired Abhängigkeiten von anderen
+
+---
 
 # Window Overhaul oder später?
