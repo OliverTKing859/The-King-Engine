@@ -43,8 +43,7 @@ namespace TKingEngine.Infrastructure.Graphics.Backend.Services
             var rendererContext =
                 new GraphicsBackendContext(
                 windowContext,
-                eventBus,
-                logger
+                eventBus
             );
 
             // ═══ Create backend resolver bound to the execution context

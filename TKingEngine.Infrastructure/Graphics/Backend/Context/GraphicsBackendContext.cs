@@ -38,9 +38,6 @@ namespace TKingEngine.Infrastructure.Graphics.Backend.Context
         /// <summary>🎆 Engine event bus instance available during runtime activation.</summary>
         public IEventBus      EventBus { get; }
 
-        /// <summary>🖨️ Diagnostic logger instance assigned for backend operation tracing.</summary>
-        public ILogger        Logger   { get; }
-
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
@@ -52,13 +49,11 @@ namespace TKingEngine.Infrastructure.Graphics.Backend.Context
         /// <param name="logger">🖨️ <i>Shared logging service for backend diagnostics.</i></param>
         public GraphicsBackendContext(
             IWindowContext windowContext,
-            IEventBus      eventBus,
-            ILogger        logger
+            IEventBus      eventBus
             )
         {
             WindowContext = windowContext;
             EventBus      = eventBus;
-            Logger        = logger;
         }
     }
 }

@@ -1,6 +1,8 @@
 ﻿using System;
+
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+
 using TKingEngine.Infrastructure.Graphics.API.Vulkan;
 using TKingEngine.Infrastructure.Graphics.API.Vulkan.Settings;
 using TKingEngine.Infrastructure.Graphics.Backend.Context;
@@ -80,7 +82,7 @@ namespace TKingEngine.Infrastructure.Graphics.Backend.Resolver
                     new VulkanBackend(
                         context.WindowContext,
                         context.EventBus,
-                        context.Logger
+                        logger
                     ),
 
                 // OpenGLSettings =>
