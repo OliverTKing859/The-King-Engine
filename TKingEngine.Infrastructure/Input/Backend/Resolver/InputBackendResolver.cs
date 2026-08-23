@@ -51,8 +51,6 @@ namespace TKingEngine.Infrastructure.Input.Backend.Resolver
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🖨️ <i>Central diagnostic logger instance.</i></summary>
-        private readonly        ILogger     logger;
         /// <summary>📦 <i>Logging category assigned to input backend resolution diagnostics.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Backend;
         /// <summary>🧭 <i>Logging context identifier used for input backend resolution diagnostics.</i></summary>
@@ -70,16 +68,11 @@ namespace TKingEngine.Infrastructure.Input.Backend.Resolver
         /// </summary>
         /// <param name="context">📒 <i>Deferred context providing the dependencies required for backend construction.</i></param>
         /// <param name="logger">🖨️ <i>Shared logger used for backend resolution diagnostics.</i></param>
-        public InputBackendResolver(
-            InputBackendContext context,
-            ILogger             logger
-            )
+        public InputBackendResolver(InputBackendContext context)
         {
             ArgumentNullException.ThrowIfNull(context);
-            ArgumentNullException.ThrowIfNull(logger);
 
             this.context = context;
-            this.logger  = logger;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -98,7 +91,7 @@ namespace TKingEngine.Infrastructure.Input.Backend.Resolver
         {
             ArgumentNullException.ThrowIfNull(settings);
 
-            logger.Debug(
+            context.Logger.Debug(
                 LogCategory,
                 LogContext,
                 $"Resolving input backend for settings type: '{settings.GetType().Name}'"
@@ -115,7 +108,7 @@ namespace TKingEngine.Infrastructure.Input.Backend.Resolver
                 _ => ThrowUnsupportedSettings(settings.GetType().Name)
             };
 
-            logger.Info(
+            context.Logger.Info(
                 LogCategory,
                 LogContext,
                 $"Input backend resolved: '{backend.GetType().Name}'"
@@ -140,7 +133,7 @@ namespace TKingEngine.Infrastructure.Input.Backend.Resolver
                 $"No input backend registered for settings type '{settingsName}'. " +
                 $"Add the corresponding case to InputBackendResolver.";
 
-            logger.Error(
+            context.Logger.Error(
                 LogCategory,
                 LogContext,
                 message

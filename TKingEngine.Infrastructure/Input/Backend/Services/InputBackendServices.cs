@@ -60,10 +60,7 @@ namespace TKingEngine.Infrastructure.Input.Backend.Services
             );
 
             // ═══ Create backend resolver bound to the execution context
-            return new InputBackendResolver(
-                inputContext,
-                logger
-            );
+            return new InputBackendResolver(inputContext);
         }
     }
 }
