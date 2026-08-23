@@ -1,165 +1,3 @@
-# InputBackend
-
-## ⚠️ Kleinigkeit
-
-`InputBackendContext`
-
-enthält
-
-```
-Logger
-```
-
-und
-
-`InputBackendResolver`
-
-bekommt den Logger nochmals separat.
-
-```
-new InputBackendResolver(
-    inputContext,
-    logger
-)
-```
-
-Der Resolver besitzt also
-
-```
-context.Logger
-```
-
-UND
-
-```
-logger
-```
-
-Das ist doppelt.
-
----
-
-### Lösung
-
-Entweder
-
-Context enthält Logger
-
-oder
-
-Resolver bekommt Logger.
-
-Beides ist redundant.
-
----
----
----
-
-# WindowDevice
-
-## 2. GraphicsBackend Mapping
-
-Im Konstruktor:
-
-```
-switch(graphicsSettings)
-```
-
-Dadurch kennt das Windowing:
-
-- OpenGL
-- Vulkan
-
-Eigentlich müsste Windowing gar nichts über Graphics APIs wissen.
-
-Das wäre schöner als Factory.
-
-Zum Beispiel
-
-```
-IGraphicsAPIBuilder
-```
-
-↓
-
-```
-WindowDevice
-```
-
-↓
-
-```
-GraphicsAPI
-```
-
-Dann wäre Windowing vollständig unabhängig vom Rendering.
-
-**Nicht notwendig.**
-
-Aber architektonisch sauberer.
-
-# 🟡 SilkNetWindowContext implementieren?
-
-# WindowBackend
-
-## 🟡 1. Doppelter Logger
-
-Im Resolver existiert
-
-```
-private readonly ILogger logger;
-```
-
-gleichzeitig enthält
-
-```
-WindowBackendContext.Logger
-```
-
-ebenfalls denselben Logger.
-
-Dadurch existieren zwei Referenzen auf dasselbe Objekt.
-
-### Empfehlung
-
-Entweder
-
-```
-context.Logger
-```
-
-verwenden
-
-oder
-
-den Logger aus dem Context entfernen.
-
-Momentan ist es leicht redundant.
-
----
-
-## 🟡 2. WindowBackendContext
-
-Der Name
-
-```
-Context
-```
-
-passt.
-
-Allerdings ist die Klasse eigentlich eher
-
-> ConstructionContext
-
-oder
-
-> ResolutionContext
-
-Da sie ausschließlich beim Erzeugen verwendet wird.
-
-Ist aber Geschmackssache.
-
 # Logger
 
 # Architekturanalyse
@@ -448,81 +286,6 @@ Das spart später Debugging.
 
 # Cursor
 
-## 1. Logger doppelt vorhanden ⭐
-
-Hier ist mir etwas aufgefallen.
-
-`CursorBackendContext`
-
-enthält bereits
-
-```
-ILogger Logger
-```
-
-Gleichzeitig besitzt
-
-```
-CursorBackendResolver
-```
-
-noch einmal
-
-```
-private readonly ILogger logger;
-```
-
-Und im Konstruktor:
-
-```
-CursorBackendResolver(
-    CursorBackendContext context,
-    ILogger logger)
-```
-
-später:
-
-```
-new SilkNetCursorBackend(
-    context,
-    context.Logger
-)
-```
-
----
-
-### Problem
-
-Es existieren zwei Logger-Referenzen.
-
-Beide zeigen vermutlich auf dieselbe Instanz.
-
-Das ist redundant.
-
----
-
-### ✅ Lösung
-
-Entweder
-
-```
-CursorBackendContext
-```
-
-enthält keinen Logger
-
-**oder**
-
-der Resolver verwendet ausschließlich
-
-```
-context.Logger
-```
-
-Dann existiert der Logger nur einmal.
-
----
-
 ## 2. Switch Expression
 
 Sehr gut gelöst.
@@ -652,7 +415,58 @@ kommen,
 
 würde man stattdessen Factories registrieren.
 
+## Dokumentationen
+
+Input -> Cursor ->
+
+# TKE.Graphics!!!
+
 # CyA muss mehr Schutzgrade bekommen gegenüber die Engine.
+
+# Window Overhaul
+
+## WindowDevice
+
+### GraphicsBackend Mapping
+
+Im Konstruktor:
+
+```
+switch(graphicsSettings)
+```
+
+Dadurch kennt das Windowing:
+
+- OpenGL
+- Vulkan
+
+Eigentlich müsste Windowing gar nichts über Graphics APIs wissen.
+
+Das wäre schöner als Factory.
+
+Zum Beispiel
+
+```
+IGraphicsAPIBuilder
+```
+
+↓
+
+```
+WindowDevice
+```
+
+↓
+
+```
+GraphicsAPI
+```
+
+Dann wäre Windowing vollständig unabhängig vom Rendering.
+
+**Nicht notwendig.**
+
+Aber architektonisch sauberer.
 
 ## Dokumentationen
 
@@ -662,4 +476,3 @@ Module Build, die Funktion erklären, wegen vorzeitige Objekt erstellung ohne Wi
 
 ---
 
-# Window Overhaul oder später?
