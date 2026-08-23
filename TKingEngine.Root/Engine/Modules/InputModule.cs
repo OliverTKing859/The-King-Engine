@@ -1,4 +1,5 @@
-﻿using TKingEngine.API.Infrastructure.Logger;
+﻿using Silk.NET.OpenAL;
+using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Input;
 
@@ -168,7 +169,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// <remarks>
         ///     Operates on the registered input mappings provided by <see cref="Registry"/>.
         /// </remarks>
-        public IInputMapSetManager ContextManager { get; private set; } = null!;
+        public IInputMapSetManager MapManager { get; private set; } = null!;
         /// <summary>
         ///     🎮 <i>Internal device manager responsible for input device lifecycle
         ///     and backend device integration.</i>
@@ -198,9 +199,10 @@ namespace TKingEngine.Root.Engine.Modules
         /// </summary>
         /// <remarks>
         ///     The facade is constructed from <see cref="Registry"/>,
-        ///     <see cref="ContextManager"/>, and <see cref="State"/>.
+        ///     <see cref="MapManager"/>, and <see cref="State"/>.
         /// </remarks>
         public InputFacade         Facade         { get; private set; } = null!;
+        
         /// <summary>
         ///     🛡️ <i>Public input API surface exposed to other engine modules.</i>
         /// </summary>
@@ -209,7 +211,7 @@ namespace TKingEngine.Root.Engine.Modules
         ///     and provides the unified <see cref="IInput"/> interface consumed
         ///     by the rest of the engine.
         /// </remarks>
-        public IInput              Input          { get; private set; } = null!;
+        public IInput Input => Facade;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -261,14 +263,25 @@ namespace TKingEngine.Root.Engine.Modules
                 "Build started"
             );
 
-            DeviceManager  = new InputDeviceManager(logger);
-            State          = new InputState(logger);
-            Analyzer       = new InputAnalyzer(State, logger);
-            Registry       = new InputRegistry(logger);
-            ContextManager = new InputMapSetManager(Registry, logger);
-            Facade         = new InputFacade(
+            DeviceManager = new InputDeviceManager(logger);
+
+            State = new InputState(logger);
+
+            Analyzer = new InputAnalyzer(
+                State,
+                logger
+            );
+
+            Registry = new InputRegistry(logger);
+
+            MapManager = new InputMapSetManager(
                 Registry,
-                ContextManager,
+                logger
+            );
+
+            Facade = new InputFacade(
+                Registry,
+                MapManager,
                 State
             );
 
@@ -280,8 +293,6 @@ namespace TKingEngine.Root.Engine.Modules
                 Registry,
                 Facade
             );
-
-            Input = Facade;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -357,6 +368,9 @@ namespace TKingEngine.Root.Engine.Modules
                 "Validate input module"
             );
 
+            ArgumentNullException.ThrowIfNull(windowContext);
+            ArgumentNullException.ThrowIfNull(backendServices);
+
             if (DeviceManager is null)
                 throw new InvalidOperationException(
                     "Input device manager is not initialized."
@@ -377,7 +391,7 @@ namespace TKingEngine.Root.Engine.Modules
                     "Input registry is not initialized."
             );
 
-            if (ContextManager is null)
+            if (MapManager is null)
                 throw new InvalidOperationException(
                     "Input context manager is not initialized."
             );

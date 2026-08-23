@@ -1,8 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
-
+using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
+using TKingEngine.Infrastructure.Input.API.SilkNet.Devices;
 using TKingEngine.Infrastructure.Input.Backend.Context;
 
 using TKingEngine.Internal.Input;
@@ -61,6 +62,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
         /// <summary>⚙️ <i>Deferred Silk.NET input context created during initialization.</i></summary>
         private          SilkNetInputContext? silkNetInputContext;
 
+        private readonly SilkNetInputDeviceFactory silkNetInputdeviceFactory;
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
@@ -72,12 +74,18 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
         ///     Native input resources are not created by the constructor.
         ///     They are allocated when <see cref="Initialize"/> is invoked.
         /// </remarks>
+        /// <param name="logger">🖨️ <i>Engine diagnostic logger used during device creation.</i></param>
         /// <param name="context">📒 <i>Input backend context containing the window input context and device configuration.</i></param>
-        public SilkNetInputBackend(InputBackendContext context)
+        public SilkNetInputBackend(
+            ILogger             logger,
+            InputBackendContext context
+            )
         {
             ArgumentNullException.ThrowIfNull(context);
 
             this.context = context;
+
+            silkNetInputdeviceFactory = new SilkNetInputDeviceFactory(logger);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -88,8 +96,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
         {
             silkNetInputContext = new SilkNetInputContext(
                 context.WindowInputContext,
-                context.DeviceConfig,
-                context.Logger
+                context.DeviceConfig
             );
         }
 
@@ -105,7 +112,15 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
                 );
             }
 
-            return silkNetInputContext.CreateDevices();
+            if (silkNetInputdeviceFactory is null)
+            {
+                throw new InvalidOperationException(
+                    $"{LogCategory}:{LogContext} {nameof(SilkNetInputBackend)}.{nameof(Initialize)}() " +
+                    $"must be called before {nameof(GetDevices)}()."
+                );
+            }
+
+            return silkNetInputdeviceFactory.CreateDevices(silkNetInputContext);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════════

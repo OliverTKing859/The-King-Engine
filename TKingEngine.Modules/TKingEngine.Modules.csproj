@@ -7,7 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Input\Context\" />
     <Folder Include="Texture\Atlas\" />
   </ItemGroup>
 
