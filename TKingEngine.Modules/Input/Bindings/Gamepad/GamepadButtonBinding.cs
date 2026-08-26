@@ -1,27 +1,34 @@
 ﻿using TKingEngine.API.Module.Input.Action.Type;
 using TKingEngine.API.Module.Input.Mapping.Gamepad;
+
 using TKingEngine.Modules.Device.Type;
 using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Bindings.Kind;
-using TKingEngine.Modules.Input.Chord;
-using TKingEngine.Modules.Input.Token;
+using TKingEngine.Modules.Input.Composition.Chord;
+using TKingEngine.Modules.Input.Composition.Token;
 
 namespace TKingEngine.Modules.Input.Bindings.Gamepad
 {
     /// <summary>
-    ///     🧱 Concrete <b>gamepad button binding implementation</b> representing a primary gamepad button and optional modifier buttons.
+    ///     🧱 Concrete <b>gamepad button binding</b> representing a gamepad button input chord.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         The <see cref="GamepadButtonBinding"/> maps digital controller actions to high-level binding evaluations via an <see cref="InputAnalyzer"/>.
+    ///         The <see cref="GamepadButtonBinding"/> stores the gamepad buttons that form an
+    ///         <see cref="InputChord"/> and evaluates the resulting combination through an
+    ///         <see cref="IInputAnalyzer"/>.
     ///     </para>
+    ///
     ///     <para>
-    ///         Activation requires the primary button along with all required modifier buttons to be held simultaneously.
+    ///         The binding is evaluated as a <b>button binding</b> and supports the digital
+    ///         states defined by the inherited <see cref="InputBinding"/> contract.
     ///     </para>
+    ///
     ///     <para>
     ///         🧱 <i>Related classes:</i>
     ///         <seealso cref="InputBinding"/>
     ///         <seealso cref="GamepadButton"/>
+    ///         <seealso cref="InputChord"/>
     ///         <seealso cref="InputToken"/>
     ///     </para>
     /// </remarks>
@@ -30,7 +37,7 @@ namespace TKingEngine.Modules.Input.Bindings.Gamepad
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🎮 Gets the collection of modifier gamepad buttons required for activation.</summary>
+        /// <summary>🎮 Gamepad buttons contained within this binding.</summary>
         public GamepadButton[] Buttons { get; }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -44,15 +51,25 @@ namespace TKingEngine.Modules.Input.Bindings.Gamepad
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="GamepadButtonBinding"/> class.
+        ///     🐣 Initializes a new instance of the <see cref="GamepadButtonBinding"/> class
+        ///     from a gamepad input chord.
         /// </summary>
+        /// <param name="triggerType">🏷️ <i>Input action type used to evaluate the binding.</i></param>
         /// <param name="buttons">🎮 <i>Gamepad buttons that form the input chord.</i></param>
         public GamepadButtonBinding(
             InputActionType        triggerType,
             params GamepadButton[] buttons
             )
         {
-            Buttons = Buttons ?? Array.Empty<GamepadButton>();
+            ArgumentNullException.ThrowIfNull(buttons);
+
+            if (buttons.Length == 0)
+                throw new ArgumentException(
+                    "At least one keyboard key is required.",
+                    nameof(buttons)
+                );
+
+            Buttons = buttons;
 
             var tokens = new InputToken[Buttons.Length];
 
@@ -102,20 +119,6 @@ namespace TKingEngine.Modules.Input.Bindings.Gamepad
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override string Serialize()
-        {
-            var sb = new System.Text.StringBuilder();
-
-            sb.Append("Buttons:");
-
-            for (int i = 0; i < Buttons.Length; i++)
-            {
-                sb.Append((int)Buttons[i]);
-
-                if (i < Buttons.Length - 1)
-                    sb.Append(',');
-            }
-
-            return sb.ToString();
-        }
+            => string.Join("+", Buttons);
     }
 }

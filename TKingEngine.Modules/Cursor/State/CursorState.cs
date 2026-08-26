@@ -3,6 +3,7 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Cursor.Modes;
 using TKingEngine.API.Module.Input;
 using TKingEngine.API.Module.Window;
+
 using TKingEngine.Internal.Cursor.Device;
 using TKingEngine.Internal.Window;
 
@@ -11,34 +12,38 @@ using TKingEngine.Mathematics.Albredo.Vector2;
 namespace TKingEngine.Modules.Cursor.State
 {
     /// <summary>
-    ///     📦 The <b>CursorState</b> maintains the current <see cref="CursorMode"/>,
-    ///     delegates platform-specific cursor operations to <see cref="ICursorDevice"/>,
-    ///     and resets accumulated mouse delta values during cursor mode transitions.
+    ///     🧱 Maintains the active <see cref="CursorMode"/> and coordinates cursor state operations
+    ///     between the input, window, and cursor device systems.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         The <b>CursorState</b> manager tracks the current <see cref="CursorMode"/>, delegates low-level platform calls to the 
-    ///         underlying <see cref="ICursorDevice"/>, and resets delta spikes upon mode transitions.
+    ///         📦 <i>The <b>CursorState</b> stores the currently active <see cref="CursorMode"/>
+    ///         and delegates cursor mode changes and position constraints to the underlying
+    ///         <see cref="ICursorDeviceControl"/>.</i>
     ///     </para>
+    ///
     ///     <para>
-    ///         Runtime confinement rules are executed during window boundary validation phases:
-    ///         <list type="number">
-    ///             <item>
-    ///                 <term><see cref="SetCursorMode"/></term>
-    ///                 <description>⚙️ <i>Updates active cursor mode and resets input delta accumulated during mode transitions.</i></description>
-    ///             </item>
-    ///             <item>
-    ///                 <term><see cref="ApplyConfinement"/></term>
-    ///                 <description>🗺️ <i>Clamps mouse position within window bounds when confinement modes are active.</i></description>
-    ///             </item>
-    ///         </list>
+    ///         ⚙️ <i>Changing the cursor mode also resets the accumulated mouse delta through
+    ///         <see cref="IMouseDeltaControl"/> to prevent stale movement data from carrying
+    ///         across the mode transition.</i>
     ///     </para>
+    ///
+    ///     <para>
+    ///         🗺️ <i>Cursor confinement is applied only while the active mode is
+    ///         <see cref="CursorMode.Confined"/> or <see cref="CursorMode.ConfinedHidden"/>.
+    ///         The current mouse position is clamped against the window size and a corrected
+    ///         position is forwarded to the cursor device only when the position lies outside
+    ///         the permitted bounds.</i>
+    ///     </para>
+    ///
     ///     <para>
     ///         🧱 <i>Related types:</i>
+    ///         <seealso cref="ICursorState"/>
     ///         <seealso cref="CursorMode"/>
-    ///         <seealso cref="ICursorDevice"/>
     ///         <seealso cref="IInputMouseState"/>
-    ///         <seealso cref="IWindowHost"/>
+    ///         <seealso cref="ICursorDeviceControl"/>
+    ///         <seealso cref="IMouseDeltaControl"/>
+    ///         <seealso cref="IWindow"/>
     ///     </para>
     /// </remarks>
     internal sealed class CursorState : ICursorState
@@ -46,11 +51,11 @@ namespace TKingEngine.Modules.Cursor.State
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🖨️ <i>Console Logger.</i></summary>
+        /// <summary>🖨️ <i>Console logger used for state resolution diagnostics.</i></summary>
         private readonly        ILogger     logger;
-        /// <summary>📦 <i>Logging Category.</i></summary>
+        /// <summary>📦 <i>Logging category assigned to cursor state resolution.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Cursor;
-        /// <summary>🧭 <i>Logging Context.</i></summary>
+        /// <summary>🧭 <i>Logging context identifying the cursor state.</i></summary>
         private static readonly string      LogContext  = "Manager";
 
         /// <summary>📦 <i>Real-time mouse input state supplier.</i></summary>
@@ -68,22 +73,18 @@ namespace TKingEngine.Modules.Cursor.State
         private CursorMode currentMode = CursorMode.Visible;
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // PUBLIC / PROPERTIES
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🖱️ Gets the currently tracked cursor mode.</summary>
-        public CursorMode CurrentMode => currentMode;
-
-        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="CursorState"/> class with the required cursor device, input services, window context, and logging infrastructure.
+        ///     🐣 Initializes a new instance of the <see cref="CursorState"/> class with the
+        ///     required cursor, input, window, and logging dependencies.
         /// </summary>
         /// <param name="logger">🖨️ <i>Logging instance used for cursor state diagnostics.</i></param>
-        /// <param name="mouseState">📦 <i>Real-time mouse state provider.</i></param>
-        /// <param name="window">🪟 <i>Window host providing bounding rectangle metrics.</i></param>
-        /// <param name="deviceControl">🛠️ <i>Internal cursor device control abstraction.</i></param>
-        /// <param name="deltaControl">⚙️ <i>Input pipeline control interface for resetting input deltas.</i></param>
+        /// <param name="mouseState">📦 <i>Mouse state provider supplying the current cursor position.</i></param>
+        /// <param name="windowContext">🪟 <i>Window context associated with the cursor state.</i></param>
+        /// <param name="window">🪟 <i>Window interface supplying the current window size.</i></param>
+        /// <param name="deviceControl">🛠️ <i>Cursor device control used to apply cursor modes and constrained positions.</i></param>
+        /// <param name="deltaControl">⚙️ <i>Input control used to reset accumulated mouse delta values.</i></param>
         public CursorState(
             ILogger              logger,
             IInputMouseState     mouseState,
@@ -93,6 +94,13 @@ namespace TKingEngine.Modules.Cursor.State
             IMouseDeltaControl   deltaControl
             )
         {
+            ArgumentNullException.ThrowIfNull(logger);
+            ArgumentNullException.ThrowIfNull(mouseState);
+            ArgumentNullException.ThrowIfNull(windowContext);
+            ArgumentNullException.ThrowIfNull(window);
+            ArgumentNullException.ThrowIfNull(deviceControl);
+            ArgumentNullException.ThrowIfNull(deltaControl);
+
             this.logger        = logger;
             this.mouseState    = mouseState;
             this.windowContext = windowContext;
@@ -102,16 +110,15 @@ namespace TKingEngine.Modules.Cursor.State
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     ⚙️ Updates the active cursor mode, dispatches backend changes, and resets accumulated mouse deltas.
-        /// </summary>
+        /// <inheritdoc/>
         /// <remarks>
         ///     <para>
-        ///         Dispatches the new mode to the underlying <see cref="ICursorDevice"/> and invokes 
-        ///         <see cref="IInput.DeltaPositionReset"/> to eliminate motion spikes caused by OS-level pointer resets.
+        ///         ⚙️ <i>Updates the tracked cursor mode, delegates the mode to the cursor
+        ///         device control, and resets accumulated mouse delta values to prevent
+        ///         movement spikes caused by the mode transition.</i>
         ///     </para>
         /// </remarks>
-        /// <param name="cursorMode">🖱️ <i>The target cursor mode to apply.</i></param>
+        /// <param name="cursorMode">🖱️ <i>The cursor mode to set as the active mode.</i></param>
         public void SetCursorMode(CursorMode cursorMode)
         {
             currentMode = cursorMode;
@@ -130,9 +137,7 @@ namespace TKingEngine.Modules.Cursor.State
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🖱️ Retrieves the currently configured cursor mode.
-        /// </summary>
+        /// <inheritdoc/>
         /// <returns>The active <see cref="CursorMode"/> value.</returns>
         public CursorMode GetCursorMode()
             => currentMode;
@@ -140,14 +145,15 @@ namespace TKingEngine.Modules.Cursor.State
         // ════════════════════════════════════════════════════════════════════════════════
         // CONFINEMENT LOGIC
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🗺️ Constrains the platform cursor to the application window when confined cursor modes are active.
-        /// </summary>
+        /// <inheritdoc/>
         /// <remarks>
         ///     <para>
-        ///         Reads the current cursor position, clamps it against the window bounds,
-        ///         and only forwards a corrected position to <see cref="ICursorDevice.ConstrainPosition"/>
-        ///         when the cursor has left the permitted area.
+        ///         🗺️ <i>Applies cursor confinement for the supported confined modes by
+        ///         clamping the current cursor position against the window bounds.</i>
+        ///     </para>
+        ///     <para>
+        ///         The constrained position is forwarded to the cursor device only when
+        ///         the current position lies outside the permitted window area.
         ///     </para>
         /// </remarks>
         public void ApplyConfinement()
@@ -164,14 +170,12 @@ namespace TKingEngine.Modules.Cursor.State
 
             // ═══ Only teleport when cursor is actually outside window bounds
             if (clampedX != pos.X || clampedY != pos.Y)
-            {
                 deviceControl.ConstrainPosition(
                     new Vec2F<double>(
                         clampedX,
                         clampedY
-                    )
-                );
-            }
+                )
+            );
         }
     }
 }

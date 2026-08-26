@@ -65,6 +65,6 @@ namespace TKingEngine.Internal .Input.Backend
         /// <returns>
         ///     An <see cref="IInputMouseReset"/> instance if supported by the backend; otherwise, <see langword="null"/>.
         /// </returns>
-        IMouseDeltaReset GetMouseResetDelta();
+        IMouseDeltaReset? GetMouseResetDelta();
     }
 }

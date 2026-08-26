@@ -7,51 +7,36 @@ using TKingEngine.Internal.Core.Lifecycle.Cycles;
 namespace TKingEngine.Core.Lifecycle
 {
     /// <summary>
-    ///     ⚙️ Core runtime <b>lifecycle dispatcher</b> that manages all engine <b>execution phases</b>
-    ///     including initialization, pre-tick, fixed tick, post-tick, rendering, and disposal.
+    ///     ⚙️ <b>Core runtime lifecycle dispatcher</b> managing the execution of registered engine systems across their assigned lifecycle phases.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         🩷 The <b>lifecycle dispatcher</b> acts as a central execution hub for all engine systems.
-    ///         Systems register themselves into phase-specific execution lists and are dispatched
-    ///         in <b>deterministic order</b> during the engine loop.
+    ///         🩷 Acts as the central dispatch point for lifecycle-driven engine systems.
+    ///         Systems are registered into phase-specific execution lists and invoked
+    ///         sequentially according to their registration order.
     ///     </para>
     ///
     ///     <para>
-    ///         The <b>execution pipeline</b> consists of six distinct lifecycle phases:
-    ///         <list type="bullet">
-    ///             <item>
-    ///                 <term><i>Initialization</i></term>
-    ///                 <description>🟢 <i>One-time setup and initialization of registered systems.</i></description>
-    ///             </item>
-    ///             <item>
-    ///                 <term><i>Pre-Tick</i></term>
-    ///                 <description>🔄 <i>Per-frame early update logic such as input polling.</i></description>
-    ///             </item>
-    ///             <item>
-    ///                 <term><i>Tick</i></term>
-    ///                 <description>⏱️ <i>Fixed time-step physics and deterministic core updates.</i></description>
-    ///             </item>
-    ///             <item>
-    ///                 <term><i>Post-Tick</i></term>
-    ///                 <description>🔄 <i>Per-frame late update logic such as camera adjustments or flag flushing.</i></description>
-    ///             </item>
-    ///             <item>
-    ///                 <term><i>Render</i></term>
-    ///                 <description>🔄 <i>Visual frame rendering and state interpolation.</i></description>
-    ///             </item>
-    ///             <item>
-    ///                 <term><i>Dispose</i></term>
-    ///                 <description>🧹 <i>One-time cleanup and resource disposal during teardown.</i></description>
-    ///             </item>
-    ///         </list>
+    ///         🔄 The lifecycle phases are separated into initialization, pre-tick, tick,
+    ///         fixed tick, post-tick, rendering, and disposal.
     ///     </para>
     ///
     ///     <para>
-    ///         🧱 <i>Related classes:</i>
+    ///         📜 Each phase maintains its own registration list and dispatches only systems
+    ///         implementing the corresponding lifecycle contract.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧹 Disposal is the exception to the regular dispatch order and is performed
+    ///         in reverse registration order.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Related lifecycle contracts:</i>
     ///         <seealso cref="IInitializable"/>
     ///         <seealso cref="IPreTickable"/>
     ///         <seealso cref="ITickable"/>
+    ///         <seealso cref="IFixedTickable"/>
     ///         <seealso cref="IPostTickable"/>
     ///         <seealso cref="IRenderable"/>
     ///     </para>
@@ -62,44 +47,39 @@ namespace TKingEngine.Core.Lifecycle
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🖨️ <i>Console Logger.</i></summary>
+        /// <summary>🖨️ <i>Logger used for lifecycle execution diagnostics.</i></summary>
         private readonly        ILogger     logger;
-        /// <summary>📦 <i>Logging Category.</i></summary>
+        /// <summary>📦 <i>Logging category used for lifecycle messages.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Core;
-        /// <summary>🧭 <i>Logging Context.</i></summary>
+        /// <summary>🧭 <i>Logging context identifying the engine lifecycle dispatcher.</i></summary>
         private static readonly string      LogContext  = "EngineLifeCycle";
 
-        /// <summary>📜 <i>List of registered initializable systems.</i></summary>
+        /// <summary>📜 <i>Registered systems participating in the initialization phase.</i></summary>
         private readonly List<IInitializable> initializables = [];
-        /// <summary>📜 <i>List of registered pre-tickable systems.</i></summary>
+        /// <summary>📜 <i>Registered systems participating in the pre-tick phase.</i></summary>
         private readonly List<IPreTickable>   preTickable    = [];
-        /// <summary>📜 <i>List of registered tickable systems.</i></summary>
+        /// <summary>📜 <i>Registered systems participating in the tick phase.</i></summary>
         private readonly List<ITickable>      tickable       = [];
-        /// <summary>📜 <i>List of registered fixed-step-tickable systems.</i></summary>
+        /// <summary>📜 <i>Registered systems participating in the fixed-tick phase.</i></summary>
         private readonly List<IFixedTickable> fixedTickable  = [];
-        /// <summary>📜 <i>List of registered post-tickable systems.</i></summary>
+        /// <summary>📜 <i>Registered systems participating in the post-tick phase.</i></summary>
         private readonly List<IPostTickable>  postTickable   = [];
-        /// <summary>📜 <i>List of registered renderable systems.</i></summary>
+        /// <summary>📜 <i>Registered systems participating in the render phase.</i></summary>
         private readonly List<IRenderable>    render         = [];
-        /// <summary>📜 <i>List of registered disposable systems.</i></summary>
+        /// <summary>📜 <i>Registered systems participating in the disposal phase.</i></summary>
         private readonly List<IDisposable>    disposables    = [];
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="EngineLifecycle"/> class
-        ///     with required logging and timing services.
+        ///     🐣 <b>Initializes a new instance</b> of the <see cref="EngineLifecycle"/> class.
         /// </summary>
-        /// <remarks>
-        ///     <para>
-        ///         Stores the injected dependencies required to log <b>lifecycle diagnostic events</b>
-        ///         and synchronize <b>engine execution timing</b>.
-        ///     </para>
-        /// </remarks>
-        /// <param name="logger">🖨️ <i>Logger instance for lifecycle execution diagnostics.</i></param>
+        /// <param name="logger">🖨️ <i>Logger used for lifecycle execution diagnostics.</i></param>
         public EngineLifecycle(ILogger logger)
         {
+            ArgumentNullException.ThrowIfNull(logger);
+
             this.logger      = logger;
         }
 
@@ -107,65 +87,77 @@ namespace TKingEngine.Core.Lifecycle
         // REGISTRIERUNG
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     📜 Registers a system into the <b>initialization phase queue</b>.
+        ///     📜 <b>Registers</b> a system for the initialization phase.
         /// </summary>
         /// <remarks>
-        ///     Registered systems are executed sequentially during <see cref="InitializeAll"/>.
+        ///     Registered systems are dispatched sequentially during <see cref="InitializeAll"/>.
         /// </remarks>
-        /// <param name="system">⚙️ <i>The initializable system to register.</i></param>
+        /// <param name="system">⚙️ <i>Initializable system to register.</i></param>
         public void Register(IInitializable system)
-            => initializables.Add(system);
+        {
+            ArgumentNullException.ThrowIfNull(system);
+
+            initializables.Add(system);
+        }
 
         /// <summary>
-        ///     📜 Registers a system into the <b>early pre-tick phase queue</b>.
+        ///     📜 <b>Registers</b> a system for the pre-tick phase.
         /// </summary>
         /// <remarks>
-        ///     Pre-tick systems are executed every frame prior to main fixed updates.
+        ///     Registered systems are dispatched during <see cref="PreTickUpdate"/>.
         /// </remarks>
-        /// <param name="system">⚙️ <i>The pre-tickable system to register.</i></param>
+        /// <param name="system">⚙️ <i>Pre-tickable system to register.</i></param>
         public void RegisterPreUpdate(IPreTickable system)
             => preTickable.Add(system);
 
         /// <summary>
-        ///     📜 Registers a system into the <b>fixed-step tick phase queue</b>.
+        ///     📜 <b>Registers</b> a system for the tick phase.
         /// </summary>
         /// <remarks>
-        ///     Fixed-step systems handle deterministic updates such as physics calculations.
+        ///     Registered systems are dispatched during <see cref="TickUpdate"/>.
         /// </remarks>
-        /// <param name="system">⚙️ <i>The tickable system to register.</i></param>
+        /// <param name="system">⚙️ <i>Tickable system to register.</i></param>
         public void RegisterUpdate(ITickable system)
             => tickable.Add(system);
-
+        
+        /// <summary>
+        ///     📜 <b>Registers</b> a system for the fixed-tick phase.
+        /// </summary>
+        /// <remarks>
+        ///     Registered systems are dispatched during <see cref="FixedTickUpdate"/>.
+        /// </remarks>
+        /// <param name="system">⚙️ <i>Fixed-tickable system to register.</i></param>
         public void RegisterFixedUpdate(IFixedTickable system)
             => fixedTickable.Add(system);
 
         /// <summary>
-        ///     📜 Registers a system into the <b>late post-tick phase queue</b>.
+        ///     📜 <b>Registers</b> a system for the post-tick phase.
         /// </summary>
         /// <remarks>
-        ///     Post-tick systems run after fixed updates for cleanup or state synchronization.
+        ///     Registered systems are dispatched during <see cref="PostTickUpdate"/>.
         /// </remarks>
-        /// <param name="system">⚙️ <i>The post-tickable system to register.</i></param>
+        /// <param name="system">⚙️ <i>Post-tickable system to register.</i></param>
         public void RegisterPostUpdate(IPostTickable system)
             => postTickable.Add(system);
 
         /// <summary>
-        ///     📜 Registers a system into the <b>render phase queue</b>.
+        ///     📜 <b>Registers</b> a system for the render phase.
         /// </summary>
         /// <remarks>
-        ///     Renderable systems receive a render dispatch with frame interpolation.
+        ///     Registered systems are dispatched during <see cref="Render"/>.
         /// </remarks>
-        /// <param name="system">⚙️ <i>The renderable system to register.</i></param>
+        /// <param name="system">⚙️ <i>Renderable system to register.</i></param>
         public void RegisterRender(IRenderable system)
             => render.Add(system);
 
         /// <summary>
-        ///     📜 Registers a system into the <b>shutdown disposal phase queue</b>.
+        ///     📜 <b>Registers</b> a system for the disposal phase.
         /// </summary>
         /// <remarks>
-        ///     Disposable systems are invoked in reverse registration order during teardown.
+        ///     Registered systems are dispatched during <see cref="DisposeAll"/>
+        ///     in reverse registration order.
         /// </remarks>
-        /// <param name="system">⚙️ <i>The disposable system to register.</i></param>
+        /// <param name="system">⚙️ <i>Disposable system to register.</i></param>
         public void Register(IDisposable system)
             => disposables.Add(system);
 
@@ -176,14 +168,15 @@ namespace TKingEngine.Core.Lifecycle
         // INITIALIZATION
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🟢 <b>Executes</b> the initialization phase for all registered <see cref="IInitializable"/> systems.
+        ///     🟢 <b>Dispatches</b> the initialization phase to all registered <see cref="IInitializable"/> systems.
         /// </summary>
         /// <remarks>
         ///     <para>
-        ///         Invokes <see cref="IInitializable.Initialize"/> in registration order.
+        ///         Invokes <see cref="IInitializable.Initialize"/> sequentially in registration order.
         ///     </para>
+        ///
         ///     <para>
-        ///         Executed synchronously on the main thread during window startup.
+        ///         🖨️ Logs the number of registered systems before dispatch and completion after dispatch.
         ///     </para>
         /// </remarks>
         public void InitializeAll()
@@ -195,9 +188,7 @@ namespace TKingEngine.Core.Lifecycle
             );
 
             for (int i = 0; i < initializables.Count; i++)
-            {
                 initializables[i].Initialize();
-            }
 
             logger.Info(
                 LogCategory,
@@ -213,51 +204,45 @@ namespace TKingEngine.Core.Lifecycle
         ///     🔄 <b>Dispatches</b> the pre-tick phase to all registered <see cref="IPreTickable"/> systems.
         /// </summary>
         /// <remarks>
-        ///     Executes every frame prior to the main variable update loop to prepare frame states.
+        ///     Executes the registered pre-tick systems sequentially using the supplied frame delta time.
         /// </remarks>
         /// <param name="preDeltatime">⌛ <i>Variable frame delta time in seconds.</i></param>
         public void PreTickUpdate(double preDeltatime)
         {
             for (int i = 0; i < preTickable.Count; i++)
-            {
                 preTickable[i].PreTick(preDeltatime);
-            }
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // UPDATE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🕰️ <b>Dispatches</b> the variable update tick phase to all registered <see cref="ITickable"/> systems.
+        ///     🔄 <b>Dispatches</b> the tick phase to all registered <see cref="ITickable"/> systems.
         /// </summary>
         /// <remarks>
-        ///     Executed in the main update loop in every frame.
+        ///     Executes the registered tick systems sequentially using the supplied delta time.
         /// </remarks>
-        /// <param name="deltatime">⏱️ <i>Fixed delta time step in seconds.</i></param>
+        /// <param name="deltatime">⌛ <i>Delta time in seconds supplied to the tick phase.</i></param>
         public void TickUpdate(double deltatime)
         {
             for (int i = 0; i < tickable.Count; i++)
-            {
                 tickable[i].Tick(deltatime);
-            }
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // FIXED-UPDATE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        /// ⏱️ <b>Dispatches</b> the fixed update tick phase to all registered < see cref = "IFixedTickable" /> systems.
+        ///     ⏱️ <b>Dispatches</b> the fixed-tick phase to all registered <see cref="IFixedTickable"/> systems.
         /// </summary>
         /// <remarks>
-        ///     Called zero or more times per variable frame depending on the fixed time-step accumulator.
+        ///     Executes the registered fixed-tick systems sequentially using the supplied fixed delta time.
         /// </remarks>
         /// <param name="fixedDeltatime">⏱️ <i>Fixed delta time step in seconds.</i></param>
         public void FixedTickUpdate(double fixedDeltatime)
         {
             for (int i = 0; i < fixedTickable.Count; i++)
-            {
                 fixedTickable[i].FixedTick(fixedDeltatime);
-            }
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -267,51 +252,45 @@ namespace TKingEngine.Core.Lifecycle
         ///     🔄 <b>Dispatches</b> the post-tick phase to all registered <see cref="IPostTickable"/> systems.
         /// </summary>
         /// <remarks>
-        ///     Executes every frame after all variable tick iterations have completed.
+        ///     Executes the registered post-tick systems sequentially using the supplied frame delta time.
         /// </remarks>
-        /// <param name="postDeltatime">🕰️ <i>Variable frame delta time in seconds.</i></param>
+        /// <param name="postDeltatime">⌛ <i>Variable frame delta time in seconds.</i></param>
         public void PostTickUpdate(double postDeltatime)
         {
             for (int i = 0; i < postTickable.Count; i++)
-            {
                 postTickable[i].PostTick(postDeltatime);
-            }
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // RENDER
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🔄 <b>Dispatches</b> the render phase to all registered <see cref="IRenderable"/> systems.
+        ///     🖥️ <b>Dispatches</b> the render phase to all registered <see cref="IRenderable"/> systems.
         /// </summary>
         /// <remarks>
-        ///     Invokes each registered renderable system once per render frame and provides
-        ///     the immutable <see cref="FrameContext"/> snapshot for visual state evaluation
-        ///     and rendering.
+        ///     Executes each registered renderable system sequentially and supplies
+        ///     the current <see cref="FrameContext"/>.
         /// </remarks>
-        /// <param name="alpha">📋 <i>Immutable frame state containing frame timing, interpolation, and framebuffer information.</i></param>
+        /// <param name="frameContext">📋 <i>Frame context supplied to the registered renderable systems.</i></param>
         public void Render(FrameContext frameContext)
         {
             for (int i = 0; i < render.Count; i++)
-            {
                 render[i].Render(frameContext);
-            }
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🧹 <b>Executes</b> the disposal phase for all registered <see cref="IDisposable"/> systems in reverse order.
+        ///     🧹 <b>Dispatches</b> the disposal phase to all registered <see cref="IDisposable"/> systems in reverse registration order.
         /// </summary>
         /// <remarks>
         ///     <para>
-        ///         Invokes <see cref="IDisposable.Dispose"/> in <b>reverse registration order</b> (stack-unwind order)
-        ///         to ensure proper dependency teardown during shutdown.
+        ///         Invokes <see cref="IDisposable.Dispose"/> from the last registered system
+        ///         toward the first registered system.
         ///     </para>
-        ///     <para>
-        ///         Executed synchronously on the main thread during engine shutdown.
-        ///     </para>
+        ///
+        ///     🖨️ Logs the number of registered systems before dispatch and completion after dispatch.
         /// </remarks>
         public void DisposeAll()
         {
@@ -322,9 +301,7 @@ namespace TKingEngine.Core.Lifecycle
             );
 
             for (int i = disposables.Count - 1; i >= 0; i--)
-            {
                 disposables[i].Dispose();
-            }
 
             logger.Info(
                 LogCategory,

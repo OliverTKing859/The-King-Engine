@@ -1,4 +1,6 @@
-﻿using TKingEngine.API.Infrastructure.Logger;
+﻿using System;
+using TKingEngine.API.Infrastructure.Logger;
+
 using TKingEngine.Infrastructure.Window.Backend.Context;
 using TKingEngine.Infrastructure.Window.Backend.Resolver;
 
@@ -9,12 +11,18 @@ using TKingEngine.Internal.Window.Config;
 namespace TKingEngine.Infrastructure.Window.Backend.Services
 {
     /// <summary>
-    ///     🧷 Composition service producing window backend resolvers from runtime dependencies.
+    ///     🧷 Creates window backend resolvers from their required runtime dependencies.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         <see cref="WindowBackendServices"/> acts as the composition gateway for window backend instantiation,
-    ///         encapsulating runtime dependencies into a deferred construction context.
+    ///         📦 <see cref="WindowBackendServices"/> composes the runtime dependencies required
+    ///         by <see cref="WindowBackendResolver"/> into a <see cref="WindowBackendContext"/>
+    ///         before creating the resolver.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧭 The service therefore provides the composition entry point between the supplied
+    ///         runtime configurations and the resulting <see cref="IWindowBackendResolver"/>.
     ///     </para>
     ///
     ///     <para>
@@ -22,6 +30,7 @@ namespace TKingEngine.Infrastructure.Window.Backend.Services
     ///         <seealso cref="IWindowBackendServices"/>
     ///         <seealso cref="WindowBackendContext"/>
     ///         <seealso cref="WindowBackendResolver"/>
+    ///         <seealso cref="IWindowBackendResolver"/>
     ///     </para>
     /// </remarks>
     internal sealed class WindowBackendServices : IWindowBackendServices
@@ -38,13 +47,17 @@ namespace TKingEngine.Infrastructure.Window.Backend.Services
             ILogger          logger
             )
         {
+            ArgumentNullException.ThrowIfNull(windowConfig);
+            ArgumentNullException.ThrowIfNull(rendererConfig);
+            ArgumentNullException.ThrowIfNull(graphicsSettings);
+            ArgumentNullException.ThrowIfNull(logger);
+
             // ═══ Build window execution context
             var windowContext =
                 new WindowBackendContext(
-                    windowConfig:     windowConfig,
-                    rendererConfig:   rendererConfig,
-                    graphicsSettings: graphicsSettings,
-                    logger:           logger
+                    windowConfig,
+                    rendererConfig,
+                    graphicsSettings
             );
 
             // ═══ Create backend resolver bound to the execution context

@@ -1,26 +1,29 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Module.Input;
+
 using TKingEngine.Internal.Window;
 
 namespace TKingEngine.Infrastructure.Cursor.Backend.Context
 {
     /// <summary>
-    ///     📦 Runtime context containing dependencies required for cursor backend construction.
+    ///     📒 Runtime context containing the dependencies required to construct a cursor backend.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Captures all essential execution context elements required to instantiate a concrete
-    ///         cursor backend during the engine activation phase.
+    ///         🧩 Provides the runtime dependencies required by a concrete cursor backend
+    ///         during its construction.
     ///     </para>
+    ///
     ///     <para>
-    ///         Stores runtime handles required during backend construction.
-    ///         The contained services may themselves expose deferred behavior,
-    ///         but this context performs no lazy resolution.
+    ///         The context exposes the <see cref="IWindowContext"/> used by the cursor backend,
+    ///         the <see cref="IMouseDeltaControl"/> responsible for mouse delta reset control,
+    ///         and the shared <see cref="ILogger"/> used for backend diagnostics.
     ///     </para>
+    ///
     ///     <para>
     ///         🧱 <i>Related classes:</i>
     ///         <seealso cref="IWindowContext"/>
-    ///         <seealso cref="IInput"/>
+    ///         <seealso cref="IMouseDeltaControl"/>
     ///         <seealso cref="ILogger"/>
     ///     </para>
     /// </remarks>
@@ -29,14 +32,11 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Context
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🪟 Native window input context handle.</summary>
+        /// <summary>🪟 Window context used by the cursor backend.</summary>
         public IWindowContext      WindowContext { get; }
 
-        /// <summary>🖱️ Input delta reset control handle.</summary>
+        /// <summary>🖱️ Controller used to reset mouse input delta.</summary>
         public IMouseDeltaControl  DeltaControl { get; }
-
-        /// <summary>🖨️ Shared engine logger instance.</summary>
-        public ILogger             Logger { get; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -44,18 +44,16 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Context
         /// <summary>
         ///     🐣 Initializes a new instance of the <see cref="CursorBackendContext"/> class.
         /// </summary>
-        /// <param name="inputContext">🪟 <i>Native window input context provider.</i></param>
-        /// <param name="deltaControl">🖱️ <i>Input backend delta reset controller.</i></param>
-        /// <param name="logger">🖨️ <i>Logger used for backend diagnostics and tracing.</i></param>
+        /// <param name="windowContext">🪟 <i>Window context required by the cursor backend.</i></param>
+        /// <param name="deltaControl">🖱️ <i>Controller used to reset mouse input delta.</i></param>
+        /// <param name="logger">🖨️ <i>Shared logger used for backend diagnostics.</i></param>
         public CursorBackendContext(
             IWindowContext     windowContext,
-            IMouseDeltaControl deltaControl,
-            ILogger            logger
+            IMouseDeltaControl deltaControl
             )
         {
             WindowContext = windowContext;
             DeltaControl  = deltaControl;
-            Logger        = logger;
         }
     }
 }

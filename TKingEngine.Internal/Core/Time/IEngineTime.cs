@@ -3,25 +3,32 @@
 namespace TKingEngine.Internal.Core.Time
 {
     /// <summary>
-    ///     ⏱️ Unified read-only engine time contract exposing all runtime timing domains.
+    ///     ⏱️ <b>Unified engine time contract</b> combining variable frame timing,
+    ///     fixed-step simulation timing, and sequential frame identification.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Combines variable frame timing, fixed-step simulation timing,
-    ///         and monotonically increasing frame identification into a single
-    ///         read-only time abstraction.
+    ///         Provides a read-only view over the engine's active timing domains
+    ///         through <see cref="ITime"/>, <see cref="IFixedTime"/>, and
+    ///         <see cref="IFrameTime"/>.
     ///     </para>
     ///
     ///     <para>
-    ///         Mutation and frame advancement remain exclusively exposed through
-    ///         <see cref="ITimeUpdater"/> and are therefore separated from consumers
-    ///         that only require access to the current engine time state.
+    ///         Mutation and advancement of the underlying timing state are
+    ///         handled separately through <see cref="ITimeUpdater"/>.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Related interfaces:</i>
+    ///         <seealso cref="ITime"/>
+    ///         <seealso cref="IFixedTime"/>
+    ///         <seealso cref="IFrameTime"/>
+    ///         <seealso cref="ITimeUpdater"/>
     ///     </para>
     /// </remarks>
     public interface IEngineTime :
         ITime,
         IFixedTime,
         IFrameTime
-    {
-    }
+    { }
 }

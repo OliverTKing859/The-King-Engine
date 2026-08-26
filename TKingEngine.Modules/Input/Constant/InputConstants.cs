@@ -13,27 +13,27 @@
     ///         all input devices and binding evaluations within <see cref="Input"/>.
     ///     </para>
     /// </remarks>
-    public static class InputConstants
+    internal static class InputConstants
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // TIMING
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>⏱️ Minimum hold duration required to qualify as a long press in seconds.</summary>
-        public const double LongPressThreshold = 0.5;
+        internal const double LongPressThreshold = 0.5;
 
         /// <summary>⏱️ Maximum time window allowed between inputs to register a double press in seconds.</summary>
-        public const double DoublePressTime = 0.25;
+        internal const double DoublePressTime = 0.25;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // FRAMERATE & DELTA CLAMPING
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>⏱️ Upper threshold for frame delta time passed into input evaluations in seconds.</summary>
-        public const double MaxDeltaTime = 0.05;
+        internal const double MaxDeltaTime = 0.05;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // ANALOG INPUT
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🎮 Default radial deadzone threshold applied to analog stick inputs.</summary>
-        public const double DefaultDeadzone = 0.15;
+        internal const double DefaultDeadzone = 0.15;
     }
 }

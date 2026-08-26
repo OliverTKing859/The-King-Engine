@@ -7,29 +7,31 @@ using TKingEngine.Internal.Window;
 namespace TKingEngine.Internal.Cursor.Backend
 {
     /// <summary>
-    ///     🧷 Contract providing entry-point factory operations for cursor backend resolvers.
+    ///     🧷 Defines the service contract for creating cursor backend resolvers.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Exposes higher-level construction methods for setting up cursor backend infrastructure
-    ///         without exposing internal wiring types directly to consuming engine modules.
+    ///         🏗️ Provides the entry point for constructing cursor backend resolution infrastructure
+    ///         without exposing the internal composition of the resolver to consuming engine modules.
     ///     </para>
+    ///
     ///     <para>
     ///         🧱 <i>Related classes:</i>
     ///         <seealso cref="ICursorBackendResolver"/>
     ///         <seealso cref="IWindowContext"/>
-    ///         <seealso cref="IInput"/>
+    ///         <seealso cref="IMouseDeltaControl"/>
+    ///         <seealso cref="ILogger"/>
     ///     </para>
     /// </remarks>
     internal interface ICursorBackendServices : IService
     {
         /// <summary>
-        ///     🏗️ Creates and configures a new <see cref="ICursorBackendResolver"/> instance.
+        ///     🏗️ Creates a new <see cref="ICursorBackendResolver"/> using the supplied runtime dependencies.
         /// </summary>
-        /// <param name="windowInputContext">🪟 <i>Deferred native window input context handle.</i></param>
-        /// <param name="deltaControl">🖱️ <i>Deferred input delta reset controller.</i></param>
-        /// <param name="logger">🖨️ <i>Logger instance for backend lifecycle diagnostics.</i></param>
-        /// <returns>🛠️ <i>A fully constructed backend resolver instance.</i></returns>
+        /// <param name="windowContext">🪟 <i>Window context required by the cursor backend infrastructure.</i></param>
+        /// <param name="deltaControl">🖱️ <i>Controller used for mouse input delta reset operations.</i></param>
+        /// <param name="logger">🖨️ <i>Logger used for cursor backend diagnostics.</i></param>
+        /// <returns>🛠️ <i>A configured cursor backend resolver.</i></returns>
         ICursorBackendResolver CreateResolver(
             IWindowContext      windowContext,
             IMouseDeltaControl  deltaControl,

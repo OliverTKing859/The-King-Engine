@@ -1,6 +1,8 @@
 ﻿using Silk.NET.Input;
 
+using System;
 using System.Numerics;
+
 using TKingEngine.Infrastructure.Cursor.API.SilkNet.Converter;
 
 using TKingEngine.Internal.Cursor.Device;
@@ -12,23 +14,23 @@ using EngineCursorMode = TKingEngine.API.Module.Cursor.Modes.CursorMode;
 namespace TKingEngine.Infrastructure.Cursor.API.SilkNet.Device
 {
     /// <summary>
-    ///     🧱 Concrete Silk.NET backend implementing <see cref="ICursorDevice"/> interface.
+    ///     🧱 Concrete Silk.NET backend implementing the <see cref="ICursorDevice"/> interface.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Serves as the Silk.NET infrastructure backend for physical cursor operations.
-    ///         It directly writes engine cursor operations to the Silk.NET input backend.
+    ///         🛠️ Provides the Silk.NET infrastructure implementation for applying
+    ///         cursor operations to the underlying mouse device.
     ///     </para>
+    ///
     ///     <para>
-    ///         Whenever hardware cursor operations (mode alterations or position teleports) occur, 
-    ///         this device invokes <see cref="IInput.DeltaPositionReset"/> on the input system 
-    ///         to prevent unwanted mouse delta spikes in gameplay logic.
+    ///         🖱️ Supports changing the hardware cursor mode and applying cursor
+    ///         position changes through the associated <see cref="IMouse"/> instance.
     ///     </para>
+    ///
     ///     <para>
-    ///         🧱 <i>Related classes:</i>
+    ///         🧱 <i>Related types:</i>
     ///         <seealso cref="ICursorDevice"/>
     ///         <seealso cref="IMouse"/>
-    ///         <seealso cref="IInput"/>
     ///     </para>
     /// </remarks>
     internal sealed class SilkNetCursorDevice : ICursorDevice
@@ -36,18 +38,18 @@ namespace TKingEngine.Infrastructure.Cursor.API.SilkNet.Device
         // ════════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🖱️ <i>Silk.NET hardware mouse interface used for write-only cursor modifications.</i></summary>
-        private readonly IMouse mouse;
+        /// <summary>🖱️ <i>Silk.NET mouse interface used to modify the hardware cursor.</i></summary>
+        private readonly IMouse? mouse;
 
         // ════════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="SilkNetCursorDevice"/> class with Silk.NET mouse interface and input controls.
+        ///     🐣 Initializes a new instance of the <see cref="SilkNetCursorDevice"/> class
+        ///     with the specified Silk.NET mouse interface.
         /// </summary>
-        /// <param name="mouse">🖱️ <i>The underlying Silk.NET mouse instance, or <see langword="null"/> if uninitialized.</i></param>
-        /// <param name="deltaControl">⌨️ <i>Input system service responsible for resetting pointer deltas.</i></param>
-        internal SilkNetCursorDevice(IMouse mouse)
+        /// <param name="mouse">🖱️ <i>Silk.NET mouse interface used for hardware cursor operations.</i></param>
+        internal SilkNetCursorDevice(IMouse? mouse)
         {
             this.mouse = mouse;
         }

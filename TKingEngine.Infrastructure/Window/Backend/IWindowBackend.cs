@@ -1,27 +1,31 @@
 ﻿using TKingEngine.API.Module.Window;
+
 using TKingEngine.Internal.Window;
 
-namespace TKingEngine.Abstractions.Infrastructure.Windowing.Backend
+namespace TKingEngine.Infrastructure.Window.Backend
 {
     /// <summary>
-    ///     ⚙️ Abstraction over a concrete window backend implementation.
+    ///     ⚙️ Defines the infrastructure contract for a concrete window backend.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         All window backends (Silk.NET, GLFW, SDL) must implement
-    ///         this interface and provide an engine-facing <see cref="IWindow"/>.
-    ///         The backend owns the lifetime of the concrete window implementation.
+    ///         <see cref="IWindowBackend"/> provides access to the engine-facing window
+    ///         abstraction and its associated window context.
     ///     </para>
-    ///
     ///     <para>
-    ///         Layer: <c>TKingEngine.Abstractions</c> (infrastructure seam).
+    ///         Concrete backend implementations provide the corresponding platform-specific
+    ///         window implementation through these abstractions.
     ///     </para>
     /// </remarks>
     internal interface IWindowBackend
     {
-        /// <summary>🪟 Returns the engine-facing window abstraction.</summary>
+        /// <summary>
+        ///     🪟 Gets the engine-facing window abstraction provided by the backend.
+        /// </summary>
         IWindow        Window        { get; }
-
+        /// <summary>
+        ///     🧩 Gets the window context associated with the backend window.
+        /// </summary>
         IWindowContext WindowContext { get; }
     }
 }

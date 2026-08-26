@@ -1,6 +1,7 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Input.Action.Type;
+
 using TKingEngine.Modules.Input.Action;
 using TKingEngine.Modules.Input.ActionMap;
 using TKingEngine.Modules.Input.Analyzer;
@@ -8,33 +9,60 @@ using TKingEngine.Modules.Input.Analyzer;
 namespace TKingEngine.Modules.Input.Map
 {
     /// <summary>
-    ///     Internal container grouping related input actions.
+    ///     🧱 <b>Internal input action map</b> grouping related input actions and
+    ///     providing their registration, lookup, evaluation, and destruction.
     /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         📦 The action map maintains both an ordered collection of registered
+    ///         actions and a name-based lookup for retrieving individual actions.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         📊 <see cref="Priority"/> and <see cref="CreationIndex"/> provide the
+    ///         metadata required to identify the map's evaluation ordering.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         ⚙️ Evaluation processes the registered actions in their stored order
+    ///         and stops when an action reports that it has been consumed.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧹 Once destroyed, the action map clears its registered actions and
+    ///         cannot be modified again.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🤝 Implements <see cref="IInputActionMap"/> as the internal action map contract.
+    ///     </para>
+    /// </remarks>
     internal sealed class InputActionMap : IInputActionMap
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🖨️ <i>Console Logger.</i></summary>
+        /// <summary>🖨️ <i>Console logger used for action map diagnostics.</i></summary>
         private readonly        ILogger     logger;
-        /// <summary>📑 <i>Logging Category.</i></summary>
+        /// <summary>📑 <i>Logging category used for input action map operations.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
-        /// <summary>🧭 <i>Logging Context.</i></summary>
+        /// <summary>🧭 <i>Logging context identifying the action map.</i></summary>
         private static readonly string      LogContext  = "ActionMap";
 
-        /// <summary>📚 <i>Internal list storing registered input actions.</i></summary>
+        /// <summary>📚 <i>Ordered collection of registered input actions.</i></summary>
         private readonly List<IInputAction> actions = new(16);
-        /// <summary>🔍 <i>Lookup dictionary for fast action access by name.</i></summary>
+        /// <summary>🔍 <i>Name-based lookup of registered input actions.</i></summary>
         private readonly Dictionary<string, IInputAction> actionLookup = new(16);
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>📄 Unique identifier name of this action map.</summary>
+        /// <inheritdoc />
         public string Name          { get; }
-        /// <summary>📊 Priority ranking dictating execution order during input evaluation.</summary>
+        /// <inheritdoc />
         public int    Priority      { get; }
-        /// <summary>⏱️ <i>Index defining deterministic creation order.</i></summary>
+        /// <inheritdoc />
         public ulong  CreationIndex { get; }
+
         /// <summary>🚩 Indicates whether this action map has been destroyed.</summary>
         public bool   IsDestroyed   { get; private set; }
 
@@ -42,12 +70,19 @@ namespace TKingEngine.Modules.Input.Map
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="InputActionMap"/> class.
+        ///     🐣 Initializes a new <see cref="InputActionMap"/> with its identifier,
+        ///     evaluation priority, creation index, and logging service.
         /// </summary>
-        /// <param name="mapName">📄 <i>Unique action map identifier.</i></param>
-        /// <param name="priority">📊 <i>Evaluation priority sorting rank.</i></param>
+        /// <param name="name">📄 <i>Unique identifier of the action map.</i></param>
+        /// <param name="priority">📊 <i>Evaluation priority of the action map.</i></param>
         /// <param name="creationIndex">⏱️ <i>Deterministic creation sequence index.</i></param>
-        /// <param name="logger">🖨️ <i>Logging service instance for diagnostics.</i></param>
+        /// <param name="logger">🖨️ <i>Engine logging service used for diagnostics.</i></param>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when <paramref name="name"/> is null, empty, or consists only of whitespace.
+        /// </exception>
+        /// <exception cref="ArgumentNullException">
+        ///     Thrown when <paramref name="logger"/> is null.
+        /// </exception>
         public InputActionMap(
             string  name,
             int     priority,
@@ -75,14 +110,18 @@ namespace TKingEngine.Modules.Input.Map
         // REGISTER
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     📜 Registers a new action or returns an existing one if already present.
+        ///     📜 Registers an input action in this map or returns the existing action
+        ///     when the specified name is already registered.
         /// </summary>
-        /// <param name="actionName">Unique action name.</param>
-        /// <param name="actionType">Behavior type of the action.</param>
-        /// <returns>The existing or newly created <see cref="InputAction"/>.</returns>
         /// <remarks>
-        ///     This method guarantees uniqueness per map.
+        ///     The action name is unique within this action map.
         /// </remarks>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when <paramref name="actionName"/> is null, empty, or consists only of whitespace.
+        /// </exception>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown when this action map has already been destroyed.
+        /// </exception>
         public IInputAction Register(
             string          actionName,
             InputActionType actionType
@@ -114,31 +153,34 @@ namespace TKingEngine.Modules.Input.Map
         // ════════════════════════════════════════════════════════════════════════════════
         // GET
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🔍 Retrieves a registered action by its unique name identifier.
-        /// </summary>
-        /// <param name="actionName">📄 <i>Name of the action to locate.</i></param>
-        /// <returns>🧱 <i>The matching action instance, or null if not found.</i></returns>
+        /// <inheritdoc />
+        /// <exception cref="ArgumentException">
+        ///     Thrown when <paramref name="actionName"/> is null, empty,
+        ///     or consists only of whitespace.
+        /// </exception>
+        /// <exception cref="KeyNotFoundException">
+        ///     Thrown when no input action with the specified name is registered
+        ///     in this action map.
+        /// </exception>
         public IInputAction GetAction(string actionName)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(actionName);
 
-            return actionLookup.TryGetValue(
-                actionName,
-                out var action
-            )
-                ? action
-                : null;
+            if (actionLookup.TryGetValue(actionName, out var action))
+                return action;
+
+            throw new KeyNotFoundException(
+                $"Input action '{actionName}' does not exist in map '{Name}'."
+            );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // EVALUATE
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     ⚙️ Evaluates all registered actions within this map against current hardware states.
-        /// </summary>
-        /// <param name="analyzer">🛠️ <i>Input analysis context instance.</i></param>
-        /// <returns>🚩 <i>True if an action in this map was consumed; false otherwise.</i></returns>
+        /// <inheritdoc />
+        /// <exception cref="ArgumentNullException">
+        ///     Thrown when <paramref name="analyzer"/> is null.
+        /// </exception>
         public bool Evaluate(IInputAnalyzer analyzer)
         {
             ArgumentNullException.ThrowIfNull(analyzer);
@@ -162,9 +204,10 @@ namespace TKingEngine.Modules.Input.Map
         // ════════════════════════════════════════════════════════════════════════════════
         // DESTROY
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🧹 Permanently destroys this action map and clears all underlying storage.
-        /// </summary>
+        /// <inheritdoc />
+        /// <remarks>
+        ///     Calling this method more than once has no additional effect.
+        /// </remarks>
         public void Destroy()
         {
             if (IsDestroyed)
@@ -185,7 +228,7 @@ namespace TKingEngine.Modules.Input.Map
         // HELPERS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🧹 Removes all registered actions after clearing their event subscriptions.
+        ///     🧹 Clears all registered actions and resets their associated state.
         /// </summary>
         private void Clear()
         {
@@ -198,9 +241,11 @@ namespace TKingEngine.Modules.Input.Map
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        /// 
+        ///     ⚠️ Ensures that this action map has not been destroyed before modification.
         /// </summary>
-        /// <exception cref="InvalidOperationException"></exception>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown when the action map has already been destroyed.
+        /// </exception>
         private void ThrowIfDestroyed()
         {
             if (!IsDestroyed)

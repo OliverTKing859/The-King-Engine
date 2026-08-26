@@ -2,22 +2,26 @@
 
 using System.Collections.Frozen;
 using System.Collections.Generic;
+
 using TKingEngine.API.Module.Input.Mapping.Keyboard;
+
+using TKingEngine.Infrastructure.Input.Backend.Converter.Helper;
 
 namespace TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Keyboard
 {
     /// <summary>
-    ///     🛠️ Static conversion utility responsible for mapping <b>Silk.NET keyboard keys</b>
-    ///     to engine-specific <see cref="KeyCode"/> representations.
+    ///     🛠️ Static conversion utility mapping <b>Silk.NET keyboard keys</b>
+    ///     to engine-specific <see cref="KeyCode"/> values.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Acts as an isolation boundary between the external <b>Silk.NET input backend</b>
-    ///         and the engine's internal key representation layer.
+    ///         🧩 Provides the conversion boundary between the Silk.NET keyboard
+    ///         representation and the engine's keyboard mapping abstraction.
     ///     </para>
     ///     <para>
-    ///         Utilizes an immutable lookup table that is initialized during thefirst access to
-    ///         sthe converter type, eliminating runtime allocations during subsequent input sampling.
+    ///         📦 Maintains the supported key mappings in a frozen lookup table,
+    ///         allowing subsequent conversions to use the prebuilt mapping without
+    ///         modifying the underlying collection.
     ///     </para>
     /// </remarks>
     internal static class SilkNetKeyConverter
@@ -25,49 +29,35 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Keyboard
         // ════════════════════════════════════════════════════════════════════════════════
         // LOOKUP TABLE
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>📦 <i>Immutable lookup map matching Silk.NET keys to engine key codes.</i></summary>
-        private static readonly FrozenDictionary<Key, KeyCode> Map = Build();
+        /// <summary>📦 <i>Frozen lookup table mapping Silk.NET keys to engine key codes.</i></summary>
+        private static readonly FrozenDictionary<Key, KeyCode> Map =
+            ConverterBuilder.Build(GetMappings());
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONVERSION API
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🗺️ Converts a backend-native <see cref="Key"/> into an engine <see cref="KeyCode"/>.
+        ///     🗺️ Attempts to map a Silk.NET <see cref="Key"/> to an engine <see cref="KeyCode"/>.
         /// </summary>
-        /// <param name="key">⌨️ <i>The Silk.NET key input value to map.</i></param>
+        /// <param name="key">⌨️ <i>The Silk.NET keyboard key to convert.</i></param>
+        /// <param name="value">🎯 <i>The mapped engine key code when a mapping exists; otherwise the default value.</i></param>
         /// <returns>
-        ///     The corresponding <see cref="KeyCode"/> if a valid mapping exists; otherwise, <see langword="null"/>.
+        ///     <see langword="true"/> when the key has a defined engine mapping;
+        ///     otherwise, <see langword="false"/>.
         /// </returns>
-        internal static KeyCode? Convert(Key key)
-        {
-            return Map.TryGetValue(key, out var value)
-                ? value : null;
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // BUILD MAP
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     👋 Constructs the immutable frozen dictionary used for O(1) key lookups.
-        /// </summary>
-        /// <returns>An immutable map of mapped key pairings.</returns>
-        private static FrozenDictionary<Key, KeyCode> Build()
-        {
-            var dict = new Dictionary<Key, KeyCode>();
-
-            foreach (var (k, v) in GetMappings())
-                dict[k] = v;
-
-            return dict.ToFrozenDictionary();
-        }
+        internal static bool TryConvert(Key key, out KeyCode value)
+            => Map.TryGetValue(key, out value);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // MAPPING SOURCE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     👋 Yields all key-value mapping definitions between Silk.NET keys and engine key codes.
+        ///     🗺️ Provides the defined mappings between Silk.NET keyboard keys
+        ///     and engine <see cref="KeyCode"/> values.
         /// </summary>
-        /// <returns>An enumerable sequence of key pair tuples.</returns>
+        /// <returns>
+        ///     An enumerable sequence containing the supported key mapping pairs.
+        /// </returns>
         private static IEnumerable<(Key, KeyCode)> GetMappings()
         {
             // ═══ Letter keys A-Z

@@ -4,27 +4,22 @@ using TKingEngine.Mathematics.Albredo.Vector2;
 namespace TKingEngine.Internal.Input.Sink.Mouse
 {
     /// <summary>
-    ///     🖱️ <b>Mouse input sink interface</b> defining callbacks for receiving
-    ///     normalized mouse input events.
+    ///     🤝 <b>Mouse input sink contract</b> for receiving mouse movement,
+    ///     button, and scroll input events.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Acts as the mouse-specific abstraction boundary between input
-    ///         backends and the engine input state system.
+    ///         🖱️ Defines the mouse-specific callbacks used to forward normalized
+    ///         mouse input events into an input state or other mouse input consumer.
     ///     </para>
     ///
     ///     <para>
-    ///         Provides callbacks for cursor movement, button state changes,
-    ///         and scroll input.
+    ///         The contract covers absolute cursor position, relative movement,
+    ///         button state changes, and scroll input.
     ///     </para>
     ///
     ///     <para>
-    ///         Implementations are expected to be <b>allocation-free</b>,
-    ///         <b>high-frequency safe</b>, and executed synchronously.
-    ///     </para>
-    ///
-    ///     <para>
-    ///         🧱 <i>Related interfaces:</i>
+    ///         🧱 <i>Related interface:</i>
     ///         <seealso cref="IInputSink"/>
     ///     </para>
     /// </remarks>
@@ -33,24 +28,24 @@ namespace TKingEngine.Internal.Input.Sink.Mouse
         // ════════════════════════════════════════════════════════════
         // MOUSE INPUT
         // ════════════════════════════════════════════════════════════
-        /// <summary>🖱️ Handles mouse cursor movement and delta accumulation.</summary>
-        /// <param name="position">🖱️ <i>The absolute cursor position in screen space.</i></param>
-        /// <param name="delta">🖱️ <i>The movement delta relative to the last sample.</i></param>
+        /// <summary>🖱️ Handles mouse cursor movement and its relative delta.</summary>
+        /// <param name="position">🖱️ <i>Absolute cursor position in display coordinates.</i></param>
+        /// <param name="delta">🖱️ <i>Relative cursor movement since the previous sample.</i></param>
         void OnMouseMove(
             Vec2F<double> position,
             Vec2F<double> delta
         );
 
-        /// <summary>🖱️ Handles mouse button press input events.</summary>
-        /// <param name="button">🖱️ <i>The mouse button that was pressed.</i></param>
+        /// <summary>🖱️ Handles a mouse button press event.</summary>
+        /// <param name="button">🖱️ <i>Mouse button that was pressed.</i></param>
         void OnMouseButtonDown(MouseButton button);
 
-        /// <summary>🖱️ Handles mouse button release input events.</summary>
-        /// <param name="button">🖱️ <i>The mouse button that was released.</i></param>
+        /// <summary>🖱️ Handles a mouse button release event.</summary>
+        /// <param name="button">🖱️ <i>Mouse button that was released.</i></param>
         void OnMouseButtonUp(MouseButton button);
 
-        /// <summary>🖱️ Handles mouse wheel scrolling input events.</summary>
-        /// <param name="delta">🖱️ <i>The scroll delta vector containing horizontal and vertical offsets.</i></param>
+        /// <summary>🖱️ Handles a mouse scroll input event.</summary>
+        /// <param name="delta">🖱️ <i>Horizontal and vertical scroll offset.</i></param>
         void OnScroll(Vec2F<double> delta);
     }
 }

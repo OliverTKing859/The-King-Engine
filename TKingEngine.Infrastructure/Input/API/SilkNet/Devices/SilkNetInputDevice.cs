@@ -1,38 +1,47 @@
 ﻿using System;
+
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+
 using TKingEngine.Internal.Input.Backend.Device;
 using TKingEngine.Internal.Input.Sink;
 
 namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices
 {
     /// <summary>
-    ///     🏛️ Abstract base class for Silk.NET backend device implementations.
+    ///     🏛️ <b>Abstract base class</b> providing shared lifecycle and sink registration
+    ///     infrastructure for Silk.NET input device implementations.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Provides shared registration guards, sink binding logic and common lifecycle management for Silk.NET input devices.
-    ///         It encapsulates common lifecycle management to ensure a single active sink registration and predictable shutdown behavior.
+    ///         The class centralizes common state and lifecycle behavior required by
+    ///         Silk.NET input devices while leaving device-specific initialization,
+    ///         event registration, and input processing to derived implementations.
     ///     </para>
+    ///
     ///     <para>
-    ///         The primary operational workflow comprises:
-    ///         <list type="number">
-    ///             <item>
-    ///                 <term><see cref="TryRegister"/></term>
-    ///                 <description>🛠️ <i>Validates and establishes safely-guarded sink bindings.</i></description>
-    ///             </item>
-    ///             <item>
-    ///                 <term><see cref="TryUnregister"/></term>
-    ///                 <description>🧹 <i>Detaches sink references and resets registration flags.</i></description>
-    ///             </item>
-    ///             <item>
-    ///                 <term><see cref="Dispose"/></term>
-    ///                 <description>🧹 <i>Teardown hook ensuring complete unbinding from Silk.NET event sources.</i></description>
-    ///             </item>
-    ///         </list>
+    ///         🧩 <b>Sink registration:</b>
+    ///         The class maintains a single active <see cref="IInputSink"/> binding.
+    ///         <see cref="TryRegister"/> and <see cref="TryUnregister"/> guard the
+    ///         binding state and prevent duplicate registrations.
     ///     </para>
+    ///
     ///     <para>
-    ///         🧱 <i>Related classes:</i>
+    ///         🩷 <b>Device lifecycle:</b>
+    ///         Derived devices implement initialization, event registration,
+    ///         event unregistration, and input polling through the
+    ///         <see cref="IInputDeviceCycle"/> contract.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧹 <b>Disposal:</b>
+    ///         <see cref="Dispose"/> invokes <see cref="UnregisterEvents"/> to ensure
+    ///         that device-specific event subscriptions and the associated sink
+    ///         binding are released during teardown.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Related interfaces:</i>
     ///         <seealso cref="IInputDeviceCycle"/>
     ///         <seealso cref="IInputSink"/>
     ///         <seealso cref="ILogger"/>
@@ -45,39 +54,42 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🖨️ <i>Diagnostic logger for lifecycle events and state tracing.</i></summary>
+        /// <summary>🖨️ <i>Diagnostic logger used for device lifecycle and registration diagnostics.</i></summary>
         protected readonly      ILogger     logger;
-        /// <summary>📦 <i>Logging Category.</i></summary>
+        /// <summary>📦 <i>Logging category for Silk.NET input device diagnostics.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
-        /// <summary>🧭 <i>Logging Context.</i></summary>
-        private static readonly string      LogContext  = "InputDevice";
+        /// <summary>🧭 <i>Logging context identifier provided by the concrete device implementation.</i></summary>
+        protected abstract string LogContext { get; }
 
-        /// <summary>🚩 <i>Internal guard flag preventing duplicate event sink registrations.</i></summary>
+        /// <summary>🚩 <i>Internal guard indicating whether an input sink is currently registered.</i></summary>
         private bool isRegistered;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // SHARED STATE
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🧩 Active input sink reference used for event propagation.</summary>
-        protected IInputSink sink;
+        /// <summary>🧩 Currently registered input sink used for input event propagation.</summary>
+        protected IInputSink? sink;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
+        /// <inheritdoc/>
         public abstract string Name        { get; }
-        /// <inheritdoc />
+        /// <inheritdoc/>
         public abstract bool   IsConnected { get; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="SilkNetInputDevice"/> class with a diagnostic logger.
+        ///     🐣 Initializes a new instance of the <see cref="SilkNetInputDevice"/> class
+        ///     with the provided diagnostic logger.
         /// </summary>
-        /// <param name="logger">🖨️ <i>Logger instance used for internal registration diagnostics.</i></param>
+        /// <param name="logger">🖨️ <i>Logger instance used for internal device diagnostics.</i></param>
         protected SilkNetInputDevice(ILogger logger)
         {
+            ArgumentNullException.ThrowIfNull(logger);
+
             this.logger = logger;
         }
 
@@ -85,15 +97,21 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices
         // REGISTRATION GUARDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🛠️ Binds the provided sink if no active registration currently exists.
+        ///     🛠️ Registers the provided input sink when no active sink registration exists.
         /// </summary>
         /// <remarks>
-        ///     Guards against duplicate subscription calls that could trigger duplicate input processing loops.
+        ///     Prevents duplicate sink registrations that could cause the same input
+        ///     event to be processed multiple times.
         /// </remarks>
-        /// <param name="sink">🧩 <i>Target input sink to attach.</i></param>
-        /// <returns><b>True</b> if registration succeeded; <b>false</b> if a sink was already attached.</returns>
+        /// <param name="sink">🧩 <i>Input sink to bind to the device.</i></param>
+        /// <returns>
+        ///     <b>True</b> if the sink was registered; otherwise, <b>false</b>
+        ///     when an active registration already exists.
+        /// </returns>
         protected bool TryRegister(IInputSink sink)
         {
+            ArgumentNullException.ThrowIfNull(sink);
+
             if (isRegistered)
             {
                 logger.Warn(
@@ -106,7 +124,6 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices
             }
 
             this.sink    = sink;
-
             isRegistered = true;
 
             logger.Trace(
@@ -120,21 +137,16 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🛠️ Safely unbinds the active input sink and resets registration state.
+        ///     🛠️ Unregisters the active input sink and resets the registration state.
         /// </summary>
-        /// <returns><b>True</b> if the sink was safely detached; <b>false</b> if no sink was registered.</returns>
+        /// <returns>
+        ///     <b>True</b> if an active sink registration was removed; otherwise,
+        ///     <b>false</b> when no sink is currently registered.
+        /// </returns>
         protected bool TryUnregister()
         {
             if (!isRegistered)
-            {
-                logger.Warn(
-                    LogCategory,
-                    LogContext,
-                    $"{Name} unregister skipped (not registered)"
-                );
-
                 return false;
-            }
 
             isRegistered = false;
             sink         = null;
@@ -151,26 +163,28 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices
         // ════════════════════════════════════════════════════════════════════════════════
         // ABSTRACT LIFECYCLE
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
+        /// <inheritdoc/>
         public abstract void Initialize();
 
-        /// <inheritdoc />
+        /// <inheritdoc/>
         public abstract void RegisterEvents(IInputSink sink);
 
-        /// <inheritdoc />
+        /// <inheritdoc/>
         public abstract void UnregisterEvents();
 
-        /// <inheritdoc />
-        public abstract void Poll(IInputSink sink);
+        /// <inheritdoc/>
+        public abstract void Poll();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🧹 Releases event subscriptions and detaches internal sink references during teardown.
+        ///     🧹 Releases registered input events and detaches the active input sink
+        ///     during device teardown.
         /// </summary>
         /// <remarks>
-        ///     Ensures clean detachment from Silk.NET native drivers to prevent unmanaged callback leaks.
+        ///     Delegates event cleanup to the concrete <see cref="UnregisterEvents"/>
+        ///     implementation before completing device disposal.
         /// </remarks>
         public virtual void Dispose()
         {

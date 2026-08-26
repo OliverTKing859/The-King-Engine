@@ -1,16 +1,50 @@
 ﻿using System.Runtime.CompilerServices;
+
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Input.Mapping.Keyboard;
+
 using TKingEngine.Internal.Input.Sink.Keyboard;
 
 
 namespace TKingEngine.Modules.Input.State.Keyboard
 {
+    /// <summary>
+    ///     ⌨️ <b>Keyboard input state</b> responsible for tracking the current and previous
+    ///     frame state of all supported keyboard keys.
+    /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         📦 The state is represented by two 64-bit segments for both the current
+    ///         and previous frame, allowing keyboard keys with indices from <b>0 to 127</b>
+    ///         to be tracked through bitmasks.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🔄 The current state is updated through <see cref="IKeyboardSink"/> callbacks,
+    ///         while <see cref="CommitFrame"/> snapshots the active state into the previous
+    ///         frame state for temporal input queries.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Related interfaces:</i>
+    ///         <seealso cref="IKeyboardState"/>
+    ///         <seealso cref="IKeyboardSink"/>
+    ///     </para>
+    /// </remarks>
     internal sealed class KeyboardState : IKeyboardState, IKeyboardSink
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>⚙️ <i>Bit length of single-segment ulong field.</i></summary>
+        /// <summary>🖨️ <i>Console logger used for axis state diagnostics.</i></summary>
+        private readonly        ILogger     logger;
+        /// <summary>📦 <i>Logging category assigned to the input state.</i></summary>
+        private static readonly LogCategory LogCategory = LogCategory.Input;
+        /// <summary>🧭 <i>Logging context identifying the axis state source.</i></summary>
+        private static readonly string      LogContext  = "KeyboardState";
+
+        /// <summary>⚙️ <i>Number of bits contained in each keyboard state segment.</i></summary>
         private const int BitSegmentSize = 64;
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -30,20 +64,28 @@ namespace TKingEngine.Modules.Input.State.Keyboard
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="KeyboardState"/> class using the specified logging infrastructure.
+        ///     🐣 Initializes a new instance of the <see cref="KeyboardState"/> class.
         /// </summary>
-        /// <param name="logger">🖨️ <i>Logging service used for diagnostics and runtime input warnings.</i></param>
-        public KeyboardState() { }
+        public KeyboardState(ILogger logger)
+        {
+            ArgumentNullException.ThrowIfNull(logger);
+
+            this.logger = logger;
+
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "KeyboardState initialized"
+            );
+        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // FRAME MANAGEMENT (called by InputManager)
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🔄 Snapshots current frame input state into previous frame history buffers and clears relative frame deltas.
-        /// </summary>
+        /// <inheritdoc />
         /// <remarks>
-        ///     Must be called once per frame by the owning input lifecycle manager
-        ///     to synchronize previous and current input states.
+        ///     This operation synchronizes the temporal keyboard state used to determine
+        ///     changes between consecutive frames.
         /// </remarks>
         public void CommitFrame()
         {
@@ -53,19 +95,10 @@ namespace TKingEngine.Modules.Input.State.Keyboard
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🔄 Performs post-processing cleanup and finalization logic at the termination of the current frame update.
-        /// </summary>
+        /// <inheritdoc />
         public void EndFrame()
         {
             // Reserved for future input post-processing pipeline
-
-            // Future:
-            // - Mouse smoothing!!!
-            // - Input filtering
-            // - Raw input post-processing
-            // - Gesture cleanup
-            // - Temporal buffering
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -76,12 +109,12 @@ namespace TKingEngine.Modules.Input.State.Keyboard
         {
             int index = (int)key;
 
-            ulong bit = Bit(index,out bool high);
+            ulong bit = Bit(index, out bool high);
 
             if (high)
                 CurrentKeysHigh |= bit;
             else
-                CurrentKeysLow |= bit;
+                CurrentKeysLow  |= bit;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -90,22 +123,22 @@ namespace TKingEngine.Modules.Input.State.Keyboard
         {
             int index = (int)key;
 
-            ulong bit = Bit(index,out bool high);
+            ulong bit = Bit(index, out bool high);
 
             if (high)
                 CurrentKeysHigh &= ~bit;
             else
-                CurrentKeysLow &= ~bit;
+                CurrentKeysLow  &= ~bit;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // INTERNAL CHECK
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     ⚙️ Evaluates whether a specific keyboard key index is currently pressed in the active frame state.
+        ///     ⚙️ Determines whether the specified keyboard key is pressed in the current frame.
         /// </summary>
-        /// <param name="index">🔢 <i>The integer index representation of the keyboard key.</i></param>
-        /// <returns>True if the key is pressed in the active frame; otherwise, false.</returns>
+        /// <param name="index">🔢 <i>Integer index of the keyboard key.</i></param>
+        /// <returns><i><b>True</b> if the key is currently pressed; otherwise, <b>false</b>.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool GetCurrentKey(int index)
         {
@@ -113,15 +146,15 @@ namespace TKingEngine.Modules.Input.State.Keyboard
 
             return high
                 ? (CurrentKeysHigh & bit) != 0
-                : (CurrentKeysLow & bit) != 0;
+                : (CurrentKeysLow  & bit) != 0;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     ⚙️ Evaluates whether a specific keyboard key index was pressed during the previous frame state.
+        ///     ⚙️ Determines whether the specified keyboard key was pressed in the previous frame.
         /// </summary>
-        /// <param name="index">🔢 <i>The integer index representation of the keyboard key.</i></param>
-        /// <returns>True if the key was pressed in the preceding frame; otherwise, false.</returns>
+        /// <param name="index">🔢 <i>Integer index of the keyboard key.</i></param>
+        /// <returns><i><b>True</b> if the key was pressed in the previous frame; otherwise, <b>false</b>.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool GetPreviousKey(int index)
         {
@@ -129,18 +162,18 @@ namespace TKingEngine.Modules.Input.State.Keyboard
 
             return high
                 ? (PreviousKeysHigh & bit) != 0
-                : (PreviousKeysLow & bit)  != 0;
+                : (PreviousKeysLow  & bit)  != 0;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // HELPER BIT
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     👋 Calculates the target segment flag and single bitmask for a given keyboard key index.
+        ///     👋 Calculates the bitmask and target 64-bit segment for a keyboard key index.
         /// </summary>
-        /// <param name="index">🔢 <i>The target key index.</i></param>
-        /// <param name="high">🚩 <i>Out parameter set to true if the bit resides in the high 64-bit segment.</i></param>
-        /// <returns>The calculated 64-bit single-bit mask.</returns>
+        /// <param name="index">🔢 <i>Integer index of the keyboard key.</i></param>
+        /// <param name="high">🚩 <i>Indicates whether the key belongs to the high 64-bit segment.</i></param>
+        /// <returns><i>The single-bit mask corresponding to the specified key index.</i></returns>
         private static ulong Bit(
             int      index,
             out bool high

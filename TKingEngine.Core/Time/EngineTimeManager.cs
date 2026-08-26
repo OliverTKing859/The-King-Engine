@@ -4,40 +4,29 @@ using TKingEngine.Internal.Core.Time;
 namespace TKingEngine.Core.Time
 {
     /// <summary>
-    ///     🧱 <b>Unified runtime time manager</b> driving variable frame timing, fixed-step tick accumulation, and sequence counting.
+    ///     🧱 <b>Unified runtime time manager</b> providing variable frame timing,
+    ///     fixed-step simulation timing, and monotonic frame and tick tracking.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         ⚙️ Combines variable delta measurements and deterministic fixed tick pacing:
-    ///         <list type="number">
-    ///             <item>
-    ///                 <term><see cref="ITime"/></term>
-    ///                 <description>⌛ <i>Provides variable frame deltas for visual rendering and unscaled measurements.</i></description>
-    ///             </item>
-    ///             <item>
-    ///                 <term><see cref="IFixedTime"/></term>
-    ///                 <description>⏱️ <i>Accumulates real time into discrete simulation steps with clamped upper limits.</i></description>
-    ///             </item>
-    ///             <item>
-    ///                 <term><see cref="IFrameTime"/></term>
-    ///                 <description>🕰️ <i>Advances the monotonic frame counter for pipeline indexing.</i></description>
-    ///             </item>
-    ///             <item>
-    ///                 <term><see cref="ITimeUpdater"/></term>
-    ///                 <description>⚙️ <i>Allows internal driver loops to feed raw platform timing measurements.</i></description>
-    ///             </item>
-    ///         </list>
+    ///         ⚙️ Implements the unified <see cref="IEngineTime"/> contract and
+    ///         <see cref="ITimeUpdater"/> interface, combining the runtime timing
+    ///         domains required by the engine execution loop.
     ///     </para>
     ///
     ///     <para>
-    ///         🧱 <i>Related classes:</i>
+    ///         The manager maintains the current variable frame delta,
+    ///         accumulates elapsed time for fixed-step simulation, and advances
+    ///         frame and simulation tick counters during frame processing.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Related interfaces:</i>
     ///         <seealso cref="IEngineTime"/>
     ///         <seealso cref="ITimeUpdater"/>
-    ///         <para>
-    ///             <seealso cref="ITime"/>
-    ///             <seealso cref="IFixedTime"/>
-    ///             <seealso cref="IFrameTime"/>
-    ///         </para>
+    ///         <seealso cref="ITime"/>
+    ///         <seealso cref="IFixedTime"/>
+    ///         <seealso cref="IFrameTime"/>
     ///     </para>
     /// </remarks>
     internal sealed class EngineTimeManager :
@@ -47,15 +36,15 @@ namespace TKingEngine.Core.Time
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>⏱️ <i>Unprocessed residual real time accumulated for pending fixed-step simulation ticks.</i></summary>
+        /// <summary>⏱️ <i>Accumulated elapsed time remaining for fixed-step simulation processing.</i></summary>
         private double accumulator;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTANTS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🔢 <i>Maximum fixed simulation steps permitted per individual frame to prevent execution spiral-of-death.</i></summary>
+        /// <summary>🔢 <i>Maximum number of fixed simulation ticks processed during a single frame.</i></summary>
         private const int    MaxTicksPerFrame = 5;
-        /// <summary>⌛ <i>Upper ceiling clamping raw frame delta time to stabilize timing after stalls or debugger pauses.</i></summary>
+        /// <summary>⌛ <i>Maximum frame delta time accepted by the runtime timing system.</i></summary>
         private const double MaxDeltaTime     = 0.25;
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -76,11 +65,11 @@ namespace TKingEngine.Core.Time
         // PROPERTIES — IFRAMETIME
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public ulong FrameID { get; private set; }
+        public ulong  FrameID { get; private set; }
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🔢 Monotonically increasing total count of fixed simulation ticks processed since startup or reset.</summary>
+        /// <summary>🔢 Total number of fixed simulation ticks processed since the last reset.</summary>
         public ulong  TickCount { get; private set; }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -90,12 +79,18 @@ namespace TKingEngine.Core.Time
         ///     🐣 Initializes a new instance of the <see cref="EngineTimeManager"/> class.
         /// </summary>
         /// <remarks>
-        ///     Configures the deterministic fixed timestep duration used for tick accumulation.
+        ///     Configures the fixed simulation timestep used for deterministic
+        ///     fixed-step tick accumulation.
         /// </remarks>
-        /// <param name="fixedDeltaTime">⏱️ <i>Target fixed simulation step duration in seconds (defaults to 60 Hz).</i></param>
+        /// <param name="fixedDeltaTime">
+        ///     ⏱️ <i>Duration of a single fixed simulation step in seconds.</i>
+        /// </param>
         public EngineTimeManager(double fixedDeltaTime = 1.0 / 60.0)
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(fixedDeltaTime);
+
+            if (double.IsNaN(fixedDeltaTime) || double.IsInfinity(fixedDeltaTime))
+                throw new ArgumentOutOfRangeException(nameof(fixedDeltaTime));
 
             FixedDeltaTime = fixedDeltaTime;
         }
@@ -105,11 +100,16 @@ namespace TKingEngine.Core.Time
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Clamps <paramref name="rawDeltaTime"/> to <see cref="MaxDeltaTime"/>, increments <see cref="FrameID"/>, and adds delta to the simulation tick accumulator.
+        ///     Clamps the supplied frame delta to <see cref="MaxDeltaTime"/>,
+        ///     updates the current variable timing values, advances
+        ///     <see cref="FrameID"/>, and adds the elapsed time to the fixed-step accumulator.
         /// </remarks>
         public void BeginFrame(double rawDeltaTime)
         {
             ArgumentOutOfRangeException.ThrowIfNegative(rawDeltaTime);
+
+            if (double.IsNaN(rawDeltaTime) || double.IsInfinity(rawDeltaTime))
+                throw new ArgumentOutOfRangeException(nameof(rawDeltaTime));
 
             rawDeltaTime = Math.Min(rawDeltaTime, MaxDeltaTime);
 
@@ -125,7 +125,9 @@ namespace TKingEngine.Core.Time
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Resets frame indices, tick counts, and accumulators to zero while retaining <see cref="FixedDeltaTime"/> configuration.
+        ///     Resets the current frame timing state, frame identifier,
+        ///     processed tick count, and accumulated fixed-step time.
+        ///     The configured <see cref="FixedDeltaTime"/> remains unchanged.
         /// </remarks>
         public void Reset()
         {
@@ -141,9 +143,13 @@ namespace TKingEngine.Core.Time
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Drains <see cref="accumulator"/> in steps of <see cref="FixedDeltaTime"/> up to <see cref="MaxTicksPerFrame"/> times per invocation.
+        ///     Consumes accumulated runtime time in increments of
+        ///     <see cref="FixedDeltaTime"/> until the available time is exhausted
+        ///     or <see cref="MaxTicksPerFrame"/> has been reached.
         /// </remarks>
-        /// <returns>🔢 Number of fixed simulation steps to process in the current loop iteration.</returns>
+        /// <returns>
+        ///     🔢 <i>Number of fixed simulation ticks available for processing.</i>
+        /// </returns>
         public int ConsumeFixedTicks()
         {
             int ticks = 0;
@@ -163,9 +169,12 @@ namespace TKingEngine.Core.Time
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Calculates the ratio of remaining accumulated time relative to <see cref="FixedDeltaTime"/>.
+        ///     Determines the remaining accumulated simulation time relative to
+        ///     the configured <see cref="FixedDeltaTime"/>.
         /// </remarks>
-        /// <returns>⏱️ Interpolation alpha factor normalized within the range [0, 1].</returns>
+        /// <returns>
+        ///     ⏱️ <i>Normalized interpolation factor representing the remaining fixed-step fraction.</i>
+        /// </returns>
         public double GetInterpolationAlpha()
             => accumulator / FixedDeltaTime;
     }

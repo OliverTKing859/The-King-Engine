@@ -5,6 +5,7 @@ using TKingEngine.API.Module.Input.Mapping.Axis;
 using TKingEngine.API.Module.Input.Mapping.Gamepad;
 using TKingEngine.API.Module.Input.Mapping.Keyboard;
 using TKingEngine.API.Module.Input.Mapping.Mouse;
+
 using TKingEngine.Modules.Input.Action;
 using TKingEngine.Modules.Input.ActionMap;
 using TKingEngine.Modules.Input.Analyzer;
@@ -13,41 +14,101 @@ using TKingEngine.Modules.Input.Map;
 namespace TKingEngine.Modules.Input.Registry
 {
     /// <summary>
-    ///     Internal central registry responsible for action maps,
-    ///     actions, priority ordering and frame processing.
+    ///     🧱 <b>Central input registry</b> responsible for managing registered
+    ///     input action maps, their actions and bindings, evaluation priority,
+    ///     active map context, and runtime input processing.
     /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         🗺️ The registry stores input action maps by their unique identifiers
+    ///         and maintains a cached evaluation order based on map priority and
+    ///         deterministic creation order.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🎯 Actions are registered and resolved through their owning action
+    ///         map, while keyboard, mouse, gamepad, and gamepad-axis bindings are
+    ///         forwarded to the corresponding <see cref="IInputAction"/>.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🗺️ A map whitelist restricts runtime processing to explicitly
+    ///         registered maps. During <see cref="Process"/>, maps are evaluated
+    ///         according to their priority order and processing stops when a map
+    ///         reports a successful evaluation.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         📋 The registry maintains the following internal state:
+    ///         <list type="bullet">
+    ///             <item>
+    ///                 <term><b>Action Maps</b></term>
+    ///                 <description>📚 <i>Registered input action maps indexed by identifier.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><b>Sorted Maps</b></term>
+    ///                 <description>📦 <i>Cached map collection ordered for runtime evaluation.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><b>Map Whitelist</b></term>
+    ///                 <description>🗺️ <i>Registered map identifiers permitted during input processing.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><b>Dirty State</b></term>
+    ///                 <description>⚙️ <i>Indicates whether the cached evaluation order requires rebuilding.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><b>Creation Counter</b></term>
+    ///                 <description>🔢 <i>Monotonic value used to preserve deterministic creation ordering.</i></description>
+    ///             </item>
+    ///         </list>
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Implements:</i>
+    ///         <see cref="IInputRegistry"/>
+    ///     </para>
+    /// </remarks>
     internal sealed class InputRegistry : IInputRegistry
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🖨️ <i>Console logger instance.</i></summary>
+        /// <summary>🖨️ <i>Console logger used for registry diagnostics and state changes.</i></summary>
         private readonly        ILogger     logger;
-        /// <summary>📑 <i>Logging category classification.</i></summary>
+        /// <summary>📑 <i>Logging category assigned to input registry messages.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
-        /// <summary>🧭 <i>Logging context identifier.</i></summary>
+        /// <summary>🧭 <i>Logging context identifier used for registry messages.</i></summary>
         private static readonly string      LogContext  = "Registry";
-        
-        /// <summary>📚 <i>Dictionary storage mapping action map identifiers to their concrete instances.</i></summary>
+
+        /// <summary>
+        ///     📚 <i>Dictionary storing registered input action maps by their identifiers.</i>
+        /// </summary>
         /// <remarks>
-        ///     Uses ordinal string comparison because map identifiers are technical engine identifiers
-        ///     rather than user-facing textual values.
+        ///     Map identifiers use ordinal string comparison because they represent
+        ///     technical engine identifiers rather than user-facing textual values.
         /// </remarks>
         private readonly Dictionary<string, IInputActionMap> maps         = new(StringComparer.Ordinal);
-        /// <summary>📦 <i>Cached collection of action maps sorted by evaluation priority.</i></summary>
+        /// <summary>📦 <i>Cached collection of registered action maps ordered for runtime evaluation.</i></summary>
         private readonly List<IInputActionMap>               sortedMaps   = new();
-        /// <summary>📋 <i>Whitelist containing the action maps permitted to participate in the current input evaluation state.</i></summary>
+        /// <summary>📋 <i>Set of action map identifiers permitted to participate in the current input evaluation.</i></summary>
         private readonly HashSet<string>                     mapWhitelist = new(StringComparer.Ordinal);
-        
-        /// <summary>🚩 <i>Indicates whether the sorted map cache requires rebuilding.</i></summary>
+
+        /// <summary>🚩 <i>Indicates whether the cached action map evaluation order requires rebuilding.</i></summary>
         private bool  dirty = true;
-        /// <summary>🔢 <i>Monotonic counter preserving deterministic creation order.</i></summary>
+        /// <summary>🔢 <i>Monotonic counter used to preserve deterministic action map creation order.</i></summary>
         private ulong creationCounter;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
-
+        /// <summary>
+        ///     🐣 Initializes a new <see cref="InputRegistry"/> with the required logging service.
+        /// </summary>
+        /// <param name="logger">🖨️ <i>Logger used for registry diagnostics and state reporting.</i></param>
+        /// <exception cref="ArgumentNullException">
+        ///     Thrown when <paramref name="logger"/> is <c>null</c>.
+        /// </exception>
         public InputRegistry(ILogger logger)
         {
             ArgumentNullException.ThrowIfNull(logger);
@@ -58,30 +119,24 @@ namespace TKingEngine.Modules.Input.Registry
         // ════════════════════════════════════════════════════════════════════════════════
         // MAP MANAGEMENT
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🗺️ Creates and registers a new <see cref="IInputActionMap"/>.
-        /// </summary>
+        /// <inheritdoc />
         /// <remarks>
         ///     <para>
-        ///         If a map with the specified identifier already exists, the existing instance
-        ///         is returned and no new map is created.
+        ///         If a map with the specified identifier is already registered,
+        ///         the existing instance is returned and no new map is created.
         ///     </para>
+        ///
         ///     <para>
-        ///         Creating a new map invalidates the internal priority cache.
+        ///         Creating a new map invalidates the cached map evaluation order.
         ///     </para>
         /// </remarks>
-        /// <param name="name">📄 <i>Unique string identifier for the action map.</i></param>
-        /// <param name="priority">📊 <i>Evaluation priority. Higher values are evaluated earlier.</i></param>
-        /// <returns>
-        ///     The newly created or already registered <see cref="IInputActionMap"/> instance.
-        /// </returns>
         /// <exception cref="ArgumentException">
-        ///     Thrown when <paramref name="name"/> is null, empty, or whitespace.
+        ///     Thrown when <paramref name="name"/> is null, empty, or consists only of whitespace.
         /// </exception>
         public IInputActionMap CreateMap(
             string name,
             int    priority = 0
-        )
+            )
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
@@ -117,36 +172,33 @@ namespace TKingEngine.Modules.Input.Registry
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🔍 Retrieves a registered action map by its unique identifier.
-        /// </summary>
-        /// <param name="name">📄 <i>Target action map identifier.</i></param>
-        /// <returns>
-        ///     The matching <see cref="IInputActionMap"/> instance,
-        ///     or <c>null</c> when no map with the specified identifier is registered.
-        /// </returns>
+        /// <inheritdoc />
         /// <exception cref="ArgumentException">
-        ///     Thrown when <paramref name="name"/> is null, empty, or whitespace.
+        ///     Thrown when <paramref name="name"/> is null, empty, or consists only of whitespace.
         /// </exception>
         public IInputActionMap GetMap(string name)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
-            return maps.TryGetValue(name, out var map)
-                ? map
-                : null;
+            if (maps.TryGetValue(name, out var map))
+                return map;
+
+            throw new KeyNotFoundException(
+                $"Input map '{name}' does not exist."
+            );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // ACTION
+        // REGISTER ACTION
         // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
         public IInputAction RegisterAction(
-            string mapName,
-            string actionName,
+            string          mapName,
+            string          actionName,
             InputActionType actionType
-        )
+            )
         {
-            var map = GetRequiredMap(mapName);
+            var map = GetMap(mapName);
 
             return map.Register(
                 actionName,
@@ -157,28 +209,20 @@ namespace TKingEngine.Modules.Input.Registry
         // ════════════════════════════════════════════════════════════════════════════════
         // GET ACTION
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🎯 Performs a global action lookup within a specified action map.
-        /// </summary>
+        /// <inheritdoc />
         /// <remarks>
-        ///     ⚠️ <i>Performance Note:</i>
-        ///     This is a convenience lookup operation and should not be used repeatedly
-        ///     inside hot-loop gameplay code when a direct action reference can be retained.
+        ///     ⚠️ This operation is intended as a registry lookup convenience and
+        ///     should not be repeatedly performed in hot-loop gameplay code when a
+        ///     direct action reference can be retained.
         /// </remarks>
-        /// <param name="mapName">📄 <i>Identifier of the target action map.</i></param>
-        /// <param name="actionName">📄 <i>Identifier of the target input action.</i></param>
-        /// <returns>
-        ///     The resolved <see cref="InputAction"/> instance,
-        ///     or <c>null</c> if the map or action does not exist.
-        /// </returns>
         /// <exception cref="ArgumentException">
         ///     Thrown when <paramref name="mapName"/> or <paramref name="actionName"/>
-        ///     is null, empty, or whitespace.
+        ///     is null, empty, or consists only of whitespace.
         /// </exception>
         public IInputAction GetAction(
             string mapName,
             string actionName
-        )
+            )
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(actionName);
 
@@ -190,6 +234,10 @@ namespace TKingEngine.Modules.Input.Registry
         // ════════════════════════════════════════════════════════════════════════════════
         // KEYBOARD
         // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown when the specified input action does not exist.
+        /// </exception>
         public void AddKey(
             string           mapName,
             string           actionName,
@@ -207,6 +255,10 @@ namespace TKingEngine.Modules.Input.Registry
         // ════════════════════════════════════════════════════════════════════════════════
         // MOUSE
         // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown when the specified input action does not exist.
+        /// </exception>
         public void AddMouse(
             string               mapName,
             string               actionName,
@@ -224,6 +276,10 @@ namespace TKingEngine.Modules.Input.Registry
         // ════════════════════════════════════════════════════════════════════════════════
         // GAMEPAD
         // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown when the specified input action does not exist.
+        /// </exception>
         public void AddGamepad(
             string                 mapName,
             string                 actionName,
@@ -241,7 +297,10 @@ namespace TKingEngine.Modules.Input.Registry
         // ════════════════════════════════════════════════════════════════════════════════
         // AXIS
         // ════════════════════════════════════════════════════════════════════════════════
-
+        /// <inheritdoc />
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown when the specified input action does not exist.
+        /// </exception>
         public void AddAxis(
             string      mapName,
             string      actionName,
@@ -257,13 +316,32 @@ namespace TKingEngine.Modules.Input.Registry
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // CONTEXT WHITELIST
+        // SET WHITELIST
         // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        /// <remarks>
+        ///     <para>
+        ///         Every identifier in <paramref name="mapNames"/> must refer to an
+        ///         existing action map.
+        ///     </para>
+        ///
+        ///     <para>
+        ///         An unknown map identifier causes the operation to fail rather than
+        ///         adding an invalid entry to the whitelist.
+        ///     </para>
+        /// </remarks>
+        /// <exception cref="ArgumentNullException">
+        ///     Thrown when <paramref name="mapNames"/> is <c>null</c>.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when a map identifier is null, empty, or consists only of whitespace.
+        /// </exception>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown when a specified map identifier is not registered.
+        /// </exception>
         public void SetMapWhitelist(IReadOnlyList<string> mapNames)
         {
             ArgumentNullException.ThrowIfNull(mapNames);
-
-            mapWhitelist.Clear();
 
             for (int i = 0; i < mapNames.Count; i++)
             {
@@ -272,20 +350,15 @@ namespace TKingEngine.Modules.Input.Registry
                 ArgumentException.ThrowIfNullOrWhiteSpace(mapName);
 
                 if (!maps.ContainsKey(mapName))
-                {
-                    logger.Error(
-                        LogCategory,
-                        LogContext,
-                        $"Cannot add unknown map '{mapName}' to input whitelist."
-                    );
-
                     throw new InvalidOperationException(
                         $"Cannot add unknown map '{mapName}' to input whitelist."
-                    );
-                }
-
-                mapWhitelist.Add(mapName);
+                );
             }
+
+            mapWhitelist.Clear();
+
+            for (int i = 0; i < mapNames.Count; i++)
+                mapWhitelist.Add(mapNames[i]);
 
             logger.Debug(
                 LogCategory,
@@ -297,7 +370,21 @@ namespace TKingEngine.Modules.Input.Registry
         // ════════════════════════════════════════════════════════════════════════════════
         // PROCESS
         // ════════════════════════════════════════════════════════════════════════════════
-
+        /// <inheritdoc />
+        /// <remarks>
+        ///     <para>
+        ///         Maps are evaluated according to their cached priority ordering
+        ///         and only maps contained in the current whitelist participate.
+        ///     </para>
+        ///
+        ///     <para>
+        ///         Evaluation stops after the first map reports a successful
+        ///         evaluation.
+        ///     </para>
+        /// </remarks>
+        /// <exception cref="ArgumentNullException">
+        ///     Thrown when <paramref name="analyzer"/> is <c>null</c>.
+        /// </exception>
         public void Process(IInputAnalyzer analyzer)
         {
             ArgumentNullException.ThrowIfNull(analyzer);
@@ -320,6 +407,18 @@ namespace TKingEngine.Modules.Input.Registry
         // ════════════════════════════════════════════════════════════════════════════════
         // CLEAR
         // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        /// <remarks>
+        ///     <para>
+        ///         All registered action maps are destroyed before the registry
+        ///         collections are cleared.
+        ///     </para>
+        ///
+        ///     <para>
+        ///         The sorted map cache and map whitelist are also emptied, leaving
+        ///         the registry without registered input maps.
+        ///     </para>
+        /// </remarks>
         public void Clear()
         {
             foreach (var map in maps.Values)
@@ -341,21 +440,17 @@ namespace TKingEngine.Modules.Input.Registry
         // ════════════════════════════════════════════════════════════════════════════════
         // HELPERS
         // ════════════════════════════════════════════════════════════════════════════════
-        private IInputActionMap GetRequiredMap(string mapName)
-        {
-            var map = GetMap(mapName);
-
-            if (map is null)
-            {
-                throw new InvalidOperationException(
-                    $"Input map '{mapName}' does not exist."
-                );
-            }
-
-            return map;
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🔍 Resolves a registered input action and requires it to exist within the specified map.
+        /// </summary>
+        /// <param name="mapName">📄 <i>Identifier of the action map containing the action.</i></param>
+        /// <param name="actionName">📄 <i>Identifier of the required input action.</i></param>
+        /// <returns>
+        ///     The registered <see cref="IInputAction"/> instance.
+        /// </returns>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown when the specified input action does not exist in the action map.
+        /// </exception>
         private IInputAction GetRequiredAction(
             string mapName,
             string actionName
@@ -367,16 +462,22 @@ namespace TKingEngine.Modules.Input.Registry
             );
 
             if (action is null)
-            {
                 throw new InvalidOperationException(
                     $"Input action '{actionName}' does not exist in map '{mapName}'."
-                );
-            }
+            );
 
             return action;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     📊 Rebuilds the cached action map evaluation order from the registered maps.
+        /// </summary>
+        /// <remarks>
+        ///     Maps are ordered by descending <see cref="IInputActionMap.Priority"/>.
+        ///     Maps with equal priority retain deterministic ordering through their
+        ///     <see cref="IInputActionMap.CreationIndex"/> values.
+        /// </remarks>
         private void RebuildSortedMaps()
         {
             sortedMaps.Clear();

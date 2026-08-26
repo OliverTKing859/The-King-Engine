@@ -1,66 +1,88 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Input.Mapping.Axis;
+
 using TKingEngine.Internal.Input.Sink.Axis;
 
 namespace TKingEngine.Modules.Input.State.Axis
 {
+    /// <summary>
+    ///     🧱 <b>Analog axis input state</b> responsible for storing the current
+    ///     values of all supported gamepad axes.
+    /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         📦 Axis values are stored in a fixed-size array indexed by
+    ///         <see cref="GamepadAxis"/>. The underlying storage is allocated once
+    ///         during initialization and exposed through <see cref="Axes"/> as a
+    ///         read-only span.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🕹️ Incoming axis events update the corresponding value through
+    ///         <see cref="IAxisSink.OnGamepadAxis(GamepadAxis, double)"/>.
+    ///         Invalid axis indices are rejected and reported through the provided
+    ///         logging service.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Related interfaces:</i>
+    ///         <seealso cref="IAxisState"/>
+    ///         <seealso cref="IAxisSink"/>
+    ///     </para>
+    /// </remarks>
     internal sealed class AxisState : IAxisState, IAxisSink
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🖨️ <i>Console Logger.</i></summary>
+        /// <summary>🖨️ <i>Console logger used for axis state diagnostics.</i></summary>
         private readonly        ILogger     logger;
-        /// <summary>📦 <i>Logging Category.</i></summary>
+        /// <summary>📦 <i>Logging category assigned to the input state.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
-        /// <summary>🧭 <i>Logging Context.</i></summary>
+        /// <summary>🧭 <i>Logging context identifying the axis state source.</i></summary>
         private static readonly string      LogContext = "AxisState";
 
         /// <summary>
-        ///     📦 Fixed-size array storing current analog gamepad axis positions.
-        ///     The array is allocated once during initialization and reused afterwards.
+        ///     📦 <i>Fixed-size storage containing the current value of each supported gamepad axis.</i>
         /// </summary>
         private readonly double[] axes = new double[Enum.GetValues<GamepadAxis>().Length];
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     📦 Read-only access to current axis positions.
-        /// </summary>
+        /// <inheritdoc />
         public ReadOnlySpan<double> Axes => axes;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 
+        ///     🐣 Initializes a new instance of the <see cref="AxisState"/> class
+        ///     using the specified logging service.
         /// </summary>
-        /// <param name="logger">🖨️ <i>Logging service used for diagnostics and runtime input warnings.</i></param>
+        /// <param name="logger">🖨️ <i>Logging service used for axis state diagnostics.</i></param>
         public AxisState(ILogger logger)
         {
+            ArgumentNullException.ThrowIfNull(logger);
+
             this.logger = logger;
 
             logger.Debug(
                 LogCategory,
                 LogContext,
-                "InputState initialized"
+                "AxisState initialized"
             );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // FRAME MANAGEMENT (called by InputManager)
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🔄 Snapshots current frame input state into previous frame history buffers and clears relative frame deltas.
-        /// </summary>
+        /// <inheritdoc />
         public void CommitFrame() { }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🔄 Performs post-processing cleanup and finalization logic at the termination of the current frame update.
-        /// </summary>
+        /// <inheritdoc />
         public void EndFrame() { }
 
         // ════════════════════════════════════════════════════════════════════════════════

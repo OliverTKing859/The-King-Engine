@@ -1,6 +1,8 @@
 ﻿using System;
+
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+
 using TKingEngine.Infrastructure.Input.API.SilkNet;
 using TKingEngine.Infrastructure.Input.API.SilkNet.Settings;
 using TKingEngine.Infrastructure.Input.Backend.Context;
@@ -11,22 +13,30 @@ using TKingEngine.Internal.Input.Backend.Settings;
 namespace TKingEngine.Infrastructure.Input.Backend.Resolver
 {
     /// <summary>
-    ///     🛠️ Concrete backend resolver implementation mapping backend settings directly to concrete hardware API implementations.
+    ///     🛠️ Concrete resolver responsible for selecting and creating the input backend
+    ///     implementation matching the provided input settings.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Acts as an intentional composition boundary in the infrastructure layer.
-    ///         It evaluates the runtime type of the provided <see cref="InputBackendSettings"/> instance and resolves the matching backend implementation.
+    ///         🧩 Acts as the infrastructure composition boundary between abstract input
+    ///         backend settings and their concrete hardware API implementations.
     ///     </para>
     ///
     ///     <para>
-    ///         The selection process uses direct pattern matching across supported configuration types:
+    ///         The resolver selects the backend implementation by matching the runtime type
+    ///         of the supplied <see cref="InputSettings"/> instance.
+    ///         Currently supported settings resolve to:
     ///         <list type="bullet">
     ///             <item>
     ///                 <term><see cref="SilkNetInputSettings"/></term>
-    ///                 <description>🖥️ <i>Instantiates a <see cref="SilkNetInputBackend"/> driver.</i></description>
+    ///                 <description>🖥️ <i>Creates a <see cref="SilkNetInputBackend"/> instance.</i></description>
     ///             </item>
     ///         </list>
+    ///     </para>
+    ///
+    ///     <para>
+    ///         💥 An unsupported settings type results in a <see cref="NotSupportedException"/>
+    ///         because no corresponding input backend implementation is registered.
     ///     </para>
     ///
     ///     <para>
@@ -41,31 +51,31 @@ namespace TKingEngine.Infrastructure.Input.Backend.Resolver
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🖨️ <i>Central diagnostic logger instance.</i></summary>
+        /// <summary>🖨️ Shared engine logger used for input infrastructure diagnostics.</summary>
         private readonly        ILogger     logger;
         /// <summary>📦 <i>Logging category assigned to input backend resolution diagnostics.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Backend;
-        /// <summary>🧭 <i>Logging context identifier for internal diagnostic routing.</i></summary>
+        /// <summary>🧭 <i>Logging context identifier used for input backend resolution diagnostics.</i></summary>
         private static readonly string      LogContext  = "InputBackendResolver";
 
-        /// <summary>📒 <i>Encapsulated deferred input backend construction context.</i></summary>
+        /// <summary>📒 <i>Deferred construction context required to create input backend instances.</i></summary>
         private readonly InputBackendContext context;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="InputBackendResolver"/> class with specified initialization context and logger.
+        ///     🐣 Initializes a new instance of the <see cref="InputBackendResolver"/> class
+        ///     with the required backend construction context and diagnostic logger.
         /// </summary>
-        /// <param name="context">📒 <i>Deferred construction context containing native handles and configuration parameters.</i></param>
-        /// <param name="logger">🖨️ <i>Logging service instance used for diagnostic outputs.</i></param>
-        public InputBackendResolver(
-            InputBackendContext context,
-            ILogger             logger
-            )
+        /// <param name="context">📒 <i>Deferred context providing the dependencies required for backend construction.</i></param>
+        /// <param name="logger">🖨️ <i>Shared logger used for backend resolution diagnostics.</i></param>
+        public InputBackendResolver(ILogger logger, InputBackendContext context)
         {
-            this.context = context;
+            ArgumentNullException.ThrowIfNull(context);
+
             this.logger  = logger;
+            this.context = context;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -73,13 +83,17 @@ namespace TKingEngine.Infrastructure.Input.Backend.Resolver
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     Resolves and instantiates the matching concrete input backend driver based on input backend settings type.
+        ///     🛠️ Selects the concrete input backend by matching the runtime type of the
+        ///     supplied <paramref name="settings"/> and creates the corresponding backend instance.
         /// </remarks>
-        /// <param name="settings">📦 <i>Abstract settings defining target input backend driver configurations.</i></param>
-        /// <returns>Fully initialized concrete <see cref="IInputBackend"/> driver instance.</returns>
-        /// <exception cref="NotSupportedException">💥 <i>Thrown when provided settings type lacks a registered backend implementation.</i></exception>
+        /// <param name="settings">📦 <i>Input backend settings identifying the required backend implementation.</i></param>
+        /// <returns>🛠️ <i>Fully initialized concrete <see cref="IInputBackend"/> instance.</i></returns>
+        /// <exception cref="ArgumentNullException">💥 <i>Thrown when <paramref name="settings"/> is <see langword="null"/>.</i></exception>
+        /// <exception cref="NotSupportedException">💥 <i>Thrown when no backend implementation is registered for the provided settings type.</i></exception>
         public IInputBackend Resolve(InputSettings settings)
         {
+            ArgumentNullException.ThrowIfNull(settings);
+
             logger.Debug(
                 LogCategory,
                 LogContext,
@@ -89,10 +103,7 @@ namespace TKingEngine.Infrastructure.Input.Backend.Resolver
             IInputBackend backend = settings switch
             {
                 SilkNetInputSettings =>
-                    new SilkNetInputBackend(
-                        context,
-                        logger
-                    ),
+                    new SilkNetInputBackend(logger, context),
 
                 // SDLInputSettings =>
                 //     new SDLInputBackend(context),
@@ -112,7 +123,13 @@ namespace TKingEngine.Infrastructure.Input.Backend.Resolver
         // ════════════════════════════════════════════════════════════════════════════════
         // HELPER
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>💥 Creates and throws a NotSupportedException for unsupported backend settings while emitting a diagnostic log entry.</summary>
+        /// <summary>
+        ///     💥 Creates and throws a <see cref="NotSupportedException"/> for an input settings type
+        ///     without a corresponding registered backend implementation.
+        /// </summary>
+        /// <param name="settingsName">📄 <i>Name of the unsupported input settings type.</i></param>
+        /// <returns>Never returns because the method always throws a <see cref="NotSupportedException"/>.</returns>
+        /// <exception cref="NotSupportedException">💥 <i>Always thrown because no backend is registered for the specified settings type.</i></exception>
         private IInputBackend ThrowUnsupportedSettings(string settingsName)
         {
             string message =

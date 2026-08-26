@@ -9,16 +9,21 @@ using TKingEngine.Internal.Core.Game.Services;
 namespace TKingEngine.Core.Game.Services
 {
     /// <summary>
-    ///     🧱 <b>Concrete game-layer runtime context</b> serving as a restricted bridge to underlying engine services.
+    ///     🧱 <b>Game-layer runtime service context</b> providing controlled access to engine services required by gameplay systems.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Provides a read-only implementation of <see cref="IGameServices"/> passed to gameplay systems,
-    ///         deliberately hiding internal low-level engine infrastructure.
+    ///         🔗 Implements <see cref="IGameServices"/> by aggregating the engine services exposed
+    ///         to the game layer through a single read-only service context.
     ///     </para>
     ///
     ///     <para>
-    ///         🧱 <i>Related interfaces:</i>
+    ///         🛡️ The context exposes only the service contracts defined by <see cref="IGameServices"/>,
+    ///         keeping the underlying engine service implementations outside the game-layer interface.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Implemented interface:</i>
     ///         <seealso cref="IGameServices"/>
     ///     </para>
     /// </remarks>
@@ -43,12 +48,12 @@ namespace TKingEngine.Core.Game.Services
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="GameServices"/> class with required game-facing services.
+        ///     🐣 <b>Initializes a new instance</b> of the <see cref="GameServices"/> class with the services exposed to the game layer.
         /// </summary>
-        /// <param name="logger">🖨️ <i>Logging service instance for gameplay diagnostics.</i></param>
-        /// <param name="input">🎮 <i>High-level input reader service.</i></param>
-        /// <param name="cursor">🖱️ <i>Optional cursor control subsystem instance.</i></param>
-        /// <param name="time">⌛ <i>Frame time measurement service.</i></param>
+        /// <param name="logger">🖨️ <i>Logging service exposed through <see cref="IGameServices.Logger"/>.</i></param>
+        /// <param name="input">🎮 <i>Input service exposed through <see cref="IGameServices.Input"/>.</i></param>
+        /// <param name="cursor">🖱️ <i>Cursor service exposed through <see cref="IGameServices.Cursor"/>.</i></param>
+        /// <param name="time">⌛ <i>Timing service exposed through <see cref="IGameServices.Time"/>.</i></param>
         public GameServices(
             ILogger  logger,
             IInput   input,

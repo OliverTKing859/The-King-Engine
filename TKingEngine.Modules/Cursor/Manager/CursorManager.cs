@@ -1,52 +1,58 @@
-﻿using TKingEngine.Modules.Cursor.State;
+﻿using TKingEngine.Modules.Cursor.Device;
+using TKingEngine.Modules.Cursor.State;
 
 namespace TKingEngine.Modules.Cursor.Manager
 {
     /// <summary>
-    ///     🧠 Module-level manager responsible for integrating cursor confinement processing into the engine lifecycle.
+    ///     🧠 Manages cursor processing within the engine lifecycle and delegates
+    ///     cursor confinement and device disposal to the corresponding cursor systems.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         The CursorManager executes during the PreTick phase to ensure cursor confinement is processed before downstream systems consume input.
+    ///         🔄 During the <see cref="PreTick"/> phase, the manager applies the
+    ///         current cursor confinement state through <see cref="ICursorState.ApplyConfinement"/>.
     ///     </para>
+    ///
     ///     <para>
-    ///         Lifecycle pipeline processing:
-    ///         <list type="number">
-    ///             <item>
-    ///                 <term><see cref="PreTick"/></term>
-    ///                 <description>🔄 <i>Enforces cursor window boundary confinement ahead of main tick processing.</i></description>
-    ///             </item>
-    ///         </list>
+    ///         🩷 The manager participates in the engine lifecycle through
+    ///         <see cref="IPreTickable"/> and <see cref="IDisposable"/>.
     ///     </para>
+    ///
     ///     <para>
     ///         🧱 <i>Related types:</i>
-    ///         <seealso cref="CursorState"/>
-    ///         <seealso cref="IPreTickable"/>
+    ///         <seealso cref="ICursorState"/>
+    ///         <seealso cref="ICursorDeviceManager"/>
+    ///         <seealso cref="ICursorManager"/>
     ///     </para>
     /// </remarks>
     internal sealed class CursorManager : ICursorManager
     {
         // ════════════════════════════════════════════════════════════════════════════════
-        // FIELDS
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>📦 <i>Internal cursor operational state provider.</i></summary>
-        
-        // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly ICursorState state;
-        /// <summary>📦 Gets the internal cursor state tracking object.</summary>
-        public ICursorState State => state;
+        /// <summary>📦 <i>Cursor state used for operational cursor processing.</i></summary>
+        private readonly ICursorState         state;
+        /// <summary>🧠 <i>Cursor device manager responsible for cursor device disposal.</i></summary>
+        private readonly ICursorDeviceManager deviceManager;
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Creates a new instance of <see cref="CursorManager"/>.
+        ///     🐣 Creates a new instance of the <see cref="CursorManager"/> with the
+        ///     required cursor state and device management dependencies.
         /// </summary>
-        /// <param name="state">Shared cursor state instance used during engine execution.</param>
-        public CursorManager(ICursorState state)
+        /// <param name="state">📦 <i>Cursor state used for cursor confinement processing.</i></param>
+        /// <param name="deviceManager">🧠 <i>Cursor device manager whose resources are disposed with the manager.</i></param>
+        public CursorManager(
+            ICursorState         state,
+            ICursorDeviceManager deviceManager
+            )
         {
-            this.state = state;
+            ArgumentNullException.ThrowIfNull(state);
+            ArgumentNullException.ThrowIfNull(deviceManager);
+
+            this.state         = state;
+            this.deviceManager = deviceManager;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -55,13 +61,27 @@ namespace TKingEngine.Modules.Cursor.Manager
         /// <inheritdoc/>
         /// <remarks>
         ///     <para>
-        ///         The delta parameter is currently unused because confinement does not depend on elapsed frame time.
+        ///         🔄 Applies the current cursor confinement state during the
+        ///         engine's <see cref="PreTick"/> phase.
+        ///     </para>
+        ///
+        ///     <para>
+        ///         ⌛ The supplied delta time is not used because cursor confinement
+        ///         does not depend on elapsed frame time.
         ///     </para>
         /// </remarks>
         /// <param name="delta">⌛ <i>The elapsed frame time delta in seconds.</i></param>
         public void PreTick(double delta)
-        {
-            state.ApplyConfinement();
-        }
+            => state.ApplyConfinement();
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DISPOSE
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc/>
+        /// <remarks>
+        ///     🧹 Disposes the associated cursor device manager and its owned resources.
+        /// </remarks>
+        public void Dispose()
+            => deviceManager.Dispose();
     }
 }

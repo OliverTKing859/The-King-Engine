@@ -1,426 +1,3 @@
-
-# Exceptions und Logger.Error
-
-Alle Error mit Logger sollten den Vorgang weiterlaufen lassen aber Exceptions sind für abstürze gedacht. Da nochmal eine geregelte Dokumentation und Architektur aus Exceptions erstellen.
-
-# Window Overhaul oder später?
-
-# XMLs neu schreiben in den relevantentesten Klassen und dessen bei denen es fehlt
-
-Input -> Cursor -> Window -> Internal -> Public API
-
-## Dokumentationen
-
-Input -> Cursor -> Window -> Internal -> Public API
-
-Module Build, die Funktion erklären, wegen vorzeitige Objekt erstellung ohne Wired Abhängigkeiten von anderen
-
-# InputConverter
-
-## 🟡 Verbesserung 1
-
-Alle drei Klassen besitzen exakt dieselbe Architektur:
-
-```
-Build()
-
-↓
-
-Dictionary
-
-↓
-
-FrozenDictionary
-
-↓
-
-Convert()
-
-↓
-
-GetMappings()
-```
-
-Das ist praktisch identischer Code.
-
-Das verletzt zwar kein SOLID-Prinzip, erzeugt aber unnötige Duplizierung.
-
-Man könnte später eine interne Hilfsklasse besitzen:
-
-```
-ConverterBuilder
-```
-
-welche
-
-```
-IEnumerable<(TSource,TTarget)>
-
-↓
-
-FrozenDictionary<TSource,TTarget>
-```
-
-erstellt.
-
-Dadurch verschwindet sämtlicher doppelter Build-Code.
-
----
-
-## 🟢 Verbesserung 2
-
-`GetMappings()`
-
-arbeitet mit
-
-```
-yield return
-```
-
-Das ist völlig in Ordnung.
-
-Da diese Methode aber **nur einmal beim Initialisieren** ausgeführt wird, wäre alternativ auch möglich:
-
-```
-new Dictionary<Key, KeyCode>
-{
-    ...
-}
-.ToFrozenDictionary();
-```
-
-Das ist Geschmackssache.
-
-Performance-Unterschied praktisch nicht messbar.
-
-# Input Devices
-
-## 2. Poll(IInputSink)
-
-Die Methode
-
-```
-Poll(IInputSink sink)
-```
-
-nimmt jedes Mal erneut einen Sink entgegen.
-
-Dabei besitzt die Basisklasse bereits
-
-```
-protected IInputSink? sink;
-```
-
-Das wirkt doppelt.
-
-Man könnte überlegen
-
-```
-Poll()
-```
-
-zu verwenden.
-
-Dann arbeitet jede Klasse automatisch mit dem registrierten Sink.
-
-Das reduziert API-Komplexität.
-
-Das ist kein Fehler.
-
-Nur eine mögliche Vereinfachung.
-
-
-# InputSilkNETBackend
-
-## 1. Schwerwiegender Fehler
-
-### `CreateDevices()`
-
-```
-var devices = new List<IInputDevice>();
-```
-
-Jeder Aufruf erzeugt neue Geräte.
-
----
-
-Die Dokumentation behauptet:
-
-> erzeugte Geräte
-
-Der Code macht:
-
-> erzeugt immer neue Geräte
-
-Das widerspricht sich.
-
----
-
-### Empfehlung
-
-Geräte einmal erzeugen.
-
-Beispielsweise
-
-```
-private IReadOnlyList<IInputDevice>? devices;
-```
-
-Dann
-
-```
-if(devices != null)
-    return devices;
-
-devices = ...
-return devices;
-```
-
-Dadurch:
-
-- nur eine Keyboard-Instanz
-- nur eine Mouse-Instanz
-- nur ein Gamepad
-- identische Objekte während der Laufzeit
-
-Das entspricht auch der Dokumentation.
-
----
-
-## 2. Schwerwiegender Fehler
-
-```
-private SilkNetMouseDevice? mouseDevice;
-```
-
-wird nie gesetzt.
-
----
-
-Dadurch:
-
-```
-GetMouseDeltaControl()
-```
-
-liefert immer
-
-```
-null
-```
-
----
-
-Das widerspricht ebenfalls der Dokumentation.
-
----
-
-Empfehlung
-
-Beim Erzeugen:
-
-```
-mouseDevice = new SilkNetMouseDevice(...);
-
-devices.Add(mouseDevice);
-```
-
----
-
-## 3. Logging
-
-Konstruktor
-
-```
-ILogger logger
-```
-
-und
-
-```
-context.Logger
-```
-
-existieren gleichzeitig.
-
-In `Initialize()` wird
-
-```
-context.Logger
-```
-
-weitergegeben.
-
-Andere Methoden nutzen
-
-```
-logger
-```
-
----
-
-# InputBackend
-
-## ⚠️ Kleinigkeit
-
-`InputBackendContext`
-
-enthält
-
-```
-Logger
-```
-
-und
-
-`InputBackendResolver`
-
-bekommt den Logger nochmals separat.
-
-```
-new InputBackendResolver(
-    inputContext,
-    logger
-)
-```
-
-Der Resolver besitzt also
-
-```
-context.Logger
-```
-
-UND
-
-```
-logger
-```
-
-Das ist doppelt.
-
----
-
-### Lösung
-
-Entweder
-
-Context enthält Logger
-
-oder
-
-Resolver bekommt Logger.
-
-Beides ist redundant.
-
----
----
----
-
-# WindowDevice
-
-## 2. GraphicsBackend Mapping
-
-Im Konstruktor:
-
-```
-switch(graphicsSettings)
-```
-
-Dadurch kennt das Windowing:
-
-- OpenGL
-- Vulkan
-
-Eigentlich müsste Windowing gar nichts über Graphics APIs wissen.
-
-Das wäre schöner als Factory.
-
-Zum Beispiel
-
-```
-IGraphicsAPIBuilder
-```
-
-↓
-
-```
-WindowDevice
-```
-
-↓
-
-```
-GraphicsAPI
-```
-
-Dann wäre Windowing vollständig unabhängig vom Rendering.
-
-**Nicht notwendig.**
-
-Aber architektonisch sauberer.
-
-# 🟡 SilkNetWindowContext implementieren?
-
-# WindowBackend
-
-## 🟡 1. Doppelter Logger
-
-Im Resolver existiert
-
-```
-private readonly ILogger logger;
-```
-
-gleichzeitig enthält
-
-```
-WindowBackendContext.Logger
-```
-
-ebenfalls denselben Logger.
-
-Dadurch existieren zwei Referenzen auf dasselbe Objekt.
-
-### Empfehlung
-
-Entweder
-
-```
-context.Logger
-```
-
-verwenden
-
-oder
-
-den Logger aus dem Context entfernen.
-
-Momentan ist es leicht redundant.
-
----
-
-## 🟡 2. WindowBackendContext
-
-Der Name
-
-```
-Context
-```
-
-passt.
-
-Allerdings ist die Klasse eigentlich eher
-
-> ConstructionContext
-
-oder
-
-> ResolutionContext
-
-Da sie ausschließlich beim Erzeugen verwendet wird.
-
-Ist aber Geschmackssache.
-
 # Logger
 
 # Architekturanalyse
@@ -709,81 +286,6 @@ Das spart später Debugging.
 
 # Cursor
 
-## 1. Logger doppelt vorhanden ⭐
-
-Hier ist mir etwas aufgefallen.
-
-`CursorBackendContext`
-
-enthält bereits
-
-```
-ILogger Logger
-```
-
-Gleichzeitig besitzt
-
-```
-CursorBackendResolver
-```
-
-noch einmal
-
-```
-private readonly ILogger logger;
-```
-
-Und im Konstruktor:
-
-```
-CursorBackendResolver(
-    CursorBackendContext context,
-    ILogger logger)
-```
-
-später:
-
-```
-new SilkNetCursorBackend(
-    context,
-    context.Logger
-)
-```
-
----
-
-### Problem
-
-Es existieren zwei Logger-Referenzen.
-
-Beide zeigen vermutlich auf dieselbe Instanz.
-
-Das ist redundant.
-
----
-
-### ✅ Lösung
-
-Entweder
-
-```
-CursorBackendContext
-```
-
-enthält keinen Logger
-
-**oder**
-
-der Resolver verwendet ausschließlich
-
-```
-context.Logger
-```
-
-Dann existiert der Logger nur einmal.
-
----
-
 ## 2. Switch Expression
 
 Sehr gut gelöst.
@@ -913,7 +415,64 @@ kommen,
 
 würde man stattdessen Factories registrieren.
 
+## Dokumentationen
 
-# CyA referenziert von TKE.Internal über deren Public
+Input -> Cursor ->
+
+# TKE.Graphics!!!
 
 # CyA muss mehr Schutzgrade bekommen gegenüber die Engine.
+
+# Window Overhaul
+
+## WindowDevice
+
+### GraphicsBackend Mapping
+
+Im Konstruktor:
+
+```
+switch(graphicsSettings)
+```
+
+Dadurch kennt das Windowing:
+
+- OpenGL
+- Vulkan
+
+Eigentlich müsste Windowing gar nichts über Graphics APIs wissen.
+
+Das wäre schöner als Factory.
+
+Zum Beispiel
+
+```
+IGraphicsAPIBuilder
+```
+
+↓
+
+```
+WindowDevice
+```
+
+↓
+
+```
+GraphicsAPI
+```
+
+Dann wäre Windowing vollständig unabhängig vom Rendering.
+
+**Nicht notwendig.**
+
+Aber architektonisch sauberer.
+
+## Dokumentationen
+
+Input -> Cursor -> Window -> Internal -> Public API
+
+Module Build, die Funktion erklären, wegen vorzeitige Objekt erstellung ohne Wired Abhängigkeiten von anderen
+
+---
+

@@ -149,12 +149,12 @@ namespace CyA.Source
             // ════════════════════════════════════════════════════════════════════════════════
             // CONTEXT
             // ════════════════════════════════════════════════════════════════════════════════
-            input.RegisterContext(
+            input.RegisterMapSet(
                 InputContexts.Gameplay,
                 "Gameplay"
             );
 
-            input.SetContext(InputContexts.Gameplay);
+            input.SetActionMapSet(InputContexts.Gameplay);
 
             logger.Info(
                 LogCategory,

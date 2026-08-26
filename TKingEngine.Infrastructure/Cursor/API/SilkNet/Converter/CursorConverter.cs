@@ -5,21 +5,23 @@ using SilkNetCursorMode = Silk.NET.Input.CursorMode;
 namespace TKingEngine.Infrastructure.Cursor.API.SilkNet.Converter
 {
     /// <summary>
-    ///     🛠️ Static conversion utility for translating engine cursor modes into Silk.NET cursor modes.
+    ///     🛠️ Converts engine-defined cursor modes into their corresponding Silk.NET cursor modes.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Provides unidirectional mapping from <see cref="EngineCursorMode"/> to
-    ///         <see cref = "SilkNetCursorMode" />, translating the engine-defined cursor state
-    ///         into the closest platform-supported cursor mode.
+    ///         🗺️ Provides a unidirectional mapping from <see cref="EngineCursorMode"/>
+    ///         to <see cref="SilkNetCursorMode"/> for translating engine cursor states
+    ///         into platform-supported cursor modes.
     ///     </para>
+    ///
     ///     <para>
-    ///         <see cref="EngineCursorMode.Confined"/> and <see cref="EngineCursorMode.ConfinedHidden"/> have no native Silk.NET or GLFW equivalents. 
-    ///         They map directly to <see cref="SilkNetCursorMode.Normal"/> or <see cref="SilkNetCursorMode.Hidden"/> at the platform level, 
-    ///         while bounding box confinement clamping is managed by the higher-level engine cursor pipeline.
+    ///         🧠 Engine-specific confinement modes are represented through their closest
+    ///         Silk.NET equivalents. The actual cursor confinement is handled separately
+    ///         by the engine cursor pipeline.
     ///     </para>
+    ///
     ///     <para>
-    ///         🧱 <i>Related classes:</i>
+    ///         🧱 <i>Related types:</i>
     ///         <seealso cref="EngineCursorMode"/>
     ///         <seealso cref="SilkNetCursorMode"/>
     ///     </para>
@@ -29,11 +31,9 @@ namespace TKingEngine.Infrastructure.Cursor.API.SilkNet.Converter
         // ════════════════════════════════════════════════════════════════════
         // ENGINE → SILK.NET
         // ════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🗺️ Maps an engine cursor state to the closest matching <see cref="SilkNetCursorMode"/>.
-        /// </summary>
-        /// <param name="CursorMode">🗺️ <i>The engine cursor state that should be translated into a platform cursor mode.</i></param>
-        /// <returns>The closest platform-supported <see cref = "SilkNetCursorMode" /> representation.</returns>
+        /// <summary>🗺️ Converts an engine cursor mode into the closest supported <see cref="SilkNetCursorMode"/>.</summary>
+        /// <param name="CursorMode">🗺️ <i>Engine-defined cursor mode to convert.</i></param>
+        /// <returns>The corresponding <see cref="SilkNetCursorMode"/> representation.</returns>
         internal static SilkNetCursorMode ToSilkNetMode(EngineCursorMode CursorMode)
             => CursorMode switch
         {

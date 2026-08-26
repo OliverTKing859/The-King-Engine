@@ -1,10 +1,12 @@
 ﻿using Silk.NET.Input;
 
 using System;
+
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Input.Mapping.Axis;
 using TKingEngine.API.Module.Input.Mapping.Gamepad;
+
 using TKingEngine.Infrastructure.Input.API.SilkNet.Converter.Gamepad;
 
 using TKingEngine.Internal.Input.Sink;
@@ -12,24 +14,52 @@ using TKingEngine.Internal.Input.Sink;
 namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Gamepad
 {
     /// <summary>
-    ///     🎮 <b>Silk.NET backend implementation</b> of a physical gamepad device combining event-driven and polled processing.
+    ///     🎮 <b>Silk.NET gamepad input device</b> responsible for translating
+    ///     native gamepad input into engine-level button and axis signals.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Converts native <see cref="IGamepad"/> input into engine-level events dispatched via <see cref="IInputSink"/>.
+    ///         The device obtains the first available <see cref="IGamepad"/> from the
+    ///         provided Silk.NET input context and combines event-driven processing
+    ///         with explicit input polling.
     ///     </para>
+    ///
     ///     <para>
-    ///         <b>Key responsibilities:</b>
+    ///         Digital gamepad buttons are processed through native button events,
+    ///         while analog thumbsticks and triggers are processed during
+    ///         <see cref="Poll"/> execution.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🎚️ <b>Trigger processing:</b>
+    ///         Analog trigger positions are forwarded as axis values and additionally
+    ///         evaluated against <see cref="TriggerThreshold"/> to produce digital
+    ///         trigger button events.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         The device processes the following input signals:
     ///         <list type="bullet">
-    ///             <item><description>🎮 <i>Maps digital gamepad buttons to engine gamepad buttons.</i></description></item>
-    ///             <item><description>🔄 <i>Polls analog thumbsticks and dispatches axis displacement events.</i></description></item>
-    ///             <item><description>🎚️ <i>Converts analog trigger pressure into digital button events using a configurable threshold.</i></description></item>
+    ///             <item>
+    ///                 <description>🎮 <i>Digital gamepad button press and release events.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <description>🕹️ <i>Left and right analog thumbstick axis values.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <description>🎚️ <i>Analog left and right trigger axis values.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <description>🎚️ <i>Digital trigger button states derived from the configured pressure threshold.</i></description>
+    ///             </item>
     ///         </list>
     ///     </para>
+    ///
     ///     <para>
     ///         🧱 <i>Related classes:</i>
     ///         <seealso cref="SilkNetInputDevice"/>
     ///         <seealso cref="SilkNetGamepadConverter"/>
+    ///         <seealso cref="IInputSink"/>
     ///     </para>
     /// </remarks>
     internal sealed class SilkNetGamepadDevice : SilkNetInputDevice
@@ -37,12 +67,10 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Gamepad
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🖨️ <i>Console and diagnostic logger instance.</i></summary>
-        protected               ILogger     Logger        { get; }
         /// <summary>📦 <i>Logging category for gamepad input diagnostics.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
         /// <summary>🧭 <i>Logging context identifier for gamepad operations.</i></summary>
-        private static readonly string      LogContext  = "GamepadDevice";
+        protected override string           LogContext  => "SilkNetGamepad";
 
         /// <summary>🎮 <i>Underlying Silk.NET gamepad device handle.</i></summary>
         private readonly IGamepad? gamepad;
@@ -68,14 +96,15 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Gamepad
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🎚️ Gets or sets the threshold used to convert analog trigger pressure into digital button events.
+        ///     🎚️ Gets or sets the analog trigger pressure threshold used to produce
+        ///     digital trigger button events.
         /// </summary>
         /// <value>A threshold value in the range <c>[0.0, 1.0]</c>.</value>
-        public double           TriggerThreshold { get; set; } = 0.5f;
+        public double          TriggerThreshold { get; set; } = 0.5f;
 
-        /// <inheritdoc />
+        /// <inheritdoc/>
         public override string Name        => gamepad?.Name ?? "No Gamepad";
-        /// <inheritdoc />
+        /// <inheritdoc/>
         public override bool   IsConnected => gamepad is not null;
 
 
@@ -86,23 +115,24 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Gamepad
         ///     🐣 Initializes a new instance of the <see cref="SilkNetGamepadDevice"/> class
         ///     using the provided Silk.NET input context and engine logger.
         /// </summary>
-        /// <param name="context">🧭 <i>Silk.NET input context providing hardware gamepad access.</i></param>
-        /// <param name="logger">🖨️ <i>Engine logger instance for diagnostic logging.</i></param>
+        /// <param name="context">🧭 <i>Silk.NET input context providing access to available gamepad devices.</i></param>
+        /// <param name="logger">🖨️ <i>Engine logger instance used for gamepad diagnostics.</i></param>
         internal SilkNetGamepadDevice(
             IInputContext context,
             ILogger       logger
             ) : base(logger)
         {
-            gamepad = context.Gamepads.Count > 0 
-                ? context.Gamepads[0] : null;
+            ArgumentNullException.ThrowIfNull(context);
 
-            Logger = logger;
+            gamepad = context.Gamepads.Count > 0 
+                ? context.Gamepads[0]
+                : null;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // INITIALIZE
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
+        /// <inheritdoc/>
         public override void Initialize()
         {
             if (!IsConnected)
@@ -126,7 +156,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Gamepad
         // ════════════════════════════════════════════════════════════════════════════════
         // EVENT REGISTRATION
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
+        /// <inheritdoc/>
         public override void RegisterEvents(IInputSink sink)
         {
             if (gamepad is null)
@@ -154,7 +184,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Gamepad
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
+        /// <inheritdoc/>
         public override void UnregisterEvents()
         {
             if (gamepad is null)
@@ -176,10 +206,13 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Gamepad
         // ════════════════════════════════════════════════════════════════════════════════
         // INPUT POLLING (ANALOG + TRIGGERS)
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
-        public override void Poll(IInputSink sink)
+        /// <inheritdoc/>
+        public override void Poll()
         {
             if (gamepad is null)
+                return;
+
+            if (sink is null)
                 return;
 
             // ═══ ANALOG STICKS
@@ -263,7 +296,14 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Gamepad
         // ════════════════════════════════════════════════════════════════════════════════
         // INTERNAL HELPERS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>👋 <i>Converts analog trigger pressure into digital button events using threshold evaluation.</i></summary>
+        /// <summary>
+        ///     👋 Converts analog trigger pressure into a digital button state
+        ///     using the configured <see cref="TriggerThreshold"/>.
+        /// </summary>
+        /// <param name="value">🎚️ <i>Current analog trigger pressure.</i></param>
+        /// <param name="previousState">📦 <i>Previously evaluated digital trigger state.</i></param>
+        /// <param name="button">🎮 <i>Engine gamepad button represented by the trigger.</i></param>
+        /// <param name="sink">🧭 <i>Input sink receiving the resulting button event.</i></param>
         private void HandleTriggerButton(
             float         value,
             ref bool      previousState,
@@ -293,37 +333,35 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Gamepad
         // ════════════════════════════════════════════════════════════════════════════════
         // GAMEPAD EVENTS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>👋 <i>Handles raw digital gamepad button press events.</i></summary>
+        /// <summary>👋 Handles a native digital gamepad button press event and forwards the converted button action to the input sink.</summary>
         private void OnButtonDown(
             IGamepad gamepad,
             Button   button
             )
         {
-            var buttonCode = SilkNetGamepadConverter.Convert(
-                button.Name
-            );
+            if (!SilkNetGamepadConverter.TryConvert(button.Name, out var buttonCode))
+                return;
 
-            if (buttonCode.HasValue)
-                sink?.OnGamepadButtonDown(
-                    buttonCode.Value
-            );
+            if (sink is null)
+                return;
+
+            sink.OnGamepadButtonDown(buttonCode);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>👋 <i>Handles raw digital gamepad button release events.</i></summary>
+        /// <summary>👋 Handles a native digital gamepad button release event and forwards the converted button action to the input sink.</summary>
         private void OnButtonUp(
             IGamepad gamepad,
             Button   button
             )
         {
-            var buttonCode = SilkNetGamepadConverter.Convert(
-                button.Name
-            );
+            if (!SilkNetGamepadConverter.TryConvert(button.Name, out var buttonCode))
+                return;
 
-            if (buttonCode.HasValue)
-                sink?.OnGamepadButtonUp(
-                    buttonCode.Value
-            );
+            if (sink is null)
+                return;
+
+            sink.OnGamepadButtonUp(buttonCode);
         }
     }
 }

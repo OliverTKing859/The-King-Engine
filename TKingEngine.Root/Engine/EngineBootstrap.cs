@@ -217,7 +217,6 @@ namespace TKingEngine.Root.Engine
                 engineContext,
                 timeManager,
                 window.Window,
-                game,
                 logger
             );
 

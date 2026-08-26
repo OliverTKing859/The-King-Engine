@@ -68,6 +68,6 @@ namespace TKingEngine.Internal.Input.Backend.Device
         ///     🔄 Queries current hardware state snapshots and pushes polled updates into the given sink.
         /// </summary>
         /// <param name="sink">🧩 <i>Target input sink receiving polled state data.</i></param>
-        void Poll(IInputSink sink);
+        void Poll();
     }
 }

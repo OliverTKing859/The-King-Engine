@@ -1,5 +1,6 @@
 ---
 Datum: 26.05.2026
+Aktualisiert: 24.08.2026
 tags:
   - XML
   - Prompt
@@ -22,21 +23,19 @@ Und auf die Interfaces/Abstracts/Structs/Unions zu achten, damit nicht Summary's
 Keine unnötigen Überlegungen oder Fantasien.
 Du darfst nicht den NICHT den Code verändern, nur analysieren für die XML's Dokumentation.
 
-Schreibe es mir in den Klassen-Format C# auf, alles auf eine normalen Dokumentenliste, damit ich es ab kopieren kann.
+Schreibe es mir in den Klassen-Format C# auf (Markdown ´´´C#´´´),  alles auf eine normalen Dokumentenliste, damit ich es ab kopieren kann.
 
 Alles soweit verstanden?
 
-NUR DIE XML's ANHAND DER ARCHITEKTUR NEU ÜBERSCHREIBEN. DU ANALYSIERST NICHT DEN CODE, UM FEHLER ZU FIXEN.
-
 "", "".
 
-'Die beiden Markdown Dateien ([[XML Architektur|XML Architektur]], [[XML Emoji Vokabular| Emoji Vokabular]]) reinkopieren'
+'Die beiden Markdown Dateien ([[XML Architektur|XML Architektur]], [[Engine Emoji Vokabular|Emoji Vokabular]]) reinkopieren'
 
 ---
 
 # Prompt 2
 
-Hier ist/sind meine Klassen, überarbeite die alte XML zu einer neuen XML-Dokumentation: "  ". 
+Bitte schreibe unter der C# Format. Hier ist/sind meine Klassen, überarbeite die alte XML zu einer neuen XML-Dokumentation: "  ". 
 
 'Klasse'
 ''Interface, Abstraction, Struct, Union' (falls zusammenhängend)'
