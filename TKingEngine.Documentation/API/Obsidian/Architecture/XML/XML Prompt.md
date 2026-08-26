@@ -1,5 +1,6 @@
 ---
 Datum: 26.05.2026
+Aktualisiert: 24.08.2026
 tags:
   - XML
   - Prompt
@@ -24,13 +25,11 @@ Du darfst nicht den NICHT den Code verändern, nur analysieren für die XML's Do
 
 Schreibe es mir in den Klassen-Format C# auf (Markdown ´´´C#´´´),  alles auf eine normalen Dokumentenliste, damit ich es ab kopieren kann.
 
-Schreibe mit einem ⭕-Emoji zeichen als Blank. Damit ich diese selbst eintragen kann, falls dir gerade keine passende einfällt.
-
 Alles soweit verstanden?
 
 "", "".
 
-'Die beiden Markdown Dateien ([[XML Architektur|XML Architektur]], [[XML Emoji Vokabular| Emoji Vokabular]]) reinkopieren'
+'Die beiden Markdown Dateien ([[XML Architektur|XML Architektur]], [[Engine Emoji Vokabular|Emoji Vokabular]]) reinkopieren'
 
 ---
 

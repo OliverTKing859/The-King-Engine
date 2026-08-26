@@ -8,87 +8,33 @@
         "type": "tabs",
         "children": [
           {
-            "id": "a307e7afb39846a4",
+            "id": "d0cff322cfce1ef1",
             "type": "leaf",
             "pinned": true,
             "state": {
               "type": "markdown",
               "state": {
-                "file": "API/Obsidian/Todo/ToDo.md",
+                "file": "API/Obsidian/Architecture/Markdown/Markdown Prompt.md",
                 "mode": "source",
                 "source": true
               },
               "pinned": true,
               "icon": "lucide-file",
-              "title": "ToDo"
+              "title": "Markdown Prompt"
             }
           },
           {
-            "id": "1206aacdde01cfd7",
+            "id": "6f8a7601c6036ed1",
             "type": "leaf",
-            "pinned": true,
             "state": {
-              "type": "markdown",
-              "state": {
-                "file": "API/Obsidian/Todo/Todo Vulkan.md",
-                "mode": "source",
-                "source": true
-              },
-              "pinned": true,
+              "type": "empty",
+              "state": {},
               "icon": "lucide-file",
-              "title": "Todo Vulkan"
-            }
-          },
-          {
-            "id": "902305b1b0869621",
-            "type": "leaf",
-            "pinned": true,
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "API/Obsidian/Architecture/XML/XML Prompt.md",
-                "mode": "source",
-                "source": true
-              },
-              "pinned": true,
-              "icon": "lucide-file",
-              "title": "XML Prompt"
-            }
-          },
-          {
-            "id": "ea181540bfc3b6b8",
-            "type": "leaf",
-            "pinned": true,
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "API/Obsidian/Architecture/XML/XML Architektur.md",
-                "mode": "source",
-                "source": true
-              },
-              "pinned": true,
-              "icon": "lucide-file",
-              "title": "XML Architektur"
-            }
-          },
-          {
-            "id": "d38735f075c4acea",
-            "type": "leaf",
-            "pinned": true,
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "API/Obsidian/Architecture/XML/XML Emoji Vokabular.md",
-                "mode": "preview",
-                "source": true
-              },
-              "pinned": true,
-              "icon": "lucide-file",
-              "title": "XML Emoji Vokabular"
+              "title": "Neuer Tab"
             }
           }
         ],
-        "currentTab": 4
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -147,7 +93,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300
+    "width": 302.16668701171875
   },
   "right": {
     "id": "1c8d21402ab0ab46",
@@ -252,44 +198,44 @@
       "bases:Neue Base erstellen": false
     }
   },
-  "active": "d38735f075c4acea",
+  "active": "6f8a7601c6036ed1",
   "lastOpenFiles": [
-    "API/Obsidian/Architecture/XML/XML Prompt.md",
-    "API/Obsidian/Architecture/XML/XML Emoji Vokabular.md",
-    "API/Obsidian/Architecture/XML/XML Architektur.md",
     "API/Obsidian/Architecture/Markdown/Markdown Prompt.md",
-    "API/Obsidian/Todo/Todo Vulkan.md",
-    "API/Obsidian/Todo/ToDo.md",
-    "API/Obsidian/Architecture/Markdown/Markdown Architektur.md",
-    "API/Obsidian/Architecture/Code/Logger/Logger & Exception Prompt.md",
-    "API/Obsidian/Architecture/Code/Logger/Logger & Exceptions Architektur.md",
-    "API/Obsidian/Architecture/Code/Architektur/Code Architektur.md",
-    "API/Obsidian/Architecture/Code/Architektur",
-    "API/Obsidian/Architecture/XML/XML Threading.md",
-    "API/Obsidian/Architecture/XML/XML Muster.md",
-    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.15.0.0 - 0.16.0.0 Changelog.md",
-    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.14.0.0 - 0.15.0.0 Changelog Halbjahres-Bilanz.md",
-    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.10.0.0 - 0.11.0.0 Changelog.md",
-    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.11.0.0 - 0.12.0.0 Changelog.md",
-    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.12.0.0 - 0.13.0.0 Changelog.md",
-    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.13.0.0 - 0.14.0.0 Changelog.md",
-    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.16.0.0 - 0.17.0.0 Changelog.md",
-    "API/Obsidian/Architecture/Interior/Layer/Unbenannt.md",
-    "API/Obsidian/Architecture/Interior/Layer/EngineLayers.md",
-    "API/Obsidian/Architecture/Interior/Layer",
-    "API/Obsidian/Architecture/Engine/Module/Input/Facade/InputFacade.md",
-    "API/Obsidian/Architecture/Engine/Module/Input/Facade/Unbenannt.md",
-    "API/Obsidian/Architecture/Engine/Module/Input/Facade",
-    "API/Obsidian/Architecture/Engine/Root/Module/InputModule.md",
-    "API/Obsidian/Architecture/Engine/Module/Input/Device/InputDevice.md",
-    "API/Obsidian/Architecture/Engine/Module/Input/Device/Unbenannt.md",
-    "obj/Debug/net10.0/gmy4s5cf.rhh~",
-    "API/Obsidian/Architecture/Engine/Module/Input/Device",
-    "API/Obsidian/Architecture/Engine/Module/Input/Manager",
-    "API/Obsidian/Architecture/Engine/Module/Input/Map",
-    "API/Obsidian/Architecture/Engine/Module/Input/Registry",
-    "API/Obsidian/Architecture/Engine/Module/Input/Actions",
-    "API/Obsidian/Architecture/Engine/Module/Input/Binding",
+    "API/Obsidian/The King's Engine.md",
+    "API/Obsidian/Architecture/Engine/Schichten/API/Cursor/CursorSubsystem.md",
+    "API/Obsidian/Architecture/Engine/Schichten/API/Input/InputSubsystem.md",
+    "API/Obsidian/Architecture/Engine/Schichten/API/Renderer/RenderSubsystem.md",
+    "API/Obsidian/Architecture/Engine/Schichten/API/Window/WindowSubsystem.md",
+    "API/Obsidian/Architecture/Engine/Schichten/Root/EngineBootstrapper.md",
+    "API/Obsidian/Architecture/Engine/Schichten/Root/Module/WindowModule.md",
+    "API/Obsidian/Architecture/Engine/Schichten/Root/Module/RendererModule.md",
+    "API/Obsidian/Architecture/Engine/Schichten/Root/Module/InputModule.md",
+    "API/Obsidian/Architecture/Engine/Schichten/Root/Module/CursorModule.md",
+    "API/Obsidian/Architecture/Engine/Schichten/Composition/Registry/ModuleRegistry & ServiceRegistry.md",
+    "API/Obsidian/Architecture/Engine/Schichten/Composition/Registry/RuntimeRegistry.md",
+    "API/Obsidian/Architecture/Engine/Schichten/Composition/Module/ModuleContext & ModuleService.md",
+    "API/Obsidian/Architecture/Engine/Schichten/Composition/Lifecycle/ModuleLifecycle.md",
+    "API/Obsidian/Architecture/Engine/Schichten/Core/Event/EngineEventBus.md",
+    "API/Obsidian/Architecture/Engine/Schichten/Core/FrameCycle/EngineFrameCycle.md",
+    "API/Obsidian/Architecture/Engine/Schichten/Core/Lifecycle/EngineLifecycle.md",
+    "API/Obsidian/Architecture/Engine/Schichten/Core/Loop/EngineLoopRegistry.md",
+    "API/Obsidian/Architecture/Engine/Schichten/Core/Loop/EngineLoop.md",
+    "API/Obsidian/Architecture/Engine/Schichten/Core/Orchestrator/EngineOrchestrator.md",
+    "API/Obsidian/Architecture/Engine/Schichten/Core/Time/EngineTimeManager.md",
+    "API/Obsidian/Architecture/Engine/Engine Architektur.md",
+    "API/Obsidian/Architecture/Engine/Schichten/Engine Schichtensystem.md",
+    "API/Obsidian/Architecture/Engine/Engine Emoji Vokabular.md",
+    "API/Obsidian/Architecture/Engine/Engine Threading.md",
+    "API/Obsidian/Architecture/Changelog/Extras",
+    "API/Obsidian/Architecture/Logger/Extras",
+    "API/Obsidian/Architecture/Old/Code",
+    "API/Obsidian/Architecture/Code/Extras",
+    "API/Obsidian/Architecture/Old/XML",
+    "API/Obsidian/Architecture/Engine/Schichten/Assets",
+    "API/Obsidian/Architecture/Engine/Schichten/API",
+    "API/Obsidian/Architecture/Engine/Schichten/Graphics",
+    "API/Obsidian/Architecture/Engine/Architektur",
+    "API/Obsidian/Architecture/Engine/Threading",
     "API/Obsidian/Architecture/Engine/Unbenannt.canvas",
     "Unbenannt 1.canvas",
     "Unbenannt.canvas"
