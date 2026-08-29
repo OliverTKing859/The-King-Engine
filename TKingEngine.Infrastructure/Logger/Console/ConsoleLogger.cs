@@ -1,7 +1,9 @@
 ﻿using System;
+
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Infrastructure.Logger.Level;
+
 using TKingEngine.Infrastructure.Logger.Config;
 using TKingEngine.Infrastructure.Logger.Extensions;
 
@@ -45,6 +47,7 @@ namespace TKingEngine.Infrastructure.Logger.Console
             set => config.IsEnableDebug = value;
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>🔼 <i>Minimum severity threshold required for log processing.</i></remarks>
         public LogLevel MinimumLevel
@@ -54,18 +57,24 @@ namespace TKingEngine.Infrastructure.Logger.Console
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // RULE CONTROL
+        // CATEGORY CONTROL
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🖨️ Disables diagnostic logging output for an <b>entire category</b>.
         /// </summary>
         /// <param name="category">📄 <i>Target logging category name to suppress.</i></param>
         public void DisableCategory(string category)
-        {
-            config.DisabledRules.Add(
-                (category.ToUpper(), null)
-            );
-        }
+            => config.DisabledRules.Add((category.ToUpperInvariant(), null));
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🖨️ Disables diagnostic logging output for an <b>entire category</b>
+        ///     at a specific log level.
+        /// </summary>
+        /// <param name="category">📄 <i>Target logging category name to suppress.</i></param>
+        /// <param name="level">🎚️ <i>Specific log level severity to disable.</i></param>
+        public void DisableCategory(string category, LogLevel level)
+            => config.DisabledRules.Add((category.ToUpperInvariant(), level));
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
@@ -73,11 +82,28 @@ namespace TKingEngine.Infrastructure.Logger.Console
         /// </summary>
         /// <param name="category">📄 <i>Target logging category name to restore.</i></param>
         public void EnableCategory(string category)
-        {
-            config.DisabledRules.Remove(
-                (category.ToUpper(), null)
-            );
-        }
+            => config.DisabledRules.Remove((category.ToUpperInvariant(), null));
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🖨️ Re-enables diagnostic logging output for a category at a specific
+        ///     <b>log level</b>.
+        /// </summary>
+        /// <param name="category">📄 <i>Target logging category name to restore.</i></param>
+        /// <param name="level">🎚️ <i>Specific log level severity to re-enable.</i></param>
+        public void EnableCategory(string category, LogLevel level)
+            => config.DisabledRules.Remove((category.ToUpperInvariant(), level));
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // RULE CONTROL
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🖨️ Suppresses diagnostic output for a specific <b>category</b>
+        ///     regardless of severity.
+        /// </summary>
+        /// <param name="category">📄 <i>Exact logging category name to suppress.</i></param>
+        public void Disable(string category)
+            => config.DisabledRules.Add((category.ToUpperInvariant(), null));
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
@@ -86,12 +112,17 @@ namespace TKingEngine.Infrastructure.Logger.Console
         /// <param name="category">📄 <i>Target logging category name.</i></param>
         /// <param name="level">🎚️ <i>Specific log level severity to disable.</i></param>
         public void Disable(string category, LogLevel level)
-        {
-            config.DisabledRules.Add(
-                (category.ToUpper(), level)
-            );
-        }
+            => config.DisabledRules.Add((category.ToUpperInvariant(), level));
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🖨️ Restores diagnostic output for a specific <b>category</b>
+        ///     regardless of severity.
+        /// </summary>
+        /// <param name="category">📄 <i>Exact logging category name to restore.</i></param>
+        public void Enable(string category)
+            => config.DisabledRules.Remove((category.ToUpperInvariant(), null));
+        
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🖨️ Restores diagnostic output for a specific <b>category and log level</b> combination.
@@ -99,11 +130,7 @@ namespace TKingEngine.Infrastructure.Logger.Console
         /// <param name="category">📄 <i>Target logging category name.</i></param>
         /// <param name="level">🎚️ <i>Specific log level severity to re-enable.</i></param>
         public void Enable(string category, LogLevel level)
-        {
-            config.DisabledRules.Remove(
-                (category.ToUpper(), level)
-            );
-        }
+            => config.DisabledRules.Remove((category.ToUpperInvariant(), level));
 
         // ════════════════════════════════════════════════════════════════════════════════
         // RULE CHECK
@@ -116,15 +143,26 @@ namespace TKingEngine.Infrastructure.Logger.Console
         /// <returns><c>true</c> if output is blocked by configuration; otherwise, <c>false</c>.</returns>
         private bool IsBlocked(string category, LogLevel level)
         {
-            category = category.ToUpper();
+            category = category.ToUpperInvariant();
 
-            // Entire category disabled
-            if (config.DisabledRules.Contains((category, null)))
+            // Exact rule
+            if (config.DisabledRules.Contains((category, null)) ||
+                config.DisabledRules.Contains((category, level)))
                 return true;
 
-            // Specific level disabled
-            if (config.DisabledRules.Contains((category, level)))
-                return true;
+            // Category rules
+            var separator = category.IndexOf(':');
+
+            while (separator >= 0)
+            {
+                var parentCategory = category[..separator];
+
+                if (config.DisabledRules.Contains((parentCategory, null)) ||
+                    config.DisabledRules.Contains((parentCategory, level)))
+                    return true;
+
+                separator = category.IndexOf(':', separator + 1);
+            }
 
             return false;
         }
@@ -141,10 +179,10 @@ namespace TKingEngine.Infrastructure.Logger.Console
         /// <param name="message">💬 <i>Textual payload describing the event.</i></param>
         /// <param name="color">🖥️ <i>Console foreground color mapped to the log severity.</i></param>
         private void Log(
-            LogLevel level,
-            LogCategory category,
-            string context,
-            string message,
+            LogLevel     level,
+            LogCategory  category,
+            string       context,
+            string       message,
             ConsoleColor color
             )
         {
@@ -164,7 +202,7 @@ namespace TKingEngine.Infrastructure.Logger.Console
 
             System.Console.ForegroundColor = color;
 
-            System.Console.WriteLine($"[{level.ToString().ToUpper()}][{finalCategory}] {message}");
+            System.Console.WriteLine($"[{level.ToString().ToUpperInvariant()}][{finalCategory}] {message}");
 
             System.Console.ResetColor();
         }

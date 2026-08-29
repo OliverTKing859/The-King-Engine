@@ -70,23 +70,9 @@
               "icon": "lucide-file",
               "title": "Markdown Referenz"
             }
-          },
-          {
-            "id": "c5c73448ec1cfa5f",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "API/Obsidian/Architecture/Engine/Schichten/Infrastructure/Cursor/API/SilkNet/SNCursorBackend.md",
-                "mode": "source",
-                "source": true
-              },
-              "icon": "lucide-file",
-              "title": "SNCursorBackend"
-            }
           }
         ],
-        "currentTab": 4
+        "currentTab": 3
       }
     ],
     "direction": "vertical"
@@ -250,10 +236,10 @@
       "bases:Neue Base erstellen": false
     }
   },
-  "active": "c5c73448ec1cfa5f",
+  "active": "31cdb9b5fcc7099f",
   "lastOpenFiles": [
-    "API/Obsidian/Architecture/Engine/Schichten/Infrastructure/Cursor/API/SilkNet/Device/SNCursorDevice.md",
     "API/Obsidian/Architecture/Engine/Schichten/Infrastructure/Cursor/API/SilkNet/SNCursorBackend.md",
+    "API/Obsidian/Architecture/Engine/Schichten/Infrastructure/Cursor/API/SilkNet/Device/SNCursorDevice.md",
     "API/Obsidian/Architecture/Engine/Schichten/Infrastructure/Cursor/API/SilkNet/Converter/SNCursorConverter.md",
     "API/Obsidian/Architecture/Engine/Schichten/Infrastructure/Cursor/API/SilkNet/Device",
     "API/Obsidian/Architecture/Markdown/Extras/Markdown Referenz.md",
