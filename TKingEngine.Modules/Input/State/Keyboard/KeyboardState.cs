@@ -162,7 +162,7 @@ namespace TKingEngine.Modules.Input.State.Keyboard
 
             return high
                 ? (PreviousKeysHigh & bit) != 0
-                : (PreviousKeysLow  & bit)  != 0;
+                : (PreviousKeysLow  & bit) != 0;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

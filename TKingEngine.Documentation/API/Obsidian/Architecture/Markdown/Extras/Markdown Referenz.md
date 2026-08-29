@@ -17,81 +17,103 @@ Die folgende Dokumentation dient als Referenz für die Umsetzung der definierten
 
 ## 🧩 Referenz
 
-```md
-# 🧠 Engine-Orchestrator
+```markdown
+---
+Datum: 29.07.2026
+Aktualisiert: 28.08.2026
+Siehe auch:
+  - "[[InputActions]]"
+  - "[[InputAnalyzer]]"
+  - "[[InputBinding]]"
+  - "[[InputDevice]]"
+  - "[[InputFacade]]"
+  - "[[InputManager]]"
+  - "[[InputActionMap]]"
+  - "[[InputSetMaps]]"
+  - "[[InputRegistry]]"
+  - "[[InputSubsystem]]"
+  - "[[KeyboardState]]"
+  - "[[MouseState]]"
+  - "[[GamepadState]]"
+  - "[[AxisState]]"
+Tags:
+  - Documentation
+  - Module
+  - Input
+  - State
+---
 
-Die Klasse `EngineOrchestrator` bildet die zentrale Orchestrierungs-Root der Engine und ist für die Verwaltung des gesamten **Module-Lifecycles** von der Registrierung über die phasenweise Initialisierung bis hin zur geordneten Entsorgung (Disposal) zuständig.
+# 🧠 InputState & IInputState
+
+Die Klasse `InputState` und das zugehörige Interface `IInputState` bilden den zentralen, framebasierten Zustandscontainer für das Input-System der Engine. Sie koordinieren und bündeln die verarbeiteten Eingabezustände für Tastatur, Maus, Gamepad-Buttons und analoge Achsen und steuern deren Lifecycle über Frames hinweg.
+
+---
 
 ## 🏗️ Architektur
 
 ### ❓ Wo befindet sich diese Klasse?
 
-* **Engine Layer**: `Core`
+* **Engine Layer**: `Modules.Input`
     
 * **Namespace**: 
     
-    * **Schnittstelle**: (falls es welche gibt)
+    * **Schnittstelle**: `TKingEngine.Modules.Input.State`
         
-    * **Implementierung**: `TKingEngine.Core.Orchestrator`
+    * **Implementierung**: `TKingEngine.Modules.Input.State`
         
 
 ### ❓ Warum existiert diese Klasse?
 
-Die Klasse existiert als zentraler Kompositionspunkt (Single Composition Entry Point), um eine **deterministische Ausführungsreihenfolge** aller Engine-Module beim Starten und Herunterfahren des Systems zu garantieren. Sie verhindert undefinierte Zustände und Unvorhersehbarkeiten in der Modulabhängigkeit.
+Die Klasse existiert als zentraler Aggregations- und Koordinationspunkt für alle gerätespezifischen Input-Zustände. Sie stellt sicher, dass eingehende Input-Events einheitlich an die entsprechenden Geräte-Subsysteme weitergeleitet werden und alle Eingabegeräte einen synchronen Lifecycle bezüglich Frame-Commitments und Frame-Finalisierungen durchlaufen.
 
 ### ❓ Welche Beziehungen hat die Klasse zu anderen Klassen?
 
 * **Verträge / Schnittstellen**:
     
-    * `IModuleContext` – *Gemeinsamer Kontext zur Abhängigkeitsauflösung.*
+    * `IInputState` – *Hauptvertrag zur Bereitstellung des Zugriffs auf alle Geräte-Zustände und Frame-Lifecycle-Operationen.*
         
-    * `IModuleRegistry` – *Register zur Verwaltung von Modulinstanzen und deren Lebensdauer.*
+    * `IInputSink` – *Bietet die vollständige Event-Empfangs-Oberfläche für Tastatur-, Maus- und Gamepad-Events (wird von IInputState geerbt).*
         
-    * `IModuleServices` – *Service-Container für den typbasierten Laufzeit-Lookup.*
+    * `IKeyboardState` – *Schnittstelle für den Tastatur-Zustand.*
         
-    * `IModuleServiceRegistry` – *Gateway zur Registrierung von Services während der Kompositionsphase.*
+    * `IMouseState` – *Schnittstelle für den Maus-Zustand.*
         
-    * `IModule` – *Grundlegende Schnittstelle aller verwalteten Modulinstanzen.*
+    * `IGamepadState` – *Schnittstelle für den Gamepad-Button-Zustand.*
         
-    * `IBuildableModule` – *Modul-Schnittstelle für die Build-Phase.*
-        
-    * `IConfigurableModule` – *Modul-Schnittstelle für die Konfigurations-Phase.*
-        
-    * `IWireableModule` – *Modul-Schnittstelle für die Verdrahtungs-Phase.*
-        
-    * `IValidatableModule` – *Modul-Schnittstelle für die Validierungs-Phase.*
-        
-    * `IRuntimeableModule` – *Modul-Schnittstelle für die Laufzeitregistrierungs-Phase.*
-        
-    * `IDisposableModule` – *Modul-Schnittstelle für die Teardown- / Entsorgungs-Phase.*
+    * `IAxisState` – *Schnittstelle für den Gamepad-Achsen-Zustand.*
         
 * **Klasseneigenschaften**:
     
     * `sealed` (Kann nicht vererbt werden).
         
+    * `internal` (Nur innerhalb des Moduls/Assemblies sichtbar).
+        
 
-#### **Schnittstellen-Dokumentationen** (falls vorhanden, wenn es wichtige Interfaces für Methoden sind)
+#### **Schnittstellen-Dokumentationen**
 
-##### `**Interface**`
+##### `IInputState`
+Erbt von `IInputSink`. Definiert schreibgeschützte Eigenschaften für `Keyboard`, `Mouse`, `Gamepad` und `Axis` sowie die Methoden `CommitFrame()` und `EndFrame()`.
+
+##### `IInputSink`
+Definiert Event-Verarbeitungs-Methoden wie `OnKeyDown`, `OnKeyUp`, `OnMouseButtonDown`, `OnMouseButtonUp`, `OnMouseMove`, `OnScroll`, `MouseResetDelta`, `OnGamepadButtonDown`, `OnGamepadButtonUp` und `OnGamepadAxis`.
 
 ### ❓ Warum wurde diese Architektur entschieden?
 
-Der Orchestrator wurde entwickelt,
-um eine **deterministische Ausführungsreihenfolge** von Modulen garantiert einzuhalten und
-explizite Bugs durch unvorhersehbare Ladezeitpunkte zu vermeiden.
+Die Architektur nutzt das **Facade- und Composite-Muster**: Eingehende Input-Events werden über ein einzelnes Objekt (`InputState`) empfangen und direkt an die spezialisierten Sub-Klassen weitergeleitet.
 
-**Gründe für das Design:**
+* **Gründe für das Design:**
     
-    * **Kapselung & Sicherheit:** Trennung von Modul-Registrierung, Service-Binding und Ausführung.
+    * **Entkopplung & Kapselung:** Die gerätespezifische Zustandshaltung (Tastatur, Maus, Gamepad) ist sauber in eigene Instanzen getrennt, während das Gesamtsystem über eine einzige Schnittstelle angesteuert werden kann.
         
-    * **Erweiterbarkeit:** Neue Module können einfach über die `IModule`-Schnittstellen hinzugefügt werden, ohne den Kern-Loop zu verändern.
-        
-    * **Alternative (Verworfen):** Ursprünglich wurde ein Singleton-Ansatz in Betracht gezogen. Mit wachsender Engine-Größe wurde dieser jedoch verworfen, da er zu hoher Kopplung führte. Der Orchestrator bietet stattdessen einen klaren, deterministischen Kompositionspunkt.
+    * **Zentraler Lifecycle:** Das parallele Durchreichen von `CommitFrame()` und `EndFrame()` stellt sicher, dass alle Geräte synchron den gleichen Frame-Status besitzen.
         
 
 ### ❓ Fehlerverhalten?
 
-Im bereitgestellten Quellcode ist keine explizite Fehlerbehandlung (z. B. `try-catch`) enthalten. Exceptions in den einzelnen Phasenmethoden werden an den Aufrufer weitergegeben.
+* **Null-Prüfung im Konstruktor:** Wenn die an den Konstruktor übergebene `ILogger`-Instanz `null` ist, wirft die Klasse eine `ArgumentNullException` (`ArgumentNullException.ThrowIfNull(logger)`).
+    
+* **Event-Weiterleitung:** Im Quellcode der Methoden ist keine explizite Fehlerbehandlung (z. B. `try-catch`) vorhanden; Fehler innerhalb der Sub-Komponenten werden unbeeinflusst an den Aufrufer weitergegeben.
+    
 
 ---
 
@@ -99,69 +121,53 @@ Im bereitgestellten Quellcode ist keine explizite Fehlerbehandlung (z. B. `try-c
 
 ### ❓ Wie funktioniert die Klasse?
 
-Der `EngineOrchestrator` sammelt Module über die Methode `Register<TModule>(TModule module)` in einer internen Liste (`List<IModule> order`). Anschließend schaltet er in separaten Methoden aufgerufen (`RunBuildPhase`, `RunConfigPhase`, etc.) alle registrierten Module sequentiell durch die jeweiligen Phasen. In der `Dispose`-Phase durchläuft er die Liste in umgekehrter Reihenfolge (`reverse order`).
+Bei der Instanziierung von `InputState` werden intern konkrete Instanzen von `KeyboardState`, `MouseState`, `GamepadState` und `AxisState` erzeugt. Sämtliche Methodenaufrufe der Schnittstelle `IInputSink` (z. B. `OnKeyDown`, `OnMouseMove`) leitet `InputState` direkt an die jeweilige Sub-Instanz weiter. Bei Frame-Aufrufen (`CommitFrame`, `EndFrame`) wird die Operation sequentiell für alle vier Sub-Komponenten ausgeführt.
 
 ### ❓ Welche Prozesse führt sie aus?
 
-1. **Register:** Nimmt Modulinstanzen entgegen, trägt sie in das `moduleRegistry` ein und speichert die Ausführungsreihenfolge in der Liste `order`.
+1. **Konstruktion:** Prüft den `ILogger`, instanziiert die vier gerätespezifischen States (`KeyboardState`, `MouseState`, `GamepadState`, `AxisState`) und protokolliert die Initialisierung.
     
-2. **RunBuildPhase:** Führt `Build()` für alle Module aus, die `IBuildableModule` implementieren.
+2. **Event Delegation (Input Sink):** Leitet empfangene Tastatur-, Maus- und Gamepad-Signale an die Sub-Objekte weiter.
     
-3. **RunConfigPhase:** Führt `Config()` für alle Module aus, die `IConfigurableModule` implementieren.
+3. **CommitFrame Process:** Ruft nacheinander `keyboard.CommitFrame()`, `mouse.CommitFrame()`, `gamepad.CommitFrame()` und `axis.CommitFrame()` auf.
     
-4. **RunWirePhase:** Führt `Wire(moduleContext, moduleServices)` für alle Module aus, die `IWireableModule` implementieren.
+4. **EndFrame Process:** Ruft nacheinander `keyboard.EndFrame()`, `mouse.EndFrame()`, `gamepad.EndFrame()` und `axis.EndFrame()` auf.
     
-5. **RunValidatePhase:** Führt `Validate()` für alle Module aus, die `IValidatableModule` implementieren.
+* **Was darf sie nicht tätigen?**: Sie darf Eingabedaten nicht selbst verarbeiten, interpretieren oder Zustandshistorien eigenständig verwalten, sondern muss dies ausschließlich an die Sub-States delegieren.
     
-6. **RunActivatePhase:** Führt `Activate()` für alle Module aus, die `IActivatableModule` implementieren.
-    
-7. **RunRuntimePhase:** Führt `Runtime(registry)` für alle Module aus, die `IRuntimeableModule` implementieren.
-    
-8. **RunDisposePhase:** Führt `Dispose()` für alle Module, die `IDisposableModule` implementieren, in umgekehrter Registrierungsreihenfolge aus.
-    
-* **Was darf sie nicht tätigen?**: Nicht im Quellcode definiert.
-    
-* **Macht sie für eine andere Klasse Aufgaben oder für sich?**: Sie führt Orchestrierungsaufgaben für das Gesamtsystem und die registrierten Module aus.
+* **Macht sie für eine andere Klasse Aufgaben oder für sich?**: Sie führt Koordinations- und Delegationsaufgaben für das gesamte Input-Subsystem aus.
     
 
 ### ❓ Welche Verantwortungen besitzt die Klasse?
 
 * **Verantwortlich für**:
     
-    * Aufrechterhaltung der exakten Registrierungsreihenfolge der Module.
+    * Aggregation und Bereitstellung aller gerätespezifischen Input-States (`Keyboard`, `Mouse`, `Gamepad`, `Axis`).
         
-    * Sequentielle Ausführung aller Lifecycle-Phasen.
+    * Weiterleitung aller über `IInputSink` eingehenden Events an die Ziel-Komponenten.
         
-    * Entsorgung der Module in umgekehrter Reihenfolge.
+    * Synchrones Weitergeben der Frame-Management-Phasen (`CommitFrame`, `EndFrame`) an alle Geräte.
         
-    * Bereitstellung des `Context` und der `ServiceRegistry`.
-       
 * **Ausdrücklich nicht verantwortlich für**:
     
-    * Die konkrete interne Logik oder Implementierung der einzelnen Module.
+    * Die konkrete Speicherung oder Logik der Eingabezustände (z. B. Tasten-Historie, Delta-Berechnungen).
         
-    * Direktes Loop-Execution Management (überlässt dies `IEngineLoopBuilder` / `IRuntimeRegistry`).
+    * Das Abfragen von Hardware-Eingaben vom Betriebssystem.
         
 
 ### ❓ Welche IO-Daten (Input & Output) fließen durch?
 
 * **Input**:
     
-    * `TModule module` über `Register<TModule>()`.
+    * `ILogger logger` via Konstruktor.
         
-    * `IEngineLoopBuilder builder` in `RunActivatePhase()`.
+    * Input-Events via `IInputSink`-Methoden: `KeyCode`, `MouseButton`, `GamepadButton`, `GamepadAxis`, Positionen/Deltas (`Vec2F<double>`), Analogwerte (`double`).
         
-    *  `IRuntimeRegistry registry` in `RunRuntimePhase()`.
-       
 * **Output**:
     
-    * `Context` (`IModuleContext`)
+    * Instanzen von `IKeyboardState`, `IMouseState`, `IGamepadState`, `IAxisState` über die Properties.
         
-    * `ServiceRegistry` (`IModuleServiceRegistry`)
-        
-    * `ModuleCount` (`int`)
-        
-* **Datenfluss**: Modul-Instanzen fließen bei der Registrierung hinein, werden intern in `order` gehalten und während der Phasenaufrufe mit den jeweiligen Infrastruktur-Objekten (`Context`, `Services`, `Registry`, `Builder`) versorgt.
+* **Datenfluss**: Input-Events fließen über die `IInputSink`-Schnittstelle in `InputState` hinein, werden unverändert an die Sub-States weitergereicht und dort verarbeitet. Über die Properties der Klasse können die aktuellen Zustände schreibgeschützt abgefragt werden.
     
 
 ---
@@ -170,24 +176,28 @@ Der `EngineOrchestrator` sammelt Module über die Methode `Register<TModule>(TMo
 
 ### ❓ Welches Thread-Verhalten besteht?
 
-* **Not Thread-Safe**. Nicht explizit im Quellcode dokumentiert.
+* **Nicht-Thread-Sicher (Not-Thread-Safe)**. Im bereitgestellten Quellcode sind keine Synchronisationsmechanismen (z. B. Locks) vorhanden.
+    
+* **Warum ist dieses Verhalten so?**: Input-Verarbeitung findet im Engine-Lifecycle typischerweise deterministisch auf einem festgelegten Thread statt.
     
 
 ### ❓ Hat es besondere Performance Regeln?
 
-* Allokationen finden primär während der Registrierung statt (`order.Add(module)`). Die Phasen-Durchläufe iterieren ohne neue Allokationen direkt über die bestehende Liste.
+* Minimale Overhead-Kosten durch direkte Methoden-Delegation an die inneren Geräte-Zustände ohne zusätzliche Allokationen während der Event-Verarbeitung oder Frame-Zyklen.
     
 
-### ❓ Gibt es bestimmte Vorraussetzungen?
+### ❓ Gibt es bestimmte Voraussetzungen?
 
-* Erfordert gültige Instanzen von `IModuleContext`, `IModuleRegistry`, `IModuleServices` und `IModuleServiceRegistry` bei der Instanziierung.
-    
-* Empfohlene Initialisierung erfolgt über die statische Factory-Methode `EngineOrchestrator.Create(ILogger logger)`.
+* Eine gültige `ILogger`-Instanz muss beim Erzeugen der Klasse an den Konstruktor übergeben werden.
     
 
 ### ❓ Welche Garantien bzw. Invarianten gelten?
 
-* **Garantie**: Deterministische Ausführungsreihenfolge aller Lifecycle-Phasen in exakt der Reihenfolge der Registrierung (bzw. exakt umgekehrt während der `DisposePhase`).
+* **Garantien**: `Keyboard`, `Mouse`, `Gamepad` und `Axis` sind nach erfolgreicher Konstruktion niemals `null`.
+    
+* **Invarianten**: Alle Sub-States befinden sich stets in der gleichen Lifecycle-Phase (`CommitFrame` / `EndFrame`).
+    
+* **Regeln**: `CommitFrame` und `EndFrame` müssen im Frame-Verlauf aufgerufen werden, um die Zustände aller Eingabegeräte konsistent zu halten.
     
 
 ---
@@ -196,112 +206,150 @@ Der `EngineOrchestrator` sammelt Module über die Methode `Register<TModule>(TMo
 
 ### ❓ Was ist ihr Cycle?
 
-Die Klasse steuert selbst den **Orchestrator-Cycle** aller Engine-Module:
+* Der Frame-Cycle der Klasse umfasst:
     
-    1. `Register`
+    1. Event-Empfang via `IInputSink` (während des Frames)
         
-    2. `Build` (`RunBuildPhase`)
+    2. `CommitFrame()` (Übernahme der aktuellen Zustände für den Frame)
         
-    3. `Config` (`RunConfigPhase`)
-        
-    4. `Wire` (`RunWirePhase`)
-        
-    5. `Validate` (`RunValidatePhase`)
-        
-    6. `Activate` (`RunActivatePhase`)
-        
-    7. `Runtime` (`RunRuntimePhase`)
-        
-    8. `Dispose` (`RunDisposePhase` – in umgekehrter Reihenfolge)
+    3. `EndFrame()` (Finalisierung der Zustände des aktuellen Frames)
         
 
 ### ❓ Welche Aufgabe hat die Klasse in diesem Cycle?
 
-Sie fungiert als die steuernde Root-Komponente, die den Durchlauf der einzelnen Phasen initiiert und steuert.
+Sie leitet die Aufrufe `CommitFrame()` und `EndFrame()` synchron an alle vier internen Zustands-Objekte (`keyboard`, `mouse`, `gamepad`, `axis`) weiter.
 
 ### ❓ Was passiert wenn die Klasse diesen Cycle nicht abarbeitet?
 
-Wenn der Cycle nicht abgearbeitet wird, werden die Module nicht initialisiert, Abhängigkeiten nicht verdrahtet und Laufzeitkomponenten nicht registriert, wodurch das Gesamtsystem betriebsunfähig bleibt.
+Wenn der Cycle nicht abgearbeitet wird, werden Frame-Wechsel der Eingaben nicht vollzogen. Das führt dazu, dass Tasten-Deltas, Relativbewegungen und Frame-Zustände (z. B. JustPressed/JustReleased) veralten oder unvollständig bleiben.
 
 ---
 
 ## 🐍 Pipeline
 
-### ❓ Wie ist von der Klasse ihre Verbindung zu anderen Daten in Form eines Diagramms?
+### ❓ Wie ist von der Klasse ihre Verbindung zu anderen Daten?
 
+Das folgende Diagramm zeigt den Durchfluss von Events und Lifecycle-Signalem durch `InputState`:
 ```
+```mermaid
+graph LR
+    Sub[Input Events / Lifecycle] -->|OnKey / OnMouse / OnGamepad| State[InputState]
+    State -->|CommitFrame / EndFrame| Lifecycle[Frame Propagation]
+    
+    subgraph Event Delegation
+        State -->|OnKey...| KB[KeyboardState]
+        State -->|OnMouse...| MS[MouseState]
+        State -->|OnGamepadButton...| GP[GamepadState]
+        State -->|OnGamepadAxis...| AX[AxisState]
+    end
 ```
-[Register] ➔ Build ➔ Config ➔ Wire ➔ Validate ➔ Activate ➔ Runtime ➔ Dispose (Reverse)
-```
-```
+```markdown
 
 ---
 
 ## 📂 Verweise
 
 ### ❓ Wie sieht die Verbindung der Klasse zu anderen Daten/Komponenten aus?
-
 ```
 ```mermaid
-graph TD
-    Factory[EngineOrchestrator.Create] -->|instanziiert| Context[ModuleContext]
-    Factory -->|instanziiert| Registry[ModuleRegistry]
-    Factory -->|instanziiert| Services[ModuleServices]
-    Factory -->|instanziiert| ServiceRegistry[ModuleServiceRegistry]
+classDiagram
     
-    App[Engine Startup] -->|1 Register| Orchestrator[EngineOrchestrator]
-    Orchestrator -->|speichert Reihenfolge| OrderList[List<IModule>]
+    class IInputSink {
+        <<interface>>
+    }
     
-    subgraph Lifecycle execution
-        Orchestrator -->|2 RunBuildPhase| Build[IBuildableModule]
-        Orchestrator -->|3 RunConfigPhase| Config[IConfigurableModule]
-        Orchestrator -->|4 RunWirePhase| Wire[IWireableModule]
-        Orchestrator -->|5 RunValidatePhase| Validate[IValidatableModule]
-        Orchestrator -->|6 RunActivatePhase| Activate[IActivatableModule]
-        Orchestrator -->|7 RunRuntimePhase| Runtime[IRuntimeableModule]
-    end
-
-    subgraph Teardown
-        Orchestrator -->|8 RunDisposePhase Reverse| Dispose[IDisposableModule]
-    end
+    class IInputState {
+        <<interface>>
+    }
+    
+    class InputState
+    
+    class KeyboardState
+    class MouseState
+    class GamepadState
+    class AxisState
+    
+    class IKeyboardState {
+        <<interface>>
+    }
+    
+    class IMouseState {
+        <<interface>>
+    }
+    
+    class IGamepadState {
+        <<interface>>
+    }
+    
+    class IAxisState {
+        <<interface>>
+    }
+    
+    IInputSink <|.. InputState
+    IInputState <|.. InputState
+    
+    InputState --> KeyboardState : erzeugt & nutzt
+    InputState --> MouseState : erzeugt & nutzt
+    InputState --> GamepadState : erzeugt & nutzt
+    InputState --> AxisState : erzeugt & nutzt
+    
+    KeyboardState ..|> IKeyboardState
+    MouseState ..|> IMouseState
+    GamepadState ..|> IGamepadState
+    AxisState ..|> IAxisState
 ```
-```
+```markdown
 * **Interfaces**:
     
-    * `IModule`
+    * `IInputState`
         
-    * `IBuildableModule`
+    * `IInputSink`
         
-    * `IConfigurableModule`
+    * `IKeyboardState`
         
-    *  `IWireableModule`
+    * `IMouseState`
         
-    * `IValidatableModule`
+    * `IGamepadState`
         
-    * `IActivatableModule`
+    * `IAxisState`
         
-    * `IRuntimeableModule`
+* **Enums**:
+    
+    * `KeyCode`
         
-    * `IDisposableModule`
+    * `MouseButton`
+        
+    * `GamepadButton`
+        
+    * `GamepadAxis`
+        
+* **Klassen**:
+    
+    * `InputState`
+        
+    * `KeyboardState`
+        
+    * `MouseState`
+        
+    * `GamepadState`
+        
+    * `AxisState`
+        
+* **Systeme**:
+    
+    * `TKingEngine.API.Infrastructure.Logger` (`ILogger`, `LogCategory`)
+        
+    * `TKingEngine.Mathematics.Albredo.Vector2` (`Vec2F`)
         
 
-* **Context & Registries**:
-    
-    * `IModuleContext`
-        
-    * `IModuleRegistry`
-        
-    * `IModuleServices`
-        
-    * `IModuleServiceRegistry`
-        
+---
 
-* **Engine Loop**:
+## 📄 Weitere relevante Dokumentation
+
+* `IInputSink` API-Dokumentation
     
-    * `IEngineLoopBuilder`
-        
-    * `IRuntimeRegistry`
-        
+* Engine Input Lifecycle Specification
+    
 
 ---
 

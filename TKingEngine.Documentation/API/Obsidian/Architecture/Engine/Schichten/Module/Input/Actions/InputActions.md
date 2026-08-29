@@ -1,123 +1,110 @@
 ---
 Datum: 30.07.2026
-Aktualisiert: 12.08.2026
+Aktualisiert: 29.08.2026
 Siehe auch:
   - "[[InputAnalyzer]]"
   - "[[InputBinding]]"
-  - "[[InputDevice]]"
+  - "[[InputChord]]"
+  - "[[InputDeviceManager]]"
   - "[[InputFacade]]"
   - "[[InputManager]]"
   - "[[InputActionMap]]"
-  - "[[InputSetMaps]]"
   - "[[InputRegistry]]"
   - "[[InputState]]"
-  - "[[InputSubsystem]]"
+  - "[[InputAPI]]"
 Tags:
   - Documentation
   - Module
   - Input
+  - Action
 ---
 
-# 🗺️ Input-Action-System
+# 🧠 InputAction & IInputAction
 
-Das **Input-Action-System** stellt die semantische Ebene des Input-Moduls der TKingEngine dar. Die Klasse `InputAction` aggregiert eine oder mehrere physische `InputBinding`-Definitionen zu einer logischen Gameplay-Aktion.
+Die Klasse `InputAction` und die zugehörige Schnittstelle `IInputAction` bilden das zentrale Modell für logische Eingabe-Aktionen innerhalb des Input-Systems der Engine. Sie abstrahieren von konkreten Hardware-Geräten (Tastatur, Maus, Gamepad-Buttons und Gamepad-Achsen), verwalten die zugewiesenen Bindings und bewerten deren Laufzeitzustand über Frame-Zyklen hinweg.
 
-Eine Aktion kann dabei entweder digitale Button-Bindings oder analoge Gamepad-Achsen enthalten. Die eigentliche Hardware- und Zustandsanalyse wird durch den `InputAnalyzer` durchgeführt, während `InputAction` die Ergebnisse auf einen gemeinsamen Action-State abbildet und entsprechende Events auslöst.
-
-`InputAction` unterstützt dabei:
-
-* digitale Zustände (`IsHeld`, `JustPressed`, `JustReleased`)
-    
-* spezialisierte Gesten (`IsDoublePressed`, `IsLongPressed`)
-    
-* analoge Achsenwerte
-    
-* Frame-basierte Zustandsübergänge
-    
-* Action-Consumption
-    
-* Ereignisse für digitale und analoge Eingaben
-    
-* Fluent-Konfiguration über `AddKey`, `AddMouse`, `AddGamepad` und `AddAxis`
-    
+---
 
 ## 🏗️ Architektur
 
 ### ❓ Wo befindet sich diese Klasse?
 
-* **Engine Layer**: `Modules`
+* **Engine Layer**: `Modules.Input`
     
-* **Namespace**:
+* **Namespace**: 
     
-    * **Schnittstelle**: `TKingEngine.Abstractions.Module.Input.Action`
+    * **Schnittstelle**: `TKingEngine.Modules.Input.Action`
         
-    * **Implementierung**: `TKingEngine.Modules.Input.Actions`
+    * **Implementierung**: `TKingEngine.Modules.Input.Action`
+        
+* **Verwendete Abstraktionen**:
+    
+    * `IInputAction` (Interface für Eingabe-Aktionen)
+        
+    * `IInputAnalyzer` (Schnittstelle zur Auswertung von Eingabezuständen)
+        
+    * `IInputBinding` / `IAxisBinding` (Abstraktionen für digitale und analoge Eingabe-Mappings)
         
 
 ### ❓ Warum existiert diese Klasse?
 
-`InputAction` existiert, um mehrere physische Eingabemöglichkeiten zu einer einzigen semantischen Aktion zusammenzufassen.
-
-Beispielsweise kann eine Aktion `"Jump"` gleichzeitig an:
-
-* `Space`
-    
-* `Mouse.Left`
-    
-* `Gamepad.A`
-    
-
-gebunden werden.
-
-Der Gameplay-Code muss dadurch nicht wissen, welches physische Gerät die Aktion ausgelöst hat. Er arbeitet ausschließlich mit dem semantischen Zustand der `InputAction`.
-
-Zusätzlich übernimmt `InputAction` die Aggregation mehrerer Bindings und die Ableitung eines gemeinsamen Frame-Zustands.
+Die Klasse `InputAction` existiert, um physische Eingabesignale von Tastatur, Maus und Gamepad in semantische, logische Spielaktionen (wie z. B. "Springen", "Feuern" oder "Bewegen") zu überführen. Sie kapselt den aktuellen Auswertungszustand (`IsHeld`, `JustPressed`, `JustReleased`, `IsDoublePressed`, `IsLongPressed`) sowie analoge Achsenwerte und trennt die Anwendungslogik von konkreten Hardware-Tasten.
 
 ### ❓ Welche Beziehungen hat die Klasse zu anderen Klassen?
 
+* **Klassenabhängigkeiten**:
+    
+    * Erzeugt und verwaltet interne Instanzen von `KeyCodeBinding`, `MouseButtonBinding`, `GamepadButtonBinding` und `AxisBinding`.
+        
+    * Verwendet `IInputAnalyzer` zur Abfrage der aktuellen Hardware-Zustände.
+        
 * **Verträge / Schnittstellen**:
     
-    * `IInputAction` – *Öffentlicher Vertrag zum Konfigurieren einer InputAction.*
+    * `IInputAction` – *Hauptvertrag zur Bereitstellung logischer Eingabeverhalten, Binding-Registrierung, Frame-Auswertung und State-Consumption.*
         
-* **Abhängigkeiten / Assoziationen**:
+* **Klasseneigenschaften**:
     
-    * `InputBinding` – *Abstrakte Basis aller digitalen Bindings.*
+    * `sealed` (Kann nicht vererbt werden).
         
-    * `KeyCodeBinding` – *Tastatur-Binding.*
+    * `internal` (Nur innerhalb des Moduls/Assemblies sichtbar).
         
-    * `MouseButtonBinding` – *Maus-Binding.*
-        
-    * `GamepadButtonBinding` – *Gamepad-Button-Binding.*
-        
-    * `GamepadAxisBinding` – *Analoges Gamepad-Axis-Binding.*
-        
-    * `InputAnalyzer` – *Stellt den aktuellen Hardware- und Analysezustand für die Evaluation bereit.*
-        
-    * `InputActionType` – *Definiert das Verhalten bzw. Trigger-Modell der Aktion.*
-        
-    * `KeyCode`, `MouseButton`, `GamepadButton`, `GamepadAxis` – *Hardwarebezogene Typen für die Fluent-Binding-API.*
-        
+
+#### **Schnittstellen-Dokumentationen**
+
+##### `IInputAction`
+Definiert Eigenschaften für Metadaten und Zustände (`Name`, `Type`, `Consumed`, `IsHeld`, `JustPressed`, `JustReleased`, `IsDoublePressed`, `IsLongPressed`) sowie Methoden zur Registrierung von Bindings (`AddKey`, `AddMouse`, `AddGamepad`, `AddAxis`), zur Verbrauchskennzeichnung (`Consume`), zum Zurücksetzen (`Reset`) und zur Frame-Auswertung (`Evaluate`).
 
 ### ❓ Warum wurde diese Architektur entschieden?
 
-Die Architektur trennt die Verantwortlichkeiten zwischen **Hardwareanalyse**, **Binding-Definition** und **semantischer Aktion**.
+Die Architektur nutzt das **Command- und Abstraktions-Muster**: Eine Aktion bündelt mehrere Eingabequellen und transformiert rohe Geräte-Daten in einen logischen Zustand.
 
-* **`InputAnalyzer`** kennt den aktuellen Hardwarezustand.
+* **Gründe für das Design:**
     
-* **`InputBinding`** beschreibt, wie ein bestimmter physischer Input ausgewertet wird.
-    
-* **`InputAction`** aggregiert mehrere Bindings zu einer logischen Aktion.
-    
-* **Gameplay-Code** arbeitet anschließend mit den semantischen Action-Zuständen.
+    * **Entkopplung:** Spiellogik greift ausschließlich auf logische Aktionen zu, ohne die darunterliegenden Hardware-Mappings zu kennen.
+        
+    * **Flexible Auswertung:** Unterteilung der Auswertung nach `InputActionType` erlaubt sowohl digitale Tastenübergänge als auch akkumulierte, begrenzte Analogwert-Verarbeitungen (`-1` bis `1`).
+        
+    * **Multi-Binding-Aggregation:** Mehrere Bindings (z. B. Tastatur-Taste und Gamepad-Button) können derselben Aktion zugewiesen werden.
+        
+
+#### **Hätte es Alternativen gegeben?**
+
+* Direct Polling von Hardware-Tasten in der Spiellogik: Hätte zu starker Kopplung geführt und Rebinding sowie Multi-Geräte-Unterstützung erschwert.
     
 
 ### ❓ Fehlerverhalten?
 
-* Im Quellcode sind keine expliziten `try-catch`-Blöcke enthalten.
+* **Parameter-Prüfungen im Konstruktor:**
     
-* **Doppelte Registrierung**: Bei der Registrierung einer bereits vorhandenen Aktion in `InputActionMap` wird eine Warnung ausgegeben und die bestehende Aktionsinstanz zurückgegeben.
+    * Wenn `actionName` `null`, leer oder ein Whitespace-String ist, wirft der Konstruktor eine `ArgumentException` (`ArgumentException.ThrowIfNullOrWhiteSpace(actionName)`).
+        
+* **Parameter-Prüfungen in Methoden:**
     
-* **Zerstörter Zustand**: Wenn `InputActionMap` als zerstört markiert ist (`IsDestroyed == true`), bricht die `Evaluate`-Methode sofort ab und gibt `false` zurück.
+    * Wenn bei `AddKey`, `AddMouse` oder `AddGamepad` das Array `keys` bzw. `buttons` `null` ist, wird eine `ArgumentNullException` geworfen (`ArgumentNullException.ThrowIfNull(...)`).
+        
+    * Wenn in `Evaluate` die Instanz `analyzer` `null` ist, wird eine `ArgumentNullException` geworfen (`ArgumentNullException.ThrowIfNull(analyzer)`).
+        
+* **Fehlerbehandlung:** In der Klasse existieren keine `try-catch`-Blöcke; invalidierte Parameter werden direkt durch Aufruf-Exceptions an den Aufrufer zurückgemeldet.
     
 
 ---
@@ -126,233 +113,60 @@ Die Architektur trennt die Verantwortlichkeiten zwischen **Hardwareanalyse**, **
 
 ### ❓ Wie funktioniert die Klasse?
 
-Eine `InputAction` besitzt einen eindeutigen Namen und einen `InputActionType`.
-
-Je nach Aktionstyp werden die registrierten Bindings unterschiedlich ausgewertet:
-
-### Digitale Aktionen
-
-Für digitale Aktionen wird `EvaluateButton()` ausgeführt.
-
-Alle registrierten `InputBinding`-Instanzen werden nacheinander geprüft. Sobald ein Binding über `IsTriggered(analyzer)` erfolgreich ausgelöst wurde, gilt die gesamte Aktion für den aktuellen Frame als aktiv.
-
-Dabei werden zusätzlich spezialisierte Gesten erkannt:
-
-* `InputActionType.DoublePress` → `IsDoublePressed = true`
-    
-* `InputActionType.LongPress` → `IsLongPressed = true`
-    
-
-Anschließend wird das `Triggered`-Event ausgelöst.
-
-Die Auswertung beendet sich nach dem ersten erfolgreichen Binding.
-
-### Analoge Aktionen
-
-Für `InputActionType.Axis` wird `EvaluateAxis()` verwendet.
-
-Alle registrierten `GamepadAxisBinding`-Instanzen liefern ihren aktuellen Wert über `GetAxis(analyzer)`. Diese Werte werden addiert und anschließend auf `[-1.0, 1.0]` begrenzt.
-
-Danach wird bestimmt, ob die Achse aktiv ist:
-
-```text
-abs(value) > 0.001
-```
-
-Abhängig vom vorherigen Zustand werden anschließend die entsprechenden Events ausgelöst:
-
-* inactive → active → `AxisStarted`
-    
-* active → inactive → `AxisStopped`
-    
-* Wertänderung > `0.001` → `AxisChanged`
-    
+Nach der Instanziierung werden über `AddKey`, `AddMouse`, `AddGamepad` oder `AddAxis` konkrete Binding-Objekte in den internen Listen `buttonBindings` bzw. `axisBindings` abgelegt. Bei jedem Aufruf von `Evaluate(analyzer)` setzt die Aktion das `Consumed`-Flag zurück und führt anhand des `Type` entweder eine digitale Button-Auswertung (`EvaluateButton`) oder eine analoge Achsen-Auswertung (`EvaluateAxis`) durch.
 
 ### ❓ Welche Prozesse führt sie aus?
 
-1. **Konstruktion**
+1. **Konstruktion:** Validiert den Aktionsnamen und speichert Namen sowie Aktionstyp.
     
-    * Speichert den Aktionsnamen.
-        
-    * Speichert den `InputActionType`.
-        
-2. **Binding-Konfiguration**
+2. **Binding-Registrierung:** Erzeugt passende Binding-Klassen (`KeyCodeBinding`, `MouseButtonBinding`, `GamepadButtonBinding`, `AxisBinding`) und speichert sie in internen Listen.
     
-    * `AddKey()` erstellt ein `KeyCodeBinding`.
-        
-    * `AddMouse()` erstellt ein `MouseButtonBinding`.
-        
-    * `AddGamepad()` erstellt ein `GamepadButtonBinding`.
-        
-    * `AddAxis()` erstellt ein `GamepadAxisBinding`.
-        
-    * `Add(InputBinding)` kategorisiert automatisch zwischen Button- und Axis-Binding.
-        
-3. **Frame-Evaluation**
+3. **Button-Auswertung (`EvaluateButton`):** Iteriert über alle registrierten Button-Bindings. Sobald ein Binding getriggert wird, wird der Aktivitätszustand gesetzt, Zusatz-Zustände (`IsDoublePressed`, `IsLongPressed`) ausgewertet und der Schleifendurchlauf beendet. Abschließend werden `wasActive` und `isActive` aktualisiert.
     
-    * `Evaluate()` setzt `Consumed` zunächst zurück.
-        
-    * Je nach `InputActionType` wird Button- oder Axis-Logik ausgeführt.
-        
-4. **Digitale Auswertung**
+4. **Achsen-Auswertung (`EvaluateAxis`):** Akkumuliert die Werten aller registrierten Achsen-Bindings, begrenzt die Summe auf den Bereich `[-1.0, 1.0]` via `Math.Clamp`, prüft den Schwellenwert (`AxisChangeEpsilon = 0.001`) für Aktivität und aktualisiert `wasActive`, `isActive` sowie `lastAxisValue`.
     
-    * Alle Button-Bindings werden geprüft.
-        
-    * Das erste ausgelöste Binding aktiviert die Aktion.
-        
-    * `DoublePress` und `LongPress` werden auf Action-Ebene sichtbar gemacht.
-        
-    * `Triggered` wird ausgelöst.
-        
-5. **Analoge Auswertung**
+5. **Consumption & Reset:** `Consume()` markiert die Aktion im aktuellen Frame als verbraucht. `Reset()` setzt sämtliche Laufzeit-Zustände zurück und leert die Binding-Listen.
     
-    * Alle Axis-Bindings werden summiert.
-        
-    * Das Ergebnis wird auf `[-1.0, 1.0]` begrenzt.
-        
-    * Die Aktivität wird über `AxisChangeEpsilon = 0.001` bestimmt.
-        
-    * `AxisStarted`, `AxisStopped` und `AxisChanged` werden abhängig vom vorherigen Frame-State ausgelöst.
-        
-6. **Frame-State-Aktualisierung**
+* **Was darf sie nicht tätigen?**: Sie darf Hardware-Eingaben nicht direkt abfragen, sondern muss ausschließlich die Schnittstelle `IInputAnalyzer` nutzen. Sie darf Bindings nicht eigenständig verarbeiten, ohne den zugewiesenen `InputActionType` zu berücksichtigen.
     
-    * `wasActive` übernimmt den vorherigen `IsActive`-Zustand.
-        
-    * `IsActive` erhält den neu berechneten Zustand.
-        
-    * Bei Achsen wird zusätzlich `lastAxisValue` aktualisiert.
-        
-7. **Consumption**
+* **Macht sie für eine andere Klasse Aufgaben oder für sich?**: Sie kapselt den Zustand und die Auswertung für das übergeordnete Input-Subsystem und stellt diesen logischen Zustand für nachgelagerte Spielsysteme bereit.
     
-    * `Consume()` markiert die Aktion als konsumiert.
-        
-    * `ResetConsumption()` gibt sie wieder frei.
-        
-    * Zu Beginn jeder `Evaluate()`-Ausführung wird `Consumed` automatisch auf `false` gesetzt.
-        
-8. **Reset**
-    
-    * `Reset()` entfernt alle Event-Abonnements.
-        
-    * Die registrierten Bindings und die Action-Konfiguration bleiben erhalten.
-        
-* **Was darf sie nicht tätigen?**: `InputAction` darf keine Hardwarezustände selbst erfassen oder verwalten. Insbesondere ist sie nicht verantwortlich für:
-    
-    * Diese Aufgaben liegen bei `InputAnalyzer` und den darunterliegenden Device-Analyzern.
-        
-    * direkte Kommunikation mit Hardware
-        
-    * Keyboard-, Mouse- oder Gamepad-State-Tracking
-        
-    * Frame-Historien der einzelnen physischen Eingaben
-        
-    * Berechnung von Long-Press- oder Double-Press-Zeitfenstern
-        
-    * Low-Level-Input-Verarbeitung
-        
-* **Macht sie für eine andere Klasse Aufgaben oder für sich?**: `InputAction` verarbeitet die von `InputBinding` und `InputAnalyzer` bereitgestellten Informationen für ihre eigene semantische Zustandsbildung.
-    
-    * Sie stellt anschließend den resultierenden Action-State sowie Events für andere Systeme bereit.
-        
 
 ### ❓ Welche Verantwortungen besitzt die Klasse?
 
 * **Verantwortlich für**:
     
-    * semantische Repräsentation einer Gameplay-Aktion
+    * Speicherung und Verwaltung zugewiesener Bindings (`buttonBindings`, `axisBindings`).
         
-    * Verwaltung der zugehörigen Bindings
+    * Berechnung der Zustandstransitionen (`IsHeld`, `JustPressed`, `JustReleased`, `IsDoublePressed`, `IsLongPressed`).
         
-    * Trennung von Button- und Axis-Bindings
+    * Akkumulation und Clamping von analogen Achsenwerten auf den Bereich `[-1, 1]`.
         
-    * Frame-genaue Ermittlung des Action-Zustands
-        
-    * Erkennung von `JustPressed` und `JustReleased`
-        
-    * Aggregation von `DoublePress` und `LongPress`
-        
-    * Aggregation mehrerer analoger Axis-Bindings
-        
-    * Clampen des aggregierten Axis-Wertes
-        
-    * Auslösen der Action-Events
-        
-    * Verwaltung des Consumption-Status
-        
-    * Verwaltung des vorherigen Frame-Zustands
+    * Verwaltung des `Consumed`-Status innerhalb des aktuellen Auswertungs-Frames.
         
 * **Ausdrücklich nicht verantwortlich für**:
     
-    * direkte Hardwarekommunikation
+    * Die direkte Analyse des rohen Hardware-Zustands (obliegt `IInputAnalyzer`).
         
-    * Raw-Input-Erfassung
-        
-    * Device-State-Management
-        
-    * zeitliche Analyse einzelner Hardware-Inputs
-        
-    * Erstellung und Verwaltung der `InputToken`-Struktur
-        
-    * globale Action-Map-Verwaltung
+    * Die Erzeugung oder Verwaltung des globalen Frame-Lifecycles.
         
 
 ### ❓ Welche IO-Daten (Input & Output) fließen durch?
 
 * **Input**:
     
-    * Hardware-Tasten und -Achsen.
+    * Konfigurationsdaten via Konstruktor: `actionName` (`string`), `actionType` (`InputActionType`).
         
-        * `string actionName`
-            
-        * `InputActionType actionType`
-            
-        * `KeyCode[]`
-            
-        * `MouseButton[]`
-            
-        * `GamepadButton[]`
-            
-        * `GamepadAxis`
-            
-        * `InputBinding`
-            
-        * `InputAnalyzer`
-            
-    * `InputAnalyzer` als Parameter in `Evaluate()`.
+    * Mappings via Binding-Methoden: `KeyCode[]`, `MouseButton[]`, `GamepadButton[]`, `GamepadAxis`.
+        
+    * Zustandsabfrage via `Evaluate`: `IInputAnalyzer analyzer`.
         
 * **Output**:
     
-    * Status-Properties:
+    * Logische Auswertungszustände über Properties (`IsHeld`, `JustPressed`, `JustReleased`, `IsDoublePressed`, `IsLongPressed`, `Consumed`).
         
-        * `IsHeld`
-            
-        * `JustPressed`
-            
-        * `JustReleased`
-            
-        * `IsDoublePressed`
-            
-        * `IsLongPressed`
-            
-        * `Consumed`
-            
-    * Events:
-        
-        * `Triggered`
-            
-        * `AxisStarted`
-            
-        * `AxisStopped`
-            
-        * `AxisChanged`
-            
-    * **Collections:**
-        
-    * `IReadOnlyList<InputBinding> ButtonBindings`
-        
-    * `IReadOnlyList<GamepadAxisBinding> AxisBindings`
-        
-* **Datenfluss**: Hardware-Eingaben werden über den `InputAnalyzer` in `Evaluate()` hineingereicht, gegen die registrierten Bindungen abgeglichen und in boolesche Zustände, Flankensignale oder auf den gültigen Wertebereich begrenzte Achsenwerte.
+* **Datenfluss**: Der `IInputAnalyzer` wird in `Evaluate` übergeben. `InputAction` reicht diesen an die internen Bindings weiter. Die Ergebnisse werden in den internen Feldern (`wasActive`, `isActive`, `lastAxisValue`) konsolidiert und über die öffentlichen Eigenschaften der Schnittstelle `IInputAction` bereitgestellt.
+    
 
 ---
 
@@ -360,73 +174,38 @@ Abhängig vom vorherigen Zustand werden anschließend die entsprechenden Events 
 
 ### ❓ Welches Thread-Verhalten besteht?
 
-* **Not Thread-Safe**. Es existiert keine explizite Thread-Synchronisierung im Quellcode.
+* **Nicht-Thread-Sicher (Not-Thread-Safe)**. Im Quellcode sind keine Synchronisationsmechanismen (z. B. Mutexe oder Locks) enthalten.
     
-Die internen Zustände:
-
-* `wasActive`
+* **Warum ist dieses Verhalten so?**: Eingabeauswertung und Binding-Akkumulation finden im Engine-Lifecycle deterministisch auf dem Haupt-/Update-Thread statt.
     
-* `IsActive`
-    
-* `lastAxisValue`
-    
-* `Consumed`
-    
-* `IsDoublePressed`
-    
-* `IsLongPressed`
-    
-
-werden ohne Synchronisation verändert.
-
-Die Klasse ist daher für die sequenzielle Verwendung innerhalb des Input-Evaluierungszyklus vorgesehen.
 
 ### ❓ Hat es besondere Performance Regeln?
 
-Die Klasse ist auf eine möglichst günstige Frame-Evaluation ausgelegt.
-
-* `buttonBindings` startet mit einer Kapazität von `4`.
+* Kapselung interner Listen mit vordefinierter Initialkapazität (`buttonBindings = new(4)`, `axisBindings = new(2)`), um Allokationen während der Binding-Registrierung zu minimieren.
     
-* `axisBindings` startet mit einer Kapazität von `2`.
-    
-* Die Evaluierung verwendet direkte `for`-Schleifen mit gecachtem `Count`.
-    
-* Button-Bindings werden nach dem ersten erfolgreichen Trigger nicht weiter ausgewertet.
-    
-* Axis-Bindings werden direkt iteriert und aggregiert.
-    
-* `AxisChangeEpsilon` verhindert unnötige `AxisChanged`-Events durch minimale Wertänderungen.
-    
-* Die Binding-Objekte werden bei der Konfiguration erstellt und anschließend wiederverwendet.
+* Early-Exit in `EvaluateButton`, sobald das erste aktive Binding ausgewertet wurde.
     
 
-### ❓ Gibt es bestimmte Vorraussetzungen?
+### ❓ Gibt es bestimmte Voraussetzungen?
 
-Für die Evaluation muss ein gültiger `InputAnalyzer` bereitgestellt werden.
-
-Darüber hinaus müssen die verwendeten Bindings zuvor korrekt konfiguriert worden sein.
-
-Bei Axis-Aktionen müssen entsprechende `GamepadAxisBinding`-Instanzen vorhanden sein, damit ein sinnvoller Achsenwert ausgewertet werden kann.
+* Ein gültiger `actionName` (nicht `null` oder Whitespace) muss beim Erzeugen der Klasse an den Konstruktor übergeben werden.
+    
+* Für die Funktionsfähigkeit der Methode `Evaluate` muss eine gültige Instanz von `IInputAnalyzer` übergeben werden.
+    
 
 ### ❓ Welche Garantien bzw. Invarianten gelten?
 
-* `Name` bleibt nach der Konstruktion unverändert.
+* **Garantien**: `Name` ist nach erfolgreicher Konstruktion niemals `null` oder leer. Die internen Binding-Listen sind niemals `null`.
     
-* `Type` bleibt nach der Konstruktion unverändert.
+* **Invarianten**:
     
-* Digitale Bindings werden in `buttonBindings` gespeichert.
-    
-* `GamepadAxisBinding`-Instanzen werden in `axisBindings` gespeichert.
-    
-* Aggregierte Axis-Werte werden immer auf `[-1.0, 1.0]` begrenzt.
-    
-* `JustPressed` und `JustReleased` basieren ausschließlich auf dem vorherigen und aktuellen Action-State.
-    
-* `IsDoublePressed` und `IsLongPressed` werden pro Button-Evaluation zunächst zurückgesetzt.
-    
-* `Consumed` wird zu Beginn jeder `Evaluate()`-Ausführung zurückgesetzt.
-    
-* `Reset()` entfernt ausschließlich Event-Abonnements; Bindings und Konfiguration bleiben erhalten.
+    * Achsenwerte werden stets strikt auf den Bereich `[-1.0, 1.0]` begrenzt.
+        
+    * `JustPressed` kann nur `true` sein, wenn `isActive` `true` und `wasActive` `false` ist.
+        
+    * `JustReleased` kann nur `true` sein, wenn `isActive` `false` und `wasActive` `true` ist.
+        
+* **Regeln**: `Consumed` wird zu Beginn jedes `Evaluate`-Aufrufs automatisch auf `false` zurückgesetzt.
     
 
 ---
@@ -435,128 +214,47 @@ Bei Axis-Aktionen müssen entsprechende `GamepadAxisBinding`-Instanzen vorhanden
 
 ### ❓ Was ist ihr Cycle?
 
-`InputAction` ist Bestandteil des per-frame Input-Cycles:
-
-```text
-InputAnalyzer aktualisieren
-        ↓
-InputAction.Evaluate()
-        ↓
-Consumed zurücksetzen
-        ↓
-Button- oder Axis-Evaluation
-        ↓
-Action-State aktualisieren
-        ↓
-Events auslösen
-        ↓
-Consume() optional
-```
+* Der Auswertungs-Cycle umfasst:
+    
+    1. Registrierung der Bindings (`AddKey`, `AddMouse`, `AddGamepad`, `AddAxis`).
+        
+    2. Sequentielle Auswertung pro Frame via `Evaluate(analyzer)`.
+        
+    3. Abfrage der Zustände (`IsHeld`, `JustPressed`, etc.) oder Verbrauchs-Markierung via `Consume()`.
+        
+    4. Optionales Zurücksetzen über `Reset()`.
+        
 
 ### ❓ Welche Aufgabe hat die Klasse in diesem Cycle?
 
-Sie wertet die vom InputAnalyzer bereitgestellten Eingabezustände gegen ihre registrierten Bindings aus.
-
-1. `Consumed` wird zurückgesetzt.
-    
-2. `InputActionType` entscheidet über Button- oder Axis-Evaluation.
-    
-3. Die zugehörigen Bindings werden ausgewertet.
-    
-4. Der neue `IsActive`-Zustand wird bestimmt.
-    
-5. Der vorherige Zustand wird in `wasActive` übernommen.
-    
-6. Bei Achsen wird zusätzlich `lastAxisValue` aktualisiert.
-    
-7. Relevante Events werden ausgelöst.
-    
+Sie wertet im Frame-Schritt `Evaluate` alle registrierten Bindings gegen den übergebenen `IInputAnalyzer` aus, bestimmt die Statusänderungen im Vergleich zum vorherigen Frame und hält diese Zustände für die Abfrage bereit.
 
 ### ❓ Was passiert wenn die Klasse diesen Cycle nicht abarbeitet?
 
-Wird die Auswertung nicht pro Frame aufgerufen, verbleiben die Zustandsparameter (`JustPressed`, `JustReleased`, etc.) auf veralteten Werten und Ereignisse werden nicht ausgelöst.
-
-Dann wird der interne Frame-State nicht aktualisiert.
-
-Dadurch bleiben:
-
-* `IsActive`
-    
-* `wasActive`
-    
-* `JustPressed`
-    
-* `JustReleased`
-    
-* `IsDoublePressed`
-    
-* `IsLongPressed`
-    
-* `lastAxisValue`
-    
-
-auf ihrem letzten bekannten Evaluierungsstand.
-
-Auch die zugehörigen Events werden nicht ausgelöst.
+Wenn `Evaluate` nicht pro Frame aufgerufen wird, finden keine Zustandsübergänge statt. `JustPressed` und `JustReleased` liefern veraltete oder falsche Werte, und analoge Achsenänderungen werden nicht aktualisiert.
 
 ---
 
 ## 🐍 Pipeline
 
-### ❓ Wie ist von der Klasse ihre Verbindung zu anderen Daten in Form eines Diagramms?
+### ❓ Wie ist von der Klasse ihre Verbindung zu anderen Daten?
 
-Der Datenfluss einer `InputAction` kann vereinfacht dargestellt werden als:
+Das folgende Diagramm visualisiert den Fluss von der Registrierung und Auswertung bis zur Bereitstellung der Auswertungsergebnisse:
 
-```text
-[Hardware]
-    ↓
-[Device Analyzer]
-    ↓
-[InputAnalyzer]
-    ↓
-[InputBinding]
-    ↓
-[InputAction.Evaluate()]
-    ↓
-┌──────────────────────────────┐
-│ Button        │ Axis         │
-│ Evaluation    │ Evaluation   │
-└───────────────┴──────────────┘
-    ↓
-[Action State]
-    ↓
-[Events / Gameplay]
-```
-
-Für digitale Aktionen:
-
-```text
-InputAnalyzer
-    ↓
-InputBinding.IsTriggered()
-    ↓
-InputAction
-    ↓
-IsActive / JustPressed / JustReleased
-    ↓
-Triggered
-```
-
-Für analoge Aktionen:
-
-```text
-InputAnalyzer
-    ↓
-GamepadAxisBinding.GetAxis()
-    ↓
-Aggregation
-    ↓
-Clamp [-1.0, 1.0]
-    ↓
-Epsilon-Filter
-    ↓
-AxisStarted / AxisStopped / AxisChanged
-```
+```mermaid
+graph LR
+    Input[Input Bindings & Hardware State] -->|IInputAnalyzer| Action[InputAction.Evaluate]
+    
+    subgraph Evaluation Process
+        Action -->|Type == Axis| AxisEval[EvaluateAxis]
+        Action -->|Type != Axis| ButtonEval[EvaluateButton]
+    end
+    
+    AxisEval -->|Math.Clamp| State[Runtime State]
+    ButtonEval -->|Trigger Check| State
+    
+    State --> Properties[IsHeld / JustPressed / JustReleased / Consumed]
+````
 
 ---
 
@@ -565,35 +263,55 @@ AxisStarted / AxisStopped / AxisChanged
 ### ❓ Wie sieht die Verbindung der Klasse zu anderen Daten/Komponenten aus?
 
 ```mermaid
-graph TD
-    IInputAction .-> InputAction
-
-    InputAction -->|enthält| InputBinding
-    InputAction -->|enthält| GamepadAxisBinding
-
-    InputAction -->|verwendet| InputActionType
-    InputAction -->|wertet aus über| InputAnalyzer
-
-    InputBinding -->|spezialisiert| KeyCodeBinding
-    InputBinding -->|spezialisiert| MouseButtonBinding
-    InputBinding -->|spezialisiert| GamepadButtonBinding
-
-    GamepadAxisBinding -->|liest| InputAnalyzer
-
-    InputAnalyzer --> KeyboardAnalyzer
-    InputAnalyzer --> MouseAnalyzer
-    InputAnalyzer --> GamepadAnalyzer
-
-    InputAction -->|liefert| ActionState
-    InputAction -->|löst aus| Triggered
-    InputAction -->|löst aus| AxisStarted
-    InputAction -->|löst aus| AxisStopped
-    InputAction -->|löst aus| AxisChanged
+classDiagram
+    
+    class IInputAction {
+        <<interface>>
+    }
+    
+    class InputAction
+    
+    class IInputAnalyzer {
+        <<interface>>
+    }
+    
+    class IInputBinding {
+        <<interface>>
+    }
+    
+    class IAxisBinding {
+        <<interface>>
+    }
+    
+    class KeyCodeBinding
+    class MouseButtonBinding
+    class GamepadButtonBinding
+    class AxisBinding
+    
+    IInputAction <|.. InputAction
+    
+    InputAction --> IInputAnalyzer : verwendet zur Auswertung
+    
+    InputAction *-- KeyCodeBinding : erzeugt & speichert
+    InputAction *-- MouseButtonBinding : erzeugt & speichert
+    InputAction *-- GamepadButtonBinding : erzeugt & speichert
+    InputAction *-- AxisBinding : erzeugt & speichert
+    
+    IInputBinding <|.. KeyCodeBinding
+    IInputBinding <|.. MouseButtonBinding
+    IInputBinding <|.. GamepadButtonBinding
+    IAxisBinding <|.. AxisBinding
 ```
 
 * **Interfaces**:
     
     * `IInputAction`
+        
+    * `IInputAnalyzer`
+        
+    * `IInputBinding`
+        
+    * `IAxisBinding`
         
 * **Enums**:
     
@@ -611,23 +329,28 @@ graph TD
     
     * `InputAction`
         
-    * `InputBinding`
-        
     * `KeyCodeBinding`
         
     * `MouseButtonBinding`
         
     * `GamepadButtonBinding`
         
-    * `GamepadAxisBinding`
+    * `AxisBinding`
         
-    * `InputAnalyzer`
+* **Systeme**:
+    
+    * `TKingEngine.Modules.Input.Analyzer`
         
-    * `KeyboardAnalyzer`
+    * `TKingEngine.Modules.Input.Bindings`
         
-    * `MouseAnalyzer`
-        
-    * `GamepadAnalyzer`
-        
+
+## 📄 Weitere relevante Dokumentation
+
+* `IInputAction` API-Dokumentation
+    
+* `IInputAnalyzer` System-Spezifikation
+    
+* Engine Input Action Mapping Pipeline
+    
 
 ---

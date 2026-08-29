@@ -8,7 +8,7 @@ Tags:
   - Documentation
   - Module
   - Cursor
-  - PublicAPI
+  - API
   - TKE
 ---
 

@@ -1,25 +1,27 @@
 ---
 Datum: 30.07.2026
+Aktualisiert: 29.08.2026
 Siehe auch:
   - "[[InputActions]]"
   - "[[InputAnalyzer]]"
   - "[[InputBinding]]"
-  - "[[InputDevice]]"
+  - "[[InputChord]]"
+  - "[[InputDeviceManager]]"
   - "[[InputManager]]"
   - "[[InputActionMap]]"
-  - "[[InputSetMaps]]"
   - "[[InputRegistry]]"
   - "[[InputState]]"
-  - "[[InputSubsystem]]"
+  - "[[InputAPI]]"
 Tags:
   - Documentation
   - Module
   - Input
+  - Facade
 ---
 
-# 🧰 Input-Facade & Query-API
+# 🧠 InputFacade & IInputFacade
 
-Die Dokumentation beschreibt die Klasse `InputFacade` sowie das Interface `IInputQuery` innerhalb des Input-Moduls der TKingEngine. Sie bilden die zentrale Laufzeitschnittstelle für den Zugriff auf Eingabezustände, Kontextverwaltung und Echtzeit-Hardware-Daten.
+Die Klasse `InputFacade` und das zugehörige Interface `IInputFacade` bilden die primäre High-Level-Schnittstelle (Fassade) für das Input-Subsystem der Engine. Sie bündeln den Zugriff auf Action-Abfragen, Action-Map-Registrierungen, Input-Kontext-Verwaltungen sowie den direkten Runtime-Zugriff auf Zeiger- und Scroll-Zustände und koordinieren den Lebenszyklus interner Ressourcen.
 
 ---
 
@@ -27,108 +29,94 @@ Die Dokumentation beschreibt die Klasse `InputFacade` sowie das Interface `IInpu
 
 ### ❓ Wo befindet sich diese Klasse?
 
-* **Engine Layer**: `Modules`
+* **Engine Layer**: `Modules.Input`
     
-* **Namespace**:
+* **Namespace**: 
     
-    * **Schnittstelle**: `TKingEngine.Abstractions.Module.Input.API`
+    * **Schnittstelle**: `TKingEngine.Modules.Input.Facade`
         
     * **Implementierung**: `TKingEngine.Modules.Input.Facade`
+        
+    * **Verwendete Abstraktionen**: `IInputFacade`, `IInput`, `IInputRegisterMap`, `IDisposable`, `IInputBindingBuilder`
         
 
 ### ❓ Warum existiert diese Klasse?
 
-Die Klasse `InputFacade` existiert als zentrale Laufzeitfassade des Input-Subsystems für Laufzeitsysteme wie Gameplay- und Controller-Systeme.
-
-Sie bündelt:
-
-* Action-Abfragen über `InputActionHandle`.
-    
-* Action-Map-Erstellung und -Abfrage.
-    
-* Input-Kontextverwaltung.
-    
-* Direkten Zugriff auf Echtzeit-Maus- und Scrollzustände.
-    
-* Zurücksetzen des aktuellen Mausbewegungs-Deltas.
-    
-
-Die Fassade kapselt dadurch die interne Struktur des Input-Subsystems gegenüber den konsumierenden Laufzeitsystemen.
+Die Klasse existiert als zentrale High-Level-Zugriffsschicht zwischen den Konsumenten des Input-Subsystems und den internen Diensten (`IInputRegistry`, `IInputMapSetManager`, `IInputState`). Sie vereinfacht die Interaktion mit dem Subsystem, indem sie Registrierung, Fluent Binding, Kontext-Steuerung und Action-State-Abfragen über eine vereinheitlichte Schnittstelle bereitstellt und interne Caching-Mechanismen kapselt.
 
 ### ❓ Welche Beziehungen hat die Klasse zu anderen Klassen?
 
+* **Klassenabhängigkeiten**:
+    
+    * **Unterklassenabhängigkeiten**:
+        
+        * `BindingBuilder` – *Private geschlossene Klasse (`private sealed class`) innerhalb von `InputFacade`, welche die `IInputBindingBuilder`-Schnittstelle implementiert und Bindungs-Operationen an die übergeordnete Fassade bzw. deren Registry delegiert.*
+            
 * **Verträge / Schnittstellen**:
     
-    * `IInput` – *Zentraler API-Vertrag des Input-Subsystems.*
+    * `IInputFacade` – *Definiert den internen Lifecycle-Vertrag (`Dispose()`) zur Freigabe fassadeneigener Laufzeit-Ressourcen während des Subsystem-Teardowns.*
         
-    * `IInputQuery` – *Vertrag für die Abfrage von Action-Zuständen.*
+    * `IInput` – *Schnittstelle für Action-Zustandsabfragen (`IsActionPressed`, `IsActionHeld`, etc.) und Zeiger-/Scroll-Daten (`Position`, `MouseDelta`, `ScrollDelta`).*
         
-    * `IInputCreateMap` – *Vertrag für die Erstellung und Verwaltung von Action Maps.*
+    * `IInputRegisterMap` – *Schnittstelle zur Registrierung von Action-Maps, Actions und Kontexten (`CreateMap`, `Action`, `RegisterMapSet`, `SetActionMapSet`).*
         
-    * `IInputContext` – *Vertrag für die Verwaltung aktiver Input-Kontexte.*
+    * `IDisposable` – *Standard-Schnittstelle zur Bereinigung von Ressourcen.*
         
-    * `IInputMouseState` – *Vertrag für den Zugriff auf den aktuellen Mauszustand.*
+    * `IInputRegistry` – *Dienst zur Verwaltung und Abfrage von Action-Maps, Actions und Bindings.*
         
-    * `IInputScrollState` – *Vertrag für den Zugriff auf den aktuellen Scrollzustand.*
+    * `IInputMapSetManager` – *Dienst zur Registrierung und Aktivierung von Input-Map-Set-Kontexten.*
         
-    * `IInputMouseControl` – *Vertrag für Steueroperationen am transienten Mauszustand.*
+    * `IInputState` – *Dienst zur Bereitstellung des direkten, echtzeitbezogenen Maus- und Scroll-Zustands.*
         
-    * `IDisposable` – *Vertrag zur Bereinigung des lokalen Runtime-Caches.*
+    * `IInputAction` – *Schnittstelle für einzelne Input-Aktionen zur Abfrage von Trigger-Zuständen.*
+        
+    * `IInputBindingBuilder` – *Schnittstelle für das Fluent Binding von Eingabequellen.*
         
 * **Klasseneigenschaften**:
     
     * `sealed` (Kann nicht vererbt werden).
         
-* **Feld-Beziehungen / Komponenten**:
-    
-    * `InputRegistry` – *Zentrale Registratur zur Verwaltung von Action Maps und Actions.*
-        
-    * `InputContextManager` – *Manager für den Lebenszyklus und die Aktivierung von Input-Kontexten.*
-        
-    * `InputState` – *Echtzeit-Container für Maus- und Scrollzustände.*
-        
-    * `Dictionary<InputActionHandle, InputAction>` – *Interner Cache zur Beschleunigung wiederholter Handle-Auflösungen.*
+    * `internal` (Nur innerhalb des Moduls/Assemblies sichtbar).
         
 
 #### **Schnittstellen-Dokumentationen**
 
-##### `IInput`
-
-`IInput` bildet den zentralen öffentlichen API-Vertrag des Input-Subsystems. Das Interface kombiniert die spezialisierten Verträge für Action-Abfragen, Map-Erstellung, Kontextverwaltung sowie Maus- und Scrollzustände.
-
-##### `IInputMouseControl`
-
-`IInputMouseControl` stellt die Steueroperation `ResetMouseDelta()` bereit. Die konkrete Umsetzung erfolgt durch die zuständige Mauskomponente des Input-Backends.
-
-Die `InputFacade` benötigt dafür keine direkte Backend-Referenz.
+##### `IInputFacade`
+Internes Interface im Namespace `TKingEngine.Modules.Input.Facade`. Definiert den Lebenszyklus-Vertrag für die Fassade des Input-Subsystems und stellt die Methode `Dispose()` bereit, um fassadeneigene Laufzeitressourcen beim Teardown freizugeben.
 
 ### ❓ Warum wurde diese Architektur entschieden?
 
-Die Fassaden-Architektur wurde gewählt, um die konsumierenden Systeme von den internen Komponenten und konkreten Hardware-Backends des Input-Subsystems zu entkoppeln.
+Die Architektur verwendet das **Facade-Muster** in Kombination mit einem **lokalen Lookup-Cache** und dem **Builder-Muster** (`BindingBuilder`):
 
-* **Gründe für das Design**:
-      
-    * **Zentrale API:** Laufzeitsysteme greifen über `IInput` auf die benötigten Eingabefunktionen zu.
-        
-    * **Fast-Path Caching:** Die `InputFacade` verwendet ein internes `Dictionary<InputActionHandle, InputAction>`, um bereits aufgelöste Actions wiederzuverwenden.
-        
-    * **Direkter Hardware-State-Zugriff:** Maus- und Scrollzustände werden direkt aus `InputState` gelesen und umgehen die semantische Action-Auswertung.
-        
-    * **Backend-Entkopplung:** Die `InputFacade` besitzt keine direkte Abhängigkeit zu einem konkreten Hardware-Backend.
-        
-    * **Gekapselte Mouse-Control:** Das Zurücksetzen des Maus-Deltas wird über den Mauszustand delegiert. Die konkrete Reset-Logik verbleibt bei der zuständigen Mausimplementierung.
-        
-* **Architekturänderung:** Die frühere explizite Bindung eines separaten Mouse-Delta-Control-Objekts über `SetDeltaControl(...)` wurde entfernt. Dadurch muss die Fassade keine Backend-Control-Referenz mehr verwalten.
+* **Warum wurde diese Umgesetzt?**:
     
+    * **Entkopplung & Vereinfachung:** Entwickler und externe Subsysteme müssen nicht direkt mit `IInputRegistry`, `IInputMapSetManager` und `IInputState` interagieren, sondern nutzen eine einheitliche Anlaufstelle.
+        
+    * **Performance-Optimierung:** Durch das Caching aufgelöster `IInputAction`-Instanzen über `InputActionHandle` in `handleCache` werden wiederholte, kostenintensive Lookups in der Registry vermieden.
+        
+    * **Fluent API:** Die geschachtelte `BindingBuilder`-Klasse ermöglicht eine lesbare Verkettung von Eingabebindungen (Keyboard, Mouse, Gamepad, Axis).
+        
+* **Hätte es Alternativen gegeben?**:
+    
+    * Direkter Zugriff auf die einzelnen Sub-Services (`Registry`, `ContextManager`, `State`) durch den Konsumenten. Dies hätte jedoch zu starker Kopplung und redundantem Lookup-Code auf Konsumentenseite geführt.
+        
 
 ### ❓ Fehlerverhalten?
 
-* Ungültige `InputActionHandle` werden defensiv behandelt. Wird keine Action aufgelöst, liefern die Zustandsabfragen `false`.
+* **Null-Prüfungen im Konstruktor**:
     
-* Die Konstruktorabhängigkeiten `registry`, `contextManager` und `state` werden mit `ArgumentNullException.ThrowIfNull(...)` validiert.
+    * Wenn `registry`, `contextManager` oder `state` im Konstruktor von `InputFacade` `null` sind, wird jeweils eine `ArgumentNullException` geworfen (`ArgumentNullException.ThrowIfNull(...)`).
+        
+    * Wenn im Konstruktor von `BindingBuilder` `facade` `null` ist, wird eine `ArgumentNullException` geworfen. Bei `null` oder Whitespace für `mapName` oder `actionName` wird eine `ArgumentException` geworfen (`ArgumentException.ThrowIfNullOrWhiteSpace(...)`).
+        
+* **Fehler bei fehlender Action-Map**:
     
-* Fehler aus den delegierten Komponenten werden von der `InputFacade` nicht abgefangen und an den Aufrufer weitergegeben.
+    * Ruft man `Action(mapName, actionName, actionType)` auf und die angeforderte Map existiert nicht in der Registry (`registry.GetMap(mapName) == null`), wirft die Methode eine `InvalidOperationException` mit der Meldung `"Input map '{mapName}' does not exist."`.
+        
+* **Fehlerbehandlung bei Abfragen**:
     
+    * Es sind keine expliziten `try-catch`-Blöcke implementiert. Ausnahmen aus den unterlagerten Services werden direkt an den Aufrufer weitergereicht.
+        
 
 ---
 
@@ -136,105 +124,78 @@ Die Fassaden-Architektur wurde gewählt, um die konsumierenden Systeme von den i
 
 ### ❓ Wie funktioniert die Klasse?
 
-Die `InputFacade` delegiert eingehende Laufzeitanfragen an ihre internen Komponenten.
-
-1. **Kontextoperationen** werden an den `InputMapContextManager` weitergereicht.
-    
-2. **Map-Operationen** werden an die `InputRegistry` weitergereicht.
-    
-3. **Action-Zustände** werden zunächst über den lokalen `handleCache` aufgelöst. Bei einem Cache-Miss wird die Action aus der `InputRegistry` bezogen.
-    
-4. **Maus- und Scrollzustände** werden direkt aus `InputState` gelesen.
-    
-5. **Maus-Delta-Reset** wird an `state.Mouse.ResetDelta()` delegiert. Die Fassade führt die eigentliche Reset-Logik nicht selbst aus.
-    
+Bei der Erzeugung werden die benötigten Abhängigkeiten (`IInputRegistry`, `IInputMapSetManager`, `IInputState`) injiziert und validiert. Über die Methode `Action(...)` wird eine Action in einer bestehenden Map registriert und eine Instanz des internen `BindingBuilder` zurückgegeben, über den per Method-Chaining Tasten oder Achsen gebunden werden. Bei Abfragen wie `IsActionPressed(...)` wird die entsprechende `IInputAction` über ein `InputActionHandle` aus dem internen Cache `handleCache` bezogen (oder bei Erstaufruf aus der `IInputRegistry` geladen und gecacht) und deren Zustand abgefragt. Mauseigenschaften (`Position`, `MouseDelta`, `ScrollDelta`) werden ohne Aktionsevaluierung direkt von `IInputState.Mouse` durchgereicht.
 
 ### ❓ Welche Prozesse führt sie aus?
 
-1. **RegisterContext / SetContext:** Delegiert Kontextoperationen an den `InputMapContextManager`.
+1. **Konstruktion & Validierung:** Prüft die injizierten Services auf `null` und speichert sie in privaten Feldern.
     
-2. **ResolveAction:** Prüft den `handleCache` und löst bei einem Cache-Miss die Action über die `InputRegistry` auf.
+2. **Action-Map & Action Registrierung:** Erstellt Maps via Registry oder fügt Aktionen zu bestehenden Maps hinzu und gibt einen `BindingBuilder` zurück.
     
-3. **IsActionPressed / Held / Released / DoublePressed / LongPressed:** Liest die entsprechenden Zustandsflags der aufgelösten `InputAction`.
+3. **Eingabebindung (via `BindingBuilder`):** Delegiert das Hinzufügen von Keyboard-Keys, Maus-Buttons, Gamepad-Buttons und Analog-Achsen direkt an die `IInputRegistry`.
     
-4. **CreateMap / GetMap:** Delegiert Action-Map-Operationen an die `InputRegistry`.
+4. **Kontext-Verwaltung:** Leitet `RegisterMapSet` und `SetActionMapSet` an den `IInputMapSetManager` weiter.
     
-5. **Position / MouseDelta:** Liest den aktuellen Mauszustand direkt aus `InputState`.
+5. **Action State Resolution:** Wandelt ein `InputActionHandle` in eine `IInputAction` um, indem zuerst `handleCache` geprüft und bei einem Cache-Miss die `IInputRegistry` abgefragt wird.
     
-6. **ResetMouseDelta:** Delegiert das Zurücksetzen des Maus-Deltas an `state.Mouse.ResetDelta()`.
+6. **Direct Hardware State Pass-through:** Greift für `Position`, `MouseDelta` und `ScrollDelta` direkt auf den Zustand von `IInputState.Mouse` zu.
     
-7. **ScrollDelta:** Liest den aktuellen Scrollzustand direkt aus `InputState`.
+7. **Disposal / Cache Cleanup:** Leert beim Aufruf von `Dispose()` das interne Wörterbuch `handleCache`.
     
-8. **Dispose:** Leert den lokalen `handleCache`.
+* **Was darf sie nicht tätigen?**: Sie darf registrierte Action-Maps oder Aktionen beim `Dispose()` nicht selbst zerstören oder entladen (deren Lebensdauer wird weiterhin von `IInputRegistry` verwaltet). Sie darf Hardware-Eingaben nicht selbst verarbeiten, sondern ruft diese nur ab.
     
-* **Was darf sie nicht tätigen?**:
-      
-    * Sie darf keine konkrete Hardware-Backend-Implementierung direkt verwalten.
-        
-    * Sie darf keine eigene Maus-Delta-Reset-Logik parallel zur Mauszustandskomponente implementieren.
-        
-    * Sie darf die Lebensdauer der registrierten Action Maps nicht eigenständig beenden.
-        
-* **Macht sie für eine andere Klasse Aufgaben oder für sich?**:
+* **Macht sie für eine andere Klasse Aufgaben oder für sich?**: Sie führt Fassaden-, Delegations- und Caching-Aufgaben für das gesamte Input-Subsystem und dessen Konsumenten aus.
     
-    * Sie fungiert als Vermittler zwischen externen Laufzeitsystemen und den internen Komponenten des Input-Subsystems. Die eigentliche Eingabeverarbeitung verbleibt bei den zuständigen Input-Komponenten.
-        
 
 ### ❓ Welche Verantwortungen besitzt die Klasse?
 
 * **Verantwortlich für**:
     
-    * Bereitstellung einer zentralen Laufzeitschnittstelle für das Input-Subsystem.
+    * Bereitstellung einer High-Level-Schnittstelle zur Registrierung von Maps, Actions und Map-Sets.
         
-    * Auflösung und Zwischenspeicherung von `InputAction` über `InputActionHandle`.
+    * Bereitstellung eines Fluent Binding Builders (`BindingBuilder`) für Eingabequellen.
         
-    * Weiterleitung von Kontext- und Map-Operationen.
+    * Caching und Auflösung von `IInputAction`-Instanzen basierend auf `InputActionHandle`.
         
-    * Bereitstellung des direkten Zugriffs auf Maus- und Scrollzustände.
+    * Durchreichen von Abfragen zum Aktionszustand (`IsActionPressed`, `IsActionHeld`, `IsActionReleased`, `IsActionDoublePressed`, `IsActionLongPressed`).
         
-    * Weiterleitung des Maus-Delta-Resets an den zuständigen Mauszustand.
+    * Bereitstellung des direkten Zugriffs auf Zeigerposition, Bewegung-Delta und Scroll-Delta.
+        
+    * Bereinigung des eigenen Cache-Zustands bei Freigabe (`Dispose`).
         
 * **Ausdrücklich nicht verantwortlich für**:
     
-    * Verarbeitung roher Hardware-Eingaben.
+    * Die Lebensdauerverwaltung der Action-Maps und Actions in der Registry.
         
-    * Berechnung von Mausbewegungs-Deltas.
+    * Die direkte Verwaltung der Hardware-Eingabezustände (wird von `IInputState` übernommen).
         
-    * Speicherung des Hardwarezustands.
-        
-    * Konkrete Backend-Kommunikation.
-        
-    * Die interne Reset-Implementierung des Maus-Deltas.
-        
-    * Die logische Auswertung der Input Actions.
+    * Die Aktivierungslogik der Map-Sets (wird von `IInputMapSetManager` übernommen).
         
 
 ### ❓ Welche IO-Daten (Input & Output) fließen durch?
 
 * **Input**:
     
-    * `InputContextHandle` und Map-Namen zur Kontextverwaltung.
+    * Injizierte Instanzen von `IInputRegistry`, `IInputMapSetManager`, `IInputState` im Konstruktor.
         
-    * `InputActionHandle` für Action-Abfragen.
+    * Parameter zur Map- und Action-Erstellung: `string name`, `int priority`, `string mapName`, `string actionName`, `InputActionType actionType`.
         
-    * Map-Name und Priorität zur Erstellung von Action Maps.
+    * Handles: `InputActionHandle`, `InputMapSetHandle`.
         
-    * Aufrufe zum Zurücksetzen des Maus-Deltas.
+    * Bindungs-Daten: `KeyCode[]`, `MouseButton[]`, `GamepadButton[]`, `GamepadAxis`.
         
 * **Output**:
     
-    * `bool` für Action-Zustände.
+    * `IInputRegisterMap` über die Property `Register`.
         
-    * `Vec2F<double>` für Mausposition, Mausbewegung und Scrollbewegung.
+    * `IInputBindingBuilder` bei Aufruf von `Action(...)` sowie bei den `Add*`-Methoden des `BindingBuilder`.
         
-    * `IInputMaps` für Action-Map-Zugriffe.
+    * Boolscher Status von Aktionen (`bool`) für Pressed, Held, Released, DoublePressed, LongPressed.
         
-* **Datenfluss**:
+    * Vektordaten `Vec2F<double>` für `Position`, `MouseDelta` und `ScrollDelta`.
+        
+* **Datenfluss**: Registrierungs- und Bindungsaufrufe fließen von der Fassade bzw. dem `BindingBuilder` in die `IInputRegistry` bzw. den `IInputMapSetManager`. Zustand-Abfragen lösen über `handleCache`/`IInputRegistry` eine `IInputAction` auf und geben deren Eigenschaften zurück. Mauseingaben fließen direkt von `IInputState` an den Aufrufer heraus.
     
-    * Externe Laufzeitsysteme greifen über `InputFacade` auf das Input-Subsystem zu. Action-Anfragen werden über Cache und Registry aufgelöst, während Hardwarezustände direkt aus `InputState` gelesen werden.
-        
-    * Der Maus-Delta-Reset wird von der Fassade an den Mauszustand delegiert, wodurch die konkrete Backend-Implementierung außerhalb der Fassade verbleibt.
-        
 
 ---
 
@@ -242,62 +203,94 @@ Die `InputFacade` delegiert eingehende Laufzeitanfragen an ihre internen Kompone
 
 ### ❓ Welches Thread-Verhalten besteht?
 
-* **Not Thread-Safe**. Die Klasse verwendet ein nicht synchronisiertes `Dictionary<InputActionHandle, InputAction>` und besitzt keine expliziten Synchronisationsmechanismen.
+* **❗ Nicht-Thread-Sicher (Not-Thread-Safe)**.
+    
+* **Warum ist dieses Verhalten so?**: Das interne `Dictionary<InputActionHandle, IInputAction>` (`handleCache`) verwendet keine Thread-Synchronisationsmechanismen (wie Locks oder `ConcurrentDictionary`). Der Zugriff auf das Input-System ist für die synchrone Ausführung im Haupt-/Engine-Thread ausgelegt.
     
 
 ### ❓ Hat es besondere Performance Regeln?
 
-* **Fast-Path Caching:** Bereits aufgelöste `InputAction` werden direkt aus dem `handleCache` bezogen.
+* Minimierung von Lookup-Overhead bei wiederholten Action-Abfragen durch Speicherung aufgelöster Actions in `handleCache`.
     
-* **Direkter State-Zugriff:** Maus- und Scrollwerte werden ohne Durchlaufen der Action-Auswertung gelesen.
-    
-* **Keine Backend-Auflösung in der Fassade:** Die Fassade führt keine Hardware-Lookups oder Backend-Operationen für Maussteuerungen aus.
+* Overhead-freier Zugriff auf Maus- und Scroll-Daten durch direkten Durchgriff auf den Shared Snapshot in `IInputState` ohne Evaluation von Input-Actions.
     
 
-### ❓ Gibt es bestimmte Vorraussetzungen?
+### ❓ Gibt es bestimmte Voraussetzungen?
 
-* Gültige Instanzen von `InputRegistry`, `InputMapContextManager` und `InputState` müssen bei der Konstruktion vorhanden sein.
+* Gültige, nicht-null Instanzen von `IInputRegistry`, `IInputMapSetManager` und `IInputState` müssen bei der Instanziierung übergeben werden.
     
-* Für `ResetMouseDelta()` muss der zugrunde liegende Mauszustand die entsprechende Reset-Operation bereitstellen.
+* Eine Action-Map muss existieren, bevor über `Action(...)` eine Action darin registriert werden kann.
     
 
 ### ❓ Welche Garantien bzw. Invarianten gelten?
 
-* **Garantie**: Bereits erfolgreich aufgelöste `InputActionHandle` werden innerhalb der Lebensdauer der `InputFacade` aus dem lokalen Cache wiederverwendet.
+* **Garantien**:
     
-* **Garantie**: Die `InputFacade` besitzt keine direkte Abhängigkeit zu einer konkreten Hardware-Backend-Implementierung.
+    * `Register` liefert immer die aktuelle Fassadeninstanz (`this`) als `IInputRegisterMap` zurück.
+        
+    * Beim Aufruf von `Dispose()` wird der lokale Cache `handleCache` geleert.
+        
+* **Invarianten**:
     
-* **Garantie**: Das Zurücksetzen des Maus-Deltas wird an den zuständigen Mauszustand delegiert und nicht durch eine separate Backend-Referenz in der Fassade gesteuert.
+    * Ein in `handleCache` gespeichertes Handle verweist stets auf die von der `IInputRegistry` aufgelöste `IInputAction`-Instanz.
+        
+* **Welche Regeln**:
     
+    * `Action(...)` darf nicht mit dem Namen einer nicht-existierenden Map aufgerufen werden.
+        
+    * Parameter für Map- und Action-Namen im `BindingBuilder` dürfen weder `null` noch leere/nur aus Whitespace bestehende Zeichenketten sein.
+        
 
 ---
 
 ## 🩷 Cycle
 
-Nicht relevant.
+### ❓ Was ist ihr Cycle?
 
-Die Klasse implementiert keine eigenen Orchestrator- oder Lifecycle-Phasen. Sie stellt während der Laufzeit lediglich einen passiven Zugriffspunkt auf das Input-Subsystem bereit.
+* **Lifecycle-Phasen der Klasse**:
+    
+    1. **Initialisierung:** Erzeugung der Fassade und Injektion aller Core-Services.
+        
+    2. **Konfiguration (Setup):** Erstellung von Maps, Registrierung von Actions und Aufbau von Bindings über den `BindingBuilder`. Registrierung von Map-Sets.
+        
+    3. **Laufzeit (Update/Frame Cycle):** Umschalten von Map-Sets (`SetActionMapSet`), Abfragen von Aktions-Zuständen (`IsActionPressed`, etc.) und Abrufen von Maus-/Scroll-Daten im Frame.
+        
+    4. **Teardown (Disposal):** Aufruf von `Dispose()` beim Herunterfahren des Subsystems zum Leeren von `handleCache`.
+        
+
+### ❓ Welche Aufgabe hat die Klasse in diesem Cycle?
+
+In der Konfigurationsphase stellt sie die Fluent-Schnittstelle zur Verfügung. In der Laufzeitphase löst sie Handles effizient auf, liefert Zustände und Mauseingaben. In der Teardown-Phase gibt sie fassadeneigene Caches frei.
+
+### ❓ Was passiert wenn die Klasse diesen Cycle nicht abarbeitet?
+
+Wenn `Dispose()` beim Teardown nicht aufgerufen wird, bleiben die Verweise auf `IInputAction`-Instanzen im `handleCache` bestehen, was zu unbereinigtem Speicher führen kann. Wenn Konfigurationsschritte übergangen werden (z.B. Action-Registrierung ohne vorherige Map-Erstellung), schlagen Laufzeit-Abfragen mit Exceptions fehl.
 
 ---
 
 ## 🐍 Pipeline
 
-### ❓ Wie ist von der Klasse ihre Verbindung zu anderen Daten in Form eines Diagramms?
+### ❓ Wie ist von der Klasse ihre Verbindung zu anderen Daten?
 
-Das Diagramm beschreibt den Laufzeit-Datenfluss zwischen externen Konsumenten, der `InputFacade` und den internen Input-Komponenten.
+Das folgende Diagramm zeigt den Daten- und Aufruffluss durch `InputFacade`:
 
 ```mermaid
-graph TD
-    Client[Runtime System / Gameplay] -->|1 Query via Handle| Facade[InputFacade]
-    Client -->|2 Direct Vector Query| Facade
-    Client -->|3 Context Control| Facade
-
-    Facade -->|Cache Check| Cache[(handleCache)]
-    Cache -.->|Miss: Fetch Action| Registry[InputRegistry]
+graph LR
+    Consumer[Consumer / Engine] -->|Register Maps & Actions| Facade[InputFacade]
+    Consumer -->|Query Action State| Facade
+    Consumer -->|Read Mouse/Scroll| Facade
     
-    Facade -->|Read Direct Vector| State[InputState]
-    Facade -->|Delegate Context Operations| ContextMgr[InputContextManager]
-
+    Facade -->|CreateMap / Register Action / Add Binding| Registry[IInputRegistry]
+    Facade -->|RegisterMapSet / SetActiveMapSet| ContextMgr[IInputMapSetManager]
+    Facade -->|Read MousePosition / Deltas| State[IInputState]
+    
+    subgraph Action Resolution & Caching
+        Facade -->|1. Check Cache| Cache[(handleCache)]
+        Cache -.->|Cache Hit| ActionInst[IInputAction]
+        Facade -.->|2. Cache Miss: GetAction| Registry
+        Registry -.->|Return Action| ActionInst
+        ActionInst -.->|Store in Cache| Cache
+    end
 ```
 
 ---
@@ -307,64 +300,131 @@ graph TD
 ### ❓ Wie sieht die Verbindung der Klasse zu anderen Daten/Komponenten aus?
 
 ```mermaid
-graph TD
-    subgraph Interfaces
-        IInputQuery .-> InputFacade
-        IInput .-> InputFacade
-        IDisposable .-> InputFacade
-    end
-
-    subgraph Internal Dependencies
-        InputFacade --> Registry[InputRegistry]
-        InputFacade --> ContextMgr[InputContextManager]
-        InputFacade --> State[InputState]
-        InputFacade --> DeltaControl[IInputMouseDeltaResetControl]
-    end
-
-    subgraph Handles & Types
-        InputFacade --> ActionHandle[InputActionHandle]
-        InputFacade --> ContextHandle[InputContextHandle]
-        InputFacade --> Vec[Vec2D<double>]
-    end
-
+classDiagram
+    
+    class IInputFacade {
+        <<interface>>
+    }
+    
+    class IInput {
+        <<interface>>
+    }
+    
+    class IInputRegisterMap {
+        <<interface>>
+    }
+    
+    class IDisposable {
+        <<interface>>
+    }
+    
+    class InputFacade
+    
+    class InputFacade_BindingBuilder {
+        <<nested class>>
+    }
+    
+    class IInputBindingBuilder {
+        <<interface>>
+    }
+    
+    class IInputRegistry {
+        <<interface>>
+    }
+    
+    class IInputMapSetManager {
+        <<interface>>
+    }
+    
+    class IInputState {
+        <<interface>>
+    }
+    
+    class IInputAction {
+        <<interface>>
+    }
+    
+    IInputFacade <|.. InputFacade
+    IInput <|.. InputFacade
+    IInputRegisterMap <|.. InputFacade
+    IDisposable <|.. InputFacade
+    
+    IInputBindingBuilder <|.. InputFacade_BindingBuilder
+    
+    InputFacade *-- InputFacade_BindingBuilder : enthält privat
+    
+    InputFacade --> IInputRegistry : nutzt & delegiert
+    InputFacade --> IInputMapSetManager : nutzt & delegiert
+    InputFacade --> IInputState : liest Zustand
+    InputFacade --> IInputAction : cacht & fragt ab
+    
+    InputFacade_BindingBuilder --> InputFacade : delegiert Bindings
 ```
 
 * **Interfaces**:
     
+    * `IInputFacade`
+        
     * `IInput`
         
-    * `IInputQuery`
-        
-    * `IInputCreateMap`
-        
-    * `IInputContext`
-        
-    * `IInputMouseState`
-        
-    * `IInputScrollState`
-        
-    * `IInputMouseControl`
+    * `IInputRegisterMap`
         
     * `IDisposable`
         
-
-* **Klassen & Structs**:
+    * `IInputBindingBuilder`
+        
+    * `IInputRegistry`
+        
+    * `IInputMapSetManager`
+        
+    * `IInputState`
+        
+    * `IInputAction`
+        
+* **Enums**:
     
-    * `InputRegistry`
+    * `InputActionType`
         
-    * `InputContextManager`
+    * `KeyCode`
         
-    * `InputState`
+    * `MouseButton`
         
-    * `InputAction`
+    * `GamepadButton`
+        
+    * `GamepadAxis`
+        
+* **Klassen**:
+    
+    * `InputFacade`
+        
+    * `InputFacade.BindingBuilder`
         
     * `InputActionHandle`
         
-    * `InputContextHandle`
+    * `InputMapSetHandle`
         
-    * `IInputMaps`
+    * `Vec2F<double>`
         
-    * `Vec2D<double>`
+* **Systeme**:
+    
+    * `TKingEngine.Modules.Input.Registry`
         
+    * `TKingEngine.Modules.Input.ActionMap.Set.Manager`
+        
+    * `TKingEngine.Modules.Input.State`
+        
+    * `TKingEngine.Mathematics.Albredo.Vector2`
+        
+
+---
+
+## 📄 Weitere relevante Dokumentation
+
+* `IInputRegistry` API-Dokumentation
+    
+* `IInputMapSetManager` Architektur-Dokumentation
+    
+* `IInputState` State Management Spezifikation
+    
 
 ---

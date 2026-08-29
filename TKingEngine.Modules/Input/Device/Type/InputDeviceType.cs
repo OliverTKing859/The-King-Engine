@@ -6,7 +6,7 @@
     /// <remarks>
     ///     Used by input structures like <see cref="Composition.InputToken"/> to classify incoming signal sources.
     /// </remarks>
-    public enum InputDeviceType
+    internal enum InputDeviceType
     {
         /// <summary>⌨️ Physical keyboard input device.</summary>
         Keyboard,

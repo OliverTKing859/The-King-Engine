@@ -32,7 +32,7 @@ Ohne das du innendrin nochmal eine ```txt``` erstellst, bitte.
 
 Alles soweit verstanden?
 
-"".
+"", "", "".
 
 'Die [[Markdown Architektur|Markdown Architektur]] reinkopieren'
 

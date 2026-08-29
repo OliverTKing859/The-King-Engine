@@ -415,10 +415,6 @@ kommen,
 
 würde man stattdessen Factories registrieren.
 
-## Dokumentationen
-
-Input -> Cursor ->
-
 # TKE.Graphics!!!
 
 # CyA muss mehr Schutzgrade bekommen gegenüber die Engine.

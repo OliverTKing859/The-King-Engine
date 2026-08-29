@@ -1,47 +1,31 @@
 ---
 Datum: 29.07.2026
-Aktualisiert: 09.08.2026
+Aktualisiert: 28.08.2026
 Siehe auch:
   - "[[InputActions]]"
   - "[[InputAnalyzer]]"
   - "[[InputBinding]]"
-  - "[[InputDevice]]"
+  - "[[InputChord]]"
+  - "[[InputDeviceManager]]"
   - "[[InputFacade]]"
   - "[[InputManager]]"
   - "[[InputActionMap]]"
-  - "[[InputSetMaps]]"
   - "[[InputRegistry]]"
-  - "[[InputSubsystem]]"
+  - "[[InputAPI]]"
+  - "[[KeyboardState]]"
+  - "[[MouseState]]"
+  - "[[GamepadState]]"
+  - "[[AxisState]]"
 Tags:
   - Documentation
   - Module
   - Input
+  - State
 ---
 
-# 📦 Input State System
+# 🧠 InputState & IInputState
 
-Das **Input State System** bildet die Low-Level-Zustandsschicht des Input-Moduls innerhalb der TKingEngine.
-
-Es trennt die Verarbeitung von Keyboard-, Mouse- und Gamepad-Zuständen in spezialisierte State-Klassen und stellt gleichzeitig über `IInputSink` einen gemeinsamen Eingangspunkt für normalisierte Input-Events bereit.
-
-Die Architektur besteht aus:
-
-* `IInputSink` als gebündelte Abstraktion für alle Input-Events.
-    
-* `IKeyboardSink` als spezialisierte Abstraktion für Keyboard-Events.
-    
-* `IMouseSink` als spezialisierte Abstraktion für Mouse-Events.
-    
-* `IGamepadSink` als spezialisierte Abstraktion für Gamepad-Events.
-    
-* `InputState` als zentralem State-Container und Delegationspunkt.
-    
-* `KeyboardState` als Besitzer des Keyboard-Zustands.
-    
-* `MouseState` als Besitzer des Mouse-Zustands.
-    
-* `GamepadState` als Besitzer des Gamepad-Zustands.
-    
+Die Klasse `InputState` und das zugehörige Interface `IInputState` bilden den zentralen, framebasierten Zustandscontainer für das Input-System der Engine. Sie koordinieren und bündeln die verarbeiteten Eingabezustände für Tastatur, Maus, Gamepad-Buttons und analoge Achsen und steuern deren Lifecycle über Frames hinweg.
 
 ---
 
@@ -49,167 +33,67 @@ Die Architektur besteht aus:
 
 ### ❓ Wo befindet sich diese Klasse?
 
-* **Engine Layer**: `Abstractions` / `Modules`
+* **Engine Layer**: `Modules.Input`
     
-* **Abstractions**:
+* **Namespace**: 
     
-    * `TKingEngine.Abstractions.Module.Input.State.IInputSink`
+    * **Schnittstelle**: `TKingEngine.Modules.Input.State`
         
-    * `TKingEngine.Abstractions.Module.Input.State.Keyboard.IKeyboardSink`
-        
-    * `TKingEngine.Abstractions.Module.Input.State.Mouse.IMouseSink`
-        
-    * `TKingEngine.Abstractions.Module.Input.State.Gamepad.IGamepadSink`
-        
-* **Implementierung**:
-    
-    * `TKingEngine.Modules.Input.State.InputState`
-        
-    * `TKingEngine.Modules.Input.State.KeyboardState`
-        
-    * `TKingEngine.Modules.Input.State.MouseState`
-        
-    * `TKingEngine.Modules.Input.State.GamepadState`
+    * **Implementierung**: `TKingEngine.Modules.Input.State`
         
 
 ### ❓ Warum existiert diese Klasse?
 
-Das Input State System existiert, um normalisierte Eingabeereignisse entgegenzunehmen und daraus einen persistenten, framebasierten Eingabezustand für die Engine bereitzustellen.
-
-Die Zustandsverantwortung ist dabei nach Eingabegerät getrennt:
-
-* `KeyboardState` verwaltet ausschließlich den Keyboard-Zustand.
-    
-* `MouseState` verwaltet ausschließlich den Mouse-Zustand.
-    
-* `GamepadState` verwaltet ausschließlich den Gamepad-Zustand.
-    
-* `InputState` verbindet diese drei Zustände und stellt einen gemeinsamen `IInputSink`-Einstiegspunkt bereit.
-    
+Die Klasse existiert als zentraler Aggregations- und Koordinationspunkt für alle gerätespezifischen Input-Zustände. Sie stellt sicher, dass eingehende Input-Events einheitlich an die entsprechenden Geräte-Subsysteme weitergeleitet werden und alle Eingabegeräte einen synchronen Lifecycle bezüglich Frame-Commitments und Frame-Finalisierungen durchlaufen.
 
 ### ❓ Welche Beziehungen hat die Klasse zu anderen Klassen?
 
 * **Verträge / Schnittstellen**:
     
-    * `IInputSink` – Bündelt die spezialisierten Input-Sink-Verträge.
+    * `IInputState` – *Hauptvertrag zur Bereitstellung des Zugriffs auf alle Geräte-Zustände und Frame-Lifecycle-Operationen.*
         
-    * `IKeyboardSink` – Definiert Keyboard-Input-Events.
+    * `IInputSink` – *Bietet die vollständige Event-Empfangs-Oberfläche für Tastatur-, Maus- und Gamepad-Events (wird von IInputState geerbt).*
         
-    * `IMouseSink` – Definiert Mouse-Input-Events.
+    * `IKeyboardState` – *Schnittstelle für den Tastatur-Zustand.*
         
-    * `IGamepadSink` – Definiert Gamepad-Input-Events.
+    * `IMouseState` – *Schnittstelle für den Maus-Zustand.*
         
-* **State-Komponenten**:
-    
-    * `KeyboardState` – Zustandsverwaltung der Tastatur.
+    * `IGamepadState` – *Schnittstelle für den Gamepad-Button-Zustand.*
         
-    * `MouseState` – Zustandsverwaltung der Maus.
-        
-    * `GamepadState` – Zustandsverwaltung des Gamepads.
-        
-* **Weitere Abhängigkeiten**:
-    
-    * `KeyCode` – Enum für Tastaturtasten.
-        
-    * `MouseButton` – Enum für Maustasten.
-        
-    * `GamepadButton` – Enum für Gamepad-Buttons.
-        
-    * `GamepadAxis` – Enum für analoge Gamepad-Achsen.
-        
-    * `Vec2F<double>` – Vektorstruktur für Mausposition, Mausbewegung und Scrollwerte.
+    * `IAxisState` – *Schnittstelle für den Gamepad-Achsen-Zustand.*
         
 * **Klasseneigenschaften**:
     
-    * `InputState` ist `sealed`.
+    * `sealed` (Kann nicht vererbt werden).
         
-    * `KeyboardState` ist `sealed`.
-        
-    * `MouseState` ist `sealed`.
-        
-    * `GamepadState` ist `sealed`.
+    * `internal` (Nur innerhalb des Moduls/Assemblies sichtbar).
         
 
 #### **Schnittstellen-Dokumentationen**
 
+##### `IInputState`
+Erbt von `IInputSink`. Definiert schreibgeschützte Eigenschaften für `Keyboard`, `Mouse`, `Gamepad` und `Axis` sowie die Methoden `CommitFrame()` und `EndFrame()`.
+
 ##### `IInputSink`
-
-`IInputSink` bündelt die drei spezialisierten Input-Sink-Interfaces:
-
-```mermaid
-graph TD
-    InputSink[IInputSink] ==> KeyboardSink[IKeyboardSink]
-    InputSink ==> MouseSink[IMouseSink]
-    InputSink ==> GamepadSink[IGamepadSink]
-```
-
-##### `IKeyboardSink`
-
-Definiert die Events:
-
-* `OnKeyDown(KeyCode key)`
-    
-* `OnKeyUp(KeyCode key)`
-    
-
-##### `IMouseSink`
-
-Definiert die Events:
-
-* `OnMouseMove(Vec2F<double> position, Vec2F<double> delta)`
-    
-* `OnMouseButtonDown(MouseButton button)`
-    
-* `OnMouseButtonUp(MouseButton button)`
-    
-* `OnScroll(Vec2F<double> delta)`
-    
-
-##### `IGamepadSink`
-
-Definiert die Events:
-
-* `OnGamepadAxis(GamepadAxis axis, float value)`
-    
-* `OnGamepadButtonDown(GamepadButton button)`
-    
-* `OnGamepadButtonUp(GamepadButton button)`
-    
+Definiert Event-Verarbeitungs-Methoden wie `OnKeyDown`, `OnKeyUp`, `OnMouseButtonDown`, `OnMouseButtonUp`, `OnMouseMove`, `OnScroll`, `MouseResetDelta`, `OnGamepadButtonDown`, `OnGamepadButtonUp` und `OnGamepadAxis`.
 
 ### ❓ Warum wurde diese Architektur entschieden?
 
-Die Zustandsverantwortung wurde von einem gemeinsamen `InputState` auf spezialisierte Device States aufgeteilt.
+Die Architektur nutzt das **Facade- und Composite-Muster**: Eingehende Input-Events werden über ein einzelnes Objekt (`InputState`) empfangen und direkt an die spezialisierten Sub-Klassen weitergeleitet.
 
-Dadurch besitzt jedes Eingabegerät seine eigene Zustandsverwaltung, während `InputState` weiterhin einen gemeinsamen Eingangspunkt für das Input-System bereitstellt.
-
-Die Architektur trennt damit:
-
-* die Abstraktion eingehender Events über die spezialisierten Sink-Interfaces.
+**Gründe für das Design:**
     
-* die eigentliche Zustandsverwaltung innerhalb der jeweiligen Device States.
-    
-* die zentrale Delegation und den Frame-Lifecycle innerhalb von `InputState`.
-    
-
-#### **Warum wurde diese umgesetzt?**
-
-Die Aufteilung verhindert, dass `InputState` gleichzeitig für Keyboard-, Mouse- und Gamepad-spezifische Datenstrukturen und Logik verantwortlich sein muss.
-
-Die Device States können dadurch unabhängig voneinander erweitert werden, ohne die Zustandsverantwortung der anderen Eingabegeräte in `InputState` zu vergrößern.
-
-#### **Hätte es Alternativen gegeben?**
-
-Eine alternative Architektur ist in der vorhandenen Dokumentation nicht beschrieben.
+    * **Entkopplung & Kapselung:** Die gerätespezifische Zustandshaltung (Tastatur, Maus, Gamepad) ist sauber in eigene Instanzen getrennt, während das Gesamtsystem über eine einzige Schnittstelle angesteuert werden kann.
+        
+    * **Zentraler Lifecycle:** Das parallele Durchreichen von `CommitFrame()` und `EndFrame()` stellt sicher, dass alle Geräte synchron den gleichen Frame-Status besitzen.
+        
 
 ### ❓ Fehlerverhalten?
 
-`InputState` selbst besitzt keine explizite Fehlerbehandlung für die Weiterleitung der Input-Events.
-
-`GamepadState` führt bei `OnAxis()` eine Bereichsprüfung des Achsen-Indexes durch.
-
-Bei einem ungültigen Index wird der Vorgang abgebrochen.
-
-Andere Input-Operationen verwenden direkte Zustandsänderungen und besitzen keine explizite Exception-Behandlung.
+* **Null-Prüfung im Konstruktor:** Wenn die an den Konstruktor übergebene `ILogger`-Instanz `null` ist, wirft die Klasse eine `ArgumentNullException` (`ArgumentNullException.ThrowIfNull(logger)`).
+    
+* **Event-Weiterleitung:** Im Quellcode der Methoden ist keine explizite Fehlerbehandlung (z. B. `try-catch`) vorhanden; Fehler innerhalb der Sub-Komponenten werden unbeeinflusst an den Aufrufer weitergegeben.
+    
 
 ---
 
@@ -217,92 +101,198 @@ Andere Input-Operationen verwenden direkte Zustandsänderungen und besitzen kein
 
 ### ❓ Wie funktioniert die Klasse?
 
-`InputState` empfängt Input-Events über `IInputSink` und delegiert diese an den jeweils zuständigen Device State.
-
-Der Datenfluss innerhalb des Systems ist:
-
-```text
-IInputSink
-    │
-    ▼
-InputState
-    │
-    ├──> KeyboardState
-    │
-    ├──> MouseState
-    │
-    └──> GamepadState
-```
-
-`InputState` besitzt dadurch keine direkte Verantwortung mehr für die Speicherung der einzelnen Device-Daten.
+Bei der Instanziierung von `InputState` werden intern konkrete Instanzen von `KeyboardState`, `MouseState`, `GamepadState` und `AxisState` erzeugt. Sämtliche Methodenaufrufe der Schnittstelle `IInputSink` (z. B. `OnKeyDown`, `OnMouseMove`) leitet `InputState` direkt an die jeweilige Sub-Instanz weiter. Bei Frame-Aufrufen (`CommitFrame`, `EndFrame`) wird die Operation sequentiell für alle vier Sub-Komponenten ausgeführt.
 
 ### ❓ Welche Prozesse führt sie aus?
 
-1. **Input-Delegation**
+1. **Konstruktion:** Prüft den `ILogger`, instanziiert die vier gerätespezifischen States (`KeyboardState`, `MouseState`, `GamepadState`, `AxisState`) und protokolliert die Initialisierung.
     
-    `InputState` nimmt Events über `IInputSink` entgegen und leitet sie an den entsprechenden Device State weiter.
+2. **Event Delegation (Input Sink):** Leitet empfangene Tastatur-, Maus- und Gamepad-Signale an die Sub-Objekte weiter.
     
-2. **State-Verarbeitung**
+3. **CommitFrame Process:** Ruft nacheinander `keyboard.CommitFrame()`, `mouse.CommitFrame()`, `gamepad.CommitFrame()` und `axis.CommitFrame()` auf.
     
-    `KeyboardState`, `MouseState` und `GamepadState` verändern ihre jeweils eigenen Zustände.
+4. **EndFrame Process:** Ruft nacheinander `keyboard.EndFrame()`, `mouse.EndFrame()`, `gamepad.EndFrame()` und `axis.EndFrame()` auf.
     
-3. **Frame-Commit**
+* **Was darf sie nicht tätigen?**: Sie darf Eingabedaten nicht selbst verarbeiten, interpretieren oder Zustandshistorien eigenständig verwalten, sondern muss dies ausschließlich an die Sub-States delegieren.
     
-    `InputState` ruft `CommitFrame()` für alle drei Device States auf.
-    
-4. **Frame-Ende**
-    
-    `InputState` ruft `EndFrame()` für die Device States auf.
-    
-* **Was darf sie nicht tätigen?**
-    
-    `InputState` darf keine gerätespezifische Zustandslogik an sich ziehen, die zur Verantwortung eines spezialisierten Device States gehört.
-    
-* **Macht sie für eine andere Klasse Aufgaben oder für sich?**
-    
-    `InputState` führt die zentrale Delegation und Koordination der Device States aus.
-    
-    Die eigentliche Zustandsverarbeitung erfolgt innerhalb der jeweiligen Device State-Klasse.
+* **Macht sie für eine andere Klasse Aufgaben oder für sich?**: Sie führt Koordinations- und Delegationsaufgaben für das gesamte Input-Subsystem aus.
     
 
 ### ❓ Welche Verantwortungen besitzt die Klasse?
 
 * **Verantwortlich für**:
     
-    * Bereitstellung eines gemeinsamen `IInputSink`-Einstiegspunkts.
+    * Aggregation und Bereitstellung aller gerätespezifischen Input-States (`Keyboard`, `Mouse`, `Gamepad`, `Axis`).
         
-    * Delegation von Keyboard-, Mouse- und Gamepad-Events.
+    * Weiterleitung aller über `IInputSink` eingehenden Events an die Ziel-Komponenten.
         
-    * Koordination von `CommitFrame()`.
-        
-    * Koordination von `EndFrame()`.
-        
-    * Verwaltung der drei Device States.
+    * Synchrones Weitergeben der Frame-Management-Phasen (`CommitFrame`, `EndFrame`) an alle Geräte.
         
 * **Ausdrücklich nicht verantwortlich für**:
     
-    * Speicherung der Keyboard-Bitmasken.
+    * Die konkrete Speicherung oder Logik der Eingabezustände (z. B. Tasten-Historie, Delta-Berechnungen).
         
-    * Speicherung der Mouse-Buttons und Mouse-Deltas.
-        
-    * Speicherung der Gamepad-Buttons und Gamepad-Achsen.
-        
-    * Auslesen von Betriebssystem- oder Hardware-Events.
-        
-    * Input Binding oder Action Mapping.
-        
-* **Aufgaben der Device States**:
-    
-    * `KeyboardState` besitzt die Keyboard-Zustände.
-        
-    * `MouseState` besitzt die Mouse-Zustände.
-        
-    * `GamepadState` besitzt die Gamepad-Zustände.
+    * Das Abfragen von Hardware-Eingaben vom Betriebssystem.
         
 
-### ❓ Welche `IO-Daten` (`Input & Output`) Daten fließen durch?
+### ❓ Welche IO-Daten (Input & Output) fließen durch?
 
 * **Input**:
+    
+    * `ILogger logger` via Konstruktor.
+        
+    * Input-Events via `IInputSink`-Methoden: `KeyCode`, `MouseButton`, `GamepadButton`, `GamepadAxis`, Positionen/Deltas (`Vec2F<double>`), Analogwerte (`double`).
+        
+* **Output**:
+    
+    * Instanzen von `IKeyboardState`, `IMouseState`, `IGamepadState`, `IAxisState` über die Properties.
+        
+* **Datenfluss**: Input-Events fließen über die `IInputSink`-Schnittstelle in `InputState` hinein, werden unverändert an die Sub-States weitergereicht und dort verarbeitet. Über die Properties der Klasse können die aktuellen Zustände schreibgeschützt abgefragt werden.
+    
+
+---
+
+## ⚠️ Verhalten
+
+### ❓ Welches Thread-Verhalten besteht?
+
+* **Nicht-Thread-Sicher (Not-Thread-Safe)**. Im bereitgestellten Quellcode sind keine Synchronisationsmechanismen (z. B. Locks) vorhanden.
+    
+* **Warum ist dieses Verhalten so?**: Input-Verarbeitung findet im Engine-Lifecycle typischerweise deterministisch auf einem festgelegten Thread statt.
+    
+
+### ❓ Hat es besondere Performance Regeln?
+
+* Minimale Overhead-Kosten durch direkte Methoden-Delegation an die inneren Geräte-Zustände ohne zusätzliche Allokationen während der Event-Verarbeitung oder Frame-Zyklen.
+    
+
+### ❓ Gibt es bestimmte Voraussetzungen?
+
+* Eine gültige `ILogger`-Instanz muss beim Erzeugen der Klasse an den Konstruktor übergeben werden.
+    
+
+### ❓ Welche Garantien bzw. Invarianten gelten?
+
+* **Garantien**: `Keyboard`, `Mouse`, `Gamepad` und `Axis` sind nach erfolgreicher Konstruktion niemals `null`.
+    
+* **Invarianten**: Alle Sub-States befinden sich stets in der gleichen Lifecycle-Phase (`CommitFrame` / `EndFrame`).
+    
+* **Regeln**: `CommitFrame` und `EndFrame` müssen im Frame-Verlauf aufgerufen werden, um die Zustände aller Eingabegeräte konsistent zu halten.
+    
+
+---
+
+## 🩷 Cycle
+
+### ❓ Was ist ihr Cycle?
+
+* Der Frame-Cycle der Klasse umfasst:
+    
+    1. Event-Empfang via `IInputSink` (während des Frames)
+        
+    2. `CommitFrame()` (Übernahme der aktuellen Zustände für den Frame)
+        
+    3. `EndFrame()` (Finalisierung der Zustände des aktuellen Frames)
+        
+
+### ❓ Welche Aufgabe hat die Klasse in diesem Cycle?
+
+Sie leitet die Aufrufe `CommitFrame()` und `EndFrame()` synchron an alle vier internen Zustands-Objekte (`keyboard`, `mouse`, `gamepad`, `axis`) weiter.
+
+### ❓ Was passiert wenn die Klasse diesen Cycle nicht abarbeitet?
+
+Wenn der Cycle nicht abgearbeitet wird, werden Frame-Wechsel der Eingaben nicht vollzogen. Das führt dazu, dass Tasten-Deltas, Relativbewegungen und Frame-Zustände (z. B. JustPressed/JustReleased) veralten oder unvollständig bleiben.
+
+---
+
+## 🐍 Pipeline
+
+### ❓ Wie ist von der Klasse ihre Verbindung zu anderen Daten?
+
+Das folgende Diagramm zeigt den Durchfluss von Events und Lifecycle-Signalem durch `InputState`:
+
+```mermaid
+graph LR
+    Sub[Input Events / Lifecycle] -->|OnKey / OnMouse / OnGamepad| State[InputState]
+    State -->|CommitFrame / EndFrame| Lifecycle[Frame Propagation]
+    
+    subgraph Event Delegation
+        State -->|OnKey...| KB[KeyboardState]
+        State -->|OnMouse...| MS[MouseState]
+        State -->|OnGamepadButton...| GP[GamepadState]
+        State -->|OnGamepadAxis...| AX[AxisState]
+    end
+````
+
+---
+
+## 📂 Verweise
+
+### ❓ Wie sieht die Verbindung der Klasse zu anderen Daten/Komponenten aus?
+
+```mermaid
+classDiagram
+    
+    class IInputSink {
+        <<interface>>
+    }
+    
+    class IInputState {
+        <<interface>>
+    }
+    
+    class InputState
+    
+    class KeyboardState
+    class MouseState
+    class GamepadState
+    class AxisState
+    
+    class IKeyboardState {
+        <<interface>>
+    }
+    
+    class IMouseState {
+        <<interface>>
+    }
+    
+    class IGamepadState {
+        <<interface>>
+    }
+    
+    class IAxisState {
+        <<interface>>
+    }
+    
+    IInputSink <|.. InputState
+    IInputState <|.. InputState
+    
+    InputState --> KeyboardState : erzeugt & nutzt
+    InputState --> MouseState : erzeugt & nutzt
+    InputState --> GamepadState : erzeugt & nutzt
+    InputState --> AxisState : erzeugt & nutzt
+    
+    KeyboardState ..|> IKeyboardState
+    MouseState ..|> IMouseState
+    GamepadState ..|> IGamepadState
+    AxisState ..|> IAxisState
+```
+
+* **Interfaces**:
+    
+    * `IInputState`
+        
+    * `IInputSink`
+        
+    * `IKeyboardState`
+        
+    * `IMouseState`
+        
+    * `IGamepadState`
+        
+    * `IAxisState`
+        
+* **Enums**:
     
     * `KeyCode`
         
@@ -312,171 +302,6 @@ InputState
         
     * `GamepadAxis`
         
-    * `Vec2F<double>`
-        
-    * `float` für Gamepad-Achsenwerte.
-        
-* **Output / interner Zustand**:
-    
-    * Keyboard-Bitmasken innerhalb von `KeyboardState`.
-        
-    * Mouse-Zustände innerhalb von `MouseState`.
-        
-    * Gamepad-Zustände und Achsenwerte innerhalb von `GamepadState`.
-        
-* **Datenfluss**:
-    
-
-```text
-Input Backend
-    │
-    ▼
-IInputSink
-    │
-    ▼
-InputState
-    │
-    ├──> KeyboardState
-    │
-    ├──> MouseState
-    │
-    └──> GamepadState
-```
-
----
-
-## ⚠️ Verhalten
-
-### ❓ Welches Thread-Verhalten besteht?
-
-Das Input State System ist nicht Thread-Safe.
-
-Es existiert keine interne Synchronisierung für gleichzeitige Zugriffe auf die Zustände.
-
-Der Besitzer des Input-Lifecycles muss sicherstellen, dass konkurrierende Zugriffe verhindert werden.
-
-### ❓ Hat es besondere Performance Regeln?
-
-* Keyboard-Zustände werden über vier `ulong`-Werte als 128-Bit-Current-/Previous-Bitmasken gespeichert.
-    
-* Mouse-Buttons werden über `ulong`-Bitmasken gespeichert.
-    
-* Gamepad-Buttons werden über `ulong`-Bitmasken gespeichert.
-    
-* Gamepad-Achsen werden in einem einmalig erzeugten `float[]` gespeichert.
-    
-* `KeyboardState.GetCurrentKey()` und `KeyboardState.GetPreviousKey()` verwenden `AggressiveInlining`.
-    
-* Die normale Verarbeitung der Input-Events verwendet keine neu erzeugten State-Objekte.
-    
-
-### ❓ Gibt es bestimmte Vorraussetzungen?
-
-* `InputState` benötigt eine gültige `ILogger`-Instanz.
-    
-* `GamepadState` benötigt den Logger für die Behandlung ungültiger Gamepad-Achsen.
-    
-* `CommitFrame()` muss entsprechend dem Input-Lifecycle einmal pro Frame ausgeführt werden.
-    
-
-### ❓ Welche Garantien bzw. Invarianten gelten?
-
-* `KeyboardState` verwendet ein fest definiertes 128-Bit-Layout.
-    
-    * Index `0–63` befindet sich im Low-Segment.
-        
-    * Index `64–127` befindet sich im High-Segment.
-        
-* `MouseState.Delta` und `MouseState.ScrollDelta` repräsentieren ausschließlich die akkumulierten Werte des aktuellen Frames.
-    
-* `MouseState.Position` bleibt über den Frame-Wechsel erhalten.
-    
-* `GamepadState.Axes` verwendet ein fest erzeugtes Array.
-    
-* Ein ungültiger Gamepad-Achsenindex darf den gespeicherten Zustand nicht verändern.
-    
-* Current- und Previous-State werden über den Frame-Commit synchronisiert.
-    
-
----
-
-## 🩷 Cycle
-
-### ❓ Was ist ihr Cycle?
-
-Das Input State System arbeitet innerhalb des Runtime-Lifecycles des Input-Systems.
-
-Für den konkreten Frame-Lifecycle sind insbesondere folgende Phasen relevant:
-
-1. `PreTick` / Frame-Vorbereitung
-    
-2. `CommitFrame()`
-    
-3. `Tick` / Verarbeitung neuer Input-Events
-    
-4. Abfragen des aktuellen Input-Zustands durch die Engine
-    
-5. `PostTick` / `EndFrame()`
-    
-
-Die Zuordnung zu den übergeordneten Engine-Lifecycle-Phasen ist durch den hier betrachteten Quellcode nicht weiter spezifiziert.
-
-### ❓ Welche Aufgabe hat die Klasse in diesem Cycle?
-
-`InputState` koordiniert innerhalb des Frame-Lifecycles die drei Device States.
-
-Zu Beginn des neuen Frames werden die historischen Zustände über `CommitFrame()` aktualisiert.
-
-Während des Frames werden neue Input-Events an die jeweiligen Device States delegiert.
-
-Am Ende des Frames wird `EndFrame()` an die Device States weitergeleitet.
-
-### ❓ Was passiert wenn die Klasse diesen Cycle nicht abarbeitet?
-
-Wird `CommitFrame()` nicht ausgeführt, werden die Previous-States nicht aktualisiert.
-
-Dadurch können Zustandsübergänge zwischen Frames nicht korrekt ausgewertet werden.
-
-Bei der Maus werden außerdem `Delta` und `ScrollDelta` nicht zurückgesetzt und würden über mehrere Frames hinweg weiter akkumulieren.
-
----
-
-## 🐍 Pipeline
-
-### ❓ Wie ist von der Klasse ihre Verbindung zu anderen Daten in Form eines Diagramms?
-
-```mermaid
-graph TD
-    Backend[Input Backend] -->|Events| Sink[IInputSink]
-
-    Sink -->|Keyboard| InputState[InputState]
-    Sink -->|Mouse| InputState
-    Sink -->|Gamepad| InputState
-
-    InputState -->|Delegation| Keyboard[KeyboardState]
-    InputState -->|Delegation| Mouse[MouseState]
-    InputState -->|Delegation| Gamepad[GamepadState]
-
-    Keyboard -->|State| KeyboardData[Keyboard State]
-    Mouse -->|State| MouseData[Mouse State]
-    Gamepad -->|State| GamepadData[Gamepad State]
-
-    InputManager[InputManager] -->|CommitFrame| InputState
-    InputManager -->|EndFrame| InputState
-```
-
-### ❓ Was beschreibt das Diagramm?
-
-Das Diagramm beschreibt den Datenfluss von den normalisierten Input-Events über den zentralen `IInputSink` und `InputState` zu den jeweils zuständigen Device States.
-
-`InputManager` steuert dabei den Frame-Lifecycle von `InputState`.
-
----
-
-## 📂 Verweise
-
-### ❓ Wie sieht die Verbindung der Klasse zu anderen Daten/Komponenten aus?
-
 * **Klassen**:
     
     * `InputState`
@@ -487,51 +312,22 @@ Das Diagramm beschreibt den Datenfluss von den normalisierten Input-Events über
         
     * `GamepadState`
         
-    * `InputManager`
+    * `AxisState`
         
-* **Interfaces**:
+* **Systeme**:
     
-    * `IInputSink`
+    * `TKingEngine.API.Infrastructure.Logger` (`ILogger`, `LogCategory`)
         
-    * `IKeyboardSink`
+    * `TKingEngine.Mathematics.Albredo.Vector2` (`Vec2F`)
         
-    * `IMouseSink`
-        
-    * `IGamepadSink`
-        
-* **Enums / Strukturen**:
+
+---
+
+## 📄 Weitere relevante Dokumentation
+
+* `IInputSink` API-Dokumentation
     
-    * `KeyCode`
-        
-    * `MouseButton`
-        
-    * `GamepadButton`
-        
-    * `GamepadAxis`
-        
-    * `Vec2F<double>`
-        
-* **Weitere Dokumentation**:
+* Engine Input Lifecycle Specification
     
-    * `[[InputActions]]`
-        
-    * `[[InputBinding]]`
-        
-    * `[[InputContext]]`
-        
-    * `[[InputFacade]]`
-        
-    * `[[InputManager]]`
-        
-    * `[[InputRegistry]]`
-        
-    * `[[KeyboardState]]`
-        
-    * `[[MouseState]]`
-        
-    * `[[GamepadState]]`
-        
-    * `[[InputSubsystem]]`
-        
 
 ---

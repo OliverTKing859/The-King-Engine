@@ -39,5 +39,5 @@ namespace TKingEngine.Modules.Input.Manager
         IPreTickable,
         IPostTickable,
         IDisposable
-    {}
+    { }
 }

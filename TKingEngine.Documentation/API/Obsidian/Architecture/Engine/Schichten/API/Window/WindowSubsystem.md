@@ -7,7 +7,7 @@ Tags:
   - Documentation
   - Module
   - Window
-  - PublicAPI
+  - API
   - TKE
 ---
 

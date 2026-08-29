@@ -169,26 +169,3 @@ Jede System- oder Klassendokumentation hält folgende Standard-Reihenfolge ein:
 * 📄 Weitere relevante Dokumentation
     
 ```
-
-### 🎯 Begründung
-
-Die Reihenfolge der Dokumentation ist bewusst fest definiert.
-
-Sie folgt dem natürlichen Verständnisprozess eines Entwicklers oder KI-Systems:
-
-1. **Wo befindet sich die Klasse?**
-2. **Warum existiert sie?**
-3. **Wie arbeitet sie?**
-4. **Unter welchen Bedingungen arbeitet sie?**
-5. **Wann arbeitet sie?**
-6. **Mit wem arbeitet sie zusammen?**
-
-Dadurch muss weder ein **Entwickler** noch ein **KI-System** entscheiden, an welcher Stelle
-
-bestimmte **Informationen** zu erwarten sind.
-
-Jeder Abschnitt beantwortet ausschließlich eine **klar definierte Fragestellung**.
-
-Die Struktur dient daher nicht nur der **Lesbarkeit**, sondern gleichzeitig als **semantischer Prompt** für KI-Systeme.
-
-Durch diese feste Reihenfolge entsteht langfristig eine **konsistente Wissensbasis** innerhalb **der gesamten Engine**.
