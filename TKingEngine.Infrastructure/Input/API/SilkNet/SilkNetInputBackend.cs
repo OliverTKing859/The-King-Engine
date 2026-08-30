@@ -78,8 +78,8 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
         /// <param name="logger">🖨️ <i>Engine diagnostic logger used during device creation.</i></param>
         /// <param name="context">📒 <i>Input backend context containing the window input context and device configuration.</i></param>
         public SilkNetInputBackend(
-            ILogger             logger,
-            InputBackendContext context
+            InputBackendContext context,
+            ILogger             logger
             )
         {
             ArgumentNullException.ThrowIfNull(context);

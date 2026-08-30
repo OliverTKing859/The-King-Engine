@@ -103,7 +103,7 @@ namespace TKingEngine.Infrastructure.Input.Backend.Resolver
             IInputBackend backend = settings switch
             {
                 SilkNetInputSettings =>
-                    new SilkNetInputBackend(logger, context),
+                    new SilkNetInputBackend(context, logger),
 
                 // SDLInputSettings =>
                 //     new SDLInputBackend(context),

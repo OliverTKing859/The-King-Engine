@@ -32,7 +32,13 @@ namespace TKingEngine.Infrastructure.Graphics.Backend.Services
         // ════════════════════════════════════════════════════════════════════════════════
         // BACKEND SERVICE
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="windowContext"></param>
+        /// <param name="eventBus"></param>
+        /// <param name="logger"></param>
+        /// <returns></returns>
         public IGraphicsBackendResolver CreateResolver(
             IWindowContext windowContext,
             IEventBus      eventBus,

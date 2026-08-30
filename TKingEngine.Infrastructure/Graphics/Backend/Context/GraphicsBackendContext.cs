@@ -1,7 +1,4 @@
 ﻿using TKingEngine.API.Core.Event;
-using TKingEngine.API.Infrastructure.Logger;
-
-using TKingEngine.Infrastructure.Graphics.Backend.Resolver;
 
 using TKingEngine.Internal.Window;
 
@@ -17,12 +14,11 @@ namespace TKingEngine.Infrastructure.Graphics.Backend.Context
     ///     </para>
     ///     <para>
     ///         ⚙️ <i>Lifecycle role:</i>
-    ///         Constructed during early composition and passed to <see cref="GraphicsBackendResolver"/>
+    ///         Constructed during early composition and passed to GraphicsBackendResolver
     ///         to construct renderer backends during the engine activation phase.
     ///     </para>
     ///     <para>
     ///         🧱 <i>Related classes:</i>
-    ///         <seealso cref="GraphicsBackendResolver"/>
     ///         <seealso cref="IWindowContext"/>
     ///         <seealso cref="IEventBus"/>
     ///     </para>
@@ -46,7 +42,6 @@ namespace TKingEngine.Infrastructure.Graphics.Backend.Context
         /// </summary>
         /// <param name="windowContext">🪟 <i>Native window handle provider instance.</i></param>
         /// <param name="eventBus">🎆 <i>Central engine event bus provider instance.</i></param>
-        /// <param name="logger">🖨️ <i>Shared logging service for backend diagnostics.</i></param>
         public GraphicsBackendContext(
             IWindowContext windowContext,
             IEventBus      eventBus

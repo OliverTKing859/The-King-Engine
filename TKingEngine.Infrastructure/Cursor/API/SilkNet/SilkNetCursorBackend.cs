@@ -5,7 +5,6 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 
 using TKingEngine.Infrastructure.Cursor.API.SilkNet.Device;
 using TKingEngine.Infrastructure.Cursor.Backend.Context;
-using TKingEngine.Infrastructure.Window.API.SilkNet.InputContext;
 
 using TKingEngine.Internal.Cursor.Backend;
 using TKingEngine.Internal.Cursor.Device;
@@ -55,9 +54,9 @@ namespace TKingEngine.Infrastructure.Cursor.API.SilkNet
 
         /// <summary>🖱️ <i>Lazily instantiated cursor device representation.</i></summary>
         private          ICursorDevice?       device;
-        /// <summary>🧱 <i>Deferred backend construction context holding runtime dependencies.</i></summary>
-        private readonly CursorBackendContext context;
-
+        
+        /// <summary>🧱 <i>Silk.NET-specific cursor runtime context.</i></summary>
+        private readonly SilkNetCursorContext silkNetContext;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -76,8 +75,9 @@ namespace TKingEngine.Infrastructure.Cursor.API.SilkNet
             ArgumentNullException.ThrowIfNull(context);
             ArgumentNullException.ThrowIfNull(logger);
 
-            this.context = context;
             this.logger  = logger;
+
+            silkNetContext = new SilkNetCursorContext(context.WindowContext);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -94,26 +94,25 @@ namespace TKingEngine.Infrastructure.Cursor.API.SilkNet
             if (device is not null)
                 return device;
 
-            var inputContext = context.WindowContext.GetInput();
-
-            // ═══ Resolve the native Silk.NET window input context.
-            var silkContext = (SilkNetWindowInputContext)inputContext;
-
-            // ═══ Resolve the first available mouse device.
-            var mouse =
-                silkContext.Native.Mice.Count > 0
-                    ? silkContext.Native.Mice[0]
-                    : null;
-
             // ═══ Create the platform cursor device.
-            device = new SilkNetCursorDevice(mouse);
+            device = new SilkNetCursorDevice(silkNetContext.Mouse);
 
-            logger.Debug(
-                LogCategory,
-                LogContext,
-                $"SilkNetCursorDevice created " +
-                $"(mouse: {(mouse is not null ? mouse.Name : "none")})"
-            );
+            if (silkNetContext.Mouse is null)
+            {
+                logger.Warn(
+                    LogCategory,
+                    LogContext,
+                    "No hardware mouse detected. Cursor commands will be ignored."
+                );
+            }
+            else
+            {
+                logger.Debug(
+                    LogCategory,
+                    LogContext,
+                    $"SilkNetCursorDevice created (mouse: {silkNetContext.Mouse.Name})"
+                );
+            }
 
             return device;
         }

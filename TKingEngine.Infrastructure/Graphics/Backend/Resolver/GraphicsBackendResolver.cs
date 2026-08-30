@@ -40,7 +40,7 @@ namespace TKingEngine.Infrastructure.Graphics.Backend.Resolver
         /// <summary>📦 <i>Logging category classification for backend operations.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Backend;
         /// <summary>🧭 <i>Logging context identifier for the resolver component.</i></summary>
-        private static readonly string      LogContext  = "RendererBackendResolver";
+        private static readonly string      LogContext  = "GraphicsBackendResolver";
 
         /// <summary>📦 <i>Deferred backend dependencies and handles context.</i></summary>
         private readonly GraphicsBackendContext context;
@@ -113,7 +113,7 @@ namespace TKingEngine.Infrastructure.Graphics.Backend.Resolver
         {
             string message =
                 $"No backend registered for settings type '{settingsName}'. " +
-                $"Add the corresponding case to RendererBackendResolver.";
+                $"Add the corresponding case to GraphicsBackendResolver.";
 
             logger.Error(
                 LogCategory,
