@@ -8,8 +8,10 @@ using TKingEngine.Composition.Lifecycle;
 using TKingEngine.Composition.Registry.Runtime;
 
 using TKingEngine.Infrastructure.Input.Backend.Services;
-
 using TKingEngine.Internal.Composition.Module;
+using TKingEngine.Internal.Input.Backend;
+using TKingEngine.Internal.Input.Backend.Config;
+using TKingEngine.Internal.Input.Backend.Settings;
 using TKingEngine.Internal.Window;
 
 using TKingEngine.Modules.Input.ActionMap.Set.Manager;
@@ -19,8 +21,6 @@ using TKingEngine.Modules.Input.Facade;
 using TKingEngine.Modules.Input.Manager;
 using TKingEngine.Modules.Input.Registry;
 using TKingEngine.Modules.Input.State;
-
-using TKingEngine.Root.Engine.Config;
 
 namespace TKingEngine.Root.Engine.Modules
 {
@@ -136,6 +136,23 @@ namespace TKingEngine.Root.Engine.Modules
         private static readonly string      LogContext  = "InputModule";
 
         /// <summary>
+        ///     🎮 <i>Input backend settings identifying the concrete backend implementation
+        ///     to be resolved during <see cref="Activate"/>.</i>
+        /// </summary>
+        private readonly InputSettings inputSettings;
+
+        /// <summary>
+        ///     📦 <i>Input device configuration controlling which device types are activated
+        ///     during <see cref="Activate"/>.</i>
+        /// </summary>
+        private readonly InputConfig inputConfig;
+
+        /// <summary>
+        ///     🛠️ <i>Owned concrete input backend resolved and initialized during <see cref="Activate"/>.
+        ///     Disposed during <see cref="Dispose"/>.</i>
+        /// </summary>
+        private IInputBackend?        inputBackend;
+        /// <summary>
         ///     🏭 <i>Input backend service factory resolved during the <see cref="Wire"/>
         ///     phase and consumed during <see cref="Activate"/>.</i>
         /// </summary>
@@ -145,7 +162,7 @@ namespace TKingEngine.Root.Engine.Modules
         ///     🪟 <i>Wired window input context providing the native input context
         ///     required for input device backend creation.</i>
         /// </summary>
-        private IWindowContext        windowContext = null!;
+        private IWindowContext        windowContext   = null!;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -220,11 +237,19 @@ namespace TKingEngine.Root.Engine.Modules
         ///     with the primary engine logging service.
         /// </summary>
         /// <param name="logger">🖨️ <i>Shared engine logger used for input subsystem lifecycle tracking.</i></param>
-        public InputModule(ILogger logger)
+        public InputModule(
+            ILogger       logger,
+            InputSettings inputSettings,
+            InputConfig   inputConfig
+            )
         {
             ArgumentNullException.ThrowIfNull(logger);
+            ArgumentNullException.ThrowIfNull(inputSettings);
+            ArgumentNullException.ThrowIfNull(inputConfig);
 
-            this.logger = logger;
+            this.logger        = logger;
+            this.inputSettings = inputSettings;
+            this.inputConfig   = inputConfig;
 
             logger.Debug(
                 LogCategory,
@@ -434,17 +459,17 @@ namespace TKingEngine.Root.Engine.Modules
 
             var resolver = backendServices.CreateResolver(
                 windowContext.GetInput(),
-                EngineConfig.InputConfig,
+                inputConfig,
                 logger
             );
 
             // ═══ Backend is resolved via abstraction — no direct API dependency
-            var backend = resolver.Resolve(EngineConfig.InputSettings);
+            inputBackend = resolver.Resolve(inputSettings);
 
             // ═══ Initialize backend: creates SNInputContext + all devices
-            backend.Initialize();
+            inputBackend.Initialize();
 
-            DeviceManager.AttachDevices(backend.GetDevices());
+            DeviceManager.AttachDevices(inputBackend.GetDevices());
 
             //DeviceManager.AttachDeltaControl(backend.GetMouseResetDelta());
 
@@ -500,6 +525,7 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             Manager?.Dispose();
+            inputBackend?.Dispose();
 
             logger.Info(
                 LogCategory,

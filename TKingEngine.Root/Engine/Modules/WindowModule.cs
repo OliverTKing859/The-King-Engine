@@ -12,13 +12,15 @@ using TKingEngine.Infrastructure.Window.Backend.Resolver;
 using TKingEngine.Infrastructure.Window.Backend.Services;
 
 using TKingEngine.Internal.Composition.Module;
+using TKingEngine.Internal.Graphics.Config;
+using TKingEngine.Internal.Graphics.Settings;
+using TKingEngine.Internal.Window.Config;
 using TKingEngine.Internal.Window.Context.Handle;
 using TKingEngine.Internal.Window.Context.InputContext;
+using TKingEngine.Internal.Window.Settings;
 
 using TKingEngine.Modules.Window.Context;
 using TKingEngine.Modules.Window.Facade;
-
-using TKingEngine.Root.Engine.Config;
 
 namespace TKingEngine.Root.Engine.Modules
 {
@@ -108,11 +110,32 @@ namespace TKingEngine.Root.Engine.Modules
         /// <summary>🧭 <i>Logging context identifying this window module.</i></summary>
         private static readonly string      LogContext  = "WindowModule";
 
+        /// <summary>
+        ///     🪟 <i>Backend settings identifying the concrete window backend implementation
+        ///     to be resolved during <see cref="Wire"/>.</i>
+        /// </summary>
+        private readonly WindowSettings   windowSettings;
+        /// <summary>
+        ///     ⚙️ <i>Window configuration controlling window dimensions, title, and display mode.</i>
+        /// </summary>
+        private readonly WindowConfig     windowConfig;
+
+        /// <summary>
+        ///     🖥️ <i>Graphics backend settings forwarded to the window backend resolver
+        ///     for surface compatibility checks.</i>
+        /// </summary>
+        private readonly GraphicsSettings graphicsSettings;
+        /// <summary>
+        ///     ⚙️ <i>Graphics configuration controlling renderer options such as VSync.</i>
+        /// </summary>
+        private readonly GraphicsConfig   graphicsConfig;
+
         // ════════════════════════════════════════════════════════════════════════════════
         // WIRED DEPENDENCY
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🛠️ <i>Resolver strategy responsible for creating the configured window backend.</i></summary>
         private IWindowBackendResolver resolver = null!;
+        
         /// <summary>🎮 <i>Lazy-cached native input context reference associated with the window subsystem.</i></summary>
         private IWindowInputContext? inputContext;
         /// <summary>🖼️ <i>Lazy-cached native window handle reference associated with the window subsystem.</i></summary>
@@ -165,11 +188,24 @@ namespace TKingEngine.Root.Engine.Modules
         ///     with the primary engine logging service.
         /// </summary>
         /// <param name="logger">🖨️ <i>Shared logging instance used for window subsystem diagnostics.</i></param>
-        public WindowModule(ILogger logger)
+        public WindowModule(
+            ILogger          logger,
+            WindowSettings   windowSettings,
+            WindowConfig     windowConfig,
+            GraphicsSettings graphicsSettings,
+            GraphicsConfig   graphicsConfig)
         {
             ArgumentNullException.ThrowIfNull(logger);
+            ArgumentNullException.ThrowIfNull(windowSettings);
+            ArgumentNullException.ThrowIfNull(windowConfig);
+            ArgumentNullException.ThrowIfNull(graphicsSettings);
+            ArgumentNullException.ThrowIfNull(graphicsConfig);
 
-            this.logger = logger;
+            this.logger           = logger;
+            this.windowSettings   = windowSettings;
+            this.windowConfig     = windowConfig;
+            this.graphicsSettings = graphicsSettings;
+            this.graphicsConfig   = graphicsConfig;
 
             logger.Debug(
                 LogCategory,
@@ -250,15 +286,15 @@ namespace TKingEngine.Root.Engine.Modules
             var backendServices = services.Get<IWindowBackendServices>();
 
             resolver = backendServices.CreateResolver(
-                windowConfig:     EngineConfig.WindowConfig,
-                rendererConfig:   EngineConfig.GraphicsConfig,
-                graphicsSettings: EngineConfig.GraphicsSettings,
-                logger:           logger
+                windowConfig,
+                graphicsConfig,
+                graphicsSettings,
+                logger
             );
 
             Backend = resolver.Resolve(
-                EngineConfig.WindowSettings,
-                EngineConfig.WindowConfig
+                windowSettings,
+                windowConfig
             );
 
             Context = new WindowContext(Backend.WindowContext);

@@ -59,11 +59,16 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
         private static readonly string      LogContext  = "SilkNetInputBackend";
 
         /// <summary>📒 <i>Construction-time configuration and dependencies required by the input backend.</i></summary>
-        private readonly InputBackendContext  context;
+        private readonly InputBackendContext       context;
         /// <summary>⚙️ <i>Deferred Silk.NET input context created during initialization.</i></summary>
-        private          SilkNetInputContext? silkNetInputContext;
-
+        private          SilkNetInputContext?      silkNetInputContext;
+        /// <summary>🏭 <i>Factory responsible for creating the configured Silk.NET input devices.</i></summary>
         private readonly SilkNetInputDeviceFactory silkNetInputdeviceFactory;
+
+
+        /// <summary>🔒 <i>Guards against double-disposal.</i></summary>
+        private bool disposed;
+
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
@@ -113,14 +118,6 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
                 );
             }
 
-            if (silkNetInputdeviceFactory is null)
-            {
-                throw new InvalidOperationException(
-                    $"{LogCategory}:{LogContext} {nameof(SilkNetInputBackend)}.{nameof(Initialize)}() " +
-                    $"must be called before {nameof(GetDevices)}()."
-                );
-            }
-
             return silkNetInputdeviceFactory.CreateDevices(silkNetInputContext);
         }
 
@@ -130,5 +127,33 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
         /// <inheritdoc/>
         public IMouseDeltaReset? GetMouseResetDelta()
             => null;
+
+        // ════════════════════════════════════════════════════════════════════════════════════
+        // DISPOSAL
+        // ════════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Releases the internal input context reference held by this backend.
+        /// </summary>
+        /// <remarks>
+        ///     <para>
+        ///         The native <see cref="SilkNetInputContext.Native"/> Silk.NET input context is owned
+        ///         by the Window subsystem and is therefore <b>not disposed here</b>.
+        ///     </para>
+        ///     <para>
+        ///         Calling <see cref="GetDevices"/> after disposal results in an
+        ///         <see cref="InvalidOperationException"/>.
+        ///     </para>
+        /// </remarks>
+        public void Dispose()
+        {
+            if (disposed)
+                return;
+
+            disposed = true;
+
+            // ═══ The native Silk.NET IInputContext is owned by the Window subsystem.
+            //     This backend only clears its reference — it does not dispose the native context.
+            silkNetInputContext = null;
+        }
     }
 }

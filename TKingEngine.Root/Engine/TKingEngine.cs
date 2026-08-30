@@ -3,7 +3,7 @@
 using TKingEngine.Core.Loop;
 
 using TKingEngine.Internal.Core.Game.Application;
-
+using TKingEngine.Root.Engine.Config;
 using TKingEngine.Root.Engine.Config.Logging;
 
 namespace TKingEngine.Root.Engine
@@ -85,9 +85,10 @@ namespace TKingEngine.Root.Engine
         /// <param name="game">🎮 <i>The user game application instance to configure and run.</i></param>
         public static void Start(IGameApplication game)
         {
-            ILogger logger = ConfigEngineLogging.CreateDevelopmentLogger();
+            ILogger      logger = ConfigEngineLogging.CreateDevelopmentLogger();
+            EngineConfig config = new EngineConfig();
 
-            var engine = new EngineBootstrap(logger).Build(game);
+            var engine = new EngineBootstrap(logger, config).Build(game);
 
             // ═══ Future
             // ═══ optional hooks

@@ -15,17 +15,15 @@ using TKingEngine.Internal.Window.Settings;
 
 namespace TKingEngine.Root.Engine.Config
 {
-    public static class EngineConfig
+    public sealed class EngineConfig
     {
-
         // ════════════════════════════════════════════════════════════════════════════════
         // GRAPHICS BACKEND / CONFIG
         // ════════════════════════════════════════════════════════════════════════════════
-        public static GraphicsSettings GraphicsSettings { get; } = new VulkanSettings();
+        public GraphicsSettings GraphicsSettings { get; init; } = new VulkanSettings();
+        //public static GraphicsBackendSettings Graphics { get; init;  } = new OpenGLSettings();
 
-        //public static GraphicsBackendSettings Graphics { get; } = new OpenGLSettings();
-
-        public static GraphicsConfig GraphicsConfig { get; } = new GraphicsConfig
+        public GraphicsConfig   GraphicsConfig   { get; init; } = new GraphicsConfig
         {
             VSync = true
         };
@@ -33,9 +31,8 @@ namespace TKingEngine.Root.Engine.Config
         // ════════════════════════════════════════════════════════════════════════════════
         // WINDOW BACKEND / CONFIG
         // ════════════════════════════════════════════════════════════════════════════════
-        public static WindowSettings WindowSettings { get; } = new SilkNetWindowSettings();
-
-        public static WindowConfig WindowConfig { get; } = new WindowConfig
+        public WindowSettings WindowSettings { get; init; } = new SilkNetWindowSettings();
+        public WindowConfig   WindowConfig   { get; init; } = new WindowConfig
         {
             Title       = "TKing Engine",
             Width       = 1280,
@@ -48,14 +45,13 @@ namespace TKingEngine.Root.Engine.Config
         // ════════════════════════════════════════════════════════════════════════════════
         // CURSOR BACKEND
         // ════════════════════════════════════════════════════════════════════════════════
-        public static CursorSettings CursorSettings { get; } = new SilkNetCursorSettings();
+        public CursorSettings CursorSettings { get; init; } = new SilkNetCursorSettings();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // INPUT BACKEND
         // ════════════════════════════════════════════════════════════════════════════════
-        public static InputSettings  InputSettings  { get; } = new SilkNetInputSettings();
-
-        public static InputConfig InputConfig { get; } = new InputConfig
+        public InputSettings  InputSettings { get; init; } = new SilkNetInputSettings();
+        public InputConfig    InputConfig   { get; init; } = new InputConfig
         {
             EnableKeyboard = true,
             EnableMouse    = true,

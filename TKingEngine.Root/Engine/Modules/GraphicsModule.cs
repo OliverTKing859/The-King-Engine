@@ -12,11 +12,10 @@ using TKingEngine.Infrastructure.Graphics.Backend;
 using TKingEngine.Infrastructure.Graphics.Backend.Services;
 
 using TKingEngine.Internal.Composition.Module;
+using TKingEngine.Internal.Graphics.Settings;
 using TKingEngine.Internal.Window;
 
 using TKingEngine.Modules.Graphics.Manager;
-
-using TKingEngine.Root.Engine.Config;
 
 namespace TKingEngine.Root.Engine.Modules
 {
@@ -102,12 +101,18 @@ namespace TKingEngine.Root.Engine.Modules
         /// <summary>📦 <i>Logging category assigned to the module.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Root;
         /// <summary>🧭 <i>Logging context identifying this graphics module.</i></summary>
-        private static readonly string      LogContext  = "RendererModule";
+        private static readonly string      LogContext  = "GraphicsModule";
 
         /// <summary>📡 <i>Engine-wide event bus used during graphics backend resolution.</i></summary>
         private readonly IEventBus      eventBus;
         /// <summary>🪟 <i>Window context providing the native window handle required by the graphics backend.</i></summary>
         private          IWindowContext window = null!;
+
+        /// <summary>
+        ///     🖥️ <i>Graphics backend settings identifying the concrete graphics implementation
+        ///     to be resolved during <see cref="Activate"/>.</i>
+        /// </summary>
+        private readonly GraphicsSettings graphicsSettings;
 
         /// <summary>🏭 <i>Graphics backend service factory resolved during the <see cref="Wire"/> phase.</i></summary>
         private IGraphicsBackendServices backendServices = null!;
@@ -136,15 +141,18 @@ namespace TKingEngine.Root.Engine.Modules
         /// <param name="logger">🖨️ <i>Shared engine logger used for lifecycle diagnostics.</i></param>
         /// <param name="eventBus">📡 <i>Engine-wide event bus used by graphics backend composition.</i></param>
         public GraphicsModule(
-            ILogger    logger,
-            IEventBus  eventBus
+            ILogger          logger,
+            IEventBus        eventBus,
+            GraphicsSettings graphicsSettings
             )
         {
             ArgumentNullException.ThrowIfNull(logger);
             ArgumentNullException.ThrowIfNull(eventBus);
+            ArgumentNullException.ThrowIfNull(graphicsSettings);
 
-            this.logger   = logger;
-            this.eventBus = eventBus;
+            this.logger           = logger;
+            this.eventBus         = eventBus;
+            this.graphicsSettings = graphicsSettings;
 
             logger.Debug(
                 LogCategory,
@@ -152,6 +160,7 @@ namespace TKingEngine.Root.Engine.Modules
                 "RendererModule constructed"
             );
         }
+
         // ════════════════════════════════════════════════════════════════════════════════
         // LIFECYCLE
         // ════════════════════════════════════════════════════════════════════════════════
@@ -293,7 +302,7 @@ namespace TKingEngine.Root.Engine.Modules
                 logger
             );
             
-            Backend = resolver.Resolve(EngineConfig.GraphicsSettings);
+            Backend = resolver.Resolve(graphicsSettings);
 
             logger.Info(
                 LogCategory,

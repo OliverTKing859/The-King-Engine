@@ -20,7 +20,7 @@ using TKingEngine.Infrastructure.Window.Backend.Services;
 using TKingEngine.Internal.Core.Game.Application;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Cursor.Backend;
-
+using TKingEngine.Root.Engine.Config;
 using TKingEngine.Root.Engine.Modules;
 
 
@@ -96,6 +96,11 @@ namespace TKingEngine.Root.Engine
         /// <summary>⌛ <i>Engine time manager for dynamics and delta updates.</i></summary>
         private readonly EngineTimeManager timeManager;
 
+        /// <summary>
+        ///     ⚙️ <i>Engine configuration object supplying backend selection and subsystem
+        ///     settings to each module during construction.</i>
+        /// </summary>
+        private readonly EngineConfig config;
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
@@ -109,9 +114,15 @@ namespace TKingEngine.Root.Engine
         ///     </para>
         /// </remarks>
         /// <param name="logger">🖨️ <i>Engine-wide logging provider for bootstrap tracking.</i></param>
-        public EngineBootstrap(ILogger logger)
+        public EngineBootstrap(
+            ILogger      logger,
+            EngineConfig config)
         {
+            ArgumentNullException.ThrowIfNull(logger);
+            ArgumentNullException.ThrowIfNull(config);
+
             this.logger = logger;
+            this.config = config;
 
             eventBus    = new EventBus();
             timeManager = new EngineTimeManager();
@@ -154,13 +165,34 @@ namespace TKingEngine.Root.Engine
             // ════════════════════════════════════════════════════════════════════════════════
             // MODULE REGISTRATION
             // ════════════════════════════════════════════════════════════════════════════════
-            orchestrator.Register(new WindowModule(logger));
+            orchestrator.Register(new WindowModule(
+                logger,
+                config.WindowSettings,
+                config.WindowConfig,
+                config.GraphicsSettings,
+                config.GraphicsConfig
+                )
+            );
 
-            orchestrator.Register(new InputModule(logger));
+            orchestrator.Register(new InputModule(
+                logger,
+                config.InputSettings,
+                config.InputConfig
+                )
+            );
 
-            orchestrator.Register(new CursorModule(logger));
+            orchestrator.Register(new CursorModule(
+                logger,
+                config.CursorSettings
+                )
+            );
 
-            orchestrator.Register(new GraphicsModule(logger,eventBus));
+            orchestrator.Register(new GraphicsModule(
+                logger,
+                eventBus,
+                config.GraphicsSettings
+                )
+            );
 
             logger.Info(
                 LogCategory,

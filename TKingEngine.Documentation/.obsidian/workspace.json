@@ -77,12 +77,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "API/Obsidian/TKI/The King's Intelligents.md",
+                "file": "API/Obsidian/Architecture/Engine/Schichten/Engine Schichtensystem.md",
                 "mode": "source",
                 "source": true
               },
               "icon": "lucide-file",
-              "title": "The King's Intelligents"
+              "title": "Engine Schichtensystem"
             }
           }
         ],
@@ -252,6 +252,7 @@
   },
   "active": "03629c7acafcb090",
   "lastOpenFiles": [
+    "API/Obsidian/Architecture/Engine/Engine Architektur.md",
     "API/Obsidian/The King's Engine.md",
     "API/Obsidian/TKI/The King's Intelligents.md",
     "API/Obsidian/TKI",
@@ -281,7 +282,6 @@
     "API/Obsidian/Architecture/Engine/Schichten/Module/Input/Manager/InputManager.md",
     "API/Obsidian/Architecture/Engine/Schichten/Module/Input/Facade/InputFacade.md",
     "API/Obsidian/Architecture/Engine/Schichten/Module/Input/Device/InputDeviceManager.md",
-    "API/Obsidian/Architecture/Engine/Schichten/Module/Input/Chord/InputChord.md",
     "API/Obsidian/Architecture/Engine/Schichten/Infrastructure/Input/API/SilkNet/Device/Gamepad",
     "API/Obsidian/Architecture/Engine/Schichten/Infrastructure/Input/API/SilkNet/Device/Mouse",
     "API/Obsidian/Architecture/Engine/Schichten/Infrastructure/Input/API/SilkNet/Device/Keyboard",
