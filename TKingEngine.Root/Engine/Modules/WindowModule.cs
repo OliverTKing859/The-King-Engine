@@ -2,16 +2,16 @@
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Window;
 
-using TKingEngine.Composition.Context.Modules;
-using TKingEngine.Composition.Context.Services;
-using TKingEngine.Composition.Lifecycle;
-using TKingEngine.Composition.Registry.Runtime;
+using TKingEngine.Composition.Modules;
+using TKingEngine.Composition.Modules.Context;
+using TKingEngine.Composition.Modules.Lifecycle;
+using TKingEngine.Composition.Runtime.Registry;
+using TKingEngine.Composition.Services.Context;
 
 using TKingEngine.Infrastructure.Window.Backend;
 using TKingEngine.Infrastructure.Window.Backend.Resolver;
 using TKingEngine.Infrastructure.Window.Backend.Services;
 
-using TKingEngine.Internal.Composition.Module;
 using TKingEngine.Internal.Graphics.Config;
 using TKingEngine.Internal.Graphics.Settings;
 using TKingEngine.Internal.Window.Config;
@@ -90,15 +90,7 @@ namespace TKingEngine.Root.Engine.Modules
     ///         <seealso cref="INativeWindowHandle"/>
     ///     </para>
     /// </remarks>
-    internal sealed class WindowModule :
-        IModule,
-        IBuildableModule,
-        IConfigurableModule,
-        IWireableModule,
-        IValidatableModule,
-        IActivatableModule,
-        IRuntimeableModule,
-        IDisposableModule
+    internal sealed class WindowModule : IModule
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS

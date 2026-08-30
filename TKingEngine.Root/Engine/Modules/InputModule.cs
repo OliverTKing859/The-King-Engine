@@ -2,13 +2,13 @@
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Input;
 
-using TKingEngine.Composition.Context.Modules;
-using TKingEngine.Composition.Context.Services;
-using TKingEngine.Composition.Lifecycle;
-using TKingEngine.Composition.Registry.Runtime;
+using TKingEngine.Composition.Modules;
+using TKingEngine.Composition.Modules.Context;
+using TKingEngine.Composition.Runtime.Registry;
+using TKingEngine.Composition.Services.Context;
 
 using TKingEngine.Infrastructure.Input.Backend.Services;
-using TKingEngine.Internal.Composition.Module;
+
 using TKingEngine.Internal.Input.Backend;
 using TKingEngine.Internal.Input.Backend.Config;
 using TKingEngine.Internal.Input.Backend.Settings;
@@ -115,15 +115,7 @@ namespace TKingEngine.Root.Engine.Modules
     ///         <seealso cref="IWindowContext"/>
     ///     </para>
     /// </remarks>
-    internal sealed class InputModule :
-        IModule,
-        IBuildableModule,
-        IConfigurableModule,
-        IWireableModule,
-        IValidatableModule,
-        IActivatableModule,
-        IRuntimeableModule,
-        IDisposableModule
+    internal sealed class InputModule : IModule
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS

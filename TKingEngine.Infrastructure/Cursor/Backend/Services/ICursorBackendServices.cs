@@ -1,7 +1,8 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Module.Input;
 
-using TKingEngine.Internal.Composition.Service;
+using TKingEngine.Composition.Services;
+
 using TKingEngine.Internal.Window;
 
 namespace TKingEngine.Internal.Cursor.Backend

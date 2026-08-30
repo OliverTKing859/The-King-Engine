@@ -3,15 +3,14 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
-using TKingEngine.Composition.Context.Modules;
-using TKingEngine.Composition.Context.Services;
-using TKingEngine.Composition.Lifecycle;
-using TKingEngine.Composition.Registry.Runtime;
+using TKingEngine.Composition.Modules;
+using TKingEngine.Composition.Modules.Context;
+using TKingEngine.Composition.Runtime.Registry;
+using TKingEngine.Composition.Services.Context;
 
 using TKingEngine.Infrastructure.Graphics.Backend;
 using TKingEngine.Infrastructure.Graphics.Backend.Services;
 
-using TKingEngine.Internal.Composition.Module;
 using TKingEngine.Internal.Graphics.Settings;
 using TKingEngine.Internal.Window;
 
@@ -83,15 +82,7 @@ namespace TKingEngine.Root.Engine.Modules
     ///         <seealso cref="IRuntimeRegistry"/>
     ///     </para>
     /// </remarks>
-    internal class GraphicsModule :
-        IModule,
-        IBuildableModule,
-        IConfigurableModule,
-        IWireableModule,
-        IValidatableModule,
-        IActivatableModule,
-        IRuntimeableModule,
-        IDisposableModule
+    internal class GraphicsModule : IModule
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS

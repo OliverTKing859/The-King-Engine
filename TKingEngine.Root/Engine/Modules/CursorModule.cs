@@ -4,12 +4,11 @@ using TKingEngine.API.Module.Cursor;
 using TKingEngine.API.Module.Input;
 using TKingEngine.API.Module.Window;
 
-using TKingEngine.Composition.Context.Modules;
-using TKingEngine.Composition.Context.Services;
-using TKingEngine.Composition.Lifecycle;
-using TKingEngine.Composition.Registry.Runtime;
+using TKingEngine.Composition.Modules;
+using TKingEngine.Composition.Modules.Context;
+using TKingEngine.Composition.Runtime.Registry;
+using TKingEngine.Composition.Services.Context;
 
-using TKingEngine.Internal.Composition.Module;
 using TKingEngine.Internal.Cursor.Backend;
 using TKingEngine.Internal.Cursor.Device;
 using TKingEngine.Internal.Cursor.Settings;
@@ -81,15 +80,7 @@ namespace TKingEngine.Root.Engine.Modules
     ///         <seealso cref="IWindowContext"/>
     ///     </para>
     /// </remarks>
-    internal sealed class CursorModule :
-        IModule,
-        IBuildableModule,
-        IConfigurableModule,
-        IWireableModule,
-        IValidatableModule,
-        IActivatableModule,
-        IRuntimeableModule,
-        IDisposableModule
+    internal sealed class CursorModule : IModule
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS

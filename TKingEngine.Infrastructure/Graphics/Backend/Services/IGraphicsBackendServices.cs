@@ -1,9 +1,10 @@
 ﻿using TKingEngine.API.Core.Event;
 using TKingEngine.API.Infrastructure.Logger;
 
+using TKingEngine.Composition.Services;
+
 using TKingEngine.Infrastructure.Graphics.Backend.Resolver;
 
-using TKingEngine.Internal.Composition.Service;
 using TKingEngine.Internal.Window;
 
 namespace TKingEngine.Infrastructure.Graphics.Backend.Services

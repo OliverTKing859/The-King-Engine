@@ -1,14 +1,13 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
-using TKingEngine.Composition.Context.Modules;
-using TKingEngine.Composition.Context.Services;
-using TKingEngine.Composition.Lifecycle;
-using TKingEngine.Composition.Registry.Module;
-using TKingEngine.Composition.Registry.Runtime;
-using TKingEngine.Composition.Registry.Services;
-
-using TKingEngine.Internal.Composition.Module;
+using TKingEngine.Composition.Modules;
+using TKingEngine.Composition.Modules.Context;
+using TKingEngine.Composition.Modules.Lifecycle;
+using TKingEngine.Composition.Modules.Registry;
+using TKingEngine.Composition.Runtime.Registry;
+using TKingEngine.Composition.Services.Context;
+using TKingEngine.Composition.Services.Registry;
 
 namespace TKingEngine.Core.Orchestrator
 {

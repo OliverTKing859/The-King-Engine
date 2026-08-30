@@ -2,8 +2,8 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
-using TKingEngine.Composition.Context.Modules;
-using TKingEngine.Composition.Registry.Runtime;
+using TKingEngine.Composition.Modules.Context;
+using TKingEngine.Composition.Runtime.Registry;
 
 using TKingEngine.Core.Context;
 using TKingEngine.Core.Events;
@@ -17,9 +17,11 @@ using TKingEngine.Infrastructure.Cursor.Backend.Services;
 using TKingEngine.Infrastructure.Graphics.Backend.Services;
 using TKingEngine.Infrastructure.Input.Backend.Services;
 using TKingEngine.Infrastructure.Window.Backend.Services;
+
 using TKingEngine.Internal.Core.Game.Application;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Cursor.Backend;
+
 using TKingEngine.Root.Engine.Config;
 using TKingEngine.Root.Engine.Modules;
 

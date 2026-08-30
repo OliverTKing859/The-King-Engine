@@ -70,23 +70,9 @@
               "icon": "lucide-file",
               "title": "Markdown Referenz"
             }
-          },
-          {
-            "id": "03629c7acafcb090",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "API/Obsidian/Architecture/Engine/Schichten/Engine Schichtensystem.md",
-                "mode": "source",
-                "source": true
-              },
-              "icon": "lucide-file",
-              "title": "Engine Schichtensystem"
-            }
           }
         ],
-        "currentTab": 4
+        "currentTab": 3
       }
     ],
     "direction": "vertical"
@@ -250,13 +236,22 @@
       "bases:Neue Base erstellen": false
     }
   },
-  "active": "03629c7acafcb090",
+  "active": "31cdb9b5fcc7099f",
   "lastOpenFiles": [
-    "API/Obsidian/Architecture/Engine/Engine Architektur.md",
+    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/4jxvl5eo.3od~",
+    "API/Obsidian/Architecture/Engine/Interior/Engine Architektur.md",
+    "API/Obsidian/Architecture/Markdown/Extras/Markdown Referenz.md",
+    "API/Obsidian/Architecture/Engine/Interior/Engine Lifecycle.md",
+    "API/Obsidian/Architecture/Engine/Interior/Engine Module Lifecycle.md",
+    "API/Obsidian/Architecture/Engine/Interior/Vokabular/Engine Emoji Vokabular.md",
+    "API/Obsidian/Architecture/Engine/Interior/Engine Threading.md",
+    "API/Obsidian/Architecture/Engine/Interior/Engine Schichtensystem.md",
+    "API/Obsidian/Architecture/Engine/Interior/Vokabular",
+    "API/Obsidian/Architecture/Engine/Schichten/Module/Input/State/InputState.md",
+    "API/Obsidian/Architecture/Engine/Interior",
     "API/Obsidian/The King's Engine.md",
     "API/Obsidian/TKI/The King's Intelligents.md",
     "API/Obsidian/TKI",
-    "API/Obsidian/Architecture/Markdown/Extras/Markdown Referenz.md",
     "API/Obsidian/Personal/Todo/To-do Window&TKE.Graphic.md",
     "API/Obsidian/Personal/Todo/To-Do Vulkan.md",
     "API/Obsidian/Personal/Todo/To-Do TKE.2026 - Teil2.md",
@@ -275,19 +270,10 @@
     "API/Obsidian/Architecture/Markdown/Markdown Strukture.md",
     "API/Obsidian/Architecture/Markdown/Markdown Architektur.md",
     "API/Obsidian/Architecture/Markdown/Markdown Prompt.md",
-    "API/Obsidian/Architecture/Engine/Schichten/Module/Input/Actions/InputActions.md",
-    "API/Obsidian/Architecture/Engine/Schichten/Module/Input/Binding/InputBinding.md",
-    "API/Obsidian/Architecture/Engine/Schichten/Module/Input/State/InputState.md",
-    "API/Obsidian/Architecture/Engine/Schichten/Module/Input/Registry/InputRegistry.md",
-    "API/Obsidian/Architecture/Engine/Schichten/Module/Input/Manager/InputManager.md",
-    "API/Obsidian/Architecture/Engine/Schichten/Module/Input/Facade/InputFacade.md",
-    "API/Obsidian/Architecture/Engine/Schichten/Module/Input/Device/InputDeviceManager.md",
     "API/Obsidian/Architecture/Engine/Schichten/Infrastructure/Input/API/SilkNet/Device/Gamepad",
     "API/Obsidian/Architecture/Engine/Schichten/Infrastructure/Input/API/SilkNet/Device/Mouse",
     "API/Obsidian/Architecture/Engine/Schichten/Infrastructure/Input/API/SilkNet/Device/Keyboard",
     "API/Obsidian/Architecture/Engine/Schichten/Infrastructure/Input/API/SilkNet/Device",
-    "API/Obsidian/Architecture/Engine/Schichten/Infrastructure/Input/API/SilkNet/Converter",
-    "API/Obsidian/Architecture/Engine/Schichten/Module/Input/State/Mouse",
     "API/Obsidian/Architecture/Engine/Schichten/Module/Input/Binding/Unbenannt.canvas",
     "API/Obsidian/Architecture/Engine/Unbenannt.canvas",
     "Unbenannt 1.canvas",
