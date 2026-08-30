@@ -83,6 +83,10 @@ namespace TKingEngine.Infrastructure.Cursor.API.SilkNet
         // ════════════════════════════════════════════════════════════════════════════════
         // ICURSORBACKEND
         // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc /> 
+        public bool SupportsNativeConfinement
+            => false;
+
         /// <inheritdoc />
         public ICursorDevice GetDevice()
         {

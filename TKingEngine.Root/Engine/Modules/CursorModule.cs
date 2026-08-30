@@ -12,6 +12,7 @@ using TKingEngine.Composition.Registry.Runtime;
 using TKingEngine.Internal.Composition.Module;
 using TKingEngine.Internal.Cursor.Backend;
 using TKingEngine.Internal.Cursor.Device;
+using TKingEngine.Internal.Cursor.State;
 using TKingEngine.Internal.Window;
 
 using TKingEngine.Modules.Cursor.Device;
@@ -128,9 +129,7 @@ namespace TKingEngine.Root.Engine.Modules
         public ICursorState        State         { get; private set; } = null!;
         /// <summary>🧠 Cursor manager responsible for runtime cursor processing.</summary>
         public ICursorManager      Manager       { get; private set; } = null!;
-        /// <summary>💾 Active cursor device attached to the cursor device manager.</summary>
-        public ICursorDevice       Device { get; private set; } = null!;
-
+        
         /// <summary>
         ///     🛡️ <b>Public cursor API surface</b> exposed to other engine modules.
         /// </summary>
@@ -246,7 +245,6 @@ namespace TKingEngine.Root.Engine.Modules
             State = new CursorState(
                 logger,
                 input,
-                windowContext,
                 window,
                 DeviceManager,
                 input
