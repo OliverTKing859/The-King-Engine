@@ -417,6 +417,8 @@ Er kapselt externe Wrapper und Plattformimplementierungen und verhindert, dass e
 
 * `TKE.Internal`
     
+* `TKE.Composition`
+    
 
 ### InternalsVisibleTo
 
