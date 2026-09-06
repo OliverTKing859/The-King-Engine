@@ -113,7 +113,7 @@ Die Architektur nutzt das **Command- und Abstraktions-Muster**: Eine Aktion bün
 
 ### ❓ Wie funktioniert die Klasse?
 
-Nach der Instanziierung werden über `AddKey`, `AddMouse`, `AddGamepad` oder `AddAxis` konkrete Binding-Objekte in den internen Listen `buttonBindings` bzw. `axisBindings` abgelegt. Bei jedem Aufruf von `Evaluate(analyzer)` setzt die Aktion das `Consumed`-Flag zurück und führt anhand des `Type` entweder eine digitale Button-Auswertung (`EvaluateButton`) oder eine analoge Achsen-Auswertung (`EvaluateAxis`) durch.
+Nach der Instanziierung werden über `AddKey`, `AddMouse`, `AddGamepad` oder `AddAxis` konkrete Binding-Objekte in den internen Listen `buttonBindings` bzw. `axisBindings` abgelegt. Bei jedem Aufruf von `Evaluate(analyzer)` setzt die Aktion das `Consumed`-Flag zurück und wertet digitale und analoge Bindings gemeinsam aus: Die Aktion ist aktiv, wenn ein digitales Binding gemäß `Type` triggert oder die akkumulierte analoge Magnitude den Schwellenwert überschreitet. Die analoge Magnitude bleibt in `Value` erhalten.
 
 ### ❓ Welche Prozesse führt sie aus?
 
@@ -121,9 +121,9 @@ Nach der Instanziierung werden über `AddKey`, `AddMouse`, `AddGamepad` oder `Ad
     
 2. **Binding-Registrierung:** Erzeugt passende Binding-Klassen (`KeyCodeBinding`, `MouseButtonBinding`, `GamepadButtonBinding`, `AxisBinding`) und speichert sie in internen Listen.
     
-3. **Button-Auswertung (`EvaluateButton`):** Iteriert über alle registrierten Button-Bindings. Sobald ein Binding getriggert wird, wird der Aktivitätszustand gesetzt, Zusatz-Zustände (`IsDoublePressed`, `IsLongPressed`) ausgewertet und der Schleifendurchlauf beendet. Abschließend werden `wasActive` und `isActive` aktualisiert.
+3. **Button-Auswertung (`EvaluateButtons`):** Iteriert über alle registrierten Button-Bindings. Sobald ein Binding gemäß dem Aktions-`Type` getriggert wird, wird der Aktivitätszustand gesetzt, Zusatz-Zustände (`IsDoublePressed`, `IsLongPressed`) ausgewertet und der Schleifendurchlauf beendet. Für Aktionen vom Typ `Axis` werden digitale Bindings über ihren Held-Zustand ausgewertet, da ein `Axis`-Trigger keine Chord-Transition erzeugt.
     
-4. **Achsen-Auswertung (`EvaluateAxis`):** Akkumuliert die Werten aller registrierten Achsen-Bindings, begrenzt die Summe auf den Bereich `[-1.0, 1.0]` via `Math.Clamp`, prüft den Schwellenwert (`AxisChangeEpsilon = 0.001`) für Aktivität und aktualisiert `wasActive`, `isActive` sowie `lastAxisValue`.
+4. **Achsen-Auswertung:** Akkumuliert in jedem `Evaluate`-Durchlauf die Werte aller registrierten Achsen-Bindings, begrenzt die Summe auf den Bereich `[-1.0, 1.0]` via `Math.Clamp`, sichert sie in `Value` (`lastAxisValue`) und prüft den Schwellenwert (`AxisChangeEpsilon = 0.001`) für Aktivität. Der finale Zustand ist `buttonActive || axisActive`; `wasActive` und `isActive` werden entsprechend aktualisiert.
     
 5. **Consumption & Reset:** `Consume()` markiert die Aktion im aktuellen Frame als verbraucht. `Reset()` setzt sämtliche Laufzeit-Zustände zurück und leert die Binding-Listen.
     
@@ -246,12 +246,13 @@ graph LR
     Input[Input Bindings & Hardware State] -->|IInputAnalyzer| Action[InputAction.Evaluate]
     
     subgraph Evaluation Process
-        Action -->|Type == Axis| AxisEval[EvaluateAxis]
-        Action -->|Type != Axis| ButtonEval[EvaluateButton]
+        Action --> AxisEval[Axis accumulation + Value]
+        Action --> ButtonEval[Button trigger check]
     end
     
     AxisEval -->|Math.Clamp| State[Runtime State]
     ButtonEval -->|Trigger Check| State
+    State -->|buttonActive OR axisActive| Active[isActive]
     
     State --> Properties[IsHeld / JustPressed / JustReleased / Consumed]
 ````

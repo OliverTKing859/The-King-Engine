@@ -211,6 +211,11 @@ namespace TKingEngine.Modules.Input.Facade
             => ResolveAction(handle).IsLongPressed;
 
         // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public double GetActionValue(InputActionHandle handle)
+            => ResolveAction(handle).Value;
+
+        // ════════════════════════════════════════════════════════════════════════════════
         // MOUSE STATE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />

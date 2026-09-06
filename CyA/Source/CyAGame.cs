@@ -97,20 +97,24 @@ namespace CyA.Source
 
             input.Register.CreateMap("Gameplay", 50);
 
-            input.Register.Action("Gameplay", "MoveForward", InputActionType.Pressed)
+            input.Register.Action("Gameplay", "MoveForward", InputActionType.Held)
                 .AddKey(KeyCode.LeftControl, KeyCode.LeftShift, KeyCode.W)
+                .AddGamepad(GamepadButton.DPadUp)
                 .AddAxis(GamepadAxis.LeftStickY);
 
             input.Register.Action("Gameplay", "MoveBackward", InputActionType.Held)
                 .AddKey(KeyCode.S)
+                .AddGamepad(GamepadButton.DPadDown)
                 .AddAxis(GamepadAxis.LeftStickY);
 
             input.Register.Action("Gameplay", "MoveLeft", InputActionType.Held)
                 .AddKey(KeyCode.A)
+                .AddGamepad(GamepadButton.DPadLeft)
                 .AddAxis(GamepadAxis.LeftStickX);
 
             input.Register.Action("Gameplay", "MoveRight", InputActionType.Held)
                 .AddKey(KeyCode.D)
+                .AddGamepad(GamepadButton.DPadRight)
                 .AddAxis(GamepadAxis.LeftStickX);
 
             input.Register.Action("Gameplay", "Sprint", InputActionType.Held)
@@ -127,10 +131,12 @@ namespace CyA.Source
 
             // ════════════════════════════════════════════════════════════════════════════════
             input.Register.Action("Gameplay", "Jump", InputActionType.Pressed)
-                .AddKey(KeyCode.Space);
+                .AddKey(KeyCode.Space)
+                .AddGamepad(GamepadButton.LeftStick);
 
             input.Register.Action("Gameplay", "Attack", InputActionType.Pressed)
-                .AddMouse(MouseButton.Left);
+                .AddMouse(MouseButton.Left)
+                .AddGamepad(GamepadButton.RightStick);
 
             // ════════════════════════════════════════════════════════════════════════════════
             input.Register.Action("Gameplay", "MoveUpDouble", InputActionType.DoublePress)

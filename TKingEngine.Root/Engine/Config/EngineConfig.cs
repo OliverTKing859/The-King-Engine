@@ -55,7 +55,7 @@ namespace TKingEngine.Root.Engine.Config
         {
             EnableKeyboard = true,
             EnableMouse    = true,
-            EnableGamepad  = false
+            EnableGamepad  = true
         };
     }
 }

@@ -43,5 +43,17 @@ namespace TKingEngine.API.Module.Input
         /// <param name="handle">🔍 <i>Handle identifying the action to query.</i></param>
         /// <returns>🟢 <i><see langword="true"/> when a long press was detected; otherwise, <see langword="false"/>.</i></returns>
         bool IsActionLongPressed(InputActionHandle handle);
+        /// <summary>
+        ///     🕹️ Gets the accumulated analog axis value of the specified action.
+        /// </summary>
+        /// <remarks>
+        ///     <para>
+        ///         📦 Returns the combined value of the action's analog bindings in the
+        ///         range <c>[-1.0, 1.0]</c>. Actions without analog bindings return <c>0.0</c>.
+        ///     </para>
+        /// </remarks>
+        /// <param name="handle">🔍 <i>Handle identifying the action to query.</i></param>
+        /// <returns>📦 <i>The current analog value of the action.</i></returns>
+        double GetActionValue(InputActionHandle handle);
     }
 }

@@ -22,6 +22,7 @@ namespace TKingEngine.Modules.Input.Action
     ///         ⚙️ The action exposes its evaluated state through properties such as
     ///         <see cref="IsHeld"/>, <see cref="JustPressed"/>, <see cref="JustReleased"/>,
     ///         <see cref="IsDoublePressed"/>, and <see cref="IsLongPressed"/>.
+    ///         Its accumulated analog magnitude is preserved in <see cref="Value"/>.
     ///     </para>
     ///
     ///     <para>
@@ -79,6 +80,8 @@ namespace TKingEngine.Modules.Input.Action
         bool IsDoublePressed { get; }
         /// <summary>🚩 Indicates whether a valid long-press state was evaluated for this input action.</summary>
         bool IsLongPressed   { get; }
+        /// <summary>🕹️ Accumulated analog axis value of this input action, clamped to <c>[-1, 1]</c>.</summary>
+        double Value { get; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // BINDINGS

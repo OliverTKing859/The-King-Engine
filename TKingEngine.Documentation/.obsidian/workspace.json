@@ -77,12 +77,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "API/Obsidian/TKI/Ticket System/Ticket System.md",
+                "file": "API/Obsidian/TKI/Ticktets/Closed/TKT-0004 (Closed) - Unified Action Input Bindings.md",
                 "mode": "source",
                 "source": true
               },
               "icon": "lucide-file",
-              "title": "Ticket System"
+              "title": "TKT-0004 (Closed) - Unified Action Input Bindings"
             }
           }
         ],
@@ -252,16 +252,20 @@
   },
   "active": "6c8f5f54dfe86b57",
   "lastOpenFiles": [
+    "API/Obsidian/TKI/Ticket System/Formular/Normal Ticket.md",
+    "API/Obsidian/TKI/Ticktets/Closed/TKT-0004 (Closed) - Unified Action Input Bindings.md",
+    "API/Obsidian/TKI/Ticktets/Closed/TKT-0003 (Closed) - Restore Cursor Runtime Lifecycle.md",
+    "API/Obsidian/Architecture/Markdown/Extras/Markdown Referenz.md",
+    "API/Obsidian/TKI/Ticktets/Closed/TKT-0002 (Closed) - Input Analyzer Bug.md",
     "API/Obsidian/TKI/Ticktets/Closed/TKT-0001 (Closed) - TKI & Agency.md",
+    "API/Obsidian/TKI/Ticket System/Formular/Fixed Ticket.md",
+    "API/Obsidian/TKI/Ticket System/Vorlagen/Fixed Ticket.md",
+    "API/Obsidian/TKI/Ticket System/Ticket System.md",
     "API/Obsidian/TKI/Ticktets/TKT-0001 (Open) - TKI & Agency.md",
     "API/Obsidian/TKI/Ticket System/Vorlagen/Normal Ticket.md",
-    "API/Obsidian/TKI/Ticket System/Formular/Normal Ticket.md",
     "API/Obsidian/TKI/Ticket System/Formular/Refining Ticket.md",
-    "API/Obsidian/TKI/Ticket System/Formular/Fixed Ticket.md",
     "API/Obsidian/TKI/Ticket System/Vorlagen/Refining Ticket.md",
-    "API/Obsidian/TKI/Ticket System/Vorlagen/Fixed Ticket.md",
     "API/Obsidian/TKI/Ticket System/Formular",
-    "API/Obsidian/Architecture/Markdown/Extras/Markdown Referenz.md",
     "API/Obsidian/TKI/Ticktets/Observation",
     "API/Obsidian/TKI/Ticktets/Closed",
     "API/Obsidian/TKI/Ticktets/Open",
@@ -280,10 +284,6 @@
     "API/Obsidian/TKI/Agency/Roles/Reviewer.md",
     "API/Obsidian/TKI/Agency/Roles/Researcher.md",
     "API/Obsidian/TKI/Agency/Roles/Performance.md",
-    "API/Obsidian/TKI/Agency/Roles/Documentarist.md",
-    "API/Obsidian/TKI/Agency/Roles/Debugger.md",
-    "API/Obsidian/TKI/Agency/Roles/Coder.md",
-    "API/Obsidian/TKI/Agency/Roles/Architect.md",
     "API/Obsidian/TKI/Agent Roles/Unbenannt",
     "API/Obsidian/TKI/Agency/Roles 1",
     "API/Obsidian/TKI/Ticket System/Vorlagen",
