@@ -10,13 +10,13 @@
         
     - Fehlendes `ServiceBackend` wieder korrekt integrieren.
         
-2. **Renderer aus Graphics herauslösen**
+2. ~~**Renderer aus Graphics herauslösen**~~
     
-    - `RendererManager` gehört unter die Renderer-Verantwortung bzw. `RendererModule`.
+    ~~- `RendererManager` gehört unter die Renderer-Verantwortung bzw. `RendererModule`.~~
         
-    - `GraphicsModule` stellt die Graphics-Infrastruktur bereit.
+    ~~- `GraphicsModule` stellt die Graphics-Infrastruktur bereit.~~
         
-    - Renderer konsumiert diese Infrastruktur, besitzt sie aber nicht.
+    ~~- Renderer konsumiert diese Infrastruktur, besitzt sie aber nicht.~~
         
 3. **Ownership von `TKE.Graphics` korrigieren**
     

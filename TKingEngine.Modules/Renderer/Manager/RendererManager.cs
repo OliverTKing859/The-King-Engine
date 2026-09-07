@@ -4,8 +4,9 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Graphics.Data;
 
 using TKingEngine.Internal.Core.Frame;
+using TKingEngine.Modules.Graphics.Manager;
 
-namespace TKingEngine.Modules.Graphics.Manager
+namespace TKingEngine.Modules.Renderer.Manager
 {
     /// <summary>
     ///     Adapts engine frame snapshots to the backend-neutral graphics frame contract.

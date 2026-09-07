@@ -5,8 +5,7 @@ using TKingEngine.Composition.Modules;
 using TKingEngine.Composition.Modules.Context;
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
-
-using TKingEngine.Modules.Graphics.Manager;
+using TKingEngine.Modules.Renderer.Manager;
 
 namespace TKingEngine.Root.Engine.Modules
 {

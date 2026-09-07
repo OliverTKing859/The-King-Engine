@@ -14,12 +14,12 @@ namespace TKingEngine.Modules.Graphics.Manager
     internal sealed class GraphicsManager : IGraphicsManager
     {
         private readonly IGraphicsBackendFactory backendFactory;
-        private readonly GraphicsSettings settings;
-        private readonly GraphicsConfig config;
-        private readonly ILogger logger;
+        private readonly GraphicsSettings        settings;
+        private readonly GraphicsConfig          config;
+        private readonly ILogger                 logger;
 
         private IGraphicsBackend? backend;
-        private GraphicsExtent currentExtent;
+        private GraphicsExtent    currentExtent;
         private bool isDisposed;
 
         public string BackendName => backend?.Name ?? "Unconfigured";
@@ -28,9 +28,9 @@ namespace TKingEngine.Modules.Graphics.Manager
 
         public GraphicsManager(
             IGraphicsBackendFactory backendFactory,
-            GraphicsSettings settings,
-            GraphicsConfig config,
-            ILogger logger
+            GraphicsSettings        settings,
+            GraphicsConfig          config,
+            ILogger                 logger
         )
         {
             ArgumentNullException.ThrowIfNull(backendFactory);
@@ -39,9 +39,9 @@ namespace TKingEngine.Modules.Graphics.Manager
             ArgumentNullException.ThrowIfNull(logger);
 
             this.backendFactory = backendFactory;
-            this.settings = settings;
-            this.config = config;
-            this.logger = logger;
+            this.settings       = settings;
+            this.config         = config;
+            this.logger         = logger;
         }
 
         public void AttachSurface(GraphicsSurfaceInfo surface)
