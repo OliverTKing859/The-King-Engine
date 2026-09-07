@@ -1,0 +1,135 @@
+﻿using TKingEngine.API.Infrastructure.Logger;
+
+using TKingEngine.Graphics.Backend;
+using TKingEngine.Graphics.Config;
+using TKingEngine.Graphics.Data;
+using TKingEngine.Graphics.Settings;
+
+namespace TKingEngine.Graphics.Vulkan
+{
+    /// <summary>
+    ///     🛠️ Concrete <b>Vulkan implementation</b> of <see cref="IGraphicsBackend"/>.
+    /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         Acts as a bridge between the engine-agnostic rendering backend contract and the concrete
+    ///         Vulkan system managed by <see cref="VulkanContext"/>.
+    ///     </para>
+    ///     <para>
+    ///         Delegates all underlying Vulkan initialization, pipeline recording, and frame presentation tasks,
+    ///         owning exclusively high-level lifecycle transitions.
+    ///     </para>
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="IGraphicsBackend"/>
+    ///         <seealso cref="VulkanContext"/>
+    ///     </para>
+    /// </remarks>
+    internal sealed class VulkanBackend : IGraphicsBackend
+    {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🪟 <i>Native OS window handle data for surface construction.</i></summary>
+        private readonly GraphicsSurfaceInfo surface;
+        /// <summary>⚙️ <i>Backend-independent graphics configuration.</i></summary>
+        private readonly GraphicsConfig graphicsConfig;
+        /// <summary>📦 <i>Vulkan-specific API configuration.</i></summary>
+        private readonly VulkanSettings settings;
+        /// <summary>🖨️ <i>Console Logger instance.</i></summary>
+        private readonly ILogger        logger;
+
+        /// <summary>🌋 <i>Encapsulated Vulkan runtime orchestration context instance.</i></summary>
+        private VulkanContext? vkCoreContext;
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🐣 Stores construction-time surface, configuration, and logging dependencies without allocating GPU resources.
+        /// </summary>
+        /// <remarks>
+        ///     Actual GPU initialization is deferred until <see cref="Initialize"/> is invoked by the engine lifecycle.
+        /// </remarks>
+        /// <param name="surface">🪟 <i>Native presentation target data.</i></param>
+        /// <param name="graphicsConfig">⚙️ <i>Backend-independent presentation configuration.</i></param>
+        /// <param name="settings">📦 <i>Vulkan-specific API configuration.</i></param>
+        /// <param name="logger">🖨️ <i>Logging interface instance.</i></param>
+        public VulkanBackend(
+            GraphicsSurfaceInfo surface,
+            GraphicsConfig      graphicsConfig,
+            VulkanSettings      settings,
+            ILogger             logger
+        )
+        {
+            ArgumentNullException.ThrowIfNull(graphicsConfig);
+            ArgumentNullException.ThrowIfNull(settings);
+            ArgumentNullException.ThrowIfNull(logger);
+
+            this.surface        = surface;
+            this.graphicsConfig = graphicsConfig;
+            this.settings       = settings;
+            this.logger         = logger;
+        }
+
+        /// <inheritdoc />
+        public string Name => "Vulkan";
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // RENDERER BACKEND
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🟢 Initializes the backend by constructing the underlying <see cref="VulkanContext"/> and allocating GPU objects.
+        /// </summary>
+        public void Initialize()
+        {
+            vkCoreContext =
+                new VulkanContext(
+                logger,
+                surface,
+                graphicsConfig,
+                settings
+            );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🔄️ Renders a single frame through the underlying Vulkan context.
+        /// </summary>
+        /// <param name="frameContext">⌛ <i>Backend-neutral frame snapshot containing timing and extent data.</i></param>
+        public void RenderFrame(GraphicsFrame frameContext)
+        {
+            vkCoreContext!.Render(frameContext);
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     ⛓️ Triggers swapchain recreation on target window resize.
+        /// </summary>
+        public void Resize(GraphicsExtent extent)
+        {
+            vkCoreContext?.RecreateSwapchain(extent);
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Shuts down the Vulkan rendering subsystem and disposes underlying GPU resources.
+        /// </summary>
+        public void Shutdown()
+        {
+            vkCoreContext?.Dispose();
+            vkCoreContext = null;
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DISPOSE
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Releases resources held by the backend by executing <see cref="Shutdown"/>.
+        /// </summary>
+        public void Dispose()
+        {
+            Shutdown();
+        }
+    }
+}

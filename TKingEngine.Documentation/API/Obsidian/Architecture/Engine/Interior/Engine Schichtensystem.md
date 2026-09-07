@@ -1,6 +1,6 @@
 ---
 Datum: 02.08.2026
-Aktualisiert: 18.08.2026
+Aktualisiert: 07.09.2026
 Siehe auch:
   - "[[Engine Architektur]]"
   - "[[Engine Emoji Vokabular]]"
@@ -13,7 +13,7 @@ tags:
   - TKE
   - Module
   - Layer
-Architektur: "4.0"
+Architektur: "5.0"
 ---
 
 
@@ -270,66 +270,58 @@ Keine Runtime-Sichtbarkeit. Die Dokumentation beeinflusst weder Build noch Runti
 
 ---
 
-## 🖌️ TKE.Graphics (Erst ab Architecture 5.0)
+## 🖌️ TKE.Graphics
 
-> Status: 🔮 Zukunft
+> Status: ✅ Aktiv
 
-Der **Graphics-Layer** bildet das Rendering-System der TKingEngine.
+Der **Graphics-Layer** bildet die fundamentale Graphics-Schicht der TKingEngine. Er besitzt backend-neutrale Konfigurationen, Surface- und Frame-Daten sowie die Verträge und Implementierungen konkreter Grafik-APIs.
 
-Er abstrahiert native Grafik-APIs und stellt der Engine ein einheitliches Rendering-Modell zur Verfügung.
+Engine-Lifecycle und Feature-Orchestrierung gehören nicht in diesen Layer. Diese Verarbeitung erfolgt in `TKE.Modules.Graphics` und `TKE.Root`.
 
-### Zukünftige Komponenten
+### Aktuelle Komponenten
 
-* Graphics Device
+* Backend-Vertrag und Backend-Factory
     
-* Rendering Context
-    
-* Command Submission
-    
-* Render Pipeline
-    
-* Buffers
-    
-* Textures
-    
-* Shaders
-    
-* Framebuffers
-    
-* Swapchain
+* Graphics-, Surface-, Extent- und Frame-Daten
     
 * Vulkan Backend
     
-* OpenGL Backend
+* Vulkan Swapchain, Pipeline, Commands und GPU-Ressourcen
+    
+* eingebettete Triangle-SPIR-V-Shader
+    
+* Konfigurationen für Vulkan und vorbereitete OpenGL-Anbindung
     
 
 **Zentrale Fragestellung:**
 
-> *„Was stelle ich dar?“*
-
-Graphics soll die Verbindung zwischen Engine-Rendering und der zugrunde liegenden GPU-API herstellen.
+> *„Wie werden neutrale Graphics-Daten über eine konkrete GPU-API ausgegeben?“*
 
 ### Aktuelle Abhängigkeiten
 
-Noch keine festgelegten ProjectReferences.
-
-Geplante Abhängigkeiten:
-
-* `TKE.Internal`
+* `TKE.API`
     
 * `TKE.Mathematics`
     
 
-### Geplante externe Abhängigkeiten
+### Externe Abhängigkeiten
 
-* Vulkan
+* Silk.NET Vulkan
     
-* OpenGL
+* Silk.NET OpenGL
     
-* DX12
+* Silk.NET Direct3D12
     
 
-> **Grundsatz:** Graphics kontrolliert die visuelle Ausgabe der Engine, während konkrete native API-Implementierungen hinter der Graphics-Abstraktion verborgen bleiben.
+### InternalsVisibleTo
+
+```text
+TKE.Graphics
+   ├── InternalsVisibleTo → TKE.Modules
+   └── InternalsVisibleTo → TKE.Root
+```
+
+> **Grundsatz:** Graphics kennt weder Infrastructure noch Window- oder Engine-Lifecycle-Typen. Native Window-Daten gelangen ausschließlich als neutrale Surface-Daten in den Layer.
 
 ---
 
@@ -389,7 +381,7 @@ Ein Interface gehört nur dann nach `TKE.Internal`, wenn es für die interne Zus
 
 ## 🛠️ TKE.Infrastructure
 
-> Status: ❌ Instabil (wegen Vulkan)
+> Status: ✅ Stabil
 
 Der **Infrastructure-Layer** bildet die Übersetzungsschicht zwischen externen Bibliotheken und der Engine.
 
@@ -403,22 +395,18 @@ Er kapselt externe Wrapper und Plattformimplementierungen und verhindert, dass e
     
 * Silk.NET Cursor
     
-* zukünftiges Silk.NET Graphics / Vulkan
-    
-
 ### Externe Abhängigkeiten
 
 * `Silk.NET`
     
-* `StbImageSharp`
-    
-
 ### Aktuelle Engine-Abhängigkeiten
 
 * `TKE.Internal`
     
 * `TKE.Composition`
     
+* `TKE.Graphics`
+
 
 ### InternalsVisibleTo
 
@@ -526,6 +514,8 @@ Das modulare Konzept ermöglicht die Erweiterung der Engine, ohne den grundlegen
     
 * #Input
     
+* #Graphics
+
 * #Renderer
     
 
@@ -542,6 +532,8 @@ Jedes Modul besitzt die für seine Funktion benötigte interne Verwaltung und ko
     
 - `TKE.Internal`
     
+- `TKE.Graphics`
+
 
 ### InternalsVisibleTo
 
@@ -599,6 +591,8 @@ Der Root-Layer besitzt Kenntnis über die benötigten Engine-Schichten und führ
     
 - [[Engine Schichtensystem#⚙️ TKE.Core|TKE.Core]]
     
+- [[Engine Schichtensystem#🖌️ TKE.Graphics|TKE.Graphics]]
+
 - [[Engine Schichtensystem#🛠️ TKE.Infrastructure|TKE.Infrastructure]]
     
 - [[Engine Schichtensystem#🔒 TKE.Internal|TKE.Internal]]
@@ -678,15 +672,14 @@ graph TD
     Composition["📜 TKE.Composition"]:::stable
     Core["⚙️ TKE.Core"]:::stable
     Documentation["📚 TKE.Documentation"]:::documentation
-    Graphics["🖌️ TKE.Graphics"]:::future
+    Graphics["🖌️ TKE.Graphics"]:::stable
     Internal["🔒 TKE.Internal"]:::internal
-    Infrastructure["🛠️ TKE.Infrastructure"]:::unstable
+    Infrastructure["🛠️ TKE.Infrastructure"]:::stable
     Mathematics["📐 TKE.Mathematics"]:::isolated
     Modules["🧩 TKE.Modules"]:::stable
     Root["🚀 TKE.Root"]:::stable
 
     SilkNet["Silk.NET"]:::external
-    Stb["StbImageSharp"]:::external
 
     %% Application
     CyA --> API
@@ -709,12 +702,13 @@ graph TD
     Core --> Internal
 
     %% Infrastructure
+    Infrastructure --> Graphics
     Infrastructure --> Internal
     Infrastructure --> SilkNet
-    Infrastructure --> Stb
 
     %% Modules
     Modules --> API
+    Modules --> Graphics
     Modules --> Internal
 
     %% Root
@@ -722,14 +716,16 @@ graph TD
     Root --> Assets
     Root --> Composition
     Root --> Core
+    Root --> Graphics
     Root --> Infrastructure
     Root --> Internal
     Root --> Mathematics
     Root --> Modules
 
-    %% Graphics - future architecture
-    Graphics -.-> Internal
-    Graphics -.-> Mathematics
+    %% Graphics
+    Graphics --> API
+    Graphics --> Mathematics
+    Graphics --> SilkNet
 
     %% InternalsVisibleTo
     Internal -.->|InternalsVisibleTo| Modules
@@ -737,6 +733,8 @@ graph TD
     Internal -.->|InternalsVisibleTo| Root
 
     Core -.->|InternalsVisibleTo| Root
+    Graphics -.->|InternalsVisibleTo| Modules
+    Graphics -.->|InternalsVisibleTo| Root
     Infrastructure -.->|InternalsVisibleTo| Root
     Modules -.->|InternalsVisibleTo| Root
 
@@ -746,10 +744,8 @@ graph TD
 
 ---
 
-### Ein wichtiger Architekturpunkt für die nächste Runde
+### Graphics-Abhängigkeitsgrenze
 
-Ich habe bei `TKE.Graphics` **bewusst noch keine echte `ProjectReference` eingetragen**, weil du gesagt hast, dass es momentan nur als zukünftiger Layer existieren soll. Deshalb sind die dort eingezeichneten Verbindungen **gestrichelt**.
+`TKE.Graphics` besitzt keine Referenz auf `TKE.Infrastructure` oder `TKE.Internal`. `TKE.Infrastructure` darf Graphics-Konfigurationen für die Window-Erzeugung konsumieren; die Abhängigkeitsrichtung darf nicht umgekehrt werden.
 
-Ebenso habe ich `InternalsVisibleTo` **nicht als normale Abhängigkeit dargestellt**. Das ist wichtig: Eine `ProjectReference` sagt _„Diese Assembly benötigt diese Assembly“_, während `InternalsVisibleTo` sagt _„Diese Assembly darf zusätzlich auf meine `internal`-Typen zugreifen.“_
-
-Damit hast du jetzt eine Dokumentation, die deine neue **API/Internal-Architektur tatsächlich widerspiegelt**, statt noch die alte `TKE.Abstraction`-Struktur zu beschreiben.
+`InternalsVisibleTo` ist weiterhin nicht mit einer `ProjectReference` gleichzusetzen. Die Freigaben an `TKE.Modules` und `TKE.Root` begrenzen lediglich die interne Graphics-Kompositionsoberfläche.

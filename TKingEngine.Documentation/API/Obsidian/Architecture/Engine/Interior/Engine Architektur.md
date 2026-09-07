@@ -1,5 +1,6 @@
 ---
 Datum: 01.08.2026
+Aktualisiert: 07.09.2026
 Siehe auch:
   - "[[Engine Emoji Vokabular]]"
   - "[[Engine Lifecycle]]"
@@ -11,6 +12,7 @@ Tags:
   - Engine
   - TKE
   - Architectur
+Architektur: "5.0"
 ---
 
 # 🏗️ TKE Engine Architecture
@@ -37,7 +39,8 @@ flowchart TD
     Loop["🔄 EngineLoop"]
     Runtime["🏃 EngineLifecycle"]
     Platform["🪟 Platform Backends"]
-    Graphics["🎨 Graphics Backend"]
+    Graphics["🖌️ TKE.Graphics"]
+    Vulkan["🌋 Vulkan Backend"]
 
     App --> Shell
     Shell --> Boot
@@ -45,6 +48,7 @@ flowchart TD
     Orch --> Modules
     Modules --> Platform
     Modules --> Graphics
+    Graphics --> Vulkan
 
     Boot --> Loop
     Loop --> Runtime
@@ -130,17 +134,20 @@ flowchart TD
         IM["🎮 InputModule"]
         CM["🖱️ CursorModule"]
         GM["🎨 GraphicsModule"]
+        RM["🖥️ RendererModule"]
     end
 
     Orch --> WM
     Orch --> IM
     Orch --> CM
     Orch --> GM
+    Orch --> RM
 
     WM --> MC
     IM --> MC
     CM --> MC
     GM --> MC
+    RM --> MC
 ```
 
 ## 📋 Modulregistrierung
@@ -152,6 +159,7 @@ Die aktuelle Registrierung erfolgt deterministisch:
 2. InputModule
 3. CursorModule
 4. GraphicsModule
+5. RendererModule
 ```
 
 Diese Reihenfolge ist aktuell **explizit im Bootstrapper definiert**.
@@ -170,7 +178,11 @@ Verarbeitet Cursor-bezogene Funktionalität und verwendet Informationen aus Wind
 
 ### 🎨 GraphicsModule
 
-Verantwortet die Grafik-Infrastruktur und benötigt insbesondere den nativen Fensterkontext für die Erstellung der Graphics-Surface.
+Verantwortet Graphics-Komposition, Surface-Projektion, `GraphicsManager`, Public Facade und Backend-Lifetime. Das Modul benötigt den nativen Fensterkontext, gibt an `TKE.Graphics` aber nur neutrale `GraphicsSurfaceInfo`-Daten weiter.
+
+### 🖥️ RendererModule
+
+Bindet den `RendererManager` an den Render-Lifecycle. Der Manager adaptiert `FrameContext` zu `GraphicsFrame` und reicht den Frame an den neutralen `IGraphicsFrameSink` des Graphics-Managers weiter. Das Modul besitzt weder Backend noch Window-Abhängigkeit.
 
 ---
 
@@ -250,10 +262,11 @@ Beispiele:
 IWindowBackendServices
 IInputBackendServices
 ICursorBackendServices
-IGraphicsBackendServices
 ```
 
 Diese Services werden über die `ServiceRegistry` zugänglich gemacht.
+
+Graphics verwendet keinen Service-/Resolver-Pfad. `EngineBootstrap` injiziert `GraphicsBackendFactory` direkt in `GraphicsModule`; die Factory wählt das Backend anhand von Settings, Konfiguration und neutralen Surface-Daten.
 
 ---
 
@@ -388,6 +401,7 @@ Beispiele:
 ```text
 CursorManager
 InputManager
+GraphicsManager (Initialisierung)
 RendererManager
 ```
 
@@ -443,7 +457,8 @@ sequenceDiagram
     participant Cursor as 🖱️ CursorManager
     participant Input as 🎮 InputManager
     participant Game as 🎮 GameApplication
-    participant Graphics as 🎨 RendererManager
+    participant Renderer as 🖥️ RendererManager
+    participant Graphics as 🎨 GraphicsManager
 
     Window->>Engine: OnUpdate(deltaTime)
 
@@ -458,7 +473,8 @@ sequenceDiagram
 
     Window->>Engine: OnRender(deltaTime)
 
-    Engine->>Graphics: Render(frameContext)
+    Engine->>Renderer: Render(frameContext)
+    Renderer->>Graphics: Render(graphicsFrame)
 ```
 
 Der `EngineLoop` orchestriert dabei die Reihenfolge.
@@ -502,24 +518,22 @@ Das bedeutet jedoch nicht, dass das Modul Ownership über das andere Modul erhä
 
 ## 📡 Event Communication
 
-Für lose gekoppelte Kommunikation steht der `IEventBus` zur Verfügung.
-
-Beispiel: Window Resize.
+Für lose gekoppelte Kommunikation steht der `IEventBus` weiterhin zur Verfügung. Die aktive Graphics-Pipeline verwendet ihn jedoch nicht für Window-Resizes.
 
 ```mermaid
 sequenceDiagram
-    participant OS as 🖥️ Operating System
     participant Window as 🪟 Window
-    participant Bus as 📡 IEventBus
-    participant Graphics as 🎨 GraphicsModule
+    participant Engine as 🔄 EngineLoop
+    participant Renderer as 🖥️ RendererManager
+    participant Graphics as 🎨 GraphicsManager
 
-    OS->>Window: Resize Event
-    Window->>Bus: Publish(WindowResizedEvent)
-    Bus-->>Graphics: WindowResizedEvent
-    Graphics->>Graphics: Update Graphics Resources
+    Window->>Engine: Render(deltaTime)
+    Engine->>Renderer: FrameContext(width, height)
+    Renderer->>Graphics: GraphicsFrame(extent)
+    Graphics->>Graphics: Resize bei geänderter Extent
 ```
 
-Damit muss das `GraphicsModule` nicht direkt vom konkreten Window-Callback abhängig sein.
+`EngineLoop` übernimmt die reale Window-Größe in jeden `FrameContext`. `RendererManager` projiziert sie in `GraphicsFrame.Extent`; `GraphicsManager` invalidiert bei einer Änderung das Backend. Damit benötigt `TKE.Graphics` weder `IEventBus` noch `WindowResizedEvent` oder Window-Verträge.
 
 ---
 
@@ -548,18 +562,20 @@ flowchart TD
         Registry["Registries"]
     end
 
-    subgraph Modules["📦 Infrastructure Modules"]
+    subgraph Modules["📦 Root Modules"]
         Window["WindowModule"]
         Input["InputModule"]
         Cursor["CursorModule"]
         Graphics["GraphicsModule"]
+        Renderer["RendererModule"]
     end
 
-    subgraph Backend["⚙️ Platform / Backend"]
+    subgraph Backend["⚙️ Platform Backends"]
         WindowBackend["Window Backend"]
         InputBackend["Input Backend"]
-        GraphicsBackend["Graphics Backend"]
     end
+
+    GraphicsLayer["🖌️ TKE.Graphics / Vulkan"]
 
     App --> TKE
     TKE --> Bootstrap
@@ -567,6 +583,8 @@ flowchart TD
     Core --> Composition
     Composition --> Modules
     Modules --> Backend
+    Graphics --> GraphicsLayer
+    Renderer --> Graphics
 ```
 
 ### 🎮 Application / Client
@@ -621,7 +639,7 @@ Lifecycle Interfaces
 
 ---
 
-### 📦 Infrastructure Modules
+### 📦 Root Modules
 
 Kapseln die jeweiligen Engine-Domänen.
 
@@ -630,11 +648,12 @@ WindowModule
 InputModule
 CursorModule
 GraphicsModule
+RendererModule
 ```
 
 Ein Modul ist dabei nicht einfach nur ein Container.
 
-Es fungiert als **Composition Root seiner eigenen Domäne** und verwaltet seine internen Manager und Backends.
+Es fungiert als **Composition Root seiner eigenen Domäne** und verwaltet seine internen Manager. `GraphicsModule` besitzt über `GraphicsManager` das Graphics-Backend; `RendererModule` besitzt nur den Frame-Adapter.
 
 ---
 
@@ -647,10 +666,9 @@ Beispiele:
 ```text
 IWindowBackend
 IInputBackend
-IGraphicsBackend
 ```
 
-Darunter können konkrete Technologien wie Silk.NET oder native Plattform-APIs liegen.
+Window, Input und Cursor liegen als Plattform-Backends unter `TKE.Infrastructure`. `IGraphicsBackend` und die konkrete Vulkan-Implementierung liegen dagegen in `TKE.Graphics`.
 
 ---
 
@@ -719,22 +737,26 @@ flowchart TD
     Runtime["🧹 EngineLifecycle.DisposeAll()"]
     Modules["🧹 EngineOrchestrator.RunDisposePhase()"]
 
+    Renderer["🖥️ RendererModule"]
     Graphics["🎨 GraphicsModule"]
     Cursor["🖱️ CursorModule"]
     Input["🎮 InputModule"]
     Window["🪟 WindowModule"]
 
-    Close --> Runtime
-    Runtime --> Modules
-    Modules --> Graphics
+    Close --> Modules
+    Modules --> Renderer
+    Renderer --> Graphics
     Graphics --> Cursor
     Cursor --> Input
     Input --> Window
+    Window --> Runtime
 ```
 
 Die Modul-Reihenfolge lautet:
 
 ```text
+Renderer
+    ↓
 Graphics
     ↓
 Cursor
@@ -746,7 +768,7 @@ Window
 
 Der Grund dafür ist die Abhängigkeit der höherliegenden Systeme von den darunterliegenden Ressourcen.
 
-Beispielsweise benötigt die Grafik-Infrastruktur den nativen Window-Kontext. Deshalb darf das Fenster erst zerstört werden, nachdem Graphics vollständig abgebaut wurde.
+Beispielsweise benötigt Graphics den nativen Window-Kontext. Deshalb wird `RendererModule` zuerst, `GraphicsModule` danach und `WindowModule` zuletzt abgebaut. Der aktuell später registrierte `EngineLoop`-Close-Handler ruft anschließend `EngineLifecycle.DisposeAll()` für explizit registrierte Runtime-Disposables auf; Manager- und Backend-Ownership verbleibt bei den Modulen.
 
 ---
 
@@ -825,11 +847,11 @@ TKingEngine.Start()
         ↓
 🪟 Window Close
         ↓
-🧹 Dispose Runtime
-        ↓
 🧹 Dispose Modules
         ↓
-Graphics → Cursor → Input → Window
+Renderer → Graphics → Cursor → Input → Window
+        ↓
+🧹 Dispose Runtime Registrations
         ↓
 ✅ Engine Shutdown Complete
 ```
@@ -1047,6 +1069,7 @@ WindowModule
 InputModule
 CursorModule
 GraphicsModule
+RendererModule
 ```
 
 ---
@@ -1057,6 +1080,7 @@ GraphicsModule
 
 ```text
 TKingEngine.Infrastructure.*
+TKingEngine.Graphics.*
 TKingEngine.Internal.*
 ```
 
@@ -1067,6 +1091,8 @@ IWindowBackend
 IInputBackend
 IGraphicsBackend
 ```
+
+`IWindowBackend` und `IInputBackend` gehören zu Infrastructure; `IGraphicsBackend` gehört zur eigenständigen Graphics-Schicht.
 
 ---
 
@@ -1084,8 +1110,8 @@ Die TKE-Architektur lässt sich auf ein einfaches Modell reduzieren:
 🎛️ EngineOrchestrator
    ↓
 📦 Modules
-   ↓
-⚙️ Platform / Backend
+   ├──→ ⚙️ Infrastructure Platform Backends
+   └──→ 🖌️ TKE.Graphics / Vulkan
 ```
 
 Parallel dazu:

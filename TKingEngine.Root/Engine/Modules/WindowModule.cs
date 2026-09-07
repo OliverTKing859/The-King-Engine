@@ -12,11 +12,9 @@ using TKingEngine.Infrastructure.Window.Backend;
 using TKingEngine.Infrastructure.Window.Backend.Resolver;
 using TKingEngine.Infrastructure.Window.Backend.Services;
 
-using TKingEngine.Internal.Graphics.Config;
-using TKingEngine.Internal.Graphics.Settings;
+using TKingEngine.Graphics.Config;
+using TKingEngine.Graphics.Settings;
 using TKingEngine.Internal.Window.Config;
-using TKingEngine.Internal.Window.Context.Handle;
-using TKingEngine.Internal.Window.Context.InputContext;
 using TKingEngine.Internal.Window.Settings;
 
 using TKingEngine.Modules.Window.Context;
@@ -72,8 +70,7 @@ namespace TKingEngine.Root.Engine.Modules
     ///             </item>
     ///             <item>
     ///                 <term><see cref="Dispose"/></term>
-    ///                 <description>🧹 <i>Clears the active backend and internally cached
-    ///                 native window and input context references during engine shutdown.</i></description>
+    ///                 <description>🧹 <i>Clears the active backend reference during engine shutdown.</i></description>
     ///             </item>
     ///         </list>
     ///     </para>
@@ -86,8 +83,6 @@ namespace TKingEngine.Root.Engine.Modules
     ///         <seealso cref="IWindow"/>
     ///         <seealso cref="WindowFacade"/>
     ///         <seealso cref="WindowContext"/>
-    ///         <seealso cref="IWindowInputContext"/>
-    ///         <seealso cref="INativeWindowHandle"/>
     ///     </para>
     /// </remarks>
     internal sealed class WindowModule : IModule
@@ -128,11 +123,6 @@ namespace TKingEngine.Root.Engine.Modules
         /// <summary>🛠️ <i>Resolver strategy responsible for creating the configured window backend.</i></summary>
         private IWindowBackendResolver resolver = null!;
         
-        /// <summary>🎮 <i>Lazy-cached native input context reference associated with the window subsystem.</i></summary>
-        private IWindowInputContext? inputContext;
-        /// <summary>🖼️ <i>Lazy-cached native window handle reference associated with the window subsystem.</i></summary>
-        private INativeWindowHandle? nativeHandle;
-
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
@@ -387,9 +377,7 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
-        ///     🧹 Clears the active <see cref="Backend"/> reference together with
-        ///     the internally cached <see cref="IWindowInputContext"/> and
-        ///     <see cref="INativeWindowHandle"/> references.
+        ///     🧹 Clears the active <see cref="Backend"/> reference.
         ///
         ///     <para>
         ///         Transitive backend disposal is handled by the backend system.
@@ -404,9 +392,6 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             Backend = null!;
-
-            inputContext = null;
-            nativeHandle = null;
 
             logger.Info(
                 LogCategory,

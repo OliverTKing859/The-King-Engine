@@ -1,4 +1,5 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Graphics;
 using TKingEngine.API.Module.Cursor;
 using TKingEngine.API.Module.Input;
 
@@ -33,16 +34,19 @@ namespace TKingEngine.Core.Game.Services
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public ILogger  Logger { get; }
+        public ILogger   Logger { get; }
 
         /// <inheritdoc />
-        public IInput   Input  { get; }
+        public IInput    Input  { get; }
 
         /// <inheritdoc />
-        public ICursor  Cursor { get; }
+        public ICursor   Cursor { get; }
 
         /// <inheritdoc />
-        public ITime    Time   { get; }
+        public IGraphics Graphics { get; }
+
+        /// <inheritdoc />
+        public ITime     Time   { get; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -53,21 +57,25 @@ namespace TKingEngine.Core.Game.Services
         /// <param name="logger">🖨️ <i>Logging service exposed through <see cref="IGameServices.Logger"/>.</i></param>
         /// <param name="input">🎮 <i>Input service exposed through <see cref="IGameServices.Input"/>.</i></param>
         /// <param name="cursor">🖱️ <i>Cursor service exposed through <see cref="IGameServices.Cursor"/>.</i></param>
+        /// <param name="graphics">🎨 <i>Graphics service exposed through <see cref="IGameServices.Graphics"/>.</i></param>
         /// <param name="time">⌛ <i>Timing service exposed through <see cref="IGameServices.Time"/>.</i></param>
         public GameServices(
-            ILogger  logger,
-            IInput   input,
-            ICursor  cursor,
-            ITime    time
+            ILogger   logger,
+            IInput    input,
+            ICursor   cursor,
+            IGraphics graphics,
+            ITime     time
             )
         {
-            Logger = logger;
+            Logger   = logger;
 
-            Input  = input;
+            Input    = input;
 
-            Cursor = cursor;
+            Cursor   = cursor;
 
-            Time   = time;
+            Graphics = graphics;
+
+            Time     = time;
         }
     }
 }

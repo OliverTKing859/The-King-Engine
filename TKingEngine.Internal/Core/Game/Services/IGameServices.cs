@@ -1,4 +1,5 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Graphics;
 using TKingEngine.API.Module.Cursor;
 using TKingEngine.API.Module.Input;
 
@@ -37,10 +38,13 @@ namespace TKingEngine.Internal.Core.Game.Services
         /// <summary>🖱️ Optional cursor controller managing platform-specific cursor behavior and visibility.</summary>
         ICursor Cursor { get; }
 
+        /// <summary>🎨 Controlled access to the active graphics subsystem.</summary>
+        IGraphics Graphics { get; }
+
         /// <summary>⌛ Variable-step timing service exposing delta time and frame metrics for gameplay logic.</summary>
         ITime   Time   { get; }
 
-        // ═══ 🚀 Planned rendering interface (currently disabled / under design).
+        // ═══ 🚀 Planned specialized rendering interfaces.
 
         // ═══ IRenderer Renderer { get; }
         // ═══ IShader   Shader   { get; }

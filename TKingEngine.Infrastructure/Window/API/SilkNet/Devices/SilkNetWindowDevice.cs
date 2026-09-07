@@ -5,14 +5,12 @@ using System;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
-using TKingEngine.Infrastructure.Graphics.API.OpenGL.Settings;
-using TKingEngine.Infrastructure.Graphics.API.Vulkan.Settings;
+using TKingEngine.Graphics.Config;
+using TKingEngine.Graphics.Settings;
 using TKingEngine.Infrastructure.Window.API.SilkNet.Helpers;
 using TKingEngine.Infrastructure.Window.API.SilkNet.InputContext;
 using TKingEngine.Infrastructure.Window.API.SilkNet.NativeHandle;
 
-using TKingEngine.Internal.Graphics.Config;
-using TKingEngine.Internal.Graphics.Settings;
 using TKingEngine.Internal.Window;
 using TKingEngine.Internal.Window.Config;
 using TKingEngine.Internal.Window.Context.Handle;

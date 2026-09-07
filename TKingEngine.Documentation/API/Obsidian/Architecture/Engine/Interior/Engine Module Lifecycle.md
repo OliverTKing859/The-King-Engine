@@ -1,5 +1,6 @@
 ---
 Datum: 30.08.2026
+Aktualisiert: 07.09.2026
 Siehe auch:
   - "[[Engine Architektur]]"
   - "[[Engine Emoji Vokabular]]"
@@ -28,6 +29,8 @@ Das **TKingEngine (TKE) Module-System** bildet das strukturelle Fundament für d
     
 * `GraphicsModule`
     
+* `RendererModule`
+
 
 Jedes dieser Subsysteme ist als eigenständiges Modul gekapselt. Dadurch bleiben die einzelnen Bereiche der Engine voneinander getrennt, während der `EngineOrchestrator` ihren gemeinsamen Lebenszyklus kontrolliert.
 
@@ -343,6 +346,7 @@ flowchart LR
     A --> C["CursorModule"]
     A --> D["GraphicsModule"]
     B --> C
+    D --> E["RendererModule"]
 ```
 
 Ein Modul erhält dabei lediglich Zugriff auf bestehende Komponenten. Es übernimmt nicht deren Ownership.
@@ -442,6 +446,9 @@ CursorModule
     └── CursorManager
 
 GraphicsModule
+    └── GraphicsManager
+
+RendererModule
     └── RendererManager
 ```
 
@@ -466,6 +473,7 @@ sequenceDiagram
     participant Input as InputManager
     participant Game as GameApplication
     participant Renderer as RendererManager
+    participant Graphics as GraphicsManager
     
     loop Every Frame
         Engine->>Cursor: PreUpdate
@@ -473,6 +481,7 @@ sequenceDiagram
         Engine->>Game: Update
         Engine->>Input: PostUpdate
         Engine->>Renderer: Render
+        Renderer->>Graphics: GraphicsFrame
     end
 ```
 
@@ -507,23 +516,26 @@ Im Gegensatz zu allen vorherigen Phasen wird hier die **umgekehrte Registrierung
 
 ```mermaid
 flowchart LR
-    A["GraphicsModule"] --> B["CursorModule"]
-    B --> C["InputModule"]
-    C --> D["WindowModule"]
+    A["RendererModule"] --> B["GraphicsModule"]
+    B --> C["CursorModule"]
+    C --> D["InputModule"]
+    D --> E["WindowModule"]
 ```
 
 Damit werden abhängige Systeme vor den grundlegenderen Systemen abgebaut.
 
 ### Aktuelle Reihenfolge
 
-1. `GraphicsModule`
+1. `RendererModule`
     
-2. `CursorModule`
+2. `GraphicsModule`
     
-3. `InputModule`
+3. `CursorModule`
     
-4. `WindowModule`
+4. `InputModule`
     
+5. `WindowModule`
+
 
 Ein Modul darf dabei niemals ein Schwestermodul selbst entsorgen.
 
@@ -540,6 +552,7 @@ Die aktuelle Modulreihenfolge wird explizit durch `EngineBootstrap` vorgegeben:
 2. InputModule
 3. CursorModule
 4. GraphicsModule
+5. RendererModule
 ```
 
 Die Reihenfolge bildet gleichzeitig einen Teil der aktuellen Dependency-Struktur.
@@ -550,11 +563,13 @@ flowchart TD
     Input["🎮 InputModule"]
     Cursor["🖱️ CursorModule"]
     Graphics["🎨 GraphicsModule"]
+    Renderer["🖥️ RendererModule"]
 
     Window --> Input
     Window --> Cursor
     Input --> Cursor
     Window --> Graphics
+    Graphics --> Renderer
 ```
 
 Das `WindowModule` bildet die fundamentale Plattformbasis.
@@ -564,6 +579,8 @@ Das `InputModule` benötigt den Window-Kontext.
 Das `CursorModule` benötigt Informationen aus Window- und Input-System.
 
 Das `GraphicsModule` benötigt den Window-Kontext für seine Graphics-Surface.
+
+Das `RendererModule` benötigt den neutralen Frame-Sink des `GraphicsManager`, übernimmt jedoch nicht dessen Lifetime.
 
 ### ⚠️ Wichtige Eigenschaft
 
@@ -690,10 +707,10 @@ Für stärker entkoppelte Kommunikation kann das globale `IEventBus`-System verw
 flowchart LR
     Window["WindowModule"]
     Bus["IEventBus"]
-    Graphics["GraphicsModule"]
+    Consumers["Event Consumers"]
 
     Window -->|Publish Event| Bus
-    Bus -->|Event| Graphics
+    Bus -->|Event| Consumers
 ```
 
 Hier kennen die beteiligten Systeme nicht zwingend die konkrete Implementierung des jeweils anderen.

@@ -14,9 +14,10 @@ using TKingEngine.Core.Orchestrator;
 using TKingEngine.Core.Time;
 
 using TKingEngine.Infrastructure.Cursor.Backend.Services;
-using TKingEngine.Infrastructure.Graphics.Backend.Services;
 using TKingEngine.Infrastructure.Input.Backend.Services;
 using TKingEngine.Infrastructure.Window.Backend.Services;
+
+using TKingEngine.Graphics.Backend;
 
 using TKingEngine.Internal.Core.Game.Application;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
@@ -191,10 +192,13 @@ namespace TKingEngine.Root.Engine
 
             orchestrator.Register(new GraphicsModule(
                 logger,
-                eventBus,
-                config.GraphicsSettings
+                config.GraphicsSettings,
+                config.GraphicsConfig,
+                new GraphicsBackendFactory()
                 )
             );
+
+            orchestrator.Register(new RendererModule(logger));
 
             logger.Info(
                 LogCategory,
@@ -220,9 +224,6 @@ namespace TKingEngine.Root.Engine
 
             orchestrator.ServiceRegistry.Register
                 <ICursorBackendServices>(new CursorBackendServices());
-
-            orchestrator.ServiceRegistry.Register
-                <IGraphicsBackendServices>(new GraphicsBackendServices());
 
             // ════════════════════════════════════════════════════════════════════════════════
 
@@ -337,14 +338,13 @@ namespace TKingEngine.Root.Engine
 
             var cursor = moduleContext.Get<CursorModule>();
 
-            // WIP: Renderer context integration
-            // var renderer =
-            //    moduleContext.Get<RendererModule>();
+            var graphics = moduleContext.Get<GraphicsModule>();
 
             return new GameServices(
                 logger,
                 input.Input,
                 cursor.Cursor,
+                graphics.Graphics,
                 timeManager
             );
         }

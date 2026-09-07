@@ -1,5 +1,6 @@
 ---
 Datum: 30.08.2026
+Aktualisiert: 07.09.2026
 Siehe auch:
   - "[[Engine Architektur]]"
   - "[[Engine Emoji Vokabular]]"
@@ -11,6 +12,7 @@ Tags:
   - Engine
   - TKE
   - Lifecycle
+Architektur: "5.0"
 ---
 
 # 🔄 TKE Engine Lifecycle
@@ -27,7 +29,7 @@ Der Lifecycle verbindet dabei mehrere zentrale Bereiche der Engine:
     
 * `EngineOrchestrator` als Modul-Lifecycle-Koordinator
     
-* die Kernmodule wie `WindowModule`, `InputModule`, `CursorModule` und `GraphicsModule`
+* die Kernmodule `WindowModule`, `InputModule`, `CursorModule`, `GraphicsModule` und `RendererModule`
     
 * `EngineLoop` und `EngineLifecycle` für den aktiven Runtime-Betrieb
     
@@ -69,8 +71,8 @@ flowchart TD
     J["9. Load Client Game"]
     K["10. Active Engine Loop"]
     L{"Window Closing?"}
-    M["11. Dispose Runtime Systems"]
-    N["12. Dispose Modules"]
+    M["11. Dispose Modules"]
+    N["12. Dispose Registered Runtime Systems"]
     O["13. Engine Shutdown Complete"]
 
     A --> B
@@ -178,12 +180,14 @@ flowchart TD
         I["2. InputModule"]
         C["3. CursorModule"]
         G["4. GraphicsModule"]
+        R["5. RendererModule"]
     end
 
     EB -->|registers| W
     EB -->|registers| I
     EB -->|registers| C
     EB -->|registers| G
+    EB -->|registers| R
 ```
 
 ### 📋 Aktuelle Modulreihenfolge
@@ -193,7 +197,8 @@ flowchart TD
 |1|`WindowModule`|Fundamentale Plattform- und Fensterstruktur|
 |2|`InputModule`|Eingabesystem|
 |3|`CursorModule`|Cursor- und Interaktionssystem|
-|4|`GraphicsModule`|Grafik- und Render-Infrastruktur|
+|4|`GraphicsModule`|Surface-Projektion, Graphics-Manager, Facade und Backend-Lifetime|
+|5|`RendererModule`|Frame-Adapter und Render-Lifecycle-Anbindung|
 
 Diese Reihenfolge ist aktuell **explizit im `EngineBootstrap` definiert**.
 
@@ -384,7 +389,7 @@ Typische Aufgaben:
 * Herstellen von Plattformbindungen
     
 
-Beispielsweise kann das `GraphicsModule` in dieser Phase sein konkretes `IGraphicsBackend` aktivieren.
+`GraphicsModule` bindet in dieser Phase die neutrale `GraphicsSurfaceInfo` an den `GraphicsManager`. Die Factory erzeugt dabei das konfigurierte Backend-Objekt; native GPU-Ressourcen entstehen erst bei `GraphicsManager.Initialize()` im anschließenden Engine-Lifecycle.
 
 ### Wichtig
 
@@ -410,7 +415,10 @@ CursorModule
     └── CursorManager
 
 GraphicsModule
-    └── RendererManager
+    └── GraphicsManager (Initializable)
+
+RendererModule
+    └── RendererManager (Renderable)
 ```
 
 Diese Manager werden über `IRuntimeRegistry` an die entsprechenden Runtime-Hooks registriert:
@@ -453,7 +461,8 @@ sequenceDiagram
     participant Cur as CursorManager
     participant Input as InputManager
     participant Game as IGameApplication
-    participant Gfx as RendererManager
+    participant Renderer as RendererManager
+    participant Gfx as GraphicsManager
 
     loop Frame Tick
         Window->>Engine: Update(deltaTime)
@@ -468,7 +477,8 @@ sequenceDiagram
         Engine->>Input: PostTick(tick)
 
         Window->>Engine: Render(deltaTime)
-        Engine->>Gfx: Render(frameContext)
+        Engine->>Renderer: Render(frameContext)
+        Renderer->>Gfx: Render(graphicsFrame)
     end
 ```
 
@@ -531,9 +541,11 @@ Dieser kann unter anderem enthalten:
 * `DeltaTime`
     
 * `Alpha`
+
+* `Width` und `Height`
     
 
-Anschließend werden die registrierten `IRenderable`-Systeme ausgeführt.
+Anschließend werden die registrierten `IRenderable`-Systeme ausgeführt. `RendererManager` übernimmt die Werte in einen backend-neutralen `GraphicsFrame`; dadurch erkennt `GraphicsManager` Extent-Änderungen ohne Window- oder EventBus-Abhängigkeit in `TKE.Graphics`.
 
 ---
 
@@ -579,19 +591,17 @@ Das `CursorModule` muss dadurch nicht auf die vollständige interne Struktur des
 
 Für vollständig entkoppelte Kommunikation steht das `IEventBus`-System zur Verfügung.
 
-Beispiel:
-
 ```mermaid
 flowchart LR
     Window["WindowModule"]
     Bus["IEventBus"]
-    Graphics["GraphicsModule"]
+    Consumers["Event Consumers"]
 
     Window -->|Publish Event| Bus
-    Bus -->|Event| Graphics
+    Bus -->|Event| Consumers
 ```
 
-Damit können Ereignisse wie beispielsweise `WindowResizedEvent` veröffentlicht werden, ohne dass der Sender seine Empfänger direkt kennen muss.
+Damit können Ereignisse veröffentlicht werden, ohne dass der Sender seine Empfänger direkt kennen muss. Die aktive Graphics-Resize-Pipeline ist davon bewusst getrennt: Extents fließen über `FrameContext` und `GraphicsFrame` zum `GraphicsManager`; `TKE.Graphics` referenziert weder `IEventBus` noch `WindowResizedEvent`.
 
 ---
 
@@ -624,38 +634,20 @@ Der Shutdown wird durch das Schließen des Hauptfensters ausgelöst.
 ```text
 Window.OnClose
       ↓
-Dispose Runtime Systems
-      ↓
 Dispose Modules
+      ↓
+Dispose explizit registrierter Runtime-Systeme
       ↓
 Process Shutdown
 ```
 
-Dabei wird bewusst eine **zweistufige Disposal-Struktur** verwendet.
-
----
-
-## 🏃 Runtime Disposal
-
-Zuerst werden die aktiven Runtime-Systeme aus dem `EngineLifecycle` abgebaut.
-
-Die Reihenfolge erfolgt rückwärts.
-
-```text
-Runtime Managers
-      ↓
-Reverse Order
-      ↓
-Dispose
-```
-
-Dadurch werden die Systeme zuerst entfernt, die zuletzt in den Runtime-Betrieb eingebunden wurden.
+Der Bootstrapper bindet `EngineOrchestrator.RunDisposePhase` bereits während `Build`; `EngineLoop.Run` bindet seinen Close-Handler danach. Die Multicast-Events werden in dieser Registrierungsreihenfolge ausgeführt. Deshalb baut der aktuelle Stand zuerst die Module und anschließend die explizit als disposable registrierten Runtime-Systeme ab.
 
 ---
 
 ## 🧹 Module Disposal
 
-Anschließend übernimmt der `EngineOrchestrator` den Abbau der eigentlichen Module.
+Der `EngineOrchestrator` baut die eigentlichen Module in umgekehrter Registrierungsreihenfolge ab.
 
 Auch hier gilt:
 
@@ -664,13 +656,14 @@ Auch hier gilt:
 ```mermaid
 flowchart TD
     A["Window.OnClose"]
-    B["Dispose Runtime Systems"]
-    C["RunDisposePhase"]
+    B["RunDisposePhase"]
+    C["RendererModule"]
     D["GraphicsModule"]
     E["CursorModule"]
     F["InputModule"]
     G["WindowModule"]
-    H["Engine Shutdown Complete"]
+    H["EngineLifecycle.DisposeAll"]
+    I["Engine Shutdown Complete"]
 
     A --> B
     B --> C
@@ -679,18 +672,24 @@ flowchart TD
     E --> F
     F --> G
     G --> H
+    H --> I
 ```
 
 ### 📋 Dispose-Reihenfolge
 
 |Reihenfolge|Modul|Abbau|
 |---|---|---|
-|1|`GraphicsModule`|GPU-, Swapchain- und Graphics-Ressourcen|
-|2|`CursorModule`|Cursor-/Input-Abhängigkeiten|
-|3|`InputModule`|Eingabegeräte und Backend-Ressourcen|
-|4|`WindowModule`|Native Window- und Plattform-Ressourcen|
+|1|`RendererModule`|Frame-Sink-Bindung und Renderer-Manager|
+|2|`GraphicsModule`|GPU-, Swapchain- und Graphics-Ressourcen|
+|3|`CursorModule`|Cursor-/Input-Abhängigkeiten|
+|4|`InputModule`|Eingabegeräte und Backend-Ressourcen|
+|5|`WindowModule`|Native Window- und Plattform-Ressourcen|
 
 Das `WindowModule` wird bewusst zuletzt abgebaut, da andere Systeme während ihres Teardowns weiterhin auf den Fensterkontext angewiesen sein können.
+
+## 🏃 Runtime Disposal
+
+`EngineLoop.OnClose` ruft danach `EngineLifecycle.DisposeAll()` auf. Diese Liste enthält nur Systeme, die explizit als `IDisposable` registriert wurden. Graphics- und Renderer-Manager werden durch ihre besitzenden Module entsorgt; die Runtime-Registrierung als `IInitializable` oder `IRenderable` überträgt kein Ownership an `EngineLifecycle`.
 
 ---
 
@@ -712,7 +711,7 @@ flowchart TD
     Orch -->|owns lifetime of| Module
     Module -->|owns| Manager
     Module -->|owns| Backend
-    Loop -->|manages| Runtime
+    Loop -->|executes| Runtime
 ```
 
 ## 🎯 Ownership Rules
@@ -736,7 +735,7 @@ Besitzen und verwalten ihre eigenen:
 
 ### `EngineLoop`
 
-Verwaltet die Runtime-Ausführung und die registrierten Runtime-Systeme.
+Verwaltet die Runtime-Ausführung und führt die registrierten Runtime-Systeme aus. Die Registrierung allein überträgt keine Ressourcen-Ownership vom besitzenden Modul an den Loop.
 
 ### Keine Fremdensorgung
 
@@ -891,23 +890,21 @@ Das ist besonders relevant für Graphics- und Plattform-Backends.
 
 ---
 
-## 🧹 Zwei Säulen des Disposal
+## 🧹 Zwei Ebenen des Disposal
 
 Das Disposal ist auf zwei Ebenen verteilt:
 
 ```text
-EngineLifecycle
-    ↓
-Runtime Managers
-    ↓
 EngineOrchestrator
     ↓
 Base Modules
+    ↓
+EngineLifecycle
+    ↓
+explizit registrierte Runtime-Disposables
 ```
 
-`EngineLifecycle` räumt den aktiven Runtime-Betrieb auf.
-
-`EngineOrchestrator` räumt anschließend die eigentlichen Module auf.
+`EngineOrchestrator` räumt im aktuellen Callback-Ablauf zuerst die Module und deren eigene Manager auf. `EngineLifecycle` entsorgt anschließend nur explizit als disposable registrierte Runtime-Systeme. Die normalen `IInitializable`- und `IRenderable`-Registrierungen erzeugen keine zweite Ownership-Beziehung.
 
 ---
 
@@ -1012,6 +1009,7 @@ WindowModule.cs
 InputModule.cs
 CursorModule.cs
 GraphicsModule.cs
+RendererModule.cs
 ```
 
 **Verantwortung**
@@ -1087,7 +1085,7 @@ Dabei besitzt jede Schicht eine klar definierte Verantwortung:
 |Hardware Activation|`IActivatableModule`|
 |Runtime Registration|`IRuntimeableModule`|
 |Frame Execution|`EngineLoop`|
-|Runtime Manager Lifecycle|`EngineLifecycle`|
+|Runtime Execution|`EngineLifecycle`|
 |Resource Ownership|jeweiliges Modul|
 |Module Lifetime|`EngineOrchestrator`|
 
@@ -1100,11 +1098,9 @@ Der Shutdown folgt dem gleichen Prinzip in umgekehrter Richtung:
 ```text
 Active Runtime
       ↓
-Runtime Disposal
-      ↓
 Module Disposal
       ↓
-Platform Shutdown
+Runtime Disposal
       ↓
 Process Exit
 ```

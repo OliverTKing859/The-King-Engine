@@ -1,5 +1,8 @@
 ---
 Datum: 31.07.2026
+Status: Legacy
+Architektur: "4.x"
+Ersetzt durch: "[[Graphics Layer]]"
 Siehe auch:
 Tags:
   - Documentation
@@ -8,6 +11,9 @@ Tags:
   - Backend
   - Resolver
 ---
+
+> [!warning] Legacy Architecture 4.x
+> Dieses Dokument beschreibt das entfernte `TKingEngine.Infrastructure.Graphics`-Resolver-System. Fuer den aktiven Architecture-5.0-Stand gilt [[Graphics Layer]].
 
 # 🛠️ Graphics-Backend-Auflösungssystem (Graphics Backend Layer)
 

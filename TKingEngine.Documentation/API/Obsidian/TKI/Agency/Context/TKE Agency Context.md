@@ -1,5 +1,6 @@
 ---
 Datum: 01.09.2026
+Aktualisiert: 07.09.2026
 Siehe auch:
   - "[[The King's Intelligents]]"
   - "[[Agent Roles System]]"
@@ -11,6 +12,7 @@ Tags:
   - Agency
   - TKE
   - Context
+Architektur: "5.0"
 ---
 
 # ⚙️ TKE Context
@@ -65,6 +67,7 @@ flowchart TD
     Root --> Infrastructure
     Root --> Internal
     Root --> Mathematics
+    Root --> Graphics
 
     Core --> API
     Core --> Composition
@@ -74,16 +77,19 @@ flowchart TD
     Composition --> Internal
 
     Modules --> API
+    Modules --> Graphics
     Modules --> Internal
 
+    Infrastructure --> Composition
+    Infrastructure --> Graphics
     Infrastructure --> Internal
     Assets --> API
     Assets --> Internal
 
     API --> Mathematics
 
-    Graphics -. "future" .-> Internal
-    Graphics -. "future" .-> Mathematics
+    Graphics --> API
+    Graphics --> Mathematics
 
     Documentation
 ```
@@ -211,6 +217,7 @@ Aktuelle Module:
 WindowModule
 InputModule
 CursorModule
+GraphicsModule
 RendererModule
 ```
 
@@ -233,8 +240,6 @@ Aktuelle beziehungsweise geplante Technologien:
 ```text
 Silk.NET
 StbImageSharp
-Vulkan
-OpenGL
 ```
 
 Beispiele:
@@ -242,7 +247,7 @@ Beispiele:
 ```text
 Window Backend
 Input Backend
-Graphics Backend
+Cursor Backend
 ```
 
 ### Grundregel
@@ -302,11 +307,9 @@ Assets sind für Ressourcenverwaltung zuständig, nicht für Runtime-Orchestrier
 
 ## 🖌️ TKE.Graphics
 
-**Zukünftiger Graphics-Layer.**
+**Aktiver fundamentaler Graphics-Layer ab Architecture 5.0.**
 
-Geplant ab Architecture 5.0.
-
-Mögliche Komponenten:
+Aktuelle Komponenten:
 
 ```text
 Graphics Device
@@ -314,21 +317,20 @@ Rendering Context
 Command Submission
 Render Pipeline
 Buffers
-Textures
 Shaders
 Framebuffers
 Swapchain
 ```
 
-Geplante Backends:
+Backend-Status:
 
 ```text
-Vulkan
-OpenGL
-DX12
+Vulkan: aktiv
+OpenGL: vorbereitet, nicht implementiert
+Direct3D 12: vorbereitet, nicht implementiert
 ```
 
-Graphics soll die native Graphics API abstrahieren.
+Graphics enthält backend-neutrale Surface-, Extent- und Frame-Daten, den Backend-Vertrag und die konkreten GPU-API-Implementierungen. Die Assembly referenziert nur `TKE.API` und `TKE.Mathematics`; sie kennt weder Infrastructure noch Window- oder Engine-Lifecycle-Typen.
 
 ---
 
@@ -420,6 +422,7 @@ Composition
 Core
 Modules
 Infrastructure
+Graphics
 Internal
 Mathematics
 
@@ -432,12 +435,21 @@ Internal
 Modules
  ↓
 API
+Graphics
 Internal
 
 Infrastructure
  ↓
+Composition
+Graphics
 Internal
 External Technologies
+
+Graphics
+ ↓
+API
+Mathematics
+Silk.NET Graphics APIs
 
 API
  ↓
@@ -471,7 +483,8 @@ Aktuelle Modulreihenfolge:
 1. WindowModule
 2. InputModule
 3. CursorModule
-4. GraphicsModule / RendererModule
+4. GraphicsModule
+5. RendererModule
 ```
 
 Der Aufbau erfolgt phasenweise:
@@ -535,8 +548,9 @@ Beispiele:
 IWindowBackendServices
 IInputBackendServices
 ICursorBackendServices
-IGraphicsBackendServices
 ```
+
+Graphics verwendet keinen globalen Backend-Service oder Resolver. `GraphicsBackendFactory` wird in der Composition Root direkt an `GraphicsModule` uebergeben.
 
 ---
 
@@ -610,7 +624,7 @@ Graphics Surface
 Runtime Resources
 ```
 
-Activation bedeutet noch nicht, dass regelmäßige Frame-Ausführung stattfindet.
+Activation bedeutet noch nicht, dass regelmäßige Frame-Ausführung stattfindet. Im aktuellen Graphics-Pfad bindet `GraphicsModule.Activate` die neutrale Surface-Beschreibung; GPU-Ressourcen entstehen erst in `GraphicsManager.Initialize`.
 
 ---
 
@@ -671,6 +685,8 @@ EngineLoop
 
 Diese Mechanismen sollen nicht beliebig miteinander vermischt werden.
 
+Graphics-Resizes verwenden keinen EventBus-Pfad. Window-Extents laufen als `FrameContext` über `RendererManager` und `GraphicsFrame` zum `GraphicsManager`.
+
 ---
 
 # 🏛️ Module Model
@@ -722,7 +738,9 @@ Der Shutdown erfolgt grundsätzlich entgegengesetzt zur Aufbauabhängigkeit.
 Aktuell:
 
 ```text
-Graphics / Renderer
+Renderer
+    ↓
+Graphics
     ↓
 Cursor
     ↓
@@ -773,6 +791,10 @@ TKE.Modules
 
 TKE.Infrastructure
     → TKE.Root
+
+TKE.Graphics
+    → TKE.Modules
+    → TKE.Root
 ```
 
 > `InternalsVisibleTo` ist kein Ersatz für eine normale Architekturabhängigkeit.
@@ -801,7 +823,7 @@ Interne Kommunikation gehört nach Möglichkeit nach `TKE.Internal`.
 
 ### 5. Infrastructure Isolation
 
-Externe Technologien sollen hinter Infrastructure- bzw. Backend-Abstraktionen gekapselt werden.
+Externe Technologien sollen hinter der zuständigen Schicht gekapselt werden. Plattformtechnologien liegen in Infrastructure; Graphics-APIs wie Vulkan liegen hinter den Backend-Abstraktionen von `TKE.Graphics`.
 
 ### 6. Module Ownership
 

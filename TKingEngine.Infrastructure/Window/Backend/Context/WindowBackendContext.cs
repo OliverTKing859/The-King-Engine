@@ -3,8 +3,8 @@ using TKingEngine.API.Infrastructure.Logger;
 
 using TKingEngine.Infrastructure.Window.Backend.Resolver;
 
-using TKingEngine.Internal.Graphics.Config;
-using TKingEngine.Internal.Graphics.Settings;
+using TKingEngine.Graphics.Config;
+using TKingEngine.Graphics.Settings;
 using TKingEngine.Internal.Window.Config;
 
 namespace TKingEngine.Infrastructure.Window.Backend.Context

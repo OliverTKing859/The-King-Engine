@@ -103,7 +103,6 @@ namespace TKingEngine.Core.Loop
         /// <param name="context">📒 <i>Shared runtime context providing timing and event services.</i></param>
         /// <param name="timeUpdater">⏱️ <i>Timing updater responsible for advancing runtime time state.</i></param>
         /// <param name="window">🪟 <i>Platform window abstraction providing loop callbacks.</i></param>
-        /// <param name="game">⚙️ <i>Game application instance associated with the engine loop.</i></param>
         /// <param name="logger">🖨️ <i>Logger used for runtime diagnostic output.</i></param>
         public EngineLoop(
             EngineContext    context,
@@ -268,13 +267,15 @@ namespace TKingEngine.Core.Loop
         /// <param name="delta">⌛ <i>Elapsed time reported by the window render callback since the previous render frame.</i></param>
         private void OnRender(double delta)
         {
+            Vec2I<int> size = window.Size;
+
             FrameContext frameContext = new()
             {
                 FrameId   = context.FrameTime.FrameID,
                 DeltaTime = (double)context.Time.DeltaTime,
                 Alpha     = (double)context.FixedTime.GetInterpolationAlpha(),
-                Width     = 0,
-                Height    = 0
+                Width     = (uint)Math.Max(0, size.X),
+                Height    = (uint)Math.Max(0, size.Y)
             };
 
             Lifecycle.Render(frameContext);
