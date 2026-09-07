@@ -9,10 +9,9 @@ using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
 
 using TKingEngine.Graphics.Backend;
-using TKingEngine.Graphics.Config;
 using TKingEngine.Graphics.Data;
-using TKingEngine.Graphics.Settings;
-
+using TKingEngine.Internal.Graphics.Config;
+using TKingEngine.Internal.Graphics.Settings;
 using TKingEngine.Internal.Window;
 
 using TKingEngine.Modules.Graphics.Facade;

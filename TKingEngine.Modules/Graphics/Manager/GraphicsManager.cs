@@ -2,9 +2,10 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
 using TKingEngine.Graphics.Backend;
-using TKingEngine.Graphics.Config;
 using TKingEngine.Graphics.Data;
-using TKingEngine.Graphics.Settings;
+
+using TKingEngine.Internal.Graphics.Config;
+using TKingEngine.Internal.Graphics.Settings;
 
 namespace TKingEngine.Modules.Graphics.Manager
 {

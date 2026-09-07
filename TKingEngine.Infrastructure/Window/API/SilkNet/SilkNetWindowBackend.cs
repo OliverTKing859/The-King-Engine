@@ -4,11 +4,10 @@ using TKingEngine.API.Module.Window;
 
 using TKingEngine.Infrastructure.Window.API.SilkNet.Devices;
 using TKingEngine.Infrastructure.Window.Backend;
-
-using TKingEngine.Graphics.Config;
-using TKingEngine.Graphics.Settings;
 using TKingEngine.Internal.Window;
 using TKingEngine.Internal.Window.Config;
+using TKingEngine.Internal.Graphics.Config;
+using TKingEngine.Internal.Graphics.Settings;
 
 namespace TKingEngine.Infrastructure.Window.API.SilkNet
 {

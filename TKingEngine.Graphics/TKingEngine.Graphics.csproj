@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TKingEngine.API\TKingEngine.API.csproj" />
+    <ProjectReference Include="..\TKingEngine.Internal\TKingEngine.Internal.csproj" />
     <ProjectReference Include="..\TKingEngine.Mathematics\TKingEngine.Mathematics.csproj" />
   </ItemGroup>
 
@@ -26,8 +27,15 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Remove="Vulkan\Assets\Shaders\Triangle\*.spv" />
-    <EmbeddedResource Include="Vulkan\Assets\Shaders\Triangle\*.spv" />
+    <None Remove="API\SilkNet\Vulkan\Assets\Shaders\Triangle\*.spv" />
+    <EmbeddedResource Include="API\SilkNet\Vulkan\Assets\Shaders\Triangle\*.spv" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="API\SilkNet\D3D12\" />
+    <Folder Include="Backend\Context\" />
+    <Folder Include="Backend\Resolver\" />
+    <Folder Include="Backend\Services\" />
   </ItemGroup>
 
 </Project>

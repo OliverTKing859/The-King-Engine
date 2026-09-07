@@ -2,14 +2,14 @@
 using TKingEngine.Infrastructure.Input.API.SilkNet.Settings;
 using TKingEngine.Infrastructure.Window.API.SilkNet.Settings;
 
-using TKingEngine.Graphics.Config;
-using TKingEngine.Graphics.Settings;
-
 using TKingEngine.Internal.Cursor.Settings;
 using TKingEngine.Internal.Input.Backend.Config;
 using TKingEngine.Internal.Input.Backend.Settings;
 using TKingEngine.Internal.Window.Config;
 using TKingEngine.Internal.Window.Settings;
+using TKingEngine.Internal.Graphics.Config;
+using TKingEngine.Internal.Graphics.Settings;
+using TKingEngine.Graphics.API.SilkNet.Vulkan.Settings;
 
 namespace TKingEngine.Root.Engine.Config
 {

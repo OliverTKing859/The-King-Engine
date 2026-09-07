@@ -4,13 +4,13 @@ using Silk.NET.Windowing;
 using System;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-
-using TKingEngine.Graphics.Config;
-using TKingEngine.Graphics.Settings;
+using TKingEngine.Graphics.API.SilkNet.OpenGL.Settings;
+using TKingEngine.Graphics.API.SilkNet.Vulkan.Settings;
 using TKingEngine.Infrastructure.Window.API.SilkNet.Helpers;
 using TKingEngine.Infrastructure.Window.API.SilkNet.InputContext;
 using TKingEngine.Infrastructure.Window.API.SilkNet.NativeHandle;
-
+using TKingEngine.Internal.Graphics.Config;
+using TKingEngine.Internal.Graphics.Settings;
 using TKingEngine.Internal.Window;
 using TKingEngine.Internal.Window.Config;
 using TKingEngine.Internal.Window.Context.Handle;
@@ -18,7 +18,7 @@ using TKingEngine.Internal.Window.Context.InputContext;
 
 using TKingEngine.Mathematics.Albredo.Vector2;
 
-using EngineWindow  = TKingEngine.API.Module.Window.IWindow;
+using EngineWindow = TKingEngine.API.Module.Window.IWindow;
 
 using SilkNetWindow = Silk.NET.Windowing.IWindow;
 

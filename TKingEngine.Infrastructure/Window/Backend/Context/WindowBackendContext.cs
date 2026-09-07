@@ -2,10 +2,9 @@
 using TKingEngine.API.Infrastructure.Logger;
 
 using TKingEngine.Infrastructure.Window.Backend.Resolver;
-
-using TKingEngine.Graphics.Config;
-using TKingEngine.Graphics.Settings;
 using TKingEngine.Internal.Window.Config;
+using TKingEngine.Internal.Graphics.Config;
+using TKingEngine.Internal.Graphics.Settings;
 
 namespace TKingEngine.Infrastructure.Window.Backend.Context
 {

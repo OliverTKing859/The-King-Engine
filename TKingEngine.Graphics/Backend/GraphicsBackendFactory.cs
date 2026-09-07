@@ -1,10 +1,12 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
-using TKingEngine.Graphics.Config;
+using TKingEngine.Graphics.API.SilkNet.Vulkan;
+using TKingEngine.Graphics.API.SilkNet.Vulkan.Settings;
 using TKingEngine.Graphics.Data;
-using TKingEngine.Graphics.Settings;
-using TKingEngine.Graphics.Vulkan;
+
+using TKingEngine.Internal.Graphics.Config;
+using TKingEngine.Internal.Graphics.Settings;
 
 namespace TKingEngine.Graphics.Backend
 {

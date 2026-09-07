@@ -11,14 +11,13 @@ using TKingEngine.Composition.Services.Context;
 using TKingEngine.Infrastructure.Window.Backend;
 using TKingEngine.Infrastructure.Window.Backend.Resolver;
 using TKingEngine.Infrastructure.Window.Backend.Services;
-
-using TKingEngine.Graphics.Config;
-using TKingEngine.Graphics.Settings;
 using TKingEngine.Internal.Window.Config;
 using TKingEngine.Internal.Window.Settings;
 
 using TKingEngine.Modules.Window.Context;
 using TKingEngine.Modules.Window.Facade;
+using TKingEngine.Internal.Graphics.Config;
+using TKingEngine.Internal.Graphics.Settings;
 
 namespace TKingEngine.Root.Engine.Modules
 {
