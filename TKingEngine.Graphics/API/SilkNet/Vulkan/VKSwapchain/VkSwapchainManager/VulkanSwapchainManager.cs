@@ -1,11 +1,9 @@
 ﻿using Silk.NET.Vulkan;
 using Silk.NET.Vulkan.Extensions.KHR;
 
-using System;
-using System.Threading;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-using TKingEngine.Graphics.API.SilkNet.Vulkan.VKSwapchain;
+
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VKSwapchain.VkSwapchain;
 
 namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VKSwapchain.VkSwapchainManager

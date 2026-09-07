@@ -1,11 +1,10 @@
 ﻿using Silk.NET.Vulkan;
 using Silk.NET.Vulkan.Extensions.KHR;
 
-using System;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkPasses.VkRenderPass;
-using TKingEngine.Graphics.API.SilkNet.Vulkan.VKSwapchain;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VKSwapchain.VkFrameBuffer;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VKSwapchain.VkSwapchainManager;
 

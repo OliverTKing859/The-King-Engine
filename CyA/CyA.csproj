@@ -8,10 +8,20 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="assets\base\shaders\vulkan\**" />
+    <EmbeddedResource Remove="assets\base\shaders\vulkan\**" />
+    <None Remove="assets\base\shaders\vulkan\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="assets\base\shaders\triangle\triangle.frag.spv" />
+    <EmbeddedResource Include="assets\base\shaders\triangle\triangle.vert.spv" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Folder Include="assets\base\audio\musics\" />
     <Folder Include="assets\base\audio\sounds\" />
     <Folder Include="assets\base\models\" />
-    <Folder Include="assets\base\shaders\vulkan\" />
     <Folder Include="assets\modded\" />
     <Folder Include="Source\Core\" />
   </ItemGroup>
@@ -26,6 +36,12 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="assets\base\shaders\opengl\basic.vert">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="assets\base\shaders\triangle\triangle.frag">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="assets\base\shaders\triangle\triangle.vert">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="assets\base\textures\blocks\debug_block.png">
