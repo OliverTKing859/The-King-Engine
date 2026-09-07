@@ -45,7 +45,7 @@ namespace TKingEngine.Infrastructure.Window.Backend.Resolver
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Backend;
         /// <summary>🧭 <i>Logging context identifier for the window backend resolver.</i></summary>
-        private static readonly string      LogContext  = "WindowBackendResolver";
+        private static readonly string      LogContext  = nameof(WindowBackendResolver);
 
         /// <summary>📋 <i>Deferred context containing the dependencies required for backend construction.</i></summary>
         private readonly WindowBackendContext context;

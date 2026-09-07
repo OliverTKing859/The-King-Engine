@@ -14,9 +14,6 @@ namespace TKingEngine.Modules.Graphics.Manager
     /// </summary>
     internal sealed class GraphicsManager : IGraphicsManager
     {
-        private readonly IGraphicsBackendFactory backendFactory;
-        private readonly GraphicsSettings        settings;
-        private readonly GraphicsConfig          config;
         private readonly ILogger                 logger;
 
         private IGraphicsBackend? backend;
@@ -27,36 +24,25 @@ namespace TKingEngine.Modules.Graphics.Manager
 
         public bool IsInitialized { get; private set; }
 
-        public GraphicsManager(
-            IGraphicsBackendFactory backendFactory,
-            GraphicsSettings        settings,
-            GraphicsConfig          config,
-            ILogger                 logger
-        )
+        public GraphicsManager(ILogger logger)
         {
-            ArgumentNullException.ThrowIfNull(backendFactory);
-            ArgumentNullException.ThrowIfNull(settings);
-            ArgumentNullException.ThrowIfNull(config);
             ArgumentNullException.ThrowIfNull(logger);
 
-            this.backendFactory = backendFactory;
-            this.settings       = settings;
-            this.config         = config;
             this.logger         = logger;
         }
 
-        public void AttachSurface(GraphicsSurfaceInfo surface)
+        public void Attach(IGraphicsBackend backend, GraphicsExtent initialExtent)
         {
             ObjectDisposedException.ThrowIf(isDisposed, this);
 
-            if (backend is not null)
-                throw new InvalidOperationException("A graphics surface is already attached.");
+            if (this.backend is not null)
+                throw new InvalidOperationException("A graphics backend is already attached.");
 
-            if (surface.InitialExtent.IsEmpty)
-                throw new ArgumentException("The initial graphics surface extent cannot be empty.", nameof(surface));
+            if (initialExtent.IsEmpty)
+                throw new ArgumentException("The initial graphics surface extent cannot be empty.", nameof(initialExtent));
 
-            backend = backendFactory.Create(settings, config, surface, logger);
-            currentExtent = surface.InitialExtent;
+            this.backend = backend;
+            currentExtent = initialExtent;
         }
 
         public void Initialize()

@@ -12,12 +12,10 @@ using TKingEngine.Core.Loop;
 using TKingEngine.Core.Loop.Registry;
 using TKingEngine.Core.Orchestrator;
 using TKingEngine.Core.Time;
-
+using TKingEngine.Graphics.Backend.Services;
 using TKingEngine.Infrastructure.Cursor.Backend.Services;
 using TKingEngine.Infrastructure.Input.Backend.Services;
 using TKingEngine.Infrastructure.Window.Backend.Services;
-
-using TKingEngine.Graphics.Backend;
 
 using TKingEngine.Internal.Core.Game.Application;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
@@ -193,8 +191,7 @@ namespace TKingEngine.Root.Engine
             orchestrator.Register(new GraphicsModule(
                 logger,
                 config.GraphicsSettings,
-                config.GraphicsConfig,
-                new GraphicsBackendFactory()
+                config.GraphicsConfig
                 )
             );
 
@@ -225,6 +222,8 @@ namespace TKingEngine.Root.Engine
             orchestrator.ServiceRegistry.Register
                 <ICursorBackendServices>(new CursorBackendServices());
 
+            orchestrator.ServiceRegistry.Register
+                <IGraphicsBackendServices>(new GraphicsBackendServices());
             // ════════════════════════════════════════════════════════════════════════════════
 
             orchestrator.RunWirePhase();

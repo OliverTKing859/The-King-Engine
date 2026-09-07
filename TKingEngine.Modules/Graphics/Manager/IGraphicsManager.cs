@@ -1,3 +1,4 @@
+using TKingEngine.Graphics.Backend;
 using TKingEngine.Graphics.Data;
 
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
@@ -16,6 +17,11 @@ namespace TKingEngine.Modules.Graphics.Manager
 
         bool IsInitialized { get; }
 
-        void AttachSurface(GraphicsSurfaceInfo surface);
+        /// <summary>
+        ///     Attaches the already-resolved graphics backend and records the initial surface extent.
+        /// </summary>
+        /// <param name="backend">🛠️ <i>Resolved concrete graphics backend instance.</i></param>
+        /// <param name="initialExtent">📐 <i>Initial surface extent provided at activation time.</i></param>
+        void Attach(IGraphicsBackend backend, GraphicsExtent initialExtent);
     }
 }

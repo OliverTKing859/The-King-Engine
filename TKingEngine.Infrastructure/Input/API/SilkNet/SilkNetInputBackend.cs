@@ -56,7 +56,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet
         /// <summary>📦 <i>Input logging category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
         /// <summary>🧭 <i>Logging context identifying this backend.</i></summary>
-        private static readonly string      LogContext  = "SilkNetInputBackend";
+        private static readonly string      LogContext  = nameof(SilkNetInputBackend);
 
         /// <summary>📒 <i>Construction-time configuration and dependencies required by the input backend.</i></summary>
         private readonly InputBackendContext       context;

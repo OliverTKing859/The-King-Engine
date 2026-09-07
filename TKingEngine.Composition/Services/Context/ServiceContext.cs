@@ -27,7 +27,7 @@ namespace TKingEngine.Composition.Services.Context
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Module;
         /// <summary>🧭 <i>Logging Context.</i></summary>
-        private static readonly string      LogContext = "ServiceContext";
+        private static readonly string      LogContext = nameof(ServiceContext);
 
         /// <summary>🧺 <i>Registered engine services indexed by their runtime type.</i></summary>
         internal Dictionary<Type, IService> Services { get; } = new();

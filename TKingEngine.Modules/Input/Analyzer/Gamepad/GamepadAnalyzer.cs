@@ -65,7 +65,7 @@ namespace TKingEngine.Modules.Input.Analyzer.Gamepad
         /// <summary>📦 <i>Logging category assigned to gamepad input analysis.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
         /// <summary>🧭 <i>Logging context identifier for the gamepad analyzer.</i></summary>
-        private static readonly string      LogContext  = "GamepadAnalyzer";
+        private static readonly string      LogContext  = nameof(GamepadAnalyzer);
 
         /// <summary>📦 <i>Shared input state used to evaluate current and previous gamepad button states.</i></summary>
         private readonly IInputState state;

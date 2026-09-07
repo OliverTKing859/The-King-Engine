@@ -14,57 +14,152 @@ namespace TKingEngine.Root.Engine.Modules
     /// </summary>
     internal sealed class RendererModule : IModule
     {
-        private readonly ILogger logger;
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Logger instance used for graphic module lifecycle diagnostics.</i></summary>
+        private readonly        ILogger     logger;
+        /// <summary>📦 <i>Logging category associated with root-level engine module operations.</i></summary>
+        private static readonly LogCategory LogCategory = LogCategory.Root;
+        /// <summary>🧭 <i>Logging context identifier for the graphic module.</i></summary>
+        private static readonly string      LogContext  = nameof(RendererModule);
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         public string Name => "Renderer";
 
         public IRendererManager Manager { get; private set; } = null!;
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
         public RendererModule(ILogger logger)
         {
             ArgumentNullException.ThrowIfNull(logger);
             this.logger = logger;
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // LIFECYCLE
+        // ════════════════════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        // BUILD
+        // ════════════════════════════════════════════════════════════════════════════════
         public void Build()
         {
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Build started"
+            );
+
             Manager = new RendererManager(logger);
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONFIG
+        // ════════════════════════════════════════════════════════════════════════════════
         public void Config()
         {
-            logger.Debug(LogCategory.Root, nameof(RendererModule), "No renderer configuration required.");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "Config skipped"
+            );
         }
 
-        public void Wire(IModuleContext context, IServiceContext services)
+        // ════════════════════════════════════════════════════════════════════════════════
+        // WIRE
+        // ════════════════════════════════════════════════════════════════════════════════
+        public void Wire(
+            IModuleContext  context,
+            IServiceContext services
+            )
         {
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Wire started"
+            );
+
             ArgumentNullException.ThrowIfNull(context);
             ArgumentNullException.ThrowIfNull(services);
 
             Manager.Attach(context.Get<GraphicsModule>().Manager);
+
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Wire completed"
+            );
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // VALIDATE
+        // ════════════════════════════════════════════════════════════════════════════════
         public void Validate()
         {
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Validating renderer module."
+            );
+
             if (Manager is null)
-                throw new InvalidOperationException("The renderer module was not built.");
+                throw new InvalidOperationException(
+                    "The renderer module was not built."
+            );
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // ACTIVATE
+        // ════════════════════════════════════════════════════════════════════════════════
         public void Activate()
         {
-            logger.Debug(LogCategory.Root, nameof(RendererModule), "Renderer activation delegated to Graphics.");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "Renderer activation delegated to Graphics."
+            );
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // RUNTIME
+        // ════════════════════════════════════════════════════════════════════════════════
         public void Runtime(IRuntimeRegistry registry)
         {
             ArgumentNullException.ThrowIfNull(registry);
+
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Runtime started"
+            );
+
             registry.RegisterRender(Manager);
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DISPOSE
+        // ════════════════════════════════════════════════════════════════════════════════
         public void Dispose()
         {
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Dispose started"
+            );
+
             Manager?.Dispose();
+
             Manager = null!;
+
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Dispose completed"
+            );
         }
     }
 }

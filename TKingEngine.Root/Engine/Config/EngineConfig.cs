@@ -9,7 +9,9 @@ using TKingEngine.Internal.Window.Config;
 using TKingEngine.Internal.Window.Settings;
 using TKingEngine.Internal.Graphics.Config;
 using TKingEngine.Internal.Graphics.Settings;
+
 using TKingEngine.Graphics.API.SilkNet.Vulkan.Settings;
+//using TKingEngine.Graphics.API.SilkNet.OpenGL.Settings;
 
 namespace TKingEngine.Root.Engine.Config
 {
@@ -19,7 +21,7 @@ namespace TKingEngine.Root.Engine.Config
         // GRAPHICS BACKEND / CONFIG
         // ════════════════════════════════════════════════════════════════════════════════
         public GraphicsSettings GraphicsSettings { get; init; } = new VulkanSettings();
-        //public static GraphicsBackendSettings Graphics { get; init;  } = new OpenGLSettings();
+        // public GraphicsSettings GraphicsSettings { get; init;  } = new OpenGLSettings();
 
         public GraphicsConfig   GraphicsConfig   { get; init; } = new GraphicsConfig
         {
@@ -53,7 +55,7 @@ namespace TKingEngine.Root.Engine.Config
         {
             EnableKeyboard = true,
             EnableMouse    = true,
-            EnableGamepad  = true
+            EnableGamepad  = false
         };
     }
 }

@@ -50,7 +50,7 @@ namespace TKingEngine.Infrastructure.Cursor.API.SilkNet
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Cursor;
         /// <summary>🧭 <i>Logging Context.</i></summary>
-        private static readonly string      LogContext  = "SilkNetCursorBackend";
+        private static readonly string      LogContext  = nameof(SilkNetCursorBackend);
 
         /// <summary>🖱️ <i>Lazily instantiated cursor device representation.</i></summary>
         private          ICursorDevice?       device;

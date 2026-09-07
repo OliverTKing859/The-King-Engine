@@ -9,6 +9,7 @@ using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
 
 using TKingEngine.Graphics.Backend;
+using TKingEngine.Graphics.Backend.Services;
 using TKingEngine.Graphics.Data;
 using TKingEngine.Internal.Graphics.Config;
 using TKingEngine.Internal.Graphics.Settings;
@@ -24,72 +25,151 @@ namespace TKingEngine.Root.Engine.Modules
     /// </summary>
     internal sealed class GraphicsModule : IModule
     {
-        private readonly ILogger logger;
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Logger instance used for graphic module lifecycle diagnostics.</i></summary>
+        private readonly        ILogger     logger;
+        /// <summary>📦 <i>Logging category associated with root-level engine module operations.</i></summary>
+        private static readonly LogCategory LogCategory = LogCategory.Root;
+        /// <summary>🧭 <i>Logging context identifier for the graphic module.</i></summary>
+        private static readonly string      LogContext  = nameof(GraphicsModule);
         private readonly GraphicsSettings settings;
         private readonly GraphicsConfig config;
-        private readonly IGraphicsBackendFactory backendFactory;
 
+        private IGraphicsBackendServices backendServices = null!;
         private IWindowContext windowContext = null!;
         private IWindow window = null!;
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         public string Name => "Graphics";
 
         public IGraphicsManager Manager { get; private set; } = null!;
 
-        public GraphicsFacade Facade { get; private set; } = null!;
+        public GraphicsFacade   Facade { get; private set; } = null!;
 
         public IGraphics Graphics => Facade;
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
         public GraphicsModule(
-            ILogger logger,
+            ILogger          logger,
             GraphicsSettings settings,
-            GraphicsConfig config,
-            IGraphicsBackendFactory backendFactory
-        )
+            GraphicsConfig   config
+            )
         {
             ArgumentNullException.ThrowIfNull(logger);
             ArgumentNullException.ThrowIfNull(settings);
             ArgumentNullException.ThrowIfNull(config);
-            ArgumentNullException.ThrowIfNull(backendFactory);
 
-            this.logger = logger;
+            this.logger   = logger;
             this.settings = settings;
-            this.config = config;
-            this.backendFactory = backendFactory;
+            this.config   = config;
+
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "CursorModule constructed"
+            );
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // LIFECYCLE
+        // ════════════════════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        // BUILD
+        // ════════════════════════════════════════════════════════════════════════════════
         public void Build()
         {
-            Manager = new GraphicsManager(backendFactory, settings, config, logger);
-            Facade = new GraphicsFacade(Manager);
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Build started"
+            );
+
+            Manager = new GraphicsManager(logger);
+            Facade  = new GraphicsFacade(Manager);
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONFIG
+        // ════════════════════════════════════════════════════════════════════════════════
         public void Config()
         {
-            logger.Debug(LogCategory.Root, nameof(GraphicsModule), "Configuration supplied at construction.");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "Config skipped"
+            );
         }
 
-        public void Wire(IModuleContext context, IServiceContext services)
+        // ════════════════════════════════════════════════════════════════════════════════
+        // WIRE
+        // ════════════════════════════════════════════════════════════════════════════════
+        public void Wire(
+            IModuleContext  context,
+            IServiceContext services
+            )
         {
             ArgumentNullException.ThrowIfNull(context);
             ArgumentNullException.ThrowIfNull(services);
 
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Wire started"
+            );
+
             WindowModule windowModule = context.Get<WindowModule>();
+
             windowContext = windowModule.Context;
-            window = windowModule.Window;
+            window        = windowModule.Window;
+
+            backendServices = services.Get<IGraphicsBackendServices>();
+
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Wire completed"
+            );
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // VALIDATE
+        // ════════════════════════════════════════════════════════════════════════════════
         public void Validate()
         {
-            if (Manager is null || Facade is null)
-                throw new InvalidOperationException("The graphics module was not built.");
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Validating graphics module."
+            );
 
-            if (windowContext is null || window is null)
-                throw new InvalidOperationException("The graphics window dependency was not wired.");
+            if (Manager is null)
+                throw new InvalidOperationException(
+                    "Graphics manager is not initialized."
+            );
+
+            if (Facade is null)
+                throw new InvalidOperationException(
+                    "Graphics facade is not initialized."
+            );
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // ACTIVATE
+        // ════════════════════════════════════════════════════════════════════════════════
         public void Activate()
         {
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Activate started"
+            );
+
             var native = windowContext.GetNativeHandle();
             var size = window.Size;
 
@@ -109,23 +189,59 @@ namespace TKingEngine.Root.Engine.Modules
                 )
             );
 
-            Manager.AttachSurface(surface);
+            // ═══ Resolve backend via infrastructure Resolver → Services → Context pattern
+            var resolver = backendServices.CreateResolver(surface, config, logger);
+            var backend = resolver.Resolve(settings);
+
+            Manager.Attach(backend, surface.InitialExtent);
+
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Activate completed"
+            );
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // RUNTIME
+        // ════════════════════════════════════════════════════════════════════════════════
         public void Runtime(IRuntimeRegistry registry)
         {
             ArgumentNullException.ThrowIfNull(registry);
+
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Runtime started"
+            );
+
             registry.RegisterInitializable(Manager);
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DISPOSE
+        // ════════════════════════════════════════════════════════════════════════════════
         public void Dispose()
         {
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Dispose started"
+            );
+
             Manager?.Dispose();
 
-            Manager = null!;
-            Facade = null!;
+            Manager       = null!;
+            Facade        = null!;
+
             windowContext = null!;
-            window = null!;
+            window        = null!;
+
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Dispose completed"
+            );
         }
     }
 }

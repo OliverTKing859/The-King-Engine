@@ -56,7 +56,7 @@ namespace TKingEngine.Infrastructure.Input.Backend.Resolver
         /// <summary>📦 <i>Logging category assigned to input backend resolution diagnostics.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Backend;
         /// <summary>🧭 <i>Logging context identifier used for input backend resolution diagnostics.</i></summary>
-        private static readonly string      LogContext  = "InputBackendResolver";
+        private static readonly string      LogContext  = nameof(InputBackendResolver);
 
         /// <summary>📒 <i>Deferred construction context required to create input backend instances.</i></summary>
         private readonly InputBackendContext context;

@@ -105,7 +105,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
         /// <summary>📦 <i>Logging Category for Vulkan context.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
         /// <summary>🧭 <i>Logging Context identifier.</i></summary>
-        private static readonly string      LogContext  = "VulkanContext";
+        private static readonly string      LogContext  = nameof(VulkanContext);
 
         /// <summary>🌋 <i>Vulkan API instance and validation layer context.</i></summary>
         private readonly VulkanDeviceContext          vkContext;

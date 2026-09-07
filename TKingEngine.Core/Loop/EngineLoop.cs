@@ -74,7 +74,7 @@ namespace TKingEngine.Core.Loop
         /// <summary>📦 <i>Logging category used for engine loop messages.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Core;
         /// <summary>🧭 <i>Logging context identifying the engine loop.</i></summary>
-        private static readonly string      LogContext  = "EngineLoop";
+        private static readonly string      LogContext  = nameof(EngineLoop);
 
         /// <summary>⏱️ <i>Timing updater responsible for advancing the runtime time state.</i></summary>
         private readonly ITimeUpdater timeUpdater;

@@ -62,7 +62,7 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Devices
         /// <summary>📦 <i>Logging category for Silk.NET input device diagnostics.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
         /// <summary>🧭 <i>Logging context identifier provided by the concrete device implementation.</i></summary>
-        private const string LogContext = "SilkNetInputDeviceFactory";
+        private const string LogContext = nameof(SilkNetInputDeviceFactory);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR

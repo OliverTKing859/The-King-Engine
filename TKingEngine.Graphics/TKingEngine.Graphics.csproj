@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TKingEngine.API\TKingEngine.API.csproj" />
+    <ProjectReference Include="..\TKingEngine.Composition\TKingEngine.Composition.csproj" />
     <ProjectReference Include="..\TKingEngine.Internal\TKingEngine.Internal.csproj" />
     <ProjectReference Include="..\TKingEngine.Mathematics\TKingEngine.Mathematics.csproj" />
   </ItemGroup>
@@ -33,9 +34,6 @@
 
   <ItemGroup>
     <Folder Include="API\SilkNet\D3D12\" />
-    <Folder Include="Backend\Context\" />
-    <Folder Include="Backend\Resolver\" />
-    <Folder Include="Backend\Services\" />
   </ItemGroup>
 
 </Project>

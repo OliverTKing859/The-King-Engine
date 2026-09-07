@@ -30,7 +30,7 @@ namespace TKingEngine.Composition.Modules.Context
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Module;
         /// <summary>🧭 <i>Logging Context.</i></summary>
-        private static readonly string      LogContext  = "ModuleContext";
+        private static readonly string      LogContext  = nameof(ModuleContext);
 
         /// <summary>📚 <i>Registered engine modules indexed by their runtime type.</i></summary>
         internal Dictionary<Type, IModule> Modules { get; } = new();

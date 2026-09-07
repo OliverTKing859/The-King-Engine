@@ -94,7 +94,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// <summary>📦 <i>Logging category assigned to the window module.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Root;
         /// <summary>🧭 <i>Logging context identifying this window module.</i></summary>
-        private static readonly string      LogContext  = "WindowModule";
+        private static readonly string      LogContext  = nameof(WindowModule);
 
         /// <summary>
         ///     🪟 <i>Backend settings identifying the concrete window backend implementation

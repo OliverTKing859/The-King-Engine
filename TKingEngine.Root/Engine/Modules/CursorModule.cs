@@ -90,7 +90,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// <summary>📦 <i>Logging category associated with root-level engine module operations.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Root;
         /// <summary>🧭 <i>Logging context identifier for the cursor module.</i></summary>
-        private static readonly string      LogContext  = "CursorModule";
+        private static readonly string      LogContext  = nameof(CursorModule);
 
         /// <summary>
         ///     🖱️ <i>Backend settings identifying the concrete cursor backend implementation
@@ -120,17 +120,17 @@ namespace TKingEngine.Root.Engine.Modules
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public string        Name    => "Cursor";
+        public string Name    => "Cursor";
 
         /// <summary>🧩 Internal cursor device lifecycle manager.</summary>
         public CursorDeviceManager DeviceManager { get; private set; } = null!;
-        /// <summary>🎯 Cursor facade exposing high-level cursor operations.</summary>
-        public CursorFacade        Facade        { get; private set; } = null!;
         /// <summary>💾 Cursor state containing active cursor state and subsystem references.</summary>
         public ICursorState        State         { get; private set; } = null!;
         /// <summary>🧠 Cursor manager responsible for runtime cursor processing.</summary>
         public ICursorManager      Manager       { get; private set; } = null!;
-        
+        /// <summary>🎯 Cursor facade exposing high-level cursor operations.</summary>
+        public CursorFacade        Facade        { get; private set; } = null!;
+
         /// <summary>
         ///     🛡️ <b>Public cursor API surface</b> exposed to other engine modules.
         /// </summary>
@@ -138,7 +138,7 @@ namespace TKingEngine.Root.Engine.Modules
         ///     Other modules access cursor functionality through this interface
         ///     rather than the internal cursor implementation.
         /// </remarks>
-        public ICursor Cursor { get; private set; } = null!;
+        public ICursor Cursor => Facade;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -264,8 +264,6 @@ namespace TKingEngine.Root.Engine.Modules
                 DeviceManager
             );
             Facade  = new CursorFacade(State);
-
-            Cursor = Facade;
 
             logger.Info(
                 LogCategory,
@@ -408,13 +406,12 @@ namespace TKingEngine.Root.Engine.Modules
             Facade        = null!;
             State         = null!;
             Manager       = null!;
-            Cursor        = null!;
             DeviceManager = null!;
 
             windowContext = null!;
             input         = null!;
 
-            cursorBackend               = null;
+            cursorBackend         = null!;
             cursorBackendServices = null!;
 
             logger.Info(

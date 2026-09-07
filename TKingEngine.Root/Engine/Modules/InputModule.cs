@@ -125,7 +125,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// <summary>📦 <i>Logging category assigned to the input module.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Root;
         /// <summary>🧭 <i>Logging context identifying this input module.</i></summary>
-        private static readonly string      LogContext  = "InputModule";
+        private static readonly string      LogContext  = nameof(InputModule);
 
         /// <summary>
         ///     🎮 <i>Input backend settings identifying the concrete backend implementation
@@ -160,7 +160,7 @@ namespace TKingEngine.Root.Engine.Modules
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public string                  Name =>        "Input";
+        public string Name => "Input";
 
         /// <summary>
         ///     🔍 <i>Input processing layer responsible for detecting input transitions
@@ -488,6 +488,8 @@ namespace TKingEngine.Root.Engine.Modules
         /// <param name="registry">📚 <i>Central runtime registry provided by the engine orchestrator.</i></param>
         public void Runtime(IRuntimeRegistry registry)
         {
+            ArgumentNullException.ThrowIfNull(registry);
+
             logger.Info(
                 LogCategory,
                 LogContext,

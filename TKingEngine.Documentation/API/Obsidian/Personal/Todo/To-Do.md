@@ -1,14 +1,14 @@
 # TKE.Graphics
 
-1. **Resolver wiederherstellen**
+1. ~~**Resolver wiederherstellen**~~
     
-    - `TKE.Infrastructure` bekommt seine ursprüngliche Resolver-Struktur zurück.
+    ~~- `TKE.Infrastructure` bekommt seine ursprüngliche Resolver-Struktur zurück.~~
         
-    - Keine künstliche Factory als Ersatz, wenn das nicht deiner Architektur entspricht.
+    ~~- Keine künstliche Factory als Ersatz, wenn das nicht deiner Architektur entspricht.~~
         
-    - `EngineBootstrap` soll nicht plötzlich zum Factory-Orchestrator werden.
+    ~~- `EngineBootstrap` soll nicht plötzlich zum Factory-Orchestrator werden.~~
         
-    - Fehlendes `ServiceBackend` wieder korrekt integrieren.
+    ~~- Fehlendes `ServiceBackend` wieder korrekt integrieren.~~
         
 2. ~~**Renderer aus Graphics herauslösen**~~
     
