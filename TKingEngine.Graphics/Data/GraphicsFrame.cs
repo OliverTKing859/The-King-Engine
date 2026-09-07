@@ -4,9 +4,9 @@ namespace TKingEngine.Graphics.Data
     ///     Backend-neutral snapshot of the data needed to execute one graphics frame.
     /// </summary>
     internal readonly record struct GraphicsFrame(
-        ulong FrameId,
-        double DeltaTime,
-        double Alpha,
+        ulong          FrameId,
+        double         DeltaTime,
+        double         Alpha,
         GraphicsExtent Extent
     );
 }

@@ -5,6 +5,6 @@ namespace TKingEngine.Graphics.Data
     /// </summary>
     internal readonly record struct GraphicsSurfaceInfo(
         GraphicsNativeWindowHandle NativeHandle,
-        GraphicsExtent InitialExtent
+        GraphicsExtent             InitialExtent
     );
 }

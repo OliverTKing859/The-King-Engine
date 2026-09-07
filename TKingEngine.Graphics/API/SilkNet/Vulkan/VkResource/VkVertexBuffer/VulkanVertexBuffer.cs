@@ -1,11 +1,10 @@
 ﻿using Silk.NET.Vulkan;
 
-using System;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Graphics.Data;
-using Buffer =
-    Silk.NET.Vulkan.Buffer;
+using TKingEngine.Internal.Graphics.Vertex;
+using Buffer = Silk.NET.Vulkan.Buffer;
 
 namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkResource.VkVertexBuffer
 {

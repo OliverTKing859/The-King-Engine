@@ -18,13 +18,13 @@
         
     ~~- Renderer konsumiert diese Infrastruktur, besitzt sie aber nicht.~~
         
-3. **Ownership von `TKE.Graphics` korrigieren**
+3. ~~**Ownership von `TKE.Graphics` korrigieren**~~
     
-    - Daten, die tatsächlich **engine-internes Zustands-/Verarbeitungsmodell** sind → `TKE.Internal`.
+    ~~- Daten, die tatsächlich **engine-internes Zustands-/Verarbeitungsmodell** sind → `TKE.Internal`.~~
         
-    - `TKE.Graphics` bleibt bei Graphics-Verträgen, Backend-Abstraktionen und tatsächlich graphics-spezifischen Daten.
+    ~~- `TKE.Graphics` bleibt bei Graphics-Verträgen, Backend-Abstraktionen und tatsächlich graphics-spezifischen Daten.~~
         
-    - Nicht alles, was irgendwie mit Grafik zu tun hat, muss automatisch in `TKE.Graphics`.
+    ~~- Nicht alles, was irgendwie mit Grafik zu tun hat, muss automatisch in `TKE.Graphics`.~~
         
 4. **XML-Dokumentation nachziehen**
     

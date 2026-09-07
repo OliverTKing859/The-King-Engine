@@ -77,12 +77,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "API/Obsidian/TKI/Ticktets/Open/TKT-0007 (Open) - LogContext auf nameof umstellen.md",
+                "file": "API/Obsidian/TKI/Ticket System/Formular/Normal Ticket.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "TKT-0007 (Open) - LogContext auf nameof umstellen"
+              "title": "Normal Ticket"
             }
           }
         ],
@@ -252,8 +252,9 @@
   },
   "active": "786204be5c497d0b",
   "lastOpenFiles": [
+    "API/Obsidian/TKI/Ticktets/Open/TKT-0008 (Open) -.md",
+    "API/Obsidian/TKI/Ticktets/Closed/TKT-0007 (Closed) - LogContext auf nameof umstellen.md",
     "API/Obsidian/TKI/Ticktets/Closed/TKT-0006 (Closed) - Resolver, Services & Context wiederherstellen.md",
-    "API/Obsidian/TKI/Ticktets/Open/TKT-0007 (Open) - LogContext auf nameof umstellen.md",
     "API/Obsidian/TKI/Ticket System/Formular/Fixed Ticket.md",
     "API/Obsidian/TKI/Ticket System/Formular/Normal Ticket.md",
     "API/Obsidian/Architecture/Markdown/Extras/Markdown Referenz.md",
@@ -287,7 +288,6 @@
     "API/Obsidian/TKI/Ticktets/Closed/TKT-0002 (Closed) - Input Analyzer Bug.md",
     "API/Obsidian/TKI/Ticktets/Closed/TKT-0001 (Closed) - TKI & Agency.md",
     "API/Obsidian/TKI/Ticket System/Vorlagen/Fixed Ticket.md",
-    "API/Obsidian/TKI/Ticktets/TKT-0001 (Open) - TKI & Agency.md",
     "API/Obsidian/Architecture/Engine/Schichten/Module/Input/Binding/Unbenannt.canvas",
     "API/Obsidian/Architecture/Engine/Unbenannt.canvas",
     "Unbenannt 1.canvas",
