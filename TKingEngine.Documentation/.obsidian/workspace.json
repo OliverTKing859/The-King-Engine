@@ -16,7 +16,7 @@
               "state": {
                 "file": "API/Obsidian/Architecture/Markdown/Markdown Prompt.md",
                 "mode": "source",
-                "source": true
+                "source": false
               },
               "pinned": true,
               "icon": "lucide-file",
@@ -32,7 +32,7 @@
               "state": {
                 "file": "API/Obsidian/Architecture/Markdown/Markdown Architektur.md",
                 "mode": "source",
-                "source": true
+                "source": false
               },
               "pinned": true,
               "icon": "lucide-file",
@@ -48,7 +48,7 @@
               "state": {
                 "file": "API/Obsidian/Architecture/Markdown/Markdown Strukture.md",
                 "mode": "source",
-                "source": true
+                "source": false
               },
               "pinned": true,
               "icon": "lucide-file",
@@ -64,7 +64,7 @@
               "state": {
                 "file": "API/Obsidian/Architecture/Markdown/Extras/Markdown Referenz.md",
                 "mode": "source",
-                "source": true
+                "source": false
               },
               "pinned": true,
               "icon": "lucide-file",
@@ -72,17 +72,17 @@
             }
           },
           {
-            "id": "6c8f5f54dfe86b57",
+            "id": "98905135fd45e73a",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "API/Obsidian/TKI/Ticktets/Closed/TKT-0004 (Closed) - Unified Action Input Bindings.md",
+                "file": "API/Obsidian/Personal/Modellbewertung/Openrouter Modellübersicht.md",
                 "mode": "source",
-                "source": true
+                "source": false
               },
               "icon": "lucide-file",
-              "title": "TKT-0004 (Closed) - Unified Action Input Bindings"
+              "title": "Openrouter Modellübersicht"
             }
           }
         ],
@@ -250,12 +250,25 @@
       "bases:Neue Base erstellen": false
     }
   },
-  "active": "6c8f5f54dfe86b57",
+  "active": "31cdb9b5fcc7099f",
   "lastOpenFiles": [
-    "API/Obsidian/TKI/Ticket System/Formular/Normal Ticket.md",
-    "API/Obsidian/TKI/Ticktets/Closed/TKT-0004 (Closed) - Unified Action Input Bindings.md",
-    "API/Obsidian/TKI/Ticktets/Closed/TKT-0003 (Closed) - Restore Cursor Runtime Lifecycle.md",
+    "API/Obsidian/TKI/Agency/Roles/Role/Knowledge",
+    "API/Obsidian/TKI/Agency/Roles/Role/Architecture",
+    "API/Obsidian/TKI/Agency/Roles/Role/Engineering",
+    "API/Obsidian/TKI/Agency/Roles/Role/Unbenannt.md",
+    "API/Obsidian/Personal/Modellbewertung/Openrouter Modellübersicht.md",
+    "API/Obsidian/Architecture/Markdown/Markdown Prompt.md",
+    "API/Obsidian/Personal/Modellbewertung",
+    "API/Obsidian/TKI/Agency/Roles/Role/Architecture/Analyst.md",
+    "API/Obsidian/TKI/Agency/Roles/Agent Roles System.md",
+    "API/Obsidian/TKI/Agency/Roles/Role",
     "API/Obsidian/Architecture/Markdown/Extras/Markdown Referenz.md",
+    "API/Obsidian/TKI/Agency/Roles/Role/Engineering/Coder.md",
+    "API/Obsidian/TKI/Agency/Roles/Role/Architecture/Architect.md",
+    "API/Obsidian/TKI/Ticktets/Open/TKT-0005 (Open) -.md",
+    "API/Obsidian/TKI/Ticktets/Closed/TKT-0004 (Closed) - Unified Action Input Bindings.md",
+    "API/Obsidian/TKI/Ticket System/Formular/Normal Ticket.md",
+    "API/Obsidian/TKI/Ticktets/Closed/TKT-0003 (Closed) - Restore Cursor Runtime Lifecycle.md",
     "API/Obsidian/TKI/Ticktets/Closed/TKT-0002 (Closed) - Input Analyzer Bug.md",
     "API/Obsidian/TKI/Ticktets/Closed/TKT-0001 (Closed) - TKI & Agency.md",
     "API/Obsidian/TKI/Ticket System/Formular/Fixed Ticket.md",
@@ -273,21 +286,8 @@
     "API/Obsidian/AGENCY.md",
     "API/Obsidian/AGENTS.md",
     "API/Obsidian/TKI/Agency/Rules/Agent Rules System.md",
-    "API/Obsidian/TKI/Agency/Roles/Analyst.md",
     "API/Obsidian/TKI/Agency",
-    "API/Obsidian/TKI/Agency/Roles/Agent Roles System.md",
     "API/Obsidian/TKI/Agency/Context/TKE Agency Context.md",
-    "API/Obsidian/TKI/Agency/Context/TKI Agency Context.md",
-    "API/Obsidian/TKI/The King's Intelligents.md",
-    "API/Obsidian/TKI/Agency/Roles/Tester.md",
-    "API/Obsidian/TKI/Agency/Roles/Auditor.md",
-    "API/Obsidian/TKI/Agency/Roles/Reviewer.md",
-    "API/Obsidian/TKI/Agency/Roles/Researcher.md",
-    "API/Obsidian/TKI/Agency/Roles/Performance.md",
-    "API/Obsidian/TKI/Agent Roles/Unbenannt",
-    "API/Obsidian/TKI/Agency/Roles 1",
-    "API/Obsidian/TKI/Ticket System/Vorlagen",
-    "API/Obsidian/TKI/Testing Strategy",
     "API/Obsidian/Architecture/Engine/Schichten/Module/Input/Binding/Unbenannt.canvas",
     "API/Obsidian/Architecture/Engine/Unbenannt.canvas",
     "Unbenannt 1.canvas",
