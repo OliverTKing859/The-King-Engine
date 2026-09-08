@@ -1,11 +1,13 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-
+using TKingEngine.API.Module.Shader;
+using TKingEngine.API.Module.Shader.Stage;
 using TKingEngine.Graphics.Backend;
 using TKingEngine.Graphics.Data;
-
 using TKingEngine.Internal.Graphics.Config;
 using TKingEngine.Internal.Graphics.Settings;
+
+using TKingEngine.Internal.Graphics.Shader;
 
 namespace TKingEngine.Modules.Graphics.Manager
 {
@@ -19,6 +21,9 @@ namespace TKingEngine.Modules.Graphics.Manager
         private IGraphicsBackend? backend;
         private GraphicsExtent    currentExtent;
         private bool isDisposed;
+
+        private ShaderBinary? pendingVert;
+        private ShaderBinary? pendingFrag;
 
         public string BackendName => backend?.Name ?? "Unconfigured";
 
@@ -45,6 +50,33 @@ namespace TKingEngine.Modules.Graphics.Manager
             currentExtent = initialExtent;
         }
 
+        public void SubmitShader(ShaderAsset shader)
+        {
+            ObjectDisposedException.ThrowIf(isDisposed, this);
+
+            if (IsInitialized)
+                throw new InvalidOperationException("Shaders must be submitted before the graphics backend is initialized.");
+
+            ShaderBinary binary = new ShaderBinary(shader.Stage, shader.Spirv, shader.Name, shader.EntryPoint);
+
+            switch (shader.Stage)
+            {
+                case ShaderStage.Vertex:
+                    pendingVert = binary;
+                    break;
+                case ShaderStage.Fragment:
+                    pendingFrag = binary;
+                    break;
+                default:
+                    logger.Warn(
+                        LogCategory.Render,
+                        nameof(GraphicsManager),
+                        $"Shader stage '{shader.Stage}' is not yet supported by the pipeline. Shader '{shader.Name}' ignored."
+                    );
+                    break;
+            }
+        }
+
         public void Initialize()
         {
             ObjectDisposedException.ThrowIf(isDisposed, this);
@@ -55,6 +87,11 @@ namespace TKingEngine.Modules.Graphics.Manager
             if (backend is null)
                 throw new InvalidOperationException("A graphics surface must be attached before initialization.");
 
+            if (pendingVert is null || pendingFrag is null)
+                throw new InvalidOperationException(
+                    "Both a vertex shader and a fragment shader must be submitted via SubmitShader before initialization.");
+
+            backend.SubmitShaders(pendingVert, pendingFrag);
             backend.Initialize();
             IsInitialized = true;
 

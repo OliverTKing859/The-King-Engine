@@ -1,16 +1,11 @@
 ---
 Datum: 07.09.2026
 Siehe auch:
-  - "[[Engine Schichtensystem]]"
-  - "[[Engine Module Lifecycle]]"
-  - "[[GraphicsModule]]"
-  - "[[RendererModule]]"
 Tags:
   - Documentation
   - Graphics
   - Architecture
   - TKE
-Architektur: "5.0"
 ---
 
 # TKE.Graphics Layer

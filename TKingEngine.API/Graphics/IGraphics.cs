@@ -1,4 +1,6 @@
-﻿namespace TKingEngine.API.Graphics
+﻿using TKingEngine.API.Module.Shader;
+
+namespace TKingEngine.API.Graphics
 {
     /// <summary>
     ///     🎨 Represents the engine-level graphics API abstraction.
@@ -15,12 +17,11 @@
         /// </summary>
         bool IsInitialized { get; }
 
-        // Later:
-        // Buffers
-        // Textures
-        // Shaders
-        // Pipelines
-        // Commands
-        // ...
+        /// <summary>
+        ///     Submits a compiled shader asset to the engine for use during pipeline initialization.
+        ///     Must be called before the graphics backend is initialized.
+        /// </summary>
+        /// <param name="shader">The compiled shader asset to submit.</param>
+        void SubmitShader(ShaderAsset shader);
     }
 }

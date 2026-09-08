@@ -1,8 +1,8 @@
 ---
 Datum: 01.08.2026
 Status: Legacy
-Architektur: "4.x"
-Ersetzt durch: "[[Graphics Layer]]"
+Architektur: 4.x
+Ersetzt durch: "[[Graphics Layer (WIP)]]"
 Siehe auch:
   - "[[VulkanBackend]]"
   - "[[VulkanCommand]]"
@@ -25,7 +25,7 @@ Tags:
 ---
 
 > [!warning] Legacy Architecture 4.x
-> Diese Seite beschreibt noch die entfernte EventBus-Anbindung. Im aktiven Pfad gelangen Extents ueber `GraphicsFrame` und `IGraphicsBackend.Resize` zum Swapchain-Manager; siehe [[Graphics Layer]].
+> Diese Seite beschreibt noch die entfernte EventBus-Anbindung. Im aktiven Pfad gelangen Extents ueber `GraphicsFrame` und `IGraphicsBackend.Resize` zum Swapchain-Manager; siehe [[Graphics Layer (WIP)]].
 
 # 🧠 Vulkan-Swapchain-System
 

@@ -1,8 +1,8 @@
 ---
 Datum: 31.07.2026
 Status: Legacy
-Architektur: "4.x"
-Ersetzt durch: "[[Graphics Layer]]"
+Architektur: 4.x
+Ersetzt durch: "[[Graphics Layer (WIP)]]"
 Siehe auch:
 Tags:
   - Documentation
@@ -13,7 +13,7 @@ Tags:
 ---
 
 > [!warning] Legacy Architecture 4.x
-> Dieses Dokument beschreibt das entfernte `TKingEngine.Infrastructure.Graphics`-Resolver-System. Fuer den aktiven Architecture-5.0-Stand gilt [[Graphics Layer]].
+> Dieses Dokument beschreibt das entfernte `TKingEngine.Infrastructure.Graphics`-Resolver-System. Fuer den aktiven Architecture-5.0-Stand gilt [[Graphics Layer (WIP)]].
 
 # 🛠️ Graphics-Backend-Auflösungssystem (Graphics Backend Layer)
 

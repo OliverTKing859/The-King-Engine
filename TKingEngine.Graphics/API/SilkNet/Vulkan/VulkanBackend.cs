@@ -4,6 +4,9 @@ using TKingEngine.Graphics.API.SilkNet.Vulkan.Settings;
 using TKingEngine.Graphics.Backend;
 using TKingEngine.Graphics.Data;
 using TKingEngine.Internal.Graphics.Config;
+using TKingEngine.Internal.Graphics.Shader;
+
+using ShaderBinary = TKingEngine.Internal.Graphics.Shader.ShaderBinary;
 
 namespace TKingEngine.Graphics.API.SilkNet.Vulkan
 {
@@ -42,6 +45,9 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
         /// <summary>🌋 <i>Encapsulated Vulkan runtime orchestration context instance.</i></summary>
         private VulkanContext? vkCoreContext;
 
+        private ShaderBinary? pendingVert;
+        private ShaderBinary? pendingFrag;
+
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
@@ -78,17 +84,30 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
         // ════════════════════════════════════════════════════════════════════════════════
         // RENDERER BACKEND
         // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public void SubmitShaders(ShaderBinary vertexShader, ShaderBinary fragmentShader)
+        {
+            pendingVert = vertexShader;
+            pendingFrag = fragmentShader;
+        }
+
         /// <summary>
         ///     🟢 Initializes the backend by constructing the underlying <see cref="VulkanContext"/> and allocating GPU objects.
         /// </summary>
         public void Initialize()
         {
+            if (pendingVert is null || pendingFrag is null)
+                throw new InvalidOperationException(
+                    "SubmitShaders must be called before Initialize.");
+
             vkCoreContext =
                 new VulkanContext(
                 logger,
                 surface,
                 graphicsConfig,
-                settings
+                settings,
+                pendingVert,
+                pendingFrag
             );
         }
 

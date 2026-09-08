@@ -1,4 +1,5 @@
 using TKingEngine.API.Graphics;
+using TKingEngine.API.Module.Shader;
 
 using TKingEngine.Modules.Graphics.Manager;
 
@@ -20,5 +21,8 @@ namespace TKingEngine.Modules.Graphics.Facade
             ArgumentNullException.ThrowIfNull(manager);
             this.manager = manager;
         }
+
+        public void SubmitShader(ShaderAsset shader)
+            => manager.SubmitShader(shader);
     }
 }

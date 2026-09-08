@@ -1,3 +1,4 @@
+using TKingEngine.API.Module.Shader;
 using TKingEngine.Graphics.Backend;
 using TKingEngine.Graphics.Data;
 
@@ -23,5 +24,10 @@ namespace TKingEngine.Modules.Graphics.Manager
         /// <param name="backend">🛠️ <i>Resolved concrete graphics backend instance.</i></param>
         /// <param name="initialExtent">📐 <i>Initial surface extent provided at activation time.</i></param>
         void Attach(IGraphicsBackend backend, GraphicsExtent initialExtent);
+
+        /// <summary>
+        ///     Submits a compiled shader asset. Must be called before <see cref="IInitializable.Initialize"/>.
+        /// </summary>
+        void SubmitShader(ShaderAsset shader);
     }
 }

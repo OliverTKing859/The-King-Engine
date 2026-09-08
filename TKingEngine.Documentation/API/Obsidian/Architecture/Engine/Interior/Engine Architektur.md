@@ -160,6 +160,7 @@ Die aktuelle Registrierung erfolgt deterministisch:
 3. CursorModule
 4. GraphicsModule
 5. RendererModule
+6. ( ... )
 ```
 
 Diese Reihenfolge ist aktuell **explizit im Bootstrapper definiert**.

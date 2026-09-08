@@ -2,7 +2,7 @@
 Datum: 27.07.2026
 Aktualisiert: 07.09.2026
 Siehe auch:
-  - "[[Graphics Layer]]"
+  - "[[Graphics Layer (WIP)]]"
   - "[[GraphicsModule]]"
   - "[[Engine Module Lifecycle]]"
   - "[[RuntimeRegistry]]"

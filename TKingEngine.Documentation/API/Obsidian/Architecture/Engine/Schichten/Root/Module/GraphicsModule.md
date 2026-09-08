@@ -1,7 +1,7 @@
 ---
 Datum: 07.09.2026
 Siehe auch:
-  - "[[Graphics Layer]]"
+  - "[[Graphics Layer (WIP)]]"
   - "[[RendererModule]]"
   - "[[WindowModule]]"
   - "[[Engine Module Lifecycle]]"

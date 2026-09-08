@@ -301,6 +301,10 @@ Engine-Lifecycle und Feature-Orchestrierung gehören nicht in diesen Layer. Dies
 
 * `TKE.API`
     
+* `TKE.Composition`
+    
+* `TKE.Internal
+    
 * `TKE.Mathematics`
     
 
@@ -362,8 +366,10 @@ Keine.
 
 ```text
 TKE.Internal
-   ├── InternalsVisibleTo → TKE.Modules
+   ├── InternalsVisibleTo → TKE.Assets
+   ├── InternalsVisibleTo → TKE.Graphics
    ├── InternalsVisibleTo → TKE.Infrastructure
+   ├── InternalsVisibleTo → TKE.Modules
    └── InternalsVisibleTo → TKE.Root
 ```
 
@@ -406,7 +412,7 @@ Er kapselt externe Wrapper und Plattformimplementierungen und verhindert, dass e
 * `TKE.Composition`
     
 * `TKE.Graphics`
-
+    
 
 ### InternalsVisibleTo
 

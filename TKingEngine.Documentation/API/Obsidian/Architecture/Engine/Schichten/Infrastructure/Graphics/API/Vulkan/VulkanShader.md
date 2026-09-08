@@ -1,8 +1,8 @@
 ---
 Datum: 01.08.2026
 Status: Legacy
-Architektur: "4.x"
-Ersetzt durch: "[[Graphics Layer]]"
+Architektur: 4.x
+Ersetzt durch: "[[Graphics Layer (WIP)]]"
 Siehe auch:
   - "[[VulkanBackend]]"
   - "[[VulkanCommand]]"
@@ -24,7 +24,7 @@ Tags:
 ---
 
 > [!warning] Legacy Architecture 4.x
-> Diese Seite verwendet die entfernten Infrastructure-Pfade und ist nur eine historische Referenz. Der aktive Triangle-Pfad laedt Embedded-SPIR-V direkt in `VulkanContext`; siehe [[Graphics Layer]].
+> Diese Seite verwendet die entfernten Infrastructure-Pfade und ist nur eine historische Referenz. Der aktive Triangle-Pfad laedt Embedded-SPIR-V direkt in `VulkanContext`; siehe [[Graphics Layer (WIP)]].
 
 # 🧱 VulkanShaderModule
 

@@ -12,8 +12,10 @@
   </ItemGroup>
 	
   <ItemGroup>
+	  <InternalsVisibleTo Include="TKingEngine.Assets" />
 	  <InternalsVisibleTo Include="TKingEngine.Modules" />
 	  <InternalsVisibleTo Include="TKingEngine.Infrastructure" />
+	  <InternalsVisibleTo Include="TKingEngine.Graphics" />
 	  <InternalsVisibleTo Include="TKingEngine.Root" />
   </ItemGroup>
 	

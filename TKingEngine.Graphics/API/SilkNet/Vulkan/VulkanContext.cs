@@ -12,11 +12,13 @@ using TKingEngine.Graphics.API.SilkNet.Vulkan.VkDevice.VkPhysicalDevice;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkPipeline.VkGraphicsPipeline;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkResource.VkScene;
+using TKingEngine.Graphics.API.SilkNet.Vulkan.VKShader;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkSurface;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VKSwapchain.VkSwapchainManager;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkSynchronization;
 using TKingEngine.Graphics.Data;
 using TKingEngine.Internal.Graphics.Config;
+using InternalShaderModule = TKingEngine.Internal.Graphics.Shader.ShaderBinary;
 
 namespace TKingEngine.Graphics.API.SilkNet.Vulkan
 {
@@ -166,10 +168,12 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
         ///     Thrown when initial render pass creation fails or when required device extensions are unavailable.
         /// </exception>
         public VulkanContext(
-            ILogger             logger,
-            GraphicsSurfaceInfo surface,
-            GraphicsConfig      graphicsConfig,
-            VulkanSettings      settings
+            ILogger              logger,
+            GraphicsSurfaceInfo  surface,
+            GraphicsConfig       graphicsConfig,
+            VulkanSettings       settings,
+            InternalShaderModule vertShader,
+            InternalShaderModule fragShader
             )
         {
             this.logger = logger;
@@ -251,20 +255,17 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
                 );
             }
 
-            ShaderModule vertShader = LoadShaderModule(VertexShaderResource);
-            ShaderModule fragShader = LoadShaderModule(FragmentShaderResource);
+            using var vkVert = new VulkanShaderBinary(vkContext.Api, vkDevice.LogicalDevice, vertShader, logger);
+            using var vkFrag = new VulkanShaderBinary(vkContext.Api, vkDevice.LogicalDevice, fragShader, logger);
 
             vkGraphicsPipeline = new VulkanGraphicsPipeline(
                 vkContext.Api,
                 vkDevice.LogicalDevice,
                 initialRenderPass,
-                vertShader,
-                fragShader,
+                vkVert.Handle,
+                vkFrag.Handle,
                 logger
             );
-
-            DestroyShaderModule(vertShader);
-            DestroyShaderModule(fragShader);
 
             vkScene
                 = new VulkanScene(

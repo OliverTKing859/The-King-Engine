@@ -1,8 +1,8 @@
 ---
 Datum: 01.08.2026
 Status: Legacy
-Architektur: "4.x"
-Ersetzt durch: "[[Graphics Layer]]"
+Architektur: 4.x
+Ersetzt durch: "[[Graphics Layer (WIP)]]"
 Siehe auch:
   - "[[VulkanRenderer]]"
   - "[[VulkanBackend]]"
@@ -21,7 +21,7 @@ Tags:
 ---
 
 > [!warning] Legacy Architecture 4.x
-> `VulkanRendererResources` wurde im aktiven Graphics-Pfad entfernt. Diese Seite ist nur eine historische Architecture-4.x-Referenz; siehe [[Graphics Layer]].
+> `VulkanRendererResources` wurde im aktiven Graphics-Pfad entfernt. Diese Seite ist nur eine historische Architecture-4.x-Referenz; siehe [[Graphics Layer (WIP)]].
 
 # 🧱 VulkanRendererResources
 
