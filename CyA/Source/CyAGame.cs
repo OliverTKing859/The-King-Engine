@@ -11,9 +11,7 @@ using TKingEngine.API.Module.Input.Mapping.Axis;
 using TKingEngine.API.Module.Input.Mapping.Gamepad;
 using TKingEngine.API.Module.Input.Mapping.Keyboard;
 using TKingEngine.API.Module.Input.Mapping.Mouse;
-using TKingEngine.API.Module.Shader;
 using TKingEngine.API.Module.Shader.Stage;
-using TKingEngine.Assets;
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Core.Game.Application;
 using TKingEngine.Internal.Core.Game.Services;
@@ -90,20 +88,8 @@ namespace CyA.Source
             // ════════════════════════════════════════════════════════════════════════
             // SHADER
             // ════════════════════════════════════════════════════════════════════════
-            ShaderAsset vertShader = AssetLoader.LoadShader(
-                typeof(CyAGame).Assembly,
-                "CyA.assets.base.shaders.triangle.triangle.vert.spv",
-                ShaderStage.Vertex
-            );
-
-            ShaderAsset fragShader = AssetLoader.LoadShader(
-                typeof(CyAGame).Assembly,
-                "CyA.assets.base.shaders.triangle.triangle.frag.spv",
-                ShaderStage.Fragment
-            );
-
-            context.Graphics.SubmitShader(vertShader);
-            context.Graphics.SubmitShader(fragShader);
+            context.Assets.Shader.LoadShader("triangle", ShaderStage.Vertex);
+            context.Assets.Shader.LoadShader("triangle", ShaderStage.Fragment);
 
             // ════════════════════════════════════════════════════════════════════════════════
             // GAMEPLAY MAP

@@ -1,11 +1,8 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-using TKingEngine.API.Module.Shader;
 using TKingEngine.API.Module.Shader.Stage;
 using TKingEngine.Graphics.Backend;
 using TKingEngine.Graphics.Data;
-using TKingEngine.Internal.Graphics.Config;
-using TKingEngine.Internal.Graphics.Settings;
 
 using TKingEngine.Internal.Graphics.Shader;
 
@@ -50,22 +47,21 @@ namespace TKingEngine.Modules.Graphics.Manager
             currentExtent = initialExtent;
         }
 
-        public void SubmitShader(ShaderAsset shader)
+        public void SubmitShader(ShaderBinary shader)
         {
             ObjectDisposedException.ThrowIf(isDisposed, this);
+            ArgumentNullException.ThrowIfNull(shader);
 
             if (IsInitialized)
                 throw new InvalidOperationException("Shaders must be submitted before the graphics backend is initialized.");
 
-            ShaderBinary binary = new ShaderBinary(shader.Stage, shader.Spirv, shader.Name, shader.EntryPoint);
-
             switch (shader.Stage)
             {
                 case ShaderStage.Vertex:
-                    pendingVert = binary;
+                    pendingVert = shader;
                     break;
                 case ShaderStage.Fragment:
-                    pendingFrag = binary;
+                    pendingFrag = shader;
                     break;
                 default:
                     logger.Warn(

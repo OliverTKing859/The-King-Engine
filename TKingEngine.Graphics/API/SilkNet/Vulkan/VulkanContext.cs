@@ -135,16 +135,6 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
         private bool isDisposed;
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // CONSTRUCTION CONSTANTS
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>💻 <i>Embedded resource name of the compiled vertex SPIR-V shader.</i></summary>
-        private const string VertexShaderResource =
-            "TKingEngine.Graphics.CyA.assets.base.shaders.triangle.triangle.vert.spv";
-        /// <summary>💻 <i>Embedded resource name of the compiled fragment SPIR-V shader.</i></summary>
-        private const string FragmentShaderResource =
-            "TKingEngine.Graphics.CyA.assets.base.shaders.triangle.triangle.frag.spv";
-
-        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>

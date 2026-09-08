@@ -1,8 +1,8 @@
-using TKingEngine.API.Module.Shader;
 using TKingEngine.Graphics.Backend;
 using TKingEngine.Graphics.Data;
 
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
+using TKingEngine.Internal.Graphics.Shader;
 
 namespace TKingEngine.Modules.Graphics.Manager
 {
@@ -26,8 +26,8 @@ namespace TKingEngine.Modules.Graphics.Manager
         void Attach(IGraphicsBackend backend, GraphicsExtent initialExtent);
 
         /// <summary>
-        ///     Submits a compiled shader asset. Must be called before <see cref="IInitializable.Initialize"/>.
+        ///     Submits internal shader binary data. Must be called before <see cref="IInitializable.Initialize"/>.
         /// </summary>
-        void SubmitShader(ShaderAsset shader);
+        void SubmitShader(ShaderBinary shader);
     }
 }

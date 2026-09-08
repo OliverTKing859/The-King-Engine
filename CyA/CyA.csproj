@@ -8,55 +8,12 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="assets\base\shaders\vulkan\**" />
-    <EmbeddedResource Remove="assets\base\shaders\vulkan\**" />
-    <None Remove="assets\base\shaders\vulkan\**" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <EmbeddedResource Include="assets\base\shaders\triangle\triangle.frag.spv" />
-    <EmbeddedResource Include="assets\base\shaders\triangle\triangle.vert.spv" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="assets\base\audio\musics\" />
-    <Folder Include="assets\base\audio\sounds\" />
-    <Folder Include="assets\base\models\" />
-    <Folder Include="assets\modded\" />
-    <Folder Include="Source\Core\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\TKingEngine.API\TKingEngine.API.csproj" />
     <ProjectReference Include="..\TKingEngine.Root\TKingEngine.Root.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <None Update="assets\base\shaders\opengl\basic.frag">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="assets\base\shaders\opengl\basic.vert">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="assets\base\shaders\triangle\triangle.frag">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="assets\base\shaders\triangle\triangle.vert">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="assets\base\textures\blocks\debug_block.png">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="assets\base\textures\blocks\dirt.png">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="assets\base\textures\blocks\stone.png">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="assets\base\textures\blocks\unused\debug.png">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="assets\base\textures\blocks\unused\stone1.png">
+    <None Update="assets\**">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>

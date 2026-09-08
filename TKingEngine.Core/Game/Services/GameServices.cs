@@ -1,4 +1,5 @@
-﻿using TKingEngine.API.Infrastructure.Logger;
+﻿using TKingEngine.API.Assets;
+using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Graphics;
 using TKingEngine.API.Module.Cursor;
 using TKingEngine.API.Module.Input;
@@ -46,6 +47,9 @@ namespace TKingEngine.Core.Game.Services
         public IGraphics Graphics { get; }
 
         /// <inheritdoc />
+        public IAssets Assets { get; }
+
+        /// <inheritdoc />
         public ITime     Time   { get; }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -58,12 +62,14 @@ namespace TKingEngine.Core.Game.Services
         /// <param name="input">🎮 <i>Input service exposed through <see cref="IGameServices.Input"/>.</i></param>
         /// <param name="cursor">🖱️ <i>Cursor service exposed through <see cref="IGameServices.Cursor"/>.</i></param>
         /// <param name="graphics">🎨 <i>Graphics service exposed through <see cref="IGameServices.Graphics"/>.</i></param>
+        /// <param name="assets">📦 <i>Asset service exposed through <see cref="IGameServices.Assets"/>.</i></param>
         /// <param name="time">⌛ <i>Timing service exposed through <see cref="IGameServices.Time"/>.</i></param>
         public GameServices(
             ILogger   logger,
             IInput    input,
             ICursor   cursor,
             IGraphics graphics,
+            IAssets   assets,
             ITime     time
             )
         {
@@ -74,6 +80,8 @@ namespace TKingEngine.Core.Game.Services
             Cursor   = cursor;
 
             Graphics = graphics;
+
+            Assets   = assets;
 
             Time     = time;
         }

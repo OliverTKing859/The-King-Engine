@@ -1,10 +1,16 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using TKingEngine.API.Assets;
+using TKingEngine.API.Module.Shader;
 
 namespace TKingEngine.Modules.Assets.Manager
 {
-    internal class AssetManager
+    internal sealed class AssetManager : IAssets
     {
+        public AssetManager(IShader shader)
+        {
+            ArgumentNullException.ThrowIfNull(shader);
+            Shader = shader;
+        }
+
+        public IShader Shader { get; }
     }
 }

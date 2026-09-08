@@ -1,4 +1,5 @@
-﻿using TKingEngine.API.Infrastructure.Logger;
+﻿using TKingEngine.API.Assets;
+using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Graphics;
 using TKingEngine.API.Module.Cursor;
 using TKingEngine.API.Module.Input;
@@ -40,6 +41,9 @@ namespace TKingEngine.Internal.Core.Game.Services
 
         /// <summary>🎨 Controlled access to the active graphics subsystem.</summary>
         IGraphics Graphics { get; }
+
+        /// <summary>📦 Controlled access to the asset subsystem.</summary>
+        IAssets Assets { get; }
 
         /// <summary>⌛ Variable-step timing service exposing delta time and frame metrics for gameplay logic.</summary>
         ITime   Time   { get; }

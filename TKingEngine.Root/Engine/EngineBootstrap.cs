@@ -195,6 +195,10 @@ namespace TKingEngine.Root.Engine
                 )
             );
 
+            orchestrator.Register(new ShaderModule(logger));
+
+            orchestrator.Register(new AssetsModule(logger));
+
             orchestrator.Register(new RendererModule(logger));
 
             logger.Info(
@@ -339,11 +343,14 @@ namespace TKingEngine.Root.Engine
 
             var graphics = moduleContext.Get<GraphicsModule>();
 
+            var assets = moduleContext.Get<AssetsModule>();
+
             return new GameServices(
                 logger,
                 input.Input,
                 cursor.Cursor,
                 graphics.Graphics,
+                assets.Assets,
                 timeManager
             );
         }
