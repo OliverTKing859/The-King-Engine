@@ -1,5 +1,4 @@
 using TKingEngine.Graphics.Data;
-using TKingEngine.Internal.Graphics.Shader;
 
 namespace TKingEngine.Graphics.Backend
 {

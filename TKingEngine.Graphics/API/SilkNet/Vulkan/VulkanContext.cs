@@ -18,7 +18,7 @@ using TKingEngine.Graphics.API.SilkNet.Vulkan.VKSwapchain.VkSwapchainManager;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkSynchronization;
 using TKingEngine.Graphics.Data;
 using TKingEngine.Internal.Graphics.Config;
-using InternalShaderModule = TKingEngine.Internal.Graphics.Shader.ShaderBinary;
+using InternalShaderModule = TKingEngine.Graphics.Data.ShaderBinary;
 
 namespace TKingEngine.Graphics.API.SilkNet.Vulkan
 {

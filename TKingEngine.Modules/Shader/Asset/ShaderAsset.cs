@@ -1,16 +1,17 @@
-﻿using TKingEngine.API.Module.Shader.Stage;
+﻿using TKingEngine.API.Module.Shader;
+using TKingEngine.Graphics.Data;
 
-namespace TKingEngine.API.Module.Shader
+namespace TKingEngine.Modules.Shader.Asset
 {
     /// <summary>
     ///     Logische, backendfreie Repräsentation eines Shader-Assets.
     /// </summary>
-    public readonly record struct ShaderAsset
+    internal readonly record struct ShaderAsset : IShader
     {
         /// <summary>
-        ///     Logische Asset-Identität.
+        ///     Relativer Asset-Pfad.
         /// </summary>
-        public string Name { get; init; }
+        public string Path { get; init; }
 
         /// <summary>
         ///     Shader-Stage des angeforderten Assets.
@@ -23,11 +24,11 @@ namespace TKingEngine.API.Module.Shader
         public string EntryPoint { get; init; }
 
         public ShaderAsset(
-            string      name,
+            string      path,
             ShaderStage stage,
             string      entryPoint = "main")
         {
-            Name       = name;
+            Path       = path;
             Stage      = stage;
             EntryPoint = entryPoint;
         }

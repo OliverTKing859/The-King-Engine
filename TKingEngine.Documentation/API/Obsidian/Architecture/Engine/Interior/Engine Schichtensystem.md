@@ -73,50 +73,6 @@ Typen und Member sollen nur dann `public` sein, wenn sie tatsächlich Bestandtei
 
 ---
 
-## 🖼️ TKE.Assets
-
-> Status: 🔮 Zukunft
-
-Der **Assets-Layer** übernimmt die Verwaltung und Verarbeitung sämtlicher Ressourcen der Engine.
-
-Er stellt die Asset-Pipeline bereit und kapselt den Zugriff auf Ressourcen vom eigentlichen Engine-Core.
-
-### Zukünftige Komponenten
-
-* Texture Loader
-    
-* Model / Mesh Loader
-    
-* Shader Loader
-    
-* JSON Loader
-    
-* Asset Registry
-    
-* Asset Cache
-    
-* Asset Path Management
-    
-
-**Zentrale Fragestellung:**
-
-> *„Woher kommen die Ressourcen der Anwendung?“*
-
-### Aktuelle Abhängigkeiten
-
-* `TKE.API`
-    
-* `TKE.Internal`
-    
-
-### Sichtbarkeit
-
-Die Asset-Implementierung bleibt innerhalb der Engine gekapselt. Öffentliche Asset-Verträge werden bei Bedarf über `TKE.API` bereitgestellt.
-
-> **Grundsatz:** Assets verwalten Ressourcen, sind jedoch nicht für die eigentliche Runtime-Orchestrierung verantwortlich.
-
----
-
 ## 📜 TKE.Composition
 
 > Status: ✅ Stabil
@@ -360,13 +316,15 @@ Die konkreten Implementierungen verbleiben in den jeweils zuständigen Layern.
 
 Keine.
 
-`TKE.Internal` besitzt bewusst keine ProjectReferences.
+* `TKE.API`
+    
+* `TKE.Mathematics`
+    
 
 ### InternalsVisibleTo
 
 ```text
 TKE.Internal
-   ├── InternalsVisibleTo → TKE.Assets
    ├── InternalsVisibleTo → TKE.Graphics
    ├── InternalsVisibleTo → TKE.Infrastructure
    ├── InternalsVisibleTo → TKE.Modules
@@ -591,8 +549,6 @@ Der Root-Layer besitzt Kenntnis über die benötigten Engine-Schichten und führ
 
 - [[Engine Schichtensystem#🎮 TKE.API|TKE.API]]
     
-- [[Engine Schichtensystem#🖼️ TKE.Assets|TKE.Assets]]
-    
 - [[Engine Schichtensystem#📜 TKE.Composition|TKE.Composition]]
     
 - [[Engine Schichtensystem#⚙️ TKE.Core|TKE.Core]]
@@ -674,7 +630,6 @@ graph TD
     CyA["🎮 CyA<br/>Game / Host"]:::app
 
     API["🎮 TKE.API<br/>Public Contract"]:::stable
-    Assets["🖼️ TKE.Assets"]:::future
     Composition["📜 TKE.Composition"]:::stable
     Core["⚙️ TKE.Core"]:::stable
     Documentation["📚 TKE.Documentation"]:::documentation
@@ -693,10 +648,6 @@ graph TD
 
     %% API
     API --> Mathematics
-
-    %% Assets
-    Assets --> API
-    Assets --> Internal
 
     %% Composition
     Composition --> API
@@ -719,7 +670,6 @@ graph TD
 
     %% Root
     Root --> API
-    Root --> Assets
     Root --> Composition
     Root --> Core
     Root --> Graphics

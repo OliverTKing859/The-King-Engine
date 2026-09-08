@@ -1,14 +1,13 @@
 ﻿using Silk.NET.Vulkan;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-
-using InternalShaderModule = TKingEngine.Internal.Graphics.Shader.ShaderBinary;
+using TKingEngine.Graphics.Data;
 
 namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VKShader
 {
     /// <summary>
-    ///     🔩 Owns a native <c>VkShaderModule</c> created from a TKE-internal
-    ///     <see cref="TKingEngine.Internal.Module.Shader.ShaderModule"/>.
+    ///     🔩 Owns a native <c>VkShaderModule</c> created from a backend-neutral
+    ///     <see cref="ShaderBinary"/>.
     /// </summary>
     /// <remarks>
     ///     This is the only place in the entire engine where <c>VkShaderModule</c> is created.
@@ -39,30 +38,30 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VKShader
         // ════════════════════════════════════════════════════════════════════════════════
 
         /// <summary>
-        ///     Creates a <c>VkShaderModule</c> from a TKE-internal <see cref="InternalShaderModule"/>.
-        ///     Reads <c>SpirvBytes</c> via <c>InternalsVisibleTo</c> on <c>TKingEngine.Internal</c>.
+        ///     Creates a <c>VkShaderModule</c> from the backend-neutral <see cref="ShaderBinary"/> data object.
+        ///     Reads <c>SpirvBytes</c> via <c>InternalsVisibleTo</c> on <c>TKingEngine.Graphics</c>.
         /// </summary>
         public VulkanShaderBinary(
             Vk vkApi,
             Device vkDevice,
-            InternalShaderModule shaderModule,
+            ShaderBinary shaderBinary,
             ILogger logger)
         {
             this.vkApi = vkApi;
             this.vkDevice = vkDevice;
             this.logger = logger;
 
-            Handle = CreateVkShaderModule(shaderModule);
+            Handle = CreateVkShaderModule(shaderBinary);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PRIVATE
         // ════════════════════════════════════════════════════════════════════════════════
 
-        private ShaderModule CreateVkShaderModule(InternalShaderModule shaderModule)
+        private ShaderModule CreateVkShaderModule(ShaderBinary shaderBinary)
         {
             // SpirvBytes is internal – accessible here via InternalsVisibleTo
-            byte[] bytes = shaderModule.SpirvBytes.ToArray();
+            byte[] bytes = shaderBinary.SpirvBytes.ToArray();
 
             fixed (byte* ptr = bytes)
             {
@@ -81,19 +80,19 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VKShader
                     logger.Error(
                         LogCategory,
                         LogContext,
-                        $"vkCreateShaderModule failed for '{shaderModule.Name}'. Result: {result}"
+                        $"vkCreateShaderModule failed for '{shaderBinary.Name}'. Result: {result}"
                     );
 
                     throw new InvalidOperationException(
                         $"{LogCategory}:{LogContext} vkCreateShaderModule failed " +
-                        $"for '{shaderModule.Name}'. Result: {result}"
+                        $"for '{shaderBinary.Name}'. Result: {result}"
                     );
                 }
 
                 logger.Debug(
                     LogCategory,
                     LogContext,
-                    $"VkShaderModule created: '{shaderModule.Name}' [{shaderModule.Stage}]"
+                    $"VkShaderModule created: '{shaderBinary.Name}' [{shaderBinary.Stage}]"
                 );
 
                 return module;

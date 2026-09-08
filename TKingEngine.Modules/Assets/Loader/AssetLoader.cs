@@ -1,22 +1,18 @@
 using System.Collections.Concurrent;
 using System.Reflection;
-
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-using TKingEngine.API.Module.Shader.Stage;
-using TKingEngine.Internal.Graphics.Shader;
 
-namespace TKingEngine.Assets
+namespace TKingEngine.Modules.Assets.Loader
 {
     /// <summary>
     ///     Löst physische Spiel-Assets über den erkannten Asset-Root auf.
     /// </summary>
-    public sealed class AssetLoader
+    public sealed class AssetLoader : IAssetLoader
     {
         private const string AssetsRootFolder = "assets";
         private const string BaseFolder       = "base";
         private const string ModdedFolder     = "modded";
-        private const string ShaderFolder     = "shaders";
 
         private readonly ConcurrentDictionary<string, string> pathCache = new(StringComparer.OrdinalIgnoreCase);
         private readonly ILogger logger;
@@ -34,46 +30,35 @@ namespace TKingEngine.Assets
             AssetRootPath = assetRoots[0];
         }
 
-        public ShaderBinary LoadShader(
-            string      name,
-            ShaderStage stage,
-            string      entryPoint = "main")
+        public byte[] LoadBinaryAsset(string relativePath)
         {
-            if (string.IsNullOrWhiteSpace(name))
-                throw new ArgumentException("Shader name cannot be null or whitespace.", nameof(name));
-
-            string shaderFileName = $"{name}{GetShaderStageSuffix(stage)}.spv";
-            string shaderPath = ResolveAssetPath(ShaderFolder, shaderFileName)
+            string assetPath = ResolveAssetPath(relativePath)
                 ?? throw new FileNotFoundException(
-                    $"Shader asset '{name}' for stage '{stage}' was not found below '{AssetRootPath}'.",
-                    shaderFileName
+                    $"Asset '{relativePath}' was not found below '{AssetRootPath}'.",
+                    relativePath
                 );
 
-            byte[] spirv = File.ReadAllBytes(shaderPath);
+            byte[] bytes = File.ReadAllBytes(assetPath);
 
             logger.Info(
                 LogCategory.Root,
                 nameof(AssetLoader),
-                $"Resolved shader '{name}' ({stage}) from '{shaderPath}'."
+                $"Resolved asset '{relativePath}' from '{assetPath}'."
             );
 
-            return new ShaderBinary(
-                stage,
-                spirv,
-                name,
-                entryPoint
-            );
+            return bytes;
         }
 
-        internal string? ResolveAssetPath(string subfolder, string fileName)
+        internal string? ResolveAssetPath(string relativePath)
         {
-            if (string.IsNullOrWhiteSpace(subfolder))
-                throw new ArgumentException("Asset subfolder cannot be null or whitespace.", nameof(subfolder));
+            if (string.IsNullOrWhiteSpace(relativePath))
+                throw new ArgumentException("Asset path cannot be null or whitespace.", nameof(relativePath));
 
-            if (string.IsNullOrWhiteSpace(fileName))
-                throw new ArgumentException("Asset file name cannot be null or whitespace.", nameof(fileName));
+            string normalizedRelativePath = relativePath
+                .Replace(Path.AltDirectorySeparatorChar, Path.DirectorySeparatorChar)
+                .TrimStart(Path.DirectorySeparatorChar);
 
-            string cacheKey = $"{subfolder}/{fileName}";
+            string cacheKey = normalizedRelativePath;
 
             if (pathCache.TryGetValue(cacheKey, out string? cachedPath))
                 return cachedPath;
@@ -82,8 +67,8 @@ namespace TKingEngine.Assets
 
             foreach (string assetRoot in assetRoots)
             {
-                resolvedPath = SearchInFolder(Path.Combine(assetRoot, ModdedFolder, subfolder), fileName)
-                            ?? SearchInFolder(Path.Combine(assetRoot, BaseFolder, subfolder), fileName);
+                resolvedPath = SearchInFolder(Path.Combine(assetRoot, ModdedFolder), normalizedRelativePath)
+                            ?? SearchInFolder(Path.Combine(assetRoot, BaseFolder), normalizedRelativePath);
 
                 if (resolvedPath is not null)
                     break;
@@ -126,10 +111,12 @@ namespace TKingEngine.Assets
             yield return AppContext.BaseDirectory;
 
             Assembly? entryAssembly = Assembly.GetEntryAssembly();
+            
             if (!string.IsNullOrWhiteSpace(entryAssembly?.Location))
                 yield return Path.GetDirectoryName(entryAssembly.Location)!;
 
             Assembly? executingAssembly = Assembly.GetExecutingAssembly();
+            
             if (!string.IsNullOrWhiteSpace(executingAssembly.Location))
                 yield return Path.GetDirectoryName(executingAssembly.Location)!;
         }
@@ -144,6 +131,7 @@ namespace TKingEngine.Assets
             while (current is not null)
             {
                 string candidate = Path.Combine(current.FullName, AssetsRootFolder);
+                
                 if (Directory.Exists(candidate))
                     yield return candidate;
 
@@ -151,23 +139,14 @@ namespace TKingEngine.Assets
             }
         }
 
-        private static string? SearchInFolder(string searchRoot, string fileName)
+        private static string? SearchInFolder(string searchRoot, string relativePath)
         {
-            if (!Directory.Exists(searchRoot))
+            string candidatePath = Path.Combine(searchRoot, relativePath);
+
+            if (!File.Exists(candidatePath))
                 return null;
 
-            return Directory
-                .EnumerateFiles(searchRoot, fileName, SearchOption.AllDirectories)
-                .FirstOrDefault();
+            return candidatePath;
         }
-
-        private static string GetShaderStageSuffix(ShaderStage stage)
-            => stage switch
-            {
-                ShaderStage.Vertex   => ".vert",
-                ShaderStage.Fragment => ".frag",
-                ShaderStage.Compute  => ".comp",
-                _ => throw new NotSupportedException($"Shader stage '{stage}' is not supported by the asset loader.")
-            };
     }
 }

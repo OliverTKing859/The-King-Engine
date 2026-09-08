@@ -1,12 +1,12 @@
-﻿using TKingEngine.API.Assets;
-using TKingEngine.API.Infrastructure.Logger;
-using TKingEngine.API.Graphics;
+﻿using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Module.Cursor;
 using TKingEngine.API.Module.Input;
 
 using TKingEngine.Core.Time.Timing;
 
 using TKingEngine.Internal.Core.Game.Services;
+using TKingEngine.API.Module.Assets;
+using TKingEngine.API.Module.Graphics;
 
 namespace TKingEngine.Core.Game.Services
 {
@@ -47,7 +47,7 @@ namespace TKingEngine.Core.Game.Services
         public IGraphics Graphics { get; }
 
         /// <inheritdoc />
-        public IAssets Assets { get; }
+        public IAssets   Assets { get; }
 
         /// <inheritdoc />
         public ITime     Time   { get; }

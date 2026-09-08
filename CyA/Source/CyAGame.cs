@@ -1,8 +1,8 @@
 ﻿using CyA.Source.Module.Input.Context;
 using CyA.Source.Module.Input.Handle;
-
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Module.Assets;
 using TKingEngine.API.Module.Cursor;
 using TKingEngine.API.Module.Cursor.Modes;
 using TKingEngine.API.Module.Input;
@@ -11,7 +11,7 @@ using TKingEngine.API.Module.Input.Mapping.Axis;
 using TKingEngine.API.Module.Input.Mapping.Gamepad;
 using TKingEngine.API.Module.Input.Mapping.Keyboard;
 using TKingEngine.API.Module.Input.Mapping.Mouse;
-using TKingEngine.API.Module.Shader.Stage;
+using TKingEngine.API.Module.Shader;
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Core.Game.Application;
 using TKingEngine.Internal.Core.Game.Services;
@@ -55,11 +55,13 @@ namespace CyA.Source
         private static readonly string      LogContext  = "CyA";
 
         // ═══ Input
-        private IInput   input  = null!;
+        private IInput  input  = null!;
 
         // ═══ Cursor
-        private ICursor  cursor = null!;
+        private ICursor cursor = null!;
 
+        // ═══ Assets
+        private IAssets assets = null!;
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
@@ -85,11 +87,13 @@ namespace CyA.Source
 
             cursor = context.Cursor;
 
+            assets = context.Assets;
+
             // ════════════════════════════════════════════════════════════════════════
             // SHADER
             // ════════════════════════════════════════════════════════════════════════
-            context.Assets.Shader.LoadShader("triangle", ShaderStage.Vertex);
-            context.Assets.Shader.LoadShader("triangle", ShaderStage.Fragment);
+            assets.Load<IShader>("shaders/triangle/triangle.vert");
+            assets.Load<IShader>("shaders/triangle/triangle.frag");
 
             // ════════════════════════════════════════════════════════════════════════════════
             // GAMEPLAY MAP

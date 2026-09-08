@@ -1,108 +1,52 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-using TKingEngine.API.Module.Shader.Stage;
-using TKingEngine.Graphics.Backend;
+using TKingEngine.Modules.Graphics.Binding;
+
 using TKingEngine.Graphics.Data;
 
-using TKingEngine.Internal.Graphics.Shader;
+using GraphicsBackend = TKingEngine.Graphics.Backend.IGraphicsBackend;
 
 namespace TKingEngine.Modules.Graphics.Manager
 {
     /// <summary>
-    ///     Owns the selected graphics backend and coordinates its lifecycle.
+    ///     Coordinates the active graphics backend across the runtime lifecycle.
     /// </summary>
     internal sealed class GraphicsManager : IGraphicsManager
     {
-        private readonly ILogger                 logger;
+        private readonly ILogger logger;
+        private readonly GraphicsBackendBinding binding;
 
-        private IGraphicsBackend? backend;
-        private GraphicsExtent    currentExtent;
+        private GraphicsBackend? backend;
+        private GraphicsExtent currentExtent;
         private bool isDisposed;
 
-        private ShaderBinary? pendingVert;
-        private ShaderBinary? pendingFrag;
-
-        public string BackendName => backend?.Name ?? "Unconfigured";
-
-        public bool IsInitialized { get; private set; }
-
-        public GraphicsManager(ILogger logger)
+        public GraphicsManager(
+            ILogger logger,
+            GraphicsBackendBinding binding)
         {
             ArgumentNullException.ThrowIfNull(logger);
+            ArgumentNullException.ThrowIfNull(binding);
 
-            this.logger         = logger;
-        }
-
-        public void Attach(IGraphicsBackend backend, GraphicsExtent initialExtent)
-        {
-            ObjectDisposedException.ThrowIf(isDisposed, this);
-
-            if (this.backend is not null)
-                throw new InvalidOperationException("A graphics backend is already attached.");
-
-            if (initialExtent.IsEmpty)
-                throw new ArgumentException("The initial graphics surface extent cannot be empty.", nameof(initialExtent));
-
-            this.backend = backend;
-            currentExtent = initialExtent;
-        }
-
-        public void SubmitShader(ShaderBinary shader)
-        {
-            ObjectDisposedException.ThrowIf(isDisposed, this);
-            ArgumentNullException.ThrowIfNull(shader);
-
-            if (IsInitialized)
-                throw new InvalidOperationException("Shaders must be submitted before the graphics backend is initialized.");
-
-            switch (shader.Stage)
-            {
-                case ShaderStage.Vertex:
-                    pendingVert = shader;
-                    break;
-                case ShaderStage.Fragment:
-                    pendingFrag = shader;
-                    break;
-                default:
-                    logger.Warn(
-                        LogCategory.Render,
-                        nameof(GraphicsManager),
-                        $"Shader stage '{shader.Stage}' is not yet supported by the pipeline. Shader '{shader.Name}' ignored."
-                    );
-                    break;
-            }
+            this.logger = logger;
+            this.binding = binding;
         }
 
         public void Initialize()
         {
             ObjectDisposedException.ThrowIf(isDisposed, this);
 
-            if (IsInitialized)
-                return;
+            backend = binding.PrepareBackend();
 
-            if (backend is null)
-                throw new InvalidOperationException("A graphics surface must be attached before initialization.");
+            currentExtent = binding.RequireInitialExtent();
 
-            if (pendingVert is null || pendingFrag is null)
-                throw new InvalidOperationException(
-                    "Both a vertex shader and a fragment shader must be submitted via SubmitShader before initialization.");
-
-            backend.SubmitShaders(pendingVert, pendingFrag);
             backend.Initialize();
-            IsInitialized = true;
-
-            logger.Info(
-                LogCategory.Render,
-                nameof(GraphicsManager),
-                $"Graphics backend initialized: '{BackendName}'"
-            );
         }
 
         public void Render(GraphicsFrame frame)
         {
             ObjectDisposedException.ThrowIf(isDisposed, this);
 
-            if (!IsInitialized || backend is null)
+            if (backend is null)
                 throw new InvalidOperationException("The graphics backend is not initialized.");
 
             if (frame.Extent != currentExtent)
@@ -122,7 +66,6 @@ namespace TKingEngine.Modules.Graphics.Manager
             backend?.Dispose();
             backend = null;
 
-            IsInitialized = false;
             isDisposed = true;
 
             logger.Info(

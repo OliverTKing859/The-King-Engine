@@ -1,6 +1,6 @@
-using TKingEngine.API.Graphics;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Module.Graphics;
 using TKingEngine.API.Module.Window;
 
 using TKingEngine.Composition.Modules;
@@ -8,15 +8,16 @@ using TKingEngine.Composition.Modules.Context;
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
 
-using TKingEngine.Graphics.Backend;
 using TKingEngine.Graphics.Backend.Services;
 using TKingEngine.Graphics.Data;
 using TKingEngine.Internal.Graphics.Config;
 using TKingEngine.Internal.Graphics.Settings;
 using TKingEngine.Internal.Window;
 
+using TKingEngine.Modules.Graphics.Binding;
 using TKingEngine.Modules.Graphics.Facade;
 using TKingEngine.Modules.Graphics.Manager;
+using TKingEngine.Modules.Shader.Binary;
 
 namespace TKingEngine.Root.Engine.Modules
 {
@@ -36,8 +37,10 @@ namespace TKingEngine.Root.Engine.Modules
         private static readonly string      LogContext  = nameof(GraphicsModule);
         private readonly GraphicsSettings settings;
         private readonly GraphicsConfig config;
+        private readonly GraphicsBackendBinding binding = new();
 
         private IGraphicsBackendServices backendServices = null!;
+        private IShaderBinarySource shaderSource = null!;
         private IWindowContext windowContext = null!;
         private IWindow window = null!;
 
@@ -90,8 +93,8 @@ namespace TKingEngine.Root.Engine.Modules
                 "Build started"
             );
 
-            Manager = new GraphicsManager(logger);
-            Facade  = new GraphicsFacade(Manager);
+            Manager = new GraphicsManager(logger, binding);
+            Facade  = new GraphicsFacade();
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -124,11 +127,15 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             WindowModule windowModule = context.Get<WindowModule>();
+            ShaderModule shaderModule = context.Get<ShaderModule>();
 
             windowContext = windowModule.Context;
             window        = windowModule.Window;
+            shaderSource  = shaderModule.Registry;
 
             backendServices = services.Get<IGraphicsBackendServices>();
+
+            binding.AttachShaderSource(shaderSource);
 
             logger.Info(
                 LogCategory,
@@ -193,7 +200,7 @@ namespace TKingEngine.Root.Engine.Modules
             var resolver = backendServices.CreateResolver(surface, config, logger);
             var backend = resolver.Resolve(settings);
 
-            Manager.Attach(backend, surface.InitialExtent);
+            binding.AttachBackend(backend, surface.InitialExtent);
 
             logger.Info(
                 LogCategory,
@@ -234,8 +241,10 @@ namespace TKingEngine.Root.Engine.Modules
             Manager       = null!;
             Facade        = null!;
 
+            binding.Reset();
             windowContext = null!;
             window        = null!;
+            shaderSource  = null!;
 
             logger.Info(
                 LogCategory,

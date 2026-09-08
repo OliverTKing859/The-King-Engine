@@ -1,96 +1,293 @@
-using TKingEngine.API.Assets;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-using TKingEngine.Assets;
+using TKingEngine.API.Module.Assets;
 using TKingEngine.Composition.Modules;
 using TKingEngine.Composition.Modules.Context;
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
+
+using TKingEngine.Modules.Assets.Facade;
+using TKingEngine.Modules.Assets.Loader;
 using TKingEngine.Modules.Assets.Manager;
+using TKingEngine.Modules.Assets.Registry;
 
 namespace TKingEngine.Root.Engine.Modules
 {
     /// <summary>
-    ///     Komponiert die game-seitige Asset-Fassade.
     /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///     </para>
+    ///
+    ///     <para>
+    ///     </para>
+    ///
+    ///     <para>
+    ///         The lifecycle proceeds through the module phases:
+    ///         <list type="number">
+    ///             <item>
+    ///                 <term><see cref="Build"/></term>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="Config"/></term>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="Wire"/></term>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="Validate"/></term>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="Activate"/></term>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="Runtime"/></term>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="Dispose"/></term>
+    ///             </item>
+    ///         </list>
+    ///     </para>
+    ///
+    ///     <para>
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Related classes and interfaces:</i>
+    ///         <seealso cref=""/>
+    ///     </para>
+    /// </remarks>
     internal sealed class AssetsModule : IModule
     {
-        private readonly ILogger logger;
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Logger used for assets subsystem lifecycle diagnostics.</i></summary>
+        private readonly        ILogger     logger;
+        /// <summary>📦 <i>Logging category assigned to the input module.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Root;
-        private static readonly string LogContext = nameof(AssetsModule);
+        /// <summary>🧭 <i>Logging context identifying this assets module.</i></summary>
+        private static readonly string      LogContext  = nameof(AssetsModule);
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
         public string Name => "Assets";
 
-        internal AssetLoader Loader { get; private set; } = null!;
+        /// <summary>
+        /// </summary>
+        /// <remarks>
+        /// </remarks>
+        public IAssetLoader       Loader { get; private set; } = null!;
+        /// <summary>
+        /// </summary>
+        /// <remarks>
+        /// </remarks>
+        public IAssetManager      Manager { get; private set; } = null!;
+        /// <summary>
+        /// </summary>
+        /// <remarks>
+        /// </remarks>
+        public IAssetTypeRegistry Registry { get; private set; } = null!;
+        /// <summary>
+        /// </summary>
+        /// <remarks>
+        /// </remarks>
+        public AssetsFacade       Facade { get; private set; } = null!;
 
-        public IAssets Assets { get; private set; } = null!;
+        /// <summary>
+        /// </summary>
+        /// <remarks>
+        /// </remarks>
+        public IAssets Assets => Facade;
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🐣 Initializes a new instance of the <see cref="AssetsModule"/> class
+        ///     with the primary engine logging service.
+        /// </summary>
+        /// <param name="logger">🖨️ <i>Shared engine logger used for assets subsystem lifecycle tracking.</i></param>
         public AssetsModule(ILogger logger)
         {
             ArgumentNullException.ThrowIfNull(logger);
+
             this.logger = logger;
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // LIFECYCLE
+        // ════════════════════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        // BUILD
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        /// <remarks>
+        ///     🏗️ Constructs the platform-agnostic assets processing stack.
+        ///
+        ///     <para>
+        ///     </para>
+        ///
+        ///     <para>
+        ///     </para>
+        /// </remarks>
         public void Build()
         {
-            logger.Info(LogCategory, LogContext, "Build started");
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Build started"
+            );
 
-            Loader = new AssetLoader(logger);
-
-            logger.Info(LogCategory, LogContext, "Build completed");
+            Loader   = new AssetLoader(logger);
+            Manager  = new AssetManager();
+            Registry = new AssetTypeRegistry();
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONFIG
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        /// <remarks>
+        /// </remarks>
         public void Config()
         {
-            logger.Debug(LogCategory, LogContext, "Config skipped");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "Config skipped"
+            );
         }
 
-        public void Wire(IModuleContext context, IServiceContext services)
+        // ════════════════════════════════════════════════════════════════════════════════
+        // WIRE
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        /// <remarks>
+        ///     <para>
+        ///     </para>
+        /// </remarks>
+        /// <param name="context">🧩 <i></i></param>
+        /// <param name="services">🧷 <i>Shared service container used to resolve the assets backend service factory.</i></param>
+        public void Wire(
+            IModuleContext  context,
+            IServiceContext services
+            )
         {
             ArgumentNullException.ThrowIfNull(context);
             ArgumentNullException.ThrowIfNull(services);
 
-            logger.Info(LogCategory, LogContext, "Wire started");
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Wire started"
+            );
 
-            ShaderModule shaderModule = context.Get<ShaderModule>();
-            Assets = new AssetManager(shaderModule.Shader);
+            var shaderModule = context.Get<ShaderModule>();
 
-            logger.Info(LogCategory, LogContext, "Wire completed");
+            Registry.Register(shaderModule.Loader.Load);
+
+            Facade = new AssetsFacade(Registry);
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // VALIDATE
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        /// <remarks>
+        /// </remarks>
+        /// <exception cref="ArgumentNullException">
+        /// </exception>
         public void Validate()
         {
-            logger.Info(LogCategory, LogContext, "Validate assets module");
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Validate assets module"
+            );
 
             if (Loader is null)
-                throw new InvalidOperationException("Asset loader is not initialized.");
+                throw new InvalidOperationException(
+                    "Asset loader is not initialized."
+            );
 
             if (Assets is null)
-                throw new InvalidOperationException("Asset manager is not initialized.");
+                throw new InvalidOperationException(
+                    "Assets facade is not initialized."
+            );
+
+            if (Manager is null)
+                throw new InvalidOperationException(
+                    "Asset runtime manager blueprint is not initialized."
+            );
+
+            if (Registry is null)
+                throw new InvalidOperationException(
+                    "Asset type registry is not initialized."
+            );
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // ACTIVATE
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        /// <remarks>
+        /// </remarks>
         public void Activate()
         {
-            logger.Debug(LogCategory, LogContext, "Activate skipped");
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "Activate skipped"
+            );
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // RUNTIME
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        /// <remarks>
+        ///     <para>
+        ///     </para>
+        /// </remarks>
+        /// <param name="registry">📚 <i>Central runtime registry provided by the engine orchestrator.</i></param>
         public void Runtime(IRuntimeRegistry registry)
         {
             ArgumentNullException.ThrowIfNull(registry);
-            logger.Debug(LogCategory, LogContext, "Runtime skipped");
+
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "Runtime skipped"
+            );
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DISPOSE
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        /// <remarks>
+        /// </remarks>
         public void Dispose()
         {
-            logger.Info(LogCategory, LogContext, "Dispose started");
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Dispose started"
+            );
 
-            if (Assets is IDisposable disposable)
-                disposable.Dispose();
+            Facade   = null!;
+            Manager  = null!;
+            Registry = null!;
+            Loader   = null!;
 
-            Assets = null!;
-            Loader = null!;
-
-            logger.Info(LogCategory, LogContext, "Dispose completed");
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Dispose completed"
+            );
         }
     }
 }

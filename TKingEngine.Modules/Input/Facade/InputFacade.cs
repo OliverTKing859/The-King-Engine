@@ -15,7 +15,6 @@ using TKingEngine.API.Module.Input.Mapping.Mouse;
 
 using TKingEngine.Modules.Input.ActionMap.Set.Manager;
 
-
 namespace TKingEngine.Modules.Input.Facade
 {
     /// <summary>
@@ -107,9 +106,9 @@ namespace TKingEngine.Modules.Input.Facade
         /// <param name="contextManager">🧭 <i>Manager responsible for input context registration and activation.</i></param>
         /// <param name="state">📦 <i>Shared input state containing real-time pointer and scroll data.</i></param>
         public InputFacade(
-            IInputRegistry          registry,
+            IInputRegistry      registry,
             IInputMapSetManager contextManager,
-            IInputState             state
+            IInputState         state
             )
         {
             ArgumentNullException.ThrowIfNull(registry);

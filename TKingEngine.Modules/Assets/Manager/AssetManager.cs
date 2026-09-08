@@ -1,16 +1,12 @@
-﻿using TKingEngine.API.Assets;
-using TKingEngine.API.Module.Shader;
-
-namespace TKingEngine.Modules.Assets.Manager
+﻿namespace TKingEngine.Modules.Assets.Manager
 {
-    internal sealed class AssetManager : IAssets
+    /// <summary>
+    ///     Blueprint für zukünftige Runtime-Verantwortungen des Asset-Subsystems.
+    /// </summary>
+    internal sealed class AssetManager : IAssetManager
     {
-        public AssetManager(IShader shader)
-        {
-            ArgumentNullException.ThrowIfNull(shader);
-            Shader = shader;
-        }
-
-        public IShader Shader { get; }
+        // Blueprint:
+        // Reserved for future runtime asset responsibilities such as
+        // hot reload, asset watching and runtime cache invalidation.
     }
 }

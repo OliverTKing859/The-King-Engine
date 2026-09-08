@@ -4,9 +4,8 @@ using TKingEngine.Graphics.API.SilkNet.Vulkan.Settings;
 using TKingEngine.Graphics.Backend;
 using TKingEngine.Graphics.Data;
 using TKingEngine.Internal.Graphics.Config;
-using TKingEngine.Internal.Graphics.Shader;
 
-using ShaderBinary = TKingEngine.Internal.Graphics.Shader.ShaderBinary;
+using ShaderBinary = TKingEngine.Graphics.Data.ShaderBinary;
 
 namespace TKingEngine.Graphics.API.SilkNet.Vulkan
 {

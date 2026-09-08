@@ -1,0 +1,14 @@
+﻿using TKingEngine.API.Module.Shader;
+using TKingEngine.Graphics.Data;
+using TKingEngine.Modules.Shader.Asset;
+using TKingEngine.Modules.Shader.Binary;
+
+namespace TKingEngine.Modules.Shader.Registry
+{
+    internal interface IShaderRegistry : IShaderBinarySource
+    {
+        bool TryGetAsset(string assetPath, out IShader shader);
+        void Register(string assetPath, ShaderAsset shaderAsset, ShaderBinary shaderBinary);
+        void Clear();
+    }
+}
