@@ -1,7 +1,7 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.Graphics.Backend.Context;
 using TKingEngine.Graphics.Backend.Resolver;
-using TKingEngine.Graphics.Data;
+using TKingEngine.Graphics.Presentation;
 using TKingEngine.Internal.Graphics.Config;
 
 namespace TKingEngine.Graphics.Backend.Services
@@ -44,7 +44,7 @@ namespace TKingEngine.Graphics.Backend.Services
         /// <param name="logger">🖨️ <i>Shared logger supplied to the backend construction context and resolver.</i></param>
         /// <returns>🛠️ <i>A new <see cref="IGraphicsBackendResolver"/> configured with the created backend context.</i></returns>
         public IGraphicsBackendResolver CreateResolver(
-            GraphicsSurfaceInfo surface,
+            PresentationDescription surface,
             GraphicsConfig config,
             ILogger logger
             )

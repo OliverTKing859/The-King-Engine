@@ -1,7 +1,6 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
-using TKingEngine.Composition.Services;
 using TKingEngine.Graphics.Backend.Resolver;
-using TKingEngine.Graphics.Data;
+using TKingEngine.Graphics.Presentation;
 using TKingEngine.Internal.Graphics.Config;
 
 namespace TKingEngine.Graphics.Backend.Services
@@ -20,11 +19,11 @@ namespace TKingEngine.Graphics.Backend.Services
     ///     <para>
     ///         🧱 <i>Related types:</i>
     ///         <seealso cref="IGraphicsBackendResolver"/>
-    ///         <seealso cref="GraphicsSurfaceInfo"/>
+    ///         <seealso cref="PresentationDescription"/>
     ///         <seealso cref="GraphicsConfig"/>
     ///     </para>
     /// </remarks>
-    internal interface IGraphicsBackendServices : IService
+    internal interface IGraphicsBackendServices
     {
         /// <summary>
         ///     🏗️ Constructs a new <see cref="IGraphicsBackendResolver"/> bound to an initialized execution context.
@@ -34,7 +33,7 @@ namespace TKingEngine.Graphics.Backend.Services
         /// <param name="logger">🖨️ <i>Central diagnostic logging service provider.</i></param>
         /// <returns>Fully initialized <see cref="IGraphicsBackendResolver"/> instance ready for backend resolution.</returns>
         IGraphicsBackendResolver CreateResolver(
-            GraphicsSurfaceInfo surface,
+            PresentationDescription surface,
             GraphicsConfig      config,
             ILogger             logger
         );

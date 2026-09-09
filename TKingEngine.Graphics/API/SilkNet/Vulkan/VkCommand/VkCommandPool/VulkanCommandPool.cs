@@ -1,4 +1,5 @@
 ﻿using Silk.NET.Vulkan;
+using VkDeviceHandle = global::Silk.NET.Vulkan.Device;
 
 using System;
 using TKingEngine.API.Infrastructure.Logger;
@@ -38,7 +39,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkCommand.VkCommandPool
         /// <summary>🛠️ <i>Silk.NET Vulkan API reference.</i></summary>
         private readonly Vk     vkApi;
         /// <summary>🔌 <i>Logical Vulkan device context handle.</i></summary>
-        private readonly Device vkDevice;
+        private readonly VkDeviceHandle vkDevice;
 
         /// <summary>🔽 <i>Disposal status guard preventing redundant object teardown.</i></summary>
         private bool isDisposed;
@@ -61,10 +62,10 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkCommand.VkCommandPool
         /// <param name="logger">🖨️ <i>The engine logger instance used for diagnostics and status reporting.</i></param>
         /// <exception cref="InvalidOperationException">💥 Thrown when native Vulkan command pool creation fails.</exception>
         public VulkanCommandPool(
-            Vk      vkApi,
-            Device  vkDevice,
-            uint    graphicsFamilyIndex,
-            ILogger logger
+            Vk           vkApi,
+            VkDeviceHandle vkDevice,
+            uint         graphicsFamilyIndex,
+            ILogger      logger
             )
         {
             this.vkApi    = vkApi;

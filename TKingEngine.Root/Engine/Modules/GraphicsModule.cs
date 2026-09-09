@@ -9,7 +9,8 @@ using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
 
 using TKingEngine.Graphics.Backend.Services;
-using TKingEngine.Graphics.Data;
+using TKingEngine.Graphics.Presentation;
+using TKingEngine.Graphics.Primitives;
 using TKingEngine.Internal.Graphics.Config;
 using TKingEngine.Internal.Graphics.Settings;
 using TKingEngine.Internal.Window;
@@ -22,8 +23,14 @@ using TKingEngine.Modules.Shader.Binary;
 namespace TKingEngine.Root.Engine.Modules
 {
     /// <summary>
-    ///     Owns graphics composition, surface projection, and backend lifetime.
+    ///     Owns graphics composition, presentation target projection, and backend lifetime binding for the current runtime path.
     /// </summary>
+    /// <remarks>
+    ///     The dependency on the window module represents the current presentation boundary.
+    ///     The dependency on the shader module is transitional and retained only for the legacy backend bootstrap flow.
+    ///     The module remains the engine composition entry point for future graphics concepts such as
+    ///     device, surface, and presenter ownership.
+    /// </remarks>
     internal sealed class GraphicsModule : IModule
     {
         // ════════════════════════════════════════════════════════════════════════════════
@@ -75,7 +82,7 @@ namespace TKingEngine.Root.Engine.Modules
             logger.Debug(
                 LogCategory,
                 LogContext,
-                "CursorModule constructed"
+                "GraphicsModule constructed"
             );
         }
 
@@ -180,7 +187,7 @@ namespace TKingEngine.Root.Engine.Modules
             var native = windowContext.GetNativeHandle();
             var size = window.Size;
 
-            var surface = new GraphicsSurfaceInfo(
+            var surface = new PresentationDescription(
                 new GraphicsNativeWindowHandle(
                     native.Hwnd,
                     native.HInstance,
@@ -190,7 +197,7 @@ namespace TKingEngine.Root.Engine.Modules
                     native.WaylandSurface,
                     native.NSWindow
                 ),
-                new GraphicsExtent(
+                new GraphicsExtent2D(
                     (uint)Math.Max(1, size.X),
                     (uint)Math.Max(1, size.Y)
                 )

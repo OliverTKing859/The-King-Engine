@@ -1,20 +1,25 @@
 using global::TKingEngine.Graphics.Backend;
-using global::TKingEngine.Graphics.Data;
+using global::TKingEngine.Graphics.Primitives;
+using TKingEngine.Internal.Shader.Artifacts;
+using TKingEngine.Internal.Shader.Stage;
 using TKingEngine.Modules.Shader.Binary;
-using GraphicsShaderStage = global::TKingEngine.Graphics.Data.ShaderStage;
 
 namespace TKingEngine.Modules.Graphics.Binding
 {
     /// <summary>
-    ///     Owns the composition-time binding of the active graphics backend and the shader binaries required for backend initialization.
+    ///     Transitional composition-time bridge for the current graphics runtime path.
     /// </summary>
+    /// <remarks>
+    ///     Binds the currently resolved backend together with the shader binary source
+    ///     required by the legacy backend initialization flow.
+    /// </remarks>
     internal sealed class GraphicsBackendBinding
     {
         private IGraphicsBackend? backend;
-        private GraphicsExtent initialExtent;
+        private GraphicsExtent2D initialExtent;
         private IShaderBinarySource? shaderSource;
 
-        public void AttachBackend(IGraphicsBackend backend, GraphicsExtent initialExtent)
+        public void AttachBackend(IGraphicsBackend backend, GraphicsExtent2D initialExtent)
         {
             ArgumentNullException.ThrowIfNull(backend);
 
@@ -34,7 +39,7 @@ namespace TKingEngine.Modules.Graphics.Binding
             this.shaderSource = shaderSource;
         }
 
-        public GraphicsExtent RequireInitialExtent()
+        public GraphicsExtent2D RequireInitialExtent()
             => initialExtent.IsEmpty
                 ? throw new InvalidOperationException("A graphics surface must be attached before initialization.")
                 : initialExtent;
@@ -47,8 +52,8 @@ namespace TKingEngine.Modules.Graphics.Binding
             IShaderBinarySource attachedShaderSource = shaderSource
                 ?? throw new InvalidOperationException("A shader binary source must be attached before initialization.");
 
-            ShaderBinary vertexShader = attachedShaderSource.RequireStage(GraphicsShaderStage.Vertex);
-            ShaderBinary fragmentShader = attachedShaderSource.RequireStage(GraphicsShaderStage.Fragment);
+            CompiledShaderArtifact vertexShader = attachedShaderSource.RequireStage(ShaderStage.Vertex);
+            CompiledShaderArtifact fragmentShader = attachedShaderSource.RequireStage(ShaderStage.Fragment);
 
             attachedBackend.SubmitShaders(vertexShader, fragmentShader);
             return attachedBackend;

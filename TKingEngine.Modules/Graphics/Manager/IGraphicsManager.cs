@@ -1,4 +1,5 @@
-using TKingEngine.Graphics.Data;
+using TKingEngine.Graphics.Legacy;
+using TKingEngine.Graphics.Device;
 
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 
@@ -11,5 +12,7 @@ namespace TKingEngine.Modules.Graphics.Manager
         IInitializable,
         IGraphicsFrameSink,
         IDisposable
-    { }
+    {
+        GraphicsDevice? TryGetDevice();
+    }
 }

@@ -1,6 +1,7 @@
 ﻿using Silk.NET.Core.Native;
 using Silk.NET.Vulkan;
 using Silk.NET.Vulkan.Extensions.KHR;
+using VulkanDevice = Silk.NET.Vulkan.Device;
 
 using System;
 using System.Linq;
@@ -66,7 +67,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkDevice.VkPhysicalDevice
         /// <summary>📼 Selected physical GPU adapter handle.</summary>
         public PhysicalDevice PhysicalDevice { get; private set; }
         /// <summary>🔌 Active logical Vulkan device instance for hardware execution.</summary>
-        public Device         LogicalDevice  { get; private set; }
+        public VulkanDevice   LogicalDevice  { get; private set; }
         
         /// <summary>🚦 Queue family index utilized for graphics operations.</summary>
         public uint GraphicsFamily { get; private set; }

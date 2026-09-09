@@ -1,5 +1,6 @@
 ﻿using Silk.NET.Vulkan;
 using Silk.NET.Vulkan.Extensions.KHR;
+using VkDeviceHandle = global::Silk.NET.Vulkan.Device;
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
@@ -63,7 +64,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VKSwapchain.VkSwapchainManager
         /// <summary>📼 <i>Physical GPU handle used for capability queries.</i></summary>
         private readonly PhysicalDevice vkPhysicalDevice;
         /// <summary>🔌 <i>Logical Vulkan device handle used for swapchain creation.</i></summary>
-        private readonly Device         vkDevice;
+        private readonly VkDeviceHandle vkDevice;
 
         /// <summary>🗃️ <i>VK_KHR_swapchain device extension wrapper.</i></summary>
         private readonly KhrSwapchain khrSwapchain;
@@ -100,6 +101,9 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VKSwapchain.VkSwapchainManager
         /// <summary>⛓️ Active Vulkan swapchain resource currently managed by this instance.</summary>
         public VulkanSwapchain? Swapchain => swapchain;
 
+        /// <summary>🗃️ Device extension wrapper used for swapchain acquire/present operations.</summary>
+        public KhrSwapchain KhrSwapchain => khrSwapchain;
+
         /// <summary>🚩 Indicates whether the target window is currently minimized with zero extent.</summary>
         public bool IsMinimized { get; private set; }
 
@@ -133,7 +137,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VKSwapchain.VkSwapchainManager
             Vk             vkApi,
             Instance       vkInstance,
             PhysicalDevice vkPhysicalDevice,
-            Device         vkDevice,
+            VkDeviceHandle vkDevice,
             SurfaceKHR     vkSurface,
             uint           graphicsFamily,
             uint           presentFamily,

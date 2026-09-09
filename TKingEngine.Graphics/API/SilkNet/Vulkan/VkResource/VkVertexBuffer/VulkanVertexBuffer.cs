@@ -1,8 +1,9 @@
 ﻿using Silk.NET.Vulkan;
+using VkDeviceHandle = global::Silk.NET.Vulkan.Device;
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-using TKingEngine.Graphics.Data;
+using TKingEngine.Internal.Mesh.Data;
 
 using Buffer = Silk.NET.Vulkan.Buffer;
 
@@ -45,7 +46,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkResource.VkVertexBuffer
         /// <summary>🛠️ <i>Silk.NET Vulkan API function table reference.</i></summary>
         private readonly Vk             vkApi;
         /// <summary>🔌 <i>Logical Vulkan device handling resource operations.</i></summary>
-        private readonly Device         vkDevice;
+        private readonly VkDeviceHandle vkDevice;
         /// <summary>📼 <i>Physical GPU hardware handle for memory queries.</i></summary>
         private readonly PhysicalDevice vkPhysicalDevice;
 
@@ -102,7 +103,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkResource.VkVertexBuffer
         /// </exception>
         public VulkanVertexBuffer(
             Vk                   vkApi,
-            Device               vkDevice,
+            VkDeviceHandle       vkDevice,
             PhysicalDevice       vkPhysicalDevice,
             ReadOnlySpan<Vertex> vertices,
             ILogger              logger

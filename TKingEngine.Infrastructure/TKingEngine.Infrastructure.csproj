@@ -16,7 +16,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\TKingEngine.Composition\TKingEngine.Composition.csproj" />
     <ProjectReference Include="..\TKingEngine.Graphics\TKingEngine.Graphics.csproj" />
     <ProjectReference Include="..\TKingEngine.Internal\TKingEngine.Internal.csproj" />
   </ItemGroup>

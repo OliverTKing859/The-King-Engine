@@ -58,7 +58,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VKSwapchain.VkFrameBuffer
         /// <summary>🛠️ <i>Silk.NET Vulkan API function table reference.</i></summary>
         private readonly Vk         vkApi;
         /// <summary>🔌 <i>Logical Vulkan device reference.</i></summary>
-        private readonly Device     vkDevice;
+        private readonly global::Silk.NET.Vulkan.Device vkDevice;
         /// <summary>🛣️ <i>Compatible render pass used for framebuffer creation.</i></summary>
         private readonly RenderPass renderPass;
 
@@ -93,12 +93,12 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VKSwapchain.VkFrameBuffer
         ///     💥 Thrown when <paramref name="imageViews"/> is null/empty or when Vulkan framebuffer allocation fails.
         /// </exception>
         public VulkanFrameBuffer(
-            Vk          vkApi,
-            Device      vkDevice,
-            RenderPass  renderPass,
-            ImageView[] imageViews,
-            Extent2D    extent2D,
-            ILogger     logger
+            Vk           vkApi,
+            global::Silk.NET.Vulkan.Device vkDevice,
+            RenderPass   renderPass,
+            ImageView[]  imageViews,
+            Extent2D     extent2D,
+            ILogger      logger
             )
         {
             this.vkApi      = vkApi;

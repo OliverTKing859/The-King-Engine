@@ -1,4 +1,4 @@
-using TKingEngine.Graphics.Data;
+using TKingEngine.Internal.Shader.Stage;
 
 namespace TKingEngine.Modules.Shader.Stage
 {

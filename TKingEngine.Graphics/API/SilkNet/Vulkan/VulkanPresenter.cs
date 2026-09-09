@@ -1,0 +1,74 @@
+using Silk.NET.Vulkan;
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.Graphics.Commands;
+using EngineGraphicsDevice = TKingEngine.Graphics.Device.GraphicsDevice;
+using TKingEngine.Graphics.Presentation;
+using TKingEngine.Graphics.Primitives;
+using TKingEngine.Graphics.API.SilkNet.Vulkan.VKSwapchain.VkSwapchainManager;
+using TKingEngine.Graphics.API.SilkNet.Vulkan.VkSynchronization;
+using TKingEngine.Internal.Graphics.Config;
+
+namespace TKingEngine.Graphics.API.SilkNet.Vulkan
+{
+    internal sealed class VulkanPresenter : GraphicsPresenter
+    {
+        public VulkanGraphicsDevice RuntimeDevice { get; }
+
+        public VulkanSynchronization Synchronization { get; }
+
+        public VulkanSwapchainManager SwapchainManager { get; }
+
+        public Queue GraphicsQueue => RuntimeDevice.NativeDevice.GraphicsQueue;
+
+        public Queue PresentQueue => RuntimeDevice.NativeDevice.PresentQueue;
+
+        public VulkanPresenter(
+            Vk vkApi,
+            Instance instance,
+            VulkanGraphicsDevice graphicsDevice,
+            VulkanSurfaceResource surface,
+            GraphicsConfig graphicsConfig,
+            ILogger logger)
+        {
+            RuntimeDevice = graphicsDevice;
+            Surface = surface;
+
+            SwapchainManager = new VulkanSwapchainManager(
+                vkApi,
+                instance,
+                graphicsDevice.NativeDevice.PhysicalDevice,
+                graphicsDevice.NativeDevice.LogicalDevice,
+                surface.NativeSurface.Handle,
+                graphicsDevice.NativeDevice.GraphicsFamily,
+                graphicsDevice.NativeDevice.PresentFamily,
+                logger,
+                surface.Description.InitialExtent.Width,
+                surface.Description.InitialExtent.Height,
+                graphicsConfig.VSync);
+
+            Synchronization = new VulkanSynchronization(vkApi, graphicsDevice.NativeDevice.LogicalDevice, logger);
+        }
+
+        public override EngineGraphicsDevice Device => RuntimeDevice;
+
+        public override GraphicsSurface Surface { get; }
+
+        public override GraphicsExtent2D Extent
+            => SwapchainManager.Swapchain is null
+                ? ((VulkanSurfaceResource)Surface).Description.InitialExtent
+                : new GraphicsExtent2D(SwapchainManager.Swapchain.Extent.Width, SwapchainManager.Swapchain.Extent.Height);
+
+        public void Resize(GraphicsExtent2D extent)
+            => SwapchainManager.OnSwapchainInvalidated(extent.Width, extent.Height);
+
+        public override void Present(GraphicsSubmission submission)
+            => throw new NotSupportedException("The legacy Vulkan render path presents through the frame executor, not GraphicsSubmission yet.");
+
+        public override void Dispose()
+        {
+            Synchronization.Dispose();
+            SwapchainManager.Dispose();
+            Surface.Dispose();
+        }
+    }
+}

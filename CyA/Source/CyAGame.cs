@@ -72,7 +72,7 @@ namespace CyA.Source
         ///     Dependencies are injected later via <see cref="LoadServices"/>.
         /// </remarks>
         public CyAGame()
-        {}
+        { }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // GAME - INITIALIZATION

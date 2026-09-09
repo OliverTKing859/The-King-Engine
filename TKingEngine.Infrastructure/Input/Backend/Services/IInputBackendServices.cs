@@ -1,7 +1,5 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
 
-using TKingEngine.Composition.Services;
-
 using TKingEngine.Infrastructure.Input.Backend.Resolver;
 
 using TKingEngine.Internal.Input.Backend.Config;
@@ -25,7 +23,7 @@ namespace TKingEngine.Infrastructure.Input.Backend.Services
     ///         <seealso cref="InputConfig"/>
     ///     </para>
     /// </remarks>
-    internal interface IInputBackendServices : IService
+    internal interface IInputBackendServices
     {
         /// <summary>
         ///     🏗️ Constructs a new <see cref="IInputBackendResolver"/> bound to an initialized execution context.

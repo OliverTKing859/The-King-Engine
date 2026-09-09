@@ -1,4 +1,4 @@
-namespace TKingEngine.Graphics.Data
+namespace TKingEngine.Graphics.Presentation
 {
     /// <summary>
     ///     Platform handle values required to create a presentation surface.

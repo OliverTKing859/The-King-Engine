@@ -1,5 +1,6 @@
 ﻿using Silk.NET.Vulkan;
 using Silk.NET.Vulkan.Extensions.KHR;
+using VkDeviceHandle = global::Silk.NET.Vulkan.Device;
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
@@ -62,7 +63,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VKSwapchain.VkSwapchain
         /// <summary>🛠️ <i>Silk.NET Vulkan API entry point used for native operations.</i></summary>
         private readonly Vk     vkApi;
         /// <summary>🔌 <i>Logical Vulkan device used for resource ownership and destruction.</i></summary>
-        private readonly Device vkDevice;
+        private readonly VkDeviceHandle vkDevice;
 
         /// <summary>🪢 <i>VK_KHR_swapchain extension wrapper used for swapchain operations.</i></summary>
         private readonly KhrSwapchain khrSwapchain;
@@ -107,7 +108,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VKSwapchain.VkSwapchain
         /// <param name="logger">🖨️ Engine logger used for diagnostics.</param>
         public VulkanSwapchain(
             Vk           vkApi,
-            Device       vkDevice,
+            VkDeviceHandle vkDevice,
             KhrSwapchain khrSwapchain,
             ILogger      logger
             )

@@ -1,9 +1,9 @@
-namespace TKingEngine.Graphics.Data
+namespace TKingEngine.Internal.Shader.Stage
 {
     /// <summary>
-    ///     Identifies the backend-neutral programmable shader stage represented by a shader asset.
+    ///     Identifies the programmable shader stage represented by a shader asset or compiled artifact.
     /// </summary>
-    internal enum ShaderStage
+    public enum ShaderStage
     {
         Vertex,
         TessellationControl,

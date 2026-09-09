@@ -1,4 +1,5 @@
 ﻿using Silk.NET.Vulkan;
+using VkDeviceHandle = global::Silk.NET.Vulkan.Device;
 
 using System;
 using TKingEngine.API.Infrastructure.Logger;
@@ -54,7 +55,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkCommand.VkCommandBuffer
         /// <summary>🛠️ <i>Silk.NET Vulkan API reference.</i></summary>
         private readonly Vk          vkApi;
         /// <summary>🔌 <i>Logical Vulkan device context handle.</i></summary>
-        private readonly Device      vkDevice;
+        private readonly VkDeviceHandle vkDevice;
         /// <summary>💾 <i>Parent command pool hosting buffer memory.</i></summary>
         private readonly CommandPool commandPool;
 
@@ -85,8 +86,8 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkCommand.VkCommandBuffer
         /// <param name="logger">🖨️ <i>The engine logger instance used for recording allocation diagnostics.</i></param>
         /// <exception cref="InvalidOperationException">💥 Thrown when native command buffer allocation fails.</exception>
         public VulkanCommandBuffer(
-            Vk          vkApi,
-            Device      vkDevice,
+            Vk           vkApi,
+            VkDeviceHandle vkDevice,
             CommandPool commandPool,
             ILogger     logger
             )

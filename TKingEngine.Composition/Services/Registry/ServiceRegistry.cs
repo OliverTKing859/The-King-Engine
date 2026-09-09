@@ -43,7 +43,7 @@ namespace TKingEngine.Composition.Services.Registry
         // SERVICE REGISTRATION
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void Register<TService>(TService instance) where TService : class, IService
+        public void Register<TService>(TService instance) where TService : class
         {
             services.Services[typeof(TService)] = instance;
         }

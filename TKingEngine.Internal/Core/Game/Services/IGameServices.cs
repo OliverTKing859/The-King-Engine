@@ -5,6 +5,7 @@ using TKingEngine.API.Module.Input;
 using TKingEngine.Core.Time.Timing;
 using TKingEngine.API.Module.Assets;
 using TKingEngine.API.Module.Graphics;
+using TKingEngine.API.Module.Mesh;
 
 namespace TKingEngine.Internal.Core.Game.Services
 {
@@ -45,6 +46,9 @@ namespace TKingEngine.Internal.Core.Game.Services
         /// <summary>📦 Controlled access to the asset subsystem.</summary>
         IAssets Assets { get; }
 
+        /// <summary>🧱 Controlled access to the mesh subsystem.</summary>
+        IMeshes Meshes { get; }
+
         /// <summary>⌛ Variable-step timing service exposing delta time and frame metrics for gameplay logic.</summary>
         ITime   Time   { get; }
 
@@ -53,7 +57,6 @@ namespace TKingEngine.Internal.Core.Game.Services
         // ═══ IRenderer Renderer { get; }
         // ═══ IShader   Shader   { get; }
         // ═══ ITexture  Texture  { get; }
-        // ═══ IMesh     Mesh     { get; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PLANNED ENGINE EXTENSIONS

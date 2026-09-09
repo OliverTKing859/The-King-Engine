@@ -6,17 +6,17 @@ using TKingEngine.Internal.Graphics.Settings;
 namespace TKingEngine.Graphics.Backend.Resolver
 {
     /// <summary>
-    ///     🤝 Contract for resolving concrete graphics backend implementations based on abstract backend settings.
+    ///     🤝 Contract for resolving concrete graphics backend implementations for the engine graphics infrastructure.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Serves as the central architectural composition seam between higher-level module layers
-    ///         and low-level graphics infrastructure subsystems.
+    ///         Serves as the current composition seam between the engine-side graphics module and the
+    ///         concrete backend implementation selected for the active runtime path.
     ///     </para>
     ///
     ///     <para>
-    ///         Implementations analyze abstract configuration objects to dynamically map and construct
-    ///         the appropriate graphics backend without exposing backend-specific instantiation details.
+    ///         Implementations analyze backend settings and construct the concrete backend without exposing
+    ///         API-specific instantiation details to higher engine layers.
     ///     </para>
     ///
     ///     <para>

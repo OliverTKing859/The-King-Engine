@@ -1,5 +1,6 @@
 using TKingEngine.API.Module.Shader;
-using TKingEngine.Graphics.Data;
+using TKingEngine.Internal.Shader.Artifacts;
+using TKingEngine.Internal.Shader.Stage;
 using TKingEngine.Modules.Shader.Asset;
 using TKingEngine.Modules.Shader.Binary;
 
@@ -13,8 +14,8 @@ namespace TKingEngine.Modules.Shader.Registry
         IShaderBinarySource
     {
         private readonly Dictionary<string, ShaderAsset> shaderAssets = new(StringComparer.OrdinalIgnoreCase);
-        private readonly Dictionary<string, ShaderBinary> shaderBinaries = new(StringComparer.OrdinalIgnoreCase);
-        private readonly Dictionary<ShaderStage, ShaderBinary> stageBinaries = new();
+        private readonly Dictionary<string, CompiledShaderArtifact> shaderBinaries = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<ShaderStage, CompiledShaderArtifact> stageBinaries = new();
 
         public bool TryGetAsset(string assetPath, out IShader shader)
         {
@@ -28,7 +29,7 @@ namespace TKingEngine.Modules.Shader.Registry
             return false;
         }
 
-        public void Register(string assetPath, ShaderAsset shaderAsset, ShaderBinary shaderBinary)
+        public void Register(string assetPath, ShaderAsset shaderAsset, CompiledShaderArtifact shaderBinary)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(assetPath);
             ArgumentNullException.ThrowIfNull(shaderBinary);
@@ -38,8 +39,8 @@ namespace TKingEngine.Modules.Shader.Registry
             stageBinaries[shaderBinary.Stage] = shaderBinary;
         }
 
-        public ShaderBinary RequireStage(ShaderStage stage)
-            => stageBinaries.TryGetValue(stage, out ShaderBinary? shaderBinary)
+        public CompiledShaderArtifact RequireStage(ShaderStage stage)
+            => stageBinaries.TryGetValue(stage, out CompiledShaderArtifact? shaderBinary)
                 ? shaderBinary
                 : throw new InvalidOperationException($"No shader binary for stage '{stage}' has been loaded.");
 

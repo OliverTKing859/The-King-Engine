@@ -1,7 +1,8 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
-using TKingEngine.Graphics.Data;
+using TKingEngine.Graphics.Legacy;
+using TKingEngine.Graphics.Primitives;
 
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Modules.Graphics.Manager;
@@ -9,8 +10,12 @@ using TKingEngine.Modules.Graphics.Manager;
 namespace TKingEngine.Modules.Renderer.Manager
 {
     /// <summary>
-    ///     Adapts engine frame snapshots to the backend-neutral graphics frame contract.
+    ///     Temporary render-loop adapter for the current graphics runtime path.
     /// </summary>
+    /// <remarks>
+    ///     Projects engine frame snapshots into the existing graphics frame contract.
+    ///     This type is not the long-term renderer architecture and retains the legacy frame bridge only until command submission replaces it.
+    /// </remarks>
     internal sealed class RendererManager : IRendererManager
     {
         private readonly ILogger logger;
@@ -52,7 +57,7 @@ namespace TKingEngine.Modules.Renderer.Manager
                 frameContext.FrameId,
                 frameContext.DeltaTime,
                 frameContext.Alpha,
-                new GraphicsExtent(frameContext.Width, frameContext.Height)
+                new GraphicsExtent2D(frameContext.Width, frameContext.Height)
             ));
         }
 

@@ -1,15 +1,16 @@
 ﻿using Silk.NET.Vulkan;
 
 using Silk.NET.Vulkan.Extensions.KHR;
+using VkDeviceHandle = global::Silk.NET.Vulkan.Device;
 
 using System;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.Graphics.API.SilkNet.Vulkan.Legacy;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkCommand.VkCommandBuffer;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkCommand.VkCommandRecorder;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkPasses.VkRenderPass;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkPipeline.VkGraphicsPipeline;
-using TKingEngine.Graphics.API.SilkNet.Vulkan.VkResource.VkScene;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VKSwapchain.VkFrameBuffer;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VKSwapchain.VkSwapchain;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VKSwapchain.VkSwapchainManager;
@@ -19,11 +20,11 @@ using Semaphore = Silk.NET.Vulkan.Semaphore;
 namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
 {
     /// <summary>
-    ///     🪄 Central <b>Vulkan renderer</b> orchestrating the full per-frame rendering cycle.
+    ///     Executes the current Vulkan frame lifecycle for the active presenter, pipeline, and explicit legacy demo geometry.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         <see cref="VulkanRenderer"/> acts as the primary coordinator for the entire per-frame graphics pipeline,
+    ///         <see cref="VulkanRenderer"/> acts as the execution component for the current legacy frame path,
     ///         executing the sequential <i>Acquire → Record → Submit → Present</i> workflow.
     ///     </para>
     ///     <para>
@@ -68,11 +69,11 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
     ///             </item>
     ///             <item>
     ///                 <term><see cref="Vk.CmdBindVertexBuffers"/></term>
-    ///                 <description>📦 <i>Binds geometry vertex buffers from the active scene.</i></description>
+    ///                 <description>📦 <i>Binds geometry vertex buffers from the active demo geometry resource.</i></description>
     ///             </item>
     ///             <item>
     ///                 <term><see cref="Vk.CmdDraw"/></term>
-    ///                 <description>🎲 <i>Issues GPU draw calls for active scene geometry.</i></description>
+    ///                 <description>🎲 <i>Issues GPU draw calls for the active demo geometry.</i></description>
     ///             </item>
     ///             <item>
     ///                 <term><see cref="VulkanCommandRecorder.EndRenderPass"/></term>
@@ -102,7 +103,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
     ///         <seealso cref="VulkanCommandRecorder"/>
     ///         <seealso cref="VulkanSynchronization"/>
     ///         <seealso cref="VulkanGraphicsPipeline"/>
-    ///         <seealso cref="VulkanScene"/>
+    ///         <seealso cref="VulkanDemoGeometry"/>
     ///     </para>
     /// </remarks>
     internal sealed unsafe class VulkanRenderer
@@ -120,7 +121,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
         /// <summary>🛠️ <i>Silk.NET Vulkan API entry point for direct queue submission calls.</i></summary>
         private readonly Vk                     vkApi;
         /// <summary>🔌 <i>Logical device required for image acquisition and queue execution.</i></summary>
-        private readonly Device vkDevice;
+        private readonly VkDeviceHandle vkDevice;
 
         /// <summary>🔄️ <i>Synchronization manager owning frame semaphores and fences.</i></summary>
         private readonly VulkanSynchronization vkSynchronization;
@@ -144,8 +145,8 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
 
         /// <summary>🐍 <i>Graphics pipeline encapsulating shaders, rasterization, and pipeline state.</i></summary>
         private readonly VulkanGraphicsPipeline vkGraphicsPipeline;
-        /// <summary>🌄 <i>Scene data provider supplying renderable geometry resources required during command recording.</i></summary>
-        private readonly VulkanScene            vkScene;
+        /// <summary>🎲 <i>Explicit legacy demo geometry required during command recording.</i></summary>
+        private readonly VulkanDemoGeometry     demoGeometry;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTANTS
@@ -176,11 +177,11 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
         /// <param name="vkCommandRecorder">📹 <i>Recorder helper executing raw Vulkan command recordings.</i></param>
         /// <param name="vkSynchronization">🔄️ <i>Synchronization manager providing semaphores and fences.</i></param>
         /// <param name="vkGraphicsPipeline">🐍 <i>Compiled graphics pipeline state bound during frame rendering.</i></param>
-        /// <param name="vkScene">🌄 <i>Scene container storing renderable mesh geometry and vertex buffers.</i></param>
+        /// <param name="demoGeometry">🎲 <i>Explicit legacy demo geometry used for runtime validation.</i></param>
         /// <param name="logger">🧠 <i>Logging service instance used for rendering diagnostic output.</i></param>
         public VulkanRenderer(
             Vk                     vkApi,
-            Device vkDevice,
+            VkDeviceHandle         vkDevice,
             Queue                  graphicsQueue,
             Queue                  presentQueue,
             KhrSwapchain           khrSwapchain,
@@ -189,7 +190,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
             VulkanCommandRecorder  vkCommandRecorder,
             VulkanSynchronization  vkSynchronization,
             VulkanGraphicsPipeline vkGraphicsPipeline,
-            VulkanScene            vkScene,
+            VulkanDemoGeometry     demoGeometry,
             ILogger                logger
             )
         {
@@ -202,7 +203,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
             this.vkCommandBuffer    = vkCommandBuffer;
             this.vkCommandRecorder  = vkCommandRecorder;
             this.vkSynchronization  = vkSynchronization;
-            this.vkScene            = vkScene;
+            this.demoGeometry       = demoGeometry;
             this.vkGraphicsPipeline = vkGraphicsPipeline;
             this.logger             = logger;
 
@@ -235,40 +236,8 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
         /// </exception>
         public void RenderFrame()
         {
-            // ════════════════════════════════════════════════════════════════════════════════════
-            // GUARD — SWAPCHAIN VALIDITY AND MINIMIZATION CHECK
-            // ════════════════════════════════════════════════════════════════════════════════════
-            if (!vkSwapchainManager.EnsureSwapchain())
-            {
-                logger.Trace(
-                    LogCategory,
-                    LogContext,
-                    "RenderFrame skipped — swapchain not ready (window minimized or swapchain invalid)."
-                );
-
+            if (!TryResolveActiveFrame(out VulkanSwapchain? activeSwapchain, out VulkanRenderPass? activeRenderPass, out VulkanFrameBuffer? activeFrameBuffer))
                 return;
-            }
-
-            // ════════════════════════════════════════════════════════════════════════════════════
-            // RESOLVE ACTIVE SWAPCHAIN RESOURCES
-            // ════════════════════════════════════════════════════════════════════════════════════
-            VulkanSwapchain activeSwapchain = vkSwapchainManager.Swapchain
-                ?? throw new InvalidOperationException(
-                    "EnsureSwapchain() returned true but Swapchain is null. " +
-                    "This indicates an internal engine state inconsistency."
-            );
-
-            VulkanRenderPass activeRenderPass = activeSwapchain.RenderPass
-                ?? throw new InvalidOperationException(
-                    "EnsureSwapchain() returned true but RenderPass is null. " +
-                    "This indicates an internal engine state inconsistency."
-            );
-
-            VulkanFrameBuffer activeFrameBuffer = activeSwapchain.FrameBuffer
-                ?? throw new InvalidOperationException(
-                    "EnsureSwapchain() returned true but FrameBuffer is null. " +
-                    "This indicates an internal engine state inconsistency."
-            );
 
             // ════════════════════════════════════════════════════════════════════════════════════
             // STEP 1 — WAIT FOR GPU COMPLETION (CPU–GPU FENCE)
@@ -453,7 +422,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
             // ════════════════════════════════════════════════════════════════════════════════════
             ulong offset = 0;
 
-            var buffer = vkScene.TriangleMesh.VertexBuffer.Buffer;
+            var buffer = demoGeometry.TriangleMesh.VertexBuffer.Buffer;
 
             vkApi.CmdBindVertexBuffers(
                 commandBufferHandle,
@@ -468,7 +437,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
             // ════════════════════════════════════════════════════════════════════════════════════
             vkApi.CmdDraw(
                 commandBufferHandle,
-                vertexCount: vkScene.TriangleMesh.VertexCount,
+                vertexCount: demoGeometry.TriangleMesh.VertexCount,
                 instanceCount: 1,
                 firstVertex: 0,
                 firstInstance: 0
@@ -659,6 +628,40 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
                 $"ImageIndex: {imageIndex} | " +
                 $"Extent: {swapchainExtent.Width}×{swapchainExtent.Height}"
             );
+        }
+
+        private bool TryResolveActiveFrame(
+            out VulkanSwapchain? activeSwapchain,
+            out VulkanRenderPass? activeRenderPass,
+            out VulkanFrameBuffer? activeFrameBuffer)
+        {
+            if (!vkSwapchainManager.EnsureSwapchain())
+            {
+                logger.Trace(
+                    LogCategory,
+                    LogContext,
+                    "RenderFrame skipped — swapchain not ready (window minimized or swapchain invalid)."
+                );
+
+                activeSwapchain = null;
+                activeRenderPass = null;
+                activeFrameBuffer = null;
+                return false;
+            }
+
+            activeSwapchain = vkSwapchainManager.Swapchain
+                ?? throw new InvalidOperationException(
+                    "EnsureSwapchain() returned true but Swapchain is null. This indicates an internal engine state inconsistency.");
+
+            activeRenderPass = activeSwapchain.RenderPass
+                ?? throw new InvalidOperationException(
+                    "EnsureSwapchain() returned true but RenderPass is null. This indicates an internal engine state inconsistency.");
+
+            activeFrameBuffer = activeSwapchain.FrameBuffer
+                ?? throw new InvalidOperationException(
+                    "EnsureSwapchain() returned true but FrameBuffer is null. This indicates an internal engine state inconsistency.");
+
+            return true;
         }
     }
 }

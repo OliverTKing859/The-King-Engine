@@ -17,6 +17,6 @@
         /// </summary>
         /// <typeparam name="TService">Type of the service contract or implementation to register.</typeparam>
         /// <param name="instance">🧷 <i>The service instance to register.</i></param>
-        void Register<TService>(TService instance) where TService : class, IService;
+        void Register<TService>(TService instance) where TService : class;
     }
 }

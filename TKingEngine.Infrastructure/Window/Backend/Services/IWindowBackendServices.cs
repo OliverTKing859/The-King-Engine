@@ -1,7 +1,5 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
 
-using TKingEngine.Composition.Services;
-
 using TKingEngine.Infrastructure.Window.Backend.Resolver;
 using TKingEngine.Internal.Window.Config;
 using TKingEngine.Internal.Graphics.Config;
@@ -20,7 +18,6 @@ namespace TKingEngine.Infrastructure.Window.Backend.Services
     ///
     ///     <para>
     ///         🧱 <i>Related types:</i>
-    ///         <seealso cref="IService"/>
     ///         <seealso cref="IWindowBackendResolver"/>
     ///         <seealso cref="WindowConfig"/>
     ///         <seealso cref="GraphicsConfig"/>
@@ -28,7 +25,7 @@ namespace TKingEngine.Infrastructure.Window.Backend.Services
     ///         <seealso cref="ILogger"/>
     ///     </para>
     /// </remarks>
-    internal interface IWindowBackendServices : IService
+    internal interface IWindowBackendServices
     {
         /// <summary>
         ///     🏗️ Creates a window backend resolver configured with the provided runtime dependencies.

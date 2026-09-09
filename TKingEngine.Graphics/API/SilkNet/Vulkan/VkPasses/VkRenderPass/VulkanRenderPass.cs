@@ -64,7 +64,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkPasses.VkRenderPass
         /// <summary>🛠️ <i>Silk.NET Vulkan API function table reference.</i></summary>
         private readonly Vk     vkApi;
         /// <summary>🔌 <i>Logical Vulkan device reference used for handle management.</i></summary>
-        private readonly Device vkDevice;
+        private readonly global::Silk.NET.Vulkan.Device vkDevice;
 
         /// <summary>🔽 <i>Disposal guard tracking handle lifecycle state.</i></summary>
         private bool isDisposed;
@@ -99,10 +99,10 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkPasses.VkRenderPass
         ///     💥 Thrown when the Vulkan API fails to create the native render pass handle.
         /// </exception>
         public VulkanRenderPass(
-            Vk      vkApi,
-            Device  vkDevice,
-            Format  swapchainImageFormat,
-            ILogger logger
+            Vk           vkApi,
+            global::Silk.NET.Vulkan.Device vkDevice,
+            Format       swapchainImageFormat,
+            ILogger      logger
             )
         {
             this.vkApi    = vkApi;

@@ -30,7 +30,7 @@ namespace TKingEngine.Composition.Services.Context
         private static readonly string      LogContext = nameof(ServiceContext);
 
         /// <summary>🧺 <i>Registered engine services indexed by their runtime type.</i></summary>
-        internal Dictionary<Type, IService> Services { get; } = new();
+        internal Dictionary<Type, object> Services { get; } = new();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -53,7 +53,7 @@ namespace TKingEngine.Composition.Services.Context
         /// <exception cref="InvalidOperationException">
         ///     💥 Thrown when the requested service is not registered.
         /// </exception>
-        public TService Get<TService>() where TService : class, IService
+        public TService Get<TService>() where TService : class
         {
             var type = typeof(TService);
 
@@ -76,7 +76,7 @@ namespace TKingEngine.Composition.Services.Context
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <returns><b>True</b> if the service exists within the registry; otherwise, <b>false</b>.</returns>
-        public bool TryGet<TService>(out TService? service) where TService : class, IService
+        public bool TryGet<TService>(out TService? service) where TService : class
         {
             if (Services.TryGetValue(typeof(TService),out var raw))
             {
@@ -93,7 +93,7 @@ namespace TKingEngine.Composition.Services.Context
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <returns><b>True</b> if the service is registered; otherwise, <b>false</b>.</returns>
-        public bool Has<TService>() where TService : class, IService
+        public bool Has<TService>() where TService : class
             => Services.ContainsKey(typeof(TService));
     }
 }

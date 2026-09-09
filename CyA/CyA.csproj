@@ -18,4 +18,9 @@
     </None>
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="assets\modded\" />
+    <Folder Include="Source\Core\" />
+  </ItemGroup>
+
 </Project>

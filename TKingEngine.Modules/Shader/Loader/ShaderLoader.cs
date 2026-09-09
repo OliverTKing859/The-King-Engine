@@ -2,8 +2,8 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Shader;
 
-using TKingEngine.Graphics.Data;
-
+using TKingEngine.Internal.Shader.Artifacts;
+using TKingEngine.Internal.Shader.Stage;
 using TKingEngine.Modules.Assets.Loader;
 using TKingEngine.Modules.Shader.Asset;
 using TKingEngine.Modules.Shader.Registry;
@@ -56,11 +56,12 @@ namespace TKingEngine.Modules.Shader.Loader
 
             byte[] spirvBytes = assetLoader.LoadBinaryAsset(binaryAssetPath);
 
-            ShaderBinary binary = new(
+            CompiledShaderArtifact binary = new(
                 stage,
                 spirvBytes,
                 normalizedAssetPath,
-                entryPoint
+                entryPoint,
+                "SPIR-V"
             );
 
             ShaderAsset shaderAsset = new(

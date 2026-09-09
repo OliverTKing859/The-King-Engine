@@ -10,8 +10,12 @@ using TKingEngine.Modules.Renderer.Manager;
 namespace TKingEngine.Root.Engine.Modules
 {
     /// <summary>
-    ///     Connects graphics frame submission to the engine render lifecycle.
+    ///     Connects the current graphics frame submission adapter to the engine render lifecycle.
     /// </summary>
+    /// <remarks>
+    ///     This module currently wires the legacy render bridge and does not yet represent
+    ///     the final renderer architecture planned for later phases.
+    /// </remarks>
     internal sealed class RendererModule : IModule
     {
         // ════════════════════════════════════════════════════════════════════════════════

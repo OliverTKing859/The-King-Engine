@@ -2,10 +2,12 @@
 
 using TKingEngine.Graphics.API.SilkNet.Vulkan.Settings;
 using TKingEngine.Graphics.Backend;
-using TKingEngine.Graphics.Data;
+using TKingEngine.Graphics.Device;
+using TKingEngine.Graphics.Legacy;
+using TKingEngine.Graphics.Presentation;
+using TKingEngine.Graphics.Primitives;
+using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Graphics.Config;
-
-using ShaderBinary = TKingEngine.Graphics.Data.ShaderBinary;
 
 namespace TKingEngine.Graphics.API.SilkNet.Vulkan
 {
@@ -33,7 +35,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🪟 <i>Native OS window handle data for surface construction.</i></summary>
-        private readonly GraphicsSurfaceInfo surface;
+        private readonly PresentationDescription surface;
         /// <summary>⚙️ <i>Backend-independent graphics configuration.</i></summary>
         private readonly GraphicsConfig graphicsConfig;
         /// <summary>📦 <i>Vulkan-specific API configuration.</i></summary>
@@ -44,8 +46,8 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
         /// <summary>🌋 <i>Encapsulated Vulkan runtime orchestration context instance.</i></summary>
         private VulkanContext? vkCoreContext;
 
-        private ShaderBinary? pendingVert;
-        private ShaderBinary? pendingFrag;
+        private CompiledShaderArtifact? pendingVert;
+        private CompiledShaderArtifact? pendingFrag;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -61,7 +63,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
         /// <param name="settings">📦 <i>Vulkan-specific API configuration.</i></param>
         /// <param name="logger">🖨️ <i>Logging interface instance.</i></param>
         public VulkanBackend(
-            GraphicsSurfaceInfo surface,
+            PresentationDescription surface,
             GraphicsConfig      graphicsConfig,
             VulkanSettings      settings,
             ILogger             logger
@@ -84,7 +86,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
         // RENDERER BACKEND
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void SubmitShaders(ShaderBinary vertexShader, ShaderBinary fragmentShader)
+        public void SubmitShaders(CompiledShaderArtifact vertexShader, CompiledShaderArtifact fragmentShader)
         {
             pendingVert = vertexShader;
             pendingFrag = fragmentShader;
@@ -110,6 +112,12 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
             );
         }
 
+        public GraphicsDevice? TryGetDevice()
+            => vkCoreContext?.Device;
+
+        public GraphicsPresenter? TryGetPresenter()
+            => vkCoreContext?.Presenter;
+
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔄️ Renders a single frame through the underlying Vulkan context.
@@ -124,7 +132,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
         /// <summary>
         ///     ⛓️ Triggers swapchain recreation on target window resize.
         /// </summary>
-        public void Resize(GraphicsExtent extent)
+        public void Resize(GraphicsExtent2D extent)
         {
             vkCoreContext?.RecreateSwapchain(extent);
         }

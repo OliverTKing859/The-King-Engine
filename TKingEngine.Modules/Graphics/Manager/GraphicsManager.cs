@@ -2,22 +2,34 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Modules.Graphics.Binding;
 
-using TKingEngine.Graphics.Data;
+using TKingEngine.Graphics.Legacy;
+using TKingEngine.Graphics.Device;
+using TKingEngine.Graphics.Presentation;
+using TKingEngine.Graphics.Primitives;
 
 using GraphicsBackend = TKingEngine.Graphics.Backend.IGraphicsBackend;
 
 namespace TKingEngine.Modules.Graphics.Manager
 {
     /// <summary>
-    ///     Coordinates the active graphics backend across the runtime lifecycle.
+    ///     Coordinates the active graphics backend across the current runtime lifecycle.
     /// </summary>
+    /// <remarks>
+    ///     Acts as a graphics lifecycle and composition adapter for the existing runtime path.
+    ///     It is not the renderer, not a scene system, and not the owner of shader-domain logic.
+    ///     As the graphics blueprint evolves, this manager remains the engine-side entry point that can
+    ///     coordinate a future <c>GraphicsDevice</c>, <c>GraphicsSurface</c>, and <c>GraphicsPresenter</c>
+    ///     without becoming the GPU system itself.
+    /// </remarks>
     internal sealed class GraphicsManager : IGraphicsManager
     {
         private readonly ILogger logger;
         private readonly GraphicsBackendBinding binding;
 
         private GraphicsBackend? backend;
-        private GraphicsExtent currentExtent;
+        private GraphicsDevice? graphicsDevice;
+        private GraphicsPresenter? graphicsPresenter;
+        private GraphicsExtent2D currentExtent;
         private bool isDisposed;
 
         public GraphicsManager(
@@ -40,6 +52,9 @@ namespace TKingEngine.Modules.Graphics.Manager
             currentExtent = binding.RequireInitialExtent();
 
             backend.Initialize();
+
+            graphicsDevice = backend.TryGetDevice();
+            graphicsPresenter = backend.TryGetPresenter();
         }
 
         public void Render(GraphicsFrame frame)
@@ -58,6 +73,9 @@ namespace TKingEngine.Modules.Graphics.Manager
             backend.RenderFrame(frame);
         }
 
+        public GraphicsDevice? TryGetDevice()
+            => graphicsDevice;
+
         public void Dispose()
         {
             if (isDisposed)
@@ -65,6 +83,8 @@ namespace TKingEngine.Modules.Graphics.Manager
 
             backend?.Dispose();
             backend = null;
+            graphicsDevice = null;
+            graphicsPresenter = null;
 
             isDisposed = true;
 

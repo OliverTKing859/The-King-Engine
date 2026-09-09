@@ -5,5 +5,6 @@ namespace TKingEngine.API.Module.Mesh
     /// </summary>
     public interface IMesh
     {
+        string Name { get; }
     }
 }

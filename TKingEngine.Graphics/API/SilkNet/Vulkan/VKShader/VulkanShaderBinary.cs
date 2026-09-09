@@ -1,13 +1,14 @@
 ﻿using Silk.NET.Vulkan;
+using VkDeviceHandle = global::Silk.NET.Vulkan.Device;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-using TKingEngine.Graphics.Data;
+using TKingEngine.Internal.Shader.Artifacts;
 
 namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VKShader
 {
     /// <summary>
     ///     🔩 Owns a native <c>VkShaderModule</c> created from a backend-neutral
-    ///     <see cref="ShaderBinary"/>.
+    ///     <see cref="CompiledShaderArtifact"/>.
     /// </summary>
     /// <remarks>
     ///     This is the only place in the entire engine where <c>VkShaderModule</c> is created.
@@ -23,7 +24,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VKShader
         private static readonly string LogContext = nameof(VulkanShaderBinary);
 
         private readonly Vk vkApi;
-        private readonly Device vkDevice;
+        private readonly VkDeviceHandle vkDevice;
         private bool isDisposed;
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -38,13 +39,12 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VKShader
         // ════════════════════════════════════════════════════════════════════════════════
 
         /// <summary>
-        ///     Creates a <c>VkShaderModule</c> from the backend-neutral <see cref="ShaderBinary"/> data object.
-        ///     Reads <c>SpirvBytes</c> via <c>InternalsVisibleTo</c> on <c>TKingEngine.Graphics</c>.
+        ///     Creates a <c>VkShaderModule</c> from the backend-neutral <see cref="CompiledShaderArtifact"/> data object.
         /// </summary>
         public VulkanShaderBinary(
             Vk vkApi,
-            Device vkDevice,
-            ShaderBinary shaderBinary,
+            VkDeviceHandle vkDevice,
+            CompiledShaderArtifact shaderBinary,
             ILogger logger)
         {
             this.vkApi = vkApi;
@@ -58,10 +58,9 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VKShader
         // PRIVATE
         // ════════════════════════════════════════════════════════════════════════════════
 
-        private ShaderModule CreateVkShaderModule(ShaderBinary shaderBinary)
+        private ShaderModule CreateVkShaderModule(CompiledShaderArtifact shaderBinary)
         {
-            // SpirvBytes is internal – accessible here via InternalsVisibleTo
-            byte[] bytes = shaderBinary.SpirvBytes.ToArray();
+            byte[] bytes = shaderBinary.Bytecode.ToArray();
 
             fixed (byte* ptr = bytes)
             {

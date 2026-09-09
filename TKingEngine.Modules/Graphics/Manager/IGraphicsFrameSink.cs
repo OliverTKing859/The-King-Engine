@@ -1,9 +1,9 @@
-using TKingEngine.Graphics.Data;
+using TKingEngine.Graphics.Legacy;
 
 namespace TKingEngine.Modules.Graphics.Manager
 {
     /// <summary>
-    ///     Receives backend-neutral frame snapshots for graphics execution.
+    ///     Receives legacy frame snapshots for the current graphics execution path.
     /// </summary>
     internal interface IGraphicsFrameSink
     {

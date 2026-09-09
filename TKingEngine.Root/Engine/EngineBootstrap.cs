@@ -199,6 +199,8 @@ namespace TKingEngine.Root.Engine
 
             orchestrator.Register(new AssetsModule(logger));
 
+            orchestrator.Register(new MeshModule(logger));
+
             orchestrator.Register(new RendererModule(logger));
 
             logger.Info(
@@ -345,12 +347,15 @@ namespace TKingEngine.Root.Engine
 
             var assets = moduleContext.Get<AssetsModule>();
 
+            var meshes = moduleContext.Get<MeshModule>();
+
             return new GameServices(
                 logger,
                 input.Input,
                 cursor.Cursor,
                 graphics.Graphics,
                 assets.Assets,
+                meshes.Meshes,
                 timeManager
             );
         }

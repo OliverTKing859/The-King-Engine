@@ -1,5 +1,5 @@
 ﻿using TKingEngine.API.Module.Shader;
-using TKingEngine.Graphics.Data;
+using TKingEngine.Internal.Shader.Stage;
 
 namespace TKingEngine.Modules.Shader.Asset
 {

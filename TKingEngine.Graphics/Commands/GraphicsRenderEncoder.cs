@@ -1,0 +1,12 @@
+namespace TKingEngine.Graphics.Commands
+{
+    /// <summary>
+    ///     Encodes GPU render commands into an active graphics command encoder.
+    /// </summary>
+    internal abstract class GraphicsRenderEncoder : IDisposable
+    {
+        public abstract GraphicsCommandEncoder CommandEncoder { get; }
+
+        public abstract void Dispose();
+    }
+}

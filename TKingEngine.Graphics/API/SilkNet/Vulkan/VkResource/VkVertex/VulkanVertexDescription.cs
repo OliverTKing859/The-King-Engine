@@ -1,7 +1,7 @@
 ﻿using Silk.NET.Vulkan;
 
 using System.Runtime.InteropServices;
-using TKingEngine.Graphics.Data;
+using TKingEngine.Internal.Mesh.Data;
 
 namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkResource.VkVertex
 {

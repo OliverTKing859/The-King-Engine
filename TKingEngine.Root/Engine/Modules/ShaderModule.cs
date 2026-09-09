@@ -13,9 +13,12 @@ using TKingEngine.Modules.Shader.Stage;
 namespace TKingEngine.Root.Engine.Modules
 {
     /// <summary>
+    ///     Owns the current shader-domain entry points used by the engine.
     /// </summary>
     /// <remarks>
     ///     <para>
+    ///         The module currently exposes shader binaries through the existing graphics runtime path.
+    ///         This coupling is transitional and will be separated in a later migration phase.
     ///     </para>
     ///
     ///     <para>

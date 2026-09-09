@@ -1,0 +1,30 @@
+using TKingEngine.Graphics.Commands;
+using TKingEngine.Graphics.Resources;
+
+namespace TKingEngine.Graphics.Device
+{
+    /// <summary>
+    ///     Represents the active GPU device used by the engine's graphics infrastructure.
+    /// </summary>
+    /// <remarks>
+    ///     The device is the engine-facing entry point for GPU-side capabilities.
+    ///     It does not own scene logic, render ordering, assets, shader compilation, or gameplay meaning.
+    ///     Additional resource and pipeline creation APIs are introduced incrementally as later phases define their contracts.
+    /// </remarks>
+    internal abstract class GraphicsDevice : IDisposable
+    {
+        public abstract GraphicsAdapter Adapter { get; }
+
+        public abstract GraphicsCapabilities Capabilities { get; }
+
+        public abstract GraphicsBuffer CreateBuffer(
+            GraphicsBufferDescriptor descriptor,
+            ReadOnlySpan<byte> data);
+
+        public abstract GraphicsCommandEncoder CreateCommandEncoder();
+
+        public abstract void WaitIdle();
+
+        public abstract void Dispose();
+    }
+}

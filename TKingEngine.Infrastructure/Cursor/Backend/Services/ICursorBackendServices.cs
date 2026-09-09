@@ -1,8 +1,6 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Module.Input;
 
-using TKingEngine.Composition.Services;
-
 using TKingEngine.Internal.Window;
 
 namespace TKingEngine.Internal.Cursor.Backend
@@ -24,7 +22,7 @@ namespace TKingEngine.Internal.Cursor.Backend
     ///         <seealso cref="ILogger"/>
     ///     </para>
     /// </remarks>
-    internal interface ICursorBackendServices : IService
+    internal interface ICursorBackendServices
     {
         /// <summary>
         ///     🏗️ Creates a new <see cref="ICursorBackendResolver"/> using the supplied runtime dependencies.

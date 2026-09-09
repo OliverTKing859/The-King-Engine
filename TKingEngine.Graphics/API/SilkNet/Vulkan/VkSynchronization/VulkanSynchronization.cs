@@ -1,4 +1,5 @@
 ﻿using Silk.NET.Vulkan;
+using VkDeviceHandle = global::Silk.NET.Vulkan.Device;
 
 using System;
 using TKingEngine.API.Infrastructure.Logger;
@@ -60,7 +61,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkSynchronization
         /// <summary>🛠️ <i>Silk.NET Vulkan API entry point binding.</i></summary>
         private readonly Vk     vkApi;
         /// <summary>🔌 <i>Logical Vulkan device handle used to manage synchronization primitives.</i></summary>
-        private readonly Device vkDevice;
+        private readonly VkDeviceHandle vkDevice;
 
         /// <summary>🔽 <i>Disposal guard state preventing redundant cleanups.</i></summary>
         private bool isDisposed;
@@ -106,7 +107,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkSynchronization
         /// </exception>
         public VulkanSynchronization(
             Vk      vkApi,
-            Device  vkDevice,
+            VkDeviceHandle vkDevice,
             ILogger logger
             ) 
         {

@@ -1,4 +1,4 @@
-﻿using TKingEngine.Graphics.Data;
+﻿using TKingEngine.Graphics.Presentation;
 using TKingEngine.Internal.Graphics.Config;
 
 namespace TKingEngine.Graphics.Backend.Context
@@ -12,10 +12,14 @@ namespace TKingEngine.Graphics.Backend.Context
     ///         🧩 Stores the native surface information and graphics configuration required
     ///         by the graphics backend construction process.
     ///     </para>
+    ///     <para>
+    ///         This is part of the current backend bootstrap path and will later coexist with
+    ///         first-class graphics concepts such as <c>GraphicsDevice</c> and presentation objects.
+    ///     </para>
     ///
     ///     <para>
     ///         🧱 <i>Related types:</i>
-    ///         <seealso cref="GraphicsSurfaceInfo"/>
+    ///         <seealso cref="PresentationDescription"/>
     ///         <seealso cref="GraphicsConfig"/>
     ///     </para>
     /// </remarks>
@@ -25,7 +29,7 @@ namespace TKingEngine.Graphics.Backend.Context
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🪟 Native graphics surface information used during backend construction.</summary>
-        public GraphicsSurfaceInfo Surface { get; }
+        public PresentationDescription Surface { get; }
 
         /// <summary>⚙️ Graphics configuration supplied to the backend construction process.</summary>
         public GraphicsConfig      Config  { get; }
@@ -40,7 +44,7 @@ namespace TKingEngine.Graphics.Backend.Context
         /// <param name="surface">🪟 <i>Native graphics surface information used by the graphics backend.</i></param>
         /// <param name="config">⚙️ <i>Graphics configuration supplied to the backend construction process.</i></param>
         public GraphicsBackendContext(
-            GraphicsSurfaceInfo surface,
+            PresentationDescription surface,
             GraphicsConfig      config
             )
         {

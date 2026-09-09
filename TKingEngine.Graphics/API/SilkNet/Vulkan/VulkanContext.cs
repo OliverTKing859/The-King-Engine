@@ -1,29 +1,23 @@
 ﻿using Silk.NET.Vulkan;
-using Silk.NET.Vulkan.Extensions.KHR;
-
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.Settings;
-using TKingEngine.Graphics.API.SilkNet.Vulkan.VkCommand.VkCommandBuffer;
-using TKingEngine.Graphics.API.SilkNet.Vulkan.VkCommand.VkCommandPool;
-using TKingEngine.Graphics.API.SilkNet.Vulkan.VkCommand.VkCommandRecorder;
+using TKingEngine.Graphics.API.SilkNet.Vulkan.Legacy;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkDevice.VkDeviceContext;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkDevice.VkPhysicalDevice;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkPipeline.VkGraphicsPipeline;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer;
-using TKingEngine.Graphics.API.SilkNet.Vulkan.VkResource.VkScene;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VKShader;
-using TKingEngine.Graphics.API.SilkNet.Vulkan.VkSurface;
-using TKingEngine.Graphics.API.SilkNet.Vulkan.VKSwapchain.VkSwapchainManager;
-using TKingEngine.Graphics.API.SilkNet.Vulkan.VkSynchronization;
-using TKingEngine.Graphics.Data;
+using TKingEngine.Graphics.Legacy;
+using TKingEngine.Graphics.Presentation;
+using TKingEngine.Graphics.Primitives;
+using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Graphics.Config;
-using InternalShaderModule = TKingEngine.Graphics.Data.ShaderBinary;
 
 namespace TKingEngine.Graphics.API.SilkNet.Vulkan
 {
     /// <summary>
-    ///     🏗️ <b>Composition root</b> for all Vulkan runtime objects. Wires subsystems and exposes frame rendering.
+    ///     Transitional Vulkan runtime composition root coordinating the current legacy frame path.
     /// </summary>
     /// <remarks>
     ///     <para>
@@ -74,8 +68,8 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
     ///                 <description>🐍 <i>Graphics pipeline and shader state binding.</i></description>
     ///             </item>
     ///             <item>
-    ///                 <term><see cref="VulkanScene"/></term>
-    ///                 <description>🌄 <i>Scene geometry and vertex buffers.</i></description>
+    ///                 <term><see cref="VulkanDemoGeometry"/></term>
+    ///                 <description>🎲 <i>Explicit legacy demo geometry for runtime validation.</i></description>
     ///             </item>
     ///             <item>
     ///                 <term><see cref="KhrSwapchain"/></term>
@@ -110,29 +104,23 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
         private static readonly string      LogContext  = nameof(VulkanContext);
 
         /// <summary>🌋 <i>Vulkan API instance and validation layer context.</i></summary>
-        private readonly VulkanDeviceContext          vkContext;
-        /// <summary>🪞 <i>Native window surface connection.</i></summary>
-        private readonly VulkanSurface                vkSurface;
-        /// <summary>📼 <i>Physical GPU and logical device representation.</i></summary>
-        private readonly VulkanPhysicalLogicalDevice  vkDevice;
-        /// <summary>⛓️ <i>Swapchain lifecycle and image presentation manager.</i></summary>
-        private readonly VulkanSwapchainManager       vkSwapchain;
-        /// <summary>💾 <i>Graphics command pool allocator.</i></summary>
-        private readonly VulkanCommandPool            vkCommandPool;
-        /// <summary>📦 <i>Primary command buffer container.</i></summary>
-        private readonly VulkanCommandBuffer          vkCommandBuffer;
-        /// <summary>📹 <i>GPU command recorder pipeline.</i></summary>
-        private readonly VulkanCommandRecorder        vkCommandRecorder;
-        /// <summary>🔄️ <i>Frame synchronization semaphores and fences.</i></summary>
-        private readonly VulkanSynchronization        vkSynchronization;
+        private readonly VulkanDeviceContext vkContext;
+        /// <summary>🔌 <i>Concrete Vulkan graphics device for the current runtime path.</i></summary>
+        private readonly VulkanGraphicsDevice device;
+        /// <summary>🪟 <i>Concrete Vulkan presenter for the current runtime path.</i></summary>
+        private readonly VulkanPresenter     presenter;
         /// <summary>🐍 <i>Graphics pipeline layout and shader configuration.</i></summary>
         private readonly VulkanGraphicsPipeline       vkGraphicsPipeline;
-        /// <summary>🌄 <i>Scene mesh data and GPU vertex allocation.</i></summary>
-        private readonly VulkanScene                  vkScene;
+        /// <summary>🎲 <i>Explicit legacy demo geometry used for runtime validation.</i></summary>
+        private readonly VulkanDemoGeometry          demoGeometry;
         /// <summary>🪄 <i>Per-frame rendering execution pipeline.</i></summary>
         private readonly VulkanRenderer               vkRenderer;
         /// <summary>🔽 <i>Disposal guard status flag.</i></summary>
         private bool isDisposed;
+
+        public VulkanGraphicsDevice Device => device;
+
+        public VulkanPresenter Presenter => presenter;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -159,76 +147,45 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
         /// </exception>
         public VulkanContext(
             ILogger              logger,
-            GraphicsSurfaceInfo  surface,
+            PresentationDescription  surface,
             GraphicsConfig       graphicsConfig,
             VulkanSettings       settings,
-            InternalShaderModule vertShader,
-            InternalShaderModule fragShader
+            CompiledShaderArtifact vertShader,
+            CompiledShaderArtifact fragShader
             )
         {
             this.logger = logger;
 
             vkContext = new VulkanDeviceContext(settings, logger);
 
-            vkSurface = new VulkanSurface(
+            var surfaceResource = new VulkanSurfaceResource(
                 vkContext.Api,
                 vkContext.Instance.Handle,
-                surface.NativeHandle,
-                logger
-            );
+                surface,
+                logger);
 
-            vkDevice = new VulkanPhysicalLogicalDevice(
+            var deviceWrapper = new VulkanPhysicalLogicalDevice(
                 vkContext.Api,
                 vkContext.Instance.Handle,
-                vkSurface.Handle,
+                surfaceResource.NativeSurface.Handle,
                 logger
             );
 
-            vkSwapchain = new VulkanSwapchainManager(
+            device = new VulkanGraphicsDevice(vkContext.Api, deviceWrapper, logger);
+            presenter = new VulkanPresenter(
                 vkContext.Api,
                 vkContext.Instance.Handle,
-                vkDevice.PhysicalDevice,
-                vkDevice.LogicalDevice,
-                vkSurface.Handle,
-                vkDevice.GraphicsFamily,
-                vkDevice.PresentFamily,
-                logger,
-                surface.InitialExtent.Width,
-                surface.InitialExtent.Height,
-                graphicsConfig.VSync
-            );
+                device,
+                surfaceResource,
+                graphicsConfig,
+                logger);
 
-            vkCommandPool = new VulkanCommandPool(
-                vkContext.Api,
-                vkDevice.LogicalDevice,
-                vkDevice.GraphicsFamily,
-                logger
-            );
-
-            vkCommandBuffer = new VulkanCommandBuffer(
-                vkContext.Api,
-                vkDevice.LogicalDevice,
-                vkCommandPool.Handle,
-                logger
-            );
-
-            vkCommandRecorder = new VulkanCommandRecorder(
-                vkContext.Api,
-                logger
-            );
-
-            vkSynchronization = new VulkanSynchronization(
-                vkContext.Api,
-                vkDevice.LogicalDevice,
-                logger
-            );
-
-            vkSwapchain.EnsureSwapchain();
+            presenter.SwapchainManager.EnsureSwapchain();
 
             RenderPass initialRenderPass;
 
-            if (vkSwapchain.Swapchain?.RenderPass?.Handle != null)
-                initialRenderPass = vkSwapchain.Swapchain.RenderPass.Handle;
+            if (presenter.SwapchainManager.Swapchain?.RenderPass?.Handle != null)
+                initialRenderPass = presenter.SwapchainManager.Swapchain.RenderPass.Handle;
 
             else
             {
@@ -245,58 +202,38 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
                 );
             }
 
-            using var vkVert = new VulkanShaderBinary(vkContext.Api, vkDevice.LogicalDevice, vertShader, logger);
-            using var vkFrag = new VulkanShaderBinary(vkContext.Api, vkDevice.LogicalDevice, fragShader, logger);
+            using var vkVert = new VulkanShaderBinary(vkContext.Api, device.NativeDevice.LogicalDevice, vertShader, logger);
+            using var vkFrag = new VulkanShaderBinary(vkContext.Api, device.NativeDevice.LogicalDevice, fragShader, logger);
 
             vkGraphicsPipeline = new VulkanGraphicsPipeline(
                 vkContext.Api,
-                vkDevice.LogicalDevice,
+                device.NativeDevice.LogicalDevice,
                 initialRenderPass,
                 vkVert.Handle,
                 vkFrag.Handle,
                 logger
             );
 
-            vkScene
-                = new VulkanScene(
+            demoGeometry
+                = new VulkanDemoGeometry(
                     vkContext.Api,
-                    vkDevice.LogicalDevice,
-                    vkDevice.PhysicalDevice,
+                    device.NativeDevice.LogicalDevice,
+                    device.NativeDevice.PhysicalDevice,
                     logger
             );
 
-            if (!vkContext.Api.TryGetDeviceExtension(
-                    vkContext.Instance.Handle,
-                    vkDevice.LogicalDevice,
-                    out KhrSwapchain khrSwapchain
-                    )
-                )
-            {
-                logger.Error(
-                    LogCategory,
-                    LogContext,
-                    "VK_KHR_swapchain device extension " +
-                    "is unavailable on the selected device."
-                );
-
-                throw new InvalidOperationException(
-                    $"{LogCategory}:{LogContext} VK_KHR_swapchain device extension " +
-                    "is unavailable on the selected device."
-                );
-            }
-
             vkRenderer = new VulkanRenderer(
                 vkContext.Api,
-                vkDevice.LogicalDevice,
-                vkDevice.GraphicsQueue,
-                vkDevice.PresentQueue,
-                khrSwapchain,
-                vkSwapchain,
-                vkCommandBuffer,
-                vkCommandRecorder,
-                vkSynchronization,
+                device.NativeDevice.LogicalDevice,
+                presenter.GraphicsQueue,
+                presenter.PresentQueue,
+                presenter.SwapchainManager.KhrSwapchain,
+                presenter.SwapchainManager,
+                device.CommandBuffer,
+                device.CommandRecorder,
+                presenter.Synchronization,
                 vkGraphicsPipeline,
-                vkScene,
+                demoGeometry,
                 logger
             );
 
@@ -331,91 +268,9 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
         ///     Actual GPU surface recreation is deferred until safe execution via <see cref="VulkanSwapchainManager.EnsureSwapchain"/>.
         /// </remarks>
         /// <param name="extent">📋 <i>Target frame dimensions in pixels.</i></param>
-        public void RecreateSwapchain(GraphicsExtent extent)
+        public void RecreateSwapchain(GraphicsExtent2D extent)
         {
-            vkSwapchain.OnSwapchainInvalidated(
-                extent.Width,
-                extent.Height
-            );
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // SHADER HELPERS
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     💻 Reads an embedded SPIR-V shader and creates a Vulkan shader module.
-        /// </summary>
-        /// <param name="resourceName">📂 <i>Manifest name of the SPIR-V binary.</i></param>
-        /// <returns>💻 <i>The created Vulkan shader module handle.</i></returns>
-        /// <exception cref="InvalidOperationException">Thrown when Vulkan shader creation fails.</exception>
-        private ShaderModule LoadShaderModule(string resourceName)
-        {
-            using Stream stream = typeof(VulkanContext).Assembly
-                .GetManifestResourceStream(resourceName)
-                ?? throw new InvalidOperationException(
-                    $"{LogCategory}:{LogContext} Embedded SPIR-V shader not found: '{resourceName}'."
-                );
-
-            byte[] code = new byte[stream.Length];
-            stream.ReadExactly(code);
-
-            fixed (byte* codePtr = code)
-            {
-                var createInfo = new ShaderModuleCreateInfo
-                {
-                    SType    = StructureType.ShaderModuleCreateInfo,
-                    CodeSize = (nuint)code.Length,
-                    PCode    = (uint*)codePtr
-                };
-
-                Result result = vkContext.Api.CreateShaderModule(
-                    vkDevice.LogicalDevice,
-                    &createInfo,
-                    null,
-                    out ShaderModule module
-                );
-
-                if (result != Result.Success)
-                {
-                    logger.Error(
-                        LogCategory,
-                        LogContext,
-                        $"vkCreateShaderModule failed for '{resourceName}'. Result: {result}"
-                    );
-
-                    throw new InvalidOperationException(
-                        $"{LogCategory}:{LogContext} vkCreateShaderModule failed " +
-                        $"for '{resourceName}'. Result: {result}"
-                    );
-                }
-
-                logger.Debug(
-                    LogCategory,
-                    LogContext,
-                    $"Shader module loaded: '{resourceName}'"
-                );
-
-                return module;
-            }
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // DESTROY SHADER
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🧹 Destroys an allocated Vulkan shader module after pipeline compilation.
-        /// </summary>
-        /// <param name="module">💻 <i>Shader module to destroy.</i></param>
-        private void DestroyShaderModule(ShaderModule module)
-        {
-            if (module.Handle != 0)
-            {
-                vkContext.Api.DestroyShaderModule(
-                    vkDevice.LogicalDevice,
-                    module,
-                    null
-                );
-            }
+            presenter.Resize(extent);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -439,20 +294,14 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
             );
 
             // Block the CPU until all GPU work is complete before releasing resources.
-            vkContext.Api.DeviceWaitIdle(
-                vkDevice.LogicalDevice
-            );
+            device.WaitIdle();
 
             // Dispose in strict reverse construction order.
             // Disposes owned Vulkan resources.
-            vkScene.Dispose();
+            demoGeometry.Dispose();
             vkGraphicsPipeline.Dispose();
-            vkSynchronization.Dispose();
-            vkCommandBuffer.Dispose();
-            vkCommandPool.Dispose();
-            vkSwapchain.Dispose();
-            vkDevice.Dispose();
-            vkSurface.Dispose();
+            presenter.Dispose();
+            device.Dispose();
             vkContext.Dispose();
 
             logger.Info(

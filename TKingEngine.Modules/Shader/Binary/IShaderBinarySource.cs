@@ -1,4 +1,5 @@
-using TKingEngine.Graphics.Data;
+using TKingEngine.Internal.Shader.Artifacts;
+using TKingEngine.Internal.Shader.Stage;
 
 namespace TKingEngine.Modules.Shader.Binary
 {
@@ -7,6 +8,6 @@ namespace TKingEngine.Modules.Shader.Binary
     /// </summary>
     internal interface IShaderBinarySource
     {
-        ShaderBinary RequireStage(ShaderStage stage);
+        CompiledShaderArtifact RequireStage(ShaderStage stage);
     }
 }

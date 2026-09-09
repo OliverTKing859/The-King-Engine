@@ -1,5 +1,7 @@
 ﻿using Silk.NET.Core.Native;
 using Silk.NET.Vulkan;
+using VkDeviceHandle = global::Silk.NET.Vulkan.Device;
+using VulkanPipeline = Silk.NET.Vulkan.Pipeline;
 
 using System;
 using TKingEngine.API.Infrastructure.Logger;
@@ -46,13 +48,13 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkPipeline.VkGraphicsPipeline
         /// <summary>🛠️ <i>Silk.NET Vulkan API function table reference.</i></summary>
         private readonly Vk     vkApi;
         /// <summary>🔌 <i>Logical Vulkan device owning pipeline resources.</i></summary>
-        private readonly Device vkDevice;
+        private readonly VkDeviceHandle vkDevice;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🐍 Native Vulkan graphics pipeline handle.</summary>
-        public Pipeline       Handle { get; private set; }
+        public VulkanPipeline Handle { get; private set; }
         /// <summary>📖 Pipeline layout handle defining resource bindings and push constants.</summary>
         public PipelineLayout Layout { get; private set; }
 
@@ -83,12 +85,12 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkPipeline.VkGraphicsPipeline
         ///     💥 Thrown when pipeline layout creation or graphics pipeline instantiation fails.
         /// </exception>
         public VulkanGraphicsPipeline(
-            Vk           vkApi,
-            Device       vkDevice,
-            RenderPass   renderPass,
-            ShaderModule vertexShader,
-            ShaderModule fragmentShader,
-            ILogger      logger
+            Vk             vkApi,
+            VkDeviceHandle vkDevice,
+            RenderPass     renderPass,
+            ShaderModule   vertexShader,
+            ShaderModule   fragmentShader,
+            ILogger        logger
             )
         {
             this.vkApi    = vkApi;
@@ -334,7 +336,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkPipeline.VkGraphicsPipeline
                     1,
                     &graphicsPipelineCreateInfo,
                     null,
-                    out Pipeline pipeline
+                    out VulkanPipeline pipeline
                     );
                 if (result != Result.Success)
                 {
