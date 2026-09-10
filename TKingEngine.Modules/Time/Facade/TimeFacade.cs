@@ -1,0 +1,32 @@
+using TKingEngine.API.Core.Time;
+
+using TKingEngine.Core.Time.Timing;
+using TKingEngine.Internal.Core.Time;
+
+using PublicTime = TKingEngine.API.Core.Time.ITime;
+
+namespace TKingEngine.Modules.Time.Facade
+{
+    /// <summary>
+    ///     Adapts the internal engine timing contracts to the public game time contract.
+    /// </summary>
+    internal sealed class TimeFacade : PublicTime
+    {
+        private readonly IEngineTime engineTime;
+
+        public TimeFacade(IEngineTime engineTime)
+        {
+            ArgumentNullException.ThrowIfNull(engineTime);
+
+            this.engineTime = engineTime;
+        }
+
+        public double DeltaTime => engineTime.DeltaTime;
+
+        public double FixedDeltaTime => engineTime.FixedDeltaTime;
+
+        public double TotalTime => engineTime.TotalTime;
+
+        public long Frame => checked((long)engineTime.FrameID);
+    }
+}

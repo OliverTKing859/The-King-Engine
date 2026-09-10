@@ -11,12 +11,10 @@ using TKingEngine.Core.Game.Services;
 using TKingEngine.Core.Loop;
 using TKingEngine.Core.Loop.Registry;
 using TKingEngine.Core.Orchestrator;
-using TKingEngine.Core.Time;
 using TKingEngine.Graphics.Backend.Services;
 using TKingEngine.Infrastructure.Cursor.Backend.Services;
 using TKingEngine.Infrastructure.Input.Backend.Services;
 using TKingEngine.Infrastructure.Window.Backend.Services;
-
 using TKingEngine.Internal.Core.Game.Application;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Cursor.Backend;
@@ -94,9 +92,6 @@ namespace TKingEngine.Root.Engine
         /// <summary>🎆 <i>Engine event bus for inter-system decoupling.</i></summary>
         private readonly IEventBus   eventBus;
 
-        /// <summary>⌛ <i>Engine time manager for dynamics and delta updates.</i></summary>
-        private readonly EngineTimeManager timeManager;
-
         /// <summary>
         ///     ⚙️ <i>Engine configuration object supplying backend selection and subsystem
         ///     settings to each module during construction.</i>
@@ -126,7 +121,6 @@ namespace TKingEngine.Root.Engine
             this.config = config;
 
             eventBus    = new EventBus();
-            timeManager = new EngineTimeManager();
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -188,6 +182,8 @@ namespace TKingEngine.Root.Engine
                 )
             );
 
+            orchestrator.Register(new TimeModule(logger));
+
             orchestrator.Register(new GraphicsModule(
                 logger,
                 config.GraphicsSettings,
@@ -246,20 +242,21 @@ namespace TKingEngine.Root.Engine
             var moduleContext = orchestrator.Context;
 
             var window = moduleContext.Get<WindowModule>();
+            var time = moduleContext.Get<TimeModule>();
 
             // ════════════════════════════════════════════════════════════════════════════════
             // ENGINE CONTEXT + LOOP INITIALIZATION
             // ════════════════════════════════════════════════════════════════════════════════
             var engineContext = new EngineContext(
                 eventBus,
-                timeManager,
-                timeManager,
-                timeManager
+                time.Manager,
+                time.Manager,
+                time.Manager
             );
 
             var loop = new EngineLoop(
                 engineContext,
-                timeManager,
+                time.Manager,
                 window.Window,
                 logger
             );
@@ -344,6 +341,7 @@ namespace TKingEngine.Root.Engine
             )
         {
             var input = moduleContext.Get<InputModule>();
+            var time = moduleContext.Get<TimeModule>();
 
             var cursor = moduleContext.Get<CursorModule>();
 
@@ -369,7 +367,7 @@ namespace TKingEngine.Root.Engine
                 texture.Facade.Create,
                 shader.Loader.Load,
                 material.Facade.Create,
-                timeManager
+                time.Time
             );
         }
     }

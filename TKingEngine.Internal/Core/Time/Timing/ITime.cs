@@ -24,5 +24,8 @@
 
         /// <summary>⌛ Unscaled real-world delta time for the current frame in seconds.</summary>
         double UnscaledDeltaTime { get; }
+
+        /// <summary>⌛ Total elapsed engine time in seconds.</summary>
+        double TotalTime { get; }
     }
 }

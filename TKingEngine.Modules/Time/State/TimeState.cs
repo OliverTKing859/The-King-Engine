@@ -1,10 +1,10 @@
 ﻿using TKingEngine.Core.Time.Timing;
 using TKingEngine.Internal.Core.Time;
 
-namespace TKingEngine.Core.Time
+namespace TKingEngine.Modules.Time.State
 {
     /// <summary>
-    ///     🧱 <b>Unified runtime time manager</b> providing variable frame timing,
+    ///     🧱 <b>Unified runtime time state</b> providing variable frame timing,
     ///     fixed-step simulation timing, and monotonic frame and tick tracking.
     /// </summary>
     /// <remarks>
@@ -29,7 +29,7 @@ namespace TKingEngine.Core.Time
     ///         <seealso cref="IFrameTime"/>
     ///     </para>
     /// </remarks>
-    internal sealed class EngineTimeManager :
+    internal sealed class TimeState :
         IEngineTime,
         ITimeUpdater
     {
@@ -54,6 +54,8 @@ namespace TKingEngine.Core.Time
         public double DeltaTime         { get; private set; }
         /// <inheritdoc />
         public double UnscaledDeltaTime { get; private set; }
+        /// <inheritdoc />
+        public double TotalTime         { get; private set; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES — IFIXEDTIME
@@ -76,7 +78,7 @@ namespace TKingEngine.Core.Time
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="EngineTimeManager"/> class.
+        ///     🐣 Initializes a new instance of the <see cref="TimeState"/> class.
         /// </summary>
         /// <remarks>
         ///     Configures the fixed simulation timestep used for deterministic
@@ -85,7 +87,7 @@ namespace TKingEngine.Core.Time
         /// <param name="fixedDeltaTime">
         ///     ⏱️ <i>Duration of a single fixed simulation step in seconds.</i>
         /// </param>
-        public EngineTimeManager(double fixedDeltaTime = 1.0 / 60.0)
+        public TimeState(double fixedDeltaTime = 1.0 / 60.0)
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(fixedDeltaTime);
 
@@ -115,6 +117,7 @@ namespace TKingEngine.Core.Time
 
             UnscaledDeltaTime = rawDeltaTime;
             DeltaTime         = rawDeltaTime;
+            TotalTime        += rawDeltaTime;
 
             FrameID++;
             accumulator += rawDeltaTime;
@@ -133,6 +136,7 @@ namespace TKingEngine.Core.Time
         {
             DeltaTime = 0;
             UnscaledDeltaTime = 0;
+            TotalTime = 0;
             FrameID = 0;
             TickCount = 0;
             accumulator = 0;

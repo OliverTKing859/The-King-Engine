@@ -7,7 +7,7 @@ using TKingEngine.API.Module.Texture.Format;
 using TKingEngine.API.Module.Cursor;
 using TKingEngine.API.Module.Input;
 
-using TKingEngine.Core.Time.Timing;
+using TKingEngine.API.Core.Time;
 using TKingEngine.API.Module.Assets;
 using TKingEngine.API.Module.Graphics;
 

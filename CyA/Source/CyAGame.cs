@@ -185,7 +185,6 @@ namespace CyA.Source
         /// <inheritdoc />
         public void Initialize()
         {
-
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -208,13 +207,6 @@ namespace CyA.Source
 
         public void Tick(double deltaTime)
         {
-            if (input.IsActionHeld(GameplayHandles.ToggleCursorLock))
-                logger.Info(
-                    LogCategory,
-                    LogContext,
-                    "Cursor Mode"
-                );
-
             if (input.IsActionHeld(GameplayHandles.MoveForward))
                 logger.Info(
                     LogCategory,

@@ -1,4 +1,5 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Core.Time;
 using TKingEngine.API.Module.Material;
 using TKingEngine.API.Module.Mesh;
 using TKingEngine.API.Module.Shader;
@@ -6,8 +7,6 @@ using TKingEngine.API.Module.Texture;
 using TKingEngine.API.Module.Texture.Format;
 using TKingEngine.API.Module.Cursor;
 using TKingEngine.API.Module.Input;
-
-using TKingEngine.Core.Time.Timing;
 
 using TKingEngine.Internal.Core.Game.Services;
 using TKingEngine.API.Module.Assets;
