@@ -16,7 +16,7 @@ namespace CyA.Source
     /// <summary>
     ///     Public game implementation for "Create your Adventure".
     /// </summary>
-    public sealed class CyAGame : IGame
+    internal sealed class CyAGame : IGame
     {
         private IGameContext game = null!;
 

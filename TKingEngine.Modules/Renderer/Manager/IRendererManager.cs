@@ -1,5 +1,4 @@
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
-using TKingEngine.API.Module.Renderer;
 using TKingEngine.Modules.Graphics.Manager;
 using TKingEngine.API.Module.Material;
 using TKingEngine.API.Module.Mesh;
@@ -9,7 +8,7 @@ namespace TKingEngine.Modules.Renderer.Manager
     /// <summary>
     ///     Connects the engine render cycle to a neutral graphics frame sink.
     /// </summary>
-    internal interface IRendererManager : IRenderer, IRenderable, IDisposable
+    internal interface IRendererManager : IRenderable, IDisposable
     {
         void Attach(IGraphicsManager graphics);
 

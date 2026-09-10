@@ -6,6 +6,7 @@ using TKingEngine.Composition.Modules;
 using TKingEngine.Composition.Modules.Context;
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
+using TKingEngine.Modules.Renderer.Facade;
 using TKingEngine.Modules.Renderer.Manager;
 
 namespace TKingEngine.Root.Engine.Modules
@@ -36,7 +37,9 @@ namespace TKingEngine.Root.Engine.Modules
 
         public IRendererManager Manager { get; private set; } = null!;
 
-        public IRenderer Renderer => Manager;
+        public RendererFacade Facade { get; private set; } = null!;
+
+        public IRenderer Renderer => Facade;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -62,6 +65,7 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             Manager = new RendererManager(logger);
+            Facade = new RendererFacade(Manager);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -117,6 +121,11 @@ namespace TKingEngine.Root.Engine.Modules
                 throw new InvalidOperationException(
                     "The renderer module was not built."
             );
+
+            if (Facade is null)
+                throw new InvalidOperationException(
+                    "The renderer facade was not built."
+            );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -161,6 +170,7 @@ namespace TKingEngine.Root.Engine.Modules
             Manager?.Dispose();
 
             Manager = null!;
+            Facade = null!;
 
             logger.Info(
                 LogCategory,
