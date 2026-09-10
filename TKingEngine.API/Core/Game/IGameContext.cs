@@ -1,0 +1,30 @@
+using TKingEngine.API.Core.Time;
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Module.Assets;
+using TKingEngine.API.Module.Cursor;
+using TKingEngine.API.Module.Input;
+using TKingEngine.API.Module.Material;
+using TKingEngine.API.Module.Mesh;
+using TKingEngine.API.Module.Renderer;
+using TKingEngine.API.Module.Shader;
+using TKingEngine.API.Module.Texture;
+
+namespace TKingEngine.API.Core.Game
+{
+    /// <summary>
+    ///     Public game environment aggregating the stable engine-facing contracts.
+    /// </summary>
+    public interface IGameContext
+    {
+        ILogger Logger { get; }
+        ITime Time { get; }
+        IInput Input { get; }
+        ICursor Cursor { get; }
+        IAssets Assets { get; }
+        IMesh Mesh { get; }
+        ITexture Texture { get; }
+        IShader Shader { get; }
+        IMaterial Material { get; }
+        IRenderer Renderer { get; }
+    }
+}

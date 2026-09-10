@@ -1,13 +1,13 @@
-﻿using TKingEngine.API.Core.Event;
+﻿using TKingEngine.API.Core.Game;
+using TKingEngine.API.Core.Event;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
-using TKingEngine.Composition.Modules.Context;
 using TKingEngine.Composition.Runtime.Registry;
 
 using TKingEngine.Core.Context;
 using TKingEngine.Core.Events;
-using TKingEngine.Core.Game.Services;
+using TKingEngine.Core.Game;
 using TKingEngine.Core.Loop;
 using TKingEngine.Core.Loop.Registry;
 using TKingEngine.Core.Orchestrator;
@@ -15,11 +15,10 @@ using TKingEngine.Graphics.Backend.Services;
 using TKingEngine.Infrastructure.Cursor.Backend.Services;
 using TKingEngine.Infrastructure.Input.Backend.Services;
 using TKingEngine.Infrastructure.Window.Backend.Services;
-using TKingEngine.Internal.Core.Game.Application;
-using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Cursor.Backend;
 
 using TKingEngine.Root.Engine.Config;
+using TKingEngine.Root.Engine.Game;
 using TKingEngine.Root.Engine.Modules;
 
 
@@ -71,7 +70,7 @@ namespace TKingEngine.Root.Engine
     ///
     ///     <para>
     ///         🧱 <i>Related classes:</i>
-    ///         <seealso cref="IGameApplication"/>
+        ///         <seealso cref="IGame"/>
     ///         <seealso cref="EngineOrchestrator"/>
     ///         <seealso cref="EngineContext"/>
     ///         <seealso cref="EngineLoop"/>
@@ -137,12 +136,9 @@ namespace TKingEngine.Root.Engine
         ///     </para>
         ///     <para>
         ///         After engine modules are activated, the game entry point receives its resolved
-        ///         <see cref="IGameApplication"/> through <c>LoadServices</c>.
-        ///         If the game implementation supports lifecycle contracts
-        ///         (<see cref="IInitializable"/>, <see cref="IPreTickable"/>,
-        ///         <see cref="ITickable"/>, <see cref="IFixedTickable"/>,
-        ///         <see cref="IPostTickable"/>, <see cref="IRenderable"/>),
-        ///         it is registered into the runtime lifecycle dispatcher.
+        ///         <see cref="IGame"/> through <see cref="IGame.Initialize"/>.
+        ///         The public game update methods are adapted to the internal tick
+        ///         lifecycle without exposing those lifecycle contracts to the game.
         ///     </para>
         ///     <para>
         ///         ⛔ Main-Thread <b>ONLY</b>.
@@ -150,7 +146,7 @@ namespace TKingEngine.Root.Engine
         /// </remarks>
         /// <param name="game">🎮 <i>Game specification supplying custom runtime initialization.</i></param>
         /// <returns>🧱 <i>A configured, runnable engine wrapper instance.</i></returns>
-        public TKingEngine Build(IGameApplication game)
+        public TKingEngine Build(IGame game)
         {
             // ════════════════════════════════════════════════════════════════════════════════
             // COMPOSITION LAYER
@@ -279,39 +275,46 @@ namespace TKingEngine.Root.Engine
                 // ═══ Create runtime registry after loop is available
                 var runtimeRegistry = new RuntimeRegistry(registry);
 
-                // ═══ Execute runtime phase for all runtime-capable modules
-                orchestrator.RunRuntimePhase(runtimeRegistry);
-
                 logger.Info(
                     LogCategory,
                     LogContext,
                     "Initializing game"
                 );
 
-                // ═══ Initialize game with fully resolved engine context
-                game.LoadServices(BuildGameContext(
+                var input = moduleContext.Get<InputModule>();
+                var time = moduleContext.Get<TimeModule>();
+                var cursor = moduleContext.Get<CursorModule>();
+                var assets = moduleContext.Get<AssetsModule>();
+                var mesh = moduleContext.Get<MeshModule>();
+                var texture = moduleContext.Get<TextureModule>();
+                var shader = moduleContext.Get<ShaderModule>();
+                var material = moduleContext.Get<MaterialModule>();
+                var renderer = moduleContext.Get<RendererModule>();
+
+                // ═══ Initialize the public game contract after module activation.
+                var gameAdapter = new GameLifecycleAdapter(
                     game,
-                    moduleContext
+                    new GameContext(
+                        logger,
+                        time.Time,
+                        input.Input,
+                        cursor.Cursor,
+                        assets.Assets,
+                        mesh.Facade,
+                        texture.Facade,
+                        shader.Shader,
+                        material.Facade,
+                        renderer.Renderer
                     )
                 );
 
-                if (game is IInitializable initializable)
-                    runtimeRegistry.RegisterInitializable(initializable);
+                gameAdapter.Initialize();
 
-                if (game is IPreTickable preTickable)
-                    runtimeRegistry.RegisterPreUpdate(preTickable);
+                // ═══ Register module runtime systems after game initialization.
+                orchestrator.RunRuntimePhase(runtimeRegistry);
 
-                if (game is ITickable tickable)
-                    runtimeRegistry.RegisterUpdate(tickable);
-
-                if (game is IFixedTickable fixedTickable)
-                    runtimeRegistry.RegisterFixedUpdate(fixedTickable);
-
-                if (game is IPostTickable postTickable)
-                    runtimeRegistry.RegisterPostUpdate(postTickable);
-
-                if (game is IRenderable renderable)
-                    runtimeRegistry.RegisterRender(renderable);
+                runtimeRegistry.RegisterUpdate(gameAdapter);
+                runtimeRegistry.RegisterFixedUpdate(gameAdapter);
             };
 
             window.Facade.Loaded  += loadedHandler;
@@ -321,54 +324,5 @@ namespace TKingEngine.Root.Engine
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // GAME CONTEXT
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🎮 Construct the client-facing game initialization context from resolved module backends.
-        /// </summary>
-        /// <remarks>
-        ///     <para>
-        ///         This method gathers core module states, such as input and cursors, and packs them
-        ///         into a structured layout to easily expose essential engine components.
-        ///     </para>
-        /// </remarks>
-        /// <param name="game">🎮 <i>Game client requiring startup context.</i></param>
-        /// <param name="moduleContext">🧩 <i>Internal module resolution context containing registered singletons.</i></param>
-        /// <returns>🧷 <i>State and service routing container with active framework handles.</i></returns>
-        private GameServices BuildGameContext(
-            IGameApplication game,
-            IModuleContext   moduleContext
-            )
-        {
-            var input = moduleContext.Get<InputModule>();
-            var time = moduleContext.Get<TimeModule>();
-
-            var cursor = moduleContext.Get<CursorModule>();
-
-            var graphics = moduleContext.Get<GraphicsModule>();
-
-            var assets = moduleContext.Get<AssetsModule>();
-
-            var shader = moduleContext.Get<ShaderModule>();
-
-            var mesh = moduleContext.Get<MeshModule>();
-
-            var texture = moduleContext.Get<TextureModule>();
-
-            var material = moduleContext.Get<MaterialModule>();
-
-            return new GameServices(
-                logger,
-                input.Input,
-                cursor.Cursor,
-                graphics.Graphics,
-                assets.Assets,
-                mesh.Facade.Create,
-                texture.Facade.Create,
-                shader.Loader.Load,
-                material.Facade.Create,
-                time.Time
-            );
-        }
     }
 }

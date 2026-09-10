@@ -1,5 +1,6 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Core.Game;
 using TKingEngine.API.Module.Window;
 
 using TKingEngine.Core.Context;
@@ -7,7 +8,6 @@ using TKingEngine.Core.Lifecycle;
 using TKingEngine.Core.Time.Timing;
 
 using TKingEngine.Internal.Core.Frame;
-using TKingEngine.Internal.Core.Game.Application;
 using TKingEngine.Internal.Window.Event;
 
 using TKingEngine.Mathematics.Albredo.Vector2;
@@ -59,7 +59,7 @@ namespace TKingEngine.Core.Loop
     ///         <seealso cref="EngineContext"/>
     ///         <seealso cref="EngineLifecycle"/>
     ///         <seealso cref="ITimeUpdater"/>
-    ///         <seealso cref="IGameApplication"/>
+///         <seealso cref="IGame"/>
     ///         <seealso cref="IWindow"/>
     ///         <seealso cref="FrameContext"/>
     ///     </para>

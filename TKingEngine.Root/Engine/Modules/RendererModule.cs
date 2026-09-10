@@ -1,5 +1,6 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Module.Renderer;
 
 using TKingEngine.Composition.Modules;
 using TKingEngine.Composition.Modules.Context;
@@ -34,6 +35,8 @@ namespace TKingEngine.Root.Engine.Modules
         public string Name => "Renderer";
 
         public IRendererManager Manager { get; private set; } = null!;
+
+        public IRenderer Renderer => Manager;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
