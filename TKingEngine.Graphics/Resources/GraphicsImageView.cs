@@ -11,6 +11,8 @@ namespace TKingEngine.Graphics.Resources
 
         public abstract GraphicsImage Image { get; }
 
+        public abstract GraphicsImageViewDescriptor Descriptor { get; }
+
         public abstract void Dispose();
     }
 }

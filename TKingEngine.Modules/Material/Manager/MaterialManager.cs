@@ -1,0 +1,48 @@
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Module.Material;
+using TKingEngine.API.Module.Shader;
+using TKingEngine.Modules.Material.Domain;
+using MaterialData = TKingEngine.Modules.Material.Domain.Material;
+
+namespace TKingEngine.Modules.Material.Manager
+{
+    internal sealed class MaterialManager : IMaterialManager
+    {
+        private readonly ILogger logger;
+        private readonly Dictionary<string, MaterialData> materials = new(StringComparer.Ordinal);
+        private static readonly LogCategory LogCategory = LogCategory.Render;
+        private static readonly string LogContext = nameof(MaterialManager);
+        private bool isDisposed;
+
+        public MaterialManager(ILogger logger)
+        {
+            this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        }
+
+        public MaterialData Create(string name, IShader shader)
+        {
+            ObjectDisposedException.ThrowIf(isDisposed, this);
+            if (materials.TryGetValue(name, out MaterialData? existing))
+                return existing;
+            MaterialData material = new(name, shader);
+            materials.Add(name, material);
+            logger.Info(LogCategory, LogContext, $"Material '{name}' created.");
+            return material;
+        }
+
+        public MaterialData? Get(string name)
+            => materials.TryGetValue(name, out MaterialData? material) ? material : null;
+
+        public bool Remove(string name) => materials.Remove(name);
+
+        public void Dispose()
+        {
+            if (isDisposed)
+                return;
+            materials.Clear();
+            isDisposed = true;
+            logger.Info(LogCategory, LogContext, "Material manager disposed.");
+        }
+    }
+}

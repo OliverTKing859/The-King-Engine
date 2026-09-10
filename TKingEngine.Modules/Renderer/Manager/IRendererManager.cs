@@ -1,5 +1,7 @@
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Modules.Graphics.Manager;
+using TKingEngine.API.Module.Material;
+using TKingEngine.API.Module.Mesh;
 
 namespace TKingEngine.Modules.Renderer.Manager
 {
@@ -8,6 +10,8 @@ namespace TKingEngine.Modules.Renderer.Manager
     /// </summary>
     internal interface IRendererManager : IRenderable, IDisposable
     {
-        void Attach(IGraphicsFrameSink frameSink);
+        void Attach(IGraphicsManager graphics);
+
+        void Enqueue(IMesh mesh, IMaterial material);
     }
 }

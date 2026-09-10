@@ -2,7 +2,7 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Modules.Graphics.Binding;
 
-using TKingEngine.Graphics.Legacy;
+using TKingEngine.Graphics.Commands;
 using TKingEngine.Graphics.Device;
 using TKingEngine.Graphics.Presentation;
 using TKingEngine.Graphics.Primitives;
@@ -57,24 +57,32 @@ namespace TKingEngine.Modules.Graphics.Manager
             graphicsPresenter = backend.TryGetPresenter();
         }
 
-        public void Render(GraphicsFrame frame)
-        {
-            ObjectDisposedException.ThrowIf(isDisposed, this);
-
-            if (backend is null)
-                throw new InvalidOperationException("The graphics backend is not initialized.");
-
-            if (frame.Extent != currentExtent)
-            {
-                backend.Resize(frame.Extent);
-                currentExtent = frame.Extent;
-            }
-
-            backend.RenderFrame(frame);
-        }
-
         public GraphicsDevice? TryGetDevice()
             => graphicsDevice;
+
+        public GraphicsPresenter? TryGetPresenter()
+            => graphicsPresenter;
+
+        public GraphicsCommandEncoder CreateCommandEncoder()
+        {
+            ObjectDisposedException.ThrowIf(isDisposed, this);
+            return graphicsDevice?.CreateCommandEncoder()
+                ?? throw new InvalidOperationException("The graphics device is not initialized.");
+        }
+
+        public void Submit(GraphicsSubmission submission)
+        {
+            ObjectDisposedException.ThrowIf(isDisposed, this);
+            ArgumentNullException.ThrowIfNull(submission);
+            (graphicsPresenter ?? throw new InvalidOperationException("The graphics presenter is not initialized.")).Present(submission);
+        }
+
+        public void Resize(GraphicsExtent2D extent)
+        {
+            ObjectDisposedException.ThrowIf(isDisposed, this);
+            currentExtent = extent;
+            graphicsPresenter?.Resize(extent);
+        }
 
         public void Dispose()
         {

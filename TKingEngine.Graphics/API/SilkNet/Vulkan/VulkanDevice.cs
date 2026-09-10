@@ -7,6 +7,7 @@ using TKingEngine.Graphics.API.SilkNet.Vulkan.VkCommand.VkCommandPool;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkCommand.VkCommandRecorder;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkDevice.VkPhysicalDevice;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkResource.VkBuffer;
+using TKingEngine.Graphics.API.SilkNet.Vulkan.VkResource.VkImage;
 using TKingEngine.API.Infrastructure.Logger;
 
 namespace TKingEngine.Graphics.API.SilkNet.Vulkan
@@ -74,8 +75,17 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
                 data,
                 logger);
 
+        public override GraphicsImage CreateImage(GraphicsImageDescriptor descriptor, ReadOnlySpan<byte> data)
+            => new VulkanImage(this, vkApi, NativeDevice.LogicalDevice, NativeDevice.PhysicalDevice, descriptor, data, logger);
+
+        public override GraphicsImageView CreateImageView(GraphicsImageViewDescriptor descriptor)
+            => new VulkanImageView(this, vkApi, NativeDevice.LogicalDevice, descriptor);
+
+        public override GraphicsSampler CreateSampler(GraphicsSamplerDescriptor descriptor)
+            => new VulkanSampler(this, vkApi, NativeDevice.LogicalDevice, descriptor);
+
         public override GraphicsCommandEncoder CreateCommandEncoder()
-            => throw new NotSupportedException("The legacy Vulkan render path does not expose a GraphicsCommandEncoder yet.");
+            => new RecordingGraphicsCommandEncoder(this);
 
         public override void WaitIdle()
             => NativeDevice.WaitIdle();

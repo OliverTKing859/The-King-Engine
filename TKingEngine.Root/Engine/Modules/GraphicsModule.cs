@@ -11,6 +11,7 @@ using TKingEngine.Composition.Services.Context;
 using TKingEngine.Graphics.Backend.Services;
 using TKingEngine.Graphics.Presentation;
 using TKingEngine.Graphics.Primitives;
+using TKingEngine.Mathematics.Albredo.Vector2;
 using TKingEngine.Internal.Graphics.Config;
 using TKingEngine.Internal.Graphics.Settings;
 using TKingEngine.Internal.Window;
@@ -50,6 +51,7 @@ namespace TKingEngine.Root.Engine.Modules
         private IShaderBinarySource shaderSource = null!;
         private IWindowContext windowContext = null!;
         private IWindow window = null!;
+        private Action<Vec2I<int>>? windowResizeHandler;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -143,6 +145,11 @@ namespace TKingEngine.Root.Engine.Modules
             backendServices = services.Get<IGraphicsBackendServices>();
 
             binding.AttachShaderSource(shaderSource);
+
+            windowResizeHandler = size => Manager.Resize(new GraphicsExtent2D(
+                (uint)Math.Max(1, size.X),
+                (uint)Math.Max(1, size.Y)));
+            window.OnResize += windowResizeHandler;
 
             logger.Info(
                 LogCategory,
@@ -243,6 +250,9 @@ namespace TKingEngine.Root.Engine.Modules
                 "Dispose started"
             );
 
+            if (window is not null && windowResizeHandler is not null)
+                window.OnResize -= windowResizeHandler;
+
             Manager?.Dispose();
 
             Manager       = null!;
@@ -251,6 +261,7 @@ namespace TKingEngine.Root.Engine.Modules
             binding.Reset();
             windowContext = null!;
             window        = null!;
+            windowResizeHandler = null;
             shaderSource  = null!;
 
             logger.Info(

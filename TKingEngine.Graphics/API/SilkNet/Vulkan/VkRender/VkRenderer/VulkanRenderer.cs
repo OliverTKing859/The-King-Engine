@@ -6,7 +6,7 @@ using VkDeviceHandle = global::Silk.NET.Vulkan.Device;
 using System;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-using TKingEngine.Graphics.API.SilkNet.Vulkan.Legacy;
+using TKingEngine.Graphics.Commands;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkCommand.VkCommandBuffer;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkCommand.VkCommandRecorder;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkPasses.VkRenderPass;
@@ -20,11 +20,11 @@ using Semaphore = Silk.NET.Vulkan.Semaphore;
 namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
 {
     /// <summary>
-    ///     Executes the current Vulkan frame lifecycle for the active presenter, pipeline, and explicit legacy demo geometry.
+    ///     Executes the Vulkan frame lifecycle for the active presenter and graphics submission.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         <see cref="VulkanRenderer"/> acts as the execution component for the current legacy frame path,
+    ///         <see cref="VulkanRenderer"/> acts as the backend execution component,
     ///         executing the sequential <i>Acquire → Record → Submit → Present</i> workflow.
     ///     </para>
     ///     <para>
@@ -33,7 +33,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
     ///         and managed by their respective dedicated owner components.
     ///     </para>
     ///     <para>
-    ///         The primary frame loop in <see cref="RenderFrame"/> executes the following sequential stages:
+    ///         The primary submission execution loop in <see cref="Execute"/> executes the following sequential stages:
     ///         <list type="number">
     ///             <item>
     ///                 <term><see cref="VulkanSwapchainManager.EnsureSwapchain"/></term>
@@ -94,7 +94,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
     ///         </list>
     ///     </para>
     ///     <para>
-    ///         ⚠️ <b>Main Thread Only:</b> RenderFrame must be executed from the engine rendering thread that owns the Vulkan device and presentation context.
+    ///         ⚠️ <b>Main Thread Only:</b> Execute must be called from the engine rendering thread that owns the Vulkan device and presentation context.
     ///     </para>
     ///     <para>
     ///         🧱 <i>Related classes:</i>
@@ -103,7 +103,6 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
     ///         <seealso cref="VulkanCommandRecorder"/>
     ///         <seealso cref="VulkanSynchronization"/>
     ///         <seealso cref="VulkanGraphicsPipeline"/>
-    ///         <seealso cref="VulkanDemoGeometry"/>
     ///     </para>
     /// </remarks>
     internal sealed unsafe class VulkanRenderer
@@ -145,8 +144,6 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
 
         /// <summary>🐍 <i>Graphics pipeline encapsulating shaders, rasterization, and pipeline state.</i></summary>
         private readonly VulkanGraphicsPipeline vkGraphicsPipeline;
-        /// <summary>🎲 <i>Explicit legacy demo geometry required during command recording.</i></summary>
-        private readonly VulkanDemoGeometry     demoGeometry;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTANTS
@@ -177,7 +174,6 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
         /// <param name="vkCommandRecorder">📹 <i>Recorder helper executing raw Vulkan command recordings.</i></param>
         /// <param name="vkSynchronization">🔄️ <i>Synchronization manager providing semaphores and fences.</i></param>
         /// <param name="vkGraphicsPipeline">🐍 <i>Compiled graphics pipeline state bound during frame rendering.</i></param>
-        /// <param name="demoGeometry">🎲 <i>Explicit legacy demo geometry used for runtime validation.</i></param>
         /// <param name="logger">🧠 <i>Logging service instance used for rendering diagnostic output.</i></param>
         public VulkanRenderer(
             Vk                     vkApi,
@@ -190,7 +186,6 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
             VulkanCommandRecorder  vkCommandRecorder,
             VulkanSynchronization  vkSynchronization,
             VulkanGraphicsPipeline vkGraphicsPipeline,
-            VulkanDemoGeometry     demoGeometry,
             ILogger                logger
             )
         {
@@ -203,7 +198,6 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
             this.vkCommandBuffer    = vkCommandBuffer;
             this.vkCommandRecorder  = vkCommandRecorder;
             this.vkSynchronization  = vkSynchronization;
-            this.demoGeometry       = demoGeometry;
             this.vkGraphicsPipeline = vkGraphicsPipeline;
             this.logger             = logger;
 
@@ -234,8 +228,10 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
         /// <exception cref="InvalidOperationException">
         ///     Thrown when queue submission fails or when swapchain state becomes internally inconsistent.
         /// </exception>
-        public void RenderFrame()
+        public void Execute(GraphicsSubmission submission)
         {
+            ArgumentNullException.ThrowIfNull(submission);
+
             if (!TryResolveActiveFrame(out VulkanSwapchain? activeSwapchain, out VulkanRenderPass? activeRenderPass, out VulkanFrameBuffer? activeFrameBuffer))
                 return;
 
@@ -406,41 +402,6 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
             vkCommandRecorder.SetScissor(
                 commandBufferHandle,
                 swapchainExtent
-            );
-
-            // ════════════════════════════════════════════════════════════════════════════════════
-            // STEP 6.1 — BIND PIPELINE
-            // ════════════════════════════════════════════════════════════════════════════════════
-            vkApi.CmdBindPipeline(
-                commandBufferHandle,
-                PipelineBindPoint.Graphics,
-                vkGraphicsPipeline.Handle
-            );
-
-            // ════════════════════════════════════════════════════════════════════════════════════
-            // STEP 6.2 — BIND VERTEX BUFFER
-            // ════════════════════════════════════════════════════════════════════════════════════
-            ulong offset = 0;
-
-            var buffer = demoGeometry.TriangleMesh.VertexBuffer.Buffer;
-
-            vkApi.CmdBindVertexBuffers(
-                commandBufferHandle,
-                0,
-                1,
-                in buffer,
-                ref offset
-            );
-
-            // ════════════════════════════════════════════════════════════════════════════════════
-            // STEP 6.3 — DRAW CALL
-            // ════════════════════════════════════════════════════════════════════════════════════
-            vkApi.CmdDraw(
-                commandBufferHandle,
-                vertexCount: demoGeometry.TriangleMesh.VertexCount,
-                instanceCount: 1,
-                firstVertex: 0,
-                firstInstance: 0
             );
 
             // ════════════════════════════════════════════════════════════════════════════════════
@@ -640,7 +601,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
                 logger.Trace(
                     LogCategory,
                     LogContext,
-                    "RenderFrame skipped — swapchain not ready (window minimized or swapchain invalid)."
+                    "Submission execution skipped — swapchain not ready (window minimized or swapchain invalid)."
                 );
 
                 activeSwapchain = null;

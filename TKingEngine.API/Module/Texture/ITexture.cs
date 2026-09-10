@@ -1,9 +1,20 @@
+using TKingEngine.API.Module.Texture.Format;
+
 namespace TKingEngine.API.Module.Texture
 {
     /// <summary>
-    ///     Öffentliche Texture-Abstraktion für das Game.
+    /// Public game-facing texture resource.
     /// </summary>
     public interface ITexture
     {
+        string Name { get; }
+
+        uint Width { get; }
+
+        uint Height { get; }
+
+        TextureFormat Format { get; }
+
+        uint MipLevels { get; }
     }
 }

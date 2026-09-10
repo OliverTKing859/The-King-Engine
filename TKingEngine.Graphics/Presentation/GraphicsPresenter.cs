@@ -15,6 +15,8 @@ namespace TKingEngine.Graphics.Presentation
 
         public abstract GraphicsExtent2D Extent { get; }
 
+        public abstract void Resize(GraphicsExtent2D extent);
+
         public abstract void Present(GraphicsSubmission submission);
 
         public abstract void Dispose();

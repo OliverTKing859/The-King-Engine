@@ -1,4 +1,9 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Module.Material;
+using TKingEngine.API.Module.Mesh;
+using TKingEngine.API.Module.Shader;
+using TKingEngine.API.Module.Texture;
+using TKingEngine.API.Module.Texture.Format;
 using TKingEngine.API.Module.Cursor;
 using TKingEngine.API.Module.Input;
 
@@ -7,7 +12,6 @@ using TKingEngine.Core.Time.Timing;
 using TKingEngine.Internal.Core.Game.Services;
 using TKingEngine.API.Module.Assets;
 using TKingEngine.API.Module.Graphics;
-using TKingEngine.API.Module.Mesh;
 
 namespace TKingEngine.Core.Game.Services
 {
@@ -50,9 +54,12 @@ namespace TKingEngine.Core.Game.Services
         /// <inheritdoc />
         public IAssets   Assets { get; }
 
-        /// <inheritdoc />
-        public IMeshes   Meshes { get; }
+        private readonly Func<string, ReadOnlyMemory<byte>, ReadOnlyMemory<byte>, IMesh> createMesh;
+        private readonly Func<string, uint, uint, TextureFormat, uint, ReadOnlyMemory<byte>, ITexture> createTexture;
+        private readonly Func<string, IShader> loadShader;
+        private readonly Func<string, IShader, IMaterial> createMaterial;
 
+        /// <inheritdoc />
         /// <inheritdoc />
         public ITime     Time   { get; }
 
@@ -75,7 +82,10 @@ namespace TKingEngine.Core.Game.Services
             ICursor   cursor,
             IGraphics graphics,
             IAssets   assets,
-            IMeshes   meshes,
+            Func<string, ReadOnlyMemory<byte>, ReadOnlyMemory<byte>, IMesh> createMesh,
+            Func<string, uint, uint, TextureFormat, uint, ReadOnlyMemory<byte>, ITexture> createTexture,
+            Func<string, IShader> loadShader,
+            Func<string, IShader, IMaterial> createMaterial,
             ITime     time
             )
         {
@@ -89,9 +99,22 @@ namespace TKingEngine.Core.Game.Services
 
             Assets   = assets;
 
-            Meshes   = meshes;
+            this.createMesh = createMesh ?? throw new ArgumentNullException(nameof(createMesh));
+            this.createTexture = createTexture ?? throw new ArgumentNullException(nameof(createTexture));
+            this.loadShader = loadShader ?? throw new ArgumentNullException(nameof(loadShader));
+            this.createMaterial = createMaterial ?? throw new ArgumentNullException(nameof(createMaterial));
 
             Time     = time;
         }
+
+        public IMesh CreateMesh(string name, ReadOnlyMemory<byte> vertexData, ReadOnlyMemory<byte> indexData)
+            => createMesh(name, vertexData, indexData);
+
+        public ITexture CreateTexture(string name, uint width, uint height, TextureFormat format, uint mipLevels, ReadOnlyMemory<byte> data)
+            => createTexture(name, width, height, format, mipLevels, data);
+
+        public IShader LoadShader(string path) => loadShader(path);
+
+        public IMaterial CreateMaterial(string name, IShader shader) => createMaterial(name, shader);
     }
 }

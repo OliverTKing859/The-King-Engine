@@ -21,6 +21,16 @@ namespace TKingEngine.Graphics.Device
             GraphicsBufferDescriptor descriptor,
             ReadOnlySpan<byte> data);
 
+        public abstract GraphicsImage CreateImage(
+            GraphicsImageDescriptor descriptor,
+            ReadOnlySpan<byte> data);
+
+        public abstract GraphicsImageView CreateImageView(
+            GraphicsImageViewDescriptor descriptor);
+
+        public abstract GraphicsSampler CreateSampler(
+            GraphicsSamplerDescriptor descriptor);
+
         public abstract GraphicsCommandEncoder CreateCommandEncoder();
 
         public abstract void WaitIdle();

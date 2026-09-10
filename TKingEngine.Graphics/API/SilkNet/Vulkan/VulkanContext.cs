@@ -2,13 +2,12 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.Settings;
-using TKingEngine.Graphics.API.SilkNet.Vulkan.Legacy;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkDevice.VkDeviceContext;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkDevice.VkPhysicalDevice;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkPipeline.VkGraphicsPipeline;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VKShader;
-using TKingEngine.Graphics.Legacy;
+using TKingEngine.Graphics.Commands;
 using TKingEngine.Graphics.Presentation;
 using TKingEngine.Graphics.Primitives;
 using TKingEngine.Internal.Shader.Artifacts;
@@ -17,7 +16,7 @@ using TKingEngine.Internal.Graphics.Config;
 namespace TKingEngine.Graphics.API.SilkNet.Vulkan
 {
     /// <summary>
-    ///     Transitional Vulkan runtime composition root coordinating the current legacy frame path.
+    ///     Vulkan runtime composition root coordinating device, command and presentation execution.
     /// </summary>
     /// <remarks>
     ///     <para>
@@ -68,10 +67,6 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
     ///                 <description>🐍 <i>Graphics pipeline and shader state binding.</i></description>
     ///             </item>
     ///             <item>
-    ///                 <term><see cref="VulkanDemoGeometry"/></term>
-    ///                 <description>🎲 <i>Explicit legacy demo geometry for runtime validation.</i></description>
-    ///             </item>
-    ///             <item>
     ///                 <term><see cref="KhrSwapchain"/></term>
     ///                 <description>🗃️ <i>KHR swapchain device extension binding.</i></description>
     ///             </item>
@@ -111,8 +106,6 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
         private readonly VulkanPresenter     presenter;
         /// <summary>🐍 <i>Graphics pipeline layout and shader configuration.</i></summary>
         private readonly VulkanGraphicsPipeline       vkGraphicsPipeline;
-        /// <summary>🎲 <i>Explicit legacy demo geometry used for runtime validation.</i></summary>
-        private readonly VulkanDemoGeometry          demoGeometry;
         /// <summary>🪄 <i>Per-frame rendering execution pipeline.</i></summary>
         private readonly VulkanRenderer               vkRenderer;
         /// <summary>🔽 <i>Disposal guard status flag.</i></summary>
@@ -214,14 +207,6 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
                 logger
             );
 
-            demoGeometry
-                = new VulkanDemoGeometry(
-                    vkContext.Api,
-                    device.NativeDevice.LogicalDevice,
-                    device.NativeDevice.PhysicalDevice,
-                    logger
-            );
-
             vkRenderer = new VulkanRenderer(
                 vkContext.Api,
                 device.NativeDevice.LogicalDevice,
@@ -233,9 +218,10 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
                 device.CommandRecorder,
                 presenter.Synchronization,
                 vkGraphicsPipeline,
-                demoGeometry,
                 logger
             );
+
+            presenter.AttachSubmissionHandler(Execute);
 
             logger.Info(
                 LogCategory,
@@ -254,11 +240,10 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
         ///     Delegates render loop execution to internal <see cref="VulkanRenderer"/> while utilizing frame timing metadata.
         /// </remarks>
         /// <param name="frameContext">⌛ <i>Context providing current frame timing and frame ID metadata.</i></param>
-        public void Render(GraphicsFrame frameContext)
+        public void Execute(GraphicsSubmission submission)
         {
-            // Frame data is available here for future use,
-            // e.g. per-frame uniform buffer updates.
-            vkRenderer.RenderFrame();
+            ArgumentNullException.ThrowIfNull(submission);
+            vkRenderer.Execute(submission);
         }
 
         /// <summary>
@@ -298,7 +283,6 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
 
             // Dispose in strict reverse construction order.
             // Disposes owned Vulkan resources.
-            demoGeometry.Dispose();
             vkGraphicsPipeline.Dispose();
             presenter.Dispose();
             device.Dispose();

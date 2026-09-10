@@ -142,7 +142,7 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             Manager  = new ShaderManager();
-            Registry = new ShaderRegistry();
+            Registry = new ShaderRegistry(Manager);
             Facade   = new ShaderFacade();
         }
 
@@ -274,6 +274,7 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             Registry?.Clear();
+            Manager?.Dispose();
 
             Manager  = null!;
             Registry = null!;

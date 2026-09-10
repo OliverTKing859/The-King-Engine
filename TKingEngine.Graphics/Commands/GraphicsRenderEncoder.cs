@@ -7,6 +7,8 @@ namespace TKingEngine.Graphics.Commands
     {
         public abstract GraphicsCommandEncoder CommandEncoder { get; }
 
+        public abstract void Draw(GraphicsDrawCommand command);
+
         public abstract void Dispose();
     }
 }

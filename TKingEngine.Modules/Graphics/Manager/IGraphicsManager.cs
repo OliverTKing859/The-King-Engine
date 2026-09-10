@@ -1,5 +1,7 @@
-using TKingEngine.Graphics.Legacy;
 using TKingEngine.Graphics.Device;
+using TKingEngine.Graphics.Commands;
+using TKingEngine.Graphics.Presentation;
+using TKingEngine.Graphics.Primitives;
 
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 
@@ -10,9 +12,16 @@ namespace TKingEngine.Modules.Graphics.Manager
     /// </summary>
     internal interface IGraphicsManager :
         IInitializable,
-        IGraphicsFrameSink,
         IDisposable
     {
         GraphicsDevice? TryGetDevice();
+
+        GraphicsPresenter? TryGetPresenter();
+
+        GraphicsCommandEncoder CreateCommandEncoder();
+
+        void Submit(GraphicsSubmission submission);
+
+        void Resize(GraphicsExtent2D extent);
     }
 }

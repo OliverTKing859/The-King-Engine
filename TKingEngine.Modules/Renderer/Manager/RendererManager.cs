@@ -1,11 +1,12 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
-using TKingEngine.Graphics.Legacy;
-using TKingEngine.Graphics.Primitives;
-
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Modules.Graphics.Manager;
+using TKingEngine.Modules.Renderer;
+using TKingEngine.Graphics.Commands;
+using TKingEngine.API.Module.Material;
+using TKingEngine.API.Module.Mesh;
 
 namespace TKingEngine.Modules.Renderer.Manager
 {
@@ -20,7 +21,8 @@ namespace TKingEngine.Modules.Renderer.Manager
     {
         private readonly ILogger logger;
 
-        private IGraphicsFrameSink? frameSink;
+        private IGraphicsManager? graphics;
+        private readonly RenderQueue queue = new();
         private bool isDisposed;
 
         public RendererManager(ILogger logger)
@@ -29,36 +31,43 @@ namespace TKingEngine.Modules.Renderer.Manager
             this.logger = logger;
         }
 
-        public void Attach(IGraphicsFrameSink frameSink)
+        public void Attach(IGraphicsManager graphics)
         {
             ObjectDisposedException.ThrowIf(isDisposed, this);
-            ArgumentNullException.ThrowIfNull(frameSink);
+            ArgumentNullException.ThrowIfNull(graphics);
 
-            if (this.frameSink is not null)
-                throw new InvalidOperationException("A graphics frame sink is already attached.");
+            if (this.graphics is not null)
+                throw new InvalidOperationException("Graphics is already attached to the renderer.");
 
-            this.frameSink = frameSink;
+            this.graphics = graphics;
         }
+
+        public void Enqueue(IMesh mesh, IMaterial material) => queue.Enqueue(mesh, material);
 
         public void Render(FrameContext frameContext)
         {
             ObjectDisposedException.ThrowIf(isDisposed, this);
 
-            IGraphicsFrameSink sink = frameSink
-                ?? throw new InvalidOperationException("The renderer has no graphics frame sink.");
+            IGraphicsManager graphics = this.graphics
+                ?? throw new InvalidOperationException("The renderer has no graphics manager.");
+            var presenter = graphics.TryGetPresenter()
+                ?? throw new InvalidOperationException("The renderer has no graphics presenter.");
 
-            logger.Trace(
-                LogCategory.Render,
-                nameof(RendererManager),
-                $"Frame | FrameId: {frameContext.FrameId}"
-            );
+            using GraphicsCommandEncoder commands = graphics.CreateCommandEncoder();
+            using GraphicsRenderEncoder render = commands.BeginRender(presenter);
+            RenderPassContext pass = new(frameContext, presenter, commands, render);
 
-            sink.Render(new GraphicsFrame(
-                frameContext.FrameId,
-                frameContext.DeltaTime,
-                frameContext.Alpha,
-                new GraphicsExtent2D(frameContext.Width, frameContext.Height)
-            ));
+            foreach (RenderObject renderObject in queue.Objects)
+            {
+                pass.Render.Draw(new GraphicsDrawCommand(
+                    (uint)renderObject.Mesh.VertexData.Length,
+                    (uint)renderObject.Mesh.IndexData.Length,
+                    null));
+            }
+
+            render.Dispose();
+            graphics.Submit(commands.Finish());
+            queue.Clear();
         }
 
         public void Dispose()
@@ -66,7 +75,8 @@ namespace TKingEngine.Modules.Renderer.Manager
             if (isDisposed)
                 return;
 
-            frameSink = null;
+            queue.Clear();
+            graphics = null;
             isDisposed = true;
 
             logger.Info(

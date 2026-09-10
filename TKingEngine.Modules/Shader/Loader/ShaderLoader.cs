@@ -6,6 +6,7 @@ using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Stage;
 using TKingEngine.Modules.Assets.Loader;
 using TKingEngine.Modules.Shader.Asset;
+using TKingEngine.Modules.Shader.Facade;
 using TKingEngine.Modules.Shader.Registry;
 using TKingEngine.Modules.Shader.Stage;
 
@@ -64,7 +65,7 @@ namespace TKingEngine.Modules.Shader.Loader
                 "SPIR-V"
             );
 
-            ShaderAsset shaderAsset = new(
+            ShaderData shaderAsset = new(
                 normalizedAssetPath,
                 stage,
                 entryPoint
@@ -78,7 +79,7 @@ namespace TKingEngine.Modules.Shader.Loader
                 $"Loaded shader asset '{normalizedAssetPath}' ({stage})."
             );
 
-            return shaderAsset;
+            return new ShaderFacade(shaderAsset);
         }
 
         private static string NormalizeAssetPath(string assetPath)

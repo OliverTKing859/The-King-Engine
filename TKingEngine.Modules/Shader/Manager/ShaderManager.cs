@@ -1,3 +1,6 @@
+using TKingEngine.API.Module.Shader;
+using TKingEngine.Modules.Shader.Asset;
+
 namespace TKingEngine.Modules.Shader.Manager
 {
     /// <summary>
@@ -5,8 +8,27 @@ namespace TKingEngine.Modules.Shader.Manager
     /// </summary>
     internal sealed class ShaderManager : IShaderManager
     {
-        // Blueprint:
-        // Reserved for future runtime shader responsibilities such as
-        // hot reload, shader dependency watching and runtime shader invalidation.
+        private readonly Dictionary<string, ShaderData> shaders = new(StringComparer.OrdinalIgnoreCase);
+        private bool isDisposed;
+
+        public void Register(string path, ShaderData shader)
+        {
+            ObjectDisposedException.ThrowIf(isDisposed, this);
+            ArgumentException.ThrowIfNullOrWhiteSpace(path);
+            shaders[path] = shader;
+        }
+
+        public ShaderData? Get(string path)
+            => shaders.TryGetValue(path, out ShaderData shader) ? shader : null;
+
+        public bool Remove(string path) => shaders.Remove(path);
+
+        public void Dispose()
+        {
+            if (isDisposed)
+                return;
+            shaders.Clear();
+            isDisposed = true;
+        }
     }
 }

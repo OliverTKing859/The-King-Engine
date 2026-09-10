@@ -1,6 +1,6 @@
-using TKingEngine.API.Module.Mesh;
 using TKingEngine.Graphics.Device;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
+using TKingEngine.Modules.Mesh.Domain;
 
 namespace TKingEngine.Modules.Mesh.Manager
 {
@@ -10,9 +10,9 @@ namespace TKingEngine.Modules.Mesh.Manager
     {
         void AttachDeviceAccessor(Func<GraphicsDevice?> deviceAccessor);
 
-        IMesh Create(string name, ReadOnlyMemory<byte> vertexData, ReadOnlyMemory<byte> indexData);
+        MeshData Create(string name, ReadOnlyMemory<byte> vertexData, ReadOnlyMemory<byte> indexData);
 
-        IMesh? Get(string name);
+        MeshData? Get(string name);
 
         bool Remove(string name);
     }

@@ -5,5 +5,8 @@ namespace TKingEngine.API.Module.Shader
     /// </summary>
     public interface IShader
     {
+        string Path { get; }
+
+        string EntryPoint { get; }
     }
 }

@@ -201,6 +201,10 @@ namespace TKingEngine.Root.Engine
 
             orchestrator.Register(new MeshModule(logger));
 
+            orchestrator.Register(new TextureModule(logger));
+
+            orchestrator.Register(new MaterialModule(logger));
+
             orchestrator.Register(new RendererModule(logger));
 
             logger.Info(
@@ -347,7 +351,13 @@ namespace TKingEngine.Root.Engine
 
             var assets = moduleContext.Get<AssetsModule>();
 
-            var meshes = moduleContext.Get<MeshModule>();
+            var shader = moduleContext.Get<ShaderModule>();
+
+            var mesh = moduleContext.Get<MeshModule>();
+
+            var texture = moduleContext.Get<TextureModule>();
+
+            var material = moduleContext.Get<MaterialModule>();
 
             return new GameServices(
                 logger,
@@ -355,7 +365,10 @@ namespace TKingEngine.Root.Engine
                 cursor.Cursor,
                 graphics.Graphics,
                 assets.Assets,
-                meshes.Meshes,
+                mesh.Facade.Create,
+                texture.Facade.Create,
+                shader.Loader.Load,
+                material.Facade.Create,
                 timeManager
             );
         }

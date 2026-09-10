@@ -18,6 +18,8 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
 
         public VulkanSwapchainManager SwapchainManager { get; }
 
+        private Action<GraphicsSubmission>? submissionHandler;
+
         public Queue GraphicsQueue => RuntimeDevice.NativeDevice.GraphicsQueue;
 
         public Queue PresentQueue => RuntimeDevice.NativeDevice.PresentQueue;
@@ -58,17 +60,29 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
                 ? ((VulkanSurfaceResource)Surface).Description.InitialExtent
                 : new GraphicsExtent2D(SwapchainManager.Swapchain.Extent.Width, SwapchainManager.Swapchain.Extent.Height);
 
-        public void Resize(GraphicsExtent2D extent)
+        public override void Resize(GraphicsExtent2D extent)
             => SwapchainManager.OnSwapchainInvalidated(extent.Width, extent.Height);
 
+        internal void AttachSubmissionHandler(Action<GraphicsSubmission> submissionHandler)
+        {
+            ArgumentNullException.ThrowIfNull(submissionHandler);
+            if (this.submissionHandler is not null)
+                throw new InvalidOperationException("A graphics submission handler is already attached.");
+            this.submissionHandler = submissionHandler;
+        }
+
         public override void Present(GraphicsSubmission submission)
-            => throw new NotSupportedException("The legacy Vulkan render path presents through the frame executor, not GraphicsSubmission yet.");
+        {
+            ArgumentNullException.ThrowIfNull(submission);
+            (submissionHandler ?? throw new InvalidOperationException("The Vulkan submission handler is not initialized."))(submission);
+        }
 
         public override void Dispose()
         {
             Synchronization.Dispose();
             SwapchainManager.Dispose();
             Surface.Dispose();
+            submissionHandler = null;
         }
     }
 }

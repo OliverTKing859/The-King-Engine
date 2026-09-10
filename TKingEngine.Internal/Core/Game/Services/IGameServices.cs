@@ -1,11 +1,15 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Module.Material;
+using TKingEngine.API.Module.Mesh;
+using TKingEngine.API.Module.Shader;
+using TKingEngine.API.Module.Texture;
+using TKingEngine.API.Module.Texture.Format;
 using TKingEngine.API.Module.Cursor;
 using TKingEngine.API.Module.Input;
 
 using TKingEngine.Core.Time.Timing;
 using TKingEngine.API.Module.Assets;
 using TKingEngine.API.Module.Graphics;
-using TKingEngine.API.Module.Mesh;
 
 namespace TKingEngine.Internal.Core.Game.Services
 {
@@ -46,8 +50,13 @@ namespace TKingEngine.Internal.Core.Game.Services
         /// <summary>📦 Controlled access to the asset subsystem.</summary>
         IAssets Assets { get; }
 
-        /// <summary>🧱 Controlled access to the mesh subsystem.</summary>
-        IMeshes Meshes { get; }
+        IMesh CreateMesh(string name, ReadOnlyMemory<byte> vertexData, ReadOnlyMemory<byte> indexData);
+
+        ITexture CreateTexture(string name, uint width, uint height, TextureFormat format, uint mipLevels, ReadOnlyMemory<byte> data);
+
+        IShader LoadShader(string path);
+
+        IMaterial CreateMaterial(string name, IShader shader);
 
         /// <summary>⌛ Variable-step timing service exposing delta time and frame metrics for gameplay logic.</summary>
         ITime   Time   { get; }

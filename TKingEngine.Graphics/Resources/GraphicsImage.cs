@@ -9,6 +9,8 @@ namespace TKingEngine.Graphics.Resources
     {
         public abstract GraphicsDevice Device { get; }
 
+        public abstract GraphicsImageDescriptor Descriptor { get; }
+
         public abstract void Dispose();
     }
 }

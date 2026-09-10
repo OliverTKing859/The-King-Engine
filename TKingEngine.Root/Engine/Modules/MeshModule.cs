@@ -1,6 +1,5 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-using TKingEngine.API.Module.Mesh;
 using TKingEngine.Composition.Modules;
 using TKingEngine.Composition.Modules.Context;
 using TKingEngine.Composition.Runtime.Registry;
@@ -24,9 +23,7 @@ namespace TKingEngine.Root.Engine.Modules
 
         public IMeshManager Manager { get; private set; } = null!;
 
-        public IMeshFacade Facade { get; private set; } = null!;
-
-        public IMeshes Meshes => Facade;
+        public MeshFacade Facade { get; private set; } = null!;
 
         public MeshModule(ILogger logger)
         {

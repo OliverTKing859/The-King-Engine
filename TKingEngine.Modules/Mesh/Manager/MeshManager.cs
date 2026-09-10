@@ -49,7 +49,7 @@ namespace TKingEngine.Modules.Mesh.Manager
             graphicsDevice = deviceAccessor?.Invoke();
         }
 
-        public IMesh Create(string name, ReadOnlyMemory<byte> vertexData, ReadOnlyMemory<byte> indexData)
+        public MeshData Create(string name, ReadOnlyMemory<byte> vertexData, ReadOnlyMemory<byte> indexData)
         {
             ObjectDisposedException.ThrowIf(isDisposed, this);
 
@@ -81,7 +81,7 @@ namespace TKingEngine.Modules.Mesh.Manager
             return mesh;
         }
 
-        public IMesh? Get(string name)
+        public MeshData? Get(string name)
             => meshes.TryGetValue(name, out MeshData? mesh) ? mesh : null;
 
         public bool Remove(string name)

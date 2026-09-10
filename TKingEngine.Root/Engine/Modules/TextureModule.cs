@@ -1,0 +1,70 @@
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.Composition.Modules;
+using TKingEngine.Composition.Modules.Context;
+using TKingEngine.Composition.Runtime.Registry;
+using TKingEngine.Composition.Services.Context;
+using TKingEngine.Modules.Graphics.Manager;
+using TKingEngine.Modules.Texture.Facade;
+using TKingEngine.Modules.Texture.Manager;
+
+namespace TKingEngine.Root.Engine.Modules
+{
+    /// <summary>
+    /// Integrates the texture subsystem into the root composition.
+    /// </summary>
+    internal sealed class TextureModule : IModule
+    {
+        private readonly ILogger logger;
+        private static readonly LogCategory LogCategory = LogCategory.Root;
+        private static readonly string LogContext = nameof(TextureModule);
+
+        public TextureModule(ILogger logger)
+        {
+            this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        }
+
+        public string Name => "Texture";
+        public ITextureManager Manager { get; private set; } = null!;
+        public TextureFacade Facade { get; private set; } = null!;
+        public void Build()
+        {
+            logger.Info(LogCategory, LogContext, "Build started");
+            Manager = new TextureManager(logger);
+            Facade = new TextureFacade(Manager);
+        }
+
+        public void Config() => logger.Debug(LogCategory, LogContext, "Config skipped");
+
+        public void Wire(IModuleContext context, IServiceContext services)
+        {
+            ArgumentNullException.ThrowIfNull(context);
+            ArgumentNullException.ThrowIfNull(services);
+            GraphicsModule graphics = context.Get<GraphicsModule>();
+            Manager.AttachDeviceAccessor(() => graphics.Manager.TryGetDevice());
+        }
+
+        public void Validate()
+        {
+            if (Manager is null)
+                throw new InvalidOperationException("The texture manager was not built.");
+            if (Facade is null)
+                throw new InvalidOperationException("The texture facade was not built.");
+        }
+
+        public void Activate() => logger.Debug(LogCategory, LogContext, "Activate skipped");
+
+        public void Runtime(IRuntimeRegistry registry)
+        {
+            ArgumentNullException.ThrowIfNull(registry);
+            registry.RegisterInitializable(Manager);
+        }
+
+        public void Dispose()
+        {
+            Facade?.Dispose();
+            Facade = null!;
+            Manager = null!;
+        }
+    }
+}

@@ -1,0 +1,43 @@
+using TKingEngine.API.Module.Texture;
+using TKingEngine.API.Module.Texture.Format;
+using TKingEngine.Modules.Texture.Manager;
+using TKingEngine.Modules.Texture.Domain;
+using TextureData = TKingEngine.Modules.Texture.Domain.Texture;
+
+namespace TKingEngine.Modules.Texture.Facade
+{
+    internal sealed class TextureFacade : ITexture, IDisposable
+    {
+        private readonly ITextureManager manager;
+        private readonly TextureData? data;
+
+        public TextureFacade(ITextureManager manager, TextureData? data = null)
+        {
+            this.manager = manager ?? throw new ArgumentNullException(nameof(manager));
+            this.data = data;
+        }
+
+        public string Name => RequireData().Name;
+
+        public uint Width => RequireData().Width;
+
+        public uint Height => RequireData().Height;
+
+        public TextureFormat Format => RequireData().Format;
+
+        public uint MipLevels => RequireData().MipLevels;
+
+        public ITexture Create(string name, uint width, uint height, TextureFormat format, uint mipLevels, ReadOnlyMemory<byte> data)
+            => new TextureFacade(manager, manager.Create(name, width, height, format, mipLevels, data));
+
+        public ITexture? Get(string name)
+            => manager.Get(name) is TextureData texture ? new TextureFacade(manager, texture) : null;
+
+        public bool Remove(string name) => manager.Remove(name);
+
+        public void Dispose() => manager.Dispose();
+
+        private TextureData RequireData()
+            => data ?? throw new InvalidOperationException("This texture facade is a manager facade and not a texture resource.");
+    }
+}

@@ -1,11 +1,9 @@
-using TKingEngine.API.Module.Mesh;
-
 namespace TKingEngine.Modules.Mesh.Domain
 {
     /// <summary>
     ///     Interne logische Mesh-Repräsentation aus Vertexdaten, Indexdaten und Layout.
     /// </summary>
-    internal sealed class MeshData : IMesh
+    internal sealed class MeshData
     {
         public MeshData(
             string name,

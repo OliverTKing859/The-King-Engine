@@ -3,6 +3,8 @@ using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Stage;
 using TKingEngine.Modules.Shader.Asset;
 using TKingEngine.Modules.Shader.Binary;
+using TKingEngine.Modules.Shader.Manager;
+using TKingEngine.Modules.Shader.Facade;
 
 namespace TKingEngine.Modules.Shader.Registry
 {
@@ -13,15 +15,21 @@ namespace TKingEngine.Modules.Shader.Registry
         IShaderRegistry,
         IShaderBinarySource
     {
-        private readonly Dictionary<string, ShaderAsset> shaderAssets = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, ShaderData> shaderAssets = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, CompiledShaderArtifact> shaderBinaries = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<ShaderStage, CompiledShaderArtifact> stageBinaries = new();
+        private readonly IShaderManager manager;
+
+        public ShaderRegistry(IShaderManager manager)
+        {
+            this.manager = manager ?? throw new ArgumentNullException(nameof(manager));
+        }
 
         public bool TryGetAsset(string assetPath, out IShader shader)
         {
-            if (shaderAssets.TryGetValue(assetPath, out ShaderAsset shaderAsset))
+            if (shaderAssets.TryGetValue(assetPath, out ShaderData shaderAsset))
             {
-                shader = shaderAsset;
+                shader = new ShaderFacade(shaderAsset);
                 return true;
             }
 
@@ -29,12 +37,13 @@ namespace TKingEngine.Modules.Shader.Registry
             return false;
         }
 
-        public void Register(string assetPath, ShaderAsset shaderAsset, CompiledShaderArtifact shaderBinary)
+        public void Register(string assetPath, ShaderData shaderAsset, CompiledShaderArtifact shaderBinary)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(assetPath);
             ArgumentNullException.ThrowIfNull(shaderBinary);
 
             shaderAssets[assetPath] = shaderAsset;
+            manager.Register(assetPath, shaderAsset);
             shaderBinaries[assetPath] = shaderBinary;
             stageBinaries[shaderBinary.Stage] = shaderBinary;
         }

@@ -6,5 +6,15 @@ namespace TKingEngine.API.Module.Mesh
     public interface IMesh
     {
         string Name { get; }
+
+        ReadOnlyMemory<byte> VertexData { get; }
+
+        ReadOnlyMemory<byte> IndexData { get; }
+
+        IMesh Create(string name, ReadOnlyMemory<byte> vertexData, ReadOnlyMemory<byte> indexData);
+
+        IMesh? Get(string name);
+
+        bool Remove(string name);
     }
 }

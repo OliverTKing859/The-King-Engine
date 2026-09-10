@@ -3,7 +3,6 @@
 using TKingEngine.Graphics.API.SilkNet.Vulkan.Settings;
 using TKingEngine.Graphics.Backend;
 using TKingEngine.Graphics.Device;
-using TKingEngine.Graphics.Legacy;
 using TKingEngine.Graphics.Presentation;
 using TKingEngine.Graphics.Primitives;
 using TKingEngine.Internal.Shader.Artifacts;
@@ -119,15 +118,6 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
             => vkCoreContext?.Presenter;
 
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🔄️ Renders a single frame through the underlying Vulkan context.
-        /// </summary>
-        /// <param name="frameContext">⌛ <i>Backend-neutral frame snapshot containing timing and extent data.</i></param>
-        public void RenderFrame(GraphicsFrame frameContext)
-        {
-            vkCoreContext!.Render(frameContext);
-        }
-
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     ⛓️ Triggers swapchain recreation on target window resize.
