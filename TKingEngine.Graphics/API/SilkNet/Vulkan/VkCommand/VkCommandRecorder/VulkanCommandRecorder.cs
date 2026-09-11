@@ -89,9 +89,9 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkCommand.VkCommandRecorder
             Viewport viewport = new()
             {
                 X        = 0,
-                Y        = 0,
+                Y        = extent.Height,
                 Width    = extent.Width,
-                Height   = extent.Height,
+                Height   = -(float)extent.Height,
                 MinDepth = 0.0f,
                 MaxDepth = 1.0f
             };
