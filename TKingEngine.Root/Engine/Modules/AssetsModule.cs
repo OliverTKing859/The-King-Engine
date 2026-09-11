@@ -1,6 +1,7 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Assets;
+using TKingEngine.API.Module.Texture;
 using TKingEngine.Composition.Modules;
 using TKingEngine.Composition.Modules.Context;
 using TKingEngine.Composition.Runtime.Registry;
@@ -10,6 +11,7 @@ using TKingEngine.Modules.Assets.Facade;
 using TKingEngine.Modules.Assets.Loader;
 using TKingEngine.Modules.Assets.Manager;
 using TKingEngine.Modules.Assets.Registry;
+using TKingEngine.Modules.Texture.Loader;
 
 namespace TKingEngine.Root.Engine.Modules
 {
@@ -186,8 +188,16 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             var shaderModule = context.Get<ShaderModule>();
+            var textureModule = context.Get<TextureModule>();
 
             Registry.Register(shaderModule.Loader.Load);
+            Registry.Register<ITexture>(new TextureLoader(
+                logger,
+                Loader,
+                textureModule.Manager,
+                () => textureModule.ImageService
+                    ?? throw new InvalidOperationException("The image service is not active.")
+            ).Load);
 
             Facade = new AssetsFacade(Registry);
         }

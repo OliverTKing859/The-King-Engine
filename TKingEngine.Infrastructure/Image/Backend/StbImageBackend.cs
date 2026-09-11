@@ -1,0 +1,47 @@
+using System;
+
+using StbImageSharp;
+using TKingEngine.Infrastructure.Image.Backend;
+using TKingEngine.Infrastructure.Image.Backend.Context;
+using TKingEngine.Internal.Image;
+
+namespace TKingEngine.Infrastructure.Image.Backend
+{
+    /// <summary>
+    /// StbImageSharp-backed image decoder.
+    /// </summary>
+    internal sealed class StbImageBackend : IImageBackend
+    {
+        private readonly ImageBackendContext context;
+
+        public StbImageBackend(ImageBackendContext context)
+        {
+            this.context = context ?? throw new ArgumentNullException(nameof(context));
+        }
+
+        public DecodedImage Decode(ReadOnlyMemory<byte> encodedData)
+        {
+            if (encodedData.IsEmpty)
+                throw new ArgumentException("Encoded image data cannot be empty.", nameof(encodedData));
+
+            ImageResult image = ImageResult.FromMemory(
+                encodedData.ToArray(),
+                ColorComponents.RedGreenBlueAlpha);
+
+            context.Logger.Debug(
+                TKingEngine.API.Infrastructure.Logger.Category.LogCategory.Backend,
+                nameof(StbImageBackend),
+                $"Decoded image ({image.Width}x{image.Height}).");
+
+            return new DecodedImage(
+                checked((uint)image.Width),
+                checked((uint)image.Height),
+                ImagePixelFormat.Rgba8Unorm,
+                image.Data);
+        }
+
+        public void Dispose()
+        {
+        }
+    }
+}

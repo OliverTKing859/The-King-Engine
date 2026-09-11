@@ -45,14 +45,7 @@ namespace TKingEngine.Modules.Texture.Manager
 
         public TextureData Create(string name, uint width, uint height, TextureFormat format, uint mipLevels, ReadOnlyMemory<byte> data)
         {
-            ObjectDisposedException.ThrowIf(isDisposed, this);
-            if (string.IsNullOrWhiteSpace(name))
-                throw new ArgumentException("Texture name cannot be null or whitespace.", nameof(name));
-            if (textures.TryGetValue(name, out TextureData? existing))
-                return existing;
-
-            TextureData texture = new(name, width, height, format, mipLevels, data);
-            textures.Add(name, texture);
+            TextureData texture = CreateLogical(name, width, height, format, mipLevels, data);
 
             if (graphicsDevice is not null)
             {
@@ -65,6 +58,19 @@ namespace TKingEngine.Modules.Texture.Manager
             }
 
             logger.Info(LogCategory, LogContext, $"Texture '{name}' created.");
+            return texture;
+        }
+
+        public TextureData CreateLogical(string name, uint width, uint height, TextureFormat format, uint mipLevels, ReadOnlyMemory<byte> data)
+        {
+            ObjectDisposedException.ThrowIf(isDisposed, this);
+            if (string.IsNullOrWhiteSpace(name))
+                throw new ArgumentException("Texture name cannot be null or whitespace.", nameof(name));
+            if (textures.TryGetValue(name, out TextureData? existing))
+                return existing;
+
+            TextureData texture = new(name, width, height, format, mipLevels, data);
+            textures.Add(name, texture);
             return texture;
         }
 

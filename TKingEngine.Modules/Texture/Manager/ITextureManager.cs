@@ -12,6 +12,8 @@ namespace TKingEngine.Modules.Texture.Manager
 
         TextureData Create(string name, uint width, uint height, TextureFormat format, uint mipLevels, ReadOnlyMemory<byte> data);
 
+        TextureData CreateLogical(string name, uint width, uint height, TextureFormat format, uint mipLevels, ReadOnlyMemory<byte> data);
+
         TextureData? Get(string name);
 
         bool Remove(string name);

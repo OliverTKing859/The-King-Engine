@@ -14,6 +14,7 @@ using TKingEngine.Core.Orchestrator;
 using TKingEngine.Graphics.Backend.Services;
 using TKingEngine.Infrastructure.Cursor.Backend.Services;
 using TKingEngine.Infrastructure.Input.Backend.Services;
+using TKingEngine.Infrastructure.Image.Backend.Services;
 using TKingEngine.Infrastructure.Window.Backend.Services;
 using TKingEngine.Internal.Cursor.Backend;
 
@@ -220,6 +221,9 @@ namespace TKingEngine.Root.Engine
 
             orchestrator.ServiceRegistry.Register
                 <IInputBackendServices>(new InputBackendServices());
+
+            orchestrator.ServiceRegistry.Register
+                <IImageBackendServices>(new ImageBackendServices());
 
             orchestrator.ServiceRegistry.Register
                 <ICursorBackendServices>(new CursorBackendServices());

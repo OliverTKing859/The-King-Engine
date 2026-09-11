@@ -18,6 +18,6 @@
   </ItemGroup>
 
   <ItemGroup>
-	  <InternalsVisibleTo Include="TKingEngine.Root" />
+    <InternalsVisibleTo Include="TKingEngine.Root" />
   </ItemGroup>
 </Project>

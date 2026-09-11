@@ -4,6 +4,8 @@ using TKingEngine.Composition.Modules;
 using TKingEngine.Composition.Modules.Context;
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
+using TKingEngine.Infrastructure.Image.Backend.Services;
+using TKingEngine.Internal.Image;
 using TKingEngine.Modules.Graphics.Manager;
 using TKingEngine.Modules.Texture.Facade;
 using TKingEngine.Modules.Texture.Manager;
@@ -27,6 +29,8 @@ namespace TKingEngine.Root.Engine.Modules
         public string Name => "Texture";
         public ITextureManager Manager { get; private set; } = null!;
         public TextureFacade Facade { get; private set; } = null!;
+        public IImageService? ImageService { get; private set; }
+        private IImageBackendServices imageBackendServices = null!;
         public void Build()
         {
             logger.Info(LogCategory, LogContext, "Build started");
@@ -42,6 +46,7 @@ namespace TKingEngine.Root.Engine.Modules
             ArgumentNullException.ThrowIfNull(services);
             GraphicsModule graphics = context.Get<GraphicsModule>();
             Manager.AttachDeviceAccessor(() => graphics.Manager.TryGetDevice());
+            imageBackendServices = services.Get<IImageBackendServices>();
         }
 
         public void Validate()
@@ -52,7 +57,11 @@ namespace TKingEngine.Root.Engine.Modules
                 throw new InvalidOperationException("The texture facade was not built.");
         }
 
-        public void Activate() => logger.Debug(LogCategory, LogContext, "Activate skipped");
+        public void Activate()
+        {
+            ImageService = imageBackendServices.CreateService(logger);
+            logger.Debug(LogCategory, LogContext, "Image service activated");
+        }
 
         public void Runtime(IRuntimeRegistry registry)
         {
@@ -63,6 +72,8 @@ namespace TKingEngine.Root.Engine.Modules
         public void Dispose()
         {
             Facade?.Dispose();
+            ImageService?.Dispose();
+            ImageService = null;
             Facade = null!;
             Manager = null!;
         }
