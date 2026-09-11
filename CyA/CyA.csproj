@@ -19,6 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="assets\base\shaders\triangle\" />
     <Folder Include="assets\modded\" />
     <Folder Include="Source\Core\" />
   </ItemGroup>

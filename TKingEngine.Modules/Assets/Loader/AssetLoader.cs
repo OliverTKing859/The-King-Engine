@@ -49,7 +49,7 @@ namespace TKingEngine.Modules.Assets.Loader
             return bytes;
         }
 
-        internal string? ResolveAssetPath(string relativePath)
+        public string? ResolveAssetPath(string relativePath)
         {
             if (string.IsNullOrWhiteSpace(relativePath))
                 throw new ArgumentException("Asset path cannot be null or whitespace.", nameof(relativePath));

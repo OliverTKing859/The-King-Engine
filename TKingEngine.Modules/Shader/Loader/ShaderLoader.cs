@@ -4,6 +4,7 @@ using TKingEngine.API.Module.Shader;
 
 using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Stage;
+using TKingEngine.Graphics.SourceCode.ShaderCompiler;
 using TKingEngine.Modules.Assets.Loader;
 using TKingEngine.Modules.Shader.Asset;
 using TKingEngine.Modules.Shader.Facade;
@@ -21,12 +22,14 @@ namespace TKingEngine.Modules.Shader.Loader
         private readonly IAssetLoader        assetLoader;
         private readonly IShaderRegistry     registry;
         private readonly ShaderStageResolver stageResolver;
+        private readonly IShaderCompiler     compiler;
 
         public ShaderLoader(
             ILogger             logger,
             IAssetLoader        assetLoader,
             IShaderRegistry      registry,
-            ShaderStageResolver stageResolver
+            ShaderStageResolver stageResolver,
+            IShaderCompiler     compiler
             )
         {
             ArgumentNullException.ThrowIfNull(logger);
@@ -38,6 +41,7 @@ namespace TKingEngine.Modules.Shader.Loader
             this.assetLoader   = assetLoader;
             this.registry      = registry;
             this.stageResolver = stageResolver;
+            this.compiler      = compiler ?? throw new ArgumentNullException(nameof(compiler));
         }
 
         public IShader Load(string assetPath)
@@ -53,16 +57,10 @@ namespace TKingEngine.Modules.Shader.Loader
 
             ShaderStage stage = stageResolver.Resolve(normalizedAssetPath);
 
-            string binaryAssetPath = ResolveBinaryAssetPath(normalizedAssetPath);
-
-            byte[] spirvBytes = assetLoader.LoadBinaryAsset(binaryAssetPath);
-
-            CompiledShaderArtifact binary = new(
-                stage,
-                spirvBytes,
+            CompiledShaderArtifact binary = LoadOrCompile(
                 normalizedAssetPath,
-                entryPoint,
-                "SPIR-V"
+                stage,
+                entryPoint
             );
 
             ShaderData shaderAsset = new(
@@ -92,5 +90,45 @@ namespace TKingEngine.Modules.Shader.Loader
             => assetPath.EndsWith(".spv", StringComparison.OrdinalIgnoreCase)
                 ? assetPath
                 : $"{assetPath}.spv";
+
+        private CompiledShaderArtifact LoadOrCompile(
+            string normalizedAssetPath,
+            ShaderStage stage,
+            string entryPoint)
+        {
+            if (normalizedAssetPath.EndsWith(".spv", StringComparison.OrdinalIgnoreCase))
+            {
+                return new CompiledShaderArtifact(
+                    stage,
+                    assetLoader.LoadBinaryAsset(normalizedAssetPath),
+                    normalizedAssetPath,
+                    entryPoint,
+                    "SPIR-V");
+            }
+
+            string binaryAssetPath = ResolveBinaryAssetPath(normalizedAssetPath);
+            string? sourceFile = assetLoader.ResolveAssetPath(normalizedAssetPath);
+            string? binaryFile = assetLoader.ResolveAssetPath(binaryAssetPath);
+
+            if (binaryFile is not null &&
+                (sourceFile is null ||
+                 File.GetLastWriteTimeUtc(binaryFile) >= File.GetLastWriteTimeUtc(sourceFile)))
+            {
+                return new CompiledShaderArtifact(
+                    stage,
+                    assetLoader.LoadBinaryAsset(binaryAssetPath),
+                    normalizedAssetPath,
+                    entryPoint,
+                    "SPIR-V");
+            }
+
+            if (sourceFile is null)
+                throw new FileNotFoundException(
+                    $"Shader source '{normalizedAssetPath}' was not found.",
+                    normalizedAssetPath);
+
+            string source = File.ReadAllText(sourceFile);
+            return compiler.Compile(normalizedAssetPath, source, stage);
+        }
     }
 }

@@ -1,322 +1,296 @@
 # Plan – Game API, Time & Renderer
 
-## Phase 1 – Time Module
+### Phase 1 – Texture Asset Loading
 
-**Ziel:** Die interne Engine-Zeit und die öffentliche Game-Zeit sauber voneinander trennen.
-
-### Umsetzen
-
-- `TKE.Modules.Time` erstellen bzw. bestehende Time-Strukturen dorthin überführen.
-- Public `ITime` in `TKE.API`.
-- Interne `TimeFacade`.
-- Interne Engine-Ticks bleiben bestehen:
-    - `PreTick`
-    - `FixedTick`
-    - `Tick`
-    - `PostTick`
-- `TimeFacade` stellt die für Game relevanten Werte bereit.
-- `DeltaTime`, `FixedDeltaTime`, `TotalTime`, `Frame` zunächst ausreichend.
-- Keine neuen öffentlichen Tick-Interfaces für `PreTick`/`PostTick`.
-
-### Zielbild
+Ziel:
 
 ```
-EngineLoop
-│
-├── PreTick
-│
-├── FixedTick
-│      ↓
-│   Game.FixedUpdate()
-│
-├── Tick
-│      ↓
-│   Game.Update()
-│
-├── PostTick
-│
-└── Render
+var texture = game.Assets.Load<ITexture>(
+    "textures/blocks/dirt.png");
 ```
 
-Game sieht dagegen:
+Der Weg soll analog zum Shader sein:
 
 ```
-game.Time.DeltaTime
-game.Time.FixedDeltaTime
-game.Time.TotalTime
-game.Time.Frame
+IAssets
+   ↓
+AssetsModule
+   ↓
+AssetRegistry
+   ↓
+TextureLoader
+   ↓
+Texture
 ```
 
-**Wichtig für OpenCode:** Nicht die bestehende Engine-Lifecycle-Architektur auflösen. Nur eine saubere öffentliche Übersetzung darauf setzen.
+Dabei erstmal **nur das Asset-System vervollständigen**.
+
+Noch keine Descriptor-Sets, kein Vulkan-Rendering, kein UV-System.
+
+**Ergebnis:**  
+`IAssets.Load<ITexture>()` funktioniert und liefert eine Engine-Texture.
 
 ---
 
-# Phase 2 – Public Game Contract
+### Phase 2 – Texture Public API + Engine-Datenmodell
 
-**Ziel:** `CyAGame` soll nicht mehr direkt von `TKE.Internal.Core.Game.*` abhängig sein.
-
-Hier definieren wir den eigentlichen Game-Vertrag.
-
-Voraussichtliche Richtung:
-
-```
-public interface IGame
-{
-    void Initialize(IGameContext game);
-    void Update();
-    void FixedUpdate();
-}
-```
-
-Dabei muss OpenCode zuerst den bestehenden Game-Lifecycle untersuchen und feststellen, **wie `IGame` tatsächlich in den vorhandenen Lifecycle integriert werden muss**.
-
-### Entfernen als Game-Programmiermodell
-
-```
-IInitializable
-IPreTickable
-IFixedTickable
-ITickable
-IPostTickable
-IRenderable
-```
-
-Diese bleiben intern Bestandteil der Engine.
-
-Game soll nicht wissen, dass es diese Interfaces überhaupt gibt.
-
----
-
-# Phase 3 – `IGameContext`
-
-**Ziel:** Das bisherige
-
-```
-LoadServices(IGameServices context)
-```
-
-wird durch einen stabilen Game-Kontext ersetzt.
-
-Zielrichtung:
-
-```
-IGame
-   │
-   └── IGameContext
-          ├── Logger
-          ├── Time
-          ├── Input
-          ├── Cursor
-          ├── Assets
-          ├── Mesh
-          ├── Texture
-          ├── Shader
-          ├── Material
-          └── Renderer
-```
-
-Damit kann Game-Code später natürlich schreiben:
-
-```
-game.Input
-game.Time
-game.Assets
-game.Mesh
-game.Texture
-game.Shader
-game.Material
-game.Renderer
-```
-
-statt:
-
-```
-LoadServices(context);
-```
-
-### Wichtig
-
-Hier **keine GPU-Objekte** hinein:
-
-```
-❌ GraphicsDevice
-❌ GraphicsBuffer
-❌ GraphicsImage
-❌ GraphicsCommandEncoder
-❌ GraphicsPresenter
-❌ Vulkan
-❌ OpenGL
-❌ D3D12
-```
-
-Der Game Context ist eine **Game-API**, keine Graphics-API.
-
----
-
-# Phase 4 – Renderer Public API
-
-**Ziel:** Game bekommt eine Möglichkeit, Renderabsichten zu übergeben.
-
-`IRenderer` bekommt:
-
-```
-Submit(IMesh mesh, IMaterial material);
-```
-
-oder die letztendlich im vorhandenen Code sinnvollste Variante.
-
-Wichtig ist das Prinzip:
-
-```
-Game
- ↓
-Renderer.Submit(...)
- ↓
-RenderQueue
- ↓
-Renderer
- ↓
-TKE.Graphics
- ↓
-Backend
-```
-
-Game bekommt **keinen** Zugriff auf:
-
-```
-CommandEncoder
-RenderEncoder
-Submission
-Presenter
-Swapchain
-```
-
-Die bleiben Engine/Graphics-intern.
-
----
-
-# Phase 5 – CyAGame auf die neue API umstellen
-
-Jetzt erst wird der eigentliche Game-Code umgebaut.
-
-Vorher:
-
-```
-internal sealed class CyAGame :
-    IGameApplication,
-    IInitializable,
-    IPreTickable,
-    ITickable,
-    IFixedTickable,
-    IPostTickable,
-    IRenderable
-```
-
-Danach ungefähr:
-
-```
-internal sealed class CyAGame : IGame
-{
-    public void Initialize(IGameContext game)
-    {
-        ...
-    }
-
-    public void Update()
-    {
-        ...
-    }
-
-    public void FixedUpdate()
-    {
-        ...
-    }
-}
-```
-
-Und beispielsweise:
-
-```
-game.Input
-game.Cursor
-game.Assets
-game.Time
-game.Renderer
-```
-
-statt direkter `TKE.Internal`-Abhängigkeiten.
-
----
-
-# Phase 6 – Controlled Public API Test
-
-Jetzt kommt der Test, den wir vorher eigentlich machen wollten.
-
-Nicht direkt ein großes Spielsystem.
-
-Sondern:
-
-```
-CyAGame
- ↓
-Game Context
- ↓
-Assets
- ↓
-Shader
- ↓
-Mesh
- ↓
-Material
- ↓
-Renderer.Submit()
- ↓
-Graphics
- ↓
-Backend
- ↓
-Presentation
-```
-
-Als Test kann weiterhin das einfache Dreieck bzw. die `dirt.png`-Darstellung dienen.
-
-Der entscheidende Punkt:
-
-> **Kann ein Game ausschließlich über die vorgesehene Public API etwas Sichtbares auf den Bildschirm bringen?**
-
-Wenn nein, untersuchen wir **welche konkrete API oder interne Verbindung fehlt**, anstatt blind weitere Public Interfaces zu erfinden.
-
----
-
-# Phase 7 – Architekturprüfung
-
-Erst danach überprüfen wir:
+Dann schauen wir uns an:
 
 ```
 TKE.API
-   ↓
-Game
-   ↓
-IGame
-   ↓
-IGameContext
-   ↓
-Modules
-   ↓
-TKE.Graphics
-   ↓
-Backend
+    ITexture
+    IAssets
+    IMaterial
 ```
 
-Prüfen:
+und die internen Texture-Typen.
 
-- keine `TKE.Internal`-Abhängigkeit im Game
-- keine Vulkan-Abhängigkeit im Game
-- kein direkter Graphics-Zugriff
-- keine alten `LoadServices`
-- keine parallelen Lifecycle-Pfade
-- kein zweiter Renderpfad
-- `Renderer.Submit()` ist der aktive Weg
-- Time läuft über das neue Time-Modul
-- Build funktioniert
-- bestehender Runtime-Pfad bleibt erhalten
+Ziel ist, dass die API alles ausdrücken kann, was wir für den Quad benötigen, ohne Vulkan-Typen nach außen zu bringen.
+
+Zum Beispiel konzeptionell:
+
+```
+ITexture
+    ↓
+Texture
+    ├── Width
+    ├── Height
+    ├── Format
+    └── ...
+```
+
+`IMaterial.SetTexture("Albedo", texture)` existiert bereits und sollte dabei **nicht unnötig neu erfunden** werden.
+
+---
+
+### Phase 3 – UV-fähiges Mesh / Graphics Vertex Layout
+
+Jetzt fehlt dem Triangle-Pfad die Information:
+
+```
+Position + Color
+```
+
+für den Quad brauchen wir:
+
+```
+Position + UV
+```
+
+Also:
+
+```
+MeshData
+   ↓
+GraphicsVertexLayout
+   ↓
+GraphicsPipeline
+   ↓
+Vulkan Vertex Input
+```
+
+Hier würde ich besonders darauf achten, **das vorhandene `MeshVertexElement`-/Layout-System tatsächlich zu nutzen**, anstatt ein zweites Vertex-System zu bauen.
+
+Ziel:
+
+```
+Position
+UV
+```
+
+kann vom Game bis Vulkan transportiert werden.
+
+---
+
+### Phase 4 – Texture → Graphics
+
+Jetzt kommt der große fehlende Teil:
+
+```
+Texture
+   ↓
+GraphicsImage
+   ↓
+GraphicsImageView
+   ↓
+GraphicsSampler
+```
+
+und vor allem:
+
+```
+Texture-Daten
+   ↓
+GPU Upload
+   ↓
+Vulkan Image
+```
+
+Dazu gehören je nach bestehender Architektur:
+
+- Staging Buffer
+- Copy Buffer → Image
+- Image Layout Transitions
+- ImageView
+- Sampler
+- korrektes Resource-Lifetime-Handling
+
+Das Ganze aber **neutral in TKE.Graphics**, Vulkan-spezifische Details bleiben im Backend.
+
+---
+
+### Phase 5 – Material → Graphics Binding
+
+Hier wird dann das bereits existierende
+
+```
+material.SetTexture("Albedo", texture);
+```
+
+endlich funktional.
+
+Aktuell:
+
+```
+Material
+   ↓
+Dictionary<string, ITexture>
+```
+
+und dann endet die Reise.
+
+Danach soll es ungefähr werden:
+
+```
+Material
+   ↓
+RenderObject
+   ↓
+GraphicsBinding
+   ↓
+Texture/Image/Sampler
+   ↓
+Graphics Resource Set
+```
+
+Damit die Texture tatsächlich Teil der Submission wird.
+
+---
+
+### Phase 6 – Vulkan Descriptor / Binding
+
+Jetzt darf Vulkan seine Arbeit machen:
+
+```
+Graphics Resource
+        ↓
+Vulkan Descriptor Set
+        ↓
+VkImageView
+VkSampler
+        ↓
+Fragment Shader
+```
+
+Also insbesondere:
+
+```
+VkDescriptorSetLayout
+VkDescriptorPool
+VkDescriptorSet
+VkWriteDescriptorSet
+```
+
+Aber nur soweit es für unseren ersten Textured Quad notwendig ist.
+
+**Kein komplettes Material-System bauen.**
+
+---
+
+### Phase 7 – Texture Shader + Pipeline
+
+Dann:
+
+```
+Vertex:
+    Position → gl_Position
+    UV       → Fragment
+
+Fragment:
+    sampler2D Albedo
+    texture(Albedo, UV)
+```
+
+Damit entsteht der komplette Pfad:
+
+```
+Game
+ ↓
+IAssets.Load<ITexture>
+ ↓
+Texture
+ ↓
+Material.SetTexture()
+ ↓
+Renderer.Submit()
+ ↓
+GraphicsBinding
+ ↓
+GraphicsImage / ImageView / Sampler
+ ↓
+Descriptor
+ ↓
+Vulkan Pipeline
+ ↓
+Texture Shader
+ ↓
+GPU
+```
+
+---
+
+# 🎯 Endziel
+
+Am Ende von Phase 7 wollen wir **genau einen sichtbaren Textured Quad** haben:
+
+```
+        ┌───────────────┐
+        │   dirt.png    │
+        │               │
+        │   🟫 Texture  │
+        │               │
+        └───────────────┘
+```
+
+Und der Game-Code soll ungefähr so simpel bleiben:
+
+```
+var texture =
+    game.Assets.Load<ITexture>(
+        "textures/blocks/dirt.png");
+
+var shader =
+    game.Assets.Load<IShader>(
+        "shaders/texture/texture");
+
+var mesh =
+    game.Mesh.Create(
+        "TexturedQuad",
+        vertexData,
+        indexData);
+
+var material =
+    game.Material.Create(
+        "Dirt",
+        shader);
+
+material.SetTexture(
+    "Albedo",
+    texture);
+
+game.Renderer.Submit(
+    mesh,
+    material);
+```
+
+**Das wäre für mich ein sehr guter nächster großer Meilenstein.**

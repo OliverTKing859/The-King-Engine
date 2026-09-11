@@ -9,6 +9,7 @@ using TKingEngine.Modules.Shader.Loader;
 using TKingEngine.Modules.Shader.Manager;
 using TKingEngine.Modules.Shader.Registry;
 using TKingEngine.Modules.Shader.Stage;
+using TKingEngine.Graphics.SourceCode.ShaderCompiler;
 
 namespace TKingEngine.Root.Engine.Modules
 {
@@ -188,7 +189,8 @@ namespace TKingEngine.Root.Engine.Modules
                 logger,
                 assetsModule.Loader,
                 Registry,
-                new ShaderStageResolver()
+                new ShaderStageResolver(),
+                new ShadercShaderCompiler()
             );
         }
 

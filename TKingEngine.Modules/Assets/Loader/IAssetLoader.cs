@@ -2,6 +2,8 @@
 {
     internal interface IAssetLoader
     {
+        string? ResolveAssetPath(string relativePath);
+
         byte[] LoadBinaryAsset(string relativePath);
     }
 }
