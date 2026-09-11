@@ -85,12 +85,29 @@ namespace TKingEngine.Modules.Texture.Manager
                     texture.MipLevels),
                 texture.Data.Span);
             GraphicsImageView view = graphicsDevice.CreateImageView(new GraphicsImageViewDescriptor(image));
-            GraphicsSampler sampler = graphicsDevice.CreateSampler(GraphicsSamplerDescriptor.Linear);
+            GraphicsSampler sampler = graphicsDevice.CreateSampler(new GraphicsSamplerDescriptor(texture.Filter));
             resources.Add(texture.Name, new TextureGpuResource(image, view, sampler));
         }
 
         public TextureData? Get(string name)
             => textures.TryGetValue(name, out TextureData? texture) ? texture : null;
+
+        public void SetFilter(string name, TextureFilter filter)
+        {
+            ObjectDisposedException.ThrowIf(isDisposed, this);
+            if (!textures.TryGetValue(name, out TextureData? texture))
+                throw new KeyNotFoundException($"Texture '{name}' is not registered.");
+
+            if (texture.Filter == filter)
+                return;
+
+            texture.Filter = filter;
+            if (!resources.TryGetValue(name, out TextureGpuResource? resource) || graphicsDevice is null)
+                return;
+
+            graphicsDevice.WaitIdle();
+            resource.ReplaceSampler(graphicsDevice.CreateSampler(new GraphicsSamplerDescriptor(filter)));
+        }
 
         public GraphicsResourceSet? CreateResourceSet(IReadOnlyDictionary<string, ITexture> textureReferences)
         {
@@ -129,6 +146,7 @@ namespace TKingEngine.Modules.Texture.Manager
         {
             if (isDisposed)
                 return;
+            graphicsDevice?.WaitIdle();
             foreach (TextureGpuResource resource in resources.Values)
                 resource.Dispose();
             resources.Clear();

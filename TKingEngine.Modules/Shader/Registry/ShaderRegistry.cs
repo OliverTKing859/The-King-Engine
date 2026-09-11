@@ -53,6 +53,12 @@ namespace TKingEngine.Modules.Shader.Registry
                 ? shaderBinary
                 : throw new InvalidOperationException($"No shader binary for stage '{stage}' has been loaded.");
 
+        public CompiledShaderArtifact Require(string assetPath, ShaderStage stage)
+            => shaderBinaries.TryGetValue(assetPath, out CompiledShaderArtifact? binary) && binary.Stage == stage
+                ? binary
+                : throw new InvalidOperationException(
+                    $"No shader binary for path '{assetPath}' and stage '{stage}' has been loaded.");
+
         public void Clear()
         {
             shaderAssets.Clear();

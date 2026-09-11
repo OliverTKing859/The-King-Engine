@@ -9,5 +9,7 @@ namespace TKingEngine.Modules.Shader.Binary
     internal interface IShaderBinarySource
     {
         CompiledShaderArtifact RequireStage(ShaderStage stage);
+
+        CompiledShaderArtifact Require(string assetPath, ShaderStage stage);
     }
 }

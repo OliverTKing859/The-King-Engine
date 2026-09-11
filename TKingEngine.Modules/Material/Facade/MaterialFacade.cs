@@ -32,6 +32,12 @@ namespace TKingEngine.Modules.Material.Facade
         public void SetTexture(string slot, TKingEngine.API.Module.Texture.ITexture texture)
             => RequireData().SetTexture(slot, texture);
 
+        public void SetTexture(
+            string slot,
+            TKingEngine.API.Module.Texture.ITexture texture,
+            TKingEngine.API.Module.Texture.TextureFilter filter)
+            => RequireData().SetTexture(slot, texture, filter);
+
         public IMaterial Create(string name, IShader shader)
             => new MaterialFacade(manager, manager.Create(name, shader));
 

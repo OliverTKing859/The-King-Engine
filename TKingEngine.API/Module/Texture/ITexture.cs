@@ -16,5 +16,7 @@ namespace TKingEngine.API.Module.Texture
         TextureFormat Format { get; }
 
         uint MipLevels { get; }
+
+        TextureFilter Filter { get; set; }
     }
 }

@@ -9,6 +9,7 @@ using TKingEngine.API.Module.Input.Mapping.Mouse;
 using TKingEngine.API.Module.Material;
 using TKingEngine.API.Module.Mesh;
 using TKingEngine.API.Module.Shader;
+using TKingEngine.API.Module.Texture;
 
 using System.Runtime.InteropServices;
 
@@ -23,8 +24,11 @@ namespace CyA.Source
     internal sealed class CyAGame : IGame
     {
         private IGameContext game = null!;
-        private IMesh triangleMesh = null!;
-        private IMaterial triangleMaterial = null!;
+        // Previous RGB triangle reference path retained for regression testing.
+        // private IMesh triangleMesh = null!;
+        private IMesh texturedQuad = null!;
+        // private IMaterial triangleMaterial = null!;
+        private IMaterial texturedMaterial = null!;
 
         public void Initialize(IGameContext game)
         {
@@ -32,26 +36,38 @@ namespace CyA.Source
 
             this.game = game;
 
-            IShader vertexShader = game.Assets.Load<IShader>("shaders/triangle/triangle.vert");
-            game.Assets.Load<IShader>("shaders/triangle/triangle.frag");
+            // Previous RGB triangle shader path retained for regression testing.
+            // IShader vertexShader = game.Assets.Load<IShader>("shaders/triangle/triangle.vert");
+            // game.Assets.Load<IShader>("shaders/triangle/triangle.frag");
+            IShader textureShader = game.Assets.Load<IShader>("shaders/texture/texture.vert");
+            game.Assets.Load<IShader>("shaders/texture/texture.frag");
+            ITexture dirtTexture = game.Assets.Load<ITexture>("textures/blocks/dirt.png");
 
-            float[] triangleVertices =
+            // Previous RGB triangle mesh/material path retained for regression testing.
+            // float[] triangleVertices = ...;
+            // triangleMesh = game.Mesh.Create("PublicApiTriangle", ...);
+            // triangleMaterial = game.Material.Create("PublicApiTriangleMaterial", vertexShader);
+
+            float[] quadVertices =
             [
-                 0.0f,  0.6f, 1.0f, 0.0f, 0.0f,
-                -0.6f, -0.6f, 0.0f, 1.0f, 0.0f,
-                 0.6f, -0.6f, 0.0f, 0.0f, 1.0f
+                -0.8f, -0.8f, 0.0f, 1.0f,
+                 0.8f, -0.8f, 1.0f, 1.0f,
+                 0.8f,  0.8f, 1.0f, 0.0f,
+                -0.8f,  0.8f, 0.0f, 0.0f
             ];
 
-            triangleMesh = game.Mesh.Create(
-                "PublicApiTriangle",
-                MemoryMarshal.AsBytes(triangleVertices.AsSpan()).ToArray(),
-                ReadOnlyMemory<byte>.Empty
+            uint[] quadIndices = [0, 1, 2, 2, 3, 0];
+            texturedQuad = game.Mesh.Create(
+                "TexturedQuad",
+                MemoryMarshal.AsBytes(quadVertices.AsSpan()).ToArray(),
+                MemoryMarshal.AsBytes(quadIndices.AsSpan()).ToArray(),
+                new MeshVertexElement("POSITION", 2, MeshVertexElementFormat.Float32, 0, 0),
+                new MeshVertexElement("UV", 2, MeshVertexElementFormat.Float32, 8, 1)
             );
 
-            triangleMaterial = game.Material.Create(
-                "PublicApiTriangleMaterial",
-                vertexShader
-            );
+            texturedMaterial = game.Material.Create("Dirt", textureShader);
+            TextureFilter filter = TextureFilter.Nearest;
+            texturedMaterial.SetTexture("Albedo", dirtTexture, filter);
 
             game.Input.Register.CreateMap("Gameplay", 50);
 
@@ -119,7 +135,7 @@ namespace CyA.Source
 
         public void Update()
         {
-            game.Renderer.Submit(triangleMesh, triangleMaterial);
+            game.Renderer.Submit(texturedQuad, texturedMaterial);
 
             if (game.Input.IsActionHeld(GameplayHandles.MoveForward))
                 game.Logger.Info(LogCategory.Game, nameof(CyAGame), "GO");

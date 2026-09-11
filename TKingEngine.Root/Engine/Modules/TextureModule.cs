@@ -30,6 +30,7 @@ namespace TKingEngine.Root.Engine.Modules
         public ITextureManager Manager { get; private set; } = null!;
         public TextureFacade Facade { get; private set; } = null!;
         public IImageService? ImageService { get; private set; }
+        private IGraphicsManager? graphicsManager;
         private IImageBackendServices imageBackendServices = null!;
         public void Build()
         {
@@ -45,6 +46,7 @@ namespace TKingEngine.Root.Engine.Modules
             ArgumentNullException.ThrowIfNull(context);
             ArgumentNullException.ThrowIfNull(services);
             GraphicsModule graphics = context.Get<GraphicsModule>();
+            graphicsManager = graphics.Manager;
             Manager.AttachDeviceAccessor(() => graphics.Manager.TryGetDevice());
             imageBackendServices = services.Get<IImageBackendServices>();
         }
@@ -71,11 +73,13 @@ namespace TKingEngine.Root.Engine.Modules
 
         public void Dispose()
         {
+            graphicsManager?.ReleaseResourceBindings();
             Facade?.Dispose();
             ImageService?.Dispose();
             ImageService = null;
             Facade = null!;
             Manager = null!;
+            graphicsManager = null;
         }
     }
 }

@@ -63,6 +63,9 @@ namespace TKingEngine.Modules.Renderer.Manager
                 binding = bufferBinding with { Resources = resourceSet };
             }
 
+            if (binding is GraphicsBufferBinding shaderBinding)
+                binding = shaderBinding with { ShaderPath = material.Shader.Path };
+
             queue.Enqueue(mesh, material, binding);
         }
 

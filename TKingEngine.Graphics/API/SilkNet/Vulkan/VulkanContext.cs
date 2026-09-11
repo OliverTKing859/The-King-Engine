@@ -12,9 +12,10 @@ using TKingEngine.Graphics.Presentation;
 using TKingEngine.Graphics.Primitives;
 using TKingEngine.Graphics.Pipeline;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkResource.VkVertex;
-using TKingEngine.API.Module.Mesh;
+using TKingEngine.Graphics.API.SilkNet.Vulkan.VkResource.VkDescriptor;
 using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Graphics.Config;
+using TKingEngine.Internal.Shader.Stage;
 
 namespace TKingEngine.Graphics.API.SilkNet.Vulkan
 {
@@ -108,9 +109,13 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
         /// <summary>🪟 <i>Concrete Vulkan presenter for the current runtime path.</i></summary>
         private readonly VulkanPresenter     presenter;
         /// <summary>🐍 <i>Graphics pipeline layout and shader configuration.</i></summary>
-        private readonly Dictionary<GraphicsVertexLayout, VulkanGraphicsPipeline> vkGraphicsPipelines;
+        private readonly Dictionary<PipelineKey, VulkanGraphicsPipeline> vkGraphicsPipelines;
         private readonly VulkanShaderBinary           vkVertexShader;
         private readonly VulkanShaderBinary           vkFragmentShader;
+        private readonly CompiledShaderArtifact       vkVertexShaderArtifact;
+        private readonly CompiledShaderArtifact       vkFragmentShaderArtifact;
+        private VulkanDescriptorManager?             descriptorManager;
+        private readonly Func<string, ShaderStage, CompiledShaderArtifact> shaderResolver;
         /// <summary>🪄 <i>Per-frame rendering execution pipeline.</i></summary>
         private readonly VulkanRenderer               vkRenderer;
         /// <summary>🔽 <i>Disposal guard status flag.</i></summary>
@@ -150,9 +155,13 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
             VulkanSettings       settings,
             CompiledShaderArtifact vertShader,
             CompiledShaderArtifact fragShader
+            , Func<string, ShaderStage, CompiledShaderArtifact> shaderResolver
             )
         {
             this.logger = logger;
+            this.shaderResolver = shaderResolver ?? throw new ArgumentNullException(nameof(shaderResolver));
+            vkVertexShaderArtifact = vertShader ?? throw new ArgumentNullException(nameof(vertShader));
+            vkFragmentShaderArtifact = fragShader ?? throw new ArgumentNullException(nameof(fragShader));
 
             vkContext = new VulkanDeviceContext(settings, logger);
 
@@ -200,18 +209,11 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
                 );
             }
 
-            vkVertexShader = new VulkanShaderBinary(vkContext.Api, device.NativeDevice.LogicalDevice, vertShader, logger);
-            vkFragmentShader = new VulkanShaderBinary(vkContext.Api, device.NativeDevice.LogicalDevice, fragShader, logger);
+            vkVertexShader = new VulkanShaderBinary(vkContext.Api, device.NativeDevice.LogicalDevice, vkVertexShaderArtifact, logger);
+            vkFragmentShader = new VulkanShaderBinary(vkContext.Api, device.NativeDevice.LogicalDevice, vkFragmentShaderArtifact, logger);
+            descriptorManager = new VulkanDescriptorManager(vkContext.Api, device.NativeDevice.LogicalDevice);
 
-            vkGraphicsPipelines = new Dictionary<GraphicsVertexLayout, VulkanGraphicsPipeline>();
-            GraphicsVertexLayout defaultLayout = new(
-                [
-                    new MeshVertexElement("POSITION", 2, MeshVertexElementFormat.Float32, 0, 0),
-                    new MeshVertexElement("COLOR", 3, MeshVertexElementFormat.Float32, 8, 1)
-                ],
-                20);
-            GetOrCreatePipeline(defaultLayout, initialRenderPass);
-
+            vkGraphicsPipelines = new Dictionary<PipelineKey, VulkanGraphicsPipeline>();
             vkRenderer = new VulkanRenderer(
                 vkContext.Api,
                 device.NativeDevice.LogicalDevice,
@@ -222,7 +224,8 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
                 device.CommandBuffer,
                 device.CommandRecorder,
                 presenter.Synchronization,
-                layout => GetOrCreatePipeline(layout, initialRenderPass),
+                (layout, shaderPath) => GetOrCreatePipeline(layout, initialRenderPass, shaderPath),
+                descriptorManager,
                 logger
             );
 
@@ -263,22 +266,76 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
             presenter.Resize(extent);
         }
 
-        private VulkanGraphicsPipeline GetOrCreatePipeline(GraphicsVertexLayout layout, RenderPass renderPass)
+        public void ReleaseDescriptorResources()
         {
-            if (vkGraphicsPipelines.TryGetValue(layout, out VulkanGraphicsPipeline? pipeline))
+            if (descriptorManager is null)
+                return;
+
+            device.WaitIdle();
+            descriptorManager.Dispose();
+            descriptorManager = null;
+        }
+
+        private VulkanGraphicsPipeline GetOrCreatePipeline(GraphicsVertexLayout layout, RenderPass renderPass, string shaderPath)
+        {
+            if (string.IsNullOrWhiteSpace(shaderPath))
+                throw new InvalidOperationException("A shader path is required for a graphics pipeline.");
+
+            PipelineKey key = new(layout, shaderPath);
+            if (vkGraphicsPipelines.TryGetValue(key, out VulkanGraphicsPipeline? pipeline))
                 return pipeline;
 
-            pipeline = new VulkanGraphicsPipeline(
-                vkContext.Api,
-                device.NativeDevice.LogicalDevice,
-                renderPass,
-                vkVertexShader.Handle,
-                vkFragmentShader.Handle,
-                layout,
-                logger);
-            vkGraphicsPipelines.Add(layout, pipeline);
-            return pipeline;
+            VulkanDescriptorManager descriptors = descriptorManager
+                ?? throw new InvalidOperationException("Descriptor resources have already been released.");
+
+            CompiledShaderArtifact vertexShader = shaderPath.Equals(
+                vkVertexShaderArtifact.Name, StringComparison.OrdinalIgnoreCase)
+                ? vkVertexShaderArtifact
+                : shaderResolver(shaderPath, ShaderStage.Vertex);
+            string fragmentPath = shaderPath.EndsWith(".vert", StringComparison.OrdinalIgnoreCase)
+                ? $"{shaderPath[..^5]}.frag"
+                : shaderPath;
+            CompiledShaderArtifact fragmentShader = shaderResolver(fragmentPath, ShaderStage.Fragment);
+
+            VulkanShaderBinary? ownedVertexBinary = null;
+            VulkanShaderBinary? ownedFragmentBinary = null;
+            try
+            {
+                VulkanShaderBinary vertexBinary = vertexShader.Name == vkVertexShaderArtifact.Name
+                    ? vkVertexShader
+                    : ownedVertexBinary = new VulkanShaderBinary(
+                        vkContext.Api,
+                        device.NativeDevice.LogicalDevice,
+                        vertexShader,
+                        logger);
+                VulkanShaderBinary fragmentBinary = fragmentShader.Name == vkFragmentShaderArtifact.Name
+                    ? vkFragmentShader
+                    : ownedFragmentBinary = new VulkanShaderBinary(
+                        vkContext.Api,
+                        device.NativeDevice.LogicalDevice,
+                        fragmentShader,
+                        logger);
+
+                pipeline = new VulkanGraphicsPipeline(
+                    vkContext.Api,
+                    device.NativeDevice.LogicalDevice,
+                    renderPass,
+                    vertexBinary.Handle,
+                    fragmentBinary.Handle,
+                    layout,
+                    descriptors.Layout,
+                    logger);
+                vkGraphicsPipelines.Add(key, pipeline);
+                return pipeline;
+            }
+            finally
+            {
+                ownedFragmentBinary?.Dispose();
+                ownedVertexBinary?.Dispose();
+            }
         }
+
+        private readonly record struct PipelineKey(GraphicsVertexLayout Layout, string ShaderPath);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE
@@ -308,6 +365,8 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
             foreach (VulkanGraphicsPipeline pipeline in vkGraphicsPipelines.Values)
                 pipeline.Dispose();
             vkGraphicsPipelines.Clear();
+            descriptorManager?.Dispose();
+            descriptorManager = null;
             vkVertexShader.Dispose();
             vkFragmentShader.Dispose();
             presenter.Dispose();

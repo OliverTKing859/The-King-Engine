@@ -77,6 +77,12 @@ namespace TKingEngine.Modules.Graphics.Manager
             (graphicsPresenter ?? throw new InvalidOperationException("The graphics presenter is not initialized.")).Present(submission);
         }
 
+        public void ReleaseResourceBindings()
+        {
+            ObjectDisposedException.ThrowIf(isDisposed, this);
+            backend?.ReleaseResourceBindings();
+        }
+
         public void Resize(GraphicsExtent2D extent)
         {
             ObjectDisposedException.ThrowIf(isDisposed, this);

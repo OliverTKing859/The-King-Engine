@@ -92,6 +92,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkPipeline.VkGraphicsPipeline
             ShaderModule   vertexShader,
             ShaderModule   fragmentShader,
             GraphicsVertexLayout vertexLayout,
+            DescriptorSetLayout descriptorSetLayout,
             ILogger        logger
             )
         {
@@ -107,7 +108,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkPipeline.VkGraphicsPipeline
                 "Creating Vulkan GraphicsPipeline..."
             );
 
-            CreatePipelineLayout();
+            CreatePipelineLayout(descriptorSetLayout);
 
             CreateGraphicsPipeline(
                 renderPass,
@@ -138,7 +139,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkPipeline.VkGraphicsPipeline
         /// <exception cref="InvalidOperationException">
         ///     💥 Thrown when the native Vulkan API fails to create the pipeline layout.
         /// </exception>
-        private void CreatePipelineLayout()
+        private void CreatePipelineLayout(DescriptorSetLayout descriptorSetLayout)
         {
             logger.Debug(
                 LogCategory,
@@ -148,7 +149,9 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkPipeline.VkGraphicsPipeline
 
             PipelineLayoutCreateInfo pipelineLayoutCreateInfo = new()
             {
-                SType = StructureType.PipelineLayoutCreateInfo
+                SType = StructureType.PipelineLayoutCreateInfo,
+                SetLayoutCount = 1,
+                PSetLayouts = &descriptorSetLayout
             };
 
             Result result = vkApi.CreatePipelineLayout(

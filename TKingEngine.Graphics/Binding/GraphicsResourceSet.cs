@@ -4,9 +4,6 @@ using TKingEngine.Graphics.Resources;
 namespace TKingEngine.Graphics.Binding
 {
     /// <summary>
-    ///     Represents a backend-neutral bound GPU resource set.
-    /// </summary>
-    /// <summary>
     /// Non-owning neutral references to resources required by one material binding.
     /// </summary>
     internal sealed class GraphicsResourceSet : IDisposable

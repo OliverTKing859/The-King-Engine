@@ -1,4 +1,5 @@
 using TKingEngine.API.Module.Texture.Format;
+using TKingEngine.API.Module.Texture;
 
 namespace TKingEngine.Modules.Texture.Domain
 {
@@ -13,7 +14,8 @@ namespace TKingEngine.Modules.Texture.Domain
             uint height,
             TextureFormat format,
             uint mipLevels,
-            ReadOnlyMemory<byte> data)
+            ReadOnlyMemory<byte> data,
+            TextureFilter filter = TextureFilter.Linear)
         {
             if (string.IsNullOrWhiteSpace(name))
                 throw new ArgumentException("Texture name cannot be null or whitespace.", nameof(name));
@@ -31,6 +33,7 @@ namespace TKingEngine.Modules.Texture.Domain
             Height = height;
             Format = format;
             MipLevels = mipLevels;
+            Filter = filter;
             Data = data;
         }
 
@@ -43,6 +46,8 @@ namespace TKingEngine.Modules.Texture.Domain
         public TextureFormat Format { get; }
 
         public uint MipLevels { get; }
+
+        public TextureFilter Filter { get; internal set; }
 
         internal ReadOnlyMemory<byte> Data { get; }
     }

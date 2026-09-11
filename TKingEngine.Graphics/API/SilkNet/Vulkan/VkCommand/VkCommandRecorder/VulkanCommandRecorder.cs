@@ -174,6 +174,22 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkCommand.VkCommandRecorder
             );
         }
 
+        public void BindDescriptorSet(
+            CommandBuffer commandBuffer,
+            PipelineLayout pipelineLayout,
+            DescriptorSet descriptorSet)
+        {
+            vkApi.CmdBindDescriptorSets(
+                commandBuffer,
+                PipelineBindPoint.Graphics,
+                pipelineLayout,
+                firstSet: 0,
+                descriptorSetCount: 1,
+                &descriptorSet,
+                dynamicOffsetCount: 0,
+                null);
+        }
+
         public void BindIndexBuffer(
             CommandBuffer commandBuffer,
             VulkanBuffer indexBuffer)

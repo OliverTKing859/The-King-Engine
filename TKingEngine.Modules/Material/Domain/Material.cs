@@ -32,5 +32,13 @@ namespace TKingEngine.Modules.Material.Domain
             ArgumentException.ThrowIfNullOrWhiteSpace(slot);
             textures[slot] = texture ?? throw new ArgumentNullException(nameof(texture));
         }
+
+        public void SetTexture(string slot, ITexture texture, TextureFilter filter)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(slot);
+            ArgumentNullException.ThrowIfNull(texture);
+            texture.Filter = filter;
+            textures[slot] = texture;
+        }
     }
 }

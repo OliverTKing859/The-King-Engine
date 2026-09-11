@@ -6,6 +6,7 @@ using TKingEngine.Graphics.Device;
 using TKingEngine.Graphics.Presentation;
 using TKingEngine.Graphics.Primitives;
 using TKingEngine.Internal.Shader.Artifacts;
+using TKingEngine.Internal.Shader.Stage;
 using TKingEngine.Internal.Graphics.Config;
 
 namespace TKingEngine.Graphics.API.SilkNet.Vulkan
@@ -47,6 +48,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
 
         private CompiledShaderArtifact? pendingVert;
         private CompiledShaderArtifact? pendingFrag;
+        private Func<string, ShaderStage, CompiledShaderArtifact>? shaderResolver;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -91,14 +93,23 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
             pendingFrag = fragmentShader;
         }
 
+        public void AttachShaderResolver(Func<string, ShaderStage, CompiledShaderArtifact> resolver)
+        {
+            ArgumentNullException.ThrowIfNull(resolver);
+            shaderResolver = resolver;
+        }
+
+        public void ReleaseResourceBindings()
+            => vkCoreContext?.ReleaseDescriptorResources();
+
         /// <summary>
         ///     🟢 Initializes the backend by constructing the underlying <see cref="VulkanContext"/> and allocating GPU objects.
         /// </summary>
         public void Initialize()
         {
-            if (pendingVert is null || pendingFrag is null)
+            if (pendingVert is null || pendingFrag is null || shaderResolver is null)
                 throw new InvalidOperationException(
-                    "SubmitShaders must be called before Initialize.");
+                    "SubmitShaders and AttachShaderResolver must be called before Initialize.");
 
             vkCoreContext =
                 new VulkanContext(
@@ -107,7 +118,8 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
                 graphicsConfig,
                 settings,
                 pendingVert,
-                pendingFrag
+                 pendingFrag,
+                 shaderResolver
             );
         }
 

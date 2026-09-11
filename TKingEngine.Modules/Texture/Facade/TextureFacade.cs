@@ -27,6 +27,12 @@ namespace TKingEngine.Modules.Texture.Facade
 
         public uint MipLevels => RequireData().MipLevels;
 
+        public TextureFilter Filter
+        {
+            get => RequireData().Filter;
+            set => manager.SetFilter(RequireData().Name, value);
+        }
+
         public ITexture Create(string name, uint width, uint height, TextureFormat format, uint mipLevels, ReadOnlyMemory<byte> data)
             => new TextureFacade(manager, manager.Create(name, width, height, format, mipLevels, data));
 

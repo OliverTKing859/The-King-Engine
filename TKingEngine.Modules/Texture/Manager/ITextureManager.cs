@@ -18,6 +18,8 @@ namespace TKingEngine.Modules.Texture.Manager
 
         TextureData? Get(string name);
 
+        void SetFilter(string name, TextureFilter filter);
+
         GraphicsResourceSet? CreateResourceSet(IReadOnlyDictionary<string, ITexture> textures);
 
         bool Remove(string name);

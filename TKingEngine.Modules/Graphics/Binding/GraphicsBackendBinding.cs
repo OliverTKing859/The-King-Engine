@@ -56,6 +56,7 @@ namespace TKingEngine.Modules.Graphics.Binding
             CompiledShaderArtifact fragmentShader = attachedShaderSource.RequireStage(ShaderStage.Fragment);
 
             attachedBackend.SubmitShaders(vertexShader, fragmentShader);
+            attachedBackend.AttachShaderResolver(attachedShaderSource.Require);
             return attachedBackend;
         }
 

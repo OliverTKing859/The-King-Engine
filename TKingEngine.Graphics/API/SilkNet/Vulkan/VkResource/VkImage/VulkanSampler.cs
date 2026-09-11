@@ -20,8 +20,8 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkResource.VkImage
             SamplerCreateInfo createInfo = new()
             {
                 SType = StructureType.SamplerCreateInfo,
-                MagFilter = Filter.Linear,
-                MinFilter = Filter.Linear,
+                MagFilter = ToVulkanFilter(descriptor.Filter),
+                MinFilter = ToVulkanFilter(descriptor.Filter),
                 MipmapMode = SamplerMipmapMode.Linear,
                 AddressModeU = SamplerAddressMode.Repeat,
                 AddressModeV = SamplerAddressMode.Repeat,
@@ -32,6 +32,14 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkResource.VkImage
                 throw new InvalidOperationException("Failed to create Vulkan sampler.");
             Handle = handle;
         }
+
+        private static Filter ToVulkanFilter(TKingEngine.API.Module.Texture.TextureFilter filter)
+            => filter switch
+            {
+                TKingEngine.API.Module.Texture.TextureFilter.Nearest => Filter.Nearest,
+                TKingEngine.API.Module.Texture.TextureFilter.Linear => Filter.Linear,
+                _ => throw new ArgumentOutOfRangeException(nameof(filter), filter, "Unsupported texture filter.")
+            };
 
         public override GraphicsDevice Device { get; }
         public override GraphicsSamplerDescriptor Descriptor { get; }

@@ -2,6 +2,7 @@ using TKingEngine.Graphics.Device;
 using TKingEngine.Graphics.Presentation;
 using TKingEngine.Graphics.Primitives;
 using TKingEngine.Internal.Shader.Artifacts;
+using TKingEngine.Internal.Shader.Stage;
 
 namespace TKingEngine.Graphics.Backend
 {
@@ -20,6 +21,10 @@ namespace TKingEngine.Graphics.Backend
         ///     Must be called before <see cref="Initialize"/>.
         /// </summary>
         void SubmitShaders(CompiledShaderArtifact vertexShader, CompiledShaderArtifact fragmentShader);
+
+        void AttachShaderResolver(Func<string, ShaderStage, CompiledShaderArtifact> resolver);
+
+        void ReleaseResourceBindings();
 
         void Initialize();
 

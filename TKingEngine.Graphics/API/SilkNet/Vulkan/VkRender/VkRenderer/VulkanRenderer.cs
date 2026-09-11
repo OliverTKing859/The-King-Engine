@@ -13,6 +13,7 @@ using TKingEngine.Graphics.API.SilkNet.Vulkan.VkCommand.VkCommandRecorder;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkPasses.VkRenderPass;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkPipeline.VkGraphicsPipeline;
 using TKingEngine.Graphics.Pipeline;
+using TKingEngine.Graphics.API.SilkNet.Vulkan.VkResource.VkDescriptor;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VKSwapchain.VkFrameBuffer;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VKSwapchain.VkSwapchain;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VKSwapchain.VkSwapchainManager;
@@ -146,7 +147,8 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
         private readonly VulkanCommandRecorder vkCommandRecorder;
 
         /// <summary>🐍 <i>Graphics pipeline encapsulating shaders, rasterization, and pipeline state.</i></summary>
-        private readonly Func<GraphicsVertexLayout, VulkanGraphicsPipeline> pipelineResolver;
+        private readonly Func<GraphicsVertexLayout, string, VulkanGraphicsPipeline> pipelineResolver;
+        private readonly VulkanDescriptorManager descriptorManager;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTANTS
@@ -188,7 +190,8 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
             VulkanCommandBuffer    vkCommandBuffer,
             VulkanCommandRecorder  vkCommandRecorder,
             VulkanSynchronization  vkSynchronization,
-            Func<GraphicsVertexLayout, VulkanGraphicsPipeline> pipelineResolver,
+            Func<GraphicsVertexLayout, string, VulkanGraphicsPipeline> pipelineResolver,
+            VulkanDescriptorManager descriptorManager,
             ILogger                logger
             )
         {
@@ -202,6 +205,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
             this.vkCommandRecorder  = vkCommandRecorder;
             this.vkSynchronization  = vkSynchronization;
             this.pipelineResolver    = pipelineResolver;
+            this.descriptorManager   = descriptorManager;
             this.logger             = logger;
 
             logger.Info(
@@ -234,6 +238,9 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
         public void Execute(GraphicsSubmission submission)
         {
             ArgumentNullException.ThrowIfNull(submission);
+            // Descriptor sets are frame-local; wait before resetting their pool.
+            vkApi.DeviceWaitIdle(vkDevice);
+            descriptorManager.Reset();
 
             if (!TryResolveActiveFrame(out VulkanSwapchain? activeSwapchain, out VulkanRenderPass? activeRenderPass, out VulkanFrameBuffer? activeFrameBuffer))
                 return;
@@ -421,8 +428,15 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
                     ?? throw new InvalidOperationException(
                         "The draw command vertex buffer is not a Vulkan buffer.");
 
-                VulkanGraphicsPipeline pipeline = pipelineResolver(binding.VertexLayout);
+                VulkanGraphicsPipeline pipeline = pipelineResolver(binding.VertexLayout, binding.ShaderPath);
                 vkCommandRecorder.BindPipeline(commandBufferHandle, pipeline);
+                if (binding.Resources is not null)
+                {
+                    vkCommandRecorder.BindDescriptorSet(
+                        commandBufferHandle,
+                        pipeline.Layout,
+                        descriptorManager.GetOrCreate(binding.Resources));
+                }
                 vkCommandRecorder.BindVertexBuffer(commandBufferHandle, vertexBuffer);
 
                 if (binding.IndexBuffer is VulkanBuffer indexBuffer && drawCommand.IndexCount > 0)

@@ -17,5 +17,6 @@ namespace TKingEngine.Graphics.Binding
         uint VertexCount,
         uint IndexCount,
         GraphicsVertexLayout VertexLayout,
-        GraphicsResourceSet? Resources = null) : GraphicsBinding;
+        GraphicsResourceSet? Resources = null,
+        string ShaderPath = "") : GraphicsBinding;
 }
