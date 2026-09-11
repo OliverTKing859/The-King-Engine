@@ -1,6 +1,7 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Mesh;
+using TKingEngine.Graphics.Binding;
 using TKingEngine.Graphics.Device;
 using TKingEngine.Graphics.Resources;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
@@ -47,6 +48,12 @@ namespace TKingEngine.Modules.Mesh.Manager
                 return;
 
             graphicsDevice = deviceAccessor?.Invoke();
+
+            if (graphicsDevice is not null)
+            {
+                foreach (MeshData mesh in meshes.Values)
+                    CreateGpuResource(mesh);
+            }
         }
 
         public MeshData Create(string name, ReadOnlyMemory<byte> vertexData, ReadOnlyMemory<byte> indexData)
@@ -63,26 +70,63 @@ namespace TKingEngine.Modules.Mesh.Manager
             meshes.Add(name, mesh);
 
             if (graphicsDevice is not null)
-            {
-                GraphicsBuffer vertexBuffer = graphicsDevice.CreateBuffer(
-                    new GraphicsBufferDescriptor((ulong)mesh.VertexData.Length, GraphicsBufferKind.Vertex),
-                    mesh.VertexData.Span);
-
-                GraphicsBuffer? indexBuffer = mesh.IndexData.IsEmpty
-                    ? null
-                    : graphicsDevice.CreateBuffer(
-                        new GraphicsBufferDescriptor((ulong)mesh.IndexData.Length, GraphicsBufferKind.Index),
-                        mesh.IndexData.Span);
-
-                resources.Add(name, new MeshGpuResource(mesh, vertexBuffer, indexBuffer));
-            }
+                CreateGpuResource(mesh);
 
             logger.Info(LogCategory, LogContext, $"Mesh '{name}' created.");
             return mesh;
         }
 
+        private void CreateGpuResource(MeshData mesh)
+        {
+            if (graphicsDevice is null || resources.ContainsKey(mesh.Name))
+                return;
+
+            GraphicsBuffer vertexBuffer = graphicsDevice.CreateBuffer(
+                new GraphicsBufferDescriptor((ulong)mesh.VertexData.Length, GraphicsBufferKind.Vertex),
+                mesh.VertexData.Span);
+
+            GraphicsBuffer? indexBuffer = mesh.IndexData.IsEmpty
+                ? null
+                : graphicsDevice.CreateBuffer(
+                    new GraphicsBufferDescriptor((ulong)mesh.IndexData.Length, GraphicsBufferKind.Index),
+                    mesh.IndexData.Span);
+
+            resources.Add(mesh.Name, new MeshGpuResource(mesh, vertexBuffer, indexBuffer));
+        }
+
         public MeshData? Get(string name)
             => meshes.TryGetValue(name, out MeshData? mesh) ? mesh : null;
+
+        public GraphicsBufferBinding CreateBinding(IMesh mesh)
+        {
+            ArgumentNullException.ThrowIfNull(mesh);
+
+            if (!meshes.TryGetValue(mesh.Name, out MeshData? meshData))
+                throw new InvalidOperationException($"Mesh '{mesh.Name}' is not registered.");
+
+            if (!resources.TryGetValue(mesh.Name, out MeshGpuResource? resource))
+                throw new InvalidOperationException($"Mesh '{mesh.Name}' has no GPU resource.");
+
+            int vertexStrideBytes = meshData.LayoutDefinition.Elements
+                .ToArray()
+                .Sum(element => element.Format switch
+                {
+                    MeshVertexElementFormat.Float32 => element.ComponentCount * sizeof(float),
+                    _ => throw new NotSupportedException(
+                        $"Unsupported mesh vertex format '{element.Format}'.")
+                });
+
+            uint vertexCount = checked((uint)(
+                meshData.VertexData.Length / vertexStrideBytes));
+            uint indexCount = checked((uint)(meshData.IndexData.Length / sizeof(uint)));
+
+            return new GraphicsBufferBinding(
+                resource.VertexBuffer,
+                resource.IndexBuffer,
+                vertexCount,
+                indexCount
+            );
+        }
 
         public bool Remove(string name)
         {
@@ -90,7 +134,10 @@ namespace TKingEngine.Modules.Mesh.Manager
                 return false;
 
             if (resources.Remove(name, out MeshGpuResource? resource))
+            {
+                graphicsDevice?.WaitIdle();
                 resource.Dispose();
+            }
 
             return true;
         }
@@ -99,6 +146,8 @@ namespace TKingEngine.Modules.Mesh.Manager
         {
             if (isDisposed)
                 return;
+
+            graphicsDevice?.WaitIdle();
 
             foreach (MeshGpuResource resource in resources.Values)
                 resource.Dispose();

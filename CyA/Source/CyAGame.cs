@@ -6,7 +6,11 @@ using TKingEngine.API.Module.Input.Mapping.Axis;
 using TKingEngine.API.Module.Input.Mapping.Gamepad;
 using TKingEngine.API.Module.Input.Mapping.Keyboard;
 using TKingEngine.API.Module.Input.Mapping.Mouse;
+using TKingEngine.API.Module.Material;
+using TKingEngine.API.Module.Mesh;
 using TKingEngine.API.Module.Shader;
+
+using System.Runtime.InteropServices;
 
 using CyA.Source.Module.Input.Context;
 using CyA.Source.Module.Input.Handle;
@@ -19,6 +23,8 @@ namespace CyA.Source
     internal sealed class CyAGame : IGame
     {
         private IGameContext game = null!;
+        private IMesh triangleMesh = null!;
+        private IMaterial triangleMaterial = null!;
 
         public void Initialize(IGameContext game)
         {
@@ -26,8 +32,26 @@ namespace CyA.Source
 
             this.game = game;
 
-            game.Assets.Load<IShader>("shaders/triangle/triangle.vert");
+            IShader vertexShader = game.Assets.Load<IShader>("shaders/triangle/triangle.vert");
             game.Assets.Load<IShader>("shaders/triangle/triangle.frag");
+
+            float[] triangleVertices =
+            [
+                 0.0f,  0.6f, 1.0f, 0.0f, 0.0f,
+                -0.6f, -0.6f, 0.0f, 1.0f, 0.0f,
+                 0.6f, -0.6f, 0.0f, 0.0f, 1.0f
+            ];
+
+            triangleMesh = game.Mesh.Create(
+                "PublicApiTriangle",
+                MemoryMarshal.AsBytes(triangleVertices.AsSpan()).ToArray(),
+                ReadOnlyMemory<byte>.Empty
+            );
+
+            triangleMaterial = game.Material.Create(
+                "PublicApiTriangleMaterial",
+                vertexShader
+            );
 
             game.Input.Register.CreateMap("Gameplay", 50);
 
@@ -95,6 +119,8 @@ namespace CyA.Source
 
         public void Update()
         {
+            game.Renderer.Submit(triangleMesh, triangleMaterial);
+
             if (game.Input.IsActionHeld(GameplayHandles.MoveForward))
                 game.Logger.Info(LogCategory.Game, nameof(CyAGame), "GO");
 

@@ -1,5 +1,6 @@
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Modules.Graphics.Manager;
+using TKingEngine.Graphics.Binding;
 using TKingEngine.API.Module.Material;
 using TKingEngine.API.Module.Mesh;
 
@@ -13,5 +14,7 @@ namespace TKingEngine.Modules.Renderer.Manager
         void Attach(IGraphicsManager graphics);
 
         void Enqueue(IMesh mesh, IMaterial material);
+
+        void AttachMeshBindingFactory(Func<IMesh, GraphicsBinding> bindingFactory);
     }
 }

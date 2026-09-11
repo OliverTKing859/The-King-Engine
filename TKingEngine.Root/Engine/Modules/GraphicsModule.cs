@@ -147,8 +147,8 @@ namespace TKingEngine.Root.Engine.Modules
             binding.AttachShaderSource(shaderSource);
 
             windowResizeHandler = size => Manager.Resize(new GraphicsExtent2D(
-                (uint)Math.Max(1, size.X),
-                (uint)Math.Max(1, size.Y)));
+                (uint)Math.Max(0, size.X),
+                (uint)Math.Max(0, size.Y)));
             window.OnResize += windowResizeHandler;
 
             logger.Info(

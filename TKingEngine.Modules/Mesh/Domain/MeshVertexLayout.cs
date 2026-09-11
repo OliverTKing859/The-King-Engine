@@ -19,7 +19,8 @@ namespace TKingEngine.Modules.Mesh.Domain
 
         public static MeshVertexLayout CreatePackedFloat32()
             => new(
-                new MeshVertexElement("POSITION", 3, MeshVertexElementFormat.Float32, 0));
+                new MeshVertexElement("POSITION", 2, MeshVertexElementFormat.Float32, 0),
+                new MeshVertexElement("COLOR", 3, MeshVertexElementFormat.Float32, 2));
 
         public bool Equals(MeshVertexLayout? other)
         {

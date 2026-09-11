@@ -7,6 +7,7 @@ using TKingEngine.Modules.Renderer;
 using TKingEngine.Graphics.Commands;
 using TKingEngine.API.Module.Material;
 using TKingEngine.API.Module.Mesh;
+using TKingEngine.Graphics.Binding;
 
 namespace TKingEngine.Modules.Renderer.Manager
 {
@@ -23,6 +24,7 @@ namespace TKingEngine.Modules.Renderer.Manager
 
         private IGraphicsManager? graphics;
         private readonly RenderQueue queue = new();
+        private Func<IMesh, GraphicsBinding>? meshBindingFactory;
         private bool isDisposed;
 
         public RendererManager(ILogger logger)
@@ -42,7 +44,26 @@ namespace TKingEngine.Modules.Renderer.Manager
             this.graphics = graphics;
         }
 
-        public void Enqueue(IMesh mesh, IMaterial material) => queue.Enqueue(mesh, material);
+        public void Enqueue(IMesh mesh, IMaterial material)
+        {
+            ArgumentNullException.ThrowIfNull(mesh);
+            ArgumentNullException.ThrowIfNull(material);
+
+            GraphicsBinding binding = (meshBindingFactory
+                ?? throw new InvalidOperationException("A mesh binding factory is not attached."))(mesh);
+
+            queue.Enqueue(mesh, material, binding);
+        }
+
+        public void AttachMeshBindingFactory(Func<IMesh, GraphicsBinding> bindingFactory)
+        {
+            ArgumentNullException.ThrowIfNull(bindingFactory);
+
+            if (meshBindingFactory is not null)
+                throw new InvalidOperationException("A mesh binding factory is already attached.");
+
+            meshBindingFactory = bindingFactory;
+        }
 
         public void Render(FrameContext frameContext)
         {
@@ -50,6 +71,8 @@ namespace TKingEngine.Modules.Renderer.Manager
 
             IGraphicsManager graphics = this.graphics
                 ?? throw new InvalidOperationException("The renderer has no graphics manager.");
+            if (meshBindingFactory is null)
+                throw new InvalidOperationException("The renderer has no mesh binding factory.");
             var presenter = graphics.TryGetPresenter()
                 ?? throw new InvalidOperationException("The renderer has no graphics presenter.");
 
@@ -59,10 +82,13 @@ namespace TKingEngine.Modules.Renderer.Manager
 
             foreach (RenderObject renderObject in queue.Objects)
             {
+                GraphicsBufferBinding binding = renderObject.Binding as GraphicsBufferBinding
+                    ?? throw new InvalidOperationException("The render object has no graphics buffer binding.");
+
                 pass.Render.Draw(new GraphicsDrawCommand(
-                    (uint)renderObject.Mesh.VertexData.Length,
-                    (uint)renderObject.Mesh.IndexData.Length,
-                    null));
+                    binding.VertexCount,
+                    binding.IndexCount,
+                    binding));
             }
 
             render.Dispose();

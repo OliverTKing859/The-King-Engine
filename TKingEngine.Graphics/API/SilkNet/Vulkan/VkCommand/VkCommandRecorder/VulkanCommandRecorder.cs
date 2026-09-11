@@ -1,6 +1,9 @@
 ﻿using Silk.NET.Vulkan;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.Graphics.API.SilkNet.Vulkan.VkPipeline.VkGraphicsPipeline;
+using TKingEngine.Graphics.API.SilkNet.Vulkan.VkResource.VkBuffer;
+using VkBufferHandle = Silk.NET.Vulkan.Buffer;
 
 namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkCommand.VkCommandRecorder
 {
@@ -137,6 +140,78 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkCommand.VkCommandRecorder
                 LogCategory,
                 LogContext,
                 $"CmdSetScissor | {extent.Width}x{extent.Height}"
+            );
+        }
+
+        public void BindPipeline(
+            CommandBuffer commandBuffer,
+            VulkanGraphicsPipeline pipeline)
+        {
+            ArgumentNullException.ThrowIfNull(pipeline);
+
+            vkApi.CmdBindPipeline(
+                commandBuffer,
+                PipelineBindPoint.Graphics,
+                pipeline.Handle
+            );
+        }
+
+        public void BindVertexBuffer(
+            CommandBuffer commandBuffer,
+            VulkanBuffer vertexBuffer)
+        {
+            ArgumentNullException.ThrowIfNull(vertexBuffer);
+
+            VkBufferHandle buffer = vertexBuffer.Handle;
+            ulong offset = 0;
+
+            vkApi.CmdBindVertexBuffers(
+                commandBuffer,
+                firstBinding: 0,
+                bindingCount: 1,
+                &buffer,
+                &offset
+            );
+        }
+
+        public void BindIndexBuffer(
+            CommandBuffer commandBuffer,
+            VulkanBuffer indexBuffer)
+        {
+            ArgumentNullException.ThrowIfNull(indexBuffer);
+
+            vkApi.CmdBindIndexBuffer(
+                commandBuffer,
+                indexBuffer.Handle,
+                offset: 0,
+                IndexType.Uint32
+            );
+        }
+
+        public void Draw(
+            CommandBuffer commandBuffer,
+            uint vertexCount)
+        {
+            vkApi.CmdDraw(
+                commandBuffer,
+                vertexCount,
+                instanceCount: 1,
+                firstVertex: 0,
+                firstInstance: 0
+            );
+        }
+
+        public void DrawIndexed(
+            CommandBuffer commandBuffer,
+            uint indexCount)
+        {
+            vkApi.CmdDrawIndexed(
+                commandBuffer,
+                indexCount,
+                instanceCount: 1,
+                firstIndex: 0,
+                vertexOffset: 0,
+                firstInstance: 0
             );
         }
 

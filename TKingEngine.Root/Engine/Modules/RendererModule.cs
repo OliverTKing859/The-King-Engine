@@ -98,6 +98,9 @@ namespace TKingEngine.Root.Engine.Modules
             ArgumentNullException.ThrowIfNull(services);
 
             Manager.Attach(context.Get<GraphicsModule>().Manager);
+            Manager.AttachMeshBindingFactory(
+                context.Get<MeshModule>().Manager.CreateBinding
+            );
 
             logger.Info(
                 LogCategory,

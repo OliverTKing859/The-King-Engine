@@ -19,5 +19,11 @@ namespace TKingEngine.API.Module.Material
         void SetParameter(string name, MaterialParameter value);
 
         void SetTexture(string slot, ITexture texture);
+
+        IMaterial Create(string name, IShader shader);
+
+        IMaterial? Get(string name);
+
+        bool Remove(string name);
     }
 }

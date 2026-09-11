@@ -7,6 +7,7 @@ using System;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Graphics.Commands;
+using TKingEngine.Graphics.Binding;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkCommand.VkCommandBuffer;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkCommand.VkCommandRecorder;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkPasses.VkRenderPass;
@@ -15,6 +16,7 @@ using TKingEngine.Graphics.API.SilkNet.Vulkan.VKSwapchain.VkFrameBuffer;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VKSwapchain.VkSwapchain;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VKSwapchain.VkSwapchainManager;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkSynchronization;
+using TKingEngine.Graphics.API.SilkNet.Vulkan.VkResource.VkBuffer;
 using Semaphore = Silk.NET.Vulkan.Semaphore;
 
 namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
@@ -354,7 +356,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
             vkCommandBuffer.Begin(currentFrame);
 
             // ════════════════════════════════════════════════════════════════════════════════════
-            // STEP 6 — RECORD RENDER PASS (CLEAR ONLY)
+            // STEP 6 — RECORD RENDER PASS AND DRAW COMMANDS
             // ════════════════════════════════════════════════════════════════════════════════════
             logger.Trace(
                 LogCategory,
@@ -403,6 +405,34 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
                 commandBufferHandle,
                 swapchainExtent
             );
+
+            if (submission is not RecordingGraphicsSubmission recordingSubmission)
+                throw new InvalidOperationException(
+                    "The Vulkan renderer requires a recording graphics submission.");
+
+            foreach (GraphicsDrawCommand drawCommand in recordingSubmission.Draws)
+            {
+                GraphicsBufferBinding binding = drawCommand.Binding as GraphicsBufferBinding
+                    ?? throw new InvalidOperationException(
+                        "A draw command is missing its graphics buffer binding.");
+
+                VulkanBuffer vertexBuffer = binding.VertexBuffer as VulkanBuffer
+                    ?? throw new InvalidOperationException(
+                        "The draw command vertex buffer is not a Vulkan buffer.");
+
+                vkCommandRecorder.BindPipeline(commandBufferHandle, vkGraphicsPipeline);
+                vkCommandRecorder.BindVertexBuffer(commandBufferHandle, vertexBuffer);
+
+                if (binding.IndexBuffer is VulkanBuffer indexBuffer && drawCommand.IndexCount > 0)
+                {
+                    vkCommandRecorder.BindIndexBuffer(commandBufferHandle, indexBuffer);
+                    vkCommandRecorder.DrawIndexed(commandBufferHandle, drawCommand.IndexCount);
+                }
+                else
+                {
+                    vkCommandRecorder.Draw(commandBufferHandle, drawCommand.VertexCount);
+                }
+            }
 
             // ════════════════════════════════════════════════════════════════════════════════════
             // END RENDER PASS

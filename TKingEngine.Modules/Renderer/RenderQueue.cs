@@ -1,5 +1,6 @@
 using TKingEngine.API.Module.Material;
 using TKingEngine.API.Module.Mesh;
+using TKingEngine.Graphics.Binding;
 
 namespace TKingEngine.Modules.Renderer
 {
@@ -9,15 +10,19 @@ namespace TKingEngine.Modules.Renderer
 
         public IReadOnlyList<RenderObject> Objects => objects;
 
-        public void Enqueue(IMesh mesh, IMaterial material)
+        public void Enqueue(IMesh mesh, IMaterial material, GraphicsBinding binding)
         {
             ArgumentNullException.ThrowIfNull(mesh);
             ArgumentNullException.ThrowIfNull(material);
-            objects.Add(new RenderObject(mesh, material));
+            ArgumentNullException.ThrowIfNull(binding);
+            objects.Add(new RenderObject(mesh, material, binding));
         }
 
         public void Clear() => objects.Clear();
     }
 
-    internal readonly record struct RenderObject(IMesh Mesh, IMaterial Material);
+    internal readonly record struct RenderObject(
+        IMesh Mesh,
+        IMaterial Material,
+        GraphicsBinding Binding);
 }

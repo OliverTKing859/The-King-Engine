@@ -1,4 +1,6 @@
 using TKingEngine.Graphics.Device;
+using TKingEngine.Graphics.Binding;
+using TKingEngine.API.Module.Mesh;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Modules.Mesh.Domain;
 
@@ -13,6 +15,8 @@ namespace TKingEngine.Modules.Mesh.Manager
         MeshData Create(string name, ReadOnlyMemory<byte> vertexData, ReadOnlyMemory<byte> indexData);
 
         MeshData? Get(string name);
+
+        GraphicsBufferBinding CreateBinding(IMesh mesh);
 
         bool Remove(string name);
     }
