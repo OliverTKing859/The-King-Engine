@@ -3,6 +3,7 @@ using TKingEngine.Modules.Graphics.Manager;
 using TKingEngine.Graphics.Binding;
 using TKingEngine.API.Module.Material;
 using TKingEngine.API.Module.Mesh;
+using TKingEngine.API.Module.Texture;
 
 namespace TKingEngine.Modules.Renderer.Manager
 {
@@ -16,5 +17,8 @@ namespace TKingEngine.Modules.Renderer.Manager
         void Enqueue(IMesh mesh, IMaterial material);
 
         void AttachMeshBindingFactory(Func<IMesh, GraphicsBinding> bindingFactory);
+
+        void AttachMaterialResourceSetFactory(
+            Func<IReadOnlyDictionary<string, ITexture>, GraphicsResourceSet?> factory);
     }
 }

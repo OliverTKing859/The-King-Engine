@@ -2,6 +2,7 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Texture;
 using TKingEngine.API.Module.Texture.Format;
+using TKingEngine.Graphics.Binding;
 using TKingEngine.Graphics.Device;
 using TKingEngine.Graphics.Resources;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
@@ -90,6 +91,30 @@ namespace TKingEngine.Modules.Texture.Manager
 
         public TextureData? Get(string name)
             => textures.TryGetValue(name, out TextureData? texture) ? texture : null;
+
+        public GraphicsResourceSet? CreateResourceSet(IReadOnlyDictionary<string, ITexture> textureReferences)
+        {
+            ArgumentNullException.ThrowIfNull(textureReferences);
+            if (textureReferences.Count == 0)
+                return null;
+
+            Dictionary<string, GraphicsTextureResource> resourcesBySlot = new(StringComparer.Ordinal);
+            foreach ((string slot, ITexture texture) in textureReferences)
+            {
+                ArgumentException.ThrowIfNullOrWhiteSpace(slot);
+                ArgumentNullException.ThrowIfNull(texture);
+
+                if (!resources.TryGetValue(texture.Name, out TextureGpuResource? resource))
+                    throw new InvalidOperationException(
+                        $"Texture '{texture.Name}' has no initialized graphics resource.");
+
+                resourcesBySlot.Add(slot, resource.AsGraphicsResource());
+            }
+
+            GraphicsDevice device = graphicsDevice
+                ?? throw new InvalidOperationException("The texture graphics device is not initialized.");
+            return new GraphicsResourceSet(device, resourcesBySlot);
+        }
 
         public bool Remove(string name)
         {

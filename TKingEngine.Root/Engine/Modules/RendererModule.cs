@@ -101,6 +101,9 @@ namespace TKingEngine.Root.Engine.Modules
             Manager.AttachMeshBindingFactory(
                 context.Get<MeshModule>().Manager.CreateBinding
             );
+            Manager.AttachMaterialResourceSetFactory(
+                context.Get<TextureModule>().Manager.CreateResourceSet
+            );
 
             logger.Info(
                 LogCategory,

@@ -16,5 +16,6 @@ namespace TKingEngine.Graphics.Binding
         GraphicsBuffer? IndexBuffer,
         uint VertexCount,
         uint IndexCount,
-        GraphicsVertexLayout VertexLayout) : GraphicsBinding;
+        GraphicsVertexLayout VertexLayout,
+        GraphicsResourceSet? Resources = null) : GraphicsBinding;
 }

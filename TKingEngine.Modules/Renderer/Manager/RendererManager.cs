@@ -7,6 +7,7 @@ using TKingEngine.Modules.Renderer;
 using TKingEngine.Graphics.Commands;
 using TKingEngine.API.Module.Material;
 using TKingEngine.API.Module.Mesh;
+using TKingEngine.API.Module.Texture;
 using TKingEngine.Graphics.Binding;
 
 namespace TKingEngine.Modules.Renderer.Manager
@@ -25,6 +26,7 @@ namespace TKingEngine.Modules.Renderer.Manager
         private IGraphicsManager? graphics;
         private readonly RenderQueue queue = new();
         private Func<IMesh, GraphicsBinding>? meshBindingFactory;
+        private Func<IReadOnlyDictionary<string, ITexture>, GraphicsResourceSet?>? materialResourceSetFactory;
         private bool isDisposed;
 
         public RendererManager(ILogger logger)
@@ -52,7 +54,25 @@ namespace TKingEngine.Modules.Renderer.Manager
             GraphicsBinding binding = (meshBindingFactory
                 ?? throw new InvalidOperationException("A mesh binding factory is not attached."))(mesh);
 
+            if (binding is GraphicsBufferBinding bufferBinding && material.Textures.Count > 0)
+            {
+                GraphicsResourceSet resourceSet = (materialResourceSetFactory
+                    ?? throw new InvalidOperationException("A material resource set factory is not attached."))(
+                        material.Textures)
+                    ?? throw new InvalidOperationException("Material textures produced no graphics resource set.");
+                binding = bufferBinding with { Resources = resourceSet };
+            }
+
             queue.Enqueue(mesh, material, binding);
+        }
+
+        public void AttachMaterialResourceSetFactory(
+            Func<IReadOnlyDictionary<string, ITexture>, GraphicsResourceSet?> factory)
+        {
+            ArgumentNullException.ThrowIfNull(factory);
+            if (materialResourceSetFactory is not null)
+                throw new InvalidOperationException("A material resource set factory is already attached.");
+            materialResourceSetFactory = factory;
         }
 
         public void AttachMeshBindingFactory(Func<IMesh, GraphicsBinding> bindingFactory)

@@ -1,4 +1,5 @@
 using TKingEngine.Graphics.Resources;
+using TKingEngine.Graphics.Binding;
 
 namespace TKingEngine.Modules.Texture.Manager
 {
@@ -14,6 +15,9 @@ namespace TKingEngine.Modules.Texture.Manager
         private GraphicsImage Image { get; }
         private GraphicsImageView View { get; }
         private GraphicsSampler Sampler { get; }
+
+        public GraphicsTextureResource AsGraphicsResource()
+            => new(Image, View, Sampler);
 
         public void Dispose()
         {
