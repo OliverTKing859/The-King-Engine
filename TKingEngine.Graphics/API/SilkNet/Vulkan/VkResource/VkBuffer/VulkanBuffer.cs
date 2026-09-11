@@ -59,9 +59,12 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkResource.VkBuffer
 
         private void CreateBuffer(ReadOnlySpan<byte> data)
         {
-            BufferUsageFlags usage = Descriptor.Kind == GraphicsBufferKind.Index
-                ? BufferUsageFlags.IndexBufferBit
-                : BufferUsageFlags.VertexBufferBit;
+            BufferUsageFlags usage = Descriptor.Kind switch
+            {
+                GraphicsBufferKind.Index => BufferUsageFlags.IndexBufferBit,
+                GraphicsBufferKind.Staging => BufferUsageFlags.TransferSrcBit,
+                _ => BufferUsageFlags.VertexBufferBit
+            };
 
             BufferCreateInfo bufferCreateInfo = new()
             {

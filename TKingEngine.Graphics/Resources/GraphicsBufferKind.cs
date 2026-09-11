@@ -6,6 +6,7 @@ namespace TKingEngine.Graphics.Resources
     internal enum GraphicsBufferKind
     {
         Vertex,
-        Index
+        Index,
+        Staging
     }
 }

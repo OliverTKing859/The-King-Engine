@@ -41,22 +41,17 @@ namespace TKingEngine.Modules.Texture.Manager
         {
             ObjectDisposedException.ThrowIf(isDisposed, this);
             graphicsDevice ??= deviceAccessor?.Invoke();
+
+            if (graphicsDevice is not null)
+            {
+                foreach (TextureData texture in textures.Values)
+                    CreateGpuResource(texture);
+            }
         }
 
         public TextureData Create(string name, uint width, uint height, TextureFormat format, uint mipLevels, ReadOnlyMemory<byte> data)
         {
             TextureData texture = CreateLogical(name, width, height, format, mipLevels, data);
-
-            if (graphicsDevice is not null)
-            {
-                GraphicsImage image = graphicsDevice.CreateImage(
-                    new GraphicsImageDescriptor(width, height, ToGraphicsFormat(format), mipLevels),
-                    data.Span);
-                GraphicsImageView view = graphicsDevice.CreateImageView(new GraphicsImageViewDescriptor(image));
-                GraphicsSampler sampler = graphicsDevice.CreateSampler(GraphicsSamplerDescriptor.Linear);
-                resources.Add(name, new TextureGpuResource(image, view, sampler));
-            }
-
             logger.Info(LogCategory, LogContext, $"Texture '{name}' created.");
             return texture;
         }
@@ -71,7 +66,26 @@ namespace TKingEngine.Modules.Texture.Manager
 
             TextureData texture = new(name, width, height, format, mipLevels, data);
             textures.Add(name, texture);
+            if (graphicsDevice is not null)
+                CreateGpuResource(texture);
             return texture;
+        }
+
+        private void CreateGpuResource(TextureData texture)
+        {
+            if (graphicsDevice is null || resources.ContainsKey(texture.Name))
+                return;
+
+            GraphicsImage image = graphicsDevice.CreateImage(
+                new GraphicsImageDescriptor(
+                    texture.Width,
+                    texture.Height,
+                    ToGraphicsFormat(texture.Format),
+                    texture.MipLevels),
+                texture.Data.Span);
+            GraphicsImageView view = graphicsDevice.CreateImageView(new GraphicsImageViewDescriptor(image));
+            GraphicsSampler sampler = graphicsDevice.CreateSampler(GraphicsSamplerDescriptor.Linear);
+            resources.Add(texture.Name, new TextureGpuResource(image, view, sampler));
         }
 
         public TextureData? Get(string name)
