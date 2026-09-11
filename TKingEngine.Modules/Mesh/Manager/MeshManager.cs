@@ -4,8 +4,10 @@ using TKingEngine.API.Module.Mesh;
 using TKingEngine.Graphics.Binding;
 using TKingEngine.Graphics.Device;
 using TKingEngine.Graphics.Resources;
+using TKingEngine.Graphics.Pipeline;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Modules.Mesh.Domain;
+using TKingEngine.Modules.Mesh.Layout;
 
 namespace TKingEngine.Modules.Mesh.Manager
 {
@@ -56,7 +58,11 @@ namespace TKingEngine.Modules.Mesh.Manager
             }
         }
 
-        public MeshData Create(string name, ReadOnlyMemory<byte> vertexData, ReadOnlyMemory<byte> indexData)
+        public MeshData Create(
+            string name,
+            ReadOnlyMemory<byte> vertexData,
+            ReadOnlyMemory<byte> indexData,
+            MeshVertexLayout? vertexLayout = null)
         {
             ObjectDisposedException.ThrowIf(isDisposed, this);
 
@@ -66,7 +72,11 @@ namespace TKingEngine.Modules.Mesh.Manager
             if (meshes.TryGetValue(name, out MeshData? existingMesh))
                 return existingMesh;
 
-            MeshData mesh = new(name, vertexData, indexData, MeshVertexLayout.CreatePackedFloat32());
+            MeshVertexLayout layout = vertexLayout ?? MeshVertexLayout.CreatePackedFloat32();
+            if (vertexData.Length % layout.Stride != 0)
+                throw new ArgumentException("Mesh vertex data length must be an exact multiple of the vertex layout stride.", nameof(vertexData));
+
+            MeshData mesh = new(name, vertexData, indexData, layout);
             meshes.Add(name, mesh);
 
             if (graphicsDevice is not null)
@@ -107,14 +117,7 @@ namespace TKingEngine.Modules.Mesh.Manager
             if (!resources.TryGetValue(mesh.Name, out MeshGpuResource? resource))
                 throw new InvalidOperationException($"Mesh '{mesh.Name}' has no GPU resource.");
 
-            int vertexStrideBytes = meshData.LayoutDefinition.Elements
-                .ToArray()
-                .Sum(element => element.Format switch
-                {
-                    MeshVertexElementFormat.Float32 => element.ComponentCount * sizeof(float),
-                    _ => throw new NotSupportedException(
-                        $"Unsupported mesh vertex format '{element.Format}'.")
-                });
+            int vertexStrideBytes = meshData.LayoutDefinition.Stride;
 
             uint vertexCount = checked((uint)(
                 meshData.VertexData.Length / vertexStrideBytes));
@@ -124,7 +127,10 @@ namespace TKingEngine.Modules.Mesh.Manager
                 resource.VertexBuffer,
                 resource.IndexBuffer,
                 vertexCount,
-                indexCount
+                indexCount,
+                new GraphicsVertexLayout(
+                    meshData.LayoutDefinition.Elements,
+                    meshData.LayoutDefinition.Stride)
             );
         }
 

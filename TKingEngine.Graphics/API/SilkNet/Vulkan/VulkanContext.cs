@@ -10,6 +10,9 @@ using TKingEngine.Graphics.API.SilkNet.Vulkan.VKShader;
 using TKingEngine.Graphics.Commands;
 using TKingEngine.Graphics.Presentation;
 using TKingEngine.Graphics.Primitives;
+using TKingEngine.Graphics.Pipeline;
+using TKingEngine.Graphics.API.SilkNet.Vulkan.VkResource.VkVertex;
+using TKingEngine.API.Module.Mesh;
 using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Graphics.Config;
 
@@ -105,7 +108,9 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
         /// <summary>🪟 <i>Concrete Vulkan presenter for the current runtime path.</i></summary>
         private readonly VulkanPresenter     presenter;
         /// <summary>🐍 <i>Graphics pipeline layout and shader configuration.</i></summary>
-        private readonly VulkanGraphicsPipeline       vkGraphicsPipeline;
+        private readonly Dictionary<GraphicsVertexLayout, VulkanGraphicsPipeline> vkGraphicsPipelines;
+        private readonly VulkanShaderBinary           vkVertexShader;
+        private readonly VulkanShaderBinary           vkFragmentShader;
         /// <summary>🪄 <i>Per-frame rendering execution pipeline.</i></summary>
         private readonly VulkanRenderer               vkRenderer;
         /// <summary>🔽 <i>Disposal guard status flag.</i></summary>
@@ -195,17 +200,17 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
                 );
             }
 
-            using var vkVert = new VulkanShaderBinary(vkContext.Api, device.NativeDevice.LogicalDevice, vertShader, logger);
-            using var vkFrag = new VulkanShaderBinary(vkContext.Api, device.NativeDevice.LogicalDevice, fragShader, logger);
+            vkVertexShader = new VulkanShaderBinary(vkContext.Api, device.NativeDevice.LogicalDevice, vertShader, logger);
+            vkFragmentShader = new VulkanShaderBinary(vkContext.Api, device.NativeDevice.LogicalDevice, fragShader, logger);
 
-            vkGraphicsPipeline = new VulkanGraphicsPipeline(
-                vkContext.Api,
-                device.NativeDevice.LogicalDevice,
-                initialRenderPass,
-                vkVert.Handle,
-                vkFrag.Handle,
-                logger
-            );
+            vkGraphicsPipelines = new Dictionary<GraphicsVertexLayout, VulkanGraphicsPipeline>();
+            GraphicsVertexLayout defaultLayout = new(
+                [
+                    new MeshVertexElement("POSITION", 2, MeshVertexElementFormat.Float32, 0, 0),
+                    new MeshVertexElement("COLOR", 3, MeshVertexElementFormat.Float32, 8, 1)
+                ],
+                20);
+            GetOrCreatePipeline(defaultLayout, initialRenderPass);
 
             vkRenderer = new VulkanRenderer(
                 vkContext.Api,
@@ -217,7 +222,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
                 device.CommandBuffer,
                 device.CommandRecorder,
                 presenter.Synchronization,
-                vkGraphicsPipeline,
+                layout => GetOrCreatePipeline(layout, initialRenderPass),
                 logger
             );
 
@@ -258,6 +263,23 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
             presenter.Resize(extent);
         }
 
+        private VulkanGraphicsPipeline GetOrCreatePipeline(GraphicsVertexLayout layout, RenderPass renderPass)
+        {
+            if (vkGraphicsPipelines.TryGetValue(layout, out VulkanGraphicsPipeline? pipeline))
+                return pipeline;
+
+            pipeline = new VulkanGraphicsPipeline(
+                vkContext.Api,
+                device.NativeDevice.LogicalDevice,
+                renderPass,
+                vkVertexShader.Handle,
+                vkFragmentShader.Handle,
+                layout,
+                logger);
+            vkGraphicsPipelines.Add(layout, pipeline);
+            return pipeline;
+        }
+
         // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE
         // ════════════════════════════════════════════════════════════════════════════════
@@ -283,7 +305,11 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
 
             // Dispose in strict reverse construction order.
             // Disposes owned Vulkan resources.
-            vkGraphicsPipeline.Dispose();
+            foreach (VulkanGraphicsPipeline pipeline in vkGraphicsPipelines.Values)
+                pipeline.Dispose();
+            vkGraphicsPipelines.Clear();
+            vkVertexShader.Dispose();
+            vkFragmentShader.Dispose();
             presenter.Dispose();
             device.Dispose();
             vkContext.Dispose();

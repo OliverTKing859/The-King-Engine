@@ -1,82 +1,67 @@
-﻿using Silk.NET.Vulkan;
-
-using System.Runtime.InteropServices;
-using TKingEngine.Internal.Mesh.Data;
+using Silk.NET.Vulkan;
+using TKingEngine.API.Module.Mesh;
+using TKingEngine.Graphics.Pipeline;
 
 namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkResource.VkVertex
 {
     /// <summary>
-    ///     ⚙️ <b>Static Vulkan vertex layout resolver</b> translating the engine vertex memory layout
-    ///     into Vulkan pipeline vertex input descriptions.
+    /// Translates the neutral graphics vertex layout into Vulkan descriptions.
     /// </summary>
-    /// <remarks>
-    ///     <para>
-    ///         Constructs pipeline binding attributes specifying memory strides, input rates, and field offsets
-    ///         to map the engine's C# <see cref="Vertex"/> memory layout into SPIR-V shader locations.
-    ///     </para>
-    ///     <para>
-    ///         🧱 <i>Related classes:</i>
-    ///         <seealso cref="Vertex"/>
-    ///         <seealso cref="VertexInputBindingDescription"/>
-    ///         <seealso cref="VertexInputAttributeDescription"/>
-    ///     </para>
-    /// </remarks>
     internal static class VulkanVertexDescription
     {
-        // ════════════════════════════════════════════════════════════════════════════════
-        // BINDING DESCRIPTION
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     📦 Generates the Vulkan vertex input binding description for binding target zero.
-        /// </summary>
-        /// <returns>Configured <see cref="VertexInputBindingDescription"/> detailing layout stride and vertex input rate.</returns>
-        public static VertexInputBindingDescription GetBindingDescription()
+        public static VertexInputBindingDescription GetBindingDescription(GraphicsVertexLayout layout)
         {
+            ArgumentNullException.ThrowIfNull(layout);
+
             return new VertexInputBindingDescription
             {
-                Binding   = 0,
-
-                // ═══ Size of a single vertex element in memory
-                Stride = (uint)Marshal.SizeOf<Vertex>(),
-
-                // ═══ Each vertex is consumed per-vertex (not per-instance)
+                Binding = 0,
+                Stride = checked((uint)layout.Stride),
                 InputRate = VertexInputRate.Vertex
             };
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // ATTRIBUTE DESCRIPTION
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🧠 Configures shader attribute descriptions mapping positional and color data offsets.
-        /// </summary>
-        /// <returns>An array of <see cref="VertexInputAttributeDescription"/> elements covering position and color layout offsets.</returns>
-        public static VertexInputAttributeDescription[] GetAttributeDescriptions()
+        public static VertexInputAttributeDescription[] GetAttributeDescriptions(GraphicsVertexLayout layout)
         {
-            return
-            [
-                new VertexInputAttributeDescription
+            ArgumentNullException.ThrowIfNull(layout);
+
+            return layout.Elements
+                .Select(element => new VertexInputAttributeDescription
                 {
-                    Binding  = 0,
-                    Location = 0,
-
-                    // ═══ Position is a 2D vector (x, y)
-                    Format   = Format.R32G32Sfloat,
-                    // ═══ Offset within the Vertex struct
-                    Offset   = (uint)Marshal.OffsetOf<Vertex>(nameof(Vertex.Position))
-                },
-
-                new VertexInputAttributeDescription
-                {
-                    Binding  = 0,
-                    Location = 1,
-
-                    // ═══ Color is a 3D vector (r, g, b)
-                    Format   = Format.R32G32B32Sfloat,
-                    // ═══ Offset within the Vertex struct
-                    Offset   = (uint)Marshal.OffsetOf<Vertex>(nameof(Vertex.Color))
-                }
-            ];
+                    Binding = 0,
+                    Location = element.Location,
+                    Format = ToVulkanFormat(element),
+                    Offset = checked((uint)element.Offset)
+                })
+                .ToArray();
         }
+
+        private static Format ToVulkanFormat(MeshVertexElement element)
+            => element.Format switch
+            {
+                MeshVertexElementFormat.Float32 => element.ComponentCount switch
+                {
+                    1 => Format.R32Sfloat,
+                    2 => Format.R32G32Sfloat,
+                    3 => Format.R32G32B32Sfloat,
+                    4 => Format.R32G32B32A32Sfloat,
+                    _ => ThrowUnsupportedComponentCount(element)
+                },
+                MeshVertexElementFormat.UInt32 => element.ComponentCount switch
+                {
+                    1 => Format.R32Uint,
+                    2 => Format.R32G32Uint,
+                    3 => Format.R32G32B32Uint,
+                    4 => Format.R32G32B32A32Uint,
+                    _ => ThrowUnsupportedComponentCount(element)
+                },
+                _ => throw new ArgumentOutOfRangeException(nameof(element.Format), element.Format, "Unsupported vertex element format.")
+            };
+
+        private static Format ThrowUnsupportedComponentCount(MeshVertexElement element)
+            => throw new ArgumentOutOfRangeException(
+                nameof(element.ComponentCount),
+                element.ComponentCount,
+                $"Unsupported component count for semantic '{element.Semantic}'.");
     }
 }

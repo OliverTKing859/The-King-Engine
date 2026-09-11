@@ -1,4 +1,5 @@
 using TKingEngine.Graphics.Resources;
+using TKingEngine.Graphics.Pipeline;
 
 namespace TKingEngine.Graphics.Binding
 {
@@ -14,5 +15,6 @@ namespace TKingEngine.Graphics.Binding
         GraphicsBuffer VertexBuffer,
         GraphicsBuffer? IndexBuffer,
         uint VertexCount,
-        uint IndexCount) : GraphicsBinding;
+        uint IndexCount,
+        GraphicsVertexLayout VertexLayout) : GraphicsBinding;
 }

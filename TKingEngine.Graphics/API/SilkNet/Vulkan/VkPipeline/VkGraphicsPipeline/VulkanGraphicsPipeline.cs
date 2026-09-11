@@ -7,6 +7,7 @@ using System;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkResource.VkVertex;
+using TKingEngine.Graphics.Pipeline;
 
 namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkPipeline.VkGraphicsPipeline
 {
@@ -90,12 +91,15 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkPipeline.VkGraphicsPipeline
             RenderPass     renderPass,
             ShaderModule   vertexShader,
             ShaderModule   fragmentShader,
+            GraphicsVertexLayout vertexLayout,
             ILogger        logger
             )
         {
             this.vkApi    = vkApi;
             this.vkDevice = vkDevice;
             this.logger   = logger;
+
+            ArgumentNullException.ThrowIfNull(vertexLayout);
 
             logger.Info(
                 LogCategory,
@@ -108,7 +112,8 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkPipeline.VkGraphicsPipeline
             CreateGraphicsPipeline(
                 renderPass,
                 vertexShader,
-                fragmentShader
+                fragmentShader,
+                vertexLayout
             );
 
             logger.Info(
@@ -197,7 +202,8 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkPipeline.VkGraphicsPipeline
         private void CreateGraphicsPipeline(
             RenderPass   renderPass,
             ShaderModule vertexShader,
-            ShaderModule fragmentShader
+            ShaderModule fragmentShader,
+            GraphicsVertexLayout vertexLayout
             )
         {
             logger.Debug(
@@ -209,9 +215,9 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkPipeline.VkGraphicsPipeline
             byte* entryPoint = (byte*)SilkMarshal.StringToPtr("main");
 
 
-            VertexInputBindingDescription bindingDescription = VulkanVertexDescription.GetBindingDescription();
+            VertexInputBindingDescription bindingDescription = VulkanVertexDescription.GetBindingDescription(vertexLayout);
 
-            VertexInputAttributeDescription[] attributeDescription = VulkanVertexDescription.GetAttributeDescriptions();
+            VertexInputAttributeDescription[] attributeDescription = VulkanVertexDescription.GetAttributeDescriptions(vertexLayout);
 
             fixed (VertexInputAttributeDescription* attributePtr = attributeDescription)
             {

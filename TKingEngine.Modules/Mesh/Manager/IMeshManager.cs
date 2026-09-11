@@ -3,6 +3,7 @@ using TKingEngine.Graphics.Binding;
 using TKingEngine.API.Module.Mesh;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Modules.Mesh.Domain;
+using TKingEngine.Modules.Mesh.Layout;
 
 namespace TKingEngine.Modules.Mesh.Manager
 {
@@ -12,7 +13,7 @@ namespace TKingEngine.Modules.Mesh.Manager
     {
         void AttachDeviceAccessor(Func<GraphicsDevice?> deviceAccessor);
 
-        MeshData Create(string name, ReadOnlyMemory<byte> vertexData, ReadOnlyMemory<byte> indexData);
+        MeshData Create(string name, ReadOnlyMemory<byte> vertexData, ReadOnlyMemory<byte> indexData, MeshVertexLayout? vertexLayout = null);
 
         MeshData? Get(string name);
 

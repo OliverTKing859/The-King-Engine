@@ -1,3 +1,6 @@
+using TKingEngine.API.Module.Mesh;
+using TKingEngine.Modules.Mesh.Layout;
+
 namespace TKingEngine.Modules.Mesh.Domain
 {
     /// <summary>

@@ -1,6 +1,7 @@
 using TKingEngine.API.Module.Mesh;
 using TKingEngine.Modules.Mesh.Manager;
 using TKingEngine.Modules.Mesh.Domain;
+using TKingEngine.Modules.Mesh.Layout;
 
 namespace TKingEngine.Modules.Mesh.Facade
 {
@@ -27,6 +28,15 @@ namespace TKingEngine.Modules.Mesh.Facade
 
         public IMesh Create(string name, ReadOnlyMemory<byte> vertexData, ReadOnlyMemory<byte> indexData)
             => new MeshFacade(manager, manager.Create(name, vertexData, indexData));
+
+        public IMesh Create(
+            string name,
+            ReadOnlyMemory<byte> vertexData,
+            ReadOnlyMemory<byte> indexData,
+            params MeshVertexElement[] vertexElements)
+            => new MeshFacade(
+                manager,
+                manager.Create(name, vertexData, indexData, new MeshVertexLayout(vertexElements)));
 
         public IMesh? Get(string name)
             => manager.Get(name) is MeshData mesh ? new MeshFacade(manager, mesh) : null;
