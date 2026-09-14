@@ -77,7 +77,10 @@ namespace TKingEngine.Modules.Camera
 
         public void RotatePitch(float radians)
         {
-            pitchRadians += radians;
+            pitchRadians = Math.Clamp(
+                pitchRadians + radians,
+                -MathF.PI / 2f + 0.01f,
+                MathF.PI / 2f - 0.01f);
             UpdateRotation();
         }
 

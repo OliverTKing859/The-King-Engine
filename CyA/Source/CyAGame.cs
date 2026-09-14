@@ -2,6 +2,7 @@ using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Cursor.Modes;
 using TKingEngine.API.Module.Input.Action.Type;
+using TKingEngine.API.Module.Input.Action.Handle;
 using TKingEngine.API.Module.Input.Mapping.Axis;
 using TKingEngine.API.Module.Input.Mapping.Gamepad;
 using TKingEngine.API.Module.Input.Mapping.Keyboard;
@@ -25,6 +26,9 @@ namespace CyA.Source
     /// </summary>
     internal sealed class CyAGame : IGame
     {
+        private const float CameraMovementSpeed = 4f;
+        private const float CameraLookSensitivity = 0.0025f;
+
         private IGameContext game = null!;
         // Previous RGB triangle reference path retained for regression testing.
         // private IMesh triangleMesh = null!;
@@ -124,6 +128,8 @@ namespace CyA.Source
 
         public void Update()
         {
+            UpdateCamera();
+
             game.Renderer.Submit(
                 cubeMesh,
                 cubeMaterial,
@@ -169,6 +175,34 @@ namespace CyA.Source
             if (game.Input.IsActionHeld(GameplayHandles.Debug))
                 game.Logger.Info(LogCategory.Game, nameof(CyAGame), "F3");
         }
+
+        private void UpdateCamera()
+        {
+            float forward = Axis(GameplayHandles.MoveForward, GameplayHandles.MoveBackward);
+            float right = Axis(GameplayHandles.MoveRight, GameplayHandles.MoveLeft);
+            float up = Axis(GameplayHandles.MoveUp, GameplayHandles.MoveDown);
+            float length = MathF.Sqrt(forward * forward + right * right + up * up);
+
+            if (length > 1f)
+            {
+                forward /= length;
+                right /= length;
+                up /= length;
+            }
+
+            float distance = CameraMovementSpeed * (float)Math.Max(0d, game.Time.DeltaTime);
+            game.Camera.MoveForward(forward * distance);
+            game.Camera.MoveRight(right * distance);
+            game.Camera.MoveUp(up * distance);
+
+            game.Camera.RotateYaw((float)game.Input.MouseDelta.X * CameraLookSensitivity);
+            game.Camera.RotatePitch((float)-game.Input.MouseDelta.Y * CameraLookSensitivity);
+            game.Input.MouseDeltaControl();
+        }
+
+        private float Axis(InputActionHandle positive, InputActionHandle negative)
+            => (game.Input.IsActionHeld(positive) ? 1f : 0f)
+             - (game.Input.IsActionHeld(negative) ? 1f : 0f);
 
         private static float[] CreateCubeVertices()
         {
