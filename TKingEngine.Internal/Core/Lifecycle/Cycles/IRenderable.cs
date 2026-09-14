@@ -10,8 +10,8 @@ namespace TKingEngine.Internal.Core.Lifecycle.Cycles
     ///         Invoked during the rendering phase of the engine loop, independent of fixed logic simulation ticks.
     ///     </para>
     ///     <para>
-    ///         Implementations receive an interpolation factor (<c>alpha</c>) to smoothly render visual states
-    ///         positioned between the previous and current fixed simulation states.
+    ///         Implementations receive the shared neutral frame snapshot. Earlier render participants may
+    ///         enrich that snapshot before later participants consume it.
     ///     </para>
     ///     <para>
     ///         ⚠️ Implementations should strictly avoid modifying game or simulation state inside this method.
@@ -26,7 +26,7 @@ namespace TKingEngine.Internal.Core.Lifecycle.Cycles
         /// <summary>
         ///     🔄 Renders the current visual frame using the provided frame state.
         /// </summary>
-        /// <param name="alpha">📋 <i>Immutable frame state containing timing, interpolation, and framebuffer information.</i></param>
+        /// <param name="frameContext">📋 <i>Shared neutral frame state containing timing, interpolation, framebuffer, and render data.</i></param>
         void Render(FrameContext frameContext);
     }
 }

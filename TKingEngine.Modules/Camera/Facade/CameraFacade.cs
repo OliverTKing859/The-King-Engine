@@ -25,7 +25,6 @@ namespace TKingEngine.Modules.Camera.Facade
         public Quat<float> Rotation
         {
             get => ActiveCamera.Rotation;
-            set => ActiveCamera.Rotation = value;
         }
 
         public CameraProjection Projection
@@ -34,11 +33,32 @@ namespace TKingEngine.Modules.Camera.Facade
             set => ActiveCamera.Projection = value;
         }
 
+        public void SetAspectRatio(float aspectRatio)
+            => ActiveCamera.SetAspectRatio(aspectRatio);
+
         public Mat4x4<float> ViewMatrix => ActiveCamera.ViewMatrix;
 
         public Mat4x4<float> ProjectionMatrix => ActiveCamera.ProjectionMatrix;
 
         public Mat4x4<float> ViewProjectionMatrix => ActiveCamera.ViewProjectionMatrix;
+
+        public void RotateYaw(float radians)
+            => ActiveCamera.RotateYaw(radians);
+
+        public void RotatePitch(float radians)
+            => ActiveCamera.RotatePitch(radians);
+
+        public void RotateRoll(float radians)
+            => ActiveCamera.RotateRoll(radians);
+
+        public void MoveForward(float distance)
+            => ActiveCamera.MoveForward(distance);
+
+        public void MoveRight(float distance)
+            => ActiveCamera.MoveRight(distance);
+
+        public void MoveUp(float distance)
+            => ActiveCamera.MoveUp(distance);
 
         public void SetEulerRotation(float yawRadians, float pitchRadians, float rollRadians)
             => ActiveCamera.SetEulerRotation(yawRadians, pitchRadians, rollRadians);

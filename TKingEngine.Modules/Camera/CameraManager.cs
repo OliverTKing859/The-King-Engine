@@ -1,39 +1,23 @@
+using TKingEngine.Modules.Camera.Registry;
+
 namespace TKingEngine.Modules.Camera
 {
     /// <summary>
-    /// Manages camera instances and the active camera of the camera module.
+    /// Manages the camera module lifecycle and provides its runtime integration.
     /// </summary>
     internal sealed class CameraManager : IDisposable
     {
-        private readonly Dictionary<string, Camera> cameras = new(StringComparer.Ordinal);
+        private readonly CameraRegistry registry;
         private bool isDisposed;
 
-        public Camera? ActiveCamera { get; private set; }
+        public CameraRuntime Runtime { get; }
 
-        public CameraManager()
+        internal Camera? ActiveCamera => registry.ActiveCamera;
+
+        public CameraManager(CameraRegistry registry)
         {
-            ActiveCamera = Create("Main");
-        }
-
-        public Camera Create(string name)
-        {
-            ObjectDisposedException.ThrowIf(isDisposed, this);
-            ArgumentException.ThrowIfNullOrWhiteSpace(name);
-
-            if (cameras.TryGetValue(name, out Camera? existing))
-                return existing;
-
-            Camera camera = new();
-            cameras.Add(name, camera);
-            return camera;
-        }
-
-        public void SetActive(string name)
-        {
-            ObjectDisposedException.ThrowIf(isDisposed, this);
-            ActiveCamera = cameras.TryGetValue(name, out Camera? camera)
-                ? camera
-                : throw new KeyNotFoundException($"Camera '{name}' is not registered.");
+            this.registry = registry ?? throw new ArgumentNullException(nameof(registry));
+            Runtime = new CameraRuntime(this);
         }
 
         public void Dispose()
@@ -41,8 +25,7 @@ namespace TKingEngine.Modules.Camera
             if (isDisposed)
                 return;
 
-            ActiveCamera = null;
-            cameras.Clear();
+            registry.Dispose();
             isDisposed = true;
         }
     }

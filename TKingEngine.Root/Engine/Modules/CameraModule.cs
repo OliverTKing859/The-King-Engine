@@ -9,6 +9,7 @@ using TKingEngine.Composition.Services.Context;
 
 using TKingEngine.Modules.Camera;
 using TKingEngine.Modules.Camera.Facade;
+using TKingEngine.Modules.Camera.Registry;
 
 namespace TKingEngine.Root.Engine.Modules
 {
@@ -25,7 +26,11 @@ namespace TKingEngine.Root.Engine.Modules
 
         public CameraManager Manager { get; private set; } = null!;
 
+        public CameraRegistry Registry { get; private set; } = null!;
+
         public CameraFacade Facade { get; private set; } = null!;
+
+        public CameraRuntime RuntimeSystem => Manager.Runtime;
 
         public ICamera Camera => Facade;
 
@@ -36,7 +41,8 @@ namespace TKingEngine.Root.Engine.Modules
 
         public void Build()
         {
-            Manager = new CameraManager();
+            Registry = new CameraRegistry();
+            Manager = new CameraManager(Registry);
             Facade = new CameraFacade(Manager);
             logger.Info(LogCategory, LogContext, "Build completed");
         }
@@ -54,8 +60,12 @@ namespace TKingEngine.Root.Engine.Modules
         {
             if (Manager is null)
                 throw new InvalidOperationException("Camera manager is not initialized.");
+            if (Registry is null)
+                throw new InvalidOperationException("Camera registry is not initialized.");
             if (Facade is null)
                 throw new InvalidOperationException("Camera facade is not initialized.");
+            if (Manager.Runtime is null)
+                throw new InvalidOperationException("Camera runtime is not initialized.");
         }
 
         public void Activate()
@@ -64,6 +74,7 @@ namespace TKingEngine.Root.Engine.Modules
         public void Runtime(IRuntimeRegistry registry)
         {
             ArgumentNullException.ThrowIfNull(registry);
+            registry.RegisterRender(RuntimeSystem);
         }
 
         public void Dispose()
@@ -71,6 +82,7 @@ namespace TKingEngine.Root.Engine.Modules
             Manager.Dispose();
             Manager = null!;
             Facade = null!;
+            Registry = null!;
         }
     }
 }

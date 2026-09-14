@@ -12,6 +12,9 @@ namespace TKingEngine.Modules.Camera
         private Vec3F<float> position;
         private Quat<float> rotation = Quat<float>.Identity;
         private CameraProjection projection = CameraProjection.Default;
+        private float yawRadians;
+        private float pitchRadians;
+        private float rollRadians;
 
         public Vec3F<float> Position
         {
@@ -22,13 +25,24 @@ namespace TKingEngine.Modules.Camera
         public Quat<float> Rotation
         {
             get => rotation;
-            set => rotation = value.Normalize();
         }
 
         public CameraProjection Projection
         {
             get => projection;
             set => projection = value;
+        }
+
+        public void SetAspectRatio(float aspectRatio)
+        {
+            if (aspectRatio <= 0f)
+                throw new ArgumentOutOfRangeException(nameof(aspectRatio));
+
+            projection = new CameraProjection(
+                projection.FieldOfViewRadians,
+                aspectRatio,
+                projection.NearPlane,
+                projection.FarPlane);
         }
 
         public Mat4x4<float> ViewMatrix
@@ -55,11 +69,46 @@ namespace TKingEngine.Modules.Camera
         public Mat4x4<float> ViewProjectionMatrix
             => ViewMatrix * ProjectionMatrix;
 
+        public void RotateYaw(float radians)
+        {
+            yawRadians += radians;
+            UpdateRotation();
+        }
+
+        public void RotatePitch(float radians)
+        {
+            pitchRadians += radians;
+            UpdateRotation();
+        }
+
+        public void RotateRoll(float radians)
+        {
+            rollRadians += radians;
+            UpdateRotation();
+        }
+
+        public void MoveForward(float distance)
+            => position += rotation.RotateVector(-Vec3F<float>.UnitZ) * distance;
+
+        public void MoveRight(float distance)
+            => position += rotation.RotateVector(Vec3F<float>.UnitX) * distance;
+
+        public void MoveUp(float distance)
+            => position += rotation.RotateVector(Vec3F<float>.UnitY) * distance;
+
         public void SetEulerRotation(
             float yawRadians,
             float pitchRadians,
             float rollRadians)
-            => Rotation = Quat<float>.FromEuler(
+        {
+            this.yawRadians = yawRadians;
+            this.pitchRadians = pitchRadians;
+            this.rollRadians = rollRadians;
+            UpdateRotation();
+        }
+
+        private void UpdateRotation()
+            => rotation = Quat<float>.FromEuler(
                 yawRadians,
                 pitchRadians,
                 rollRadians);

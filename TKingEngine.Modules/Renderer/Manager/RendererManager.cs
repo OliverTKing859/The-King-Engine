@@ -111,7 +111,10 @@ namespace TKingEngine.Modules.Renderer.Manager
                 pass.Render.Draw(new GraphicsDrawCommand(
                     binding.VertexCount,
                     binding.IndexCount,
-                    binding));
+                    binding,
+                    frameContext.View,
+                    frameContext.Projection,
+                    frameContext.ViewProjection));
             }
 
             render.Dispose();

@@ -1,4 +1,5 @@
 using TKingEngine.Graphics.Binding;
+using TKingEngine.Mathematics.Albredo;
 
 namespace TKingEngine.Graphics.Commands
 {
@@ -8,5 +9,8 @@ namespace TKingEngine.Graphics.Commands
     internal readonly record struct GraphicsDrawCommand(
         uint VertexCount,
         uint IndexCount,
-        GraphicsBinding? Binding);
+        GraphicsBinding? Binding,
+        Mat4x4<float> View,
+        Mat4x4<float> Projection,
+        Mat4x4<float> ViewProjection);
 }
