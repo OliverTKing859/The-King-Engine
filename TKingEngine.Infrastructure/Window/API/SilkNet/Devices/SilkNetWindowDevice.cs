@@ -63,6 +63,7 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
 
         /// <summary>🛠️ <i>Stores the underlying Silk.NET window instance.</i></summary>
         private readonly SilkNetWindow        window;
+        private bool                          isFocused = true;
 
         /// <summary>🎮 <i>Stores the input context associated with the native window.</i></summary>
         private          IWindowInputContext? inputContext;
@@ -88,6 +89,7 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
         public Vec2I<int> Size   => window.Size.ToAbstraction();
         /// <inheritdoc />
         public bool       IsOpen => !window.IsClosing;
+        public bool       IsFocused => isFocused;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -188,6 +190,7 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
             window.Render  += deltaTime => Rendered?.Invoke(deltaTime);
             window.Closing += () =>        OnClose?.Invoke();
             window.Resize  += size =>      OnResize?.Invoke(size.ToAbstraction());
+            window.FocusChanged += focused => isFocused = focused;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

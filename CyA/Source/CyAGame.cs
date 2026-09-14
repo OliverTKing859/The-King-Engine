@@ -38,6 +38,7 @@ namespace CyA.Source
         private IGameContext game = null!;
         private Vec3F<float> velocity;
         private Vec2F<float> smoothedLookDelta;
+        private bool cameraInputBlocked;
         // Previous RGB triangle reference path retained for regression testing.
         // private IMesh triangleMesh = null!;
         private IMesh cubeMesh = null!;
@@ -172,6 +173,29 @@ namespace CyA.Source
 
         private void UpdateCamera()
         {
+            bool inputAllowed = game.Window.IsFocused
+                              && game.Cursor.GetCursorMode() == CursorMode.Locked;
+            if (!inputAllowed)
+            {
+                velocity = Vec3F<float>.Zero;
+                smoothedLookDelta = Vec2F<float>.Zero;
+
+                if (!cameraInputBlocked)
+                {
+                    game.Input.MouseDeltaControl();
+                    cameraInputBlocked = true;
+                }
+
+                return;
+            }
+
+            if (cameraInputBlocked)
+            {
+                game.Input.MouseDeltaControl();
+                cameraInputBlocked = false;
+                return;
+            }
+
             float forward = Axis(GameplayHandles.MoveForward, GameplayHandles.MoveBackward);
             float right = Axis(GameplayHandles.MoveRight, GameplayHandles.MoveLeft);
             float up = Axis(GameplayHandles.MoveUp, GameplayHandles.MoveDown);

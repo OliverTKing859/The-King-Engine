@@ -306,6 +306,7 @@ namespace TKingEngine.Root.Engine
                         time.Time,
                         input.Input,
                         cursor.Cursor,
+                        window.Window,
                         camera.Camera,
                         config.CameraInput,
                         assets.Assets,

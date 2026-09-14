@@ -9,6 +9,7 @@ using TKingEngine.API.Module.Mesh;
 using TKingEngine.API.Module.Renderer;
 using TKingEngine.API.Module.Shader;
 using TKingEngine.API.Module.Texture;
+using TKingEngine.API.Module.Window;
 
 namespace TKingEngine.API.Core.Game
 {
@@ -21,6 +22,7 @@ namespace TKingEngine.API.Core.Game
         ITime Time { get; }
         IInput Input { get; }
         ICursor Cursor { get; }
+        IWindow Window { get; }
         ICamera Camera { get; }
         CameraInputConfiguration CameraInput { get; }
         IAssets Assets { get; }

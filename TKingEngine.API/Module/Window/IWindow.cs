@@ -31,6 +31,9 @@ namespace TKingEngine.API.Module.Window
         /// </summary>
         bool IsOpen { get; }
 
+        /// <summary>Gets whether the window currently owns input focus.</summary>
+        bool IsFocused { get; }
+
         // ════════════════════════════════════════════════════════════════════════════════
         // LIFECYCLE
         // ════════════════════════════════════════════════════════════════════════════════

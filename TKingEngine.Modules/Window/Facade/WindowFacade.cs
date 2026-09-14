@@ -43,6 +43,9 @@ namespace TKingEngine.Modules.Window.Facade
         /// </summary>
         public bool       IsOpen => window.IsOpen;
 
+        /// <summary>Gets whether the underlying window currently owns input focus.</summary>
+        public bool       IsFocused => window.IsFocused;
+
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════

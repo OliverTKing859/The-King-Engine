@@ -10,6 +10,7 @@ using TKingEngine.API.Module.Mesh;
 using TKingEngine.API.Module.Renderer;
 using TKingEngine.API.Module.Shader;
 using TKingEngine.API.Module.Texture;
+using TKingEngine.API.Module.Window;
 
 namespace TKingEngine.Root.Engine.Game
 {
@@ -22,6 +23,7 @@ namespace TKingEngine.Root.Engine.Game
         public ITime Time { get; }
         public IInput Input { get; }
         public ICursor Cursor { get; }
+        public IWindow Window { get; }
         public ICamera Camera { get; }
         public CameraInputConfiguration CameraInput { get; }
         public IAssets Assets { get; }
@@ -36,6 +38,7 @@ namespace TKingEngine.Root.Engine.Game
             ITime time,
             IInput input,
             ICursor cursor,
+            IWindow window,
             ICamera camera,
             CameraInputConfiguration cameraInput,
             IAssets assets,
@@ -49,6 +52,7 @@ namespace TKingEngine.Root.Engine.Game
             Time = time ?? throw new ArgumentNullException(nameof(time));
             Input = input ?? throw new ArgumentNullException(nameof(input));
             Cursor = cursor ?? throw new ArgumentNullException(nameof(cursor));
+            Window = window ?? throw new ArgumentNullException(nameof(window));
             Camera = camera ?? throw new ArgumentNullException(nameof(camera));
             CameraInput = cameraInput ?? throw new ArgumentNullException(nameof(cameraInput));
             Assets = assets ?? throw new ArgumentNullException(nameof(assets));
