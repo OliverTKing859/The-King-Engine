@@ -12,6 +12,7 @@ using TKingEngine.API.Module.Mesh;
 using TKingEngine.API.Module.Shader;
 using TKingEngine.API.Module.Texture;
 using TKingEngine.Mathematics.Albredo;
+using TKingEngine.Mathematics.Albredo.Vector2;
 using TKingEngine.Mathematics.Albredo.Vector3;
 
 using System.Runtime.InteropServices;
@@ -26,10 +27,16 @@ namespace CyA.Source
     /// </summary>
     internal sealed class CyAGame : IGame
     {
-        private const float CameraMovementSpeed = 5f;
+        private const float MaxSpeed = 6f;
+        private const float VerticalSpeed = 5f;
+        private const float AccelerationRate = 10f;
+        private const float DecelerationRate = 8f;
         private const float CameraLookSensitivity = 0.0025f;
+        private const float CameraLookSmoothing = 18f;
 
         private IGameContext game = null!;
+        private Vec3F<float> velocity;
+        private Vec2F<float> smoothedLookDelta;
         // Previous RGB triangle reference path retained for regression testing.
         // private IMesh triangleMesh = null!;
         private IMesh cubeMesh = null!;
@@ -176,29 +183,59 @@ namespace CyA.Source
                 up /= length;
             }
 
-            float distance = CameraMovementSpeed * (float)Math.Max(0d, game.Time.DeltaTime);
             Vec3F<float> groundForward = ProjectToGround(
                 game.Camera.Rotation.RotateVector(-Vec3F<float>.UnitZ));
             Vec3F<float> groundRight = ProjectToGround(
                 game.Camera.Rotation.RotateVector(Vec3F<float>.UnitX));
 
-            game.Camera.Move(
-                (groundForward * forward
-                 + groundRight * right
-                 + Vec3F<float>.UnitY * up) * distance);
+            float horizontalLength = MathF.Sqrt(forward * forward + right * right);
+            if (horizontalLength > 1f)
+            {
+                forward /= horizontalLength;
+                right /= horizontalLength;
+            }
 
-            float yawSign = game.CameraInput.InvertMouseX ? 1f : -1f;
-            float pitchSign = game.CameraInput.InvertMouseY ? 1f : -1f;
+            Vec3F<float> targetVelocity =
+                (groundForward * forward + groundRight * right) * MaxSpeed
+                + Vec3F<float>.UnitY * (up * VerticalSpeed);
+
+            float deltaTime = (float)Math.Max(0d, game.Time.DeltaTime);
+            velocity = new Vec3F<float>(
+                Approach(velocity.X, targetVelocity.X, deltaTime),
+                Approach(velocity.Y, targetVelocity.Y, deltaTime),
+                Approach(velocity.Z, targetVelocity.Z, deltaTime));
+            game.Camera.Move(velocity * deltaTime);
+
+            float smoothing = 1f - MathF.Exp(-CameraLookSmoothing * deltaTime);
+            float yawSign = game.CameraInput.InvertX ? 1f : -1f;
+            float pitchSign = game.CameraInput.InvertY ? 1f : -1f;
+
+            Vec2F<float> targetLookDelta = new(
+                (float)game.Input.MouseDelta.X * CameraLookSensitivity * yawSign,
+                (float)game.Input.MouseDelta.Y * CameraLookSensitivity * pitchSign);
+            smoothedLookDelta = Vec2F<float>.Lerp(
+                smoothedLookDelta,
+                targetLookDelta,
+                smoothing);
 
             game.Camera.RotateYaw(
-                (float)game.Input.MouseDelta.X * CameraLookSensitivity * yawSign);
+                smoothedLookDelta.X);
             game.Camera.RotatePitch(
-                (float)game.Input.MouseDelta.Y * CameraLookSensitivity * pitchSign);
+                smoothedLookDelta.Y);
         }
 
         private float Axis(InputActionHandle positive, InputActionHandle negative)
             => (game.Input.IsActionHeld(positive) ? 1f : 0f)
              - (game.Input.IsActionHeld(negative) ? 1f : 0f);
+
+        private static float Approach(float current, float target, float deltaTime)
+        {
+            float rate = MathF.Abs(target) > 0.0001f
+                ? AccelerationRate
+                : DecelerationRate;
+            float interpolation = 1f - MathF.Exp(-rate * deltaTime);
+            return current + (target - current) * interpolation;
+        }
 
         private static Vec3F<float> ProjectToGround(Vec3F<float> direction)
             => new Vec3F<float>(direction.X, 0f, direction.Z).Normalize();

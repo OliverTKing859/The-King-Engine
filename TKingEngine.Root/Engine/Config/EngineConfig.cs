@@ -18,7 +18,11 @@ namespace TKingEngine.Root.Engine.Config
 {
     public sealed class EngineConfig
     {
-        public CameraInputConfiguration CameraInput { get; init; } = new();
+        public CameraInputConfiguration CameraInput { get; init; } = new()
+        {
+            InvertX = false,
+            InvertY = false
+        };
 
         // ════════════════════════════════════════════════════════════════════════════════
         // GRAPHICS BACKEND / CONFIG

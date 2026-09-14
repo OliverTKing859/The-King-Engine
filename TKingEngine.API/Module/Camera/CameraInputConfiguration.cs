@@ -5,8 +5,8 @@ namespace TKingEngine.API.Module.Camera
     /// </summary>
     public sealed record CameraInputConfiguration
     {
-        public bool InvertMouseX { get; init; }
+        public bool InvertX { get; init; }
 
-        public bool InvertMouseY { get; init; }
+        public bool InvertY { get; init; }
     }
 }
