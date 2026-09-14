@@ -96,16 +96,14 @@ namespace TKingEngine.Modules.Input.State.Mouse
             // ═══ Mouse
             PreviousMouseButtons = CurrentMouseButtons;
 
-            // ═══ Reset per-frame accumulators
-            MouseDelta  = Vec2F<double>.Zero;
-            ScrollDelta = Vec2F<double>.Zero;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void EndFrame()
         {
-            // Reserved for future input post-processing pipeline
+            MouseDelta  = Vec2F<double>.Zero;
+            ScrollDelta = Vec2F<double>.Zero;
 
             // Future:
             // - Mouse smoothing!!!

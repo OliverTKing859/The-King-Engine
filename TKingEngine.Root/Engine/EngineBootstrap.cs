@@ -307,6 +307,7 @@ namespace TKingEngine.Root.Engine
                         input.Input,
                         cursor.Cursor,
                         camera.Camera,
+                        config.CameraInput,
                         assets.Assets,
                         mesh.Facade,
                         texture.Facade,

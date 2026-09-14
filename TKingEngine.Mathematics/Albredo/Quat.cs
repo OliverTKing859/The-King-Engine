@@ -142,7 +142,7 @@ namespace TKingEngine.Mathematics.Albredo
         ///     </para>
         ///     <para>
         ///         Due to quaternion multiplication convention, the implementation
-        ///         constructs the final quaternion as: <c>qRoll * qPitch * qYaw</c>.
+            ///         constructs the final quaternion as: <c>qYaw * qPitch * qRoll</c>.
         ///     </para>
         ///     <para>
         ///         Quaternion multiplication is not commutative, so the order matters.
@@ -163,7 +163,7 @@ namespace TKingEngine.Mathematics.Albredo
             Quat<T> qPitch = FromAxisAngle(Vec3F<T>.UnitX, pitchX);
             Quat<T> qRoll  = FromAxisAngle(Vec3F<T>.UnitZ, rollZ);
 
-            return qRoll * qPitch * qYaw;
+            return qYaw * qPitch * qRoll;
         }
 
         // ════════════════════════════════════════════════════════════

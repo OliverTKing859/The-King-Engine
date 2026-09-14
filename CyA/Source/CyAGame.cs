@@ -26,7 +26,7 @@ namespace CyA.Source
     /// </summary>
     internal sealed class CyAGame : IGame
     {
-        private const float CameraMovementSpeed = 4f;
+        private const float CameraMovementSpeed = 5f;
         private const float CameraLookSensitivity = 0.0025f;
 
         private IGameContext game = null!;
@@ -46,7 +46,7 @@ namespace CyA.Source
             // IShader vertexShader = game.Assets.Load<IShader>("shaders/triangle/triangle.vert");
             // game.Assets.Load<IShader>("shaders/triangle/triangle.frag");
             IShader textureShader = game.Assets.Load<IShader>("shaders/cube/cube.vert");
-            game.Assets.Load<IShader>("shaders/texture/texture.frag");
+            game.Assets.Load<IShader>("shaders/cube/cube.frag");
             ITexture dirtTexture = game.Assets.Load<ITexture>("textures/blocks/dirt.png");
 
             cubeMesh = game.Mesh.Create(
@@ -65,7 +65,7 @@ namespace CyA.Source
             game.Input.Register.CreateMap("Gameplay", 50);
 
             game.Input.Register.Action("Gameplay", "MoveForward", InputActionType.Held)
-                .AddKey(KeyCode.LeftControl, KeyCode.LeftShift, KeyCode.W)
+                .AddKey(KeyCode.W)
                 .AddGamepad(GamepadButton.DPadUp)
                 .AddAxis(GamepadAxis.LeftStickY);
 
@@ -118,6 +118,7 @@ namespace CyA.Source
 
             game.Input.RegisterMapSet(InputContexts.Gameplay, "Gameplay");
             game.Input.SetActionMapSet(InputContexts.Gameplay);
+            game.Cursor.SetCursorMode(CursorMode.Locked);
 
             game.Logger.Info(
                 LogCategory.Game,
@@ -134,21 +135,6 @@ namespace CyA.Source
                 cubeMesh,
                 cubeMaterial,
                 Mat4x4<float>.CreateTranslation(new Vec3F<float>(0f, 0f, -3f)));
-
-            if (game.Input.IsActionHeld(GameplayHandles.MoveForward))
-                game.Logger.Info(LogCategory.Game, nameof(CyAGame), "GO");
-
-            if (game.Input.IsActionHeld(GameplayHandles.MoveBackward))
-                game.Logger.Info(LogCategory.Game, nameof(CyAGame), "Back");
-
-            if (game.Input.IsActionHeld(GameplayHandles.MoveLeft))
-                game.Logger.Info(LogCategory.Game, nameof(CyAGame), "Left");
-
-            if (game.Input.IsActionHeld(GameplayHandles.MoveRight))
-                game.Logger.Info(LogCategory.Game, nameof(CyAGame), "Right");
-
-            if (game.Input.IsActionPressed(GameplayHandles.Jump))
-                game.Logger.Info(LogCategory.Game, nameof(CyAGame), "Jump");
 
             if (game.Input.IsActionPressed(GameplayHandles.Attack))
             {
@@ -191,18 +177,31 @@ namespace CyA.Source
             }
 
             float distance = CameraMovementSpeed * (float)Math.Max(0d, game.Time.DeltaTime);
-            game.Camera.MoveForward(forward * distance);
-            game.Camera.MoveRight(right * distance);
-            game.Camera.MoveUp(up * distance);
+            Vec3F<float> groundForward = ProjectToGround(
+                game.Camera.Rotation.RotateVector(-Vec3F<float>.UnitZ));
+            Vec3F<float> groundRight = ProjectToGround(
+                game.Camera.Rotation.RotateVector(Vec3F<float>.UnitX));
 
-            game.Camera.RotateYaw((float)game.Input.MouseDelta.X * CameraLookSensitivity);
-            game.Camera.RotatePitch((float)-game.Input.MouseDelta.Y * CameraLookSensitivity);
-            game.Input.MouseDeltaControl();
+            game.Camera.Move(
+                (groundForward * forward
+                 + groundRight * right
+                 + Vec3F<float>.UnitY * up) * distance);
+
+            float yawSign = game.CameraInput.InvertMouseX ? 1f : -1f;
+            float pitchSign = game.CameraInput.InvertMouseY ? 1f : -1f;
+
+            game.Camera.RotateYaw(
+                (float)game.Input.MouseDelta.X * CameraLookSensitivity * yawSign);
+            game.Camera.RotatePitch(
+                (float)game.Input.MouseDelta.Y * CameraLookSensitivity * pitchSign);
         }
 
         private float Axis(InputActionHandle positive, InputActionHandle negative)
             => (game.Input.IsActionHeld(positive) ? 1f : 0f)
              - (game.Input.IsActionHeld(negative) ? 1f : 0f);
+
+        private static Vec3F<float> ProjectToGround(Vec3F<float> direction)
+            => new Vec3F<float>(direction.X, 0f, direction.Z).Normalize();
 
         private static float[] CreateCubeVertices()
         {
@@ -210,18 +209,21 @@ namespace CyA.Source
             AddFace(vertices, new Vec3F<float>(0f, 0f, -1f),
                 (-0.5f, -0.5f, -0.5f, 0f, 1f), (-0.5f, 0.5f, -0.5f, 0f, 0f),
                 (0.5f, 0.5f, -0.5f, 1f, 0f), (0.5f, -0.5f, -0.5f, 1f, 1f));
+            // South: U runs from the world's east side to its west side so the
+            // outside-facing image orientation matches the north face.
             AddFace(vertices, new Vec3F<float>(0f, 0f, 1f),
-                (-0.5f, -0.5f, 0.5f, 0f, 1f), (0.5f, -0.5f, 0.5f, 1f, 1f),
-                (0.5f, 0.5f, 0.5f, 1f, 0f), (-0.5f, 0.5f, 0.5f, 0f, 0f));
+                (-0.5f, -0.5f, 0.5f, 1f, 1f), (0.5f, -0.5f, 0.5f, 0f, 1f),
+                (0.5f, 0.5f, 0.5f, 0f, 0f), (-0.5f, 0.5f, 0.5f, 1f, 0f));
             AddFace(vertices, new Vec3F<float>(-1f, 0f, 0f),
                 (-0.5f, -0.5f, 0.5f, 0f, 1f), (-0.5f, 0.5f, 0.5f, 0f, 0f),
                 (-0.5f, 0.5f, -0.5f, 1f, 0f), (-0.5f, -0.5f, -0.5f, 1f, 1f));
             AddFace(vertices, new Vec3F<float>(1f, 0f, 0f),
                 (0.5f, -0.5f, -0.5f, 0f, 1f), (0.5f, 0.5f, -0.5f, 0f, 0f),
                 (0.5f, 0.5f, 0.5f, 1f, 0f), (0.5f, -0.5f, 0.5f, 1f, 1f));
+            // Top: V is explicitly oriented from north (-Z) to south (+Z).
             AddFace(vertices, new Vec3F<float>(0f, 1f, 0f),
-                (-0.5f, 0.5f, -0.5f, 0f, 1f), (-0.5f, 0.5f, 0.5f, 0f, 0f),
-                (0.5f, 0.5f, 0.5f, 1f, 0f), (0.5f, 0.5f, -0.5f, 1f, 1f));
+                (-0.5f, 0.5f, -0.5f, 0f, 0f), (-0.5f, 0.5f, 0.5f, 0f, 1f),
+                (0.5f, 0.5f, 0.5f, 1f, 1f), (0.5f, 0.5f, -0.5f, 1f, 0f));
             AddFace(vertices, new Vec3F<float>(0f, -1f, 0f),
                 (-0.5f, -0.5f, 0.5f, 0f, 1f), (-0.5f, -0.5f, -0.5f, 0f, 0f),
                 (0.5f, -0.5f, -0.5f, 1f, 0f), (0.5f, -0.5f, 0.5f, 1f, 1f));

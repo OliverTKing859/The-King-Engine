@@ -48,9 +48,6 @@ namespace TKingEngine.Graphics.Backend.Context
             GraphicsConfig      config
             )
         {
-            ArgumentNullException.ThrowIfNull(surface);
-            ArgumentNullException.ThrowIfNull(config);
-
             Surface = surface;
             Config  = config;
         }

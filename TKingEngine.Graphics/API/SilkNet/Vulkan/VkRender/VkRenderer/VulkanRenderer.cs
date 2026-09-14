@@ -9,6 +9,7 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Graphics.Commands;
 using TKingEngine.Mathematics.Albredo;
 using System.Runtime.InteropServices;
+using System.Diagnostics.CodeAnalysis;
 using TKingEngine.Graphics.Binding;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkCommand.VkCommandBuffer;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkCommand.VkCommandRecorder;
@@ -274,7 +275,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
 
             Result acquireResult = khrSwapchain.AcquireNextImage(
                 vkDevice,
-                activeSwapchain.Handle,
+                activeSwapchain!.Handle,
                 ImageAcquireTimeoutInfinite,
                 imageAvailableSemaphore,
                 // ═══ No fence on the acquire side — semaphore synchronization is used instead
@@ -394,8 +395,8 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
             // ═══ Retrieve the native handles needed by the recorder.
             // ═══ These are value types so local copies are safe and inexpensive.
             CommandBuffer commandBufferHandle = vkCommandBuffer.Handles[currentFrame];
-            RenderPass    renderPassHandle    = activeRenderPass.Handle;
-            Framebuffer   frameBufferHandle   = activeFrameBuffer.Framebuffers[imageIndex];
+            RenderPass    renderPassHandle    = activeRenderPass!.Handle;
+            Framebuffer   frameBufferHandle   = activeFrameBuffer!.Framebuffers[imageIndex];
             Extent2D      swapchainExtent     = activeSwapchain.Extent;
 
             vkCommandRecorder.BeginRenderPass(
@@ -670,9 +671,9 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
                 float.CreateChecked(matrix.M41), float.CreateChecked(matrix.M42), float.CreateChecked(matrix.M43), float.CreateChecked(matrix.M44));
 
         private bool TryResolveActiveFrame(
-            out VulkanSwapchain? activeSwapchain,
-            out VulkanRenderPass? activeRenderPass,
-            out VulkanFrameBuffer? activeFrameBuffer)
+            [NotNullWhen(true)] out VulkanSwapchain? activeSwapchain,
+            [NotNullWhen(true)] out VulkanRenderPass? activeRenderPass,
+            [NotNullWhen(true)] out VulkanFrameBuffer? activeFrameBuffer)
         {
             if (!vkSwapchainManager.EnsureSwapchain())
             {

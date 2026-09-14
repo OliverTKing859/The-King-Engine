@@ -23,6 +23,9 @@ namespace TKingEngine.API.Module.Camera
 
         Mat4x4<float> ViewProjectionMatrix { get; }
 
+        /// <summary>Translates the camera by a world-space displacement.</summary>
+        void Move(Vec3F<float> displacement);
+
         /// <summary>Rotates the camera around the defined Y axis by radians.</summary>
         void RotateYaw(float radians);
 

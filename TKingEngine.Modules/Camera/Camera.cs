@@ -80,6 +80,9 @@ namespace TKingEngine.Modules.Camera
         public Mat4x4<float> ViewProjectionMatrix
             => ViewMatrix * ProjectionMatrix;
 
+        public void Move(Vec3F<float> displacement)
+            => position += displacement;
+
         public void RotateYaw(float radians)
         {
             yawRadians += radians;

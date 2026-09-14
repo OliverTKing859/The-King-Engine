@@ -22,6 +22,7 @@ namespace TKingEngine.API.Core.Game
         IInput Input { get; }
         ICursor Cursor { get; }
         ICamera Camera { get; }
+        CameraInputConfiguration CameraInput { get; }
         IAssets Assets { get; }
         IMesh Mesh { get; }
         ITexture Texture { get; }

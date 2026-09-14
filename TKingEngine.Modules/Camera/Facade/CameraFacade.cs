@@ -43,6 +43,9 @@ namespace TKingEngine.Modules.Camera.Facade
 
         public Mat4x4<float> ViewProjectionMatrix => ActiveCamera.ViewProjectionMatrix;
 
+        public void Move(Vec3F<float> displacement)
+            => ActiveCamera.Move(displacement);
+
         public void RotateYaw(float radians)
             => ActiveCamera.RotateYaw(radians);
 

@@ -23,6 +23,7 @@ namespace TKingEngine.Root.Engine.Game
         public IInput Input { get; }
         public ICursor Cursor { get; }
         public ICamera Camera { get; }
+        public CameraInputConfiguration CameraInput { get; }
         public IAssets Assets { get; }
         public IMesh Mesh { get; }
         public ITexture Texture { get; }
@@ -36,6 +37,7 @@ namespace TKingEngine.Root.Engine.Game
             IInput input,
             ICursor cursor,
             ICamera camera,
+            CameraInputConfiguration cameraInput,
             IAssets assets,
             IMesh mesh,
             ITexture texture,
@@ -48,6 +50,7 @@ namespace TKingEngine.Root.Engine.Game
             Input = input ?? throw new ArgumentNullException(nameof(input));
             Cursor = cursor ?? throw new ArgumentNullException(nameof(cursor));
             Camera = camera ?? throw new ArgumentNullException(nameof(camera));
+            CameraInput = cameraInput ?? throw new ArgumentNullException(nameof(cameraInput));
             Assets = assets ?? throw new ArgumentNullException(nameof(assets));
             Mesh = mesh ?? throw new ArgumentNullException(nameof(mesh));
             Texture = texture ?? throw new ArgumentNullException(nameof(texture));
