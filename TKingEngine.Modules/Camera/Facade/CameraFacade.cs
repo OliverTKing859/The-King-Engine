@@ -28,6 +28,12 @@ namespace TKingEngine.Modules.Camera.Facade
             get => ActiveCamera.Rotation;
         }
 
+        public bool AllowRoll
+        {
+            get => ActiveCamera.AllowRoll;
+            set => ActiveCamera.AllowRoll = value;
+        }
+
         public CameraProjection Projection
         {
             get => ActiveCamera.Projection;

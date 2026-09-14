@@ -12,6 +12,9 @@ namespace TKingEngine.API.Module.Camera
 
         Quat<float> Rotation { get; }
 
+        /// <summary>Gets or sets whether explicit roll operations are allowed for this camera.</summary>
+        bool AllowRoll { get; set; }
+
         CameraProjection Projection { get; set; }
 
         /// <summary>Updates the projection aspect ratio from a neutral render extent.</summary>

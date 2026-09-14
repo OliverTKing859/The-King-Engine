@@ -26,6 +26,8 @@ namespace TKingEngine.Modules.Camera.Manager
             Camera camera = ActiveCamera
                 ?? throw new InvalidOperationException("The camera manager has no active camera.");
 
+            camera.Update(frameContext.DeltaTime);
+
             if (frameContext.Width > 0 && frameContext.Height > 0)
                 camera.SetAspectRatio(frameContext.Width / (float)frameContext.Height);
 

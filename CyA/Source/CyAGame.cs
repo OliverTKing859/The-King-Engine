@@ -28,6 +28,7 @@ namespace CyA.Source
     internal sealed class CyAGame : IGame
     {
         private const float MaxSpeed = 6f;
+        private const float SprintMultiplier = 2.5f;
         private const float VerticalSpeed = 5f;
         private const float AccelerationRate = 10f;
         private const float DecelerationRate = 8f;
@@ -196,7 +197,10 @@ namespace CyA.Source
             }
 
             Vec3F<float> targetVelocity =
-                (groundForward * forward + groundRight * right) * MaxSpeed
+                (groundForward * forward + groundRight * right)
+                * (game.Input.IsActionHeld(GameplayHandles.Sprint)
+                    ? MaxSpeed * SprintMultiplier
+                    : MaxSpeed)
                 + Vec3F<float>.UnitY * (up * VerticalSpeed);
 
             float deltaTime = (float)Math.Max(0d, game.Time.DeltaTime);
