@@ -1,6 +1,7 @@
 using TKingEngine.API.Module.Camera;
 using TKingEngine.Mathematics.Albredo;
 using TKingEngine.Mathematics.Albredo.Vector3;
+using TKingEngine.Modules.Camera.Manager;
 
 namespace TKingEngine.Modules.Camera.Facade
 {

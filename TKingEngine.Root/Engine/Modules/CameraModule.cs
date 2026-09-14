@@ -10,6 +10,7 @@ using TKingEngine.Composition.Services.Context;
 using TKingEngine.Modules.Camera;
 using TKingEngine.Modules.Camera.Facade;
 using TKingEngine.Modules.Camera.Registry;
+using TKingEngine.Modules.Camera.Manager;
 
 namespace TKingEngine.Root.Engine.Modules
 {
@@ -29,8 +30,6 @@ namespace TKingEngine.Root.Engine.Modules
         public CameraRegistry Registry { get; private set; } = null!;
 
         public CameraFacade Facade { get; private set; } = null!;
-
-        public CameraRuntime RuntimeSystem => Manager.Runtime;
 
         public ICamera Camera => Facade;
 
@@ -64,8 +63,6 @@ namespace TKingEngine.Root.Engine.Modules
                 throw new InvalidOperationException("Camera registry is not initialized.");
             if (Facade is null)
                 throw new InvalidOperationException("Camera facade is not initialized.");
-            if (Manager.Runtime is null)
-                throw new InvalidOperationException("Camera runtime is not initialized.");
         }
 
         public void Activate()
@@ -74,7 +71,7 @@ namespace TKingEngine.Root.Engine.Modules
         public void Runtime(IRuntimeRegistry registry)
         {
             ArgumentNullException.ThrowIfNull(registry);
-            registry.RegisterRender(RuntimeSystem);
+            registry.RegisterRender(Manager);
         }
 
         public void Dispose()

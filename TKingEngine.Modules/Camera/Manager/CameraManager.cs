@@ -1,25 +1,29 @@
+using TKingEngine.Modules.Camera.Registry;
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 
-namespace TKingEngine.Modules.Camera
+namespace TKingEngine.Modules.Camera.Manager
 {
     /// <summary>
-    /// Publishes the active camera's neutral matrices into the current render frame.
+    /// Manages the camera module lifecycle and provides its runtime integration.
     /// </summary>
-    internal sealed class CameraRuntime : IRenderable
+    internal sealed class CameraManager : IRenderable, IDisposable
     {
-        private readonly CameraManager manager;
+        private readonly CameraRegistry registry;
+        private bool isDisposed;
 
-        public CameraRuntime(CameraManager manager)
+        internal Camera? ActiveCamera => registry.ActiveCamera;
+
+        public CameraManager(CameraRegistry registry)
         {
-            this.manager = manager ?? throw new ArgumentNullException(nameof(manager));
+            this.registry = registry ?? throw new ArgumentNullException(nameof(registry));
         }
 
         public void Render(FrameContext frameContext)
         {
             ArgumentNullException.ThrowIfNull(frameContext);
 
-            Camera camera = manager.ActiveCamera
+            Camera camera = ActiveCamera
                 ?? throw new InvalidOperationException("The camera manager has no active camera.");
 
             if (frameContext.Width > 0 && frameContext.Height > 0)
@@ -28,6 +32,15 @@ namespace TKingEngine.Modules.Camera
             frameContext.View = camera.ViewMatrix;
             frameContext.Projection = camera.ProjectionMatrix;
             frameContext.ViewProjection = camera.ViewProjectionMatrix;
+        }
+
+        public void Dispose()
+        {
+            if (isDisposed)
+                return;
+
+            registry.Dispose();
+            isDisposed = true;
         }
     }
 }
