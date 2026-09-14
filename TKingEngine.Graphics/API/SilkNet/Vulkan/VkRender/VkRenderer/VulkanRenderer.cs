@@ -7,6 +7,8 @@ using System;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Graphics.Commands;
+using TKingEngine.Mathematics.Albredo;
+using System.Runtime.InteropServices;
 using TKingEngine.Graphics.Binding;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkCommand.VkCommandBuffer;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkCommand.VkCommandRecorder;
@@ -430,6 +432,14 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
 
                 VulkanGraphicsPipeline pipeline = pipelineResolver(binding.VertexLayout, binding.ShaderPath);
                 vkCommandRecorder.BindPipeline(commandBufferHandle, pipeline);
+                VulkanTransformPushConstants transforms = new(
+                    ToGpuMatrix(drawCommand.Model),
+                    ToGpuMatrix(drawCommand.View),
+                    ToGpuMatrix(drawCommand.Projection));
+                vkCommandRecorder.PushConstants(
+                    commandBufferHandle,
+                    pipeline.Layout,
+                    MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(ref transforms, 1)));
                 if (binding.Resources is not null)
                 {
                     vkCommandRecorder.BindDescriptorSet(
@@ -636,6 +646,28 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
                 $"Extent: {swapchainExtent.Width}×{swapchainExtent.Height}"
             );
         }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct VulkanTransformPushConstants
+        {
+            public VulkanTransformPushConstants(Mat4x4 model, Mat4x4 view, Mat4x4 projection)
+            {
+                Model = model;
+                View = view;
+                Projection = projection;
+            }
+
+            public Mat4x4 Model;
+            public Mat4x4 View;
+            public Mat4x4 Projection;
+        }
+
+        private static Mat4x4 ToGpuMatrix(Mat4x4<float> matrix)
+            => new(
+                float.CreateChecked(matrix.M11), float.CreateChecked(matrix.M12), float.CreateChecked(matrix.M13), float.CreateChecked(matrix.M14),
+                float.CreateChecked(matrix.M21), float.CreateChecked(matrix.M22), float.CreateChecked(matrix.M23), float.CreateChecked(matrix.M24),
+                float.CreateChecked(matrix.M31), float.CreateChecked(matrix.M32), float.CreateChecked(matrix.M33), float.CreateChecked(matrix.M34),
+                float.CreateChecked(matrix.M41), float.CreateChecked(matrix.M42), float.CreateChecked(matrix.M43), float.CreateChecked(matrix.M44));
 
         private bool TryResolveActiveFrame(
             out VulkanSwapchain? activeSwapchain,

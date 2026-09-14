@@ -10,6 +10,8 @@ using TKingEngine.API.Module.Material;
 using TKingEngine.API.Module.Mesh;
 using TKingEngine.API.Module.Shader;
 using TKingEngine.API.Module.Texture;
+using TKingEngine.Mathematics.Albredo;
+using TKingEngine.Mathematics.Albredo.Vector3;
 
 using System.Runtime.InteropServices;
 
@@ -26,9 +28,9 @@ namespace CyA.Source
         private IGameContext game = null!;
         // Previous RGB triangle reference path retained for regression testing.
         // private IMesh triangleMesh = null!;
-        private IMesh texturedQuad = null!;
+        private IMesh cubeMesh = null!;
         // private IMaterial triangleMaterial = null!;
-        private IMaterial texturedMaterial = null!;
+        private IMaterial cubeMaterial = null!;
 
         public void Initialize(IGameContext game)
         {
@@ -39,35 +41,22 @@ namespace CyA.Source
             // Previous RGB triangle shader path retained for regression testing.
             // IShader vertexShader = game.Assets.Load<IShader>("shaders/triangle/triangle.vert");
             // game.Assets.Load<IShader>("shaders/triangle/triangle.frag");
-            IShader textureShader = game.Assets.Load<IShader>("shaders/texture/texture.vert");
+            IShader textureShader = game.Assets.Load<IShader>("shaders/cube/cube.vert");
             game.Assets.Load<IShader>("shaders/texture/texture.frag");
             ITexture dirtTexture = game.Assets.Load<ITexture>("textures/blocks/dirt.png");
 
-            // Previous RGB triangle mesh/material path retained for regression testing.
-            // float[] triangleVertices = ...;
-            // triangleMesh = game.Mesh.Create("PublicApiTriangle", ...);
-            // triangleMaterial = game.Material.Create("PublicApiTriangleMaterial", vertexShader);
-
-            float[] quadVertices =
-            [
-                -0.8f, -0.8f, 0.0f, 1.0f,
-                 0.8f, -0.8f, 1.0f, 1.0f,
-                 0.8f,  0.8f, 1.0f, 0.0f,
-                -0.8f,  0.8f, 0.0f, 0.0f
-            ];
-
-            uint[] quadIndices = [0, 1, 2, 2, 3, 0];
-            texturedQuad = game.Mesh.Create(
-                "TexturedQuad",
-                MemoryMarshal.AsBytes(quadVertices.AsSpan()).ToArray(),
-                MemoryMarshal.AsBytes(quadIndices.AsSpan()).ToArray(),
-                new MeshVertexElement("POSITION", 2, MeshVertexElementFormat.Float32, 0, 0),
-                new MeshVertexElement("UV", 2, MeshVertexElementFormat.Float32, 8, 1)
+            cubeMesh = game.Mesh.Create(
+                "TestCube",
+                MemoryMarshal.AsBytes(CreateCubeVertices().AsSpan()).ToArray(),
+                MemoryMarshal.AsBytes(CreateCubeIndices().AsSpan()).ToArray(),
+                new MeshVertexElement("POSITION", 3, MeshVertexElementFormat.Float32, 0, 0),
+                new MeshVertexElement("NORMAL", 3, MeshVertexElementFormat.Float32, 12, 1),
+                new MeshVertexElement("UV", 2, MeshVertexElementFormat.Float32, 24, 2)
             );
 
-            texturedMaterial = game.Material.Create("Dirt", textureShader);
+            cubeMaterial = game.Material.Create("CubeDirt", textureShader);
             TextureFilter filter = TextureFilter.Nearest;
-            texturedMaterial.SetTexture("Albedo", dirtTexture, filter);
+            cubeMaterial.SetTexture("Albedo", dirtTexture, filter);
 
             game.Input.Register.CreateMap("Gameplay", 50);
 
@@ -135,7 +124,10 @@ namespace CyA.Source
 
         public void Update()
         {
-            game.Renderer.Submit(texturedQuad, texturedMaterial);
+            game.Renderer.Submit(
+                cubeMesh,
+                cubeMaterial,
+                Mat4x4<float>.CreateTranslation(new Vec3F<float>(0f, 0f, -3f)));
 
             if (game.Input.IsActionHeld(GameplayHandles.MoveForward))
                 game.Logger.Info(LogCategory.Game, nameof(CyAGame), "GO");
@@ -176,6 +168,59 @@ namespace CyA.Source
 
             if (game.Input.IsActionHeld(GameplayHandles.Debug))
                 game.Logger.Info(LogCategory.Game, nameof(CyAGame), "F3");
+        }
+
+        private static float[] CreateCubeVertices()
+        {
+            List<float> vertices = new(24 * 8);
+            AddFace(vertices, new Vec3F<float>(0f, 0f, -1f),
+                (-0.5f, -0.5f, -0.5f, 0f, 1f), (-0.5f, 0.5f, -0.5f, 0f, 0f),
+                (0.5f, 0.5f, -0.5f, 1f, 0f), (0.5f, -0.5f, -0.5f, 1f, 1f));
+            AddFace(vertices, new Vec3F<float>(0f, 0f, 1f),
+                (-0.5f, -0.5f, 0.5f, 0f, 1f), (0.5f, -0.5f, 0.5f, 1f, 1f),
+                (0.5f, 0.5f, 0.5f, 1f, 0f), (-0.5f, 0.5f, 0.5f, 0f, 0f));
+            AddFace(vertices, new Vec3F<float>(-1f, 0f, 0f),
+                (-0.5f, -0.5f, 0.5f, 0f, 1f), (-0.5f, 0.5f, 0.5f, 0f, 0f),
+                (-0.5f, 0.5f, -0.5f, 1f, 0f), (-0.5f, -0.5f, -0.5f, 1f, 1f));
+            AddFace(vertices, new Vec3F<float>(1f, 0f, 0f),
+                (0.5f, -0.5f, -0.5f, 0f, 1f), (0.5f, 0.5f, -0.5f, 0f, 0f),
+                (0.5f, 0.5f, 0.5f, 1f, 0f), (0.5f, -0.5f, 0.5f, 1f, 1f));
+            AddFace(vertices, new Vec3F<float>(0f, 1f, 0f),
+                (-0.5f, 0.5f, -0.5f, 0f, 1f), (-0.5f, 0.5f, 0.5f, 0f, 0f),
+                (0.5f, 0.5f, 0.5f, 1f, 0f), (0.5f, 0.5f, -0.5f, 1f, 1f));
+            AddFace(vertices, new Vec3F<float>(0f, -1f, 0f),
+                (-0.5f, -0.5f, 0.5f, 0f, 1f), (-0.5f, -0.5f, -0.5f, 0f, 0f),
+                (0.5f, -0.5f, -0.5f, 1f, 0f), (0.5f, -0.5f, 0.5f, 1f, 1f));
+            return vertices.ToArray();
+        }
+
+        private static uint[] CreateCubeIndices()
+        {
+            uint[] indices = new uint[36];
+            for (uint face = 0; face < 6; face++)
+            {
+                uint offset = face * 4;
+                int index = (int)(face * 6);
+                indices[index++] = offset;
+                indices[index++] = offset + 1;
+                indices[index++] = offset + 2;
+                indices[index++] = offset + 2;
+                indices[index++] = offset + 3;
+                indices[index] = offset;
+            }
+            return indices;
+        }
+
+        private static void AddFace(
+            List<float> vertices,
+            Vec3F<float> normal,
+            (float X, float Y, float Z, float U, float V) a,
+            (float X, float Y, float Z, float U, float V) b,
+            (float X, float Y, float Z, float U, float V) c,
+            (float X, float Y, float Z, float U, float V) d)
+        {
+            foreach (var vertex in new[] { a, b, c, d })
+                vertices.AddRange([vertex.X, vertex.Y, vertex.Z, normal.X, normal.Y, normal.Z, vertex.U, vertex.V]);
         }
 
         public void FixedUpdate()

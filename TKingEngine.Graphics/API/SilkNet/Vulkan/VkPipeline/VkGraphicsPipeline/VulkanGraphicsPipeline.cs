@@ -151,8 +151,17 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkPipeline.VkGraphicsPipeline
             {
                 SType = StructureType.PipelineLayoutCreateInfo,
                 SetLayoutCount = 1,
-                PSetLayouts = &descriptorSetLayout
+                PSetLayouts = &descriptorSetLayout,
+                PushConstantRangeCount = 1
             };
+
+            PushConstantRange pushConstants = new()
+            {
+                StageFlags = ShaderStageFlags.VertexBit,
+                Offset = 0,
+                Size = 192
+            };
+            pipelineLayoutCreateInfo.PPushConstantRanges = &pushConstants;
 
             Result result = vkApi.CreatePipelineLayout(
                 vkDevice,

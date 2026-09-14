@@ -10,6 +10,7 @@ namespace TKingEngine.Graphics.Commands
         uint VertexCount,
         uint IndexCount,
         GraphicsBinding? Binding,
+        Mat4x4<float> Model,
         Mat4x4<float> View,
         Mat4x4<float> Projection,
         Mat4x4<float> ViewProjection);

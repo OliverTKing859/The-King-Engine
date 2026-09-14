@@ -1,6 +1,7 @@
 using TKingEngine.API.Module.Material;
 using TKingEngine.API.Module.Mesh;
 using TKingEngine.Graphics.Binding;
+using TKingEngine.Mathematics.Albredo;
 
 namespace TKingEngine.Modules.Renderer
 {
@@ -10,12 +11,12 @@ namespace TKingEngine.Modules.Renderer
 
         public IReadOnlyList<RenderObject> Objects => objects;
 
-        public void Enqueue(IMesh mesh, IMaterial material, GraphicsBinding binding)
+        public void Enqueue(IMesh mesh, IMaterial material, GraphicsBinding binding, Mat4x4<float> model)
         {
             ArgumentNullException.ThrowIfNull(mesh);
             ArgumentNullException.ThrowIfNull(material);
             ArgumentNullException.ThrowIfNull(binding);
-            objects.Add(new RenderObject(mesh, material, binding));
+            objects.Add(new RenderObject(mesh, material, binding, model));
         }
 
         public void Clear() => objects.Clear();
@@ -24,5 +25,6 @@ namespace TKingEngine.Modules.Renderer
     internal readonly record struct RenderObject(
         IMesh Mesh,
         IMaterial Material,
-        GraphicsBinding Binding);
+        GraphicsBinding Binding,
+        Mat4x4<float> Model);
 }

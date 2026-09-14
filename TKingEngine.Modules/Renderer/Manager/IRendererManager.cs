@@ -3,6 +3,7 @@ using TKingEngine.Modules.Graphics.Manager;
 using TKingEngine.Graphics.Binding;
 using TKingEngine.API.Module.Material;
 using TKingEngine.API.Module.Mesh;
+using TKingEngine.Mathematics.Albredo;
 using TKingEngine.API.Module.Texture;
 
 namespace TKingEngine.Modules.Renderer.Manager
@@ -14,7 +15,7 @@ namespace TKingEngine.Modules.Renderer.Manager
     {
         void Attach(IGraphicsManager graphics);
 
-        void Enqueue(IMesh mesh, IMaterial material);
+        void Enqueue(IMesh mesh, IMaterial material, Mat4x4<float> model);
 
         void AttachMeshBindingFactory(Func<IMesh, GraphicsBinding> bindingFactory);
 

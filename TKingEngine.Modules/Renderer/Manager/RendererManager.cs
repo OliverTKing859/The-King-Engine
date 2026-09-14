@@ -9,6 +9,7 @@ using TKingEngine.API.Module.Material;
 using TKingEngine.API.Module.Mesh;
 using TKingEngine.API.Module.Texture;
 using TKingEngine.Graphics.Binding;
+using TKingEngine.Mathematics.Albredo;
 
 namespace TKingEngine.Modules.Renderer.Manager
 {
@@ -46,7 +47,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             this.graphics = graphics;
         }
 
-        public void Enqueue(IMesh mesh, IMaterial material)
+        public void Enqueue(IMesh mesh, IMaterial material, Mat4x4<float> model)
         {
             ArgumentNullException.ThrowIfNull(mesh);
             ArgumentNullException.ThrowIfNull(material);
@@ -66,7 +67,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             if (binding is GraphicsBufferBinding shaderBinding)
                 binding = shaderBinding with { ShaderPath = material.Shader.Path };
 
-            queue.Enqueue(mesh, material, binding);
+            queue.Enqueue(mesh, material, binding, model);
         }
 
         public void AttachMaterialResourceSetFactory(
@@ -112,6 +113,7 @@ namespace TKingEngine.Modules.Renderer.Manager
                     binding.VertexCount,
                     binding.IndexCount,
                     binding,
+                    renderObject.Model,
                     frameContext.View,
                     frameContext.Projection,
                     frameContext.ViewProjection));

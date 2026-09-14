@@ -190,6 +190,23 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkCommand.VkCommandRecorder
                 null);
         }
 
+        public void PushConstants(
+            CommandBuffer commandBuffer,
+            PipelineLayout pipelineLayout,
+            ReadOnlySpan<byte> data)
+        {
+            fixed (byte* pointer = data)
+            {
+                vkApi.CmdPushConstants(
+                    commandBuffer,
+                    pipelineLayout,
+                    ShaderStageFlags.VertexBit,
+                    0,
+                    (uint)data.Length,
+                    pointer);
+            }
+        }
+
         public void BindIndexBuffer(
             CommandBuffer commandBuffer,
             VulkanBuffer indexBuffer)

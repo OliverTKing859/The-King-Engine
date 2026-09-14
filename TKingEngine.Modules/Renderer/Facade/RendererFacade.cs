@@ -1,6 +1,7 @@
 using TKingEngine.API.Module.Material;
 using TKingEngine.API.Module.Mesh;
 using TKingEngine.API.Module.Renderer;
+using TKingEngine.Mathematics.Albredo;
 
 using TKingEngine.Modules.Renderer.Manager;
 
@@ -21,11 +22,14 @@ namespace TKingEngine.Modules.Renderer.Facade
         }
 
         public void Submit(IMesh mesh, IMaterial material)
+            => Submit(mesh, material, Mat4x4<float>.Identity);
+
+        public void Submit(IMesh mesh, IMaterial material, Mat4x4<float> model)
         {
             ArgumentNullException.ThrowIfNull(mesh);
             ArgumentNullException.ThrowIfNull(material);
 
-            manager.Enqueue(mesh, material);
+            manager.Enqueue(mesh, material, model);
         }
     }
 }
