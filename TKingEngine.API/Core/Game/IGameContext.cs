@@ -2,6 +2,7 @@ using TKingEngine.API.Core.Time;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Module.Assets;
 using TKingEngine.API.Module.Cursor;
+using TKingEngine.API.Module.Camera;
 using TKingEngine.API.Module.Input;
 using TKingEngine.API.Module.Material;
 using TKingEngine.API.Module.Mesh;
@@ -20,6 +21,7 @@ namespace TKingEngine.API.Core.Game
         ITime Time { get; }
         IInput Input { get; }
         ICursor Cursor { get; }
+        ICamera Camera { get; }
         IAssets Assets { get; }
         IMesh Mesh { get; }
         ITexture Texture { get; }

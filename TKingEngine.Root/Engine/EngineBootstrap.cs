@@ -179,6 +179,8 @@ namespace TKingEngine.Root.Engine
                 )
             );
 
+            orchestrator.Register(new CameraModule(logger));
+
             orchestrator.Register(new TimeModule(logger));
 
             orchestrator.Register(new GraphicsModule(
@@ -288,6 +290,7 @@ namespace TKingEngine.Root.Engine
                 var input = moduleContext.Get<InputModule>();
                 var time = moduleContext.Get<TimeModule>();
                 var cursor = moduleContext.Get<CursorModule>();
+                var camera = moduleContext.Get<CameraModule>();
                 var assets = moduleContext.Get<AssetsModule>();
                 var mesh = moduleContext.Get<MeshModule>();
                 var texture = moduleContext.Get<TextureModule>();
@@ -303,6 +306,7 @@ namespace TKingEngine.Root.Engine
                         time.Time,
                         input.Input,
                         cursor.Cursor,
+                        camera.Camera,
                         assets.Assets,
                         mesh.Facade,
                         texture.Facade,
