@@ -5,7 +5,7 @@ using TKingEngine.Mathematics.Albredo.Vector3;
 namespace TKingEngine.Modules.Camera
 {
     /// <summary>
-    /// Fachobjekt containing the state and mathematical behavior of one 3D camera.
+    /// Fachobjekt containing the state and mathematical behavior of one camera.
     /// </summary>
     internal sealed class Camera
     {
@@ -38,11 +38,14 @@ namespace TKingEngine.Modules.Camera
             if (aspectRatio <= 0f)
                 throw new ArgumentOutOfRangeException(nameof(aspectRatio));
 
-            projection = new CameraProjection(
-                projection.FieldOfViewRadians,
-                aspectRatio,
-                projection.NearPlane,
-                projection.FarPlane);
+            if (projection.ProjectionType == CameraProjectionType.Perspective)
+            {
+                projection = CameraProjection.Perspective(
+                    projection.FieldOfViewRadians,
+                    aspectRatio,
+                    projection.NearPlane,
+                    projection.FarPlane);
+            }
         }
 
         public Mat4x4<float> ViewMatrix
@@ -60,11 +63,19 @@ namespace TKingEngine.Modules.Camera
         }
 
         public Mat4x4<float> ProjectionMatrix
-            => Mat4x4<float>.CreatePerspective(
-                projection.FieldOfViewRadians,
-                projection.AspectRatio,
-                projection.NearPlane,
-                projection.FarPlane);
+            => projection.ProjectionType == CameraProjectionType.Perspective
+                ? Mat4x4<float>.CreatePerspective(
+                    projection.FieldOfViewRadians,
+                    projection.AspectRatio,
+                    projection.NearPlane,
+                    projection.FarPlane)
+                : Mat4x4<float>.CreateOrthographic(
+                    projection.OrthographicLeft,
+                    projection.OrthographicRight,
+                    projection.OrthographicBottom,
+                    projection.OrthographicTop,
+                    projection.NearPlane,
+                    projection.FarPlane);
 
         public Mat4x4<float> ViewProjectionMatrix
             => ViewMatrix * ProjectionMatrix;
