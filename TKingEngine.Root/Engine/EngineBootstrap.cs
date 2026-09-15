@@ -148,6 +148,9 @@ namespace TKingEngine.Root.Engine
         /// <param name="game">🎮 <i>Game specification supplying custom runtime initialization.</i></param>
         /// <returns>🧱 <i>A configured, runnable engine wrapper instance.</i></returns>
         public TKingEngine Build(IGame game)
+            => Build(game, new GameInstanceId(1));
+
+        internal TKingEngine Build(IGame game, GameInstanceId gameInstanceId)
         {
             // ════════════════════════════════════════════════════════════════════════════════
             // COMPOSITION LAYER
@@ -244,6 +247,7 @@ namespace TKingEngine.Root.Engine
             var moduleContext = orchestrator.Context;
 
             var window = moduleContext.Get<WindowModule>();
+            var legacyWindow = window.Registry.Get(window.LegacyWindowId);
             var time = moduleContext.Get<TimeModule>();
 
             // ════════════════════════════════════════════════════════════════════════════════
@@ -259,7 +263,7 @@ namespace TKingEngine.Root.Engine
             var loop = new EngineLoop(
                 engineContext,
                 time.Manager,
-                window.Window,
+                legacyWindow.Window,
                 logger
             );
 
@@ -273,7 +277,7 @@ namespace TKingEngine.Root.Engine
             loadedHandler = () =>
             {
                 // ═══ Ensure one-time execution
-                window.Facade.Loaded -= loadedHandler;
+                legacyWindow.Facade.Loaded -= loadedHandler;
 
                 // ═══ Activate runtime-bound modules
                 orchestrator.RunActivatePhase();
@@ -302,13 +306,13 @@ namespace TKingEngine.Root.Engine
                 var gameAdapter = new GameLifecycleAdapter(
                     game,
                     new GameContext(
+                        gameInstanceId,
                         logger,
                         time.Time,
                         input.Input,
                         cursor.Cursor,
-                        window.Window,
+                        legacyWindow.Window,
                         camera.Camera,
-                        config.CameraInput,
                         assets.Assets,
                         mesh.Facade,
                         texture.Facade,
@@ -327,10 +331,8 @@ namespace TKingEngine.Root.Engine
                 runtimeRegistry.RegisterFixedUpdate(gameAdapter);
             };
 
-            window.Facade.Loaded  += loadedHandler;
-            window.Facade.OnClose += orchestrator.RunDisposePhase;
-
-            return new TKingEngine(loop);
+            legacyWindow.Facade.Loaded  += loadedHandler;
+            return new TKingEngine(loop, logger, config, game, gameInstanceId);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

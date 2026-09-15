@@ -16,6 +16,8 @@ using TKingEngine.Internal.Window.Settings;
 
 using TKingEngine.Modules.Window.Context;
 using TKingEngine.Modules.Window.Facade;
+using TKingEngine.Modules.Window.Registry;
+using TKingEngine.Internal.Window;
 using TKingEngine.Internal.Graphics.Config;
 using TKingEngine.Internal.Graphics.Settings;
 
@@ -129,15 +131,6 @@ namespace TKingEngine.Root.Engine.Modules
         public string         Name => "Window";
 
         /// <summary>
-        ///     🪟 <i>Unified window facade bridging the active native window instance
-        ///     with higher-level engine modules.</i>
-        /// </summary>
-        /// <remarks>
-        ///     The facade is created during <see cref="Wire"/> from the resolved
-        ///     <see cref="IWindowBackend"/>.
-        /// </remarks>
-        public WindowFacade   Facade  { get; private set; } = null!;
-        /// <summary>
         ///     🪟 <i>Window context exposing the window-related context supplied by
         ///     the active <see cref="IWindowBackend"/>.</i>
         /// </summary>
@@ -145,13 +138,11 @@ namespace TKingEngine.Root.Engine.Modules
         ///     The context is created during <see cref="Wire"/> from the backend's
         ///     window context.
         /// </remarks>
-        public WindowContext  Context { get; private set; } = null!;
 
         /// <summary>
         ///     🛠️ <i>Active window backend instance resolved during the
         ///     <see cref="Wire"/> phase.</i>
         /// </summary>
-        public IWindowBackend Backend { get; private set; } = null!;
         /// <summary>
         ///     🪟 <i>Low-level window interface exposed through the active
         ///     <see cref="WindowFacade"/>.</i>
@@ -159,7 +150,13 @@ namespace TKingEngine.Root.Engine.Modules
         /// <remarks>
         ///     References the same facade instance assigned during <see cref="Wire"/>.
         /// </remarks>
-        public IWindow        Window  { get; private set; } = null!;
+        /// <summary>Owns and indexes all windows created by this module.</summary>
+        public WindowRegistry Registry { get; private set; } = null!;
+
+        /// <summary>
+        ///     ID used only by the current legacy bootstrap path until GameInstance composition exists.
+        /// </summary>
+        public WindowId LegacyWindowId { get; private set; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -273,16 +270,8 @@ namespace TKingEngine.Root.Engine.Modules
                 logger
             );
 
-            Backend = resolver.Resolve(
-                windowSettings,
-                windowConfig
-            );
-
-            Context = new WindowContext(Backend.WindowContext);
-
-            Facade = new WindowFacade(Backend.Window);
-
-            Window = Facade;
+            Registry = new WindowRegistry(id => resolver.Resolve(id, windowSettings, windowConfig));
+            LegacyWindowId = Registry.Create().Id;
 
             logger.Info(
                 LogCategory,
@@ -310,22 +299,24 @@ namespace TKingEngine.Root.Engine.Modules
                 LogContext,
                 "Validate window module"
             );
-            if (Backend is null)
+            if (Registry is null || Registry.Windows.Count == 0)
                 throw new InvalidOperationException(
-                    "Window backend dependency is not initialized."
+                    "Window manager has no initialized window instances."
             );
 
-            if (Context is null)
+            var legacyWindow = Registry.Get(LegacyWindowId);
+
+            if (legacyWindow.Context is null)
                 throw new InvalidOperationException(
                     "Window context is not initialized."
             );
 
-            if (Facade is null)
+            if (legacyWindow.Facade is null)
                 throw new InvalidOperationException(
                     "Window facade is not initialized."
             );
 
-            if (Window is null)
+            if (legacyWindow.Window is null)
                 throw new InvalidOperationException(
                     "Window instance is not initialized."
             );
@@ -390,7 +381,8 @@ namespace TKingEngine.Root.Engine.Modules
                 "Dispose started"
             );
 
-            Backend = null!;
+            Registry?.Dispose();
+            Registry = null!;
 
             logger.Info(
                 LogCategory,

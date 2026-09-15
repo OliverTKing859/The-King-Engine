@@ -1,6 +1,7 @@
 using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Cursor.Modes;
+using TKingEngine.API.Module.Camera;
 using TKingEngine.API.Module.Input.Action.Type;
 using TKingEngine.API.Module.Input.Action.Handle;
 using TKingEngine.API.Module.Input.Mapping.Axis;
@@ -39,6 +40,7 @@ namespace CyA.Source
         private Vec3F<float> velocity;
         private Vec2F<float> smoothedLookDelta;
         private bool cameraInputBlocked;
+        private readonly CameraInputConfiguration cameraInputConfiguration = new();
         // Previous RGB triangle reference path retained for regression testing.
         // private IMesh triangleMesh = null!;
         private IMesh cubeMesh = null!;
@@ -235,8 +237,8 @@ namespace CyA.Source
             game.Camera.Move(velocity * deltaTime);
 
             float smoothing = 1f - MathF.Exp(-CameraLookSmoothing * deltaTime);
-            float yawSign = game.CameraInput.InvertX ? 1f : -1f;
-            float pitchSign = game.CameraInput.InvertY ? 1f : -1f;
+            float yawSign = cameraInputConfiguration.InvertX ? 1f : -1f;
+            float pitchSign = cameraInputConfiguration.InvertY ? 1f : -1f;
 
             Vec2F<float> targetLookDelta = new(
                 (float)game.Input.MouseDelta.X * CameraLookSensitivity * yawSign,

@@ -11,19 +11,12 @@ using TKingEngine.Internal.Graphics.Config;
 using TKingEngine.Internal.Graphics.Settings;
 
 using TKingEngine.Graphics.API.SilkNet.Vulkan.Settings;
-using TKingEngine.API.Module.Camera;
 //using TKingEngine.Graphics.API.SilkNet.OpenGL.Settings;
 
 namespace TKingEngine.Root.Engine.Config
 {
     public sealed class EngineConfig
     {
-        public CameraInputConfiguration CameraInput { get; init; } = new()
-        {
-            InvertX = false,
-            InvertY = false
-        };
-
         // ════════════════════════════════════════════════════════════════════════════════
         // GRAPHICS BACKEND / CONFIG
         // ════════════════════════════════════════════════════════════════════════════════

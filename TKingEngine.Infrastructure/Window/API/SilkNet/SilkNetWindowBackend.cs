@@ -40,6 +40,10 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet
         /// <inheritdoc />
         public IWindow        Window        { get; }
 
+        public WindowId       Id            => Window.Id;
+
+        public IWindowContext Context       => WindowContext;
+
         /// <inheritdoc />
         public IWindowContext WindowContext { get; }
 
@@ -59,6 +63,7 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet
         /// <param name="graphicsSettings">📦 <i>Graphics settings required for graphics context configuration.</i></param>
         /// <param name="logger">🖨️ <i>Logging service used by the underlying window device.</i></param>
         public SilkNetWindowBackend(
+            WindowId         id,
             WindowConfig     windowConfig,
             GraphicsConfig   rendererConfig,
             GraphicsSettings graphicsSettings,
@@ -71,6 +76,7 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet
             ArgumentNullException.ThrowIfNull(logger);
 
             var device = new SilkNetWindowDevice(
+                id,
                 windowConfig,
                 rendererConfig,
                 graphicsSettings,
@@ -79,6 +85,12 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet
 
             Window        = device;
             WindowContext = device;
+        }
+
+        public void Dispose()
+        {
+            if (Window is IDisposable disposable)
+                disposable.Dispose();
         }
     }
 }

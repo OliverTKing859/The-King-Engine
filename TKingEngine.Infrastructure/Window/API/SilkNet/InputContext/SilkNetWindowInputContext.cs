@@ -1,4 +1,5 @@
 ﻿using Silk.NET.Input;
+using TKingEngine.API.Module.Window;
 
 using TKingEngine.Internal.Window.Context.InputContext;
 
@@ -24,6 +25,7 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.InputContext
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🛠️ Gets the underlying native Silk.NET input context handle.</summary>
         public IInputContext Native { get; }
+        public WindowId WindowId { get; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -32,8 +34,9 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.InputContext
         ///     🐣 Initializes a new instance of the <see cref="SilkNetWindowInputContext"/> class.
         /// </summary>
         /// <param name="native">🛠️ <i>The native Silk.NET input context instance to wrap.</i></param>
-        public SilkNetWindowInputContext(IInputContext native)
+        public SilkNetWindowInputContext(WindowId windowId, IInputContext native)
         {
+            WindowId = windowId;
             Native = native;
         }
     }

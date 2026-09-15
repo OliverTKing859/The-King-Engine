@@ -163,6 +163,9 @@ namespace TKingEngine.Core.Loop
             window.Run();
         }
 
+        /// <summary>Requests shutdown of this loop's associated window only.</summary>
+        public void Close() => window.Close();
+
         // ════════════════════════════════════════════════════════════════════════════════
         // ONLOAD
         // ════════════════════════════════════════════════════════════════════════════════
@@ -303,6 +306,7 @@ namespace TKingEngine.Core.Loop
             context.Events.Publish(
                 new WindowResizedEvent
                 {
+                    WindowId = window.Id,
                     Width  = (uint)Math.Max(
                         0,
                         size.X
@@ -311,7 +315,8 @@ namespace TKingEngine.Core.Loop
                     Height = (uint)Math.Max(
                         0,
                         size.Y
-                    )
+                    ),
+                    IsMinimized = window.IsMinimized
                 }
             );
 

@@ -1,5 +1,7 @@
 ﻿namespace TKingEngine.API.Module.Input
 {
+    using TKingEngine.API.Module.Window;
+
     /// <summary>
     ///     🤝 Defines the high-level input access contract composed of
     ///     action queries, context management, mouse state, mouse delta control,
@@ -42,6 +44,9 @@
         IMouseDeltaControl,
         IInputScrollState
     {
+        /// <summary>Gets the window this input facade is associated with.</summary>
+        WindowId WindowId { get; }
+
         /// <summary>
         ///     📜 Provides access to input action map and action registration operations.
         /// </summary>

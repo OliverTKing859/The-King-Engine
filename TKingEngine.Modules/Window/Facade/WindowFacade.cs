@@ -36,7 +36,10 @@ namespace TKingEngine.Modules.Window.Facade
         /// <summary>
         ///     📦 Gets the current size of the underlying window in pixels.
         /// </summary>
-        public Vec2I<int> Size   => window.Size;
+        public WindowId Id => window.Id;
+        public Vec2I<int> ClientExtent => window.ClientExtent;
+        public Vec2I<int> FramebufferExtent => window.FramebufferExtent;
+        public Vec2I<int> Size => window.Size;
 
         /// <summary>
         ///     🚩 Gets a value indicating whether the underlying window is currently open.
@@ -45,6 +48,9 @@ namespace TKingEngine.Modules.Window.Facade
 
         /// <summary>Gets whether the underlying window currently owns input focus.</summary>
         public bool       IsFocused => window.IsFocused;
+        public bool IsMinimized => window.IsMinimized;
+        public bool HasPendingResize => window.HasPendingResize;
+        public WindowState State => window.State;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR

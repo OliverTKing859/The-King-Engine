@@ -1,5 +1,6 @@
 ﻿using TKingEngine.Internal.Window.Config;
 using TKingEngine.Internal.Window.Settings;
+using TKingEngine.API.Module.Window;
 
 namespace TKingEngine.Infrastructure.Window.Backend.Resolver
 {
@@ -30,6 +31,7 @@ namespace TKingEngine.Infrastructure.Window.Backend.Resolver
         ///     🛠️ A newly constructed window backend matching the provided settings.
         /// </returns>
         IWindowBackend Resolve(
+            WindowId       id,
             WindowSettings settings,
             WindowConfig   config
         );

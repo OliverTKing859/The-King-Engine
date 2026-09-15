@@ -77,12 +77,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "API/Obsidian/Personal/Todo/To-Do Roadmap -.md",
+                "file": "API/Obsidian/Personal/Todo/To-Do Roadmap - TKE – Nächster Meilenstein.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "To-Do Roadmap -"
+              "title": "To-Do Roadmap - TKE – Nächster Meilenstein"
             }
           }
         ],
@@ -252,8 +252,11 @@
   },
   "active": "79107547b47de6b9",
   "lastOpenFiles": [
+    "Architecture/Phase 3 - GameInstance.md",
+    "Architecture/Phase 2 - Window System Overhaul.md",
+    "Architecture/Phase 1 - Architekturgrundlage.md",
     "API/Obsidian/Personal/Todo/Holder.md",
-    "API/Obsidian/Personal/Todo/To-Do Roadmap -.md",
+    "API/Obsidian/Personal/Todo/To-Do Roadmap - TKE – Nächster Meilenstein.md",
     "API/Obsidian/Architecture/Markdown/Extras/Markdown Referenz.md",
     "API/Obsidian/Personal/Ideas/Model Module.md",
     "API/Obsidian/Personal/Ideas/IGameInstance.md",
@@ -285,9 +288,6 @@
     "obj/Debug/net10.0/ref/TKingEngine.Documentation.dll",
     "bin/Debug/net10.0/TKingEngine.Documentation.dll",
     "bin/Debug/net10.0/TKingEngine.Documentation.deps.json",
-    "API/Obsidian/Architecture/Engine/Schichten/Root/EngineBootstrapper.md",
-    "API/Obsidian/Architecture/Engine/Schichten/Root/Module/RendererModule.md",
-    "API/Obsidian/Architecture/Engine/Schichten/Root/Module/GraphicsModule.md",
     "API/Obsidian/Architecture/Engine/Schichten/Module/Input/Binding/Unbenannt.canvas",
     "API/Obsidian/Architecture/Engine/Unbenannt.canvas",
     "Unbenannt 1.canvas",

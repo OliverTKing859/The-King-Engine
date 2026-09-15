@@ -18,6 +18,15 @@ namespace TKingEngine.API.Module.Window
     /// </remarks>
     public interface IWindow
     {
+        /// <summary>Gets the engine-owned identity of this window instance.</summary>
+        WindowId Id { get; }
+
+        /// <summary>Gets the client-area extent in pixels.</summary>
+        Vec2I<int> ClientExtent { get; }
+
+        /// <summary>Gets the framebuffer extent in pixels.</summary>
+        Vec2I<int> FramebufferExtent { get; }
+
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
@@ -33,6 +42,15 @@ namespace TKingEngine.API.Module.Window
 
         /// <summary>Gets whether the window currently owns input focus.</summary>
         bool IsFocused { get; }
+
+        /// <summary>Gets whether the window currently has a zero-sized/minimized surface.</summary>
+        bool IsMinimized { get; }
+
+        /// <summary>Gets whether a resize has not yet been consumed by downstream systems.</summary>
+        bool HasPendingResize { get; }
+
+        /// <summary>Gets the explicit lifecycle state of this window.</summary>
+        WindowState State { get; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // LIFECYCLE

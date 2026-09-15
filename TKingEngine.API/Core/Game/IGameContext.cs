@@ -18,13 +18,15 @@ namespace TKingEngine.API.Core.Game
     /// </summary>
     public interface IGameContext
     {
+        /// <summary>Identity of the game runtime receiving this context.</summary>
+        GameInstanceId GameInstanceId { get; }
+
         ILogger Logger { get; }
         ITime Time { get; }
         IInput Input { get; }
         ICursor Cursor { get; }
         IWindow Window { get; }
         ICamera Camera { get; }
-        CameraInputConfiguration CameraInput { get; }
         IAssets Assets { get; }
         IMesh Mesh { get; }
         ITexture Texture { get; }

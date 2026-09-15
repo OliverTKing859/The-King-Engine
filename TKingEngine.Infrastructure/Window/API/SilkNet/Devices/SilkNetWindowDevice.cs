@@ -4,6 +4,7 @@ using Silk.NET.Windowing;
 using System;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Module.Window;
 using TKingEngine.Graphics.API.SilkNet.OpenGL.Settings;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.Settings;
 using TKingEngine.Infrastructure.Window.API.SilkNet.Helpers;
@@ -19,6 +20,7 @@ using TKingEngine.Internal.Window.Context.InputContext;
 using TKingEngine.Mathematics.Albredo.Vector2;
 
 using EngineWindow = TKingEngine.API.Module.Window.IWindow;
+using EngineWindowState = TKingEngine.API.Module.Window.WindowState;
 
 using SilkNetWindow = Silk.NET.Windowing.IWindow;
 
@@ -49,7 +51,7 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
     ///         <seealso cref="SilkNetWindowInputContext"/>
     ///     </para>
     /// </remarks>
-    internal sealed class SilkNetWindowDevice : EngineWindow, IWindowContext
+    internal sealed class SilkNetWindowDevice : EngineWindow, IWindowContext, IDisposable
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
@@ -64,6 +66,10 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
         /// <summary>🛠️ <i>Stores the underlying Silk.NET window instance.</i></summary>
         private readonly SilkNetWindow        window;
         private bool                          isFocused = true;
+        private bool                          hasPendingResize;
+        private EngineWindowState             state = EngineWindowState.Created;
+        private Vec2I<int>                    clientExtent;
+        private Vec2I<int>                    framebufferExtent;
 
         /// <summary>🎮 <i>Stores the input context associated with the native window.</i></summary>
         private          IWindowInputContext? inputContext;
@@ -86,10 +92,16 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public Vec2I<int> Size   => window.Size.ToAbstraction();
+        public WindowId Id { get; }
+        public Vec2I<int> ClientExtent => clientExtent;
+        public Vec2I<int> FramebufferExtent => framebufferExtent;
+        public Vec2I<int> Size => ClientExtent;
         /// <inheritdoc />
-        public bool       IsOpen => !window.IsClosing;
+        public bool IsOpen => state is not (EngineWindowState.Closed or EngineWindowState.Disposed) && !window.IsClosing;
         public bool       IsFocused => isFocused;
+        public bool IsMinimized => framebufferExtent.X == 0 || framebufferExtent.Y == 0;
+        public bool HasPendingResize => hasPendingResize;
+        public EngineWindowState State => state;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -123,6 +135,7 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
         ///     Thrown when the supplied graphics settings type is not supported.
         /// </exception>
         public SilkNetWindowDevice(
+            WindowId         id,
             WindowConfig     windowConfig,
             GraphicsConfig   rendererConfig,
             GraphicsSettings graphicsSettings,
@@ -135,6 +148,7 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
             ArgumentNullException.ThrowIfNull(logger);
 
             this.logger       = logger;
+            Id = id;
 
             GraphicsAPI api;
 
@@ -177,19 +191,24 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
                 Title        = windowConfig.Title,
                 Size         = new Vec2I<int>(windowConfig.Width, windowConfig.Height).ToSilk(),
                 VSync        = rendererConfig.VSync,
-                WindowState  = windowConfig.Fullscreen ? WindowState.Fullscreen : WindowState.Normal,
+                WindowState  = windowConfig.Fullscreen
+                    ? Silk.NET.Windowing.WindowState.Fullscreen
+                    : Silk.NET.Windowing.WindowState.Normal,
                 WindowBorder = windowConfig.Borderless ? WindowBorder.Hidden : WindowBorder.Resizable,
                 API          = api
             };
 
             window = Silk.NET.Windowing.Window.Create(options);
+            clientExtent = new Vec2I<int>(windowConfig.Width, windowConfig.Height);
+            framebufferExtent = clientExtent;
+            state = EngineWindowState.Configured;
 
             // ═══ 🔄 Forward Silk.NET lifecycle events to engine events
             window.Load    += OnWindowLoad;
             window.Update  += deltaTime => Updated?.Invoke(deltaTime);
             window.Render  += deltaTime => Rendered?.Invoke(deltaTime);
-            window.Closing += () =>        OnClose?.Invoke();
-            window.Resize  += size =>      OnResize?.Invoke(size.ToAbstraction());
+            window.Closing += OnWindowClosing;
+            window.Resize  += OnWindowResize;
             window.FocusChanged += focused => isFocused = focused;
         }
 
@@ -213,9 +232,27 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
         /// </remarks>
         private void OnWindowLoad()
         {
-            inputContext = new SilkNetWindowInputContext(window.CreateInput());
+            inputContext = new SilkNetWindowInputContext(Id, window.CreateInput());
+            state = EngineWindowState.Ready;
 
             Loaded?.Invoke();
+        }
+
+        private void OnWindowClosing()
+        {
+            state = EngineWindowState.Closing;
+            OnClose?.Invoke();
+            state = EngineWindowState.Closed;
+        }
+
+        private void OnWindowResize(Silk.NET.Maths.Vector2D<int> size)
+        {
+            clientExtent = size.ToAbstraction();
+            framebufferExtent = clientExtent;
+            hasPendingResize = true;
+            OnResize?.Invoke(clientExtent);
+            hasPendingResize = false;
+            state = IsMinimized ? EngineWindowState.Suspended : EngineWindowState.Active;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -223,7 +260,10 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void Run()
-            => window.Run();
+        {
+            state = EngineWindowState.Active;
+            window.Run();
+        }
 
         /// <inheritdoc />
         public void Close()
@@ -288,6 +328,20 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
                 );
 
             return inputContext;
+        }
+
+        public void Dispose()
+        {
+            if (state == EngineWindowState.Disposed)
+                return;
+
+            state = EngineWindowState.Disposed;
+            window.Dispose();
+            Loaded = null;
+            Updated = null;
+            Rendered = null;
+            OnClose = null;
+            OnResize = null;
         }
     }
 }

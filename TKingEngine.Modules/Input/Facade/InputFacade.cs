@@ -12,6 +12,7 @@ using TKingEngine.API.Module.Input.Mapping.Axis;
 using TKingEngine.API.Module.Input.Mapping.Gamepad;
 using TKingEngine.API.Module.Input.Mapping.Keyboard;
 using TKingEngine.API.Module.Input.Mapping.Mouse;
+using TKingEngine.API.Module.Window;
 
 using TKingEngine.Modules.Input.ActionMap.Set.Manager;
 
@@ -91,6 +92,7 @@ namespace TKingEngine.Modules.Input.Facade
         private readonly IInputMapSetManager contextManager;
         /// <summary>📦 <i>Shared input state containing real-time mouse and scroll information.</i></summary>
         private readonly IInputState             state;
+        public WindowId WindowId { get; private set; }
 
         /// <summary>📦 <i>Local cache storing resolved action instances by their input handles.</i></summary>
         private readonly Dictionary<InputActionHandle, IInputAction> handleCache = new();
@@ -118,6 +120,11 @@ namespace TKingEngine.Modules.Input.Facade
             this.registry       = registry;
             this.contextManager = contextManager;
             this.state          = state;
+        }
+
+        public void Associate(WindowId windowId)
+        {
+            WindowId = windowId;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

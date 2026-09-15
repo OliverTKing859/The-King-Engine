@@ -19,13 +19,13 @@ namespace TKingEngine.Root.Engine.Game
     /// </summary>
     internal sealed class GameContext : IGameContext
     {
+        public GameInstanceId GameInstanceId { get; }
         public ILogger Logger { get; }
         public ITime Time { get; }
         public IInput Input { get; }
         public ICursor Cursor { get; }
         public IWindow Window { get; }
         public ICamera Camera { get; }
-        public CameraInputConfiguration CameraInput { get; }
         public IAssets Assets { get; }
         public IMesh Mesh { get; }
         public ITexture Texture { get; }
@@ -34,13 +34,13 @@ namespace TKingEngine.Root.Engine.Game
         public IRenderer Renderer { get; }
 
         public GameContext(
+            GameInstanceId gameInstanceId,
             ILogger logger,
             ITime time,
             IInput input,
             ICursor cursor,
             IWindow window,
             ICamera camera,
-            CameraInputConfiguration cameraInput,
             IAssets assets,
             IMesh mesh,
             ITexture texture,
@@ -48,13 +48,13 @@ namespace TKingEngine.Root.Engine.Game
             IMaterial material,
             IRenderer renderer)
         {
+            GameInstanceId = gameInstanceId;
             Logger = logger ?? throw new ArgumentNullException(nameof(logger));
             Time = time ?? throw new ArgumentNullException(nameof(time));
             Input = input ?? throw new ArgumentNullException(nameof(input));
             Cursor = cursor ?? throw new ArgumentNullException(nameof(cursor));
             Window = window ?? throw new ArgumentNullException(nameof(window));
             Camera = camera ?? throw new ArgumentNullException(nameof(camera));
-            CameraInput = cameraInput ?? throw new ArgumentNullException(nameof(cameraInput));
             Assets = assets ?? throw new ArgumentNullException(nameof(assets));
             Mesh = mesh ?? throw new ArgumentNullException(nameof(mesh));
             Texture = texture ?? throw new ArgumentNullException(nameof(texture));

@@ -138,8 +138,9 @@ namespace TKingEngine.Root.Engine.Modules
             WindowModule windowModule = context.Get<WindowModule>();
             ShaderModule shaderModule = context.Get<ShaderModule>();
 
-            windowContext = windowModule.Context;
-            window        = windowModule.Window;
+            var windowInstance = windowModule.Registry.Get(windowModule.LegacyWindowId);
+            windowContext = windowInstance.Context;
+            window        = windowInstance.Window;
             shaderSource  = shaderModule.Registry;
 
             backendServices = services.Get<IGraphicsBackendServices>();

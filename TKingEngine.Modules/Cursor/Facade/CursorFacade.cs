@@ -1,5 +1,6 @@
 ﻿using TKingEngine.API.Module.Cursor;
 using TKingEngine.API.Module.Cursor.Modes;
+using TKingEngine.API.Module.Window;
 
 using TKingEngine.Modules.Cursor.State;
 
@@ -29,6 +30,7 @@ namespace TKingEngine.Modules.Cursor.Facade
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 <i>Internal cursor state provider used to execute cursor operations.</i></summary>
         private readonly ICursorState state;
+        public WindowId WindowId { get; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -38,11 +40,12 @@ namespace TKingEngine.Modules.Cursor.Facade
         ///     with the specified cursor state provider.
         /// </summary>
         /// <param name="state">📦 <i>Internal cursor state provider used to execute cursor operations.</i></param>
-        public CursorFacade(ICursorState state)
+        public CursorFacade(WindowId windowId, ICursorState state)
         {
             ArgumentNullException.ThrowIfNull(state);
 
             this.state = state;
+            WindowId = windowId;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

@@ -243,8 +243,9 @@ namespace TKingEngine.Root.Engine.Modules
 
             var windowModule = context.Get<WindowModule>();
 
-            windowContext = windowModule.Context;
-            window        = windowModule.Window;
+            var windowInstance = windowModule.Registry.Get(windowModule.LegacyWindowId);
+            windowContext = windowInstance.Context;
+            window        = windowInstance.Window;
             input         = inputModule.Input;
 
             // ═══ Store backend services — resolver is created in Activate()
@@ -263,7 +264,7 @@ namespace TKingEngine.Root.Engine.Modules
                 State,
                 DeviceManager
             );
-            Facade  = new CursorFacade(State);
+            Facade  = new CursorFacade(windowInstance.Id, State);
 
             logger.Info(
                 LogCategory,
