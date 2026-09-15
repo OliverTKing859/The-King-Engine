@@ -53,6 +53,7 @@ Neue Bausteine:
 
 - `GameInstanceId` in `TKingEngine.API.Core.Game`
 - `IGameContext.GameInstanceId` für die eindeutige Zuordnung aus Game-Code
+- `GameConfig` in `TKingEngine.API.Core.Game`, immutable und pro `GameInstance`
 - öffentliche `GameInstance`-Runtime-Hülle in `TKingEngine.Root.Engine.Game`
 - interne `GameInstanceRegistry` in `TKingEngine.Root.Engine.Game`
 - `TKingEngine.GameInstances`
@@ -285,7 +286,7 @@ Der öffentliche `CameraInputConfiguration`-Datentyp bleibt bestehen, weil er ei
 
 ### Vorläufige Begriffsdefinition
 
-Es werden bewusst noch keine vier neuen parallelen Klassen eingeführt. Die Begriffe werden für die nächste Composition-Phase vorläufig so verwendet:
+Es werden bewusst nicht vier parallele Config-/Settings-Hierarchien eingeführt. `GameConfig` ist als konkreter, kleiner Instance-Contract jetzt vorhanden; die übrigen Begriffe werden für die nächste Composition-Phase vorläufig so verwendet:
 
 ```text
 EngineConfig
@@ -311,6 +312,23 @@ Die vorhandenen Modultypen bleiben erhalten. `Module Config` beschreibt technisc
 - Shared: nur immutable Quellen/Caches oder explizit synchronisierte Infrastruktur.
 
 Zwei GameInstances dürfen unterschiedliche GameConfig/GameSettings besitzen. Eine mutable Game-Konfiguration wird nicht aus `EngineConfig` geteilt. Umgekehrt werden Engine-weite immutable oder bewusst synchronisierte Settings nicht künstlich dupliziert.
+
+Die konkrete API ist derzeit:
+
+```csharp
+GameInstance instance = engine.CreateGameInstance(game, new GameConfig
+{
+    CameraInput = new CameraInputConfiguration
+    {
+        InvertX = true,
+        InvertY = false
+    }
+});
+```
+
+`GameInstance.Config` gehört ausschließlich dieser Instance. Die Konfiguration wird nicht in `IGameContext` kopiert; der Runtime-Context bleibt auf aktive Services beschränkt.
+
+Ein Game kann die Konfiguration optional über `IGameConfigurable.Configure(GameConfig)` entgegennehmen. Dieser Hook wird vor `IGame.Initialize` aufgerufen. Damit bleiben Config und Runtime-Context getrennt, während konkrete Game-Logik Einstellungen wie `CameraInput.InvertX` und `CameraInput.InvertY` verwenden kann.
 
 ### Lifecycle der Konfiguration
 

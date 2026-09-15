@@ -187,10 +187,10 @@ namespace TKingEngine.Root.Engine.Modules
                 "Wire started"
             );
 
-            var shaderModule = context.Get<ShaderModule>();
             var textureModule = context.Get<TextureModule>();
 
-            Registry.Register(shaderModule.Loader.Load);
+            if (context.TryGet<ShaderModule>(out var shaderModule))
+                Registry.Register(path => shaderModule!.Loader.Load(path));
             Registry.Register<ITexture>(new TextureLoader(
                 logger,
                 Loader,

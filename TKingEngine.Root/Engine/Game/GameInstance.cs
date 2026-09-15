@@ -11,11 +11,18 @@ namespace TKingEngine.Root.Engine.Game
 
         public GameInstanceId Id { get; }
         public IGame Game { get; }
+        public GameConfig Config { get; }
         public bool IsClosed => isClosed;
 
-        internal GameInstance(GameInstanceId id, IGame game, Action run, Action close)
+        internal GameInstance(
+            GameInstanceId id,
+            IGame game,
+            GameConfig config,
+            Action run,
+            Action close)
         {
             Game = game ?? throw new ArgumentNullException(nameof(game));
+            Config = config ?? throw new ArgumentNullException(nameof(config));
             Id = id;
             this.run = run ?? throw new ArgumentNullException(nameof(run));
             this.close = close ?? throw new ArgumentNullException(nameof(close));

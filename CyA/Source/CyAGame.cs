@@ -26,7 +26,7 @@ namespace CyA.Source
     /// <summary>
     ///     Public game implementation for "Create your Adventure".
     /// </summary>
-    internal sealed class CyAGame : IGame
+    internal sealed class CyAGame : IGame, IGameConfigurable
     {
         private const float MaxSpeed = 6f;
         private const float SprintMultiplier = 2.5f;
@@ -40,7 +40,7 @@ namespace CyA.Source
         private Vec3F<float> velocity;
         private Vec2F<float> smoothedLookDelta;
         private bool cameraInputBlocked;
-        private readonly CameraInputConfiguration cameraInputConfiguration = new();
+        private CameraInputConfiguration cameraInputConfiguration = new();
         // Previous RGB triangle reference path retained for regression testing.
         // private IMesh triangleMesh = null!;
         private IMesh cubeMesh = null!;
@@ -136,6 +136,12 @@ namespace CyA.Source
                 nameof(CyAGame),
                 "Initialized successfully"
             );
+        }
+
+        public void Configure(GameConfig config)
+        {
+            ArgumentNullException.ThrowIfNull(config);
+            cameraInputConfiguration = config.CameraInput;
         }
 
         public void Update()

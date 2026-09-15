@@ -252,6 +252,7 @@
   },
   "active": "79107547b47de6b9",
   "lastOpenFiles": [
+    "Architecture/Phase 4 - Dynamische Module und Game Composition.md",
     "Architecture/Phase 3 - GameInstance.md",
     "Architecture/Phase 2 - Window System Overhaul.md",
     "Architecture/Phase 1 - Architekturgrundlage.md",
@@ -283,7 +284,6 @@
     "API/Obsidian/TKI/Ticktets/Closed/TKT-0007 (Closed) - LogContext auf nameof umstellen.md",
     "API/Obsidian/TKI/Ticktets/Closed/TKT-0006 (Closed) - Resolver, Services & Context wiederherstellen.md",
     "API/Obsidian/TKI/Ticket System/Formular/Fixed Ticket.md",
-    "API/Obsidian/TKI/Ticktets/Closed/TKT-0005 (Closed) -  Neue Graphics-Schicht & Graphics-Pipeline.md",
     "bin/Debug/net10.0/TKingEngine.Documentation.pdb",
     "obj/Debug/net10.0/ref/TKingEngine.Documentation.dll",
     "bin/Debug/net10.0/TKingEngine.Documentation.dll",

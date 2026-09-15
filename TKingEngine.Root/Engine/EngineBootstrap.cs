@@ -4,6 +4,7 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
 using TKingEngine.Composition.Runtime.Registry;
+using TKingEngine.Composition.Modules.Composition;
 
 using TKingEngine.Core.Context;
 using TKingEngine.Core.Events;
@@ -148,10 +149,15 @@ namespace TKingEngine.Root.Engine
         /// <param name="game">🎮 <i>Game specification supplying custom runtime initialization.</i></param>
         /// <returns>🧱 <i>A configured, runnable engine wrapper instance.</i></returns>
         public TKingEngine Build(IGame game)
-            => Build(game, new GameInstanceId(1));
+            => Build(game, new GameInstanceId(1), new GameConfig());
 
-        internal TKingEngine Build(IGame game, GameInstanceId gameInstanceId)
+        internal TKingEngine Build(
+            IGame game,
+            GameInstanceId gameInstanceId,
+            GameConfig gameConfig)
         {
+            var composition = ModuleCompositionResolver.Resolve(gameConfig.Requirements);
+
             // ════════════════════════════════════════════════════════════════════════════════
             // COMPOSITION LAYER
             // ════════════════════════════════════════════════════════════════════════════════
@@ -160,50 +166,57 @@ namespace TKingEngine.Root.Engine
             // ════════════════════════════════════════════════════════════════════════════════
             // MODULE REGISTRATION
             // ════════════════════════════════════════════════════════════════════════════════
-            orchestrator.Register(new WindowModule(
-                logger,
-                config.WindowSettings,
-                config.WindowConfig,
-                config.GraphicsSettings,
-                config.GraphicsConfig
-                )
-            );
-
-            orchestrator.Register(new InputModule(
-                logger,
-                config.InputSettings,
-                config.InputConfig
-                )
-            );
-
-            orchestrator.Register(new CursorModule(
-                logger,
-                config.CursorSettings
-                )
-            );
-
-            orchestrator.Register(new CameraModule(logger));
-
-            orchestrator.Register(new TimeModule(logger));
-
-            orchestrator.Register(new GraphicsModule(
-                logger,
-                config.GraphicsSettings,
-                config.GraphicsConfig
-                )
-            );
-
-            orchestrator.Register(new ShaderModule(logger));
-
-            orchestrator.Register(new AssetsModule(logger));
-
-            orchestrator.Register(new MeshModule(logger));
-
-            orchestrator.Register(new TextureModule(logger));
-
-            orchestrator.Register(new MaterialModule(logger));
-
-            orchestrator.Register(new RendererModule(logger));
+            foreach (var capability in composition.Capabilities)
+            {
+                switch (capability)
+                {
+                    case GameCapability.Window:
+                        orchestrator.Register(new WindowModule(
+                            logger,
+                            config.WindowSettings,
+                            config.WindowConfig,
+                            config.GraphicsSettings,
+                            config.GraphicsConfig
+                        ));
+                        break;
+                    case GameCapability.Input:
+                        orchestrator.Register(new InputModule(logger, config.InputSettings, config.InputConfig));
+                        break;
+                    case GameCapability.Cursor:
+                        orchestrator.Register(new CursorModule(logger, config.CursorSettings));
+                        break;
+                    case GameCapability.Camera:
+                        orchestrator.Register(new CameraModule(logger));
+                        break;
+                    case GameCapability.Time:
+                        orchestrator.Register(new TimeModule(logger));
+                        break;
+                    case GameCapability.Graphics:
+                        orchestrator.Register(new GraphicsModule(logger, config.GraphicsSettings, config.GraphicsConfig));
+                        break;
+                    case GameCapability.Shader:
+                        orchestrator.Register(new ShaderModule(logger));
+                        break;
+                    case GameCapability.Assets:
+                        orchestrator.Register(new AssetsModule(logger));
+                        break;
+                    case GameCapability.Mesh:
+                        orchestrator.Register(new MeshModule(logger));
+                        break;
+                    case GameCapability.Texture:
+                        orchestrator.Register(new TextureModule(logger));
+                        break;
+                    case GameCapability.Material:
+                        orchestrator.Register(new MaterialModule(logger));
+                        break;
+                    case GameCapability.Renderer:
+                        orchestrator.Register(new RendererModule(logger));
+                        break;
+                    case GameCapability.World:
+                        // World has no current Root module; retain it as a composition capability.
+                        break;
+                }
+            }
 
             logger.Info(
                 LogCategory,
@@ -221,20 +234,20 @@ namespace TKingEngine.Root.Engine
             // ════════════════════════════════════════════════════════════════════════════════
             // SERVICES
             // ════════════════════════════════════════════════════════════════════════════════
-            orchestrator.ServiceRegistry.Register
-                <IWindowBackendServices>(new WindowBackendServices());
+            if (composition.Requires(GameCapability.Window))
+                orchestrator.ServiceRegistry.Register<IWindowBackendServices>(new WindowBackendServices());
 
-            orchestrator.ServiceRegistry.Register
-                <IInputBackendServices>(new InputBackendServices());
+            if (composition.Requires(GameCapability.Input))
+                orchestrator.ServiceRegistry.Register<IInputBackendServices>(new InputBackendServices());
 
-            orchestrator.ServiceRegistry.Register
-                <IImageBackendServices>(new ImageBackendServices());
+            if (composition.Requires(GameCapability.Texture))
+                orchestrator.ServiceRegistry.Register<IImageBackendServices>(new ImageBackendServices());
 
-            orchestrator.ServiceRegistry.Register
-                <ICursorBackendServices>(new CursorBackendServices());
+            if (composition.Requires(GameCapability.Cursor))
+                orchestrator.ServiceRegistry.Register<ICursorBackendServices>(new CursorBackendServices());
 
-            orchestrator.ServiceRegistry.Register
-                <IGraphicsBackendServices>(new GraphicsBackendServices());
+            if (composition.Requires(GameCapability.Graphics))
+                orchestrator.ServiceRegistry.Register<IGraphicsBackendServices>(new GraphicsBackendServices());
             // ════════════════════════════════════════════════════════════════════════════════
 
             orchestrator.RunWirePhase();
@@ -246,8 +259,10 @@ namespace TKingEngine.Root.Engine
             // ════════════════════════════════════════════════════════════════════════════════
             var moduleContext = orchestrator.Context;
 
-            var window = moduleContext.Get<WindowModule>();
-            var legacyWindow = window.Registry.Get(window.LegacyWindowId);
+            moduleContext.TryGet<WindowModule>(out var windowModule);
+            var legacyWindow = windowModule is null
+                ? null
+                : windowModule.Registry.Get(windowModule.LegacyWindowId);
             var time = moduleContext.Get<TimeModule>();
 
             // ════════════════════════════════════════════════════════════════════════════════
@@ -263,7 +278,7 @@ namespace TKingEngine.Root.Engine
             var loop = new EngineLoop(
                 engineContext,
                 time.Manager,
-                legacyWindow.Window,
+                legacyWindow?.Window,
                 logger
             );
 
@@ -272,13 +287,8 @@ namespace TKingEngine.Root.Engine
             // ════════════════════════════════════════════════════════════════════════════════
             // WINDOW LOADED HOOK -> RUNTIME ACTIVATION
             // ════════════════════════════════════════════════════════════════════════════════
-            Action? loadedHandler = null;
-
-            loadedHandler = () =>
+            Action initializeRuntime = () =>
             {
-                // ═══ Ensure one-time execution
-                legacyWindow.Facade.Loaded -= loadedHandler;
-
                 // ═══ Activate runtime-bound modules
                 orchestrator.RunActivatePhase();
 
@@ -291,16 +301,15 @@ namespace TKingEngine.Root.Engine
                     "Initializing game"
                 );
 
-                var input = moduleContext.Get<InputModule>();
-                var time = moduleContext.Get<TimeModule>();
-                var cursor = moduleContext.Get<CursorModule>();
-                var camera = moduleContext.Get<CameraModule>();
-                var assets = moduleContext.Get<AssetsModule>();
-                var mesh = moduleContext.Get<MeshModule>();
-                var texture = moduleContext.Get<TextureModule>();
-                var shader = moduleContext.Get<ShaderModule>();
-                var material = moduleContext.Get<MaterialModule>();
-                var renderer = moduleContext.Get<RendererModule>();
+                moduleContext.TryGet<InputModule>(out var input);
+                moduleContext.TryGet<CursorModule>(out var cursor);
+                moduleContext.TryGet<CameraModule>(out var camera);
+                moduleContext.TryGet<AssetsModule>(out var assets);
+                moduleContext.TryGet<MeshModule>(out var mesh);
+                moduleContext.TryGet<TextureModule>(out var texture);
+                moduleContext.TryGet<ShaderModule>(out var shader);
+                moduleContext.TryGet<MaterialModule>(out var material);
+                moduleContext.TryGet<RendererModule>(out var renderer);
 
                 // ═══ Initialize the public game contract after module activation.
                 var gameAdapter = new GameLifecycleAdapter(
@@ -309,18 +318,21 @@ namespace TKingEngine.Root.Engine
                         gameInstanceId,
                         logger,
                         time.Time,
-                        input.Input,
-                        cursor.Cursor,
-                        legacyWindow.Window,
-                        camera.Camera,
-                        assets.Assets,
-                        mesh.Facade,
-                        texture.Facade,
-                        shader.Shader,
-                        material.Facade,
-                        renderer.Renderer
+                        input?.Input,
+                        cursor?.Cursor,
+                        legacyWindow?.Window,
+                        camera?.Camera,
+                        assets?.Assets,
+                        mesh?.Facade,
+                        texture?.Facade,
+                        shader?.Shader,
+                        material?.Facade,
+                        renderer?.Renderer
                     )
                 );
+
+                if (game is IGameConfigurable configurable)
+                    configurable.Configure(gameConfig);
 
                 gameAdapter.Initialize();
 
@@ -331,8 +343,23 @@ namespace TKingEngine.Root.Engine
                 runtimeRegistry.RegisterFixedUpdate(gameAdapter);
             };
 
-            legacyWindow.Facade.Loaded  += loadedHandler;
-            return new TKingEngine(loop, logger, config, game, gameInstanceId);
+            if (legacyWindow is not null)
+            {
+                Action? loadedHandler = null;
+                loadedHandler = () =>
+                {
+                    legacyWindow.Facade.Loaded -= loadedHandler;
+                    initializeRuntime();
+                };
+
+                legacyWindow.Facade.Loaded += loadedHandler;
+            }
+            else
+            {
+                initializeRuntime();
+            }
+
+            return new TKingEngine(loop, logger, config, game, gameConfig, gameInstanceId);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

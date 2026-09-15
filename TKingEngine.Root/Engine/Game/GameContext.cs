@@ -37,30 +37,30 @@ namespace TKingEngine.Root.Engine.Game
             GameInstanceId gameInstanceId,
             ILogger logger,
             ITime time,
-            IInput input,
-            ICursor cursor,
-            IWindow window,
-            ICamera camera,
-            IAssets assets,
-            IMesh mesh,
-            ITexture texture,
-            IShader shader,
-            IMaterial material,
-            IRenderer renderer)
+            IInput? input,
+            ICursor? cursor,
+            IWindow? window,
+            ICamera? camera,
+            IAssets? assets,
+            IMesh? mesh,
+            ITexture? texture,
+            IShader? shader,
+            IMaterial? material,
+            IRenderer? renderer)
         {
             GameInstanceId = gameInstanceId;
             Logger = logger ?? throw new ArgumentNullException(nameof(logger));
             Time = time ?? throw new ArgumentNullException(nameof(time));
-            Input = input ?? throw new ArgumentNullException(nameof(input));
-            Cursor = cursor ?? throw new ArgumentNullException(nameof(cursor));
-            Window = window ?? throw new ArgumentNullException(nameof(window));
-            Camera = camera ?? throw new ArgumentNullException(nameof(camera));
-            Assets = assets ?? throw new ArgumentNullException(nameof(assets));
-            Mesh = mesh ?? throw new ArgumentNullException(nameof(mesh));
-            Texture = texture ?? throw new ArgumentNullException(nameof(texture));
-            Shader = shader ?? throw new ArgumentNullException(nameof(shader));
-            Material = material ?? throw new ArgumentNullException(nameof(material));
-            Renderer = renderer ?? throw new ArgumentNullException(nameof(renderer));
+            Input = input!;
+            Cursor = cursor!;
+            Window = window!;
+            Camera = camera!;
+            Assets = assets!;
+            Mesh = mesh!;
+            Texture = texture!;
+            Shader = shader!;
+            Material = material!;
+            Renderer = renderer!;
         }
     }
 }
