@@ -118,3 +118,5 @@ Damit wäre auch geklärt, **wo JSON/YAML überhaupt hingehört**. Der Window- o
 Ich würde deshalb nach deinem Test **eine neue Phase bzw. mehrere Phasen daraus machen**, statt sofort Code zu schreiben. Besonders die `ModuleConfig`-Bedeutung würde ich sehr gründlich festlegen, weil sie direkt mit deinem Lifecycle zusammenhängt.
 
 Was ich mir noch aufgeschrieben habe ist, dass man mit F11 Taste die Window Modi ändern kann. Fullscreen, Borderless Windowed,With Border Windowed,  Window.
+
+Tests in CyA bzw TKE einbauen im IDE. Für besseres Debuggen, gerade bei Lifecycle Fehler, kann es enorm helfen.

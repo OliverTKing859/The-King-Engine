@@ -28,11 +28,13 @@ namespace CyA.Source
     /// </summary>
     internal sealed class CyAGame : IGame, IGameConfigurable
     {
-        private const float MaxSpeed = 6f;
+        private const float MaxSpeed = 8f;
         private const float SprintMultiplier = 2.5f;
-        private const float VerticalSpeed = 5f;
-        private const float AccelerationRate = 10f;
-        private const float DecelerationRate = 8f;
+        private const float VerticalSpeed = 6f;
+        private const float HorizontalAccelerationRate = 12f;
+        private const float HorizontalDecelerationRate = 6f;
+        private const float VerticalAccelerationRate = 20f;
+        private const float VerticalDecelerationRate = 9f;
         private const float CameraLookSensitivity = 0.0025f;
         private const float CameraLookSmoothing = 18f;
 
@@ -207,14 +209,6 @@ namespace CyA.Source
             float forward = Axis(GameplayHandles.MoveForward, GameplayHandles.MoveBackward);
             float right = Axis(GameplayHandles.MoveRight, GameplayHandles.MoveLeft);
             float up = Axis(GameplayHandles.MoveUp, GameplayHandles.MoveDown);
-            float length = MathF.Sqrt(forward * forward + right * right + up * up);
-
-            if (length > 1f)
-            {
-                forward /= length;
-                right /= length;
-                up /= length;
-            }
 
             Vec3F<float> groundForward = ProjectToGround(
                 game.Camera.Rotation.RotateVector(-Vec3F<float>.UnitZ));
@@ -237,9 +231,24 @@ namespace CyA.Source
 
             float deltaTime = (float)Math.Max(0d, game.Time.DeltaTime);
             velocity = new Vec3F<float>(
-                Approach(velocity.X, targetVelocity.X, deltaTime),
-                Approach(velocity.Y, targetVelocity.Y, deltaTime),
-                Approach(velocity.Z, targetVelocity.Z, deltaTime));
+                Approach(
+                    velocity.X,
+                    targetVelocity.X,
+                    deltaTime,
+                    HorizontalAccelerationRate,
+                    HorizontalDecelerationRate),
+                Approach(
+                    velocity.Y,
+                    targetVelocity.Y,
+                    deltaTime,
+                    VerticalAccelerationRate,
+                    VerticalDecelerationRate),
+                Approach(
+                    velocity.Z,
+                    targetVelocity.Z,
+                    deltaTime,
+                    HorizontalAccelerationRate,
+                    HorizontalDecelerationRate));
             game.Camera.Move(velocity * deltaTime);
 
             float smoothing = 1f - MathF.Exp(-CameraLookSmoothing * deltaTime);
@@ -264,11 +273,16 @@ namespace CyA.Source
             => (game.Input.IsActionHeld(positive) ? 1f : 0f)
              - (game.Input.IsActionHeld(negative) ? 1f : 0f);
 
-        private static float Approach(float current, float target, float deltaTime)
+        private static float Approach(
+            float current,
+            float target,
+            float deltaTime,
+            float accelerationRate,
+            float decelerationRate)
         {
             float rate = MathF.Abs(target) > 0.0001f
-                ? AccelerationRate
-                : DecelerationRate;
+                ? accelerationRate
+                : decelerationRate;
             float interpolation = 1f - MathF.Exp(-rate * deltaTime);
             return current + (target - current) * interpolation;
         }
@@ -280,19 +294,17 @@ namespace CyA.Source
         {
             List<float> vertices = new(24 * 8);
             AddFace(vertices, new Vec3F<float>(0f, 0f, -1f),
-                (-0.5f, -0.5f, -0.5f, 0f, 1f), (-0.5f, 0.5f, -0.5f, 0f, 0f),
-                (0.5f, 0.5f, -0.5f, 1f, 0f), (0.5f, -0.5f, -0.5f, 1f, 1f));
-            // South: U runs from the world's east side to its west side so the
-            // outside-facing image orientation matches the north face.
+                (-0.5f, -0.5f, -0.5f, 1f, 1f), (-0.5f, 0.5f, -0.5f, 1f, 0f),
+                (0.5f, 0.5f, -0.5f, 0f, 0f), (0.5f, -0.5f, -0.5f, 0f, 1f));
             AddFace(vertices, new Vec3F<float>(0f, 0f, 1f),
-                (-0.5f, -0.5f, 0.5f, 1f, 1f), (0.5f, -0.5f, 0.5f, 0f, 1f),
-                (0.5f, 0.5f, 0.5f, 0f, 0f), (-0.5f, 0.5f, 0.5f, 1f, 0f));
+                (-0.5f, -0.5f, 0.5f, 0f, 1f), (0.5f, -0.5f, 0.5f, 1f, 1f),
+                (0.5f, 0.5f, 0.5f, 1f, 0f), (-0.5f, 0.5f, 0.5f, 0f, 0f));
             AddFace(vertices, new Vec3F<float>(-1f, 0f, 0f),
-                (-0.5f, -0.5f, 0.5f, 0f, 1f), (-0.5f, 0.5f, 0.5f, 0f, 0f),
-                (-0.5f, 0.5f, -0.5f, 1f, 0f), (-0.5f, -0.5f, -0.5f, 1f, 1f));
+                (-0.5f, -0.5f, 0.5f, 1f, 1f), (-0.5f, 0.5f, 0.5f, 1f, 0f),
+                (-0.5f, 0.5f, -0.5f, 0f, 0f), (-0.5f, -0.5f, -0.5f, 0f, 1f));
             AddFace(vertices, new Vec3F<float>(1f, 0f, 0f),
-                (0.5f, -0.5f, -0.5f, 0f, 1f), (0.5f, 0.5f, -0.5f, 0f, 0f),
-                (0.5f, 0.5f, 0.5f, 1f, 0f), (0.5f, -0.5f, 0.5f, 1f, 1f));
+                (0.5f, -0.5f, -0.5f, 1f, 1f), (0.5f, 0.5f, -0.5f, 1f, 0f),
+                (0.5f, 0.5f, 0.5f, 0f, 0f), (0.5f, -0.5f, 0.5f, 0f, 1f));
             // Top: V is explicitly oriented from north (-Z) to south (+Z).
             AddFace(vertices, new Vec3F<float>(0f, 1f, 0f),
                 (-0.5f, 0.5f, -0.5f, 0f, 0f), (-0.5f, 0.5f, 0.5f, 0f, 1f),
