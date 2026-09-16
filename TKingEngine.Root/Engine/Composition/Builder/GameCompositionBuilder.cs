@@ -81,6 +81,26 @@ namespace TKingEngine.Root.Engine.Composition.Builder
             orchestrator.RunValidatePhase();
         }
 
+        internal void SaveEngineSettings()
+        {
+            var values = new Dictionary<string, object?>(StringComparer.Ordinal);
+            Merge(values, Context.Get<WindowModule>().ExportSettings().Values);
+            Merge(values, Context.Get<GraphicsModule>().ExportSettings().Values);
+            configurationSources.SaveEngineSettings(new ConfigurationData(values));
+        }
+
+        internal void SaveGameSettings(IGameConfiguration settings)
+            => configurationSources.SaveGameSettings(
+                ConfigurationDataAdapter.FromGameConfiguration(settings));
+
+        private static void Merge(
+            IDictionary<string, object?> target,
+            IReadOnlyDictionary<string, object?> values)
+        {
+            foreach (var entry in values)
+                target[entry.Key] = entry.Value;
+        }
+
         private void RegisterModules()
         {
             ConfigurationData? engineConfiguration = ConfigurationDataAdapter.Convert(

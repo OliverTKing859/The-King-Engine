@@ -9,6 +9,8 @@ namespace TKingEngine.API.Core.Game
     /// </remarks>
     public interface IGameConfiguration
     {
+        IReadOnlyDictionary<string, object?> Values { get; }
+
         bool TryGet<T>(string section, string key, out T value);
     }
 }

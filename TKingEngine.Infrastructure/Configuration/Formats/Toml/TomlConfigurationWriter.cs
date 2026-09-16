@@ -45,24 +45,43 @@ namespace TKingEngine.Infrastructure.Configuration.Formats.Toml
             if (!string.IsNullOrEmpty(directory))
                 Directory.CreateDirectory(directory);
 
+            string temporaryPath = destination.Path + ".tmp";
+
             try
             {
                 using FileStream stream = File.Open(
-                    destination.Path,
+                    temporaryPath,
                     FileMode.Create,
                     FileAccess.Write,
                     FileShare.None);
                 Write(document, stream);
+
+                File.Move(temporaryPath, destination.Path, true);
             }
             catch (IOException)
             {
+                TryDeleteTemporaryFile(temporaryPath);
                 throw;
             }
             catch (Exception exception) when (exception is not OutOfMemoryException)
             {
+                TryDeleteTemporaryFile(temporaryPath);
                 throw new IOException(
                     $"Could not write TOML configuration '{destination.Path}'.",
                     exception);
+            }
+        }
+
+        private static void TryDeleteTemporaryFile(string path)
+        {
+            try
+            {
+                if (File.Exists(path))
+                    File.Delete(path);
+            }
+            catch (IOException)
+            {
+                // Preserve the original write failure.
             }
         }
 

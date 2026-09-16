@@ -2,7 +2,10 @@ namespace TKingEngine.Composition.Configuration.Registry
 {
     using global::TKingEngine.Infrastructure.Configuration;
     using global::TKingEngine.Infrastructure.Configuration.Loader;
+    using global::TKingEngine.Infrastructure.Configuration.Formats.Toml;
     using global::TKingEngine.Infrastructure.Configuration.Sources;
+    using global::TKingEngine.Internal.Configuration;
+    using TKingEngine.Composition.Configuration.Adapter;
     using TKingEngine.Composition.Configuration.Registration;
     using TKingEngine.Composition.Configuration.Results;
 
@@ -42,6 +45,25 @@ namespace TKingEngine.Composition.Configuration.Registry
             }
 
             return new ConfigurationLoadResult(loaded);
+        }
+
+        public void SaveEngineSettings(ConfigurationData data)
+            => Save(ConfigurationOwner.Engine, ConfigurationKind.Settings, data);
+
+        public void SaveGameSettings(ConfigurationData data)
+            => Save(ConfigurationOwner.Game, ConfigurationKind.Settings, data);
+
+        private void Save(
+            ConfigurationOwner owner,
+            ConfigurationKind kind,
+            ConfigurationData data)
+        {
+            ArgumentNullException.ThrowIfNull(data);
+
+            ConfigurationFileRegistration source = sources.Single(item =>
+                item.Owner == owner && item.Kind == kind);
+            var document = ConfigurationDataAdapter.ToDocument(source.Source, data);
+            new TomlConfigurationWriter().WriteToFile(document, source.Source);
         }
 
         public static ConfigurationSourceRegistry Register(string projectRootPath)

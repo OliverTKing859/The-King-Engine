@@ -28,7 +28,7 @@ namespace CyA.Source
     /// <summary>
     ///     Public game implementation for "Create your Adventure".
     /// </summary>
-    internal sealed class CyAGame : IGame, IGameConfigurable, IGameConfigurationConsumer, IGameSettingsConsumer
+    internal sealed class CyAGame : IGame, IGameConfigurable, IGameConfigurationConsumer, IGameSettingsConsumer, IGameSettingsProvider
     {
         private const float MaxSpeed = 8f;
         private const float SprintMultiplier = 2.5f;
@@ -164,6 +164,15 @@ namespace CyA.Source
                 InvertX = this.settings.Camera.InvertX,
                 InvertY = this.settings.Camera.InvertY
             };
+        }
+
+        public IGameConfiguration GetSettings()
+        {
+            if (settings.Camera.Sensitivity <= 0f)
+                throw new InvalidOperationException(
+                    "Camera sensitivity must be greater than zero before saving.");
+
+            return settings;
         }
 
         public void Update()

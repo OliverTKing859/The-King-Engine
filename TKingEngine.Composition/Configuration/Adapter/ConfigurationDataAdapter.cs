@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TKingEngine.Infrastructure.Configuration;
 using TKingEngine.Infrastructure.Configuration.Models;
+using TKingEngine.Infrastructure.Configuration.Sources;
 using TKingEngine.Internal.Configuration;
 
 namespace TKingEngine.Composition.Configuration.Adapter
@@ -13,6 +14,43 @@ namespace TKingEngine.Composition.Configuration.Adapter
 
         public static ConfigurationData Empty()
             => new(new Dictionary<string, object?>(StringComparer.Ordinal));
+
+        public static ConfigurationData FromGameConfiguration(
+            TKingEngine.API.Core.Game.IGameConfiguration configuration)
+        {
+            ArgumentNullException.ThrowIfNull(configuration);
+            return new ConfigurationData(configuration.Values);
+        }
+
+        public static ConfigurationDocument ToDocument(
+            ConfigurationSource source,
+            ConfigurationData data)
+        {
+            ArgumentNullException.ThrowIfNull(source);
+            ArgumentNullException.ThrowIfNull(data);
+
+            return new ConfigurationDocument(source, ToTable(data.Values));
+        }
+
+        private static ConfigurationTable ToTable(
+            IReadOnlyDictionary<string, object?> values)
+        {
+            var converted = new Dictionary<string, ConfigurationValue>(StringComparer.Ordinal);
+
+            foreach (var entry in values)
+                converted.Add(entry.Key, ToValue(entry.Value));
+
+            return new ConfigurationTable(converted);
+        }
+
+        private static ConfigurationValue ToValue(object? value)
+            => value switch
+            {
+                IReadOnlyDictionary<string, object?> table => ToTable(table),
+                IReadOnlyList<object?> array => new ConfigurationArray(
+                    array.Select(ToValue).ToArray()),
+                _ => new ConfigurationScalar(value)
+            };
 
         private static IReadOnlyDictionary<string, object?> ConvertTable(ConfigurationTable table)
         {

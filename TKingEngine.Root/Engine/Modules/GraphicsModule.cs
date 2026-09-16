@@ -69,6 +69,15 @@ namespace TKingEngine.Root.Engine.Modules
 
         public IGraphics Graphics => Facade;
 
+        internal ConfigurationData ExportSettings()
+            => new(new Dictionary<string, object?>(StringComparer.Ordinal)
+            {
+                ["Graphics"] = new Dictionary<string, object?>(StringComparer.Ordinal)
+                {
+                    ["VSync"] = config.VSync
+                }
+            });
+
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════

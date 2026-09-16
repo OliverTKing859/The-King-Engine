@@ -41,6 +41,8 @@ namespace TKingEngine.Root.Engine
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         private readonly ILogger logger;
+        private readonly Action saveEngineSettings;
+        private readonly Action saveGameSettings;
         private readonly GameInstanceRegistry gameInstances = new();
         private long nextGameInstanceId;
 
@@ -67,9 +69,15 @@ namespace TKingEngine.Root.Engine
             IGame game,
             GameConfig gameConfig,
             Action closeRuntime,
-            GameInstanceId initialId)
+            GameInstanceId initialId,
+            Action saveEngineSettings,
+            Action saveGameSettings)
         {
             this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            this.saveEngineSettings = saveEngineSettings
+                ?? throw new ArgumentNullException(nameof(saveEngineSettings));
+            this.saveGameSettings = saveGameSettings
+                ?? throw new ArgumentNullException(nameof(saveGameSettings));
 
             AddGameInstance(initialId, game, gameConfig, loop, closeRuntime);
         }
@@ -137,6 +145,12 @@ namespace TKingEngine.Root.Engine
 
         /// <summary>Requests shutdown of the current legacy runtime only.</summary>
         public void Close() => Shutdown();
+
+        /// <summary>Explicitly persists the current engine settings.</summary>
+        public void SaveEngineSettings() => saveEngineSettings();
+
+        /// <summary>Explicitly persists the current game settings.</summary>
+        public void SaveGameSettings() => saveGameSettings();
 
         private void AddGameInstance(
             GameInstanceId id,

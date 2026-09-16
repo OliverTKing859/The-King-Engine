@@ -161,7 +161,16 @@ namespace TKingEngine.Root.Engine
                     loop.Close();
                     composition.Orchestrator.RunDisposePhase();
                 },
-                gameInstanceId);
+                gameInstanceId,
+                composition.SaveEngineSettings,
+                () =>
+                {
+                    if (game is not IGameSettingsProvider provider)
+                        throw new InvalidOperationException(
+                            "The game does not provide settings for persistence.");
+
+                    composition.SaveGameSettings(provider.GetSettings());
+                });
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

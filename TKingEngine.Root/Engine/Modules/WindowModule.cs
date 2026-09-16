@@ -164,6 +164,27 @@ namespace TKingEngine.Root.Engine.Modules
         /// </summary>
         public WindowId WindowId { get; private set; }
 
+        internal ConfigurationData ExportSettings()
+        {
+            if (windowSettings.Width <= 0 || windowSettings.Height <= 0)
+                throw new InvalidOperationException(
+                    "Window settings must have positive width and height before saving.");
+
+            return new ConfigurationData(
+                new Dictionary<string, object?>(StringComparer.Ordinal)
+                {
+                    ["Window"] = new Dictionary<string, object?>(StringComparer.Ordinal)
+                    {
+                        ["Title"] = windowSettings.Title,
+                        ["Width"] = windowSettings.Width,
+                        ["Height"] = windowSettings.Height,
+                        ["Resizable"] = windowSettings.Resizable,
+                        ["Fullscreen"] = windowSettings.Fullscreen,
+                        ["Borderless"] = windowSettings.Borderless
+                    }
+                });
+        }
+
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
