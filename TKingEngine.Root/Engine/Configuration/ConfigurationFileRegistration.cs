@@ -1,5 +1,7 @@
 namespace TKingEngine.Root.Engine.Configuration
 {
+    using global::TKingEngine.Infrastructure.Configuration;
+
     internal enum ConfigurationOwner
     {
         Engine,
@@ -18,8 +20,9 @@ namespace TKingEngine.Root.Engine.Configuration
     internal sealed record ConfigurationFileRegistration(
         ConfigurationOwner Owner,
         ConfigurationKind Kind,
-        string Path)
+        ConfigurationSource Source)
     {
-        public bool Exists => File.Exists(Path);
+        public string Path => Source.Path;
+        public bool Exists => File.Exists(Source.Path);
     }
 }

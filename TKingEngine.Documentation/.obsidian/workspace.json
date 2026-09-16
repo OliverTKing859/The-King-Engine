@@ -252,6 +252,8 @@
   },
   "active": "79107547b47de6b9",
   "lastOpenFiles": [
+    "Architecture/Phase 4 - TOML.md",
+    "Architecture/Phase 3 - TKE Infrastructure Configuration.md",
     "Architecture/Phase 2 - Configuration Struktur.md",
     "Architecture/Phase 1 - Configuration und Settings Architektur.md",
     "Architecture",
@@ -282,8 +284,6 @@
     "API/Obsidian/Agent-Plans/OpenCode/Phase 1 - Architekturgrundlage.md",
     "API/Obsidian/Agent-Plans/OpenCode",
     "API/Obsidian/Agent-Plans/NewFolder",
-    "API/Obsidian/Agent-Plans/Copilot/plan-phase-5-mesh.md",
-    "API/Obsidian/Agent-Plans/Copilot/plan-phase-4-vulkan-aus-der-alten-demo-struktur-lsen.md",
     "API/Obsidian/Agent-Plans/Copilot",
     "OldArchitecture/NewFolder",
     "OldArchitecture",

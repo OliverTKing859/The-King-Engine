@@ -1,5 +1,7 @@
 namespace TKingEngine.Root.Engine.Configuration
 {
+    using global::TKingEngine.Infrastructure.Configuration;
+
     /// <summary>
     /// Registers the configuration sources belonging to one game runtime.
     /// </summary>
@@ -33,13 +35,13 @@ namespace TKingEngine.Root.Engine.Configuration
                 new ConfigurationFileRegistration[]
                 {
                     new(ConfigurationOwner.Engine, ConfigurationKind.Config,
-                        Path.Combine(configRoot, "Engine.toml")),
+                        new ConfigurationSource(Path.Combine(configRoot, "Engine.toml"))),
                     new(ConfigurationOwner.Game, ConfigurationKind.Config,
-                        Path.Combine(configRoot, "Game.toml")),
+                        new ConfigurationSource(Path.Combine(configRoot, "Game.toml"))),
                     new(ConfigurationOwner.Engine, ConfigurationKind.Settings,
-                        Path.Combine(configRoot, "Settings", "Engine.toml")),
+                        new ConfigurationSource(Path.Combine(configRoot, "Settings", "Engine.toml"))),
                     new(ConfigurationOwner.Game, ConfigurationKind.Settings,
-                        Path.Combine(configRoot, "Settings", "Game.toml"))
+                        new ConfigurationSource(Path.Combine(configRoot, "Settings", "Game.toml")))
                 });
         }
     }
