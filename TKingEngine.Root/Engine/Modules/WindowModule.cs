@@ -103,7 +103,8 @@ namespace TKingEngine.Root.Engine.Modules
         ///     🪟 <i>Backend settings identifying the concrete window backend implementation
         ///     to be resolved during <see cref="Wire"/>.</i>
         /// </summary>
-        private readonly WindowSettings   windowSettings;
+        private readonly WindowBackendConfig backendSettings;
+        private readonly WindowSettings windowSettings = new();
         /// <summary>
         ///     ⚙️ <i>Window configuration controlling window dimensions, title, and display mode.</i>
         /// </summary>
@@ -173,7 +174,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// <param name="logger">🖨️ <i>Shared logging instance used for window subsystem diagnostics.</i></param>
         public WindowModule(
             ILogger          logger,
-            WindowSettings   windowSettings,
+            WindowBackendConfig windowSettings,
             WindowConfig     windowConfig,
             GraphicsSettings graphicsSettings,
             GraphicsConfig   graphicsConfig,
@@ -187,7 +188,7 @@ namespace TKingEngine.Root.Engine.Modules
             ArgumentNullException.ThrowIfNull(graphicsConfig);
 
             this.logger           = logger;
-            this.windowSettings   = windowSettings;
+            this.backendSettings  = windowSettings;
             this.windowConfig     = windowConfig;
             this.graphicsSettings = graphicsSettings;
             this.graphicsConfig   = graphicsConfig;
@@ -234,21 +235,33 @@ namespace TKingEngine.Root.Engine.Modules
             configuredEngineConfiguration = engineConfiguration;
             configuredEngineSettings = engineSettings;
 
-            if (configuredEngineConfiguration is not null)
+            if (configuredEngineSettings is not null)
             {
-                if (configuredEngineConfiguration.TryGet("Window", "Title", out string title))
-                    windowConfig = windowConfig with { Title = title };
-                if (configuredEngineConfiguration.TryGet("Window", "Width", out int width))
-                    windowConfig = windowConfig with { Width = width };
-                if (configuredEngineConfiguration.TryGet("Window", "Height", out int height))
-                    windowConfig = windowConfig with { Height = height };
-                if (configuredEngineConfiguration.TryGet("Window", "Resizable", out bool resizable))
-                    windowConfig = windowConfig with { Resizable = resizable };
-                if (configuredEngineConfiguration.TryGet("Window", "Fullscreen", out bool fullscreen))
-                    windowConfig = windowConfig with { Fullscreen = fullscreen };
-                if (configuredEngineConfiguration.TryGet("Window", "Borderless", out bool borderless))
-                    windowConfig = windowConfig with { Borderless = borderless };
-                if (configuredEngineConfiguration.TryGet("Graphics", "VSync", out bool vsync))
+                configuredEngineSettings.TryGet("Window", "Title", out string title);
+                configuredEngineSettings.TryGet("Window", "Width", out int width);
+                configuredEngineSettings.TryGet("Window", "Height", out int height);
+                configuredEngineSettings.TryGet("Window", "Resizable", out bool resizable);
+                configuredEngineSettings.TryGet("Window", "Fullscreen", out bool fullscreen);
+                configuredEngineSettings.TryGet("Window", "Borderless", out bool borderless);
+
+                if (!string.IsNullOrWhiteSpace(title)) windowSettings.Title = title;
+                if (width > 0) windowSettings.Width = width;
+                if (height > 0) windowSettings.Height = height;
+                windowSettings.Resizable = resizable;
+                windowSettings.Fullscreen = fullscreen;
+                windowSettings.Borderless = borderless;
+
+                windowConfig = windowConfig with
+                {
+                    Title = windowSettings.Title,
+                    Width = windowSettings.Width,
+                    Height = windowSettings.Height,
+                    Resizable = windowSettings.Resizable,
+                    Fullscreen = windowSettings.Fullscreen,
+                    Borderless = windowSettings.Borderless
+                };
+
+                if (configuredEngineSettings.TryGet("Graphics", "VSync", out bool vsync))
                     graphicsConfig = graphicsConfig with { VSync = vsync };
             }
 
@@ -300,7 +313,7 @@ namespace TKingEngine.Root.Engine.Modules
                 logger
             );
 
-            Registry = new WindowRegistry(id => resolver.Resolve(id, windowSettings, windowConfig));
+            Registry = new WindowRegistry(id => resolver.Resolve(id, backendSettings, windowConfig));
             WindowId = Registry.Create().Id;
 
             logger.Info(

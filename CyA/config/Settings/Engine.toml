@@ -1,1 +1,12 @@
-# Engine settings source reserved for the future settings loader.
+# Runtime-changeable engine settings.
+
+[Window]
+Title = "TKing Engine"
+Width = 1280
+Height = 720
+Resizable = true
+Fullscreen = false
+Borderless = false
+
+[Graphics]
+VSync = true

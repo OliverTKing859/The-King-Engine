@@ -1,10 +1,11 @@
 using System.Collections.Generic;
 using System.Globalization;
+using TKingEngine.API.Core.Game;
 
 namespace TKingEngine.Internal.Configuration
 {
     /// <summary>Internal, format-neutral data handed from composition to modules.</summary>
-    internal sealed class ConfigurationData
+    internal sealed class ConfigurationData : IGameConfiguration
     {
         public ConfigurationData(IReadOnlyDictionary<string, object?> values)
         {

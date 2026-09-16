@@ -146,7 +146,9 @@ namespace TKingEngine.Root.Engine
                 eventBus,
                 game,
                 gameInstanceId,
-                gameConfig
+                gameConfig,
+                composition.GameConfiguration,
+                composition.GameSettings
             );
 
             return new TKingEngine(

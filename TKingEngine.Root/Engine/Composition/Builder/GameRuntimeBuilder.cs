@@ -31,13 +31,17 @@ namespace TKingEngine.Root.Engine.Composition.Builder
             IEventBus eventBus,
             IGame game,
             GameInstanceId gameInstanceId,
-            GameConfig gameConfig)
+            GameConfig gameConfig,
+            IGameConfiguration gameConfiguration,
+            IGameConfiguration gameSettings)
         {
             ArgumentNullException.ThrowIfNull(moduleContext);
             ArgumentNullException.ThrowIfNull(orchestrator);
             ArgumentNullException.ThrowIfNull(eventBus);
             ArgumentNullException.ThrowIfNull(game);
             ArgumentNullException.ThrowIfNull(gameConfig);
+            ArgumentNullException.ThrowIfNull(gameConfiguration);
+            ArgumentNullException.ThrowIfNull(gameSettings);
 
             if (!moduleContext.TryGet<TimeModule>(out var timeModule))
                 throw new InvalidOperationException(
@@ -101,6 +105,10 @@ namespace TKingEngine.Root.Engine.Composition.Builder
 
                 if (game is IGameConfigurable configurable)
                     configurable.Configure(gameConfig);
+                if (game is IGameConfigurationConsumer configurationConsumer)
+                    configurationConsumer.Configure(gameConfiguration);
+                if (game is IGameSettingsConsumer settingsConsumer)
+                    settingsConsumer.ConfigureSettings(gameSettings);
 
                 gameAdapter.Initialize();
                 orchestrator.RunRuntimePhase(runtimeRegistry);

@@ -1,17 +1,13 @@
-﻿namespace TKingEngine.Internal.Window.Settings
+namespace TKingEngine.Internal.Window.Settings
 {
-    /// <summary>
-    ///     🏛️ Abstract base configuration contract for windowing backends.
-    /// </summary>
-    /// <remarks>
-    ///     <para>
-    ///         Serves as a polymorphic structural marker for selecting and constructing matching window backend implementations.
-    ///     </para>
-    ///
-    ///     <para>
-    ///         🧱 <i>Related classes:</i>
-    ///         <seealso cref="TKingEngine.Abstractions.Infrastructure.Windowing.API.SilkNet.Settings.SilkNetWindowSettings"/>
-    ///     </para>
-    /// </remarks>
-    internal abstract class WindowSettings { }
+    /// <summary>Mutable desired properties of a running window.</summary>
+    internal sealed class WindowSettings
+    {
+        public string Title { get; set; } = "TKing Engine";
+        public int Width { get; set; } = 1280;
+        public int Height { get; set; } = 720;
+        public bool Resizable { get; set; } = true;
+        public bool Fullscreen { get; set; }
+        public bool Borderless { get; set; }
+    }
 }

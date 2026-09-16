@@ -5,11 +5,10 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Window;
 
 using TKingEngine.Infrastructure.Window.API.SilkNet;
-using TKingEngine.Infrastructure.Window.API.SilkNet.Settings;
+using TKingEngine.Infrastructure.Window.API.SilkNet.Config;
 using TKingEngine.Infrastructure.Window.Backend.Context;
 
 using TKingEngine.Internal.Window.Config;
-using TKingEngine.Internal.Window.Settings;
 
 namespace TKingEngine.Infrastructure.Window.Backend.Resolver
 {
@@ -77,7 +76,7 @@ namespace TKingEngine.Infrastructure.Window.Backend.Resolver
         /// <inheritdoc />
         public IWindowBackend Resolve(
             WindowId       id,
-            WindowSettings settings,
+            WindowBackendConfig settings,
             WindowConfig   config
             )
         {
@@ -92,7 +91,7 @@ namespace TKingEngine.Infrastructure.Window.Backend.Resolver
 
             IWindowBackend backend = settings switch
             {
-                SilkNetWindowSettings =>
+                    SilkNetWindowConfig =>
                     new SilkNetWindowBackend(
                         id,
                         config,

@@ -123,8 +123,8 @@ namespace TKingEngine.Root.Engine.Modules
             configuredEngineConfiguration = engineConfiguration;
             configuredEngineSettings = engineSettings;
 
-            if (configuredEngineConfiguration is not null
-                && configuredEngineConfiguration.TryGet("Graphics", "VSync", out bool vsync))
+            if (configuredEngineSettings is not null
+                && configuredEngineSettings.TryGet("Graphics", "VSync", out bool vsync))
                 config = config with { VSync = vsync };
 
             logger.Debug(

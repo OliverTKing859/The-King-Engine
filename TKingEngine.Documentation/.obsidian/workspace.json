@@ -252,6 +252,8 @@
   },
   "active": "79107547b47de6b9",
   "lastOpenFiles": [
+    "Architecture/Phase 8 - Settings.md",
+    "Architecture/Phase 7 - Game Config.md",
     "Architecture/Phase 6 - Engine Config.md",
     "Architecture/Phase 5 - Configuration Strukturkorrektur.md",
     "Architecture/Phase 5 - Sichtbarkeit und Layering.md",
@@ -280,8 +282,6 @@
     "API/Obsidian/Agent-Plans/OpenCode/Window Overhaul/Phase 1 - Architekturgrundlage.md",
     "API/Obsidian/Agent-Plans/OpenCode/Window Overhaul",
     "API/Obsidian/Agent-Plans/OpenCode/Phase 7 - MultiThread Ready Runtime Foundation.md",
-    "API/Obsidian/Agent-Plans/OpenCode/Phase 6 - Engine und Game Lifecycle.md",
-    "API/Obsidian/Agent-Plans/OpenCode/Phase 5 - Bootstrapper Overhaul.md",
     "API/Obsidian/Agent-Plans/OpenCode",
     "API/Obsidian/Agent-Plans/NewFolder",
     "API/Obsidian/Agent-Plans/Copilot",

@@ -1,1 +1,6 @@
-# Game settings source owned by CyA.
+# Runtime-changeable CyA settings.
+
+[camera]
+invert_x = false
+invert_y = false
+sensitivity = 0.0025

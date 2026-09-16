@@ -11,6 +11,9 @@ namespace TKingEngine.Composition.Configuration.Adapter
         public static ConfigurationData? Convert(ConfigurationDocument? document)
             => document is null ? null : new ConfigurationData(ConvertTable(document.Root));
 
+        public static ConfigurationData Empty()
+            => new(new Dictionary<string, object?>(StringComparer.Ordinal));
+
         private static IReadOnlyDictionary<string, object?> ConvertTable(ConfigurationTable table)
         {
             var values = new Dictionary<string, object?>(StringComparer.Ordinal);

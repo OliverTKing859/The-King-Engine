@@ -1,6 +1,6 @@
-﻿using TKingEngine.Internal.Window.Settings;
+﻿using TKingEngine.Internal.Window.Config;
 
-namespace TKingEngine.Infrastructure.Window.API.SilkNet.Settings
+namespace TKingEngine.Infrastructure.Window.API.SilkNet.Config
 {
     /// <summary>
     ///     🧱 Concrete marker settings for resolving and selecting the Silk.NET window backend implementation.
@@ -15,5 +15,5 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Settings
     ///         <seealso cref="WindowSettings"/>
     ///     </para>
     /// </remarks>
-    internal sealed class SilkNetWindowSettings : WindowSettings { }
+    internal sealed class SilkNetWindowConfig : WindowBackendConfig { }
 }

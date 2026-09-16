@@ -2,16 +2,9 @@
 
 [Window]
 Backend = "SilkNet"
-Title = "TKing Engine"
-Width = 1280
-Height = 720
-Resizable = true
-Fullscreen = false
-Borderless = false
 
 [Graphics]
 Backend = "Vulkan"
-VSync = true
 
 [Input]
 Backend = "SilkNet"

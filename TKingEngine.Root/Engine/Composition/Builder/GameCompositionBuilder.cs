@@ -20,10 +20,9 @@ using TKingEngine.Internal.Graphics.Settings;
 using TKingEngine.Internal.Input.Backend.Config;
 using TKingEngine.Internal.Input.Backend.Settings;
 using TKingEngine.Internal.Window.Config;
-using TKingEngine.Internal.Window.Settings;
 using TKingEngine.Infrastructure.Cursor.API.SilkNet.Settings;
 using TKingEngine.Infrastructure.Input.API.SilkNet.Settings;
-using TKingEngine.Infrastructure.Window.API.SilkNet.Settings;
+using TKingEngine.Infrastructure.Window.API.SilkNet.Config;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.Settings;
 using TKingEngine.Root.Engine.Modules;
 
@@ -43,6 +42,8 @@ namespace TKingEngine.Root.Engine.Composition.Builder
         public ModuleCompositionPlan Plan => plan;
         public EngineOrchestrator Orchestrator => orchestrator;
         public IModuleContext Context => orchestrator.Context;
+        internal IGameConfiguration GameConfiguration { get; }
+        internal IGameConfiguration GameSettings { get; }
         internal ConfigurationSourceRegistry ConfigurationSources => configurationSources;
 
         public GameCompositionBuilder(
@@ -57,6 +58,13 @@ namespace TKingEngine.Root.Engine.Composition.Builder
                 ?? throw new ArgumentNullException(nameof(configurationSources));
             this.loadedConfiguration = loadedConfiguration
                 ?? throw new ArgumentNullException(nameof(loadedConfiguration));
+
+            GameConfiguration = ConfigurationDataAdapter.Convert(
+                loadedConfiguration.Get(ConfigurationOwner.Game, ConfigurationKind.Config))
+                ?? ConfigurationDataAdapter.Empty();
+            GameSettings = ConfigurationDataAdapter.Convert(
+                loadedConfiguration.Get(ConfigurationOwner.Game, ConfigurationKind.Settings))
+                ?? ConfigurationDataAdapter.Empty();
 
             plan = ModuleCompositionResolver.Resolve(gameConfig.Requirements);
             orchestrator = EngineOrchestrator.Create(logger);
@@ -90,7 +98,7 @@ namespace TKingEngine.Root.Engine.Composition.Builder
                     case GameCapability.Window:
                         orchestrator.Register(new WindowModule(
                             logger,
-                            new SilkNetWindowSettings(),
+                            new SilkNetWindowConfig(),
                             new WindowConfig(),
                             graphicsSettings,
                             graphicsConfig,

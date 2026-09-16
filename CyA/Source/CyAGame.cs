@@ -20,13 +20,15 @@ using System.Runtime.InteropServices;
 
 using CyA.Source.Module.Input.Context;
 using CyA.Source.Module.Input.Handle;
+using CyA.Source.Configuration;
+using CyA.Source.Settings;
 
 namespace CyA.Source
 {
     /// <summary>
     ///     Public game implementation for "Create your Adventure".
     /// </summary>
-    internal sealed class CyAGame : IGame, IGameConfigurable
+    internal sealed class CyAGame : IGame, IGameConfigurable, IGameConfigurationConsumer, IGameSettingsConsumer
     {
         private const float MaxSpeed = 8f;
         private const float SprintMultiplier = 2.5f;
@@ -35,7 +37,6 @@ namespace CyA.Source
         private const float HorizontalDecelerationRate = 6f;
         private const float VerticalAccelerationRate = 20f;
         private const float VerticalDecelerationRate = 9f;
-        private const float CameraLookSensitivity = 0.0025f;
         private const float CameraLookSmoothing = 18f;
 
         private IGameContext game = null!;
@@ -43,6 +44,8 @@ namespace CyA.Source
         private Vec2F<float> smoothedLookDelta;
         private bool cameraInputBlocked;
         private CameraInputConfiguration cameraInputConfiguration = new();
+        private CyAConfig configuration = CyAConfig.Defaults;
+        private CyASettings settings = CyASettings.Defaults;
         // Previous RGB triangle reference path retained for regression testing.
         // private IMesh triangleMesh = null!;
         private IMesh cubeMesh = null!;
@@ -136,7 +139,7 @@ namespace CyA.Source
             game.Logger.Info(
                 LogCategory.Game,
                 nameof(CyAGame),
-                "Initialized successfully"
+                $"Initialized successfully (chunk distance: {configuration.World.ChunkDistance})"
             );
         }
 
@@ -144,6 +147,23 @@ namespace CyA.Source
         {
             ArgumentNullException.ThrowIfNull(config);
             cameraInputConfiguration = config.CameraInput;
+        }
+
+        public void Configure(IGameConfiguration config)
+        {
+            ArgumentNullException.ThrowIfNull(config);
+            configuration = CyAConfig.From(config);
+        }
+
+        public void ConfigureSettings(IGameConfiguration settings)
+        {
+            ArgumentNullException.ThrowIfNull(settings);
+            this.settings = CyASettings.From(settings);
+            cameraInputConfiguration = new CameraInputConfiguration
+            {
+                InvertX = this.settings.Camera.InvertX,
+                InvertY = this.settings.Camera.InvertY
+            };
         }
 
         public void Update()
@@ -256,8 +276,8 @@ namespace CyA.Source
             float pitchSign = cameraInputConfiguration.InvertY ? 1f : -1f;
 
             Vec2F<float> targetLookDelta = new(
-                (float)game.Input.MouseDelta.X * CameraLookSensitivity * yawSign,
-                (float)game.Input.MouseDelta.Y * CameraLookSensitivity * pitchSign);
+                (float)game.Input.MouseDelta.X * settings.Camera.Sensitivity * yawSign,
+                (float)game.Input.MouseDelta.Y * settings.Camera.Sensitivity * pitchSign);
             smoothedLookDelta = Vec2F<float>.Lerp(
                 smoothedLookDelta,
                 targetLookDelta,
