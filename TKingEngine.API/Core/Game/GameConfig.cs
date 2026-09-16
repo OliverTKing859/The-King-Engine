@@ -11,6 +11,16 @@ namespace TKingEngine.API.Core.Game
     /// </remarks>
     public sealed record GameConfig
     {
+        /// <summary>
+        /// Root directory owned by the game project.
+        /// </summary>
+        /// <remarks>
+        /// TKE uses this path only to locate external project files such as
+        /// configuration sources. It does not interpret game-specific values.
+        /// The default supports the existing deployed application layout.
+        /// </remarks>
+        public string ProjectRootPath { get; init; } = AppContext.BaseDirectory;
+
         /// <summary>Capabilities that determine this instance's composed infrastructure.</summary>
         public GameRequirements Requirements { get; init; } = GameRequirements.FullRuntime;
 

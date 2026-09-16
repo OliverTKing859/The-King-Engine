@@ -46,7 +46,7 @@ namespace TKingEngine.Root.Engine.Composition
             moduleContext.TryGet<WindowModule>(out var windowModule);
             var legacyWindow = windowModule is null
                 ? null
-                : windowModule.Registry.Get(windowModule.LegacyWindowId);
+                : windowModule.Registry.Get(windowModule.WindowId);
 
             var engineContext = new EngineContext(
                 eventBus,

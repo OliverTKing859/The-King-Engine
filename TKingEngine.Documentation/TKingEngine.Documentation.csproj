@@ -11,7 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="API\Obsidian\Agent-Plans\" />
+    <Content Remove="OldArchitecture\Block Face Textures und Camera Movement.md" />
   </ItemGroup>
 
 </Project>

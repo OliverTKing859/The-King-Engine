@@ -156,7 +156,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// <summary>
         ///     ID used only by the current legacy bootstrap path until GameInstance composition exists.
         /// </summary>
-        public WindowId LegacyWindowId { get; private set; }
+        public WindowId WindowId { get; private set; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -271,7 +271,7 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             Registry = new WindowRegistry(id => resolver.Resolve(id, windowSettings, windowConfig));
-            LegacyWindowId = Registry.Create().Id;
+            WindowId = Registry.Create().Id;
 
             logger.Info(
                 LogCategory,
@@ -304,19 +304,19 @@ namespace TKingEngine.Root.Engine.Modules
                     "Window manager has no initialized window instances."
             );
 
-            var legacyWindow = Registry.Get(LegacyWindowId);
+            var window = Registry.Get(WindowId);
 
-            if (legacyWindow.Context is null)
+            if (window.Context is null)
                 throw new InvalidOperationException(
                     "Window context is not initialized."
             );
 
-            if (legacyWindow.Facade is null)
+            if (window.Facade is null)
                 throw new InvalidOperationException(
                     "Window facade is not initialized."
             );
 
-            if (legacyWindow.Window is null)
+            if (window.Window is null)
                 throw new InvalidOperationException(
                     "Window instance is not initialized."
             );

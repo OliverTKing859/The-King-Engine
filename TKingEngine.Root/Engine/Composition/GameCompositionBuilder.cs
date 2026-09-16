@@ -10,6 +10,7 @@ using TKingEngine.Infrastructure.Input.Backend.Services;
 using TKingEngine.Infrastructure.Window.Backend.Services;
 using TKingEngine.Internal.Cursor.Backend;
 using TKingEngine.Root.Engine.Config;
+using TKingEngine.Root.Engine.Configuration;
 using TKingEngine.Root.Engine.Modules;
 
 namespace TKingEngine.Root.Engine.Composition
@@ -21,21 +22,26 @@ namespace TKingEngine.Root.Engine.Composition
     {
         private readonly ILogger logger;
         private readonly EngineConfig engineConfig;
+        private readonly ConfigurationSourceRegistry configurationSources;
         private readonly ModuleCompositionPlan plan;
         private readonly EngineOrchestrator orchestrator;
 
         public ModuleCompositionPlan Plan => plan;
         public EngineOrchestrator Orchestrator => orchestrator;
         public IModuleContext Context => orchestrator.Context;
+        internal ConfigurationSourceRegistry ConfigurationSources => configurationSources;
 
         public GameCompositionBuilder(
             ILogger logger,
             EngineConfig engineConfig,
-            GameConfig gameConfig)
+            GameConfig gameConfig,
+            ConfigurationSourceRegistry configurationSources)
         {
             this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
             this.engineConfig = engineConfig ?? throw new ArgumentNullException(nameof(engineConfig));
             ArgumentNullException.ThrowIfNull(gameConfig);
+            this.configurationSources = configurationSources
+                ?? throw new ArgumentNullException(nameof(configurationSources));
 
             plan = ModuleCompositionResolver.Resolve(gameConfig.Requirements);
             orchestrator = EngineOrchestrator.Create(logger);

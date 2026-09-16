@@ -243,7 +243,7 @@ namespace TKingEngine.Root.Engine.Modules
 
             var windowModule = context.Get<WindowModule>();
 
-            var windowInstance = windowModule.Registry.Get(windowModule.LegacyWindowId);
+            var windowInstance = windowModule.Registry.Get(windowModule.WindowId);
             windowContext = windowInstance.Context;
             window        = windowInstance.Window;
             input         = inputModule.Input;

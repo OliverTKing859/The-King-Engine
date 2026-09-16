@@ -358,7 +358,7 @@ namespace TKingEngine.Root.Engine.Modules
 
             var windowModule = context.Get<WindowModule>();
 
-            var window = windowModule.Registry.Get(windowModule.LegacyWindowId);
+            var window = windowModule.Registry.Get(windowModule.WindowId);
             windowContext    = window.Context;
             Facade.Associate(window.Id);
 
