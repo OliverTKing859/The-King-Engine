@@ -3,11 +3,14 @@ using System.Collections.Generic;
 using System.IO;
 using Tomlyn;
 using Tomlyn.Model;
+using TKingEngine.Infrastructure.Configuration.Models;
+using TKingEngine.Infrastructure.Configuration.Sources;
+using TKingEngine.Infrastructure.Configuration.Writer;
 
-namespace TKingEngine.Infrastructure.Configuration.Toml
+namespace TKingEngine.Infrastructure.Configuration.Formats.Toml
 {
     /// <summary>Writes the format-neutral configuration model as TOML.</summary>
-    public sealed class TomlConfigurationWriter : IConfigurationWriter
+    internal sealed class TomlConfigurationWriter : IConfigurationWriter
     {
         public void Write(ConfigurationDocument document, Stream destination)
         {

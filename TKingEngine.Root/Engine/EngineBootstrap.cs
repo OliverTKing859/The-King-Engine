@@ -5,7 +5,10 @@ using TKingEngine.Core.Events;
 
 using TKingEngine.Root.Engine.Config;
 using TKingEngine.Root.Engine.Composition;
-using TKingEngine.Root.Engine.Configuration;
+using TKingEngine.Composition.Configuration.Registry;
+using TKingEngine.Composition.Configuration.Results;
+using TKingEngine.Composition.Configuration.Registration;
+using TKingEngine.Composition.Game;
 
 
 namespace TKingEngine.Root.Engine
@@ -139,11 +142,13 @@ namespace TKingEngine.Root.Engine
 
             var configurationSources = ConfigurationSourceRegistry.Register(
                 gameConfig.ProjectRootPath);
+            var loadedConfiguration = configurationSources.LoadAvailable();
             var composition = new GameCompositionBuilder(
                 logger,
                 config,
                 gameConfig,
-                configurationSources);
+                configurationSources,
+                loadedConfiguration);
             composition.Prepare();
 
             var loop = new GameRuntimeBuilder(logger).Build(

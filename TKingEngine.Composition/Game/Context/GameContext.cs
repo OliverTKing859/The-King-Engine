@@ -12,7 +12,7 @@ using TKingEngine.API.Module.Shader;
 using TKingEngine.API.Module.Texture;
 using TKingEngine.API.Module.Window;
 
-namespace TKingEngine.Root.Engine.Game
+namespace TKingEngine.Composition.Game.Context
 {
     /// <summary>
     ///     Root-composed implementation of the public game context.

@@ -8,6 +8,7 @@ using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
 
 using TKingEngine.Infrastructure.Input.Backend.Services;
+using TKingEngine.Internal.Configuration;
 
 using TKingEngine.Internal.Input.Backend;
 using TKingEngine.Internal.Input.Backend.Config;
@@ -138,6 +139,10 @@ namespace TKingEngine.Root.Engine.Modules
         ///     during <see cref="Activate"/>.</i>
         /// </summary>
         private readonly InputConfig inputConfig;
+        private readonly ConfigurationData? engineConfiguration;
+        private readonly ConfigurationData? engineSettings;
+        private ConfigurationData? configuredEngineConfiguration;
+        private ConfigurationData? configuredEngineSettings;
 
         /// <summary>
         ///     🛠️ <i>Owned concrete input backend resolved and initialized during <see cref="Activate"/>.
@@ -232,7 +237,9 @@ namespace TKingEngine.Root.Engine.Modules
         public InputModule(
             ILogger       logger,
             InputSettings inputSettings,
-            InputConfig   inputConfig
+            InputConfig   inputConfig,
+            ConfigurationData? engineConfiguration = null,
+            ConfigurationData? engineSettings = null
             )
         {
             ArgumentNullException.ThrowIfNull(logger);
@@ -242,6 +249,8 @@ namespace TKingEngine.Root.Engine.Modules
             this.logger        = logger;
             this.inputSettings = inputSettings;
             this.inputConfig   = inputConfig;
+            this.engineConfiguration = engineConfiguration;
+            this.engineSettings = engineSettings;
 
             logger.Debug(
                 LogCategory,
@@ -322,10 +331,13 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Config()
         {
+            configuredEngineConfiguration = engineConfiguration;
+            configuredEngineSettings = engineSettings;
+
             logger.Debug(
                 LogCategory,
                 LogContext,
-                "Config skipped"
+                "Input configuration accepted"
             );
         }
 

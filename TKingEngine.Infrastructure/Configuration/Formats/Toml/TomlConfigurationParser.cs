@@ -3,11 +3,14 @@ using System.Collections.Generic;
 using System.IO;
 using Tomlyn;
 using Tomlyn.Model;
+using TKingEngine.Infrastructure.Configuration.Models;
+using TKingEngine.Infrastructure.Configuration.Parser;
+using TKingEngine.Infrastructure.Configuration.Sources;
 
-namespace TKingEngine.Infrastructure.Configuration.Toml
+namespace TKingEngine.Infrastructure.Configuration.Formats.Toml
 {
     /// <summary>Converts TOML documents into the format-neutral configuration model.</summary>
-    public sealed class TomlConfigurationParser : IConfigurationParser
+    internal sealed class TomlConfigurationParser : IConfigurationParser
     {
         public ConfigurationDocument Parse(ConfigurationSource source, Stream content)
         {

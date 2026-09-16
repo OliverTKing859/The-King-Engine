@@ -11,6 +11,7 @@ using TKingEngine.Composition.Services.Context;
 using TKingEngine.Infrastructure.Window.Backend;
 using TKingEngine.Infrastructure.Window.Backend.Resolver;
 using TKingEngine.Infrastructure.Window.Backend.Services;
+using TKingEngine.Internal.Configuration;
 using TKingEngine.Internal.Window.Config;
 using TKingEngine.Internal.Window.Settings;
 
@@ -117,6 +118,10 @@ namespace TKingEngine.Root.Engine.Modules
         ///     ⚙️ <i>Graphics configuration controlling renderer options such as VSync.</i>
         /// </summary>
         private readonly GraphicsConfig   graphicsConfig;
+        private readonly ConfigurationData? engineConfiguration;
+        private readonly ConfigurationData? engineSettings;
+        private ConfigurationData? configuredEngineConfiguration;
+        private ConfigurationData? configuredEngineSettings;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // WIRED DEPENDENCY
@@ -171,7 +176,9 @@ namespace TKingEngine.Root.Engine.Modules
             WindowSettings   windowSettings,
             WindowConfig     windowConfig,
             GraphicsSettings graphicsSettings,
-            GraphicsConfig   graphicsConfig)
+            GraphicsConfig   graphicsConfig,
+            ConfigurationData? engineConfiguration = null,
+            ConfigurationData? engineSettings = null)
         {
             ArgumentNullException.ThrowIfNull(logger);
             ArgumentNullException.ThrowIfNull(windowSettings);
@@ -184,6 +191,8 @@ namespace TKingEngine.Root.Engine.Modules
             this.windowConfig     = windowConfig;
             this.graphicsSettings = graphicsSettings;
             this.graphicsConfig   = graphicsConfig;
+            this.engineConfiguration = engineConfiguration;
+            this.engineSettings = engineSettings;
 
             logger.Debug(
                 LogCategory,
@@ -222,10 +231,13 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Config()
         {
+            configuredEngineConfiguration = engineConfiguration;
+            configuredEngineSettings = engineSettings;
+
             logger.Debug(
                 LogCategory,
                 LogContext,
-                "Config skipped"
+                "Window configuration accepted"
             );
         }
 

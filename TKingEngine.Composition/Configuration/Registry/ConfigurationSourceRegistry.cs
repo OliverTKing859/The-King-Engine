@@ -1,6 +1,10 @@
-namespace TKingEngine.Root.Engine.Configuration
+namespace TKingEngine.Composition.Configuration.Registry
 {
     using global::TKingEngine.Infrastructure.Configuration;
+    using global::TKingEngine.Infrastructure.Configuration.Loader;
+    using global::TKingEngine.Infrastructure.Configuration.Sources;
+    using TKingEngine.Composition.Configuration.Registration;
+    using TKingEngine.Composition.Configuration.Results;
 
     /// <summary>
     /// Registers the configuration sources belonging to one game runtime.
@@ -20,6 +24,25 @@ namespace TKingEngine.Root.Engine.Configuration
         }
 
         public IReadOnlyList<ConfigurationFileRegistration> Sources => sources;
+
+        public ConfigurationLoadResult LoadAvailable()
+        {
+            var loader = new ConfigLoader();
+
+            var loaded = new List<LoadedConfigurationSource>();
+
+            foreach (ConfigurationFileRegistration source in sources)
+            {
+                if (!source.Exists)
+                    continue;
+
+                loaded.Add(new LoadedConfigurationSource(
+                    source,
+                    loader.Load(source.Source)));
+            }
+
+            return new ConfigurationLoadResult(loaded);
+        }
 
         public static ConfigurationSourceRegistry Register(string projectRootPath)
         {

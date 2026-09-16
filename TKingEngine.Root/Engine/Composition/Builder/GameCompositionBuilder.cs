@@ -2,6 +2,10 @@ using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.Composition.Modules.Composition;
 using TKingEngine.Composition.Modules.Context;
+using TKingEngine.Composition.Configuration.Adapter;
+using TKingEngine.Composition.Configuration.Registry;
+using TKingEngine.Composition.Configuration.Registration;
+using TKingEngine.Composition.Configuration.Results;
 using TKingEngine.Core.Orchestrator;
 using TKingEngine.Infrastructure.Cursor.Backend.Services;
 using TKingEngine.Graphics.Backend.Services;
@@ -10,10 +14,9 @@ using TKingEngine.Infrastructure.Input.Backend.Services;
 using TKingEngine.Infrastructure.Window.Backend.Services;
 using TKingEngine.Internal.Cursor.Backend;
 using TKingEngine.Root.Engine.Config;
-using TKingEngine.Root.Engine.Configuration;
 using TKingEngine.Root.Engine.Modules;
 
-namespace TKingEngine.Root.Engine.Composition
+namespace TKingEngine.Root.Engine.Composition.Builder
 {
     /// <summary>
     /// Builds the concrete module graph selected by the capability composition.
@@ -23,6 +26,7 @@ namespace TKingEngine.Root.Engine.Composition
         private readonly ILogger logger;
         private readonly EngineConfig engineConfig;
         private readonly ConfigurationSourceRegistry configurationSources;
+        private readonly ConfigurationLoadResult loadedConfiguration;
         private readonly ModuleCompositionPlan plan;
         private readonly EngineOrchestrator orchestrator;
 
@@ -35,13 +39,16 @@ namespace TKingEngine.Root.Engine.Composition
             ILogger logger,
             EngineConfig engineConfig,
             GameConfig gameConfig,
-            ConfigurationSourceRegistry configurationSources)
+            ConfigurationSourceRegistry configurationSources,
+            ConfigurationLoadResult loadedConfiguration)
         {
             this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
             this.engineConfig = engineConfig ?? throw new ArgumentNullException(nameof(engineConfig));
             ArgumentNullException.ThrowIfNull(gameConfig);
             this.configurationSources = configurationSources
                 ?? throw new ArgumentNullException(nameof(configurationSources));
+            this.loadedConfiguration = loadedConfiguration
+                ?? throw new ArgumentNullException(nameof(loadedConfiguration));
 
             plan = ModuleCompositionResolver.Resolve(gameConfig.Requirements);
             orchestrator = EngineOrchestrator.Create(logger);
@@ -70,16 +77,23 @@ namespace TKingEngine.Root.Engine.Composition
                             engineConfig.WindowSettings,
                             engineConfig.WindowConfig,
                             engineConfig.GraphicsSettings,
-                            engineConfig.GraphicsConfig));
+                            engineConfig.GraphicsConfig,
+                            ConfigurationDataAdapter.Convert(loadedConfiguration.Get(ConfigurationOwner.Engine, ConfigurationKind.Config)),
+                            ConfigurationDataAdapter.Convert(loadedConfiguration.Get(ConfigurationOwner.Engine, ConfigurationKind.Settings))));
                         break;
                     case GameCapability.Input:
                         orchestrator.Register(new InputModule(
                             logger,
                             engineConfig.InputSettings,
-                            engineConfig.InputConfig));
+                            engineConfig.InputConfig,
+                            ConfigurationDataAdapter.Convert(loadedConfiguration.Get(ConfigurationOwner.Engine, ConfigurationKind.Config)),
+                            ConfigurationDataAdapter.Convert(loadedConfiguration.Get(ConfigurationOwner.Engine, ConfigurationKind.Settings))));
                         break;
                     case GameCapability.Cursor:
-                        orchestrator.Register(new CursorModule(logger, engineConfig.CursorSettings));
+                        orchestrator.Register(new CursorModule(
+                            logger,
+                            engineConfig.CursorSettings,
+                            ConfigurationDataAdapter.Convert(loadedConfiguration.Get(ConfigurationOwner.Engine, ConfigurationKind.Config))));
                         break;
                     case GameCapability.Camera:
                         orchestrator.Register(new CameraModule(logger));
@@ -91,7 +105,9 @@ namespace TKingEngine.Root.Engine.Composition
                         orchestrator.Register(new GraphicsModule(
                             logger,
                             engineConfig.GraphicsSettings,
-                            engineConfig.GraphicsConfig));
+                            engineConfig.GraphicsConfig,
+                            ConfigurationDataAdapter.Convert(loadedConfiguration.Get(ConfigurationOwner.Engine, ConfigurationKind.Config)),
+                            ConfigurationDataAdapter.Convert(loadedConfiguration.Get(ConfigurationOwner.Engine, ConfigurationKind.Settings))));
                         break;
                     case GameCapability.Shader:
                         orchestrator.Register(new ShaderModule(logger));

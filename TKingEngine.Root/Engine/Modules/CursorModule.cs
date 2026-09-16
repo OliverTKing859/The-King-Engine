@@ -8,6 +8,7 @@ using TKingEngine.Composition.Modules;
 using TKingEngine.Composition.Modules.Context;
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
+using TKingEngine.Internal.Configuration;
 
 using TKingEngine.Internal.Cursor.Backend;
 using TKingEngine.Internal.Cursor.Device;
@@ -97,6 +98,8 @@ namespace TKingEngine.Root.Engine.Modules
         ///     to be resolved during <see cref="Activate"/>.</i>
         /// </summary>
         private readonly CursorSettings cursorSettings;
+        private readonly ConfigurationData? engineConfiguration;
+        private ConfigurationData? configuredEngineConfiguration;
 
         /// <summary>
         ///     🛠️ <i>Owned concrete cursor backend resolved during <see cref="Activate"/>.
@@ -151,7 +154,8 @@ namespace TKingEngine.Root.Engine.Modules
         /// </param>
         public CursorModule(
             ILogger        logger,
-            CursorSettings cursorSettings
+            CursorSettings cursorSettings,
+            ConfigurationData? engineConfiguration = null
             )
         {
             ArgumentNullException.ThrowIfNull(logger);
@@ -159,6 +163,7 @@ namespace TKingEngine.Root.Engine.Modules
 
             this.logger         = logger;
             this.cursorSettings = cursorSettings;
+            this.engineConfiguration = engineConfiguration;
 
             logger.Debug(
                 LogCategory,
@@ -202,10 +207,12 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Config()
         {
+            configuredEngineConfiguration = engineConfiguration;
+
             logger.Debug(
                 LogCategory,
                 LogContext,
-                "Config skipped"
+                "Cursor configuration accepted"
             );
         }
 

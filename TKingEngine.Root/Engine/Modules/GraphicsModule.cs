@@ -9,6 +9,7 @@ using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
 
 using TKingEngine.Graphics.Backend.Services;
+using TKingEngine.Internal.Configuration;
 using TKingEngine.Graphics.Presentation;
 using TKingEngine.Graphics.Primitives;
 using TKingEngine.Mathematics.Albredo.Vector2;
@@ -45,6 +46,10 @@ namespace TKingEngine.Root.Engine.Modules
         private static readonly string      LogContext  = nameof(GraphicsModule);
         private readonly GraphicsSettings settings;
         private readonly GraphicsConfig config;
+        private readonly ConfigurationData? engineConfiguration;
+        private readonly ConfigurationData? engineSettings;
+        private ConfigurationData? configuredEngineConfiguration;
+        private ConfigurationData? configuredEngineSettings;
         private readonly GraphicsBackendBinding binding = new();
 
         private IGraphicsBackendServices backendServices = null!;
@@ -70,7 +75,9 @@ namespace TKingEngine.Root.Engine.Modules
         public GraphicsModule(
             ILogger          logger,
             GraphicsSettings settings,
-            GraphicsConfig   config
+            GraphicsConfig   config,
+            ConfigurationData? engineConfiguration = null,
+            ConfigurationData? engineSettings = null
             )
         {
             ArgumentNullException.ThrowIfNull(logger);
@@ -80,6 +87,8 @@ namespace TKingEngine.Root.Engine.Modules
             this.logger   = logger;
             this.settings = settings;
             this.config   = config;
+            this.engineConfiguration = engineConfiguration;
+            this.engineSettings = engineSettings;
 
             logger.Debug(
                 LogCategory,
@@ -111,10 +120,13 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════════════════════════
         public void Config()
         {
+            configuredEngineConfiguration = engineConfiguration;
+            configuredEngineSettings = engineSettings;
+
             logger.Debug(
                 LogCategory,
                 LogContext,
-                "Config skipped"
+                "Graphics configuration accepted"
             );
         }
 

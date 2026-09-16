@@ -1,9 +1,9 @@
 using System.IO;
 
-namespace TKingEngine.Infrastructure.Configuration
+namespace TKingEngine.Infrastructure.Configuration.Sources
 {
     /// <summary>Provides readable content for one external configuration source.</summary>
-    public interface IConfigurationSourceReader
+    internal interface IConfigurationSourceReader
     {
         Stream OpenRead(ConfigurationSource source);
     }

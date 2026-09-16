@@ -1,6 +1,6 @@
 using TKingEngine.API.Core.Game;
 
-namespace TKingEngine.Root.Engine.Game
+namespace TKingEngine.Composition.Game.Instance
 {
     /// <summary>Public handle for one independently owned game runtime.</summary>
     public sealed class GameInstance : IDisposable

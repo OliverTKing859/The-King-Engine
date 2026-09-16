@@ -2,6 +2,7 @@ using TKingEngine.API.Core.Event;
 using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.Composition.Modules.Context;
+using TKingEngine.Composition.Game;
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Core.Context;
 using TKingEngine.Core.Events;
@@ -10,10 +11,9 @@ using TKingEngine.Core.Loop;
 using TKingEngine.Core.Loop.Registry;
 using TKingEngine.Core.Orchestrator;
 using TKingEngine.Root.Engine.Config;
-using TKingEngine.Root.Engine.Game;
 using TKingEngine.Root.Engine.Modules;
 
-namespace TKingEngine.Root.Engine.Composition
+namespace TKingEngine.Root.Engine.Composition.Builder
 {
     /// <summary>Builds the runtime shell around an already resolved module composition.</summary>
     internal sealed class GameRuntimeBuilder

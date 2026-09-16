@@ -2,9 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using TKingEngine.Infrastructure.Configuration.Toml;
+using TKingEngine.Infrastructure.Configuration.Formats.Toml;
+using TKingEngine.Infrastructure.Configuration.Models;
+using TKingEngine.Infrastructure.Configuration.Parser;
+using TKingEngine.Infrastructure.Configuration.Sources;
 
-namespace TKingEngine.Infrastructure.Configuration
+namespace TKingEngine.Infrastructure.Configuration.Loader
 {
     /// <summary>
     /// Loads one or more configuration sources through a supplied parser.
@@ -13,7 +16,7 @@ namespace TKingEngine.Infrastructure.Configuration
     /// The loader owns source access and parser orchestration only. It does not
     /// know whether a source represents Engine, Game, Config, or Settings data.
     /// </remarks>
-    public sealed class ConfigLoader
+    internal sealed class ConfigLoader
     {
         private readonly IConfigurationSourceReader sourceReader;
 

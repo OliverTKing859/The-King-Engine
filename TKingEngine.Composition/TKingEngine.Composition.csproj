@@ -8,7 +8,12 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TKingEngine.API\TKingEngine.API.csproj" />
+    <ProjectReference Include="..\TKingEngine.Infrastructure\TKingEngine.Infrastructure.csproj" />
     <ProjectReference Include="..\TKingEngine.Internal\TKingEngine.Internal.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="TKingEngine.Root" />
   </ItemGroup>
 
 </Project>

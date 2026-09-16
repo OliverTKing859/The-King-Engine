@@ -1,6 +1,8 @@
 using System.IO;
+using TKingEngine.Infrastructure.Configuration.Models;
+using TKingEngine.Infrastructure.Configuration.Sources;
 
-namespace TKingEngine.Infrastructure.Configuration
+namespace TKingEngine.Infrastructure.Configuration.Parser
 {
     /// <summary>
     /// Converts one source stream into format-neutral configuration data.
@@ -9,7 +11,7 @@ namespace TKingEngine.Infrastructure.Configuration
     /// Implementations are format-specific and are intentionally outside the
     /// loader. Phase 3 provides this boundary only; no parser is shipped yet.
     /// </remarks>
-    public interface IConfigurationParser
+    internal interface IConfigurationParser
     {
         ConfigurationDocument Parse(ConfigurationSource source, Stream content);
     }

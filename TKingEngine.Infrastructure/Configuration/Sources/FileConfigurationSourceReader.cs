@@ -1,10 +1,10 @@
 using System;
 using System.IO;
 
-namespace TKingEngine.Infrastructure.Configuration
+namespace TKingEngine.Infrastructure.Configuration.Sources
 {
     /// <summary>Reads configuration sources directly from the file system.</summary>
-    public sealed class FileConfigurationSourceReader : IConfigurationSourceReader
+    internal sealed class FileConfigurationSourceReader : IConfigurationSourceReader
     {
         public Stream OpenRead(ConfigurationSource source)
         {

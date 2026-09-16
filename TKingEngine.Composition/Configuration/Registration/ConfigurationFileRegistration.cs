@@ -1,6 +1,7 @@
-namespace TKingEngine.Root.Engine.Configuration
+namespace TKingEngine.Composition.Configuration.Registration
 {
     using global::TKingEngine.Infrastructure.Configuration;
+    using global::TKingEngine.Infrastructure.Configuration.Sources;
 
     internal enum ConfigurationOwner
     {

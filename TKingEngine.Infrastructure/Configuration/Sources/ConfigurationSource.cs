@@ -1,12 +1,12 @@
 using System;
 
-namespace TKingEngine.Infrastructure.Configuration
+namespace TKingEngine.Infrastructure.Configuration.Sources
 {
     /// <summary>
     /// Identifies one external configuration file without assigning it a
     /// format or a domain meaning.
     /// </summary>
-    public sealed record ConfigurationSource
+    internal sealed record ConfigurationSource
     {
         public ConfigurationSource(string path)
         {

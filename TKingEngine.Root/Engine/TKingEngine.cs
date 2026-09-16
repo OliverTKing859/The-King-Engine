@@ -3,10 +3,11 @@ using TKingEngine.API.Core.Game;
 using TKingEngine.API.Core.Engine;
 
 using TKingEngine.Core.Loop;
-using TKingEngine.Root.Engine.Game;
 
 using TKingEngine.Root.Engine.Config;
 using TKingEngine.Root.Engine.Config.Logging;
+using TKingEngine.Composition.Game.Instance;
+using TKingEngine.Composition.Game.Instance.Registry;
 
 namespace TKingEngine.Root.Engine
 {

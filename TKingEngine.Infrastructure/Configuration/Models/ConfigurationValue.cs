@@ -3,13 +3,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Collections.ObjectModel;
 
-namespace TKingEngine.Infrastructure.Configuration
+namespace TKingEngine.Infrastructure.Configuration.Models
 {
     /// <summary>Format-neutral value used by parsed configuration documents.</summary>
-    public abstract record ConfigurationValue;
+    internal abstract record ConfigurationValue;
 
     /// <summary>Represents a supported primitive configuration value.</summary>
-    public sealed record ConfigurationScalar : ConfigurationValue
+    internal sealed record ConfigurationScalar : ConfigurationValue
     {
         public ConfigurationScalar(object? Value)
         {
@@ -43,7 +43,7 @@ namespace TKingEngine.Infrastructure.Configuration
     }
 
     /// <summary>Represents a nested configuration section.</summary>
-    public sealed record ConfigurationTable : ConfigurationValue
+    internal sealed record ConfigurationTable : ConfigurationValue
     {
         public ConfigurationTable(IReadOnlyDictionary<string, ConfigurationValue> values)
         {
@@ -56,7 +56,7 @@ namespace TKingEngine.Infrastructure.Configuration
     }
 
     /// <summary>Represents an ordered configuration array or list.</summary>
-    public sealed record ConfigurationArray : ConfigurationValue
+    internal sealed record ConfigurationArray : ConfigurationValue
     {
         public ConfigurationArray(IReadOnlyList<ConfigurationValue> values)
         {

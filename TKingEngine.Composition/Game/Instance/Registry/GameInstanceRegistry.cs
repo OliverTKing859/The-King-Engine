@@ -1,6 +1,7 @@
 using TKingEngine.API.Core.Game;
+using TKingEngine.Composition.Game.Instance;
 
-namespace TKingEngine.Root.Engine.Game
+namespace TKingEngine.Composition.Game.Instance.Registry
 {
     /// <summary>Owns game-instance handles without owning engine-global services.</summary>
     internal sealed class GameInstanceRegistry : IDisposable
