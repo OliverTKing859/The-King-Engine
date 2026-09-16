@@ -12,6 +12,8 @@ using TKingEngine.Core.Loop;
 using TKingEngine.Core.Loop.Registry;
 using TKingEngine.Core.Orchestrator;
 using TKingEngine.Root.Engine.Modules;
+using TKingEngine.Root.Engine.Composition.Reload;
+using TKingEngine.Composition.Configuration.Registry;
 
 namespace TKingEngine.Root.Engine.Composition.Builder
 {
@@ -19,6 +21,9 @@ namespace TKingEngine.Root.Engine.Composition.Builder
     internal sealed class GameRuntimeBuilder
     {
         private readonly ILogger logger;
+        private SettingsReloadCoordinator? settingsReload;
+
+        internal void DisposeSettingsReload() => settingsReload?.Dispose();
 
         public GameRuntimeBuilder(ILogger logger)
         {
@@ -33,7 +38,8 @@ namespace TKingEngine.Root.Engine.Composition.Builder
             GameInstanceId gameInstanceId,
             GameConfig gameConfig,
             IGameConfiguration gameConfiguration,
-            IGameConfiguration gameSettings)
+            IGameConfiguration gameSettings,
+            ConfigurationSourceRegistry configurationSources)
         {
             ArgumentNullException.ThrowIfNull(moduleContext);
             ArgumentNullException.ThrowIfNull(orchestrator);
@@ -42,6 +48,7 @@ namespace TKingEngine.Root.Engine.Composition.Builder
             ArgumentNullException.ThrowIfNull(gameConfig);
             ArgumentNullException.ThrowIfNull(gameConfiguration);
             ArgumentNullException.ThrowIfNull(gameSettings);
+            ArgumentNullException.ThrowIfNull(configurationSources);
 
             if (!moduleContext.TryGet<TimeModule>(out var timeModule))
                 throw new InvalidOperationException(
@@ -73,6 +80,13 @@ namespace TKingEngine.Root.Engine.Composition.Builder
                 orchestrator.RunActivatePhase();
 
                 var runtimeRegistry = new RuntimeRegistry(registry);
+
+                settingsReload = new SettingsReloadCoordinator(
+                    logger,
+                    configurationSources,
+                    windowModule,
+                    game);
+                runtimeRegistry.RegisterPreUpdate(settingsReload);
 
                 moduleContext.TryGet<InputModule>(out var input);
                 moduleContext.TryGet<CursorModule>(out var cursor);

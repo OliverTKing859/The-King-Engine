@@ -53,6 +53,22 @@ namespace TKingEngine.Composition.Configuration.Registry
         public void SaveGameSettings(ConfigurationData data)
             => Save(ConfigurationOwner.Game, ConfigurationKind.Settings, data);
 
+        public string GetSettingsPath(ConfigurationOwner owner)
+            => sources.Single(item =>
+                item.Owner == owner && item.Kind == ConfigurationKind.Settings).Path;
+
+        public ConfigurationData? LoadSettings(ConfigurationOwner owner)
+        {
+            ConfigurationFileRegistration source = sources.Single(item =>
+                item.Owner == owner && item.Kind == ConfigurationKind.Settings);
+
+            if (!source.Exists)
+                return null;
+
+            return ConfigurationDataAdapter.Convert(
+                new ConfigLoader().Load(source.Source));
+        }
+
         private void Save(
             ConfigurationOwner owner,
             ConfigurationKind kind,

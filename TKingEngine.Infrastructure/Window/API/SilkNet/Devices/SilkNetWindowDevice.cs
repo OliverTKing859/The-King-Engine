@@ -23,6 +23,7 @@ using EngineWindow = TKingEngine.API.Module.Window.IWindow;
 using EngineWindowState = TKingEngine.API.Module.Window.WindowState;
 
 using SilkNetWindow = Silk.NET.Windowing.IWindow;
+using TKingEngine.Internal.Window.Settings;
 
 namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
 {
@@ -51,7 +52,7 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
     ///         <seealso cref="SilkNetWindowInputContext"/>
     ///     </para>
     /// </remarks>
-    internal sealed class SilkNetWindowDevice : EngineWindow, IWindowContext, IDisposable
+    internal sealed class SilkNetWindowDevice : EngineWindow, IWindowContext, IWindowSettingsApplier, IDisposable
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
@@ -96,6 +97,26 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
         public Vec2I<int> ClientExtent => clientExtent;
         public Vec2I<int> FramebufferExtent => framebufferExtent;
         public Vec2I<int> Size => ClientExtent;
+
+        public void Apply(WindowSettings settings)
+        {
+            ArgumentNullException.ThrowIfNull(settings);
+
+            if (settings.Width <= 0 || settings.Height <= 0)
+                throw new InvalidOperationException("Window settings require positive dimensions.");
+
+            window.Title = settings.Title;
+            window.Size = new Silk.NET.Maths.Vector2D<int>(settings.Width, settings.Height);
+            window.WindowState = settings.Fullscreen
+                ? Silk.NET.Windowing.WindowState.Fullscreen
+                : Silk.NET.Windowing.WindowState.Normal;
+            window.WindowBorder = settings.Borderless
+                ? WindowBorder.Hidden
+                : settings.Resizable ? WindowBorder.Resizable : WindowBorder.Fixed;
+
+            clientExtent = new Vec2I<int>(settings.Width, settings.Height);
+            framebufferExtent = clientExtent;
+        }
         /// <inheritdoc />
         public bool IsOpen => state is not (EngineWindowState.Closed or EngineWindowState.Disposed) && !window.IsClosing;
         public bool       IsFocused => isFocused;

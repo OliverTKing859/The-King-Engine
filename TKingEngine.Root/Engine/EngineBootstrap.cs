@@ -140,7 +140,8 @@ namespace TKingEngine.Root.Engine
                 loadedConfiguration);
             composition.Prepare();
 
-            var loop = new GameRuntimeBuilder(logger).Build(
+            var runtimeBuilder = new GameRuntimeBuilder(logger);
+            var loop = runtimeBuilder.Build(
                 composition.Context,
                 composition.Orchestrator,
                 eventBus,
@@ -148,7 +149,8 @@ namespace TKingEngine.Root.Engine
                 gameInstanceId,
                 gameConfig,
                 composition.GameConfiguration,
-                composition.GameSettings
+                composition.GameSettings,
+                configurationSources
             );
 
             return new TKingEngine(
@@ -159,6 +161,7 @@ namespace TKingEngine.Root.Engine
                 () =>
                 {
                     loop.Close();
+                    runtimeBuilder.DisposeSettingsReload();
                     composition.Orchestrator.RunDisposePhase();
                 },
                 gameInstanceId,

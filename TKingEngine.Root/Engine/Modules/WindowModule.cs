@@ -185,6 +185,59 @@ namespace TKingEngine.Root.Engine.Modules
                 });
         }
 
+        internal void ReloadSettings(ConfigurationData data)
+        {
+            ArgumentNullException.ThrowIfNull(data);
+
+            var candidate = new WindowSettings();
+
+            data.TryGet("Window", "Title", out string title);
+            data.TryGet("Window", "Width", out int width);
+            data.TryGet("Window", "Height", out int height);
+            data.TryGet("Window", "Resizable", out bool resizable);
+            data.TryGet("Window", "Fullscreen", out bool fullscreen);
+            data.TryGet("Window", "Borderless", out bool borderless);
+
+            if (!string.IsNullOrWhiteSpace(title)) candidate.Title = title;
+            if (width > 0) candidate.Width = width;
+            if (height > 0) candidate.Height = height;
+            candidate.Resizable = resizable;
+            candidate.Fullscreen = fullscreen;
+            candidate.Borderless = borderless;
+
+            if (candidate.Width <= 0 || candidate.Height <= 0)
+                throw new InvalidOperationException(
+                    "Window settings require positive dimensions.");
+
+            if (candidate.Title == windowSettings.Title
+                && candidate.Width == windowSettings.Width
+                && candidate.Height == windowSettings.Height
+                && candidate.Resizable == windowSettings.Resizable
+                && candidate.Fullscreen == windowSettings.Fullscreen
+                && candidate.Borderless == windowSettings.Borderless)
+                return;
+
+            var currentWindow = Registry.Get(WindowId).Window;
+            if (currentWindow is IWindowSettingsApplier applier)
+                applier.Apply(candidate);
+
+            windowSettings.Title = candidate.Title;
+            windowSettings.Width = candidate.Width;
+            windowSettings.Height = candidate.Height;
+            windowSettings.Resizable = candidate.Resizable;
+            windowSettings.Fullscreen = candidate.Fullscreen;
+            windowSettings.Borderless = candidate.Borderless;
+            windowConfig = windowConfig with
+            {
+                Title = candidate.Title,
+                Width = candidate.Width,
+                Height = candidate.Height,
+                Resizable = candidate.Resizable,
+                Fullscreen = candidate.Fullscreen,
+                Borderless = candidate.Borderless
+            };
+        }
+
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
