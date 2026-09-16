@@ -15,5 +15,5 @@
         ///         <seealso cref="OpenGLSettings"/>
     ///     </para>
     /// </remarks>
-    public abstract class GraphicsSettings { }
+    internal abstract class GraphicsSettings { }
 }

@@ -4,7 +4,6 @@ using TKingEngine.API.Core.Engine;
 
 using TKingEngine.Core.Loop;
 
-using TKingEngine.Root.Engine.Config;
 using TKingEngine.Root.Engine.Config.Logging;
 using TKingEngine.Composition.Game.Instance;
 using TKingEngine.Composition.Game.Instance.Registry;
@@ -42,7 +41,6 @@ namespace TKingEngine.Root.Engine
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         private readonly ILogger logger;
-        private readonly EngineConfig config;
         private readonly GameInstanceRegistry gameInstances = new();
         private long nextGameInstanceId;
 
@@ -66,14 +64,12 @@ namespace TKingEngine.Root.Engine
         internal TKingEngine(
             EngineLoop loop,
             ILogger logger,
-            EngineConfig config,
             IGame game,
             GameConfig gameConfig,
             Action closeRuntime,
             GameInstanceId initialId)
         {
             this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
-            this.config = config ?? throw new ArgumentNullException(nameof(config));
 
             AddGameInstance(initialId, game, gameConfig, loop, closeRuntime);
         }
@@ -121,7 +117,7 @@ namespace TKingEngine.Root.Engine
             // Each instance currently receives its own module graph. The shared logger and
             // configuration remain engine-owned until dynamic composition is introduced.
             var id = new GameInstanceId(++nextGameInstanceId);
-            var runtime = new EngineBootstrap(logger, config).Build(game, id, gameConfig);
+            var runtime = new EngineBootstrap(logger).Build(game, id, gameConfig);
             var instance = runtime.TakeGameInstance(id);
 
             gameInstances.Add(instance);
@@ -180,10 +176,9 @@ namespace TKingEngine.Root.Engine
         /// <summary>Bootstraps and runs a game with instance-local configuration.</summary>
         public static void Start(IGame game, GameConfig gameConfig)
         {
-            ILogger      logger = ConfigEngineLogging.CreateDevelopmentLogger();
-            EngineConfig config = new EngineConfig();
+            ILogger logger = ConfigEngineLogging.CreateDevelopmentLogger();
 
-            var engine = new EngineBootstrap(logger, config).Build(
+            var engine = new EngineBootstrap(logger).Build(
                 game,
                 new GameInstanceId(1),
                 gameConfig ?? throw new ArgumentNullException(nameof(gameConfig))

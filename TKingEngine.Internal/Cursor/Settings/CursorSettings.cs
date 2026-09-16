@@ -13,5 +13,5 @@
     ///         <seealso cref="SilkNetCursorSettings"/>
     ///     </para>
     /// </remarks>
-    public abstract class CursorSettings { }
+    internal abstract class CursorSettings { }
 }

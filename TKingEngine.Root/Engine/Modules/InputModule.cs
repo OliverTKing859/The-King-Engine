@@ -138,7 +138,7 @@ namespace TKingEngine.Root.Engine.Modules
         ///     📦 <i>Input device configuration controlling which device types are activated
         ///     during <see cref="Activate"/>.</i>
         /// </summary>
-        private readonly InputConfig inputConfig;
+        private InputConfig inputConfig;
         private readonly ConfigurationData? engineConfiguration;
         private readonly ConfigurationData? engineSettings;
         private ConfigurationData? configuredEngineConfiguration;
@@ -333,6 +333,24 @@ namespace TKingEngine.Root.Engine.Modules
         {
             configuredEngineConfiguration = engineConfiguration;
             configuredEngineSettings = engineSettings;
+
+            if (configuredEngineConfiguration is not null)
+            {
+                bool keyboard = inputConfig.EnableKeyboard;
+                bool mouse = inputConfig.EnableMouse;
+                bool gamepad = inputConfig.EnableGamepad;
+
+                configuredEngineConfiguration.TryGet("Input", "EnableKeyboard", out keyboard);
+                configuredEngineConfiguration.TryGet("Input", "EnableMouse", out mouse);
+                configuredEngineConfiguration.TryGet("Input", "EnableGamepad", out gamepad);
+
+                inputConfig = new InputConfig
+                {
+                    EnableKeyboard = keyboard,
+                    EnableMouse = mouse,
+                    EnableGamepad = gamepad
+                };
+            }
 
             logger.Debug(
                 LogCategory,

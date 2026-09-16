@@ -16,7 +16,7 @@ namespace TKingEngine.Graphics.API.SilkNet.OpenGL.Settings
     ///         <seealso cref="GraphicsSettings"/>
     ///     </para>
     /// </remarks>
-    public sealed class OpenGLSettings : GraphicsSettings
+    internal sealed class OpenGLSettings : GraphicsSettings
     {
         // ════════════════════════════════════════════════════════════
         // PROPERTIES

@@ -3,6 +3,7 @@ using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.Composition.Modules.Context;
 using TKingEngine.Composition.Game;
+using TKingEngine.Composition.Game.Context;
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Core.Context;
 using TKingEngine.Core.Events;
@@ -10,7 +11,6 @@ using TKingEngine.Core.Game;
 using TKingEngine.Core.Loop;
 using TKingEngine.Core.Loop.Registry;
 using TKingEngine.Core.Orchestrator;
-using TKingEngine.Root.Engine.Config;
 using TKingEngine.Root.Engine.Modules;
 
 namespace TKingEngine.Root.Engine.Composition.Builder

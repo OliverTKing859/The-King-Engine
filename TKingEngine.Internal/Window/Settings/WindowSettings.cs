@@ -13,5 +13,5 @@
     ///         <seealso cref="TKingEngine.Abstractions.Infrastructure.Windowing.API.SilkNet.Settings.SilkNetWindowSettings"/>
     ///     </para>
     /// </remarks>
-    public abstract class WindowSettings { }
+    internal abstract class WindowSettings { }
 }

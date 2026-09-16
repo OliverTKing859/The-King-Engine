@@ -1,1 +1,23 @@
-# Engine configuration source reserved for the future configuration loader.
+# Engine composition configuration for CyA.
+
+[Window]
+Backend = "SilkNet"
+Title = "TKing Engine"
+Width = 1280
+Height = 720
+Resizable = true
+Fullscreen = false
+Borderless = false
+
+[Graphics]
+Backend = "Vulkan"
+VSync = true
+
+[Input]
+Backend = "SilkNet"
+EnableKeyboard = true
+EnableMouse = true
+EnableGamepad = false
+
+[Cursor]
+Backend = "SilkNet"

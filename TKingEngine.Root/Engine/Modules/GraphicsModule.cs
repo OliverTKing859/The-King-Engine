@@ -45,7 +45,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// <summary>🧭 <i>Logging context identifier for the graphic module.</i></summary>
         private static readonly string      LogContext  = nameof(GraphicsModule);
         private readonly GraphicsSettings settings;
-        private readonly GraphicsConfig config;
+        private GraphicsConfig config;
         private readonly ConfigurationData? engineConfiguration;
         private readonly ConfigurationData? engineSettings;
         private ConfigurationData? configuredEngineConfiguration;
@@ -122,6 +122,10 @@ namespace TKingEngine.Root.Engine.Modules
         {
             configuredEngineConfiguration = engineConfiguration;
             configuredEngineSettings = engineSettings;
+
+            if (configuredEngineConfiguration is not null
+                && configuredEngineConfiguration.TryGet("Graphics", "VSync", out bool vsync))
+                config = config with { VSync = vsync };
 
             logger.Debug(
                 LogCategory,

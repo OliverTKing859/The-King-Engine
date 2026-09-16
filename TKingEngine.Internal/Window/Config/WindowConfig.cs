@@ -9,13 +9,13 @@
     ///         Used by window backend resolvers alongside specific backend settings during engine startup.
     ///     </para>
     /// </remarks>
-    public sealed record WindowConfig
+    internal sealed record WindowConfig
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📄 Window title text displayed in the OS desktop environment and title bar.</summary>
-        public string Title { get; init; } = "King Engine";
+        public string Title { get; init; } = "TKing Engine";
 
         /// <summary>📦 Requested initial window width in pixels.</summary>
         public int Width { get; init; } = 1280;

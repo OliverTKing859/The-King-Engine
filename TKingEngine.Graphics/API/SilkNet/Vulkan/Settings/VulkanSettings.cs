@@ -16,7 +16,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.Settings
     ///         <seealso cref="GraphicsSettings"/>
     ///     </para>
     /// </remarks>
-    public sealed class VulkanSettings : GraphicsSettings
+    internal sealed class VulkanSettings : GraphicsSettings
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES

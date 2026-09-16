@@ -13,7 +13,18 @@ using TKingEngine.Infrastructure.Image.Backend.Services;
 using TKingEngine.Infrastructure.Input.Backend.Services;
 using TKingEngine.Infrastructure.Window.Backend.Services;
 using TKingEngine.Internal.Cursor.Backend;
-using TKingEngine.Root.Engine.Config;
+using TKingEngine.Internal.Cursor.Settings;
+using TKingEngine.Internal.Configuration;
+using TKingEngine.Internal.Graphics.Config;
+using TKingEngine.Internal.Graphics.Settings;
+using TKingEngine.Internal.Input.Backend.Config;
+using TKingEngine.Internal.Input.Backend.Settings;
+using TKingEngine.Internal.Window.Config;
+using TKingEngine.Internal.Window.Settings;
+using TKingEngine.Infrastructure.Cursor.API.SilkNet.Settings;
+using TKingEngine.Infrastructure.Input.API.SilkNet.Settings;
+using TKingEngine.Infrastructure.Window.API.SilkNet.Settings;
+using TKingEngine.Graphics.API.SilkNet.Vulkan.Settings;
 using TKingEngine.Root.Engine.Modules;
 
 namespace TKingEngine.Root.Engine.Composition.Builder
@@ -24,7 +35,6 @@ namespace TKingEngine.Root.Engine.Composition.Builder
     internal sealed class GameCompositionBuilder
     {
         private readonly ILogger logger;
-        private readonly EngineConfig engineConfig;
         private readonly ConfigurationSourceRegistry configurationSources;
         private readonly ConfigurationLoadResult loadedConfiguration;
         private readonly ModuleCompositionPlan plan;
@@ -37,13 +47,11 @@ namespace TKingEngine.Root.Engine.Composition.Builder
 
         public GameCompositionBuilder(
             ILogger logger,
-            EngineConfig engineConfig,
             GameConfig gameConfig,
             ConfigurationSourceRegistry configurationSources,
             ConfigurationLoadResult loadedConfiguration)
         {
             this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
-            this.engineConfig = engineConfig ?? throw new ArgumentNullException(nameof(engineConfig));
             ArgumentNullException.ThrowIfNull(gameConfig);
             this.configurationSources = configurationSources
                 ?? throw new ArgumentNullException(nameof(configurationSources));
@@ -67,6 +75,14 @@ namespace TKingEngine.Root.Engine.Composition.Builder
 
         private void RegisterModules()
         {
+            ConfigurationData? engineConfiguration = ConfigurationDataAdapter.Convert(
+                loadedConfiguration.Get(ConfigurationOwner.Engine, ConfigurationKind.Config));
+            ValidateBackend(engineConfiguration, "Window", "SilkNet");
+            ValidateBackend(engineConfiguration, "Input", "SilkNet");
+            ValidateBackend(engineConfiguration, "Cursor", "SilkNet");
+            GraphicsSettings graphicsSettings = CreateGraphicsSettings(engineConfiguration);
+            GraphicsConfig graphicsConfig = new();
+
             foreach (var capability in plan.Capabilities)
             {
                 switch (capability)
@@ -74,25 +90,25 @@ namespace TKingEngine.Root.Engine.Composition.Builder
                     case GameCapability.Window:
                         orchestrator.Register(new WindowModule(
                             logger,
-                            engineConfig.WindowSettings,
-                            engineConfig.WindowConfig,
-                            engineConfig.GraphicsSettings,
-                            engineConfig.GraphicsConfig,
+                            new SilkNetWindowSettings(),
+                            new WindowConfig(),
+                            graphicsSettings,
+                            graphicsConfig,
                             ConfigurationDataAdapter.Convert(loadedConfiguration.Get(ConfigurationOwner.Engine, ConfigurationKind.Config)),
                             ConfigurationDataAdapter.Convert(loadedConfiguration.Get(ConfigurationOwner.Engine, ConfigurationKind.Settings))));
                         break;
                     case GameCapability.Input:
                         orchestrator.Register(new InputModule(
                             logger,
-                            engineConfig.InputSettings,
-                            engineConfig.InputConfig,
+                            new SilkNetInputSettings(),
+                            new InputConfig { EnableGamepad = false },
                             ConfigurationDataAdapter.Convert(loadedConfiguration.Get(ConfigurationOwner.Engine, ConfigurationKind.Config)),
                             ConfigurationDataAdapter.Convert(loadedConfiguration.Get(ConfigurationOwner.Engine, ConfigurationKind.Settings))));
                         break;
                     case GameCapability.Cursor:
                         orchestrator.Register(new CursorModule(
                             logger,
-                            engineConfig.CursorSettings,
+                            new SilkNetCursorSettings(),
                             ConfigurationDataAdapter.Convert(loadedConfiguration.Get(ConfigurationOwner.Engine, ConfigurationKind.Config))));
                         break;
                     case GameCapability.Camera:
@@ -104,8 +120,8 @@ namespace TKingEngine.Root.Engine.Composition.Builder
                     case GameCapability.Graphics:
                         orchestrator.Register(new GraphicsModule(
                             logger,
-                            engineConfig.GraphicsSettings,
-                            engineConfig.GraphicsConfig,
+                            graphicsSettings,
+                            graphicsConfig,
                             ConfigurationDataAdapter.Convert(loadedConfiguration.Get(ConfigurationOwner.Engine, ConfigurationKind.Config)),
                             ConfigurationDataAdapter.Convert(loadedConfiguration.Get(ConfigurationOwner.Engine, ConfigurationKind.Settings))));
                         break;
@@ -131,6 +147,34 @@ namespace TKingEngine.Root.Engine.Composition.Builder
                         break;
                 }
             }
+        }
+
+        private static GraphicsSettings CreateGraphicsSettings(ConfigurationData? configuration)
+        {
+            if (configuration is null
+                || !configuration.TryGet("Graphics", "Backend", out string backend))
+                return new VulkanSettings();
+
+            return backend.Trim().ToUpperInvariant() switch
+            {
+                "VULKAN" => new VulkanSettings(),
+                _ => throw new InvalidOperationException(
+                    $"Unsupported graphics backend '{backend}'.")
+            };
+        }
+
+        private static void ValidateBackend(
+            ConfigurationData? configuration,
+            string section,
+            string supportedBackend)
+        {
+            if (configuration is null
+                || !configuration.TryGet(section, "Backend", out string backend))
+                return;
+
+            if (!string.Equals(backend, supportedBackend, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException(
+                    $"Unsupported {section} backend '{backend}'. Only '{supportedBackend}' is available.");
         }
 
         private void RegisterServices()

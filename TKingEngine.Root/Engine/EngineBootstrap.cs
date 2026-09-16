@@ -3,8 +3,7 @@ using TKingEngine.API.Core.Event;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.Core.Events;
 
-using TKingEngine.Root.Engine.Config;
-using TKingEngine.Root.Engine.Composition;
+using TKingEngine.Root.Engine.Composition.Builder;
 using TKingEngine.Composition.Configuration.Registry;
 using TKingEngine.Composition.Configuration.Results;
 using TKingEngine.Composition.Configuration.Registration;
@@ -74,11 +73,6 @@ namespace TKingEngine.Root.Engine
         /// <summary>🎆 <i>Engine event bus for inter-system decoupling.</i></summary>
         private readonly IEventBus   eventBus;
 
-        /// <summary>
-        ///     ⚙️ <i>Engine configuration object supplying backend selection and subsystem
-        ///     settings to each module during construction.</i>
-        /// </summary>
-        private readonly EngineConfig config;
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
@@ -92,15 +86,11 @@ namespace TKingEngine.Root.Engine
         ///     </para>
         /// </remarks>
         /// <param name="logger">🖨️ <i>Engine-wide logging provider for bootstrap tracking.</i></param>
-        public EngineBootstrap(
-            ILogger      logger,
-            EngineConfig config)
+        public EngineBootstrap(ILogger logger)
         {
             ArgumentNullException.ThrowIfNull(logger);
-            ArgumentNullException.ThrowIfNull(config);
 
             this.logger = logger;
-            this.config = config;
 
             eventBus    = new EventBus();
         }
@@ -145,7 +135,6 @@ namespace TKingEngine.Root.Engine
             var loadedConfiguration = configurationSources.LoadAvailable();
             var composition = new GameCompositionBuilder(
                 logger,
-                config,
                 gameConfig,
                 configurationSources,
                 loadedConfiguration);
@@ -163,7 +152,6 @@ namespace TKingEngine.Root.Engine
             return new TKingEngine(
                 loop,
                 logger,
-                config,
                 game,
                 gameConfig,
                 () =>

@@ -9,7 +9,7 @@
     ///         such as VSync, sample counts, and presentation behavior without coupling to concrete APIs.
     ///     </para>
     /// </remarks>
-    public sealed record GraphicsConfig
+    internal sealed record GraphicsConfig
     {
         /// <summary>Enables or disables vertical synchronization with the display refresh rate.</summary>
         public bool VSync { get; init; } = true;

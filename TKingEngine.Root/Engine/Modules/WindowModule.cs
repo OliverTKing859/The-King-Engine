@@ -107,7 +107,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// <summary>
         ///     ⚙️ <i>Window configuration controlling window dimensions, title, and display mode.</i>
         /// </summary>
-        private readonly WindowConfig     windowConfig;
+        private WindowConfig              windowConfig;
 
         /// <summary>
         ///     🖥️ <i>Graphics backend settings forwarded to the window backend resolver
@@ -117,7 +117,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// <summary>
         ///     ⚙️ <i>Graphics configuration controlling renderer options such as VSync.</i>
         /// </summary>
-        private readonly GraphicsConfig   graphicsConfig;
+        private GraphicsConfig             graphicsConfig;
         private readonly ConfigurationData? engineConfiguration;
         private readonly ConfigurationData? engineSettings;
         private ConfigurationData? configuredEngineConfiguration;
@@ -233,6 +233,24 @@ namespace TKingEngine.Root.Engine.Modules
         {
             configuredEngineConfiguration = engineConfiguration;
             configuredEngineSettings = engineSettings;
+
+            if (configuredEngineConfiguration is not null)
+            {
+                if (configuredEngineConfiguration.TryGet("Window", "Title", out string title))
+                    windowConfig = windowConfig with { Title = title };
+                if (configuredEngineConfiguration.TryGet("Window", "Width", out int width))
+                    windowConfig = windowConfig with { Width = width };
+                if (configuredEngineConfiguration.TryGet("Window", "Height", out int height))
+                    windowConfig = windowConfig with { Height = height };
+                if (configuredEngineConfiguration.TryGet("Window", "Resizable", out bool resizable))
+                    windowConfig = windowConfig with { Resizable = resizable };
+                if (configuredEngineConfiguration.TryGet("Window", "Fullscreen", out bool fullscreen))
+                    windowConfig = windowConfig with { Fullscreen = fullscreen };
+                if (configuredEngineConfiguration.TryGet("Window", "Borderless", out bool borderless))
+                    windowConfig = windowConfig with { Borderless = borderless };
+                if (configuredEngineConfiguration.TryGet("Graphics", "VSync", out bool vsync))
+                    graphicsConfig = graphicsConfig with { VSync = vsync };
+            }
 
             logger.Debug(
                 LogCategory,
