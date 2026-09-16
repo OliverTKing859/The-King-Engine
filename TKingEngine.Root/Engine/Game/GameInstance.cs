@@ -7,12 +7,11 @@ namespace TKingEngine.Root.Engine.Game
     {
         private readonly Action run;
         private readonly Action close;
-        private bool isClosed;
-
         public GameInstanceId Id { get; }
         public IGame Game { get; }
         public GameConfig Config { get; }
-        public bool IsClosed => isClosed;
+        public GameInstanceState State { get; private set; } = GameInstanceState.Created;
+        public bool IsClosed => State is GameInstanceState.Closing or GameInstanceState.Disposed;
 
         internal GameInstance(
             GameInstanceId id,
@@ -26,21 +25,43 @@ namespace TKingEngine.Root.Engine.Game
             Id = id;
             this.run = run ?? throw new ArgumentNullException(nameof(run));
             this.close = close ?? throw new ArgumentNullException(nameof(close));
+            State = GameInstanceState.Validated;
         }
 
         public void Run()
         {
-            ObjectDisposedException.ThrowIf(isClosed, this);
-            run();
+            if (State is GameInstanceState.Disposed or GameInstanceState.Closing)
+                throw new ObjectDisposedException(nameof(GameInstance));
+
+            try
+            {
+                State = GameInstanceState.Running;
+                run();
+            }
+            catch
+            {
+                State = GameInstanceState.Failed;
+                throw;
+            }
         }
 
         public void Close()
         {
-            if (isClosed)
+            if (State is GameInstanceState.Closing or GameInstanceState.Disposed)
                 return;
 
-            isClosed = true;
-            close();
+            State = GameInstanceState.Closing;
+
+            try
+            {
+                close();
+                State = GameInstanceState.Disposed;
+            }
+            catch
+            {
+                State = GameInstanceState.Failed;
+                throw;
+            }
         }
 
         public void Dispose() => Close();

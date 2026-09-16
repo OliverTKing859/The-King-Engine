@@ -1,5 +1,6 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Core.Game;
+using TKingEngine.API.Core.Engine;
 
 using TKingEngine.Core.Loop;
 using TKingEngine.Root.Engine.Game;
@@ -39,8 +40,6 @@ namespace TKingEngine.Root.Engine
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🔄 <i>Main execution loop driving window updates, telemetry, and rendering cycles.</i></summary>
-        private readonly EngineLoop loop;
         private readonly ILogger logger;
         private readonly EngineConfig config;
         private readonly GameInstanceRegistry gameInstances = new();
@@ -48,6 +47,7 @@ namespace TKingEngine.Root.Engine
 
         /// <summary>Game runtimes currently owned by this engine.</summary>
         public IReadOnlyCollection<GameInstance> GameInstances => gameInstances.Instances;
+        public EngineState State { get; private set; } = EngineState.Ready;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -68,13 +68,13 @@ namespace TKingEngine.Root.Engine
             EngineConfig config,
             IGame game,
             GameConfig gameConfig,
+            Action closeRuntime,
             GameInstanceId initialId)
         {
-            this.loop = loop;
             this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
             this.config = config ?? throw new ArgumentNullException(nameof(config));
 
-            AddGameInstance(initialId, game, gameConfig, loop);
+            AddGameInstance(initialId, game, gameConfig, loop, closeRuntime);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -89,7 +89,14 @@ namespace TKingEngine.Root.Engine
         ///         the window pipeline and keeps control of the thread until module shutdown.
         ///     </para>
         /// </remarks>
-        public void Run() => loop.Run();
+        public void Run()
+        {
+            State = EngineState.Running;
+            var instance = gameInstances.Instances.FirstOrDefault()
+                ?? throw new InvalidOperationException("The engine has no game instances to run.");
+
+            instance.Run();
+        }
 
         /// <summary>Runs one explicitly selected game runtime.</summary>
         public void Run(GameInstanceId id)
@@ -123,24 +130,30 @@ namespace TKingEngine.Root.Engine
         /// <summary>Closes all game runtimes owned by this engine.</summary>
         public void Shutdown()
         {
+            if (State is EngineState.ShuttingDown or EngineState.Disposed)
+                return;
+
+            State = EngineState.ShuttingDown;
             gameInstances.Dispose();
+            State = EngineState.Disposed;
         }
 
         /// <summary>Requests shutdown of the current legacy runtime only.</summary>
-        public void Close() => loop.Close();
+        public void Close() => Shutdown();
 
         private void AddGameInstance(
             GameInstanceId id,
             IGame game,
             GameConfig gameConfig,
-            EngineLoop runtimeLoop)
+            EngineLoop runtimeLoop,
+            Action closeRuntime)
         {
             var instance = new GameInstance(
                 id,
                 game,
                 gameConfig,
                 runtimeLoop.Run,
-                runtimeLoop.Close
+                closeRuntime
             );
 
             nextGameInstanceId = Math.Max(nextGameInstanceId, id.Value);

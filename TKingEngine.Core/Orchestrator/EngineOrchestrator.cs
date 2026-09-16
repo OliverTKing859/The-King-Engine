@@ -92,6 +92,7 @@ namespace TKingEngine.Core.Orchestrator
 
         /// <summary>📊 <i>Ordered collection containing registered modules in execution order.</i></summary>
         private readonly List<IModule> order = new();
+        private bool disposed;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -383,6 +384,11 @@ namespace TKingEngine.Core.Orchestrator
         /// </remarks>
         public void RunDisposePhase()
         {
+            if (disposed)
+                return;
+
+            disposed = true;
+
             logger.Info(
                 LogCategory,
                 LogContext,

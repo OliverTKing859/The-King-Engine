@@ -1,40 +1,22 @@
 ﻿using TKingEngine.API.Core.Game;
 using TKingEngine.API.Core.Event;
 using TKingEngine.API.Infrastructure.Logger;
-using TKingEngine.API.Infrastructure.Logger.Category;
-
-using TKingEngine.Composition.Runtime.Registry;
-
-using TKingEngine.Core.Context;
 using TKingEngine.Core.Events;
-using TKingEngine.Core.Game;
-using TKingEngine.Core.Loop;
-using TKingEngine.Core.Loop.Registry;
-using TKingEngine.Core.Orchestrator;
-using TKingEngine.Graphics.Backend.Services;
-using TKingEngine.Infrastructure.Cursor.Backend.Services;
-using TKingEngine.Infrastructure.Input.Backend.Services;
-using TKingEngine.Infrastructure.Image.Backend.Services;
-using TKingEngine.Infrastructure.Window.Backend.Services;
-using TKingEngine.Internal.Cursor.Backend;
 
 using TKingEngine.Root.Engine.Config;
 using TKingEngine.Root.Engine.Composition;
-using TKingEngine.Root.Engine.Game;
-using TKingEngine.Root.Engine.Modules;
 
 
 namespace TKingEngine.Root.Engine
 {
     /// <summary>
-    ///     🚀 <b>Root composition entry point</b> of the engine responsible for constructing
-    ///     the full module composition graph and wiring lifecycle execution.
+    ///     🚀 <b>Root composition entry point</b> coordinating composition and runtime creation.
     /// </summary>
     /// <remarks>
     ///     <para>
     ///         The bootstrap class serves as the initial coordination routine that executes at startup.
-    ///         It compiles all necessary modules, hooks up cross-cutting concerns, and transfers
-    ///         execution over to the update loop.
+    ///         It requests the selected composition, prepares its lifecycle, and delegates
+    ///         runtime construction to the composition runtime builder.
     ///     </para>
     ///
     ///     <para>
@@ -163,7 +145,18 @@ namespace TKingEngine.Root.Engine
                 gameConfig
             );
 
-            return new TKingEngine(loop, logger, config, game, gameConfig, gameInstanceId);
+            return new TKingEngine(
+                loop,
+                logger,
+                config,
+                game,
+                gameConfig,
+                () =>
+                {
+                    loop.Close();
+                    composition.Orchestrator.RunDisposePhase();
+                },
+                gameInstanceId);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
