@@ -132,8 +132,14 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
             }
             else if (settings.Mode == WindowMode.Borderless)
             {
-                Vec2I<int> actualSize = window.Size.ToAbstraction();
-                clientExtent = actualSize;
+                var monitor = window.Monitor;
+                if (monitor is not null)
+                {
+                    window.Position = monitor.Bounds.Origin;
+                    window.Size = monitor.Bounds.Size;
+                }
+
+                clientExtent = window.Size.ToAbstraction();
                 framebufferExtent = clientExtent;
             }
         }
@@ -154,14 +160,17 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
 
         private void ApplyMode(WindowMode mode, bool resizable)
         {
+            if (mode == WindowMode.Borderless)
+            {
+                window.WindowState = Silk.NET.Windowing.WindowState.Normal;
+                window.WindowBorder = WindowBorder.Hidden;
+                return;
+            }
+
             window.WindowState = mode == WindowMode.Fullscreen
                 ? Silk.NET.Windowing.WindowState.Fullscreen
-                : mode == WindowMode.Borderless
-                    ? Silk.NET.Windowing.WindowState.Maximized
                 : Silk.NET.Windowing.WindowState.Normal;
-            window.WindowBorder = mode == WindowMode.Borderless
-                ? WindowBorder.Hidden
-                : resizable ? WindowBorder.Resizable : WindowBorder.Fixed;
+            window.WindowBorder = resizable ? WindowBorder.Resizable : WindowBorder.Fixed;
         }
 
 
@@ -262,8 +271,6 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
                 VSync        = rendererConfig.VSync,
                 WindowState  = windowConfig.Mode == WindowMode.Fullscreen
                     ? Silk.NET.Windowing.WindowState.Fullscreen
-                    : windowConfig.Mode == WindowMode.Borderless
-                        ? Silk.NET.Windowing.WindowState.Maximized
                     : Silk.NET.Windowing.WindowState.Normal,
                 WindowBorder = windowConfig.Mode == WindowMode.Borderless
                     ? WindowBorder.Hidden : WindowBorder.Resizable,
@@ -272,6 +279,7 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
 
             window = Silk.NET.Windowing.Window.Create(options);
             Mode = windowConfig.Mode;
+
             lastWindowedSize = new Vec2I<int>(windowConfig.Width, windowConfig.Height);
             lastWindowedPosition = window.Position.ToAbstraction();
             clientExtent = window.Size.ToAbstraction();
@@ -311,6 +319,18 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
         {
             inputContext = new SilkNetWindowInputContext(Id, window.CreateInput());
             state = EngineWindowState.Ready;
+
+            if (Mode == WindowMode.Borderless)
+            {
+                var monitor = window.Monitor;
+                if (monitor is not null)
+                {
+                    window.Position = monitor.Bounds.Origin;
+                    window.Size = monitor.Bounds.Size;
+                    clientExtent = window.Size.ToAbstraction();
+                    framebufferExtent = clientExtent;
+                }
+            }
 
             Loaded?.Invoke();
         }
