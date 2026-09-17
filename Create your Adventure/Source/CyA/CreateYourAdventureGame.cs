@@ -56,14 +56,13 @@ namespace Create_your_Adventure.Source.CyA
 
             // ════════════════════════════════════════════════════════════
             // ═══ 01 ═══ Shader
-            var vertPath = AssetLoader.GetShaderPath("opengl/basic.vert");
-            var fragPath = AssetLoader.GetShaderPath("opengl/basic.frag");
+            //var vertPath = AssetLoader.GetShaderPath("opengl/basic.vert");
+            //var fragPath = AssetLoader.GetShaderPath("opengl/basic.frag");
 
-            activeShader = engine.Shader.LoadFromFiles(
-                "basic",
-                vertPath,
-                fragPath
-            );
+            //activeShader = engine.Shader.LoadFromFiles(
+            //    "basic",
+            ////    fragPath
+            //);
 
             // ════════════════════════════════════════════════════════════
             // ═══ 02 ═══ Texture Atlas

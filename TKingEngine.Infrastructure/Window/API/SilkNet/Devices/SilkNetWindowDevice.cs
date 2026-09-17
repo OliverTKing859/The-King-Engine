@@ -114,6 +114,7 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
                 lastWindowedPosition = window.Position.ToAbstraction();
             }
 
+            Mode = settings.Mode;
             window.Title = settings.Title;
             ApplyMode(settings.Mode, settings.Resizable);
 
@@ -131,14 +132,10 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
             }
             else if (settings.Mode == WindowMode.Borderless)
             {
-                Vec2I<int> monitorSize = GetMonitorSize();
-                window.Position = GetMonitorOrigin().ToSilk();
-                window.Size = monitorSize.ToSilk();
-                clientExtent = monitorSize;
+                Vec2I<int> actualSize = window.Size.ToAbstraction();
+                clientExtent = actualSize;
                 framebufferExtent = clientExtent;
             }
-
-            Mode = settings.Mode;
         }
 
         public WindowMode Mode { get; private set; } = WindowMode.Windowed;
@@ -159,31 +156,15 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
         {
             window.WindowState = mode == WindowMode.Fullscreen
                 ? Silk.NET.Windowing.WindowState.Fullscreen
+                : mode == WindowMode.Borderless
+                    ? Silk.NET.Windowing.WindowState.Maximized
                 : Silk.NET.Windowing.WindowState.Normal;
             window.WindowBorder = mode == WindowMode.Borderless
                 ? WindowBorder.Hidden
                 : resizable ? WindowBorder.Resizable : WindowBorder.Fixed;
         }
 
-        private Vec2I<int> GetMonitorSize()
-        {
-            if (window.Monitor is not { } monitor)
-                throw new InvalidOperationException("No monitor is available for borderless window mode.");
 
-            var size = monitor.Bounds.Size;
-            if (size.X <= 0 || size.Y <= 0)
-                throw new InvalidOperationException("The monitor has no valid display bounds.");
-
-            return size.ToAbstraction();
-        }
-
-        private Vec2I<int> GetMonitorOrigin()
-        {
-            if (window.Monitor is not { } monitor)
-                throw new InvalidOperationException("No monitor is available for borderless window mode.");
-
-            return monitor.Bounds.Origin.ToAbstraction();
-        }
         /// <inheritdoc />
         public bool IsOpen => state is not (EngineWindowState.Closed or EngineWindowState.Disposed) && !window.IsClosing;
         public bool       IsFocused => isFocused;
@@ -281,6 +262,8 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
                 VSync        = rendererConfig.VSync,
                 WindowState  = windowConfig.Mode == WindowMode.Fullscreen
                     ? Silk.NET.Windowing.WindowState.Fullscreen
+                    : windowConfig.Mode == WindowMode.Borderless
+                        ? Silk.NET.Windowing.WindowState.Maximized
                     : Silk.NET.Windowing.WindowState.Normal,
                 WindowBorder = windowConfig.Mode == WindowMode.Borderless
                     ? WindowBorder.Hidden : WindowBorder.Resizable,
@@ -291,14 +274,8 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
             Mode = windowConfig.Mode;
             lastWindowedSize = new Vec2I<int>(windowConfig.Width, windowConfig.Height);
             lastWindowedPosition = window.Position.ToAbstraction();
-            if (windowConfig.Mode == WindowMode.Borderless)
-            {
-                Vec2I<int> monitorSize = GetMonitorSize();
-                window.Size = monitorSize.ToSilk();
-                clientExtent = monitorSize;
-                framebufferExtent = monitorSize;
-            }
-            if (windowConfig.Mode != WindowMode.Borderless)
+            clientExtent = window.Size.ToAbstraction();
+            if (clientExtent.X <= 0 || clientExtent.Y <= 0)
                 clientExtent = new Vec2I<int>(windowConfig.Width, windowConfig.Height);
             framebufferExtent = clientExtent;
             state = EngineWindowState.Configured;

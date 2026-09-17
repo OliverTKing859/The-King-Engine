@@ -122,30 +122,7 @@ namespace Create_your_Adventure.Source.KingsEngine.Shader
         /// <param name="vertexPath">File path to the vertex shader (.vert or .glsl).</param>
         /// <param name="fragmentPath">File path to the fragment shader (.frag or .glsl).</param>
         /// <returns>The compiled shader program.</returns>
-        public IShaderProgram LoadFromFiles(string name, string vertexPath, string fragmentPath)
-        {
-            if (shaderCache.TryGetValue(name, out var cached))
-            {
-                return cached;
-            }
 
-            Logger.Info($"[SHADER] Loading program '{name}' from files...");
-
-            if (!File.Exists(vertexPath))
-            {
-                throw new FileNotFoundException($"Vertex shader file not found: {vertexPath}", vertexPath);
-            }
-
-            if (!File.Exists(fragmentPath))
-            {
-                throw new FileNotFoundException($"Fragment shader file not found: {fragmentPath}", fragmentPath);
-            }
-
-            string vertexSource = File.ReadAllText(vertexPath);
-            string fragmentSource = File.ReadAllText(fragmentPath);
-
-            return LoadProgram(name, vertexSource, fragmentSource);
-        }
 
         // ══════════════════════════════════════════════════
         // ACCESS / USE (API-agnostic)

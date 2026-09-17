@@ -27,9 +27,12 @@ Work Area. Das Backend setzt:
 - Rahmen-Styles auf borderless
 - Display-Bounds-Größe
 - tatsächlichen Monitor-Ursprung und zentrierte Position
-- normale Window-Z-Order über die Silk.NET-Window-API
+- normale Window-Z-Order über die Silk.NET-Window-API plus die begrenzte
+  Windows-Backend-Operation `SetWindowPos(HWND_TOP, ...)`
 
-Damit wird Borderless nicht nur als maximiertes normales Window behandelt.
+`HWND_TOPMOST`, `TopMost`, `SetWindowLongPtr` und eine eigene native
+Fullscreen-Schicht werden nicht verwendet. Fullscreen bleibt der separate
+Silk.NET-State.
 
 Fullscreen bleibt der separate native Fullscreen-State und behält die
 Displaygrößensteuerung bei Silk.NET.
