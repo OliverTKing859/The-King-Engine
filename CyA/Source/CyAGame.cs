@@ -12,6 +12,7 @@ using TKingEngine.API.Module.Material;
 using TKingEngine.API.Module.Mesh;
 using TKingEngine.API.Module.Shader;
 using TKingEngine.API.Module.Texture;
+using TKingEngine.API.Module.Window;
 using TKingEngine.Mathematics.Albredo;
 using TKingEngine.Mathematics.Albredo.Vector2;
 using TKingEngine.Mathematics.Albredo.Vector3;
@@ -21,7 +22,7 @@ using System.Runtime.InteropServices;
 using CyA.Source.Module.Input.Context;
 using CyA.Source.Module.Input.Handle;
 using CyA.Source.Configuration;
-using CyA.Source.Settings;
+using CyA.Source.Configuration.Settings;
 
 namespace CyA.Source
 {
@@ -132,6 +133,9 @@ namespace CyA.Source
             game.Input.Register.Action("Gameplay", "Debug", InputActionType.Held)
                 .AddKey(KeyCode.F3, KeyCode.G);
 
+            game.Input.Register.Action("Gameplay", "ToggleWindowMode", InputActionType.Pressed)
+                .AddKey(KeyCode.F11);
+
             game.Input.RegisterMapSet(InputContexts.Gameplay, "Gameplay");
             game.Input.SetActionMapSet(InputContexts.Gameplay);
             game.Cursor.SetCursorMode(CursorMode.Locked);
@@ -177,6 +181,16 @@ namespace CyA.Source
 
         public void Update()
         {
+            if (game.Input.IsActionPressed(GameplayHandles.ToggleWindowMode))
+            {
+                game.Window.SetMode(game.Window.Mode switch
+                {
+                    WindowMode.Windowed => WindowMode.Fullscreen,
+                    WindowMode.Fullscreen => WindowMode.Borderless,
+                    _ => WindowMode.Windowed
+                });
+            }
+
             UpdateCamera();
 
             game.Renderer.Submit(

@@ -50,6 +50,7 @@ namespace TKingEngine.Modules.Window.Facade
         public bool       IsFocused => window.IsFocused;
         public bool IsMinimized => window.IsMinimized;
         public bool HasPendingResize => window.HasPendingResize;
+        public WindowMode Mode => window.Mode;
         public WindowState State => window.State;
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -91,6 +92,9 @@ namespace TKingEngine.Modules.Window.Facade
         /// </summary>
         public void Center()
             => window.Center();
+
+        public void SetMode(WindowMode mode)
+            => window.SetMode(mode);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // EVENTS

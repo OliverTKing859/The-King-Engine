@@ -179,13 +179,14 @@ namespace TKingEngine.Root.Engine.Modules
                         ["Width"] = windowSettings.Width,
                         ["Height"] = windowSettings.Height,
                         ["Resizable"] = windowSettings.Resizable,
-                        ["Fullscreen"] = windowSettings.Fullscreen,
-                        ["Borderless"] = windowSettings.Borderless
+                        ["Mode"] = Registry is null
+                            ? windowSettings.Mode.ToString()
+                            : Registry.Get(WindowId).Window.Mode.ToString()
                     }
                 });
         }
 
-        internal void ReloadSettings(ConfigurationData data)
+        internal bool ReloadSettings(ConfigurationData data)
         {
             ArgumentNullException.ThrowIfNull(data);
 
@@ -195,15 +196,18 @@ namespace TKingEngine.Root.Engine.Modules
             data.TryGet("Window", "Width", out int width);
             data.TryGet("Window", "Height", out int height);
             data.TryGet("Window", "Resizable", out bool resizable);
-            data.TryGet("Window", "Fullscreen", out bool fullscreen);
-            data.TryGet("Window", "Borderless", out bool borderless);
+            data.TryGet("Window", "Mode", out string modeName);
 
             if (!string.IsNullOrWhiteSpace(title)) candidate.Title = title;
             if (width > 0) candidate.Width = width;
             if (height > 0) candidate.Height = height;
             candidate.Resizable = resizable;
-            candidate.Fullscreen = fullscreen;
-            candidate.Borderless = borderless;
+            if (!string.IsNullOrWhiteSpace(modeName))
+            {
+                if (!Enum.TryParse(modeName, true, out WindowMode mode))
+                    throw new InvalidOperationException($"Unsupported window mode '{modeName}'.");
+                candidate.Mode = mode;
+            }
 
             if (candidate.Width <= 0 || candidate.Height <= 0)
                 throw new InvalidOperationException(
@@ -213,9 +217,8 @@ namespace TKingEngine.Root.Engine.Modules
                 && candidate.Width == windowSettings.Width
                 && candidate.Height == windowSettings.Height
                 && candidate.Resizable == windowSettings.Resizable
-                && candidate.Fullscreen == windowSettings.Fullscreen
-                && candidate.Borderless == windowSettings.Borderless)
-                return;
+                && candidate.Mode == windowSettings.Mode)
+                return false;
 
             var currentWindow = Registry.Get(WindowId).Window;
             if (currentWindow is IWindowSettingsApplier applier)
@@ -225,17 +228,17 @@ namespace TKingEngine.Root.Engine.Modules
             windowSettings.Width = candidate.Width;
             windowSettings.Height = candidate.Height;
             windowSettings.Resizable = candidate.Resizable;
-            windowSettings.Fullscreen = candidate.Fullscreen;
-            windowSettings.Borderless = candidate.Borderless;
+            windowSettings.Mode = candidate.Mode;
             windowConfig = windowConfig with
             {
                 Title = candidate.Title,
                 Width = candidate.Width,
                 Height = candidate.Height,
                 Resizable = candidate.Resizable,
-                Fullscreen = candidate.Fullscreen,
-                Borderless = candidate.Borderless
+                Mode = candidate.Mode
             };
+
+            return true;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -315,15 +318,18 @@ namespace TKingEngine.Root.Engine.Modules
                 configuredEngineSettings.TryGet("Window", "Width", out int width);
                 configuredEngineSettings.TryGet("Window", "Height", out int height);
                 configuredEngineSettings.TryGet("Window", "Resizable", out bool resizable);
-                configuredEngineSettings.TryGet("Window", "Fullscreen", out bool fullscreen);
-                configuredEngineSettings.TryGet("Window", "Borderless", out bool borderless);
+                configuredEngineSettings.TryGet("Window", "Mode", out string modeName);
 
                 if (!string.IsNullOrWhiteSpace(title)) windowSettings.Title = title;
                 if (width > 0) windowSettings.Width = width;
                 if (height > 0) windowSettings.Height = height;
                 windowSettings.Resizable = resizable;
-                windowSettings.Fullscreen = fullscreen;
-                windowSettings.Borderless = borderless;
+                if (!string.IsNullOrWhiteSpace(modeName))
+                {
+                    if (!Enum.TryParse(modeName, true, out WindowMode mode))
+                        throw new InvalidOperationException($"Unsupported window mode '{modeName}'.");
+                    windowSettings.Mode = mode;
+                }
 
                 windowConfig = windowConfig with
                 {
@@ -331,8 +337,7 @@ namespace TKingEngine.Root.Engine.Modules
                     Width = windowSettings.Width,
                     Height = windowSettings.Height,
                     Resizable = windowSettings.Resizable,
-                    Fullscreen = windowSettings.Fullscreen,
-                    Borderless = windowSettings.Borderless
+                    Mode = windowSettings.Mode
                 };
 
                 if (configuredEngineSettings.TryGet("Graphics", "VSync", out bool vsync))

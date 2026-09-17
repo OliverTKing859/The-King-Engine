@@ -71,6 +71,8 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
         private EngineWindowState             state = EngineWindowState.Created;
         private Vec2I<int>                    clientExtent;
         private Vec2I<int>                    framebufferExtent;
+        private Vec2I<int>                    lastWindowedSize;
+        private Vec2I<int>                    lastWindowedPosition;
 
         /// <summary>🎮 <i>Stores the input context associated with the native window.</i></summary>
         private          IWindowInputContext? inputContext;
@@ -105,17 +107,82 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
             if (settings.Width <= 0 || settings.Height <= 0)
                 throw new InvalidOperationException("Window settings require positive dimensions.");
 
+            WindowMode previousMode = Mode;
+            if (previousMode == WindowMode.Windowed && settings.Mode != WindowMode.Windowed)
+            {
+                lastWindowedSize = clientExtent;
+                lastWindowedPosition = window.Position.ToAbstraction();
+            }
+
             window.Title = settings.Title;
-            window.Size = new Silk.NET.Maths.Vector2D<int>(settings.Width, settings.Height);
-            window.WindowState = settings.Fullscreen
+            ApplyMode(settings.Mode, settings.Resizable);
+
+            if (settings.Mode == WindowMode.Windowed)
+            {
+                Vec2I<int> size = previousMode == WindowMode.Windowed
+                    ? new Vec2I<int>(settings.Width, settings.Height)
+                    : lastWindowedSize;
+                window.Size = size.ToSilk();
+                window.Position = previousMode == WindowMode.Windowed
+                    ? window.Position
+                    : lastWindowedPosition.ToSilk();
+                clientExtent = size;
+                framebufferExtent = clientExtent;
+            }
+            else if (settings.Mode == WindowMode.Borderless)
+            {
+                Vec2I<int> monitorSize = GetMonitorSize();
+                window.Position = GetMonitorOrigin().ToSilk();
+                window.Size = monitorSize.ToSilk();
+                clientExtent = monitorSize;
+                framebufferExtent = clientExtent;
+            }
+
+            Mode = settings.Mode;
+        }
+
+        public WindowMode Mode { get; private set; } = WindowMode.Windowed;
+
+        public void SetMode(WindowMode mode)
+        {
+            Apply(new WindowSettings
+            {
+                Title = window.Title,
+                Width = lastWindowedSize.X,
+                Height = lastWindowedSize.Y,
+                Resizable = Mode != WindowMode.Fullscreen,
+                Mode = mode
+            });
+        }
+
+        private void ApplyMode(WindowMode mode, bool resizable)
+        {
+            window.WindowState = mode == WindowMode.Fullscreen
                 ? Silk.NET.Windowing.WindowState.Fullscreen
                 : Silk.NET.Windowing.WindowState.Normal;
-            window.WindowBorder = settings.Borderless
+            window.WindowBorder = mode == WindowMode.Borderless
                 ? WindowBorder.Hidden
-                : settings.Resizable ? WindowBorder.Resizable : WindowBorder.Fixed;
+                : resizable ? WindowBorder.Resizable : WindowBorder.Fixed;
+        }
 
-            clientExtent = new Vec2I<int>(settings.Width, settings.Height);
-            framebufferExtent = clientExtent;
+        private Vec2I<int> GetMonitorSize()
+        {
+            if (window.Monitor is not { } monitor)
+                throw new InvalidOperationException("No monitor is available for borderless window mode.");
+
+            var size = monitor.Bounds.Size;
+            if (size.X <= 0 || size.Y <= 0)
+                throw new InvalidOperationException("The monitor has no valid display bounds.");
+
+            return size.ToAbstraction();
+        }
+
+        private Vec2I<int> GetMonitorOrigin()
+        {
+            if (window.Monitor is not { } monitor)
+                throw new InvalidOperationException("No monitor is available for borderless window mode.");
+
+            return monitor.Bounds.Origin.ToAbstraction();
         }
         /// <inheritdoc />
         public bool IsOpen => state is not (EngineWindowState.Closed or EngineWindowState.Disposed) && !window.IsClosing;
@@ -212,15 +279,27 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
                 Title        = windowConfig.Title,
                 Size         = new Vec2I<int>(windowConfig.Width, windowConfig.Height).ToSilk(),
                 VSync        = rendererConfig.VSync,
-                WindowState  = windowConfig.Fullscreen
+                WindowState  = windowConfig.Mode == WindowMode.Fullscreen
                     ? Silk.NET.Windowing.WindowState.Fullscreen
                     : Silk.NET.Windowing.WindowState.Normal,
-                WindowBorder = windowConfig.Borderless ? WindowBorder.Hidden : WindowBorder.Resizable,
+                WindowBorder = windowConfig.Mode == WindowMode.Borderless
+                    ? WindowBorder.Hidden : WindowBorder.Resizable,
                 API          = api
             };
 
             window = Silk.NET.Windowing.Window.Create(options);
-            clientExtent = new Vec2I<int>(windowConfig.Width, windowConfig.Height);
+            Mode = windowConfig.Mode;
+            lastWindowedSize = new Vec2I<int>(windowConfig.Width, windowConfig.Height);
+            lastWindowedPosition = window.Position.ToAbstraction();
+            if (windowConfig.Mode == WindowMode.Borderless)
+            {
+                Vec2I<int> monitorSize = GetMonitorSize();
+                window.Size = monitorSize.ToSilk();
+                clientExtent = monitorSize;
+                framebufferExtent = monitorSize;
+            }
+            if (windowConfig.Mode != WindowMode.Borderless)
+                clientExtent = new Vec2I<int>(windowConfig.Width, windowConfig.Height);
             framebufferExtent = clientExtent;
             state = EngineWindowState.Configured;
 
@@ -305,11 +384,11 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
             }
 
             var size   = window.Size;
-            var bounds = monitor.Bounds.Size;
+            var bounds = monitor.Bounds;
 
             var centered = new Vec2I<int>(
-                (bounds.X - size.X) / 2,
-                (bounds.Y - size.Y) / 2
+                bounds.Origin.X + (bounds.Size.X - size.X) / 2,
+                bounds.Origin.Y + (bounds.Size.Y - size.Y) / 2
                 );
 
             window.Position = centered.ToSilk();

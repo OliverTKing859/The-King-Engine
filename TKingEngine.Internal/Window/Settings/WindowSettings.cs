@@ -1,5 +1,6 @@
 namespace TKingEngine.Internal.Window.Settings
 {
+    using TKingEngine.API.Module.Window;
     /// <summary>Mutable desired properties of a running window.</summary>
     internal sealed class WindowSettings
     {
@@ -7,7 +8,6 @@ namespace TKingEngine.Internal.Window.Settings
         public int Width { get; set; } = 1280;
         public int Height { get; set; } = 720;
         public bool Resizable { get; set; } = true;
-        public bool Fullscreen { get; set; }
-        public bool Borderless { get; set; }
+        public WindowMode Mode { get; set; } = WindowMode.Windowed;
     }
 }

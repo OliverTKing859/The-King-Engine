@@ -3,6 +3,7 @@ using System.Threading;
 using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Module.Input;
 using TKingEngine.Composition.Configuration.Registry;
 using TKingEngine.Composition.Configuration.Registration;
 using TKingEngine.Infrastructure.Configuration.HotReload;
@@ -18,6 +19,7 @@ namespace TKingEngine.Root.Engine.Composition.Reload
         private readonly ConfigurationSourceRegistry sources;
         private readonly WindowModule? window;
         private readonly IGame game;
+        private readonly IMouseDeltaControl mouseDeltaControl;
         private readonly SettingsFileWatcher engineWatcher;
         private readonly SettingsFileWatcher gameWatcher;
         private int enginePending;
@@ -28,12 +30,15 @@ namespace TKingEngine.Root.Engine.Composition.Reload
             ILogger logger,
             ConfigurationSourceRegistry sources,
             WindowModule? window,
-            IGame game)
+            IGame game,
+            IMouseDeltaControl mouseDeltaControl)
         {
             this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
             this.sources = sources ?? throw new ArgumentNullException(nameof(sources));
             this.window = window;
             this.game = game ?? throw new ArgumentNullException(nameof(game));
+            this.mouseDeltaControl = mouseDeltaControl
+                ?? throw new ArgumentNullException(nameof(mouseDeltaControl));
 
             engineWatcher = new SettingsFileWatcher(
                 sources.GetSettingsPath(ConfigurationOwner.Engine),
@@ -60,7 +65,8 @@ namespace TKingEngine.Root.Engine.Composition.Reload
                 if (settings is null)
                     return;
 
-                window?.ReloadSettings(settings);
+                if (window?.ReloadSettings(settings) == true)
+                    mouseDeltaControl.MouseDeltaControl();
             }
             catch (Exception exception)
             {

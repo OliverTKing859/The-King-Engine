@@ -1,4 +1,4 @@
-namespace CyA.Source.Settings
+namespace CyA.Source.Configuration.Settings
 {
     internal sealed class CameraSettings
     {

@@ -1,5 +1,6 @@
 ﻿namespace TKingEngine.Internal.Window.Config
 {
+    using TKingEngine.API.Module.Window;
     /// <summary>
     ///     📋 Immutable backend-independent configuration record for window creation and surface setup.
     /// </summary>
@@ -26,10 +27,7 @@
         /// <summary>🔼 Controls whether the window frame permits dynamic user resizing.</summary>
         public bool Resizable { get; init; } = true;
 
-        /// <summary>🔼 Controls whether the window starts in explicit fullscreen presentation mode.</summary>
-        public bool Fullscreen { get; init; } = false;
-
-        /// <summary>🔼 Controls whether window decorations and OS window borders are hidden.</summary>
-        public bool Borderless { get; init; } = false;
+        /// <summary>Initial neutral window presentation mode.</summary>
+        public WindowMode Mode { get; init; } = WindowMode.Windowed;
     }
 }

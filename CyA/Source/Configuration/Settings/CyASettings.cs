@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using CyA.Source.Configuration;
 
-namespace CyA.Source.Settings
+namespace CyA.Source.Configuration.Settings
 {
     internal sealed class CyASettings : TKingEngine.API.Core.Game.IGameConfiguration
     {

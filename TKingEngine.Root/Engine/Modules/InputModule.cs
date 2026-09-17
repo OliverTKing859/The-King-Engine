@@ -1,11 +1,13 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Input;
+using TKingEngine.API.Module.Window;
 
 using TKingEngine.Composition.Modules;
 using TKingEngine.Composition.Modules.Context;
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
+using TKingEngine.Internal.Core.Lifecycle.Cycles;
 
 using TKingEngine.Infrastructure.Input.Backend.Services;
 using TKingEngine.Internal.Configuration;
@@ -160,6 +162,7 @@ namespace TKingEngine.Root.Engine.Modules
         ///     required for input device backend creation.</i>
         /// </summary>
         private IWindowContext        windowContext   = null!;
+        private WindowModule          windowModule    = null!;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -387,6 +390,7 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             var windowModule = context.Get<WindowModule>();
+            this.windowModule = windowModule;
 
             var window = windowModule.Registry.Get(windowModule.WindowId);
             windowContext    = window.Context;
@@ -530,7 +534,32 @@ namespace TKingEngine.Root.Engine.Modules
 
             registry.RegisterInitializable(Manager);
             registry.RegisterPreUpdate(Manager);
+            registry.RegisterPreUpdate(new WindowModeDeltaControl(windowModule, Input));
             registry.RegisterPostUpdate(Manager);
+        }
+
+        private sealed class WindowModeDeltaControl : IPreTickable
+        {
+            private readonly IWindow window;
+            private readonly IMouseDeltaControl deltaControl;
+            private WindowMode lastMode;
+
+            public WindowModeDeltaControl(WindowModule windowModule, IInput input)
+            {
+                var instance = windowModule.Registry.Get(windowModule.WindowId);
+                window = instance.Window;
+                deltaControl = input;
+                lastMode = window.Mode;
+            }
+
+            public void PreTick(double preDeltaTime)
+            {
+                if (window.Mode == lastMode)
+                    return;
+
+                lastMode = window.Mode;
+                deltaControl.MouseDeltaControl();
+            }
         }
 
         // ════════════════════════════════════════════════════════════════════════════════════════

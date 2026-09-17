@@ -81,13 +81,6 @@ namespace TKingEngine.Root.Engine.Composition.Builder
 
                 var runtimeRegistry = new RuntimeRegistry(registry);
 
-                settingsReload = new SettingsReloadCoordinator(
-                    logger,
-                    configurationSources,
-                    windowModule,
-                    game);
-                runtimeRegistry.RegisterPreUpdate(settingsReload);
-
                 moduleContext.TryGet<InputModule>(out var input);
                 moduleContext.TryGet<CursorModule>(out var cursor);
                 moduleContext.TryGet<CameraModule>(out var camera);
@@ -97,6 +90,17 @@ namespace TKingEngine.Root.Engine.Composition.Builder
                 moduleContext.TryGet<ShaderModule>(out var shader);
                 moduleContext.TryGet<MaterialModule>(out var material);
                 moduleContext.TryGet<RendererModule>(out var renderer);
+
+                if (input is not null)
+                {
+                    settingsReload = new SettingsReloadCoordinator(
+                        logger,
+                        configurationSources,
+                        windowModule,
+                        game,
+                        input.Input);
+                    runtimeRegistry.RegisterPreUpdate(settingsReload);
+                }
 
                 var gameAdapter = new GameLifecycleAdapter(
                     game,

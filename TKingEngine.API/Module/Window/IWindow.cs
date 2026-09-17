@@ -49,6 +49,8 @@ namespace TKingEngine.API.Module.Window
         /// <summary>Gets whether a resize has not yet been consumed by downstream systems.</summary>
         bool HasPendingResize { get; }
 
+        WindowMode Mode { get; }
+
         /// <summary>Gets the explicit lifecycle state of this window.</summary>
         WindowState State { get; }
 
@@ -71,6 +73,8 @@ namespace TKingEngine.API.Module.Window
         ///     🧭 Positions the window at the center of the primary display monitor.
         /// </summary>
         void Center();
+
+        void SetMode(WindowMode mode);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // EVENTS
