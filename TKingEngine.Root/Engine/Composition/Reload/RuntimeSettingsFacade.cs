@@ -18,6 +18,9 @@ namespace TKingEngine.Root.Engine.Composition.Reload
         private readonly IMouseDeltaControl? mouseDeltaControl;
         private readonly string? settingsRootPath;
         private readonly SettingsWriteOriginTracker? writeOriginTracker;
+        private readonly SettingsWriter writer = new();
+        private RuntimePersistenceState persistenceState = RuntimePersistenceState.Clean;
+        private RuntimeSettingsState persistedState;
 
         internal RuntimeSettingsFacade(
             RuntimeSettingsSnapshot snapshot,
@@ -39,18 +42,41 @@ namespace TKingEngine.Root.Engine.Composition.Reload
             this.mouseDeltaControl = mouseDeltaControl;
             this.settingsRootPath = settingsRootPath;
             this.writeOriginTracker = writeOriginTracker;
+            persistedState = snapshot.Current;
         }
+
+        internal RuntimePersistenceState PersistenceState => persistenceState;
+
+        internal RuntimeSettingsState PersistedState => persistedState;
 
         public RuntimeSettingsChangeResult Persist()
         {
             if (settingsRootPath is null || writeOriginTracker is null)
                 return new RuntimeSettingsChangeResult(
-                    RuntimeSettingsChangeStatus.Failed,
+                    RuntimeSettingsChangeStatus.PersistenceFailed,
                     "Runtime settings persistence is not configured.");
 
             try
             {
-                var writer = new SettingsWriter();
+                return PersistCurrent();
+            }
+            catch (Exception exception)
+            {
+                return new RuntimeSettingsChangeResult(
+                    RuntimeSettingsChangeStatus.Failed,
+                    exception.Message);
+            }
+        }
+
+        private RuntimeSettingsChangeResult PersistCurrent()
+        {
+            if (settingsRootPath is null || writeOriginTracker is null)
+                return new RuntimeSettingsChangeResult(
+                    RuntimeSettingsChangeStatus.PersistenceFailed,
+                    "Runtime settings persistence is not configured.");
+
+            try
+            {
                 string serialized = writer.SerializeEngineSettings(
                     settingsRootPath,
                     snapshot.Current);
@@ -68,13 +94,15 @@ namespace TKingEngine.Root.Engine.Composition.Reload
                     throw;
                 }
 
-                return new RuntimeSettingsChangeResult(
-                    RuntimeSettingsChangeStatus.Applied);
+                persistedState = snapshot.Current;
+                persistenceState = RuntimePersistenceState.Clean;
+                return new RuntimeSettingsChangeResult(RuntimeSettingsChangeStatus.Applied);
             }
             catch (Exception exception)
             {
+                persistenceState = RuntimePersistenceState.Failed;
                 return new RuntimeSettingsChangeResult(
-                    RuntimeSettingsChangeStatus.Failed,
+                    RuntimeSettingsChangeStatus.PersistenceFailed,
                     exception.Message);
             }
         }
@@ -129,7 +157,12 @@ namespace TKingEngine.Root.Engine.Composition.Reload
 
             snapshot.Commit(candidate);
             mouseDeltaControl?.MouseDeltaControl();
-            return new RuntimeSettingsChangeResult(status);
+            persistenceState = RuntimePersistenceState.Dirty;
+
+            RuntimeSettingsChangeResult persistence = PersistCurrent();
+            return persistence.Status == RuntimeSettingsChangeStatus.Applied
+                ? new RuntimeSettingsChangeResult(status)
+                : persistence;
         }
     }
 }
