@@ -12,18 +12,18 @@ public sealed class WindowModeTests
 
         Assert.Equal(5, modes.Length);
         Assert.Contains(WindowMode.Windowed, modes);
-        Assert.Contains(WindowMode.WindowedBorderless, modes);
+        Assert.Contains(WindowMode.BorderlessWindowed, modes);
         Assert.Contains(WindowMode.BorderlessFullscreen, modes);
         Assert.Contains(WindowMode.Fullscreen, modes);
-        Assert.Contains(WindowMode.FullscreenExclusive, modes);
+        Assert.Contains(WindowMode.ExclusiveFullscreen, modes);
     }
 
     [Fact]
     public void BorderlessFullscreenIsNotAnAliasForFullscreen()
     {
         Assert.NotEqual(WindowMode.BorderlessFullscreen, WindowMode.Fullscreen);
-        Assert.NotEqual(WindowMode.WindowedBorderless, WindowMode.BorderlessFullscreen);
-        Assert.NotEqual(WindowMode.Fullscreen, WindowMode.FullscreenExclusive);
+        Assert.NotEqual(WindowMode.BorderlessWindowed, WindowMode.BorderlessFullscreen);
+        Assert.NotEqual(WindowMode.Fullscreen, WindowMode.ExclusiveFullscreen);
     }
 
     [Fact]

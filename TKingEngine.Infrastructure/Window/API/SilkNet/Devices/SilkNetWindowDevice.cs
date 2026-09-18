@@ -151,7 +151,7 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
         }
 
         private static bool IsWindowedMode(WindowMode mode)
-            => mode is WindowMode.Windowed or WindowMode.WindowedBorderless;
+            => mode is WindowMode.Windowed or WindowMode.BorderlessWindowed;
 
         private void UpdateExtents()
         {
@@ -211,9 +211,9 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
             ArgumentNullException.ThrowIfNull(graphicsSettings);
             ArgumentNullException.ThrowIfNull(logger);
 
-            if (windowConfig.Mode == WindowMode.FullscreenExclusive)
+            if (windowConfig.Mode == WindowMode.ExclusiveFullscreen)
                 throw new NotSupportedException(
-                    "FullscreenExclusive is not supported by the current Silk.NET window platform.");
+                    "ExclusiveFullscreen is not supported by the current Silk.NET window platform.");
 
             this.logger       = logger;
             Id = id;

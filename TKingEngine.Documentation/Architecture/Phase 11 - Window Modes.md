@@ -7,10 +7,10 @@ Status: Neutrale Window Modes, F11 und Hot-Reload-Apply integriert.
 Die neutrale API verwendet:
 
 - `WindowMode.Windowed`
-- `WindowMode.WindowedBorderless`
+- `WindowMode.BorderlessWindowed`
 - `WindowMode.BorderlessFullscreen`
 - `WindowMode.Fullscreen`
-- `WindowMode.FullscreenExclusive`
+- `WindowMode.ExclusiveFullscreen`
 
 `WindowMode` ist ein Window-System-Begriff und kein Silk.NET- oder Graphics-
 Typ.
@@ -21,7 +21,7 @@ Die Modi besitzen getrennte semantische Pfade:
 Windowed
     -> normaler dekorierter Windowed-State
 
-WindowedBorderless
+BorderlessWindowed
     -> Normal + Hidden + gespeicherte Windowed-Geometrie
 
 BorderlessFullscreen
@@ -31,7 +31,7 @@ BorderlessFullscreen
 Fullscreen
     -> Silk.NET/GLFW WindowState.Fullscreen
 
-FullscreenExclusive
+ExclusiveFullscreen
     -> eigener API-Modus; im aktuellen Backend nicht unterstützt
 ```
 
@@ -42,7 +42,7 @@ solcher State für das konkrete Window existiert. Dadurch kann auch
 `Fullscreen -> BorderlessFullscreen -> Windowed` den ursprünglichen Windowed-State
 wiederherstellen, ohne Fullscreen und BorderlessFullscreen technisch gleichzusetzen.
 
-`FullscreenExclusive` wird nicht als normales Fullscreen ausgegeben oder
+`ExclusiveFullscreen` wird nicht als normales Fullscreen ausgegeben oder
 emuliert. Das aktuelle Silk.NET-/GLFW-Backend besitzt im TKE keine separate
 Exclusive-Video-Mode-Implementierung.
 
@@ -113,7 +113,7 @@ Anforderungen für die Monitor-Bounds. EWMH-Fullscreen-, Above- oder
 Stays-on-top-Properties werden nicht gesetzt.
 
 `LinuxWaylandWindowPlatform` verwendet keine X11- oder XWayland-Operationen.
-Normale Windowed-, WindowedBorderless- und Fullscreen-Anforderungen bleiben bei
+Normale Windowed-, BorderlessWindowed- und Fullscreen-Anforderungen bleiben bei
 GLFW/Silk.NET. Der vollständige TKE-BorderlessFullscreen-Vertrag wird abgelehnt, weil ein
 Wayland-Client globale Position und Monitor-Bounds nicht zuverlässig erzwingen
 kann.
@@ -255,13 +255,13 @@ zurück und erhält keine nicht vorhandene native Cocoa-Garantie.
 Die aktuelle Silk.NET-Umsetzung setzt:
 
 - Windowed: normaler Window-State und sichtbarer Rahmen
-- WindowedBorderless: normaler Window-State und `WindowBorder.Hidden`
+- BorderlessWindowed: normaler Window-State und `WindowBorder.Hidden`
 - BorderlessFullscreen: normaler Window-State, `WindowBorder.Hidden` und `Monitor.Bounds`
 - Fullscreen: Silk.NET Fullscreen-State
-- FullscreenExclusive: derzeit nicht unterstützt; der Modus wird nicht als
+- ExclusiveFullscreen: derzeit nicht unterstützt; der Modus wird nicht als
   normales Fullscreen aliasiert
 
-WindowedBorderless, BorderlessFullscreen und Fullscreen bleiben semantisch getrennt.
+BorderlessWindowed, BorderlessFullscreen und Fullscreen bleiben semantisch getrennt.
 
 ## F11
 

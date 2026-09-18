@@ -43,12 +43,12 @@ public sealed class SettingsMappingTests : IDisposable
     }
 
     [Fact]
-    public void MapsExternalBorderlessNameToWindowedBorderlessMode()
+    public void MapsExternalBorderlessWindowedNameToExistingMode()
     {
         MappedEngineSettings settings = Map(
-            "[Window]\nMode = \"Borderless\"\n");
+            "[Window]\nMode = \"BorderlessWindowed\"\n");
 
-        Assert.Equal(WindowMode.WindowedBorderless, settings.Window.Mode);
+        Assert.Equal(WindowMode.BorderlessWindowed, settings.Window.Mode);
     }
 
     [Fact]
@@ -57,7 +57,7 @@ public sealed class SettingsMappingTests : IDisposable
         MappedEngineSettings settings = Map(
             "[Window]\nMode = \"ExclusiveFullscreen\"\n");
 
-        Assert.Equal(WindowMode.FullscreenExclusive, settings.Window.Mode);
+        Assert.Equal(WindowMode.ExclusiveFullscreen, settings.Window.Mode);
     }
 
     [Fact]

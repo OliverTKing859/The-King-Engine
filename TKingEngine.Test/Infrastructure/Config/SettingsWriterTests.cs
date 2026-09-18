@@ -73,11 +73,11 @@ public sealed class SettingsWriterTests : IDisposable
     }
 
     [Fact]
-    public void WritesWindowedBorderlessUsingExternalBorderlessName()
+    public void WritesBorderlessWindowedUsingExternalName()
     {
         SettingsRoot root = new(projectRoot);
         RuntimeSettingsState state = CreateState(
-            WindowMode.WindowedBorderless,
+            WindowMode.BorderlessWindowed,
             1280,
             720,
             true);
@@ -85,7 +85,7 @@ public sealed class SettingsWriterTests : IDisposable
         new SettingsWriter().WriteEngineSettings(root.Path, state);
 
         string content = File.ReadAllText(Path.Combine(root.Path, "Engine.toml"));
-        Assert.Contains("Mode = \"Borderless\"", content);
+        Assert.Contains("Mode = \"BorderlessWindowed\"", content);
     }
 
     [Fact]
@@ -93,7 +93,7 @@ public sealed class SettingsWriterTests : IDisposable
     {
         SettingsRoot root = new(projectRoot);
         RuntimeSettingsState state = CreateState(
-            WindowMode.FullscreenExclusive,
+            WindowMode.ExclusiveFullscreen,
             1280,
             720,
             true);

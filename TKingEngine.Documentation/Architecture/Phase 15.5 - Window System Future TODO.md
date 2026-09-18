@@ -5,16 +5,16 @@
 Die aktuellen Windows-Kernmodi sind durch logische und native Tests abgesichert:
 
 - `Windowed`
-- `WindowedBorderless`
+- `BorderlessWindowed`
 - `BorderlessFullscreen`
 - `Fullscreen`
 
-`FullscreenExclusive` bleibt ein eigener neutraler Modus und wird im aktuellen
+`ExclusiveFullscreen` bleibt ein eigener neutraler Modus und wird im aktuellen
 Silk.NET-/GLFW-Backend als nicht unterstützt behandelt.
 
 ## Offene Arbeiten
 
-- [ ] `FullscreenExclusive` über Windows Display-Mode APIs untersuchen und kapseln
+- [ ] `ExclusiveFullscreen` über Windows Display-Mode APIs untersuchen und kapseln
 - [ ] verfügbare Display Modes und Refresh Rates ermitteln
 - [ ] Exclusive Display Mode wechseln und zuverlässig restaurieren
 - [ ] Alt+Tab-, Focus-Verlust- und Rollback-Verhalten für Exclusive Fullscreen testen
@@ -31,7 +31,7 @@ Silk.NET-/GLFW-Backend als nicht unterstützt behandelt.
 ## Bewusste Grenzen
 
 - Wayland wird nicht durch X11- oder XWayland-Hacks erweitert.
-- `FullscreenExclusive` wird nicht als normales Fullscreen oder
+- `ExclusiveFullscreen` wird nicht als normales Fullscreen oder
   `BorderlessFullscreen` emuliert.
 - Die bestehende Window-/Graphics-Resize-Grenze bleibt unverändert.
 - Die vorhandene primäre Runtime-Verbindung über `WindowModule.WindowId` bleibt

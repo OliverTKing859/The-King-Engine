@@ -15,7 +15,7 @@ namespace TKingEngine.Test.Modules.Window;
 public sealed class WindowsWindowIntegrationTests
 {
     [Fact]
-    public void NativeWindowedBorderlessAndBorderlessFullscreenKeepTheSameHwnd()
+    public void NativeBorderlessWindowedAndBorderlessFullscreenKeepTheSameHwnd()
     {
         RequireWindows();
 
@@ -38,7 +38,7 @@ public sealed class WindowsWindowIntegrationTests
 
                 Assert.NotEqual(0, initialStyle.ToInt64() & DecorationStyleMask);
 
-                window.SetMode(WindowMode.WindowedBorderless);
+                window.SetMode(WindowMode.BorderlessWindowed);
                 Assert.Equal(initialHwnd, window.GetNativeHandle().Hwnd);
                 Assert.Equal(0, GetWindowLongPtr(initialHwnd.Value, GwlStyle).ToInt64() & DecorationStyleMask);
                 Assert.Equal(0, GetWindowLongPtr(initialHwnd.Value, GwlExStyle).ToInt64() & WsExTopmost);
@@ -181,6 +181,14 @@ public sealed class WindowsWindowIntegrationTests
 
                 window.SetMode(WindowMode.Windowed);
                 Assert.Equal(WindowMode.Windowed, window.Mode);
+
+                for (int cycle = 0; cycle < 3; cycle++)
+                {
+                    window.SetMode(WindowMode.Fullscreen);
+                    Assert.Equal(WindowMode.Fullscreen, window.Mode);
+                    window.SetMode(WindowMode.Windowed);
+                    Assert.Equal(WindowMode.Windowed, window.Mode);
+                }
             }
             catch (Exception exception)
             {
@@ -197,7 +205,7 @@ public sealed class WindowsWindowIntegrationTests
     }
 
     [Fact]
-    public void FullscreenExclusiveIsNotReportedAsSupportedByCurrentBackend()
+    public void ExclusiveFullscreenIsNotReportedAsSupportedByCurrentBackend()
     {
         RequireWindows();
 
@@ -209,7 +217,7 @@ public sealed class WindowsWindowIntegrationTests
             try
             {
                 Assert.Throws<NotSupportedException>(
-                    () => window.SetMode(WindowMode.FullscreenExclusive));
+                    () => window.SetMode(WindowMode.ExclusiveFullscreen));
                 Assert.Equal(WindowMode.Windowed, window.Mode);
             }
             catch (Exception exception)

@@ -79,12 +79,16 @@ namespace TKingEngine.Infrastructure.Window.Platform.Windows
 
             if (mode == WindowMode.BorderlessFullscreen)
             {
+                LeaveFullscreenIfActive(windowedState, resizable);
                 ApplyBorderless(windowedState, resizable);
                 return;
             }
 
-            if (mode == WindowMode.WindowedBorderless)
+            if (mode == WindowMode.BorderlessWindowed)
+            {
+                LeaveFullscreenIfActive(windowedState, resizable);
                 CaptureNativeStylesIfNecessary();
+            }
 
             if (mode == WindowMode.Fullscreen)
                 CaptureNativeStylesIfNecessary();
@@ -122,6 +126,19 @@ namespace TKingEngine.Infrastructure.Window.Platform.Windows
                 RestoreNativeStylesIfNecessary();
                 throw;
             }
+        }
+
+        private void LeaveFullscreenIfActive(
+            WindowedWindowState windowedState,
+            bool resizable)
+        {
+            if (window.WindowState != Silk.NET.Windowing.WindowState.Fullscreen)
+                return;
+
+            // Silk.NET must leave fullscreen before native styles and monitor
+            // bounds are changed. Window geometry is applied only afterwards.
+            silkPlatform.ApplyMode(WindowMode.Windowed, windowedState, resizable);
+            RestoreNativeStylesIfNecessary();
         }
 
         private void CaptureNativeStylesIfNecessary()

@@ -48,7 +48,7 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet
                     window.Position = windowedState.Position.ToSilk();
                     break;
 
-                case WindowMode.WindowedBorderless:
+                case WindowMode.BorderlessWindowed:
                     window.WindowState = Silk.NET.Windowing.WindowState.Normal;
                     window.WindowBorder = WindowBorder.Hidden;
                     window.Size = windowedState.Size.ToSilk();
@@ -66,9 +66,9 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet
                     window.WindowBorder = WindowBorder.Fixed;
                     break;
 
-                case WindowMode.FullscreenExclusive:
+                case WindowMode.ExclusiveFullscreen:
                     throw new NotSupportedException(
-                        "FullscreenExclusive is not supported by the current Silk.NET window platform.");
+                        "ExclusiveFullscreen is not supported by the current Silk.NET window platform.");
 
                 default:
                     throw new ArgumentOutOfRangeException(nameof(mode), mode, "Unsupported window mode.");

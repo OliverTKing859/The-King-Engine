@@ -58,8 +58,8 @@ namespace TKingEngine.Composition.Configuration.Persistence
                     ["Resizable"] = state.Window.Resizable,
                     ["Mode"] = state.Window.Mode switch
                     {
-                        WindowMode.WindowedBorderless => "Borderless",
-                        WindowMode.FullscreenExclusive => "ExclusiveFullscreen",
+                        WindowMode.BorderlessWindowed => "BorderlessWindowed",
+                        WindowMode.ExclusiveFullscreen => "ExclusiveFullscreen",
                         _ => state.Window.Mode.ToString()
                     }
                 },

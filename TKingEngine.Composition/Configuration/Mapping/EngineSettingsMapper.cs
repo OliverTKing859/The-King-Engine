@@ -169,12 +169,8 @@ namespace TKingEngine.Composition.Configuration.Mapping
             if (raw is string text)
             {
                 if (typeof(TEnum) == typeof(WindowMode)
-                    && string.Equals(text, "Borderless", StringComparison.OrdinalIgnoreCase))
-                    return (TEnum)(object)WindowMode.WindowedBorderless;
-
-                if (typeof(TEnum) == typeof(WindowMode)
                     && string.Equals(text, "ExclusiveFullscreen", StringComparison.OrdinalIgnoreCase))
-                    return (TEnum)(object)WindowMode.FullscreenExclusive;
+                    return (TEnum)(object)WindowMode.ExclusiveFullscreen;
 
                 if (Enum.TryParse(text, ignoreCase: true, out TEnum result)
                     && Enum.IsDefined(result))

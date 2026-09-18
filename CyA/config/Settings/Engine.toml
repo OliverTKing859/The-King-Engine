@@ -3,6 +3,6 @@ Title = "TKing Engine"
 Width = 1280
 Height = 720
 Resizable = true
-Mode = "Windowed"
+Mode = "Fullscreen"
 [Graphics]
 VSync = true

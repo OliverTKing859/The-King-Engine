@@ -269,7 +269,7 @@ namespace TKingEngine.Root.Engine.Modules
             {
                 currentWindow.SetMode(settings.Mode);
 
-                if (settings.Mode == WindowMode.WindowedBorderless)
+                if (settings.Mode == WindowMode.BorderlessWindowed)
                     currentWindow.Center();
             }
 
