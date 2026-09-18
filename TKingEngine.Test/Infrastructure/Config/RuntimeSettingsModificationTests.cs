@@ -1,6 +1,7 @@
 using TKingEngine.API.Core.Game;
 using TKingEngine.API.Module.Window;
 using TKingEngine.Composition.Configuration.Mapping;
+using TKingEngine.Composition.Configuration.Persistence;
 using TKingEngine.Composition.Configuration.Runtime;
 using TKingEngine.Composition.Configuration.Validation;
 using TKingEngine.Root.Engine.Composition.Reload;
@@ -59,6 +60,25 @@ public sealed class RuntimeSettingsModificationTests
         Assert.Equal(RuntimeSettingsChangeStatus.Failed, result.Status);
         Assert.Null(snapshot.Previous);
         Assert.Same(current, snapshot.Current);
+    }
+
+    [Fact]
+    public void AcceptedExternalStateIsMarkedCleanAndPersisted()
+    {
+        RuntimeSettingsState current = CreateState(1920, 1080, WindowMode.Windowed);
+        RuntimeSettingsState accepted = CreateState(
+            1920,
+            1080,
+            WindowMode.BorderlessFullscreen);
+        var facade = new RuntimeSettingsFacade(
+            RuntimeSettingsSnapshot.CreateInitial(current),
+            null,
+            null);
+
+        facade.MarkExternallyPersisted(accepted);
+
+        Assert.Equal(RuntimePersistenceState.Clean, facade.PersistenceState);
+        Assert.Same(accepted, facade.PersistedState);
     }
 
     private static RuntimeSettingsState CreateState(

@@ -258,7 +258,22 @@ namespace TKingEngine.Root.Engine.Modules
             };
 
             var currentWindow = Registry.Get(WindowId).Window;
-            if (currentWindow is IWindowSettingsApplier applier)
+            bool modeChanged = currentWindow.Mode != settings.Mode;
+            bool otherSettingsChanged = diff.Changes.Any(change =>
+                change.Path is "Window.Title"
+                    or "Window.Width"
+                    or "Window.Height"
+                    or "Window.Resizable");
+
+            if (modeChanged)
+            {
+                currentWindow.SetMode(settings.Mode);
+
+                if (settings.Mode == WindowMode.WindowedBorderless)
+                    currentWindow.Center();
+            }
+
+            if (otherSettingsChanged && currentWindow is IWindowSettingsApplier applier)
                 applier.Apply(settings);
 
             windowSettings.Title = settings.Title;

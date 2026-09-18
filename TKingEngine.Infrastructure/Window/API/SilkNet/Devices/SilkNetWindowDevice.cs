@@ -259,11 +259,10 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
                 Title        = windowConfig.Title,
                 Size         = new Vec2I<int>(windowConfig.Width, windowConfig.Height).ToSilk(),
                 VSync        = rendererConfig.VSync,
-                WindowState  = windowConfig.Mode == WindowMode.Fullscreen
-                    ? Silk.NET.Windowing.WindowState.Fullscreen
-                    : Silk.NET.Windowing.WindowState.Normal,
-                WindowBorder = windowConfig.Mode is WindowMode.WindowedBorderless or WindowMode.BorderlessFullscreen
-                    ? WindowBorder.Hidden : WindowBorder.Resizable,
+                // Start with a normal window so the platform can capture the
+                // real windowed style and geometry before applying the initial mode.
+                WindowState  = Silk.NET.Windowing.WindowState.Normal,
+                WindowBorder = WindowBorder.Resizable,
                 API          = api
             };
 
@@ -312,7 +311,7 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
             inputContext = new SilkNetWindowInputContext(Id, window.CreateInput());
             state = EngineWindowState.Ready;
 
-            if (Mode == WindowMode.BorderlessFullscreen)
+            if (Mode != WindowMode.Windowed)
             {
                 isApplyingMode = true;
                 try

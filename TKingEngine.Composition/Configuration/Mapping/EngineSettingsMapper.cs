@@ -166,10 +166,20 @@ namespace TKingEngine.Composition.Configuration.Mapping
         {
             object? raw = GetRawValue(value);
 
-            if (raw is string text
-                && Enum.TryParse(text, ignoreCase: true, out TEnum result)
-                && Enum.IsDefined(result))
-                return result;
+            if (raw is string text)
+            {
+                if (typeof(TEnum) == typeof(WindowMode)
+                    && string.Equals(text, "Borderless", StringComparison.OrdinalIgnoreCase))
+                    return (TEnum)(object)WindowMode.WindowedBorderless;
+
+                if (typeof(TEnum) == typeof(WindowMode)
+                    && string.Equals(text, "ExclusiveFullscreen", StringComparison.OrdinalIgnoreCase))
+                    return (TEnum)(object)WindowMode.FullscreenExclusive;
+
+                if (Enum.TryParse(text, ignoreCase: true, out TEnum result)
+                    && Enum.IsDefined(result))
+                    return result;
+            }
 
             throw MappingError(document, section, key, raw, typeof(TEnum));
         }

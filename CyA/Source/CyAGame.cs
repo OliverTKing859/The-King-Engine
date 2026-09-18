@@ -183,12 +183,25 @@ namespace CyA.Source
         {
             if (game.Input.IsActionPressed(GameplayHandles.ToggleWindowMode))
             {
-                game.Window.SetMode(game.Window.Mode switch
+                WindowMode nextMode = game.Window.Mode switch
                 {
                     WindowMode.Windowed => WindowMode.Fullscreen,
                     WindowMode.Fullscreen => WindowMode.BorderlessFullscreen,
                     _ => WindowMode.Windowed
-                });
+                };
+
+                RuntimeSettingsChangeResult result = game.Settings.UpdateWindow(
+                    new WindowSettingsChange { Mode = nextMode });
+                if (result.Status is not RuntimeSettingsChangeStatus.Applied
+                    and not RuntimeSettingsChangeStatus.NoChange)
+                {
+                    game.Logger.Error(
+                        LogCategory.Game,
+                        nameof(CyAGame),
+                        $"Could not apply window mode '{nextMode}'. "
+                        + $"Status: {result.Status}. "
+                        + $"Reason: {result.Message ?? "No reason was provided."}");
+                }
             }
 
             UpdateCamera();

@@ -36,7 +36,8 @@ namespace TKingEngine.Root.Engine.Composition.Reload
             IGame game,
             IMouseDeltaControl? mouseDeltaControl,
             RuntimeSettingsSnapshot settingsSnapshot,
-            SettingsWriteOriginTracker writeOriginTracker)
+            SettingsWriteOriginTracker writeOriginTracker,
+            Action<RuntimeSettingsState>? persisted = null)
         {
             this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
             this.sources = sources ?? throw new ArgumentNullException(nameof(sources));
@@ -50,7 +51,8 @@ namespace TKingEngine.Root.Engine.Composition.Reload
                 sources.SettingsRoot,
                 settingsSnapshot ?? throw new ArgumentNullException(nameof(settingsSnapshot)),
                 window,
-                mouseDeltaControl);
+                mouseDeltaControl,
+                persisted);
             engineStabilizer = new SettingsChangeStabilizer(
                 sources.SettingsRoot,
                 pendingEngineChanges.Enqueue,

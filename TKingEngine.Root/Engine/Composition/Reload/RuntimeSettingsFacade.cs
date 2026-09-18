@@ -49,6 +49,14 @@ namespace TKingEngine.Root.Engine.Composition.Reload
 
         internal RuntimeSettingsState PersistedState => persistedState;
 
+        internal void MarkExternallyPersisted(RuntimeSettingsState state)
+        {
+            ArgumentNullException.ThrowIfNull(state);
+
+            persistedState = state;
+            persistenceState = RuntimePersistenceState.Clean;
+        }
+
         public RuntimeSettingsChangeResult Persist()
         {
             if (settingsRootPath is null || writeOriginTracker is null)

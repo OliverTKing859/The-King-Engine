@@ -26,17 +26,20 @@ namespace TKingEngine.Root.Engine.Composition.Reload
         private readonly RuntimeSettingsSnapshot snapshot;
         private readonly RuntimeSettingsApplyRouter applyRouter;
         private readonly IMouseDeltaControl? mouseDeltaControl;
+        private readonly Action<RuntimeSettingsState>? persisted;
 
         public ExternalSettingsReloadPipeline(
             SettingsRoot root,
             RuntimeSettingsSnapshot snapshot,
             WindowModule? window,
-            IMouseDeltaControl? mouseDeltaControl)
+            IMouseDeltaControl? mouseDeltaControl,
+            Action<RuntimeSettingsState>? persisted = null)
         {
             this.root = root ?? throw new ArgumentNullException(nameof(root));
             this.snapshot = snapshot ?? throw new ArgumentNullException(nameof(snapshot));
             applyRouter = new RuntimeSettingsApplyRouter(window);
             this.mouseDeltaControl = mouseDeltaControl;
+            this.persisted = persisted;
         }
 
         public SettingsReloadOutcome Process(StableSettingsChange change)
@@ -98,6 +101,7 @@ namespace TKingEngine.Root.Engine.Composition.Reload
                 }
 
                 snapshot.Commit(candidate);
+                persisted?.Invoke(candidate);
 
                 mouseDeltaControl?.MouseDeltaControl();
 

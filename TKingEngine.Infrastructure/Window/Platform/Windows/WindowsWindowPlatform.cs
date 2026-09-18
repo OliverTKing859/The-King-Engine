@@ -55,6 +55,28 @@ namespace TKingEngine.Infrastructure.Window.Platform.Windows
             WindowedWindowState windowedState,
             bool resizable)
         {
+            if (mode == WindowMode.Windowed)
+            {
+                // Leave fullscreen before restoring the saved window frame. This
+                // keeps the desktop display mode independent from window size.
+                silkPlatform.ApplyMode(mode, windowedState, resizable);
+                RestoreNativeStylesIfNecessary();
+
+                if (nativeWindowedState is { } saved)
+                {
+                    SetBounds(
+                        saved.Bounds.Left,
+                        saved.Bounds.Top,
+                        saved.Bounds.Right - saved.Bounds.Left,
+                        saved.Bounds.Bottom - saved.Bounds.Top,
+                        SwpNoActivate | SwpNoZOrder | SwpFrameChanged | SwpShowWindow);
+                    nativeWindowedState = null;
+                    borderlessMonitor = null;
+                }
+
+                return;
+            }
+
             if (mode == WindowMode.BorderlessFullscreen)
             {
                 ApplyBorderless(windowedState, resizable);
@@ -70,18 +92,6 @@ namespace TKingEngine.Infrastructure.Window.Platform.Windows
             RestoreNativeStylesIfNecessary();
             silkPlatform.ApplyMode(mode, windowedState, resizable);
 
-            if (mode == WindowMode.Windowed && nativeWindowedState is { } saved)
-            {
-                RestoreNativeStylesIfNecessary();
-                SetBounds(
-                    saved.Bounds.Left,
-                    saved.Bounds.Top,
-                    saved.Bounds.Right - saved.Bounds.Left,
-                    saved.Bounds.Bottom - saved.Bounds.Top,
-                    SwpNoActivate | SwpNoZOrder | SwpFrameChanged | SwpShowWindow);
-                nativeWindowedState = null;
-                borderlessMonitor = null;
-            }
         }
 
         public bool RefreshBorderlessBounds()

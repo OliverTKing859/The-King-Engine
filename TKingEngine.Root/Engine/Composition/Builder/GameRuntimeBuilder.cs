@@ -110,7 +110,8 @@ namespace TKingEngine.Root.Engine.Composition.Builder
                     game,
                     input?.Input,
                     settingsSnapshot,
-                    writeOriginTracker);
+                    writeOriginTracker,
+                    runtimeSettings.MarkExternallyPersisted);
                 runtimeRegistry.RegisterPreUpdate(settingsReload);
 
                 var gameAdapter = new GameLifecycleAdapter(

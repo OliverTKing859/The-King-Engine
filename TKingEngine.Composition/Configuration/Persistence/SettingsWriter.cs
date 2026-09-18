@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using TKingEngine.API.Module.Window;
 using TKingEngine.Composition.Configuration.Adapter;
 using TKingEngine.Composition.Configuration.Runtime;
 using TKingEngine.Infrastructure.Configuration.Formats.Toml;
@@ -55,7 +56,12 @@ namespace TKingEngine.Composition.Configuration.Persistence
                     ["Width"] = state.Window.Width,
                     ["Height"] = state.Window.Height,
                     ["Resizable"] = state.Window.Resizable,
-                    ["Mode"] = state.Window.Mode.ToString()
+                    ["Mode"] = state.Window.Mode switch
+                    {
+                        WindowMode.WindowedBorderless => "Borderless",
+                        WindowMode.FullscreenExclusive => "ExclusiveFullscreen",
+                        _ => state.Window.Mode.ToString()
+                    }
                 },
                 ["Graphics"] = new Dictionary<string, object?>(StringComparer.Ordinal)
                 {

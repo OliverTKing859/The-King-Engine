@@ -73,6 +73,38 @@ public sealed class SettingsWriterTests : IDisposable
     }
 
     [Fact]
+    public void WritesWindowedBorderlessUsingExternalBorderlessName()
+    {
+        SettingsRoot root = new(projectRoot);
+        RuntimeSettingsState state = CreateState(
+            WindowMode.WindowedBorderless,
+            1280,
+            720,
+            true);
+
+        new SettingsWriter().WriteEngineSettings(root.Path, state);
+
+        string content = File.ReadAllText(Path.Combine(root.Path, "Engine.toml"));
+        Assert.Contains("Mode = \"Borderless\"", content);
+    }
+
+    [Fact]
+    public void WritesExclusiveFullscreenUsingExternalName()
+    {
+        SettingsRoot root = new(projectRoot);
+        RuntimeSettingsState state = CreateState(
+            WindowMode.FullscreenExclusive,
+            1280,
+            720,
+            true);
+
+        new SettingsWriter().WriteEngineSettings(root.Path, state);
+
+        string content = File.ReadAllText(Path.Combine(root.Path, "Engine.toml"));
+        Assert.Contains("Mode = \"ExclusiveFullscreen\"", content);
+    }
+
+    [Fact]
     public void WriterCreatesMissingSettingsDirectoryAndFile()
     {
         string settingsRootPath = Path.Combine(projectRoot, "Nested", "Settings");

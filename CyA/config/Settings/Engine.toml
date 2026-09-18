@@ -1,11 +1,8 @@
-# Runtime-changeable engine settings.
-
 [Window]
 Title = "TKing Engine"
 Width = 1280
 Height = 720
 Resizable = true
 Mode = "Windowed"
-
 [Graphics]
 VSync = true
