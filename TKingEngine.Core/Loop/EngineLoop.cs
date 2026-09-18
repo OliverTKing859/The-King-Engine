@@ -275,7 +275,7 @@ namespace TKingEngine.Core.Loop
         /// <param name="delta">⌛ <i>Elapsed time reported by the window render callback since the previous render frame.</i></param>
         private void OnRender(double delta)
         {
-            Vec2I<int> size = window!.Size;
+            Vec2I<int> size = window!.FramebufferExtent;
 
             FrameContext frameContext = new()
             {
@@ -314,12 +314,12 @@ namespace TKingEngine.Core.Loop
                     WindowId = window!.Id,
                     Width  = (uint)Math.Max(
                         0,
-                        size.X
+                        window!.FramebufferExtent.X
                     ),
 
                     Height = (uint)Math.Max(
                         0,
-                        size.Y
+                        window.FramebufferExtent.Y
                     ),
                     IsMinimized = window.IsMinimized
                 }

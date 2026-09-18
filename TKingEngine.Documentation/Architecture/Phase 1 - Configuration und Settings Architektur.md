@@ -34,7 +34,7 @@ entscheidet nicht ueber die Kategorie.
 Beispiele:
 
 - Fensterbreite und -hoehe, sofern Resize unterstuetzt wird
-- Fullscreen und Borderless, sofern der Backend-Wechsel zur Laufzeit moeglich ist
+- Fullscreen und BorderlessFullscreen, sofern der Backend-Wechsel zur Laufzeit moeglich ist
 - VSync, sofern der aktive Graphics-Backend diese Aenderung erlaubt
 - Camera InvertX, InvertY und Mouse Sensitivity
 
@@ -73,8 +73,7 @@ kennt. Es enthaelt:
 | `WindowConfig.Title` | initialer Fenstertitel; spaeter moeglicherweise aenderbar | initiales Setting | Window-Modul |
 | `WindowConfig.Width`, `Height` | angeforderte initiale Groesse; aktuelle Groesse entsteht spaeter | initiales Setting plus Runtime State | Window-Modul |
 | `WindowConfig.Resizable` | Fenstereigenschaft; Backend kann dies ggf. nur beim Aufbau setzen | Config oder Setting, je nach Backend-Vertrag | Window-Modul |
-| `WindowConfig.Fullscreen` | Praesentationseigenschaft | Setting, wenn runtime-faehig | Window-Modul |
-| `WindowConfig.Borderless` | Praesentationseigenschaft | Setting, wenn runtime-faehig | Window-Modul |
+| `WindowConfig.Mode` | Praesentationseigenschaft einschließlich BorderlessFullscreen | Setting, wenn runtime-faehig | Window-Modul |
 | `CursorSettings` | Auswahl eines konkreten Cursor-Backends | Engine Config | Cursor-Komposition/TKE |
 | `InputSettings` | Auswahl eines konkreten Input-Backends | Engine Config | Input-Komposition/TKE |
 | `InputConfig.EnableKeyboard/Mouse/Gamepad` | entscheidet, welche Geraete erzeugt werden | Engine Config | Input-Modul |

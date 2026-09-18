@@ -39,7 +39,7 @@ Aktuell live angewendet werden Window Settings:
 - Height
 - Resizable
 - Fullscreen
-- Borderless
+- BorderlessFullscreen
 
 Der Window-Owner erzeugt einen Kandidaten, validiert positive Dimensionen,
 vergleicht ihn mit den aktuellen Settings und wendet nur bei einer echten

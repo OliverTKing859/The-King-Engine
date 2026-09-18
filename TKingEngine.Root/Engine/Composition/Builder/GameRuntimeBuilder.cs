@@ -14,6 +14,7 @@ using TKingEngine.Core.Orchestrator;
 using TKingEngine.Root.Engine.Modules;
 using TKingEngine.Root.Engine.Composition.Reload;
 using TKingEngine.Composition.Configuration.Registry;
+using TKingEngine.Composition.Configuration.Runtime;
 
 namespace TKingEngine.Root.Engine.Composition.Builder
 {
@@ -39,7 +40,8 @@ namespace TKingEngine.Root.Engine.Composition.Builder
             GameConfig gameConfig,
             IGameConfiguration gameConfiguration,
             IGameConfiguration gameSettings,
-            ConfigurationSourceRegistry configurationSources)
+            ConfigurationSourceRegistry configurationSources,
+            RuntimeSettingsSnapshot settingsSnapshot)
         {
             ArgumentNullException.ThrowIfNull(moduleContext);
             ArgumentNullException.ThrowIfNull(orchestrator);
@@ -49,6 +51,7 @@ namespace TKingEngine.Root.Engine.Composition.Builder
             ArgumentNullException.ThrowIfNull(gameConfiguration);
             ArgumentNullException.ThrowIfNull(gameSettings);
             ArgumentNullException.ThrowIfNull(configurationSources);
+            ArgumentNullException.ThrowIfNull(settingsSnapshot);
 
             if (!moduleContext.TryGet<TimeModule>(out var timeModule))
                 throw new InvalidOperationException(
@@ -91,22 +94,31 @@ namespace TKingEngine.Root.Engine.Composition.Builder
                 moduleContext.TryGet<MaterialModule>(out var material);
                 moduleContext.TryGet<RendererModule>(out var renderer);
 
-                if (input is not null)
-                {
-                    settingsReload = new SettingsReloadCoordinator(
-                        logger,
-                        configurationSources,
-                        windowModule,
-                        game,
-                        input.Input);
-                    runtimeRegistry.RegisterPreUpdate(settingsReload);
-                }
+                var writeOriginTracker = new SettingsWriteOriginTracker(
+                    configurationSources.SettingsRoot);
+                var runtimeSettings = new RuntimeSettingsFacade(
+                    settingsSnapshot,
+                    windowModule,
+                    input?.Input,
+                    configurationSources.SettingsRoot.Path,
+                    writeOriginTracker);
+
+                settingsReload = new SettingsReloadCoordinator(
+                    logger,
+                    configurationSources,
+                    windowModule,
+                    game,
+                    input?.Input,
+                    settingsSnapshot,
+                    writeOriginTracker);
+                runtimeRegistry.RegisterPreUpdate(settingsReload);
 
                 var gameAdapter = new GameLifecycleAdapter(
                     game,
                     new GameContext(
                         gameInstanceId,
                         logger,
+                        runtimeSettings,
                         timeModule.Time,
                         input?.Input,
                         cursor?.Cursor,

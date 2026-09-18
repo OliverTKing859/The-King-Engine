@@ -142,9 +142,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// </summary>
         private InputConfig inputConfig;
         private readonly ConfigurationData? engineConfiguration;
-        private readonly ConfigurationData? engineSettings;
         private ConfigurationData? configuredEngineConfiguration;
-        private ConfigurationData? configuredEngineSettings;
 
         /// <summary>
         ///     🛠️ <i>Owned concrete input backend resolved and initialized during <see cref="Activate"/>.
@@ -241,8 +239,7 @@ namespace TKingEngine.Root.Engine.Modules
             ILogger       logger,
             InputSettings inputSettings,
             InputConfig   inputConfig,
-            ConfigurationData? engineConfiguration = null,
-            ConfigurationData? engineSettings = null
+            ConfigurationData? engineConfiguration = null
             )
         {
             ArgumentNullException.ThrowIfNull(logger);
@@ -253,7 +250,6 @@ namespace TKingEngine.Root.Engine.Modules
             this.inputSettings = inputSettings;
             this.inputConfig   = inputConfig;
             this.engineConfiguration = engineConfiguration;
-            this.engineSettings = engineSettings;
 
             logger.Debug(
                 LogCategory,
@@ -335,7 +331,6 @@ namespace TKingEngine.Root.Engine.Modules
         public void Config()
         {
             configuredEngineConfiguration = engineConfiguration;
-            configuredEngineSettings = engineSettings;
 
             if (configuredEngineConfiguration is not null)
             {

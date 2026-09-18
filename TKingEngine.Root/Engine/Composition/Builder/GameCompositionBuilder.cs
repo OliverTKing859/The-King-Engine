@@ -3,6 +3,10 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.Composition.Modules.Composition;
 using TKingEngine.Composition.Modules.Context;
 using TKingEngine.Composition.Configuration.Adapter;
+using TKingEngine.Composition.Configuration.Mapping;
+using TKingEngine.Composition.Configuration.Persistence;
+using TKingEngine.Composition.Configuration.Runtime;
+using TKingEngine.Composition.Configuration.Validation;
 using TKingEngine.Composition.Configuration.Registry;
 using TKingEngine.Composition.Configuration.Registration;
 using TKingEngine.Composition.Configuration.Results;
@@ -44,6 +48,8 @@ namespace TKingEngine.Root.Engine.Composition.Builder
         public IModuleContext Context => orchestrator.Context;
         internal IGameConfiguration GameConfiguration { get; }
         internal IGameConfiguration GameSettings { get; }
+        internal RuntimeSettingsSnapshot SettingsSnapshot { get; }
+        internal RuntimeSettingsState RuntimeSettings => SettingsSnapshot.Current;
         internal ConfigurationSourceRegistry ConfigurationSources => configurationSources;
 
         public GameCompositionBuilder(
@@ -65,6 +71,25 @@ namespace TKingEngine.Root.Engine.Composition.Builder
             GameSettings = ConfigurationDataAdapter.Convert(
                 loadedConfiguration.Get(ConfigurationOwner.Game, ConfigurationKind.Settings))
                 ?? ConfigurationDataAdapter.Empty();
+            var engineSettingsDocument = loadedConfiguration.Get(
+                ConfigurationOwner.Engine,
+                ConfigurationKind.Settings);
+            MappedEngineSettings mappedEngineSettings = new EngineSettingsMapper().Map(
+                engineSettingsDocument);
+            SettingsValidationResult validation = new EngineSettingsValidator().Validate(
+                mappedEngineSettings,
+                engineSettingsDocument?.Source.Path);
+
+            if (!validation.IsValid)
+                throw new InvalidOperationException(
+                    string.Join(
+                        Environment.NewLine,
+                        validation.Errors.Select(error =>
+                            $"{error.Section}.{error.Key}: {error.Reason}")));
+
+            RuntimeSettingsState initialRuntimeSettings = RuntimeSettingsStateFactory.Create(
+                validation.ValidatedSettings!);
+            SettingsSnapshot = RuntimeSettingsSnapshot.CreateInitial(initialRuntimeSettings);
 
             plan = ModuleCompositionResolver.Resolve(gameConfig.Requirements);
             orchestrator = EngineOrchestrator.Create(logger);
@@ -83,23 +108,14 @@ namespace TKingEngine.Root.Engine.Composition.Builder
 
         internal void SaveEngineSettings()
         {
-            var values = new Dictionary<string, object?>(StringComparer.Ordinal);
-            Merge(values, Context.Get<WindowModule>().ExportSettings().Values);
-            Merge(values, Context.Get<GraphicsModule>().ExportSettings().Values);
-            configurationSources.SaveEngineSettings(new ConfigurationData(values));
+            new SettingsWriter().WriteEngineSettings(
+                configurationSources.SettingsRoot.Path,
+                RuntimeSettings);
         }
 
         internal void SaveGameSettings(IGameConfiguration settings)
             => configurationSources.SaveGameSettings(
                 ConfigurationDataAdapter.FromGameConfiguration(settings));
-
-        private static void Merge(
-            IDictionary<string, object?> target,
-            IReadOnlyDictionary<string, object?> values)
-        {
-            foreach (var entry in values)
-                target[entry.Key] = entry.Value;
-        }
 
         private void RegisterModules()
         {
@@ -109,7 +125,6 @@ namespace TKingEngine.Root.Engine.Composition.Builder
             ValidateBackend(engineConfiguration, "Input", "SilkNet");
             ValidateBackend(engineConfiguration, "Cursor", "SilkNet");
             GraphicsSettings graphicsSettings = CreateGraphicsSettings(engineConfiguration);
-            GraphicsConfig graphicsConfig = new();
 
             foreach (var capability in plan.Capabilities)
             {
@@ -119,19 +134,16 @@ namespace TKingEngine.Root.Engine.Composition.Builder
                         orchestrator.Register(new WindowModule(
                             logger,
                             new SilkNetWindowConfig(),
-                            new WindowConfig(),
+                            RuntimeSettings.Window,
                             graphicsSettings,
-                            graphicsConfig,
-                            ConfigurationDataAdapter.Convert(loadedConfiguration.Get(ConfigurationOwner.Engine, ConfigurationKind.Config)),
-                            ConfigurationDataAdapter.Convert(loadedConfiguration.Get(ConfigurationOwner.Engine, ConfigurationKind.Settings))));
+                            RuntimeSettings.Graphics));
                         break;
                     case GameCapability.Input:
                         orchestrator.Register(new InputModule(
                             logger,
                             new SilkNetInputSettings(),
                             new InputConfig { EnableGamepad = false },
-                            ConfigurationDataAdapter.Convert(loadedConfiguration.Get(ConfigurationOwner.Engine, ConfigurationKind.Config)),
-                            ConfigurationDataAdapter.Convert(loadedConfiguration.Get(ConfigurationOwner.Engine, ConfigurationKind.Settings))));
+                            ConfigurationDataAdapter.Convert(loadedConfiguration.Get(ConfigurationOwner.Engine, ConfigurationKind.Config))));
                         break;
                     case GameCapability.Cursor:
                         orchestrator.Register(new CursorModule(
@@ -149,9 +161,7 @@ namespace TKingEngine.Root.Engine.Composition.Builder
                         orchestrator.Register(new GraphicsModule(
                             logger,
                             graphicsSettings,
-                            graphicsConfig,
-                            ConfigurationDataAdapter.Convert(loadedConfiguration.Get(ConfigurationOwner.Engine, ConfigurationKind.Config)),
-                            ConfigurationDataAdapter.Convert(loadedConfiguration.Get(ConfigurationOwner.Engine, ConfigurationKind.Settings))));
+                            RuntimeSettings.Graphics));
                         break;
                     case GameCapability.Shader:
                         orchestrator.Register(new ShaderModule(logger));

@@ -4,7 +4,9 @@ namespace TKingEngine.API.Module.Window
     public enum WindowMode
     {
         Windowed,
-        Borderless,
-        Fullscreen
+        WindowedBorderless,
+        BorderlessFullscreen,
+        Fullscreen,
+        FullscreenExclusive
     }
 }

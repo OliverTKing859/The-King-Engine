@@ -9,13 +9,13 @@ using TKingEngine.Graphics.API.SilkNet.OpenGL.Settings;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.Settings;
 using TKingEngine.Infrastructure.Window.API.SilkNet.Helpers;
 using TKingEngine.Infrastructure.Window.API.SilkNet.InputContext;
-using TKingEngine.Infrastructure.Window.API.SilkNet.NativeHandle;
 using TKingEngine.Internal.Graphics.Config;
 using TKingEngine.Internal.Graphics.Settings;
 using TKingEngine.Internal.Window;
 using TKingEngine.Internal.Window.Config;
 using TKingEngine.Internal.Window.Context.Handle;
 using TKingEngine.Internal.Window.Context.InputContext;
+using TKingEngine.Internal.Window.Platform;
 
 using TKingEngine.Mathematics.Albredo.Vector2;
 
@@ -24,6 +24,7 @@ using EngineWindowState = TKingEngine.API.Module.Window.WindowState;
 
 using SilkNetWindow = Silk.NET.Windowing.IWindow;
 using TKingEngine.Internal.Window.Settings;
+using TKingEngine.Infrastructure.Window.Platform;
 
 namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
 {
@@ -66,13 +67,14 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
 
         /// <summary>🛠️ <i>Stores the underlying Silk.NET window instance.</i></summary>
         private readonly SilkNetWindow        window;
+        private readonly TKingEngine.Internal.Window.Platform.IWindowPlatform platform;
         private bool                          isFocused = true;
         private bool                          hasPendingResize;
+        private bool                          isApplyingMode;
         private EngineWindowState             state = EngineWindowState.Created;
         private Vec2I<int>                    clientExtent;
         private Vec2I<int>                    framebufferExtent;
-        private Vec2I<int>                    lastWindowedSize;
-        private Vec2I<int>                    lastWindowedPosition;
+        private WindowedWindowState           windowedState = null!;
 
         /// <summary>🎮 <i>Stores the input context associated with the native window.</i></summary>
         private          IWindowInputContext? inputContext;
@@ -108,40 +110,30 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
                 throw new InvalidOperationException("Window settings require positive dimensions.");
 
             WindowMode previousMode = Mode;
-            if (previousMode == WindowMode.Windowed && settings.Mode != WindowMode.Windowed)
+            if (IsWindowedMode(previousMode) && !IsWindowedMode(settings.Mode))
+                windowedState = platform.CaptureWindowedState();
+
+            window.Title = settings.Title;
+            if (settings.Mode == WindowMode.Windowed && IsWindowedMode(previousMode))
             {
-                lastWindowedSize = clientExtent;
-                lastWindowedPosition = window.Position.ToAbstraction();
+                windowedState = windowedState with
+                {
+                    Size = new Vec2I<int>(settings.Width, settings.Height)
+                };
+            }
+
+            isApplyingMode = true;
+            try
+            {
+                platform.ApplyMode(settings.Mode, windowedState, settings.Resizable);
+            }
+            finally
+            {
+                isApplyingMode = false;
             }
 
             Mode = settings.Mode;
-            window.Title = settings.Title;
-            ApplyMode(settings.Mode, settings.Resizable);
-
-            if (settings.Mode == WindowMode.Windowed)
-            {
-                Vec2I<int> size = previousMode == WindowMode.Windowed
-                    ? new Vec2I<int>(settings.Width, settings.Height)
-                    : lastWindowedSize;
-                window.Size = size.ToSilk();
-                window.Position = previousMode == WindowMode.Windowed
-                    ? window.Position
-                    : lastWindowedPosition.ToSilk();
-                clientExtent = size;
-                framebufferExtent = clientExtent;
-            }
-            else if (settings.Mode == WindowMode.Borderless)
-            {
-                var monitor = window.Monitor;
-                if (monitor is not null)
-                {
-                    window.Position = monitor.Bounds.Origin;
-                    window.Size = monitor.Bounds.Size;
-                }
-
-                clientExtent = window.Size.ToAbstraction();
-                framebufferExtent = clientExtent;
-            }
+            UpdateExtents();
         }
 
         public WindowMode Mode { get; private set; } = WindowMode.Windowed;
@@ -151,26 +143,20 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
             Apply(new WindowSettings
             {
                 Title = window.Title,
-                Width = lastWindowedSize.X,
-                Height = lastWindowedSize.Y,
+                Width = windowedState.Size.X,
+                Height = windowedState.Size.Y,
                 Resizable = Mode != WindowMode.Fullscreen,
                 Mode = mode
             });
         }
 
-        private void ApplyMode(WindowMode mode, bool resizable)
-        {
-            if (mode == WindowMode.Borderless)
-            {
-                window.WindowState = Silk.NET.Windowing.WindowState.Normal;
-                window.WindowBorder = WindowBorder.Hidden;
-                return;
-            }
+        private static bool IsWindowedMode(WindowMode mode)
+            => mode is WindowMode.Windowed or WindowMode.WindowedBorderless;
 
-            window.WindowState = mode == WindowMode.Fullscreen
-                ? Silk.NET.Windowing.WindowState.Fullscreen
-                : Silk.NET.Windowing.WindowState.Normal;
-            window.WindowBorder = resizable ? WindowBorder.Resizable : WindowBorder.Fixed;
+        private void UpdateExtents()
+        {
+            clientExtent = window.Size.ToAbstraction();
+            framebufferExtent = clientExtent;
         }
 
 
@@ -225,6 +211,10 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
             ArgumentNullException.ThrowIfNull(graphicsSettings);
             ArgumentNullException.ThrowIfNull(logger);
 
+            if (windowConfig.Mode == WindowMode.FullscreenExclusive)
+                throw new NotSupportedException(
+                    "FullscreenExclusive is not supported by the current Silk.NET window platform.");
+
             this.logger       = logger;
             Id = id;
 
@@ -272,16 +262,18 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
                 WindowState  = windowConfig.Mode == WindowMode.Fullscreen
                     ? Silk.NET.Windowing.WindowState.Fullscreen
                     : Silk.NET.Windowing.WindowState.Normal,
-                WindowBorder = windowConfig.Mode == WindowMode.Borderless
+                WindowBorder = windowConfig.Mode is WindowMode.WindowedBorderless or WindowMode.BorderlessFullscreen
                     ? WindowBorder.Hidden : WindowBorder.Resizable,
                 API          = api
             };
 
             window = Silk.NET.Windowing.Window.Create(options);
+            platform = WindowPlatformFactory.Create(window);
             Mode = windowConfig.Mode;
 
-            lastWindowedSize = new Vec2I<int>(windowConfig.Width, windowConfig.Height);
-            lastWindowedPosition = window.Position.ToAbstraction();
+            windowedState = new WindowedWindowState(
+                platform.CaptureWindowedState().Position,
+                new Vec2I<int>(windowConfig.Width, windowConfig.Height));
             clientExtent = window.Size.ToAbstraction();
             if (clientExtent.X <= 0 || clientExtent.Y <= 0)
                 clientExtent = new Vec2I<int>(windowConfig.Width, windowConfig.Height);
@@ -320,17 +312,20 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
             inputContext = new SilkNetWindowInputContext(Id, window.CreateInput());
             state = EngineWindowState.Ready;
 
-            if (Mode == WindowMode.Borderless)
+            if (Mode == WindowMode.BorderlessFullscreen)
             {
-                var monitor = window.Monitor;
-                if (monitor is not null)
+                isApplyingMode = true;
+                try
                 {
-                    window.Position = monitor.Bounds.Origin;
-                    window.Size = monitor.Bounds.Size;
-                    clientExtent = window.Size.ToAbstraction();
-                    framebufferExtent = clientExtent;
+                    platform.ApplyMode(Mode, windowedState, resizable: true);
+                }
+                finally
+                {
+                    isApplyingMode = false;
                 }
             }
+
+            UpdateExtents();
 
             Loaded?.Invoke();
         }
@@ -347,6 +342,10 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
             clientExtent = size.ToAbstraction();
             framebufferExtent = clientExtent;
             hasPendingResize = true;
+
+            if (Mode == WindowMode.BorderlessFullscreen && !isApplyingMode)
+                platform.RefreshBorderlessBounds();
+
             OnResize?.Invoke(clientExtent);
             hasPendingResize = false;
             state = IsMinimized ? EngineWindowState.Suspended : EngineWindowState.Active;
@@ -369,7 +368,7 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
         /// <inheritdoc />
         public void Center()
         {
-            if (window.Monitor is not { } monitor)
+            if (!platform.TryCenter())
             {
                 logger.Warn(
                     LogCategory,
@@ -379,16 +378,6 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
 
                 return;
             }
-
-            var size   = window.Size;
-            var bounds = monitor.Bounds;
-
-            var centered = new Vec2I<int>(
-                bounds.Origin.X + (bounds.Size.X - size.X) / 2,
-                bounds.Origin.Y + (bounds.Size.Y - size.Y) / 2
-                );
-
-            window.Position = centered.ToSilk();
 
             logger.Debug(
                 LogCategory,
@@ -403,13 +392,17 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
         /// <inheritdoc />
         public INativeWindowHandle GetNativeHandle()
         {
-            if (window.Native is not { } native)
+            try
+            {
+                return platform.GetNativeHandle();
+            }
+            catch (InvalidOperationException exception)
+            {
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Cannot retrieve native handle before the window is initialized. " +
-                    "Call GetNativeHandle() only after the window.Load event has fired."
-                );
-
-            return new SilkNetNativeWindowHandle(native);
+                    "Call GetNativeHandle() only after the window.Load event has fired.",
+                    exception);
+            }
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -433,6 +426,9 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
                 return;
 
             state = EngineWindowState.Disposed;
+            if (inputContext is SilkNetWindowInputContext silkInputContext)
+                silkInputContext.Native.Dispose();
+            inputContext = null;
             window.Dispose();
             Loaded = null;
             Updated = null;

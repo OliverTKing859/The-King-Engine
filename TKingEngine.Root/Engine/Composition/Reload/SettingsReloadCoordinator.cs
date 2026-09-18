@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Threading;
 using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger;
@@ -6,6 +7,7 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Input;
 using TKingEngine.Composition.Configuration.Registry;
 using TKingEngine.Composition.Configuration.Registration;
+using TKingEngine.Composition.Configuration.Runtime;
 using TKingEngine.Infrastructure.Configuration.HotReload;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Root.Engine.Modules;
@@ -19,11 +21,12 @@ namespace TKingEngine.Root.Engine.Composition.Reload
         private readonly ConfigurationSourceRegistry sources;
         private readonly WindowModule? window;
         private readonly IGame game;
-        private readonly IMouseDeltaControl mouseDeltaControl;
-        private readonly SettingsFileWatcher engineWatcher;
-        private readonly SettingsFileWatcher gameWatcher;
-        private int enginePending;
-        private int gamePending;
+        private readonly IMouseDeltaControl? mouseDeltaControl;
+        private readonly SettingsWatcher engineWatcher;
+        private readonly SettingsChangeStabilizer engineStabilizer;
+        private readonly ExternalSettingsReloadPipeline enginePipeline;
+        private readonly SettingsWriteOriginTracker writeOriginTracker;
+        private readonly ConcurrentQueue<StableSettingsChange> pendingEngineChanges = new();
         private int disposed;
 
         public SettingsReloadCoordinator(
@@ -31,42 +34,62 @@ namespace TKingEngine.Root.Engine.Composition.Reload
             ConfigurationSourceRegistry sources,
             WindowModule? window,
             IGame game,
-            IMouseDeltaControl mouseDeltaControl)
+            IMouseDeltaControl? mouseDeltaControl,
+            RuntimeSettingsSnapshot settingsSnapshot,
+            SettingsWriteOriginTracker writeOriginTracker)
         {
             this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
             this.sources = sources ?? throw new ArgumentNullException(nameof(sources));
             this.window = window;
             this.game = game ?? throw new ArgumentNullException(nameof(game));
-            this.mouseDeltaControl = mouseDeltaControl
-                ?? throw new ArgumentNullException(nameof(mouseDeltaControl));
+            this.mouseDeltaControl = mouseDeltaControl;
+            this.writeOriginTracker = writeOriginTracker
+                ?? throw new ArgumentNullException(nameof(writeOriginTracker));
 
-            engineWatcher = new SettingsFileWatcher(
-                sources.GetSettingsPath(ConfigurationOwner.Engine),
-                () => Interlocked.Exchange(ref enginePending, 1));
-            gameWatcher = new SettingsFileWatcher(
-                sources.GetSettingsPath(ConfigurationOwner.Game),
-                () => Interlocked.Exchange(ref gamePending, 1));
+            enginePipeline = new ExternalSettingsReloadPipeline(
+                sources.SettingsRoot,
+                settingsSnapshot ?? throw new ArgumentNullException(nameof(settingsSnapshot)),
+                window,
+                mouseDeltaControl);
+            engineStabilizer = new SettingsChangeStabilizer(
+                sources.SettingsRoot,
+                pendingEngineChanges.Enqueue,
+                failed: exception => LogReloadError(
+                    "Engine settings stabilization failed.",
+                    exception));
+            engineWatcher = new SettingsWatcher(
+                sources.SettingsRoot,
+                engineStabilizer.Observe,
+                exception => LogReloadError(
+                    "Settings watcher failed.",
+                    exception));
+            engineWatcher.Start();
         }
 
         public void PreTick(double preDeltaTime)
         {
-            if (Interlocked.Exchange(ref enginePending, 0) != 0)
-                ReloadEngineSettings();
-
-            if (Interlocked.Exchange(ref gamePending, 0) != 0)
-                ReloadGameSettings();
+            while (pendingEngineChanges.TryDequeue(out StableSettingsChange? change))
+            {
+                if (string.Equals(change.Path, "Game.toml", StringComparison.OrdinalIgnoreCase))
+                    ReloadGameSettings(change);
+                else
+                    ReloadEngineSettings(change);
+            }
         }
 
-        private void ReloadEngineSettings()
+        private void ReloadEngineSettings(StableSettingsChange change)
         {
             try
             {
-                var settings = sources.LoadSettings(ConfigurationOwner.Engine);
-                if (settings is null)
+                if (writeOriginTracker.IsOwnWrite(change.Path))
                     return;
 
-                if (window?.ReloadSettings(settings) == true)
-                    mouseDeltaControl.MouseDeltaControl();
+                SettingsReloadOutcome outcome = enginePipeline.Process(change);
+                if (!outcome.Succeeded)
+                    LogReloadError(
+                        $"External settings reload failed at '{outcome.FailureStage}'. "
+                        + "Runtime settings were unchanged.",
+                        new InvalidOperationException(outcome.FailureReason));
             }
             catch (Exception exception)
             {
@@ -78,8 +101,18 @@ namespace TKingEngine.Root.Engine.Composition.Reload
             }
         }
 
-        private void ReloadGameSettings()
+        private void LogReloadError(string message, Exception exception)
+            => logger.Error(
+                LogCategory.Root,
+                nameof(SettingsReloadCoordinator),
+                message,
+                exception);
+
+        private void ReloadGameSettings(StableSettingsChange change)
         {
+            if (change.ChangeType == SettingsFileChangeType.Deleted)
+                return;
+
             try
             {
                 var settings = sources.LoadSettings(ConfigurationOwner.Game);
@@ -102,7 +135,7 @@ namespace TKingEngine.Root.Engine.Composition.Reload
                 return;
 
             engineWatcher.Dispose();
-            gameWatcher.Dispose();
+            engineStabilizer.Dispose();
         }
     }
 }

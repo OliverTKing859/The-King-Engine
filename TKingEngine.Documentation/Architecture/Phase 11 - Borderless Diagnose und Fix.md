@@ -26,24 +26,29 @@ Size = Monitor.Bounds.Size
 Es wird weder `WorkArea` noch ein künstlicher Offset verwendet. Silk.NET 2.23.0
 stellt in `IViewProperties` keine separate `GetFullSize()`-API bereit.
 
-## Minimale native Ergänzung
+## Aktueller Implementierungsstand
 
-Die verbleibende Lücke liegt damit bei der normalen Windows-Z-Order eines
-Borderless-GLFW-Windows. Das Backend verwendet beim Borderless-Apply jetzt
-genau eine kleine native Ergänzung:
+Der aktuelle TKE-Code verwendet beim Borderless-Apply den internen
+`IWindowPlatform`-Vertrag. Auf Windows delegiert dieser an
+`WindowsWindowPlatform`, das Silk.NET und die notwendige Win32-Operation
+kombiniert:
 
 ```text
-SetWindowPos(HWND_TOP,
-             Monitor.Bounds.Origin,
-             Monitor.Bounds.Size,
-             SWP_FRAMECHANGED | SWP_SHOWWINDOW | SWP_NOACTIVATE)
+WindowState = Normal
+WindowBorder = Hidden
+Position = Monitor.Bounds.Origin
+Size = Monitor.Bounds.Size
+
+GWL_STYLE = GWL_STYLE & ~(WS_CAPTION | WS_THICKFRAME)
+SetWindowPos(HWND_TOP, ..., SWP_FRAMECHANGED | SWP_NOACTIVATE | SWP_SHOWWINDOW)
 ```
 
-Nicht verwendet werden:
+`SetWindowLongPtr` sichert und verändert ausschließlich den normalen Window
+Style. Der Extended Style wird pro Window gesichert und unverändert
+wiederhergestellt. Nicht verwendet werden:
 
 - `HWND_TOPMOST`
 - `TopMost`
-- `SetWindowLongPtr`
 - eigene native Style-Schicht
 - native Fullscreen-Simulation
 
@@ -51,9 +56,10 @@ Fullscreen bleibt vollständig Silk.NET/GLFW überlassen.
 
 ## Lifecycle
 
-Die native Borderless-Operation läuft nach dem vorhandenen Silk.NET-Apply von
-Mode, Position und Größe sowie beim Startup nach dem Window-Load. F11 und Hot
-Reload verwenden weiterhin denselben Window-Apply-Pfad.
+Die Borderless-Operation läuft über den internen Window-Plattformvertrag. Der
+Windows-Adapter wird beim Startup nach dem Window-Load und bei Runtime-
+Modewechseln verwendet. F11 und Hot Reload verwenden weiterhin denselben
+Window-Apply-Pfad.
 
 ## Ergebnis
 

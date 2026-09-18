@@ -17,4 +17,8 @@
     <ProjectReference Include="..\TKingEngine.Modules\TKingEngine.Modules.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="TKingEngine.Test" />
+  </ItemGroup>
+
 </Project>

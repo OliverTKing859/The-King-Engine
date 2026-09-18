@@ -24,8 +24,7 @@ Sammlung und werden nicht als gemeinsamer Configuration-Store verwaltet.
 | `WindowConfig.Width` | Window | initiale angeforderte Ausdehnung; spaeter Settings-Kandidat | WindowModule uebernimmt `Window.Width` in `Config()` |
 | `WindowConfig.Height` | Window | initiale angeforderte Ausdehnung; spaeter Settings-Kandidat | WindowModule uebernimmt `Window.Height` in `Config()` |
 | `WindowConfig.Resizable` | Window | Aufbau-/Fenstereigenschaft | WindowModule uebernimmt Wert in `Config()` |
-| `WindowConfig.Fullscreen` | Window | initialer Modus; spaeter Settings-Kandidat | WindowModule uebernimmt Wert in `Config()` |
-| `WindowConfig.Borderless` | Window | initialer Modus; spaeter Settings-Kandidat | WindowModule uebernimmt Wert in `Config()` |
+| `WindowConfig.Mode` | Window | initialer Modus einschließlich BorderlessFullscreen; spaeter Settings-Kandidat | WindowModule uebernimmt Wert in `Config()` |
 | `CursorSettings` | Cursor | Engine Config; Backend-Auswahl | CursorModule erhaelt SilkNet-Backend; `Cursor.Backend` wird validiert |
 | `InputSettings` | Input | Engine Config; Backend-Auswahl | InputModule erhaelt SilkNet-Backend; `Input.Backend` wird validiert |
 | `InputConfig.EnableKeyboard` | Input | Engine Config; Geraeteerzeugung | InputModule uebernimmt Wert in `Config()` |
@@ -54,7 +53,7 @@ Die folgenden Werte wurden nicht in Engine Config aufgenommen:
 Diese verbleiben in den bestehenden State-, Context-, Facade- und Manager-
 Strukturen.
 
-Window-Titel, Groesse, Fullscreen, Borderless und VSync werden in dieser Phase
+Window-Titel, Groesse, Mode und VSync werden in dieser Phase
 als initiale Setup-Werte aus `Engine.toml` uebernommen, weil das bestehende
 Backend sie beim Aufbau benoetigt. Ob und wie sie zur Laufzeit veraendert
 werden, bleibt ausdruecklich eine spaetere Settings-Entscheidung.
@@ -70,8 +69,7 @@ Title = "TKing Engine"
 Width = 1280
 Height = 720
 Resizable = true
-Fullscreen = false
-Borderless = false
+Mode = "Windowed"
 
 [Graphics]
 Backend = "Vulkan"
@@ -144,7 +142,7 @@ Es existieren keine Code-Referenzen mehr auf den Typ `EngineConfig`.
 
 ## Phase 8 offen
 
-- Runtime-Änderung von Window Width/Height/Fullscreen/Borderless
+- Runtime-Änderung von Window Width/Height/Mode
 - Runtime-Änderung von VSync, sofern Backend-fähig
 - Settings-Persistence
 - Hot Reload und File Watcher

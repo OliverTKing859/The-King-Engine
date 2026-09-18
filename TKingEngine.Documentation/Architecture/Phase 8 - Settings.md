@@ -49,7 +49,7 @@ Title = "TKing Engine"
 Width = 1280
 Height = 720
 Fullscreen = false
-Borderless = false
+Mode = "Windowed"
 
 [Graphics]
 VSync = true

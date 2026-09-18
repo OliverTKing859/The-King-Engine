@@ -58,24 +58,24 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.NativeHandle
         // INativeWindowHandle – Linux (X11)
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public nint? Display => (nint?)native.X11?.Display ?? 0;
+        public nint? Display => native.X11 is { } x11 ? (nint)x11.Display : null;
 
         /// <inheritdoc />
-        public nint? XWindow => (nint?)native.X11?.Window  ?? 0;
+        public nint? XWindow => native.X11 is { } x11 ? (nint)x11.Window : null;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // INativeWindowHandle – Linux (Wayland)
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public nint? WaylandDisplay => (nint?)native.Wayland?.Display ?? 0;
+        public nint? WaylandDisplay => native.Wayland is { } wayland ? (nint)wayland.Display : null;
 
         /// <inheritdoc />
-        public nint? WaylandSurface => (nint?)native.Wayland?.Surface ?? 0;
+        public nint? WaylandSurface => native.Wayland is { } wayland ? (nint)wayland.Surface : null;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // INativeWindowHandle – macOS (Cocoa)
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public nint? NSWindow => (nint?)native.Cocoa ?? 0;
+        public nint? NSWindow => native.Cocoa is { } cocoa ? (nint)cocoa : null;
     }
 }

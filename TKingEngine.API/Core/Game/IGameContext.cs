@@ -22,6 +22,7 @@ namespace TKingEngine.API.Core.Game
         GameInstanceId GameInstanceId { get; }
 
         ILogger Logger { get; }
+        IRuntimeSettings Settings { get; }
         ITime Time { get; }
         IInput Input { get; }
         ICursor Cursor { get; }

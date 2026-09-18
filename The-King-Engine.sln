@@ -3,8 +3,6 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
 VisualStudioVersion = 18.5.11626.173
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Create your Adventure", "Create your Adventure\Create your Adventure.csproj", "{E76C8E90-23C7-2CE7-0304-EC2273B8A987}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CyA", "CyA\CyA.csproj", "{2344C40D-4EDA-FA5B-F3BE-384485CD2EED}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TKingEngine.Root", "TKingEngine.Root\TKingEngine.Root.csproj", "{D3713894-E34C-414C-9ACA-F69436845C79}"
@@ -27,16 +25,14 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TKingEngine.Internal", "TKi
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TKingEngine.Graphics", "TKingEngine.Graphics\TKingEngine.Graphics.csproj", "{C16A3C3C-3029-4246-9EC5-8CEF8995BB12}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TKingEngine.Test", "TKingEngine.Test\TKingEngine.Test.csproj", "{62E9DCB3-E8F2-14FD-130B-6B9FB64CBABD}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{E76C8E90-23C7-2CE7-0304-EC2273B8A987}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{E76C8E90-23C7-2CE7-0304-EC2273B8A987}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{E76C8E90-23C7-2CE7-0304-EC2273B8A987}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{E76C8E90-23C7-2CE7-0304-EC2273B8A987}.Release|Any CPU.Build.0 = Release|Any CPU
 		{2344C40D-4EDA-FA5B-F3BE-384485CD2EED}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{2344C40D-4EDA-FA5B-F3BE-384485CD2EED}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2344C40D-4EDA-FA5B-F3BE-384485CD2EED}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -81,6 +77,10 @@ Global
 		{C16A3C3C-3029-4246-9EC5-8CEF8995BB12}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C16A3C3C-3029-4246-9EC5-8CEF8995BB12}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C16A3C3C-3029-4246-9EC5-8CEF8995BB12}.Release|Any CPU.Build.0 = Release|Any CPU
+		{62E9DCB3-E8F2-14FD-130B-6B9FB64CBABD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{62E9DCB3-E8F2-14FD-130B-6B9FB64CBABD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{62E9DCB3-E8F2-14FD-130B-6B9FB64CBABD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{62E9DCB3-E8F2-14FD-130B-6B9FB64CBABD}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

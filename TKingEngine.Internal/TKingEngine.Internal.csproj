@@ -18,6 +18,7 @@
 	  <InternalsVisibleTo Include="TKingEngine.Graphics" />
 	  <InternalsVisibleTo Include="TKingEngine.Root" />
 	  <InternalsVisibleTo Include="TKingEngine.Composition" />
+	  <InternalsVisibleTo Include="TKingEngine.Test" />
   </ItemGroup>
 	
   <ItemGroup>

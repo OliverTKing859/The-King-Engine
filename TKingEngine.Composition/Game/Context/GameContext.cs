@@ -21,6 +21,7 @@ namespace TKingEngine.Composition.Game.Context
     {
         public GameInstanceId GameInstanceId { get; }
         public ILogger Logger { get; }
+        public IRuntimeSettings Settings { get; }
         public ITime Time { get; }
         public IInput Input { get; }
         public ICursor Cursor { get; }
@@ -36,6 +37,7 @@ namespace TKingEngine.Composition.Game.Context
         public GameContext(
             GameInstanceId gameInstanceId,
             ILogger logger,
+            IRuntimeSettings settings,
             ITime time,
             IInput? input,
             ICursor? cursor,
@@ -50,6 +52,7 @@ namespace TKingEngine.Composition.Game.Context
         {
             GameInstanceId = gameInstanceId;
             Logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            Settings = settings ?? throw new ArgumentNullException(nameof(settings));
             Time = time ?? throw new ArgumentNullException(nameof(time));
             Input = input!;
             Cursor = cursor!;

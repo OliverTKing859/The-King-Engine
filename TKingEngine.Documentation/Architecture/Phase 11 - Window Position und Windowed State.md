@@ -1,6 +1,6 @@
 # Phase 11 Nachtrag 2 - Window Position und Windowed State
 
-## Borderless Position
+## BorderlessFullscreen Position
 
 Das Silk.NET-Backend verwendet weiterhin die vorhandene Monitorinformation:
 
@@ -8,18 +8,18 @@ Das Silk.NET-Backend verwendet weiterhin die vorhandene Monitorinformation:
 window.Monitor.Bounds.Size
 ```
 
-Beim Wechsel zu `BorderlessWindowed` wird jetzt in dieser Reihenfolge
+Beim Wechsel zu `BorderlessFullscreen` wird jetzt in dieser Reihenfolge
 gearbeitet:
 
 ```text
 Mode anwenden
-    -> Monitor Bounds lesen
-    -> Window Size auf Monitorgröße setzen
-    -> bestehendes Center() verwenden
+    -> Monitor.Bounds lesen
+    -> Window Position auf Monitor.Bounds.Origin setzen
+    -> Window Size auf Monitor.Bounds.Size setzen
 ```
 
-Die Position wird nicht auf `(0, 0)` gesetzt. `Center()` verwendet die Bounds
-des aktuell zugeordneten Monitors und das vorhandene Backend-Koordinatensystem.
+Die Position wird nicht auf `(0, 0)` gesetzt. Sie wird aus den Bounds des aktuell
+zugeordneten Monitors und dem vorhandenen Backend-Koordinatensystem abgeleitet.
 
 ## Vorheriger Windowed Runtime State
 
@@ -32,17 +32,17 @@ Diese Werte werden beim Verlassen eines echten Windowed-Modus aus dem aktuellen
 Backend-Zustand gesichert. Sie sind Runtime State und werden nicht nach
 `Settings/Engine.toml` geschrieben.
 
-Beim Rückwechsel zu Windowed aus Borderless oder Fullscreen werden sie wieder
-angewendet. Borderless-Größe und Borderless-Position überschreiben diesen
+Beim Rückwechsel zu Windowed aus BorderlessFullscreen oder Fullscreen werden sie wieder
+angewendet. BorderlessFullscreen-Größe und BorderlessFullscreen-Position überschreiben diesen
 Zustand nicht.
 
 Damit funktionieren wiederholte Übergänge:
 
 ```text
 Windowed A
-  -> Borderless
+  -> BorderlessFullscreen
   -> Windowed A
-  -> Borderless
+  -> BorderlessFullscreen
   -> Windowed A
 ```
 
@@ -50,9 +50,9 @@ Ebenso:
 
 ```text
 Windowed A
-  -> Borderless
+  -> BorderlessFullscreen
   -> Fullscreen
-  -> Borderless
+   -> BorderlessFullscreen
   -> Windowed A
 ```
 

@@ -12,7 +12,7 @@ window.Monitor.Bounds.Size
 Die drei Modi verhalten sich getrennt:
 
 - Windowed: letzte gueltige Windowed-Größe aus den Settings
-- BorderlessWindowed: aktuelle Monitor-Bounds-Größe
+- Borderless: aktuelle Monitor-Bounds-Größe
 - Fullscreen: Backend-Fullscreen-State; die Displaygröße wird vom Backend
   bestimmt
 

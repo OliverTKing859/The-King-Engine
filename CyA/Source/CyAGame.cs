@@ -186,7 +186,7 @@ namespace CyA.Source
                 game.Window.SetMode(game.Window.Mode switch
                 {
                     WindowMode.Windowed => WindowMode.Fullscreen,
-                    WindowMode.Fullscreen => WindowMode.Borderless,
+                    WindowMode.Fullscreen => WindowMode.BorderlessFullscreen,
                     _ => WindowMode.Windowed
                 });
             }

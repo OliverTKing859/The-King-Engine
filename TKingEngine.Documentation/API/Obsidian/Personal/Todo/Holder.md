@@ -1,1 +1,0 @@
-⚠️ CyAGame verwendet aktuell keine zeitabhängige Logik und liest deshalb game.Time noch nicht aktiv aus. Der Context stellt game.Time jedoch korrekt bereit.

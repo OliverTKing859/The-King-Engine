@@ -148,10 +148,11 @@ namespace TKingEngine.Root.Engine
                 game,
                 gameInstanceId,
                 gameConfig,
-                composition.GameConfiguration,
-                composition.GameSettings,
-                configurationSources
-            );
+                 composition.GameConfiguration,
+                 composition.GameSettings,
+                 configurationSources,
+                 composition.SettingsSnapshot
+             );
 
             return new TKingEngine(
                 loop,

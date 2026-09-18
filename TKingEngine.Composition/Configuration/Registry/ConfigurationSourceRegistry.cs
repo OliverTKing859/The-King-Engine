@@ -3,6 +3,7 @@ namespace TKingEngine.Composition.Configuration.Registry
     using global::TKingEngine.Infrastructure.Configuration;
     using global::TKingEngine.Infrastructure.Configuration.Loader;
     using global::TKingEngine.Infrastructure.Configuration.Formats.Toml;
+    using global::TKingEngine.Infrastructure.Configuration.Discovery;
     using global::TKingEngine.Infrastructure.Configuration.Sources;
     using global::TKingEngine.Internal.Configuration;
     using TKingEngine.Composition.Configuration.Adapter;
@@ -19,14 +20,22 @@ namespace TKingEngine.Composition.Configuration.Registry
     internal sealed class ConfigurationSourceRegistry
     {
         private readonly IReadOnlyList<ConfigurationFileRegistration> sources;
+        private readonly SettingsRoot settingsRoot;
 
         private ConfigurationSourceRegistry(
-            IReadOnlyList<ConfigurationFileRegistration> sources)
+            IReadOnlyList<ConfigurationFileRegistration> sources,
+            SettingsRoot settingsRoot)
         {
             this.sources = sources;
+            this.settingsRoot = settingsRoot;
         }
 
         public IReadOnlyList<ConfigurationFileRegistration> Sources => sources;
+
+        internal SettingsRoot SettingsRoot => settingsRoot;
+
+        internal IReadOnlyList<SettingsFile> DiscoverSettingsFiles()
+            => new SettingsFileDiscovery(settingsRoot).Discover();
 
         public ConfigurationLoadResult LoadAvailable()
         {
@@ -46,9 +55,6 @@ namespace TKingEngine.Composition.Configuration.Registry
 
             return new ConfigurationLoadResult(loaded);
         }
-
-        public void SaveEngineSettings(ConfigurationData data)
-            => Save(ConfigurationOwner.Engine, ConfigurationKind.Settings, data);
 
         public void SaveGameSettings(ConfigurationData data)
             => Save(ConfigurationOwner.Game, ConfigurationKind.Settings, data);
@@ -91,6 +97,7 @@ namespace TKingEngine.Composition.Configuration.Registry
 
             string root = Path.GetFullPath(projectRootPath);
             string configRoot = Path.Combine(root, "Config");
+            var settingsRoot = new SettingsRoot(root);
 
             return new ConfigurationSourceRegistry(
                 new ConfigurationFileRegistration[]
@@ -100,10 +107,11 @@ namespace TKingEngine.Composition.Configuration.Registry
                     new(ConfigurationOwner.Game, ConfigurationKind.Config,
                         new ConfigurationSource(Path.Combine(configRoot, "Game.toml"))),
                     new(ConfigurationOwner.Engine, ConfigurationKind.Settings,
-                        new ConfigurationSource(Path.Combine(configRoot, "Settings", "Engine.toml"))),
+                        new ConfigurationSource(Path.Combine(settingsRoot.Path, "Engine.toml"))),
                     new(ConfigurationOwner.Game, ConfigurationKind.Settings,
-                        new ConfigurationSource(Path.Combine(configRoot, "Settings", "Game.toml")))
-                });
+                        new ConfigurationSource(Path.Combine(settingsRoot.Path, "Game.toml")))
+                },
+                settingsRoot);
         }
     }
 }

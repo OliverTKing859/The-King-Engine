@@ -33,7 +33,7 @@ Graphics:
 - Window Title
 - Window Width/Height
 - Window Resizable
-- Window Fullscreen/Borderless
+- Window Fullscreen/BorderlessFullscreen
 - Graphics VSync
 
 Window-/Graphics-Runtime-State wie tatsächliche Extents, Focus, Framebuffer-

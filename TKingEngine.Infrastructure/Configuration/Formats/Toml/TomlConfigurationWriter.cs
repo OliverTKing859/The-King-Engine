@@ -49,12 +49,14 @@ namespace TKingEngine.Infrastructure.Configuration.Formats.Toml
 
             try
             {
-                using FileStream stream = File.Open(
+                using (FileStream stream = File.Open(
                     temporaryPath,
                     FileMode.Create,
                     FileAccess.Write,
-                    FileShare.None);
-                Write(document, stream);
+                    FileShare.None))
+                {
+                    Write(document, stream);
+                }
 
                 File.Move(temporaryPath, destination.Path, true);
             }

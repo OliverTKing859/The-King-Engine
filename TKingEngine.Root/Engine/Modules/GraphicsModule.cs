@@ -46,10 +46,6 @@ namespace TKingEngine.Root.Engine.Modules
         private static readonly string      LogContext  = nameof(GraphicsModule);
         private readonly GraphicsSettings settings;
         private GraphicsConfig config;
-        private readonly ConfigurationData? engineConfiguration;
-        private readonly ConfigurationData? engineSettings;
-        private ConfigurationData? configuredEngineConfiguration;
-        private ConfigurationData? configuredEngineSettings;
         private readonly GraphicsBackendBinding binding = new();
 
         private IGraphicsBackendServices backendServices = null!;
@@ -84,9 +80,7 @@ namespace TKingEngine.Root.Engine.Modules
         public GraphicsModule(
             ILogger          logger,
             GraphicsSettings settings,
-            GraphicsConfig   config,
-            ConfigurationData? engineConfiguration = null,
-            ConfigurationData? engineSettings = null
+            GraphicsConfig   config
             )
         {
             ArgumentNullException.ThrowIfNull(logger);
@@ -96,8 +90,6 @@ namespace TKingEngine.Root.Engine.Modules
             this.logger   = logger;
             this.settings = settings;
             this.config   = config;
-            this.engineConfiguration = engineConfiguration;
-            this.engineSettings = engineSettings;
 
             logger.Debug(
                 LogCategory,
@@ -129,17 +121,10 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════════════════════════
         public void Config()
         {
-            configuredEngineConfiguration = engineConfiguration;
-            configuredEngineSettings = engineSettings;
-
-            if (configuredEngineSettings is not null
-                && configuredEngineSettings.TryGet("Graphics", "VSync", out bool vsync))
-                config = config with { VSync = vsync };
-
             logger.Debug(
                 LogCategory,
                 LogContext,
-                "Graphics configuration accepted"
+                "Initial graphics settings received from runtime state"
             );
         }
 
@@ -172,9 +157,9 @@ namespace TKingEngine.Root.Engine.Modules
 
             binding.AttachShaderSource(shaderSource);
 
-            windowResizeHandler = size => Manager.Resize(new GraphicsExtent2D(
-                (uint)Math.Max(0, size.X),
-                (uint)Math.Max(0, size.Y)));
+            windowResizeHandler = _ => Manager.Resize(new GraphicsExtent2D(
+                (uint)Math.Max(0, window.FramebufferExtent.X),
+                (uint)Math.Max(0, window.FramebufferExtent.Y)));
             window.OnResize += windowResizeHandler;
 
             logger.Info(

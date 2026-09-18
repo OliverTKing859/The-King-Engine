@@ -21,6 +21,7 @@ using TKingEngine.Modules.Window.Registry;
 using TKingEngine.Internal.Window;
 using TKingEngine.Internal.Graphics.Config;
 using TKingEngine.Internal.Graphics.Settings;
+using TKingEngine.Composition.Configuration.Diff;
 
 namespace TKingEngine.Root.Engine.Modules
 {
@@ -104,7 +105,7 @@ namespace TKingEngine.Root.Engine.Modules
         ///     to be resolved during <see cref="Wire"/>.</i>
         /// </summary>
         private readonly WindowBackendConfig backendSettings;
-        private readonly WindowSettings windowSettings = new();
+        private readonly WindowSettings windowSettings;
         /// <summary>
         ///     ⚙️ <i>Window configuration controlling window dimensions, title, and display mode.</i>
         /// </summary>
@@ -119,10 +120,6 @@ namespace TKingEngine.Root.Engine.Modules
         ///     ⚙️ <i>Graphics configuration controlling renderer options such as VSync.</i>
         /// </summary>
         private GraphicsConfig             graphicsConfig;
-        private readonly ConfigurationData? engineConfiguration;
-        private readonly ConfigurationData? engineSettings;
-        private ConfigurationData? configuredEngineConfiguration;
-        private ConfigurationData? configuredEngineSettings;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // WIRED DEPENDENCY
@@ -241,6 +238,38 @@ namespace TKingEngine.Root.Engine.Modules
             return true;
         }
 
+        internal bool ApplyRuntimeSettings(
+            WindowConfig candidate,
+            SettingsDiff diff)
+        {
+            ArgumentNullException.ThrowIfNull(candidate);
+            ArgumentNullException.ThrowIfNull(diff);
+
+            if (!diff.Changes.Any(change => change.Path.StartsWith("Window.", StringComparison.Ordinal)))
+                return false;
+
+            var settings = new WindowSettings
+            {
+                Title = candidate.Title,
+                Width = candidate.Width,
+                Height = candidate.Height,
+                Resizable = candidate.Resizable,
+                Mode = candidate.Mode
+            };
+
+            var currentWindow = Registry.Get(WindowId).Window;
+            if (currentWindow is IWindowSettingsApplier applier)
+                applier.Apply(settings);
+
+            windowSettings.Title = settings.Title;
+            windowSettings.Width = settings.Width;
+            windowSettings.Height = settings.Height;
+            windowSettings.Resizable = settings.Resizable;
+            windowSettings.Mode = settings.Mode;
+            windowConfig = candidate;
+            return true;
+        }
+
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
@@ -254,9 +283,7 @@ namespace TKingEngine.Root.Engine.Modules
             WindowBackendConfig windowSettings,
             WindowConfig     windowConfig,
             GraphicsSettings graphicsSettings,
-            GraphicsConfig   graphicsConfig,
-            ConfigurationData? engineConfiguration = null,
-            ConfigurationData? engineSettings = null)
+            GraphicsConfig   graphicsConfig)
         {
             ArgumentNullException.ThrowIfNull(logger);
             ArgumentNullException.ThrowIfNull(windowSettings);
@@ -269,8 +296,14 @@ namespace TKingEngine.Root.Engine.Modules
             this.windowConfig     = windowConfig;
             this.graphicsSettings = graphicsSettings;
             this.graphicsConfig   = graphicsConfig;
-            this.engineConfiguration = engineConfiguration;
-            this.engineSettings = engineSettings;
+            this.windowSettings = new WindowSettings
+            {
+                Title = windowConfig.Title,
+                Width = windowConfig.Width,
+                Height = windowConfig.Height,
+                Resizable = windowConfig.Resizable,
+                Mode = windowConfig.Mode
+            };
 
             logger.Debug(
                 LogCategory,
@@ -309,45 +342,10 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Config()
         {
-            configuredEngineConfiguration = engineConfiguration;
-            configuredEngineSettings = engineSettings;
-
-            if (configuredEngineSettings is not null)
-            {
-                configuredEngineSettings.TryGet("Window", "Title", out string title);
-                configuredEngineSettings.TryGet("Window", "Width", out int width);
-                configuredEngineSettings.TryGet("Window", "Height", out int height);
-                configuredEngineSettings.TryGet("Window", "Resizable", out bool resizable);
-                configuredEngineSettings.TryGet("Window", "Mode", out string modeName);
-
-                if (!string.IsNullOrWhiteSpace(title)) windowSettings.Title = title;
-                if (width > 0) windowSettings.Width = width;
-                if (height > 0) windowSettings.Height = height;
-                windowSettings.Resizable = resizable;
-                if (!string.IsNullOrWhiteSpace(modeName))
-                {
-                    if (!Enum.TryParse(modeName, true, out WindowMode mode))
-                        throw new InvalidOperationException($"Unsupported window mode '{modeName}'.");
-                    windowSettings.Mode = mode;
-                }
-
-                windowConfig = windowConfig with
-                {
-                    Title = windowSettings.Title,
-                    Width = windowSettings.Width,
-                    Height = windowSettings.Height,
-                    Resizable = windowSettings.Resizable,
-                    Mode = windowSettings.Mode
-                };
-
-                if (configuredEngineSettings.TryGet("Graphics", "VSync", out bool vsync))
-                    graphicsConfig = graphicsConfig with { VSync = vsync };
-            }
-
             logger.Debug(
                 LogCategory,
                 LogContext,
-                "Window configuration accepted"
+                "Initial window settings received from runtime state"
             );
         }
 
