@@ -29,6 +29,8 @@ namespace TKingEngine.Infrastructure.Window.Platform.Windows
 
         private const uint SwpNoActivate = 0x0010;
         private const uint SwpNoZOrder = 0x0004;
+        private const uint SwpNoSize = 0x0001;
+        private const uint SwpNoMove = 0x0002;
         private const uint SwpFrameChanged = 0x0020;
         private const uint SwpShowWindow = 0x0040;
         private const uint MonitorDefaultToNearest = 2;
@@ -62,17 +64,8 @@ namespace TKingEngine.Infrastructure.Window.Platform.Windows
                 silkPlatform.ApplyMode(mode, windowedState, resizable);
                 RestoreNativeStylesIfNecessary();
 
-                if (nativeWindowedState is { } saved)
-                {
-                    SetBounds(
-                        saved.Bounds.Left,
-                        saved.Bounds.Top,
-                        saved.Bounds.Right - saved.Bounds.Left,
-                        saved.Bounds.Bottom - saved.Bounds.Top,
-                        SwpNoActivate | SwpNoZOrder | SwpFrameChanged | SwpShowWindow);
-                    nativeWindowedState = null;
-                    borderlessMonitor = null;
-                }
+                nativeWindowedState = null;
+                borderlessMonitor = null;
 
                 return;
             }
@@ -149,8 +142,7 @@ namespace TKingEngine.Infrastructure.Window.Platform.Windows
             nint hwnd = GetHwnd();
             nativeWindowedState = new NativeWindowedState(
                 GetWindowLongPtr(hwnd, GwlStyle),
-                GetWindowLongPtr(hwnd, GwlExStyle),
-                GetNativeWindowBounds(hwnd));
+                GetWindowLongPtr(hwnd, GwlExStyle));
         }
 
         private void SetBorderlessStyles()
@@ -177,12 +169,14 @@ namespace TKingEngine.Infrastructure.Window.Platform.Windows
             nint hwnd = GetHwnd();
             SetWindowLongPtr(hwnd, GwlStyle, saved.Style);
             SetWindowLongPtr(hwnd, GwlExStyle, saved.ExtendedStyle);
-                SetBounds(
-                    saved.Bounds.Left,
-                    saved.Bounds.Top,
-                    saved.Bounds.Right - saved.Bounds.Left,
-                    saved.Bounds.Bottom - saved.Bounds.Top,
-                    SwpNoActivate | SwpNoZOrder | SwpFrameChanged);
+            SetWindowPos(
+                hwnd,
+                nint.Zero,
+                0,
+                0,
+                0,
+                0,
+                SwpNoActivate | SwpNoZOrder | SwpNoMove | SwpNoSize | SwpFrameChanged);
         }
 
         private bool SetBorderlessBounds()
@@ -243,14 +237,6 @@ namespace TKingEngine.Infrastructure.Window.Platform.Windows
         {
             if (!SetWindowPos(GetHwnd(), nint.Zero, x, y, width, height, flags))
                 ThrowLastWin32Error(nameof(SetWindowPos));
-        }
-
-        private static Rect GetNativeWindowBounds(nint hwnd)
-        {
-            if (!GetWindowRect(hwnd, out Rect bounds))
-                ThrowLastWin32Error(nameof(GetWindowRect));
-
-            return bounds;
         }
 
         private static nint GetWindowLongPtr(nint hwnd, int index)
@@ -322,7 +308,6 @@ namespace TKingEngine.Infrastructure.Window.Platform.Windows
 
         private sealed record NativeWindowedState(
             nint Style,
-            nint ExtendedStyle,
-            Rect Bounds);
+            nint ExtendedStyle);
     }
 }

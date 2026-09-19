@@ -123,6 +123,8 @@ public sealed class WindowsWindowIntegrationTests
 
         using var window = CreateWindow(new WindowId(103));
         nint? hwnd = null;
+        int desktopWidth = 0;
+        int desktopHeight = 0;
         Exception? failure = null;
 
         window.Loaded += () =>
@@ -130,6 +132,8 @@ public sealed class WindowsWindowIntegrationTests
             try
             {
                 hwnd = window.GetNativeHandle().Hwnd;
+                desktopWidth = GetSystemMetrics(SmCxScreen);
+                desktopHeight = GetSystemMetrics(SmCyScreen);
                 window.SetMode(WindowMode.Fullscreen);
                 Assert.Equal(hwnd, window.GetNativeHandle().Hwnd);
                 Assert.Equal(WindowMode.Fullscreen, window.Mode);
@@ -137,6 +141,8 @@ public sealed class WindowsWindowIntegrationTests
                 window.SetMode(WindowMode.Windowed);
                 Assert.Equal(hwnd, window.GetNativeHandle().Hwnd);
                 Assert.Equal(WindowMode.Windowed, window.Mode);
+                Assert.Equal(desktopWidth, GetSystemMetrics(SmCxScreen));
+                Assert.Equal(desktopHeight, GetSystemMetrics(SmCyScreen));
             }
             catch (Exception exception)
             {
@@ -186,9 +192,23 @@ public sealed class WindowsWindowIntegrationTests
                 {
                     window.SetMode(WindowMode.Fullscreen);
                     Assert.Equal(WindowMode.Fullscreen, window.Mode);
-                    window.SetMode(WindowMode.Windowed);
-                    Assert.Equal(WindowMode.Windowed, window.Mode);
-                }
+                window.SetMode(WindowMode.Windowed);
+                Assert.Equal(WindowMode.Windowed, window.Mode);
+
+                window.SetMode(WindowMode.Fullscreen);
+                Assert.Equal(WindowMode.Fullscreen, window.Mode);
+                window.SetMode(WindowMode.BorderlessWindowed);
+                Assert.Equal(WindowMode.BorderlessWindowed, window.Mode);
+                window.SetMode(WindowMode.Windowed);
+                Assert.Equal(WindowMode.Windowed, window.Mode);
+
+                window.SetMode(WindowMode.BorderlessFullscreen);
+                Assert.Equal(WindowMode.BorderlessFullscreen, window.Mode);
+                window.SetMode(WindowMode.Fullscreen);
+                Assert.Equal(WindowMode.Fullscreen, window.Mode);
+                window.SetMode(WindowMode.Windowed);
+                Assert.Equal(WindowMode.Windowed, window.Mode);
+            }
             }
             catch (Exception exception)
             {
@@ -372,6 +392,8 @@ public sealed class WindowsWindowIntegrationTests
     private const long WsThickFrame = 0x00040000L;
     private const long WsExTopmost = 0x00000008L;
     private const uint MonitorDefaultToNearest = 2;
+    private const int SmCxScreen = 0;
+    private const int SmCyScreen = 1;
     private const uint SwpNoActivate = 0x0010;
     private const uint SwpNoZOrder = 0x0004;
     private const uint SwpShowWindow = 0x0040;
@@ -447,6 +469,9 @@ public sealed class WindowsWindowIntegrationTests
 
     [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW", SetLastError = true)]
     private static extern nint GetWindowLongPtrW(nint hWnd, int nIndex);
+
+    [DllImport("user32.dll")]
+    private static extern int GetSystemMetrics(int nIndex);
 
     [DllImport("user32.dll", EntryPoint = "GetWindowRect", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
