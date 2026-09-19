@@ -59,10 +59,9 @@ namespace TKingEngine.Infrastructure.Window.Platform.Windows
         {
             if (mode == WindowMode.Windowed)
             {
-                // Leave fullscreen before restoring the saved window frame. This
-                // keeps the desktop display mode independent from window size.
-                silkPlatform.ApplyMode(mode, windowedState, resizable);
+                LeaveFullscreenIfActive();
                 RestoreNativeStylesIfNecessary();
+                silkPlatform.ApplyMode(mode, windowedState, resizable);
 
                 nativeWindowedState = null;
                 borderlessMonitor = null;
@@ -72,22 +71,32 @@ namespace TKingEngine.Infrastructure.Window.Platform.Windows
 
             if (mode == WindowMode.BorderlessFullscreen)
             {
-                LeaveFullscreenIfActive(windowedState, resizable);
+                LeaveFullscreenIfActive();
                 ApplyBorderless(windowedState, resizable);
                 return;
             }
 
             if (mode == WindowMode.BorderlessWindowed)
             {
-                LeaveFullscreenIfActive(windowedState, resizable);
+                LeaveFullscreenIfActive();
                 CaptureNativeStylesIfNecessary();
             }
 
             if (mode == WindowMode.Fullscreen)
+            {
+                PrepareSilkFullscreenTransition(windowedState, resizable);
                 CaptureNativeStylesIfNecessary();
+            }
 
             RestoreNativeStylesIfNecessary();
             silkPlatform.ApplyMode(mode, windowedState, resizable);
+
+            if (mode == WindowMode.Fullscreen
+                && window.WindowState != Silk.NET.Windowing.WindowState.Fullscreen)
+            {
+                throw new InvalidOperationException(
+                    "Silk.NET did not enter WindowState.Fullscreen during the window mode transition.");
+            }
 
         }
 
@@ -121,17 +130,31 @@ namespace TKingEngine.Infrastructure.Window.Platform.Windows
             }
         }
 
-        private void LeaveFullscreenIfActive(
-            WindowedWindowState windowedState,
-            bool resizable)
+        private void LeaveFullscreenIfActive()
         {
             if (window.WindowState != Silk.NET.Windowing.WindowState.Fullscreen)
                 return;
 
-            // Silk.NET must leave fullscreen before native styles and monitor
-            // bounds are changed. Window geometry is applied only afterwards.
+            // Let GLFW complete its fullscreen detach before TKE changes
+            // styles or applies logical windowed geometry.
+            silkPlatform.LeaveFullscreen();
+        }
+
+        private void PrepareSilkFullscreenTransition(
+            WindowedWindowState windowedState,
+            bool resizable)
+        {
+            if (nativeWindowedState is null
+                || window.WindowState == Silk.NET.Windowing.WindowState.Fullscreen)
+                return;
+
+            // GLFW captures its non-fullscreen position and size when it
+            // enters fullscreen. BorderlessFullscreen currently has monitor
+            // geometry, so restore the logical windowed geometry first or GLFW
+            // would remember the monitor bounds as the windowed state.
             silkPlatform.ApplyMode(WindowMode.Windowed, windowedState, resizable);
             RestoreNativeStylesIfNecessary();
+            borderlessMonitor = null;
         }
 
         private void CaptureNativeStylesIfNecessary()

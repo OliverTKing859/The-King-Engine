@@ -21,6 +21,8 @@ public sealed class WindowsWindowIntegrationTests
 
         using var window = CreateWindow();
         nint? initialHwnd = null;
+        int desktopWidth = 0;
+        int desktopHeight = 0;
         nint initialStyle = 0;
         nint initialExtendedStyle = 0;
         Rect initialRect = default;
@@ -32,6 +34,8 @@ public sealed class WindowsWindowIntegrationTests
             {
                 initialHwnd = window.GetNativeHandle().Hwnd;
                 Assert.NotNull(initialHwnd);
+                desktopWidth = GetSystemMetrics(SmCxScreen);
+                desktopHeight = GetSystemMetrics(SmCyScreen);
                 initialStyle = GetWindowLongPtr(initialHwnd.Value, GwlStyle);
                 initialExtendedStyle = GetWindowLongPtr(initialHwnd.Value, GwlExStyle);
                 initialRect = GetWindowRect(initialHwnd.Value);
@@ -56,6 +60,8 @@ public sealed class WindowsWindowIntegrationTests
                 Assert.Equal(initialStyle, GetWindowLongPtr(initialHwnd.Value, GwlStyle));
                 Assert.Equal(initialExtendedStyle, GetWindowLongPtr(initialHwnd.Value, GwlExStyle));
                 Assert.Equal(initialRect, GetWindowRect(initialHwnd.Value));
+                Assert.Equal(desktopWidth, GetSystemMetrics(SmCxScreen));
+                Assert.Equal(desktopHeight, GetSystemMetrics(SmCyScreen));
             }
             catch (Exception exception)
             {

@@ -62,8 +62,8 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet
                     break;
 
                 case WindowMode.Fullscreen:
-                    window.WindowState = Silk.NET.Windowing.WindowState.Fullscreen;
                     window.WindowBorder = WindowBorder.Fixed;
+                    window.WindowState = Silk.NET.Windowing.WindowState.Fullscreen;
                     break;
 
                 case WindowMode.ExclusiveFullscreen:
@@ -73,6 +73,12 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet
                 default:
                     throw new ArgumentOutOfRangeException(nameof(mode), mode, "Unsupported window mode.");
             }
+        }
+
+        internal void LeaveFullscreen()
+        {
+            if (window.WindowState == Silk.NET.Windowing.WindowState.Fullscreen)
+                window.WindowState = Silk.NET.Windowing.WindowState.Normal;
         }
 
         public bool RefreshBorderlessBounds()
