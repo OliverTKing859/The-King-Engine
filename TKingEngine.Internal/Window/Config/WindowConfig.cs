@@ -16,7 +16,7 @@
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📄 Window title text displayed in the OS desktop environment and title bar.</summary>
-        public string Title { get; init; } = "TKing Engine";
+        public string Title { get; init; } = "TKingEngine";
 
         /// <summary>📦 Requested initial window width in pixels.</summary>
         public int Width { get; init; } = 1280;
