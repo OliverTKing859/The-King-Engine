@@ -1,7 +1,7 @@
 using TKingEngine.API.Module.Window;
 using TKingEngine.Internal.Window;
-using TKingEngine.Modules.Window.Context;
 using TKingEngine.Modules.Window.Facade;
+using TKingEngine.Modules.Window.State;
 
 namespace TKingEngine.Modules.Window.Instance
 {
@@ -11,16 +11,19 @@ namespace TKingEngine.Modules.Window.Instance
         private readonly IWindowResource resource;
 
         public WindowId Id { get; }
-        public WindowContext Context { get; }
+        public IWindowContext Context => resource.Context;
         public WindowFacade Facade { get; }
         public IWindow Window => Facade;
+        public WindowRuntimeState RuntimeState { get; }
+        public WindowBaseline Baseline { get; }
 
         public WindowInstance(IWindowResource resource)
         {
             this.resource = resource ?? throw new ArgumentNullException(nameof(resource));
             Id = resource.Id;
-            Context = new WindowContext(resource.Context);
             Facade = new WindowFacade(resource.Window);
+            RuntimeState = new WindowRuntimeState(resource.Window.Size, resource.Window.Mode);
+            Baseline = new WindowBaseline(resource.Window.Size);
         }
 
         public void Dispose() => resource.Dispose();

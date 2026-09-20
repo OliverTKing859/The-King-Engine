@@ -4,7 +4,12 @@ using TKingEngine.Modules.Window.Instance;
 
 namespace TKingEngine.Modules.Window.Registry
 {
-    /// <summary>Indexes and owns independent window instances for one composition scope.</summary>
+    /// <summary>Maps engine-owned window identities to registered instances.</summary>
+    /// <remarks>
+    ///     The registry does not resolve backends, apply settings, or interpret
+    ///     presentation modes. Its factory is supplied by composition and is only
+    ///     used to materialize a resource for a newly allocated identity.
+    /// </remarks>
     internal sealed class WindowRegistry : IDisposable
     {
         private readonly Func<WindowId, IWindowResource> factory;
@@ -34,16 +39,7 @@ namespace TKingEngine.Modules.Window.Registry
         public bool TryGet(WindowId id, out WindowInstance? window)
             => windows.TryGetValue(id, out window);
 
-        public bool Close(WindowId id)
-        {
-            if (!windows.TryGetValue(id, out var window))
-                return false;
-
-            window.Window.Close();
-            return true;
-        }
-
-        public bool Remove(WindowId id)
+        internal bool Remove(WindowId id)
         {
             if (!windows.Remove(id, out var window))
                 return false;

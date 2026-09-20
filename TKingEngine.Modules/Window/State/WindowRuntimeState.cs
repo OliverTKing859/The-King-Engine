@@ -1,0 +1,33 @@
+using TKingEngine.API.Module.Window;
+using TKingEngine.Mathematics.Albredo.Vector2;
+
+namespace TKingEngine.Modules.Window.State
+{
+    /// <summary>Engine-owned runtime data that is intentionally absent from the public API.</summary>
+    internal sealed class WindowRuntimeState
+    {
+        public Vec2I<int> Size { get; private set; }
+        public WindowMode Mode { get; private set; }
+        public WindowState Lifecycle { get; private set; } = WindowState.Created;
+
+        public WindowRuntimeState(Vec2I<int> size, WindowMode mode)
+        {
+            Size = size;
+            Mode = mode;
+        }
+
+        internal void MarkReady() => Lifecycle = WindowState.Ready;
+
+        internal void MarkActive() => Lifecycle = WindowState.Active;
+
+        internal void MarkClosing() => Lifecycle = WindowState.Closing;
+
+        internal void MarkClosed() => Lifecycle = WindowState.Closed;
+
+        internal void UpdatePresentation(Vec2I<int> size, WindowMode mode)
+        {
+            Size = size;
+            Mode = mode;
+        }
+    }
+}
