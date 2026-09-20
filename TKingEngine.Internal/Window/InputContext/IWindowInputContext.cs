@@ -18,7 +18,7 @@ namespace TKingEngine.Internal.Window.Context.InputContext
     ///         <seealso cref="IWindowContext"/>
     ///     </para>
     /// </remarks>
-    public interface IWindowInputContext
+    internal interface IWindowInputContext
     {
         /// <summary>Identity of the window owning this input context.</summary>
         WindowId WindowId { get; }

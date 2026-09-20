@@ -20,7 +20,7 @@ namespace TKingEngine.Internal.Window
     ///         <seealso cref="IWindowInputContext"/>
     ///     </para>
     /// </remarks>
-    public interface IWindowContext
+    internal interface IWindowContext
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // NATIVE HANDLE

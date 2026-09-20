@@ -12,7 +12,7 @@
     ///         Implementations should return <see langword="null"/> for pointer types that are not applicable on the active platform.
     ///     </para>
     /// </remarks>
-    public interface INativeWindowHandle
+    internal interface INativeWindowHandle
     {
         /// <summary>📒 Gets the Win32 window handle (HWND) on Windows platforms.</summary>
         nint? Hwnd           { get; }
