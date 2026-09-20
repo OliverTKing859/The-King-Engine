@@ -1,12 +1,12 @@
 using TKingEngine.Infrastructure.Window.API.SilkNet.Device;
 using TKingEngine.Infrastructure.Window.Backend;
 using TKingEngine.Internal.Window;
-using TKingEngine.Internal.Window.Config;
 using TKingEngine.Internal.Window.Device;
+using TKingEngine.Internal.Window.Config;
 
 namespace TKingEngine.Infrastructure.Window.API.SilkNet
 {
-    /// <summary>Owns one Silk.NET native window resource.</summary>
+    /// <summary>Owns one technical Silk.NET Window resource behind the backend contract.</summary>
     internal sealed class SilkNetWindowBackend : IWindowBackend
     {
         public IWindowDevice Device { get; }

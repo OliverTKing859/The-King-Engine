@@ -1,0 +1,61 @@
+using System;
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.Infrastructure.Window.Backend.Context;
+using TKingEngine.Infrastructure.Window.API.SilkNet.Settings;
+using TKingEngine.Internal.Window.Backend;
+using TKingEngine.Internal.Window.Backend.Settings;
+
+namespace TKingEngine.Infrastructure.Window.Backend.Resolver
+{
+    /// <summary>Selects the configured technical Window provider.</summary>
+    internal sealed class WindowBackendResolver : IWindowBackendResolver
+    {
+        private readonly ILogger logger;
+        private readonly WindowBackendContext context;
+        private static readonly LogCategory LogCategory = LogCategory.Backend;
+        private static readonly string LogContext = nameof(WindowBackendResolver);
+
+        public WindowBackendResolver(
+            ILogger logger,
+            WindowBackendContext context)
+        {
+            this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            this.context = context ?? throw new ArgumentNullException(nameof(context));
+        }
+
+        public IWindowBackend Resolve(WindowBackendSettings settings)
+        {
+            ArgumentNullException.ThrowIfNull(settings);
+
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                $"Resolving window backend for settings type: '{settings.GetType().Name}'");
+
+            IWindowBackend backend = settings switch
+            {
+                SilkNetWindowSettings =>
+                    new API.SilkNet.SilkNetWindowBackend(context.Creation),
+                _ => ThrowUnsupportedSettings(settings.GetType().Name)
+            };
+
+            logger.Info(
+                LogCategory,
+                LogContext,
+                $"Window backend resolved: '{backend.GetType().Name}'");
+
+            return backend;
+        }
+
+        private IWindowBackend ThrowUnsupportedSettings(string settingsName)
+        {
+            string message =
+                $"No window backend registered for settings type '{settingsName}'. " +
+                $"Add the corresponding case to {nameof(WindowBackendResolver)}.";
+
+            logger.Error(LogCategory, LogContext, message);
+            throw new NotSupportedException($"{LogCategory}:{LogContext} {message}");
+        }
+    }
+}
