@@ -28,7 +28,6 @@ namespace TKingEngine.Composition.Configuration.Diff
 
             var changes = new List<SettingsChange>();
 
-            AddIfChanged(changes, "Window.Title", previous.Window.Title, current.Window.Title);
             AddIfChanged(changes, "Window.Width", previous.Window.Width, current.Window.Width);
             AddIfChanged(changes, "Window.Height", previous.Window.Height, current.Window.Height);
             AddIfChanged(changes, "Window.Resizable", previous.Window.Resizable, current.Window.Resizable);

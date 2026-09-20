@@ -3,6 +3,7 @@ using TKingEngine.API.Module.Window;
 using TKingEngine.Infrastructure.Configuration.Models;
 using TKingEngine.Internal.Graphics.Config;
 using TKingEngine.Internal.Window.Config;
+using EngineWindowConfig = TKingEngine.Internal.Window.Config.WindowConfig;
 
 namespace TKingEngine.Composition.Configuration.Mapping
 {
@@ -12,7 +13,6 @@ namespace TKingEngine.Composition.Configuration.Mapping
         private const string WindowSection = "Window";
         private const string GraphicsSection = "Graphics";
 
-        private const string TitleKey = "Title";
         private const string WidthKey = "Width";
         private const string HeightKey = "Height";
         private const string ResizableKey = "Resizable";
@@ -29,17 +29,15 @@ namespace TKingEngine.Composition.Configuration.Mapping
                 MapGraphics(document));
         }
 
-        private static WindowConfig MapWindow(ConfigurationDocument document)
+        private static EngineWindowConfig MapWindow(ConfigurationDocument document)
         {
-            WindowConfig result = new();
+            EngineWindowConfig result = new();
             ConfigurationTable? section = GetSection(document, WindowSection);
 
             if (section is null)
                 return result;
 
-            if (TryGet(section, TitleKey, out ConfigurationValue raw))
-                result = result with { Title = ReadString(document, WindowSection, TitleKey, raw) };
-            if (TryGet(section, WidthKey, out raw))
+            if (TryGet(section, WidthKey, out ConfigurationValue raw))
                 result = result with { Width = ReadInt32(document, WindowSection, WidthKey, raw) };
             if (TryGet(section, HeightKey, out raw))
                 result = result with { Height = ReadInt32(document, WindowSection, HeightKey, raw) };
@@ -195,6 +193,6 @@ namespace TKingEngine.Composition.Configuration.Mapping
             => new(document, section, key, value, expectedType, innerException);
 
         private static MappedEngineSettings Defaults()
-            => new(new WindowConfig(), new GraphicsConfig());
+            => new(new EngineWindowConfig(), new GraphicsConfig());
     }
 }

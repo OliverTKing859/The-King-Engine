@@ -10,16 +10,13 @@ using TKingEngine.Composition.Services.Context;
 using TKingEngine.Infrastructure.Window.Backend;
 using TKingEngine.Infrastructure.Window.Backend.Resolver;
 using TKingEngine.Infrastructure.Window.Backend.Services;
-using TKingEngine.Internal.Configuration;
+using TKingEngine.Infrastructure.Window.API.SilkNet.Settings;
+using TKingEngine.Internal.Window.Backend.Settings;
 using TKingEngine.Internal.Window.Config;
-using TKingEngine.Internal.Window.Settings;
 
-using TKingEngine.Modules.Window.Context;
 using TKingEngine.Modules.Window.Facade;
 using TKingEngine.Modules.Window.Registry;
-using TKingEngine.Internal.Graphics.Config;
-using TKingEngine.Internal.Graphics.Settings;
-using TKingEngine.Composition.Configuration.Diff;
+using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Root.Engine.Modules
 {
@@ -102,8 +99,7 @@ namespace TKingEngine.Root.Engine.Modules
         ///     🪟 <i>Backend settings identifying the concrete window backend implementation
         ///     to be resolved during <see cref="Wire"/>.</i>
         /// </summary>
-        private readonly WindowBackendConfig backendSettings;
-        private readonly WindowSettings windowSettings;
+        private readonly WindowBackendSettings backendSettings;
         /// <summary>
         ///     ⚙️ <i>Window configuration controlling window dimensions, title, and display mode.</i>
         /// </summary>
@@ -113,12 +109,6 @@ namespace TKingEngine.Root.Engine.Modules
         ///     🖥️ <i>Graphics backend settings forwarded to the window backend resolver
         ///     for surface compatibility checks.</i>
         /// </summary>
-        private readonly GraphicsSettings graphicsSettings;
-        /// <summary>
-        ///     ⚙️ <i>Graphics configuration controlling renderer options such as VSync.</i>
-        /// </summary>
-        private GraphicsConfig             graphicsConfig;
-
         // ════════════════════════════════════════════════════════════════════════════════
         // WIRED DEPENDENCY
         // ════════════════════════════════════════════════════════════════════════════════
@@ -159,130 +149,6 @@ namespace TKingEngine.Root.Engine.Modules
         /// </summary>
         public WindowId WindowId { get; private set; }
 
-        internal ConfigurationData ExportSettings()
-        {
-            if (windowSettings.Width <= 0 || windowSettings.Height <= 0)
-                throw new InvalidOperationException(
-                    "Window settings must have positive width and height before saving.");
-
-            return new ConfigurationData(
-                new Dictionary<string, object?>(StringComparer.Ordinal)
-                {
-                    ["Window"] = new Dictionary<string, object?>(StringComparer.Ordinal)
-                    {
-                        ["Title"] = windowSettings.Title,
-                        ["Width"] = windowSettings.Width,
-                        ["Height"] = windowSettings.Height,
-                        ["Resizable"] = windowSettings.Resizable,
-                        ["Mode"] = Registry is null
-                            ? windowSettings.Mode.ToString()
-                            : Registry.Get(WindowId).Window.Mode.ToString()
-                    }
-                });
-        }
-
-        internal bool ReloadSettings(ConfigurationData data)
-        {
-            ArgumentNullException.ThrowIfNull(data);
-
-            var candidate = new WindowSettings();
-
-            data.TryGet("Window", "Title", out string title);
-            data.TryGet("Window", "Width", out int width);
-            data.TryGet("Window", "Height", out int height);
-            data.TryGet("Window", "Resizable", out bool resizable);
-            data.TryGet("Window", "Mode", out string modeName);
-
-            if (!string.IsNullOrWhiteSpace(title)) candidate.Title = title;
-            if (width > 0) candidate.Width = width;
-            if (height > 0) candidate.Height = height;
-            candidate.Resizable = resizable;
-            if (!string.IsNullOrWhiteSpace(modeName))
-            {
-                if (!Enum.TryParse(modeName, true, out WindowMode mode))
-                    throw new InvalidOperationException($"Unsupported window mode '{modeName}'.");
-                candidate.Mode = mode;
-            }
-
-            if (candidate.Width <= 0 || candidate.Height <= 0)
-                throw new InvalidOperationException(
-                    "Window settings require positive dimensions.");
-
-            if (candidate.Title == windowSettings.Title
-                && candidate.Width == windowSettings.Width
-                && candidate.Height == windowSettings.Height
-                && candidate.Resizable == windowSettings.Resizable
-                && candidate.Mode == windowSettings.Mode)
-                return false;
-
-            var currentWindow = Registry.Get(WindowId).Window;
-            if (currentWindow is IWindowSettingsApplier applier)
-                applier.Apply(candidate);
-
-            windowSettings.Title = candidate.Title;
-            windowSettings.Width = candidate.Width;
-            windowSettings.Height = candidate.Height;
-            windowSettings.Resizable = candidate.Resizable;
-            windowSettings.Mode = candidate.Mode;
-            windowConfig = windowConfig with
-            {
-                Title = candidate.Title,
-                Width = candidate.Width,
-                Height = candidate.Height,
-                Resizable = candidate.Resizable,
-                Mode = candidate.Mode
-            };
-
-            return true;
-        }
-
-        internal bool ApplyRuntimeSettings(
-            WindowConfig candidate,
-            SettingsDiff diff)
-        {
-            ArgumentNullException.ThrowIfNull(candidate);
-            ArgumentNullException.ThrowIfNull(diff);
-
-            if (!diff.Changes.Any(change => change.Path.StartsWith("Window.", StringComparison.Ordinal)))
-                return false;
-
-            var settings = new WindowSettings
-            {
-                Title = candidate.Title,
-                Width = candidate.Width,
-                Height = candidate.Height,
-                Resizable = candidate.Resizable,
-                Mode = candidate.Mode
-            };
-
-            var currentWindow = Registry.Get(WindowId).Window;
-            bool modeChanged = currentWindow.Mode != settings.Mode;
-            bool otherSettingsChanged = diff.Changes.Any(change =>
-                change.Path is "Window.Title"
-                    or "Window.Width"
-                    or "Window.Height"
-                    or "Window.Resizable");
-
-            if (modeChanged)
-            {
-                currentWindow.SetMode(settings.Mode);
-
-                if (settings.Mode == WindowMode.BorderlessWindowed)
-                    currentWindow.Center();
-            }
-
-            if (otherSettingsChanged && currentWindow is IWindowSettingsApplier applier)
-                applier.Apply(settings);
-
-            windowSettings.Title = settings.Title;
-            windowSettings.Width = settings.Width;
-            windowSettings.Height = settings.Height;
-            windowSettings.Resizable = settings.Resizable;
-            windowSettings.Mode = settings.Mode;
-            windowConfig = candidate;
-            return true;
-        }
-
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
@@ -292,31 +158,17 @@ namespace TKingEngine.Root.Engine.Modules
         /// </summary>
         /// <param name="logger">🖨️ <i>Shared logging instance used for window subsystem diagnostics.</i></param>
         public WindowModule(
-            ILogger          logger,
-            WindowBackendConfig windowSettings,
-            WindowConfig     windowConfig,
-            GraphicsSettings graphicsSettings,
-            GraphicsConfig   graphicsConfig)
+            ILogger             logger,
+            WindowBackendSettings backendSettings,
+            WindowConfig        windowConfig)
         {
             ArgumentNullException.ThrowIfNull(logger);
-            ArgumentNullException.ThrowIfNull(windowSettings);
+            ArgumentNullException.ThrowIfNull(backendSettings);
             ArgumentNullException.ThrowIfNull(windowConfig);
-            ArgumentNullException.ThrowIfNull(graphicsSettings);
-            ArgumentNullException.ThrowIfNull(graphicsConfig);
 
             this.logger           = logger;
-            this.backendSettings  = windowSettings;
+            this.backendSettings  = backendSettings;
             this.windowConfig     = windowConfig;
-            this.graphicsSettings = graphicsSettings;
-            this.graphicsConfig   = graphicsConfig;
-            this.windowSettings = new WindowSettings
-            {
-                Title = windowConfig.Title,
-                Width = windowConfig.Width,
-                Height = windowConfig.Height,
-                Resizable = windowConfig.Resizable,
-                Mode = windowConfig.Mode
-            };
 
             logger.Debug(
                 LogCategory,
@@ -397,13 +249,13 @@ namespace TKingEngine.Root.Engine.Modules
             var backendServices = services.Get<IWindowBackendServices>();
 
             resolver = backendServices.CreateResolver(
-                windowConfig,
-                graphicsConfig,
-                graphicsSettings,
-                logger
-            );
+                new WindowCreationData(
+                    "TKingEngine",
+                    new Vec2I<int>(windowConfig.Width, windowConfig.Height),
+                    windowConfig.Resizable),
+                logger);
 
-            Registry = new WindowRegistry(id => resolver.Resolve(id, backendSettings, windowConfig));
+            Registry = new WindowRegistry(_ => resolver.Resolve(backendSettings));
             WindowId = Registry.Create().Id;
 
             logger.Info(

@@ -26,7 +26,7 @@ using TKingEngine.Internal.Input.Backend.Settings;
 using TKingEngine.Internal.Window.Config;
 using TKingEngine.Infrastructure.Cursor.API.SilkNet.Settings;
 using TKingEngine.Infrastructure.Input.API.SilkNet.Settings;
-using TKingEngine.Infrastructure.Window.API.SilkNet.Config;
+using TKingEngine.Infrastructure.Window.API.SilkNet.Settings;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.Settings;
 using TKingEngine.Root.Engine.Modules;
 
@@ -133,10 +133,8 @@ namespace TKingEngine.Root.Engine.Composition.Builder
                     case GameCapability.Window:
                         orchestrator.Register(new WindowModule(
                             logger,
-                            new SilkNetWindowConfig(),
-                            RuntimeSettings.Window,
-                            graphicsSettings,
-                            RuntimeSettings.Graphics));
+                            new SilkNetWindowSettings(),
+                            RuntimeSettings.Window));
                         break;
                     case GameCapability.Input:
                         orchestrator.Register(new InputModule(

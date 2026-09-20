@@ -52,7 +52,6 @@ namespace TKingEngine.Composition.Configuration.Persistence
             {
                 ["Window"] = new Dictionary<string, object?>(StringComparer.Ordinal)
                 {
-                    ["Title"] = state.Window.Title,
                     ["Width"] = state.Window.Width,
                     ["Height"] = state.Window.Height,
                     ["Resizable"] = state.Window.Resizable,

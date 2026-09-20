@@ -127,8 +127,7 @@ namespace TKingEngine.Root.Engine.Composition.Reload
                 Mode = change.Mode ?? current.Window.Mode,
                 Width = change.Width ?? current.Window.Width,
                 Height = change.Height ?? current.Window.Height,
-                Resizable = change.Resizable ?? current.Window.Resizable,
-                Title = change.Title ?? current.Window.Title
+                Resizable = change.Resizable ?? current.Window.Resizable
             };
             var mapped = new MappedEngineSettings(
                 candidateWindow,

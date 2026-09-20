@@ -12,7 +12,6 @@ namespace TKingEngine.Composition.Configuration.Policy
 
             return change.Path switch
             {
-                "Window.Title" => SettingsReloadPolicy.HotReload,
                 "Window.Width" => SettingsReloadPolicy.HotReload,
                 "Window.Height" => SettingsReloadPolicy.HotReload,
                 "Window.Resizable" => SettingsReloadPolicy.HotReload,
