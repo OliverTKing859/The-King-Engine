@@ -1,0 +1,27 @@
+using TKingEngine.Internal.Window.Context.Handle;
+using TKingEngine.Internal.Window.Context.InputContext;
+using TKingEngine.Mathematics.Albredo.Vector2;
+
+namespace TKingEngine.Internal.Window.Device
+{
+    /// <summary>Technical window resource contract implemented by Infrastructure.</summary>
+    internal interface IWindowDevice : IDisposable
+    {
+        Vec2I<int> Size { get; }
+        bool IsOpen { get; }
+        bool IsFocused { get; }
+        bool IsMinimized { get; }
+        bool HasPendingResize { get; }
+
+        event Action? Loaded;
+        event Action<double>? Updated;
+        event Action<double>? Rendered;
+        event Action? CloseRequested;
+        event Action<Vec2I<int>>? Resized;
+
+        void Close();
+        bool TryCenter();
+        INativeWindowHandle GetNativeHandle();
+        IWindowInputContext GetInput();
+    }
+}

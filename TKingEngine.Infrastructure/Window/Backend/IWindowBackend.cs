@@ -1,5 +1,4 @@
 ﻿using System;
-using TKingEngine.API.Module.Window;
 using TKingEngine.Internal.Window;
 
 namespace TKingEngine.Infrastructure.Window.Backend
@@ -19,12 +18,5 @@ namespace TKingEngine.Infrastructure.Window.Backend
     /// </remarks>
     internal interface IWindowBackend : IWindowResource
     {
-        /// <summary>
-        ///     🪟 Gets the engine-facing window abstraction provided by the backend.
-        /// </summary>
-        /// <summary>
-        ///     🧩 Gets the window context associated with the backend window.
-        /// </summary>
-        IWindowContext WindowContext { get; }
     }
 }

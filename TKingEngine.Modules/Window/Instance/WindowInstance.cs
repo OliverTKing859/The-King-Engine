@@ -1,11 +1,15 @@
 using TKingEngine.API.Module.Window;
 using TKingEngine.Internal.Window;
+using TKingEngine.Internal.Window.Device;
 using TKingEngine.Modules.Window.Facade;
+using TKingEngine.Modules.Window.Mode.Registry;
+using TKingEngine.Modules.Window.Mode.Specification;
 using TKingEngine.Modules.Window.State;
+using TKingEngine.Modules.Window.Transition;
 
 namespace TKingEngine.Modules.Window.Instance
 {
-    /// <summary>Owns the state and resources belonging to one concrete window.</summary>
+    /// <summary>Owns the engine state and technical resource of one window.</summary>
     internal sealed class WindowInstance : IDisposable
     {
         private readonly IWindowResource resource;
@@ -16,19 +20,52 @@ namespace TKingEngine.Modules.Window.Instance
         public IWindow Window => Facade;
         public WindowRuntimeState RuntimeState { get; }
         public WindowBaseline Baseline { get; }
+        internal WindowTransition Transition { get; }
 
-        public WindowInstance(IWindowResource resource)
+        public WindowInstance(
+            IWindowResource resource,
+            WindowId id,
+            Action<WindowRuntimeState>? presentationChanged = null)
         {
             this.resource = resource ?? throw new ArgumentNullException(nameof(resource));
-            Id = resource.Id;
-            Facade = new WindowFacade(resource.Window);
-            RuntimeState = new WindowRuntimeState(resource.Window.Size, resource.Window.Mode);
-            Baseline = new WindowBaseline(resource.Window.Size);
+            Id = id;
+            RuntimeState = new WindowRuntimeState(resource.Device.Size, WindowMode.Windowed);
+            Baseline = new WindowBaseline(resource.Device.Size);
+            Transition = new WindowTransition(
+                RuntimeState,
+                Baseline,
+                WindowModeRegistry.Shared,
+                new TechnicalTransitionDriver(resource.Device),
+                presentationChanged);
+            Facade = new WindowFacade(
+                () => resource.Device.Size,
+                () => RuntimeState.Mode);
         }
 
-        /// <summary>Requests closure without removing the instance from its registry.</summary>
-        internal void RequestClose() => Facade.Close();
+        internal void RequestMode(WindowMode mode) => Transition.Execute(mode);
+
+        internal void RequestClose() => resource.Device.Close();
+
+        internal bool TryCenter() => resource.Device.TryCenter();
 
         public void Dispose() => resource.Dispose();
+
+        private sealed class TechnicalTransitionDriver : IWindowTransitionDriver
+        {
+            private readonly IWindowDevice device;
+
+            public TechnicalTransitionDriver(IWindowDevice device)
+            {
+                this.device = device ?? throw new ArgumentNullException(nameof(device));
+            }
+
+            public void Reset(WindowModeSpecification current) { }
+
+            public void RestoreBaseline(WindowBaseline baseline) { }
+
+            public void Apply(WindowModeSpecification target, WindowBaseline baseline) { }
+
+            public void Restore(WindowModeSpecification mode, WindowBaseline baseline) { }
+        }
     }
 }

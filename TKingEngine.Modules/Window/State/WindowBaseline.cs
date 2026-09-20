@@ -7,5 +7,15 @@ namespace TKingEngine.Modules.Window.State
     ///     This intentionally contains only neutral logical geometry. Native styles,
     ///     monitor handles and platform snapshots belong to infrastructure adapters.
     /// </remarks>
-    internal sealed record WindowBaseline(Vec2I<int> Size);
+    internal sealed class WindowBaseline
+    {
+        public Vec2I<int> Size { get; private set; }
+
+        public WindowBaseline(Vec2I<int> size)
+        {
+            Size = size;
+        }
+
+        internal void Capture(Vec2I<int> size) => Size = size;
+    }
 }

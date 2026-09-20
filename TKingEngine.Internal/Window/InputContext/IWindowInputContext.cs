@@ -1,6 +1,4 @@
-﻿using TKingEngine.API.Module.Window;
-
-namespace TKingEngine.Internal.Window.Context.InputContext
+﻿namespace TKingEngine.Internal.Window.Context.InputContext
 {
     /// <summary>
     ///     🤝 Contract defining the input context bridge bound to a specific platform window instance.
@@ -20,7 +18,5 @@ namespace TKingEngine.Internal.Window.Context.InputContext
     /// </remarks>
     internal interface IWindowInputContext
     {
-        /// <summary>Identity of the window owning this input context.</summary>
-        WindowId WindowId { get; }
     }
 }

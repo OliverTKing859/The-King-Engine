@@ -26,7 +26,7 @@ namespace TKingEngine.Modules.Window.Registry
         public WindowInstance Create()
         {
             var id = new WindowId(++nextId);
-            var instance = new WindowInstance(factory(id));
+            var instance = new WindowInstance(factory(id), id);
             windows.Add(id, instance);
             return instance;
         }

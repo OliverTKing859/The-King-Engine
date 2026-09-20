@@ -11,6 +11,8 @@ namespace TKingEngine.Modules.Window.Mode.Registry
     /// </remarks>
     internal sealed class WindowModeRegistry
     {
+        internal static WindowModeRegistry Shared { get; } = new();
+
         private readonly IReadOnlyDictionary<WindowMode, WindowModeSpecification> specifications =
             new Dictionary<WindowMode, WindowModeSpecification>
             {
