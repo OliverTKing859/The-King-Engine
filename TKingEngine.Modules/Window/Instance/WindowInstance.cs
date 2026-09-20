@@ -26,6 +26,9 @@ namespace TKingEngine.Modules.Window.Instance
             Baseline = new WindowBaseline(resource.Window.Size);
         }
 
+        /// <summary>Requests closure without removing the instance from its registry.</summary>
+        internal void RequestClose() => Facade.Close();
+
         public void Dispose() => resource.Dispose();
     }
 }

@@ -39,6 +39,16 @@ namespace TKingEngine.Modules.Window.Registry
         public bool TryGet(WindowId id, out WindowInstance? window)
             => windows.TryGetValue(id, out window);
 
+        /// <summary>Requests closure while retaining the instance in the registry.</summary>
+        public bool Close(WindowId id)
+        {
+            if (!windows.TryGetValue(id, out var window))
+                return false;
+
+            window.RequestClose();
+            return true;
+        }
+
         internal bool Remove(WindowId id)
         {
             if (!windows.Remove(id, out var window))
