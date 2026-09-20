@@ -29,8 +29,8 @@ namespace TKingEngine.Modules.Window.Instance
         {
             this.resource = resource ?? throw new ArgumentNullException(nameof(resource));
             Id = id;
-            RuntimeState = new WindowRuntimeState(resource.Device.Size, WindowMode.Windowed);
-            Baseline = new WindowBaseline(resource.Device.Size);
+            RuntimeState = new WindowRuntimeState(resource.Device.ClientExtent, WindowMode.Windowed);
+            Baseline = new WindowBaseline(resource.Device.ClientExtent);
             Transition = new WindowTransition(
                 RuntimeState,
                 Baseline,
@@ -38,7 +38,7 @@ namespace TKingEngine.Modules.Window.Instance
                 new TechnicalTransitionDriver(resource.Device),
                 presentationChanged);
             Facade = new WindowFacade(
-                () => resource.Device.Size,
+                () => resource.Device.ClientExtent,
                 () => RuntimeState.Mode);
         }
 

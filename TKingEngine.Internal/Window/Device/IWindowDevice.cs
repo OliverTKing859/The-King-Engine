@@ -7,7 +7,7 @@ namespace TKingEngine.Internal.Window.Device
     /// <summary>Technical window resource contract implemented by Infrastructure.</summary>
     internal interface IWindowDevice : IDisposable
     {
-        Vec2I<int> Size { get; }
+        Vec2I<int> ClientExtent { get; }
         bool IsOpen { get; }
         bool IsFocused { get; }
         bool IsMinimized { get; }

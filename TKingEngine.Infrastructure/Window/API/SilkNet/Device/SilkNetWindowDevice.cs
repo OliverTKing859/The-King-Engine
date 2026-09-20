@@ -24,7 +24,7 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
         private bool isFocused = true;
         private Vec2I<int> size;
 
-        public Vec2I<int> Size => size;
+        public Vec2I<int> ClientExtent => size;
         public bool IsOpen => isOpen && !window.IsClosing;
         public bool IsFocused => isFocused;
         public bool IsMinimized => size.X == 0 || size.Y == 0;
