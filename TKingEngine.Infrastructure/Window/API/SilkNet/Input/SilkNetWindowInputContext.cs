@@ -1,7 +1,7 @@
 ﻿using Silk.NET.Input;
 using TKingEngine.Internal.Window.Context.InputContext;
 
-namespace TKingEngine.Infrastructure.Window.API.SilkNet.InputContext
+namespace TKingEngine.Infrastructure.Window.API.SilkNet.Input
 {
     /// <summary>
     ///     ⌨️ Infrastructure adapter wrapping Silk.NET input contexts for engine input module consumption.

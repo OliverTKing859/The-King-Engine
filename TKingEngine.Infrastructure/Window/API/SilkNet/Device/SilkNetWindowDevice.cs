@@ -2,8 +2,8 @@ using System;
 using Silk.NET.Input;
 using Silk.NET.Windowing;
 using TKingEngine.Infrastructure.Window.API.SilkNet.Helpers;
-using TKingEngine.Infrastructure.Window.API.SilkNet.InputContext;
-using TKingEngine.Infrastructure.Window.Platform;
+using TKingEngine.Infrastructure.Window.API.SilkNet.Input;
+using TKingEngine.Infrastructure.Window.API.OS;
 using TKingEngine.Internal.Window;
 using TKingEngine.Internal.Window.Config;
 using TKingEngine.Internal.Window.Context.Handle;
@@ -12,12 +12,12 @@ using TKingEngine.Internal.Window.Device;
 using TKingEngine.Mathematics.Albredo.Vector2;
 using NativeWindowPlatform = TKingEngine.Internal.Window.Platform.IWindowPlatform;
 
-namespace TKingEngine.Infrastructure.Window.API.SilkNet.Devices
+namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
 {
     /// <summary>Technical Silk.NET window resource and native event adapter.</summary>
     internal sealed class SilkNetWindowDevice : IWindowDevice, IWindowContext
     {
-        private readonly Silk.NET.Windowing.IWindow window;
+        private readonly IWindow window;
         private readonly NativeWindowPlatform platform;
         private IWindowInputContext? inputContext;
         private bool isOpen = true;

@@ -1,6 +1,6 @@
 ﻿using Silk.NET.Input;
 using System;
-using TKingEngine.Infrastructure.Window.API.SilkNet.InputContext;
+using TKingEngine.Infrastructure.Window.API.SilkNet.Input;
 using TKingEngine.Internal.Window;
 
 namespace TKingEngine.Infrastructure.Cursor.API.SilkNet

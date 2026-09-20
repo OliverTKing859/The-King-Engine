@@ -1,7 +1,7 @@
 using Silk.NET.Windowing;
-using TKingEngine.Infrastructure.Window.API.SilkNet;
+using TKingEngine.Infrastructure.Window.API.SilkNet.Platform;
 
-namespace TKingEngine.Infrastructure.Window.Platform.Windows
+namespace TKingEngine.Infrastructure.Window.API.OS.Windows
 {
     /// <summary>Windows platform adapter for neutral native window capabilities.</summary>
     internal sealed class WindowsWindowPlatform : SilkNetWindowPlatform

@@ -1,4 +1,4 @@
-using TKingEngine.Infrastructure.Window.API.SilkNet.Devices;
+using TKingEngine.Infrastructure.Window.API.SilkNet.Device;
 using TKingEngine.Infrastructure.Window.Backend;
 using TKingEngine.Internal.Window;
 using TKingEngine.Internal.Window.Config;

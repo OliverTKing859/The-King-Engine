@@ -6,14 +6,14 @@ using TKingEngine.Internal.Window.Context.Handle;
 using TKingEngine.Internal.Window.Platform;
 using NativeWindowPlatform = TKingEngine.Internal.Window.Platform.IWindowPlatform;
 
-namespace TKingEngine.Infrastructure.Window.API.SilkNet
+namespace TKingEngine.Infrastructure.Window.API.SilkNet.Platform
 {
     /// <summary>Provides native window capabilities through Silk.NET.</summary>
     internal class SilkNetWindowPlatform : NativeWindowPlatform
     {
-        protected readonly Silk.NET.Windowing.IWindow Window;
+        protected readonly IWindow Window;
 
-        public SilkNetWindowPlatform(Silk.NET.Windowing.IWindow window)
+        public SilkNetWindowPlatform(IWindow window)
         {
             Window = window ?? throw new ArgumentNullException(nameof(window));
         }
@@ -43,8 +43,8 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet
 
         public void SetFullscreen(bool fullscreen)
             => Window.WindowState = fullscreen
-                ? Silk.NET.Windowing.WindowState.Fullscreen
-                : Silk.NET.Windowing.WindowState.Normal;
+                ? WindowState.Fullscreen
+                : WindowState.Normal;
 
         public bool TryCenter()
         {

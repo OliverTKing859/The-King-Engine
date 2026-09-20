@@ -3,7 +3,7 @@
 using TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Gamepad;
 using TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Keyboard;
 using TKingEngine.Infrastructure.Input.API.SilkNet.Devices.Mouse;
-using TKingEngine.Infrastructure.Window.API.SilkNet.InputContext;
+using TKingEngine.Infrastructure.Window.API.SilkNet.Input;
 
 using TKingEngine.Internal.Input.Backend.Config;
 using TKingEngine.Internal.Window.Context.InputContext;

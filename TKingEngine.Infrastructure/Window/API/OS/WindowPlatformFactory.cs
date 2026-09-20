@@ -4,7 +4,9 @@ using Silk.NET.Windowing;
 
 using TKingEngine.Internal.Window.Platform;
 
-namespace TKingEngine.Infrastructure.Window.Platform
+using TKingEngine.Infrastructure.Window.API.SilkNet.Platform;
+
+namespace TKingEngine.Infrastructure.Window.API.OS
 {
     /// <summary>Creates the platform adapter for one concrete Silk.NET window.</summary>
     internal static class WindowPlatformFactory
@@ -17,7 +19,7 @@ namespace TKingEngine.Infrastructure.Window.Platform
                 ? new Windows.WindowsWindowPlatform(window)
                 : RuntimeInformation.IsOSPlatform(OSPlatform.Linux)
                     ? new Linux.LinuxWindowPlatform(window)
-                : new API.SilkNet.SilkNetWindowPlatform(window);
+                : new SilkNetWindowPlatform(window);
         }
     }
 }
