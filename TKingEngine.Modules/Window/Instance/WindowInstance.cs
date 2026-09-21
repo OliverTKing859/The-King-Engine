@@ -40,7 +40,9 @@ namespace TKingEngine.Modules.Window.Instance
                 presentationChanged);
             Facade = new WindowFacade(
                 () => resource.Device.ClientExtent,
-                () => RuntimeState.Mode);
+                () => RuntimeState.Mode,
+                () => resource.Device.IsFocused,
+                () => resource.Device.IsMinimized);
         }
 
         internal void RequestMode(WindowMode mode) => Transition.Execute(mode);

@@ -15,5 +15,11 @@ namespace TKingEngine.API.Module.Window
         /// <summary>Gets the requested presentation mode.</summary>
         WindowMode Mode { get; }
 
+        /// <summary>Gets whether the window currently owns input focus.</summary>
+        bool IsFocused { get; }
+
+        /// <summary>Gets whether the window currently has a zero-sized/minimized client area.</summary>
+        bool IsMinimized { get; }
+
     }
 }
