@@ -19,6 +19,8 @@ namespace TKingEngine.Infrastructure.Window.API.OS.Windows
         private const long WsSysMenu = 0x00080000L;
         private const uint SwpNoActivate = 0x0010;
         private const uint SwpNoZOrder = 0x0004;
+        private const uint SwpNoSize = 0x0001;
+        private const uint SwpNoMove = 0x0002;
         private const uint SwpFrameChanged = 0x0020;
         private const uint SwpShowWindow = 0x0040;
         private const uint MonitorDefaultToNearest = 2;
@@ -39,7 +41,8 @@ namespace TKingEngine.Infrastructure.Window.API.OS.Windows
                     & ~(WsCaption | WsThickFrame | WsMinimize | WsMaximize | WsSysMenu);
                 SetWindowLongPtr(hwnd, GwlStyle, new nint(borderless));
                 SetWindowPos(hwnd, 0, 0, 0, 0, 0,
-                    SwpNoActivate | SwpNoZOrder | SwpFrameChanged | SwpShowWindow);
+                    SwpNoActivate | SwpNoZOrder | SwpNoSize | SwpNoMove |
+                    SwpFrameChanged | SwpShowWindow);
                 return;
             }
 
@@ -52,7 +55,8 @@ namespace TKingEngine.Infrastructure.Window.API.OS.Windows
             SetWindowLongPtr(hwnd, GwlStyle, saved.Style);
             SetWindowLongPtr(hwnd, GwlExStyle, saved.ExtendedStyle);
             SetWindowPos(hwnd, 0, 0, 0, 0, 0,
-                SwpNoActivate | SwpNoZOrder | SwpFrameChanged | SwpShowWindow);
+                SwpNoActivate | SwpNoZOrder | SwpNoSize | SwpNoMove |
+                SwpFrameChanged | SwpShowWindow);
             originalStyles = null;
         }
 
