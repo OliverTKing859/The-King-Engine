@@ -88,6 +88,10 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
 
         private void OnWindowLoad()
         {
+            // Silk.NET may expose its placeholder size before the native window
+            // has completed loading. Refresh the client extent at the real load
+            // boundary before the engine captures its initial baseline.
+            size = window.Size.ToAbstraction();
             inputContext = new SilkNetWindowInputContext(window.CreateInput());
             Loaded?.Invoke();
         }

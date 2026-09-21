@@ -6,6 +6,7 @@ using TKingEngine.Modules.Window.Mode.Registry;
 using TKingEngine.Modules.Window.Mode.Specification;
 using TKingEngine.Modules.Window.State;
 using TKingEngine.Modules.Window.Transition;
+using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Modules.Window.Instance
 {
@@ -13,6 +14,7 @@ namespace TKingEngine.Modules.Window.Instance
     internal sealed class WindowInstance : IDisposable
     {
         private readonly IWindowResource resource;
+        private readonly Action loadedHandler;
 
         public WindowId Id { get; }
         public IWindowContext Context => resource.Context;
@@ -32,6 +34,8 @@ namespace TKingEngine.Modules.Window.Instance
             Id = id;
             RuntimeState = new WindowRuntimeState(resource.Device.ClientExtent, WindowMode.Windowed);
             Baseline = new WindowBaseline(resource.Device.ClientExtent);
+            loadedHandler = CaptureInitialWindowedBaseline;
+            resource.Device.Loaded += loadedHandler;
             Transition = new WindowTransition(
                 RuntimeState,
                 Baseline,
@@ -51,7 +55,19 @@ namespace TKingEngine.Modules.Window.Instance
 
         internal bool TryCenter() => resource.Device.TryCenter();
 
-        public void Dispose() => resource.Dispose();
+        public void Dispose()
+        {
+            resource.Device.Loaded -= loadedHandler;
+            resource.Dispose();
+        }
+
+        private void CaptureInitialWindowedBaseline()
+        {
+            Vec2I<int> clientExtent = resource.Device.ClientExtent;
+            RuntimeState.UpdatePresentation(clientExtent, RuntimeState.Mode);
+            if (RuntimeState.Mode == WindowMode.Windowed)
+                Baseline.Capture(clientExtent);
+        }
 
         private sealed class TechnicalTransitionDriver : IWindowTransitionDriver
         {
@@ -74,15 +90,17 @@ namespace TKingEngine.Modules.Window.Instance
 
             public void Apply(WindowModeSpecification target, WindowBaseline baseline)
             {
-                device.SetDecorated(!target.RequiresBorderlessPresentation);
                 device.SetResizable(target.AllowsUserResize);
+                // Apply the final decoration state last because native resizable/style
+                // operations may otherwise overwrite borderless presentation.
+                device.SetDecorated(!target.RequiresBorderlessPresentation);
 
                 if (target.UsesMonitorBounds)
                     device.SetMonitorBounds();
 
                 device.SetFullscreen(target.RequiresFullscreenWindow);
 
-                if (target.Mode == WindowMode.Windowed)
+                if (target.Mode is WindowMode.Windowed or WindowMode.BorderlessWindowed)
                     device.TryCenter();
             }
 
