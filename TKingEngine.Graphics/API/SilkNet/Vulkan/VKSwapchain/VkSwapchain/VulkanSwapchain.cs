@@ -143,7 +143,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VKSwapchain.VkSwapchain
         {
             this.buildInfo = buildInfo;
 
-            logger.Debug(
+            logger.Info(
                 LogCategory,
                 LogContext,
                 "Building Vulkan swapchain."

@@ -21,6 +21,11 @@ namespace TKingEngine.Internal.Window.Device
 
         void Close();
         void Run();
+        void SetDecorated(bool decorated);
+        void SetFullscreen(bool fullscreen);
+        void SetResizable(bool resizable);
+        void SetMonitorBounds();
+        void RestoreWindowedSize(Vec2I<int> size);
         bool TryCenter();
         INativeWindowHandle GetNativeHandle();
         IWindowInputContext GetInput();

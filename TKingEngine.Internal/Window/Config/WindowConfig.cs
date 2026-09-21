@@ -17,6 +17,9 @@ namespace TKingEngine.Internal.Window.Config
     /// </remarks>
     internal sealed record WindowConfig
     {
+        /// <summary>Game-composed title for the initial window.</summary>
+        public string Title { get; init; } = "Game";
+
         /// <summary>Requested initial width in pixels.</summary>
         public int Width { get; init; } = 1280;
 

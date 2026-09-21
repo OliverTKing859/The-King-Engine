@@ -45,7 +45,8 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
                 Title = creation.Title,
                 Size = creation.Size.ToSilk(),
                 WindowState = Silk.NET.Windowing.WindowState.Normal,
-                WindowBorder = creation.Resizable ? WindowBorder.Resizable : WindowBorder.Fixed
+                WindowBorder = creation.Resizable ? WindowBorder.Resizable : WindowBorder.Fixed,
+                API = GraphicsAPI.None
             };
 
             window = Silk.NET.Windowing.Window.Create(options);
@@ -63,6 +64,20 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
         public void Close() => window.Close();
 
         public void Run() => window.Run();
+
+        public void SetDecorated(bool decorated) => platform.SetDecorated(decorated);
+
+        public void SetFullscreen(bool fullscreen) => platform.SetFullscreen(fullscreen);
+
+        public void SetResizable(bool resizable) => platform.SetResizable(resizable);
+
+        public void SetMonitorBounds() => platform.SetMonitorBounds();
+
+        public void RestoreWindowedSize(Vec2I<int> requestedSize)
+        {
+            var bounds = platform.GetBounds();
+            platform.SetBounds(bounds with { Size = requestedSize });
+        }
 
         public bool TryCenter() => platform.TryCenter();
 

@@ -103,7 +103,6 @@ namespace TKingEngine.Root.Engine.Modules
         ///     to be resolved during <see cref="Wire"/>.</i>
         /// </summary>
         private readonly WindowBackendSettings backendSettings;
-        private readonly string gameTitle;
         /// <summary>
         ///     ⚙️ <i>Window configuration controlling window dimensions, title, and display mode.</i>
         /// </summary>
@@ -161,18 +160,15 @@ namespace TKingEngine.Root.Engine.Modules
         public WindowModule(
             ILogger             logger,
             WindowBackendSettings backendSettings,
-            EngineWindowConfig  windowConfig,
-            string              gameTitle)
+            EngineWindowConfig  windowConfig)
         {
             ArgumentNullException.ThrowIfNull(logger);
             ArgumentNullException.ThrowIfNull(backendSettings);
             ArgumentNullException.ThrowIfNull(windowConfig);
-            ArgumentException.ThrowIfNullOrWhiteSpace(gameTitle);
 
             this.logger           = logger;
             this.backendSettings  = backendSettings;
             this.windowConfig     = windowConfig;
-            this.gameTitle        = gameTitle;
 
             logger.Debug(
                 LogCategory,
@@ -262,7 +258,7 @@ namespace TKingEngine.Root.Engine.Modules
                     .Resolve(backendSettings));
             WindowId = InstanceFactory.Create(
                 new WindowCreationData(
-                    gameTitle,
+                    windowConfig.Title,
                     new Vec2I<int>(windowConfig.Width, windowConfig.Height),
                     windowConfig.Resizable)).Id;
 
@@ -271,6 +267,11 @@ namespace TKingEngine.Root.Engine.Modules
                 LogContext,
                 "Wire completed"
             );
+        }
+
+        internal void RequestMode(WindowMode mode)
+        {
+            Registry.Get(WindowId).RequestMode(mode);
         }
 
 

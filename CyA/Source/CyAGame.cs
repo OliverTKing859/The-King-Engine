@@ -185,7 +185,8 @@ namespace CyA.Source
             {
                 WindowMode nextMode = game.Window.Mode switch
                 {
-                    WindowMode.Windowed => WindowMode.Fullscreen,
+                    WindowMode.Windowed => WindowMode.BorderlessWindowed,
+                    WindowMode.BorderlessWindowed => WindowMode.Fullscreen,
                     WindowMode.Fullscreen => WindowMode.BorderlessFullscreen,
                     _ => WindowMode.Windowed
                 };

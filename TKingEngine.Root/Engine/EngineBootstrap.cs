@@ -4,10 +4,8 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.Core.Events;
 
 using TKingEngine.Root.Engine.Composition.Builder;
+
 using TKingEngine.Composition.Configuration.Registry;
-using TKingEngine.Composition.Configuration.Results;
-using TKingEngine.Composition.Configuration.Registration;
-using TKingEngine.Composition.Game;
 
 
 namespace TKingEngine.Root.Engine
@@ -136,6 +134,7 @@ namespace TKingEngine.Root.Engine
             var composition = new GameCompositionBuilder(
                 logger,
                 gameConfig,
+                eventBus,
                 configurationSources,
                 loadedConfiguration);
             composition.Prepare();
@@ -174,9 +173,8 @@ namespace TKingEngine.Root.Engine
                             "The game does not provide settings for persistence.");
 
                     composition.SaveGameSettings(provider.GetSettings());
-                });
+                }
+            );
         }
-
-        // ════════════════════════════════════════════════════════════════════════════════
     }
 }

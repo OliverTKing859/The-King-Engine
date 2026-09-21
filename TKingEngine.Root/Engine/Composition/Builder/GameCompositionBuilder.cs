@@ -1,5 +1,7 @@
 using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Core.Event;
+
 using TKingEngine.Composition.Modules.Composition;
 using TKingEngine.Composition.Modules.Context;
 using TKingEngine.Composition.Configuration.Adapter;
@@ -10,24 +12,26 @@ using TKingEngine.Composition.Configuration.Validation;
 using TKingEngine.Composition.Configuration.Registry;
 using TKingEngine.Composition.Configuration.Registration;
 using TKingEngine.Composition.Configuration.Results;
+
 using TKingEngine.Core.Orchestrator;
 using TKingEngine.Infrastructure.Cursor.Backend.Services;
+
 using TKingEngine.Graphics.Backend.Services;
+using TKingEngine.Graphics.API.SilkNet.Vulkan.Settings;
+
 using TKingEngine.Infrastructure.Image.Backend.Services;
 using TKingEngine.Infrastructure.Input.Backend.Services;
 using TKingEngine.Infrastructure.Window.Backend.Services;
-using TKingEngine.Internal.Cursor.Backend;
-using TKingEngine.Internal.Cursor.Settings;
-using TKingEngine.Internal.Configuration;
-using TKingEngine.Internal.Graphics.Config;
-using TKingEngine.Internal.Graphics.Settings;
-using TKingEngine.Internal.Input.Backend.Config;
-using TKingEngine.Internal.Input.Backend.Settings;
-using TKingEngine.Internal.Window.Config;
 using TKingEngine.Infrastructure.Cursor.API.SilkNet.Settings;
 using TKingEngine.Infrastructure.Input.API.SilkNet.Settings;
 using TKingEngine.Infrastructure.Window.API.SilkNet.Settings;
-using TKingEngine.Graphics.API.SilkNet.Vulkan.Settings;
+
+using TKingEngine.Internal.Cursor.Backend;
+using TKingEngine.Internal.Configuration;
+using TKingEngine.Internal.Graphics.Settings;
+using TKingEngine.Internal.Input.Backend.Config;
+
+
 using TKingEngine.Root.Engine.Modules;
 
 namespace TKingEngine.Root.Engine.Composition.Builder
@@ -39,6 +43,7 @@ namespace TKingEngine.Root.Engine.Composition.Builder
     {
         private readonly ILogger logger;
         private readonly GameConfig gameConfig;
+        private readonly IEventBus eventBus;
         private readonly ConfigurationSourceRegistry configurationSources;
         private readonly ConfigurationLoadResult loadedConfiguration;
         private readonly ModuleCompositionPlan plan;
@@ -56,12 +61,14 @@ namespace TKingEngine.Root.Engine.Composition.Builder
         public GameCompositionBuilder(
             ILogger logger,
             GameConfig gameConfig,
+            IEventBus eventBus,
             ConfigurationSourceRegistry configurationSources,
             ConfigurationLoadResult loadedConfiguration)
         {
             this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
             ArgumentNullException.ThrowIfNull(gameConfig);
             this.gameConfig = gameConfig;
+            this.eventBus = eventBus ?? throw new ArgumentNullException(nameof(eventBus));
             this.configurationSources = configurationSources
                 ?? throw new ArgumentNullException(nameof(configurationSources));
             this.loadedConfiguration = loadedConfiguration
@@ -136,8 +143,7 @@ namespace TKingEngine.Root.Engine.Composition.Builder
                         orchestrator.Register(new WindowModule(
                             logger,
                             new SilkNetWindowSettings(),
-                            RuntimeSettings.Window,
-                            gameConfig.WindowTitle));
+                            RuntimeSettings.Window));
                         break;
                     case GameCapability.Input:
                         orchestrator.Register(new InputModule(
@@ -218,6 +224,8 @@ namespace TKingEngine.Root.Engine.Composition.Builder
 
         private void RegisterServices()
         {
+            orchestrator.ServiceRegistry.Register<IEventBus>(eventBus);
+
             if (plan.Requires(GameCapability.Window))
                 orchestrator.ServiceRegistry.Register<IWindowBackendServices>(new WindowBackendServices());
 

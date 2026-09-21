@@ -62,13 +62,37 @@ namespace TKingEngine.Modules.Window.Instance
                 this.device = device ?? throw new ArgumentNullException(nameof(device));
             }
 
-            public void Reset(WindowModeSpecification current) { }
+            public void Reset(WindowModeSpecification current)
+            {
+                device.SetFullscreen(false);
+                device.SetDecorated(true);
+                device.SetResizable(true);
+            }
 
-            public void RestoreBaseline(WindowBaseline baseline) { }
+            public void RestoreBaseline(WindowBaseline baseline)
+                => device.RestoreWindowedSize(baseline.Size);
 
-            public void Apply(WindowModeSpecification target, WindowBaseline baseline) { }
+            public void Apply(WindowModeSpecification target, WindowBaseline baseline)
+            {
+                device.SetDecorated(!target.RequiresBorderlessPresentation);
+                device.SetResizable(target.AllowsUserResize);
 
-            public void Restore(WindowModeSpecification mode, WindowBaseline baseline) { }
+                if (target.UsesMonitorBounds)
+                    device.SetMonitorBounds();
+
+                device.SetFullscreen(target.RequiresFullscreenWindow);
+
+                if (target.Mode == WindowMode.Windowed)
+                    device.TryCenter();
+            }
+
+            public void Restore(WindowModeSpecification mode, WindowBaseline baseline)
+            {
+                device.SetFullscreen(false);
+                device.SetDecorated(true);
+                device.SetResizable(true);
+                device.RestoreWindowedSize(baseline.Size);
+            }
         }
     }
 }

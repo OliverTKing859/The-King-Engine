@@ -29,24 +29,33 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Platform
             return new SilkNetNativeWindowHandle(native);
         }
 
-        public void SetBounds(WindowBounds bounds)
+        public virtual void SetBounds(WindowBounds bounds)
         {
             Window.Position = bounds.Position.ToSilk();
             Window.Size = bounds.Size.ToSilk();
         }
 
-        public void SetDecorated(bool decorated)
+        public virtual void SetDecorated(bool decorated)
             => Window.WindowBorder = decorated ? WindowBorder.Resizable : WindowBorder.Hidden;
 
-        public void SetResizable(bool resizable)
+        public virtual void SetResizable(bool resizable)
             => Window.WindowBorder = resizable ? WindowBorder.Resizable : WindowBorder.Fixed;
 
-        public void SetFullscreen(bool fullscreen)
+        public virtual void SetFullscreen(bool fullscreen)
             => Window.WindowState = fullscreen
                 ? WindowState.Fullscreen
                 : WindowState.Normal;
 
-        public bool TryCenter()
+        public virtual void SetMonitorBounds()
+        {
+            if (Window.Monitor is not { } monitor)
+                throw new InvalidOperationException("No monitor is associated with the native window.");
+
+            Window.Position = monitor.Bounds.Origin;
+            Window.Size = monitor.Bounds.Size;
+        }
+
+        public virtual bool TryCenter()
         {
             if (Window.Monitor is not { } monitor)
                 return false;

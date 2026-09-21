@@ -13,6 +13,7 @@ namespace TKingEngine.Internal.Window.Platform
         void SetDecorated(bool decorated);
         void SetResizable(bool resizable);
         void SetFullscreen(bool fullscreen);
+        void SetMonitorBounds();
         bool TryCenter();
     }
 

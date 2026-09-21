@@ -61,9 +61,15 @@ namespace TKingEngine.Root.Engine.Composition.Reload
                         SettingsApplyStatus.Failed,
                         "Window settings changed but no WindowModule is active.");
 
+                if (diff.Changes.All(change => change.Path == "Window.Mode"))
+                {
+                    window.RequestMode(candidate.Window.Mode);
+                    return new SettingsApplyResult(SettingsApplyStatus.Applied);
+                }
+
                 return new SettingsApplyResult(
                     SettingsApplyStatus.Unhandled,
-                    "Window runtime changes require the Window Runtime Change boundary.");
+                    "Only Window.Mode is currently supported by the Window Runtime Change boundary.");
             }
 
             return new SettingsApplyResult(

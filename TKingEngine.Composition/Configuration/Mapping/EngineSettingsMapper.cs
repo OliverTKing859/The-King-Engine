@@ -15,6 +15,7 @@ namespace TKingEngine.Composition.Configuration.Mapping
 
         private const string WidthKey = "Width";
         private const string HeightKey = "Height";
+        private const string TitleKey = "Title";
         private const string ResizableKey = "Resizable";
         private const string ModeKey = "Mode";
         private const string VSyncKey = "VSync";
@@ -37,6 +38,8 @@ namespace TKingEngine.Composition.Configuration.Mapping
             if (section is null)
                 return result;
 
+            if (TryGet(section, TitleKey, out ConfigurationValue rawTitle))
+                result = result with { Title = ReadString(document, WindowSection, TitleKey, rawTitle) };
             if (TryGet(section, WidthKey, out ConfigurationValue raw))
                 result = result with { Width = ReadInt32(document, WindowSection, WidthKey, raw) };
             if (TryGet(section, HeightKey, out raw))
