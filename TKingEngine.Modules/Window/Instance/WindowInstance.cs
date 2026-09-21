@@ -16,6 +16,7 @@ namespace TKingEngine.Modules.Window.Instance
 
         public WindowId Id { get; }
         public IWindowContext Context => resource.Context;
+        internal IWindowDevice Device => resource.Device;
         public WindowFacade Facade { get; }
         public IWindow Window => Facade;
         public WindowRuntimeState RuntimeState { get; }

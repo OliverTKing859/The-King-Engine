@@ -38,6 +38,7 @@ namespace TKingEngine.Root.Engine.Composition.Builder
     internal sealed class GameCompositionBuilder
     {
         private readonly ILogger logger;
+        private readonly GameConfig gameConfig;
         private readonly ConfigurationSourceRegistry configurationSources;
         private readonly ConfigurationLoadResult loadedConfiguration;
         private readonly ModuleCompositionPlan plan;
@@ -60,6 +61,7 @@ namespace TKingEngine.Root.Engine.Composition.Builder
         {
             this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
             ArgumentNullException.ThrowIfNull(gameConfig);
+            this.gameConfig = gameConfig;
             this.configurationSources = configurationSources
                 ?? throw new ArgumentNullException(nameof(configurationSources));
             this.loadedConfiguration = loadedConfiguration

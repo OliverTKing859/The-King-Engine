@@ -1,16 +1,16 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Core.Game;
-using TKingEngine.API.Module.Window;
-
 using TKingEngine.Core.Context;
 using TKingEngine.Core.Lifecycle;
 using TKingEngine.Core.Time.Timing;
 
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Window.Event;
+using TKingEngine.Internal.Window.Device;
 
 using TKingEngine.Mathematics.Albredo.Vector2;
+using TKingEngine.API.Module.Window;
 
 namespace TKingEngine.Core.Loop
 {
@@ -79,7 +79,8 @@ namespace TKingEngine.Core.Loop
         /// <summary>⏱️ <i>Timing updater responsible for advancing the runtime time state.</i></summary>
         private readonly ITimeUpdater timeUpdater;
         /// <summary>🪟 <i>Platform window abstraction providing engine loop callbacks.</i></summary>
-        private readonly IWindow?     window;
+        private readonly IWindowDevice? window;
+        private readonly WindowId windowId;
 
         /// <summary>📒 <i>Shared runtime context providing timing and event services.</i></summary>
         private readonly EngineContext context;
@@ -107,7 +108,8 @@ namespace TKingEngine.Core.Loop
         public EngineLoop(
             EngineContext    context,
             ITimeUpdater     timeUpdater,
-            IWindow?         window,
+            IWindowDevice?   window,
+            WindowId windowId,
             ILogger          logger
             )
         {
@@ -118,6 +120,7 @@ namespace TKingEngine.Core.Loop
             this.timeUpdater = timeUpdater;
             this.context     = context;
             this.window      = window;
+            this.windowId    = windowId;
 
             this.logger      = logger;
 
@@ -155,8 +158,8 @@ namespace TKingEngine.Core.Loop
             window.Loaded   += OnLoad;
             window.Updated  += OnUpdate;
             window.Rendered += OnRender;
-            window.OnResize += OnResize;
-            window.OnClose  += OnClose;
+            window.Resized += OnResize;
+            window.CloseRequested += OnClose;
 
             logger.Info(
                 LogCategory,
@@ -200,7 +203,7 @@ namespace TKingEngine.Core.Loop
             );
 
             // ═══ Center the window before initialization
-            window!.Center();
+            window!.TryCenter();
 
             timeUpdater.Reset();
 
@@ -275,7 +278,7 @@ namespace TKingEngine.Core.Loop
         /// <param name="delta">⌛ <i>Elapsed time reported by the window render callback since the previous render frame.</i></param>
         private void OnRender(double delta)
         {
-            Vec2I<int> size = window!.FramebufferExtent;
+            Vec2I<int> size = window!.ClientExtent;
 
             FrameContext frameContext = new()
             {
@@ -309,21 +312,12 @@ namespace TKingEngine.Core.Loop
         private void OnResize(Vec2I<int> size)
         {
             context.Events.Publish(
-                new WindowResizedEvent
+                new WindowChangedEvent
                 {
-                    WindowId = window!.Id,
-                    Width  = (uint)Math.Max(
-                        0,
-                        window!.FramebufferExtent.X
-                    ),
-
-                    Height = (uint)Math.Max(
-                        0,
-                        window.FramebufferExtent.Y
-                    ),
-                    IsMinimized = window.IsMinimized
-                }
-            );
+                    WindowId = windowId,
+                    ClientExtent = size,
+                    IsMinimized = window!.IsMinimized
+                });
 
             logger.Debug(
                 LogCategory,

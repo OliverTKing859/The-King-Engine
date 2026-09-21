@@ -62,14 +62,14 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
 
         public void Close() => window.Close();
 
+        public void Run() => window.Run();
+
         public bool TryCenter() => platform.TryCenter();
 
         public INativeWindowHandle GetNativeHandle() => platform.GetNativeHandle();
 
         public IWindowInputContext GetInput()
             => inputContext ?? throw new InvalidOperationException("Input is unavailable before window load.");
-
-        public void Run() => window.Run();
 
         private void OnWindowLoad()
         {

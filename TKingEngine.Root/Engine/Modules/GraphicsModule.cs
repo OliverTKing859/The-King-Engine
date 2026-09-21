@@ -1,7 +1,6 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Graphics;
-using TKingEngine.API.Module.Window;
 
 using TKingEngine.Composition.Modules;
 using TKingEngine.Composition.Modules.Context;
@@ -15,6 +14,7 @@ using TKingEngine.Graphics.Primitives;
 using TKingEngine.Mathematics.Albredo.Vector2;
 using TKingEngine.Internal.Graphics.Config;
 using TKingEngine.Internal.Graphics.Settings;
+using TKingEngine.Internal.Window.Device;
 using TKingEngine.Internal.Window;
 
 using TKingEngine.Modules.Graphics.Binding;
@@ -51,7 +51,7 @@ namespace TKingEngine.Root.Engine.Modules
         private IGraphicsBackendServices backendServices = null!;
         private IShaderBinarySource shaderSource = null!;
         private IWindowContext windowContext = null!;
-        private IWindow window = null!;
+        private IWindowDevice window = null!;
         private Action<Vec2I<int>>? windowResizeHandler;
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -150,7 +150,7 @@ namespace TKingEngine.Root.Engine.Modules
 
             var windowInstance = windowModule.Registry.Get(windowModule.WindowId);
             windowContext = windowInstance.Context;
-            window        = windowInstance.Window;
+            window        = windowInstance.Device;
             shaderSource  = shaderModule.Registry;
 
             backendServices = services.Get<IGraphicsBackendServices>();
@@ -158,9 +158,9 @@ namespace TKingEngine.Root.Engine.Modules
             binding.AttachShaderSource(shaderSource);
 
             windowResizeHandler = _ => Manager.Resize(new GraphicsExtent2D(
-                (uint)Math.Max(0, window.FramebufferExtent.X),
-                (uint)Math.Max(0, window.FramebufferExtent.Y)));
-            window.OnResize += windowResizeHandler;
+                (uint)Math.Max(0, window.ClientExtent.X),
+                (uint)Math.Max(0, window.ClientExtent.Y)));
+            window.Resized += windowResizeHandler;
 
             logger.Info(
                 LogCategory,
@@ -203,7 +203,7 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             var native = windowContext.GetNativeHandle();
-            var size = window.Size;
+            var size = window.ClientExtent;
 
             var surface = new PresentationDescription(
                 new GraphicsNativeWindowHandle(
@@ -262,7 +262,7 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             if (window is not null && windowResizeHandler is not null)
-                window.OnResize -= windowResizeHandler;
+            window.Resized -= windowResizeHandler;
 
             Manager?.Dispose();
 

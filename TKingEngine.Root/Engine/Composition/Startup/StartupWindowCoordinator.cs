@@ -1,5 +1,7 @@
 using TKingEngine.API.Module.Window;
 using TKingEngine.Internal.Window.Config;
+using TKingEngine.Modules.Window.Instance;
+using TKingEngine.Mathematics.Albredo.Vector2;
 using TKingEngine.Root.Engine.Modules;
 
 namespace TKingEngine.Root.Engine.Composition.Startup
@@ -23,7 +25,7 @@ namespace TKingEngine.Root.Engine.Composition.Startup
             => startupWindowId
                 ?? throw new InvalidOperationException("The startup window has not been created.");
 
-        public TKingEngine.Modules.Window.Instance.WindowInstance Create(
+        public WindowInstance Create(
             string title = "TKingEngine Startup",
             int width = 640,
             int height = 360)
@@ -37,8 +39,8 @@ namespace TKingEngine.Root.Engine.Composition.Startup
             var instance = windowModule.InstanceFactory.Create(
                 new WindowCreationData(
                     title,
-                    new TKingEngine.Mathematics.Albredo.Vector2.Vec2I<int>(width, height),
-                    resizable: false));
+                    new Vec2I<int>(width, height),
+                    false));
 
             instance.RequestMode(WindowMode.BorderlessWindowed);
             startupWindowId = instance.Id;

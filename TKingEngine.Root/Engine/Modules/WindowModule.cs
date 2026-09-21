@@ -13,6 +13,7 @@ using TKingEngine.Infrastructure.Window.Backend.Services;
 using TKingEngine.Infrastructure.Window.API.SilkNet.Settings;
 using TKingEngine.Internal.Window.Backend.Settings;
 using TKingEngine.Internal.Window.Config;
+using EngineWindowConfig = TKingEngine.Internal.Window.Config.WindowConfig;
 
 using TKingEngine.Modules.Window.Facade;
 using TKingEngine.Modules.Window.Registry;
@@ -106,17 +107,11 @@ namespace TKingEngine.Root.Engine.Modules
         /// <summary>
         ///     ⚙️ <i>Window configuration controlling window dimensions, title, and display mode.</i>
         /// </summary>
-        private WindowConfig              windowConfig;
+        private EngineWindowConfig        windowConfig;
 
-        /// <summary>
-        ///     🖥️ <i>Graphics backend settings forwarded to the window backend resolver
-        ///     for surface compatibility checks.</i>
-        /// </summary>
         // ════════════════════════════════════════════════════════════════════════════════
         // WIRED DEPENDENCY
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🛠️ <i>Resolver strategy responsible for creating the configured window backend.</i></summary>
-        private IWindowBackendResolver resolver = null!;
         private IWindowBackendServices backendServices = null!;
         
         // ════════════════════════════════════════════════════════════════════════════════
@@ -166,7 +161,7 @@ namespace TKingEngine.Root.Engine.Modules
         public WindowModule(
             ILogger             logger,
             WindowBackendSettings backendSettings,
-            WindowConfig        windowConfig,
+            EngineWindowConfig  windowConfig,
             string              gameTitle)
         {
             ArgumentNullException.ThrowIfNull(logger);

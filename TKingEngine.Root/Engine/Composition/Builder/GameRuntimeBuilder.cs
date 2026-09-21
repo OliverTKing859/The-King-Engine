@@ -72,7 +72,8 @@ namespace TKingEngine.Root.Engine.Composition.Builder
             var loop = new EngineLoop(
                 engineContext,
                 timeModule.Manager,
-                legacyWindow?.Window,
+                legacyWindow?.Device,
+                legacyWindow?.Id ?? default,
                 logger
             );
 
@@ -152,11 +153,11 @@ namespace TKingEngine.Root.Engine.Composition.Builder
                 Action? loadedHandler = null;
                 loadedHandler = () =>
                 {
-                    legacyWindow.Facade.Loaded -= loadedHandler;
+                    legacyWindow.Device.Loaded -= loadedHandler;
                     initializeRuntime();
                 };
 
-                legacyWindow.Facade.Loaded += loadedHandler;
+                legacyWindow.Device.Loaded += loadedHandler;
             }
             else
             {

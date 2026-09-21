@@ -20,6 +20,7 @@ namespace TKingEngine.Internal.Window.Device
         event Action<Vec2I<int>>? Resized;
 
         void Close();
+        void Run();
         bool TryCenter();
         INativeWindowHandle GetNativeHandle();
         IWindowInputContext GetInput();
