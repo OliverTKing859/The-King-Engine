@@ -16,6 +16,8 @@ using TKingEngine.Internal.Window.Config;
 
 using TKingEngine.Modules.Window.Facade;
 using TKingEngine.Modules.Window.Registry;
+using TKingEngine.Modules.Window.Manager;
+using TKingEngine.Modules.Window.Instance;
 using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Root.Engine.Modules
@@ -100,6 +102,7 @@ namespace TKingEngine.Root.Engine.Modules
         ///     to be resolved during <see cref="Wire"/>.</i>
         /// </summary>
         private readonly WindowBackendSettings backendSettings;
+        private readonly string gameTitle;
         /// <summary>
         ///     ⚙️ <i>Window configuration controlling window dimensions, title, and display mode.</i>
         /// </summary>
@@ -114,6 +117,7 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🛠️ <i>Resolver strategy responsible for creating the configured window backend.</i></summary>
         private IWindowBackendResolver resolver = null!;
+        private IWindowBackendServices backendServices = null!;
         
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -142,7 +146,9 @@ namespace TKingEngine.Root.Engine.Modules
         ///     References the same facade instance assigned during <see cref="Wire"/>.
         /// </remarks>
         /// <summary>Owns and indexes all windows created by this module.</summary>
-        public WindowRegistry Registry { get; private set; } = null!;
+        public IWindowRegistry Registry { get; private set; } = null!;
+        internal IWindowManager Manager { get; private set; } = null!;
+        internal WindowInstanceFactory InstanceFactory { get; private set; } = null!;
 
         /// <summary>
         ///     ID used only by the current legacy bootstrap path until GameInstance composition exists.
@@ -160,15 +166,18 @@ namespace TKingEngine.Root.Engine.Modules
         public WindowModule(
             ILogger             logger,
             WindowBackendSettings backendSettings,
-            WindowConfig        windowConfig)
+            WindowConfig        windowConfig,
+            string              gameTitle)
         {
             ArgumentNullException.ThrowIfNull(logger);
             ArgumentNullException.ThrowIfNull(backendSettings);
             ArgumentNullException.ThrowIfNull(windowConfig);
+            ArgumentException.ThrowIfNullOrWhiteSpace(gameTitle);
 
             this.logger           = logger;
             this.backendSettings  = backendSettings;
             this.windowConfig     = windowConfig;
+            this.gameTitle        = gameTitle;
 
             logger.Debug(
                 LogCategory,
@@ -247,16 +256,20 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             var backendServices = services.Get<IWindowBackendServices>();
+            this.backendServices = backendServices;
 
-            resolver = backendServices.CreateResolver(
+            Registry = new WindowRegistry(_ => throw new InvalidOperationException("Window creation must use WindowInstanceFactory."));
+            Manager = new WindowManager(Registry);
+            InstanceFactory = new WindowInstanceFactory(
+                Registry,
+                (creation, _) => backendServices
+                    .CreateResolver(creation, logger)
+                    .Resolve(backendSettings));
+            WindowId = InstanceFactory.Create(
                 new WindowCreationData(
-                    "TKingEngine",
+                    gameTitle,
                     new Vec2I<int>(windowConfig.Width, windowConfig.Height),
-                    windowConfig.Resizable),
-                logger);
-
-            Registry = new WindowRegistry(_ => resolver.Resolve(backendSettings));
-            WindowId = Registry.Create().Id;
+                    windowConfig.Resizable)).Id;
 
             logger.Info(
                 LogCategory,
@@ -264,6 +277,7 @@ namespace TKingEngine.Root.Engine.Modules
                 "Wire completed"
             );
         }
+
 
         // ════════════════════════════════════════════════════════════════════════════════
         // VALIDATE
@@ -366,8 +380,10 @@ namespace TKingEngine.Root.Engine.Modules
                 "Dispose started"
             );
 
-            Registry?.Dispose();
+            Manager?.Dispose();
+
             Registry = null!;
+            Manager = null!;
 
             logger.Info(
                 LogCategory,

@@ -134,7 +134,8 @@ namespace TKingEngine.Root.Engine.Composition.Builder
                         orchestrator.Register(new WindowModule(
                             logger,
                             new SilkNetWindowSettings(),
-                            RuntimeSettings.Window));
+                            RuntimeSettings.Window,
+                            gameConfig.WindowTitle));
                         break;
                     case GameCapability.Input:
                         orchestrator.Register(new InputModule(

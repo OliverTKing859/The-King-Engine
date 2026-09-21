@@ -11,6 +11,9 @@ namespace TKingEngine.API.Core.Game
     /// </remarks>
     public sealed record GameConfig
     {
+        /// <summary>Game-owned title supplied to the initial game window composition.</summary>
+        public string WindowTitle { get; init; } = "Game";
+
         /// <summary>
         /// Root directory owned by the game project.
         /// </summary>

@@ -10,7 +10,7 @@ namespace TKingEngine.Modules.Window.Registry
     ///     presentation modes. Its factory is supplied by composition and is only
     ///     used to materialize a resource for a newly allocated identity.
     /// </remarks>
-    internal sealed class WindowRegistry : IDisposable
+    internal sealed class WindowRegistry : IWindowRegistry
     {
         private readonly Func<WindowId, IWindowResource> factory;
         private readonly Dictionary<WindowId, WindowInstance> windows = new();
@@ -24,9 +24,14 @@ namespace TKingEngine.Modules.Window.Registry
         }
 
         public WindowInstance Create()
+            => Create(factory);
+
+        public WindowInstance Create(Func<WindowId, IWindowResource> resourceFactory)
         {
+            ArgumentNullException.ThrowIfNull(resourceFactory);
+
             var id = new WindowId(++nextId);
-            var instance = new WindowInstance(factory(id), id);
+            var instance = new WindowInstance(resourceFactory(id), id);
             windows.Add(id, instance);
             return instance;
         }
@@ -49,7 +54,7 @@ namespace TKingEngine.Modules.Window.Registry
             return true;
         }
 
-        internal bool Remove(WindowId id)
+        public bool Remove(WindowId id)
         {
             if (!windows.Remove(id, out var window))
                 return false;
