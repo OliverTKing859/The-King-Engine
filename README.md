@@ -1,7 +1,7 @@
 # TKingEngine
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/USERNAME/REPOSITORY/Banner.png" alt="TKingEngine" />
+  <img src="./Banner.png" alt="TKingEngine" />
 </p>
 
 <p align="center">
