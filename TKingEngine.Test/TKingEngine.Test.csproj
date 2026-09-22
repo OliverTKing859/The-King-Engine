@@ -18,6 +18,7 @@
   <ItemGroup>
     <ProjectReference Include="..\TKingEngine.API\TKingEngine.API.csproj" />
     <ProjectReference Include="..\TKingEngine.Composition\TKingEngine.Composition.csproj" />
+    <ProjectReference Include="..\TKingEngine.Composition\TKingEngine.Composition.csproj" />
     <ProjectReference Include="..\TKingEngine.Infrastructure\TKingEngine.Infrastructure.csproj" />
     <ProjectReference Include="..\TKingEngine.Internal\TKingEngine.Internal.csproj" />
     <ProjectReference Include="..\TKingEngine.Root\TKingEngine.Root.csproj" />

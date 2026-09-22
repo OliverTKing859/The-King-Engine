@@ -77,12 +77,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "API/Obsidian/Personal/Todo/To-Do TKE Config Overhaul.md",
+                "file": "API/Obsidian/Personal/Todo/To-Do.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "To-Do TKE Config Overhaul"
+              "title": "To-Do"
             }
           }
         ],
@@ -252,6 +252,7 @@
   },
   "active": "cee55beffd224888",
   "lastOpenFiles": [
+    "API/Obsidian/Personal/Todo/To-Do TKE Config Overhaul.md",
     "Architecture/Configuration Phase 13 - Iceberg Cleanup.md",
     "Architecture/Configuration Phase 12 - Legacy Migration Inventory.md",
     "Architecture/Configuration Phase 11 - API Game Integration.md",
@@ -267,7 +268,6 @@
     "Architecture/Configuration Phase 1 - Fundament.md",
     "Architecture",
     "API/Obsidian/Personal/Todo/To-Do TKE Plan - Config System.md",
-    "API/Obsidian/Personal/Todo/To-Do TKE Config Overhaul.md",
     "API/Obsidian/Personal/Todo/To-Do Roadmap - TKE – Threading.md",
     "API/Obsidian/Architecture/Changelog/Changelog Architektur.md",
     "API/Obsidian/Architecture/Changelog/Changelog Prompt.md",

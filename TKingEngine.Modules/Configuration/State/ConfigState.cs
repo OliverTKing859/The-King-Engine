@@ -1,6 +1,6 @@
 using System;
 
-namespace TKingEngine.Modules.Configuration;
+namespace TKingEngine.Modules.Configuration.State;
 
 internal enum ConfigModuleStatus
 {

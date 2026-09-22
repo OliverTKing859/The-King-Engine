@@ -1,6 +1,8 @@
 using System;
+using TKingEngine.Modules.Configuration.Registry;
+using TKingEngine.Modules.Configuration.State;
 
-namespace TKingEngine.Modules.Configuration;
+namespace TKingEngine.Modules.Configuration.Manager;
 
 /// <summary>Provides operations over registered, format-neutral configurations.</summary>
 internal sealed class ConfigManager

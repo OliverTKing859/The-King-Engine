@@ -7,6 +7,7 @@ using TKingEngine.Composition.Modules.Context;
 using TKingEngine.Composition.Services.Context;
 using TKingEngine.Modules.Configuration;
 using Xunit;
+using TKingEngine.Modules.Configuration.State;
 
 namespace TKingEngine.Test.Modules.Configuration;
 
