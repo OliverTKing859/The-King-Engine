@@ -40,7 +40,6 @@ namespace TKingEngine.Root.Engine.Composition.Builder
             GameInstanceId gameInstanceId,
             GameConfig gameConfig,
             IConfig configuration,
-            IGameConfiguration gameConfiguration,
             IGameConfiguration gameSettings,
             ConfigurationSourceRegistry configurationSources,
             RuntimeSettingsSnapshot settingsSnapshot)
@@ -51,7 +50,6 @@ namespace TKingEngine.Root.Engine.Composition.Builder
             ArgumentNullException.ThrowIfNull(game);
             ArgumentNullException.ThrowIfNull(gameConfig);
             ArgumentNullException.ThrowIfNull(configuration);
-            ArgumentNullException.ThrowIfNull(gameConfiguration);
             ArgumentNullException.ThrowIfNull(gameSettings);
             ArgumentNullException.ThrowIfNull(configurationSources);
             ArgumentNullException.ThrowIfNull(settingsSnapshot);
@@ -141,8 +139,6 @@ namespace TKingEngine.Root.Engine.Composition.Builder
 
                 if (game is IGameConfigurable configurable)
                     configurable.Configure(gameConfig);
-                if (game is IGameConfigurationConsumer configurationConsumer)
-                    configurationConsumer.Configure(gameConfiguration);
                 if (game is IGameSettingsConsumer settingsConsumer)
                     settingsConsumer.ConfigureSettings(gameSettings);
 

@@ -81,9 +81,6 @@ namespace TKingEngine.Infrastructure.Configuration.Discovery
         internal void MarkParsed()
             => Transition(SettingsFileState.Parsed);
 
-        internal void MarkValid()
-            => Transition(SettingsFileState.Valid);
-
         internal void MarkInvalid()
             => Transition(SettingsFileState.Invalid);
 
@@ -118,7 +115,6 @@ namespace TKingEngine.Infrastructure.Configuration.Discovery
             {
                 SettingsFileState.Loaded => State == SettingsFileState.Discovered,
                 SettingsFileState.Parsed => State == SettingsFileState.Loaded,
-                SettingsFileState.Valid => State == SettingsFileState.Parsed,
                 SettingsFileState.Invalid => State is
                     SettingsFileState.Discovered
                     or SettingsFileState.Loaded

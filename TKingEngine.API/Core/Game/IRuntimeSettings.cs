@@ -33,7 +33,6 @@ namespace TKingEngine.API.Core.Game
         Invalid,
         Failed,
         PersistenceFailed,
-        RequiresRecreate,
         RestartRequired,
         Unhandled
     }

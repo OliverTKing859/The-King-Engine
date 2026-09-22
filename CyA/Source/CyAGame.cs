@@ -29,7 +29,7 @@ namespace CyA.Source
     /// <summary>
     ///     Public game implementation for "Create your Adventure".
     /// </summary>
-    internal sealed class CyAGame : IGame, IGameConfigurable, IGameConfigurationConsumer, IGameSettingsConsumer, IGameSettingsProvider
+    internal sealed class CyAGame : IGame, IGameConfigurable, IGameSettingsConsumer, IGameSettingsProvider
     {
         private const float MaxSpeed = 8f;
         private const float SprintMultiplier = 2.5f;
@@ -58,6 +58,12 @@ namespace CyA.Source
             ArgumentNullException.ThrowIfNull(game);
 
             this.game = game;
+
+            if (game.Configuration.TryGet<IGameConfiguration>(
+                    out IGameConfiguration? startupConfiguration))
+            {
+                configuration = CyAConfig.From(startupConfiguration!);
+            }
 
             // Previous RGB triangle shader path retained for regression testing.
             // IShader vertexShader = game.Assets.Load<IShader>("shaders/triangle/triangle.vert");
@@ -151,12 +157,6 @@ namespace CyA.Source
         {
             ArgumentNullException.ThrowIfNull(config);
             cameraInputConfiguration = config.CameraInput;
-        }
-
-        public void Configure(IGameConfiguration config)
-        {
-            ArgumentNullException.ThrowIfNull(config);
-            configuration = CyAConfig.From(config);
         }
 
         public void ConfigureSettings(IGameConfiguration settings)

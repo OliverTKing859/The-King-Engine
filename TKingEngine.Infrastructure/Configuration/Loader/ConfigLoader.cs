@@ -1,7 +1,5 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using TKingEngine.Infrastructure.Text.Formats.TOML;
 using TKingEngine.Infrastructure.Text.Configuration;
 using TKingEngine.Infrastructure.Configuration.Sources;
@@ -47,21 +45,5 @@ namespace TKingEngine.Infrastructure.Configuration.Loader
                     "A configuration parser returned no document.");
         }
 
-        public IReadOnlyList<ConfigurationDocument> LoadMany(
-            IEnumerable<ConfigurationSource> sources,
-            IConfigurationParser parser)
-        {
-            ArgumentNullException.ThrowIfNull(sources);
-            ArgumentNullException.ThrowIfNull(parser);
-
-            return sources
-                .Select(source => Load(source, parser))
-                .ToArray();
-        }
-
-        /// <summary>Loads multiple sources using TKE's standard TOML parser.</summary>
-        public IReadOnlyList<ConfigurationDocument> LoadMany(
-            IEnumerable<ConfigurationSource> sources)
-            => LoadMany(sources, new TomlConfigurationParser());
     }
 }

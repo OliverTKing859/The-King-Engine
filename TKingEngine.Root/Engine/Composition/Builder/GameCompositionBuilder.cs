@@ -58,7 +58,6 @@ namespace TKingEngine.Root.Engine.Composition.Builder
         public ModuleCompositionPlan Plan => plan;
         public EngineOrchestrator Orchestrator => orchestrator;
         public IModuleContext Context => orchestrator.Context;
-        internal IGameConfiguration GameConfiguration { get; }
         internal IGameConfiguration GameSettings { get; }
         internal RuntimeSettingsSnapshot SettingsSnapshot { get; }
         internal RuntimeSettingsState RuntimeSettings => SettingsSnapshot.Current;
@@ -91,9 +90,6 @@ namespace TKingEngine.Root.Engine.Composition.Builder
                     ConfigurationKind.Config));
             configModule = new ConfigurationModule();
 
-            GameConfiguration = ConfigurationDataAdapter.Convert(
-                loadedConfiguration.Get(ConfigurationOwner.Game, ConfigurationKind.Config))
-                ?? ConfigurationDataAdapter.Empty();
             GameSettings = ConfigurationDataAdapter.Convert(
                 loadedConfiguration.Get(ConfigurationOwner.Game, ConfigurationKind.Settings))
                 ?? ConfigurationDataAdapter.Empty();

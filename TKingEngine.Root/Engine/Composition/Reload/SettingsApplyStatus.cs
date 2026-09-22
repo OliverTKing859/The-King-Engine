@@ -4,7 +4,6 @@ namespace TKingEngine.Root.Engine.Composition.Reload
     {
         Applied,
         NoChange,
-        RequiresRecreate,
         RestartRequired,
         Failed,
         Unhandled

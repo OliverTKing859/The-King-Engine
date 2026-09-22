@@ -8,7 +8,6 @@ namespace TKingEngine.Root.Engine.Composition.Reload
         Validation,
         Policy,
         Apply,
-        Recreate,
         FileSystem,
         Unexpected
     }

@@ -89,7 +89,6 @@ namespace TKingEngine.Root.Engine.Composition.Reload
                 {
                     SettingsFailureStage stage = apply.Status switch
                     {
-                        SettingsApplyStatus.RequiresRecreate => SettingsFailureStage.Recreate,
                         SettingsApplyStatus.RestartRequired
                             or SettingsApplyStatus.Unhandled => SettingsFailureStage.Policy,
                         _ => SettingsFailureStage.Apply

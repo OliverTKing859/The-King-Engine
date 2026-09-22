@@ -14,14 +14,9 @@ namespace TKingEngine.Root.Engine.Composition.Reload
     {
         private readonly WindowModule? window;
         private readonly SettingsReloadPolicyResolver policyResolver = new();
-        private readonly SettingsRecreateRouter? recreateRouter;
-
-        public RuntimeSettingsApplyRouter(
-            WindowModule? window,
-            SettingsRecreateRouter? recreateRouter = null)
+        public RuntimeSettingsApplyRouter(WindowModule? window)
         {
             this.window = window;
-            this.recreateRouter = recreateRouter;
         }
 
         public SettingsApplyResult Apply(
@@ -41,11 +36,6 @@ namespace TKingEngine.Root.Engine.Composition.Reload
                     return new SettingsApplyResult(
                         SettingsApplyStatus.RestartRequired,
                         $"{change.Path} requires an engine restart.");
-                if (policy == SettingsReloadPolicy.RequiresRecreate)
-                    return recreateRouter?.Route(candidate, diff)
-                        ?? new SettingsApplyResult(
-                            SettingsApplyStatus.RequiresRecreate,
-                            $"{change.Path} requires runtime recreation.");
                 if (policy == SettingsReloadPolicy.ReadOnly)
                     return new SettingsApplyResult(
                         SettingsApplyStatus.Unhandled,

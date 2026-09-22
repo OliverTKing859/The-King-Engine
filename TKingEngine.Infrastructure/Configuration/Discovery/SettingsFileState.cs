@@ -6,7 +6,6 @@ namespace TKingEngine.Infrastructure.Configuration.Discovery
         Discovered,
         Loaded,
         Parsed,
-        Valid,
         Invalid,
         Removed
     }

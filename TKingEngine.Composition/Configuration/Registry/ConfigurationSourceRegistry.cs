@@ -35,9 +35,6 @@ namespace TKingEngine.Composition.Configuration.Registry
 
         internal SettingsRoot SettingsRoot => settingsRoot;
 
-        internal IReadOnlyList<SettingsFile> DiscoverSettingsFiles()
-            => new SettingsFileDiscovery(settingsRoot).Discover();
-
         public ConfigurationLoadResult LoadAvailable()
         {
             var loader = new ConfigLoader();

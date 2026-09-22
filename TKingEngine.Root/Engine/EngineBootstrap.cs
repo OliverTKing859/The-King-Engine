@@ -144,12 +144,11 @@ namespace TKingEngine.Root.Engine
                 composition.Context,
                 composition.Orchestrator,
                 eventBus,
-                game,
+                 game,
                  gameInstanceId,
                  gameConfig,
                  composition.Configuration,
-                  composition.GameConfiguration,
-                 composition.GameSettings,
+                  composition.GameSettings,
                  configurationSources,
                  composition.SettingsSnapshot
              );
