@@ -7,8 +7,9 @@ using TKingEngine.Composition.Configuration.Runtime;
 using TKingEngine.Composition.Configuration.Validation;
 using TKingEngine.Infrastructure.Configuration.Discovery;
 using TKingEngine.Core.HotReload;
-using TKingEngine.Infrastructure.Configuration.Loading;
-using TKingEngine.Infrastructure.Configuration.Parsing;
+using TKingEngine.Infrastructure.Configuration.Loader;
+using TKingEngine.Infrastructure.Configuration.Sources;
+using TKingEngine.Infrastructure.Text.Configuration;
 using TKingEngine.Root.Engine.Modules;
 using TKingEngine.API.Module.Input;
 
@@ -59,13 +60,13 @@ namespace TKingEngine.Root.Engine.Composition.Reload
 
             try
             {
-                var file = new SettingsFile(root, change.Path);
-                string rawContent = new SettingsLoader().Load(file);
-                var document = new SettingsParser().Parse(file, rawContent);
+                var source = new ConfigurationSource(
+                    Path.Combine(root.Path, change.Path));
+                ConfigurationDocument document = new ConfigLoader().Load(source);
                 MappedEngineSettings mapped = new EngineSettingsMapper().Map(document);
                 SettingsValidationResult validation = new EngineSettingsValidator().Validate(
                     mapped,
-                    file.RelativePath);
+                    source.Path);
 
                 if (!validation.IsValid)
                     return SettingsReloadOutcome.Failure(
@@ -106,22 +107,16 @@ namespace TKingEngine.Root.Engine.Composition.Reload
 
                 return SettingsReloadOutcome.Success(changed: true);
             }
-            catch (SettingsLoadException exception)
-            {
-                return SettingsReloadOutcome.Failure(
-                    SettingsFailureStage.Load,
-                    exception.Message);
-            }
-            catch (SettingsParseException exception)
-            {
-                return SettingsReloadOutcome.Failure(
-                    SettingsFailureStage.Parse,
-                    exception.Message);
-            }
             catch (SettingsMappingException exception)
             {
                 return SettingsReloadOutcome.Failure(
                     SettingsFailureStage.Mapping,
+                    exception.Message);
+            }
+            catch (FormatException exception)
+            {
+                return SettingsReloadOutcome.Failure(
+                    SettingsFailureStage.Parse,
                     exception.Message);
             }
             catch (IOException exception)
