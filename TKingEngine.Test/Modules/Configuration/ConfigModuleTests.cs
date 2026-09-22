@@ -100,8 +100,11 @@ public sealed class ConfigModuleTests
         var module = new ConfigModule();
 
         module.Build();
-        module.Manager.Register(new TestConfig(3));
+        module.SetStartupConfiguration(new TestConfig(3));
+        Assert.Equal(ConfigModuleStatus.Built, module.State.Status);
         module.Config();
+        Assert.True(module.Manager.TryGet<TestConfig>(out TestConfig? configured));
+        Assert.Equal(3, configured!.Value);
         module.Wire(new EmptyModuleContext(), new EmptyServiceContext());
         module.Validate();
         module.Activate();
@@ -112,6 +115,20 @@ public sealed class ConfigModuleTests
 
         module.Dispose();
         Assert.Equal(ConfigModuleStatus.Disposed, module.State.Status);
+    }
+
+    [Fact]
+    public void StartupConfigurationFailureStopsAtConfig()
+    {
+        var module = new ConfigModule();
+        module.Build();
+        module.Manager.Register(new TestConfig(1));
+        module.SetStartupConfiguration(new TestConfig(2));
+
+        Assert.Throws<InvalidOperationException>(module.Config);
+        Assert.Equal(ConfigModuleStatus.Built, module.State.Status);
+        Assert.Throws<InvalidOperationException>(
+            () => module.Wire(new EmptyModuleContext(), new EmptyServiceContext()));
     }
 
     private sealed record TestConfig(int Value);

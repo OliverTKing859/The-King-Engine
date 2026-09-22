@@ -128,7 +128,7 @@ namespace TKingEngine.Root.Engine.Composition.Builder
 
             orchestrator.RunBuildPhase();
             if (effectiveConfiguration is not null)
-                configModule.Manager.Register(effectiveConfiguration);
+                configModule.SetStartupConfiguration(effectiveConfiguration);
             orchestrator.RunConfigPhase();
             orchestrator.RunWirePhase();
             orchestrator.RunValidatePhase();

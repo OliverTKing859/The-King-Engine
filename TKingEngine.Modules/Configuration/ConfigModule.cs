@@ -13,6 +13,7 @@ internal sealed class ConfigModule : IModule
     private ConfigState? state;
     private ConfigManager? manager;
     private ConfigFacade? facade;
+    private Action<ConfigManager>? pendingConfiguration;
 
     public string Name => "Configuration";
 
@@ -28,6 +29,18 @@ internal sealed class ConfigModule : IModule
         => state ?? throw new InvalidOperationException(
             "The configuration module has not been built.");
 
+    internal void SetStartupConfiguration<TConfiguration>(TConfiguration configuration)
+        where TConfiguration : class
+    {
+        ArgumentNullException.ThrowIfNull(configuration);
+
+        if (state?.Status != ConfigModuleStatus.Built)
+            throw new InvalidOperationException(
+                "Startup configuration can only be supplied after Build and before Config.");
+
+        pendingConfiguration = currentManager => currentManager.Register(configuration);
+    }
+
     public void Build()
     {
         if (state is not null)
@@ -41,7 +54,12 @@ internal sealed class ConfigModule : IModule
     }
 
     public void Config()
-        => RequireState().TransitionTo(ConfigModuleStatus.Configured);
+    {
+        ConfigState currentState = RequireState();
+        pendingConfiguration?.Invoke(manager!);
+        pendingConfiguration = null;
+        currentState.TransitionTo(ConfigModuleStatus.Configured);
+    }
 
     public void Wire(IModuleContext context, IServiceContext services)
     {
