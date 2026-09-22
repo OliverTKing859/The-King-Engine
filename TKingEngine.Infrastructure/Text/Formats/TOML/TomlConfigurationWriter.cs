@@ -39,51 +39,10 @@ namespace TKingEngine.Infrastructure.Text.Formats.TOML
         {
             ArgumentNullException.ThrowIfNull(document);
             ArgumentNullException.ThrowIfNull(destination);
-
-            string? directory = Path.GetDirectoryName(destination.Path);
-            if (!string.IsNullOrEmpty(directory))
-                Directory.CreateDirectory(directory);
-
-            string temporaryPath = destination.Path + ".tmp";
-
-            try
-            {
-                using (FileStream stream = File.Open(
-                    temporaryPath,
-                    FileMode.Create,
-                    FileAccess.Write,
-                    FileShare.None))
-                {
-                    Write(document, stream);
-                }
-
-                File.Move(temporaryPath, destination.Path, true);
-            }
-            catch (IOException)
-            {
-                TryDeleteTemporaryFile(temporaryPath);
-                throw;
-            }
-            catch (Exception exception) when (exception is not OutOfMemoryException)
-            {
-                TryDeleteTemporaryFile(temporaryPath);
-                throw new IOException(
-                    $"Could not write TOML configuration '{destination.Path}'.",
-                    exception);
-            }
-        }
-
-        private static void TryDeleteTemporaryFile(string path)
-        {
-            try
-            {
-                if (File.Exists(path))
-                    File.Delete(path);
-            }
-            catch (IOException)
-            {
-                // Preserve the original write failure.
-            }
+            new ConfigurationDocumentFileWriter().WriteToFile(
+                document,
+                destination,
+                this);
         }
 
         private static TomlTable ConvertTable(ConfigurationTable table)
