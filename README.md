@@ -1,7 +1,7 @@
 # TKingEngine
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/USERNAME/REPOSITORY/main/Assets/TKE-Banner.png" alt="TKingEngine" />
+  <img src="https://raw.githubusercontent.com/USERNAME/REPOSITORY/Banner.png" alt="TKingEngine" />
 </p>
 
 <p align="center">
@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/C%23-.NET-blue" alt="C# / .NET" />
+  <img src="https://img.shields.io/badge/Language-C%23-blue" alt="Language / C#" />
   <img src="https://img.shields.io/badge/Engine-Game%20Engine-purple" alt="Game Engine" />
   <img src="https://img.shields.io/badge/Status-In%20Development-orange" alt="Status: In Development" />
 </p>
