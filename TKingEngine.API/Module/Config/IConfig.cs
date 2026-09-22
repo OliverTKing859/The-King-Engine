@@ -10,5 +10,8 @@
     /// </remarks>
     public interface IConfig
     {
+        /// <summary>Attempts to retrieve a registered configuration contract.</summary>
+        bool TryGet<TConfig>(out TConfig? configuration)
+            where TConfig : class;
     }
 }

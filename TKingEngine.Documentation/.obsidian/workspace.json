@@ -252,6 +252,7 @@
   },
   "active": "cee55beffd224888",
   "lastOpenFiles": [
+    "Architecture/Configuration Phase 4 - Configuration Module.md",
     "Architecture/Configuration Phase 3 - Textformat-System.md",
     "Architecture/Configuration Phase 2 - Neutrales Datenmodell.md",
     "Architecture/Configuration Phase 1 - Fundament.md",
@@ -278,7 +279,6 @@
     "Architecture/Phase 11 - Nachtrag 3.md",
     "Architecture/Phase 11 - Hot Reload Apply und echtes Borderless.md",
     "Architecture/Phase 11 - Window Position und Windowed State.md",
-    "Architecture/Phase 11 - Window Mode Bugs und Mouse Delta.md",
     "API/Obsidian/Agent-Plans/OpenCode/Block Face Texture",
     "API/Obsidian/Agent-Plans/OpenCode/NewFolder",
     "API/Obsidian/Agent-Plans/OpenCode/Window Overhaul",
