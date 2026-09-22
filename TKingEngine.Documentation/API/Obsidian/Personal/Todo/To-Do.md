@@ -17,3 +17,5 @@ Settings(Hot Reload, Start Up, Life Reading wenn die Datei neugespeichert, bzw g
 COnfig Module hat keinen Code, warum nicht?
 
 Weiter am Config System arbeiten.
+
+Generell die Philosophie wieder herstellen, vorallem für Config

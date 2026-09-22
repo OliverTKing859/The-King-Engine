@@ -1,204 +1,422 @@
-![License](https://img.shields.io/badge/license-CyA--Custom-red)
-![Status](https://img.shields.io/badge/status-In%20Development-orange)
-![Language](https://img.shields.io/badge/language-C%23-blue)
-![Engine](https://img.shields.io/badge/engine-Custom%20Engine-purple)
+# TKingEngine
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/USERNAME/REPOSITORY/main/Assets/TKE-Banner.png" alt="TKingEngine" />
+</p>
+
+<p align="center">
+  <strong>A modular, abstracted and performance-oriented game engine built with C# and .NET.</strong>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/C%23-.NET-blue" alt="C# / .NET" />
+  <img src="https://img.shields.io/badge/Engine-Game%20Engine-purple" alt="Game Engine" />
+  <img src="https://img.shields.io/badge/Status-In%20Development-orange" alt="Status: In Development" />
+</p>
 
 ---
 
-# 🌍 Create Your Adventure (CyA)
+## What is TKingEngine?
 
-> *Du bist nicht der Spieler einer Welt – du bist ihr Autor.*
-> *You are not a player in a world – you are its author.*
+**TKingEngine (TKE)** is a modular game engine written in **C# and .NET**.
 
----
+TKE is built around its own engine architecture and philosophy rather than exposing the underlying technologies directly to the game.
 
-## 🇩🇪 Deutsch
+The engine establishes a controlled layer between the game and the technologies used to implement it.
 
-*Create Your Adventure – möglicherweise eines der größten Spiele der Welt,
-nicht gemessen an Inhalten, sondern an reiner Fläche. Durch Long-Integer-basierte
-Chunk-Koordinaten erstreckt sich die Welt auf eine Größe, die jeden
-bisherigen Maßstab sprengt.*
+```text
+Game
+  ↓
+TKingEngine
+  ↓
+Engine Abstractions
+  ↓
+Engine Modules
+  ↓
+Backend
+  ↓
+Platform / API / Technology
+```
 
-### Was ist CyA?
+The underlying technology is therefore an implementation detail of the engine rather than the foundation of the game's architecture.
 
-Ihr kennt es sicherlich: Welten, die statisch und unlebendig sind. Voxel-Spiele, die schon nach 500.000 Blöcken Weltkoordinaten die ersten Mängel aufweisen – ruckelnde Chunks, begrenzte Simulationen, eine Welt die nur am absoluten Nullpunkt wirklich funktioniert.
+For example, a graphics backend may use Vulkan, DirectX 12 or another graphics technology without exposing its API-specific concepts directly to the game's public interface.
 
-**Damit ist jetzt ein für alle Mal Schluss.**
-
-**Create Your Adventure** ist ein Voxel-Spiel, dessen Welt **Billionen von Blöcken und Chunks** umfasst – und das nicht nur auf dem Papier. Die Welt funktioniert überall gleich präzise, egal wie weit du dich vom Ursprung entfernst.
-
----
-
-### 🧠 Das Herzstück: Chunk-Metadaten
-
-Chunks in CyA sind mehr als statische Render- und Save/Load-Einheiten. Sie sind das **Herz des Spiels**.
-
-Jeder Chunk trägt **Metadaten** – ein dynamisches System, das selbst kleinste Veränderungen mit der gesamten Spielwelt verknüpft. Diese Architektur ermöglicht ein realistisches, lebendiges Spielerlebnis in einem Umfang, der bisher nicht existiert hat.
-
-**Was Chunk-Metadaten ermöglichen:**
-
-- 🌊 **Dynamische Flüsse** – Verändere das Gelände, und Flüsse passen ihren Lauf an
-- 🌿 **Lebendige Biome** – Eingriffe in ein Biom können benachbarte Biome transformieren
-- 🌦️ **Reaktives Wettersystem** – Weltveränderungen beeinflussen Klima und Wetter
-- 🐾 **Tierverhalten & Migration** – Tiere verlassen veränderte Gebiete, neue Arten siedeln sich an
-- 🔗 **Verkettete Konsequenzen** – Jede noch so kleine Aktion kann große Dinge heraufbeschwören
+TKE defines the concepts that the game works with.
 
 ---
 
-### 💡 Philosophie
+# Philosophy
 
-In den meisten Spielen ist die Welt ein Sandkasten – du baust, die Welt reagiert nicht wirklich.
+TKE is built around a few fundamental principles.
 
-In **CyA** bist du **lebendig mit der Welt**. Du bist nicht der Spieler einer statischen Kulisse – du bist der Autor deiner eigenen Weltgeschichte. Deine Entscheidungen formen die Welt. Die Welt formt zurück.
+## Clear responsibilities
 
----
+Every system and module should have a clearly defined responsibility.
 
-### 🛠️ Tech Stack
+A system should not own functionality simply because it is technically capable of accessing it.
 
-| Technologie | Verwendung |
-|---|---|
-| C# / .NET | Hauptprogrammiersprache |
-| Silk.NET | Low-Level Grafik & Fenster-API |
-| ImGUI | Debug- & Entwickler-Interface |
-| Eigene Engine | Keine externe Game-Engine – alles selbst gebaut |
+Dependencies should exist because they are architecturally justified.
 
 ---
 
-### ⚙️ Technische Vision
+## Modular architecture
 
-| Feature | Beschreibung |
-|---|---|
-| Weltgröße | Billionen von Blöcken und Chunks |
-| Koordinatenstabilität | Volle Funktionalität auf weiten Strecken vom Ursprung |
-| Chunk-System | Metadaten-basiert, dynamisch und vernetzt |
-| Simulation | Wetter, Ökosysteme, Hydrologie, Biome |
-| Spielerprinzip | Aktiver Teil der Welt, nicht externer Beobachter |
+Engine functionality is separated into independent modules.
 
----
+Examples include:
 
-### 🗺️ Roadmap
+* Window
+* Input
+* Cursor
+* Graphics
+* Renderer
+* Assets
+* Audio
+* Physics
+* World
+* and future engine systems
 
-- [x] Projektkonzept & Architektur
-- [ ] Chunk-System mit Metadaten
-- [ ] Prozeduale Weltgenerierung
-- [ ] Dynamisches Wettersystem
-- [ ] Ökosystem & Tiermigration
-- [ ] Alpha-Release
+Modules should be independently understandable and expandable without turning the engine into a monolithic system.
 
 ---
 
-### 🚀 Getting Started
+## Abstraction instead of technology dependency
 
-> Das Projekt befindet sich noch in früher Entwicklung. Eine spielbare Version ist noch nicht verfügbar.
-> Sobald eine erste Version veröffentlicht wird, findest du hier die Installationsanleitung.
+TKE defines its own engine concepts.
 
----
+External technologies implement those concepts through controlled backend and translation layers.
 
-### 📬 Kontakt & Feedback
+```text
+Game
+ ↓
+TKE Concept
+ ↓
+TKE Implementation
+ ↓
+Backend
+ ↓
+External Technology
+```
 
-Du hast Ideen, Anmerkungen oder Fragen? Öffne gerne ein **Issue** in diesem Repository.
-Bitte beachte: Direkte Code-Beiträge (Pull Requests) werden gemäß der Lizenz nicht angenommen.
-
----
-
-### 📄 Lizenz
-
-Dieses Projekt steht unter einer eigenen Lizenz. Siehe [LICENSE](LICENSE) für alle Details.
-Kurz zusammengefasst: Einsehen & Lernen erlaubt – Bearbeiten & kommerzielle Nutzung ohne Genehmigung nicht.
-
----
----
-
-## 🇬🇧 English
-
-*Create Your Adventure – potentially one of the largest games in the world,
-not measured by content, but by raw surface area. Through Long Integer-based
-chunk coordinates, the world extends to a scale that surpasses anything
-seen before.*
-
-### What is CyA?
-
-You're probably familiar with worlds that are static and lifeless. Voxel games that show their first flaws after just 500,000 blocks of world coordinates – jerky chunks, limited simulations, a world that only really works at absolute zero.
-
-**That's now a thing of the past, once and for all.**
-
-**Create Your Adventure** is a voxel game whose world comprises **trillions of blocks and chunks** – and not just on paper. The world functions with the same precision everywhere, no matter how far you stray from the origin.
+A technology therefore does not define the public architecture of the engine.
 
 ---
 
-### 🧠 The Heart of the Game: Chunk Metadata
+## Technologies do not dictate the engine
 
-Chunks in CyA are more than static render and save/load units. They are the **heart of the game**.
+A backend should adapt an external technology to the architecture of TKE.
 
-Each chunk carries **metadata** – a dynamic system that links even the smallest changes to the entire game world. This architecture enables a realistic, vibrant gaming experience on a scale that has never existed before.
+The opposite should not happen.
 
-**What chunk metadata enables:**
+For example, Vulkan-specific concepts should not become the public graphics model simply because Vulkan is being used internally.
 
-- 🌊 **Dynamic rivers** – Change the terrain, and rivers adjust their course
-- 🌿 **Living biomes** – Interventions in one biome can transform neighboring biomes
-- 🌦️ **Reactive weather system** – World changes affect climate and weather
-- 🐾 **Animal behavior & migration** – Animals leave changed areas, new species settle in
-- 🔗 **Chain reactions** – Every little action can conjure up big things
+This allows the engine to maintain its own architecture while still taking advantage of modern technologies.
 
 ---
 
-### 💡 Philosophy
+## Public API as a controlled boundary
 
-In most games, the world is a sandbox – you build, the world doesn't really react.
+The public API represents the boundary between the engine and its users.
 
-In **CyA**, you are **alive with the world**. You are not a player in a static setting – you are the author of your own world history. Your decisions shape the world. The world shapes you back.
+Implementation details should remain internal whenever they are not required by the game.
 
----
-
-### 🛠️ Tech Stack
-
-| Technology | Usage |
-|---|---|
-| C# / .NET | Primary programming language |
-| Silk.NET | Low-level graphics & window API |
-| ImGUI | Debug & developer interface |
-| Custom Engine | No external game engine – built from scratch |
+The game should interact with the concepts provided by TKE rather than with the implementation details underneath them.
 
 ---
 
-### ⚙️ Technical Vision
+## Explicit dependencies
 
-| Feature | Description |
-|---|---|
-| World size | Trillions of blocks and chunks |
-| Coordinate stability | Full functionality over long distances from the origin |
-| Chunk system | Metadata-based, dynamic, and networked |
-| Simulation | Weather, ecosystems, hydrology, biomes |
-| Player principle | Active part of the world, not an external observer |
+Dependencies between systems should be intentional and visible.
+
+A module should not depend on another module merely because the dependency is technically possible.
+
+This keeps the architecture understandable and prevents unnecessary coupling as the engine grows.
 
 ---
 
-### 🗺️ Roadmap
+## Performance as an architectural goal
 
-- [x] Project concept & architecture
-- [ ] Chunk system with metadata
-- [ ] Procedural world generation
-- [ ] Dynamic weather system
-- [ ] Ecosystem & animal migration
-- [ ] Alpha release
+Performance is considered during architectural design rather than treated solely as a later optimization problem.
 
----
+TKE is intended to make efficient use of modern hardware while maintaining a high-level development experience.
 
-### 🚀 Getting Started
-
-> The project is still in early development. A playable version is not yet available.
-> Once a first version is released, you will find installation instructions here.
+The goal is not simply to expose low-level APIs, but to build an engine architecture capable of using the available hardware efficiently without forcing every game to implement the underlying infrastructure itself.
 
 ---
 
-### 📬 Contact & Feedback
+# The purpose of the engine
 
-Got ideas, feedback or questions? Feel free to open an **Issue** in this repository.
-Please note: Direct code contributions (Pull Requests) are not accepted per the license terms.
+A game should primarily have to implement **what makes that game unique**.
+
+The engine is responsible for providing the underlying systems and infrastructure required to run the game.
+
+Conceptually:
+
+```text
+Game
+ │
+ ├── Game-specific logic
+ ├── Game-specific content
+ ├── Game-specific systems
+ │
+ └──────────────┐
+                ↓
+           TKingEngine
+                │
+                ├── Windowing
+                ├── Input
+                ├── Graphics
+                ├── Rendering
+                ├── Assets
+                ├── Audio
+                ├── Physics
+                ├── World
+                ├── Threading
+                └── ...
+                         ↓
+                Platform / Hardware
+```
+
+The long-term goal is to remove as much repetitive technical infrastructure from individual games as possible.
+
+Instead of every game rebuilding the same underlying systems, TKE provides those systems as part of the engine.
+
+This allows game development to focus more strongly on the individual experience, mechanics and systems that make a game unique.
 
 ---
 
-### 📄 License
+# Architecture
 
-This project is licensed under a custom license. See [LICENSE](LICENSE) for full details.
-Short summary: Viewing & learning is allowed – modifying & commercial use without permission is not.
+TKE follows a layered architecture.
+
+```text
+┌───────────────────────────────┐
+│             Game              │
+└───────────────┬───────────────┘
+                │
+                ▼
+┌───────────────────────────────┐
+│       TKingEngine API         │
+│       Public Concepts         │
+└───────────────┬───────────────┘
+                │
+                ▼
+┌───────────────────────────────┐
+│        Engine Modules         │
+│ Window · Input · Graphics ... │
+└───────────────┬───────────────┘
+                │
+                ▼
+┌───────────────────────────────┐
+│      Engine Internal          │
+│     Implementation Logic      │
+└───────────────┬───────────────┘
+                │
+                ▼
+┌───────────────────────────────┐
+│           Backend             │
+│ Translation / Platform Logic  │
+└───────────────┬───────────────┘
+                │
+                ▼
+┌───────────────────────────────┐
+│ External APIs / Technologies  │
+│ Vulkan · OpenGL · DirectX ... │
+└───────────────────────────────┘
+```
+
+The direction of responsibility is intentional:
+
+> **Higher layers define requirements. Lower layers implement those requirements.**
+
+---
+
+# Graphics Architecture
+
+Graphics is an important example of the architectural philosophy of TKE.
+
+The game should not have to work directly with Vulkan, OpenGL or DirectX concepts.
+
+Instead:
+
+```text
+Game
+ ↓
+TKE Graphics
+ ↓
+Graphics Backend
+ ↓
+Graphics API
+ ↓
+Hardware
+```
+
+This allows TKE to define its own graphics concepts while individual backends translate those concepts into the appropriate graphics API.
+
+The objective is not to create a collection of API wrappers.
+
+The objective is to create an **engine-level graphics system**.
+
+---
+
+# Technology Independence
+
+TKE is designed to be able to integrate different technologies without making those technologies the architectural foundation of the engine.
+
+A backend may change.
+
+A platform may change.
+
+A graphics API may change.
+
+An implementation may be replaced.
+
+The public engine concepts should not have to change simply because an underlying implementation changes.
+
+Compatibility with different technologies is therefore an architectural capability, but compatibility itself is not the primary goal.
+
+TKE is allowed to make modern technology and platform choices when those choices support the engine's architecture.
+
+---
+
+# Extensibility
+
+TKE is intended to evolve through modules and clearly defined boundaries.
+
+A new system should ideally:
+
+1. Have a clearly defined responsibility.
+2. Define its required dependencies explicitly.
+3. Communicate through defined interfaces.
+4. Encapsulate its implementation details.
+5. Avoid unnecessary changes to unrelated systems.
+
+The addition of a new feature should therefore not automatically require existing systems to become aware of its internal implementation.
+
+---
+
+# Current State
+
+TKE is an **actively developed engine project**.
+
+The architecture is being developed incrementally, with individual engine systems being implemented, reviewed and refined as the project evolves.
+
+Current development focuses on establishing a stable foundation before expanding into the larger systems required by a complete game engine.
+
+The implementation may change as architectural decisions are validated through real development.
+
+The goal is not to freeze the architecture prematurely, but to establish principles that allow the implementation to evolve without losing the identity of the engine.
+
+---
+
+# Development Philosophy
+
+TKE is not intended to be designed once and then treated as finished.
+
+The engine is developed through continuous implementation, testing and architectural refinement.
+
+A system may be replaced when practical development demonstrates that a different design provides a clearer responsibility, better abstraction or stronger foundation for future systems.
+
+The implementation can change.
+
+The architecture can evolve.
+
+The underlying principles remain the foundation.
+
+> **The engine should be able to evolve without losing its identity.**
+
+---
+
+# Relationship to Create your Adventure
+
+**Create your Adventure (CyA)** is a game project that is intended to use TKingEngine.
+
+However, TKE is not exclusively part of CyA.
+
+The relationship is:
+
+```text
+Create your Adventure
+        │
+        ▼
+   TKingEngine
+        │
+        ├── Engine Systems
+        ├── Engine Architecture
+        ├── Backends
+        └── Platform Integration
+```
+
+CyA provides a real project through which the engine can be developed and practically validated.
+
+TKE itself is intended to remain an independent engine and may support future games and projects beyond CyA.
+
+> **Create your Adventure is a project built on TKingEngine.
+> TKingEngine is the foundation that can exist beyond it.**
+
+---
+
+# Long-Term Vision
+
+The long-term goal of TKingEngine is to provide a modern, modular and performance-oriented foundation for game development.
+
+The engine should combine:
+
+* clear architectural boundaries,
+* modular systems,
+* controlled abstraction,
+* modern technologies,
+* efficient hardware utilization,
+* explicit dependencies,
+* and a high-level development experience.
+
+The game developer should not have to repeatedly solve the same low-level infrastructure problems for every project.
+
+Instead, TKE should provide the foundation so that development can focus on building the actual game.
+
+---
+
+# Technology
+
+TKE is currently developed primarily with:
+
+* **C#**
+* **.NET**
+* **Silk.NET**
+* **OpenGL**
+* **Vulkan**
+
+Additional technologies and backends may be introduced as the engine evolves.
+
+---
+
+# Project Status
+
+🚧 **TKingEngine is currently in active development.**
+
+The engine is not presented as a finished commercial product.
+
+Its architecture and implementation are evolving through practical development and continuous refinement.
+
+---
+
+# License
+
+The licensing model of TKingEngine is currently being defined.
+
+Until the final licensing decision is established, no definitive license is declared here.
+
+---
+
+# Author
+
+**Oliver**
+
+TKingEngine is developed independently as a long-term game-engine project.
+
+---
+
+<p align="center">
+  <strong>TKingEngine — Build the foundation. Create the game.</strong>
+</p>
