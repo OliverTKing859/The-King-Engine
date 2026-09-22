@@ -3,11 +3,6 @@ using TKingEngine.API.Core.Event;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.Core.Events;
 
-using TKingEngine.Root.Engine.Composition.Builder;
-
-using TKingEngine.Composition.Configuration.Registry;
-
-
 namespace TKingEngine.Root.Engine
 {
     /// <summary>
@@ -118,7 +113,7 @@ namespace TKingEngine.Root.Engine
         /// <param name="game">🎮 <i>Game specification supplying custom runtime initialization.</i></param>
         /// <returns>🧱 <i>A configured, runnable engine wrapper instance.</i></returns>
         public TKingEngine Build(IGame game)
-            => Build(game, new GameInstanceId(1), new GameConfig());
+            => Build(game, new GameInstanceId(1));
 
         internal TKingEngine Build(
             IGame game,
@@ -126,54 +121,17 @@ namespace TKingEngine.Root.Engine
             GameConfig gameConfig)
         {
             ArgumentNullException.ThrowIfNull(game);
-            ArgumentNullException.ThrowIfNull(gameConfig);
-
-            var configurationSources = ConfigurationSourceRegistry.Register(
-                gameConfig.ProjectRootPath);
-            var loadedConfiguration = configurationSources.LoadAvailable();
-            var composition = new GameCompositionBuilder(
-                logger,
-                gameConfig,
-                eventBus,
-                configurationSources,
-                loadedConfiguration);
-            composition.Prepare();
-
-            var runtimeBuilder = new GameRuntimeBuilder(logger);
-            var loop = runtimeBuilder.Build(
-                composition.Context,
-                composition.Orchestrator,
-                eventBus,
-                 game,
-                 gameInstanceId,
-                 gameConfig,
-                 composition.Configuration,
-                  composition.GameSettings,
-                 configurationSources,
-                 composition.SettingsSnapshot
-             );
 
             return new TKingEngine(
-                loop,
                 logger,
                 game,
-                gameConfig,
                 () =>
                 {
                     loop.Close();
                     runtimeBuilder.DisposeSettingsReload();
                     composition.Orchestrator.RunDisposePhase();
                 },
-                gameInstanceId,
-                composition.SaveEngineSettings,
-                () =>
-                {
-                    if (game is not IGameSettingsProvider provider)
-                        throw new InvalidOperationException(
-                            "The game does not provide settings for persistence.");
-
-                    composition.SaveGameSettings(provider.GetSettings());
-                }
+                gameInstanceId
             );
         }
     }

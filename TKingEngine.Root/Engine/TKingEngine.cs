@@ -41,8 +41,6 @@ namespace TKingEngine.Root.Engine
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         private readonly ILogger logger;
-        private readonly Action saveEngineSettings;
-        private readonly Action saveGameSettings;
         private readonly GameInstanceRegistry gameInstances = new();
         private long nextGameInstanceId;
 
@@ -67,11 +65,9 @@ namespace TKingEngine.Root.Engine
             EngineLoop loop,
             ILogger logger,
             IGame game,
-            GameConfig gameConfig,
             Action closeRuntime,
-            GameInstanceId initialId,
-            Action saveEngineSettings,
-            Action saveGameSettings)
+            GameInstanceId initialId
+            )
         {
             this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
             this.saveEngineSettings = saveEngineSettings
@@ -79,7 +75,7 @@ namespace TKingEngine.Root.Engine
             this.saveGameSettings = saveGameSettings
                 ?? throw new ArgumentNullException(nameof(saveGameSettings));
 
-            AddGameInstance(initialId, game, gameConfig, loop, closeRuntime);
+            AddGameInstance(initialId, game, loop, closeRuntime);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -114,18 +110,17 @@ namespace TKingEngine.Root.Engine
 
         /// <summary>Creates another game runtime in this engine process.</summary>
         public GameInstance CreateGameInstance(IGame game)
-            => CreateGameInstance(game, new GameConfig());
+            => CreateGameInstance(game);
 
         /// <summary>Creates a game runtime with configuration local to that instance.</summary>
-        public GameInstance CreateGameInstance(IGame game, GameConfig gameConfig)
+        public GameInstance CreateGameInstance(IGame game)
         {
             ArgumentNullException.ThrowIfNull(game);
-            ArgumentNullException.ThrowIfNull(gameConfig);
 
             // Each instance currently receives its own module graph. The shared logger and
             // configuration remain engine-owned until dynamic composition is introduced.
             var id = new GameInstanceId(++nextGameInstanceId);
-            var runtime = new EngineBootstrap(logger).Build(game, id, gameConfig);
+            var runtime = new EngineBootstrap(logger).Build(game, id);
             var instance = runtime.TakeGameInstance(id);
 
             gameInstances.Add(instance);
@@ -155,14 +150,12 @@ namespace TKingEngine.Root.Engine
         private void AddGameInstance(
             GameInstanceId id,
             IGame game,
-            GameConfig gameConfig,
             EngineLoop runtimeLoop,
             Action closeRuntime)
         {
             var instance = new GameInstance(
                 id,
                 game,
-                gameConfig,
                 runtimeLoop.Run,
                 closeRuntime
             );
@@ -185,17 +178,16 @@ namespace TKingEngine.Root.Engine
         /// </remarks>
         /// <param name="game">🎮 <i>The user game application instance to configure and run.</i></param>
         public static void Start(IGame game)
-            => Start(game, new GameConfig());
+            => Start(game);
 
         /// <summary>Bootstraps and runs a game with instance-local configuration.</summary>
-        public static void Start(IGame game, GameConfig gameConfig)
+        public static void Start(IGame game)
         {
             ILogger logger = ConfigEngineLogging.CreateDevelopmentLogger();
 
             var engine = new EngineBootstrap(logger).Build(
                 game,
-                new GameInstanceId(1),
-                gameConfig ?? throw new ArgumentNullException(nameof(gameConfig))
+                new GameInstanceId(1))
             );
 
             // ═══ Future
