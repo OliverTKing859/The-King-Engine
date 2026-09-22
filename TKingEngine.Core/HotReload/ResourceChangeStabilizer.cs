@@ -3,22 +3,20 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using TKingEngine.Infrastructure.Configuration.Discovery;
-
-namespace TKingEngine.Infrastructure.Configuration.HotReload
+namespace TKingEngine.Core.HotReload
 {
     /// <summary>
-    /// Coalesces filesystem bursts per file and emits changes after a file is readable.
+    /// Coalesces filesystem bursts per resource and emits changes after a resource is readable.
     /// It never parses, validates, applies, or commits settings.
     /// </summary>
-    internal sealed class SettingsChangeStabilizer : IDisposable
+    internal sealed class ResourceChangeStabilizer : IDisposable
     {
         public static readonly TimeSpan DefaultDebounceWindow = TimeSpan.FromMilliseconds(200);
         public static readonly TimeSpan DefaultRetryDelay = TimeSpan.FromMilliseconds(50);
         public const int DefaultMaxAttempts = 3;
 
-        private readonly SettingsRoot root;
-        private readonly Action<StableSettingsChange> stabilized;
+        private readonly string rootPath;
+        private readonly Action<StableResourceChange> stabilized;
         private readonly Action<Exception>? failed;
         private readonly TimeSpan debounceWindow;
         private readonly TimeSpan retryDelay;
@@ -28,16 +26,17 @@ namespace TKingEngine.Infrastructure.Configuration.HotReload
         private readonly Dictionary<string, PendingChange> pending = new(StringComparer.OrdinalIgnoreCase);
         private int disposed;
 
-        public SettingsChangeStabilizer(
-            SettingsRoot root,
-            Action<StableSettingsChange> stabilized,
+        public ResourceChangeStabilizer(
+            string rootPath,
+            Action<StableResourceChange> stabilized,
             TimeSpan? debounceWindow = null,
             TimeSpan? retryDelay = null,
             int maxAttempts = DefaultMaxAttempts,
             Func<string, bool>? isAccessible = null,
             Action<Exception>? failed = null)
         {
-            this.root = root ?? throw new ArgumentNullException(nameof(root));
+            ArgumentException.ThrowIfNullOrWhiteSpace(rootPath);
+            this.rootPath = Path.GetFullPath(rootPath);
             this.stabilized = stabilized ?? throw new ArgumentNullException(nameof(stabilized));
             this.failed = failed;
             this.debounceWindow = debounceWindow ?? DefaultDebounceWindow;
@@ -54,7 +53,7 @@ namespace TKingEngine.Infrastructure.Configuration.HotReload
             this.isAccessible = isAccessible ?? CanRead;
         }
 
-        public void Observe(SettingsFileChange change)
+        public void Observe(ResourceChange change)
         {
             ArgumentNullException.ThrowIfNull(change);
 
@@ -106,7 +105,7 @@ namespace TKingEngine.Infrastructure.Configuration.HotReload
                 {
                     expected.TokenSource.Token.ThrowIfCancellationRequested();
 
-                    if (expected.Change.ChangeType == SettingsFileChangeType.Deleted
+                    if (expected.Change.ChangeType == ResourceChangeType.Deleted
                         || IsChangeAccessible(expected.Change))
                     {
                         if (TryRemove(key, expected))
@@ -121,7 +120,7 @@ namespace TKingEngine.Infrastructure.Configuration.HotReload
 
                 if (TryRemove(key, expected))
                     failed?.Invoke(new IOException(
-                        $"Settings file '{expected.Change.Path}' did not stabilize."));
+                        $"Resource '{expected.Change.Path}' did not stabilize."));
             }
             catch (OperationCanceledException)
             {
@@ -138,9 +137,9 @@ namespace TKingEngine.Infrastructure.Configuration.HotReload
             }
         }
 
-        private bool IsChangeAccessible(SettingsFileChange change)
+        private bool IsChangeAccessible(ResourceChange change)
         {
-            string path = Path.Combine(root.Path, change.Path);
+            string path = Path.Combine(rootPath, change.Path);
             try
             {
                 return isAccessible(path);
@@ -166,10 +165,10 @@ namespace TKingEngine.Infrastructure.Configuration.HotReload
         }
 
         private (string Key, PendingChange Pending) FindRenamePredecessor(
-            SettingsFileChange change,
+            ResourceChange change,
             string key)
         {
-            if (change.ChangeType == SettingsFileChangeType.Renamed
+            if (change.ChangeType == ResourceChangeType.Renamed
                 && change.PreviousPath is not null)
             {
                 foreach ((string existingKey, PendingChange existing) in pending)
@@ -194,39 +193,39 @@ namespace TKingEngine.Infrastructure.Configuration.HotReload
                 new PendingChange(change, new CancellationTokenSource()));
         }
 
-        private static string GetKey(SettingsFileChange change)
+        private static string GetKey(ResourceChange change)
             => change.PreviousPath ?? change.Path;
 
-        private static SettingsFileChange Merge(
-            SettingsFileChange previous,
-            SettingsFileChange next)
+        private static ResourceChange Merge(
+            ResourceChange previous,
+            ResourceChange next)
         {
-            if (next.ChangeType == SettingsFileChangeType.Deleted)
-                return new SettingsFileChange(
-                    SettingsFileChangeType.Deleted,
+            if (next.ChangeType == ResourceChangeType.Deleted)
+                return new ResourceChange(
+                    ResourceChangeType.Deleted,
                     next.Path);
 
-            if (previous.ChangeType == SettingsFileChangeType.Created
-                && next.ChangeType is SettingsFileChangeType.Changed
-                    or SettingsFileChangeType.Created)
-                return new SettingsFileChange(
-                    SettingsFileChangeType.Created,
+            if (previous.ChangeType == ResourceChangeType.Created
+                && next.ChangeType is ResourceChangeType.Changed
+                    or ResourceChangeType.Created)
+                return new ResourceChange(
+                    ResourceChangeType.Created,
                     next.Path);
 
-            if (previous.ChangeType == SettingsFileChangeType.Renamed
-                && next.ChangeType == SettingsFileChangeType.Changed)
+            if (previous.ChangeType == ResourceChangeType.Renamed
+                && next.ChangeType == ResourceChangeType.Changed)
                 return previous with { Path = next.Path };
 
-            if (next.ChangeType == SettingsFileChangeType.Renamed)
-                return new SettingsFileChange(
-                    SettingsFileChangeType.Renamed,
+            if (next.ChangeType == ResourceChangeType.Renamed)
+                return new ResourceChange(
+                    ResourceChangeType.Renamed,
                     next.Path,
                     previous.PreviousPath ?? previous.Path);
 
             return next;
         }
 
-        private static StableSettingsChange ToStableChange(SettingsFileChange change)
+        private static StableResourceChange ToStableChange(ResourceChange change)
             => new(change.ChangeType, change.Path, change.PreviousPath);
 
         private static bool CanRead(string path)
@@ -242,20 +241,20 @@ namespace TKingEngine.Infrastructure.Configuration.HotReload
         private void ThrowIfDisposed()
         {
             if (Volatile.Read(ref disposed) != 0)
-                throw new ObjectDisposedException(nameof(SettingsChangeStabilizer));
+                throw new ObjectDisposedException(nameof(ResourceChangeStabilizer));
         }
 
         private sealed class PendingChange
         {
             public PendingChange(
-                SettingsFileChange change,
+                ResourceChange change,
                 CancellationTokenSource tokenSource)
             {
                 Change = change;
                 TokenSource = tokenSource;
             }
 
-            public SettingsFileChange Change { get; }
+            public ResourceChange Change { get; }
 
             public CancellationTokenSource TokenSource { get; }
         }

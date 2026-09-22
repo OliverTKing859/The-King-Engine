@@ -252,6 +252,7 @@
   },
   "active": "cee55beffd224888",
   "lastOpenFiles": [
+    "Architecture/Configuration Phase 9 - Hot Reload Core.md",
     "Architecture/Configuration Phase 8 - Runtime Settings.md",
     "Architecture/Configuration Phase 7 - Lifecycle.md",
     "Architecture/Configuration Phase 6 - Engine Game Sources.md",
@@ -278,7 +279,6 @@
     "Architecture/Phase 01 - CyAGame Config Settings - Bestandsaufnahme.md",
     "Architecture/Phase 15.5 - Window System Future TODO.md",
     "Architecture/Phase 11 - Plattform Borderless.md",
-    "Architecture/Phase 11 - Borderless Diagnose und Fix.md",
     "API/Obsidian/Agent-Plans/OpenCode/Block Face Texture",
     "API/Obsidian/Agent-Plans/OpenCode/NewFolder",
     "API/Obsidian/Agent-Plans/OpenCode/Window Overhaul",

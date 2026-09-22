@@ -6,7 +6,7 @@ using TKingEngine.Composition.Configuration.Mapping;
 using TKingEngine.Composition.Configuration.Runtime;
 using TKingEngine.Composition.Configuration.Validation;
 using TKingEngine.Infrastructure.Configuration.Discovery;
-using TKingEngine.Infrastructure.Configuration.HotReload;
+using TKingEngine.Core.HotReload;
 using TKingEngine.Infrastructure.Configuration.Loading;
 using TKingEngine.Infrastructure.Configuration.Parsing;
 using TKingEngine.Root.Engine.Modules;
@@ -42,7 +42,7 @@ namespace TKingEngine.Root.Engine.Composition.Reload
             this.persisted = persisted;
         }
 
-        public SettingsReloadOutcome Process(StableSettingsChange change)
+        public SettingsReloadOutcome Process(StableResourceChange change)
         {
             ArgumentNullException.ThrowIfNull(change);
 
@@ -52,7 +52,7 @@ namespace TKingEngine.Root.Engine.Composition.Reload
                     StringComparison.OrdinalIgnoreCase))
                 return SettingsReloadOutcome.Success(changed: false);
 
-            if (change.ChangeType == SettingsFileChangeType.Deleted)
+            if (change.ChangeType == ResourceChangeType.Deleted)
                 return SettingsReloadOutcome.Failure(
                     SettingsFailureStage.FileSystem,
                     "The engine settings file was deleted.");

@@ -1,33 +1,34 @@
 using System;
 using System.IO;
 using System.Threading;
-using TKingEngine.Infrastructure.Configuration.Discovery;
-
-namespace TKingEngine.Infrastructure.Configuration.HotReload
+namespace TKingEngine.Core.HotReload
 {
     /// <summary>
-    /// Observes TOML filesystem changes below one settings root.
+    /// Observes filesystem changes below one resource root.
     /// It does not load, parse, validate, diff, or apply settings.
     /// </summary>
-    internal sealed class SettingsWatcher : IDisposable
+    internal sealed class ResourceWatcher : IDisposable
     {
-        private readonly SettingsRoot root;
-        private readonly Action<SettingsFileChange> changed;
+        private readonly string rootPath;
+        private readonly Action<ResourceChange> changed;
         private readonly Action<Exception>? error;
         private readonly FileSystemWatcher watcher;
         private int running;
         private int disposed;
 
-        public SettingsWatcher(
-            SettingsRoot root,
-            Action<SettingsFileChange> changed,
+        public ResourceWatcher(
+            string rootPath,
+            string filter,
+            Action<ResourceChange> changed,
             Action<Exception>? error = null)
         {
-            this.root = root ?? throw new ArgumentNullException(nameof(root));
+            ArgumentException.ThrowIfNullOrWhiteSpace(rootPath);
+            ArgumentException.ThrowIfNullOrWhiteSpace(filter);
+            this.rootPath = Path.GetFullPath(rootPath);
             this.changed = changed ?? throw new ArgumentNullException(nameof(changed));
             this.error = error;
 
-            watcher = new FileSystemWatcher(root.Path, "*.toml")
+            watcher = new FileSystemWatcher(this.rootPath, filter)
             {
                 IncludeSubdirectories = true,
                 NotifyFilter = NotifyFilters.LastWrite
@@ -74,23 +75,23 @@ namespace TKingEngine.Infrastructure.Configuration.HotReload
         }
 
         private void OnCreated(object sender, FileSystemEventArgs args)
-            => Report(new SettingsFileChange(
-                SettingsFileChangeType.Created,
+            => Report(new ResourceChange(
+                ResourceChangeType.Created,
                 ToRelativePath(args.FullPath)));
 
         private void OnChanged(object sender, FileSystemEventArgs args)
-            => Report(new SettingsFileChange(
-                SettingsFileChangeType.Changed,
+            => Report(new ResourceChange(
+                ResourceChangeType.Changed,
                 ToRelativePath(args.FullPath)));
 
         private void OnDeleted(object sender, FileSystemEventArgs args)
-            => Report(new SettingsFileChange(
-                SettingsFileChangeType.Deleted,
+            => Report(new ResourceChange(
+                ResourceChangeType.Deleted,
                 ToRelativePath(args.FullPath)));
 
         private void OnRenamed(object sender, RenamedEventArgs args)
-            => Report(new SettingsFileChange(
-                SettingsFileChangeType.Renamed,
+            => Report(new ResourceChange(
+                ResourceChangeType.Renamed,
                 ToRelativePath(args.FullPath),
                 ToRelativePath(args.OldFullPath)));
 
@@ -100,7 +101,7 @@ namespace TKingEngine.Infrastructure.Configuration.HotReload
                 error?.Invoke(args.GetException());
         }
 
-        private void Report(SettingsFileChange change)
+        private void Report(ResourceChange change)
         {
             if (Volatile.Read(ref running) != 0
                 && Volatile.Read(ref disposed) == 0)
@@ -109,7 +110,7 @@ namespace TKingEngine.Infrastructure.Configuration.HotReload
 
         private string ToRelativePath(string path)
         {
-            string relative = System.IO.Path.GetRelativePath(root.Path, path);
+            string relative = System.IO.Path.GetRelativePath(rootPath, path);
             return relative.Replace(
                 System.IO.Path.AltDirectorySeparatorChar,
                 System.IO.Path.DirectorySeparatorChar);
@@ -118,7 +119,7 @@ namespace TKingEngine.Infrastructure.Configuration.HotReload
         private void ThrowIfDisposed()
         {
             if (Volatile.Read(ref disposed) != 0)
-                throw new ObjectDisposedException(nameof(SettingsWatcher));
+                throw new ObjectDisposedException(nameof(ResourceWatcher));
         }
     }
 }

@@ -8,7 +8,7 @@ using TKingEngine.API.Module.Input;
 using TKingEngine.Composition.Configuration.Registry;
 using TKingEngine.Composition.Configuration.Registration;
 using TKingEngine.Composition.Configuration.Runtime;
-using TKingEngine.Infrastructure.Configuration.HotReload;
+using TKingEngine.Core.HotReload;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Root.Engine.Modules;
 
@@ -22,11 +22,11 @@ namespace TKingEngine.Root.Engine.Composition.Reload
         private readonly WindowModule? window;
         private readonly IGame game;
         private readonly IMouseDeltaControl? mouseDeltaControl;
-        private readonly SettingsWatcher engineWatcher;
-        private readonly SettingsChangeStabilizer engineStabilizer;
+        private readonly ResourceWatcher engineWatcher;
+        private readonly ResourceChangeStabilizer engineStabilizer;
         private readonly ExternalSettingsReloadPipeline enginePipeline;
         private readonly SettingsWriteOriginTracker writeOriginTracker;
-        private readonly ConcurrentQueue<StableSettingsChange> pendingEngineChanges = new();
+        private readonly ConcurrentQueue<StableResourceChange> pendingEngineChanges = new();
         private int disposed;
 
         public SettingsReloadCoordinator(
@@ -53,14 +53,15 @@ namespace TKingEngine.Root.Engine.Composition.Reload
                 window,
                 mouseDeltaControl,
                 persisted);
-            engineStabilizer = new SettingsChangeStabilizer(
-                sources.SettingsRoot,
-                pendingEngineChanges.Enqueue,
+            engineStabilizer = new ResourceChangeStabilizer(
+                sources.SettingsRoot.Path,
+                stabilized: pendingEngineChanges.Enqueue,
                 failed: exception => LogReloadError(
                     "Engine settings stabilization failed.",
                     exception));
-            engineWatcher = new SettingsWatcher(
-                sources.SettingsRoot,
+            engineWatcher = new ResourceWatcher(
+                sources.SettingsRoot.Path,
+                "*.toml",
                 engineStabilizer.Observe,
                 exception => LogReloadError(
                     "Settings watcher failed.",
@@ -70,7 +71,7 @@ namespace TKingEngine.Root.Engine.Composition.Reload
 
         public void PreTick(double preDeltaTime)
         {
-            while (pendingEngineChanges.TryDequeue(out StableSettingsChange? change))
+            while (pendingEngineChanges.TryDequeue(out StableResourceChange? change))
             {
                 if (string.Equals(change.Path, "Game.toml", StringComparison.OrdinalIgnoreCase))
                     ReloadGameSettings(change);
@@ -79,7 +80,7 @@ namespace TKingEngine.Root.Engine.Composition.Reload
             }
         }
 
-        private void ReloadEngineSettings(StableSettingsChange change)
+        private void ReloadEngineSettings(StableResourceChange change)
         {
             try
             {
@@ -110,9 +111,9 @@ namespace TKingEngine.Root.Engine.Composition.Reload
                 message,
                 exception);
 
-        private void ReloadGameSettings(StableSettingsChange change)
+        private void ReloadGameSettings(StableResourceChange change)
         {
-            if (change.ChangeType == SettingsFileChangeType.Deleted)
+            if (change.ChangeType == ResourceChangeType.Deleted)
                 return;
 
             try
