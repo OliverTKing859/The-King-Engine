@@ -269,10 +269,8 @@ namespace TKingEngine.Root.Engine.Modules
             );
         }
 
-        internal void RequestMode(WindowMode mode)
-        {
-            Registry.Get(WindowId).RequestMode(mode);
-        }
+        internal bool RequestMode(WindowMode mode)
+            => Registry.Get(WindowId).Transition.Execute(mode);
 
 
         // ════════════════════════════════════════════════════════════════════════════════

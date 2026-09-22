@@ -19,6 +19,12 @@ namespace TKingEngine.Composition.Configuration.Runtime
 
         public GraphicsConfig Graphics { get; }
 
+        internal RuntimeSettingsState WithWindow(WindowConfig window)
+        {
+            ArgumentNullException.ThrowIfNull(window);
+            return new RuntimeSettingsState(window, Graphics);
+        }
+
         internal static RuntimeSettingsState FromValidated(
             ValidatedEngineSettings validatedSettings)
         {
