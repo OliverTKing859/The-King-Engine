@@ -1,12 +1,13 @@
 ﻿namespace TKingEngine.API.Module.Config
 {
     /// <summary>
-    /// Public marker boundary for game/engine configuration contracts.
+    /// Public boundary for game/engine configuration contracts.
     /// </summary>
     /// <remarks>
     /// The contract intentionally contains no serialization, file-system, parser,
-    /// writer, or runtime-state details. Concrete configuration contracts remain
-    /// owned by the module or game that defines them.
+    /// writer, or runtime-state details. Concrete public contracts remain owned by
+    /// the module or game that defines them. The existing <see cref="Core.Game.IGameConfiguration"/>
+    /// contract can be retrieved when a runtime exposes startup configuration data.
     /// </remarks>
     public interface IConfig
     {

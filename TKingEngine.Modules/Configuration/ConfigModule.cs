@@ -13,7 +13,7 @@ internal sealed class ConfigModule : IModule
     private ConfigState? state;
     private ConfigManager? manager;
     private ConfigFacade? facade;
-    private Action<ConfigManager>? pendingConfiguration;
+    private readonly List<Action<ConfigManager>> pendingConfigurations = new();
 
     public string Name => "Configuration";
 
@@ -38,7 +38,8 @@ internal sealed class ConfigModule : IModule
             throw new InvalidOperationException(
                 "Startup configuration can only be supplied after Build and before Config.");
 
-        pendingConfiguration = currentManager => currentManager.Register(configuration);
+        pendingConfigurations.Add(
+            currentManager => currentManager.Register(configuration));
     }
 
     public void Build()
@@ -56,8 +57,9 @@ internal sealed class ConfigModule : IModule
     public void Config()
     {
         ConfigState currentState = RequireState();
-        pendingConfiguration?.Invoke(manager!);
-        pendingConfiguration = null;
+        foreach (Action<ConfigManager> pendingConfiguration in pendingConfigurations)
+            pendingConfiguration(manager!);
+        pendingConfigurations.Clear();
         currentState.TransitionTo(ConfigModuleStatus.Configured);
     }
 

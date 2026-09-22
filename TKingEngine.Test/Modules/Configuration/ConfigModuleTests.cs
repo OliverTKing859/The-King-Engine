@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using TKingEngine.API.Module.Config;
+using TKingEngine.API.Core.Game;
 using TKingEngine.Composition.Modules;
 using TKingEngine.Composition.Modules.Context;
 using TKingEngine.Composition.Services.Context;
@@ -95,6 +97,22 @@ public sealed class ConfigModuleTests
     }
 
     [Fact]
+    public void FacadeCanExposeThePublicGameConfigurationContract()
+    {
+        var registry = new ConfigRegistry();
+        var manager = new ConfigManager(registry, new ConfigState());
+        var facade = new ConfigFacade(manager);
+        IConfig publicConfiguration = facade;
+        IGameConfiguration gameConfiguration = new TestGameConfiguration();
+        manager.Register<IGameConfiguration>(gameConfiguration);
+
+        Assert.True(
+            publicConfiguration.TryGet<IGameConfiguration>(
+                out IGameConfiguration? actual));
+        Assert.Same(gameConfiguration, actual);
+    }
+
+    [Fact]
     public void ModuleBuildsItsComponentsAndFollowsTheEngineLifecycle()
     {
         var module = new ConfigModule();
@@ -132,6 +150,18 @@ public sealed class ConfigModuleTests
     }
 
     private sealed record TestConfig(int Value);
+
+    private sealed class TestGameConfiguration : IGameConfiguration
+    {
+        public IReadOnlyDictionary<string, object?> Values { get; }
+            = new Dictionary<string, object?>();
+
+        public bool TryGet<T>(string section, string key, out T value)
+        {
+            value = default!;
+            return false;
+        }
+    }
 
     private sealed class EmptyModuleContext : IModuleContext
     {

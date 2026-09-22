@@ -128,7 +128,14 @@ namespace TKingEngine.Root.Engine.Composition.Builder
 
             orchestrator.RunBuildPhase();
             if (effectiveConfiguration is not null)
+            {
                 configModule.SetStartupConfiguration(effectiveConfiguration);
+                ConfigurationData? publicConfiguration =
+                    ConfigurationDataAdapter.Convert(effectiveConfiguration);
+                if (publicConfiguration is not null)
+                    configModule.SetStartupConfiguration<IGameConfiguration>(
+                        publicConfiguration);
+            }
             orchestrator.RunConfigPhase();
             orchestrator.RunWirePhase();
             orchestrator.RunValidatePhase();
