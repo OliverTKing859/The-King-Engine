@@ -6,7 +6,7 @@ namespace TKingEngine.Infrastructure.Configuration.Discovery
     /// <summary>Identifies the single settings directory belonging to a project root.</summary>
     internal sealed class SettingsRoot
     {
-        public SettingsRoot(string projectRootPath)
+        public SettingsRoot(string projectRootPath, string? settingsPath = null)
         {
             if (string.IsNullOrWhiteSpace(projectRootPath))
                 throw new ArgumentException(
@@ -14,7 +14,9 @@ namespace TKingEngine.Infrastructure.Configuration.Discovery
                     nameof(projectRootPath));
 
             ProjectRootPath = System.IO.Path.GetFullPath(projectRootPath);
-            Path = System.IO.Path.Combine(ProjectRootPath, "Config", "Settings");
+            Path = settingsPath is null
+                ? System.IO.Path.Combine(ProjectRootPath, "Config", "Settings")
+                : System.IO.Path.GetFullPath(settingsPath);
 
             try
             {

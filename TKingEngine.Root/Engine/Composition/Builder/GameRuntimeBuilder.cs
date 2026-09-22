@@ -1,5 +1,6 @@
 using TKingEngine.API.Core.Event;
 using TKingEngine.API.Core.Game;
+using TKingEngine.API.Module.Config;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.Composition.Modules.Context;
 using TKingEngine.Composition.Game;
@@ -38,6 +39,7 @@ namespace TKingEngine.Root.Engine.Composition.Builder
             IGame game,
             GameInstanceId gameInstanceId,
             GameConfig gameConfig,
+            IConfig configuration,
             IGameConfiguration gameConfiguration,
             IGameConfiguration gameSettings,
             ConfigurationSourceRegistry configurationSources,
@@ -48,6 +50,7 @@ namespace TKingEngine.Root.Engine.Composition.Builder
             ArgumentNullException.ThrowIfNull(eventBus);
             ArgumentNullException.ThrowIfNull(game);
             ArgumentNullException.ThrowIfNull(gameConfig);
+            ArgumentNullException.ThrowIfNull(configuration);
             ArgumentNullException.ThrowIfNull(gameConfiguration);
             ArgumentNullException.ThrowIfNull(gameSettings);
             ArgumentNullException.ThrowIfNull(configurationSources);
@@ -120,6 +123,7 @@ namespace TKingEngine.Root.Engine.Composition.Builder
                     new GameContext(
                         gameInstanceId,
                         logger,
+                        configuration,
                         runtimeSettings,
                         timeModule.Time,
                         input?.Input,

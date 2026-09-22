@@ -19,12 +19,16 @@
     <None Update="Options\config\**">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Update="Options\settings\**">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
   <ItemGroup>
     <Folder Include="assets\base\shaders\triangle\" />
     <Folder Include="assets\modded\" />
     <Folder Include="Options\config\" />
+    <Folder Include="Options\settings\" />
     <Folder Include="Source\Core\" />
   </ItemGroup>
 

@@ -1,6 +1,7 @@
 using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Core.Event;
+using TKingEngine.API.Module.Config;
 
 using TKingEngine.Composition.Modules.Composition;
 using TKingEngine.Composition.Modules.Context;
@@ -12,6 +13,7 @@ using TKingEngine.Composition.Configuration.Validation;
 using TKingEngine.Composition.Configuration.Registry;
 using TKingEngine.Composition.Configuration.Registration;
 using TKingEngine.Composition.Configuration.Results;
+using TKingEngine.Infrastructure.Text.Configuration;
 
 using TKingEngine.Core.Orchestrator;
 using TKingEngine.Infrastructure.Cursor.Backend.Services;
@@ -33,6 +35,8 @@ using TKingEngine.Internal.Input.Backend.Config;
 
 
 using TKingEngine.Root.Engine.Modules;
+using TKingEngine.Modules.Configuration;
+using ConfigurationModule = TKingEngine.Modules.Configuration.ConfigModule;
 
 namespace TKingEngine.Root.Engine.Composition.Builder
 {
@@ -48,6 +52,8 @@ namespace TKingEngine.Root.Engine.Composition.Builder
         private readonly ConfigurationLoadResult loadedConfiguration;
         private readonly ModuleCompositionPlan plan;
         private readonly EngineOrchestrator orchestrator;
+        private readonly ConfigurationModule configModule;
+        private readonly ConfigurationDocument? effectiveConfiguration;
 
         public ModuleCompositionPlan Plan => plan;
         public EngineOrchestrator Orchestrator => orchestrator;
@@ -57,6 +63,7 @@ namespace TKingEngine.Root.Engine.Composition.Builder
         internal RuntimeSettingsSnapshot SettingsSnapshot { get; }
         internal RuntimeSettingsState RuntimeSettings => SettingsSnapshot.Current;
         internal ConfigurationSourceRegistry ConfigurationSources => configurationSources;
+        internal IConfig Configuration => configModule.Configuration;
 
         public GameCompositionBuilder(
             ILogger logger,
@@ -73,6 +80,16 @@ namespace TKingEngine.Root.Engine.Composition.Builder
                 ?? throw new ArgumentNullException(nameof(configurationSources));
             this.loadedConfiguration = loadedConfiguration
                 ?? throw new ArgumentNullException(nameof(loadedConfiguration));
+
+            effectiveConfiguration = loadedConfiguration.Get(
+                    ConfigurationOwner.Engine,
+                    ConfigurationKind.Config);
+            effectiveConfiguration = ConfigurationDocumentMerger.Merge(
+                effectiveConfiguration,
+                loadedConfiguration.Get(
+                    ConfigurationOwner.Game,
+                    ConfigurationKind.Config));
+            configModule = new ConfigurationModule();
 
             GameConfiguration = ConfigurationDataAdapter.Convert(
                 loadedConfiguration.Get(ConfigurationOwner.Game, ConfigurationKind.Config))
@@ -110,6 +127,8 @@ namespace TKingEngine.Root.Engine.Composition.Builder
             RegisterServices();
 
             orchestrator.RunBuildPhase();
+            if (effectiveConfiguration is not null)
+                configModule.Manager.Register(effectiveConfiguration);
             orchestrator.RunConfigPhase();
             orchestrator.RunWirePhase();
             orchestrator.RunValidatePhase();
@@ -128,6 +147,8 @@ namespace TKingEngine.Root.Engine.Composition.Builder
 
         private void RegisterModules()
         {
+            orchestrator.Register(configModule);
+
             ConfigurationData? engineConfiguration = ConfigurationDataAdapter.Convert(
                 loadedConfiguration.Get(ConfigurationOwner.Engine, ConfigurationKind.Config));
             ValidateBackend(engineConfiguration, "Window", "SilkNet");

@@ -5,6 +5,7 @@ namespace TKingEngine.Composition.Configuration.Registry
     using global::TKingEngine.Infrastructure.Text.Formats.TOML;
     using global::TKingEngine.Infrastructure.Configuration.Discovery;
     using global::TKingEngine.Infrastructure.Configuration.Sources;
+    using global::TKingEngine.Infrastructure.Text.Configuration;
     using global::TKingEngine.Internal.Configuration;
     using TKingEngine.Composition.Configuration.Adapter;
     using TKingEngine.Composition.Configuration.Registration;
@@ -56,6 +57,14 @@ namespace TKingEngine.Composition.Configuration.Registry
             return new ConfigurationLoadResult(loaded);
         }
 
+        public ConfigurationDocument? LoadEffectiveConfiguration()
+        {
+            ConfigurationLoadResult loaded = LoadAvailable();
+            return ConfigurationDocumentMerger.Merge(
+                loaded.Get(ConfigurationOwner.Engine, ConfigurationKind.Config),
+                loaded.Get(ConfigurationOwner.Game, ConfigurationKind.Config));
+        }
+
         public void SaveGameSettings(ConfigurationData data)
             => Save(ConfigurationOwner.Game, ConfigurationKind.Settings, data);
 
@@ -96,8 +105,9 @@ namespace TKingEngine.Composition.Configuration.Registry
                     nameof(projectRootPath));
 
             string root = Path.GetFullPath(projectRootPath);
-            string configRoot = Path.Combine(root, "Config");
-            var settingsRoot = new SettingsRoot(root);
+            string optionsRoot = Path.Combine(root, "Options");
+            string configRoot = Path.Combine(optionsRoot, "config");
+            var settingsRoot = new SettingsRoot(root, Path.Combine(optionsRoot, "settings"));
 
             return new ConfigurationSourceRegistry(
                 new ConfigurationFileRegistration[]

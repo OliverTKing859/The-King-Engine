@@ -3,6 +3,7 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Module.Assets;
 using TKingEngine.API.Module.Cursor;
 using TKingEngine.API.Module.Camera;
+using TKingEngine.API.Module.Config;
 using TKingEngine.API.Module.Input;
 using TKingEngine.API.Module.Material;
 using TKingEngine.API.Module.Mesh;
@@ -22,6 +23,7 @@ namespace TKingEngine.API.Core.Game
         GameInstanceId GameInstanceId { get; }
 
         ILogger Logger { get; }
+        IConfig Configuration { get; }
         IRuntimeSettings Settings { get; }
         ITime Time { get; }
         IInput Input { get; }

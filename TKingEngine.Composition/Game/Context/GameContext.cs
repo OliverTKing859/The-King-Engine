@@ -4,6 +4,7 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Module.Assets;
 using TKingEngine.API.Module.Cursor;
 using TKingEngine.API.Module.Camera;
+using TKingEngine.API.Module.Config;
 using TKingEngine.API.Module.Input;
 using TKingEngine.API.Module.Material;
 using TKingEngine.API.Module.Mesh;
@@ -21,6 +22,7 @@ namespace TKingEngine.Composition.Game.Context
     {
         public GameInstanceId GameInstanceId { get; }
         public ILogger Logger { get; }
+        public IConfig Configuration { get; }
         public IRuntimeSettings Settings { get; }
         public ITime Time { get; }
         public IInput Input { get; }
@@ -37,6 +39,7 @@ namespace TKingEngine.Composition.Game.Context
         public GameContext(
             GameInstanceId gameInstanceId,
             ILogger logger,
+            IConfig configuration,
             IRuntimeSettings settings,
             ITime time,
             IInput? input,
@@ -52,6 +55,7 @@ namespace TKingEngine.Composition.Game.Context
         {
             GameInstanceId = gameInstanceId;
             Logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            Configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
             Settings = settings ?? throw new ArgumentNullException(nameof(settings));
             Time = time ?? throw new ArgumentNullException(nameof(time));
             Input = input!;
