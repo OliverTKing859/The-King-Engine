@@ -5,10 +5,9 @@ using System.Text;
 using TKingEngine.API.Module.Window;
 using TKingEngine.Composition.Configuration.Adapter;
 using TKingEngine.Composition.Configuration.Runtime;
-using TKingEngine.Infrastructure.Configuration.Formats.Toml;
-using TKingEngine.Infrastructure.Configuration.Models;
+using TKingEngine.Infrastructure.Text.Formats.TOML;
+using TKingEngine.Infrastructure.Text.Configuration;
 using TKingEngine.Infrastructure.Configuration.Sources;
-using TKingEngine.Infrastructure.Configuration.Writer;
 
 namespace TKingEngine.Composition.Configuration.Persistence
 {

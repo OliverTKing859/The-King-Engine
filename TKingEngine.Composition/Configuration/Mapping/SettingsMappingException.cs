@@ -1,5 +1,5 @@
 using System;
-using TKingEngine.Infrastructure.Configuration.Models;
+using TKingEngine.Infrastructure.Text.Configuration;
 
 namespace TKingEngine.Composition.Configuration.Mapping
 {

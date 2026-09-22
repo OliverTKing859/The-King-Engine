@@ -2,8 +2,8 @@ using System;
 using System.IO;
 using System.Text;
 using TKingEngine.Infrastructure.Configuration.Discovery;
-using TKingEngine.Infrastructure.Configuration.Formats.Toml;
-using TKingEngine.Infrastructure.Configuration.Models;
+using TKingEngine.Infrastructure.Text.Formats.TOML;
+using TKingEngine.Infrastructure.Text.Configuration;
 using TKingEngine.Infrastructure.Configuration.Sources;
 
 namespace TKingEngine.Infrastructure.Configuration.Parsing

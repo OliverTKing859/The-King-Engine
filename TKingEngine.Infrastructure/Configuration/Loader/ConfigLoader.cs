@@ -2,9 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using TKingEngine.Infrastructure.Configuration.Formats.Toml;
-using TKingEngine.Infrastructure.Configuration.Models;
-using TKingEngine.Infrastructure.Configuration.Parser;
+using TKingEngine.Infrastructure.Text.Formats.TOML;
+using TKingEngine.Infrastructure.Text.Configuration;
 using TKingEngine.Infrastructure.Configuration.Sources;
 
 namespace TKingEngine.Infrastructure.Configuration.Loader

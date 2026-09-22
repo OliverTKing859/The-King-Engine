@@ -77,12 +77,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "API/Obsidian/Architecture/Changelog/Changelog Architektur.md",
+                "file": "API/Obsidian/Personal/Todo/To-Do TKE Config Overhaul.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Changelog Architektur"
+              "title": "To-Do TKE Config Overhaul"
             }
           }
         ],
@@ -252,11 +252,16 @@
   },
   "active": "cee55beffd224888",
   "lastOpenFiles": [
-    "API/Obsidian/Architecture/Changelog/Changelog Prompt.md",
-    "API/Obsidian/Architecture/Changelog/Changelog Architektur.md",
-    "API/Obsidian/Personal/Todo/To-Do TKE –.md",
-    "Architecture/Phase 1 - Window System Architecture Audit.md",
+    "Architecture/Configuration Phase 3 - Textformat-System.md",
+    "Architecture/Configuration Phase 2 - Neutrales Datenmodell.md",
+    "Architecture/Configuration Phase 1 - Fundament.md",
+    "Architecture",
+    "API/Obsidian/Personal/Todo/To-Do TKE Plan - Config System.md",
+    "API/Obsidian/Personal/Todo/To-Do TKE Config Overhaul.md",
     "API/Obsidian/Personal/Todo/To-Do Roadmap - TKE – Threading.md",
+    "API/Obsidian/Architecture/Changelog/Changelog Architektur.md",
+    "API/Obsidian/Architecture/Changelog/Changelog Prompt.md",
+    "Architecture/Phase 1 - Window System Architecture Audit.md",
     "API/Obsidian/Architecture/Markdown/Extras/Markdown Referenz.md",
     "API/Obsidian/Personal/Todo/To-Do.md",
     "API/Obsidian/Personal/Todo/Holder.md",
@@ -274,11 +279,6 @@
     "Architecture/Phase 11 - Hot Reload Apply und echtes Borderless.md",
     "Architecture/Phase 11 - Window Position und Windowed State.md",
     "Architecture/Phase 11 - Window Mode Bugs und Mouse Delta.md",
-    "API/Obsidian/Agent-Plans/plan-phase-5-mesh.md",
-    "API/Obsidian/Agent-Plans/plan-phase-4-vulkan-aus-der-alten-demo-struktur-lsen.md",
-    "API/Obsidian/Agent-Plans/plan-phase-3-graphics.data-resolution.md",
-    "API/Obsidian/Agent-Plans/plan-phase-2-graphics-blueprint.md",
-    "Architecture",
     "API/Obsidian/Agent-Plans/OpenCode/Block Face Texture",
     "API/Obsidian/Agent-Plans/OpenCode/NewFolder",
     "API/Obsidian/Agent-Plans/OpenCode/Window Overhaul",

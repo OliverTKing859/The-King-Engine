@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using TKingEngine.Infrastructure.Configuration;
-using TKingEngine.Infrastructure.Configuration.Models;
+using TKingEngine.Infrastructure.Text.Configuration;
 using TKingEngine.Infrastructure.Configuration.Sources;
 using TKingEngine.Internal.Configuration;
 

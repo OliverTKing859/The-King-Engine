@@ -1,6 +1,6 @@
 using System;
 using TKingEngine.API.Module.Window;
-using TKingEngine.Infrastructure.Configuration.Models;
+using TKingEngine.Infrastructure.Text.Configuration;
 using TKingEngine.Internal.Graphics.Config;
 using TKingEngine.Internal.Window.Config;
 using EngineWindowConfig = TKingEngine.Internal.Window.Config.WindowConfig;

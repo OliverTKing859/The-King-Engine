@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
-using TKingEngine.Infrastructure.Configuration.Models;
+using TKingEngine.Infrastructure.Text.Configuration;
 using TKingEngine.Composition.Configuration.Registration;
 
 namespace TKingEngine.Composition.Configuration.Results

@@ -2,7 +2,7 @@ namespace TKingEngine.Composition.Configuration.Registry
 {
     using global::TKingEngine.Infrastructure.Configuration;
     using global::TKingEngine.Infrastructure.Configuration.Loader;
-    using global::TKingEngine.Infrastructure.Configuration.Formats.Toml;
+    using global::TKingEngine.Infrastructure.Text.Formats.TOML;
     using global::TKingEngine.Infrastructure.Configuration.Discovery;
     using global::TKingEngine.Infrastructure.Configuration.Sources;
     using global::TKingEngine.Internal.Configuration;
