@@ -4,6 +4,7 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.Core.Events;
 using TKingEngine.Core.Context;
 using TKingEngine.Core.Game;
+using TKingEngine.Core.Game.Adapter;
 using TKingEngine.Core.Loop;
 using TKingEngine.Core.Loop.Registry;
 using TKingEngine.Core.Orchestrator;

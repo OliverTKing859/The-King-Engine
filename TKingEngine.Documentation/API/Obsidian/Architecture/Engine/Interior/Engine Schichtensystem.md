@@ -106,6 +106,8 @@ Er verbindet Module, Services und Runtime-Komponenten miteinander, ohne selbst d
 
 ### Aktuelle Abhängigkeiten
 
+* `TKE.API`
+    
 * `TKE.Internal`
     
 
@@ -167,6 +169,8 @@ Dazu gehören unter anderem:
 
 ### Aktuelle Abhängigkeiten
 
+* `TKE.API`
+    
 * `TKE.Composition`
     
 * `TKE.Internal`
@@ -313,7 +317,7 @@ Keine.
 * `TKE.API`
     
 * `TKE.Mathematics`
-    S
+    
 
 ### InternalsVisibleTo
 
@@ -676,12 +680,14 @@ graph TD
     %% Composition
     %% ═══════════════════════════════════════
 
+    Composition --> API
     Composition --> Internal
 
     %% ═══════════════════════════════════════
     %% Core Runtime
     %% ═══════════════════════════════════════
 
+    Core --> API
     Core --> Composition
     Core --> Internal
 
