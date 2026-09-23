@@ -13,7 +13,7 @@ namespace TKingEngine.Composition.Game.Instance
         public GameInstanceState State { get; private set; } = GameInstanceState.Created;
         public bool IsClosed => State is GameInstanceState.Closing or GameInstanceState.Disposed;
 
-        internal GameInstance(
+        public GameInstance(
             GameInstanceId id,
             IGame game,
             GameConfig config,

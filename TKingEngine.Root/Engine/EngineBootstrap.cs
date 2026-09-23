@@ -113,7 +113,7 @@ namespace TKingEngine.Root.Engine
         /// <param name="game">🎮 <i>Game specification supplying custom runtime initialization.</i></param>
         /// <returns>🧱 <i>A configured, runnable engine wrapper instance.</i></returns>
         public TKingEngine Build(IGame game)
-            => Build(game, new GameInstanceId(1));
+            => Build(game, new GameInstanceId(1), new GameConfig());
 
         internal TKingEngine Build(
             IGame game,
@@ -121,18 +121,10 @@ namespace TKingEngine.Root.Engine
             GameConfig gameConfig)
         {
             ArgumentNullException.ThrowIfNull(game);
+            ArgumentNullException.ThrowIfNull(gameConfig);
 
-            return new TKingEngine(
-                logger,
-                game,
-                () =>
-                {
-                    loop.Close();
-                    runtimeBuilder.DisposeSettingsReload();
-                    composition.Orchestrator.RunDisposePhase();
-                },
-                gameInstanceId
-            );
+            throw new InvalidOperationException(
+                "Engine composition is unavailable until the lower-layer ownership migration is complete.");
         }
     }
 }

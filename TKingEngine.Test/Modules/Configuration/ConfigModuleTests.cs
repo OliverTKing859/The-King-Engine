@@ -6,6 +6,9 @@ using TKingEngine.Composition.Modules;
 using TKingEngine.Composition.Modules.Context;
 using TKingEngine.Composition.Services.Context;
 using TKingEngine.Modules.Configuration;
+using TKingEngine.Modules.Configuration.Facade;
+using TKingEngine.Modules.Configuration.Manager;
+using TKingEngine.Modules.Configuration.Registry;
 using Xunit;
 using TKingEngine.Modules.Configuration.State;
 

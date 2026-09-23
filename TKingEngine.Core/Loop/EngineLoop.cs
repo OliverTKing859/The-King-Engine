@@ -7,7 +7,6 @@ using TKingEngine.Core.Time.Timing;
 
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Window.Event;
-using TKingEngine.Internal.Window.Device;
 
 using TKingEngine.Mathematics.Albredo.Vector2;
 using TKingEngine.API.Module.Window;
@@ -79,7 +78,7 @@ namespace TKingEngine.Core.Loop
         /// <summary>⏱️ <i>Timing updater responsible for advancing the runtime time state.</i></summary>
         private readonly ITimeUpdater timeUpdater;
         /// <summary>🪟 <i>Platform window abstraction providing engine loop callbacks.</i></summary>
-        private readonly IWindowDevice? window;
+        private readonly IEngineLoopWindow? window;
         private readonly WindowId windowId;
 
         /// <summary>📒 <i>Shared runtime context providing timing and event services.</i></summary>
@@ -108,7 +107,7 @@ namespace TKingEngine.Core.Loop
         public EngineLoop(
             EngineContext    context,
             ITimeUpdater     timeUpdater,
-            IWindowDevice?   window,
+            IEngineLoopWindow? window,
             WindowId windowId,
             ILogger          logger
             )

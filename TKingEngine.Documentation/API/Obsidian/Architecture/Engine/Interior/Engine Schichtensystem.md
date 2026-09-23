@@ -106,8 +106,6 @@ Er verbindet Module, Services und Runtime-Komponenten miteinander, ohne selbst d
 
 ### Aktuelle Abhängigkeiten
 
-* `TKE.API`
-    
 * `TKE.Internal`
     
 
@@ -169,8 +167,6 @@ Dazu gehören unter anderem:
 
 ### Aktuelle Abhängigkeiten
 
-* `TKE.API`
-    
 * `TKE.Composition`
     
 * `TKE.Internal`
@@ -180,7 +176,8 @@ Dazu gehören unter anderem:
 
 ```text
 TKE.Core
-   └── InternalsVisibleTo → TKE.Root
+   ├── InternalsVisibleTo → TKE.Root
+   └── InternalsVisibleTo → TKE.Test
 ```
 
 Dadurch kann `TKE.Root` gezielt auf interne Core-Typen zugreifen, ohne diese Typen öffentlich machen zu müssen.
@@ -255,10 +252,6 @@ Engine-Lifecycle und Feature-Orchestrierung gehören nicht in diesen Layer. Dies
 
 ### Aktuelle Abhängigkeiten
 
-* `TKE.API`
-    
-* `TKE.Composition`
-    
 * `TKE.Internal
     
 * `TKE.Mathematics`
@@ -278,7 +271,8 @@ Engine-Lifecycle und Feature-Orchestrierung gehören nicht in diesen Layer. Dies
 ```text
 TKE.Graphics
    ├── InternalsVisibleTo → TKE.Modules
-   └── InternalsVisibleTo → TKE.Root
+   ├── InternalsVisibleTo → TKE.Root
+   └── InternalsVisibleTo → TKE.Test
 ```
 
 > **Grundsatz:** Graphics kennt weder Infrastructure noch Window- oder Engine-Lifecycle-Typen. Native Window-Daten gelangen ausschließlich als neutrale Surface-Daten in den Layer.
@@ -319,7 +313,7 @@ Keine.
 * `TKE.API`
     
 * `TKE.Mathematics`
-    
+    S
 
 ### InternalsVisibleTo
 
@@ -328,7 +322,8 @@ TKE.Internal
    ├── InternalsVisibleTo → TKE.Graphics
    ├── InternalsVisibleTo → TKE.Infrastructure
    ├── InternalsVisibleTo → TKE.Modules
-   └── InternalsVisibleTo → TKE.Root
+   ├── InternalsVisibleTo → TKE.Root
+   └── InternalsVisibleTo → TKE.Test
 ```
 
 Damit wird der Zugriff gezielt auf ausgewählte Engine-Assemblies beschränkt.
@@ -367,16 +362,13 @@ Er kapselt externe Wrapper und Plattformimplementierungen und verhindert, dass e
 
 * `TKE.Internal`
     
-* `TKE.Composition`
-    
-* `TKE.Graphics`
-    
 
 ### InternalsVisibleTo
 
 ```text
 TKE.Infrastructure
-   └── InternalsVisibleTo → TKE.Root
+   ├── InternalsVisibleTo → TKE.Root
+   └── InternalsVisibleTo → TKE.Test
 ```
 
 Dadurch kann `TKE.Root` interne Infrastructure-Komponenten für das Bootstrapping verwenden.
@@ -497,13 +489,14 @@ Jedes Modul besitzt die für seine Funktion benötigte interne Verwaltung und ko
 - `TKE.Internal`
     
 - `TKE.Graphics`
-
+    
 
 ### InternalsVisibleTo
 
 ```text
 TKE.Modules
-   └── InternalsVisibleTo → TKE.Root
+   ├── InternalsVisibleTo → TKE.Root
+   └── InternalsVisibleTo → TKE.Test
 ```
 
 Dadurch kann der Root-Layer interne Module für die Runtime zusammensetzen und konfigurieren.
@@ -564,6 +557,13 @@ Der Root-Layer besitzt Kenntnis über die benötigten Engine-Schichten und führ
 - [[Engine Schichtensystem#🧩 TKE.Modules|TKE.Modules]]
     
 
+### InternalsVisibleTo
+
+```text
+TKE.Modules
+   └── InternalsVisibleTo → TKE.Test
+```
+
 ### Architekturprinzip
 
 `TKE.Root` ist der Ort, an dem die Engine **zusammengesetzt**, nicht grundsätzlich implementiert wird.
@@ -612,22 +612,35 @@ interne Services
 ```mermaid
 graph TD
 
+    %% ═══════════════════════════════════════
+    %% Styles
+    %% ═══════════════════════════════════════
+
     classDef app fill:#6a1b9a,stroke:#4a148c,stroke-width:3px,color:#fff;
     classDef stable fill:#2e7d32,stroke:#1b5e20,stroke-width:2px,color:#fff;
-    classDef unstable fill:#c62828,stroke:#8e0000,stroke-width:2px,color:#fff;
-    classDef future fill:#1565c0,stroke:#0d47a1,stroke-width:2px,color:#fff;
     classDef internal fill:#455a64,stroke:#263238,stroke-width:2px,color:#fff;
     classDef isolated fill:#546e7a,stroke:#37474f,stroke-width:2px,color:#fff;
     classDef documentation fill:#795548,stroke:#4e342e,stroke-width:2px,color:#fff;
     classDef external fill:#37474f,stroke:#263238,stroke-width:2px,color:#fff;
 
+    %% ═══════════════════════════════════════
+    %% Legend
+    %% ═══════════════════════════════════════
+
     subgraph Legend["Legende"]
         P["→ ProjectReference"]:::stable
         I["-.-> InternalsVisibleTo"]:::internal
-        F["🔮 Zukunft"]:::future
     end
 
+    %% ═══════════════════════════════════════
+    %% Application
+    %% ═══════════════════════════════════════
+
     CyA["🎮 CyA<br/>Game / Host"]:::app
+
+    %% ═══════════════════════════════════════
+    %% TKingEngine Layers
+    %% ═══════════════════════════════════════
 
     API["🎮 TKE.API<br/>Public Contract"]:::stable
     Composition["📜 TKE.Composition"]:::stable
@@ -640,35 +653,71 @@ graph TD
     Modules["🧩 TKE.Modules"]:::stable
     Root["🚀 TKE.Root"]:::stable
 
+    %% ═══════════════════════════════════════
+    %% External Technologies
+    %% ═══════════════════════════════════════
+
     SilkNet["Silk.NET"]:::external
 
-    %% Application
+    %% ═══════════════════════════════════════
+    %% Application Dependencies
+    %% ═══════════════════════════════════════
+
     CyA --> API
     CyA --> Root
 
-    %% API
-    API --> Mathematics
+    %% ═══════════════════════════════════════
+    %% Public API
+    %% ═══════════════════════════════════════
 
+    API --> Mathematics
+    
+    %% ═══════════════════════════════════════
     %% Composition
-    Composition --> API
+    %% ═══════════════════════════════════════
+
     Composition --> Internal
 
-    %% Core
-    Core --> API
+    %% ═══════════════════════════════════════
+    %% Core Runtime
+    %% ═══════════════════════════════════════
+
     Core --> Composition
     Core --> Internal
 
+    %% ═══════════════════════════════════════
+    %% Graphics
+    %% ═══════════════════════════════════════
+    
+    Graphics --> Mathematics
+    Graphics --> SilkNet
+
+    %% ═══════════════════════════════════════
+    %% Internal
+    %% ═══════════════════════════════════════
+
+    Internal --> API
+
+    %% ═══════════════════════════════════════
     %% Infrastructure
+    %% ═══════════════════════════════════════
+
     Infrastructure --> Graphics
     Infrastructure --> Internal
     Infrastructure --> SilkNet
 
+    %% ═══════════════════════════════════════
     %% Modules
+    %% ═══════════════════════════════════════
+
     Modules --> API
     Modules --> Graphics
     Modules --> Internal
 
-    %% Root
+    %% ═══════════════════════════════════════
+    %% Root / Composition Root
+    %% ═══════════════════════════════════════
+
     Root --> API
     Root --> Composition
     Root --> Core
@@ -678,23 +727,33 @@ graph TD
     Root --> Mathematics
     Root --> Modules
 
-    %% Graphics
-    Graphics --> API
-    Graphics --> Mathematics
-    Graphics --> SilkNet
-
+    %% ═══════════════════════════════════════
     %% InternalsVisibleTo
-    Internal -.->|InternalsVisibleTo| Modules
+    %% ═══════════════════════════════════════
+
+    Internal -.->|InternalsVisibleTo| Graphics
     Internal -.->|InternalsVisibleTo| Infrastructure
+    Internal -.->|InternalsVisibleTo| Modules
     Internal -.->|InternalsVisibleTo| Root
+    Internal -.->|InternalsVisibleTo| Test["🧪 TKE.Test"]:::external
 
     Core -.->|InternalsVisibleTo| Root
+    Core -.->|InternalsVisibleTo| Test
+
     Graphics -.->|InternalsVisibleTo| Modules
     Graphics -.->|InternalsVisibleTo| Root
-    Infrastructure -.->|InternalsVisibleTo| Root
-    Modules -.->|InternalsVisibleTo| Root
+    Graphics -.->|InternalsVisibleTo| Test
 
-    %% Documentation intentionally isolated
+    Infrastructure -.->|InternalsVisibleTo| Root
+    Infrastructure -.->|InternalsVisibleTo| Test
+
+    Modules -.->|InternalsVisibleTo| Root
+    Modules -.->|InternalsVisibleTo| Test
+
+    %% ═══════════════════════════════════════
+    %% Documentation
+    %% ═══════════════════════════════════════
+
     Documentation
 ```
 

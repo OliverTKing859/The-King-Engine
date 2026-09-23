@@ -77,12 +77,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "API/Obsidian/The King's Engine.md",
+                "file": "API/Obsidian/Personal/Todo/To-Do TKE Plan 3- Config System 3.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "The King's Engine"
+              "title": "To-Do TKE Plan 3- Config System 3"
             }
           }
         ],
@@ -252,7 +252,18 @@
   },
   "active": "cee55beffd224888",
   "lastOpenFiles": [
+    "OldArchitecture/TKingEngine Execution Model.md",
+    "API/Obsidian/Personal/Todo/To-Do TKE Plan 3- Config System 3.md",
+    "Architecture/Configuration Phase 1 - Fundament.md",
+    "API/Obsidian/Architecture/Engine/Interior/Engine Architektur.md",
     "API/Obsidian/Personal/Todo/To-Do.md",
+    "API/Obsidian/Personal/Todo/To-Do Roadmap - TKE – Threading.md",
+    "API/Obsidian/Architecture/Engine/Interior/Engine Schichtensystem.md",
+    "API/Obsidian/Personal/Todo/To-Do TKE Plan 2 - Config System.md",
+    "API/Obsidian/Personal/Todo/To-Do TKE Plan - Config System.md",
+    "API/Obsidian/Architecture/Engine/Interior/Engine Threading.md",
+    "API/Obsidian/Architecture/Engine/Interior/Engine Lifecycle.md",
+    "API/Obsidian/The King's Engine.md",
     "API/Obsidian/Personal/Todo/To-Do TKE Config Overhaul.md",
     "Architecture/Configuration Phase 13 - Iceberg Cleanup.md",
     "Architecture/Configuration Phase 12 - Legacy Migration Inventory.md",
@@ -266,19 +277,8 @@
     "Architecture/Configuration Phase 4 - Configuration Module.md",
     "Architecture/Configuration Phase 3 - Textformat-System.md",
     "Architecture/Configuration Phase 2 - Neutrales Datenmodell.md",
-    "Architecture/Configuration Phase 1 - Fundament.md",
     "Architecture",
-    "API/Obsidian/Personal/Todo/To-Do TKE Plan - Config System.md",
-    "API/Obsidian/Personal/Todo/To-Do Roadmap - TKE – Threading.md",
     "API/Obsidian/Architecture/Changelog/Changelog Architektur.md",
-    "API/Obsidian/Architecture/Changelog/Changelog Prompt.md",
-    "Architecture/Phase 1 - Window System Architecture Audit.md",
-    "API/Obsidian/Architecture/Markdown/Extras/Markdown Referenz.md",
-    "API/Obsidian/Personal/Todo/Holder.md",
-    "API/Obsidian/Personal/Todo/To-do Window&TKE.Graphic.md",
-    "API/Obsidian/Personal/Todo/To-Do Vulkan.md",
-    "API/Obsidian/Personal/Todo/To-Do TKE.2026 - Teil2.md",
-    "API/Obsidian/Personal/Todo/To-Do Copilot.md",
     "API/Obsidian/Agent-Plans/OpenCode/Block Face Texture",
     "API/Obsidian/Agent-Plans/OpenCode/NewFolder",
     "API/Obsidian/Agent-Plans/OpenCode/Window Overhaul",

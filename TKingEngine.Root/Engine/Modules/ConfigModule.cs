@@ -5,6 +5,7 @@ using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
 using TKingEngine.Modules.Configuration.Facade;
 using TKingEngine.Modules.Configuration.Manager;
+using TKingEngine.Modules.Configuration.Registry;
 using TKingEngine.Modules.Configuration.State;
 
 namespace TKingEngine.Modules.Configuration;

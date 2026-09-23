@@ -7,18 +7,15 @@
   </PropertyGroup>
 
   <ItemGroup>
-	<ProjectReference Include="..\TKingEngine.API\TKingEngine.API.csproj" />
+    <ProjectReference Include="..\TKingEngine.API\TKingEngine.API.csproj" />
     <ProjectReference Include="..\TKingEngine.Mathematics\TKingEngine.Mathematics.csproj" />
   </ItemGroup>
 	
   <ItemGroup>
-	<InternalsVisibleTo Include="TKingEngine.Assets" />
-	<InternalsVisibleTo Include="TKingEngine.Modules" />
-	<InternalsVisibleTo Include="TKingEngine.Infrastructure" />
 	<InternalsVisibleTo Include="TKingEngine.Graphics" />
+	<InternalsVisibleTo Include="TKingEngine.Infrastructure" />
+	<InternalsVisibleTo Include="TKingEngine.Modules" />
     <InternalsVisibleTo Include="TKingEngine.Root" />
-    <InternalsVisibleTo Include="TKingEngine.Core" />
-	<InternalsVisibleTo Include="TKingEngine.Composition" />
 	<InternalsVisibleTo Include="TKingEngine.Test" />
   </ItemGroup>
 	
