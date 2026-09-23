@@ -33,6 +33,8 @@ using TKingEngine.Internal.Window.Backend.Settings;
 using TKingEngine.Internal.Window.Config;
 using TKingEngine.Modules.Configuration;
 using TKingEngine.Root.Engine.Modules;
+using TKingEngine.Root.Engine.Composition;
+using TKingEngine.Root.Engine.Services;
 using EngineGraphicsConfig = TKingEngine.Internal.Graphics.Config.GraphicsConfig;
 using EngineInputConfig = TKingEngine.Internal.Input.Backend.Config.InputConfig;
 using EngineWindowConfig = TKingEngine.Internal.Window.Config.WindowConfig;
@@ -161,93 +163,45 @@ namespace TKingEngine.Root.Engine
 
             EngineOrchestrator orchestrator = EngineOrchestrator.Create(logger);
 
-            var configuration = new ConfigModule();
-            var time = new TimeModule(logger);
-            var window = new WindowModule(
-                logger,
-                new SilkNetWindowSettings(),
-                new EngineWindowConfig());
-            var input = new InputModule(
-                logger,
-                new SilkNetInputSettings(),
-                new EngineInputConfig());
-            var cursor = new CursorModule(
-                logger,
-                new SilkNetCursorSettings());
-            var shader = new ShaderModule(logger);
-            var graphics = new GraphicsModule(
-                logger,
-                new VulkanSettings(),
-                new EngineGraphicsConfig());
-            var assets = new AssetsModule(logger);
-            var mesh = new MeshModule(logger);
-            var texture = new TextureModule(logger);
-            var material = new MaterialModule(logger);
-            var camera = new CameraModule(logger);
-            var renderer = new RendererModule(logger);
-
-            orchestrator.Register(configuration);
-            orchestrator.Register(time);
-            orchestrator.Register(window);
-            orchestrator.Register(input);
-            orchestrator.Register(cursor);
-            orchestrator.Register(shader);
-            orchestrator.Register(graphics);
-            orchestrator.Register(assets);
-            orchestrator.Register(mesh);
-            orchestrator.Register(texture);
-            orchestrator.Register(material);
-            orchestrator.Register(camera);
-            orchestrator.Register(renderer);
-
-            orchestrator.ServiceRegistry.Register<IEventBus>(eventBus);
-            orchestrator.ServiceRegistry.Register<IWindowBackendServices>(
-                new WindowBackendServices());
-            orchestrator.ServiceRegistry.Register<IInputBackendServices>(
-                new InputBackendServices());
-            orchestrator.ServiceRegistry.Register<ICursorBackendServices>(
-                new CursorBackendServices());
-            orchestrator.ServiceRegistry.Register<IImageBackendServices>(
-                new ImageBackendServices());
-            orchestrator.ServiceRegistry.Register<IGraphicsBackendServices>(
-                new GraphicsBackendServices());
+            EngineModules modules = new ModuleRegistration(logger).Register(orchestrator);
+            new ServiceRegistration().Register(orchestrator.ServiceRegistry, eventBus);
 
             orchestrator.RunBuildPhase();
             orchestrator.RunConfigPhase();
             orchestrator.RunWirePhase();
             orchestrator.RunValidatePhase();
 
-            IEngineTime engineTime = time.Manager;
+            IEngineTime engineTime = modules.Time.Manager;
             var engineContext = new EngineContext(
                 eventBus,
                 engineTime,
                 engineTime,
                 engineTime);
             var windowAdapter = new WindowLoopAdapter(
-                window.Registry.Get(window.WindowId).Device);
+                modules.Window.Registry.Get(modules.Window.WindowId).Device);
             var loop = new EngineLoop(
                 engineContext,
-                time.Manager,
+                modules.Time.Manager,
                 windowAdapter,
-                window.WindowId,
+                modules.Window.WindowId,
                 logger);
 
             GameContext gameContext = new(
                 gameInstanceId,
                 logger,
-                configuration.Configuration,
+                modules.Configuration.Configuration,
                 new BaselineRuntimeSettings(),
-                time.Time,
-                input.Input,
-                cursor.Cursor,
-                window.Registry.Get(window.WindowId).Facade,
-                camera.Camera,
-                assets.Assets,
-                mesh.Facade,
-                texture.Facade,
-                shader.Shader,
-                material.Facade,
-                renderer.Renderer);
+                modules.Time.Time,
+                modules.Input.Input,
+                modules.Cursor.Cursor,
+                modules.Window.Registry.Get(modules.Window.WindowId).Facade,
+                modules.Camera.Camera,
+                modules.Assets.Assets,
+                modules.Mesh.Facade,
+                modules.Texture.Facade,
+                modules.Shader.Shader,
+                modules.Material.Facade,
+                modules.Renderer.Renderer);
             var gameAdapter = new GameLifecycleAdapter(game, gameContext);
             loop.Lifecycle.RegisterUpdate(gameAdapter);
             loop.Lifecycle.RegisterFixedUpdate(gameAdapter);

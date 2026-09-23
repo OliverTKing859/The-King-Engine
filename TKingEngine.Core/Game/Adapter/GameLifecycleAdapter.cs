@@ -1,8 +1,7 @@
 using TKingEngine.API.Core.Game;
-
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 
-namespace TKingEngine.Core.Game
+namespace TKingEngine.Core.Game.Adapter
 {
     /// <summary>
     ///     Bridges the public game contract to the internal engine tick phases.

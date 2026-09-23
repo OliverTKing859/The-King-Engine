@@ -1,0 +1,78 @@
+using TKingEngine.Core.Orchestrator;
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.Graphics.API.SilkNet.Vulkan.Settings;
+using TKingEngine.Infrastructure.Cursor.API.SilkNet.Settings;
+using TKingEngine.Infrastructure.Input.API.SilkNet.Settings;
+using TKingEngine.Infrastructure.Window.API.SilkNet.Settings;
+using TKingEngine.Internal.Graphics.Config;
+using TKingEngine.Internal.Graphics.Settings;
+using TKingEngine.Internal.Input.Backend.Config;
+using TKingEngine.Internal.Input.Backend.Settings;
+using TKingEngine.Internal.Window.Config;
+using TKingEngine.Modules.Configuration;
+using TKingEngine.Root.Engine.Modules;
+using EngineGraphicsConfig = TKingEngine.Internal.Graphics.Config.GraphicsConfig;
+using EngineInputConfig = TKingEngine.Internal.Input.Backend.Config.InputConfig;
+using EngineWindowConfig = TKingEngine.Internal.Window.Config.WindowConfig;
+
+namespace TKingEngine.Root.Engine.Composition;
+
+/// <summary>Creates and registers the modules that make up one engine composition.</summary>
+internal sealed class ModuleRegistration
+{
+    private readonly ILogger logger;
+
+    public ModuleRegistration(ILogger logger)
+        => this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+
+    public EngineModules Register(EngineOrchestrator orchestrator)
+    {
+        ArgumentNullException.ThrowIfNull(orchestrator);
+
+        var modules = new EngineModules(
+            new ConfigModule(),
+            new TimeModule(logger),
+            new WindowModule(logger, new SilkNetWindowSettings(), new EngineWindowConfig()),
+            new InputModule(logger, new SilkNetInputSettings(), new EngineInputConfig()),
+            new CursorModule(logger, new SilkNetCursorSettings()),
+            new ShaderModule(logger),
+            new GraphicsModule(logger, new VulkanSettings(), new EngineGraphicsConfig()),
+            new AssetsModule(logger),
+            new MeshModule(logger),
+            new TextureModule(logger),
+            new MaterialModule(logger),
+            new CameraModule(logger),
+            new RendererModule(logger));
+
+        orchestrator.Register(modules.Configuration);
+        orchestrator.Register(modules.Time);
+        orchestrator.Register(modules.Window);
+        orchestrator.Register(modules.Input);
+        orchestrator.Register(modules.Cursor);
+        orchestrator.Register(modules.Shader);
+        orchestrator.Register(modules.Graphics);
+        orchestrator.Register(modules.Assets);
+        orchestrator.Register(modules.Mesh);
+        orchestrator.Register(modules.Texture);
+        orchestrator.Register(modules.Material);
+        orchestrator.Register(modules.Camera);
+        orchestrator.Register(modules.Renderer);
+
+        return modules;
+    }
+}
+
+internal sealed record EngineModules(
+    ConfigModule Configuration,
+    TimeModule Time,
+    WindowModule Window,
+    InputModule Input,
+    CursorModule Cursor,
+    ShaderModule Shader,
+    GraphicsModule Graphics,
+    AssetsModule Assets,
+    MeshModule Mesh,
+    TextureModule Texture,
+    MaterialModule Material,
+    CameraModule Camera,
+    RendererModule Renderer);
