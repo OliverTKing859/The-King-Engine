@@ -72,19 +72,19 @@
             }
           },
           {
-            "id": "e8ae9dba855deea2",
+            "id": "5f91691930732160",
             "type": "leaf",
             "pinned": true,
             "state": {
               "type": "markdown",
               "state": {
-                "file": "API/Obsidian/Personal/Todo/To-Do TKE Plan - Config System.md",
+                "file": "API/Obsidian/Personal/Todo/To-Do TKE Plan 2 - Config System.md",
                 "mode": "source",
                 "source": false
               },
               "pinned": true,
               "icon": "lucide-file",
-              "title": "To-Do TKE Plan - Config System"
+              "title": "To-Do TKE Plan 2 - Config System"
             }
           }
         ],
@@ -252,12 +252,12 @@
       "bases:Neue Base erstellen": false
     }
   },
-  "active": "e8ae9dba855deea2",
+  "active": "5f91691930732160",
   "lastOpenFiles": [
-    "API/Obsidian/Architecture/Engine/Interior/Engine Schichtensystem.md",
-    "API/Obsidian/Personal/Todo/To-Do TKE Plan - Config System.md",
-    "API/Obsidian/Personal/Todo/To-Do TKE Plan 2 - Config System.md",
     "API/Obsidian/Personal/Todo/To-Do TKE Plan 3- Config System 3.md",
+    "API/Obsidian/Personal/Todo/To-Do TKE Plan 2 - Config System.md",
+    "API/Obsidian/Personal/Todo/To-Do TKE Plan - Config System.md",
+    "API/Obsidian/Architecture/Engine/Interior/Engine Schichtensystem.md",
     "OldArchitecture/TKingEngine Execution Model.md",
     "Architecture/Configuration Phase 1 - Fundament.md",
     "API/Obsidian/Architecture/Engine/Interior/Engine Architektur.md",

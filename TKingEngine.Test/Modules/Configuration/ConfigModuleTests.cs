@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using TKingEngine.API.Module.Config;
 using TKingEngine.API.Core.Game;
 using TKingEngine.Composition.Modules;
@@ -151,6 +152,45 @@ public sealed class ConfigModuleTests
         Assert.Equal(ConfigModuleStatus.Built, module.State.Status);
         Assert.Throws<InvalidOperationException>(
             () => module.Wire(new EmptyModuleContext(), new EmptyServiceContext()));
+    }
+
+    [Fact]
+    public void ConfigLoadsAndMergesStartupDocumentsWithoutInterpretingModuleValues()
+    {
+        string root = Path.Combine(
+            Path.GetTempPath(),
+            "TKingEngine.ConfigModule.Tests",
+            Guid.NewGuid().ToString("N"));
+        string settings = Path.Combine(root, "Config", "Settings");
+        Directory.CreateDirectory(settings);
+
+        try
+        {
+            File.WriteAllText(
+                Path.Combine(settings, "Engine.toml"),
+                "[Window]\nTitle = \"Engine\"\nWidth = 1280\n");
+            File.WriteAllText(
+                Path.Combine(settings, "Game.toml"),
+                "[Window]\nTitle = \"Game\"\n");
+
+            var module = new ConfigModule(root);
+            module.Build();
+            module.Config();
+
+            Assert.True(
+                module.Configuration.TryGet<IGameConfiguration>(
+                    out IGameConfiguration? configuration));
+            Assert.True(configuration!.TryGet("Window", "Title", out string? title));
+            Assert.Equal("Game", title);
+            Assert.True(configuration.TryGet("Window", "Width", out long width));
+            Assert.Equal(1280L, width);
+            Assert.Equal(ConfigModuleStatus.Configured, module.State.Status);
+        }
+        finally
+        {
+            if (Directory.Exists(root))
+                Directory.Delete(root, recursive: true);
+        }
     }
 
     private sealed record TestConfig(int Value);

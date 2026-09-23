@@ -164,7 +164,9 @@ namespace TKingEngine.Root.Engine
 
             EngineOrchestrator orchestrator = EngineOrchestrator.Create(logger);
 
-            EngineModules modules = new ModuleRegistration(logger).Register(orchestrator);
+            EngineModules modules = new ModuleRegistration(logger).Register(
+                orchestrator,
+                gameConfig.ProjectRootPath);
             new ServiceRegistration().Register(orchestrator.ServiceRegistry, eventBus);
 
             orchestrator.RunBuildPhase();

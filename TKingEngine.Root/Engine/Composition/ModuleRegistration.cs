@@ -25,12 +25,14 @@ internal sealed class ModuleRegistration
     public ModuleRegistration(ILogger logger)
         => this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
 
-    public EngineModules Register(EngineOrchestrator orchestrator)
+    public EngineModules Register(
+        EngineOrchestrator orchestrator,
+        string projectRootPath)
     {
         ArgumentNullException.ThrowIfNull(orchestrator);
 
         var modules = new EngineModules(
-            new ConfigModule(),
+            new ConfigModule(projectRootPath),
             new TimeModule(logger),
             new WindowModule(logger, new SilkNetWindowSettings(), new EngineWindowConfig()),
             new InputModule(logger, new SilkNetInputSettings(), new EngineInputConfig()),
