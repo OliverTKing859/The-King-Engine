@@ -18,7 +18,7 @@ namespace TKingEngine.Composition.Game.Context
     /// <summary>
     ///     Root-composed implementation of the public game context.
     /// </summary>
-    internal sealed class GameContext : IGameContext
+    public sealed class GameContext : IGameContext
     {
         public GameInstanceId GameInstanceId { get; }
         public ILogger Logger { get; }

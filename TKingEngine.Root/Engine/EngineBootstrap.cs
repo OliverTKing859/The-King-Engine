@@ -2,6 +2,42 @@
 using TKingEngine.API.Core.Event;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.Core.Events;
+using TKingEngine.Core.Context;
+using TKingEngine.Core.Game;
+using TKingEngine.Core.Loop;
+using TKingEngine.Core.Loop.Registry;
+using TKingEngine.Core.Orchestrator;
+using TKingEngine.Composition.Game.Context;
+using TKingEngine.Composition.Modules.Context;
+using TKingEngine.Composition.Modules.Composition;
+using TKingEngine.Composition.Runtime.Registry;
+using TKingEngine.Composition.Services.Context;
+using TKingEngine.Composition.Services.Registry;
+using TKingEngine.Graphics.API.SilkNet.Vulkan.Settings;
+using TKingEngine.Graphics.Backend.Services;
+using TKingEngine.Infrastructure.Cursor.API.SilkNet.Settings;
+using TKingEngine.Infrastructure.Cursor.Backend.Services;
+using TKingEngine.Internal.Cursor.Backend;
+using TKingEngine.Infrastructure.Image.Backend.Services;
+using TKingEngine.Infrastructure.Input.API.SilkNet.Settings;
+using TKingEngine.Infrastructure.Input.Backend.Services;
+using TKingEngine.Infrastructure.Window.API.SilkNet.Settings;
+using TKingEngine.Infrastructure.Window.Backend.Services;
+using TKingEngine.Internal.Core.Lifecycle.Cycles;
+using TKingEngine.Internal.Core.Time;
+using TKingEngine.Internal.Input.Backend.Config;
+using TKingEngine.Internal.Input.Backend.Settings;
+using TKingEngine.Internal.Graphics.Config;
+using TKingEngine.Internal.Graphics.Settings;
+using TKingEngine.Internal.Window.Backend.Settings;
+using TKingEngine.Internal.Window.Config;
+using TKingEngine.Modules.Configuration;
+using TKingEngine.Root.Engine.Modules;
+using EngineGraphicsConfig = TKingEngine.Internal.Graphics.Config.GraphicsConfig;
+using EngineInputConfig = TKingEngine.Internal.Input.Backend.Config.InputConfig;
+using EngineWindowConfig = TKingEngine.Internal.Window.Config.WindowConfig;
+using EngineWindowDevice = TKingEngine.Internal.Window.Device.IWindowDevice;
+using Vec2I = TKingEngine.Mathematics.Albredo.Vector2.Vec2I<int>;
 
 namespace TKingEngine.Root.Engine
 {
@@ -123,8 +159,179 @@ namespace TKingEngine.Root.Engine
             ArgumentNullException.ThrowIfNull(game);
             ArgumentNullException.ThrowIfNull(gameConfig);
 
-            throw new InvalidOperationException(
-                "Engine composition is unavailable until the lower-layer ownership migration is complete.");
+            EngineOrchestrator orchestrator = EngineOrchestrator.Create(logger);
+
+            var configuration = new ConfigModule();
+            var time = new TimeModule(logger);
+            var window = new WindowModule(
+                logger,
+                new SilkNetWindowSettings(),
+                new EngineWindowConfig());
+            var input = new InputModule(
+                logger,
+                new SilkNetInputSettings(),
+                new EngineInputConfig());
+            var cursor = new CursorModule(
+                logger,
+                new SilkNetCursorSettings());
+            var shader = new ShaderModule(logger);
+            var graphics = new GraphicsModule(
+                logger,
+                new VulkanSettings(),
+                new EngineGraphicsConfig());
+            var assets = new AssetsModule(logger);
+            var mesh = new MeshModule(logger);
+            var texture = new TextureModule(logger);
+            var material = new MaterialModule(logger);
+            var camera = new CameraModule(logger);
+            var renderer = new RendererModule(logger);
+
+            orchestrator.Register(configuration);
+            orchestrator.Register(time);
+            orchestrator.Register(window);
+            orchestrator.Register(input);
+            orchestrator.Register(cursor);
+            orchestrator.Register(shader);
+            orchestrator.Register(graphics);
+            orchestrator.Register(assets);
+            orchestrator.Register(mesh);
+            orchestrator.Register(texture);
+            orchestrator.Register(material);
+            orchestrator.Register(camera);
+            orchestrator.Register(renderer);
+
+            orchestrator.ServiceRegistry.Register<IEventBus>(eventBus);
+            orchestrator.ServiceRegistry.Register<IWindowBackendServices>(
+                new WindowBackendServices());
+            orchestrator.ServiceRegistry.Register<IInputBackendServices>(
+                new InputBackendServices());
+            orchestrator.ServiceRegistry.Register<ICursorBackendServices>(
+                new CursorBackendServices());
+            orchestrator.ServiceRegistry.Register<IImageBackendServices>(
+                new ImageBackendServices());
+            orchestrator.ServiceRegistry.Register<IGraphicsBackendServices>(
+                new GraphicsBackendServices());
+
+            orchestrator.RunBuildPhase();
+            orchestrator.RunConfigPhase();
+            orchestrator.RunWirePhase();
+            orchestrator.RunValidatePhase();
+
+            IEngineTime engineTime = time.Manager;
+            var engineContext = new EngineContext(
+                eventBus,
+                engineTime,
+                engineTime,
+                engineTime);
+            var windowAdapter = new WindowLoopAdapter(
+                window.Registry.Get(window.WindowId).Device);
+            var loop = new EngineLoop(
+                engineContext,
+                time.Manager,
+                windowAdapter,
+                window.WindowId,
+                logger);
+
+            GameContext gameContext = new(
+                gameInstanceId,
+                logger,
+                configuration.Configuration,
+                new BaselineRuntimeSettings(),
+                time.Time,
+                input.Input,
+                cursor.Cursor,
+                window.Registry.Get(window.WindowId).Facade,
+                camera.Camera,
+                assets.Assets,
+                mesh.Facade,
+                texture.Facade,
+                shader.Shader,
+                material.Facade,
+                renderer.Renderer);
+            var gameAdapter = new GameLifecycleAdapter(game, gameContext);
+            loop.Lifecycle.RegisterUpdate(gameAdapter);
+            loop.Lifecycle.RegisterFixedUpdate(gameAdapter);
+
+            Action? loaded = null;
+            loaded = () =>
+            {
+                windowAdapter.Loaded -= loaded;
+                orchestrator.RunActivatePhase();
+                orchestrator.RunRuntimePhase(
+                    new RuntimeRegistry(new EngineLoopRegistry(loop.Lifecycle)));
+                game.Initialize(gameContext);
+            };
+            windowAdapter.Loaded += loaded;
+            windowAdapter.CloseRequested += orchestrator.RunDisposePhase;
+
+            return new TKingEngine(
+                loop,
+                logger,
+                game,
+                orchestrator.RunDisposePhase,
+                gameInstanceId,
+                gameConfig);
+        }
+
+        private sealed class WindowLoopAdapter : IEngineLoopWindow
+        {
+            private readonly EngineWindowDevice device;
+
+            public WindowLoopAdapter(
+                EngineWindowDevice device)
+            {
+                this.device = device ?? throw new ArgumentNullException(nameof(device));
+            }
+
+            public event Action? Loaded
+            {
+                add => device.Loaded += value;
+                remove => device.Loaded -= value;
+            }
+
+            public event Action<double>? Updated
+            {
+                add => device.Updated += value;
+                remove => device.Updated -= value;
+            }
+
+            public event Action<double>? Rendered
+            {
+                add => device.Rendered += value;
+                remove => device.Rendered -= value;
+            }
+
+            public event Action? CloseRequested
+            {
+                add => device.CloseRequested += value;
+                remove => device.CloseRequested -= value;
+            }
+
+            public event Action<Vec2I>? Resized
+            {
+                add => device.Resized += value;
+                remove => device.Resized -= value;
+            }
+
+            public Vec2I ClientExtent
+                => device.ClientExtent;
+
+            public bool IsMinimized => device.IsMinimized;
+
+            public void Close() => device.Close();
+
+            public bool TryCenter() => device.TryCenter();
+
+            public void Run() => device.Run();
+        }
+
+        private sealed class BaselineRuntimeSettings : IRuntimeSettings
+        {
+            public RuntimeSettingsChangeResult UpdateWindow(WindowSettingsChange change)
+                => new(RuntimeSettingsChangeStatus.Unhandled);
+
+            public RuntimeSettingsChangeResult Persist()
+                => new(RuntimeSettingsChangeStatus.Unhandled);
         }
     }
 }
