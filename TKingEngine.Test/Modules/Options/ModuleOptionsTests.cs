@@ -1,6 +1,9 @@
 using TKingEngine.API.Module.Window;
 using TKingEngine.Modules.Graphics.Options;
+using TKingEngine.Modules.Graphics.Config;
+using TKingEngine.Modules.Input.Config;
 using TKingEngine.Modules.Input.Options;
+using TKingEngine.Modules.Window.Config;
 using TKingEngine.Modules.Window.Options;
 using ModuleWindowConfig = TKingEngine.Modules.Window.Options.WindowConfig;
 using Xunit;
@@ -40,5 +43,30 @@ public sealed class ModuleOptionsTests
 
         Assert.Equal("Vulkan", config.Backend);
         Assert.True(settings.VSync);
+    }
+
+    [Fact]
+    public void WindowPolicyKeepsModeRuntimeConfigurableAndStructuralValuesOutOfRuntimeApply()
+    {
+        Assert.Equal(
+            WindowSettingPolicy.RuntimeConfigurable,
+            WindowConfigurationPolicy.Get(WindowSetting.Mode));
+        Assert.Equal(
+            WindowSettingPolicy.StartupOnly,
+            WindowConfigurationPolicy.Get(WindowSetting.Width));
+        Assert.Equal(
+            WindowSettingPolicy.RestartRequired,
+            WindowConfigurationPolicy.Get(WindowSetting.Backend));
+    }
+
+    [Fact]
+    public void GraphicsAndInputPoliciesBelongToTheirModules()
+    {
+        Assert.Equal(
+            GraphicsSettingPolicy.RestartRequired,
+            GraphicsConfigurationPolicy.Get(GraphicsSetting.VSync));
+        Assert.Equal(
+            InputSettingPolicy.StartupOnly,
+            InputConfigurationPolicy.Get(InputSetting.EnableMouse));
     }
 }
