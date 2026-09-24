@@ -1,5 +1,21 @@
-# Runtime-changeable CyA settings.
-
+[Window]
+Backend = "SilkNet"
+Width = 1280
+Height = 720
+Resizable = true
+Mode = "Windowed"
+[Graphics]
+Backend = "Vulkan"
+VSync = true
+[Input]
+Backend = "SilkNet"
+EnableKeyboard = true
+EnableMouse = true
+EnableGamepad = false
+[Cursor]
+Backend = "SilkNet"
+[world]
+chunk_distance = 16
 [camera]
 invert_x = false
 invert_y = false

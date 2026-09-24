@@ -168,7 +168,13 @@ internal sealed class ConfigurationService : IDisposable
     }
 
     private string GetConfigurationRoot()
-        => Path.Combine(projectRootPath, "Config");
+    {
+        string configRoot = Path.Combine(projectRootPath, "Config");
+        if (Directory.Exists(configRoot))
+            return configRoot;
+
+        return Path.Combine(projectRootPath, "options");
+    }
 
     private static IReadOnlyDictionary<string, object?> ToDictionary(
         ConfigurationTable table)

@@ -40,7 +40,8 @@ namespace CyA
             while (directory is not null)
             {
                 if (directory.GetFiles("*.csproj").Length > 0
-                    && Directory.Exists(Path.Combine(directory.FullName, "Config", "Settings")))
+                    && (Directory.Exists(Path.Combine(directory.FullName, "Config"))
+                        || Directory.Exists(Path.Combine(directory.FullName, "options"))))
                     return directory.FullName;
 
                 directory = directory.Parent;
