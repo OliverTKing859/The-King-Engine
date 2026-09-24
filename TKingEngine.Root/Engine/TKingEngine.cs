@@ -1,11 +1,10 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Core.Game;
 using TKingEngine.API.Core.Engine;
-
-using TKingEngine.Core.Game;
 using TKingEngine.Core.Loop;
 
 using TKingEngine.Root.Engine.Config.Logging;
+using TKingEngine.Core.Game.Instance;
 
 namespace TKingEngine.Root.Engine
 {

@@ -1,4 +1,5 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Window;
 
@@ -19,6 +20,7 @@ using TKingEngine.Modules.Window.Facade;
 using TKingEngine.Modules.Window.Registry;
 using TKingEngine.Modules.Window.Manager;
 using TKingEngine.Modules.Window.Instance;
+using TKingEngine.Modules.Window.Config;
 using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Root.Engine.Modules
@@ -107,6 +109,7 @@ namespace TKingEngine.Root.Engine.Modules
         ///     ⚙️ <i>Window configuration controlling window dimensions, title, and display mode.</i>
         /// </summary>
         private EngineWindowConfig        windowConfig;
+        internal WindowConfigurationService Configuration { get; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // WIRED DEPENDENCY
@@ -160,7 +163,8 @@ namespace TKingEngine.Root.Engine.Modules
         public WindowModule(
             ILogger             logger,
             WindowBackendSettings backendSettings,
-            EngineWindowConfig  windowConfig)
+            EngineWindowConfig  windowConfig,
+            WindowConfigurationService configuration)
         {
             ArgumentNullException.ThrowIfNull(logger);
             ArgumentNullException.ThrowIfNull(backendSettings);
@@ -169,6 +173,7 @@ namespace TKingEngine.Root.Engine.Modules
             this.logger           = logger;
             this.backendSettings  = backendSettings;
             this.windowConfig     = windowConfig;
+            Configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
 
             logger.Debug(
                 LogCategory,
@@ -207,10 +212,12 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Config()
         {
+            windowConfig = Configuration.Prepare();
+
             logger.Debug(
                 LogCategory,
                 LogContext,
-                "Initial window settings received from runtime state"
+                "Window configuration prepared"
             );
         }
 
@@ -262,16 +269,15 @@ namespace TKingEngine.Root.Engine.Modules
                     new Vec2I<int>(windowConfig.Width, windowConfig.Height),
                     windowConfig.Resizable)).Id;
 
+            Configuration.BindTransition(
+                mode => Registry.Get(WindowId).Transition.Execute(mode));
+
             logger.Info(
                 LogCategory,
                 LogContext,
                 "Wire completed"
             );
         }
-
-        internal bool RequestMode(WindowMode mode)
-            => Registry.Get(WindowId).Transition.Execute(mode);
-
 
         // ════════════════════════════════════════════════════════════════════════════════
         // VALIDATE
@@ -325,6 +331,8 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Activate()
         {
+            Configuration.Activate();
+
             logger.Debug(
                 LogCategory,
                 LogContext,
@@ -354,6 +362,10 @@ namespace TKingEngine.Root.Engine.Modules
                 "Runtime skipped"
             );
         }
+
+        internal RuntimeSettingsChangeResult ApplyRuntimeSettings(
+            WindowSettingsChange change)
+            => Configuration.ApplyRuntimeSettings(change);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE

@@ -18,9 +18,9 @@ namespace TKingEngine.Internal.Configuration
         {
             value = default!;
 
-            if (!Values.TryGetValue(section, out object? sectionValue)
+            if (!TryGetValue(Values, section, out object? sectionValue)
                 || sectionValue is not IReadOnlyDictionary<string, object?> sectionValues
-                || !sectionValues.TryGetValue(key, out object? rawValue)
+                || !TryGetValue(sectionValues, key, out object? rawValue)
                 || rawValue is null)
                 return false;
 
@@ -42,6 +42,27 @@ namespace TKingEngine.Internal.Configuration
             {
                 return false;
             }
+        }
+
+        private static bool TryGetValue(
+            IReadOnlyDictionary<string, object?> values,
+            string key,
+            out object? value)
+        {
+            if (values.TryGetValue(key, out value))
+                return true;
+
+            foreach (KeyValuePair<string, object?> entry in values)
+            {
+                if (string.Equals(entry.Key, key, StringComparison.OrdinalIgnoreCase))
+                {
+                    value = entry.Value;
+                    return true;
+                }
+            }
+
+            value = null;
+            return false;
         }
     }
 }

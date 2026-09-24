@@ -10,6 +10,7 @@ using TKingEngine.Internal.Input.Backend.Config;
 using TKingEngine.Internal.Input.Backend.Settings;
 using TKingEngine.Internal.Window.Config;
 using TKingEngine.Modules.Configuration;
+using TKingEngine.Modules.Window.Config;
 using TKingEngine.Root.Engine.Modules;
 using EngineGraphicsConfig = TKingEngine.Internal.Graphics.Config.GraphicsConfig;
 using EngineInputConfig = TKingEngine.Internal.Input.Backend.Config.InputConfig;
@@ -31,10 +32,21 @@ internal sealed class ModuleRegistration
     {
         ArgumentNullException.ThrowIfNull(orchestrator);
 
+        var configuration = new ConfigModule(projectRootPath);
+        var windowConfiguration = new WindowConfigurationService(
+            logger,
+            () => configuration.Configuration,
+            new EngineWindowConfig(),
+            configuration.PersistSection);
         var modules = new EngineModules(
-            new ConfigModule(projectRootPath),
+            configuration,
             new TimeModule(logger),
-            new WindowModule(logger, new SilkNetWindowSettings(), new EngineWindowConfig()),
+            windowConfiguration,
+            new WindowModule(
+                logger,
+                new SilkNetWindowSettings(),
+                new EngineWindowConfig(),
+                windowConfiguration),
             new InputModule(logger, new SilkNetInputSettings(), new EngineInputConfig()),
             new CursorModule(logger, new SilkNetCursorSettings()),
             new ShaderModule(logger),
@@ -67,6 +79,7 @@ internal sealed class ModuleRegistration
 internal sealed record EngineModules(
     ConfigModule Configuration,
     TimeModule Time,
+    WindowConfigurationService WindowConfiguration,
     WindowModule Window,
     InputModule Input,
     CursorModule Cursor,

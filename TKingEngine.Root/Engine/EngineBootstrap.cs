@@ -172,6 +172,8 @@ namespace TKingEngine.Root.Engine
             orchestrator.RunBuildPhase();
             orchestrator.RunConfigPhase();
             orchestrator.RunWirePhase();
+            modules.Configuration.ConfigurationApplying +=
+                modules.WindowConfiguration.ApplyExternalConfiguration;
             orchestrator.RunValidatePhase();
 
             IEngineTime engineTime = modules.Time.Manager;
@@ -193,7 +195,8 @@ namespace TKingEngine.Root.Engine
                 gameInstanceId,
                 logger,
                 modules.Configuration.Configuration,
-                new BaselineRuntimeSettings(),
+                new BaselineRuntimeSettings(change =>
+                    modules.Window.ApplyRuntimeSettings(change)),
                 modules.Time.Time,
                 modules.Input.Input,
                 modules.Cursor.Cursor,
@@ -284,8 +287,16 @@ namespace TKingEngine.Root.Engine
 
         private sealed class BaselineRuntimeSettings : IRuntimeSettings
         {
+            private readonly Func<WindowSettingsChange, RuntimeSettingsChangeResult> updateWindow;
+
+            public BaselineRuntimeSettings(
+                Func<WindowSettingsChange, RuntimeSettingsChangeResult> updateWindow)
+            {
+                this.updateWindow = updateWindow;
+            }
+
             public RuntimeSettingsChangeResult UpdateWindow(WindowSettingsChange change)
-                => new(RuntimeSettingsChangeStatus.Unhandled);
+                => updateWindow(change);
 
             public RuntimeSettingsChangeResult Persist()
                 => new(RuntimeSettingsChangeStatus.Unhandled);

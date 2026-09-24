@@ -193,6 +193,41 @@ public sealed class ConfigModuleTests
         }
     }
 
+    [Fact]
+    public void PersistSectionUpdatesTheLoadedDocumentThroughTheConfigurationWriter()
+    {
+        string root = Path.Combine(
+            Path.GetTempPath(),
+            "TKingEngine.ConfigModule.Persistence.Tests",
+            Guid.NewGuid().ToString("N"));
+        string settings = Path.Combine(root, "Config", "Settings");
+        Directory.CreateDirectory(settings);
+        string file = Path.Combine(settings, "Engine.toml");
+
+        try
+        {
+            File.WriteAllText(
+                file,
+                "[window]\nmode = \"Windowed\"\nwidth = 1280\n");
+
+            var module = new ConfigModule(root);
+            module.Build();
+            module.Config();
+            module.PersistSection(
+                "Window",
+                new Dictionary<string, object?> { ["mode"] = "Fullscreen" });
+
+            string text = File.ReadAllText(file);
+            Assert.Contains("Fullscreen", text);
+            Assert.Contains("1280", text);
+        }
+        finally
+        {
+            if (Directory.Exists(root))
+                Directory.Delete(root, recursive: true);
+        }
+    }
+
     private sealed record TestConfig(int Value);
 
     private sealed class TestGameConfiguration : IGameConfiguration

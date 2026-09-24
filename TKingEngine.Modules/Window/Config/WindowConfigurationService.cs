@@ -1,0 +1,162 @@
+using TKingEngine.API.Core.Game;
+using TKingEngine.API.Module.Config;
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Module.Window;
+using TKingEngine.Internal.Window.Config;
+using EngineWindowConfig = TKingEngine.Internal.Window.Config.WindowConfig;
+using TKingEngine.Modules.Window.Config.State;
+
+namespace TKingEngine.Modules.Window.Config;
+
+/// <summary>Owns Window desired-state interpretation and apply decisions.</summary>
+internal sealed class WindowConfigurationService
+{
+    private readonly ILogger logger;
+    private readonly Func<IConfig> configurationProvider;
+    private readonly Action<string, IReadOnlyDictionary<string, object?>>? persist;
+    private readonly EngineWindowConfig defaults;
+    private Func<WindowMode, bool>? applyMode;
+
+    public WindowConfigState State { get; } = new();
+
+    public WindowConfigurationService(
+        ILogger logger,
+        Func<IConfig> configurationProvider,
+        EngineWindowConfig defaults,
+        Action<string, IReadOnlyDictionary<string, object?>>? persist = null)
+    {
+        this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        this.configurationProvider = configurationProvider
+            ?? throw new ArgumentNullException(nameof(configurationProvider));
+        this.defaults = defaults ?? throw new ArgumentNullException(nameof(defaults));
+        this.persist = persist;
+    }
+
+    public EngineWindowConfig Prepare()
+    {
+        string title = defaults.Title;
+        int width = defaults.Width;
+        int height = defaults.Height;
+        bool resizable = defaults.Resizable;
+        WindowMode mode = defaults.Mode;
+
+        if (configurationProvider().TryGet<IGameConfiguration>(
+                out IGameConfiguration? configuration)
+            && configuration is not null)
+        {
+            configuration.TryGet("Window", "Title", out title);
+            configuration.TryGet("Window", "Width", out width);
+            configuration.TryGet("Window", "Height", out height);
+            configuration.TryGet("Window", "Resizable", out resizable);
+            configuration.TryGet("Window", "Mode", out string? modeName);
+            if (Enum.TryParse(modeName, ignoreCase: true, out WindowMode parsedMode))
+                mode = parsedMode;
+        }
+
+        State.Set(title, width, height, resizable, mode);
+        return new EngineWindowConfig
+        {
+            Title = State.Title,
+            Width = State.Width,
+            Height = State.Height,
+            Resizable = State.Resizable,
+            Mode = State.Mode
+        };
+    }
+
+    public void BindTransition(Func<WindowMode, bool> applyMode)
+        => this.applyMode = applyMode ?? throw new ArgumentNullException(nameof(applyMode));
+
+    public void Activate()
+    {
+        if (State.Mode != WindowMode.Windowed)
+            ApplyMode(State.Mode, shouldPersist: false);
+    }
+
+    public bool ApplyExternalConfiguration(IGameConfiguration configuration)
+    {
+        ArgumentNullException.ThrowIfNull(configuration);
+
+        string title = State.Title;
+        int width = State.Width;
+        int height = State.Height;
+        bool resizable = State.Resizable;
+        WindowMode mode = State.Mode;
+
+        configuration.TryGet("Window", "Title", out title);
+        configuration.TryGet("Window", "Width", out width);
+        configuration.TryGet("Window", "Height", out height);
+        configuration.TryGet("Window", "Resizable", out resizable);
+        configuration.TryGet("Window", "Mode", out string? modeName);
+
+        if (!Enum.TryParse(modeName, ignoreCase: true, out mode))
+        {
+            logger.Warn(LogCategory.Window, nameof(WindowConfigurationService),
+                "Window configuration reload contained an invalid mode.");
+            return false;
+        }
+
+        try
+        {
+            var candidate = new WindowConfigState();
+            candidate.Set(title, width, height, resizable, mode);
+
+            if (applyMode is null || !applyMode(candidate.Mode))
+                return false;
+
+            State.Set(candidate.Title, candidate.Width, candidate.Height,
+                candidate.Resizable, candidate.Mode);
+            return true;
+        }
+        catch (Exception exception)
+        {
+            logger.Error(LogCategory.Window, nameof(WindowConfigurationService),
+                "Failed to apply window configuration.", exception);
+            return false;
+        }
+    }
+
+    public RuntimeSettingsChangeResult ApplyRuntimeSettings(WindowSettingsChange change)
+    {
+        if (!change.HasChanges || change.Mode is null)
+            return new(RuntimeSettingsChangeStatus.Unhandled);
+        if (change.Width is not null || change.Height is not null
+            || change.Resizable is not null || change.Title is not null)
+            return new(RuntimeSettingsChangeStatus.Unhandled,
+                "Only WindowMode has a runtime apply owner.");
+
+        try
+        {
+            if (applyMode is null || !applyMode(change.Mode.Value))
+                return new(RuntimeSettingsChangeStatus.NoChange);
+
+            State.Set(State.Title, State.Width, State.Height,
+                State.Resizable, change.Mode.Value);
+            persist?.Invoke("Window", new Dictionary<string, object?>
+            {
+                ["Mode"] = change.Mode.Value.ToString()
+            });
+            logger.Info(LogCategory.Window, nameof(WindowConfigurationService),
+                $"Window configuration applied successfully: mode={change.Mode.Value}.");
+            return new(RuntimeSettingsChangeStatus.Applied);
+        }
+        catch (Exception exception)
+        {
+            logger.Error(LogCategory.Window, nameof(WindowConfigurationService),
+                "Failed to apply runtime window settings.", exception);
+            return new(RuntimeSettingsChangeStatus.Failed, exception.Message);
+        }
+    }
+
+    private bool ApplyMode(WindowMode mode, bool shouldPersist)
+    {
+        if (applyMode is null || !applyMode(mode))
+            return false;
+
+        State.Set(State.Title, State.Width, State.Height, State.Resizable, mode);
+        if (shouldPersist)
+            persist?.Invoke("Window", new Dictionary<string, object?> { ["Mode"] = mode.ToString() });
+        return true;
+    }
+}
