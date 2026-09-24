@@ -12,7 +12,6 @@ using TKingEngine.Graphics.Backend.Services;
 using TKingEngine.Graphics.Presentation;
 using TKingEngine.Graphics.Primitives;
 
-using TKingEngine.Internal.Configuration;
 using TKingEngine.Internal.Graphics.Config;
 using TKingEngine.Internal.Graphics.Settings;
 using TKingEngine.Internal.Window.Device;
@@ -22,6 +21,7 @@ using TKingEngine.Internal.Window;
 using TKingEngine.Modules.Graphics.Binding;
 using TKingEngine.Modules.Graphics.Facade;
 using TKingEngine.Modules.Graphics.Manager;
+using TKingEngine.Modules.Graphics.Config;
 using TKingEngine.Modules.Shader.Binary;
 
 namespace TKingEngine.Root.Engine.Modules
@@ -48,6 +48,7 @@ namespace TKingEngine.Root.Engine.Modules
         private static readonly string      LogContext  = nameof(GraphicsModule);
         private readonly GraphicsSettings settings;
         private GraphicsConfig config;
+        internal GraphicsConfigurationService Configuration { get; }
         private readonly GraphicsBackendBinding binding = new();
 
         private IGraphicsBackendServices backendServices = null!;
@@ -68,22 +69,14 @@ namespace TKingEngine.Root.Engine.Modules
 
         public IGraphics Graphics => Facade;
 
-        internal ConfigurationData ExportSettings()
-            => new(new Dictionary<string, object?>(StringComparer.Ordinal)
-            {
-                ["Graphics"] = new Dictionary<string, object?>(StringComparer.Ordinal)
-                {
-                    ["VSync"] = config.VSync
-                }
-            });
-
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         public GraphicsModule(
             ILogger          logger,
             GraphicsSettings settings,
-            GraphicsConfig   config
+            GraphicsConfig   config,
+            GraphicsConfigurationService configuration
             )
         {
             ArgumentNullException.ThrowIfNull(logger);
@@ -93,6 +86,7 @@ namespace TKingEngine.Root.Engine.Modules
             this.logger   = logger;
             this.settings = settings;
             this.config   = config;
+            Configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
 
             logger.Debug(
                 LogCategory,
@@ -124,6 +118,7 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════════════════════════
         public void Config()
         {
+            config = Configuration.Prepare();
             logger.Debug(
                 LogCategory,
                 LogContext,

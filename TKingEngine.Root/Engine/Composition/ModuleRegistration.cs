@@ -11,6 +11,8 @@ using TKingEngine.Internal.Input.Backend.Settings;
 using TKingEngine.Internal.Window.Config;
 using TKingEngine.Modules.Configuration;
 using TKingEngine.Modules.Window.Config;
+using TKingEngine.Modules.Input.Config;
+using TKingEngine.Modules.Graphics.Config;
 using TKingEngine.Root.Engine.Modules;
 using EngineGraphicsConfig = TKingEngine.Internal.Graphics.Config.GraphicsConfig;
 using EngineInputConfig = TKingEngine.Internal.Input.Backend.Config.InputConfig;
@@ -38,6 +40,12 @@ internal sealed class ModuleRegistration
             () => configuration.Configuration,
             new EngineWindowConfig(),
             configuration.PersistSection);
+        var inputConfiguration = new InputConfigurationService(
+            () => configuration.Configuration,
+            new EngineInputConfig());
+        var graphicsConfiguration = new GraphicsConfigurationService(
+            () => configuration.Configuration,
+            new EngineGraphicsConfig());
         var modules = new EngineModules(
             configuration,
             new TimeModule(logger),
@@ -47,10 +55,12 @@ internal sealed class ModuleRegistration
                 new SilkNetWindowSettings(),
                 new EngineWindowConfig(),
                 windowConfiguration),
-            new InputModule(logger, new SilkNetInputSettings(), new EngineInputConfig()),
+            inputConfiguration,
+            new InputModule(logger, new SilkNetInputSettings(), new EngineInputConfig(), inputConfiguration),
             new CursorModule(logger, new SilkNetCursorSettings()),
             new ShaderModule(logger),
-            new GraphicsModule(logger, new VulkanSettings(), new EngineGraphicsConfig()),
+            graphicsConfiguration,
+            new GraphicsModule(logger, new VulkanSettings(), new EngineGraphicsConfig(), graphicsConfiguration),
             new AssetsModule(logger),
             new MeshModule(logger),
             new TextureModule(logger),
@@ -81,9 +91,11 @@ internal sealed record EngineModules(
     TimeModule Time,
     WindowConfigurationService WindowConfiguration,
     WindowModule Window,
+    InputConfigurationService InputConfiguration,
     InputModule Input,
     CursorModule Cursor,
     ShaderModule Shader,
+    GraphicsConfigurationService GraphicsConfiguration,
     GraphicsModule Graphics,
     AssetsModule Assets,
     MeshModule Mesh,

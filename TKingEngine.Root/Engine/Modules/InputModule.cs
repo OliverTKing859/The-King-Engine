@@ -10,7 +10,6 @@ using TKingEngine.Composition.Services.Context;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 
 using TKingEngine.Infrastructure.Input.Backend.Services;
-using TKingEngine.Internal.Configuration;
 
 using TKingEngine.Internal.Input.Backend;
 using TKingEngine.Internal.Input.Backend.Config;
@@ -24,6 +23,7 @@ using TKingEngine.Modules.Input.Facade;
 using TKingEngine.Modules.Input.Manager;
 using TKingEngine.Modules.Input.Registry;
 using TKingEngine.Modules.Input.State;
+using TKingEngine.Modules.Input.Config;
 
 namespace TKingEngine.Root.Engine.Modules
 {
@@ -141,8 +141,7 @@ namespace TKingEngine.Root.Engine.Modules
         ///     during <see cref="Activate"/>.</i>
         /// </summary>
         private InputConfig inputConfig;
-        private readonly ConfigurationData? engineConfiguration;
-        private ConfigurationData? configuredEngineConfiguration;
+        internal InputConfigurationService Configuration { get; }
 
         /// <summary>
         ///     🛠️ <i>Owned concrete input backend resolved and initialized during <see cref="Activate"/>.
@@ -239,7 +238,7 @@ namespace TKingEngine.Root.Engine.Modules
             ILogger       logger,
             InputSettings inputSettings,
             InputConfig   inputConfig,
-            ConfigurationData? engineConfiguration = null
+            InputConfigurationService configuration
             )
         {
             ArgumentNullException.ThrowIfNull(logger);
@@ -249,7 +248,7 @@ namespace TKingEngine.Root.Engine.Modules
             this.logger        = logger;
             this.inputSettings = inputSettings;
             this.inputConfig   = inputConfig;
-            this.engineConfiguration = engineConfiguration;
+            Configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
 
             logger.Debug(
                 LogCategory,
@@ -330,25 +329,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Config()
         {
-            configuredEngineConfiguration = engineConfiguration;
-
-            if (configuredEngineConfiguration is not null)
-            {
-                bool keyboard = inputConfig.EnableKeyboard;
-                bool mouse = inputConfig.EnableMouse;
-                bool gamepad = inputConfig.EnableGamepad;
-
-                configuredEngineConfiguration.TryGet("Input", "EnableKeyboard", out keyboard);
-                configuredEngineConfiguration.TryGet("Input", "EnableMouse", out mouse);
-                configuredEngineConfiguration.TryGet("Input", "EnableGamepad", out gamepad);
-
-                inputConfig = new InputConfig
-                {
-                    EnableKeyboard = keyboard,
-                    EnableMouse = mouse,
-                    EnableGamepad = gamepad
-                };
-            }
+            inputConfig = Configuration.Prepare();
 
             logger.Debug(
                 LogCategory,

@@ -1,8 +1,8 @@
 using TKingEngine.API.Module.Window;
 using TKingEngine.Modules.Graphics.Options;
-using TKingEngine.Modules.Graphics.Config;
 using TKingEngine.Modules.Input.Config;
 using TKingEngine.Modules.Input.Options;
+using TKingEngine.Modules.Graphics.Config;
 using TKingEngine.Modules.Window.Config;
 using TKingEngine.Modules.Window.Options;
 using ModuleWindowConfig = TKingEngine.Modules.Window.Options.WindowConfig;
@@ -68,5 +68,41 @@ public sealed class ModuleOptionsTests
         Assert.Equal(
             InputSettingPolicy.StartupOnly,
             InputConfigurationPolicy.Get(InputSetting.EnableMouse));
+    }
+
+    [Fact]
+    public void InputConfigurationServiceOwnsDesiredStateSeparatelyFromInputRuntimeState()
+    {
+        var service = new InputConfigurationService(
+            () => new EmptyConfiguration(),
+            new TKingEngine.Internal.Input.Backend.Config.InputConfig());
+
+        service.Prepare();
+
+        Assert.True(service.State.EnableKeyboard);
+        Assert.True(service.State.EnableMouse);
+        Assert.False(service.State.EnableGamepad);
+    }
+
+    [Fact]
+    public void GraphicsConfigurationServiceOwnsDesiredVSyncState()
+    {
+        var service = new GraphicsConfigurationService(
+            () => new EmptyConfiguration(),
+            new TKingEngine.Internal.Graphics.Config.GraphicsConfig());
+
+        service.Prepare();
+
+        Assert.True(service.State.VSync);
+    }
+
+    private sealed class EmptyConfiguration : TKingEngine.API.Module.Config.IConfig
+    {
+        public bool TryGet<TConfig>(out TConfig? configuration)
+            where TConfig : class
+        {
+            configuration = null;
+            return false;
+        }
     }
 }
