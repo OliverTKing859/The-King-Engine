@@ -363,10 +363,6 @@ namespace TKingEngine.Root.Engine.Modules
             );
         }
 
-        internal RuntimeSettingsChangeResult ApplyRuntimeSettings(
-            WindowSettingsChange change)
-            => Configuration.ApplyRuntimeSettings(change);
-
         // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE
         // ════════════════════════════════════════════════════════════════════════════════

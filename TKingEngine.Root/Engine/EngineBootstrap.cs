@@ -196,7 +196,7 @@ namespace TKingEngine.Root.Engine
                 logger,
                 modules.Configuration.Configuration,
                 new BaselineRuntimeSettings(change =>
-                    modules.Window.ApplyRuntimeSettings(change)),
+                    modules.WindowConfiguration.ApplyRuntimeSettings(change)),
                 modules.Time.Time,
                 modules.Input.Input,
                 modules.Cursor.Cursor,

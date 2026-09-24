@@ -133,19 +133,32 @@ internal sealed class WindowConfigurationService
 
             State.Set(State.Title, State.Width, State.Height,
                 State.Resizable, change.Mode.Value);
+            logger.Info(LogCategory.Window, nameof(WindowConfigurationService),
+                $"Window configuration applied successfully: mode={change.Mode.Value}.");
+        }
+        catch (Exception exception)
+        {
+            logger.Error(LogCategory.Window, nameof(WindowConfigurationService),
+                "Failed to apply window configuration.", exception);
+            return new(RuntimeSettingsChangeStatus.Failed, exception.Message);
+        }
+
+        try
+        {
             persist?.Invoke("Window", new Dictionary<string, object?>
             {
                 ["Mode"] = change.Mode.Value.ToString()
             });
             logger.Info(LogCategory.Window, nameof(WindowConfigurationService),
-                $"Window configuration applied successfully: mode={change.Mode.Value}.");
+                "Window configuration persisted successfully.");
             return new(RuntimeSettingsChangeStatus.Applied);
         }
         catch (Exception exception)
         {
             logger.Error(LogCategory.Window, nameof(WindowConfigurationService),
-                "Failed to apply runtime window settings.", exception);
-            return new(RuntimeSettingsChangeStatus.Failed, exception.Message);
+                "Window configuration was applied successfully, but persistence failed.",
+                exception);
+            return new(RuntimeSettingsChangeStatus.PersistenceFailed, exception.Message);
         }
     }
 
