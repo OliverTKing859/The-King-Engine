@@ -99,7 +99,16 @@ internal sealed class ConfigurationService : IDisposable
         if (effectiveDocument is null)
             return;
 
-        var root = new Dictionary<string, ConfigurationValue>(effectiveDocument.Root.Values);
+        string destinationPath = GetEngineSettingsPath();
+        var destination = new ConfigurationSource(destinationPath);
+        ConfigurationDocument document = File.Exists(destinationPath)
+            ? new ConfigLoader().Load(destination)
+            : new ConfigurationDocument(
+                destination,
+                new ConfigurationTable(
+                    new Dictionary<string, ConfigurationValue>(StringComparer.Ordinal)));
+
+        var root = new Dictionary<string, ConfigurationValue>(document.Root.Values);
         string actualSection = root.Keys.FirstOrDefault(
             candidate => string.Equals(candidate, section, StringComparison.OrdinalIgnoreCase))
             ?? section;
@@ -117,14 +126,14 @@ internal sealed class ConfigurationService : IDisposable
         }
 
         root[actualSection] = new ConfigurationTable(table);
-        effectiveDocument = effectiveDocument with
+        document = document with
         {
             Root = new ConfigurationTable(root)
         };
 
         new ConfigurationDocumentFileWriter().WriteToFile(
-            effectiveDocument,
-            new ConfigurationSource(effectiveDocument.Source.Path),
+            document,
+            destination,
             new TomlConfigurationWriter());
     }
 
@@ -174,6 +183,16 @@ internal sealed class ConfigurationService : IDisposable
             return configRoot;
 
         return Path.Combine(projectRootPath, "options");
+    }
+
+    private string GetEngineSettingsPath()
+    {
+        string root = GetConfigurationRoot();
+        string fileName = Path.Combine(root, "settings", "Engine.toml");
+        if (Directory.Exists(Path.Combine(root, "settings")))
+            return fileName;
+
+        return Path.Combine(root, "Settings", "Engine.toml");
     }
 
     private static IReadOnlyDictionary<string, object?> ToDictionary(
