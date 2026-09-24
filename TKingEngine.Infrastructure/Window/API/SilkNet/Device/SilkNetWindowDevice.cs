@@ -9,6 +9,7 @@ using TKingEngine.Internal.Window.Config;
 using TKingEngine.Internal.Window.Context.Handle;
 using TKingEngine.Internal.Window.Context.InputContext;
 using TKingEngine.Internal.Window.Device;
+using TKingEngine.Internal.Window.Platform;
 using TKingEngine.Mathematics.Albredo.Vector2;
 using NativeWindowPlatform = TKingEngine.Internal.Window.Platform.IWindowPlatform;
 
@@ -22,9 +23,12 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
         private IWindowInputContext? inputContext;
         private bool isOpen = true;
         private bool isFocused = true;
+        private bool isResizable;
         private Vec2I<int> size;
 
+        public Vec2I<int> Position => window.Position.ToAbstraction();
         public Vec2I<int> ClientExtent => size;
+        public bool IsResizable => isResizable;
         public bool IsOpen => isOpen && !window.IsClosing;
         public bool IsFocused => isFocused;
         public bool IsMinimized => size.X == 0 || size.Y == 0;
@@ -52,6 +56,7 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
             window = Silk.NET.Windowing.Window.Create(options);
             platform = WindowPlatformFactory.Create(window);
             size = window.Size.ToAbstraction();
+            isResizable = creation.Resizable;
 
             window.Load += OnWindowLoad;
             window.Update += delta => Updated?.Invoke(delta);
@@ -69,7 +74,11 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
 
         public void SetFullscreen(bool fullscreen) => platform.SetFullscreen(fullscreen);
 
-        public void SetResizable(bool resizable) => platform.SetResizable(resizable);
+        public void SetResizable(bool resizable)
+        {
+            platform.SetResizable(resizable);
+            isResizable = resizable;
+        }
 
         public void SetMonitorBounds() => platform.SetMonitorBounds();
 
@@ -78,6 +87,9 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
             var bounds = platform.GetBounds();
             platform.SetBounds(bounds with { Size = requestedSize });
         }
+
+        public void RestoreWindowedBounds(Vec2I<int> requestedPosition, Vec2I<int> requestedSize)
+            => platform.SetBounds(new WindowBounds(requestedPosition, requestedSize));
 
         public bool TryCenter() => platform.TryCenter();
 

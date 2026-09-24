@@ -47,9 +47,58 @@ public sealed class WindowRuntimeApplyTests
         Assert.Equal(WindowMode.BorderlessWindowed, state.Mode);
     }
 
+    [Fact]
+    public void DirectFullscreenTransitionUsesTheCurrentWindowedBaseline()
+    {
+        var state = new WindowRuntimeState(
+            new Vec2I<int>(1280, 720),
+            WindowMode.Windowed);
+        var baseline = new WindowBaseline(state.Size);
+        var driver = new RecordingDriver();
+        var transition = new WindowTransition(
+            state,
+            baseline,
+            WindowModeRegistry.Shared,
+            driver,
+            () => baseline.Capture(
+                new Vec2I<int>(173, 91),
+                new Vec2I<int>(1473, 811),
+                false));
+
+        Assert.True(transition.Execute(WindowMode.Fullscreen));
+        Assert.Equal(new Vec2I<int>(1473, 811), driver.LastRestoredBaselineSize);
+        Assert.Equal(new Vec2I<int>(173, 91), baseline.Position);
+        Assert.False(baseline.Resizable);
+
+        Assert.True(transition.Execute(WindowMode.Windowed));
+        Assert.Equal(new Vec2I<int>(1473, 811), driver.LastRestoredBaselineSize);
+    }
+
+    [Fact]
+    public void FailedFullscreenTransitionRestoresThePreviousMode()
+    {
+        var state = new WindowRuntimeState(
+            new Vec2I<int>(1280, 720),
+            WindowMode.Windowed);
+        var driver = new RecordingDriver { ThrowOnApply = true };
+        var transition = new WindowTransition(
+            state,
+            new WindowBaseline(state.Size),
+            WindowModeRegistry.Shared,
+            driver);
+
+        Assert.Throws<InvalidOperationException>(
+            () => transition.Execute(WindowMode.Fullscreen));
+        Assert.Equal(WindowMode.Windowed, driver.LastRestoredMode);
+        Assert.Equal(WindowMode.Windowed, state.Mode);
+    }
+
     private sealed class RecordingDriver : IWindowTransitionDriver
     {
         public int ApplyCount { get; private set; }
+        public bool ThrowOnApply { get; init; }
+        public WindowMode? LastRestoredMode { get; private set; }
+        public Vec2I<int> LastRestoredBaselineSize { get; private set; }
 
         public void Reset(WindowModeSpecification current)
         {
@@ -57,13 +106,19 @@ public sealed class WindowRuntimeApplyTests
 
         public void RestoreBaseline(WindowBaseline baseline)
         {
+            LastRestoredBaselineSize = baseline.Size;
         }
 
         public void Apply(WindowModeSpecification target, WindowBaseline baseline)
-            => ApplyCount++;
+        {
+            ApplyCount++;
+            if (ThrowOnApply)
+                throw new InvalidOperationException("apply failed");
+        }
 
         public void Restore(WindowModeSpecification mode, WindowBaseline baseline)
         {
+            LastRestoredMode = mode.Mode;
         }
     }
 }

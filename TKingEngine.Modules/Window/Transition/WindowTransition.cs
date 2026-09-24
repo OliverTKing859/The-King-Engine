@@ -16,6 +16,7 @@ namespace TKingEngine.Modules.Window.Transition
         private readonly WindowBaseline baseline;
         private readonly WindowModeRegistry modeRegistry;
         private readonly IWindowTransitionDriver driver;
+        private readonly Action? captureBaseline;
         private readonly Action<WindowRuntimeState>? committed;
         private readonly object gate = new();
         private bool isExecuting;
@@ -25,16 +26,19 @@ namespace TKingEngine.Modules.Window.Transition
             WindowBaseline baseline,
             WindowModeRegistry modeRegistry,
             IWindowTransitionDriver driver,
+            Action? captureBaseline = null,
             Action<WindowRuntimeState>? committed = null)
         {
             this.runtimeState = runtimeState ?? throw new ArgumentNullException(nameof(runtimeState));
             this.baseline = baseline ?? throw new ArgumentNullException(nameof(baseline));
             this.modeRegistry = modeRegistry ?? throw new ArgumentNullException(nameof(modeRegistry));
             this.driver = driver ?? throw new ArgumentNullException(nameof(driver));
+            this.captureBaseline = captureBaseline;
             this.committed = committed;
         }
 
         public WindowMode CurrentMode => runtimeState.Mode;
+        internal bool IsExecuting => isExecuting;
 
         /// <summary>Executes a mode transition and returns whether a change occurred.</summary>
         public bool Execute(WindowMode targetMode)
@@ -60,7 +64,7 @@ namespace TKingEngine.Modules.Window.Transition
             try
             {
                 if (currentMode == WindowMode.Windowed)
-                    baseline.Capture(runtimeState.Size);
+                    captureBaseline?.Invoke();
 
                 driver.Reset(current);
                 driver.RestoreBaseline(baseline);

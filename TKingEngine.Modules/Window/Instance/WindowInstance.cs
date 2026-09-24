@@ -15,6 +15,7 @@ namespace TKingEngine.Modules.Window.Instance
     {
         private readonly IWindowResource resource;
         private readonly Action loadedHandler;
+        private readonly Action<Vec2I<int>> resizedHandler;
 
         public WindowId Id { get; }
         public IWindowContext Context => resource.Context;
@@ -35,13 +36,24 @@ namespace TKingEngine.Modules.Window.Instance
             RuntimeState = new WindowRuntimeState(resource.Device.ClientExtent, WindowMode.Windowed);
             Baseline = new WindowBaseline(resource.Device.ClientExtent);
             loadedHandler = CaptureInitialWindowedBaseline;
+            resizedHandler = CaptureWindowedResize;
             resource.Device.Loaded += loadedHandler;
             Transition = new WindowTransition(
                 RuntimeState,
                 Baseline,
                 WindowModeRegistry.Shared,
                 new TechnicalTransitionDriver(resource.Device),
-                presentationChanged);
+                CaptureCurrentWindowedBaseline,
+                state =>
+                {
+                    state.UpdatePresentation(
+                        resource.Device.Position,
+                        resource.Device.ClientExtent,
+                        state.Mode,
+                        resource.Device.IsResizable);
+                    presentationChanged?.Invoke(state);
+                });
+            resource.Device.Resized += resizedHandler;
             Facade = new WindowFacade(
                 () => resource.Device.ClientExtent,
                 () => RuntimeState.Mode,
@@ -58,16 +70,38 @@ namespace TKingEngine.Modules.Window.Instance
         public void Dispose()
         {
             resource.Device.Loaded -= loadedHandler;
+            resource.Device.Resized -= resizedHandler;
             resource.Dispose();
         }
 
         private void CaptureInitialWindowedBaseline()
         {
-            Vec2I<int> clientExtent = resource.Device.ClientExtent;
-            RuntimeState.UpdatePresentation(clientExtent, RuntimeState.Mode);
+            UpdateRuntimePresentation();
             if (RuntimeState.Mode == WindowMode.Windowed)
-                Baseline.Capture(clientExtent);
+                CaptureCurrentWindowedBaseline();
         }
+
+        private void CaptureWindowedResize(Vec2I<int> _)
+        {
+            if (Transition.IsExecuting || RuntimeState.Mode != WindowMode.Windowed)
+                return;
+
+            UpdateRuntimePresentation();
+            CaptureCurrentWindowedBaseline();
+        }
+
+        private void UpdateRuntimePresentation()
+            => RuntimeState.UpdatePresentation(
+                resource.Device.Position,
+                resource.Device.ClientExtent,
+                RuntimeState.Mode,
+                resource.Device.IsResizable);
+
+        private void CaptureCurrentWindowedBaseline()
+            => Baseline.Capture(
+                resource.Device.Position,
+                resource.Device.ClientExtent,
+                resource.Device.IsResizable);
 
         private sealed class TechnicalTransitionDriver : IWindowTransitionDriver
         {
@@ -86,7 +120,10 @@ namespace TKingEngine.Modules.Window.Instance
             }
 
             public void RestoreBaseline(WindowBaseline baseline)
-                => device.RestoreWindowedSize(baseline.Size);
+            {
+                device.SetResizable(baseline.Resizable);
+                device.RestoreWindowedBounds(baseline.Position, baseline.Size);
+            }
 
             public void Apply(WindowModeSpecification target, WindowBaseline baseline)
             {
@@ -106,10 +143,19 @@ namespace TKingEngine.Modules.Window.Instance
 
             public void Restore(WindowModeSpecification mode, WindowBaseline baseline)
             {
-                device.SetFullscreen(false);
-                device.SetDecorated(true);
-                device.SetResizable(true);
-                device.RestoreWindowedSize(baseline.Size);
+                device.SetResizable(mode.AllowsUserResize);
+                device.SetDecorated(!mode.RequiresBorderlessPresentation);
+
+                if (mode.UsesMonitorBounds)
+                    device.SetMonitorBounds();
+
+                device.SetFullscreen(mode.RequiresFullscreenWindow);
+
+                if (!mode.RequiresFullscreenWindow)
+                {
+                    device.SetResizable(baseline.Resizable);
+                    device.RestoreWindowedBounds(baseline.Position, baseline.Size);
+                }
             }
         }
     }

@@ -7,7 +7,9 @@ namespace TKingEngine.Internal.Window.Device
     /// <summary>Technical window resource contract implemented by Infrastructure.</summary>
     internal interface IWindowDevice : IDisposable
     {
+        Vec2I<int> Position { get; }
         Vec2I<int> ClientExtent { get; }
+        bool IsResizable { get; }
         bool IsOpen { get; }
         bool IsFocused { get; }
         bool IsMinimized { get; }
@@ -26,6 +28,7 @@ namespace TKingEngine.Internal.Window.Device
         void SetResizable(bool resizable);
         void SetMonitorBounds();
         void RestoreWindowedSize(Vec2I<int> size);
+        void RestoreWindowedBounds(Vec2I<int> position, Vec2I<int> size);
         bool TryCenter();
         INativeWindowHandle GetNativeHandle();
         IWindowInputContext GetInput();
