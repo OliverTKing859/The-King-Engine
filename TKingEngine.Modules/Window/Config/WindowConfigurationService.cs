@@ -88,9 +88,9 @@ internal sealed class WindowConfigurationService
         configuration.TryGet("Window", "Width", out width);
         configuration.TryGet("Window", "Height", out height);
         configuration.TryGet("Window", "Resizable", out resizable);
-        configuration.TryGet("Window", "Mode", out string? modeName);
-
-        if (!Enum.TryParse(modeName, ignoreCase: true, out mode))
+        if (configuration.TryGet("Window", "Mode", out string? modeName)
+            && !string.IsNullOrWhiteSpace(modeName)
+            && !Enum.TryParse(modeName, ignoreCase: true, out mode))
         {
             logger.Warn(LogCategory.Window, nameof(WindowConfigurationService),
                 "Window configuration reload contained an invalid mode.");
