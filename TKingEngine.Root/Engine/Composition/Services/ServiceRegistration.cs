@@ -6,9 +6,8 @@ using TKingEngine.Infrastructure.Image.Backend.Services;
 using TKingEngine.Infrastructure.Input.Backend.Services;
 using TKingEngine.Infrastructure.Window.Backend.Services;
 using TKingEngine.Internal.Cursor.Backend;
-using TKingEngine.Root.Engine.Composition;
 
-namespace TKingEngine.Root.Engine.Services;
+namespace TKingEngine.Root.Engine.Composition.Services;
 
 /// <summary>Registers technical services required by the module composition.</summary>
 internal sealed class ServiceRegistration

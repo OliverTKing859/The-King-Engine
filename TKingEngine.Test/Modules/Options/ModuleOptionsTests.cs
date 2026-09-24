@@ -96,6 +96,40 @@ public sealed class ModuleOptionsTests
         Assert.True(service.State.VSync);
     }
 
+    [Fact]
+    public void GraphicsConfigurationIsPreparedFromStartupData()
+    {
+        var service = new GraphicsConfigurationService(
+            () => new TestConfiguration(new Dictionary<(string Section, string Key), object?>
+            {
+                [("Graphics", "VSync")] = false
+            }),
+            new TKingEngine.Internal.Graphics.Config.GraphicsConfig());
+
+        service.Prepare();
+
+        Assert.False(service.State.VSync);
+    }
+
+    [Fact]
+    public void InputConfigurationIsPreparedFromStartupData()
+    {
+        var service = new InputConfigurationService(
+            () => new TestConfiguration(new Dictionary<(string Section, string Key), object?>
+            {
+                [("Input", "EnableKeyboard")] = true,
+                [("Input", "EnableMouse")] = false,
+                [("Input", "EnableGamepad")] = true
+            }),
+            new TKingEngine.Internal.Input.Backend.Config.InputConfig());
+
+        service.Prepare();
+
+        Assert.True(service.State.EnableKeyboard);
+        Assert.False(service.State.EnableMouse);
+        Assert.True(service.State.EnableGamepad);
+    }
+
     private sealed class EmptyConfiguration : TKingEngine.API.Module.Config.IConfig
     {
         public bool TryGet<TConfig>(out TConfig? configuration)
@@ -103,6 +137,51 @@ public sealed class ModuleOptionsTests
         {
             configuration = null;
             return false;
+        }
+    }
+
+    private sealed class TestConfiguration : TKingEngine.API.Module.Config.IConfig
+    {
+        private readonly IReadOnlyDictionary<(string Section, string Key), object?> values;
+        private readonly TKingEngine.API.Core.Game.IGameConfiguration gameConfiguration;
+
+        public TestConfiguration(
+            IReadOnlyDictionary<(string Section, string Key), object?> values)
+        {
+            this.values = values;
+            gameConfiguration = new GameConfiguration(values);
+        }
+
+        public bool TryGet<TConfig>(out TConfig? configuration)
+            where TConfig : class
+        {
+            configuration = gameConfiguration as TConfig;
+            return configuration is not null;
+        }
+
+        private sealed class GameConfiguration : TKingEngine.API.Core.Game.IGameConfiguration
+        {
+            private readonly IReadOnlyDictionary<(string Section, string Key), object?> values;
+
+            public GameConfiguration(
+                IReadOnlyDictionary<(string Section, string Key), object?> values)
+                => this.values = values;
+
+            public IReadOnlyDictionary<string, object?> Values
+                => new Dictionary<string, object?>();
+
+            public bool TryGet<T>(string section, string key, out T value)
+            {
+                if (values.TryGetValue((section, key), out object? raw)
+                    && raw is T typed)
+                {
+                    value = typed;
+                    return true;
+                }
+
+                value = default!;
+                return false;
+            }
         }
     }
 }

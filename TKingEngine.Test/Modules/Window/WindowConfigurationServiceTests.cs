@@ -57,6 +57,32 @@ public sealed class WindowConfigurationServiceTests
         Assert.Equal(WindowMode.Fullscreen, service.State.Mode);
     }
 
+    [Theory]
+    [InlineData("Windowed", WindowMode.Windowed)]
+    [InlineData("Fullscreen", WindowMode.Fullscreen)]
+    public void StartupConfigurationPreparesAndAppliesConfiguredWindowMode(
+        string modeName,
+        WindowMode expectedMode)
+    {
+        WindowMode? appliedMode = null;
+        var service = new WindowConfigurationService(
+            new ConsoleLogger(),
+            () => new TestConfiguration(modeName),
+            new EngineWindowConfig());
+
+        service.Prepare();
+        service.BindTransition(mode =>
+        {
+            appliedMode = mode;
+            return mode != WindowMode.Fullscreen || expectedMode == WindowMode.Fullscreen;
+        });
+
+        service.Activate();
+
+        Assert.Equal(expectedMode, service.State.Mode);
+        Assert.Equal(expectedMode, appliedMode);
+    }
+
     private static WindowConfigurationService CreateService(
         Func<WindowMode, bool> apply,
         Action<string, IReadOnlyDictionary<string, object?>> persist)
@@ -77,6 +103,44 @@ public sealed class WindowConfigurationServiceTests
             where TConfig : class
         {
             configuration = null;
+            return false;
+        }
+    }
+
+    private sealed class TestConfiguration : IConfig
+    {
+        private readonly IGameConfiguration gameConfiguration;
+
+        public TestConfiguration(string mode)
+            => gameConfiguration = new GameConfiguration(mode);
+
+        public bool TryGet<TConfig>(out TConfig? configuration)
+            where TConfig : class
+        {
+            configuration = gameConfiguration as TConfig;
+            return configuration is not null;
+        }
+    }
+
+    private sealed class GameConfiguration : IGameConfiguration
+    {
+        private readonly string mode;
+
+        public GameConfiguration(string mode)
+            => this.mode = mode;
+
+        public IReadOnlyDictionary<string, object?> Values
+            => new Dictionary<string, object?>();
+
+        public bool TryGet<T>(string section, string key, out T value)
+        {
+            if (section == "Window" && key == "Mode" && typeof(T) == typeof(string))
+            {
+                value = (T)(object)mode;
+                return true;
+            }
+
+            value = default!;
             return false;
         }
     }

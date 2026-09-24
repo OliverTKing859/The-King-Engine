@@ -45,12 +45,17 @@ internal sealed class WindowConfigurationService
                 out IGameConfiguration? configuration)
             && configuration is not null)
         {
-            configuration.TryGet("Window", "Title", out title);
-            configuration.TryGet("Window", "Width", out width);
-            configuration.TryGet("Window", "Height", out height);
-            configuration.TryGet("Window", "Resizable", out resizable);
-            configuration.TryGet("Window", "Mode", out string? modeName);
-            if (Enum.TryParse(modeName, ignoreCase: true, out WindowMode parsedMode))
+            if (configuration.TryGet("Window", "Title", out string? configuredTitle)
+                && configuredTitle is not null)
+                title = configuredTitle;
+            if (configuration.TryGet("Window", "Width", out int configuredWidth))
+                width = configuredWidth;
+            if (configuration.TryGet("Window", "Height", out int configuredHeight))
+                height = configuredHeight;
+            if (configuration.TryGet("Window", "Resizable", out bool configuredResizable))
+                resizable = configuredResizable;
+            if (configuration.TryGet("Window", "Mode", out string? modeName)
+                && Enum.TryParse(modeName, ignoreCase: true, out WindowMode parsedMode))
                 mode = parsedMode;
         }
 
@@ -70,8 +75,33 @@ internal sealed class WindowConfigurationService
 
     public void Activate()
     {
-        if (State.Mode != WindowMode.Windowed)
-            ApplyMode(State.Mode, shouldPersist: false);
+        try
+        {
+            if (applyMode is null)
+                throw new InvalidOperationException(
+                    "The window transition has not been wired.");
+
+            // The configuration is desired state. The transition owns the
+            // runtime apply and commits its runtime state only on success.
+            bool applied = applyMode(State.Mode);
+            if (!applied && State.Mode != WindowMode.Windowed)
+                throw new InvalidOperationException(
+                    $"The window mode '{State.Mode}' could not be applied.");
+
+            logger.Info(
+                LogCategory.Window,
+                nameof(WindowConfigurationService),
+                $"Initial window configuration applied: mode={State.Mode}.");
+        }
+        catch (Exception exception)
+        {
+            logger.Error(
+                LogCategory.Window,
+                nameof(WindowConfigurationService),
+                "Failed to apply window configuration.",
+                exception);
+            throw;
+        }
     }
 
     public bool ApplyExternalConfiguration(IGameConfiguration configuration)
@@ -84,10 +114,15 @@ internal sealed class WindowConfigurationService
         bool resizable = State.Resizable;
         WindowMode mode = State.Mode;
 
-        configuration.TryGet("Window", "Title", out title);
-        configuration.TryGet("Window", "Width", out width);
-        configuration.TryGet("Window", "Height", out height);
-        configuration.TryGet("Window", "Resizable", out resizable);
+        if (configuration.TryGet("Window", "Title", out string? configuredTitle)
+            && configuredTitle is not null)
+            title = configuredTitle;
+        if (configuration.TryGet("Window", "Width", out int configuredWidth))
+            width = configuredWidth;
+        if (configuration.TryGet("Window", "Height", out int configuredHeight))
+            height = configuredHeight;
+        if (configuration.TryGet("Window", "Resizable", out bool configuredResizable))
+            resizable = configuredResizable;
         if (configuration.TryGet("Window", "Mode", out string? modeName)
             && !string.IsNullOrWhiteSpace(modeName)
             && !Enum.TryParse(modeName, ignoreCase: true, out mode))

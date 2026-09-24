@@ -34,14 +34,13 @@ using TKingEngine.Internal.Window.Backend.Settings;
 using TKingEngine.Internal.Window.Config;
 using TKingEngine.Modules.Configuration;
 using TKingEngine.Root.Engine.Modules;
-using TKingEngine.Root.Engine.Composition;
-using TKingEngine.Root.Engine.Services;
+using TKingEngine.Root.Engine.Composition.Module;
+using TKingEngine.Root.Engine.Composition.Services;
 using EngineGraphicsConfig = TKingEngine.Internal.Graphics.Config.GraphicsConfig;
 using EngineInputConfig = TKingEngine.Internal.Input.Backend.Config.InputConfig;
 using EngineWindowConfig = TKingEngine.Internal.Window.Config.WindowConfig;
 using EngineWindowDevice = TKingEngine.Internal.Window.Device.IWindowDevice;
 using Vec2I = TKingEngine.Mathematics.Albredo.Vector2.Vec2I<int>;
-
 namespace TKingEngine.Root.Engine
 {
     /// <summary>

@@ -123,7 +123,7 @@ public sealed class ConfigModuleTests
         var module = new ConfigModule();
 
         module.Build();
-        module.SetStartupConfiguration(new TestConfig(3));
+        module.ConfigurationService.SetStartupConfiguration(new TestConfig(3));
         Assert.Equal(ConfigModuleStatus.Built, module.State.Status);
         module.Config();
         Assert.True(module.Manager.TryGet<TestConfig>(out TestConfig? configured));
@@ -146,7 +146,7 @@ public sealed class ConfigModuleTests
         var module = new ConfigModule();
         module.Build();
         module.Manager.Register(new TestConfig(1));
-        module.SetStartupConfiguration(new TestConfig(2));
+        module.ConfigurationService.SetStartupConfiguration(new TestConfig(2));
 
         Assert.Throws<InvalidOperationException>(module.Config);
         Assert.Equal(ConfigModuleStatus.Built, module.State.Status);
@@ -213,7 +213,7 @@ public sealed class ConfigModuleTests
             var module = new ConfigModule(root);
             module.Build();
             module.Config();
-            module.PersistSection(
+            module.ConfigurationService.PersistSection(
                 "Window",
                 new Dictionary<string, object?> { ["mode"] = "Fullscreen" });
 

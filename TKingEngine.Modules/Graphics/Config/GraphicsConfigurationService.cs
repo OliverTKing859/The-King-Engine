@@ -29,7 +29,8 @@ internal sealed class GraphicsConfigurationService
         if (configurationProvider().TryGet<IGameConfiguration>(
                 out IGameConfiguration? configuration)
             && configuration is not null)
-            configuration.TryGet("Graphics", "VSync", out vsync);
+            if (configuration.TryGet("Graphics", "VSync", out bool configuredVSync))
+                vsync = configuredVSync;
 
         State.Set(vsync);
         return new GraphicsConfig { VSync = State.VSync };

@@ -18,7 +18,7 @@ using EngineGraphicsConfig = TKingEngine.Internal.Graphics.Config.GraphicsConfig
 using EngineInputConfig = TKingEngine.Internal.Input.Backend.Config.InputConfig;
 using EngineWindowConfig = TKingEngine.Internal.Window.Config.WindowConfig;
 
-namespace TKingEngine.Root.Engine.Composition;
+namespace TKingEngine.Root.Engine.Composition.Module;
 
 /// <summary>Creates and registers the modules that make up one engine composition.</summary>
 internal sealed class ModuleRegistration
@@ -39,7 +39,7 @@ internal sealed class ModuleRegistration
             logger,
             () => configuration.Configuration,
             new EngineWindowConfig(),
-            configuration.PersistSection);
+            configuration.ConfigurationService.PersistSection);
         var inputConfiguration = new InputConfigurationService(
             () => configuration.Configuration,
             new EngineInputConfig());

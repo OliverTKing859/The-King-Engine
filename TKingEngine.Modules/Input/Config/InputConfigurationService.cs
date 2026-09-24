@@ -33,9 +33,12 @@ internal sealed class InputConfigurationService
                 out IGameConfiguration? configuration)
             && configuration is not null)
         {
-            configuration.TryGet("Input", "EnableKeyboard", out keyboard);
-            configuration.TryGet("Input", "EnableMouse", out mouse);
-            configuration.TryGet("Input", "EnableGamepad", out gamepad);
+            if (configuration.TryGet("Input", "EnableKeyboard", out bool configuredKeyboard))
+                keyboard = configuredKeyboard;
+            if (configuration.TryGet("Input", "EnableMouse", out bool configuredMouse))
+                mouse = configuredMouse;
+            if (configuration.TryGet("Input", "EnableGamepad", out bool configuredGamepad))
+                gamepad = configuredGamepad;
         }
 
         State.Set(keyboard, mouse, gamepad);
