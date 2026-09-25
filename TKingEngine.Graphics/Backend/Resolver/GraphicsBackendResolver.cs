@@ -1,11 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using TKingEngine.API.Infrastructure.Logger;
+﻿using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+
 using TKingEngine.Graphics.API.SilkNet.Vulkan;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.Settings;
 using TKingEngine.Graphics.Backend.Context;
+
 using TKingEngine.Internal.Graphics.Settings;
 
 namespace TKingEngine.Graphics.Backend.Resolver
@@ -81,7 +80,7 @@ namespace TKingEngine.Graphics.Backend.Resolver
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // BACKEND RESOLVER
+        // BACKEND RESOLUTION
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
@@ -105,7 +104,12 @@ namespace TKingEngine.Graphics.Backend.Resolver
             IGraphicsBackend backend = settings switch
             {
                 VulkanSettings vulkan =>
-                    new VulkanBackend(context.Surface, context.Config, vulkan, logger),
+                    new VulkanBackend(
+                        context.Surface,
+                        context.Config,
+                        vulkan,
+                        logger
+                    ),
 
                 _ => ThrowUnsupportedSettings(settings.GetType().Name)
             };
@@ -120,7 +124,7 @@ namespace TKingEngine.Graphics.Backend.Resolver
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // HELPER
+        // HELPER METHODS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     💥 Creates and throws a <see cref="NotSupportedException"/> for a graphics settings type

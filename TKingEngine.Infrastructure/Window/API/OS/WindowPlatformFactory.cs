@@ -10,6 +10,9 @@ namespace TKingEngine.Infrastructure.Window.API.OS
     /// <summary>Creates the platform adapter for one concrete Silk.NET window.</summary>
     internal static class WindowPlatformFactory
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PLATFORM ADAPTER CREATION
+        // ════════════════════════════════════════════════════════════════════════════════
         public static Internal.Window.Platform.IWindowPlatform Create(IWindow window)
         {
             ArgumentNullException.ThrowIfNull(window);
@@ -17,7 +20,7 @@ namespace TKingEngine.Infrastructure.Window.API.OS
             return RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
                 ? new Windows.WindowsWindowPlatform(window)
                 : RuntimeInformation.IsOSPlatform(OSPlatform.Linux)
-                    ? new Linux.LinuxWindowPlatform(window)
+                ? new Linux.LinuxWindowPlatform(window)
                 : new SilkNetWindowPlatform(window);
         }
     }

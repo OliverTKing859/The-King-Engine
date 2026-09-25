@@ -1,12 +1,16 @@
 namespace TKingEngine.Graphics.Resources
 {
     /// <summary>
-    ///     Beschreibt einen API-neutralen GPU-Buffer ohne backend-spezifische Flags oder Speicherkonzepte.
+    ///     Describes a backend-neutral GPU buffer without backend-specific flags or memory concepts.
     /// </summary>
     internal sealed record class GraphicsBufferDescriptor(
         ulong SizeInBytes,
-        GraphicsBufferKind Kind)
+        GraphicsBufferKind Kind
+        )
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         public bool IsEmpty => SizeInBytes == 0;
     }
 }

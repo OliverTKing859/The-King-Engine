@@ -1,7 +1,7 @@
 namespace TKingEngine.Graphics.Resources
 {
     /// <summary>
-    ///     Klassifiziert den engine-seitigen Zweck eines API-neutralen GPU-Buffers.
+    ///     Classifies the engine-side purpose of a backend-neutral GPU buffer.
     /// </summary>
     internal enum GraphicsBufferKind
     {

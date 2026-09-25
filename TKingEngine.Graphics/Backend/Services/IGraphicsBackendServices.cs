@@ -1,6 +1,8 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
+
 using TKingEngine.Graphics.Backend.Resolver;
 using TKingEngine.Graphics.Presentation;
+
 using TKingEngine.Internal.Graphics.Config;
 
 namespace TKingEngine.Graphics.Backend.Services
@@ -25,6 +27,9 @@ namespace TKingEngine.Graphics.Backend.Services
     /// </remarks>
     internal interface IGraphicsBackendServices
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // BACKEND RESOLVER CREATION
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🏗️ Constructs a new <see cref="IGraphicsBackendResolver"/> bound to an initialized execution context.
         /// </summary>
@@ -34,8 +39,8 @@ namespace TKingEngine.Graphics.Backend.Services
         /// <returns>Fully initialized <see cref="IGraphicsBackendResolver"/> instance ready for backend resolution.</returns>
         IGraphicsBackendResolver CreateResolver(
             PresentationDescription surface,
-            GraphicsConfig      config,
-            ILogger             logger
+            GraphicsConfig          config,
+            ILogger                 logger
         );
     }
 }

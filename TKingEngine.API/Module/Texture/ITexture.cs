@@ -7,16 +7,20 @@ namespace TKingEngine.API.Module.Texture
     /// </summary>
     public interface ITexture
     {
-        string Name { get; }
+        // ════════════════════════════════════════════════════════════════════════════════
+        // TEXTURE DESCRIPTION
+        // ════════════════════════════════════════════════════════════════════════════════
+        string Name   { get; }
 
-        uint Width { get; }
+        uint   Width  { get; }
 
-        uint Height { get; }
+        uint   Height { get; }
 
-        TextureFormat Format { get; }
 
-        uint MipLevels { get; }
+        TextureFormat Format    { get; }
 
-        TextureFilter Filter { get; set; }
+        uint          MipLevels { get; }
+
+        TextureFilter Filter    { get; set; }
     }
 }

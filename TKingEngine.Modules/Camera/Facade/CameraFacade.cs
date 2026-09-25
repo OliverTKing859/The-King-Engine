@@ -1,6 +1,8 @@
 using TKingEngine.API.Module.Camera;
+
 using TKingEngine.Mathematics.Albredo;
 using TKingEngine.Mathematics.Albredo.Vector3;
+
 using TKingEngine.Modules.Camera.Manager;
 
 namespace TKingEngine.Modules.Camera.Facade
@@ -12,11 +14,17 @@ namespace TKingEngine.Modules.Camera.Facade
     {
         private readonly CameraManager manager;
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
         public CameraFacade(CameraManager manager)
         {
             this.manager = manager ?? throw new ArgumentNullException(nameof(manager));
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CAMERA TRANSFORM
+        // ════════════════════════════════════════════════════════════════════════════════
         public Vec3F<float> Position
         {
             get => ActiveCamera.Position;
@@ -43,9 +51,9 @@ namespace TKingEngine.Modules.Camera.Facade
         public void SetAspectRatio(float aspectRatio)
             => ActiveCamera.SetAspectRatio(aspectRatio);
 
-        public Mat4x4<float> ViewMatrix => ActiveCamera.ViewMatrix;
+        public Mat4x4<float> ViewMatrix           => ActiveCamera.ViewMatrix;
 
-        public Mat4x4<float> ProjectionMatrix => ActiveCamera.ProjectionMatrix;
+        public Mat4x4<float> ProjectionMatrix     => ActiveCamera.ProjectionMatrix;
 
         public Mat4x4<float> ViewProjectionMatrix => ActiveCamera.ViewProjectionMatrix;
 
@@ -73,6 +81,9 @@ namespace TKingEngine.Modules.Camera.Facade
         public void SetEulerRotation(float yawRadians, float pitchRadians, float rollRadians)
             => ActiveCamera.SetEulerRotation(yawRadians, pitchRadians, rollRadians);
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // HELPER METHODS
+        // ════════════════════════════════════════════════════════════════════════════════
         private Camera ActiveCamera
             => manager.ActiveCamera
                 ?? throw new InvalidOperationException("The camera manager has no active camera.");

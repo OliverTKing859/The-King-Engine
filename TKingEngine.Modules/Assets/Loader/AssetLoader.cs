@@ -1,42 +1,53 @@
 using System.Collections.Concurrent;
 using System.Reflection;
+
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
 namespace TKingEngine.Modules.Assets.Loader
 {
     /// <summary>
-    ///     Löst physische Spiel-Assets über den erkannten Asset-Root auf.
+    ///     Resolves physical game assets through the detected asset root.
     /// </summary>
     public sealed class AssetLoader : IAssetLoader
     {
-        private const string AssetsRootFolder = "assets";
-        private const string BaseFolder       = "base";
-        private const string ModdedFolder     = "modded";
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
+        private readonly ILogger logger;
 
         private readonly ConcurrentDictionary<string, string> pathCache = new(StringComparer.OrdinalIgnoreCase);
-        private readonly ILogger logger;
+
         private readonly string[] assetRoots;
 
+        private const string AssetsRootFolder = "assets";
+        private const string BaseFolder = "base";
+        private const string ModdedFolder = "modded";
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         public string AssetRootPath { get; }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
         public AssetLoader(ILogger logger)
         {
             ArgumentNullException.ThrowIfNull(logger);
 
             this.logger = logger;
 
-            assetRoots = ResolveAssetRoots();
+            assetRoots    = ResolveAssetRoots();
             AssetRootPath = assetRoots[0];
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // ASSET LOADING
+        // ════════════════════════════════════════════════════════════════════════════════
         public byte[] LoadBinaryAsset(string relativePath)
         {
             string assetPath = ResolveAssetPath(relativePath)
-                ?? throw new FileNotFoundException(
-                    $"Asset '{relativePath}' was not found below '{AssetRootPath}'.",
-                    relativePath
-                );
+                ?? throw new FileNotFoundException($"Asset '{relativePath}' was not found below '{AssetRootPath}'.",relativePath);
 
             byte[] bytes = File.ReadAllBytes(assetPath);
 
@@ -68,7 +79,7 @@ namespace TKingEngine.Modules.Assets.Loader
             foreach (string assetRoot in assetRoots)
             {
                 resolvedPath = SearchInFolder(Path.Combine(assetRoot, ModdedFolder), normalizedRelativePath)
-                            ?? SearchInFolder(Path.Combine(assetRoot, BaseFolder), normalizedRelativePath);
+                            ?? SearchInFolder(Path.Combine(assetRoot, BaseFolder),   normalizedRelativePath);
 
                 if (resolvedPath is not null)
                     break;
@@ -80,6 +91,9 @@ namespace TKingEngine.Modules.Assets.Loader
             return resolvedPath;
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // ASSET PATH RESOLUTION HELPERS
+        // ════════════════════════════════════════════════════════════════════════════════
         private string[] ResolveAssetRoots()
         {
             HashSet<string> roots = new(StringComparer.OrdinalIgnoreCase);

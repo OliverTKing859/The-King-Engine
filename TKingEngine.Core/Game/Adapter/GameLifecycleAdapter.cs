@@ -8,18 +8,27 @@ namespace TKingEngine.Core.Game.Adapter
     /// </summary>
     internal sealed class GameLifecycleAdapter : ITickable, IFixedTickable
     {
-        private readonly IGame game;
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
+        private readonly IGame        game;
         private readonly IGameContext context;
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
         public GameLifecycleAdapter(IGame game, IGameContext context)
         {
             ArgumentNullException.ThrowIfNull(game);
             ArgumentNullException.ThrowIfNull(context);
 
-            this.game = game;
+            this.game    = game;
             this.context = context;
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // GAME LIFECYCLE ADAPTATION
+        // ════════════════════════════════════════════════════════════════════════════════
         public void Initialize()
             => game.Initialize(context);
 

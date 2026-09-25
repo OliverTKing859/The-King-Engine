@@ -7,14 +7,27 @@ namespace TKingEngine.Internal.Configuration
     /// <summary>Internal, format-neutral data handed from composition to modules.</summary>
     internal sealed class ConfigurationData : IGameConfiguration
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        public IReadOnlyDictionary<string, object?> Values { get; }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
         public ConfigurationData(IReadOnlyDictionary<string, object?> values)
         {
             Values = values ?? throw new ArgumentNullException(nameof(values));
         }
 
-        public IReadOnlyDictionary<string, object?> Values { get; }
-
-        public bool TryGet<T>(string section, string key, out T value)
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONFIGURATION ACCESS
+        // ════════════════════════════════════════════════════════════════════════════════
+        public bool TryGet<T>(
+            string section,
+            string key,
+            out T  value
+            )
         {
             value = default!;
 
@@ -22,7 +35,8 @@ namespace TKingEngine.Internal.Configuration
                 || sectionValue is not IReadOnlyDictionary<string, object?> sectionValues
                 || !TryGetValue(sectionValues, key, out object? rawValue)
                 || rawValue is null)
-                return false;
+
+            return false;
 
             if (rawValue is T typedValue)
             {
@@ -35,7 +49,9 @@ namespace TKingEngine.Internal.Configuration
                 value = (T)Convert.ChangeType(
                     rawValue,
                     typeof(T),
-                    CultureInfo.InvariantCulture);
+                    CultureInfo.InvariantCulture
+                );
+
                 return true;
             }
             catch (Exception) when (rawValue is IConvertible)
@@ -44,24 +60,31 @@ namespace TKingEngine.Internal.Configuration
             }
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // HELPER METHODS
+        // ════════════════════════════════════════════════════════════════════════════════
         private static bool TryGetValue(
             IReadOnlyDictionary<string, object?> values,
-            string key,
-            out object? value)
+            string                               key,
+            out object?                          value
+            )
         {
             if (values.TryGetValue(key, out value))
                 return true;
 
             foreach (KeyValuePair<string, object?> entry in values)
             {
-                if (string.Equals(entry.Key, key, StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(entry.Key, key, StringComparison.OrdinalIgnoreCase)
+                    )
                 {
                     value = entry.Value;
+
                     return true;
                 }
             }
 
             value = null;
+
             return false;
         }
     }

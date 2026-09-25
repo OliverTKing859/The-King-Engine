@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+
 using TKingEngine.Infrastructure.Text.Formats.TOML;
 using TKingEngine.Infrastructure.Text.Configuration;
 using TKingEngine.Infrastructure.Configuration.Sources;
@@ -15,35 +16,40 @@ namespace TKingEngine.Infrastructure.Configuration.Loader
     /// </remarks>
     internal sealed class ConfigLoader
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
         private readonly IConfigurationSourceReader sourceReader;
 
-        public ConfigLoader()
-            : this(new FileConfigurationSourceReader())
-        {
-        }
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
+        public ConfigLoader() : this(new FileConfigurationSourceReader())
+        { }
 
         public ConfigLoader(IConfigurationSourceReader sourceReader)
         {
-            this.sourceReader = sourceReader
-                ?? throw new ArgumentNullException(nameof(sourceReader));
+            this.sourceReader = sourceReader ?? throw new ArgumentNullException(nameof(sourceReader));
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONFIGURATION DOCUMENT LOADING
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>Loads one source using TKE's standard TOML parser.</summary>
         public ConfigurationDocument Load(ConfigurationSource source)
             => Load(source, new TomlConfigurationParser());
 
         public ConfigurationDocument Load(
             ConfigurationSource source,
-            IConfigurationParser parser)
+            IConfigurationParser parser
+            )
         {
             ArgumentNullException.ThrowIfNull(source);
             ArgumentNullException.ThrowIfNull(parser);
 
             using Stream content = sourceReader.OpenRead(source);
-            return parser.Parse(source, content)
-                ?? throw new InvalidOperationException(
-                    "A configuration parser returned no document.");
-        }
 
+            return parser.Parse(source, content) ?? throw new InvalidOperationException("A configuration parser returned no document.");
+        }
     }
 }

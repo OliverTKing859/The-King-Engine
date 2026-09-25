@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using TKingEngine.Internal.Graphics.Settings;
+﻿using TKingEngine.Internal.Graphics.Settings;
 
 namespace TKingEngine.Graphics.Backend.Resolver
 {
@@ -27,6 +24,9 @@ namespace TKingEngine.Graphics.Backend.Resolver
     /// </remarks>
     internal interface IGraphicsBackendResolver
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // BACKEND RESOLUTION
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🛠️ Resolves an <see cref="IGraphicsBackend"/> matching the provided backend settings.
         /// </summary>

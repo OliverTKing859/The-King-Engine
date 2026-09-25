@@ -1,4 +1,7 @@
 using Silk.NET.Vulkan;
+
+using TKingEngine.API.Infrastructure.Logger;
+
 using TKingEngine.Graphics.Commands;
 using TKingEngine.Graphics.Device;
 using TKingEngine.Graphics.Resources;
@@ -8,64 +11,82 @@ using TKingEngine.Graphics.API.SilkNet.Vulkan.VkCommand.VkCommandRecorder;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkDevice.VkPhysicalDevice;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkResource.VkBuffer;
 using TKingEngine.Graphics.API.SilkNet.Vulkan.VkResource.VkImage;
-using TKingEngine.API.Infrastructure.Logger;
 
 namespace TKingEngine.Graphics.API.SilkNet.Vulkan
 {
     internal sealed class VulkanGraphicsDevice : GraphicsDevice
     {
-        private readonly Vk vkApi;
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
         private readonly ILogger logger;
 
-        public VulkanPhysicalLogicalDevice NativeDevice { get; }
+        private readonly Vk      vkApi;
 
-        public VulkanCommandPool CommandPool { get; }
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        public VulkanPhysicalLogicalDevice   NativeDevice    { get; }
 
-        public VulkanCommandBuffer CommandBuffer { get; }
+        public VulkanCommandPool             CommandPool     { get; }
 
-        public VulkanCommandRecorder CommandRecorder { get; }
+        public VulkanCommandBuffer           CommandBuffer   { get; }
 
-        public override GraphicsAdapter Adapter { get; }
+        public VulkanCommandRecorder         CommandRecorder { get; }
 
-        public override GraphicsCapabilities Capabilities { get; }
+        public override GraphicsAdapter      Adapter         { get; }
 
+        public override GraphicsCapabilities Capabilities    { get; }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
         public VulkanGraphicsDevice(
-            Vk vkApi,
+            Vk                          vkApi,
             VulkanPhysicalLogicalDevice nativeDevice,
-            ILogger logger)
+            ILogger                     logger
+            )
         {
-            this.vkApi = vkApi;
-            this.logger = logger;
+            this.vkApi   = vkApi;
+            this.logger  = logger;
+
             NativeDevice = nativeDevice;
 
-            CommandPool = new VulkanCommandPool(
+            CommandPool  = new VulkanCommandPool(
                 vkApi,
                 nativeDevice.LogicalDevice,
                 nativeDevice.GraphicsFamily,
-                logger);
+                logger
+            );
 
             CommandBuffer = new VulkanCommandBuffer(
                 vkApi,
                 nativeDevice.LogicalDevice,
                 CommandPool.Handle,
-                logger);
+                logger
+            );
 
             CommandRecorder = new VulkanCommandRecorder(vkApi, logger);
 
-            Adapter = new GraphicsAdapter("Vulkan Adapter");
+            Adapter      = new GraphicsAdapter("Vulkan Adapter");
+
             Capabilities = new GraphicsCapabilities
             {
-                SupportsGraphics = true,
-                SupportsPresentation = true,
+                SupportsGraphics        = true,
+                SupportsPresentation    = true,
                 SupportsResourceBinding = false,
-                SupportsPipelines = true,
+                SupportsPipelines       = true,
                 SupportsCommandEncoding = true
             };
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // RESOURCE AND COMMAND CREATION
+        // ════════════════════════════════════════════════════════════════════════════════
         public override GraphicsBuffer CreateBuffer(
             GraphicsBufferDescriptor descriptor,
-            ReadOnlySpan<byte> data)
+            ReadOnlySpan<byte>       data
+            )
             => new VulkanBuffer(
                 this,
                 vkApi,
@@ -73,20 +94,42 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
                 NativeDevice.PhysicalDevice,
                 descriptor,
                 data,
-                logger);
+                logger
+            );
 
         public override GraphicsImage CreateImage(GraphicsImageDescriptor descriptor, ReadOnlySpan<byte> data)
-            => new VulkanImage(this, vkApi, NativeDevice.LogicalDevice, NativeDevice.PhysicalDevice, descriptor, data, logger);
+            => new VulkanImage(
+                this,
+                vkApi,
+                NativeDevice.LogicalDevice,
+                NativeDevice.PhysicalDevice,
+                descriptor,
+                data,
+                logger
+        );
 
         public override GraphicsImageView CreateImageView(GraphicsImageViewDescriptor descriptor)
-            => new VulkanImageView(this, vkApi, NativeDevice.LogicalDevice, descriptor);
+            => new VulkanImageView(
+                this,
+                vkApi,
+                NativeDevice.LogicalDevice,
+                descriptor
+        );
 
         public override GraphicsSampler CreateSampler(GraphicsSamplerDescriptor descriptor)
-            => new VulkanSampler(this, vkApi, NativeDevice.LogicalDevice, descriptor);
+            => new VulkanSampler(
+                this,
+                vkApi,
+                NativeDevice.LogicalDevice,
+                descriptor
+        );
 
         public override GraphicsCommandEncoder CreateCommandEncoder()
             => new RecordingGraphicsCommandEncoder(this);
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DEVICE LIFECYCLE
+        // ════════════════════════════════════════════════════════════════════════════════
         public override void WaitIdle()
             => NativeDevice.WaitIdle();
 

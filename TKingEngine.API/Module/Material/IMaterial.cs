@@ -4,23 +4,33 @@ using TKingEngine.API.Module.Texture;
 namespace TKingEngine.API.Module.Material
 {
     /// <summary>
-    ///     Öffentliche Material-Abstraktion für das Game.
+    ///     Public material abstraction for the game.
     /// </summary>
     public interface IMaterial
     {
-        string Name { get; }
+        // ════════════════════════════════════════════════════════════════════════════════
+        // MATERIAL STATE
+        // ════════════════════════════════════════════════════════════════════════════════
+        string  Name   { get; }
 
         IShader Shader { get; }
 
         IReadOnlyDictionary<string, MaterialParameter> Parameters { get; }
 
-        IReadOnlyDictionary<string, ITexture> Textures { get; }
+        IReadOnlyDictionary<string, ITexture>          Textures   { get; }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // MATERIAL MANAGEMENT
+        // ════════════════════════════════════════════════════════════════════════════════
         void SetParameter(string name, MaterialParameter value);
 
         void SetTexture(string slot, ITexture texture);
 
-        void SetTexture(string slot, ITexture texture, TextureFilter filter);
+        void SetTexture(
+            string        slot,
+            ITexture      texture,
+            TextureFilter filter
+        );
 
         IMaterial Create(string name, IShader shader);
 

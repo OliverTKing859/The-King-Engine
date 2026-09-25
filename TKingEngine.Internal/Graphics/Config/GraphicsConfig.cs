@@ -11,6 +11,9 @@
     /// </remarks>
     internal sealed record GraphicsConfig
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>Enables or disables vertical synchronization with the display refresh rate.</summary>
         public bool VSync { get; init; } = true;
 

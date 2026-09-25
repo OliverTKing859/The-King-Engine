@@ -11,8 +11,10 @@
     /// </remarks>
     public interface IConfig
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONFIGURATION ACCESS
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>Attempts to retrieve a registered configuration contract.</summary>
-        bool TryGet<TConfig>(out TConfig? configuration)
-            where TConfig : class;
+        bool TryGet<TConfig>(out TConfig? configuration) where TConfig : class;
     }
 }

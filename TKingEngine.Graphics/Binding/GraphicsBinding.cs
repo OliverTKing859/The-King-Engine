@@ -1,4 +1,5 @@
 using TKingEngine.Graphics.Resources;
+
 using TKingEngine.Graphics.Pipeline;
 
 namespace TKingEngine.Graphics.Binding
@@ -12,11 +13,12 @@ namespace TKingEngine.Graphics.Binding
     ///     Backend-neutral binding for the buffers required by a non-indexed or indexed mesh draw.
     /// </summary>
     internal sealed record class GraphicsBufferBinding(
-        GraphicsBuffer VertexBuffer,
-        GraphicsBuffer? IndexBuffer,
-        uint VertexCount,
-        uint IndexCount,
+        GraphicsBuffer       VertexBuffer,
+        GraphicsBuffer?      IndexBuffer,
+        uint                 VertexCount,
+        uint                 IndexCount,
         GraphicsVertexLayout VertexLayout,
-        GraphicsResourceSet? Resources = null,
-        string ShaderPath = "") : GraphicsBinding;
+        GraphicsResourceSet? Resources  = null,
+        string               ShaderPath = ""
+        ) : GraphicsBinding;
 }

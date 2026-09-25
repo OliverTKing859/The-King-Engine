@@ -7,16 +7,21 @@ namespace TKingEngine.Infrastructure.Text.Configuration;
 /// <summary>Persists a document through an injected format writer.</summary>
 internal sealed class ConfigurationDocumentFileWriter
 {
+    // ════════════════════════════════════════════════════════════════════════════════════
+    // DOCUMENT PERSISTENCE
+    // ════════════════════════════════════════════════════════════════════════════════════
     public void WriteToFile(
         ConfigurationDocument document,
         ConfigurationSource destination,
-        IConfigurationWriter writer)
+        IConfigurationWriter writer
+        )
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(destination);
         ArgumentNullException.ThrowIfNull(writer);
 
         string? directory = Path.GetDirectoryName(destination.Path);
+
         if (!string.IsNullOrEmpty(directory))
             Directory.CreateDirectory(directory);
 
@@ -28,7 +33,8 @@ internal sealed class ConfigurationDocumentFileWriter
                 temporaryPath,
                 FileMode.Create,
                 FileAccess.Write,
-                FileShare.None))
+                FileShare.None)
+                )
             {
                 writer.Write(document, stream);
             }
@@ -48,12 +54,13 @@ internal sealed class ConfigurationDocumentFileWriter
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
             TryDeleteTemporaryFile(temporaryPath);
-            throw new IOException(
-                $"Could not write configuration '{destination.Path}'.",
-                exception);
+            throw new IOException($"Could not write configuration '{destination.Path}'.",exception);
         }
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════════
+    // TEMPORARY FILE CLEANUP
+    // ════════════════════════════════════════════════════════════════════════════════════
     private static void TryDeleteTemporaryFile(string path)
     {
         try
@@ -63,7 +70,7 @@ internal sealed class ConfigurationDocumentFileWriter
         }
         catch (IOException)
         {
-            // Preserve the original write failure.
+            // ═══ Preserve the original write failure.
         }
     }
 }

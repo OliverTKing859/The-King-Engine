@@ -7,6 +7,9 @@ namespace TKingEngine.Internal.Window.Platform
     /// <remarks>This contract contains capabilities, not TKE mode semantics.</remarks>
     internal interface IWindowPlatform
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PLATFORM OPERATIONS
+        // ════════════════════════════════════════════════════════════════════════════════
         WindowBounds GetBounds();
         INativeWindowHandle GetNativeHandle();
         void SetBounds(WindowBounds bounds);

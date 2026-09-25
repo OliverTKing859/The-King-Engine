@@ -32,7 +32,7 @@ namespace TKingEngine.Graphics.Backend.Context
         public PresentationDescription Surface { get; }
 
         /// <summary>⚙️ Graphics configuration supplied to the backend construction process.</summary>
-        public GraphicsConfig      Config  { get; }
+        public GraphicsConfig Config { get; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -45,7 +45,7 @@ namespace TKingEngine.Graphics.Backend.Context
         /// <param name="config">⚙️ <i>Graphics configuration supplied to the backend construction process.</i></param>
         public GraphicsBackendContext(
             PresentationDescription surface,
-            GraphicsConfig      config
+            GraphicsConfig          config
             )
         {
             Surface = surface;

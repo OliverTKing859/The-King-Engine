@@ -5,6 +5,9 @@ namespace TKingEngine.Graphics.Primitives
     /// </summary>
     internal readonly record struct GraphicsExtent2D(uint Width, uint Height)
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         public bool IsEmpty => Width == 0 || Height == 0;
     }
 }

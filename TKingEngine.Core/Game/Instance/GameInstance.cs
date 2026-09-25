@@ -5,30 +5,45 @@ namespace TKingEngine.Core.Game.Instance;
 /// <summary>Owns one independently running game runtime.</summary>
 public sealed class GameInstance : IDisposable
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FIELDS
+    // ════════════════════════════════════════════════════════════════════════════════
     private readonly Action run;
     private readonly Action close;
 
-    public GameInstanceId Id { get; }
-    public IGame Game { get; }
-    public GameConfig Config { get; }
-    public GameInstanceState State { get; private set; } = GameInstanceState.Created;
-    public bool IsClosed => State is GameInstanceState.Closing or GameInstanceState.Disposed;
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PROPERTIES
+    // ════════════════════════════════════════════════════════════════════════════════
+    public GameInstanceId    Id     { get; }
+    public IGame             Game   { get; }
+    public GameConfig        Config { get; }
+    public GameInstanceState State  { get; private set; } = GameInstanceState.Created;
+    public bool IsClosed
+        => State is GameInstanceState.Closing or GameInstanceState.Disposed;
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // CONSTRUCTOR
+    // ════════════════════════════════════════════════════════════════════════════════
     public GameInstance(
         GameInstanceId id,
-        IGame game,
-        GameConfig config,
-        Action run,
-        Action close)
+        IGame          game,
+        GameConfig     config,
+        Action         run,
+        Action         close
+        )
     {
-        Game = game ?? throw new ArgumentNullException(nameof(game));
-        Config = config ?? throw new ArgumentNullException(nameof(config));
-        Id = id;
-        this.run = run ?? throw new ArgumentNullException(nameof(run));
-        this.close = close ?? throw new ArgumentNullException(nameof(close));
+        Game       = game   ?? throw new ArgumentNullException(nameof(game));
+        Config     = config ?? throw new ArgumentNullException(nameof(config));
+        this.run   = run    ?? throw new ArgumentNullException(nameof(run));
+        this.close = close  ?? throw new ArgumentNullException(nameof(close));
+
+        Id    = id;
         State = GameInstanceState.Validated;
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // METHODS
+    // ════════════════════════════════════════════════════════════════════════════════
     public void Run()
     {
         if (State is GameInstanceState.Disposed or GameInstanceState.Closing)

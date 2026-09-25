@@ -7,6 +7,9 @@ namespace TKingEngine.Root.Engine.Config.Logging
 {
     public static class ConfigEngineLogging
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // METHODS
+        // ════════════════════════════════════════════════════════════════════════════════
         public static ILogger CreateDevelopmentLogger()
         {
             var logger = new ConsoleLogger();

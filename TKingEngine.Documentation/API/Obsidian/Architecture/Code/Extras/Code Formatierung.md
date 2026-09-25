@@ -121,11 +121,8 @@ using TKingEngine.Module.B;
 
 using TKingEngine.Root.A;
 
-using EngineC =
-    TKingEngine.Module.C;
-
-using WrapperC =
-    Wrapper.C;
+using EngineC  = TKingEngine.Module.C;
+using WrapperC = Wrapper.C;
 ```
 
 ### 🎯 Begründung

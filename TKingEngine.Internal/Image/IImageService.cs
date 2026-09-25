@@ -5,6 +5,9 @@ namespace TKingEngine.Internal.Image
     /// </summary>
     internal interface IImageService : IDisposable
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // IMAGE DECODING
+        // ════════════════════════════════════════════════════════════════════════════════
         DecodedImage Decode(ReadOnlyMemory<byte> encodedData);
     }
 }

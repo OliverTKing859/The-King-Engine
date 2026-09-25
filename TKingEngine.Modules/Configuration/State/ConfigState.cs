@@ -1,6 +1,7 @@
 using System;
 
-namespace TKingEngine.Modules.Configuration.State;
+namespace TKingEngine.Modules.Configuration.State
+{
 
 internal enum ConfigModuleStatus
 {
@@ -16,10 +17,16 @@ internal enum ConfigModuleStatus
 /// <summary>Tracks only the configuration module's lifecycle state.</summary>
 internal sealed class ConfigState
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PROPERTIES
+    // ════════════════════════════════════════════════════════════════════════════════
     public ConfigModuleStatus Status { get; private set; }
 
     public int RegisteredConfigurationCount { get; private set; }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // METHODS
+    // ════════════════════════════════════════════════════════════════════════════════
     internal void SetRegisteredConfigurationCount(int count)
     {
         if (count < 0)
@@ -48,4 +55,5 @@ internal sealed class ConfigState
 
         Status = next;
     }
+}
 }

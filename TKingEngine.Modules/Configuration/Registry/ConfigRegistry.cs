@@ -9,9 +9,15 @@ internal sealed class ConfigRegistry
 {
     private readonly Dictionary<Type, ConfigRegistration> registrations = new();
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PROPERTIES
+    // ════════════════════════════════════════════════════════════════════════════════
     public IReadOnlyCollection<Type> RegisteredTypes
         => registrations.Keys.ToArray();
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // CONFIGURATION REGISTRATION
+    // ════════════════════════════════════════════════════════════════════════════════
     public bool Contains<TConfig>()
         where TConfig : class
         => registrations.ContainsKey(typeof(TConfig));

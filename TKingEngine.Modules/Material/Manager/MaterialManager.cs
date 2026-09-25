@@ -1,33 +1,52 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-using TKingEngine.API.Module.Material;
 using TKingEngine.API.Module.Shader;
-using TKingEngine.Modules.Material.Domain;
+
 using MaterialData = TKingEngine.Modules.Material.Domain.Material;
 
 namespace TKingEngine.Modules.Material.Manager
 {
     internal sealed class MaterialManager : IMaterialManager
     {
-        private readonly ILogger logger;
-        private readonly Dictionary<string, MaterialData> materials = new(StringComparer.Ordinal);
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
+        private readonly        ILogger     logger;
         private static readonly LogCategory LogCategory = LogCategory.Render;
-        private static readonly string LogContext = nameof(MaterialManager);
+        private static readonly string      LogContext  = nameof(MaterialManager);
+
+        private readonly Dictionary<string, MaterialData> materials = new(StringComparer.Ordinal);
+
         private bool isDisposed;
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
         public MaterialManager(ILogger logger)
         {
             this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // MATERIAL LIFECYCLE MANAGEMENT
+        // ════════════════════════════════════════════════════════════════════════════════
         public MaterialData Create(string name, IShader shader)
         {
             ObjectDisposedException.ThrowIf(isDisposed, this);
+
             if (materials.TryGetValue(name, out MaterialData? existing))
                 return existing;
+
             MaterialData material = new(name, shader);
+
             materials.Add(name, material);
-            logger.Info(LogCategory, LogContext, $"Material '{name}' created.");
+
+            logger.Info(
+                LogCategory,
+                LogContext,
+                $"Material '{name}' created."
+            );
+
             return material;
         }
 
@@ -40,9 +59,16 @@ namespace TKingEngine.Modules.Material.Manager
         {
             if (isDisposed)
                 return;
+
             materials.Clear();
+
             isDisposed = true;
-            logger.Info(LogCategory, LogContext, "Material manager disposed.");
+
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Material manager disposed."
+            );
         }
     }
 }

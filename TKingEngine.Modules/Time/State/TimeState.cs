@@ -67,12 +67,12 @@ namespace TKingEngine.Modules.Time.State
         // PROPERTIES — IFRAMETIME
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public ulong  FrameID { get; private set; }
+        public ulong FrameID { get; private set; }
         // ════════════════════════════════════════════════════════════════════════════════
-        // PROPERTIES
+        // PROPERTIES — SIMULATION COUNTERS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔢 Total number of fixed simulation ticks processed since the last reset.</summary>
-        public ulong  TickCount { get; private set; }
+        public ulong TickCount { get; private set; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -98,7 +98,7 @@ namespace TKingEngine.Modules.Time.State
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // BEGIN FRAME - ITIMEUPDATER
+        // FRAME TIMING AND FIXED-STEP ACCUMULATION
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
@@ -124,7 +124,7 @@ namespace TKingEngine.Modules.Time.State
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // RESET
+        // TIME STATE RESET
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
@@ -134,16 +134,16 @@ namespace TKingEngine.Modules.Time.State
         /// </remarks>
         public void Reset()
         {
-            DeltaTime = 0;
+            DeltaTime         = 0;
             UnscaledDeltaTime = 0;
-            TotalTime = 0;
-            FrameID = 0;
-            TickCount = 0;
-            accumulator = 0;
+            TotalTime         = 0;
+            FrameID           = 0;
+            TickCount         = 0;
+            accumulator       = 0;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // CONSUME FIXED TICKS — IFIXEDTIME
+        // FIXED-STEP TICK CONSUMPTION
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
@@ -169,7 +169,7 @@ namespace TKingEngine.Modules.Time.State
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // INTERPOLATION ALPHA
+        // FIXED-STEP INTERPOLATION
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>

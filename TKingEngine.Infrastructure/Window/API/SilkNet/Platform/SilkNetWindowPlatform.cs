@@ -1,9 +1,13 @@
 using System;
+
 using Silk.NET.Windowing;
+
 using TKingEngine.Infrastructure.Window.API.SilkNet.Helpers;
 using TKingEngine.Infrastructure.Window.API.SilkNet.NativeHandle;
+
 using TKingEngine.Internal.Window.Context.Handle;
 using TKingEngine.Internal.Window.Platform;
+
 using NativeWindowPlatform = TKingEngine.Internal.Window.Platform.IWindowPlatform;
 
 namespace TKingEngine.Infrastructure.Window.API.SilkNet.Platform
@@ -11,13 +15,22 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Platform
     /// <summary>Provides native window capabilities through Silk.NET.</summary>
     internal class SilkNetWindowPlatform : NativeWindowPlatform
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
         protected readonly IWindow Window;
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
         public SilkNetWindowPlatform(IWindow window)
         {
             Window = window ?? throw new ArgumentNullException(nameof(window));
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // WINDOW BOUNDS AND PLATFORM OPERATIONS
+        // ════════════════════════════════════════════════════════════════════════════════
         public WindowBounds GetBounds()
             => new(Window.Position.ToAbstraction(), Window.Size.ToAbstraction());
 
@@ -32,7 +45,7 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Platform
         public virtual void SetBounds(WindowBounds bounds)
         {
             Window.Position = bounds.Position.ToSilk();
-            Window.Size = bounds.Size.ToSilk();
+            Window.Size     = bounds.Size.ToSilk();
         }
 
         public virtual void SetDecorated(bool decorated)
@@ -52,7 +65,7 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Platform
                 throw new InvalidOperationException("No monitor is associated with the native window.");
 
             Window.Position = monitor.Bounds.Origin;
-            Window.Size = monitor.Bounds.Size;
+            Window.Size     = monitor.Bounds.Size;
         }
 
         public virtual bool TryCenter()
@@ -60,11 +73,14 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Platform
             if (Window.Monitor is not { } monitor)
                 return false;
 
-            var size = Window.Size;
-            var bounds = monitor.Bounds;
+            var size        = Window.Size;
+            var bounds      = monitor.Bounds;
+
             Window.Position = new Silk.NET.Maths.Vector2D<int>(
                 bounds.Origin.X + (bounds.Size.X - size.X) / 2,
-                bounds.Origin.Y + (bounds.Size.Y - size.Y) / 2);
+                bounds.Origin.Y + (bounds.Size.Y - size.Y) / 2
+            );
+
             return true;
         }
     }

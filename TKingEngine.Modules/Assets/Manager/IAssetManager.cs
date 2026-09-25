@@ -1,4 +1,6 @@
-﻿namespace TKingEngine.Modules.Assets.Manager
+﻿using System;
+
+namespace TKingEngine.Modules.Assets.Manager
 {
     internal interface IAssetManager
     { }

@@ -9,16 +9,27 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet
     /// <summary>Owns one technical Silk.NET Window resource behind the backend contract.</summary>
     internal sealed class SilkNetWindowBackend : IWindowBackend
     {
-        public IWindowDevice Device { get; }
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        public IWindowDevice  Device { get; }
         public IWindowContext Context { get; }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
         public SilkNetWindowBackend(WindowCreationData creation)
         {
             var device = new SilkNetWindowDevice(creation);
-            Device = device;
+
+            Device  = device;
             Context = device;
         }
 
-        public void Dispose() => Device.Dispose();
+        // ════════════════════════════════════════════════════════════════════════════════
+        // RESOURCE DISPOSAL
+        // ════════════════════════════════════════════════════════════════════════════════
+        public void Dispose()
+            => Device.Dispose();
     }
 }

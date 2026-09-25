@@ -1,23 +1,34 @@
 namespace TKingEngine.API.Module.Mesh
 {
     /// <summary>
-    ///     Öffentliche Mesh-Abstraktion für das Game.
+    ///     Public mesh abstraction for the game.
     /// </summary>
     public interface IMesh
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // MESH DATA
+        // ════════════════════════════════════════════════════════════════════════════════
         string Name { get; }
 
         ReadOnlyMemory<byte> VertexData { get; }
 
-        ReadOnlyMemory<byte> IndexData { get; }
+        ReadOnlyMemory<byte> IndexData  { get; }
 
-        IMesh Create(string name, ReadOnlyMemory<byte> vertexData, ReadOnlyMemory<byte> indexData);
+        // ════════════════════════════════════════════════════════════════════════════════
+        // MESH MANAGEMENT
+        // ════════════════════════════════════════════════════════════════════════════════
+        IMesh Create(
+            string               name,
+            ReadOnlyMemory<byte> vertexData,
+            ReadOnlyMemory<byte> indexData
+        );
 
         IMesh Create(
-            string name,
-            ReadOnlyMemory<byte> vertexData,
-            ReadOnlyMemory<byte> indexData,
-            params MeshVertexElement[] vertexElements);
+            string                     name,
+            ReadOnlyMemory<byte>       vertexData,
+            ReadOnlyMemory<byte>       indexData,
+            params MeshVertexElement[] vertexElements
+        );
 
         IMesh? Get(string name);
 

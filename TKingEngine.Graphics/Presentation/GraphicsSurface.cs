@@ -5,8 +5,14 @@ namespace TKingEngine.Graphics.Presentation
     /// </summary>
     internal abstract class GraphicsSurface : IDisposable
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         public abstract PresentationDescription Description { get; }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // METHODS
+        // ════════════════════════════════════════════════════════════════════════════════
         public abstract void Dispose();
     }
 }

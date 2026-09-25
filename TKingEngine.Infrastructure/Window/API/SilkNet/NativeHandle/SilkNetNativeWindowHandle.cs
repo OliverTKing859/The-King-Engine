@@ -46,7 +46,7 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.NativeHandle
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // INativeWindowHandle – Windows (Win32)
+        // NATIVE WINDOW HANDLE PROPERTIES FOR WINDOWS (WIN32)
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public nint? Hwnd      => (nint?)native.Win32?.Hwnd;
@@ -55,7 +55,7 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.NativeHandle
         public nint? HInstance => (nint?)native.Win32?.HInstance;
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // INativeWindowHandle – Linux (X11)
+        // NATIVE WINDOW HANDLE PROPERTIES FOR LINUX (X11)
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public nint? Display => native.X11 is { } x11 ? (nint)x11.Display : null;
@@ -64,7 +64,7 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.NativeHandle
         public nint? XWindow => native.X11 is { } x11 ? (nint)x11.Window : null;
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // INativeWindowHandle – Linux (Wayland)
+        // NATIVE WINDOW HANDLE PROPERTIES FOR LINUX (WAYLAND)
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public nint? WaylandDisplay => native.Wayland is { } wayland ? (nint)wayland.Display : null;
@@ -73,7 +73,7 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.NativeHandle
         public nint? WaylandSurface => native.Wayland is { } wayland ? (nint)wayland.Surface : null;
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // INativeWindowHandle – macOS (Cocoa)
+        // NATIVE WINDOW HANDLE PROPERTIES FOR MACOS (COCOA)
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public nint? NSWindow => native.Cocoa is { } cocoa ? (nint)cocoa : null;

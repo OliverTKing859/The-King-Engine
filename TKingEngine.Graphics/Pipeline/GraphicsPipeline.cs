@@ -7,8 +7,14 @@ namespace TKingEngine.Graphics.Pipeline
     /// </summary>
     internal abstract class GraphicsPipeline : IDisposable
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         public abstract GraphicsDevice Device { get; }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PIPELINE LIFECYCLE
+        // ════════════════════════════════════════════════════════════════════════════════
         public abstract void Dispose();
     }
 }

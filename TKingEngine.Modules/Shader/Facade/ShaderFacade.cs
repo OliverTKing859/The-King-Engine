@@ -1,4 +1,5 @@
 ﻿using TKingEngine.API.Module.Shader;
+
 using TKingEngine.Modules.Shader.Asset;
 
 namespace TKingEngine.Modules.Shader.Facade
@@ -7,15 +8,26 @@ namespace TKingEngine.Modules.Shader.Facade
     {
         private readonly ShaderData? data;
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
         public ShaderFacade(ShaderData? data = null)
         {
             this.data = data;
         }
 
-        public string Path => RequireData().Path;
+        // ════════════════════════════════════════════════════════════════════════════════
+        // SHADER ACCESS
+        // ════════════════════════════════════════════════════════════════════════════════
+        public string Path
+            => RequireData().Path;
 
-        public string EntryPoint => RequireData().EntryPoint;
+        public string EntryPoint
+            => RequireData().EntryPoint;
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // HELPER METHODS
+        // ════════════════════════════════════════════════════════════════════════════════
         private ShaderData RequireData()
             => data ?? throw new InvalidOperationException("This shader facade is not bound to a shader resource.");
     }

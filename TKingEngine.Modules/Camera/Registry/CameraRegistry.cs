@@ -8,13 +8,22 @@ namespace TKingEngine.Modules.Camera.Registry
         private readonly Dictionary<string, Camera> cameras = new(StringComparer.Ordinal);
         private bool isDisposed;
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         public Camera? ActiveCamera { get; private set; }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
         public CameraRegistry()
         {
             ActiveCamera = Create("Main");
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CAMERA REGISTRATION
+        // ════════════════════════════════════════════════════════════════════════════════
         public Camera Create(string name)
         {
             ObjectDisposedException.ThrowIf(isDisposed, this);
@@ -24,7 +33,9 @@ namespace TKingEngine.Modules.Camera.Registry
                 return existing;
 
             Camera camera = new();
+
             cameras.Add(name, camera);
+
             return camera;
         }
 
@@ -36,6 +47,9 @@ namespace TKingEngine.Modules.Camera.Registry
                 : throw new KeyNotFoundException($"Camera '{name}' is not registered.");
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // RESOURCE LIFECYCLE
+        // ════════════════════════════════════════════════════════════════════════════════
         public void Dispose()
         {
             if (isDisposed)
@@ -43,7 +57,7 @@ namespace TKingEngine.Modules.Camera.Registry
 
             ActiveCamera = null;
             cameras.Clear();
-            isDisposed = true;
+            isDisposed   = true;
         }
     }
 }

@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Threading;
+
 namespace TKingEngine.Core.HotReload
 {
     /// <summary>
@@ -9,6 +10,9 @@ namespace TKingEngine.Core.HotReload
     /// </summary>
     internal sealed class ResourceWatcher : IDisposable
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
         private readonly string rootPath;
         private readonly Action<ResourceChange> changed;
         private readonly Action<Exception>? error;
@@ -16,6 +20,14 @@ namespace TKingEngine.Core.HotReload
         private int running;
         private int disposed;
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        public bool IsRunning => Volatile.Read(ref running) != 0;
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
         public ResourceWatcher(
             string rootPath,
             string filter,
@@ -45,8 +57,9 @@ namespace TKingEngine.Core.HotReload
             watcher.Error += OnError;
         }
 
-        public bool IsRunning => Volatile.Read(ref running) != 0;
-
+        // ════════════════════════════════════════════════════════════════════════════════
+        // METHODS
+        // ════════════════════════════════════════════════════════════════════════════════
         public void Start()
         {
             ThrowIfDisposed();
@@ -74,6 +87,9 @@ namespace TKingEngine.Core.HotReload
             watcher.Dispose();
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // HELPERS
+        // ════════════════════════════════════════════════════════════════════════════════
         private void OnCreated(object sender, FileSystemEventArgs args)
             => Report(new ResourceChange(
                 ResourceChangeType.Created,

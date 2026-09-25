@@ -14,6 +14,9 @@ namespace TKingEngine.Modules.Renderer.Facade
     {
         private readonly IRendererManager manager;
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
         public RendererFacade(IRendererManager manager)
         {
             ArgumentNullException.ThrowIfNull(manager);
@@ -21,6 +24,9 @@ namespace TKingEngine.Modules.Renderer.Facade
             this.manager = manager;
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // RENDER SUBMISSION
+        // ════════════════════════════════════════════════════════════════════════════════
         public void Submit(IMesh mesh, IMaterial material)
             => Submit(mesh, material, Mat4x4<float>.Identity);
 

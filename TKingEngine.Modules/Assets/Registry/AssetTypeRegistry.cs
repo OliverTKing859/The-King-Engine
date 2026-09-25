@@ -5,8 +5,14 @@ namespace TKingEngine.Modules.Assets.Registry
     /// </summary>
     internal sealed class AssetTypeRegistry : IAssetTypeRegistry
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
         private readonly Dictionary<Type, Func<string, object>> loaders = new();
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // ASSET TYPE REGISTRATION AND LOADING
+        // ════════════════════════════════════════════════════════════════════════════════
         public void Register<T>(Func<string, T> loader) where T : class
         {
             ArgumentNullException.ThrowIfNull(loader);
@@ -21,9 +27,7 @@ namespace TKingEngine.Modules.Assets.Registry
             if (loaders.TryGetValue(typeof(T), out Func<string, object>? loader))
                 return (T)loader(path);
 
-            throw new NotSupportedException(
-                $"Assets of type '{typeof(T).FullName}' are not supported by the current asset pipeline."
-            );
+            throw new NotSupportedException($"Assets of type '{typeof(T).FullName}' are not supported by the current asset pipeline.");
         }
     }
 }

@@ -8,12 +8,17 @@ internal sealed class ConfigFacade : IConfig
 {
     private readonly ConfigManager manager;
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // CONSTRUCTOR
+    // ════════════════════════════════════════════════════════════════════════════════
     public ConfigFacade(ConfigManager manager)
     {
         this.manager = manager ?? throw new ArgumentNullException(nameof(manager));
     }
 
-    public bool TryGet<TConfig>(out TConfig? configuration)
-        where TConfig : class
+    // ════════════════════════════════════════════════════════════════════════════════
+    // CONFIGURATION ACCESS
+    // ════════════════════════════════════════════════════════════════════════════════
+    public bool TryGet<TConfig>(out TConfig? configuration) where TConfig : class
         => manager.TryGet(out configuration);
 }

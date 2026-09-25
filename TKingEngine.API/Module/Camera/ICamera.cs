@@ -8,21 +8,27 @@ namespace TKingEngine.API.Module.Camera
     /// </summary>
     public interface ICamera
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CAMERA STATE
+        // ════════════════════════════════════════════════════════════════════════════════
         Vec3F<float> Position { get; set; }
 
-        Quat<float> Rotation { get; }
+        Quat<float>  Rotation { get; }
 
         /// <summary>Gets or sets whether explicit roll operations are allowed for this camera.</summary>
         bool AllowRoll { get; set; }
 
         CameraProjection Projection { get; set; }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CAMERA TRANSFORMATION
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>Updates the projection aspect ratio from a neutral render extent.</summary>
         void SetAspectRatio(float aspectRatio);
 
-        Mat4x4<float> ViewMatrix { get; }
+        Mat4x4<float> ViewMatrix           { get; }
 
-        Mat4x4<float> ProjectionMatrix { get; }
+        Mat4x4<float> ProjectionMatrix     { get; }
 
         Mat4x4<float> ViewProjectionMatrix { get; }
 
@@ -50,6 +56,10 @@ namespace TKingEngine.API.Module.Camera
         /// <summary>
         /// Sets yaw, pitch, and roll in radians using the mathematics layer's Euler convention.
         /// </summary>
-        void SetEulerRotation(float yawRadians, float pitchRadians, float rollRadians);
+        void SetEulerRotation(
+            float yawRadians,
+            float pitchRadians,
+            float rollRadians
+        );
     }
 }

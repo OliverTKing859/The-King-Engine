@@ -1,7 +1,9 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
+
 using TKingEngine.Graphics.Backend.Context;
 using TKingEngine.Graphics.Backend.Resolver;
 using TKingEngine.Graphics.Presentation;
+
 using TKingEngine.Internal.Graphics.Config;
 
 namespace TKingEngine.Graphics.Backend.Services
@@ -32,7 +34,7 @@ namespace TKingEngine.Graphics.Backend.Services
     internal sealed class GraphicsBackendServices : IGraphicsBackendServices
     {
         // ════════════════════════════════════════════════════════════════════════════════
-        // BACKEND SERVICE
+        // BACKEND RESOLVER CREATION
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
@@ -45,17 +47,17 @@ namespace TKingEngine.Graphics.Backend.Services
         /// <returns>🛠️ <i>A new <see cref="IGraphicsBackendResolver"/> configured with the created backend context.</i></returns>
         public IGraphicsBackendResolver CreateResolver(
             PresentationDescription surface,
-            GraphicsConfig config,
-            ILogger logger
+            GraphicsConfig          config,
+            ILogger                 logger
             )
         {
-            // ═══ Build graphics execution context
+            // ═══ Build the graphics execution context
             var graphicsContext = new GraphicsBackendContext(
                 surface,
                 config
             );
 
-            // ═══ Create backend resolver bound to the execution context
+            // ═══ Create the backend resolver bound to the execution context
             return new GraphicsBackendResolver(logger, graphicsContext);
         }
     }

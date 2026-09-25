@@ -1,9 +1,11 @@
 using System;
+
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+
 using TKingEngine.Infrastructure.Window.Backend.Context;
 using TKingEngine.Infrastructure.Window.API.SilkNet.Settings;
-using TKingEngine.Internal.Window.Backend;
+
 using TKingEngine.Internal.Window.Backend.Settings;
 
 namespace TKingEngine.Infrastructure.Window.Backend.Resolver
@@ -11,19 +13,29 @@ namespace TKingEngine.Infrastructure.Window.Backend.Resolver
     /// <summary>Selects the configured technical Window provider.</summary>
     internal sealed class WindowBackendResolver : IWindowBackendResolver
     {
-        private readonly ILogger logger;
-        private readonly WindowBackendContext context;
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
+        private readonly        ILogger     logger;
         private static readonly LogCategory LogCategory = LogCategory.Backend;
-        private static readonly string LogContext = nameof(WindowBackendResolver);
+        private static readonly string      LogContext  = nameof(WindowBackendResolver);
 
+        private readonly WindowBackendContext context;
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
         public WindowBackendResolver(
-            ILogger logger,
-            WindowBackendContext context)
+            ILogger              logger,
+            WindowBackendContext context
+            )
         {
-            this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            this.logger  = logger  ?? throw new ArgumentNullException(nameof(logger));
             this.context = context ?? throw new ArgumentNullException(nameof(context));
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // BACKEND RESOLUTION
+        // ════════════════════════════════════════════════════════════════════════════════
         public IWindowBackend Resolve(WindowBackendSettings settings)
         {
             ArgumentNullException.ThrowIfNull(settings);
@@ -31,7 +43,8 @@ namespace TKingEngine.Infrastructure.Window.Backend.Resolver
             logger.Debug(
                 LogCategory,
                 LogContext,
-                $"Resolving window backend for settings type: '{settings.GetType().Name}'");
+                $"Resolving window backend for settings type: '{settings.GetType().Name}'"
+            );
 
             IWindowBackend backend = settings switch
             {
@@ -48,13 +61,21 @@ namespace TKingEngine.Infrastructure.Window.Backend.Resolver
             return backend;
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // RESOLUTION ERROR HANDLING
+        // ════════════════════════════════════════════════════════════════════════════════
         private IWindowBackend ThrowUnsupportedSettings(string settingsName)
         {
             string message =
                 $"No window backend registered for settings type '{settingsName}'. " +
                 $"Add the corresponding case to {nameof(WindowBackendResolver)}.";
 
-            logger.Error(LogCategory, LogContext, message);
+            logger.Error(
+                LogCategory,
+                LogContext,
+                message
+            );
+
             throw new NotSupportedException($"{LogCategory}:{LogContext} {message}");
         }
     }

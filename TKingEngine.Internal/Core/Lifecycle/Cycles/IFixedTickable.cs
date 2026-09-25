@@ -22,7 +22,10 @@
     ///     </para>
     /// </remarks>
     public interface IFixedTickable
-    {        
+    {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIXED-TICK PROCESSING
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     ⏱️ Updates component state using the provided fixed simulation time step.
         /// </summary>

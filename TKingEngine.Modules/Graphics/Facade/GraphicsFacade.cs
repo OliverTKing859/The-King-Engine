@@ -4,7 +4,10 @@ namespace TKingEngine.Modules.Graphics.Facade
 {
     internal sealed class GraphicsFacade : IGraphics
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
         public GraphicsFacade()
-        {  }
+        { }
     }
 }

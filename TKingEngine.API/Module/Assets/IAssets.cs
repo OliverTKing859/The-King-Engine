@@ -1,14 +1,16 @@
 ﻿namespace TKingEngine.API.Module.Assets
 {
     /// <summary>
-    ///     Öffentliche Asset-Fassade für das Game.
+    ///     Public asset facade for the game.
     /// </summary>
     public interface IAssets
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // ASSET ACCESS
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Lädt ein Asset relativ zum Asset-Verzeichnis.
+        ///     Loads an asset relative to the asset directory.
         /// </summary>
-        T Load<T>(string path)
-            where T : class;
+        T Load<T>(string path) where T : class;
     }
 }

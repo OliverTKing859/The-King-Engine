@@ -21,39 +21,51 @@ namespace TKingEngine.Modules.Graphics.Manager
     ///     coordinate a future <c>GraphicsDevice</c>, <c>GraphicsSurface</c>, and <c>GraphicsPresenter</c>
     ///     without becoming the GPU system itself.
     /// </remarks>
-    internal sealed class GraphicsManager : IGraphicsManager
-    {
+        internal sealed class GraphicsManager : IGraphicsManager
+        {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
         private readonly ILogger logger;
         private readonly GraphicsBackendBinding binding;
 
-        private GraphicsBackend? backend;
-        private GraphicsDevice? graphicsDevice;
+        private GraphicsBackend?   backend;
+        private GraphicsDevice?    graphicsDevice;
         private GraphicsPresenter? graphicsPresenter;
+
         private GraphicsExtent2D currentExtent;
+
         private bool isDisposed;
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
         public GraphicsManager(
-            ILogger logger,
+            ILogger                logger,
             GraphicsBackendBinding binding)
         {
             ArgumentNullException.ThrowIfNull(logger);
             ArgumentNullException.ThrowIfNull(binding);
 
-            this.logger = logger;
+            this.logger  = logger;
             this.binding = binding;
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // GRAPHICS INITIALIZATION
+        // ════════════════════════════════════════════════════════════════════════════════
         public void Initialize()
         {
             ObjectDisposedException.ThrowIf(isDisposed, this);
 
-            backend = binding.PrepareBackend();
+
+            backend       = binding.PrepareBackend();
 
             currentExtent = binding.RequireInitialExtent();
 
             backend.Initialize();
 
-            graphicsDevice = backend.TryGetDevice();
+            graphicsDevice    = backend.TryGetDevice();
             graphicsPresenter = backend.TryGetPresenter();
         }
 
@@ -63,6 +75,9 @@ namespace TKingEngine.Modules.Graphics.Manager
         public GraphicsPresenter? TryGetPresenter()
             => graphicsPresenter;
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // COMMAND SUBMISSION
+        // ════════════════════════════════════════════════════════════════════════════════
         public GraphicsCommandEncoder CreateCommandEncoder()
         {
             ObjectDisposedException.ThrowIf(isDisposed, this);
@@ -73,7 +88,9 @@ namespace TKingEngine.Modules.Graphics.Manager
         public void Submit(GraphicsSubmission submission)
         {
             ObjectDisposedException.ThrowIf(isDisposed, this);
+
             ArgumentNullException.ThrowIfNull(submission);
+
             (graphicsPresenter ?? throw new InvalidOperationException("The graphics presenter is not initialized.")).Present(submission);
         }
 
@@ -86,18 +103,23 @@ namespace TKingEngine.Modules.Graphics.Manager
         public void Resize(GraphicsExtent2D extent)
         {
             ObjectDisposedException.ThrowIf(isDisposed, this);
+
             currentExtent = extent;
+
             graphicsPresenter?.Resize(extent);
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // RESOURCE LIFECYCLE
+        // ════════════════════════════════════════════════════════════════════════════════
         public void Dispose()
         {
             if (isDisposed)
                 return;
 
             backend?.Dispose();
-            backend = null;
-            graphicsDevice = null;
+            backend           = null;
+            graphicsDevice    = null;
             graphicsPresenter = null;
 
             isDisposed = true;

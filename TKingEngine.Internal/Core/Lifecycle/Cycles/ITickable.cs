@@ -21,6 +21,9 @@ namespace TKingEngine.Internal.Core.Lifecycle.Cycles
     /// </remarks>
     public interface ITickable
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // TICK PROCESSING
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔄 Updates component state using the provided variable frame delta time.
         /// </summary>

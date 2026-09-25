@@ -1,4 +1,5 @@
 using TKingEngine.API.Module.Assets;
+
 using TKingEngine.Modules.Assets.Registry;
 
 namespace TKingEngine.Modules.Assets.Facade
@@ -8,8 +9,14 @@ namespace TKingEngine.Modules.Assets.Facade
     /// </summary>
     internal sealed class AssetsFacade : IAssets
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
         private readonly IAssetTypeRegistry registry;
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
         public AssetsFacade(IAssetTypeRegistry registry)
         {
             ArgumentNullException.ThrowIfNull(registry);
@@ -17,6 +24,9 @@ namespace TKingEngine.Modules.Assets.Facade
             this.registry = registry;
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // ASSET LOADING
+        // ════════════════════════════════════════════════════════════════════════════════
         public T Load<T>(string path) where T : class
             => registry.Load<T>(path);
     }

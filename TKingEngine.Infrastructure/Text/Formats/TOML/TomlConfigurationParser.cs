@@ -3,14 +3,17 @@ using System.Collections.Generic;
 using System.IO;
 using Tomlyn;
 using Tomlyn.Model;
-using TKingEngine.Infrastructure.Text.Configuration;
 using TKingEngine.Infrastructure.Configuration.Sources;
+using TKingEngine.Infrastructure.Text.Configuration;
 
 namespace TKingEngine.Infrastructure.Text.Formats.TOML
 {
     /// <summary>Converts TOML documents into the format-neutral configuration model.</summary>
     internal sealed class TomlConfigurationParser : IConfigurationParser
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DOCUMENT PARSING
+        // ════════════════════════════════════════════════════════════════════════════════
         public ConfigurationDocument Parse(ConfigurationSource source, Stream content)
         {
             ArgumentNullException.ThrowIfNull(source);
@@ -19,9 +22,10 @@ namespace TKingEngine.Infrastructure.Text.Formats.TOML
             try
             {
                 using var reader = new StreamReader(content, leaveOpen: true);
+
                 string text = reader.ReadToEnd();
-                TomlTable table = TomlSerializer.Deserialize<TomlTable>(text)
-                    ?? throw new FormatException("The TOML document did not produce a root table.");
+
+                TomlTable table = TomlSerializer.Deserialize<TomlTable>(text) ?? throw new FormatException("The TOML document did not produce a root table.");
 
                 return new ConfigurationDocument(source, ConvertTable(table));
             }
@@ -31,12 +35,13 @@ namespace TKingEngine.Infrastructure.Text.Formats.TOML
             }
             catch (Exception exception) when (exception is not OutOfMemoryException)
             {
-                throw new FormatException(
-                    $"Could not parse TOML configuration '{source.Path}'.",
-                    exception);
+                throw new FormatException($"Could not parse TOML configuration '{source.Path}'.", exception);
             }
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // TOML VALUE CONVERSION
+        // ════════════════════════════════════════════════════════════════════════════════
         private static ConfigurationTable ConvertTable(TomlTable table)
         {
             var values = new Dictionary<string, ConfigurationValue>(StringComparer.Ordinal);

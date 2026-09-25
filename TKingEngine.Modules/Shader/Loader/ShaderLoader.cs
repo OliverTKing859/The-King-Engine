@@ -24,10 +24,13 @@ namespace TKingEngine.Modules.Shader.Loader
         private readonly ShaderStageResolver stageResolver;
         private readonly IShaderCompiler     compiler;
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
         public ShaderLoader(
             ILogger             logger,
             IAssetLoader        assetLoader,
-            IShaderRegistry      registry,
+            IShaderRegistry     registry,
             ShaderStageResolver stageResolver,
             IShaderCompiler     compiler
             )
@@ -44,6 +47,9 @@ namespace TKingEngine.Modules.Shader.Loader
             this.compiler      = compiler ?? throw new ArgumentNullException(nameof(compiler));
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // SHADER LOADING
+        // ════════════════════════════════════════════════════════════════════════════════
         public IShader Load(string assetPath)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(assetPath);
@@ -69,7 +75,11 @@ namespace TKingEngine.Modules.Shader.Loader
                 entryPoint
             );
 
-            registry.Register(normalizedAssetPath, shaderAsset, binary);
+            registry.Register(
+                normalizedAssetPath,
+                shaderAsset,
+                binary
+            );
 
             logger.Info(
                 LogCategory.Render,
@@ -80,6 +90,9 @@ namespace TKingEngine.Modules.Shader.Loader
             return new ShaderFacade(shaderAsset);
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // HELPER METHODS
+        // ════════════════════════════════════════════════════════════════════════════════
         private static string NormalizeAssetPath(string assetPath)
             => assetPath
                 .Replace(Path.DirectorySeparatorChar, '/')
@@ -92,9 +105,10 @@ namespace TKingEngine.Modules.Shader.Loader
                 : $"{assetPath}.spv";
 
         private CompiledShaderArtifact LoadOrCompile(
-            string normalizedAssetPath,
+            string      normalizedAssetPath,
             ShaderStage stage,
-            string entryPoint)
+            string      entryPoint
+            )
         {
             if (normalizedAssetPath.EndsWith(".spv", StringComparison.OrdinalIgnoreCase))
             {
@@ -107,28 +121,31 @@ namespace TKingEngine.Modules.Shader.Loader
             }
 
             string binaryAssetPath = ResolveBinaryAssetPath(normalizedAssetPath);
+
             string? sourceFile = assetLoader.ResolveAssetPath(normalizedAssetPath);
             string? binaryFile = assetLoader.ResolveAssetPath(binaryAssetPath);
 
-            if (binaryFile is not null &&
-                (sourceFile is null ||
-                 File.GetLastWriteTimeUtc(binaryFile) >= File.GetLastWriteTimeUtc(sourceFile)))
+            if (binaryFile is not null && (sourceFile is null || File.GetLastWriteTimeUtc(binaryFile) >= File.GetLastWriteTimeUtc(sourceFile)))
             {
                 return new CompiledShaderArtifact(
                     stage,
                     assetLoader.LoadBinaryAsset(binaryAssetPath),
                     normalizedAssetPath,
                     entryPoint,
-                    "SPIR-V");
+                    "SPIR-V"
+                );
             }
 
             if (sourceFile is null)
-                throw new FileNotFoundException(
-                    $"Shader source '{normalizedAssetPath}' was not found.",
-                    normalizedAssetPath);
+                throw new FileNotFoundException($"Shader source '{normalizedAssetPath}' was not found.", normalizedAssetPath);
 
             string source = File.ReadAllText(sourceFile);
-            return compiler.Compile(normalizedAssetPath, source, stage);
+
+            return compiler.Compile(
+                normalizedAssetPath,
+                source,
+                stage
+            );
         }
     }
 }

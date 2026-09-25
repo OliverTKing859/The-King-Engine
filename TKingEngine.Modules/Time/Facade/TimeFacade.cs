@@ -12,8 +12,14 @@ namespace TKingEngine.Modules.Time.Facade
     /// </summary>
     internal sealed class TimeFacade : PublicTime
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
         private readonly IEngineTime engineTime;
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
         public TimeFacade(IEngineTime engineTime)
         {
             ArgumentNullException.ThrowIfNull(engineTime);
@@ -21,12 +27,15 @@ namespace TKingEngine.Modules.Time.Facade
             this.engineTime = engineTime;
         }
 
-        public double DeltaTime => engineTime.DeltaTime;
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PUBLIC TIME ACCESS
+        // ════════════════════════════════════════════════════════════════════════════════
+        public double DeltaTime      => engineTime.DeltaTime;
 
         public double FixedDeltaTime => engineTime.FixedDeltaTime;
 
-        public double TotalTime => engineTime.TotalTime;
+        public double TotalTime      => engineTime.TotalTime;
 
-        public long Frame => checked((long)engineTime.FrameID);
+        public long   Frame          => checked((long)engineTime.FrameID);
     }
 }

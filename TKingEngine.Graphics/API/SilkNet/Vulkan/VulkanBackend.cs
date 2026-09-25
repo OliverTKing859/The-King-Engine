@@ -34,20 +34,22 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console Logger instance.</i></summary>
+        private readonly ILogger logger;
+
         /// <summary>🪟 <i>Native OS window handle data for surface construction.</i></summary>
         private readonly PresentationDescription surface;
         /// <summary>⚙️ <i>Backend-independent graphics configuration.</i></summary>
-        private readonly GraphicsConfig graphicsConfig;
+        private readonly GraphicsConfig          graphicsConfig;
         /// <summary>📦 <i>Vulkan-specific API configuration.</i></summary>
-        private readonly VulkanSettings settings;
-        /// <summary>🖨️ <i>Console Logger instance.</i></summary>
-        private readonly ILogger        logger;
+        private readonly VulkanSettings          settings;
 
         /// <summary>🌋 <i>Encapsulated Vulkan runtime orchestration context instance.</i></summary>
         private VulkanContext? vkCoreContext;
 
         private CompiledShaderArtifact? pendingVert;
         private CompiledShaderArtifact? pendingFrag;
+         
         private Func<string, ShaderStage, CompiledShaderArtifact>? shaderResolver;
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -65,9 +67,9 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
         /// <param name="logger">🖨️ <i>Logging interface instance.</i></param>
         public VulkanBackend(
             PresentationDescription surface,
-            GraphicsConfig      graphicsConfig,
-            VulkanSettings      settings,
-            ILogger             logger
+            GraphicsConfig          graphicsConfig,
+            VulkanSettings          settings,
+            ILogger                 logger
         )
         {
             ArgumentNullException.ThrowIfNull(graphicsConfig);
@@ -93,9 +95,13 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
             pendingFrag = fragmentShader;
         }
 
-        public void AttachShaderResolver(Func<string, ShaderStage, CompiledShaderArtifact> resolver)
+        public void AttachShaderResolver(
+            Func<string,
+            ShaderStage,
+            CompiledShaderArtifact> resolver)
         {
             ArgumentNullException.ThrowIfNull(resolver);
+
             shaderResolver = resolver;
         }
 
@@ -108,8 +114,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
         public void Initialize()
         {
             if (pendingVert is null || pendingFrag is null || shaderResolver is null)
-                throw new InvalidOperationException(
-                    "SubmitShaders and AttachShaderResolver must be called before Initialize.");
+                throw new InvalidOperationException("SubmitShaders and AttachShaderResolver must be called before Initialize.");
 
             vkCoreContext =
                 new VulkanContext(
@@ -118,8 +123,8 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
                 graphicsConfig,
                 settings,
                 pendingVert,
-                 pendingFrag,
-                 shaderResolver
+                pendingFrag,
+                shaderResolver
             );
         }
 
@@ -130,15 +135,16 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
             => vkCoreContext?.Presenter;
 
         // ════════════════════════════════════════════════════════════════════════════════
+        // SURFACE RESIZE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     ⛓️ Triggers swapchain recreation on target window resize.
         /// </summary>
         public void Resize(GraphicsExtent2D extent)
-        {
-            vkCoreContext?.RecreateSwapchain(extent);
-        }
+            => vkCoreContext?.RecreateSwapchain(extent);
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // BACKEND SHUTDOWN
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🧹 Shuts down the Vulkan rendering subsystem and disposes underlying GPU resources.
@@ -146,6 +152,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
         public void Shutdown()
         {
             vkCoreContext?.Dispose();
+
             vkCoreContext = null;
         }
 
@@ -156,8 +163,6 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
         ///     🧹 Releases resources held by the backend by executing <see cref="Shutdown"/>.
         /// </summary>
         public void Dispose()
-        {
-            Shutdown();
-        }
+            => Shutdown();
     }
 }

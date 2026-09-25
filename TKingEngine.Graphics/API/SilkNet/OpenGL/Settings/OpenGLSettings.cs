@@ -18,15 +18,15 @@ namespace TKingEngine.Graphics.API.SilkNet.OpenGL.Settings
     /// </remarks>
     internal sealed class OpenGLSettings : GraphicsSettings
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 Requested major OpenGL API version.</summary>
         public int GLMajorVersion { get; init; } = 4;
         /// <summary>📦 Requested minor OpenGL API version.</summary>
         public int GLMinorVersion { get; init; } = 6;
 
         /// <summary>🎚️ Enables or disables the creation of an OpenGL diagnostic debug context.</summary>
-        public bool DebugContext { get; init; }
+        public bool DebugContext  { get; init; }
     }
 }

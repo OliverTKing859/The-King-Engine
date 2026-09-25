@@ -11,16 +11,23 @@ namespace TKingEngine.Internal.Mesh.Data
     [StructLayout(LayoutKind.Sequential)]
     public struct Vertex
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
         public Vec2 Position;
 
         public Vec3 Color;
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
         public Vertex(
             Vec2 position,
-            Vec3 color)
+            Vec3 color
+            )
         {
             Position = position;
-            Color = color;
+            Color    = color;
         }
     }
 }

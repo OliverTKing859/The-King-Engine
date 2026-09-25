@@ -6,6 +6,9 @@ namespace TKingEngine.Infrastructure.Image.Backend
 {
     internal interface IImageBackend : IDisposable
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // IMAGE DECODING
+        // ════════════════════════════════════════════════════════════════════════════════
         DecodedImage Decode(ReadOnlyMemory<byte> encodedData);
     }
 }

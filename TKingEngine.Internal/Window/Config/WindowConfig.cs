@@ -1,7 +1,7 @@
+using TKingEngine.API.Module.Window;
+
 namespace TKingEngine.Internal.Window.Config
 {
-    using TKingEngine.API.Module.Window;
-
     /// <summary>
     ///     Blueprint for the internal Window configuration boundary.
     /// </summary>
@@ -17,19 +17,21 @@ namespace TKingEngine.Internal.Window.Config
     /// </remarks>
     internal sealed record WindowConfig
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>Game-composed title for the initial window.</summary>
         public string Title { get; init; } = "Game";
 
         /// <summary>Requested initial width in pixels.</summary>
-        public int Width { get; init; } = 1280;
-
+        public int Width    { get; init; } = 1280;
         /// <summary>Requested initial height in pixels.</summary>
-        public int Height { get; init; } = 720;
+        public int Height   { get; init; } = 720;
 
         /// <summary>Requested TKE presentation mode.</summary>
         public WindowMode Mode { get; init; } = WindowMode.Windowed;
 
         /// <summary>Whether the window should permit user resizing.</summary>
-        public bool Resizable { get; init; } = true;
+        public bool Resizable  { get; init; } = true;
     }
 }

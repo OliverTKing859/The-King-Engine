@@ -12,17 +12,28 @@ namespace TKingEngine.Modules.Window.Registry
     /// </remarks>
     internal sealed class WindowRegistry : IWindowRegistry
     {
-        private readonly Func<WindowId, IWindowResource> factory;
+        private readonly Func<WindowId, IWindowResource>      factory;
         private readonly Dictionary<WindowId, WindowInstance> windows = new();
+
         private long nextId;
 
-        public IReadOnlyCollection<WindowInstance> Windows => windows.Values;
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        public IReadOnlyCollection<WindowInstance> Windows
+            => windows.Values;
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
         public WindowRegistry(Func<WindowId, IWindowResource> factory)
         {
             this.factory = factory ?? throw new ArgumentNullException(nameof(factory));
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // WINDOW REGISTRATION
+        // ════════════════════════════════════════════════════════════════════════════════
         public WindowInstance Create()
             => Create(factory);
 
@@ -30,9 +41,11 @@ namespace TKingEngine.Modules.Window.Registry
         {
             ArgumentNullException.ThrowIfNull(resourceFactory);
 
-            var id = new WindowId(++nextId);
+            var id       = new WindowId(++nextId);
             var instance = new WindowInstance(resourceFactory(id), id);
+
             windows.Add(id, instance);
+
             return instance;
         }
 
@@ -51,6 +64,7 @@ namespace TKingEngine.Modules.Window.Registry
                 return false;
 
             window.RequestClose();
+
             return true;
         }
 
@@ -60,9 +74,13 @@ namespace TKingEngine.Modules.Window.Registry
                 return false;
 
             window.Dispose();
+
             return true;
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // RESOURCE LIFECYCLE
+        // ════════════════════════════════════════════════════════════════════════════════
         public void Dispose()
         {
             foreach (var window in windows.Values)

@@ -9,12 +9,18 @@ namespace TKingEngine.Graphics.Presentation
     /// </summary>
     internal abstract class GraphicsPresenter : IDisposable
     {
-        public abstract GraphicsDevice Device { get; }
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        public abstract GraphicsDevice   Device  { get; }
 
-        public abstract GraphicsSurface Surface { get; }
+        public abstract GraphicsSurface  Surface { get; }
 
-        public abstract GraphicsExtent2D Extent { get; }
+        public abstract GraphicsExtent2D Extent  { get; }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PRESENTATION LIFECYCLE
+        // ════════════════════════════════════════════════════════════════════════════════
         public abstract void Resize(GraphicsExtent2D extent);
 
         public abstract void Present(GraphicsSubmission submission);

@@ -1,11 +1,14 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Mesh;
+
 using TKingEngine.Graphics.Binding;
-using TKingEngine.Graphics.Device;
-using TKingEngine.Graphics.Resources;
 using TKingEngine.Graphics.Pipeline;
+using TKingEngine.Graphics.Resources;
+using TKingEngine.Graphics.Device;
+
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
+
 using TKingEngine.Modules.Mesh.Domain;
 using TKingEngine.Modules.Mesh.Layout;
 
@@ -16,22 +19,34 @@ namespace TKingEngine.Modules.Mesh.Manager
     /// </summary>
     internal sealed class MeshManager : IMeshManager, IInitializable
     {
-        private readonly ILogger logger;
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
+        private readonly        ILogger     logger;
         private static readonly LogCategory LogCategory = LogCategory.Render;
-        private static readonly string LogContext = nameof(MeshManager);
+        private static readonly string      LogContext  = nameof(MeshManager);
+
         private readonly Dictionary<string, MeshData> meshes = new(StringComparer.Ordinal);
         private readonly Dictionary<string, MeshGpuResource> resources = new(StringComparer.Ordinal);
 
         private Func<GraphicsDevice?>? deviceAccessor;
-        private GraphicsDevice? graphicsDevice;
+        private GraphicsDevice?        graphicsDevice;
+
         private bool isDisposed;
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
         public MeshManager(ILogger logger)
         {
             ArgumentNullException.ThrowIfNull(logger);
+
             this.logger = logger;
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // MESH REGISTRATION
+        // ════════════════════════════════════════════════════════════════════════════════
         public void AttachDeviceAccessor(Func<GraphicsDevice?> deviceAccessor)
         {
             ArgumentNullException.ThrowIfNull(deviceAccessor);
@@ -59,10 +74,11 @@ namespace TKingEngine.Modules.Mesh.Manager
         }
 
         public MeshData Create(
-            string name,
+            string               name,
             ReadOnlyMemory<byte> vertexData,
             ReadOnlyMemory<byte> indexData,
-            MeshVertexLayout? vertexLayout = null)
+            MeshVertexLayout?    vertexLayout = null
+            )
         {
             ObjectDisposedException.ThrowIf(isDisposed, this);
 
@@ -73,6 +89,7 @@ namespace TKingEngine.Modules.Mesh.Manager
                 return existingMesh;
 
             MeshVertexLayout layout = vertexLayout ?? MeshVertexLayout.CreatePackedFloat32();
+
             if (vertexData.Length % layout.Stride != 0)
                 throw new ArgumentException("Mesh vertex data length must be an exact multiple of the vertex layout stride.", nameof(vertexData));
 
@@ -93,13 +110,15 @@ namespace TKingEngine.Modules.Mesh.Manager
 
             GraphicsBuffer vertexBuffer = graphicsDevice.CreateBuffer(
                 new GraphicsBufferDescriptor((ulong)mesh.VertexData.Length, GraphicsBufferKind.Vertex),
-                mesh.VertexData.Span);
+                mesh.VertexData.Span
+            );
 
             GraphicsBuffer? indexBuffer = mesh.IndexData.IsEmpty
                 ? null
                 : graphicsDevice.CreateBuffer(
                     new GraphicsBufferDescriptor((ulong)mesh.IndexData.Length, GraphicsBufferKind.Index),
-                    mesh.IndexData.Span);
+                    mesh.IndexData.Span
+            );
 
             resources.Add(mesh.Name, new MeshGpuResource(mesh, vertexBuffer, indexBuffer));
         }
@@ -121,6 +140,7 @@ namespace TKingEngine.Modules.Mesh.Manager
 
             uint vertexCount = checked((uint)(
                 meshData.VertexData.Length / vertexStrideBytes));
+
             uint indexCount = checked((uint)(meshData.IndexData.Length / sizeof(uint)));
 
             return new GraphicsBufferBinding(
@@ -130,7 +150,8 @@ namespace TKingEngine.Modules.Mesh.Manager
                 indexCount,
                 new GraphicsVertexLayout(
                     meshData.LayoutDefinition.Elements,
-                    meshData.LayoutDefinition.Stride)
+                    meshData.LayoutDefinition.Stride
+                )
             );
         }
 
@@ -148,6 +169,9 @@ namespace TKingEngine.Modules.Mesh.Manager
             return true;
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // RESOURCE LIFECYCLE
+        // ════════════════════════════════════════════════════════════════════════════════
         public void Dispose()
         {
             if (isDisposed)
@@ -162,7 +186,7 @@ namespace TKingEngine.Modules.Mesh.Manager
             meshes.Clear();
             graphicsDevice = null;
             deviceAccessor = null;
-            isDisposed = true;
+            isDisposed     = true;
 
             logger.Info(LogCategory, LogContext, "Mesh manager disposed.");
         }

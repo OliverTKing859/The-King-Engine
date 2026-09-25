@@ -1,11 +1,14 @@
 namespace TKingEngine.API.Module.Shader
 {
     /// <summary>
-    ///     Öffentliche Shader-Abstraktion für das Game.
+    ///     Public shader abstraction for the game.
     /// </summary>
     public interface IShader
     {
-        string Path { get; }
+        // ════════════════════════════════════════════════════════════════════════════════
+        // SHADER IDENTIFICATION
+        // ════════════════════════════════════════════════════════════════════════════════
+        string Path       { get; }
 
         string EntryPoint { get; }
     }

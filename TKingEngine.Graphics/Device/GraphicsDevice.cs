@@ -13,26 +13,39 @@ namespace TKingEngine.Graphics.Device
     /// </remarks>
     internal abstract class GraphicsDevice : IDisposable
     {
-        public abstract GraphicsAdapter Adapter { get; }
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        public abstract GraphicsAdapter      Adapter      { get; }
 
         public abstract GraphicsCapabilities Capabilities { get; }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // RESOURCE AND COMMAND CREATION
+        // ════════════════════════════════════════════════════════════════════════════════
         public abstract GraphicsBuffer CreateBuffer(
             GraphicsBufferDescriptor descriptor,
-            ReadOnlySpan<byte> data);
+            ReadOnlySpan<byte>       data
+        );
 
         public abstract GraphicsImage CreateImage(
             GraphicsImageDescriptor descriptor,
-            ReadOnlySpan<byte> data);
+            ReadOnlySpan<byte>      data
+        );
 
         public abstract GraphicsImageView CreateImageView(
-            GraphicsImageViewDescriptor descriptor);
+            GraphicsImageViewDescriptor descriptor
+        );
 
         public abstract GraphicsSampler CreateSampler(
-            GraphicsSamplerDescriptor descriptor);
+            GraphicsSamplerDescriptor descriptor
+        );
 
         public abstract GraphicsCommandEncoder CreateCommandEncoder();
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DEVICE LIFECYCLE
+        // ════════════════════════════════════════════════════════════════════════════════
         public abstract void WaitIdle();
 
         public abstract void Dispose();

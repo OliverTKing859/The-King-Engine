@@ -7,10 +7,16 @@ namespace TKingEngine.Graphics.Resources
     /// </summary>
     internal abstract class GraphicsImage : IDisposable
     {
-        public abstract GraphicsDevice Device { get; }
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        public abstract GraphicsDevice          Device     { get; }
 
         public abstract GraphicsImageDescriptor Descriptor { get; }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // RESOURCE LIFECYCLE
+        // ════════════════════════════════════════════════════════════════════════════════
         public abstract void Dispose();
     }
 }

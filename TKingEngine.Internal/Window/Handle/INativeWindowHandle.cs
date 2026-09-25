@@ -14,6 +14,9 @@
     /// </remarks>
     internal interface INativeWindowHandle
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // NATIVE HANDLES
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📒 Gets the Win32 window handle (HWND) on Windows platforms.</summary>
         nint? Hwnd           { get; }
         /// <summary>📒 Gets the Win32 module instance handle (HINSTANCE) on Windows platforms.</summary>

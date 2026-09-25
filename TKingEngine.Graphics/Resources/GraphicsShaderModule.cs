@@ -7,8 +7,14 @@ namespace TKingEngine.Graphics.Resources
     /// </summary>
     internal abstract class GraphicsShaderModule : IDisposable
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         public abstract GraphicsDevice Device { get; }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // RESOURCE LIFECYCLE
+        // ════════════════════════════════════════════════════════════════════════════════
         public abstract void Dispose();
     }
 }

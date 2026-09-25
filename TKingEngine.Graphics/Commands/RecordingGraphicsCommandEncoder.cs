@@ -8,30 +8,47 @@ namespace TKingEngine.Graphics.Commands
     /// </summary>
     internal sealed class RecordingGraphicsCommandEncoder : GraphicsCommandEncoder
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
         private readonly List<GraphicsDrawCommand> draws = new();
         private bool isDisposed;
         private bool isFinished;
 
-        public RecordingGraphicsCommandEncoder(GraphicsDevice device)
-        {
-            Device = device ?? throw new ArgumentNullException(nameof(device));
-        }
-
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         public override GraphicsDevice Device { get; }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
+        public RecordingGraphicsCommandEncoder(GraphicsDevice device)
+            => Device = device ?? throw new ArgumentNullException(nameof(device));
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // COMMAND RECORDING
+        // ════════════════════════════════════════════════════════════════════════════════
         public override GraphicsRenderEncoder BeginRender(GraphicsPresenter presenter)
         {
             ObjectDisposedException.ThrowIf(isDisposed, this);
+
             ArgumentNullException.ThrowIfNull(presenter);
+
             if (isFinished)
-                throw new InvalidOperationException("The command encoder has already been finished.");
+                throw new InvalidOperationException(
+                    "The command encoder has already been finished."
+            );
+
             return new RecordingGraphicsRenderEncoder(this, draws);
         }
 
         public override GraphicsSubmission Finish()
         {
             ObjectDisposedException.ThrowIf(isDisposed, this);
+
             isFinished = true;
+
             return new RecordingGraphicsSubmission(draws.ToArray());
         }
 
@@ -39,37 +56,56 @@ namespace TKingEngine.Graphics.Commands
         {
             if (isDisposed)
                 return;
+
             draws.Clear();
+
             isDisposed = true;
         }
     }
 
     internal sealed class RecordingGraphicsRenderEncoder : GraphicsRenderEncoder
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
         private readonly List<GraphicsDrawCommand> draws;
         private bool isDisposed;
 
-        public RecordingGraphicsRenderEncoder(
-            GraphicsCommandEncoder commandEncoder,
-            List<GraphicsDrawCommand> draws)
-        {
-            CommandEncoder = commandEncoder;
-            this.draws = draws;
-        }
-
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         public override GraphicsCommandEncoder CommandEncoder { get; }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
+        public RecordingGraphicsRenderEncoder(
+            GraphicsCommandEncoder    commandEncoder,
+            List<GraphicsDrawCommand> draws
+            )
+        {
+            CommandEncoder = commandEncoder;
+            this.draws     = draws;
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DRAW COMMAND RECORDING
+        // ════════════════════════════════════════════════════════════════════════════════
         public override void Draw(GraphicsDrawCommand command)
         {
             ObjectDisposedException.ThrowIf(isDisposed, this);
+
             if (command.VertexCount == 0 && command.IndexCount == 0)
                 throw new ArgumentException("A draw command must contain vertices or indices.", nameof(command));
+
             draws.Add(command);
         }
 
-        public override void Dispose() => isDisposed = true;
+        public override void Dispose()
+            => isDisposed = true;
     }
 
     internal sealed record class RecordingGraphicsSubmission(
-        IReadOnlyList<GraphicsDrawCommand> Draws) : GraphicsSubmission;
+        IReadOnlyList<GraphicsDrawCommand> Draws
+        ) : GraphicsSubmission;
 }

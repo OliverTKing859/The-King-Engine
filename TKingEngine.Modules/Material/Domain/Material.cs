@@ -1,27 +1,42 @@
 using TKingEngine.API.Module.Shader;
 using TKingEngine.API.Module.Texture;
 
+using MaterialParameter = TKingEngine.API.Module.Material.MaterialParameter;
+
 namespace TKingEngine.Modules.Material.Domain
 {
     internal sealed class Material
     {
-        private readonly Dictionary<string, TKingEngine.API.Module.Material.MaterialParameter> parameters = new(StringComparer.Ordinal);
-        private readonly Dictionary<string, ITexture> textures = new(StringComparer.Ordinal);
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
+        private readonly Dictionary<string, MaterialParameter> parameters = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, ITexture>         textures   = new(StringComparer.Ordinal);
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        public string   Name       { get; }
+        public IShader  Shader     { get; }
+        public IReadOnlyDictionary<string, MaterialParameter> Parameters => parameters;
+        public IReadOnlyDictionary<string, ITexture>          Textures   => textures;
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
         public Material(string name, IShader shader)
         {
             if (string.IsNullOrWhiteSpace(name))
                 throw new ArgumentException("Material name cannot be null or whitespace.", nameof(name));
-            Name = name;
+
+            Name   = name;
             Shader = shader ?? throw new ArgumentNullException(nameof(shader));
         }
 
-        public string Name { get; }
-        public IShader Shader { get; }
-        public IReadOnlyDictionary<string, TKingEngine.API.Module.Material.MaterialParameter> Parameters => parameters;
-        public IReadOnlyDictionary<string, ITexture> Textures => textures;
-
-        public void SetParameter(string name, TKingEngine.API.Module.Material.MaterialParameter value)
+        // ════════════════════════════════════════════════════════════════════════════════
+        // MATERIAL PARAMETER AND TEXTURE CONFIGURATION
+        // ════════════════════════════════════════════════════════════════════════════════
+        public void SetParameter(string name, MaterialParameter value)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(name);
             parameters[name] = value;

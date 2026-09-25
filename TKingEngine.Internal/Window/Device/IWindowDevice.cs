@@ -1,5 +1,6 @@
 using TKingEngine.Internal.Window.Context.Handle;
 using TKingEngine.Internal.Window.Context.InputContext;
+
 using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Internal.Window.Device
@@ -7,20 +8,29 @@ namespace TKingEngine.Internal.Window.Device
     /// <summary>Technical window resource contract implemented by Infrastructure.</summary>
     internal interface IWindowDevice : IDisposable
     {
-        Vec2I<int> Position { get; }
+        // ════════════════════════════════════════════════════════════════════════════════
+        // WINDOW STATE
+        // ════════════════════════════════════════════════════════════════════════════════
+        Vec2I<int> Position     { get; }
         Vec2I<int> ClientExtent { get; }
-        bool IsResizable { get; }
-        bool IsOpen { get; }
-        bool IsFocused { get; }
-        bool IsMinimized { get; }
-        bool HasPendingResize { get; }
+        bool IsResizable        { get; }
+        bool IsOpen             { get; }
+        bool IsFocused          { get; }
+        bool IsMinimized        { get; }
+        bool HasPendingResize   { get; }
 
-        event Action? Loaded;
-        event Action<double>? Updated;
-        event Action<double>? Rendered;
-        event Action? CloseRequested;
+        // ════════════════════════════════════════════════════════════════════════════════
+        // WINDOW EVENTS
+        // ════════════════════════════════════════════════════════════════════════════════
+        event Action?             Loaded;
+        event Action<double>?     Updated;
+        event Action<double>?     Rendered;
+        event Action?             CloseRequested;
         event Action<Vec2I<int>>? Resized;
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // WINDOW OPERATIONS
+        // ════════════════════════════════════════════════════════════════════════════════
         void Close();
         void Run();
         void SetDecorated(bool decorated);

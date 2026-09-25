@@ -5,13 +5,16 @@ namespace TKingEngine.Graphics.Device
     /// </summary>
     internal sealed record class GraphicsCapabilities
     {
-        public bool SupportsGraphics { get; init; }
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        public bool SupportsGraphics        { get; init; }
 
-        public bool SupportsPresentation { get; init; }
+        public bool SupportsPresentation    { get; init; }
 
         public bool SupportsResourceBinding { get; init; }
 
-        public bool SupportsPipelines { get; init; }
+        public bool SupportsPipelines       { get; init; }
 
         public bool SupportsCommandEncoding { get; init; }
     }

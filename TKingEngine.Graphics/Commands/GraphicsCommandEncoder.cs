@@ -8,8 +8,14 @@ namespace TKingEngine.Graphics.Commands
     /// </summary>
     internal abstract class GraphicsCommandEncoder : IDisposable
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         public abstract GraphicsDevice Device { get; }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // COMMAND RECORDING
+        // ════════════════════════════════════════════════════════════════════════════════
         public abstract GraphicsRenderEncoder BeginRender(GraphicsPresenter presenter);
 
         public abstract GraphicsSubmission Finish();

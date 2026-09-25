@@ -1,6 +1,7 @@
 using TKingEngine.Graphics.Device;
 using TKingEngine.Graphics.Presentation;
 using TKingEngine.Graphics.Primitives;
+
 using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Stage;
 
@@ -14,8 +15,14 @@ namespace TKingEngine.Graphics.Backend
     /// </remarks>
     internal interface IGraphicsBackend : IDisposable
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         string Name { get; }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // BACKEND LIFECYCLE AND COMMAND OPERATIONS
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     Submits the compiled shader binaries required for pipeline construction.
         ///     Must be called before <see cref="Initialize"/>.

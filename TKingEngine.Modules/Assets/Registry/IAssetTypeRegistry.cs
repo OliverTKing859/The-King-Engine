@@ -1,4 +1,6 @@
-﻿namespace TKingEngine.Modules.Assets.Registry
+﻿using System;
+
+namespace TKingEngine.Modules.Assets.Registry
 {
     internal interface IAssetTypeRegistry
     {

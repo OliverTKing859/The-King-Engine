@@ -1,5 +1,7 @@
 using TKingEngine.API.Infrastructure.Logger;
+
 using TKingEngine.Graphics.Backend.Context;
+
 using TKingEngine.Internal.Graphics.Settings;
 
 namespace TKingEngine.Graphics.Backend
@@ -13,10 +15,13 @@ namespace TKingEngine.Graphics.Backend
     /// </remarks>
     internal interface IGraphicsBackendFactory
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // BACKEND CREATION
+        // ════════════════════════════════════════════════════════════════════════════════
         IGraphicsBackend Create(
             GraphicsBackendContext context,
-            GraphicsSettings settings,
-            ILogger logger
+            GraphicsSettings       settings,
+            ILogger                logger
         );
     }
 }
