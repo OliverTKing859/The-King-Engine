@@ -265,5 +265,6 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
             Resized        = null;
             FocusChanged   = null;
         }
+
     }
 }

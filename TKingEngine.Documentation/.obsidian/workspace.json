@@ -254,6 +254,7 @@
   },
   "active": "751600817527c198",
   "lastOpenFiles": [
+    "API/Obsidian/Architecture/TKE Threading Runtime Failure Analysis Phase 10.md",
     "API/Obsidian/Architecture/TKE Thread Runtime Architecture Implementation Phase 10.md",
     "API/Obsidian/Architecture/TKE Thread Ownership & Responsibility Reconciliation Phase 10.md",
     "API/Obsidian/Architecture/TKE Threading Ownership Responsibility Analysis Phase 10A.md",
@@ -279,7 +280,6 @@
     "API/Obsidian/Architecture/Standards/Markdown/Markdown Prompt.md",
     "API/Obsidian/Architecture/Standards/Markdown/Markdown Strukture.md",
     "API/Obsidian/Architecture/Standards/XML/XML Prompt.md",
-    "API/Obsidian/Architecture/Standards/XML/Extras/XML Formatierung.md",
     "API/Obsidian/Architecture/Standards",
     "Architecture",
     "API/Obsidian/Agent-Plans/OpenCode/Block Face Texture",

@@ -30,7 +30,8 @@ namespace CyA
                 new GameConfig
                 {
                     ProjectRootPath = ResolveProjectRoot()
-                });
+                }
+            );
         }
 
         private static string ResolveProjectRoot()
