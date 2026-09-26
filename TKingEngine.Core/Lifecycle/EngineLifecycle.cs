@@ -346,8 +346,15 @@ namespace TKingEngine.Core.Lifecycle
 
             ArgumentNullException.ThrowIfNull(frameContext);
 
+            if (threading?.CancellationToken.IsCancellationRequested == true)
+                return;
+
             for (int i = 0; i < framePreparers.Count; i++)
+            {
+                if (threading?.CancellationToken.IsCancellationRequested == true)
+                    return;
                 framePreparers[i].PrepareFrame(frameContext);
+            }
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

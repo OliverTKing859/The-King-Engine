@@ -95,6 +95,9 @@ namespace TKingEngine.Core.Loop
         private ulong presentationGeneration;
         private FrameContextSnapshot? pendingRenderFrame;
         private RenderPresentationChange? pendingPresentationChange;
+        private double pendingGameDelta;
+        private Vec2I<int> pendingGameExtent;
+        private int renderFrameBackpressureReported;
 
         /// <summary>📒 <i>Shared runtime context providing timing and event services.</i></summary>
         private readonly EngineContext context;
@@ -393,14 +396,32 @@ namespace TKingEngine.Core.Loop
             using (threading.EnterRole(ThreadRole.Platform))
             {
                 window!.ProcessPlatformCommands();
-                window.PollPlatformInput();
 
-                if (!gameThread.PostFrame(deltatime, window.ClientExtent))
+                pendingGameDelta += deltatime;
+                pendingGameExtent = window.ClientExtent;
+
+                GameFrameWriteResult result = gameThread.PostFrame(pendingGameDelta, pendingGameExtent);
+                if (result == GameFrameWriteResult.Stopping)
                 {
                     logger.Warn(LogCategory, LogContext,
-                        $"Game frame rejected by queue | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
-                    throw new InvalidOperationException("The Game thread frame queue is full or stopping.");
+                        $"Game Frame: Stopping | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
+                    pendingGameDelta = 0;
+                    return;
                 }
+
+                if (result == GameFrameWriteResult.Backpressure)
+                    return;
+
+                if (result == GameFrameWriteResult.Failed)
+                {
+                    logger.Error(LogCategory.Core, LogContext,
+                        $"Game Frame: Failed | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
+                    throw new InvalidOperationException("The Game frame boundary failed.");
+                }
+
+                pendingGameDelta = 0;
+
+                window.PollPlatformInput();
 
                 if (Interlocked.Exchange(ref gameFrameQueuedObserved, 1) == 0)
                     logger.Info(LogCategory, LogContext,
@@ -465,11 +486,13 @@ namespace TKingEngine.Core.Loop
                 }
                 else if (result == RenderMessageWriteResult.Full)
                 {
-                    logger.Warn(LogCategory, LogContext,
-                        $"Render frame deferred because the Render queue is full | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
+                    if (Interlocked.Exchange(ref renderFrameBackpressureReported, 1) == 0)
+                        logger.Warn(LogCategory, LogContext,
+                            $"Render Frame: Backpressure; frame retained for a later transfer | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
                 }
                 else
                 {
+                    Interlocked.Exchange(ref renderFrameBackpressureReported, 0);
                     pendingRenderFrame = null;
                 }
             }

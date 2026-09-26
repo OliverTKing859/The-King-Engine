@@ -33,10 +33,11 @@ internal sealed class GameThreadRuntime : IDisposable
             SingleWriter = false,
             AllowSynchronousContinuations = false
         });
+    // RenderFrameQueue owns render backpressure. The platform-facing snapshot
+    // transfer must not block Game processing while Render is catching up.
     private readonly Channel<FrameContextSnapshot> renderFrames =
-        Channel.CreateBounded<FrameContextSnapshot>(new BoundedChannelOptions(MessageCapacity)
+        Channel.CreateUnbounded<FrameContextSnapshot>(new UnboundedChannelOptions
         {
-            FullMode = BoundedChannelFullMode.Wait,
             SingleReader = true,
             SingleWriter = true,
             AllowSynchronousContinuations = false
@@ -178,27 +179,12 @@ internal sealed class GameThreadRuntime : IDisposable
 
             if (Interlocked.Exchange(ref frameBackpressureReported, 1) == 0)
                 logger.Warn(LogCategory.Core, nameof(GameThreadRuntime),
-                    $"Game Frame: Backpressure; waiting for Game consumer | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
+                    $"Game Frame: Backpressure; platform frame retained for the next Game transfer | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
 
-            try
-            {
-                messages.Writer.WriteAsync(message, threading.CancellationToken)
-                    .AsTask()
-                    .GetAwaiter()
-                    .GetResult();
-            }
-            catch (OperationCanceledException)
-            {
-                return GameFrameWriteResult.Stopping;
-            }
-            catch (ChannelClosedException)
-            {
-                return GameFrameWriteResult.Stopping;
-            }
-
-            Interlocked.Exchange(ref frameBackpressureReported, 0);
+            return GameFrameWriteResult.Backpressure;
         }
 
+        Interlocked.Exchange(ref frameBackpressureReported, 0);
         if (Interlocked.Exchange(ref firstFrameQueued, 1) == 0)
             logger.Info(LogCategory.Core, nameof(GameThreadRuntime),
                 $"FIRST GAME FRAME QUEUED | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
@@ -502,4 +488,12 @@ internal sealed class GameThreadRuntime : IDisposable
         public static GameThreadMessage ForFrame(double delta, uint width, uint height)
             => new(GameThreadMessageKind.Frame, default, default, delta, width, height);
     }
+}
+
+internal enum GameFrameWriteResult
+{
+    Accepted,
+    Backpressure,
+    Stopping,
+    Failed
 }

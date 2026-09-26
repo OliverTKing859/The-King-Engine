@@ -40,7 +40,10 @@ namespace TKingEngine.Modules.Renderer.Manager
         private IGraphicsManager?    graphics;
         private readonly RenderQueue queue = new();
         private readonly List<RenderSubmission> pendingSubmissions = [];
+        private readonly Queue<RenderFrame> pendingFrames = new();
         private RenderFrameQueue? frames;
+        private int renderFrameBackpressureReported;
+        private int renderSignalLagReported;
 
         private IEngineThreadingContext? threading;
         private Func<IMesh, MeshData>? meshDataCapture;
@@ -116,6 +119,15 @@ namespace TKingEngine.Modules.Renderer.Manager
             ObjectDisposedException.ThrowIf(isDisposed, this);
             ArgumentNullException.ThrowIfNull(frameContext);
 
+            if (threading?.CancellationToken.IsCancellationRequested == true)
+            {
+                pendingSubmissions.Clear();
+                pendingFrames.Clear();
+                logger.Debug(LogCategory.Render, nameof(RendererManager),
+                    "Render Frame: Stopping; pending Game submissions were released.");
+                return;
+            }
+
             RenderSubmission[] frameSubmissions = pendingSubmissions
                 .Select(submission => submission with { FrameId = frameContext.FrameId })
                 .ToArray();
@@ -125,12 +137,49 @@ namespace TKingEngine.Modules.Renderer.Manager
                 FrameContextSnapshot.Capture(frameContext),
                 frameSubmissions);
 
-            FrameQueueWriteResult result = (frames
-                ?? throw new InvalidOperationException("The render frame boundary is not attached."))
-                .Write(frame);
+            RenderFrameQueue frameQueue = frames
+                ?? throw new InvalidOperationException("The render frame boundary is not attached.");
 
-            if (result == FrameQueueWriteResult.Stopping)
-                throw new InvalidOperationException("The render frame boundary is stopping.");
+            bool hadPendingFrames = pendingFrames.Count > 0;
+            if (hadPendingFrames)
+            {
+                FrameQueueWriteResult pendingResult = frameQueue.TryWrite(pendingFrames.Peek());
+                if (pendingResult == FrameQueueWriteResult.Accepted)
+                {
+                    pendingFrames.Dequeue();
+                    Interlocked.Exchange(ref renderFrameBackpressureReported, 0);
+                }
+                else if (pendingResult == FrameQueueWriteResult.Stopping)
+                {
+                    pendingFrames.Clear();
+                    pendingSubmissions.Clear();
+                    logger.Debug(LogCategory.Render, nameof(RendererManager),
+                        "Render Frame: Stopping; pending frames were released.");
+                    return;
+                }
+            }
+
+            FrameQueueWriteResult result = pendingFrames.Count == 0
+                ? frameQueue.TryWrite(frame)
+                : FrameQueueWriteResult.Full;
+
+            if (result == FrameQueueWriteResult.Accepted)
+            {
+                if (!hadPendingFrames)
+                    Interlocked.Exchange(ref renderFrameBackpressureReported, 0);
+            }
+            else if (result == FrameQueueWriteResult.Full)
+            {
+                pendingFrames.Enqueue(frame);
+                if (Interlocked.Exchange(ref renderFrameBackpressureReported, 1) == 0)
+                    logger.Warn(LogCategory.Render, nameof(RendererManager),
+                        "Render Frame: Backpressure; retaining complete frames in Game ownership.");
+            }
+            else
+            {
+                logger.Debug(LogCategory.Render, nameof(RendererManager),
+                    "Render Frame: Stopping; frame was not transferred.");
+            }
         }
 
         public void AttachMaterialResourceSetFactory(
@@ -195,11 +244,18 @@ namespace TKingEngine.Modules.Renderer.Manager
                 ?? throw new InvalidOperationException("The render frame boundary is not attached.");
 
             if (!frames.TryRead(out RenderFrame? frame) || frame is null)
-                throw new InvalidOperationException("The render frame boundary has no frame for the current render callback.");
+            {
+                logger.Debug(LogCategory.Render, nameof(RendererManager),
+                    "Render Frame: No complete frame is currently available; render dispatch skipped.");
+                return;
+            }
 
-            if (frame.FrameId != frameContext.FrameId)
-                throw new InvalidOperationException(
-                    $"Render frame identity mismatch. Expected {frameContext.FrameId}, received {frame.FrameId}.");
+            if (frame.FrameId != frameContext.FrameId &&
+                Interlocked.Exchange(ref renderSignalLagReported, 1) == 0)
+            {
+                logger.Debug(LogCategory.Render, nameof(RendererManager),
+                    $"Render signal lag detected; using RenderFrame-owned context. Signal={frameContext.FrameId}, Frame={frame.FrameId}.");
+            }
 
             FrameContext renderContext = frame.Context.CreateRenderContext();
 
@@ -270,6 +326,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             frames?.Complete();
             frames?.DiscardPending();
             pendingSubmissions.Clear();
+            pendingFrames.Clear();
             queue.Clear();
             graphics   = null;
             isDisposed = true;

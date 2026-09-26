@@ -27,33 +27,6 @@ internal sealed class RenderFrameQueue
         });
     }
 
-    public FrameQueueWriteResult Write(RenderFrame frame)
-    {
-        threading.RequireRole(ThreadRole.Game);
-        ArgumentNullException.ThrowIfNull(frame);
-
-        FrameQueueWriteResult immediate = TryWrite(frame);
-        if (immediate != FrameQueueWriteResult.Full)
-            return immediate;
-
-        try
-        {
-            channel.Writer.WriteAsync(frame, threading.CancellationToken)
-                .AsTask()
-                .GetAwaiter()
-                .GetResult();
-            return FrameQueueWriteResult.Accepted;
-        }
-        catch (OperationCanceledException)
-        {
-            return FrameQueueWriteResult.Stopping;
-        }
-        catch (ChannelClosedException)
-        {
-            return FrameQueueWriteResult.Stopping;
-        }
-    }
-
     public FrameQueueWriteResult TryWrite(RenderFrame frame)
     {
         threading.RequireRole(ThreadRole.Game);

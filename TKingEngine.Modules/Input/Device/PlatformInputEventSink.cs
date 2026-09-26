@@ -42,7 +42,9 @@ internal sealed class PlatformInputEventSink(
     {
         threading.RequireRole(ThreadRole.Platform);
 
-        if (!postEvent(inputEvent))
-            throw new InvalidOperationException("The Platform-to-Game input boundary is full or stopping.");
+        // Input is an edge-triggered platform stream. A saturated Game boundary
+        // must not abort the native platform callback; the next poll supplies
+        // current device state again. Shutdown is handled by the owning runtime.
+        postEvent(inputEvent);
     }
 }

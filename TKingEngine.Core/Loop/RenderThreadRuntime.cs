@@ -32,6 +32,7 @@ internal sealed class RenderThreadRuntime : IDisposable
     private int firstFrameReceived;
     private int firstFrameDispatched;
     private int firstFrameQueued;
+    private int frameBackpressureReported;
 
     public RenderThreadRuntime(
         IEngineThreadingContext threading,
@@ -129,6 +130,7 @@ internal sealed class RenderThreadRuntime : IDisposable
         RenderMessageWriteResult result = TryWrite(RenderMessage.ForFrame(snapshot));
         if (result == RenderMessageWriteResult.Accepted)
         {
+            Interlocked.Exchange(ref frameBackpressureReported, 0);
             if (Interlocked.Exchange(ref firstFrameQueued, 1) == 0)
                 logger.Info(LogCategory.Core, nameof(RenderThreadRuntime),
                     $"FIRST RENDER FRAME QUEUED | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
@@ -136,8 +138,12 @@ internal sealed class RenderThreadRuntime : IDisposable
         }
         else
         {
-            logger.Warn(LogCategory.Core, nameof(RenderThreadRuntime),
-                $"Render frame queue write failed/full/stopped | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
+            if (result == RenderMessageWriteResult.Stopping ||
+                Interlocked.Exchange(ref frameBackpressureReported, 1) == 0)
+            {
+                logger.Warn(LogCategory.Core, nameof(RenderThreadRuntime),
+                    $"Render Frame: {result} | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
+            }
         }
 
         return result;
@@ -152,7 +158,7 @@ internal sealed class RenderThreadRuntime : IDisposable
             wake.Set();
         else
             logger.Warn(LogCategory.Core, nameof(RenderThreadRuntime),
-                $"Render presentation queue write failed/full/stopped | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
+                $"Render Presentation: {result} | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
 
         return result;
     }
@@ -287,6 +293,12 @@ internal sealed class RenderThreadRuntime : IDisposable
                     "Render thread failed and cancellation signaling also failed.",
                     cancellationFailure);
             }
+
+            // Keep Render ownership until the platform has stopped Game and explicitly
+            // releases this thread. This prevents Render-owned disposal from racing a
+            // Game-thread frame that is still leaving ProcessFrame.
+            while (Volatile.Read(ref stopRequested) == 0)
+                wake.WaitOne();
         }
         finally
         {

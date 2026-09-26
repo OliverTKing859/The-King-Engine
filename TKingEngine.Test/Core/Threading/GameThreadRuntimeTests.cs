@@ -86,7 +86,9 @@ public sealed class GameThreadRuntimeTests
                     Key: KeyCode.W)));
                 Assert.True(runtime.PostWindowConfiguration(
                     new WindowSettingsChange { Mode = WindowMode.Fullscreen }));
-                Assert.True(runtime.PostFrame(0.1, new Vec2I<int>(1280, 720)));
+                Assert.Equal(
+                    GameFrameWriteResult.Accepted,
+                    runtime.PostFrame(0.1, new Vec2I<int>(1280, 720)));
             }
 
             Assert.True(ticked.Wait(TimeSpan.FromSeconds(5)));
