@@ -67,15 +67,15 @@ public sealed class RenderThreadRuntimeTests
             using (threading.EnterRole(ThreadRole.Platform))
             {
                 runtime.StartRuntime();
-                Assert.True(runtime.PostPresentationChange(new RenderPresentationChange(
+                Assert.Equal(RenderMessageWriteResult.Accepted, runtime.PostPresentationChange(new RenderPresentationChange(
                     new(1280, 720),
                     false,
                     7)));
-                Assert.True(runtime.PostPresentationChange(new RenderPresentationChange(
+                Assert.Equal(RenderMessageWriteResult.Accepted, runtime.PostPresentationChange(new RenderPresentationChange(
                     new(640, 480),
                     false,
                     6)));
-                Assert.True(runtime.PostFrame(snapshot));
+                Assert.Equal(RenderMessageWriteResult.Accepted, runtime.PostFrame(snapshot));
             }
 
             Assert.True(presentationApplied.Wait(TimeSpan.FromSeconds(5)));

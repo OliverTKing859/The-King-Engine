@@ -9,4 +9,5 @@ internal sealed record RenderSubmission(
     MeshData Mesh,
     string ShaderPath,
     IReadOnlyDictionary<string, TextureRenderData> Textures,
-    Mat4x4<float> Model);
+    Mat4x4<float> Model,
+    ulong FrameId = 0);

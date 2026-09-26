@@ -93,6 +93,8 @@ namespace TKingEngine.Core.Loop
         private int renderCallbackObserved;
         private int gameFrameQueuedObserved;
         private ulong presentationGeneration;
+        private FrameContextSnapshot? pendingRenderFrame;
+        private RenderPresentationChange? pendingPresentationChange;
 
         /// <summary>📒 <i>Shared runtime context providing timing and event services.</i></summary>
         private readonly EngineContext context;
@@ -445,16 +447,30 @@ namespace TKingEngine.Core.Loop
                 logger.Debug(LogCategory, LogContext,
                     $"Platform Render callback entered | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
                 window!.ProcessPlatformCommands();
+                TryPostPendingPresentationChange();
 
-                FrameContextSnapshot? snapshot = gameThread.LatestFrame;
-                if (snapshot is null)
+                pendingRenderFrame ??= gameThread.TryReadRenderFrame(out FrameContextSnapshot? queuedFrame)
+                    ? queuedFrame
+                    : null;
+
+                if (pendingRenderFrame is null)
                     return;
 
-                if (!renderThread.PostFrame(snapshot))
+                RenderMessageWriteResult result = renderThread.PostFrame(pendingRenderFrame);
+                if (result == RenderMessageWriteResult.Stopping)
                 {
                     logger.Warn(LogCategory, LogContext,
-                        $"Render frame rejected by queue | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
-                    throw new InvalidOperationException("The Render thread frame queue is full or stopping.");
+                        $"Render frame rejected because the Render runtime is stopping | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
+                    pendingRenderFrame = null;
+                }
+                else if (result == RenderMessageWriteResult.Full)
+                {
+                    logger.Warn(LogCategory, LogContext,
+                        $"Render frame deferred because the Render queue is full | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
+                }
+                else
+                {
+                    pendingRenderFrame = null;
                 }
             }
         }
@@ -484,13 +500,11 @@ namespace TKingEngine.Core.Loop
             using IDisposable roleScope = threading.EnterRole(ThreadRole.Platform);
 
             ulong generation = unchecked(++presentationGeneration);
-            if (!renderThread.PostPresentationChange(new RenderPresentationChange(
+            pendingPresentationChange = new RenderPresentationChange(
                     size,
                     window!.IsMinimized,
-                    generation)))
-            {
-                throw new InvalidOperationException("The Platform-to-Render presentation queue is full or stopping.");
-            }
+                    generation);
+            TryPostPendingPresentationChange();
 
             context.Events.Publish(
                 new WindowChangedEvent
@@ -505,6 +519,24 @@ namespace TKingEngine.Core.Loop
                 LogContext,
                 $"Window resized: {size.X}×{size.Y} — publishing WindowResizedEvent."
             );
+        }
+
+        private void TryPostPendingPresentationChange()
+        {
+            if (pendingPresentationChange is not RenderPresentationChange change)
+                return;
+
+            RenderMessageWriteResult result = renderThread.PostPresentationChange(change);
+            if (result == RenderMessageWriteResult.Accepted ||
+                result == RenderMessageWriteResult.Stopping)
+            {
+                pendingPresentationChange = null;
+            }
+            else
+            {
+                logger.Warn(LogCategory, LogContext,
+                    "Presentation change deferred because the Render queue is full.");
+            }
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

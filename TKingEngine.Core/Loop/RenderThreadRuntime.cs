@@ -121,13 +121,13 @@ internal sealed class RenderThreadRuntime : IDisposable
             $"Render runtime started | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
     }
 
-    public bool PostFrame(FrameContextSnapshot snapshot)
+    public RenderMessageWriteResult PostFrame(FrameContextSnapshot snapshot)
     {
         threading.RequireRole(ThreadRole.Platform);
         ArgumentNullException.ThrowIfNull(snapshot);
 
-        bool queued = TryWrite(RenderMessage.ForFrame(snapshot));
-        if (queued)
+        RenderMessageWriteResult result = TryWrite(RenderMessage.ForFrame(snapshot));
+        if (result == RenderMessageWriteResult.Accepted)
         {
             if (Interlocked.Exchange(ref firstFrameQueued, 1) == 0)
                 logger.Info(LogCategory.Core, nameof(RenderThreadRuntime),
@@ -140,21 +140,21 @@ internal sealed class RenderThreadRuntime : IDisposable
                 $"Render frame queue write failed/full/stopped | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
         }
 
-        return queued;
+        return result;
     }
 
-    public bool PostPresentationChange(RenderPresentationChange change)
+    public RenderMessageWriteResult PostPresentationChange(RenderPresentationChange change)
     {
         threading.RequireRole(ThreadRole.Platform);
 
-        bool queued = TryWrite(RenderMessage.ForPresentation(change));
-        if (queued)
+        RenderMessageWriteResult result = TryWrite(RenderMessage.ForPresentation(change));
+        if (result == RenderMessageWriteResult.Accepted)
             wake.Set();
         else
             logger.Warn(LogCategory.Core, nameof(RenderThreadRuntime),
                 $"Render presentation queue write failed/full/stopped | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
 
-        return queued;
+        return result;
     }
 
     public void StopAndJoin()
@@ -197,10 +197,16 @@ internal sealed class RenderThreadRuntime : IDisposable
         Volatile.Write(ref state, (int)ThreadingLifecycleState.Disposed);
     }
 
-    private bool TryWrite(RenderMessage message)
-        => !threading.CancellationToken.IsCancellationRequested
-            && State == ThreadingLifecycleState.Running
-            && messages.TryWrite(message);
+    private RenderMessageWriteResult TryWrite(RenderMessage message)
+    {
+        if (threading.CancellationToken.IsCancellationRequested ||
+            State != ThreadingLifecycleState.Running)
+            return RenderMessageWriteResult.Stopping;
+
+        return messages.TryWrite(message)
+            ? RenderMessageWriteResult.Accepted
+            : RenderMessageWriteResult.Full;
+    }
 
     private void Run()
     {
@@ -371,4 +377,12 @@ internal sealed class RenderThreadRuntime : IDisposable
         public static RenderMessage ForPresentation(RenderPresentationChange presentation)
             => new(RenderMessageKind.Presentation, null, presentation);
     }
+
+}
+
+internal enum RenderMessageWriteResult
+{
+    Accepted,
+    Full,
+    Stopping
 }

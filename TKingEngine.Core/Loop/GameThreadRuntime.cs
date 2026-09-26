@@ -33,6 +33,14 @@ internal sealed class GameThreadRuntime : IDisposable
             SingleWriter = false,
             AllowSynchronousContinuations = false
         });
+    private readonly Channel<FrameContextSnapshot> renderFrames =
+        Channel.CreateBounded<FrameContextSnapshot>(new BoundedChannelOptions(MessageCapacity)
+        {
+            FullMode = BoundedChannelFullMode.Wait,
+            SingleReader = true,
+            SingleWriter = true,
+            AllowSynchronousContinuations = false
+        });
     private readonly AutoResetEvent wake = new(false);
     private readonly ManualResetEventSlim initialized = new(false);
     private readonly ManualResetEventSlim runtimeStarted = new(false);
@@ -50,6 +58,7 @@ internal sealed class GameThreadRuntime : IDisposable
     private int firstFramePublished;
     private int firstFrameProcessed;
     private int firstFrameQueued;
+    private int frameBackpressureReported;
 
     public GameThreadRuntime(
         IEngineThreadingContext threading,
@@ -76,6 +85,12 @@ internal sealed class GameThreadRuntime : IDisposable
 
     public FrameContextSnapshot? LatestFrame
         => Volatile.Read(ref latestFrame);
+
+    public bool TryReadRenderFrame(out FrameContextSnapshot? snapshot)
+    {
+        threading.RequireRole(ThreadRole.Platform);
+        return renderFrames.Reader.TryRead(out snapshot);
+    }
 
     public void Configure(
         Action initializeGame,
@@ -144,32 +159,51 @@ internal sealed class GameThreadRuntime : IDisposable
             $"Game runtime started / runtime signal set | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
     }
 
-    public bool PostFrame(double deltaTime, Vec2I<int> clientExtent)
+    public GameFrameWriteResult PostFrame(double deltaTime, Vec2I<int> clientExtent)
     {
         threading.RequireRole(ThreadRole.Platform);
 
         if (threading.CancellationToken.IsCancellationRequested)
-            return false;
+            return GameFrameWriteResult.Stopping;
 
-        bool queued = messages.Writer.TryWrite(GameThreadMessage.ForFrame(
+        GameThreadMessage message = GameThreadMessage.ForFrame(
             deltaTime,
             (uint)Math.Max(0, clientExtent.X),
-            (uint)Math.Max(0, clientExtent.Y)));
+            (uint)Math.Max(0, clientExtent.Y));
 
-        if (queued)
+        if (!messages.Writer.TryWrite(message))
         {
-            if (Interlocked.Exchange(ref firstFrameQueued, 1) == 0)
-                logger.Info(LogCategory.Core, nameof(GameThreadRuntime),
-                    $"FIRST GAME FRAME QUEUED | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
-            wake.Set();
-        }
-        else
-        {
-            logger.Warn(LogCategory.Core, nameof(GameThreadRuntime),
-                $"Game frame queue write failed/full/stopped | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
+            if (threading.CancellationToken.IsCancellationRequested || State != ThreadingLifecycleState.Running)
+                return GameFrameWriteResult.Stopping;
+
+            if (Interlocked.Exchange(ref frameBackpressureReported, 1) == 0)
+                logger.Warn(LogCategory.Core, nameof(GameThreadRuntime),
+                    $"Game Frame: Backpressure; waiting for Game consumer | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
+
+            try
+            {
+                messages.Writer.WriteAsync(message, threading.CancellationToken)
+                    .AsTask()
+                    .GetAwaiter()
+                    .GetResult();
+            }
+            catch (OperationCanceledException)
+            {
+                return GameFrameWriteResult.Stopping;
+            }
+            catch (ChannelClosedException)
+            {
+                return GameFrameWriteResult.Stopping;
+            }
+
+            Interlocked.Exchange(ref frameBackpressureReported, 0);
         }
 
-        return queued;
+        if (Interlocked.Exchange(ref firstFrameQueued, 1) == 0)
+            logger.Info(LogCategory.Core, nameof(GameThreadRuntime),
+                $"FIRST GAME FRAME QUEUED | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
+        wake.Set();
+        return GameFrameWriteResult.Accepted;
     }
 
     public bool PostInputEvent(PlatformInputEvent inputEvent)
@@ -248,8 +282,10 @@ internal sealed class GameThreadRuntime : IDisposable
     {
         StopAndJoin();
         messages.Writer.TryComplete();
+        renderFrames.Writer.TryComplete();
 
         while (messages.Reader.TryRead(out _)) { }
+        while (renderFrames.Reader.TryRead(out _)) { }
 
         cancellationRegistration.Dispose();
         initialized.Dispose();
@@ -397,7 +433,7 @@ internal sealed class GameThreadRuntime : IDisposable
         };
 
         lifecycle.PrepareFrame(frame);
-        Volatile.Write(ref latestFrame, FrameContextSnapshot.Capture(frame));
+        PublishRenderFrame(FrameContextSnapshot.Capture(frame));
         if (Interlocked.Exchange(ref firstFrameProcessed, 1) == 0)
             logger.Info(LogCategory.Core, nameof(GameThreadRuntime),
                 $"FIRST GAME FRAME PROCESSED | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
@@ -415,10 +451,31 @@ internal sealed class GameThreadRuntime : IDisposable
         };
 
         lifecycle.PrepareFrame(frame);
-        Volatile.Write(ref latestFrame, FrameContextSnapshot.Capture(frame));
+        PublishRenderFrame(FrameContextSnapshot.Capture(frame));
         if (Interlocked.Exchange(ref firstFramePublished, 1) == 0)
             logger.Info(LogCategory.Core, nameof(GameThreadRuntime),
                 $"FIRST GAME FRAME PUBLISHED | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
+    }
+
+    private void PublishRenderFrame(FrameContextSnapshot snapshot)
+    {
+        Volatile.Write(ref latestFrame, snapshot);
+
+        try
+        {
+            renderFrames.Writer.WriteAsync(snapshot, threading.CancellationToken)
+                .AsTask()
+                .GetAwaiter()
+                .GetResult();
+        }
+        catch (OperationCanceledException)
+        {
+            // Shutdown owns the remaining frame payloads after cancellation.
+        }
+        catch (ChannelClosedException)
+        {
+            // The render transfer is closed as part of ordered shutdown.
+        }
     }
 
     private enum GameThreadMessageKind

@@ -4,7 +4,7 @@ using TKingEngine.Graphics.Resources;
 namespace TKingEngine.Graphics.Binding
 {
     /// <summary>
-    /// Non-owning neutral references to resources required by one material binding.
+    /// Stable, non-owning neutral references to resources required by one material binding.
     /// </summary>
     internal sealed class GraphicsResourceSet : IDisposable
     {

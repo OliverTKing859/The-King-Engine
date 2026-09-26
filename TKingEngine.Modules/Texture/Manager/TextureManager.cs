@@ -29,6 +29,7 @@ namespace TKingEngine.Modules.Texture.Manager
 
         private readonly Dictionary<string, TextureData>        textures  = new(StringComparer.Ordinal);
         private readonly Dictionary<TextureData, TextureGpuResource> resources = new();
+        private readonly Dictionary<string, GraphicsResourceSet> resourceSets = new(StringComparer.Ordinal);
 
         private Func<GraphicsDevice?>? deviceAccessor;
         private GraphicsDevice?        graphicsDevice;
@@ -225,12 +226,24 @@ namespace TKingEngine.Modules.Texture.Manager
                     resource.ReplaceSampler(
                         device.CreateSampler(new GraphicsSamplerDescriptor(textureSnapshot.Filter)),
                         textureSnapshot.Filter);
+                    resourceSets.Clear();
                 }
 
                 resourcesBySlot.Add(slot, resource.AsGraphicsResource());
             }
 
-            return new GraphicsResourceSet(device, resourcesBySlot);
+            string identity = string.Join(
+                "|",
+                resourcesBySlot
+                    .OrderBy(pair => pair.Key, StringComparer.Ordinal)
+                    .Select(pair => $"{pair.Key}:{textureReferences[pair.Key].Texture.Name}:{textureReferences[pair.Key].Filter}"));
+
+            if (resourceSets.TryGetValue(identity, out GraphicsResourceSet? existingSet))
+                return existingSet;
+
+            GraphicsResourceSet resourceSet = new(device, resourcesBySlot);
+            resourceSets.Add(identity, resourceSet);
+            return resourceSet;
         }
 
         public bool Remove(string name)
@@ -258,6 +271,7 @@ namespace TKingEngine.Modules.Texture.Manager
                 resource.Dispose();
 
             resources.Clear();
+            resourceSets.Clear();
             textures.Clear();
 
             graphicsDevice = null;

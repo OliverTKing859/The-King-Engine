@@ -166,6 +166,7 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             registry.RegisterRender(Manager);
+            registry.RegisterFramePreparer(Manager);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

@@ -19,6 +19,7 @@ using System.Collections.ObjectModel;
 using TKingEngine.Modules.Renderer.Queue;
 using TKingEngine.Modules.Renderer.Submission;
 using TKingEngine.Modules.Renderer.Pass.Context;
+using TKingEngine.Internal.Core.Lifecycle.Cycles;
 
 namespace TKingEngine.Modules.Renderer.Manager
 {
@@ -38,7 +39,8 @@ namespace TKingEngine.Modules.Renderer.Manager
 
         private IGraphicsManager?    graphics;
         private readonly RenderQueue queue = new();
-        private GameRenderSubmissionQueue? submissions;
+        private readonly List<RenderSubmission> pendingSubmissions = [];
+        private RenderFrameQueue? frames;
 
         private IEngineThreadingContext? threading;
         private Func<IMesh, MeshData>? meshDataCapture;
@@ -48,7 +50,6 @@ namespace TKingEngine.Modules.Renderer.Manager
 
         private bool isDisposed;
         private int renderObserved;
-        private int submissionDropReported;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -82,7 +83,7 @@ namespace TKingEngine.Modules.Renderer.Manager
                 throw new InvalidOperationException("A renderer threading context is already attached.");
 
             this.threading = threading;
-            submissions = new GameRenderSubmissionQueue(threading);
+            frames = new RenderFrameQueue(threading);
         }
 
         public void Enqueue(IMesh mesh, IMaterial material, Mat4x4<float> model)
@@ -106,16 +107,30 @@ namespace TKingEngine.Modules.Renderer.Manager
                 new ReadOnlyDictionary<string, TextureRenderData>(textureSnapshots),
                 model);
 
-            if (!(submissions
-                    ?? throw new InvalidOperationException("The render submission boundary is not attached."))
-                .TryWrite(submission)
-                && Interlocked.Exchange(ref submissionDropReported, 1) == 0)
-            {
-                logger.Warn(
-                    LogCategory.Render,
-                    nameof(RendererManager),
-                    "Render submission queue is full or stopping; dropping render submissions until capacity is available.");
-            }
+            pendingSubmissions.Add(submission);
+        }
+
+        public void PrepareFrame(FrameContext frameContext)
+        {
+            threading?.RequireRole(ThreadRole.Game);
+            ObjectDisposedException.ThrowIf(isDisposed, this);
+            ArgumentNullException.ThrowIfNull(frameContext);
+
+            RenderSubmission[] frameSubmissions = pendingSubmissions
+                .Select(submission => submission with { FrameId = frameContext.FrameId })
+                .ToArray();
+            pendingSubmissions.Clear();
+
+            RenderFrame frame = new(
+                FrameContextSnapshot.Capture(frameContext),
+                frameSubmissions);
+
+            FrameQueueWriteResult result = (frames
+                ?? throw new InvalidOperationException("The render frame boundary is not attached."))
+                .Write(frame);
+
+            if (result == FrameQueueWriteResult.Stopping)
+                throw new InvalidOperationException("The render frame boundary is stopping.");
         }
 
         public void AttachMaterialResourceSetFactory(
@@ -176,13 +191,23 @@ namespace TKingEngine.Modules.Renderer.Manager
             if (meshBindingFactory is null)
                 throw new InvalidOperationException("The renderer has no mesh binding factory.");
 
-            GameRenderSubmissionQueue submissions = this.submissions
-                ?? throw new InvalidOperationException("The render submission boundary is not attached.");
+            RenderFrameQueue frames = this.frames
+                ?? throw new InvalidOperationException("The render frame boundary is not attached.");
 
-            while (submissions.TryRead(out RenderSubmission? submission))
+            if (!frames.TryRead(out RenderFrame? frame) || frame is null)
+                throw new InvalidOperationException("The render frame boundary has no frame for the current render callback.");
+
+            if (frame.FrameId != frameContext.FrameId)
+                throw new InvalidOperationException(
+                    $"Render frame identity mismatch. Expected {frameContext.FrameId}, received {frame.FrameId}.");
+
+            FrameContext renderContext = frame.Context.CreateRenderContext();
+
+            foreach (RenderSubmission submission in frame.Submissions)
             {
-                if (submission is null)
-                    continue;
+                if (submission.FrameId != frame.FrameId)
+                    throw new InvalidOperationException(
+                        $"Render submission identity mismatch. Expected {frame.FrameId}, received {submission.FrameId}.");
 
                 GraphicsBinding binding = meshBindingFactory(submission.Mesh);
 
@@ -209,7 +234,7 @@ namespace TKingEngine.Modules.Renderer.Manager
 
             using GraphicsRenderEncoder render = commands.BeginRender(presenter);
 
-            RenderPassContext pass = new(frameContext, presenter, commands, render);
+            RenderPassContext pass = new(renderContext, presenter, commands, render);
 
             foreach (RenderObject renderObject in queue.Objects)
             {
@@ -221,9 +246,9 @@ namespace TKingEngine.Modules.Renderer.Manager
                     binding.IndexCount,
                     binding,
                     renderObject.Model,
-                    frameContext.View,
-                    frameContext.Projection,
-                    frameContext.ViewProjection)
+                    renderContext.View,
+                    renderContext.Projection,
+                    renderContext.ViewProjection)
                 );
             }
 
@@ -242,8 +267,9 @@ namespace TKingEngine.Modules.Renderer.Manager
             if (isDisposed)
                 return;
 
-            submissions?.Complete();
-            submissions?.DiscardPending();
+            frames?.Complete();
+            frames?.DiscardPending();
+            pendingSubmissions.Clear();
             queue.Clear();
             graphics   = null;
             isDisposed = true;
