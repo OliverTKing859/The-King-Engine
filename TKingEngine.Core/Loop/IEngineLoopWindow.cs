@@ -16,5 +16,6 @@ internal interface IEngineLoopWindow
 
     void Close();
     bool TryCenter();
+    void ProcessPlatformCommands();
     void Run();
 }

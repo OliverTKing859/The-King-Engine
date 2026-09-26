@@ -112,6 +112,7 @@ namespace TKingEngine.Root.Engine.Modules
 
         /// <summary>🪟 <i>Window context required for cursor backend resolution and cursor state construction.</i></summary>
         private IWindowContext windowContext = null!;
+        private WindowModule windowModule = null!;
 
         /// <summary>🪟 <i>Window abstraction associated with the active cursor subsystem.</i></summary>
         private IWindow window = null!;
@@ -249,6 +250,7 @@ namespace TKingEngine.Root.Engine.Modules
             var inputModule = context.Get<InputModule>();
 
             var windowModule = context.Get<WindowModule>();
+            this.windowModule = windowModule;
 
             var windowInstance = windowModule.Registry.Get(windowModule.WindowId);
             windowContext = windowInstance.Context;
@@ -265,7 +267,9 @@ namespace TKingEngine.Root.Engine.Modules
                 input,
                 window,
                 DeviceManager,
-                input
+                input,
+                windowModule.PlatformCommands.RequestCursorMode,
+                windowModule.PlatformCommands.RequestCursorPosition
             );
             Manager = new CursorManager(
                 State,
@@ -361,6 +365,9 @@ namespace TKingEngine.Root.Engine.Modules
             // ═══ Supply the concrete hardware device to the device manager.
             //     CursorState remains completely unaware of the backend.
             DeviceManager.AttachDevice(cursorBackend.GetDevice());
+            windowModule.BindCursorPlatformHandlers(
+                State.ApplyPlatformMode,
+                State.ApplyPlatformPosition);
 
             logger.Info(
                 LogCategory,
@@ -409,6 +416,7 @@ namespace TKingEngine.Root.Engine.Modules
                 "Dispose started"
             );
 
+            windowModule.UnbindCursorPlatformHandlers();
             Manager.Dispose();
 
             Facade        = null!;

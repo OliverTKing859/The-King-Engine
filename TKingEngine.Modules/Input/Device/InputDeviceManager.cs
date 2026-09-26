@@ -3,6 +3,7 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 
 using TKingEngine.Internal.Input;
 using TKingEngine.Internal.Input.Backend.Device;
+using TKingEngine.Internal.Input.Sink;
 
 using TKingEngine.Modules.Input.State;
 
@@ -147,10 +148,10 @@ namespace TKingEngine.Modules.Input.Device
         /// <exception cref="InvalidOperationException">
         ///     💥 <i>Thrown when devices are attached after initialization.</i>
         /// </exception>
-        public void Initialize(IInputState state)
+        public void Initialize(IInputSink sink)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
-            ArgumentNullException.ThrowIfNull(state);
+            ArgumentNullException.ThrowIfNull(sink);
 
             if (initialized)
                 throw new InvalidOperationException(
@@ -172,7 +173,7 @@ namespace TKingEngine.Modules.Input.Device
             for (int i = 0; i < devices.Count; i++)
             {
                 devices[i].Initialize();
-                devices[i].RegisterEvents(state);
+                devices[i].RegisterEvents(sink);
             }
 
             initialized = true;

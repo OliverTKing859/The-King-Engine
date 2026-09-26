@@ -39,6 +39,7 @@ namespace TKingEngine.Root.Engine
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         private readonly ILogger logger;
+        private readonly EngineLoop loop;
         private readonly Dictionary<GameInstanceId, GameInstance> gameInstances = new();
         private long nextGameInstanceId;
 
@@ -74,6 +75,7 @@ namespace TKingEngine.Root.Engine
             ArgumentNullException.ThrowIfNull(closeRuntime);
             ArgumentNullException.ThrowIfNull(gameConfig);
 
+            this.loop = loop;
             AddGameInstance(initialId, game, gameConfig, loop, closeRuntime);
         }
 
@@ -91,6 +93,7 @@ namespace TKingEngine.Root.Engine
         /// </remarks>
         public void Run()
         {
+            loop.RequirePlatformOwnerThread();
             State = EngineState.Running;
             var instance = gameInstances.Values.FirstOrDefault()
                 ?? throw new InvalidOperationException("The engine has no game instances to run.");
@@ -131,6 +134,8 @@ namespace TKingEngine.Root.Engine
         {
             if (State is EngineState.ShuttingDown or EngineState.Disposed)
                 return;
+
+            loop.RequirePlatformOwnerThread();
 
             State = EngineState.ShuttingDown;
             foreach (GameInstance instance in gameInstances.Values)

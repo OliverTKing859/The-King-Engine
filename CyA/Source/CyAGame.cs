@@ -194,6 +194,7 @@ namespace CyA.Source
                 RuntimeSettingsChangeResult result = game.Settings.UpdateWindow(
                     new WindowSettingsChange { Mode = nextMode });
                 if (result.Status is not RuntimeSettingsChangeStatus.Applied
+                    and not RuntimeSettingsChangeStatus.Pending
                     and not RuntimeSettingsChangeStatus.NoChange)
                 {
                     game.Logger.Error(

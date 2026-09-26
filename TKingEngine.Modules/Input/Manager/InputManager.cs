@@ -1,6 +1,9 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
+using TKingEngine.Internal.Core.Threading;
+using TKingEngine.Internal.Input.Sink;
+
 using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Device;
 using TKingEngine.Modules.Input.Facade;
@@ -75,6 +78,7 @@ namespace TKingEngine.Modules.Input.Manager
         private readonly IInputRegistry      registry;
         /// <summary>📦 <i>Input state container holding the current frame state and frame transitions.</i></summary>
         private readonly IInputState         state;
+        private IEngineThreadingContext? threading;
 
         /// <summary>⌛ <i>Accumulated engine time used for time-dependent input analysis.</i></summary>
         private double elapsedTime;
@@ -136,7 +140,21 @@ namespace TKingEngine.Modules.Input.Manager
         /// </remarks>
         public void Initialize()
         {
-            device.Initialize(state);
+            IInputSink sink = threading is null
+                ? state
+                : new GameOwnedInputSink(threading, state);
+
+            device.Initialize(sink);
+        }
+
+        public void BindThreadingContext(IEngineThreadingContext threading)
+        {
+            ArgumentNullException.ThrowIfNull(threading);
+
+            if (this.threading is not null)
+                throw new InvalidOperationException("Input threading context is already bound.");
+
+            this.threading = threading;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -183,7 +201,15 @@ namespace TKingEngine.Modules.Input.Manager
             elapsedTime += delta;
 
             // ═══ Poll all devices – index loop avoids IReadOnlyList enumerator allocation
-            device.Poll();
+            if (threading is null)
+            {
+                device.Poll();
+            }
+            else
+            {
+                using (threading.EnterRole(ThreadRole.Platform))
+                    device.Poll();
+            }
 
             // ═══ Analyze processed input
             analyzer.Update(delta, elapsedTime);

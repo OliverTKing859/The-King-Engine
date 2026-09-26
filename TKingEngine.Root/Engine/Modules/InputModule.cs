@@ -8,6 +8,7 @@ using TKingEngine.Composition.Modules.Context;
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
+using TKingEngine.Internal.Core.Threading;
 
 using TKingEngine.Infrastructure.Input.Backend.Services;
 
@@ -367,6 +368,8 @@ namespace TKingEngine.Root.Engine.Modules
 
             var windowModule = context.Get<WindowModule>();
             this.windowModule = windowModule;
+
+            Manager.BindThreadingContext(services.Get<IEngineThreadingContext>());
 
             var window = windowModule.Registry.Get(windowModule.WindowId);
             windowContext    = window.Context;

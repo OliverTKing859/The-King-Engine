@@ -8,6 +8,8 @@ using TKingEngine.Core.Game.Adapter;
 using TKingEngine.Core.Loop;
 using TKingEngine.Core.Loop.Registry;
 using TKingEngine.Core.Orchestrator;
+using TKingEngine.Core.Threading;
+using TKingEngine.Internal.Core.Threading;
 
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Game.Context;
@@ -142,11 +144,12 @@ namespace TKingEngine.Root.Engine
             ArgumentNullException.ThrowIfNull(game);
             ArgumentNullException.ThrowIfNull(gameConfig);
 
+            var threading = new EngineThreadingContext();
             EngineOrchestrator orchestrator = EngineOrchestrator.Create(logger);
 
             EngineModules modules = new ModuleRegistration(logger).Register(orchestrator,gameConfig.ProjectRootPath);
 
-            new ServiceRegistration().Register(orchestrator.ServiceRegistry, eventBus);
+            new ServiceRegistration().Register(orchestrator.ServiceRegistry, eventBus, threading);
 
             orchestrator.RunBuildPhase();
             orchestrator.RunConfigPhase();
@@ -166,12 +169,15 @@ namespace TKingEngine.Root.Engine
             );
 
             var windowAdapter = new WindowLoopAdapter(modules.Window.Registry.Get(modules.Window.WindowId).Device);
-
+            windowAdapter.SetPlatformCommandPump(modules.Window.ProcessPlatformCommands);
+            windowAdapter.SetCloseRequest(() =>
+                modules.Window.RequestPlatformClose(modules.Window.WindowId));
             var loop = new EngineLoop(
                 engineContext,
                 modules.Time.Manager,
                 windowAdapter,
                 modules.Window.WindowId,
+                threading,
                 logger
             );
 
@@ -199,25 +205,50 @@ namespace TKingEngine.Root.Engine
             loop.Lifecycle.RegisterFixedUpdate(gameAdapter);
 
             Action? loaded = null;
+            Action closeRuntime = () =>
+            {
+                if (threading.State == ThreadingLifecycleState.Disposed)
+                    return;
+
+                threading.RequireRoleOwnerThread(ThreadRole.Platform);
+                try
+                {
+                    using (threading.EnterRole(ThreadRole.Platform))
+                    {
+                        modules.Window.StopAcceptingPlatformCommands();
+                        threading.BeginShutdown();
+                        modules.Window.ProcessPlatformCommands();
+                        orchestrator.RunDisposePhase();
+                    }
+                }
+                finally
+                {
+                    threading.CompleteShutdown();
+                }
+            };
 
             loaded = () =>
             {
                 windowAdapter.Loaded -= loaded;
 
-                orchestrator.RunActivatePhase();
-                orchestrator.RunRuntimePhase(new RuntimeRegistry(new EngineLoopRegistry(loop.Lifecycle)));
+                using (threading.EnterRole(ThreadRole.Platform))
+                {
+                    orchestrator.RunActivatePhase();
+                    orchestrator.RunRuntimePhase(new RuntimeRegistry(new EngineLoopRegistry(loop.Lifecycle)));
 
-                game.Initialize(gameContext);
+                    using (threading.EnterRole(ThreadRole.Game))
+                        game.Initialize(gameContext);
+                }
             };
 
             windowAdapter.Loaded         += loaded;
-            windowAdapter.CloseRequested += orchestrator.RunDisposePhase;
+            windowAdapter.CloseRequested += closeRuntime;
 
             return new TKingEngine(
                 loop,
                 logger,
                 game,
-                orchestrator.RunDisposePhase,
+                closeRuntime,
                 gameInstanceId,
                 gameConfig
             );
@@ -226,6 +257,8 @@ namespace TKingEngine.Root.Engine
         private sealed class WindowLoopAdapter : IEngineLoopWindow
         {
             private readonly EngineWindowDevice device;
+            private Action? processPlatformCommands;
+            private Func<bool>? requestClose;
 
             public WindowLoopAdapter(EngineWindowDevice device)
             {
@@ -267,9 +300,20 @@ namespace TKingEngine.Root.Engine
 
             public bool IsMinimized => device.IsMinimized;
 
-            public void Close()     => device.Close();
+            public void Close()     => requestClose?.Invoke();
 
             public bool TryCenter() => device.TryCenter();
+
+            public void SetPlatformCommandPump(Action processPlatformCommands)
+                => this.processPlatformCommands = processPlatformCommands
+                    ?? throw new ArgumentNullException(nameof(processPlatformCommands));
+
+            public void SetCloseRequest(Func<bool> requestClose)
+                => this.requestClose = requestClose
+                    ?? throw new ArgumentNullException(nameof(requestClose));
+
+            public void ProcessPlatformCommands()
+                => processPlatformCommands?.Invoke();
 
             public void Run()       => device.Run();
         }

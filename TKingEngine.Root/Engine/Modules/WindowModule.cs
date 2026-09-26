@@ -2,12 +2,14 @@
 using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Window;
+using TKingEngine.API.Module.Cursor.Modes;
 
 using TKingEngine.Composition.Modules;
 using TKingEngine.Composition.Modules.Context;
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
 
+using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Infrastructure.Window.Backend;
 using TKingEngine.Infrastructure.Window.Backend.Resolver;
 using TKingEngine.Infrastructure.Window.Backend.Services;
@@ -21,6 +23,7 @@ using TKingEngine.Modules.Window.Registry;
 using TKingEngine.Modules.Window.Manager;
 using TKingEngine.Modules.Window.Instance;
 using TKingEngine.Modules.Window.Config;
+using TKingEngine.Modules.Window.Platform;
 using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Root.Engine.Modules
@@ -115,6 +118,8 @@ namespace TKingEngine.Root.Engine.Modules
         // WIRED DEPENDENCY
         // ════════════════════════════════════════════════════════════════════════════════
         private IWindowBackendServices backendServices = null!;
+        private IEngineThreadingContext threading = null!;
+        private WindowPlatformCommandQueue platformCommands = null!;
         
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -146,6 +151,7 @@ namespace TKingEngine.Root.Engine.Modules
         public IWindowRegistry Registry { get; private set; } = null!;
         internal IWindowManager Manager { get; private set; } = null!;
         internal WindowInstanceFactory InstanceFactory { get; private set; } = null!;
+        internal WindowPlatformCommandQueue PlatformCommands => platformCommands;
 
         /// <summary>
         ///     ID used only by the current legacy bootstrap path until GameInstance composition exists.
@@ -255,6 +261,12 @@ namespace TKingEngine.Root.Engine.Modules
 
             var backendServices = services.Get<IWindowBackendServices>();
             this.backendServices = backendServices;
+            threading = services.Get<IEngineThreadingContext>();
+            platformCommands = new WindowPlatformCommandQueue(logger, threading);
+            Configuration.BindPlatformCommands(platformCommands);
+            platformCommands.BindConfigurationHandlers(
+                Configuration.ApplyExternalConfigurationOnPlatform,
+                Configuration.ApplyRuntimeSettingsOnPlatform);
 
             Registry = new WindowRegistry(_ => throw new InvalidOperationException("Window creation must use WindowInstanceFactory."));
             Manager = new WindowManager(Registry);
@@ -263,11 +275,21 @@ namespace TKingEngine.Root.Engine.Modules
                 (creation, _) => backendServices
                     .CreateResolver(creation, logger)
                     .Resolve(backendSettings));
-            WindowId = InstanceFactory.Create(
-                new WindowCreationData(
-                    windowConfig.Title,
-                    new Vec2I<int>(windowConfig.Width, windowConfig.Height),
-                    windowConfig.Resizable)).Id;
+            using (threading.EnterRole(ThreadRole.Platform))
+            {
+                WindowId = InstanceFactory.Create(
+                    new WindowCreationData(
+                        windowConfig.Title,
+                        new Vec2I<int>(windowConfig.Width, windowConfig.Height),
+                        windowConfig.Resizable)).Id;
+            }
+
+            platformCommands.BindCloseHandler(id =>
+            {
+                var device = Registry.Get(id).Device;
+                if (device.IsOpen)
+                    device.Close();
+            });
 
             Configuration.BindTransition(
                 mode => Registry.Get(WindowId).Transition.Execute(mode));
@@ -363,6 +385,23 @@ namespace TKingEngine.Root.Engine.Modules
             );
         }
 
+        internal void ProcessPlatformCommands()
+            => platformCommands.ProcessPending();
+
+        internal void StopAcceptingPlatformCommands()
+            => platformCommands.StopAccepting();
+
+        internal bool RequestPlatformClose(WindowId id)
+            => platformCommands.RequestClose(id);
+
+        internal void BindCursorPlatformHandlers(
+            Action<CursorMode> applyMode,
+            Action<Vec2F<double>> applyPosition)
+            => platformCommands.BindCursorHandlers(applyMode, applyPosition);
+
+        internal void UnbindCursorPlatformHandlers()
+            => platformCommands.UnbindCursorHandlers();
+
         // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE
         // ════════════════════════════════════════════════════════════════════════════════
@@ -382,7 +421,13 @@ namespace TKingEngine.Root.Engine.Modules
                 "Dispose started"
             );
 
-            Manager?.Dispose();
+            platformCommands?.StopAccepting();
+
+            if (Manager is not null && threading is not null)
+            {
+                using (threading.EnterRole(ThreadRole.Platform))
+                    Manager.Dispose();
+            }
 
             Registry = null!;
             Manager = null!;

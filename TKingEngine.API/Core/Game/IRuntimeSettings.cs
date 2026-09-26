@@ -34,7 +34,9 @@ namespace TKingEngine.API.Core.Game
         Failed,
         PersistenceFailed,
         RestartRequired,
-        Unhandled
+        Unhandled,
+        /// <summary>Request was accepted and will be applied by the owning platform context.</summary>
+        Pending
     }
 
     public readonly record struct RuntimeSettingsChangeResult(

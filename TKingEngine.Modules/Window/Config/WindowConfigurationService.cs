@@ -6,6 +6,7 @@ using TKingEngine.API.Module.Window;
 using TKingEngine.Internal.Window.Config;
 using EngineWindowConfig = TKingEngine.Internal.Window.Config.WindowConfig;
 using TKingEngine.Modules.Window.Config.State;
+using TKingEngine.Modules.Window.Platform;
 
 namespace TKingEngine.Modules.Window.Config;
 
@@ -17,6 +18,7 @@ internal sealed class WindowConfigurationService
     private readonly Action<string, IReadOnlyDictionary<string, object?>>? persist;
     private readonly EngineWindowConfig defaults;
     private Func<WindowMode, bool>? applyMode;
+    private WindowPlatformCommandQueue? platformCommands;
 
     public WindowConfigState State { get; } = new();
 
@@ -73,6 +75,10 @@ internal sealed class WindowConfigurationService
     public void BindTransition(Func<WindowMode, bool> applyMode)
         => this.applyMode = applyMode ?? throw new ArgumentNullException(nameof(applyMode));
 
+    public void BindPlatformCommands(WindowPlatformCommandQueue platformCommands)
+        => this.platformCommands = platformCommands
+            ?? throw new ArgumentNullException(nameof(platformCommands));
+
     public void Activate()
     {
         try
@@ -108,11 +114,11 @@ internal sealed class WindowConfigurationService
     {
         ArgumentNullException.ThrowIfNull(configuration);
 
-        string title = State.Title;
-        int width = State.Width;
-        int height = State.Height;
-        bool resizable = State.Resizable;
-        WindowMode mode = State.Mode;
+        string? title = null;
+        int? width = null;
+        int? height = null;
+        bool? resizable = null;
+        WindowMode? mode = null;
 
         if (configuration.TryGet("Window", "Title", out string? configuredTitle)
             && configuredTitle is not null)
@@ -124,20 +130,49 @@ internal sealed class WindowConfigurationService
         if (configuration.TryGet("Window", "Resizable", out bool configuredResizable))
             resizable = configuredResizable;
         if (configuration.TryGet("Window", "Mode", out string? modeName)
-            && !string.IsNullOrWhiteSpace(modeName)
-            && !Enum.TryParse(modeName, ignoreCase: true, out mode))
+            && !string.IsNullOrWhiteSpace(modeName))
         {
-            logger.Warn(LogCategory.Window, nameof(WindowConfigurationService),
-                "Window configuration reload contained an invalid mode.");
-            return false;
+            if (!Enum.TryParse(modeName, ignoreCase: true, out WindowMode parsedMode))
+            {
+                logger.Warn(LogCategory.Window, nameof(WindowConfigurationService),
+                    "Window configuration reload contained an invalid mode.");
+                return false;
+            }
+
+            mode = parsedMode;
         }
 
+        var request = new WindowSettingsChange
+        {
+            Title = title,
+            Width = width,
+            Height = height,
+            Resizable = resizable,
+            Mode = mode
+        };
+
+        if (platformCommands is not null)
+            return platformCommands.RequestExternalConfiguration(request);
+
+        return ApplyExternalConfigurationOnPlatform(request);
+    }
+
+    internal bool ApplyExternalConfigurationOnPlatform(WindowSettingsChange request)
+    {
         try
         {
             var candidate = new WindowConfigState();
-            candidate.Set(title, width, height, resizable, mode);
+            candidate.Set(
+                request.Title ?? State.Title,
+                request.Width ?? State.Width,
+                request.Height ?? State.Height,
+                request.Resizable ?? State.Resizable,
+                request.Mode ?? State.Mode);
 
-            if (applyMode is null || !applyMode(candidate.Mode))
+            if (applyMode is null)
+                return false;
+
+            if (candidate.Mode != State.Mode && !applyMode(candidate.Mode))
                 return false;
 
             State.Set(candidate.Title, candidate.Width, candidate.Height,
@@ -153,6 +188,11 @@ internal sealed class WindowConfigurationService
     }
 
     public RuntimeSettingsChangeResult ApplyRuntimeSettings(WindowSettingsChange change)
+        => platformCommands is not null
+            ? platformCommands.RequestRuntimeSettings(change)
+            : ApplyRuntimeSettingsOnPlatform(change);
+
+    internal RuntimeSettingsChangeResult ApplyRuntimeSettingsOnPlatform(WindowSettingsChange change)
     {
         if (!change.HasChanges || change.Mode is null)
             return new(RuntimeSettingsChangeStatus.Unhandled);

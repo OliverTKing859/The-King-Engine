@@ -4,8 +4,10 @@ using TKingEngine.API.Core.Game;
 using TKingEngine.Core.Context;
 using TKingEngine.Core.Lifecycle;
 using TKingEngine.Core.Time.Timing;
+using TKingEngine.Core.Threading;
 
 using TKingEngine.Internal.Core.Frame;
+using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Internal.Window.Event;
 
 using TKingEngine.Mathematics.Albredo.Vector2;
@@ -80,6 +82,7 @@ namespace TKingEngine.Core.Loop
         /// <summary>🪟 <i>Platform window abstraction providing engine loop callbacks.</i></summary>
         private readonly IEngineLoopWindow? window;
         private readonly WindowId windowId;
+        private readonly EngineThreadingContext threading;
 
         /// <summary>📒 <i>Shared runtime context providing timing and event services.</i></summary>
         private readonly EngineContext context;
@@ -109,17 +112,20 @@ namespace TKingEngine.Core.Loop
             ITimeUpdater     timeUpdater,
             IEngineLoopWindow? window,
             WindowId windowId,
+            EngineThreadingContext threading,
             ILogger          logger
             )
         {
             ArgumentNullException.ThrowIfNull(context);
             ArgumentNullException.ThrowIfNull(timeUpdater);
             ArgumentNullException.ThrowIfNull(logger);
+            ArgumentNullException.ThrowIfNull(threading);
 
             this.timeUpdater = timeUpdater;
             this.context     = context;
             this.window      = window;
             this.windowId    = windowId;
+            this.threading   = threading;
 
             this.logger      = logger;
 
@@ -148,30 +154,45 @@ namespace TKingEngine.Core.Loop
         /// </remarks>
         public void Run()
         {
-            if (window is null)
+            threading.Start();
+
+            try
             {
-                Lifecycle.InitializeAll();
-                return;
+                if (window is null)
+                {
+                    using (threading.EnterRole(ThreadRole.Game))
+                        Lifecycle.InitializeAll();
+                    return;
+                }
+
+                window.Loaded   += OnLoad;
+                window.Updated  += OnUpdate;
+                window.Rendered += OnRender;
+                window.Resized += OnResize;
+                window.CloseRequested += OnClose;
+
+                logger.Info(
+                    LogCategory,
+                    LogContext,
+                    "Starting engine loop."
+                );
+
+                // ═══ The Silk.NET loop and all native callbacks stay on the
+                //     platform owner thread; logical Game/Render work nests inside it.
+                using (threading.EnterRole(ThreadRole.Platform))
+                    window.Run();
             }
-
-            window.Loaded   += OnLoad;
-            window.Updated  += OnUpdate;
-            window.Rendered += OnRender;
-            window.Resized += OnResize;
-            window.CloseRequested += OnClose;
-
-            logger.Info(
-                LogCategory,
-                LogContext,
-                "Starting engine loop."
-            );
-
-            // ═══ Enter platform message loop
-            window.Run();
+            finally
+            {
+                threading.Dispose();
+            }
         }
 
         /// <summary>Requests shutdown of this loop's associated window only.</summary>
         public void Close() => window?.Close();
+
+        internal void RequirePlatformOwnerThread()
+            => threading.RequireRoleOwnerThread(ThreadRole.Platform);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // ONLOAD
@@ -195,6 +216,13 @@ namespace TKingEngine.Core.Loop
         /// </remarks>
         private void OnLoad()
         {
+            if (threading.CancellationToken.IsCancellationRequested)
+                return;
+
+            using IDisposable platformScope = threading.EnterRole(ThreadRole.Platform);
+
+            window!.ProcessPlatformCommands();
+
             logger.Info(
                 LogCategory,
                 LogContext,
@@ -207,7 +235,8 @@ namespace TKingEngine.Core.Loop
             timeUpdater.Reset();
 
             // ═══ Initialize all registered lifecycle systems
-            Lifecycle.InitializeAll();
+            using (threading.EnterRole(ThreadRole.Game))
+                Lifecycle.InitializeAll();
 
             logger.Info(
                 LogCategory,
@@ -240,20 +269,29 @@ namespace TKingEngine.Core.Loop
         /// <param name="deltatime">⌛ <i>Elapsed delta time in seconds since the previous update frame.</i></param>
         private void OnUpdate(double deltatime)
         {
-            timeUpdater.BeginFrame(deltatime);
+            if (threading.CancellationToken.IsCancellationRequested)
+                return;
 
-            double tick = context.Time.DeltaTime;
+            using (threading.EnterRole(ThreadRole.Game))
+            {
+                timeUpdater.BeginFrame(deltatime);
 
-            Lifecycle.PreTickUpdate(tick);
+                double tick = context.Time.DeltaTime;
 
-            Lifecycle.TickUpdate(tick);
+                Lifecycle.PreTickUpdate(tick);
 
-            int fixedTicks = context.FixedTime.ConsumeFixedTicks();
+                Lifecycle.TickUpdate(tick);
 
-            for (int i = 0; i < fixedTicks; i++)
-                Lifecycle.FixedTickUpdate(context.FixedTime.FixedDeltaTime);
+                int fixedTicks = context.FixedTime.ConsumeFixedTicks();
 
-            Lifecycle.PostTickUpdate(tick);
+                for (int i = 0; i < fixedTicks; i++)
+                    Lifecycle.FixedTickUpdate(context.FixedTime.FixedDeltaTime);
+
+                Lifecycle.PostTickUpdate(tick);
+            }
+
+            using (threading.EnterRole(ThreadRole.Platform))
+                window!.ProcessPlatformCommands();
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -277,7 +315,17 @@ namespace TKingEngine.Core.Loop
         /// <param name="delta">⌛ <i>Elapsed time reported by the window render callback since the previous render frame.</i></param>
         private void OnRender(double delta)
         {
-            Vec2I<int> size = window!.ClientExtent;
+            if (threading.CancellationToken.IsCancellationRequested)
+                return;
+
+            Vec2I<int> size;
+            using (threading.EnterRole(ThreadRole.Platform))
+            {
+                window!.ProcessPlatformCommands();
+                size = window!.ClientExtent;
+            }
+
+            using IDisposable roleScope = threading.EnterRole(ThreadRole.Render);
 
             FrameContext frameContext = new()
             {
@@ -310,6 +358,11 @@ namespace TKingEngine.Core.Loop
         /// <param name="size">📐 <i>New window dimensions in pixels.</i></param>
         private void OnResize(Vec2I<int> size)
         {
+            if (threading.CancellationToken.IsCancellationRequested)
+                return;
+
+            using IDisposable roleScope = threading.EnterRole(ThreadRole.Platform);
+
             context.Events.Publish(
                 new WindowChangedEvent
                 {
@@ -343,6 +396,11 @@ namespace TKingEngine.Core.Loop
         /// </remarks>
         private void OnClose()
         {
+            using IDisposable roleScope = threading.EnterRole(ThreadRole.Platform);
+
+            threading.BeginShutdown();
+            window?.ProcessPlatformCommands();
+
             logger.Info(
                 LogCategory,
                 LogContext,
@@ -350,7 +408,14 @@ namespace TKingEngine.Core.Loop
             );
 
             // ═══ Dispose lifecycle systems in reverse registration order
-            Lifecycle.DisposeAll();
+            try
+            {
+                Lifecycle.DisposeAll();
+            }
+            finally
+            {
+                threading.CompleteShutdown();
+            }
 
             logger.Info(
                 LogCategory,

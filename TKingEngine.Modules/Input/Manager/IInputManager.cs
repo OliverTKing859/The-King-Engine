@@ -1,4 +1,5 @@
 ﻿using TKingEngine.Internal.Core.Lifecycle.Cycles;
+using TKingEngine.Internal.Core.Threading;
 
 namespace TKingEngine.Modules.Input.Manager
 {
@@ -39,5 +40,7 @@ namespace TKingEngine.Modules.Input.Manager
         IPreTickable,
         IPostTickable,
         IDisposable
-    { }
+    {
+        void BindThreadingContext(IEngineThreadingContext threading);
+    }
 }
