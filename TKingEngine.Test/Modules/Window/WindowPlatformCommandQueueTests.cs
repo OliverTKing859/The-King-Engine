@@ -36,13 +36,19 @@ public sealed class WindowPlatformCommandQueueTests
         });
 
         var queue = new WindowPlatformCommandQueue(new ConsoleLogger(), threading);
-        queue.BindConfigurationHandlers(
-            configuration.ApplyExternalConfigurationOnPlatform,
-            configuration.ApplyRuntimeSettingsOnPlatform);
+        WindowMode appliedMode = WindowMode.Windowed;
+        queue.BindWindowModeHandler(mode => appliedMode = mode);
         configuration.BindPlatformCommands(queue);
+        configuration.BindThreadingContext(threading);
 
         bool accepted = false;
         Exception? failure = null;
+        WindowSettingsChange? gameRequest = null;
+        configuration.BindGameThreadDispatcher(change =>
+        {
+            gameRequest = change;
+            return true;
+        });
         var watcherThread = new Thread(() =>
         {
             try
@@ -64,11 +70,19 @@ public sealed class WindowPlatformCommandQueueTests
         Assert.Equal(WindowMode.Windowed, configuration.State.Mode);
         Assert.Equal(0, transitions);
 
+        using (threading.EnterRole(ThreadRole.Game))
+        {
+            Assert.NotNull(gameRequest);
+            Assert.True(configuration.ApplyExternalConfigurationOnGameThread(gameRequest!.Value));
+            Assert.Equal(WindowMode.Fullscreen, configuration.State.Mode);
+            Assert.Equal(WindowMode.Windowed, appliedMode);
+        }
+
         using (threading.EnterRole(ThreadRole.Platform))
             queue.ProcessPending();
 
-        Assert.Equal(WindowMode.Fullscreen, configuration.State.Mode);
-        Assert.Equal(1, transitions);
+        Assert.Equal(WindowMode.Fullscreen, appliedMode);
+        Assert.Equal(0, transitions);
     }
 
     [Fact]
@@ -85,18 +99,19 @@ public sealed class WindowPlatformCommandQueueTests
         configuration.Prepare();
         configuration.BindTransition(_ => true);
 
+        WindowMode platformMode = WindowMode.Windowed;
         var queue = new WindowPlatformCommandQueue(new ConsoleLogger(), threading);
-        queue.BindConfigurationHandlers(
-            configuration.ApplyExternalConfigurationOnPlatform,
-            configuration.ApplyRuntimeSettingsOnPlatform);
+        queue.BindWindowModeHandler(mode => platformMode = mode);
         configuration.BindPlatformCommands(queue);
+        configuration.BindThreadingContext(threading);
 
         RuntimeSettingsChangeResult request;
         using (threading.EnterRole(ThreadRole.Game))
         {
             request = configuration.ApplyRuntimeSettings(
                 new WindowSettingsChange { Mode = WindowMode.Fullscreen });
-            Assert.Equal(WindowMode.Windowed, configuration.State.Mode);
+            Assert.Equal(WindowMode.Fullscreen, configuration.State.Mode);
+            Assert.Equal(WindowMode.Windowed, platformMode);
         }
 
         Assert.Equal(RuntimeSettingsChangeStatus.Pending, request.Status);
@@ -105,6 +120,7 @@ public sealed class WindowPlatformCommandQueueTests
             queue.ProcessPending();
 
         Assert.Equal(WindowMode.Fullscreen, configuration.State.Mode);
+        Assert.Equal(WindowMode.Fullscreen, platformMode);
     }
 
     [Fact]
@@ -116,7 +132,7 @@ public sealed class WindowPlatformCommandQueueTests
 
         CursorMode? appliedMode = null;
         var queue = new WindowPlatformCommandQueue(new ConsoleLogger(), threading, capacity: 1);
-        queue.BindConfigurationHandlers(_ => true, _ => new(RuntimeSettingsChangeStatus.Applied));
+        queue.BindWindowModeHandler(_ => { });
         queue.BindCursorHandlers(mode => appliedMode = mode, _ => { });
 
         using (threading.EnterRole(ThreadRole.Game))
@@ -143,7 +159,7 @@ public sealed class WindowPlatformCommandQueueTests
         using (threading.EnterRole(ThreadRole.Platform)) { }
         threading.Start();
         var queue = new WindowPlatformCommandQueue(new ConsoleLogger(), threading);
-        queue.BindConfigurationHandlers(_ => true, _ => new(RuntimeSettingsChangeStatus.Applied));
+        queue.BindWindowModeHandler(_ => { });
 
         using (threading.EnterRole(ThreadRole.Game))
         {
@@ -183,7 +199,7 @@ public sealed class WindowPlatformCommandQueueTests
 
         var appliedModes = new List<CursorMode>();
         var queue = new WindowPlatformCommandQueue(new ConsoleLogger(), threading);
-        queue.BindConfigurationHandlers(_ => true, _ => new(RuntimeSettingsChangeStatus.Applied));
+        queue.BindWindowModeHandler(_ => { });
         queue.BindCursorHandlers(appliedModes.Add, _ => { });
 
         using (threading.EnterRole(ThreadRole.Game))

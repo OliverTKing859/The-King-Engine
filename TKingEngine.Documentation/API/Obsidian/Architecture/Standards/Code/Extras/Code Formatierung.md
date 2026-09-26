@@ -3,7 +3,6 @@ Datum: 20.07.2026
 Aktualisiert: 24.08.2026
 Siehe auch:
   - "[[Code Architektur]]"
-  - "[[Code KI Regeln]]"
 tags:
   - Code
   - Formatting
@@ -25,17 +24,18 @@ Kommentare dienen dazu, Implementierungsdetails oder Entscheidungen zu dokumenti
 
 ### 📜 Regeln
 
-* Jeder Inline-Kommentar **MUSS** das folgende Format verwenden:
+- Jeder Inline-Kommentar **MUSS** das folgende Format verwenden:
+    
 
 ```csharp
 // ═══ This is a comment
 ```
 
-* Alle Kommentare **MÜSSEN** in **US-Englisch** geschrieben werden.
+- Alle Kommentare **MÜSSEN** in **US-Englisch** geschrieben werden.
     
-* Kommentare **SOLLTEN** nur verwendet werden, wenn die Absicht des Codes nicht unmittelbar ersichtlich ist.
+- Kommentare **SOLLTEN** nur verwendet werden, wenn die Absicht des Codes nicht unmittelbar ersichtlich ist.
     
-* Das Präfix `═══` ist Bestandteil des Kommentarstils und **DARF NICHT** weggelassen werden.
+- Das Präfix `═══` ist Bestandteil des Kommentarstils und **DARF NICHT** weggelassen werden.
     
 
 ### 🎯 Begründung
@@ -58,17 +58,17 @@ Wenn mehrere Methoden zum selben logischen Bereich gehören, wird keine neue Abs
 
 ### 📜 Regeln
 
-* Jeder größere Abschnitt einer Klasse **MUSS** mit einer Abschnittsüberschrift beginnen.
+- Jeder größere Abschnitt einer Klasse **MUSS** mit einer Abschnittsüberschrift beginnen.
     
-* Das Präfix `═` **MUSS** mindestens **80 Zeichen** lang bestehen.
+- Das Präfix `═` **MUSS** mindestens **80 Zeichen** lang bestehen.
     
-* Abschnittsüberschriften **MÜSSEN** vollständig in **Großbuchstaben** geschrieben werden.
+- Abschnittsüberschriften **MÜSSEN** vollständig in **Großbuchstaben** geschrieben werden.
     
-* Der Titel **MUSS** den Inhalt des Abschnitts möglichst eindeutig beschreiben.
+- Der Titel **MUSS** den Inhalt des Abschnitts möglichst eindeutig beschreiben.
     
-* Alle Abschnittsüberschriften **MÜSSEN** in **US-Englisch** geschrieben werden.
+- Alle Abschnittsüberschriften **MÜSSEN** in **US-Englisch** geschrieben werden.
     
-* Gehören mehrere Methoden zum selben logischen Bereich, **DARF** dafür **KEINE** zusätzliche Abschnittsüberschrift erstellt werden.
+- Gehören mehrere Methoden zum selben logischen Bereich, **DARF** dafür **KEINE** zusätzliche Abschnittsüberschrift erstellt werden.
     
 
 ### 🧩 Referenz
@@ -93,17 +93,17 @@ Die `using`-Direktiven bilden den Einstieg jeder Datei und werden nach ihrer log
 
 ### 📜 Regeln
 
-* Namespaces mit derselben Abstraktionsebene **MÜSSEN** zusammen gruppiert werden.
+- Namespaces mit derselben Abstraktionsebene **MÜSSEN** zusammen gruppiert werden.
     
-* Zwischen unterschiedlichen Gruppen **MUSS** genau eine Leerzeile eingefügt werden.
+- Zwischen unterschiedlichen Gruppen **MUSS** genau eine Leerzeile eingefügt werden.
     
-* Innerhalb der **TKingEngine** erfolgt die Gruppierung anhand des ersten Namespace-Abschnitts nach `TKingEngine.`.
+- Innerhalb der **TKingEngine** erfolgt die Gruppierung anhand des ersten Namespace-Abschnitts nach `TKingEngine.`.
     
-* Wrapper, externe Bibliotheken und .NET-Namespaces bilden jeweils eigene Gruppen.
+- Wrapper, externe Bibliotheken und .NET-Namespaces bilden jeweils eigene Gruppen.
     
-* Bestehen Namenskonflikte und werden Aliase (`using XYZ = ...`) verwendet, zählen diese weiterhin zu ihrer ursprünglichen Gruppe.
+- Bestehen Namenskonflikte und werden Aliase (`using XYZ = ...`) verwendet, zählen diese weiterhin zu ihrer ursprünglichen Gruppe.
     
-* Wenn es unter den `Using Variable Names` zu lange Namespaces gibt, soll der Namespace in einer separaten Zeile geschrieben werden.
+- Wenn es unter den `Using Variable Names` zu lange Namespaces gibt, soll der Namespace in einer separaten Zeile geschrieben werden.
     
 
 ### 🧩 Referenz
@@ -145,15 +145,15 @@ Innerhalb eines logischen Blocks **SOLLTEN** zusammengehörige Deklarationen ver
 
 ### 📜 Regeln
 
-* Private Felder **MÜSSEN** vor den Properties deklariert werden.
+- Private Felder **MÜSSEN** vor den Properties deklariert werden.
     
-* Properties **MÜSSEN** unmittelbar nach den Feldern folgen.
+- Properties **MÜSSEN** unmittelbar nach den Feldern folgen.
     
-* Zusammengehörige Felder **SOLLTEN** vertikal ausgerichtet werden.
+- Zusammengehörige Felder **SOLLTEN** vertikal ausgerichtet werden.
     
-* XML-Dokumentationen (`<summary>`) **SOLLTEN** verwendet werden, wenn die Bedeutung eines Feldes oder einer Property nicht unmittelbar ersichtlich ist.
+- XML-Dokumentationen (`<summary>`) **SOLLTEN** verwendet werden, wenn die Bedeutung eines Feldes oder einer Property nicht unmittelbar ersichtlich ist.
     
-* Die Reihenfolge innerhalb dieses Abschnitts **SOLLTE** konsistent bleiben.
+- Die Reihenfolge innerhalb dieses Abschnitts **SOLLTE** konsistent bleiben.
     
 
 ### 🧩 Referenz
@@ -196,13 +196,13 @@ Da Events weder zum internen Zustand einer Klasse noch zu ihrer eigentlichen Fun
 
 ### 📜 Regeln
 
-* Der Abschnitt `EVENTS` **WIRD NUR** erstellt, wenn mindestens ein Event vorhanden ist.
+- Der Abschnitt `EVENTS` **WIRD NUR** erstellt, wenn mindestens ein Event vorhanden ist.
     
-* Events **MÜSSEN** nach den Properties und vor dem Constructor stehen.
+- Events **MÜSSEN** nach den Properties und vor dem Constructor stehen.
     
-* Mehrere Events **SOLLTEN** vertikal ausgerichtet werden.
+- Mehrere Events **SOLLTEN** vertikal ausgerichtet werden.
     
-* Events **SOLLTEN** möglichst eindeutig benannt werden, sodass ihre Aufgabe unmittelbar verständlich ist.
+- Events **SOLLTEN** möglichst eindeutig benannt werden, sodass ihre Aufgabe unmittelbar verständlich ist.
     
 
 ### 🧩 Referenz
@@ -237,17 +237,17 @@ Der Constructor ist dafür verantwortlich, benötigte Abhängigkeiten entgegenzu
 
 ### 📜 Regeln
 
-* Der `Constructor` **MUSS** nach `Fields` und `Properties` und optional nach `Events` stehen.
+- Der `Constructor` **MUSS** nach `Fields` und `Properties` und optional nach `Events` stehen.
     
-* Constructor-Parameter **SOLLTEN** untereinander geschrieben werden, wenn dadurch die Lesbarkeit verbessert wird.
+- Constructor-Parameter **SOLLTEN** untereinander geschrieben werden, wenn dadurch die Lesbarkeit verbessert wird.
     
-* Wenn es weniger als zwei Zuweisungen gibt, **SOLL** nicht vertikal ausgerichtet werden.
+- Wenn es weniger als zwei Zuweisungen gibt, **SOLL** nicht vertikal ausgerichtet werden.
     
-* Zusammengehörige Zuweisungen **SOLLTEN** vertikal ausgerichtet werden.
+- Zusammengehörige Zuweisungen **SOLLTEN** vertikal ausgerichtet werden.
     
-* Nicht zusammengehörige Initialisierungen **MÜSSEN** durch eine Leerzeile voneinander getrennt werden.
+- Nicht zusammengehörige Initialisierungen **MÜSSEN** durch eine Leerzeile voneinander getrennt werden.
     
-* Der Constructor **DARF NICHT** Logik enthalten, die nicht zur Initialisierung der Klasse gehört.
+- Der Constructor **DARF NICHT** Logik enthalten, die nicht zur Initialisierung der Klasse gehört.
     
 
 ### 🧩 Referenz
@@ -292,19 +292,19 @@ Dabei beschreibt die Abschnittsüberschrift nicht allgemein die Kategorie `METHO
 
 ### 📜 Regeln
 
-* Methoden **MÜSSEN** nach dem `Constructor` stehen.
+- Methoden **MÜSSEN** nach dem `Constructor` stehen.
     
-* Methoden **SOLLTEN** nach ihrer logischen Funktion gruppiert werden.
+- Methoden **SOLLTEN** nach ihrer logischen Funktion gruppiert werden.
     
-* Eine Abschnittsüberschrift **MUSS** die tatsächliche Verantwortung der enthaltenen Methoden beschreiben.
+- Eine Abschnittsüberschrift **MUSS** die tatsächliche Verantwortung der enthaltenen Methoden beschreiben.
     
-* Zusammengehörige Methoden **SOLLTEN** innerhalb desselben Abschnitts bleiben.
+- Zusammengehörige Methoden **SOLLTEN** innerhalb desselben Abschnitts bleiben.
     
-* **NUR** wenn es mehr als zwei Methodenparameter gibt, wird die Parameterliste untereinander aufgelistet.
+- **NUR** wenn es mehr als zwei Methodenparameter gibt, wird die Parameterliste untereinander aufgelistet.
     
-* Lange Parameterlisten **MÜSSEN** über mehrere Zeilen formatiert werden.
+- Lange Parameterlisten **MÜSSEN** über mehrere Zeilen formatiert werden.
     
-* Die schließende Klammer einer mehrzeiligen Methodendefinition **MUSS** in einer eigenen Zeile stehen.
+- Die schließende Klammer einer mehrzeiligen Methodendefinition **MUSS** in einer eigenen Zeile stehen.
     
 
 ### 🧩 Referenz
@@ -358,15 +358,15 @@ Sie unterstützen ausschließlich andere Methoden innerhalb derselben Klasse.
 
 ### 📜 Regeln
 
-* Helper-Methoden **MÜSSEN** am Ende einer Klasse stehen.
+- Helper-Methoden **MÜSSEN** am Ende einer Klasse stehen.
     
-* Helper-Methoden **MÜSSEN** immer `private` sein.
+- Helper-Methoden **MÜSSEN** immer `private` sein.
     
-* Helper-Methoden **DÜRFEN NICHT** direkt von außerhalb der Klasse aufgerufen werden.
+- Helper-Methoden **DÜRFEN NICHT** direkt von außerhalb der Klasse aufgerufen werden.
     
-* Helper-Methoden **SOLLTEN** nur erstellt werden, wenn sie die Lesbarkeit verbessern oder wiederverwendbare interne Logik kapseln.
+- Helper-Methoden **SOLLTEN** nur erstellt werden, wenn sie die Lesbarkeit verbessern oder wiederverwendbare interne Logik kapseln.
     
-* Die gleiche Formatierungsregel wie bei Methoden und Funktionen **MUSS** angewendet werden.
+- Die gleiche Formatierungsregel wie bei Methoden und Funktionen **MUSS** angewendet werden.
     
 
 ### 🧩 Referenz
@@ -388,3 +388,5 @@ Die Trennung von öffentlichen Methoden und internen Hilfsmethoden sorgt dafür,
 Da Helper-Methoden keine direkte Schnittstelle der Klasse darstellen, befinden sie sich bewusst am Ende der Datei.
 
 Dadurch stehen die wichtigen Funktionen einer Klasse immer im sichtbaren Hauptbereich.
+
+---

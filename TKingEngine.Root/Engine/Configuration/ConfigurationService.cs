@@ -1,3 +1,5 @@
+using System.Threading.Channels;
+
 using TKingEngine.API.Core.Game;
 using TKingEngine.Core.HotReload;
 using TKingEngine.Infrastructure.Configuration.Loader;
@@ -6,6 +8,7 @@ using TKingEngine.Infrastructure.Text.Configuration;
 using TKingEngine.Infrastructure.Text.Formats.TOML;
 using TKingEngine.Internal.Configuration;
 using TKingEngine.Modules.Configuration.Manager;
+using TKingEngine.Internal.Core.Threading;
 
 namespace TKingEngine.Root.Engine.Configuration;
 
@@ -14,9 +17,19 @@ internal sealed class ConfigurationService : IDisposable
 {
     private readonly string projectRootPath;
     private readonly List<Action<ConfigManager>> pendingConfigurations = new();
+    private readonly Channel<ConfigurationReloadCandidate> pendingGameApplications =
+        Channel.CreateBounded<ConfigurationReloadCandidate>(new BoundedChannelOptions(16)
+        {
+            FullMode = BoundedChannelFullMode.Wait,
+            SingleReader = true,
+            SingleWriter = false,
+            AllowSynchronousContinuations = false
+        });
     private ConfigurationDocument? effectiveDocument;
     private ResourceWatcher? watcher;
     private ResourceChangeStabilizer? stabilizer;
+    private Action? wakeGameThread;
+    private IEngineThreadingContext? threading;
 
     public event Func<IGameConfiguration, bool>? Applying;
 
@@ -32,11 +45,17 @@ internal sealed class ConfigurationService : IDisposable
         this.projectRootPath = Path.GetFullPath(projectRootPath);
     }
 
+    public void BindGameThreadWake(Action wakeGameThread)
+        => this.wakeGameThread = wakeGameThread
+            ?? throw new ArgumentNullException(nameof(wakeGameThread));
+
+    public void BindThreadingContext(IEngineThreadingContext threading)
+        => this.threading = threading ?? throw new ArgumentNullException(nameof(threading));
+
     public void LoadStartupConfiguration(ConfigManager manager)
     {
         ArgumentNullException.ThrowIfNull(manager);
 
-        ConfigurationDocument? effective = null;
         string configurationRoot = GetConfigurationRoot();
         if (!Directory.Exists(configurationRoot))
         {
@@ -44,23 +63,34 @@ internal sealed class ConfigurationService : IDisposable
             return;
         }
 
-        var loader = new ConfigLoader();
-        foreach (string path in Directory.EnumerateFiles(
-                     configurationRoot,
-                     "*.toml",
-                     SearchOption.AllDirectories)
-                 .OrderBy(static path => path, StringComparer.OrdinalIgnoreCase))
+        ConfigurationDocument? effective = LoadEffectiveDocument(configurationRoot);
+        if (effective is not null)
         {
-            ConfigurationDocument document = loader.Load(new ConfigurationSource(path));
-            effective = ConfigurationDocumentMerger.Merge(effective, document);
+            PublishConfiguration(manager, effective, new ConfigurationData(ToDictionary(effective.Root)));
         }
 
-        ConfigurationDocument? previous = effectiveDocument;
-        effectiveDocument = effective;
-        if (!PublishEffectiveConfiguration(manager))
-            effectiveDocument = previous;
-
         ApplyPendingConfigurations(manager);
+    }
+
+    public void ApplyPendingGameChanges(ConfigManager manager)
+    {
+        ArgumentNullException.ThrowIfNull(manager);
+        threading?.RequireRole(ThreadRole.Game);
+
+        while (pendingGameApplications.Reader.TryRead(out ConfigurationReloadCandidate? candidate))
+        {
+            if (candidate is null)
+                continue;
+
+            try
+            {
+                PublishConfiguration(manager, candidate.Document, candidate.Configuration);
+            }
+            catch
+            {
+                // Keep runtime config application failures local to this candidate.
+            }
+        }
     }
 
     private void ApplyPendingConfigurations(ConfigManager manager)
@@ -80,7 +110,7 @@ internal sealed class ConfigurationService : IDisposable
 
         stabilizer = new ResourceChangeStabilizer(
             configurationRoot,
-            _ => ReloadStartupConfiguration(manager),
+            _ => ReloadStartupConfiguration(),
             failed: _ => { });
         watcher = new ResourceWatcher(
             configurationRoot,
@@ -141,15 +171,33 @@ internal sealed class ConfigurationService : IDisposable
     {
         watcher?.Dispose();
         stabilizer?.Dispose();
+        pendingGameApplications.Writer.TryComplete();
+        while (pendingGameApplications.Reader.TryRead(out _)) { }
         watcher = null;
         stabilizer = null;
     }
 
-    private void ReloadStartupConfiguration(ConfigManager manager)
+    private void ReloadStartupConfiguration()
     {
         try
         {
-            LoadStartupConfiguration(manager);
+            if (threading?.CancellationToken.IsCancellationRequested == true)
+                return;
+
+            string configurationRoot = GetConfigurationRoot();
+            if (!Directory.Exists(configurationRoot))
+                return;
+
+            ConfigurationDocument? effective = LoadEffectiveDocument(configurationRoot);
+            if (effective is null)
+                return;
+
+            var configuration = new ConfigurationData(ToDictionary(effective.Root));
+            if (pendingGameApplications.Writer.TryWrite(
+                    new ConfigurationReloadCandidate(effective, configuration)))
+            {
+                wakeGameThread?.Invoke();
+            }
         }
         catch
         {
@@ -157,12 +205,11 @@ internal sealed class ConfigurationService : IDisposable
         }
     }
 
-    private bool PublishEffectiveConfiguration(ConfigManager manager)
+    private bool PublishConfiguration(
+        ConfigManager manager,
+        ConfigurationDocument document,
+        IGameConfiguration configuration)
     {
-        if (effectiveDocument is null)
-            return false;
-
-        var configuration = new ConfigurationData(ToDictionary(effectiveDocument.Root));
         if (Applying is not null
             && Applying.GetInvocationList()
                 .Cast<Func<IGameConfiguration, bool>>()
@@ -173,7 +220,27 @@ internal sealed class ConfigurationService : IDisposable
             manager.Update<IGameConfiguration>(configuration);
         else
             manager.Register<IGameConfiguration>(configuration);
+
+        effectiveDocument = document;
         return true;
+    }
+
+    private static ConfigurationDocument? LoadEffectiveDocument(string configurationRoot)
+    {
+        ConfigurationDocument? effective = null;
+        var loader = new ConfigLoader();
+
+        foreach (string path in Directory.EnumerateFiles(
+                     configurationRoot,
+                     "*.toml",
+                     SearchOption.AllDirectories)
+                 .OrderBy(static path => path, StringComparer.OrdinalIgnoreCase))
+        {
+            ConfigurationDocument document = loader.Load(new ConfigurationSource(path));
+            effective = ConfigurationDocumentMerger.Merge(effective, document);
+        }
+
+        return effective;
     }
 
     private string GetConfigurationRoot()
@@ -194,6 +261,10 @@ internal sealed class ConfigurationService : IDisposable
 
         return Path.Combine(root, "Settings", "Engine.toml");
     }
+
+    private sealed record ConfigurationReloadCandidate(
+        ConfigurationDocument Document,
+        IGameConfiguration Configuration);
 
     private static IReadOnlyDictionary<string, object?> ToDictionary(
         ConfigurationTable table)

@@ -1,7 +1,6 @@
 using System.Threading;
 using System.Threading.Channels;
 
-using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Cursor.Modes;
@@ -21,8 +20,7 @@ internal sealed class WindowPlatformCommandQueue
     private readonly Channel<WindowPlatformCommand> commands;
     private int accepting = 1;
 
-    private Func<WindowSettingsChange, bool>? applyExternalConfiguration;
-    private Func<WindowSettingsChange, RuntimeSettingsChangeResult>? applyRuntimeSettings;
+    private Action<WindowMode>? applyWindowMode;
     private Action<CursorMode>? applyCursorMode;
     private Action<Vec2F<double>>? applyCursorPosition;
     private Action<WindowId>? closeWindow;
@@ -47,15 +45,9 @@ internal sealed class WindowPlatformCommandQueue
         });
     }
 
-    public void BindConfigurationHandlers(
-        Func<WindowSettingsChange, bool> applyExternalConfiguration,
-        Func<WindowSettingsChange, RuntimeSettingsChangeResult> applyRuntimeSettings)
-    {
-        this.applyExternalConfiguration = applyExternalConfiguration
-            ?? throw new ArgumentNullException(nameof(applyExternalConfiguration));
-        this.applyRuntimeSettings = applyRuntimeSettings
-            ?? throw new ArgumentNullException(nameof(applyRuntimeSettings));
-    }
+    public void BindWindowModeHandler(Action<WindowMode> applyWindowMode)
+        => this.applyWindowMode = applyWindowMode
+            ?? throw new ArgumentNullException(nameof(applyWindowMode));
 
     public void BindCursorHandlers(
         Action<CursorMode> applyCursorMode,
@@ -76,35 +68,24 @@ internal sealed class WindowPlatformCommandQueue
         applyCursorPosition = null;
     }
 
-    public bool RequestExternalConfiguration(WindowSettingsChange change)
+    public WindowPlatformRequestStatus RequestWindowMode(WindowMode mode)
     {
         if (!CanAccept)
-            return false;
+            return WindowPlatformRequestStatus.Rejected;
 
         if (threading.CurrentRole == ThreadRole.Platform)
         {
             threading.RequireRole(ThreadRole.Platform);
-            return applyExternalConfiguration?.Invoke(change) ?? false;
+            if (applyWindowMode is null)
+                return WindowPlatformRequestStatus.Rejected;
+
+            applyWindowMode(mode);
+            return WindowPlatformRequestStatus.Applied;
         }
 
-        return TryPost(WindowPlatformCommand.ForExternalConfiguration(change));
-    }
-
-    public RuntimeSettingsChangeResult RequestRuntimeSettings(WindowSettingsChange change)
-    {
-        if (!CanAccept)
-            return new(RuntimeSettingsChangeStatus.Failed, "The platform window boundary is stopping.");
-
-        if (threading.CurrentRole == ThreadRole.Platform)
-        {
-            threading.RequireRole(ThreadRole.Platform);
-            return applyRuntimeSettings?.Invoke(change)
-                ?? new(RuntimeSettingsChangeStatus.Unhandled, "Window configuration is not bound.");
-        }
-
-        return TryPost(WindowPlatformCommand.ForRuntimeSettings(change))
-            ? new(RuntimeSettingsChangeStatus.Pending, "Window settings were queued for the platform boundary.")
-            : new(RuntimeSettingsChangeStatus.Failed, "The platform window command queue is full or stopping.");
+        return TryPost(WindowPlatformCommand.ForWindowMode(mode))
+            ? WindowPlatformRequestStatus.Queued
+            : WindowPlatformRequestStatus.Rejected;
     }
 
     public bool RequestCursorMode(CursorMode mode)
@@ -203,22 +184,12 @@ internal sealed class WindowPlatformCommandQueue
     {
         switch (command.Kind)
         {
-            case WindowPlatformCommandKind.ExternalConfiguration:
-                if (applyExternalConfiguration?.Invoke(command.Settings) != true)
+            case WindowPlatformCommandKind.WindowMode:
+                if (applyWindowMode is null)
                     logger.Warn(LogCategory, nameof(WindowPlatformCommandQueue),
-                        "Queued external window configuration was rejected by the window owner.");
-                break;
-
-            case WindowPlatformCommandKind.RuntimeSettings:
-                RuntimeSettingsChangeResult result = applyRuntimeSettings?.Invoke(command.Settings)
-                    ?? new(RuntimeSettingsChangeStatus.Unhandled, "Window configuration is not bound.");
-
-                if (result.Status is not RuntimeSettingsChangeStatus.Applied
-                    and not RuntimeSettingsChangeStatus.NoChange)
-                {
-                    logger.Warn(LogCategory, nameof(WindowPlatformCommandQueue),
-                        $"Queued window settings completed with status '{result.Status}': {result.Message}");
-                }
+                        "Queued window mode request has no active window owner.");
+                else
+                    applyWindowMode(command.WindowMode);
                 break;
 
             case WindowPlatformCommandKind.CursorMode:
@@ -252,8 +223,7 @@ internal sealed class WindowPlatformCommandQueue
 
     private enum WindowPlatformCommandKind
     {
-        ExternalConfiguration,
-        RuntimeSettings,
+        WindowMode,
         CursorMode,
         CursorPosition,
         CloseWindow
@@ -261,16 +231,13 @@ internal sealed class WindowPlatformCommandQueue
 
     private readonly record struct WindowPlatformCommand(
         WindowPlatformCommandKind Kind,
-        WindowSettingsChange Settings,
+        WindowMode WindowMode,
         CursorMode CursorMode,
         Vec2F<double> CursorPosition,
         WindowId WindowId)
     {
-        public static WindowPlatformCommand ForExternalConfiguration(WindowSettingsChange settings)
-            => new(WindowPlatformCommandKind.ExternalConfiguration, settings, default, default, default);
-
-        public static WindowPlatformCommand ForRuntimeSettings(WindowSettingsChange settings)
-            => new(WindowPlatformCommandKind.RuntimeSettings, settings, default, default, default);
+        public static WindowPlatformCommand ForWindowMode(WindowMode mode)
+            => new(WindowPlatformCommandKind.WindowMode, mode, default, default, default);
 
         public static WindowPlatformCommand ForCursorMode(CursorMode mode)
             => new(WindowPlatformCommandKind.CursorMode, default, mode, default, default);
@@ -281,4 +248,11 @@ internal sealed class WindowPlatformCommandQueue
         public static WindowPlatformCommand ForClose(WindowId windowId)
             => new(WindowPlatformCommandKind.CloseWindow, default, default, default, windowId);
     }
+}
+
+internal enum WindowPlatformRequestStatus
+{
+    Applied,
+    Queued,
+    Rejected
 }

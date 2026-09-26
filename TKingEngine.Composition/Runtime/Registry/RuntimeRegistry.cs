@@ -71,5 +71,8 @@ namespace TKingEngine.Composition.Runtime.Registry
         /// <inheritdoc/>
         public void RegisterRender(IRenderable system)
             => registry.RegisterRenderable(system);
+
+        public void RegisterFramePreparer(IGameFramePreparable system)
+            => registry.RegisterFramePreparer(system);
     }
 }

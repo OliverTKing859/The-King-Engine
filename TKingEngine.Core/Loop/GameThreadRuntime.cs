@@ -1,0 +1,386 @@
+using System.Runtime.ExceptionServices;
+using System.Threading.Channels;
+
+using TKingEngine.API.Core.Game;
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.Core.Context;
+using TKingEngine.Core.Lifecycle;
+using TKingEngine.Core.Time.Timing;
+using TKingEngine.Internal.Core.Frame;
+using TKingEngine.Internal.Core.Lifecycle.Cycles;
+using TKingEngine.Internal.Core.Threading;
+using TKingEngine.Internal.Input.Sink;
+using TKingEngine.Mathematics.Albredo.Vector2;
+
+namespace TKingEngine.Core.Loop;
+
+/// <summary>Runs Game-owned lifecycle work on one engine-owned Game OS thread.</summary>
+internal sealed class GameThreadRuntime : IDisposable
+{
+    private const int MessageCapacity = 16_384;
+
+    private readonly IEngineThreadingContext threading;
+    private readonly EngineLifecycle lifecycle;
+    private readonly EngineContext engineContext;
+    private readonly ITimeUpdater timeUpdater;
+    private readonly ILogger logger;
+    private readonly Channel<GameThreadMessage> messages =
+        Channel.CreateBounded<GameThreadMessage>(new BoundedChannelOptions(MessageCapacity)
+        {
+            FullMode = BoundedChannelFullMode.Wait,
+            SingleReader = true,
+            SingleWriter = false,
+            AllowSynchronousContinuations = false
+        });
+    private readonly AutoResetEvent wake = new(false);
+    private readonly ManualResetEventSlim initialized = new(false);
+    private readonly ManualResetEventSlim runtimeStarted = new(false);
+    private readonly CancellationTokenRegistration cancellationRegistration;
+
+    private Thread? thread;
+    private Action? initializeGame;
+    private Action<PlatformInputEvent>? applyInputEvent;
+    private Action<WindowSettingsChange>? applyWindowSettings;
+    private Action? processGameBoundary;
+    private Vec2I<int> initialExtent;
+    private FrameContextSnapshot? latestFrame;
+    private ExceptionDispatchInfo? failure;
+    private int state = (int)ThreadingLifecycleState.Created;
+
+    public GameThreadRuntime(
+        IEngineThreadingContext threading,
+        EngineLifecycle lifecycle,
+        EngineContext engineContext,
+        ITimeUpdater timeUpdater,
+        ILogger logger)
+    {
+        this.threading = threading ?? throw new ArgumentNullException(nameof(threading));
+        this.lifecycle = lifecycle ?? throw new ArgumentNullException(nameof(lifecycle));
+        this.engineContext = engineContext ?? throw new ArgumentNullException(nameof(engineContext));
+        this.timeUpdater = timeUpdater ?? throw new ArgumentNullException(nameof(timeUpdater));
+        this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+
+        cancellationRegistration = threading.CancellationToken.Register(() =>
+        {
+            runtimeStarted.Set();
+            wake.Set();
+        });
+    }
+
+    public ThreadingLifecycleState State
+        => (ThreadingLifecycleState)Volatile.Read(ref state);
+
+    public FrameContextSnapshot? LatestFrame
+        => Volatile.Read(ref latestFrame);
+
+    public void Configure(
+        Action initializeGame,
+        Action<PlatformInputEvent> applyInputEvent,
+        Action<WindowSettingsChange> applyWindowSettings,
+        Action processGameBoundary)
+    {
+        if (State != ThreadingLifecycleState.Created)
+            throw new InvalidOperationException($"Cannot configure Game runtime in state {State}.");
+
+        this.initializeGame = initializeGame ?? throw new ArgumentNullException(nameof(initializeGame));
+        this.applyInputEvent = applyInputEvent ?? throw new ArgumentNullException(nameof(applyInputEvent));
+        this.applyWindowSettings = applyWindowSettings ?? throw new ArgumentNullException(nameof(applyWindowSettings));
+        this.processGameBoundary = processGameBoundary ?? throw new ArgumentNullException(nameof(processGameBoundary));
+    }
+
+    public void Start()
+    {
+        if (initializeGame is null || applyInputEvent is null || applyWindowSettings is null || processGameBoundary is null)
+            throw new InvalidOperationException("Game runtime callbacks must be configured before starting.");
+
+        if (Interlocked.CompareExchange(
+                ref state,
+                (int)ThreadingLifecycleState.Starting,
+                (int)ThreadingLifecycleState.Created)
+            != (int)ThreadingLifecycleState.Created)
+        {
+            throw new InvalidOperationException($"Cannot start Game runtime in state {State}.");
+        }
+
+        thread = new Thread(Run)
+        {
+            IsBackground = false,
+            Name = "TKingEngine.Game"
+        };
+        thread.Start();
+        initialized.Wait();
+        ThrowIfFailed();
+    }
+
+    public void StartRuntime(Vec2I<int> clientExtent)
+    {
+        threading.RequireRole(ThreadRole.Platform);
+        initialExtent = clientExtent;
+
+        if (Interlocked.CompareExchange(
+                ref state,
+                (int)ThreadingLifecycleState.Running,
+                (int)ThreadingLifecycleState.Starting)
+            != (int)ThreadingLifecycleState.Starting)
+        {
+            ThrowIfFailed();
+            throw new InvalidOperationException($"Cannot start Game runtime phase in state {State}.");
+        }
+
+        runtimeStarted.Set();
+    }
+
+    public bool PostFrame(double deltaTime, Vec2I<int> clientExtent)
+    {
+        threading.RequireRole(ThreadRole.Platform);
+
+        if (threading.CancellationToken.IsCancellationRequested)
+            return false;
+
+        bool queued = messages.Writer.TryWrite(GameThreadMessage.ForFrame(
+            deltaTime,
+            (uint)Math.Max(0, clientExtent.X),
+            (uint)Math.Max(0, clientExtent.Y)));
+
+        if (queued)
+            wake.Set();
+
+        return queued;
+    }
+
+    public bool PostInputEvent(PlatformInputEvent inputEvent)
+    {
+        threading.RequireRole(ThreadRole.Platform);
+
+        bool queued = !threading.CancellationToken.IsCancellationRequested
+            && messages.Writer.TryWrite(GameThreadMessage.ForInput(inputEvent));
+
+        if (queued)
+            wake.Set();
+
+        return queued;
+    }
+
+    /// <summary>Posts an immutable window-config candidate from a non-Game producer.</summary>
+    public bool PostWindowConfiguration(WindowSettingsChange change)
+    {
+        bool queued = !threading.CancellationToken.IsCancellationRequested
+            && messages.Writer.TryWrite(GameThreadMessage.ForWindowConfiguration(change));
+
+        if (queued)
+            wake.Set();
+
+        return queued;
+    }
+
+    public void WakeGameThread() => wake.Set();
+
+    public void WakeGameBoundary() => wake.Set();
+
+    public void StopAndJoin()
+    {
+        Thread? gameThread = thread;
+        if (gameThread is null)
+            return;
+
+        if (ReferenceEquals(Thread.CurrentThread, gameThread))
+            throw new InvalidOperationException("The Game thread cannot synchronously join itself.");
+
+        while (true)
+        {
+            ThreadingLifecycleState current = State;
+            if (current is ThreadingLifecycleState.Stopped or ThreadingLifecycleState.Disposed)
+                break;
+
+            if (current == ThreadingLifecycleState.Stopping ||
+                Interlocked.CompareExchange(
+                    ref state,
+                    (int)ThreadingLifecycleState.Stopping,
+                    (int)current)
+                == (int)current)
+            {
+                break;
+            }
+        }
+
+        runtimeStarted.Set();
+        wake.Set();
+        gameThread.Join();
+
+        if (State != ThreadingLifecycleState.Disposed)
+            Volatile.Write(ref state, (int)ThreadingLifecycleState.Stopped);
+    }
+
+    public void ThrowIfFailed()
+        => Volatile.Read(ref failure)?.Throw();
+
+    public void Dispose()
+    {
+        StopAndJoin();
+        messages.Writer.TryComplete();
+
+        while (messages.Reader.TryRead(out _)) { }
+
+        cancellationRegistration.Dispose();
+        initialized.Dispose();
+        runtimeStarted.Dispose();
+        wake.Dispose();
+        Volatile.Write(ref state, (int)ThreadingLifecycleState.Disposed);
+    }
+
+    private void Run()
+    {
+        try
+        {
+            using (threading.EnterRole(ThreadRole.Game))
+            {
+                timeUpdater.Reset();
+                initializeGame!();
+                initialized.Set();
+
+                WaitHandle.WaitAny([
+                    runtimeStarted.WaitHandle,
+                    threading.CancellationToken.WaitHandle
+                ]);
+
+                if (threading.CancellationToken.IsCancellationRequested)
+                    return;
+
+                processGameBoundary!();
+                PublishInitialFrame();
+
+                while (!threading.CancellationToken.IsCancellationRequested)
+                {
+                    wake.WaitOne();
+
+                    if (threading.CancellationToken.IsCancellationRequested)
+                        break;
+
+                    processGameBoundary!();
+
+                    while (messages.Reader.TryRead(out GameThreadMessage message))
+                    {
+                        if (threading.CancellationToken.IsCancellationRequested)
+                            break;
+
+                        Dispatch(message);
+                    }
+                }
+            }
+        }
+        catch (Exception exception)
+        {
+            Interlocked.CompareExchange(
+                ref failure,
+                ExceptionDispatchInfo.Capture(exception),
+                null);
+            try
+            {
+                threading.BeginShutdown();
+            }
+            catch (Exception cancellationFailure)
+            {
+                logger.Error(
+                    LogCategory.Core,
+                    nameof(GameThreadRuntime),
+                    "Game thread failed and cancellation signaling also failed.",
+                    cancellationFailure);
+            }
+        }
+        finally
+        {
+            initialized.Set();
+            Volatile.Write(ref state, (int)ThreadingLifecycleState.Stopped);
+            wake.Set();
+        }
+    }
+
+    private void Dispatch(GameThreadMessage message)
+    {
+        switch (message.Kind)
+        {
+            case GameThreadMessageKind.PlatformInput:
+                applyInputEvent!(message.InputEvent);
+                return;
+
+            case GameThreadMessageKind.WindowConfiguration:
+                applyWindowSettings!(message.WindowSettings);
+                return;
+
+            case GameThreadMessageKind.Frame:
+                ProcessFrame(message.DeltaTime, message.Width, message.Height);
+                return;
+
+            default:
+                throw new ArgumentOutOfRangeException(nameof(message), message.Kind, "Unknown Game thread message.");
+        }
+    }
+
+        private void ProcessFrame(double deltaTime, uint width, uint height)
+    {
+        timeUpdater.BeginFrame(deltaTime);
+        double tick = engineContext.Time.DeltaTime;
+
+        lifecycle.PreTickUpdate(tick);
+        lifecycle.TickUpdate(tick);
+
+        int fixedTicks = engineContext.FixedTime.ConsumeFixedTicks();
+        for (int i = 0; i < fixedTicks; i++)
+            lifecycle.FixedTickUpdate(engineContext.FixedTime.FixedDeltaTime);
+
+        lifecycle.PostTickUpdate(tick);
+
+        FrameContext frame = new()
+        {
+            FrameId = engineContext.FrameTime.FrameID,
+            DeltaTime = engineContext.Time.DeltaTime,
+            Alpha = engineContext.FixedTime.GetInterpolationAlpha(),
+            Width = width,
+            Height = height
+        };
+
+        lifecycle.PrepareFrame(frame);
+        Volatile.Write(ref latestFrame, FrameContextSnapshot.Capture(frame));
+    }
+
+    private void PublishInitialFrame()
+    {
+        FrameContext frame = new()
+        {
+            FrameId = engineContext.FrameTime.FrameID,
+            DeltaTime = engineContext.Time.DeltaTime,
+            Alpha = engineContext.FixedTime.GetInterpolationAlpha(),
+            Width = (uint)Math.Max(0, initialExtent.X),
+            Height = (uint)Math.Max(0, initialExtent.Y)
+        };
+
+        lifecycle.PrepareFrame(frame);
+        Volatile.Write(ref latestFrame, FrameContextSnapshot.Capture(frame));
+    }
+
+    private enum GameThreadMessageKind
+    {
+        PlatformInput,
+        WindowConfiguration,
+        Frame
+    }
+
+        private readonly record struct GameThreadMessage(
+        GameThreadMessageKind Kind,
+        PlatformInputEvent InputEvent,
+        WindowSettingsChange WindowSettings,
+        double DeltaTime,
+        uint Width,
+        uint Height)
+    {
+        public static GameThreadMessage ForInput(PlatformInputEvent inputEvent)
+            => new(GameThreadMessageKind.PlatformInput, inputEvent, default, 0, 0, 0);
+
+        public static GameThreadMessage ForWindowConfiguration(WindowSettingsChange settings)
+            => new(GameThreadMessageKind.WindowConfiguration, default, settings, 0, 0, 0);
+
+        public static GameThreadMessage ForFrame(double delta, uint width, uint height)
+            => new(GameThreadMessageKind.Frame, default, default, delta, width, height);
+    }
+}

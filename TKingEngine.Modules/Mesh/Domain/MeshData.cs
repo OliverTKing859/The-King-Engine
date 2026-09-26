@@ -23,8 +23,10 @@ namespace TKingEngine.Modules.Mesh.Domain
             ArgumentNullException.ThrowIfNull(layout);
 
             Name = name;
-            VertexData = vertexData;
-            IndexData = indexData;
+            // Mesh creation accepts caller-owned memory; copy it so a later Render
+            // consumer sees immutable CPU payload after ownership transfer.
+            VertexData = vertexData.ToArray();
+            IndexData = indexData.ToArray();
             LayoutDefinition = layout;
         }
 

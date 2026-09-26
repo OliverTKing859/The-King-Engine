@@ -86,4 +86,4 @@ wenn sie für die korrekte Verwendung eines Programmelements relevant sind.
 
 Die konkrete Platzierung innerhalb einer XML-Dokumentation wird in [[XML Formatierung|XML Formatierung]] beschrieben.
 
-Die Muster für konkrete Programmelemente befinden sich in [[API/Obsidian/Architecture/XML/Extras/XML Referenz|XML Referenz]].
+Die Muster für konkrete Programmelemente befinden sich in [[XML Referenz|XML Referenz]].

@@ -25,7 +25,10 @@ Hier ist mein Kontext:
 'Kontext der heutigen Arbeit'
 
 - Welche Version, Entwicklungsstatus, Titel und Datum?
-
+    
 - Welche Layer betrifft es?
+    
 - Was wurde genau gemacht?
+    
 - Gibt es Pläne für die nächsten Schritte?
+    

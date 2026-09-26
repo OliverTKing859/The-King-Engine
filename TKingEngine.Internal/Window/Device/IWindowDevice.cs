@@ -27,6 +27,7 @@ namespace TKingEngine.Internal.Window.Device
         event Action<double>?     Rendered;
         event Action?             CloseRequested;
         event Action<Vec2I<int>>? Resized;
+        event Action<bool>?       FocusChanged;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // WINDOW OPERATIONS

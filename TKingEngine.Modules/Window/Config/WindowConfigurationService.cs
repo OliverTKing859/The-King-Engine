@@ -4,6 +4,7 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Window;
 using TKingEngine.Internal.Window.Config;
+using TKingEngine.Internal.Core.Threading;
 using EngineWindowConfig = TKingEngine.Internal.Window.Config.WindowConfig;
 using TKingEngine.Modules.Window.Config.State;
 using TKingEngine.Modules.Window.Platform;
@@ -19,6 +20,8 @@ internal sealed class WindowConfigurationService
     private readonly EngineWindowConfig defaults;
     private Func<WindowMode, bool>? applyMode;
     private WindowPlatformCommandQueue? platformCommands;
+    private IEngineThreadingContext? threading;
+    private Func<WindowSettingsChange, bool>? gameThreadDispatcher;
 
     public WindowConfigState State { get; } = new();
 
@@ -78,6 +81,12 @@ internal sealed class WindowConfigurationService
     public void BindPlatformCommands(WindowPlatformCommandQueue platformCommands)
         => this.platformCommands = platformCommands
             ?? throw new ArgumentNullException(nameof(platformCommands));
+
+    public void BindThreadingContext(IEngineThreadingContext threading)
+        => this.threading = threading ?? throw new ArgumentNullException(nameof(threading));
+
+    public void BindGameThreadDispatcher(Func<WindowSettingsChange, bool> dispatcher)
+        => gameThreadDispatcher = dispatcher ?? throw new ArgumentNullException(nameof(dispatcher));
 
     public void Activate()
     {
@@ -151,14 +160,16 @@ internal sealed class WindowConfigurationService
             Mode = mode
         };
 
-        if (platformCommands is not null)
-            return platformCommands.RequestExternalConfiguration(request);
+        if (threading?.CurrentRole == ThreadRole.Game || threading is null)
+            return ApplyExternalConfigurationOnGameThread(request);
 
-        return ApplyExternalConfigurationOnPlatform(request);
+        return gameThreadDispatcher?.Invoke(request) == true;
     }
 
-    internal bool ApplyExternalConfigurationOnPlatform(WindowSettingsChange request)
+    internal bool ApplyExternalConfigurationOnGameThread(WindowSettingsChange request)
     {
+        threading?.RequireRole(ThreadRole.Game);
+
         try
         {
             var candidate = new WindowConfigState();
@@ -172,8 +183,12 @@ internal sealed class WindowConfigurationService
             if (applyMode is null)
                 return false;
 
-            if (candidate.Mode != State.Mode && !applyMode(candidate.Mode))
-                return false;
+            if (candidate.Mode != State.Mode)
+            {
+                WindowPlatformRequestStatus status = RequestPlatformMode(candidate.Mode);
+                if (status == WindowPlatformRequestStatus.Rejected)
+                    return false;
+            }
 
             State.Set(candidate.Title, candidate.Width, candidate.Height,
                 candidate.Resizable, candidate.Mode);
@@ -188,12 +203,18 @@ internal sealed class WindowConfigurationService
     }
 
     public RuntimeSettingsChangeResult ApplyRuntimeSettings(WindowSettingsChange change)
-        => platformCommands is not null
-            ? platformCommands.RequestRuntimeSettings(change)
-            : ApplyRuntimeSettingsOnPlatform(change);
-
-    internal RuntimeSettingsChangeResult ApplyRuntimeSettingsOnPlatform(WindowSettingsChange change)
     {
+        if (threading is null)
+            return ApplyRuntimeSettingsOnGameThread(change);
+
+        threading.RequireRole(ThreadRole.Game);
+        return ApplyRuntimeSettingsOnGameThread(change);
+    }
+
+    private RuntimeSettingsChangeResult ApplyRuntimeSettingsOnGameThread(WindowSettingsChange change)
+    {
+        threading?.RequireRole(ThreadRole.Game);
+
         if (!change.HasChanges || change.Mode is null)
             return new(RuntimeSettingsChangeStatus.Unhandled);
         if (change.Width is not null || change.Height is not null
@@ -201,10 +222,15 @@ internal sealed class WindowConfigurationService
             return new(RuntimeSettingsChangeStatus.Unhandled,
                 "Only WindowMode has a runtime apply owner.");
 
+        WindowPlatformRequestStatus submission;
         try
         {
-            if (applyMode is null || !applyMode(change.Mode.Value))
+            if (change.Mode.Value == State.Mode)
                 return new(RuntimeSettingsChangeStatus.NoChange);
+
+            submission = RequestPlatformMode(change.Mode.Value);
+            if (submission == WindowPlatformRequestStatus.Rejected)
+                return new(RuntimeSettingsChangeStatus.Failed, "The platform window command was rejected.");
 
             State.Set(State.Title, State.Width, State.Height,
                 State.Resizable, change.Mode.Value);
@@ -226,7 +252,9 @@ internal sealed class WindowConfigurationService
             });
             logger.Info(LogCategory.Window, nameof(WindowConfigurationService),
                 "Window configuration persisted successfully.");
-            return new(RuntimeSettingsChangeStatus.Applied);
+            return new(submission == WindowPlatformRequestStatus.Queued
+                ? RuntimeSettingsChangeStatus.Pending
+                : RuntimeSettingsChangeStatus.Applied);
         }
         catch (Exception exception)
         {
@@ -235,6 +263,17 @@ internal sealed class WindowConfigurationService
                 exception);
             return new(RuntimeSettingsChangeStatus.PersistenceFailed, exception.Message);
         }
+    }
+
+    private WindowPlatformRequestStatus RequestPlatformMode(WindowMode mode)
+    {
+        if (platformCommands is not null)
+            return platformCommands.RequestWindowMode(mode);
+
+        if (applyMode is null || !applyMode(mode))
+            return WindowPlatformRequestStatus.Rejected;
+
+        return WindowPlatformRequestStatus.Applied;
     }
 
     private bool ApplyMode(WindowMode mode, bool shouldPersist)

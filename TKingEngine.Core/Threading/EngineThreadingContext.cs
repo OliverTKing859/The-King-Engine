@@ -88,9 +88,7 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
 
         ThreadingLifecycleState currentState = State;
 
-        if (!CanEnterRole(currentState, role) &&
-            !((currentState is ThreadingLifecycleState.Stopping or ThreadingLifecycleState.Stopped) &&
-              role == ThreadRole.Platform))
+        if (!CanEnterRole(currentState, role))
             throw new InvalidOperationException($"Cannot enter role {role} in threading-context state {State}.");
 
         Thread thread = Thread.CurrentThread;
@@ -100,9 +98,7 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
         {
             currentState = State;
 
-            if (!CanEnterRole(currentState, role) &&
-                !((currentState is ThreadingLifecycleState.Stopping or ThreadingLifecycleState.Stopped) &&
-                  role == ThreadRole.Platform))
+            if (!CanEnterRole(currentState, role))
             {
                 throw new InvalidOperationException($"Cannot enter role {role} in threading-context state {State}.");
             }
@@ -285,7 +281,9 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
     private static bool CanEnterRole(ThreadingLifecycleState state, ThreadRole role)
         => state == ThreadingLifecycleState.Running
             || (state is ThreadingLifecycleState.Created or ThreadingLifecycleState.Starting)
-            && role == ThreadRole.Platform;
+            && role == ThreadRole.Platform
+            || (state is ThreadingLifecycleState.Stopping or ThreadingLifecycleState.Stopped)
+            && role is ThreadRole.Platform or ThreadRole.Render;
 
     private void SignalCancellation()
     {

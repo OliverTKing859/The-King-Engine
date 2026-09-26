@@ -50,6 +50,9 @@ internal sealed class ConfigModule : IModule
 
     internal ConfigurationService ConfigurationService => configurationService;
 
+    internal void ApplyPendingGameChanges()
+        => configurationService.ApplyPendingGameChanges(Manager);
+
     public void Build()
     {
         if (state is not null)

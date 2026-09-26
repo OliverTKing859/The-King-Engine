@@ -369,7 +369,9 @@ namespace TKingEngine.Root.Engine.Modules
             var windowModule = context.Get<WindowModule>();
             this.windowModule = windowModule;
 
-            Manager.BindThreadingContext(services.Get<IEngineThreadingContext>());
+            IEngineThreadingContext threading = services.Get<IEngineThreadingContext>();
+            Manager.BindThreadingContext(threading);
+            Facade.BindThreadingContext(threading);
 
             var window = windowModule.Registry.Get(windowModule.WindowId);
             windowContext    = window.Context;

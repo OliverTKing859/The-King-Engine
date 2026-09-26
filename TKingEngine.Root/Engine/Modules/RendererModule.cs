@@ -6,6 +6,7 @@ using TKingEngine.Composition.Modules;
 using TKingEngine.Composition.Modules.Context;
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
+using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Modules.Renderer.Facade;
 using TKingEngine.Modules.Renderer.Manager;
 
@@ -97,10 +98,15 @@ namespace TKingEngine.Root.Engine.Modules
             ArgumentNullException.ThrowIfNull(context);
             ArgumentNullException.ThrowIfNull(services);
 
+            Manager.AttachThreadingContext(services.Get<IEngineThreadingContext>());
             Manager.Attach(context.Get<GraphicsModule>().Manager);
+            Manager.AttachMeshDataCapture(
+                context.Get<MeshModule>().Manager.CaptureRenderData);
             Manager.AttachMeshBindingFactory(
                 context.Get<MeshModule>().Manager.CreateBinding
             );
+            Manager.AttachTextureDataCapture(
+                context.Get<TextureModule>().Manager.CaptureRenderData);
             Manager.AttachMaterialResourceSetFactory(
                 context.Get<TextureModule>().Manager.CreateResourceSet
             );

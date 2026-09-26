@@ -199,6 +199,20 @@ namespace TKingEngine.Root.Engine
                 modules.Material.Facade,
                 modules.Renderer.Renderer);
 
+            loop.ConfigureGameThread(
+                () => game.Initialize(gameContext),
+                modules.Input.Manager.ApplyPlatformInputEvent,
+                change =>
+                {
+                    modules.WindowConfiguration.ApplyExternalConfigurationOnGameThread(change);
+                },
+                modules.Configuration.ApplyPendingGameChanges);
+            modules.Input.Manager.BindPlatformInputDispatcher(loop.PostPlatformInputEvent);
+            modules.Configuration.ConfigurationService.BindThreadingContext(threading);
+            modules.Configuration.ConfigurationService.BindGameThreadWake(loop.WakeGameThread);
+            modules.WindowConfiguration.BindGameThreadDispatcher(loop.PostWindowConfiguration);
+            windowAdapter.SetPlatformInputPoller(modules.Input.Manager.PollPlatformDevices);
+
             var gameAdapter = new GameLifecycleAdapter(game, gameContext);
 
             loop.Lifecycle.RegisterUpdate(gameAdapter);
@@ -217,8 +231,16 @@ namespace TKingEngine.Root.Engine
                     {
                         modules.Window.StopAcceptingPlatformCommands();
                         threading.BeginShutdown();
+                        loop.StopGameThread();
                         modules.Window.ProcessPlatformCommands();
-                        orchestrator.RunDisposePhase();
+                        try
+                        {
+                            orchestrator.RunDisposePhase();
+                        }
+                        finally
+                        {
+                            loop.DisposeLifecycleSystems();
+                        }
                     }
                 }
                 finally
@@ -226,6 +248,8 @@ namespace TKingEngine.Root.Engine
                     threading.CompleteShutdown();
                 }
             };
+
+            loop.BindRuntimeShutdown(closeRuntime);
 
             loaded = () =>
             {
@@ -235,9 +259,7 @@ namespace TKingEngine.Root.Engine
                 {
                     orchestrator.RunActivatePhase();
                     orchestrator.RunRuntimePhase(new RuntimeRegistry(new EngineLoopRegistry(loop.Lifecycle)));
-
-                    using (threading.EnterRole(ThreadRole.Game))
-                        game.Initialize(gameContext);
+                    loop.StartGameThread();
                 }
             };
 
@@ -258,6 +280,7 @@ namespace TKingEngine.Root.Engine
         {
             private readonly EngineWindowDevice device;
             private Action? processPlatformCommands;
+            private Action? pollPlatformInput;
             private Func<bool>? requestClose;
 
             public WindowLoopAdapter(EngineWindowDevice device)
@@ -312,8 +335,15 @@ namespace TKingEngine.Root.Engine
                 => this.requestClose = requestClose
                     ?? throw new ArgumentNullException(nameof(requestClose));
 
+            public void SetPlatformInputPoller(Action pollPlatformInput)
+                => this.pollPlatformInput = pollPlatformInput
+                    ?? throw new ArgumentNullException(nameof(pollPlatformInput));
+
             public void ProcessPlatformCommands()
                 => processPlatformCommands?.Invoke();
+
+            public void PollPlatformInput()
+                => pollPlatformInput?.Invoke();
 
             public void Run()       => device.Run();
         }

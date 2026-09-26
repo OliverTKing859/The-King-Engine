@@ -3,6 +3,7 @@ using TKingEngine.Graphics.Device;
 using TKingEngine.Graphics.Binding;
 using TKingEngine.API.Module.Texture;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
+using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Modules.Texture.Domain;
 using TextureData = TKingEngine.Modules.Texture.Domain.Texture;
 
@@ -12,6 +13,10 @@ namespace TKingEngine.Modules.Texture.Manager
     {
         void AttachDeviceAccessor(Func<GraphicsDevice?> deviceAccessor);
 
+        void BindThreadingContext(IEngineThreadingContext threading);
+
+        void RequireGameThread();
+
         TextureData Create(string name, uint width, uint height, TextureFormat format, uint mipLevels, ReadOnlyMemory<byte> data);
 
         TextureData CreateLogical(string name, uint width, uint height, TextureFormat format, uint mipLevels, ReadOnlyMemory<byte> data);
@@ -20,7 +25,9 @@ namespace TKingEngine.Modules.Texture.Manager
 
         void SetFilter(string name, TextureFilter filter);
 
-        GraphicsResourceSet? CreateResourceSet(IReadOnlyDictionary<string, ITexture> textures);
+        TextureRenderData CaptureRenderData(ITexture texture);
+
+        GraphicsResourceSet? CreateResourceSet(IReadOnlyDictionary<string, TextureRenderData> textures);
 
         bool Remove(string name);
     }

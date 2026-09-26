@@ -5,6 +5,10 @@ using TKingEngine.API.Module.Mesh;
 using TKingEngine.API.Module.Texture;
 
 using TKingEngine.Internal.Core.Frame;
+using TKingEngine.Internal.Core.Threading;
+using TKingEngine.Modules.Mesh.Domain;
+using TKingEngine.Modules.Renderer;
+using TKingEngine.Modules.Texture.Domain;
 
 using TKingEngine.Modules.Graphics.Manager;
 
@@ -12,6 +16,7 @@ using TKingEngine.Graphics.Commands;
 using TKingEngine.Graphics.Binding;
 
 using TKingEngine.Mathematics.Albredo;
+using System.Collections.ObjectModel;
 
 namespace TKingEngine.Modules.Renderer.Manager
 {
@@ -31,9 +36,13 @@ namespace TKingEngine.Modules.Renderer.Manager
 
         private IGraphicsManager?    graphics;
         private readonly RenderQueue queue = new();
+        private GameRenderSubmissionQueue? submissions;
 
-        private Func<IMesh, GraphicsBinding>?                                      meshBindingFactory;
-        private Func<IReadOnlyDictionary<string, ITexture>, GraphicsResourceSet?>? materialResourceSetFactory;
+        private IEngineThreadingContext? threading;
+        private Func<IMesh, MeshData>? meshDataCapture;
+        private Func<MeshData, GraphicsBinding>? meshBindingFactory;
+        private Func<ITexture, TextureRenderData>? textureDataCapture;
+        private Func<IReadOnlyDictionary<string, TextureRenderData>, GraphicsResourceSet?>? materialResourceSetFactory;
 
         private bool isDisposed;
 
@@ -61,31 +70,46 @@ namespace TKingEngine.Modules.Renderer.Manager
             this.graphics = graphics;
         }
 
+        public void AttachThreadingContext(IEngineThreadingContext threading)
+        {
+            ArgumentNullException.ThrowIfNull(threading);
+
+            if (this.threading is not null)
+                throw new InvalidOperationException("A renderer threading context is already attached.");
+
+            this.threading = threading;
+            submissions = new GameRenderSubmissionQueue(threading);
+        }
+
         public void Enqueue(IMesh mesh, IMaterial material, Mat4x4<float> model)
         {
+            threading?.RequireRole(ThreadRole.Game);
             ArgumentNullException.ThrowIfNull(mesh);
             ArgumentNullException.ThrowIfNull(material);
 
-            GraphicsBinding binding = (meshBindingFactory
-                ?? throw new InvalidOperationException("A mesh binding factory is not attached."))(mesh);
+            MeshData meshData = (meshDataCapture
+                ?? throw new InvalidOperationException("A mesh snapshot factory is not attached."))(mesh);
+            var textureSnapshots = new Dictionary<string, TextureRenderData>(StringComparer.Ordinal);
+            Func<ITexture, TextureRenderData> captureTexture = textureDataCapture
+                ?? throw new InvalidOperationException("A texture snapshot factory is not attached.");
 
-            if (binding is GraphicsBufferBinding bufferBinding && material.Textures.Count > 0)
-            {
-                GraphicsResourceSet resourceSet = (materialResourceSetFactory
-                    ?? throw new InvalidOperationException("A material resource set factory is not attached."))(material.Textures)
-                    ?? throw new InvalidOperationException("Material textures produced no graphics resource set.");
+            foreach ((string slot, ITexture texture) in material.Textures)
+                textureSnapshots.Add(slot, captureTexture(texture));
 
-                binding = bufferBinding with { Resources = resourceSet };
-            }
+            RenderSubmission submission = new(
+                meshData,
+                material.Shader.Path,
+                new ReadOnlyDictionary<string, TextureRenderData>(textureSnapshots),
+                model);
 
-            if (binding is GraphicsBufferBinding shaderBinding)
-                binding = shaderBinding with { ShaderPath = material.Shader.Path };
-
-            queue.Enqueue(mesh, material, binding, model);
+            if (!(submissions
+                    ?? throw new InvalidOperationException("The render submission boundary is not attached."))
+                .TryWrite(submission))
+                throw new InvalidOperationException("The bounded Game-to-Render submission queue is full or stopping.");
         }
 
         public void AttachMaterialResourceSetFactory(
-            Func<IReadOnlyDictionary<string, ITexture>, GraphicsResourceSet?> factory)
+            Func<IReadOnlyDictionary<string, TextureRenderData>, GraphicsResourceSet?> factory)
         {
             ArgumentNullException.ThrowIfNull(factory);
 
@@ -95,7 +119,17 @@ namespace TKingEngine.Modules.Renderer.Manager
             materialResourceSetFactory = factory;
         }
 
-        public void AttachMeshBindingFactory(Func<IMesh, GraphicsBinding> bindingFactory)
+        public void AttachMeshDataCapture(Func<IMesh, MeshData> capture)
+        {
+            ArgumentNullException.ThrowIfNull(capture);
+
+            if (meshDataCapture is not null)
+                throw new InvalidOperationException("A mesh snapshot factory is already attached.");
+
+            meshDataCapture = capture;
+        }
+
+        public void AttachMeshBindingFactory(Func<MeshData, GraphicsBinding> bindingFactory)
         {
             ArgumentNullException.ThrowIfNull(bindingFactory);
 
@@ -105,11 +139,22 @@ namespace TKingEngine.Modules.Renderer.Manager
             meshBindingFactory = bindingFactory;
         }
 
+        public void AttachTextureDataCapture(Func<ITexture, TextureRenderData> capture)
+        {
+            ArgumentNullException.ThrowIfNull(capture);
+
+            if (textureDataCapture is not null)
+                throw new InvalidOperationException("A texture snapshot factory is already attached.");
+
+            textureDataCapture = capture;
+        }
+
         // ════════════════════════════════════════════════════════════════════════════════
         // FRAME RENDERING
         // ════════════════════════════════════════════════════════════════════════════════
         public void Render(FrameContext frameContext)
         {
+            threading?.RequireRole(ThreadRole.Render);
             ObjectDisposedException.ThrowIf(isDisposed, this);
 
             IGraphicsManager graphics = this.graphics
@@ -117,6 +162,32 @@ namespace TKingEngine.Modules.Renderer.Manager
 
             if (meshBindingFactory is null)
                 throw new InvalidOperationException("The renderer has no mesh binding factory.");
+
+            GameRenderSubmissionQueue submissions = this.submissions
+                ?? throw new InvalidOperationException("The render submission boundary is not attached.");
+
+            while (submissions.TryRead(out RenderSubmission? submission))
+            {
+                if (submission is null)
+                    continue;
+
+                GraphicsBinding binding = meshBindingFactory(submission.Mesh);
+
+                if (submission.Textures.Count > 0)
+                {
+                    GraphicsResourceSet resourceSet = (materialResourceSetFactory
+                        ?? throw new InvalidOperationException("A material resource set factory is not attached."))(submission.Textures)
+                        ?? throw new InvalidOperationException("Material textures produced no graphics resource set.");
+
+                    if (binding is GraphicsBufferBinding bufferBinding)
+                        binding = bufferBinding with { Resources = resourceSet };
+                }
+
+                if (binding is GraphicsBufferBinding shaderBinding)
+                    binding = shaderBinding with { ShaderPath = submission.ShaderPath };
+
+                queue.Enqueue(binding, submission.Model);
+            }
 
             var presenter = graphics.TryGetPresenter()
                 ?? throw new InvalidOperationException("The renderer has no graphics presenter.");
@@ -158,6 +229,8 @@ namespace TKingEngine.Modules.Renderer.Manager
             if (isDisposed)
                 return;
 
+            submissions?.Complete();
+            submissions?.DiscardPending();
             queue.Clear();
             graphics   = null;
             isDisposed = true;
@@ -168,5 +241,6 @@ namespace TKingEngine.Modules.Renderer.Manager
                 "Renderer manager disposed."
             );
         }
+
     }
 }

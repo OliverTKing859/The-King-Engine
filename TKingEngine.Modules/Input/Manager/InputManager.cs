@@ -79,6 +79,7 @@ namespace TKingEngine.Modules.Input.Manager
         /// <summary>📦 <i>Input state container holding the current frame state and frame transitions.</i></summary>
         private readonly IInputState         state;
         private IEngineThreadingContext? threading;
+        private Func<PlatformInputEvent, bool>? postPlatformInputEvent;
 
         /// <summary>⌛ <i>Accumulated engine time used for time-dependent input analysis.</i></summary>
         private double elapsedTime;
@@ -140,9 +141,9 @@ namespace TKingEngine.Modules.Input.Manager
         /// </remarks>
         public void Initialize()
         {
-            IInputSink sink = threading is null
+            IInputSink sink = threading is null || postPlatformInputEvent is null
                 ? state
-                : new GameOwnedInputSink(threading, state);
+                : new PlatformInputEventSink(threading, postPlatformInputEvent);
 
             device.Initialize(sink);
         }
@@ -155,6 +156,60 @@ namespace TKingEngine.Modules.Input.Manager
                 throw new InvalidOperationException("Input threading context is already bound.");
 
             this.threading = threading;
+        }
+
+        public void BindPlatformInputDispatcher(Func<PlatformInputEvent, bool> postEvent)
+        {
+            ArgumentNullException.ThrowIfNull(postEvent);
+
+            if (postPlatformInputEvent is not null)
+                throw new InvalidOperationException("Platform input dispatcher is already bound.");
+
+            postPlatformInputEvent = postEvent;
+        }
+
+        public void PollPlatformDevices()
+        {
+            threading?.RequireRole(ThreadRole.Platform);
+            device.Poll();
+        }
+
+        public void ApplyPlatformInputEvent(PlatformInputEvent inputEvent)
+        {
+            threading?.RequireRole(ThreadRole.Game);
+
+            switch (inputEvent.Kind)
+            {
+                case PlatformInputEventKind.KeyDown:
+                    state.OnKeyDown(inputEvent.Key);
+                    break;
+                case PlatformInputEventKind.KeyUp:
+                    state.OnKeyUp(inputEvent.Key);
+                    break;
+                case PlatformInputEventKind.MouseMove:
+                    state.OnMouseMove(inputEvent.Position, inputEvent.Delta);
+                    break;
+                case PlatformInputEventKind.MouseButtonDown:
+                    state.OnMouseButtonDown(inputEvent.MouseButton);
+                    break;
+                case PlatformInputEventKind.MouseButtonUp:
+                    state.OnMouseButtonUp(inputEvent.MouseButton);
+                    break;
+                case PlatformInputEventKind.Scroll:
+                    state.OnScroll(inputEvent.Delta);
+                    break;
+                case PlatformInputEventKind.GamepadButtonDown:
+                    state.OnGamepadButtonDown(inputEvent.GamepadButton);
+                    break;
+                case PlatformInputEventKind.GamepadButtonUp:
+                    state.OnGamepadButtonUp(inputEvent.GamepadButton);
+                    break;
+                case PlatformInputEventKind.GamepadAxis:
+                    state.OnGamepadAxis(inputEvent.GamepadAxis, inputEvent.AxisValue);
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(inputEvent), inputEvent.Kind, "Unknown platform input event.");
+            }
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -199,17 +254,6 @@ namespace TKingEngine.Modules.Input.Manager
         {
             // ═══ Accumulate engine time – required for time-based input detection
             elapsedTime += delta;
-
-            // ═══ Poll all devices – index loop avoids IReadOnlyList enumerator allocation
-            if (threading is null)
-            {
-                device.Poll();
-            }
-            else
-            {
-                using (threading.EnterRole(ThreadRole.Platform))
-                    device.Poll();
-            }
 
             // ═══ Analyze processed input
             analyzer.Update(delta, elapsedTime);

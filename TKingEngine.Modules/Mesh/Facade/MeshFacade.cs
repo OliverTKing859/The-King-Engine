@@ -60,6 +60,9 @@ namespace TKingEngine.Modules.Mesh.Facade
         // HELPER METHODS
         // ════════════════════════════════════════════════════════════════════════════════
         private MeshData RequireData()
-            => data ?? throw new InvalidOperationException("This mesh facade is a manager facade and not a mesh resource.");
+        {
+            manager.RequireGameThread();
+            return data ?? throw new InvalidOperationException("This mesh facade is a manager facade and not a mesh resource.");
+        }
     }
 }

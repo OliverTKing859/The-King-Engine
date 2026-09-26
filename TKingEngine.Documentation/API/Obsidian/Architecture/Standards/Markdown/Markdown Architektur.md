@@ -2,9 +2,7 @@
 Datum: 23.07.2026
 Aktualisiert: 24.08.2026
 Siehe auch:
-  - "[[Markdown Strukture]]"
   - "[[Markdown Formatierung]]"
-  - "[[Markdown KI Regeln]]"
   - "[[Markdown Referenz]]"
 tags:
   - Architecture

@@ -95,6 +95,9 @@ namespace TKingEngine.Core.Loop.Registry
         public void RegisterRenderable(IRenderable target)
             => engineLifecycle.RegisterRender(target);
 
+        public void RegisterFramePreparer(IGameFramePreparable target)
+            => engineLifecycle.RegisterFramePreparer(target);
+
         /// <inheritdoc />
         /// <remarks>
         ///     🧹 Forwards registration to <see cref="EngineLifecycle.Register(IDisposable)"/>.

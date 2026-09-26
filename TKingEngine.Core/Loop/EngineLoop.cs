@@ -8,6 +8,7 @@ using TKingEngine.Core.Threading;
 
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Core.Threading;
+using TKingEngine.Internal.Input.Sink;
 using TKingEngine.Internal.Window.Event;
 
 using TKingEngine.Mathematics.Albredo.Vector2;
@@ -83,6 +84,9 @@ namespace TKingEngine.Core.Loop
         private readonly IEngineLoopWindow? window;
         private readonly WindowId windowId;
         private readonly EngineThreadingContext threading;
+        private readonly GameThreadRuntime gameThread;
+        private Action? runtimeShutdown;
+        private int lifecycleDisposeStarted;
 
         /// <summary>📒 <i>Shared runtime context providing timing and event services.</i></summary>
         private readonly EngineContext context;
@@ -92,6 +96,39 @@ namespace TKingEngine.Core.Loop
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🩷 Lifecycle dispatcher responsible for registering and executing engine systems.</summary>
         public EngineLifecycle Lifecycle { get; }
+
+        internal void ConfigureGameThread(
+            Action initializeGame,
+            Action<PlatformInputEvent> applyInputEvent,
+            Action<WindowSettingsChange> applyWindowSettings,
+            Action processGameBoundary)
+            => gameThread.Configure(
+                initializeGame,
+                applyInputEvent,
+                applyWindowSettings,
+                processGameBoundary);
+
+        internal void StartGameThread() => gameThread.Start();
+
+        internal bool PostPlatformInputEvent(PlatformInputEvent inputEvent)
+            => gameThread.PostInputEvent(inputEvent);
+
+        internal bool PostWindowConfiguration(WindowSettingsChange change)
+            => gameThread.PostWindowConfiguration(change);
+
+        internal void WakeGameThread() => gameThread.WakeGameThread();
+
+        internal void StopGameThread() => gameThread.StopAndJoin();
+
+        internal void BindRuntimeShutdown(Action runtimeShutdown)
+            => this.runtimeShutdown = runtimeShutdown
+                ?? throw new ArgumentNullException(nameof(runtimeShutdown));
+
+        internal void DisposeLifecycleSystems()
+        {
+            if (Interlocked.Exchange(ref lifecycleDisposeStarted, 1) == 0)
+                Lifecycle.DisposeAll();
+        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -130,6 +167,8 @@ namespace TKingEngine.Core.Loop
             this.logger      = logger;
 
             Lifecycle = new EngineLifecycle(logger);
+            Lifecycle.BindThreadingContext(threading);
+            gameThread = new GameThreadRuntime(threading, Lifecycle, context, timeUpdater, logger);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -160,7 +199,7 @@ namespace TKingEngine.Core.Loop
             {
                 if (window is null)
                 {
-                    using (threading.EnterRole(ThreadRole.Game))
+                    using (threading.EnterRole(ThreadRole.Platform))
                         Lifecycle.InitializeAll();
                     return;
                 }
@@ -180,10 +219,32 @@ namespace TKingEngine.Core.Loop
                 // ═══ The Silk.NET loop and all native callbacks stay on the
                 //     platform owner thread; logical Game/Render work nests inside it.
                 using (threading.EnterRole(ThreadRole.Platform))
-                    window.Run();
+                window.Run();
+            }
+            catch
+            {
+                if (threading.State != ThreadingLifecycleState.Disposed &&
+                    threading.IsRoleOwnerThread(ThreadRole.Platform))
+                {
+                    try
+                    {
+                        using (threading.EnterRole(ThreadRole.Platform))
+                        {
+                            runtimeShutdown?.Invoke();
+                            DisposeLifecycleSystems();
+                        }
+                    }
+                    catch
+                    {
+                        // Preserve the original window-loop exception.
+                    }
+                }
+
+                throw;
             }
             finally
             {
+                gameThread.Dispose();
                 threading.Dispose();
             }
         }
@@ -232,11 +293,9 @@ namespace TKingEngine.Core.Loop
             // ═══ Center the window before initialization
             window!.TryCenter();
 
-            timeUpdater.Reset();
-
-            // ═══ Initialize all registered lifecycle systems
-            using (threading.EnterRole(ThreadRole.Game))
-                Lifecycle.InitializeAll();
+            // Platform-bound input and graphics resources initialize on their current owner.
+            Lifecycle.InitializeAll();
+            gameThread.StartRuntime(window.ClientExtent);
 
             logger.Info(
                 LogCategory,
@@ -269,29 +328,19 @@ namespace TKingEngine.Core.Loop
         /// <param name="deltatime">⌛ <i>Elapsed delta time in seconds since the previous update frame.</i></param>
         private void OnUpdate(double deltatime)
         {
+            gameThread.ThrowIfFailed();
+
             if (threading.CancellationToken.IsCancellationRequested)
                 return;
 
-            using (threading.EnterRole(ThreadRole.Game))
-            {
-                timeUpdater.BeginFrame(deltatime);
-
-                double tick = context.Time.DeltaTime;
-
-                Lifecycle.PreTickUpdate(tick);
-
-                Lifecycle.TickUpdate(tick);
-
-                int fixedTicks = context.FixedTime.ConsumeFixedTicks();
-
-                for (int i = 0; i < fixedTicks; i++)
-                    Lifecycle.FixedTickUpdate(context.FixedTime.FixedDeltaTime);
-
-                Lifecycle.PostTickUpdate(tick);
-            }
-
             using (threading.EnterRole(ThreadRole.Platform))
+            {
                 window!.ProcessPlatformCommands();
+                window.PollPlatformInput();
+
+                if (!gameThread.PostFrame(deltatime, window.ClientExtent))
+                    throw new InvalidOperationException("The Game thread frame queue is full or stopping.");
+            }
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -315,28 +364,21 @@ namespace TKingEngine.Core.Loop
         /// <param name="delta">⌛ <i>Elapsed time reported by the window render callback since the previous render frame.</i></param>
         private void OnRender(double delta)
         {
+            gameThread.ThrowIfFailed();
+
             if (threading.CancellationToken.IsCancellationRequested)
                 return;
 
-            Vec2I<int> size;
             using (threading.EnterRole(ThreadRole.Platform))
-            {
                 window!.ProcessPlatformCommands();
-                size = window!.ClientExtent;
-            }
 
             using IDisposable roleScope = threading.EnterRole(ThreadRole.Render);
 
-            FrameContext frameContext = new()
-            {
-                FrameId   = context.FrameTime.FrameID,
-                DeltaTime = (double)context.Time.DeltaTime,
-                Alpha     = (double)context.FixedTime.GetInterpolationAlpha(),
-                Width     = (uint)Math.Max(0, size.X),
-                Height    = (uint)Math.Max(0, size.Y)
-            };
+            FrameContextSnapshot? snapshot = gameThread.LatestFrame;
+            if (snapshot is null)
+                return;
 
-            Lifecycle.Render(frameContext);
+            Lifecycle.Render(snapshot.CreateRenderContext());
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -399,6 +441,7 @@ namespace TKingEngine.Core.Loop
             using IDisposable roleScope = threading.EnterRole(ThreadRole.Platform);
 
             threading.BeginShutdown();
+            gameThread.StopAndJoin();
             window?.ProcessPlatformCommands();
 
             logger.Info(
@@ -410,7 +453,7 @@ namespace TKingEngine.Core.Loop
             // ═══ Dispose lifecycle systems in reverse registration order
             try
             {
-                Lifecycle.DisposeAll();
+                DisposeLifecycleSystems();
             }
             finally
             {

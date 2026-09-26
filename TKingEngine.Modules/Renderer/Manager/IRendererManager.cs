@@ -1,5 +1,8 @@
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
+using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Modules.Graphics.Manager;
+using TKingEngine.Modules.Mesh.Domain;
+using TKingEngine.Modules.Texture.Domain;
 using TKingEngine.Graphics.Binding;
 using TKingEngine.API.Module.Material;
 using TKingEngine.API.Module.Mesh;
@@ -15,11 +18,17 @@ namespace TKingEngine.Modules.Renderer.Manager
     {
         void Attach(IGraphicsManager graphics);
 
+        void AttachThreadingContext(IEngineThreadingContext threading);
+
         void Enqueue(IMesh mesh, IMaterial material, Mat4x4<float> model);
 
-        void AttachMeshBindingFactory(Func<IMesh, GraphicsBinding> bindingFactory);
+        void AttachMeshDataCapture(Func<IMesh, MeshData> capture);
+
+        void AttachMeshBindingFactory(Func<MeshData, GraphicsBinding> bindingFactory);
+
+        void AttachTextureDataCapture(Func<ITexture, TextureRenderData> capture);
 
         void AttachMaterialResourceSetFactory(
-            Func<IReadOnlyDictionary<string, ITexture>, GraphicsResourceSet?> factory);
+            Func<IReadOnlyDictionary<string, TextureRenderData>, GraphicsResourceSet?> factory);
     }
 }

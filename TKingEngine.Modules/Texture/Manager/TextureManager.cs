@@ -7,6 +7,9 @@ using TKingEngine.Graphics.Binding;
 using TKingEngine.Graphics.Device;
 using TKingEngine.Graphics.Resources;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
+using TKingEngine.Internal.Core.Threading;
+
+using TKingEngine.Modules.Texture.Domain;
 
 using TextureData = TKingEngine.Modules.Texture.Domain.Texture;
 
@@ -25,10 +28,11 @@ namespace TKingEngine.Modules.Texture.Manager
         private static readonly string      LogContext  = nameof(TextureManager);
 
         private readonly Dictionary<string, TextureData>        textures  = new(StringComparer.Ordinal);
-        private readonly Dictionary<string, TextureGpuResource> resources = new(StringComparer.Ordinal);
+        private readonly Dictionary<TextureData, TextureGpuResource> resources = new();
 
         private Func<GraphicsDevice?>? deviceAccessor;
         private GraphicsDevice?        graphicsDevice;
+        private IEngineThreadingContext? threading;
 
         private bool isDisposed;
 
@@ -53,8 +57,22 @@ namespace TKingEngine.Modules.Texture.Manager
             this.deviceAccessor = deviceAccessor;
         }
 
+        public void BindThreadingContext(IEngineThreadingContext threading)
+        {
+            ArgumentNullException.ThrowIfNull(threading);
+
+            if (this.threading is not null)
+                throw new InvalidOperationException("Texture threading context is already bound.");
+
+            this.threading = threading;
+        }
+
+        public void RequireGameThread()
+            => threading?.RequireRole(ThreadRole.Game);
+
         public void Initialize()
         {
+            threading?.RequireRole(ThreadRole.Platform);
             ObjectDisposedException.ThrowIf(isDisposed, this);
 
             graphicsDevice ??= deviceAccessor?.Invoke();
@@ -62,7 +80,7 @@ namespace TKingEngine.Modules.Texture.Manager
             if (graphicsDevice is not null)
             {
                 foreach (TextureData texture in textures.Values)
-                    CreateGpuResource(texture);
+                    CreateGpuResource(texture, texture.Filter);
             }
         }
 
@@ -75,6 +93,7 @@ namespace TKingEngine.Modules.Texture.Manager
             ReadOnlyMemory<byte> data
             )
         {
+            threading?.RequireRole(ThreadRole.Game);
             TextureData texture = CreateLogical(
                 name,
                 width,
@@ -102,6 +121,7 @@ namespace TKingEngine.Modules.Texture.Manager
             ReadOnlyMemory<byte> data
             )
         {
+            threading?.RequireRole(ThreadRole.Game);
             ObjectDisposedException.ThrowIf(isDisposed, this);
 
             if (string.IsNullOrWhiteSpace(name))
@@ -121,15 +141,23 @@ namespace TKingEngine.Modules.Texture.Manager
 
             textures.Add(name, texture);
 
-            if (graphicsDevice is not null)
-                CreateGpuResource(texture);
-
             return texture;
         }
 
-        private void CreateGpuResource(TextureData texture)
+        public TextureRenderData CaptureRenderData(ITexture texture)
         {
-            if (graphicsDevice is null || resources.ContainsKey(texture.Name))
+            threading?.RequireRole(ThreadRole.Game);
+            ArgumentNullException.ThrowIfNull(texture);
+
+            if (!textures.TryGetValue(texture.Name, out TextureData? data))
+                throw new InvalidOperationException($"Texture '{texture.Name}' is not registered with this manager.");
+
+            return new TextureRenderData(data, data.Filter);
+        }
+
+        private void CreateGpuResource(TextureData texture, TextureFilter filter)
+        {
+            if (graphicsDevice is null || resources.ContainsKey(texture))
                 return;
 
             GraphicsImage image = graphicsDevice.CreateImage(
@@ -142,16 +170,20 @@ namespace TKingEngine.Modules.Texture.Manager
             );
 
             GraphicsImageView view  = graphicsDevice.CreateImageView(new GraphicsImageViewDescriptor(image));
-            GraphicsSampler sampler = graphicsDevice.CreateSampler(new GraphicsSamplerDescriptor(texture.Filter));
+            GraphicsSampler sampler = graphicsDevice.CreateSampler(new GraphicsSamplerDescriptor(filter));
 
-            resources.Add(texture.Name, new TextureGpuResource(image, view, sampler));
+            resources.Add(texture, new TextureGpuResource(image, view, sampler, filter));
         }
 
         public TextureData? Get(string name)
-            => textures.TryGetValue(name, out TextureData? texture) ? texture : null;
+        {
+            threading?.RequireRole(ThreadRole.Game);
+            return textures.TryGetValue(name, out TextureData? texture) ? texture : null;
+        }
 
         public void SetFilter(string name, TextureFilter filter)
         {
+            threading?.RequireRole(ThreadRole.Game);
             ObjectDisposedException.ThrowIf(isDisposed, this);
 
             if (!textures.TryGetValue(name, out TextureData? texture))
@@ -161,48 +193,51 @@ namespace TKingEngine.Modules.Texture.Manager
                 return;
 
             texture.Filter = filter;
-
-            if (!resources.TryGetValue(name, out TextureGpuResource? resource) || graphicsDevice is null)
-                return;
-
-            graphicsDevice.WaitIdle();
-
-            resource.ReplaceSampler(graphicsDevice.CreateSampler(new GraphicsSamplerDescriptor(filter)));
         }
 
-        public GraphicsResourceSet? CreateResourceSet(IReadOnlyDictionary<string, ITexture> textureReferences)
+        public GraphicsResourceSet? CreateResourceSet(
+            IReadOnlyDictionary<string, TextureRenderData> textureReferences)
         {
+            threading?.RequireRole(ThreadRole.Render);
             ArgumentNullException.ThrowIfNull(textureReferences);
 
             if (textureReferences.Count == 0)
                 return null;
 
+            GraphicsDevice device = graphicsDevice
+                ?? throw new InvalidOperationException("The texture graphics device is not initialized.");
             Dictionary<string, GraphicsTextureResource> resourcesBySlot = new(StringComparer.Ordinal);
 
-            foreach ((string slot, ITexture texture) in textureReferences)
+            foreach ((string slot, TextureRenderData textureSnapshot) in textureReferences)
             {
                 ArgumentException.ThrowIfNullOrWhiteSpace(slot);
-                ArgumentNullException.ThrowIfNull(texture);
+                ArgumentNullException.ThrowIfNull(textureSnapshot);
 
-                if (!resources.TryGetValue(texture.Name, out TextureGpuResource? resource))
-                    throw new InvalidOperationException($"Texture '{texture.Name}' has no initialized graphics resource.");
+                TextureData texture = textureSnapshot.Texture;
+                if (!resources.TryGetValue(texture, out TextureGpuResource? resource))
+                {
+                    CreateGpuResource(texture, textureSnapshot.Filter);
+                    resource = resources[texture];
+                }
+                else if (resource.Filter != textureSnapshot.Filter)
+                {
+                    device.WaitIdle();
+                    resource.ReplaceSampler(
+                        device.CreateSampler(new GraphicsSamplerDescriptor(textureSnapshot.Filter)),
+                        textureSnapshot.Filter);
+                }
 
                 resourcesBySlot.Add(slot, resource.AsGraphicsResource());
             }
-
-            GraphicsDevice device = graphicsDevice
-                ?? throw new InvalidOperationException("The texture graphics device is not initialized.");
 
             return new GraphicsResourceSet(device, resourcesBySlot);
         }
 
         public bool Remove(string name)
         {
+            threading?.RequireRole(ThreadRole.Game);
             if (!textures.Remove(name))
                 return false;
-
-            if (resources.Remove(name, out TextureGpuResource? resource))
-                resource.Dispose();
 
             return true;
         }
@@ -214,6 +249,8 @@ namespace TKingEngine.Modules.Texture.Manager
         {
             if (isDisposed)
                 return;
+
+            threading?.RequireRoleOwnerThread(ThreadRole.Platform);
 
             graphicsDevice?.WaitIdle();
 

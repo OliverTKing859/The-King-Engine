@@ -1,38 +1,29 @@
 using TKingEngine.API.Module.Window;
 using TKingEngine.Mathematics.Albredo.Vector2;
+using TKingEngine.Modules.Window.State;
 
 namespace TKingEngine.Modules.Window.Facade
 {
     /// <summary>Game-facing read-only adapter over the engine Window runtime.</summary>
     internal sealed class WindowFacade : IWindow
     {
-        private readonly Func<Vec2I<int>> size;
-        private readonly Func<WindowMode> mode;
-        private readonly Func<bool> isFocused;
-        private readonly Func<bool> isMinimized;
+        private readonly Func<WindowSnapshot> snapshot;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
-        internal WindowFacade(
-            Func<Vec2I<int>> size,
-            Func<WindowMode> mode,
-            Func<bool>       isFocused,
-            Func<bool>       isMinimized)
+        internal WindowFacade(Func<WindowSnapshot> snapshot)
         {
-            this.size        = size        ?? throw new ArgumentNullException(nameof(size));
-            this.mode        = mode        ?? throw new ArgumentNullException(nameof(mode));
-            this.isFocused   = isFocused   ?? throw new ArgumentNullException(nameof(isFocused));
-            this.isMinimized = isMinimized ?? throw new ArgumentNullException(nameof(isMinimized));
+            this.snapshot = snapshot ?? throw new ArgumentNullException(nameof(snapshot));
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // WINDOW STATE
         // ════════════════════════════════════════════════════════════════════════════════
-        public Vec2I<int> Size        => size();
-        public WindowMode Mode        => mode();
+        public Vec2I<int> Size        => snapshot().Size;
+        public WindowMode Mode        => snapshot().Mode;
 
-        public bool       IsFocused   => isFocused();
-        public bool       IsMinimized => isMinimized();
+        public bool       IsFocused   => snapshot().IsFocused;
+        public bool       IsMinimized => snapshot().IsMinimized;
     }
 }

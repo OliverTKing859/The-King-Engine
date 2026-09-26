@@ -23,9 +23,13 @@ damit zukünftige Changelog-Einträge denselben Aufbau, dieselbe Sprache und den
 Die Changelog-Dokumentation richtet sich dabei an mehrere Zielgruppen:
 
 - zukünftige Entwickler der Engine,
+    
 - Mitwirkende und Modder,
+    
 - interessierte Spieler,
+    
 - sowie den Entwickler selbst als langfristige Projekthistorie.
+    
 
 Jeder Beitrag soll nicht nur Änderungen aufzählen, sondern nachvollziehbar erklären, weshalb bestimmte Entscheidungen getroffen wurden.
 
@@ -39,12 +43,19 @@ dass auch hunderte Beiträge später noch schnell gelesen und verstanden werden 
 Ein Beitrag besteht grundsätzlich aus folgenden Bereichen:
 
 1. **Versionsnummer**
+    
 2. **Entwicklungsstand**
+    
 3. **Titel des Beitrages**
+    
 4. **Erstellungsdatum**
+    
 5. Kurzbeschreibung des **Meilensteins**
+    
 6. optionale Informationen über die nächsten **Entwicklungsschritte**
+    
 7. Layer-Auflistung der eigentlichen Änderungen
+    
 
 Diese Reihenfolge bleibt grundsätzlich immer identisch.
 
@@ -62,7 +73,9 @@ Jede **Versionsnummer** besitzt deshalb eine konkrete Bedeutung.
 Die **Versionsnummer** verfolgt zwei Ziele:
 
 - *Einordnung des Entwicklungsfortschrittes*
+    
 - *Gruppierung zusammengehöriger Entwicklungsphasen*
+    
 
 Dadurch können ältere Entwicklungen auch Jahre später problemlos nachvollzogen werden.
 
@@ -73,15 +86,25 @@ Der **Entwicklungsstand** ist im Grunde ein **Indikator** wie weit schon das Pro
 Es gibt folgende **Indikatoren**:
 
 - **`EarlyDev`** (Early Development) - *Start des Projektes.*
+    
 - **`LateDev`** (Late Development) - *Projekt ist weit fortgeschritten und nähert sich einem lauffähigen Stand.*
+    
 - **`Alpha`** - *Projekt ist lauffähig, aber enthält noch viele offene Entscheidungen, Bugs und unvollständige Inhalte.*
+    
 - **`Beta`** - *Die grundlegendsten Features sind implementiert.*
+    
 - **`Gamma`** - *Fast alle geplanten Features sind implementiert und funktional.*
+    
 - **`Full Version`** - *Die Version 1.0.0.0 des Projektes ist vollständig umgesetzt.*
+    
     - **`Snapshot`** - *Start eines neuen Content-Updates mit neuen Features, Überarbeitungen und technischen Verbesserungen*
+        
     - **`Pre-Release`** - *Grundlegende Features und erste Optimierungen des Content-Updates sind vorhanden.*
+        
     - **`Candidate-Release`** - *Letzte Optimierungen vor der Veröffentlichung.*
+        
     - **`Release`** - *Das Content-Update ist vollständig abgeschlossen.*
+        
 
 Die **Versionsnummern** sind eine Orientierung dafür,
 wie weit das Projekt bereits existiert und auf welchem Stand es sich aktuell befindet.
@@ -138,8 +161,11 @@ Wenn ein Beitrag **nächste Schritte** enthält, handelt es sich dabei um einen 
 Wenn ein **Projekt** oder **Layer** noch Zeit benötigt, kann dies zusätzlich durch folgende Emojis markiert werden:
 
 - ✅ - *Das Feature wurde vollständig programmiert*
+    
 - 🔄️ - *Das Feature braucht noch Zeit*
+    
 - ⚠️ - *Das Feature ist aktuell unvollständig und enthält Bugs oder sogar Crashes*
+    
 
 Diese Markierungen dienen nur als Übersicht.
 
@@ -148,10 +174,15 @@ Es kann immer vorkommen, dass vor dem eigentlichen Ziel noch andere Systeme impl
 Wenn eine **Projektmappe** mehrere Projekte als Layer enthält, wird jeder Layer einzeln dokumentiert.
 
 Jeder Layer enthält folgende Kategorien:
+
 - `Added`
+    
 - `Changed`
+    
 - `Fixed`
+    
 - `Removed`
+    
 
 Wenn eine Kategorie in diesem Layer nicht vorkommt, wird sie nicht beschrieben.
 
@@ -163,23 +194,37 @@ Diese **Regeln** sorgen dafür, dass sämtliche Beiträge über
 viele Jahre hinweg denselben **Qualitätsstandard** besitzen.
 
 - **Ergebnis statt Arbeitsprozess** - *Ein Changelog beschreibt das Ergebnis, nicht den Aufwand.*
+    
 - **Änderungen müssen nachvollziehbar sein** - *Jeder Punkt soll klar machen, was geändert wurde; bei Bedarf auch warum.*
+    
 - **Keine unnötigen Details** - *Interne Algorithmen, Implementierungsdetails und Quellcode gehören nicht in den Changelog.*
+    
 - **Änderungen nach Layer gruppieren** - *Alle Änderungen werden immer innerhalb des passenden Layers dokumentiert.*
+    
 - **Nur tatsächliche Änderungen dokumentieren** - *Ein Layer wird nur dann aufgeführt, wenn sich dort tatsächlich etwas geändert hat.*
+    
 - **Eine Änderung gehört nur in eine Kategorie** - *Jede Änderung wird genau einer Kategorie zugeordnet.*
+    
 - **Aussagekräftige Beschreibungen** - *Beschreibungen sollen kurz, präzise und verständlich sein.*
+    
 - **Zukunftspläne sind optional** - *Der Abschnitt **Für die nächsten Schritte** ist nur eine Orientierung und keine feste Roadmap.*
+    
 #### 💡 Empfehlungen
 
 Folgende **Empfehlungen** erhöhen zusätzlich die Lesbarkeit.
 
 - Verwende **möglichst** aktive Formulierungen.
+    
 - Nutze eine einheitliche **Wortwahl**.
+    
 - Verwende für **Klassen**, **Interfaces** oder **Methoden** immer Code-Markierung (`Code`).
+    
 - Schreibe **vollständige** Sätze.
+    
 - Beschreibe zuerst die **wichtigste** Änderung eines Layers.
+    
 - Halte Aufzählungen **möglichst** kurz und präzise.
+    
 
 ### 🧩 Referenz
 
@@ -229,9 +274,13 @@ technische Historie und **Entscheidungsdokumentation**.
 Auch Jahre später soll nachvollziehbar bleiben,
 
 - *weshalb eine Architektur eingeführt wurde,*
+    
 - *wann bestimmte Systeme ersetzt wurden,*
+    
 - *welche Probleme dadurch gelöst wurden,*
+    
 - *und wie sich die Engine Schritt für Schritt entwickelt hat.*
+    
 
 Gerade bei langfristigen **Projekten** entstehen tausende Änderungen.
 
@@ -245,3 +294,5 @@ zu verstehen und die Entwicklung dauerhaft transparent zu dokumentieren.
 
 Der **Changelog** ist daher nicht lediglich eine Liste von Änderungen,
 sondern das fortlaufende Gedächtnis der gesamten **TKingEngine**.
+
+---

@@ -70,6 +70,9 @@ namespace TKingEngine.Modules.Texture.Facade
         // HELPER METHODS
         // ════════════════════════════════════════════════════════════════════════════════
         private TextureData RequireData()
-            => data ?? throw new InvalidOperationException("This texture facade is a manager facade and not a texture resource.");
+        {
+            manager.RequireGameThread();
+            return data ?? throw new InvalidOperationException("This texture facade is a manager facade and not a texture resource.");
+        }
     }
 }

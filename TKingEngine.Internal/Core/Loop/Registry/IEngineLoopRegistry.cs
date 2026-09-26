@@ -63,6 +63,8 @@ namespace TKingEngine.Internal.Core.Loop.Registry
         /// <param name="target">🖥️ <i>Target system participating in the render phase.</i></param>
         void RegisterRenderable(IRenderable target);
 
+        void RegisterFramePreparer(IGameFramePreparable target);
+
         /// <summary>
         ///     📜 Registers a system for disposal during engine shutdown.
         /// </summary>

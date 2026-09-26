@@ -4,8 +4,6 @@ Aktualisiert: 24.08.2026
 Siehe auch:
   - "[[Markdown Architektur]]"
   - "[[Markdown Formatierung]]"
-  - "[[Markdown KI Regeln]]"
-  - "[[Markdown Strukture]]"
 tags:
   - Markdown
   - Reference

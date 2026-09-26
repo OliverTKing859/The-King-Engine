@@ -4,7 +4,6 @@ Aktualisiert: 24.08.2026
 Siehe auch:
   - "[[XML Architektur]]"
   - "[[XML Formatierung]]"
-  - "[[XML KI Regeln]]"
   - "[[Engine Emoji Vokabular]]"
   - "[[Engine Threading]]"
 tags:

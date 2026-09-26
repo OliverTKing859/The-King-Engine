@@ -70,6 +70,9 @@ namespace TKingEngine.Modules.Material.Facade
         // MATERIAL RESOURCE HELPERS
         // ════════════════════════════════════════════════════════════════════════════════
         private MaterialData RequireData()
-            => data ?? throw new InvalidOperationException("This material facade is a manager facade and not a material resource.");
+        {
+            manager.RequireGameThread();
+            return data ?? throw new InvalidOperationException("This material facade is a manager facade and not a material resource.");
+        }
     }
 }

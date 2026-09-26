@@ -263,10 +263,8 @@ namespace TKingEngine.Root.Engine.Modules
             this.backendServices = backendServices;
             threading = services.Get<IEngineThreadingContext>();
             platformCommands = new WindowPlatformCommandQueue(logger, threading);
+            Configuration.BindThreadingContext(threading);
             Configuration.BindPlatformCommands(platformCommands);
-            platformCommands.BindConfigurationHandlers(
-                Configuration.ApplyExternalConfigurationOnPlatform,
-                Configuration.ApplyRuntimeSettingsOnPlatform);
 
             Registry = new WindowRegistry(_ => throw new InvalidOperationException("Window creation must use WindowInstanceFactory."));
             Manager = new WindowManager(Registry);
@@ -293,6 +291,8 @@ namespace TKingEngine.Root.Engine.Modules
 
             Configuration.BindTransition(
                 mode => Registry.Get(WindowId).Transition.Execute(mode));
+            platformCommands.BindWindowModeHandler(mode =>
+                Registry.Get(WindowId).Transition.Execute(mode));
 
             logger.Info(
                 LogCategory,

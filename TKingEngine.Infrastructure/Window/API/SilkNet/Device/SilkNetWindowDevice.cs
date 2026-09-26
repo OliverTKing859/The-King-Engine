@@ -111,6 +111,7 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
         public event Action<double>?     Rendered;
         public event Action?             CloseRequested;
         public event Action<Vec2I<int>>? Resized;
+        public event Action<bool>?       FocusChanged;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -246,6 +247,7 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
         {
             RequireOwnerThread();
             isFocused = focused;
+            FocusChanged?.Invoke(focused);
         }
 
         private void OnWindowClosing()
@@ -284,6 +286,7 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
             Rendered       = null;
             CloseRequested = null;
             Resized        = null;
+            FocusChanged   = null;
         }
 
         private void RequireOwnerThread()

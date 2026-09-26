@@ -4,6 +4,7 @@ using TKingEngine.Composition.Modules;
 using TKingEngine.Composition.Modules.Context;
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
+using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Modules.Graphics.Manager;
 using TKingEngine.Modules.Mesh.Facade;
 using TKingEngine.Modules.Mesh.Manager;
@@ -51,6 +52,7 @@ namespace TKingEngine.Root.Engine.Modules
             logger.Info(LogCategory, LogContext, "Wire started");
 
             GraphicsModule graphicsModule = context.Get<GraphicsModule>();
+            Manager.BindThreadingContext(services.Get<IEngineThreadingContext>());
             Manager.AttachDeviceAccessor(() => graphicsModule.Manager.TryGetDevice());
 
             logger.Info(LogCategory, LogContext, "Wire completed");

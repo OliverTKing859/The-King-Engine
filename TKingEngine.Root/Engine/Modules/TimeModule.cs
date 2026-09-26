@@ -61,7 +61,7 @@ namespace TKingEngine.Root.Engine.Modules
             ArgumentNullException.ThrowIfNull(context);
             ArgumentNullException.ThrowIfNull(services);
 
-            logger.Debug(LogCategory, LogContext, "Wire skipped");
+            Manager.BindThreadingContext(services.Get<TKingEngine.Internal.Core.Threading.IEngineThreadingContext>());
         }
 
         public void Validate()
@@ -93,7 +93,6 @@ namespace TKingEngine.Root.Engine.Modules
         {
             logger.Info(LogCategory, LogContext, "Dispose started");
 
-            Manager?.Reset();
             Facade = null!;
             Manager = null!;
 

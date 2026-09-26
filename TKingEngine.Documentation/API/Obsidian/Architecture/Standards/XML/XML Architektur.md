@@ -3,7 +3,6 @@ Datum: 22.07.2026
 Aktualisiert: 24.08.2026
 Siehe auch:
   - "[[XML Formatierung]]"
-  - "[[XML KI Regeln]]"
   - "[[XML Referenz]]"
 tags:
   - Architecture

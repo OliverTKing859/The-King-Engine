@@ -3,6 +3,7 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
+using TKingEngine.Internal.Core.Threading;
 
 namespace TKingEngine.Core.Lifecycle
 {
@@ -49,6 +50,7 @@ namespace TKingEngine.Core.Lifecycle
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Logger used for lifecycle execution diagnostics.</i></summary>
         private readonly        ILogger     logger;
+        private IEngineThreadingContext? threading;
         /// <summary>📦 <i>Logging category used for lifecycle messages.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Core;
         /// <summary>🧭 <i>Logging context identifying the engine lifecycle dispatcher.</i></summary>
@@ -66,6 +68,7 @@ namespace TKingEngine.Core.Lifecycle
         private readonly List<IPostTickable>  postTickable   = [];
         /// <summary>📜 <i>Registered systems participating in the render phase.</i></summary>
         private readonly List<IRenderable>    render         = [];
+        private readonly List<IGameFramePreparable> framePreparers = [];
         /// <summary>📜 <i>Registered systems participating in the disposal phase.</i></summary>
         private readonly List<IDisposable>    disposables    = [];
 
@@ -81,6 +84,16 @@ namespace TKingEngine.Core.Lifecycle
             ArgumentNullException.ThrowIfNull(logger);
 
             this.logger      = logger;
+        }
+
+        internal void BindThreadingContext(IEngineThreadingContext threading)
+        {
+            ArgumentNullException.ThrowIfNull(threading);
+
+            if (this.threading is not null)
+                throw new InvalidOperationException("Engine lifecycle threading context is already bound.");
+
+            this.threading = threading;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -150,6 +163,13 @@ namespace TKingEngine.Core.Lifecycle
         public void RegisterRender(IRenderable system)
             => render.Add(system);
 
+        /// <summary>Registers Game-owned frame preparation before the immutable render handoff.</summary>
+        public void RegisterFramePreparer(IGameFramePreparable system)
+        {
+            ArgumentNullException.ThrowIfNull(system);
+            framePreparers.Add(system);
+        }
+
         /// <summary>
         ///     📜 <b>Registers</b> a system for the disposal phase.
         /// </summary>
@@ -181,6 +201,8 @@ namespace TKingEngine.Core.Lifecycle
         /// </remarks>
         public void InitializeAll()
         {
+            threading?.RequireRole(ThreadRole.Platform);
+
             logger.Debug(
                 LogCategory,
                 LogContext,
@@ -209,6 +231,8 @@ namespace TKingEngine.Core.Lifecycle
         /// <param name="preDeltatime">⌛ <i>Variable frame delta time in seconds.</i></param>
         public void PreTickUpdate(double preDeltatime)
         {
+            threading?.RequireRole(ThreadRole.Game);
+
             for (int i = 0; i < preTickable.Count; i++)
                 preTickable[i].PreTick(preDeltatime);
         }
@@ -225,6 +249,8 @@ namespace TKingEngine.Core.Lifecycle
         /// <param name="deltatime">⌛ <i>Delta time in seconds supplied to the tick phase.</i></param>
         public void TickUpdate(double deltatime)
         {
+            threading?.RequireRole(ThreadRole.Game);
+
             for (int i = 0; i < tickable.Count; i++)
                 tickable[i].Tick(deltatime);
         }
@@ -241,6 +267,8 @@ namespace TKingEngine.Core.Lifecycle
         /// <param name="fixedDeltatime">⏱️ <i>Fixed delta time step in seconds.</i></param>
         public void FixedTickUpdate(double fixedDeltatime)
         {
+            threading?.RequireRole(ThreadRole.Game);
+
             for (int i = 0; i < fixedTickable.Count; i++)
                 fixedTickable[i].FixedTick(fixedDeltatime);
         }
@@ -257,6 +285,8 @@ namespace TKingEngine.Core.Lifecycle
         /// <param name="postDeltatime">⌛ <i>Variable frame delta time in seconds.</i></param>
         public void PostTickUpdate(double postDeltatime)
         {
+            threading?.RequireRole(ThreadRole.Game);
+
             for (int i = 0; i < postTickable.Count; i++)
                 postTickable[i].PostTick(postDeltatime);
         }
@@ -274,8 +304,21 @@ namespace TKingEngine.Core.Lifecycle
         /// <param name="frameContext">📋 <i>Frame context supplied to the registered renderable systems.</i></param>
         public void Render(FrameContext frameContext)
         {
+            threading?.RequireRole(ThreadRole.Render);
+
             for (int i = 0; i < render.Count; i++)
                 render[i].Render(frameContext);
+        }
+
+        /// <summary>Runs Game-owned frame preparation before data crosses to Render.</summary>
+        public void PrepareFrame(FrameContext frameContext)
+        {
+            threading?.RequireRole(ThreadRole.Game);
+
+            ArgumentNullException.ThrowIfNull(frameContext);
+
+            for (int i = 0; i < framePreparers.Count; i++)
+                framePreparers[i].PrepareFrame(frameContext);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -294,6 +337,8 @@ namespace TKingEngine.Core.Lifecycle
         /// </remarks>
         public void DisposeAll()
         {
+            threading?.RequireRole(ThreadRole.Platform);
+
             logger.Debug(
                 LogCategory,
                 LogContext,

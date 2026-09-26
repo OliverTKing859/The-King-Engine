@@ -1,5 +1,6 @@
 ﻿using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Threading;
+using TKingEngine.Internal.Input.Sink;
 
 namespace TKingEngine.Modules.Input.Manager
 {
@@ -42,5 +43,11 @@ namespace TKingEngine.Modules.Input.Manager
         IDisposable
     {
         void BindThreadingContext(IEngineThreadingContext threading);
+
+        void BindPlatformInputDispatcher(Func<PlatformInputEvent, bool> postEvent);
+
+        void PollPlatformDevices();
+
+        void ApplyPlatformInputEvent(PlatformInputEvent inputEvent);
     }
 }

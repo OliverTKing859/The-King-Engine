@@ -1,6 +1,7 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Shader;
+using TKingEngine.Internal.Core.Threading;
 
 using MaterialData = TKingEngine.Modules.Material.Domain.Material;
 
@@ -16,6 +17,7 @@ namespace TKingEngine.Modules.Material.Manager
         private static readonly string      LogContext  = nameof(MaterialManager);
 
         private readonly Dictionary<string, MaterialData> materials = new(StringComparer.Ordinal);
+        private IEngineThreadingContext? threading;
 
         private bool isDisposed;
 
@@ -32,6 +34,7 @@ namespace TKingEngine.Modules.Material.Manager
         // ════════════════════════════════════════════════════════════════════════════════
         public MaterialData Create(string name, IShader shader)
         {
+            threading?.RequireRole(ThreadRole.Game);
             ObjectDisposedException.ThrowIf(isDisposed, this);
 
             if (materials.TryGetValue(name, out MaterialData? existing))
@@ -51,9 +54,22 @@ namespace TKingEngine.Modules.Material.Manager
         }
 
         public MaterialData? Get(string name)
-            => materials.TryGetValue(name, out MaterialData? material) ? material : null;
+        {
+            threading?.RequireRole(ThreadRole.Game);
+            return materials.TryGetValue(name, out MaterialData? material) ? material : null;
+        }
 
-        public bool Remove(string name) => materials.Remove(name);
+        public bool Remove(string name)
+        {
+            threading?.RequireRole(ThreadRole.Game);
+            return materials.Remove(name);
+        }
+
+        public void BindThreadingContext(IEngineThreadingContext threading)
+            => this.threading = threading ?? throw new ArgumentNullException(nameof(threading));
+
+        public void RequireGameThread()
+            => threading?.RequireRole(ThreadRole.Game);
 
         public void Dispose()
         {

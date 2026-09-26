@@ -3,7 +3,6 @@ Datum: 26.07.2026
 Aktualisiert: 24.08.2026
 Siehe auch:
   - "[[XML Architektur]]"
-  - "[[XML KI Regeln]]"
   - "[[XML Referenz]]"
   - "[[Engine Emoji Vokabular]]"
   - "[[Engine Threading]]"

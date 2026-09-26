@@ -6,6 +6,7 @@ using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
 using TKingEngine.Infrastructure.Image.Backend.Services;
 using TKingEngine.Internal.Image;
+using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Modules.Graphics.Manager;
 using TKingEngine.Modules.Texture.Facade;
 using TKingEngine.Modules.Texture.Manager;
@@ -46,6 +47,7 @@ namespace TKingEngine.Root.Engine.Modules
             ArgumentNullException.ThrowIfNull(context);
             ArgumentNullException.ThrowIfNull(services);
             GraphicsModule graphics = context.Get<GraphicsModule>();
+            Manager.BindThreadingContext(services.Get<IEngineThreadingContext>());
             graphicsManager = graphics.Manager;
             Manager.AttachDeviceAccessor(() => graphics.Manager.TryGetDevice());
             imageBackendServices = services.Get<IImageBackendServices>();

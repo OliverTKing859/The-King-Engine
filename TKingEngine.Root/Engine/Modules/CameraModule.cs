@@ -53,6 +53,7 @@ namespace TKingEngine.Root.Engine.Modules
         {
             ArgumentNullException.ThrowIfNull(context);
             ArgumentNullException.ThrowIfNull(services);
+            Manager.BindThreadingContext(services.Get<TKingEngine.Internal.Core.Threading.IEngineThreadingContext>());
 
         }
 
@@ -72,7 +73,7 @@ namespace TKingEngine.Root.Engine.Modules
         public void Runtime(IRuntimeRegistry registry)
         {
             ArgumentNullException.ThrowIfNull(registry);
-            registry.RegisterRender(Manager);
+            registry.RegisterFramePreparer(Manager);
         }
 
         public void Dispose()

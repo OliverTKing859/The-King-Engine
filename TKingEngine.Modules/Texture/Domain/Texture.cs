@@ -34,7 +34,8 @@ namespace TKingEngine.Modules.Texture.Domain
             Format = format;
             MipLevels = mipLevels;
             Filter = filter;
-            Data = data;
+            // Retain a stable CPU payload for deferred platform/render upload.
+            Data = data.ToArray();
         }
 
         public string Name { get; }

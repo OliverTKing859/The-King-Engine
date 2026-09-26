@@ -8,6 +8,7 @@ using TKingEngine.Graphics.Resources;
 using TKingEngine.Graphics.Device;
 
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
+using TKingEngine.Internal.Core.Threading;
 
 using TKingEngine.Modules.Mesh.Domain;
 using TKingEngine.Modules.Mesh.Layout;
@@ -27,10 +28,11 @@ namespace TKingEngine.Modules.Mesh.Manager
         private static readonly string      LogContext  = nameof(MeshManager);
 
         private readonly Dictionary<string, MeshData> meshes = new(StringComparer.Ordinal);
-        private readonly Dictionary<string, MeshGpuResource> resources = new(StringComparer.Ordinal);
+        private readonly Dictionary<MeshData, MeshGpuResource> resources = new();
 
         private Func<GraphicsDevice?>? deviceAccessor;
         private GraphicsDevice?        graphicsDevice;
+        private IEngineThreadingContext? threading;
 
         private bool isDisposed;
 
@@ -57,8 +59,22 @@ namespace TKingEngine.Modules.Mesh.Manager
             this.deviceAccessor = deviceAccessor;
         }
 
+        public void BindThreadingContext(IEngineThreadingContext threading)
+        {
+            ArgumentNullException.ThrowIfNull(threading);
+
+            if (this.threading is not null)
+                throw new InvalidOperationException("Mesh threading context is already bound.");
+
+            this.threading = threading;
+        }
+
+        public void RequireGameThread()
+            => threading?.RequireRole(ThreadRole.Game);
+
         public void Initialize()
         {
+            threading?.RequireRole(ThreadRole.Platform);
             ObjectDisposedException.ThrowIf(isDisposed, this);
 
             if (graphicsDevice is not null)
@@ -80,6 +96,7 @@ namespace TKingEngine.Modules.Mesh.Manager
             MeshVertexLayout?    vertexLayout = null
             )
         {
+            threading?.RequireRole(ThreadRole.Game);
             ObjectDisposedException.ThrowIf(isDisposed, this);
 
             if (string.IsNullOrWhiteSpace(name))
@@ -96,16 +113,13 @@ namespace TKingEngine.Modules.Mesh.Manager
             MeshData mesh = new(name, vertexData, indexData, layout);
             meshes.Add(name, mesh);
 
-            if (graphicsDevice is not null)
-                CreateGpuResource(mesh);
-
             logger.Info(LogCategory, LogContext, $"Mesh '{name}' created.");
             return mesh;
         }
 
         private void CreateGpuResource(MeshData mesh)
         {
-            if (graphicsDevice is null || resources.ContainsKey(mesh.Name))
+            if (graphicsDevice is null || resources.ContainsKey(mesh))
                 return;
 
             GraphicsBuffer vertexBuffer = graphicsDevice.CreateBuffer(
@@ -120,21 +134,35 @@ namespace TKingEngine.Modules.Mesh.Manager
                     mesh.IndexData.Span
             );
 
-            resources.Add(mesh.Name, new MeshGpuResource(mesh, vertexBuffer, indexBuffer));
+            resources.Add(mesh, new MeshGpuResource(mesh, vertexBuffer, indexBuffer));
         }
 
         public MeshData? Get(string name)
-            => meshes.TryGetValue(name, out MeshData? mesh) ? mesh : null;
-
-        public GraphicsBufferBinding CreateBinding(IMesh mesh)
         {
+            threading?.RequireRole(ThreadRole.Game);
+            return meshes.TryGetValue(name, out MeshData? mesh) ? mesh : null;
+        }
+
+        public MeshData CaptureRenderData(IMesh mesh)
+        {
+            threading?.RequireRole(ThreadRole.Game);
             ArgumentNullException.ThrowIfNull(mesh);
 
             if (!meshes.TryGetValue(mesh.Name, out MeshData? meshData))
                 throw new InvalidOperationException($"Mesh '{mesh.Name}' is not registered.");
 
-            if (!resources.TryGetValue(mesh.Name, out MeshGpuResource? resource))
-                throw new InvalidOperationException($"Mesh '{mesh.Name}' has no GPU resource.");
+            return meshData;
+        }
+
+        public GraphicsBufferBinding CreateBinding(MeshData meshData)
+        {
+            threading?.RequireRole(ThreadRole.Render);
+            ArgumentNullException.ThrowIfNull(meshData);
+
+            CreateGpuResource(meshData);
+
+            if (!resources.TryGetValue(meshData, out MeshGpuResource? resource))
+                throw new InvalidOperationException($"Mesh '{meshData.Name}' has no GPU resource.");
 
             int vertexStrideBytes = meshData.LayoutDefinition.Stride;
 
@@ -157,15 +185,11 @@ namespace TKingEngine.Modules.Mesh.Manager
 
         public bool Remove(string name)
         {
+            threading?.RequireRole(ThreadRole.Game);
             if (!meshes.Remove(name))
                 return false;
 
-            if (resources.Remove(name, out MeshGpuResource? resource))
-            {
-                graphicsDevice?.WaitIdle();
-                resource.Dispose();
-            }
-
+            // GPU resources remain render-owned and are retired with the manager.
             return true;
         }
 
@@ -176,6 +200,8 @@ namespace TKingEngine.Modules.Mesh.Manager
         {
             if (isDisposed)
                 return;
+
+            threading?.RequireRoleOwnerThread(ThreadRole.Platform);
 
             graphicsDevice?.WaitIdle();
 

@@ -91,5 +91,7 @@ namespace TKingEngine.Composition.Runtime.Registry
         /// </summary>
         /// <param name="system">🖥️ <i>System instance participating in the render pass (<see cref="IRenderable"/>).</i></param>
         void RegisterRender(IRenderable system);
+
+        void RegisterFramePreparer(IGameFramePreparable system);
     }
 }

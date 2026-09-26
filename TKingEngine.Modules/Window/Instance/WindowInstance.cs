@@ -1,4 +1,5 @@
 using TKingEngine.API.Module.Window;
+using System.Threading;
 using TKingEngine.Internal.Window;
 using TKingEngine.Internal.Window.Device;
 using TKingEngine.Modules.Window.Facade;
@@ -16,6 +17,8 @@ namespace TKingEngine.Modules.Window.Instance
         private readonly IWindowResource resource;
         private readonly Action loadedHandler;
         private readonly Action<Vec2I<int>> resizedHandler;
+        private readonly Action<bool> focusChangedHandler;
+        private WindowSnapshot snapshot;
 
         public WindowId Id { get; }
         public IWindowContext Context => resource.Context;
@@ -24,6 +27,7 @@ namespace TKingEngine.Modules.Window.Instance
         public IWindow Window => Facade;
         public WindowRuntimeState RuntimeState { get; }
         public WindowBaseline Baseline { get; }
+        internal WindowSnapshot Snapshot => Volatile.Read(ref snapshot);
         internal WindowTransition Transition { get; }
 
         public WindowInstance(
@@ -35,8 +39,10 @@ namespace TKingEngine.Modules.Window.Instance
             Id = id;
             RuntimeState = new WindowRuntimeState(resource.Device.ClientExtent, WindowMode.Windowed);
             Baseline = new WindowBaseline(resource.Device.ClientExtent);
+            snapshot = CaptureSnapshot();
             loadedHandler = CaptureInitialWindowedBaseline;
             resizedHandler = CaptureWindowedResize;
+            focusChangedHandler = _ => PublishSnapshot();
             resource.Device.Loaded += loadedHandler;
             Transition = new WindowTransition(
                 RuntimeState,
@@ -51,14 +57,12 @@ namespace TKingEngine.Modules.Window.Instance
                         resource.Device.ClientExtent,
                         state.Mode,
                         resource.Device.IsResizable);
+                    PublishSnapshot();
                     presentationChanged?.Invoke(state);
                 });
             resource.Device.Resized += resizedHandler;
-            Facade = new WindowFacade(
-                () => resource.Device.ClientExtent,
-                () => RuntimeState.Mode,
-                () => resource.Device.IsFocused,
-                () => resource.Device.IsMinimized);
+            resource.Device.FocusChanged += focusChangedHandler;
+            Facade = new WindowFacade(() => Snapshot);
         }
 
         internal void RequestMode(WindowMode mode) => Transition.Execute(mode);
@@ -71,6 +75,7 @@ namespace TKingEngine.Modules.Window.Instance
         {
             resource.Device.Loaded -= loadedHandler;
             resource.Device.Resized -= resizedHandler;
+            resource.Device.FocusChanged -= focusChangedHandler;
             resource.Dispose();
         }
 
@@ -79,10 +84,13 @@ namespace TKingEngine.Modules.Window.Instance
             UpdateRuntimePresentation();
             if (RuntimeState.Mode == WindowMode.Windowed)
                 CaptureCurrentWindowedBaseline();
+            PublishSnapshot();
         }
 
         private void CaptureWindowedResize(Vec2I<int> _)
         {
+            PublishSnapshot();
+
             if (Transition.IsExecuting || RuntimeState.Mode != WindowMode.Windowed)
                 return;
 
@@ -96,6 +104,16 @@ namespace TKingEngine.Modules.Window.Instance
                 resource.Device.ClientExtent,
                 RuntimeState.Mode,
                 resource.Device.IsResizable);
+
+        private WindowSnapshot CaptureSnapshot()
+            => new(
+                resource.Device.ClientExtent,
+                RuntimeState.Mode,
+                resource.Device.IsFocused,
+                resource.Device.IsMinimized);
+
+        private void PublishSnapshot()
+            => Volatile.Write(ref snapshot, CaptureSnapshot());
 
         private void CaptureCurrentWindowedBaseline()
             => Baseline.Capture(
