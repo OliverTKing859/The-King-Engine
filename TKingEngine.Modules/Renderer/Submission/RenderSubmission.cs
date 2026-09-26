@@ -2,7 +2,7 @@ using TKingEngine.Mathematics.Albredo;
 using TKingEngine.Modules.Mesh.Domain;
 using TKingEngine.Modules.Texture.Domain;
 
-namespace TKingEngine.Modules.Renderer;
+namespace TKingEngine.Modules.Renderer.Submission;
 
 /// <summary>Immutable Game-owned draw intent transferred to the render callback owner.</summary>
 internal sealed record RenderSubmission(

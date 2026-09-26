@@ -273,14 +273,11 @@ namespace TKingEngine.Root.Engine.Modules
                 (creation, _) => backendServices
                     .CreateResolver(creation, logger)
                     .Resolve(backendSettings));
-            using (threading.EnterRole(ThreadRole.Platform))
-            {
-                WindowId = InstanceFactory.Create(
-                    new WindowCreationData(
-                        windowConfig.Title,
-                        new Vec2I<int>(windowConfig.Width, windowConfig.Height),
-                        windowConfig.Resizable)).Id;
-            }
+            WindowId = InstanceFactory.Create(
+                new WindowCreationData(
+                    windowConfig.Title,
+                    new Vec2I<int>(windowConfig.Width, windowConfig.Height),
+                    windowConfig.Resizable)).Id;
 
             platformCommands.BindCloseHandler(id =>
             {

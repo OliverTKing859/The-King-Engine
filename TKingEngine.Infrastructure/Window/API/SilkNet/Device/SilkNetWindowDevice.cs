@@ -29,7 +29,6 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
         // ════════════════════════════════════════════════════════════════════════════════
         private readonly IWindow window;
         private readonly NativeWindowPlatform platform;
-        private readonly Thread ownerThread;
         private IWindowInputContext? inputContext;
         private bool isOpen    = true;
         private bool isFocused = true;
@@ -44,7 +43,6 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
         {
             get
             {
-                RequireOwnerThread();
                 return window.Position.ToAbstraction();
             }
         }
@@ -53,7 +51,6 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
         {
             get
             {
-                RequireOwnerThread();
                 return size;
             }
         }
@@ -62,7 +59,6 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
         {
             get
             {
-                RequireOwnerThread();
                 return isResizable;
             }
         }
@@ -71,7 +67,6 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
         {
             get
             {
-                RequireOwnerThread();
                 return isOpen && !window.IsClosing;
             }
         }
@@ -80,7 +75,6 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
         {
             get
             {
-                RequireOwnerThread();
                 return isFocused;
             }
         }
@@ -89,7 +83,6 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
         {
             get
             {
-                RequireOwnerThread();
                 return size.X == 0 || size.Y == 0;
             }
         }
@@ -98,7 +91,6 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
         {
             get
             {
-                RequireOwnerThread();
                 return hasPendingResize;
             }
         }
@@ -119,8 +111,6 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
         public SilkNetWindowDevice(WindowCreationData creation)
         {
             ArgumentNullException.ThrowIfNull(creation);
-            ownerThread = Thread.CurrentThread;
-
             var options = WindowOptions.Default with
             {
                 Title        = creation.Title,
@@ -148,38 +138,32 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
         // ════════════════════════════════════════════════════════════════════════════════
         public void Close()
         {
-            RequireOwnerThread();
             window.Close();
         }
 
         public void Run()
         {
-            RequireOwnerThread();
             window.Run();
         }
 
         public void SetTitle(string title)
         {
-            RequireOwnerThread();
             ArgumentException.ThrowIfNullOrWhiteSpace(title);
             window.Title = title;
         }
 
         public void SetDecorated(bool decorated)
         {
-            RequireOwnerThread();
             platform.SetDecorated(decorated);
         }
 
         public void SetFullscreen(bool fullscreen)
         {
-            RequireOwnerThread();
             platform.SetFullscreen(fullscreen);
         }
 
         public void SetResizable(bool resizable)
         {
-            RequireOwnerThread();
             platform.SetResizable(resizable);
 
             isResizable = resizable;
@@ -187,13 +171,11 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
 
         public void SetMonitorBounds()
         {
-            RequireOwnerThread();
             platform.SetMonitorBounds();
         }
 
         public void RestoreWindowedSize(Vec2I<int> requestedSize)
         {
-            RequireOwnerThread();
             var bounds = platform.GetBounds();
 
             platform.SetBounds(bounds with { Size = requestedSize });
@@ -201,25 +183,21 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
 
         public void RestoreWindowedBounds(Vec2I<int> requestedPosition, Vec2I<int> requestedSize)
         {
-            RequireOwnerThread();
             platform.SetBounds(new WindowBounds(requestedPosition, requestedSize));
         }
 
         public bool TryCenter()
         {
-            RequireOwnerThread();
             return platform.TryCenter();
         }
 
         public INativeWindowHandle GetNativeHandle()
         {
-            RequireOwnerThread();
             return platform.GetNativeHandle();
         }
 
         public IWindowInputContext GetInput()
         {
-            RequireOwnerThread();
             return inputContext ?? throw new InvalidOperationException("Input is unavailable before window load.");
         }
 
@@ -228,7 +206,6 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
         // ════════════════════════════════════════════════════════════════════════════════
         private void OnWindowLoad()
         {
-            RequireOwnerThread();
             // Silk.NET may expose its placeholder size before the native window
             // has completed loading. Refresh the client extent at the real load
             // boundary before the engine captures its initial baseline.
@@ -240,33 +217,28 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
 
         private void OnWindowUpdate(double delta)
         {
-            RequireOwnerThread();
             Updated?.Invoke(delta);
         }
 
         private void OnWindowRender(double delta)
         {
-            RequireOwnerThread();
             Rendered?.Invoke(delta);
         }
 
         private void OnWindowFocusChanged(bool focused)
         {
-            RequireOwnerThread();
             isFocused = focused;
             FocusChanged?.Invoke(focused);
         }
 
         private void OnWindowClosing()
         {
-            RequireOwnerThread();
             isOpen = false;
             CloseRequested?.Invoke();
         }
 
         private void OnWindowResize(Silk.NET.Maths.Vector2D<int> value)
         {
-            RequireOwnerThread();
             size             = value.ToAbstraction();
             hasPendingResize = true;
             Resized?.Invoke(size);
@@ -278,8 +250,6 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
         // ════════════════════════════════════════════════════════════════════════════════
         public void Dispose()
         {
-            RequireOwnerThread();
-
             if (inputContext is SilkNetWindowInputContext silkInput)
                 silkInput.Native.Dispose();
 
@@ -294,16 +264,6 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
             CloseRequested = null;
             Resized        = null;
             FocusChanged   = null;
-        }
-
-        private void RequireOwnerThread()
-        {
-            if (!ReferenceEquals(Thread.CurrentThread, ownerThread))
-            {
-                throw new InvalidOperationException(
-                    $"Silk.NET window access must run on its creating platform thread "
-                    + $"({ownerThread.ManagedThreadId}); current thread is {Environment.CurrentManagedThreadId}.");
-            }
         }
     }
 }

@@ -250,8 +250,8 @@ namespace TKingEngine.Root.Engine
                         modules.Window.StopAcceptingPlatformCommands();
                         threading.BeginShutdown();
                         loop.StopGameThread();
-                        loop.StopWorkerPool();
                         loop.StopRenderThread();
+                        loop.StopWorkerPool();
                         modules.Window.ProcessPlatformCommands();
                         try
                         {

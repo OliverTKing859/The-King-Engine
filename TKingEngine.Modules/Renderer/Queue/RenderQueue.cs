@@ -2,7 +2,7 @@ using TKingEngine.Graphics.Binding;
 
 using TKingEngine.Mathematics.Albredo;
 
-namespace TKingEngine.Modules.Renderer
+namespace TKingEngine.Modules.Renderer.Queue
 {
     internal sealed class RenderQueue
     {

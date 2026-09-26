@@ -93,7 +93,6 @@ namespace TKingEngine.Root.Engine
         /// </remarks>
         public void Run()
         {
-            loop.RequirePlatformOwnerThread();
             State = EngineState.Running;
             var instance = gameInstances.Values.FirstOrDefault()
                 ?? throw new InvalidOperationException("The engine has no game instances to run.");
@@ -135,13 +134,8 @@ namespace TKingEngine.Root.Engine
             if (State is EngineState.ShuttingDown or EngineState.Disposed)
                 return;
 
-            loop.RequirePlatformOwnerThread();
-
             State = EngineState.ShuttingDown;
-            foreach (GameInstance instance in gameInstances.Values)
-                instance.Dispose();
-            gameInstances.Clear();
-            State = EngineState.Disposed;
+            loop.Close();
         }
 
         /// <summary>Requests shutdown of the current legacy runtime only.</summary>

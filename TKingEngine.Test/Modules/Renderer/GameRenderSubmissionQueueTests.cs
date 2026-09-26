@@ -3,8 +3,8 @@ using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Mathematics.Albredo;
 using TKingEngine.Modules.Mesh.Domain;
 using TKingEngine.Modules.Mesh.Layout;
-using TKingEngine.Modules.Renderer;
 using TKingEngine.Modules.Renderer.Manager;
+using TKingEngine.Modules.Renderer.Submission;
 using Xunit;
 
 namespace TKingEngine.Test.Modules.Renderer;

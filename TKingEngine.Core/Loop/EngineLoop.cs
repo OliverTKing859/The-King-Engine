@@ -61,7 +61,7 @@ namespace TKingEngine.Core.Loop
     ///         <seealso cref="EngineContext"/>
     ///         <seealso cref="EngineLifecycle"/>
     ///         <seealso cref="ITimeUpdater"/>
-///         <seealso cref="IGame"/>
+    ///         <seealso cref="IGame"/>
     ///         <seealso cref="IWindow"/>
     ///         <seealso cref="FrameContext"/>
     ///     </para>
@@ -84,6 +84,7 @@ namespace TKingEngine.Core.Loop
         private readonly IEngineLoopWindow? window;
         private readonly WindowId windowId;
         private readonly EngineThreadingContext threading;
+        private readonly PlatformThreadRuntime platformThread;
         private readonly GameThreadRuntime gameThread;
         private readonly RenderThreadRuntime renderThread;
         private readonly WorkerPool workerPool;
@@ -193,6 +194,7 @@ namespace TKingEngine.Core.Loop
 
             Lifecycle = new EngineLifecycle(logger);
             Lifecycle.BindThreadingContext(threading);
+            platformThread = new PlatformThreadRuntime(threading, logger);
             gameThread = new GameThreadRuntime(threading, Lifecycle, context, timeUpdater, logger);
             renderThread = new RenderThreadRuntime(threading, Lifecycle, logger);
         }
@@ -219,72 +221,76 @@ namespace TKingEngine.Core.Loop
         /// </remarks>
         public void Run()
         {
-            if (string.IsNullOrWhiteSpace(Thread.CurrentThread.Name))
-                Thread.CurrentThread.Name = "TKE Platform Thread";
-
             threading.Start();
 
             try
             {
-                if (window is null)
-                {
-                    using (threading.EnterRole(ThreadRole.Platform))
-                        Lifecycle.InitializeAll();
-                    return;
-                }
-
-                window.Loaded   += OnLoad;
-                window.Updated  += OnUpdate;
-                window.Rendered += OnRender;
-                window.Resized += OnResize;
-                window.CloseRequested += OnClose;
-
-                logger.Info(
-                    LogCategory,
-                    LogContext,
-                    "Starting engine loop."
-                );
-
-                // ═══ The Silk.NET loop and all native callbacks stay on the
-                //     platform owner thread; logical Game/Render work nests inside it.
-                using (threading.EnterRole(ThreadRole.Platform))
-                window.Run();
-            }
-            catch
-            {
-                if (threading.State != ThreadingLifecycleState.Disposed &&
-                    threading.IsRoleOwnerThread(ThreadRole.Platform))
-                {
-                    try
-                    {
-                        using (threading.EnterRole(ThreadRole.Platform))
-                        {
-                            runtimeShutdown?.Invoke();
-                            DisposeLifecycleSystems();
-                        }
-                    }
-                    catch
-                    {
-                        // Preserve the original window-loop exception.
-                    }
-                }
-
-                throw;
+                platformThread.Run(RunPlatformLoop);
             }
             finally
             {
                 gameThread.Dispose();
                 renderThread.Dispose();
                 workerPool.Dispose();
+                platformThread.Dispose();
                 threading.Dispose();
+            }
+        }
+
+        private void RunPlatformLoop()
+        {
+            if (window is null)
+            {
+                try
+                {
+                    Lifecycle.InitializeAll();
+                }
+                catch
+                {
+                    runtimeShutdown?.Invoke();
+                    DisposeLifecycleSystems();
+                    throw;
+                }
+
+                return;
+            }
+
+            window.Loaded += OnLoad;
+            window.Updated += OnUpdate;
+            window.Rendered += OnRender;
+            window.Resized += OnResize;
+            window.CloseRequested += OnClose;
+
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "Starting engine loop.");
+
+            try
+            {
+                window.Run();
+            }
+            catch
+            {
+                if (threading.State != ThreadingLifecycleState.Disposed)
+                {
+                    try
+                    {
+                        runtimeShutdown?.Invoke();
+                        DisposeLifecycleSystems();
+                    }
+                    catch
+                    {
+                        // Preserve the original platform-loop failure.
+                    }
+                }
+
+                throw;
             }
         }
 
         /// <summary>Requests shutdown of this loop's associated window only.</summary>
         public void Close() => window?.Close();
-
-        internal void RequirePlatformOwnerThread()
-            => threading.RequireRoleOwnerThread(ThreadRole.Platform);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // ONLOAD

@@ -7,7 +7,6 @@ using TKingEngine.API.Module.Texture;
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Modules.Mesh.Domain;
-using TKingEngine.Modules.Renderer;
 using TKingEngine.Modules.Texture.Domain;
 
 using TKingEngine.Modules.Graphics.Manager;
@@ -17,6 +16,9 @@ using TKingEngine.Graphics.Binding;
 
 using TKingEngine.Mathematics.Albredo;
 using System.Collections.ObjectModel;
+using TKingEngine.Modules.Renderer.Queue;
+using TKingEngine.Modules.Renderer.Submission;
+using TKingEngine.Modules.Renderer.Pass.Context;
 
 namespace TKingEngine.Modules.Renderer.Manager
 {

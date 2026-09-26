@@ -1,7 +1,7 @@
 using System.Threading.Channels;
 
 using TKingEngine.Internal.Core.Threading;
-using TKingEngine.Modules.Renderer;
+using TKingEngine.Modules.Renderer.Submission;
 
 namespace TKingEngine.Modules.Renderer.Manager;
 
