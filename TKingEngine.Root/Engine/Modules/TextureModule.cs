@@ -70,7 +70,7 @@ namespace TKingEngine.Root.Engine.Modules
         public void Runtime(IRuntimeRegistry registry)
         {
             ArgumentNullException.ThrowIfNull(registry);
-            registry.RegisterInitializable(Manager);
+            registry.RegisterRenderInitializable(Manager);
         }
 
         public void Dispose()

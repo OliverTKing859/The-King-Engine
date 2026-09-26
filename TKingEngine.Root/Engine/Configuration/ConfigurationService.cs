@@ -2,6 +2,7 @@ using System.Threading.Channels;
 
 using TKingEngine.API.Core.Game;
 using TKingEngine.Core.HotReload;
+using TKingEngine.Core.Threading;
 using TKingEngine.Infrastructure.Configuration.Loader;
 using TKingEngine.Infrastructure.Configuration.Sources;
 using TKingEngine.Infrastructure.Text.Configuration;
@@ -25,11 +26,20 @@ internal sealed class ConfigurationService : IDisposable
             SingleWriter = false,
             AllowSynchronousContinuations = false
         });
+    private readonly Channel<string> pendingReloadRequests =
+        Channel.CreateBounded<string>(new BoundedChannelOptions(16)
+        {
+            FullMode = BoundedChannelFullMode.DropOldest,
+            SingleReader = true,
+            SingleWriter = false,
+            AllowSynchronousContinuations = false
+        });
     private ConfigurationDocument? effectiveDocument;
     private ResourceWatcher? watcher;
     private ResourceChangeStabilizer? stabilizer;
     private Action? wakeGameThread;
     private IEngineThreadingContext? threading;
+    private WorkerPool? workerPool;
 
     public event Func<IGameConfiguration, bool>? Applying;
 
@@ -51,6 +61,9 @@ internal sealed class ConfigurationService : IDisposable
 
     public void BindThreadingContext(IEngineThreadingContext threading)
         => this.threading = threading ?? throw new ArgumentNullException(nameof(threading));
+
+    public void BindWorkerPool(WorkerPool workerPool)
+        => this.workerPool = workerPool ?? throw new ArgumentNullException(nameof(workerPool));
 
     public void LoadStartupConfiguration(ConfigManager manager)
     {
@@ -76,6 +89,19 @@ internal sealed class ConfigurationService : IDisposable
     {
         ArgumentNullException.ThrowIfNull(manager);
         threading?.RequireRole(ThreadRole.Game);
+
+        while (pendingReloadRequests.Reader.TryRead(out string? configurationRoot))
+            workerPool?.Submit(_ => CreateReloadCandidate(configurationRoot));
+
+        while (workerPool?.TryReadResult(out WorkerResult result) == true)
+        {
+            if (result.Status == WorkerWorkStatus.Completed &&
+                result.Value is ConfigurationReloadCandidate candidate &&
+                !pendingGameApplications.Writer.TryWrite(candidate))
+            {
+                // Keep the newest owner-side application bounded.
+            }
+        }
 
         while (pendingGameApplications.Reader.TryRead(out ConfigurationReloadCandidate? candidate))
         {
@@ -173,6 +199,8 @@ internal sealed class ConfigurationService : IDisposable
         stabilizer?.Dispose();
         pendingGameApplications.Writer.TryComplete();
         while (pendingGameApplications.Reader.TryRead(out _)) { }
+        pendingReloadRequests.Writer.TryComplete();
+        while (pendingReloadRequests.Reader.TryRead(out _)) { }
         watcher = null;
         stabilizer = null;
     }
@@ -188,21 +216,23 @@ internal sealed class ConfigurationService : IDisposable
             if (!Directory.Exists(configurationRoot))
                 return;
 
-            ConfigurationDocument? effective = LoadEffectiveDocument(configurationRoot);
-            if (effective is null)
-                return;
-
-            var configuration = new ConfigurationData(ToDictionary(effective.Root));
-            if (pendingGameApplications.Writer.TryWrite(
-                    new ConfigurationReloadCandidate(effective, configuration)))
-            {
+            if (pendingReloadRequests.Writer.TryWrite(configurationRoot))
                 wakeGameThread?.Invoke();
-            }
         }
         catch
         {
             // Keep the last valid configuration when a reload cannot be loaded.
         }
+    }
+
+    private static ConfigurationReloadCandidate? CreateReloadCandidate(string configurationRoot)
+    {
+        ConfigurationDocument? effective = LoadEffectiveDocument(configurationRoot);
+        return effective is null
+            ? null
+            : new ConfigurationReloadCandidate(
+                effective,
+                new ConfigurationData(ToDictionary(effective.Root)));
     }
 
     private bool PublishConfiguration(

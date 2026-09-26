@@ -60,6 +60,9 @@ namespace TKingEngine.Core.Loop.Registry
         public void RegisterInitializable(IInitializable target)
             => engineLifecycle.Register(target);
 
+        public void RegisterRenderInitializable(IInitializable target)
+            => engineLifecycle.RegisterRenderInitializable(target);
+
         /// <inheritdoc />
         /// <remarks>
         ///     ⏱️ Forwards registration to <see cref="EngineLifecycle.RegisterPreUpdate(IPreTickable)"/>.

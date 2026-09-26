@@ -4,6 +4,7 @@ using TKingEngine.Graphics.Presentation;
 using TKingEngine.Graphics.Primitives;
 
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
+using TKingEngine.Internal.Core.Threading;
 
 namespace TKingEngine.Modules.Graphics.Manager
 {
@@ -14,6 +15,8 @@ namespace TKingEngine.Modules.Graphics.Manager
         IInitializable,
         IDisposable
     {
+        void BindThreadingContext(IEngineThreadingContext threading);
+
         GraphicsDevice? TryGetDevice();
 
         GraphicsPresenter? TryGetPresenter();

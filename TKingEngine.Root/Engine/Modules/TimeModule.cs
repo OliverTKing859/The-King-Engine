@@ -61,7 +61,7 @@ namespace TKingEngine.Root.Engine.Modules
             ArgumentNullException.ThrowIfNull(context);
             ArgumentNullException.ThrowIfNull(services);
 
-            Manager.BindThreadingContext(services.Get<TKingEngine.Internal.Core.Threading.IEngineThreadingContext>());
+            Manager.BindThreadingContext(services.Get<global::TKingEngine.Internal.Core.Threading.IEngineThreadingContext>());
         }
 
         public void Validate()

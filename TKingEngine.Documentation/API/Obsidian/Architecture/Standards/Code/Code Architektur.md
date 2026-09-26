@@ -83,32 +83,7 @@ Diese Reihenfolge soll eine Klasse von oben nach unten nachvollziehbar machen.
 Der Leser soll dabei schrittweise von den benötigten Abhängigkeiten über den Zustand und die öffentliche Schnittstelle bis zur eigentlichen Implementierung geführt werden.
 
 ---
-
-## 🧩 Abschnitts- und Deklarationsstruktur
-
-Jeder strukturelle Abschnitt beginnt mit einer eindeutigen Abschnittsüberschrift. Der zugehörige Code beginnt unmittelbar in der folgenden Zeile.
-
-Innerhalb eines Abschnitts werden logisch zusammengehörige Elemente zu **Deklarationsblöcken** zusammengefasst. Zusammengehörige Deklarationen, Parameter oder Zuweisungen werden unmittelbar aufeinanderfolgend geschrieben und **SOLLTEN** vertikal ausgerichtet werden.
-
-Eine einzelne Leerzeile **KANN** verwendet werden, um unterschiedliche logische Blöcke innerhalb desselben Abschnitts voneinander zu trennen. Mehrere aufeinanderfolgende Leerzeilen **SOLLTEN NICHT** verwendet werden.
-
-> **Eine Leerzeile trennt logische Gruppen, nicht einzelne Codeelemente.**
-
-### 🧩 Referenz
-
-```csharp
-// ════════════════════════════════════════════════════════════════════════════════
-// FIELDS
-// ════════════════════════════════════════════════════════════════════════════════
-private readonly        ILogger     logger;
-private static readonly LogCategory LogCategory = LogCategory.Category;
-private static readonly string      LogContext  = "Context";
-
-private readonly        WindowConfiguration _configuration;
-private readonly        WindowHandle        _handle;
-```
-
----
+## 📂 Klassenstruktur
 
 Die Klassenstruktur trennt bewusst zwischen **Deklaration**, **Initialisierung**, **öffentlicher Funktionalität** und **interner Hilfslogik**.
 
@@ -157,5 +132,33 @@ Die Code-Architektur der **TKingEngine** verfolgt insbesondere folgende Ziele:
 Die Struktur soll dabei nicht verhindern, dass Klassen wachsen oder komplexere Systeme enthalten.
 
 Stattdessen soll selbst umfangreicher Code innerhalb einer Klasse einer vorhersehbaren Ordnung folgen.
+
+---
+
+## 🧩 Abschnitts- und Deklarationsstruktur
+
+Jeder strukturelle Abschnitt beginnt mit einer eindeutigen Abschnittsüberschrift. Der zugehörige Code beginnt unmittelbar in der folgenden Zeile.
+
+Innerhalb eines Abschnitts werden logisch zusammengehörige Elemente zu **Deklarationsblöcken** zusammengefasst. Zusammengehörige Deklarationen, Parameter oder Zuweisungen werden unmittelbar aufeinanderfolgend geschrieben und **SOLLTEN** vertikal ausgerichtet werden.
+
+Eine einzelne Leerzeile **KANN** verwendet werden, um unterschiedliche logische Blöcke innerhalb desselben Abschnitts voneinander zu trennen. Mehrere aufeinanderfolgende Leerzeilen **SOLLTEN NICHT** verwendet werden.
+
+**Abschnittstrennlinien werden ausschließlich zwischen unterschiedlichen strukturellen Abschnitten verwendet und nicht zwischen einzelnen Elementen desselben Abschnitts.**
+
+> **Eine Leerzeile trennt logische Gruppen, nicht einzelne Codeelemente.**
+
+### 🧩 Referenz
+
+```csharp
+// ════════════════════════════════════════════════════════════════════════════════
+// FIELDS
+// ════════════════════════════════════════════════════════════════════════════════
+private readonly        ILogger     logger;
+private static readonly LogCategory LogCategory = LogCategory.Category;
+private static readonly string      LogContext  = "Context";
+
+private readonly        WindowConfiguration _configuration;
+private readonly        WindowHandle        _handle;
+```
 
 ---

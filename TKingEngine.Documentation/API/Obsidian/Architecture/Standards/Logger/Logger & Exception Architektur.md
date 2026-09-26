@@ -2,7 +2,6 @@
 Datum: 18.08.2026
 Siehe auch:
   - "[[Logger & Exception Formatierung]]"
-  - "[[Logger & Exception KI Regeln]]"
 tags:
   - Architecture
   - Exception

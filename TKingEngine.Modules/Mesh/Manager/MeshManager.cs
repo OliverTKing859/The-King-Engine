@@ -74,7 +74,7 @@ namespace TKingEngine.Modules.Mesh.Manager
 
         public void Initialize()
         {
-            threading?.RequireRole(ThreadRole.Platform);
+            threading?.RequireRole(ThreadRole.Render);
             ObjectDisposedException.ThrowIf(isDisposed, this);
 
             if (graphicsDevice is not null)
@@ -201,7 +201,7 @@ namespace TKingEngine.Modules.Mesh.Manager
             if (isDisposed)
                 return;
 
-            threading?.RequireRoleOwnerThread(ThreadRole.Platform);
+            threading?.RequireRole(ThreadRole.Render);
 
             graphicsDevice?.WaitIdle();
 

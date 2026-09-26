@@ -45,6 +45,7 @@ public sealed class GameThreadRuntimeTests
         var context = new EngineContext(new EventBus(), time, time, time);
         var runtime = new GameThreadRuntime(threading, lifecycle, context, time, logger);
         int gameThreadId = 0;
+        string? gameThreadName = null;
         var inputEventApplied = new ManualResetEventSlim();
         var configApplied = new ManualResetEventSlim();
 
@@ -53,6 +54,7 @@ public sealed class GameThreadRuntimeTests
             {
                 threading.RequireRole(ThreadRole.Game);
                 gameThreadId = Environment.CurrentManagedThreadId;
+                gameThreadName = Thread.CurrentThread.Name;
                 observations.Enqueue(("Initialize", threading.CurrentRole, gameThreadId));
             },
             input =>
@@ -114,6 +116,38 @@ public sealed class GameThreadRuntimeTests
             configApplied.Dispose();
         }
 
+        Assert.Equal(ThreadingLifecycleState.Disposed, runtime.State);
+        Assert.Equal("TKE Game Thread", gameThreadName);
+    }
+
+    [Fact]
+    public void CancellationStopsGameRuntimeBeforeItCanAccessDisposedState()
+    {
+        using var threading = new EngineThreadingContext();
+        using (threading.EnterRole(ThreadRole.Platform)) { }
+        threading.Start();
+
+        ILogger logger = new ConsoleLogger();
+        var time = new TimeState();
+        var lifecycle = new EngineLifecycle(logger);
+        lifecycle.BindThreadingContext(threading);
+        var context = new EngineContext(new EventBus(), time, time, time);
+        var runtime = new GameThreadRuntime(threading, lifecycle, context, time, logger);
+        int gameInitializations = 0;
+
+        runtime.Configure(
+            () => Interlocked.Increment(ref gameInitializations),
+            _ => Assert.Fail("Input was dispatched after cancellation."),
+            _ => Assert.Fail("Configuration was dispatched after cancellation."),
+            () => threading.RequireRole(ThreadRole.Game));
+
+        runtime.Start();
+        threading.BeginShutdown();
+        runtime.StopAndJoin();
+        runtime.Dispose();
+        threading.Dispose();
+
+        Assert.Equal(1, gameInitializations);
         Assert.Equal(ThreadingLifecycleState.Disposed, runtime.State);
     }
 

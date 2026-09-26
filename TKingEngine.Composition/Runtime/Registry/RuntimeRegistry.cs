@@ -47,6 +47,9 @@ namespace TKingEngine.Composition.Runtime.Registry
         public void RegisterInitializable(IInitializable system)
             => registry.RegisterInitializable(system);
 
+        public void RegisterRenderInitializable(IInitializable system)
+            => registry.RegisterRenderInitializable(system);
+
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public void RegisterPreUpdate(IPreTickable system)

@@ -58,6 +58,8 @@ namespace TKingEngine.Composition.Runtime.Registry
         /// <param name="system">🟢 <i>System instance implementing <see cref="IInitializable"/>.</i></param>
         void RegisterInitializable(IInitializable system);
 
+        void RegisterRenderInitializable(IInitializable system);
+
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     📜 Registers a system for the pre-update phase executed before main logic.

@@ -78,7 +78,7 @@ namespace TKingEngine.Root.Engine.Modules
         {
             ArgumentNullException.ThrowIfNull(registry);
             logger.Info(LogCategory, LogContext, "Runtime started");
-            registry.RegisterInitializable(Manager);
+            registry.RegisterRenderInitializable(Manager);
         }
 
         public void Dispose()

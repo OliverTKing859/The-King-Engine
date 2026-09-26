@@ -85,8 +85,11 @@ namespace TKingEngine.Core.Loop
         private readonly WindowId windowId;
         private readonly EngineThreadingContext threading;
         private readonly GameThreadRuntime gameThread;
+        private readonly RenderThreadRuntime renderThread;
+        private readonly WorkerPool workerPool;
         private Action? runtimeShutdown;
         private int lifecycleDisposeStarted;
+        private ulong presentationGeneration;
 
         /// <summary>📒 <i>Shared runtime context providing timing and event services.</i></summary>
         private readonly EngineContext context;
@@ -110,6 +113,20 @@ namespace TKingEngine.Core.Loop
 
         internal void StartGameThread() => gameThread.Start();
 
+        internal void StartWorkerPool() => workerPool.Start();
+
+        internal void ConfigureRenderThread(
+            Action<RenderPresentationChange> applyPresentationChange,
+            Action disposeRenderResources)
+        {
+            renderThread.BindPresentationHandler(applyPresentationChange);
+            renderThread.Configure(disposeRenderResources);
+        }
+
+        internal void StartRenderThread() => renderThread.Start();
+
+        internal void StartRenderRuntime() => renderThread.StartRuntime();
+
         internal bool PostPlatformInputEvent(PlatformInputEvent inputEvent)
             => gameThread.PostInputEvent(inputEvent);
 
@@ -119,6 +136,10 @@ namespace TKingEngine.Core.Loop
         internal void WakeGameThread() => gameThread.WakeGameThread();
 
         internal void StopGameThread() => gameThread.StopAndJoin();
+
+        internal void StopWorkerPool() => workerPool.StopAndJoin();
+
+        internal void StopRenderThread() => renderThread.StopAndJoin();
 
         internal void BindRuntimeShutdown(Action runtimeShutdown)
             => this.runtimeShutdown = runtimeShutdown
@@ -150,6 +171,7 @@ namespace TKingEngine.Core.Loop
             IEngineLoopWindow? window,
             WindowId windowId,
             EngineThreadingContext threading,
+            WorkerPool       workerPool,
             ILogger          logger
             )
         {
@@ -157,18 +179,21 @@ namespace TKingEngine.Core.Loop
             ArgumentNullException.ThrowIfNull(timeUpdater);
             ArgumentNullException.ThrowIfNull(logger);
             ArgumentNullException.ThrowIfNull(threading);
+            ArgumentNullException.ThrowIfNull(workerPool);
 
             this.timeUpdater = timeUpdater;
             this.context     = context;
             this.window      = window;
             this.windowId    = windowId;
             this.threading   = threading;
+            this.workerPool  = workerPool;
 
             this.logger      = logger;
 
             Lifecycle = new EngineLifecycle(logger);
             Lifecycle.BindThreadingContext(threading);
             gameThread = new GameThreadRuntime(threading, Lifecycle, context, timeUpdater, logger);
+            renderThread = new RenderThreadRuntime(threading, Lifecycle, logger);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -193,6 +218,9 @@ namespace TKingEngine.Core.Loop
         /// </remarks>
         public void Run()
         {
+            if (string.IsNullOrWhiteSpace(Thread.CurrentThread.Name))
+                Thread.CurrentThread.Name = "TKE Platform Thread";
+
             threading.Start();
 
             try
@@ -245,6 +273,8 @@ namespace TKingEngine.Core.Loop
             finally
             {
                 gameThread.Dispose();
+                renderThread.Dispose();
+                workerPool.Dispose();
                 threading.Dispose();
             }
         }
@@ -295,6 +325,7 @@ namespace TKingEngine.Core.Loop
 
             // Platform-bound input and graphics resources initialize on their current owner.
             Lifecycle.InitializeAll();
+            renderThread.StartRuntime();
             gameThread.StartRuntime(window.ClientExtent);
 
             logger.Info(
@@ -329,6 +360,7 @@ namespace TKingEngine.Core.Loop
         private void OnUpdate(double deltatime)
         {
             gameThread.ThrowIfFailed();
+            renderThread.ThrowIfFailed();
 
             if (threading.CancellationToken.IsCancellationRequested)
                 return;
@@ -370,15 +402,16 @@ namespace TKingEngine.Core.Loop
                 return;
 
             using (threading.EnterRole(ThreadRole.Platform))
+            {
                 window!.ProcessPlatformCommands();
 
-            using IDisposable roleScope = threading.EnterRole(ThreadRole.Render);
+                FrameContextSnapshot? snapshot = gameThread.LatestFrame;
+                if (snapshot is null)
+                    return;
 
-            FrameContextSnapshot? snapshot = gameThread.LatestFrame;
-            if (snapshot is null)
-                return;
-
-            Lifecycle.Render(snapshot.CreateRenderContext());
+                if (!renderThread.PostFrame(snapshot))
+                    throw new InvalidOperationException("The Render thread frame queue is full or stopping.");
+            }
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -404,6 +437,15 @@ namespace TKingEngine.Core.Loop
                 return;
 
             using IDisposable roleScope = threading.EnterRole(ThreadRole.Platform);
+
+            ulong generation = unchecked(++presentationGeneration);
+            if (!renderThread.PostPresentationChange(new RenderPresentationChange(
+                    size,
+                    window!.IsMinimized,
+                    generation)))
+            {
+                throw new InvalidOperationException("The Platform-to-Render presentation queue is full or stopping.");
+            }
 
             context.Events.Publish(
                 new WindowChangedEvent
@@ -440,20 +482,22 @@ namespace TKingEngine.Core.Loop
         {
             using IDisposable roleScope = threading.EnterRole(ThreadRole.Platform);
 
-            threading.BeginShutdown();
-            gameThread.StopAndJoin();
-            window?.ProcessPlatformCommands();
-
             logger.Info(
                 LogCategory,
                 LogContext,
                 "TKingEngine shutdown initiated."
             );
 
-            // ═══ Dispose lifecycle systems in reverse registration order
             try
             {
-                DisposeLifecycleSystems();
+                runtimeShutdown?.Invoke();
+                if (runtimeShutdown is null)
+                {
+                    threading.BeginShutdown();
+                    gameThread.StopAndJoin();
+                    renderThread.StopAndJoin();
+                    DisposeLifecycleSystems();
+                }
             }
             finally
             {

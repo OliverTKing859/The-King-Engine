@@ -72,7 +72,7 @@ namespace TKingEngine.Modules.Texture.Manager
 
         public void Initialize()
         {
-            threading?.RequireRole(ThreadRole.Platform);
+            threading?.RequireRole(ThreadRole.Render);
             ObjectDisposedException.ThrowIf(isDisposed, this);
 
             graphicsDevice ??= deviceAccessor?.Invoke();
@@ -250,7 +250,7 @@ namespace TKingEngine.Modules.Texture.Manager
             if (isDisposed)
                 return;
 
-            threading?.RequireRoleOwnerThread(ThreadRole.Platform);
+            threading?.RequireRole(ThreadRole.Render);
 
             graphicsDevice?.WaitIdle();
 

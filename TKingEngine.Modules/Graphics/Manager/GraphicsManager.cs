@@ -1,6 +1,7 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Modules.Graphics.Binding;
+using TKingEngine.Internal.Core.Threading;
 
 using TKingEngine.Graphics.Commands;
 using TKingEngine.Graphics.Device;
@@ -36,6 +37,7 @@ namespace TKingEngine.Modules.Graphics.Manager
         private GraphicsExtent2D currentExtent;
 
         private bool isDisposed;
+        private IEngineThreadingContext? threading;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -54,8 +56,19 @@ namespace TKingEngine.Modules.Graphics.Manager
         // ════════════════════════════════════════════════════════════════════════════════
         // GRAPHICS INITIALIZATION
         // ════════════════════════════════════════════════════════════════════════════════
+        public void BindThreadingContext(IEngineThreadingContext threading)
+        {
+            ArgumentNullException.ThrowIfNull(threading);
+
+            if (this.threading is not null)
+                throw new InvalidOperationException("Graphics threading context is already bound.");
+
+            this.threading = threading;
+        }
+
         public void Initialize()
         {
+            threading?.RequireRole(ThreadRole.Render);
             ObjectDisposedException.ThrowIf(isDisposed, this);
 
 
@@ -70,16 +83,23 @@ namespace TKingEngine.Modules.Graphics.Manager
         }
 
         public GraphicsDevice? TryGetDevice()
-            => graphicsDevice;
+        {
+            threading?.RequireRole(ThreadRole.Render);
+            return graphicsDevice;
+        }
 
         public GraphicsPresenter? TryGetPresenter()
-            => graphicsPresenter;
+        {
+            threading?.RequireRole(ThreadRole.Render);
+            return graphicsPresenter;
+        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // COMMAND SUBMISSION
         // ════════════════════════════════════════════════════════════════════════════════
         public GraphicsCommandEncoder CreateCommandEncoder()
         {
+            threading?.RequireRole(ThreadRole.Render);
             ObjectDisposedException.ThrowIf(isDisposed, this);
             return graphicsDevice?.CreateCommandEncoder()
                 ?? throw new InvalidOperationException("The graphics device is not initialized.");
@@ -87,6 +107,7 @@ namespace TKingEngine.Modules.Graphics.Manager
 
         public void Submit(GraphicsSubmission submission)
         {
+            threading?.RequireRole(ThreadRole.Render);
             ObjectDisposedException.ThrowIf(isDisposed, this);
 
             ArgumentNullException.ThrowIfNull(submission);
@@ -96,12 +117,16 @@ namespace TKingEngine.Modules.Graphics.Manager
 
         public void ReleaseResourceBindings()
         {
-            ObjectDisposedException.ThrowIf(isDisposed, this);
+            if (isDisposed)
+                return;
+
+            threading?.RequireRole(ThreadRole.Render);
             backend?.ReleaseResourceBindings();
         }
 
         public void Resize(GraphicsExtent2D extent)
         {
+            threading?.RequireRole(ThreadRole.Render);
             ObjectDisposedException.ThrowIf(isDisposed, this);
 
             currentExtent = extent;
@@ -116,6 +141,8 @@ namespace TKingEngine.Modules.Graphics.Manager
         {
             if (isDisposed)
                 return;
+
+            threading?.RequireRole(ThreadRole.Render);
 
             backend?.Dispose();
             backend           = null;

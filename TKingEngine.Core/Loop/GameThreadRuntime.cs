@@ -106,7 +106,7 @@ internal sealed class GameThreadRuntime : IDisposable
         thread = new Thread(Run)
         {
             IsBackground = false,
-            Name = "TKingEngine.Game"
+            Name = "TKE Game Thread"
         };
         thread.Start();
         initialized.Wait();

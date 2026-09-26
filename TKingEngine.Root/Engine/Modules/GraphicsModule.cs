@@ -1,5 +1,4 @@
 using TKingEngine.API.Infrastructure.Logger;
-using TKingEngine.API.Core.Event;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Graphics;
 
@@ -15,7 +14,6 @@ using TKingEngine.Graphics.Primitives;
 using TKingEngine.Internal.Graphics.Config;
 using TKingEngine.Internal.Graphics.Settings;
 using TKingEngine.Internal.Window.Device;
-using TKingEngine.Internal.Window.Event;
 using TKingEngine.Internal.Window;
 
 using TKingEngine.Modules.Graphics.Binding;
@@ -55,8 +53,6 @@ namespace TKingEngine.Root.Engine.Modules
         private IShaderBinarySource shaderSource = null!;
         private IWindowContext windowContext = null!;
         private IWindowDevice window = null!;
-        private Action<WindowChangedEvent>? windowChangedHandler;
-        private IEventBus eventBus = null!;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -152,15 +148,9 @@ namespace TKingEngine.Root.Engine.Modules
             shaderSource  = shaderModule.Registry;
 
             backendServices = services.Get<IGraphicsBackendServices>();
+            Manager.BindThreadingContext(services.Get<global::TKingEngine.Internal.Core.Threading.IEngineThreadingContext>());
 
             binding.AttachShaderSource(shaderSource);
-
-            eventBus = services.Get<IEventBus>();
-            windowChangedHandler = change =>
-                Manager.Resize(new GraphicsExtent2D(
-                    (uint)Math.Max(0, change.ClientExtent.X),
-                    (uint)Math.Max(0, change.ClientExtent.Y)));
-            eventBus.Subscribe(windowChangedHandler);
 
             logger.Info(
                 LogCategory,
@@ -247,7 +237,7 @@ namespace TKingEngine.Root.Engine.Modules
                 "Runtime started"
             );
 
-            registry.RegisterInitializable(Manager);
+            registry.RegisterRenderInitializable(Manager);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -261,9 +251,6 @@ namespace TKingEngine.Root.Engine.Modules
                 "Dispose started"
             );
 
-            if (windowChangedHandler is not null)
-                eventBus.Unsubscribe(windowChangedHandler);
-
             Manager?.Dispose();
 
             Manager       = null!;
@@ -272,8 +259,6 @@ namespace TKingEngine.Root.Engine.Modules
             binding.Reset();
             windowContext = null!;
             window        = null!;
-            windowChangedHandler = null;
-            eventBus = null!;
             shaderSource  = null!;
 
             logger.Info(

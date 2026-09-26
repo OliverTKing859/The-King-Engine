@@ -58,6 +58,7 @@ namespace TKingEngine.Core.Lifecycle
 
         /// <summary>📜 <i>Registered systems participating in the initialization phase.</i></summary>
         private readonly List<IInitializable> initializables = [];
+        private readonly List<IInitializable> renderInitializables = [];
         /// <summary>📜 <i>Registered systems participating in the pre-tick phase.</i></summary>
         private readonly List<IPreTickable>   preTickable    = [];
         /// <summary>📜 <i>Registered systems participating in the tick phase.</i></summary>
@@ -111,6 +112,13 @@ namespace TKingEngine.Core.Lifecycle
             ArgumentNullException.ThrowIfNull(system);
 
             initializables.Add(system);
+        }
+
+        /// <summary>Registers a system whose initialization allocates Render-owned resources.</summary>
+        public void RegisterRenderInitializable(IInitializable system)
+        {
+            ArgumentNullException.ThrowIfNull(system);
+            renderInitializables.Add(system);
         }
 
         /// <summary>
@@ -308,6 +316,27 @@ namespace TKingEngine.Core.Lifecycle
 
             for (int i = 0; i < render.Count; i++)
                 render[i].Render(frameContext);
+        }
+
+        /// <summary>Initializes Render-owned systems on the physical Render thread.</summary>
+        public void InitializeRenderAll()
+        {
+            threading?.RequireRole(ThreadRole.Render);
+
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                $"Initializing Render systems: {renderInitializables.Count}"
+            );
+
+            for (int i = 0; i < renderInitializables.Count; i++)
+                renderInitializables[i].Initialize();
+
+            logger.Info(
+                LogCategory,
+                LogContext,
+                "All Render systems initialized."
+            );
         }
 
         /// <summary>Runs Game-owned frame preparation before data crosses to Render.</summary>

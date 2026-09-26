@@ -10,6 +10,7 @@ using TKingEngine.Core.Loop.Registry;
 using TKingEngine.Core.Orchestrator;
 using TKingEngine.Core.Threading;
 using TKingEngine.Internal.Core.Threading;
+using TKingEngine.Graphics.Primitives;
 
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Game.Context;
@@ -145,6 +146,10 @@ namespace TKingEngine.Root.Engine
             ArgumentNullException.ThrowIfNull(gameConfig);
 
             var threading = new EngineThreadingContext();
+            var workerPool = new WorkerPool(
+                threading,
+                logger,
+                WorkerPool.DefaultWorkerCount);
             EngineOrchestrator orchestrator = EngineOrchestrator.Create(logger);
 
             EngineModules modules = new ModuleRegistration(logger).Register(orchestrator,gameConfig.ProjectRootPath);
@@ -178,6 +183,7 @@ namespace TKingEngine.Root.Engine
                 windowAdapter,
                 modules.Window.WindowId,
                 threading,
+                workerPool,
                 logger
             );
 
@@ -207,8 +213,20 @@ namespace TKingEngine.Root.Engine
                     modules.WindowConfiguration.ApplyExternalConfigurationOnGameThread(change);
                 },
                 modules.Configuration.ApplyPendingGameChanges);
+            loop.ConfigureRenderThread(
+                change => modules.Graphics.Manager.Resize(new GraphicsExtent2D(
+                    (uint)Math.Max(0, change.Extent.X),
+                    (uint)Math.Max(0, change.Extent.Y))),
+                () =>
+                {
+                    modules.Renderer.Manager.Dispose();
+                    modules.Texture.Manager.Dispose();
+                    modules.Mesh.Manager.Dispose();
+                    modules.Graphics.Manager.Dispose();
+                });
             modules.Input.Manager.BindPlatformInputDispatcher(loop.PostPlatformInputEvent);
             modules.Configuration.ConfigurationService.BindThreadingContext(threading);
+            modules.Configuration.ConfigurationService.BindWorkerPool(workerPool);
             modules.Configuration.ConfigurationService.BindGameThreadWake(loop.WakeGameThread);
             modules.WindowConfiguration.BindGameThreadDispatcher(loop.PostWindowConfiguration);
             windowAdapter.SetPlatformInputPoller(modules.Input.Manager.PollPlatformDevices);
@@ -232,6 +250,8 @@ namespace TKingEngine.Root.Engine
                         modules.Window.StopAcceptingPlatformCommands();
                         threading.BeginShutdown();
                         loop.StopGameThread();
+                        loop.StopWorkerPool();
+                        loop.StopRenderThread();
                         modules.Window.ProcessPlatformCommands();
                         try
                         {
@@ -257,8 +277,10 @@ namespace TKingEngine.Root.Engine
 
                 using (threading.EnterRole(ThreadRole.Platform))
                 {
+                    loop.StartWorkerPool();
                     orchestrator.RunActivatePhase();
                     orchestrator.RunRuntimePhase(new RuntimeRegistry(new EngineLoopRegistry(loop.Lifecycle)));
+                    loop.StartRenderThread();
                     loop.StartGameThread();
                 }
             };

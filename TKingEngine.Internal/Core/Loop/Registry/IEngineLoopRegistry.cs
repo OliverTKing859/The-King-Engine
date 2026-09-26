@@ -33,6 +33,8 @@ namespace TKingEngine.Internal.Core.Loop.Registry
         /// <param name="target">🟢 <i>Target system participating in the initialization phase.</i></param>
         void RegisterInitializable(IInitializable target);
 
+        void RegisterRenderInitializable(IInitializable target);
+
         /// <summary>
         ///     📜 Registers a system for pre-tick execution during frame processing.
         /// </summary>

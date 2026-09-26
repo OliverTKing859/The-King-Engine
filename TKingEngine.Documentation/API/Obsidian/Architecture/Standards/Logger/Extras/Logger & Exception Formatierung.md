@@ -2,7 +2,6 @@
 Datum: 25.08.2026
 Siehe auch:
   - "[[Logger & Exception Architektur]]"
-  - "[[Logger & Exception KI Regeln]]"
 tags:
   - Code
   - Exception
