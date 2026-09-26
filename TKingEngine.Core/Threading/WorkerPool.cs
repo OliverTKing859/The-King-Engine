@@ -80,6 +80,8 @@ internal sealed class WorkerPool : IDisposable
                 IsBackground = false,
                 Name = $"TKE Worker {workerIndex + 1:00}"
             };
+            logger.Info(LogCategory.Core, nameof(WorkerPool),
+                $"Worker {workerIndex + 1:00} created | Name={workers[i].Name} | Id={workers[i].ManagedThreadId} | Role={ThreadRole.Worker}");
             workers[i].Start();
         }
 
@@ -118,6 +120,8 @@ internal sealed class WorkerPool : IDisposable
         }
 
         wake.Set();
+        logger.Debug(LogCategory.Core, nameof(WorkerPool),
+            $"WorkerPool shutdown wake signaled | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
         return job;
     }
 
@@ -176,6 +180,8 @@ internal sealed class WorkerPool : IDisposable
         {
             using (threading.EnterRole(ThreadRole.Worker))
             {
+                logger.Info(LogCategory.Core, nameof(WorkerPool),
+                    $"Worker {workerIndex + 1:00} started | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
                 while (!threading.CancellationToken.IsCancellationRequested &&
                        State != ThreadingLifecycleState.Stopping)
                 {
@@ -204,8 +210,13 @@ internal sealed class WorkerPool : IDisposable
             logger.Error(
                 LogCategory.Core,
                 nameof(WorkerPool),
-                $"Worker {workerIndex} stopped unexpectedly.",
+                $"WORKER FAILURE\nWorker: {workerIndex + 1:00}\nThreadId: {Environment.CurrentManagedThreadId}\nThreadRole: {ThreadRole.Worker}\nException: {exception}\nStackTrace: {exception.StackTrace}",
                 exception);
+        }
+        finally
+        {
+            logger.Info(LogCategory.Core, nameof(WorkerPool),
+                $"Worker {workerIndex + 1:00} stopped | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={ThreadRole.Worker}");
         }
     }
 

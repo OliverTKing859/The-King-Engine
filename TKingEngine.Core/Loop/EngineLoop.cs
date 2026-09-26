@@ -89,7 +89,9 @@ namespace TKingEngine.Core.Loop
         private readonly WorkerPool workerPool;
         private Action? runtimeShutdown;
         private int lifecycleDisposeStarted;
+        private int updateCallbackObserved;
         private int renderCallbackObserved;
+        private int gameFrameQueuedObserved;
         private ulong presentationGeneration;
 
         /// <summary>📒 <i>Shared runtime context providing timing and event services.</i></summary>
@@ -233,6 +235,8 @@ namespace TKingEngine.Core.Loop
                     return;
                 }
 
+                logger.Debug(LogCategory, LogContext,
+                    "Loaded callback subscription: EngineLoop.OnLoad");
                 window.Loaded += OnLoad;
                 window.Updated += OnUpdate;
                 window.Rendered += OnRender;
@@ -246,10 +250,22 @@ namespace TKingEngine.Core.Loop
                 );
 
                 using (threading.EnterRole(ThreadRole.Platform))
+                {
+                    logger.Info(LogCategory, LogContext,
+                        $"Platform runtime entered | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
+                    logger.Info(LogCategory, LogContext,
+                        $"Platform loop entered | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
                     window.Run();
+                }
             }
-            catch
+            catch (Exception exception)
             {
+                logger.Error(
+                    LogCategory,
+                    LogContext,
+                    $"===== PLATFORM LOOP FAILURE =====\nThread: Platform\nManagedThreadId: {Environment.CurrentManagedThreadId}\nThreadRole: {ThreadRole.Platform}\nState: {threading.State}\nException: {exception}\nStackTrace: {exception.StackTrace}\n=================================",
+                    exception);
+
                 if (threading.State != ThreadingLifecycleState.Disposed &&
                     threading.IsRoleOwnerThread(ThreadRole.Platform))
                 {
@@ -310,6 +326,8 @@ namespace TKingEngine.Core.Loop
                 return;
 
             using IDisposable platformScope = threading.EnterRole(ThreadRole.Platform);
+            logger.Info(LogCategory, LogContext,
+                $"Platform Loaded callback entered: EngineLoop.OnLoad | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
 
             window!.ProcessPlatformCommands();
 
@@ -332,6 +350,8 @@ namespace TKingEngine.Core.Loop
                 LogContext,
                 "TKingEngine is fully Complete."
             );
+            logger.Info(LogCategory, LogContext,
+                $"Platform Loaded callback completed: EngineLoop.OnLoad | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -364,13 +384,25 @@ namespace TKingEngine.Core.Loop
             if (threading.CancellationToken.IsCancellationRequested)
                 return;
 
+            if (Interlocked.Exchange(ref updateCallbackObserved, 1) == 0)
+                logger.Info(LogCategory, LogContext,
+                    $"FIRST PLATFORM UPDATE | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
+
             using (threading.EnterRole(ThreadRole.Platform))
             {
                 window!.ProcessPlatformCommands();
                 window.PollPlatformInput();
 
                 if (!gameThread.PostFrame(deltatime, window.ClientExtent))
+                {
+                    logger.Warn(LogCategory, LogContext,
+                        $"Game frame rejected by queue | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
                     throw new InvalidOperationException("The Game thread frame queue is full or stopping.");
+                }
+
+                if (Interlocked.Exchange(ref gameFrameQueuedObserved, 1) == 0)
+                    logger.Info(LogCategory, LogContext,
+                        $"FIRST GAME FRAME QUEUED BY PLATFORM | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
             }
         }
 
@@ -410,6 +442,8 @@ namespace TKingEngine.Core.Loop
 
             using (threading.EnterRole(ThreadRole.Platform))
             {
+                logger.Debug(LogCategory, LogContext,
+                    $"Platform Render callback entered | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
                 window!.ProcessPlatformCommands();
 
                 FrameContextSnapshot? snapshot = gameThread.LatestFrame;
@@ -417,7 +451,11 @@ namespace TKingEngine.Core.Loop
                     return;
 
                 if (!renderThread.PostFrame(snapshot))
+                {
+                    logger.Warn(LogCategory, LogContext,
+                        $"Render frame rejected by queue | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
                     throw new InvalidOperationException("The Render thread frame queue is full or stopping.");
+                }
             }
         }
 
@@ -488,6 +526,8 @@ namespace TKingEngine.Core.Loop
         private void OnClose()
         {
             using IDisposable roleScope = threading.EnterRole(ThreadRole.Platform);
+            logger.Info(LogCategory, LogContext,
+                $"Platform Close callback entered | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
 
             logger.Info(
                 LogCategory,

@@ -1,6 +1,7 @@
 ﻿using TKingEngine.API.Core.Event;
 using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
 
 using TKingEngine.Core.Context;
 using TKingEngine.Core.Events;
@@ -275,17 +276,30 @@ namespace TKingEngine.Root.Engine
             {
                 windowAdapter.Loaded -= loaded;
 
+                logger.Info(LogCategory.Core, nameof(EngineBootstrap),
+                    $"Platform Loaded callback entered: EngineBootstrap.loaded | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
+
                 using (threading.EnterRole(ThreadRole.Platform))
                 {
+                    logger.Info(LogCategory.Core, nameof(EngineBootstrap), "Startup step: WorkerPool.Start");
                     loop.StartWorkerPool();
+                    logger.Info(LogCategory.Core, nameof(EngineBootstrap), "Startup step: RunActivatePhase");
                     orchestrator.RunActivatePhase();
+                    logger.Info(LogCategory.Core, nameof(EngineBootstrap), "Startup step: RunRuntimePhase");
                     orchestrator.RunRuntimePhase(new RuntimeRegistry(new EngineLoopRegistry(loop.Lifecycle)));
+                    logger.Info(LogCategory.Core, nameof(EngineBootstrap), "Startup step: RenderThread.Start");
                     loop.StartRenderThread();
+                    logger.Info(LogCategory.Core, nameof(EngineBootstrap), "Startup step: GameThread.Start");
                     loop.StartGameThread();
                 }
+
+                logger.Info(LogCategory.Core, nameof(EngineBootstrap),
+                    $"Platform Loaded callback completed: EngineBootstrap.loaded | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
             };
 
             windowAdapter.Loaded         += loaded;
+            logger.Debug(LogCategory.Core, nameof(EngineBootstrap),
+                "Loaded callback subscription: EngineBootstrap.loaded");
             windowAdapter.CloseRequested += closeRuntime;
 
             return new TKingEngine(
