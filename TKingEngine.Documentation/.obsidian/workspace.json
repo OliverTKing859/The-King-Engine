@@ -254,6 +254,8 @@
   },
   "active": "751600817527c198",
   "lastOpenFiles": [
+    "API/Obsidian/Architecture/TKE Threading Problem Resolution Phase 10.md",
+    "API/Obsidian/Architecture/TKE Threading Complete Runtime Analysis Phase 9.md",
     "API/Obsidian/Architecture/TKE Threading Validation Audit Phase 8.md",
     "API/Obsidian/Architecture/TKE Threading Lifecycle Shutdown Phase 7.md",
     "API/Obsidian/Architecture/TKE Threading Cross Thread Communication Phase 6.md",
@@ -278,8 +280,6 @@
     "API/Obsidian/Architecture/Standards/XML/Extras/XML Referenz.md",
     "API/Obsidian/Architecture/Standards/Code/Extras/Code Formatierung.md",
     "API/Obsidian/Architecture/Standards/Code/Extras/Code KI Regeln.md",
-    "API/Obsidian/Architecture/Standards/Changelog/Changelog Architektur.md",
-    "API/Obsidian/Architecture/Standards/Changelog/Changelog Prompt.md",
     "API/Obsidian/Architecture/Standards",
     "Architecture",
     "API/Obsidian/Agent-Plans/OpenCode/Block Face Texture",

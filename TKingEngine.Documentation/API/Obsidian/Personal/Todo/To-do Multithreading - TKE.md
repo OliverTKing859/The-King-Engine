@@ -679,3 +679,133 @@ Funktioniert es wirklich?
 Das passt meiner Meinung nach **sehr gut zu der Architektur, die du seit Januar aufgebaut hast**. Und gerade weil du bereits `EngineLoop`, `EngineLifecycle`, `FrameContext` und die Modulgrenzen hast, müssen wir jetzt nicht anfangen, eine komplett neue Engine neben TKE zu bauen. Die bestehende Architektur bekommt eine **Thread-Ownership-Dimension**.
 
 **Ich würde deshalb jetzt Phase 2 als nächsten OpenCode-Prompt ausformulieren — mit der wichtigen Vorgabe, dass OpenCode vor jeder Änderung den Phase-1-Blueprint gegen den aktuellen Code prüft und keine Architekturentscheidungen erfindet, die dort nicht begründet sind.**
+
+# **Phase 9 — Complete Threading Runtime Analysis**
+
+Diese Phase repariert **nichts**.
+
+Sie untersucht die fertige Threading-Implementierung und beantwortet für **jede relevante Stelle**:
+
+```
+Thread
+Owner
+Input
+Output
+Read
+Write
+Lifetime
+Synchronization
+Queue
+Blocking
+Affinity
+```
+
+Dabei wird zwischen drei Dingen unterschieden:
+
+```
+ARCHITEKTUR
+Was soll passieren?
+
+IMPLEMENTIERUNG
+Was wurde tatsächlich gebaut?
+
+RUNTIME
+Was passiert tatsächlich beim Ausführen?
+```
+
+Gerade deine aktuellen Beobachtungen sind dafür perfekt.
+
+Beispielsweise:
+
+```
+Architektur:
+Game Thread + Render Thread + Platform Thread
+
+Implementierung:
+ThreadRole.Game + ThreadRole.Render vorhanden
+
+Runtime:
+Visual Studio zeigt keinen Game-/Render-Thread
+```
+
+Das ist genau die Art von Differenz, die wir finden wollen.
+
+---
+
+# Danach Phase 10 — Threading Problem Resolution
+
+Erst **nach** der Analyse.
+
+Dann nehmen wir beispielsweise:
+
+```
+❌ Engine beendet sich sofort
+❌ Game Thread läuft nicht
+❌ Render Thread läuft nicht
+❌ Input erreicht Game nicht
+❌ Window Title wird nicht aktualisiert
+❌ Platform/Render Boundary funktioniert nicht
+```
+
+und verfolgen jeweils:
+
+```
+Symptom
+   ↓
+Call Path
+   ↓
+Ownership
+   ↓
+Thread
+   ↓
+Boundary
+   ↓
+Lifetime
+   ↓
+Root Cause
+   ↓
+gezielter Fix
+```
+
+Nicht:
+
+```
+Problem
+ ↓
+lock(...)
+ ↓
+Problem verschwunden
+```
+
+😄
+
+---
+
+# **Phase 11 — Threading Verification & Architecture Lock**
+
+Nachdem die Probleme behoben sind:
+
+```
+Visual Studio Threads
+        ↓
+TKE Platform Thread
+TKE Game Thread
+TKE Render Thread
+TKE Worker 01...
+```
+
+und wir prüfen erneut:
+
+- Wer läuft wo?
+- Wer besitzt welchen State?
+- Welche Daten überqueren Threads?
+- Welche Queues werden benutzt?
+- Wo wird gewartet?
+- Wo darf niemals gewartet werden?
+- Wie funktioniert Shutdown?
+- Was passiert bei Resize?
+- Was passiert bei Fullscreen?
+- Was passiert bei Hot Reload?
+- Was passiert bei Worker Cancellation?
+
+Dann wird daraus dein **wirklich gültiges TKE Threading-Modell**.

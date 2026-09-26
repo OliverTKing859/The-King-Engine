@@ -213,6 +213,12 @@ internal sealed class RenderThreadRuntime : IDisposable
                 ExceptionDispatchInfo.Capture(exception),
                 null);
 
+            logger.Error(
+                LogCategory.Core,
+                nameof(RenderThreadRuntime),
+                "Render thread failed.",
+                exception);
+
             try
             {
                 threading.BeginShutdown();

@@ -89,6 +89,7 @@ namespace TKingEngine.Core.Loop
         private readonly WorkerPool workerPool;
         private Action? runtimeShutdown;
         private int lifecycleDisposeStarted;
+        private int renderCallbackObserved;
         private ulong presentationGeneration;
 
         /// <summary>📒 <i>Shared runtime context providing timing and event services.</i></summary>
@@ -397,6 +398,14 @@ namespace TKingEngine.Core.Loop
         private void OnRender(double delta)
         {
             gameThread.ThrowIfFailed();
+
+            if (Interlocked.Exchange(ref renderCallbackObserved, 1) == 0)
+            {
+                logger.Info(
+                    LogCategory,
+                    LogContext,
+                    "First platform render callback observed.");
+            }
 
             if (threading.CancellationToken.IsCancellationRequested)
                 return;

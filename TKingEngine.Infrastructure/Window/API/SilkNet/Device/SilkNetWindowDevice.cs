@@ -158,6 +158,13 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
             window.Run();
         }
 
+        public void SetTitle(string title)
+        {
+            RequireOwnerThread();
+            ArgumentException.ThrowIfNullOrWhiteSpace(title);
+            window.Title = title;
+        }
+
         public void SetDecorated(bool decorated)
         {
             RequireOwnerThread();

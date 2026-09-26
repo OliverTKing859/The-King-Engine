@@ -34,6 +34,7 @@ namespace TKingEngine.Internal.Window.Device
         // ════════════════════════════════════════════════════════════════════════════════
         void Close();
         void Run();
+        void SetTitle(string title);
         void SetDecorated(bool decorated);
         void SetFullscreen(bool fullscreen);
         void SetResizable(bool resizable);

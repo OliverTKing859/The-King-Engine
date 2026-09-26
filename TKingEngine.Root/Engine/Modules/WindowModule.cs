@@ -293,6 +293,8 @@ namespace TKingEngine.Root.Engine.Modules
                 mode => Registry.Get(WindowId).Transition.Execute(mode));
             platformCommands.BindWindowModeHandler(mode =>
                 Registry.Get(WindowId).Transition.Execute(mode));
+            platformCommands.BindWindowTitleHandler(title =>
+                Registry.Get(WindowId).Device.SetTitle(title));
 
             logger.Info(
                 LogCategory,

@@ -45,6 +45,8 @@ namespace TKingEngine.Modules.Renderer.Manager
         private Func<IReadOnlyDictionary<string, TextureRenderData>, GraphicsResourceSet?>? materialResourceSetFactory;
 
         private bool isDisposed;
+        private int renderObserved;
+        private int submissionDropReported;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -104,8 +106,14 @@ namespace TKingEngine.Modules.Renderer.Manager
 
             if (!(submissions
                     ?? throw new InvalidOperationException("The render submission boundary is not attached."))
-                .TryWrite(submission))
-                throw new InvalidOperationException("The bounded Game-to-Render submission queue is full or stopping.");
+                .TryWrite(submission)
+                && Interlocked.Exchange(ref submissionDropReported, 1) == 0)
+            {
+                logger.Warn(
+                    LogCategory.Render,
+                    nameof(RendererManager),
+                    "Render submission queue is full or stopping; dropping render submissions until capacity is available.");
+            }
         }
 
         public void AttachMaterialResourceSetFactory(
@@ -156,6 +164,9 @@ namespace TKingEngine.Modules.Renderer.Manager
         {
             threading?.RequireRole(ThreadRole.Render);
             ObjectDisposedException.ThrowIf(isDisposed, this);
+
+            if (Interlocked.Exchange(ref renderObserved, 1) == 0)
+                logger.Info(LogCategory.Render, nameof(RendererManager), "First RenderManager frame observed.");
 
             IGraphicsManager graphics = this.graphics
                 ?? throw new InvalidOperationException("The renderer has no graphics manager.");

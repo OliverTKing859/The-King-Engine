@@ -190,6 +190,14 @@ internal sealed class WindowConfigurationService
                     return false;
             }
 
+            if (!string.Equals(candidate.Title, State.Title, StringComparison.Ordinal))
+            {
+                WindowPlatformRequestStatus status = platformCommands?.RequestWindowTitle(candidate.Title)
+                    ?? WindowPlatformRequestStatus.Rejected;
+                if (status == WindowPlatformRequestStatus.Rejected)
+                    return false;
+            }
+
             State.Set(candidate.Title, candidate.Width, candidate.Height,
                 candidate.Resizable, candidate.Mode);
             return true;

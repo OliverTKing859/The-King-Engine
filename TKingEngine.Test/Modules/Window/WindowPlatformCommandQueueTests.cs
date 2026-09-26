@@ -191,6 +191,31 @@ public sealed class WindowPlatformCommandQueueTests
     }
 
     [Fact]
+    public void WindowTitleRequestRunsOnlyWhenPlatformOwnerPumps()
+    {
+        using var threading = new EngineThreadingContext();
+        using (threading.EnterRole(ThreadRole.Platform)) { }
+        threading.Start();
+
+        string? title = null;
+        var queue = new WindowPlatformCommandQueue(new ConsoleLogger(), threading);
+        queue.BindWindowTitleHandler(value => title = value);
+
+        using (threading.EnterRole(ThreadRole.Game))
+        {
+            Assert.Equal(
+                WindowPlatformRequestStatus.Queued,
+                queue.RequestWindowTitle("Updated title"));
+            Assert.Null(title);
+        }
+
+        using (threading.EnterRole(ThreadRole.Platform))
+            queue.ProcessPending();
+
+        Assert.Equal("Updated title", title);
+    }
+
+    [Fact]
     public void EngineCancellationRejectsNewPlatformRequestsButAcceptedCommandsCanDrain()
     {
         using var threading = new EngineThreadingContext();

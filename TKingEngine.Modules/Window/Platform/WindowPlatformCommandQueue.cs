@@ -21,6 +21,7 @@ internal sealed class WindowPlatformCommandQueue
     private int accepting = 1;
 
     private Action<WindowMode>? applyWindowMode;
+    private Action<string>? applyWindowTitle;
     private Action<CursorMode>? applyCursorMode;
     private Action<Vec2F<double>>? applyCursorPosition;
     private Action<WindowId>? closeWindow;
@@ -48,6 +49,10 @@ internal sealed class WindowPlatformCommandQueue
     public void BindWindowModeHandler(Action<WindowMode> applyWindowMode)
         => this.applyWindowMode = applyWindowMode
             ?? throw new ArgumentNullException(nameof(applyWindowMode));
+
+    public void BindWindowTitleHandler(Action<string> applyWindowTitle)
+        => this.applyWindowTitle = applyWindowTitle
+            ?? throw new ArgumentNullException(nameof(applyWindowTitle));
 
     public void BindCursorHandlers(
         Action<CursorMode> applyCursorMode,
@@ -84,6 +89,28 @@ internal sealed class WindowPlatformCommandQueue
         }
 
         return TryPost(WindowPlatformCommand.ForWindowMode(mode))
+            ? WindowPlatformRequestStatus.Queued
+            : WindowPlatformRequestStatus.Rejected;
+    }
+
+    public WindowPlatformRequestStatus RequestWindowTitle(string title)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(title);
+
+        if (!CanAccept)
+            return WindowPlatformRequestStatus.Rejected;
+
+        if (threading.CurrentRole == ThreadRole.Platform)
+        {
+            threading.RequireRole(ThreadRole.Platform);
+            if (applyWindowTitle is null)
+                return WindowPlatformRequestStatus.Rejected;
+
+            applyWindowTitle(title);
+            return WindowPlatformRequestStatus.Applied;
+        }
+
+        return TryPost(WindowPlatformCommand.ForWindowTitle(title))
             ? WindowPlatformRequestStatus.Queued
             : WindowPlatformRequestStatus.Rejected;
     }
@@ -184,6 +211,14 @@ internal sealed class WindowPlatformCommandQueue
     {
         switch (command.Kind)
         {
+            case WindowPlatformCommandKind.WindowTitle:
+                if (applyWindowTitle is null)
+                    logger.Warn(LogCategory, nameof(WindowPlatformCommandQueue),
+                        "Queued window title request has no active window owner.");
+                else
+                    applyWindowTitle(command.Title!);
+                break;
+
             case WindowPlatformCommandKind.WindowMode:
                 if (applyWindowMode is null)
                     logger.Warn(LogCategory, nameof(WindowPlatformCommandQueue),
@@ -223,6 +258,7 @@ internal sealed class WindowPlatformCommandQueue
 
     private enum WindowPlatformCommandKind
     {
+        WindowTitle,
         WindowMode,
         CursorMode,
         CursorPosition,
@@ -231,22 +267,26 @@ internal sealed class WindowPlatformCommandQueue
 
     private readonly record struct WindowPlatformCommand(
         WindowPlatformCommandKind Kind,
+        string? Title,
         WindowMode WindowMode,
         CursorMode CursorMode,
         Vec2F<double> CursorPosition,
         WindowId WindowId)
     {
         public static WindowPlatformCommand ForWindowMode(WindowMode mode)
-            => new(WindowPlatformCommandKind.WindowMode, mode, default, default, default);
+            => new(WindowPlatformCommandKind.WindowMode, null, mode, default, default, default);
+
+        public static WindowPlatformCommand ForWindowTitle(string title)
+            => new(WindowPlatformCommandKind.WindowTitle, title, default, default, default, default);
 
         public static WindowPlatformCommand ForCursorMode(CursorMode mode)
-            => new(WindowPlatformCommandKind.CursorMode, default, mode, default, default);
+            => new(WindowPlatformCommandKind.CursorMode, null, default, mode, default, default);
 
         public static WindowPlatformCommand ForCursorPosition(Vec2F<double> position)
-            => new(WindowPlatformCommandKind.CursorPosition, default, default, position, default);
+            => new(WindowPlatformCommandKind.CursorPosition, null, default, default, position, default);
 
         public static WindowPlatformCommand ForClose(WindowId windowId)
-            => new(WindowPlatformCommandKind.CloseWindow, default, default, default, windowId);
+            => new(WindowPlatformCommandKind.CloseWindow, null, default, default, default, windowId);
     }
 }
 

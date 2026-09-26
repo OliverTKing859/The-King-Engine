@@ -275,6 +275,13 @@ internal sealed class GameThreadRuntime : IDisposable
                 ref failure,
                 ExceptionDispatchInfo.Capture(exception),
                 null);
+
+            logger.Error(
+                LogCategory.Core,
+                nameof(GameThreadRuntime),
+                "Game thread failed.",
+                exception);
+
             try
             {
                 threading.BeginShutdown();
