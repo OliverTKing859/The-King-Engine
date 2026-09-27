@@ -11,4 +11,5 @@ public sealed class ImGuiConfig
     public bool ShowGameDiagnostics { get; set; } = true;
     public bool ShowPlatformDiagnostics { get; set; }
     public bool ShowVulkanDiagnostics { get; set; } = true;
+    public float UiScale { get; set; } = 1.5f;
 }

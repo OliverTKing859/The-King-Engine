@@ -8,7 +8,8 @@ using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
 using TKingEngine.Infrastructure.ImGui;
 using TKingEngine.Infrastructure.ImGui.Diagnostics;
-using TKingEngine.Infrastructure.ImGui.Panels;
+using TKingEngine.Infrastructure.ImGui.Panels.LeftWing;
+using TKingEngine.Infrastructure.ImGui.Panels.RightWing;
 using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.ImGui;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
@@ -124,6 +125,7 @@ internal sealed class ImGuiModule : IModule, IEngineDiagnosticsSink, IImGuiFrame
         ObjectDisposedException.ThrowIf(disposed, this);
         ImGuiDiagnosticsSnapshot snapshot = Diagnostics.Snapshot;
         context ??= new ImGuiContext();
+        DearImGui.GetIO().FontGlobalScale = Math.Max(0.5f, OverlayConfig.UiScale);
         context.BeginFrame(snapshot.Render.Width, snapshot.Render.Height, (float)snapshot.Game.DeltaTime);
 
         if (OverlayConfig.Enabled)

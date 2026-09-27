@@ -301,7 +301,9 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkPipeline.VkGraphicsPipeline
                     SType       = StructureType.PipelineRasterizationStateCreateInfo,
 
                     PolygonMode = PolygonMode.Fill,
-                    CullMode    = CullModeFlags.BackBit,
+                    CullMode    = overlayPipeline
+                        ? CullModeFlags.None
+                        : CullModeFlags.BackBit,
                     FrontFace   = FrontFace.CounterClockwise,
                     LineWidth   = 1.0f
                 };

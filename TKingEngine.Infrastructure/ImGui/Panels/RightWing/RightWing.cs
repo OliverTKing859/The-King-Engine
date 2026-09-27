@@ -3,16 +3,16 @@ using ImGuiNET;
 using TKingEngine.Infrastructure.ImGui.Diagnostics;
 using DearImGui = ImGuiNET.ImGui;
 
-namespace TKingEngine.Infrastructure.ImGui.Panels;
+namespace TKingEngine.Infrastructure.ImGui.Panels.RightWing;
 
 public static class RightWing
 {
     public static void Draw(ImGuiDiagnosticsSnapshot snapshot, ImGuiConfig config, float viewportWidth)
     {
         DearImGui.SetNextWindowPos(new System.Numerics.Vector2(Math.Max(10, viewportWidth - 330), 10), ImGuiCond.Always);
+        DearImGui.SetNextWindowSize(new System.Numerics.Vector2(420, 700), ImGuiCond.FirstUseEver);
         DearImGui.SetNextWindowBgAlpha(0.72f);
-        if (DearImGui.Begin("Render Diagnostics##right-wing", ImGuiWindowFlags.NoDecoration |
-            ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoSavedSettings |
+        if (DearImGui.Begin("Render Diagnostics##right-wing", ImGuiWindowFlags.NoSavedSettings |
             ImGuiWindowFlags.NoFocusOnAppearing | ImGuiWindowFlags.NoNav))
         {
             if (config.ShowRenderDiagnostics)

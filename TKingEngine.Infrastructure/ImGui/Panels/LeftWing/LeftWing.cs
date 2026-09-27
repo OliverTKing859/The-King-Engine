@@ -2,16 +2,17 @@ using ImGuiNET;
 using TKingEngine.Infrastructure.ImGui.Diagnostics;
 using DearImGui = ImGuiNET.ImGui;
 
-namespace TKingEngine.Infrastructure.ImGui.Panels;
+namespace TKingEngine.Infrastructure.ImGui.Panels.LeftWing;
 
 public static class LeftWing
 {
     public static void Draw(ImGuiDiagnosticsSnapshot snapshot, ImGuiConfig config)
     {
         DearImGui.SetNextWindowPos(new System.Numerics.Vector2(10, 10), ImGuiCond.Always);
+        DearImGui.SetNextWindowSize(new System.Numerics.Vector2(320, 240), ImGuiCond.FirstUseEver);
         DearImGui.SetNextWindowBgAlpha(0.72f);
-        if (DearImGui.Begin("TKE##left-wing", ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.AlwaysAutoResize |
-            ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoFocusOnAppearing | ImGuiWindowFlags.NoNav))
+        if (DearImGui.Begin("TKE##left-wing", ImGuiWindowFlags.NoSavedSettings |
+            ImGuiWindowFlags.NoFocusOnAppearing | ImGuiWindowFlags.NoNav))
         {
             if (config.ShowPerformance)
             {

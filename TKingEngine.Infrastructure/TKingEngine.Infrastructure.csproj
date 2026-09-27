@@ -26,9 +26,4 @@
 	  <InternalsVisibleTo Include="TKingEngine.Root" />
       <InternalsVisibleTo Include="TKingEngine.Test" />
   </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="ImGui\LeftWing\" />
-    <Folder Include="ImGui\RightWing\" />
-  </ItemGroup>
 </Project>
