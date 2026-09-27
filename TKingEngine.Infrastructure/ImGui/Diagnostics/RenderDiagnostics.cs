@@ -14,9 +14,12 @@ public readonly record struct RenderDiagnostics(
     int QueueDepth,
     int InFlightFrames,
     uint Width,
-    uint Height)
+    uint Height,
+    double TickIntervalMs,
+    double WaitDurationMs,
+    double ExecutionDurationMs)
 {
     public static RenderDiagnostics Empty => new(
         0, double.NaN, double.NaN, double.NaN, double.NaN, double.NaN,
-        double.NaN, double.NaN, double.NaN, 0, 0, 0, 0);
+        double.NaN, double.NaN, double.NaN, 0, 0, 0, 0, double.NaN, double.NaN, double.NaN);
 }

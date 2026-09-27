@@ -22,6 +22,7 @@ using TKingEngine.Modules.Renderer.Submission;
 using TKingEngine.Modules.Renderer.Pass.Context;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Diagnostics;
+using TKingEngine.Internal.Core.ImGui;
 
 namespace TKingEngine.Modules.Renderer.Manager
 {
@@ -47,6 +48,7 @@ namespace TKingEngine.Modules.Renderer.Manager
 
         private IEngineThreadingContext? threading;
         private IEngineDiagnosticsSink? diagnostics;
+        private IImGuiFrameSource? imguiSource;
         private Func<IMesh, MeshData>? meshDataCapture;
         private Func<MeshData, GraphicsBinding>? meshBindingFactory;
         private Func<ITexture, TextureRenderData>? textureDataCapture;
@@ -102,6 +104,16 @@ namespace TKingEngine.Modules.Renderer.Manager
                 throw new InvalidOperationException("A renderer diagnostics sink is already attached.");
 
             diagnostics = sink;
+        }
+
+        public void AttachImGuiFrameSource(IImGuiFrameSource source)
+        {
+            ArgumentNullException.ThrowIfNull(source);
+
+            if (imguiSource is not null)
+                throw new InvalidOperationException("An ImGui frame source is already attached.");
+
+            imguiSource = source;
         }
 
         public void Enqueue(IMesh mesh, IMaterial material, Mat4x4<float> model)

@@ -86,9 +86,6 @@ public sealed class GameThreadRuntimeTests
                     Key: KeyCode.W)));
                 Assert.True(runtime.PostWindowConfiguration(
                     new WindowSettingsChange { Mode = WindowMode.Fullscreen }));
-                Assert.Equal(
-                    GameUpdateWriteResult.Accepted,
-                    runtime.PostUpdate(0.1, new Vec2I<int>(1280, 720)));
             }
 
             Assert.True(ticked.Wait(TimeSpan.FromSeconds(5)));
@@ -101,7 +98,7 @@ public sealed class GameThreadRuntimeTests
             Assert.NotNull(snapshot);
             Assert.Equal((uint)1280, snapshot.Width);
             Assert.Equal((uint)720, snapshot.Height);
-            Assert.Equal(0.1, snapshot.DeltaTime, precision: 3);
+            Assert.Equal(time.FixedDeltaTime, snapshot.DeltaTime, precision: 3);
             Assert.All(observations, observation =>
             {
                 Assert.Equal(ThreadRole.Game, observation.Role);

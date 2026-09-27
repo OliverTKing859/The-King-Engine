@@ -30,6 +30,8 @@ public static class RightWing
                 DearImGui.Text($"Update Sequence {snapshot.Game.UpdateSequence}");
                 DearImGui.Text($"Input Sequence  {snapshot.Game.InputSequence}");
                 DearImGui.Text($"Input Age       {Ms(snapshot.Game.InputAgeMs)}");
+                DearImGui.Text($"Game Tick       {Ms(snapshot.Game.TickIntervalMs)}");
+                DearImGui.Text($"Game Wait       {Ms(snapshot.Game.WaitDurationMs)}");
             }
 
             if (config.ShowPlatformDiagnostics)
@@ -60,6 +62,9 @@ public static class RightWing
         DearImGui.Text($"QueueSubmit     {Ms(value.QueueSubmitMs)}");
         DearImGui.Text($"Present         {Ms(value.PresentMs)}");
         DearImGui.Text($"ExecuteTotal    {Ms(value.ExecuteTotalMs)}");
+        DearImGui.Text($"Render Tick     {Ms(value.TickIntervalMs)}");
+        DearImGui.Text($"Render Wait     {Ms(value.WaitDurationMs)}");
+        DearImGui.Text($"Render Execute  {Ms(value.ExecutionDurationMs)}");
     }
 
     private static string Ms(double value) => double.IsNaN(value) ? "n/a" : $"{value:F3} ms";

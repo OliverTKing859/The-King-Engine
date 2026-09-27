@@ -6,6 +6,7 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Core.Lifecycle;
 using TKingEngine.Core.Threading;
 using TKingEngine.Internal.Core.Frame;
+using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Threading;
 
 namespace TKingEngine.Core.Loop;
@@ -18,12 +19,14 @@ internal sealed class RenderThreadRuntime : IDisposable
     private readonly IEngineThreadingContext threading;
     private readonly EngineLifecycle lifecycle;
     private readonly ILogger logger;
+    private readonly IEngineDiagnosticsSink? diagnostics;
     private readonly BoundedMessageQueue<RenderMessage> messages;
     private readonly ManualResetEventSlim initialized = new(false);
     private readonly ManualResetEventSlim runtimeStarted = new(false);
     private readonly ManualResetEventSlim renderInitialized = new(false);
     private readonly ManualResetEventSlim stopped = new(false);
     private readonly AutoResetEvent wake = new(false);
+    private readonly MonotonicTickScheduler tickScheduler = new();
     private readonly object presentationGate = new();
     private readonly CancellationTokenRegistration cancellationRegistration;
 
@@ -35,8 +38,6 @@ internal sealed class RenderThreadRuntime : IDisposable
     private int firstFrameReceived;
     private int firstFrameDispatched;
     private int firstFrameQueued;
-    private int frameBackpressureReported;
-    private int renderOpportunityPending;
     private long renderIteration;
     private long previousRenderFrameTimestamp;
     private long pendingPlatformRenderCallbackSequence;
@@ -45,15 +46,18 @@ internal sealed class RenderThreadRuntime : IDisposable
     private RenderPresentationChange? pendingPresentationChange;
     private long coalescedPresentationCount;
     private long supersededPresentationCount;
+    private double configuredRenderHz;
 
     public RenderThreadRuntime(
         IEngineThreadingContext threading,
         EngineLifecycle lifecycle,
-        ILogger logger)
+        ILogger logger,
+        IEngineDiagnosticsSink? diagnostics = null)
     {
         this.threading = threading ?? throw new ArgumentNullException(nameof(threading));
         this.lifecycle = lifecycle ?? throw new ArgumentNullException(nameof(lifecycle));
         this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        this.diagnostics = diagnostics;
 
         messages = new BoundedMessageQueue<RenderMessage>(
             threading,
@@ -78,6 +82,14 @@ internal sealed class RenderThreadRuntime : IDisposable
     public void Configure(Action disposeRenderResources)
         => this.disposeRenderResources = disposeRenderResources
             ?? throw new ArgumentNullException(nameof(disposeRenderResources));
+
+    public void ConfigureRate(double hz)
+    {
+        configuredRenderHz = hz;
+        tickScheduler.ConfigureRate(hz);
+        logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
+            $"Render scheduler configured | RendererConfiguredHz={(hz > 0 ? hz.ToString("F3") : "unlimited")} ");
+    }
 
     public void Start()
     {
@@ -146,29 +158,13 @@ internal sealed class RenderThreadRuntime : IDisposable
             State != ThreadingLifecycleState.Running)
             return RenderMessageWriteResult.Stopping;
 
-        Interlocked.Exchange(ref renderOpportunityPending, 1);
         Volatile.Write(ref pendingPlatformRenderCallbackSequence, platformRenderCallbackSequence);
         Volatile.Write(ref pendingResizeSequence, resizeSequence);
-        RenderMessageWriteResult result = RenderMessageWriteResult.Accepted;
-        if (result == RenderMessageWriteResult.Accepted)
-        {
-            Interlocked.Exchange(ref frameBackpressureReported, 0);
-            if (Interlocked.Exchange(ref firstFrameQueued, 1) == 0)
-                logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
-                    $"FIRST RENDER FRAME QUEUED | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
-            wake.Set();
-        }
-        else
-        {
-            if (result == RenderMessageWriteResult.Stopping ||
-                Interlocked.Exchange(ref frameBackpressureReported, 1) == 0)
-            {
-                logger.Warn(LogCategory.Core, nameof(RenderThreadRuntime),
-                    $"Render Frame: {result} | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
-            }
-        }
+        if (Interlocked.Exchange(ref firstFrameQueued, 1) == 0)
+            logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
+                $"FIRST RENDER FRAME OBSERVED FROM PLATFORM | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
 
-        return result;
+        return RenderMessageWriteResult.Accepted;
     }
 
     public RenderMessageWriteResult PostPresentationChange(RenderPresentationChange change)
@@ -198,6 +194,8 @@ internal sealed class RenderThreadRuntime : IDisposable
                 pendingPresentationChange = change;
             }
         }
+
+        Volatile.Write(ref pendingResizeSequence, change.DiagnosticResizeCallbackSequence);
 
         logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
             $"DIAGNOSTIC PRESENTATION STATE | MessageSequence={change.DiagnosticMessageSequence} | " +
@@ -305,11 +303,8 @@ internal sealed class RenderThreadRuntime : IDisposable
                 while (!threading.CancellationToken.IsCancellationRequested &&
                        Volatile.Read(ref stopRequested) == 0)
                 {
-                    logger.Debug(LogCategory.Core, nameof(RenderThreadRuntime),
-                        $"Render thread entering wait | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
-                    wake.WaitOne();
-                    logger.Debug(LogCategory.Core, nameof(RenderThreadRuntime),
-                        $"Render thread awakened | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
+                    if (!tickScheduler.WaitForNextTick(threading.CancellationToken, out double waitDurationMs))
+                        break;
 
                     while (messages.TryRead(out RenderMessage message))
                     {
@@ -322,12 +317,12 @@ internal sealed class RenderThreadRuntime : IDisposable
 
                     DispatchLatestPresentationChange();
 
-                    // Render opportunities are coalesced. A slow renderer consumes
-                    // the latest state once instead of replaying historical requests.
-                    if (Interlocked.Exchange(ref renderOpportunityPending, 0) != 0 &&
-                        !threading.CancellationToken.IsCancellationRequested &&
+                    if (!threading.CancellationToken.IsCancellationRequested &&
                         Volatile.Read(ref stopRequested) == 0)
-                        Dispatch(RenderMessage.ForFrame());
+                    {
+                        Dispatch(RenderMessage.ForFrame(), waitDurationMs);
+                        tickScheduler.CompleteTick();
+                    }
                 }
             }
         }
@@ -402,7 +397,7 @@ internal sealed class RenderThreadRuntime : IDisposable
         }
     }
 
-    private void Dispatch(RenderMessage message)
+    private void Dispatch(RenderMessage message, double waitDurationMs = double.NaN)
     {
         switch (message.Kind)
         {
@@ -417,12 +412,18 @@ internal sealed class RenderThreadRuntime : IDisposable
                     logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
                         $"FIRST RENDER FRAME RECEIVED | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
                 lifecycle.Render();
+                double executeDurationMs = Stopwatch.GetElapsedTime(renderStart).TotalMilliseconds;
+                diagnostics?.PublishRenderSchedule(iteration, renderIntervalMs, waitDurationMs, executeDurationMs);
                 logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
                     $"DIAGNOSTIC RENDER OPPORTUNITY | Iteration={iteration} | RenderFrameId=assigned-by-renderer | " +
                     $"PlatformRenderCallbackSequence={Volatile.Read(ref pendingPlatformRenderCallbackSequence)} | " +
                     $"ResizeSequence={Volatile.Read(ref pendingResizeSequence)} | " +
                     $"IntervalMs={(double.IsNaN(renderIntervalMs) ? "n/a" : renderIntervalMs.ToString("F3"))} | " +
-                    $"DurationMs={Stopwatch.GetElapsedTime(renderStart).TotalMilliseconds:F3} | " +
+                     $"RenderTickIntervalMs={(double.IsNaN(renderIntervalMs) ? "n/a" : renderIntervalMs.ToString("F3"))} | " +
+                     $"RenderWaitDurationMs={(double.IsNaN(waitDurationMs) ? "n/a" : waitDurationMs.ToString("F3"))} | " +
+                     $"DurationMs={executeDurationMs:F3} | " +
+                     $"RendererConfiguredHz={(configuredRenderHz > 0 ? configuredRenderHz.ToString("F3") : "unlimited")} | " +
+                     $"ActualRenderHz={(double.IsNaN(renderIntervalMs) || renderIntervalMs <= 0 ? "n/a" : (1000d / renderIntervalMs).ToString("F3"))} | " +
                     $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
                 if (Interlocked.Exchange(ref firstFrameDispatched, 1) == 0)
                     logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),

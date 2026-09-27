@@ -12,13 +12,21 @@ public interface IEngineDiagnosticsSink
         uint width,
         uint height);
 
+    void PublishRenderSchedule(
+        long opportunitySequence,
+        double tickIntervalMs,
+        double waitDurationMs,
+        double executeDurationMs);
+
     void PublishGame(
         long updateSequence,
         double deltaTime,
         double updateDurationMs,
         long inputSequence,
         double inputAgeMs,
-        long resizeSequence);
+        long resizeSequence,
+        double tickIntervalMs,
+        double waitDurationMs);
 
     void PublishPlatform(
         long updateCallbackSequence,

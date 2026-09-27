@@ -1,5 +1,6 @@
 using TKingEngine.Graphics.Binding;
 using TKingEngine.Mathematics.Albredo;
+using TKingEngine.Internal.Core.ImGui;
 
 namespace TKingEngine.Graphics.Commands
 {
@@ -13,5 +14,6 @@ namespace TKingEngine.Graphics.Commands
         Mat4x4<float> Model,
         Mat4x4<float> View,
         Mat4x4<float> Projection,
-        Mat4x4<float> ViewProjection);
+        Mat4x4<float> ViewProjection,
+        GraphicsOverlayCommand? Overlay = null);
 }

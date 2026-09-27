@@ -66,7 +66,6 @@ public sealed class RenderThreadRuntimeTests
                     new(640, 480),
                     false,
                     6)));
-                Assert.Equal(RenderMessageWriteResult.Accepted, runtime.PostFrame());
             }
 
             Assert.True(presentationApplied.Wait(TimeSpan.FromSeconds(5)));

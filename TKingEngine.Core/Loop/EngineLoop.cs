@@ -113,10 +113,7 @@ namespace TKingEngine.Core.Loop
         private int gameFrameQueuedObserved;
         private ulong presentationGeneration;
         private RenderPresentationChange? pendingPresentationChange;
-        private double pendingGameDelta;
         private Vec2I<int> pendingGameExtent;
-        private int renderFrameBackpressureReported;
-        private long nextRenderTimestamp;
         private double renderHz;
 
         /// <summary>📒 <i>Shared runtime context providing timing and event services.</i></summary>
@@ -160,6 +157,7 @@ namespace TKingEngine.Core.Loop
             if (double.IsNaN(hz) || double.IsInfinity(hz) || hz < 0)
                 throw new ArgumentOutOfRangeException(nameof(hz));
             renderHz = hz;
+            renderThread.ConfigureRate(hz);
         }
 
         internal bool PostPlatformInputEvent(PlatformInputEvent inputEvent)
@@ -238,7 +236,7 @@ namespace TKingEngine.Core.Loop
             Lifecycle = new EngineLifecycle(logger);
             Lifecycle.BindThreadingContext(threading);
             gameThread = new GameThreadRuntime(threading, Lifecycle, context, timeUpdater, logger, diagnostics);
-            renderThread = new RenderThreadRuntime(threading, Lifecycle, logger);
+            renderThread = new RenderThreadRuntime(threading, Lifecycle, logger, diagnostics);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -517,20 +515,18 @@ namespace TKingEngine.Core.Loop
             {
                 window!.ProcessPlatformCommands();
 
-                pendingGameDelta += deltatime;
                 pendingGameExtent = window.ClientExtent;
 
                 window.PollPlatformInput();
 
                 GameUpdateWriteResult result = gameThread.PostUpdate(
-                    pendingGameDelta,
+                    deltatime,
                     pendingGameExtent,
                     Volatile.Read(ref lastResizeSequence));
                 if (result == GameUpdateWriteResult.Stopping)
                 {
                     logger.Warn(LogCategory, LogContext,
                         $"Game Frame: Stopping | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
-                    pendingGameDelta = 0;
                     return;
                 }
 
@@ -543,8 +539,6 @@ namespace TKingEngine.Core.Loop
                         $"Game Frame: Failed | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
                     throw new InvalidOperationException("The Game frame boundary failed.");
                 }
-
-                pendingGameDelta = 0;
 
                 logger.Debug(LogCategory.Core, LogContext,
                     $"DIAGNOSTIC PLATFORM UPDATE CALLBACK | Sequence={callbackSequence} | " +
@@ -591,16 +585,6 @@ namespace TKingEngine.Core.Loop
         /// <param name="delta">⌛ <i>Elapsed time reported by the window render callback since the previous render frame.</i></param>
         private void OnRender(double delta)
         {
-            if (renderHz > 0)
-            {
-                long now = Stopwatch.GetTimestamp();
-                long interval = (long)(Stopwatch.Frequency / renderHz);
-                long due = Volatile.Read(ref nextRenderTimestamp);
-                if (due != 0 && now < due)
-                    return;
-                Volatile.Write(ref nextRenderTimestamp, now + Math.Max(1, interval));
-            }
-
             long callbackSequence = Interlocked.Increment(ref platformRenderCallbackSequence);
             long callbackStart = Stopwatch.GetTimestamp();
             double callbackIntervalMs = previousPlatformRenderTimestamp == 0
@@ -628,31 +612,12 @@ namespace TKingEngine.Core.Loop
                 window!.ProcessPlatformCommands();
                 TryPostPendingPresentationChange();
 
-                RenderMessageWriteResult result = renderThread.PostFrame(
-                    callbackSequence,
-                    Volatile.Read(ref lastResizeSequence));
-                if (result == RenderMessageWriteResult.Stopping)
-                {
-                    logger.Warn(LogCategory, LogContext,
-                        $"Render frame rejected because the Render runtime is stopping | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
-                }
-                else if (result == RenderMessageWriteResult.Full)
-                {
-                    if (Interlocked.Exchange(ref renderFrameBackpressureReported, 1) == 0)
-                        logger.Warn(LogCategory, LogContext,
-                            $"Render Frame: Backpressure; frame retained for a later transfer | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
-                }
-                else
-                {
-                    Interlocked.Exchange(ref renderFrameBackpressureReported, 0);
-                }
-
                 logger.Trace(LogCategory.Core, LogContext,
                     $"DIAGNOSTIC PLATFORM RENDER CALLBACK | Sequence={callbackSequence} | " +
                     $"IntervalMs={(double.IsNaN(callbackIntervalMs) ? "n/a" : callbackIntervalMs.ToString("F3"))} | " +
                      $"DurationMs={Stopwatch.GetElapsedTime(callbackStart).TotalMilliseconds:F3} | " +
                      $"ResizeSequence={Volatile.Read(ref lastResizeSequence)} | " +
-                    $"FrameTransferResult={result} | Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | " +
+                     $"FrameTransferResult=AutonomousRenderThread | Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | " +
                     $"ThreadId={Environment.CurrentManagedThreadId}");
                 Vec2I<int> renderExtent = window.ClientExtent;
                 diagnostics?.PublishPlatform(

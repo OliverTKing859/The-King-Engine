@@ -60,6 +60,28 @@ public sealed class ImGuiContext : IDisposable
         DearImGui.Render();
     }
 
+    /// <summary>Copies the built RGBA font atlas for the API-neutral graphics upload path.</summary>
+    public (byte[] Pixels, uint Width, uint Height) CopyFontAtlasRgba()
+    {
+        RequireOwnerThread();
+        ObjectDisposedException.ThrowIf(disposed, this);
+        DearImGui.SetCurrentContext(contextHandle);
+
+        ImGuiIOPtr io = DearImGui.GetIO();
+        io.Fonts.GetTexDataAsRGBA32(
+            out IntPtr pixels,
+            out int width,
+            out int height,
+            out int bytesPerPixel);
+
+        if (pixels == IntPtr.Zero || width <= 0 || height <= 0 || bytesPerPixel != 4)
+            throw new InvalidOperationException("Dear ImGui returned an invalid RGBA font atlas.");
+
+        byte[] data = new byte[checked(width * height * bytesPerPixel)];
+        System.Runtime.InteropServices.Marshal.Copy(pixels, data, 0, data.Length);
+        return (data, checked((uint)width), checked((uint)height));
+    }
+
     public void Dispose()
     {
         if (disposed)

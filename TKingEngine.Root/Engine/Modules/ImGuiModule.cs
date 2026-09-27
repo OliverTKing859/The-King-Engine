@@ -1,4 +1,5 @@
 using ImGuiNET;
+using System.Numerics;
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.Composition.Modules;
@@ -9,6 +10,7 @@ using TKingEngine.Infrastructure.ImGui;
 using TKingEngine.Infrastructure.ImGui.Diagnostics;
 using TKingEngine.Infrastructure.ImGui.Panels;
 using TKingEngine.Internal.Core.Diagnostics;
+using TKingEngine.Internal.Core.ImGui;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 
 using DearImGui = ImGuiNET.ImGui;
@@ -16,11 +18,16 @@ using DearImGui = ImGuiNET.ImGui;
 namespace TKingEngine.Root.Engine.Modules;
 
 /// <summary>Composition module that owns the infrastructure debug overlay.</summary>
-internal sealed class ImGuiModule : IModule, IEngineDiagnosticsSink
+internal sealed class ImGuiModule : IModule, IEngineDiagnosticsSink, IImGuiFrameSource
 {
     private readonly ILogger logger;
     private ImGuiContext? context;
     private bool disposed;
+    private ImGuiFrameSnapshot? currentFrame;
+    private byte[]? fontAtlasRgba;
+    private uint fontAtlasWidth;
+    private uint fontAtlasHeight;
+    private ulong fontAtlasGeneration;
 
     public ImGuiModule(ILogger logger)
     {
@@ -32,6 +39,7 @@ internal sealed class ImGuiModule : IModule, IEngineDiagnosticsSink
     public string Name => "ImGui";
     internal ImGuiConfig OverlayConfig { get; }
     internal ImGuiDiagnosticsStore Diagnostics { get; }
+    public ImGuiFrameSnapshot? CurrentFrame => Volatile.Read(ref currentFrame);
 
     public void Build() { }
     public void Config() { }
@@ -72,12 +80,26 @@ internal sealed class ImGuiModule : IModule, IEngineDiagnosticsSink
         int queueDepth, int inFlightFrames, uint width, uint height)
         => Diagnostics.PublishRender(new RenderDiagnostics(
             frameId, frameAgeMs, double.NaN, double.NaN, double.NaN, double.NaN,
-            double.NaN, double.NaN, executeTotalMs, queueDepth, inFlightFrames, width, height));
+            double.NaN, double.NaN, executeTotalMs, queueDepth, inFlightFrames, width, height,
+            double.NaN, double.NaN, double.NaN));
+
+    void IEngineDiagnosticsSink.PublishRenderSchedule(long opportunitySequence, double tickIntervalMs,
+        double waitDurationMs, double executeDurationMs)
+    {
+        RenderDiagnostics previous = Diagnostics.Snapshot.Render;
+        Diagnostics.PublishRender(previous with
+        {
+            TickIntervalMs = tickIntervalMs,
+            WaitDurationMs = waitDurationMs,
+            ExecutionDurationMs = executeDurationMs
+        });
+    }
 
     void IEngineDiagnosticsSink.PublishGame(long updateSequence, double deltaTime, double updateDurationMs,
-        long inputSequence, double inputAgeMs, long resizeSequence)
+        long inputSequence, double inputAgeMs, long resizeSequence, double tickIntervalMs, double waitDurationMs)
         => Diagnostics.PublishGame(new GameDiagnostics(
-            updateSequence, deltaTime, updateDurationMs, inputSequence, inputAgeMs, resizeSequence));
+            updateSequence, deltaTime, updateDurationMs, inputSequence, inputAgeMs, resizeSequence,
+            tickIntervalMs, waitDurationMs));
 
     void IEngineDiagnosticsSink.PublishPlatform(long updateCallbackSequence, double updateIntervalMs,
         double updateDurationMs, long renderCallbackSequence, double renderIntervalMs,
@@ -103,7 +125,65 @@ internal sealed class ImGuiModule : IModule, IEngineDiagnosticsSink
         }
 
         context.EndFrame();
-        _ = DearImGui.GetDrawData();
+        PublishDrawData(snapshot.Render.Width, snapshot.Render.Height);
+    }
+
+    private unsafe void PublishDrawData(uint width, uint height)
+    {
+        ImDrawDataPtr drawData = DearImGui.GetDrawData();
+        List<ImGuiVertex> vertices = [];
+        List<ushort> indices = [];
+        List<ImGuiDrawCommand> commands = [];
+
+        for (int listIndex = 0; listIndex < drawData.CmdListsCount; listIndex++)
+        {
+            ImDrawListPtr drawList = drawData.CmdLists[listIndex];
+            int vertexBase = vertices.Count;
+            int indexBase = indices.Count;
+
+            for (int i = 0; i < drawList.VtxBuffer.Size; i++)
+            {
+                ImDrawVertPtr vertex = drawList.VtxBuffer[i];
+                vertices.Add(new ImGuiVertex(
+                    vertex.NativePtr->pos.X,
+                    vertex.NativePtr->pos.Y,
+                    vertex.NativePtr->uv.X,
+                    vertex.NativePtr->uv.Y,
+                    vertex.NativePtr->col));
+            }
+
+            for (int i = 0; i < drawList.IdxBuffer.Size; i++)
+                indices.Add(drawList.IdxBuffer[i]);
+
+            for (int i = 0; i < drawList.CmdBuffer.Size; i++)
+            {
+                ImDrawCmdPtr command = drawList.CmdBuffer[i];
+                Vector4 clip = command.ClipRect;
+                commands.Add(new ImGuiDrawCommand(
+                    checked((int)command.ElemCount),
+                    checked(indexBase + (int)command.IdxOffset),
+                    checked(vertexBase + (int)command.VtxOffset),
+                    ImGuiTextureHandle.FontAtlas,
+                    new ImGuiClipRect(clip.X, clip.Y, clip.Z, clip.W)));
+            }
+        }
+
+        if (fontAtlasRgba is null)
+        {
+            (fontAtlasRgba, fontAtlasWidth, fontAtlasHeight) = context!.CopyFontAtlasRgba();
+            fontAtlasGeneration++;
+        }
+
+        Volatile.Write(ref currentFrame, new ImGuiFrameSnapshot(
+            width,
+            height,
+            vertices.ToArray(),
+            indices.ToArray(),
+            commands.ToArray(),
+            fontAtlasRgba,
+            fontAtlasWidth,
+            fontAtlasHeight,
+            fontAtlasGeneration));
     }
 
     private sealed class RenderAdapter : IRenderable
