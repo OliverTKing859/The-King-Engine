@@ -1,4 +1,5 @@
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
+using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Modules.Graphics.Manager;
 using TKingEngine.Modules.Mesh.Domain;
@@ -19,6 +20,8 @@ namespace TKingEngine.Modules.Renderer.Manager
         void Shutdown();
 
         void Attach(IGraphicsManager graphics);
+
+        void AttachDiagnosticsSink(IEngineDiagnosticsSink sink);
 
         void AttachThreadingContext(IEngineThreadingContext threading);
 

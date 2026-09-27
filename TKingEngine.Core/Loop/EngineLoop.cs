@@ -10,6 +10,7 @@ using TKingEngine.Core.Time.Timing;
 using TKingEngine.Core.Threading;
 
 using TKingEngine.Internal.Core.Frame;
+using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Internal.Input.Sink;
 using TKingEngine.Internal.Window.Event;
@@ -90,6 +91,7 @@ namespace TKingEngine.Core.Loop
         private readonly GameThreadRuntime gameThread;
         private readonly RenderThreadRuntime renderThread;
         private readonly WorkerPool workerPool;
+        private readonly IEngineDiagnosticsSink? diagnostics;
         private Action? runtimeShutdown;
         private Action? runtimeCompletion;
         private Action? runtimeDisposal;
@@ -213,7 +215,8 @@ namespace TKingEngine.Core.Loop
             WindowId windowId,
             EngineThreadingContext threading,
             WorkerPool       workerPool,
-            ILogger          logger
+            ILogger          logger,
+            IEngineDiagnosticsSink? diagnostics = null
             )
         {
             ArgumentNullException.ThrowIfNull(context);
@@ -228,12 +231,13 @@ namespace TKingEngine.Core.Loop
             this.windowId    = windowId;
             this.threading   = threading;
             this.workerPool  = workerPool;
+            this.diagnostics = diagnostics;
 
             this.logger      = logger;
 
             Lifecycle = new EngineLifecycle(logger);
             Lifecycle.BindThreadingContext(threading);
-            gameThread = new GameThreadRuntime(threading, Lifecycle, context, timeUpdater, logger);
+            gameThread = new GameThreadRuntime(threading, Lifecycle, context, timeUpdater, logger, diagnostics);
             renderThread = new RenderThreadRuntime(threading, Lifecycle, logger);
         }
 
@@ -548,6 +552,17 @@ namespace TKingEngine.Core.Loop
                     $"DurationMs={Stopwatch.GetElapsedTime(callbackStart).TotalMilliseconds:F3} | " +
                     $"DeltaTime={deltatime:F6} | ResizeSequence={Volatile.Read(ref lastResizeSequence)} | " +
                     $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
+                Vec2I<int> updateExtent = window.ClientExtent;
+                diagnostics?.PublishPlatform(
+                    callbackSequence,
+                    callbackIntervalMs,
+                    Stopwatch.GetElapsedTime(callbackStart).TotalMilliseconds,
+                    Volatile.Read(ref platformRenderCallbackSequence),
+                    double.NaN,
+                    double.NaN,
+                    Volatile.Read(ref lastResizeSequence),
+                    (uint)Math.Max(0, updateExtent.X),
+                    (uint)Math.Max(0, updateExtent.Y));
 
                 if (Interlocked.Exchange(ref gameFrameQueuedObserved, 1) == 0)
                     logger.Info(LogCategory, LogContext,
@@ -632,13 +647,24 @@ namespace TKingEngine.Core.Loop
                     Interlocked.Exchange(ref renderFrameBackpressureReported, 0);
                 }
 
-                logger.Info(LogCategory.Core, LogContext,
+                logger.Trace(LogCategory.Core, LogContext,
                     $"DIAGNOSTIC PLATFORM RENDER CALLBACK | Sequence={callbackSequence} | " +
                     $"IntervalMs={(double.IsNaN(callbackIntervalMs) ? "n/a" : callbackIntervalMs.ToString("F3"))} | " +
                      $"DurationMs={Stopwatch.GetElapsedTime(callbackStart).TotalMilliseconds:F3} | " +
                      $"ResizeSequence={Volatile.Read(ref lastResizeSequence)} | " +
                     $"FrameTransferResult={result} | Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | " +
                     $"ThreadId={Environment.CurrentManagedThreadId}");
+                Vec2I<int> renderExtent = window.ClientExtent;
+                diagnostics?.PublishPlatform(
+                    Volatile.Read(ref updateCallbackSequence),
+                    double.NaN,
+                    double.NaN,
+                    callbackSequence,
+                    callbackIntervalMs,
+                    Stopwatch.GetElapsedTime(callbackStart).TotalMilliseconds,
+                    Volatile.Read(ref lastResizeSequence),
+                    (uint)Math.Max(0, renderExtent.X),
+                    (uint)Math.Max(0, renderExtent.Y));
             }
         }
 
@@ -721,7 +747,7 @@ namespace TKingEngine.Core.Loop
                 return;
 
             RenderMessageWriteResult result = renderThread.PostPresentationChange(change);
-            logger.Info(LogCategory.Core, LogContext,
+            logger.Trace(LogCategory.Core, LogContext,
                 $"DIAGNOSTIC PRESENTATION TRANSPORT | Timestamp={Stopwatch.GetTimestamp()} | " +
                 $"MessageSequence={change.DiagnosticMessageSequence} | ResizeCallbackSequence={change.DiagnosticResizeCallbackSequence} | " +
                 $"Generation={change.Generation} | Width={change.Extent.X} | Height={change.Extent.Y} | " +

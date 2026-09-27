@@ -21,6 +21,7 @@ using TKingEngine.Modules.Renderer.Queue;
 using TKingEngine.Modules.Renderer.Submission;
 using TKingEngine.Modules.Renderer.Pass.Context;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
+using TKingEngine.Internal.Core.Diagnostics;
 
 namespace TKingEngine.Modules.Renderer.Manager
 {
@@ -45,6 +46,7 @@ namespace TKingEngine.Modules.Renderer.Manager
         private readonly Dictionary<ulong, RenderFrame> inFlightFrames = new();
 
         private IEngineThreadingContext? threading;
+        private IEngineDiagnosticsSink? diagnostics;
         private Func<IMesh, MeshData>? meshDataCapture;
         private Func<MeshData, GraphicsBinding>? meshBindingFactory;
         private Func<ITexture, TextureRenderData>? textureDataCapture;
@@ -90,6 +92,16 @@ namespace TKingEngine.Modules.Renderer.Manager
                 throw new InvalidOperationException("A renderer threading context is already attached.");
 
             this.threading = threading;
+        }
+
+        public void AttachDiagnosticsSink(IEngineDiagnosticsSink sink)
+        {
+            ArgumentNullException.ThrowIfNull(sink);
+
+            if (diagnostics is not null)
+                throw new InvalidOperationException("A renderer diagnostics sink is already attached.");
+
+            diagnostics = sink;
         }
 
         public void Enqueue(IMesh mesh, IMaterial material, Mat4x4<float> model)
@@ -190,9 +202,10 @@ namespace TKingEngine.Modules.Renderer.Manager
         {
             threading?.RequireRole(ThreadRole.Render);
             ObjectDisposedException.ThrowIf(isDisposed, this);
+            long executeStart = Stopwatch.GetTimestamp();
 
             if (Interlocked.Exchange(ref renderObserved, 1) == 0)
-                logger.Info(LogCategory.Render, nameof(RendererManager), "First RenderManager frame observed.");
+                logger.Trace(LogCategory.Render, nameof(RendererManager), "First RenderManager frame observed.");
 
             IGraphicsManager graphics = this.graphics
                 ?? throw new InvalidOperationException("The renderer has no graphics manager.");
@@ -215,7 +228,7 @@ namespace TKingEngine.Modules.Renderer.Manager
                 RenderFrameId = ++renderFrameId
             };
             frame.SetState(RenderFrameState.Acquired);
-            logger.Info(LogCategory.Render, nameof(RendererManager),
+            logger.Trace(LogCategory.Render, nameof(RendererManager),
                 $"DIAGNOSTIC RENDER FRAME CREATED | Timestamp={Stopwatch.GetTimestamp()} | RenderFrameId={frame.RenderFrameId} | " +
                 $"UpdateSequence={frame.UpdateSequence} | ResizeSequence={frame.Context.DiagnosticResizeSequence} | " +
                 $"Width={frame.Context.Width} | Height={frame.Context.Height} | " +
@@ -286,6 +299,14 @@ namespace TKingEngine.Modules.Renderer.Manager
             frame.SetState(RenderFrameState.InFlight);
             inFlightFrames.Add(frame.RenderFrameId, frame);
             queue.Clear();
+            diagnostics?.PublishRender(
+                checked((long)frame.RenderFrameId),
+                Stopwatch.GetElapsedTime(frame.CreatedTimestamp).TotalMilliseconds,
+                Stopwatch.GetElapsedTime(executeStart).TotalMilliseconds,
+                queue.Objects.Count,
+                inFlightFrames.Count,
+                frame.Context.Width,
+                frame.Context.Height);
         }
 
         private void RetireFrame(ulong frameId)
@@ -307,7 +328,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             double? recordingAge = frame.RecordingTimestamp is long recording
                 ? Stopwatch.GetElapsedTime(recording).TotalMilliseconds
                 : null;
-            logger.Info(
+            logger.Trace(
                 LogCategory.Render,
                 nameof(RendererManager),
                  $"DIAGNOSTIC FRAME PIPELINE | RenderFrameId={frame.RenderFrameId} | Stage={stage} | QueueDepth={queueDepth} | " +
@@ -344,7 +365,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             graphics   = null;
             isDisposed = true;
 
-            logger.Info(
+            logger.Trace(
                 LogCategory.Render,
                 nameof(RendererManager),
                 $"Renderer manager disposed | CreatedFrameCount={Volatile.Read(ref createdFrameCount)} | " +

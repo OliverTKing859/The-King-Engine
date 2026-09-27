@@ -19,6 +19,12 @@ Nach Threading
 
 - RenderThread wird nicht mit Vulkan richtig disposed.
 
+|   |   |
+|---|---|
+|Vulkan ImGui backend|fehlt weiterhin|
+|Font texture GPU upload|fehlt weiterhin|
+|ImGui DrawData in Vulkan commands|fehlt weiterhin|
+|Font atlas rebuild on font change|noch nicht implementiert|
 # Bekannte Bugs
 
 - Kamera aka Delta bewegt sich noch aber nur wenn sich der Window Mode sich verändert.

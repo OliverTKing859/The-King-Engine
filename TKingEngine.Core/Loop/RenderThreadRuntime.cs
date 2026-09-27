@@ -98,7 +98,7 @@ internal sealed class RenderThreadRuntime : IDisposable
             IsBackground = false,
             Name = "TKE Render Thread"
         };
-        logger.Info(LogCategory.Core, nameof(RenderThreadRuntime),
+        logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
             $"Render thread created | Name={thread.Name} | Id={thread.ManagedThreadId} | Role={ThreadRole.Render}");
         thread.Start();
         logger.Debug(LogCategory.Core, nameof(RenderThreadRuntime),
@@ -112,7 +112,7 @@ internal sealed class RenderThreadRuntime : IDisposable
     public void StartRuntime()
     {
         threading.RequireRole(ThreadRole.Platform);
-        logger.Info(LogCategory.Core, nameof(RenderThreadRuntime),
+        logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
             $"Render runtime start requested | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
 
         if (Interlocked.CompareExchange(
@@ -134,7 +134,7 @@ internal sealed class RenderThreadRuntime : IDisposable
         logger.Debug(LogCategory.Core, nameof(RenderThreadRuntime),
             $"Platform finished waiting for Render initialization | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
         ThrowIfFailed();
-        logger.Info(LogCategory.Core, nameof(RenderThreadRuntime),
+        logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
             $"Render runtime started | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
     }
 
@@ -154,7 +154,7 @@ internal sealed class RenderThreadRuntime : IDisposable
         {
             Interlocked.Exchange(ref frameBackpressureReported, 0);
             if (Interlocked.Exchange(ref firstFrameQueued, 1) == 0)
-                logger.Info(LogCategory.Core, nameof(RenderThreadRuntime),
+                logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
                     $"FIRST RENDER FRAME QUEUED | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
             wake.Set();
         }
@@ -199,7 +199,7 @@ internal sealed class RenderThreadRuntime : IDisposable
             }
         }
 
-        logger.Info(LogCategory.Core, nameof(RenderThreadRuntime),
+        logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
             $"DIAGNOSTIC PRESENTATION STATE | MessageSequence={change.DiagnosticMessageSequence} | " +
             $"Generation={change.Generation} | Width={change.Extent.X} | Height={change.Extent.Y} | " +
             $"CoalescedPresentationCount={Volatile.Read(ref coalescedPresentationCount)} | " +
@@ -232,10 +232,10 @@ internal sealed class RenderThreadRuntime : IDisposable
             $"Render queue completed for shutdown | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
         runtimeStarted.Set();
         wake.Set();
-        logger.Info(LogCategory.Core, nameof(RenderThreadRuntime),
+        logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
             $"[SHUTDOWN TRACE] Render Join starting | State={State} | IsAlive={renderThread.IsAlive} | ThreadId={renderThread.ManagedThreadId}");
         renderThread.Join();
-        logger.Info(LogCategory.Core, nameof(RenderThreadRuntime),
+        logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
             $"[SHUTDOWN TRACE] Render Join completed | State={State} | IsAlive={renderThread.IsAlive} | ThreadId={renderThread.ManagedThreadId}");
 
         if (!stopped.IsSet)
@@ -276,7 +276,7 @@ internal sealed class RenderThreadRuntime : IDisposable
         {
             using (threading.EnterRole(ThreadRole.Render))
             {
-                logger.Info(LogCategory.Core, nameof(RenderThreadRuntime),
+                logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
                     $"Render thread entered Run | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
                 initialized.Set();
                 logger.Debug(LogCategory.Core, nameof(RenderThreadRuntime),
@@ -292,14 +292,14 @@ internal sealed class RenderThreadRuntime : IDisposable
                     Volatile.Read(ref stopRequested) != 0)
                     return;
 
-                logger.Info(LogCategory.Core, nameof(RenderThreadRuntime),
+                logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
                     $"Render lifecycle initialization START | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
                 lifecycle.InitializeRenderAll();
-                logger.Info(LogCategory.Core, nameof(RenderThreadRuntime),
+                logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
                     $"Render lifecycle initialization COMPLETE | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
                 renderResourcesInitialized = true;
                 renderInitialized.Set();
-                logger.Info(LogCategory.Core, nameof(RenderThreadRuntime),
+                logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
                     $"Render initialized signal set | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
 
                 while (!threading.CancellationToken.IsCancellationRequested &&
@@ -368,7 +368,7 @@ internal sealed class RenderThreadRuntime : IDisposable
         }
         finally
         {
-            logger.Info(LogCategory.Core, nameof(RenderThreadRuntime),
+            logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
                 $"Render thread stopping | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={ThreadRole.Render}");
             if (renderResourcesInitialized)
             {
@@ -397,7 +397,7 @@ internal sealed class RenderThreadRuntime : IDisposable
             wake.Set();
             Volatile.Write(ref state, (int)ThreadingLifecycleState.Stopped);
             stopped.Set();
-            logger.Info(LogCategory.Core, nameof(RenderThreadRuntime),
+            logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
                 $"Render thread stopped | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={ThreadRole.Render}");
         }
     }
@@ -414,10 +414,10 @@ internal sealed class RenderThreadRuntime : IDisposable
                     : Stopwatch.GetElapsedTime(previousRenderFrameTimestamp, renderStart).TotalMilliseconds;
                 previousRenderFrameTimestamp = renderStart;
                 if (Interlocked.Exchange(ref firstFrameReceived, 1) == 0)
-                    logger.Info(LogCategory.Core, nameof(RenderThreadRuntime),
+                    logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
                         $"FIRST RENDER FRAME RECEIVED | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
                 lifecycle.Render();
-                logger.Info(LogCategory.Core, nameof(RenderThreadRuntime),
+                logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
                     $"DIAGNOSTIC RENDER OPPORTUNITY | Iteration={iteration} | RenderFrameId=assigned-by-renderer | " +
                     $"PlatformRenderCallbackSequence={Volatile.Read(ref pendingPlatformRenderCallbackSequence)} | " +
                     $"ResizeSequence={Volatile.Read(ref pendingResizeSequence)} | " +
@@ -425,7 +425,7 @@ internal sealed class RenderThreadRuntime : IDisposable
                     $"DurationMs={Stopwatch.GetElapsedTime(renderStart).TotalMilliseconds:F3} | " +
                     $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
                 if (Interlocked.Exchange(ref firstFrameDispatched, 1) == 0)
-                    logger.Info(LogCategory.Core, nameof(RenderThreadRuntime),
+                    logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
                         $"FIRST RENDER FRAME DISPATCHED | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
                 break;
 
@@ -448,14 +448,14 @@ internal sealed class RenderThreadRuntime : IDisposable
             return;
 
         long dispatchSequence = Interlocked.Increment(ref presentationDispatchSequence);
-        logger.Info(LogCategory.Core, nameof(RenderThreadRuntime),
+        logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
             $"DIAGNOSTIC PRESENTATION DISPATCH | Timestamp={Stopwatch.GetTimestamp()} | DispatchSequence={dispatchSequence} | " +
             $"MessageSequence={change.DiagnosticMessageSequence} | ResizeCallbackSequence={change.DiagnosticResizeCallbackSequence} | " +
             $"Generation={change.Generation} | Width={change.Extent.X} | Height={change.Extent.Y} | " +
             $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
 
         lastPresentationGeneration = change.Generation;
-        logger.Info(LogCategory.Core, nameof(RenderThreadRuntime),
+        logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
             $"DIAGNOSTIC PRESENTATION HANDLER | Timestamp={Stopwatch.GetTimestamp()} | HandlerSequence={dispatchSequence} | " +
             $"MessageSequence={change.DiagnosticMessageSequence} | Generation={change.Generation} | " +
             $"Width={change.Extent.X} | Height={change.Extent.Y} | " +

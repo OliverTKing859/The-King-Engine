@@ -223,7 +223,7 @@ namespace CyA.Source
 
             if (updateSequence % 60 == 0)
             {
-                game.Logger.Info(LogCategory.Game, nameof(CyAGame),
+                game.Logger.Trace(LogCategory.Game, nameof(CyAGame),
                     $"DIAGNOSTIC CAMERA | UpdateSequence={updateSequence} | WindowMode={game.Window.Mode} | " +
                     $"WindowFocused={game.Window.IsFocused} | CameraPosition={game.Camera.Position} | " +
                     $"CameraRotation={game.Camera.Rotation} | Velocity={velocity} | " +

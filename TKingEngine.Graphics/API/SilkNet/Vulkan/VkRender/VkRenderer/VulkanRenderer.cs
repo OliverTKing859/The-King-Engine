@@ -214,7 +214,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
             this.descriptorManager   = descriptorManager;
             this.logger             = logger;
 
-            logger.Info(
+            logger.Trace(
                 LogCategory,
                 LogContext,
                 "Renderer initialized successfully."
@@ -295,7 +295,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
                 &imageIndex
             );
             LogDiagnosticTiming(submission.FrameId, $"Acquire slot={diagnosticSlot}", acquireStart);
-            logger.Info(
+            logger.Trace(
                 LogCategory,
                 LogContext,
                 $"DIAGNOSTIC ACQUIRE | Timestamp={Stopwatch.GetTimestamp()} | FrameId={submission.FrameId} | Slot={diagnosticSlot} | " +
@@ -619,7 +619,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
             long presentStart = Stopwatch.GetTimestamp();
             Result presentResult = khrSwapchain.QueuePresent(presentQueue, &presentInfo);
             LogDiagnosticTiming(submission.FrameId, $"Present slot={currentFrame}", presentStart);
-            logger.Info(
+            logger.Trace(
                 LogCategory,
                 LogContext,
                 $"DIAGNOSTIC PRESENT | Timestamp={Stopwatch.GetTimestamp()} | FrameId={submission.FrameId} | Slot={diagnosticSlot} | " +
@@ -703,7 +703,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
         private void LogDiagnosticTiming(ulong frameId, string stage, long start)
         {
             double milliseconds = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
-            logger.Info(
+            logger.Trace(
                 LogCategory,
                 LogContext,
                 $"DIAGNOSTIC FRAME TIMING | FrameId={frameId} | Stage={stage} | DurationMs={milliseconds:F3} | " +

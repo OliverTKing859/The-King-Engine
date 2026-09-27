@@ -178,6 +178,7 @@ namespace TKingEngine.Root.Engine
             windowAdapter.SetPlatformCommandPump(modules.Window.ProcessPlatformCommands);
             windowAdapter.SetCloseRequest(() =>
                 modules.Window.RequestPlatformClose(modules.Window.WindowId));
+            modules.Renderer.Manager.AttachDiagnosticsSink(modules.ImGui);
             var loop = new EngineLoop(
                 engineContext,
                 modules.Time.Manager,
@@ -185,9 +186,11 @@ namespace TKingEngine.Root.Engine
                 modules.Window.WindowId,
                 threading,
                 workerPool,
-                logger
+                logger,
+                modules.ImGui
             );
             loop.ConfigureRenderRate(modules.Renderer.Settings.Hz);
+
 
             GameContext gameContext = new(
                 gameInstanceId,
@@ -225,6 +228,7 @@ namespace TKingEngine.Root.Engine
                 () =>
                 {
                     modules.Renderer.Manager.Dispose();
+                    modules.ImGui.DisposeRenderResources();
                     modules.Graphics.Manager.ReleaseResourceBindings();
                     modules.Texture.Manager.Dispose();
                     modules.Mesh.Manager.Dispose();

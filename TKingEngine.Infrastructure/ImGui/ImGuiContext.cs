@@ -1,0 +1,79 @@
+using System;
+using ImGuiNET;
+using DearImGui = ImGuiNET.ImGui;
+
+namespace TKingEngine.Infrastructure.ImGui;
+
+/// <summary>Owns the Dear ImGui context and confines UI calls to its owner thread.</summary>
+public sealed class ImGuiContext : IDisposable
+{
+    private readonly int ownerThreadId = Environment.CurrentManagedThreadId;
+    private readonly IntPtr contextHandle;
+    private bool disposed;
+
+    public ImGuiContext()
+    {
+        contextHandle = DearImGui.CreateContext();
+        DearImGui.SetCurrentContext(contextHandle);
+        DearImGui.StyleColorsDark();
+        BuildFontAtlas();
+    }
+
+    /// <summary>
+    /// Builds the CPU-side atlas before the first NewFrame call.
+    /// The native ImGui context owns the returned pixel memory until the atlas is rebuilt.
+    /// </summary>
+    private static void BuildFontAtlas()
+    {
+        ImGuiIOPtr io = DearImGui.GetIO();
+        IntPtr pixels;
+        io.Fonts.GetTexDataAsRGBA32(
+            out pixels,
+            out int width,
+            out int height,
+            out _);
+
+        if (width <= 0 || height <= 0)
+            throw new InvalidOperationException("Dear ImGui built an empty font atlas.");
+    }
+
+    public void BeginFrame(float width, float height, float deltaSeconds)
+    {
+        RequireOwnerThread();
+        ObjectDisposedException.ThrowIf(disposed, this);
+        DearImGui.SetCurrentContext(contextHandle);
+        ImGuiIOPtr io = DearImGui.GetIO();
+        io.DisplaySize = new System.Numerics.Vector2(
+            float.IsFinite(width) && width > 0 ? width : 1,
+            float.IsFinite(height) && height > 0 ? height : 1);
+        io.DeltaTime = float.IsFinite(deltaSeconds) && deltaSeconds > 0
+            ? deltaSeconds
+            : 1f / 60f;
+        DearImGui.NewFrame();
+    }
+
+    public void EndFrame()
+    {
+        RequireOwnerThread();
+        ObjectDisposedException.ThrowIf(disposed, this);
+        DearImGui.SetCurrentContext(contextHandle);
+        DearImGui.Render();
+    }
+
+    public void Dispose()
+    {
+        if (disposed)
+            return;
+
+        RequireOwnerThread();
+        DearImGui.SetCurrentContext(contextHandle);
+        DearImGui.DestroyContext(contextHandle);
+        disposed = true;
+    }
+
+    private void RequireOwnerThread()
+    {
+        if (Environment.CurrentManagedThreadId != ownerThreadId)
+            throw new InvalidOperationException("ImGui must be used from its owning render thread.");
+    }
+}
