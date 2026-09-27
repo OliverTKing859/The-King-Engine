@@ -6,4 +6,10 @@ namespace TKingEngine.Core.Loop;
 internal readonly record struct RenderPresentationChange(
     Vec2I<int> Extent,
     bool IsMinimized,
-    ulong Generation);
+    ulong Generation)
+{
+    public long DiagnosticResizeCallbackSequence { get; init; }
+    public long DiagnosticMessageSequence { get; init; }
+    public bool DiagnosticDimensionsChanged { get; init; }
+    public long DiagnosticTimestamp { get; init; }
+}

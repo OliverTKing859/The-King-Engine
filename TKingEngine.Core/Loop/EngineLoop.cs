@@ -98,6 +98,16 @@ namespace TKingEngine.Core.Loop
         private int renderCallbackObserved;
         private long platformRenderCallbackSequence;
         private long previousPlatformRenderTimestamp;
+        private long updateCallbackSequence;
+        private long previousUpdateCallbackTimestamp;
+        private long resizeCallbackSequence;
+        private long previousResizeCallbackTimestamp;
+        private long lastResizeSequence;
+        private long presentationMessageSequence;
+        private Vec2I<int> previousResizeExtent;
+        private bool hasPreviousResizeExtent;
+        private long actualDimensionChangeCount;
+        private long duplicateResizeCallbackCount;
         private int gameFrameQueuedObserved;
         private ulong presentationGeneration;
         private RenderPresentationChange? pendingPresentationChange;
@@ -483,6 +493,12 @@ namespace TKingEngine.Core.Loop
         /// <param name="deltatime">⌛ <i>Elapsed delta time in seconds since the previous update frame.</i></param>
         private void OnUpdate(double deltatime)
         {
+            long callbackSequence = Interlocked.Increment(ref updateCallbackSequence);
+            long callbackStart = Stopwatch.GetTimestamp();
+            double callbackIntervalMs = previousUpdateCallbackTimestamp == 0
+                ? double.NaN
+                : Stopwatch.GetElapsedTime(previousUpdateCallbackTimestamp, callbackStart).TotalMilliseconds;
+            previousUpdateCallbackTimestamp = callbackStart;
             gameThread.ThrowIfFailed();
             renderThread.ThrowIfFailed();
 
@@ -502,7 +518,10 @@ namespace TKingEngine.Core.Loop
 
                 window.PollPlatformInput();
 
-                GameUpdateWriteResult result = gameThread.PostUpdate(pendingGameDelta, pendingGameExtent);
+                GameUpdateWriteResult result = gameThread.PostUpdate(
+                    pendingGameDelta,
+                    pendingGameExtent,
+                    Volatile.Read(ref lastResizeSequence));
                 if (result == GameUpdateWriteResult.Stopping)
                 {
                     logger.Warn(LogCategory, LogContext,
@@ -522,6 +541,13 @@ namespace TKingEngine.Core.Loop
                 }
 
                 pendingGameDelta = 0;
+
+                logger.Debug(LogCategory.Core, LogContext,
+                    $"DIAGNOSTIC PLATFORM UPDATE CALLBACK | Sequence={callbackSequence} | " +
+                    $"IntervalMs={(double.IsNaN(callbackIntervalMs) ? "n/a" : callbackIntervalMs.ToString("F3"))} | " +
+                    $"DurationMs={Stopwatch.GetElapsedTime(callbackStart).TotalMilliseconds:F3} | " +
+                    $"DeltaTime={deltatime:F6} | ResizeSequence={Volatile.Read(ref lastResizeSequence)} | " +
+                    $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
 
                 if (Interlocked.Exchange(ref gameFrameQueuedObserved, 1) == 0)
                     logger.Info(LogCategory, LogContext,
@@ -587,7 +613,9 @@ namespace TKingEngine.Core.Loop
                 window!.ProcessPlatformCommands();
                 TryPostPendingPresentationChange();
 
-                RenderMessageWriteResult result = renderThread.PostFrame();
+                RenderMessageWriteResult result = renderThread.PostFrame(
+                    callbackSequence,
+                    Volatile.Read(ref lastResizeSequence));
                 if (result == RenderMessageWriteResult.Stopping)
                 {
                     logger.Warn(LogCategory, LogContext,
@@ -607,7 +635,8 @@ namespace TKingEngine.Core.Loop
                 logger.Info(LogCategory.Core, LogContext,
                     $"DIAGNOSTIC PLATFORM RENDER CALLBACK | Sequence={callbackSequence} | " +
                     $"IntervalMs={(double.IsNaN(callbackIntervalMs) ? "n/a" : callbackIntervalMs.ToString("F3"))} | " +
-                    $"DurationMs={Stopwatch.GetElapsedTime(callbackStart).TotalMilliseconds:F3} | " +
+                     $"DurationMs={Stopwatch.GetElapsedTime(callbackStart).TotalMilliseconds:F3} | " +
+                     $"ResizeSequence={Volatile.Read(ref lastResizeSequence)} | " +
                     $"FrameTransferResult={result} | Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | " +
                     $"ThreadId={Environment.CurrentManagedThreadId}");
             }
@@ -637,11 +666,33 @@ namespace TKingEngine.Core.Loop
 
             using IDisposable roleScope = threading.EnterRole(ThreadRole.Platform);
 
+            long resizeSequence = Interlocked.Increment(ref resizeCallbackSequence);
+            long callbackStart = Stopwatch.GetTimestamp();
+            double callbackIntervalMs = previousResizeCallbackTimestamp == 0
+                ? double.NaN
+                : Stopwatch.GetElapsedTime(previousResizeCallbackTimestamp, callbackStart).TotalMilliseconds;
+            previousResizeCallbackTimestamp = callbackStart;
+            Volatile.Write(ref lastResizeSequence, resizeSequence);
+            bool dimensionsChanged = !hasPreviousResizeExtent || previousResizeExtent != size;
+            if (dimensionsChanged)
+                Interlocked.Increment(ref actualDimensionChangeCount);
+            else
+                Interlocked.Increment(ref duplicateResizeCallbackCount);
+            previousResizeExtent = size;
+            hasPreviousResizeExtent = true;
+            long messageSequence = Interlocked.Increment(ref presentationMessageSequence);
+
             ulong generation = unchecked(++presentationGeneration);
             pendingPresentationChange = new RenderPresentationChange(
                     size,
                     window!.IsMinimized,
-                    generation);
+                    generation)
+            {
+                DiagnosticResizeCallbackSequence = resizeSequence,
+                DiagnosticMessageSequence = messageSequence,
+                DiagnosticDimensionsChanged = dimensionsChanged,
+                DiagnosticTimestamp = callbackStart
+            };
             TryPostPendingPresentationChange();
 
             context.Events.Publish(
@@ -655,7 +706,12 @@ namespace TKingEngine.Core.Loop
             logger.Debug(
                 LogCategory,
                 LogContext,
-                $"Window resized: {size.X}×{size.Y} — publishing WindowResizedEvent."
+                $"DIAGNOSTIC RESIZE CALLBACK | Timestamp={callbackStart} | Sequence={resizeSequence} | " +
+                $"DimensionsChanged={dimensionsChanged} | ActualDimensionChanges={Volatile.Read(ref actualDimensionChangeCount)} | " +
+                $"DuplicateCallbacks={Volatile.Read(ref duplicateResizeCallbackCount)} | PresentationMessageSequence={messageSequence} | " +
+                $"Generation={generation} | IntervalMs={(double.IsNaN(callbackIntervalMs) ? "n/a" : callbackIntervalMs.ToString("F3"))} | " +
+                $"DurationMs={Stopwatch.GetElapsedTime(callbackStart).TotalMilliseconds:F3} | Width={size.X} | Height={size.Y} | " +
+                $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}"
             );
         }
 
@@ -665,6 +721,12 @@ namespace TKingEngine.Core.Loop
                 return;
 
             RenderMessageWriteResult result = renderThread.PostPresentationChange(change);
+            logger.Info(LogCategory.Core, LogContext,
+                $"DIAGNOSTIC PRESENTATION TRANSPORT | Timestamp={Stopwatch.GetTimestamp()} | " +
+                $"MessageSequence={change.DiagnosticMessageSequence} | ResizeCallbackSequence={change.DiagnosticResizeCallbackSequence} | " +
+                $"Generation={change.Generation} | Width={change.Extent.X} | Height={change.Extent.Y} | " +
+                $"DimensionsChanged={change.DiagnosticDimensionsChanged} | Result={result} | " +
+                $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
             if (result == RenderMessageWriteResult.Accepted ||
                 result == RenderMessageWriteResult.Stopping)
             {

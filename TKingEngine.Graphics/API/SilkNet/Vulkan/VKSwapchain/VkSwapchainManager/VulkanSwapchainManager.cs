@@ -1,5 +1,6 @@
 ﻿using Silk.NET.Vulkan;
 using Silk.NET.Vulkan.Extensions.KHR;
+using System.Diagnostics;
 using VkDeviceHandle = global::Silk.NET.Vulkan.Device;
 
 using TKingEngine.API.Infrastructure.Logger;
@@ -94,6 +95,10 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VKSwapchain.VkSwapchainManager
 
         /// <summary>🔽 <i>Disposal guard state indicating whether this instance has been cleaned up.</i></summary>
         private bool isDisposed;
+        private long invalidationSequence;
+        private long recreationSequence;
+        private string lastInvalidationTrigger = "Unknown";
+        private long lastRecreationEndTimestamp;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -258,6 +263,13 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VKSwapchain.VkSwapchainManager
         /// </remarks>
         private void RecreateSwapchain()
         {
+            long sequence = Interlocked.Increment(ref recreationSequence);
+            long start = Stopwatch.GetTimestamp();
+            logger.Info(LogCategory, LogContext,
+                $"DIAGNOSTIC SWAPCHAIN RECREATE START | Sequence={sequence} | InvalidationSequence={Volatile.Read(ref invalidationSequence)} | " +
+                $"TriggerSource={lastInvalidationTrigger} | Timestamp={start} | " +
+                $"Width={pendingWidth} | Height={pendingHeight} | ManagedMemory={GC.GetTotalMemory(false)} | " +
+                $"AllocatedBytes={GC.GetTotalAllocatedBytes(false)} | Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
             // ═══ TODO:
             // ═══ Recreate Depth Resources
 
@@ -310,6 +322,13 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VKSwapchain.VkSwapchainManager
                     "Destroyed old swapchain handle."
                 );
             }
+
+            logger.Info(LogCategory, LogContext,
+                $"DIAGNOSTIC SWAPCHAIN RECREATE END | Sequence={sequence} | DurationMs={Stopwatch.GetElapsedTime(start).TotalMilliseconds:F3} | " +
+                $"ManagedMemory={GC.GetTotalMemory(false)} | AllocatedBytes={GC.GetTotalAllocatedBytes(false)} | " +
+                $"Gen0={GC.CollectionCount(0)} | Gen1={GC.CollectionCount(1)} | Gen2={GC.CollectionCount(2)} | " +
+                $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
+            lastRecreationEndTimestamp = Stopwatch.GetTimestamp();
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -355,7 +374,16 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VKSwapchain.VkSwapchainManager
         ///     </para>
         /// </remarks>
         public void OnSwapchainInvalidated(uint width, uint height)
+            => OnSwapchainInvalidated(width, height, "Unknown");
+
+        public void OnSwapchainInvalidated(uint width, uint height, string triggerSource)
         {
+            long sequence = Interlocked.Increment(ref invalidationSequence);
+            long timestamp = Stopwatch.GetTimestamp();
+            double recreationToInvalidationMs = lastRecreationEndTimestamp == 0
+                ? double.NaN
+                : Stopwatch.GetElapsedTime(lastRecreationEndTimestamp, timestamp).TotalMilliseconds;
+            lastInvalidationTrigger = triggerSource;
             // ═══ Vulkan cannot create a valid swapchain for a minimized window
             if (width == 0 || height == 0)
             {
@@ -364,7 +392,9 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VKSwapchain.VkSwapchainManager
                 logger.Trace(
                     LogCategory,
                     LogContext,
-                    "Minimized — swapchain rebuild deferred."
+                    $"DIAGNOSTIC SWAPCHAIN INVALIDATED | Timestamp={timestamp} | Sequence={sequence} | " +
+                    $"RecreationEndToInvalidationMs={(double.IsNaN(recreationToInvalidationMs) ? "n/a" : recreationToInvalidationMs.ToString("F3"))} | " +
+                    $"TriggerSource={triggerSource} | Width={width} | Height={height} | Minimized=true | Rebuild deferred."
                 );
 
                 return;
@@ -372,15 +402,41 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VKSwapchain.VkSwapchainManager
 
             IsMinimized = false;
 
-            pendingWidth  = width;
-            pendingHeight = height;
+            bool isWindowResize = triggerSource == "WindowResize";
+            bool isSuboptimal = triggerSource.Contains("Suboptimal", StringComparison.Ordinal);
+
+            // SUBOPTIMAL still gets recorded and remains visible in diagnostics, but the
+            // current swapchain is valid. A window resize or OUT_OF_DATE owns recreation;
+            // SUBOPTIMAL must not create a second recreation immediately afterwards.
+            if (isSuboptimal)
+            {
+                logger.Trace(
+                    LogCategory,
+                    LogContext,
+                    $"DIAGNOSTIC SWAPCHAIN SUBOPTIMAL | Timestamp={timestamp} | Sequence={sequence} | " +
+                    $"TriggerSource={triggerSource} | Width={width} | Height={height} | " +
+                    "Swapchain remains usable; recreation deferred until an extent change or OUT_OF_DATE."
+                );
+
+                return;
+            }
+
+            // Preserve a newer window-resize extent when OUT_OF_DATE is reported by an
+            // acquire/present operation in the same frame.
+            if (isWindowResize || Volatile.Read(ref swapchainDirty) == 0)
+            {
+                pendingWidth  = width;
+                pendingHeight = height;
+            }
 
             Interlocked.Exchange(ref swapchainDirty, 1);
 
             logger.Trace(
                 LogCategory,
                 LogContext,
-                $"Swapchain invalidated: {width}×{height}"
+                $"DIAGNOSTIC SWAPCHAIN INVALIDATED | Timestamp={timestamp} | Sequence={sequence} | " +
+                $"RecreationEndToInvalidationMs={(double.IsNaN(recreationToInvalidationMs) ? "n/a" : recreationToInvalidationMs.ToString("F3"))} | " +
+                $"TriggerSource={triggerSource} | Width={width} | Height={height} | Minimized=false"
             );
         }
 

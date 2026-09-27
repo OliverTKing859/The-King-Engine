@@ -144,6 +144,11 @@ namespace TKingEngine.Modules.Graphics.Manager
 
             currentExtent = extent;
 
+            logger.Info(LogCategory.Module, nameof(GraphicsManager),
+                $"DIAGNOSTIC GRAPHICS RESIZE | Timestamp={System.Diagnostics.Stopwatch.GetTimestamp()} | " +
+                $"Width={extent.Width} | Height={extent.Height} | Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | " +
+                $"ThreadId={Environment.CurrentManagedThreadId}");
+
             graphicsPresenter?.Resize(extent);
         }
 

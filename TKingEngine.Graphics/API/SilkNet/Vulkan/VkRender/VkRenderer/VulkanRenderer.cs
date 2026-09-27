@@ -298,7 +298,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
             logger.Info(
                 LogCategory,
                 LogContext,
-                $"DIAGNOSTIC ACQUIRE | FrameId={submission.FrameId} | Slot={diagnosticSlot} | " +
+                $"DIAGNOSTIC ACQUIRE | Timestamp={Stopwatch.GetTimestamp()} | FrameId={submission.FrameId} | Slot={diagnosticSlot} | " +
                 $"ImageIndex={imageIndex} | Result={acquireResult} | " +
                 $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
 
@@ -315,7 +315,8 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
             {
                 vkSwapchainManager.OnSwapchainInvalidated(
                     activeSwapchain.Extent.Width,
-                    activeSwapchain.Extent.Height
+                    activeSwapchain.Extent.Height,
+                    "AcquireOutOfDate"
                 );
 
                 logger.Warn(
@@ -621,7 +622,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
             logger.Info(
                 LogCategory,
                 LogContext,
-                $"DIAGNOSTIC PRESENT | FrameId={submission.FrameId} | Slot={diagnosticSlot} | " +
+                $"DIAGNOSTIC PRESENT | Timestamp={Stopwatch.GetTimestamp()} | FrameId={submission.FrameId} | Slot={diagnosticSlot} | " +
                 $"ImageIndex={imageIndex} | Result={presentResult} | " +
                 $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
 
@@ -644,9 +645,17 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
 
             if (acquireSuboptimal || presentOutOfDate || presentSuboptimal)
             {
+                string triggerSource = presentOutOfDate
+                    ? "PresentOutOfDate"
+                    : acquireSuboptimal && presentSuboptimal
+                        ? "AcquireSuboptimal+PresentSuboptimal"
+                        : presentSuboptimal
+                            ? "PresentSuboptimal"
+                            : "AcquireSuboptimal";
                 vkSwapchainManager.OnSwapchainInvalidated(
                     activeSwapchain.Extent.Width,
-                    activeSwapchain.Extent.Height
+                    activeSwapchain.Extent.Height,
+                    triggerSource
                 );
             }
 

@@ -1,4 +1,7 @@
 ﻿using System;
+using System.Collections.Concurrent;
+using System.IO;
+using System.Threading;
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
@@ -30,6 +33,8 @@ namespace TKingEngine.Infrastructure.Logger.Console
     /// </remarks>
     internal class ConsoleLogger : ILogger
     {
+        private static readonly ConsoleOutputDispatcher Output = new();
+
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
@@ -200,11 +205,9 @@ namespace TKingEngine.Infrastructure.Logger.Console
             if (IsBlocked(finalCategory, level))
                 return;
 
-            System.Console.ForegroundColor = color;
-
-            System.Console.WriteLine($"[{level.ToString().ToUpperInvariant()}][{finalCategory}] {message}");
-
-            System.Console.ResetColor();
+            Output.Enqueue(
+                $"[{level.ToString().ToUpperInvariant()}][{finalCategory}] {message}",
+                color);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -361,6 +364,51 @@ namespace TKingEngine.Infrastructure.Logger.Console
                 $"{message}\n{ex}",
                 ConsoleColor.DarkRed
             );
+        }
+    }
+
+    /// <summary>Serializes console I/O away from engine worker and render threads.</summary>
+    internal sealed class ConsoleOutputDispatcher
+    {
+        private readonly ConcurrentQueue<(string Message, ConsoleColor Color)> pending = new();
+        private readonly AutoResetEvent wake = new(false);
+        private readonly Thread worker;
+
+        public ConsoleOutputDispatcher()
+        {
+            worker = new Thread(Drain)
+            {
+                IsBackground = true,
+                Name = "TKE Console Logger"
+            };
+            worker.Start();
+        }
+
+        public void Enqueue(string message, ConsoleColor color)
+        {
+            pending.Enqueue((message, color));
+            wake.Set();
+        }
+
+        private void Drain()
+        {
+            while (true)
+            {
+                wake.WaitOne();
+                while (pending.TryDequeue(out (string Message, ConsoleColor Color) entry))
+                {
+                    try
+                    {
+                        System.Console.ForegroundColor = entry.Color;
+                        System.Console.WriteLine(entry.Message);
+                        System.Console.ResetColor();
+                    }
+                    catch (IOException)
+                    {
+                        // Console output can disappear when the host closes its stream.
+                    }
+                }
+            }
         }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
 
 using TKingEngine.Graphics.API.SilkNet.Vulkan.Settings;
 using TKingEngine.Graphics.Backend;
@@ -147,7 +148,13 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
         ///     ⛓️ Triggers swapchain recreation on target window resize.
         /// </summary>
         public void Resize(GraphicsExtent2D extent)
-            => vkCoreContext?.RecreateSwapchain(extent);
+        {
+            logger.Info(LogCategory.Vulkan, nameof(VulkanBackend),
+                $"DIAGNOSTIC VULKAN BACKEND RESIZE | Timestamp={System.Diagnostics.Stopwatch.GetTimestamp()} | " +
+                $"Width={extent.Width} | Height={extent.Height} | Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | " +
+                $"ThreadId={Environment.CurrentManagedThreadId}");
+            vkCoreContext?.RecreateSwapchain(extent);
+        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // BACKEND SHUTDOWN

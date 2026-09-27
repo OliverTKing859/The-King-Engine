@@ -15,6 +15,7 @@ internal sealed record FrameContextSnapshot(
 {
     public long DiagnosticUpdateSequence { get; init; }
     public long DiagnosticInputSequence { get; init; }
+    public long DiagnosticResizeSequence { get; init; }
 
     public FrameContext CreateRenderContext()
         => new()
@@ -28,7 +29,8 @@ internal sealed record FrameContextSnapshot(
             Projection = Projection,
             ViewProjection = ViewProjection,
             DiagnosticUpdateSequence = DiagnosticUpdateSequence,
-            DiagnosticInputSequence = DiagnosticInputSequence
+            DiagnosticInputSequence = DiagnosticInputSequence,
+            DiagnosticResizeSequence = DiagnosticResizeSequence
         };
 
     public static FrameContextSnapshot Capture(FrameContext frame)
@@ -46,7 +48,8 @@ internal sealed record FrameContextSnapshot(
             frame.ViewProjection)
         {
             DiagnosticUpdateSequence = frame.DiagnosticUpdateSequence,
-            DiagnosticInputSequence = frame.DiagnosticInputSequence
+            DiagnosticInputSequence = frame.DiagnosticInputSequence,
+            DiagnosticResizeSequence = frame.DiagnosticResizeSequence
         };
     }
 }

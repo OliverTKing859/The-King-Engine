@@ -215,6 +215,14 @@ namespace TKingEngine.Modules.Renderer.Manager
                 RenderFrameId = ++renderFrameId
             };
             frame.SetState(RenderFrameState.Acquired);
+            logger.Info(LogCategory.Render, nameof(RendererManager),
+                $"DIAGNOSTIC RENDER FRAME CREATED | Timestamp={Stopwatch.GetTimestamp()} | RenderFrameId={frame.RenderFrameId} | " +
+                $"UpdateSequence={frame.UpdateSequence} | ResizeSequence={frame.Context.DiagnosticResizeSequence} | " +
+                $"Width={frame.Context.Width} | Height={frame.Context.Height} | " +
+                $"InFlightFrames={inFlightFrames.Count} | ManagedMemory={GC.GetTotalMemory(false)} | " +
+                $"AllocatedBytes={GC.GetTotalAllocatedBytes(false)} | Gen0={GC.CollectionCount(0)} | " +
+                $"Gen1={GC.CollectionCount(1)} | Gen2={GC.CollectionCount(2)} | " +
+                $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
 
             FrameContext renderContext = frame.Context.CreateRenderContext();
             frame.MarkRecording();

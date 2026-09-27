@@ -1,4 +1,6 @@
-﻿using TKingEngine.API.Infrastructure.Logger;
+﻿using System.Diagnostics;
+
+using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Window;
@@ -98,6 +100,7 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Logger used for window subsystem lifecycle diagnostics.</i></summary>
         private readonly        ILogger     logger;
+        private long modeCallbackSequence;
         /// <summary>📦 <i>Logging category assigned to the window module.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Root;
         /// <summary>🧭 <i>Logging context identifying this window module.</i></summary>
@@ -289,7 +292,18 @@ namespace TKingEngine.Root.Engine.Modules
             Configuration.BindTransition(
                 mode => Registry.Get(WindowId).Transition.Execute(mode));
             platformCommands.BindWindowModeHandler(mode =>
-                Registry.Get(WindowId).Transition.Execute(mode));
+            {
+                long sequence = Interlocked.Increment(ref modeCallbackSequence);
+                long start = Stopwatch.GetTimestamp();
+                logger.Debug(LogCategory, LogContext,
+                    $"DIAGNOSTIC WINDOW MODE CALLBACK | Sequence={sequence} | Mode={mode} | " +
+                    $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
+                Registry.Get(WindowId).Transition.Execute(mode);
+                logger.Debug(LogCategory, LogContext,
+                    $"DIAGNOSTIC WINDOW MODE CALLBACK COMPLETE | Sequence={sequence} | Mode={mode} | " +
+                    $"DurationMs={Stopwatch.GetElapsedTime(start).TotalMilliseconds:F3} | " +
+                    $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
+            });
             platformCommands.BindWindowTitleHandler(title =>
                 Registry.Get(WindowId).Device.SetTitle(title));
 

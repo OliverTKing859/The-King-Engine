@@ -67,6 +67,7 @@ internal sealed class GameThreadRuntime : IDisposable
     private uint pendingUpdateWidth;
     private uint pendingUpdateHeight;
     private long pendingUpdateCount;
+    private long pendingResizeSequence;
     private long previousDiagnosticInputSequence = -1;
     private long previousGameFrameStartTimestamp;
 
@@ -167,7 +168,7 @@ internal sealed class GameThreadRuntime : IDisposable
             $"Game runtime started / runtime signal set | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
     }
 
-    public GameUpdateWriteResult PostUpdate(double deltaTime, Vec2I<int> clientExtent)
+    public GameUpdateWriteResult PostUpdate(double deltaTime, Vec2I<int> clientExtent, long resizeSequence = 0)
     {
         threading.RequireRole(ThreadRole.Platform);
 
@@ -182,6 +183,7 @@ internal sealed class GameThreadRuntime : IDisposable
             pendingUpdateDelta += Math.Max(0, deltaTime);
             pendingUpdateWidth = (uint)Math.Max(0, clientExtent.X);
             pendingUpdateHeight = (uint)Math.Max(0, clientExtent.Y);
+            pendingResizeSequence = resizeSequence;
             pendingUpdateCount++;
         }
 
@@ -425,6 +427,7 @@ internal sealed class GameThreadRuntime : IDisposable
         uint width;
         uint height;
         long mergedUpdateCount;
+        long resizeSequence;
 
         lock (frameScheduleGate)
         {
@@ -435,6 +438,7 @@ internal sealed class GameThreadRuntime : IDisposable
             width = pendingUpdateWidth;
             height = pendingUpdateHeight;
             mergedUpdateCount = pendingUpdateCount;
+            resizeSequence = pendingResizeSequence;
             pendingUpdateDelta = 0;
             pendingUpdateCount = 0;
         }
@@ -443,10 +447,10 @@ internal sealed class GameThreadRuntime : IDisposable
             $"DIAGNOSTIC GAME UPDATE SCHEDULE | MergedUpdateCount={mergedUpdateCount} | " +
             $"DeltaTime={deltaTime:F6} | Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | " +
             $"ThreadId={Environment.CurrentManagedThreadId}");
-        ProcessFrame(deltaTime, width, height);
+        ProcessFrame(deltaTime, width, height, resizeSequence);
     }
 
-    private void ProcessFrame(double deltaTime, uint width, uint height)
+    private void ProcessFrame(double deltaTime, uint width, uint height, long resizeSequence)
     {
         long frameStart = Stopwatch.GetTimestamp();
         double frameIntervalMs = previousGameFrameStartTimestamp == 0
@@ -482,13 +486,16 @@ internal sealed class GameThreadRuntime : IDisposable
         };
         frame.DiagnosticUpdateSequence = currentUpdateSequence;
         frame.DiagnosticInputSequence = inputSequence;
+        frame.DiagnosticResizeSequence = resizeSequence;
 
         lifecycle.PrepareFrame(frame);
         logger.Info(LogCategory.Core, nameof(GameThreadRuntime),
             $"DIAGNOSTIC GAME UPDATE | UpdateSequence={currentUpdateSequence} | " +
             $"LastInputSequence={inputSequence} | PreviousInputSequence={previousDiagnosticInputSequence} | " +
             $"InputSequenceChanged={inputSequenceChanged} | InputAgeMs={(double.IsNaN(inputAgeMs) ? "n/a" : inputAgeMs.ToString("F3"))} | " +
-            $"DeltaTime={deltaTime:F6} | GameFrameIntervalMs={(double.IsNaN(frameIntervalMs) ? "n/a" : frameIntervalMs.ToString("F3"))} | " +
+             $"DeltaTime={deltaTime:F6} | GameFrameIntervalMs={(double.IsNaN(frameIntervalMs) ? "n/a" : frameIntervalMs.ToString("F3"))} | " +
+             $"ResizeSequence={resizeSequence} | FixedDeltaTime={engineContext.FixedTime.FixedDeltaTime:F6} | " +
+             $"TotalTime={engineContext.Time.TotalTime:F6} | " +
             $"WaitDurationMs=n/a | Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | " +
             $"ThreadId={Environment.CurrentManagedThreadId}");
         previousDiagnosticInputSequence = inputSequence;

@@ -24,6 +24,7 @@ internal sealed class RenderThreadRuntime : IDisposable
     private readonly ManualResetEventSlim renderInitialized = new(false);
     private readonly ManualResetEventSlim stopped = new(false);
     private readonly AutoResetEvent wake = new(false);
+    private readonly object presentationGate = new();
     private readonly CancellationTokenRegistration cancellationRegistration;
 
     private Thread? thread;
@@ -38,6 +39,12 @@ internal sealed class RenderThreadRuntime : IDisposable
     private int renderOpportunityPending;
     private long renderIteration;
     private long previousRenderFrameTimestamp;
+    private long pendingPlatformRenderCallbackSequence;
+    private long pendingResizeSequence;
+    private long presentationDispatchSequence;
+    private RenderPresentationChange? pendingPresentationChange;
+    private long coalescedPresentationCount;
+    private long supersededPresentationCount;
 
     public RenderThreadRuntime(
         IEngineThreadingContext threading,
@@ -131,7 +138,7 @@ internal sealed class RenderThreadRuntime : IDisposable
             $"Render runtime started | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
     }
 
-    public RenderMessageWriteResult PostFrame()
+    public RenderMessageWriteResult PostFrame(long platformRenderCallbackSequence = 0, long resizeSequence = 0)
     {
         threading.RequireRole(ThreadRole.Platform);
 
@@ -140,6 +147,8 @@ internal sealed class RenderThreadRuntime : IDisposable
             return RenderMessageWriteResult.Stopping;
 
         Interlocked.Exchange(ref renderOpportunityPending, 1);
+        Volatile.Write(ref pendingPlatformRenderCallbackSequence, platformRenderCallbackSequence);
+        Volatile.Write(ref pendingResizeSequence, resizeSequence);
         RenderMessageWriteResult result = RenderMessageWriteResult.Accepted;
         if (result == RenderMessageWriteResult.Accepted)
         {
@@ -166,14 +175,39 @@ internal sealed class RenderThreadRuntime : IDisposable
     {
         threading.RequireRole(ThreadRole.Platform);
 
-        RenderMessageWriteResult result = TryWrite(RenderMessage.ForPresentation(change));
-        if (result == RenderMessageWriteResult.Accepted)
-            wake.Set();
-        else
-            logger.Warn(LogCategory.Core, nameof(RenderThreadRuntime),
-                $"Render Presentation: {result} | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
+        if (threading.CancellationToken.IsCancellationRequested ||
+            State != ThreadingLifecycleState.Running)
+            return RenderMessageWriteResult.Stopping;
 
-        return result;
+        lock (presentationGate)
+        {
+            if (pendingPresentationChange is RenderPresentationChange pending)
+            {
+                if (change.Generation <= pending.Generation)
+                {
+                    Interlocked.Increment(ref supersededPresentationCount);
+                }
+                else
+                {
+                    pendingPresentationChange = change;
+                    Interlocked.Increment(ref coalescedPresentationCount);
+                }
+            }
+            else
+            {
+                pendingPresentationChange = change;
+            }
+        }
+
+        logger.Info(LogCategory.Core, nameof(RenderThreadRuntime),
+            $"DIAGNOSTIC PRESENTATION STATE | MessageSequence={change.DiagnosticMessageSequence} | " +
+            $"Generation={change.Generation} | Width={change.Extent.X} | Height={change.Extent.Y} | " +
+            $"CoalescedPresentationCount={Volatile.Read(ref coalescedPresentationCount)} | " +
+            $"SupersededPresentationCount={Volatile.Read(ref supersededPresentationCount)} | " +
+            $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
+        wake.Set();
+
+        return RenderMessageWriteResult.Accepted;
     }
 
     public void StopAndJoin()
@@ -286,6 +320,8 @@ internal sealed class RenderThreadRuntime : IDisposable
                         Dispatch(message);
                     }
 
+                    DispatchLatestPresentationChange();
+
                     // Render opportunities are coalesced. A slow renderer consumes
                     // the latest state once instead of replaying historical requests.
                     if (Interlocked.Exchange(ref renderOpportunityPending, 0) != 0 &&
@@ -383,6 +419,8 @@ internal sealed class RenderThreadRuntime : IDisposable
                 lifecycle.Render();
                 logger.Info(LogCategory.Core, nameof(RenderThreadRuntime),
                     $"DIAGNOSTIC RENDER OPPORTUNITY | Iteration={iteration} | RenderFrameId=assigned-by-renderer | " +
+                    $"PlatformRenderCallbackSequence={Volatile.Read(ref pendingPlatformRenderCallbackSequence)} | " +
+                    $"ResizeSequence={Volatile.Read(ref pendingResizeSequence)} | " +
                     $"IntervalMs={(double.IsNaN(renderIntervalMs) ? "n/a" : renderIntervalMs.ToString("F3"))} | " +
                     $"DurationMs={Stopwatch.GetElapsedTime(renderStart).TotalMilliseconds:F3} | " +
                     $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
@@ -391,17 +429,38 @@ internal sealed class RenderThreadRuntime : IDisposable
                         $"FIRST RENDER FRAME DISPATCHED | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
                 break;
 
-            case RenderMessageKind.Presentation:
-                if (message.Presentation.Generation > lastPresentationGeneration)
-                {
-                    lastPresentationGeneration = message.Presentation.Generation;
-                    presentationChanged?.Invoke(message.Presentation);
-                }
-                break;
-
             default:
                 throw new ArgumentOutOfRangeException(nameof(message), message.Kind, "Unknown Render message.");
         }
+    }
+
+    private void DispatchLatestPresentationChange()
+    {
+        RenderPresentationChange? pending;
+        lock (presentationGate)
+        {
+            pending = pendingPresentationChange;
+            pendingPresentationChange = null;
+        }
+
+        if (pending is not RenderPresentationChange change ||
+            change.Generation <= lastPresentationGeneration)
+            return;
+
+        long dispatchSequence = Interlocked.Increment(ref presentationDispatchSequence);
+        logger.Info(LogCategory.Core, nameof(RenderThreadRuntime),
+            $"DIAGNOSTIC PRESENTATION DISPATCH | Timestamp={Stopwatch.GetTimestamp()} | DispatchSequence={dispatchSequence} | " +
+            $"MessageSequence={change.DiagnosticMessageSequence} | ResizeCallbackSequence={change.DiagnosticResizeCallbackSequence} | " +
+            $"Generation={change.Generation} | Width={change.Extent.X} | Height={change.Extent.Y} | " +
+            $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
+
+        lastPresentationGeneration = change.Generation;
+        logger.Info(LogCategory.Core, nameof(RenderThreadRuntime),
+            $"DIAGNOSTIC PRESENTATION HANDLER | Timestamp={Stopwatch.GetTimestamp()} | HandlerSequence={dispatchSequence} | " +
+            $"MessageSequence={change.DiagnosticMessageSequence} | Generation={change.Generation} | " +
+            $"Width={change.Extent.X} | Height={change.Extent.Y} | " +
+            $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
+        presentationChanged?.Invoke(change);
     }
 
     private ulong lastPresentationGeneration;
@@ -413,19 +472,14 @@ internal sealed class RenderThreadRuntime : IDisposable
 
     private enum RenderMessageKind
     {
-        Frame,
-        Presentation
+        Frame
     }
 
-    private readonly record struct RenderMessage(
-        RenderMessageKind Kind,
-        RenderPresentationChange Presentation)
+    private readonly record struct RenderMessage(RenderMessageKind Kind)
     {
         public static RenderMessage ForFrame()
-            => new(RenderMessageKind.Frame, default);
+            => new(RenderMessageKind.Frame);
 
-        public static RenderMessage ForPresentation(RenderPresentationChange presentation)
-            => new(RenderMessageKind.Presentation, presentation);
     }
 
 }

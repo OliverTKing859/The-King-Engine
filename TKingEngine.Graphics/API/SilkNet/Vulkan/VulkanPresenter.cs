@@ -61,7 +61,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
                 : new GraphicsExtent2D(SwapchainManager.Swapchain.Extent.Width, SwapchainManager.Swapchain.Extent.Height);
 
         public override void Resize(GraphicsExtent2D extent)
-            => SwapchainManager.OnSwapchainInvalidated(extent.Width, extent.Height);
+            => SwapchainManager.OnSwapchainInvalidated(extent.Width, extent.Height, "WindowResize");
 
         internal void AttachSubmissionHandler(Action<GraphicsSubmission> submissionHandler)
         {

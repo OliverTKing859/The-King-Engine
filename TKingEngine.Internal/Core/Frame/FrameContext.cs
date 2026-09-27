@@ -54,6 +54,7 @@ namespace TKingEngine.Internal.Core.Frame
         // Diagnostic-only producer metadata carried with the immutable frame snapshot.
         public long DiagnosticUpdateSequence { get; set; }
         public long DiagnosticInputSequence { get; set; }
+        public long DiagnosticResizeSequence { get; set; }
 
         /// <summary>World-to-camera matrix captured for this render frame.</summary>
         public Mat4x4<float> View { get; set; }

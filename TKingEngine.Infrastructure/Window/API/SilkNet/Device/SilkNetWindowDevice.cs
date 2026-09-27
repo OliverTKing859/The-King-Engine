@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.Threading;
 
 using Silk.NET.Input;
@@ -39,6 +40,11 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
         private bool isResizable;
         private bool hasPendingResize;
         private Vec2I<int> size;
+        private long updateCallbackSequence;
+        private long renderCallbackSequence;
+        private long resizeCallbackSequence;
+        private Vec2I<int> previousResizeCallbackSize;
+        private bool hasPreviousResizeCallbackSize;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -239,11 +245,15 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
 
         private void OnWindowUpdate(double delta)
         {
+            long sequence = Interlocked.Increment(ref updateCallbackSequence);
+            Debug.WriteLine($"DIAGNOSTIC SILK UPDATE CALLBACK | Sequence={sequence} | DeltaTime={delta:F6} | Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
             Updated?.Invoke(delta);
         }
 
         private void OnWindowRender(double delta)
         {
+            long sequence = Interlocked.Increment(ref renderCallbackSequence);
+            Debug.WriteLine($"DIAGNOSTIC SILK RENDER CALLBACK | Sequence={sequence} | DeltaTime={delta:F6} | Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
             Rendered?.Invoke(delta);
         }
 
@@ -264,8 +274,13 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
 
         private void OnWindowResize(Silk.NET.Maths.Vector2D<int> value)
         {
+            long sequence = Interlocked.Increment(ref resizeCallbackSequence);
             size             = value.ToAbstraction();
             hasPendingResize = true;
+            bool dimensionsChanged = !hasPreviousResizeCallbackSize || previousResizeCallbackSize != size;
+            Debug.WriteLine($"DIAGNOSTIC SILK RESIZE CALLBACK | Timestamp={Stopwatch.GetTimestamp()} | Sequence={sequence} | Width={size.X} | Height={size.Y} | DimensionsChanged={dimensionsChanged} | Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
+            previousResizeCallbackSize = size;
+            hasPreviousResizeCallbackSize = true;
             Resized?.Invoke(size);
             hasPendingResize = false;
         }

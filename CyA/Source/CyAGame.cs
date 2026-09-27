@@ -184,6 +184,10 @@ namespace CyA.Source
         public void Update()
         {
             long updateSequence = ++diagnosticUpdateSequence;
+            Vec3F<float> cameraPositionBefore = game.Camera.Position;
+            var cameraRotationBefore = game.Camera.Rotation;
+            Vec2F<double> inputDeltaBefore = game.Input.MouseDelta;
+            bool blockedBefore = cameraInputBlocked;
             if (game.Input.IsActionPressed(GameplayHandles.ToggleWindowMode))
             {
                 WindowMode nextMode = game.Window.Mode switch
@@ -223,7 +227,12 @@ namespace CyA.Source
                     $"DIAGNOSTIC CAMERA | UpdateSequence={updateSequence} | WindowMode={game.Window.Mode} | " +
                     $"WindowFocused={game.Window.IsFocused} | CameraPosition={game.Camera.Position} | " +
                     $"CameraRotation={game.Camera.Rotation} | Velocity={velocity} | " +
-                    $"SmoothedLookDelta={smoothedLookDelta} | CameraInputBlocked={cameraInputBlocked}");
+                    $"SmoothedLookDelta={smoothedLookDelta} | CameraInputBlocked={cameraInputBlocked} | " +
+                    $"CameraInputBlockedChanged={blockedBefore != cameraInputBlocked} | " +
+                    $"CameraStateChanged={!cameraPositionBefore.Equals(game.Camera.Position) || !cameraRotationBefore.Equals(game.Camera.Rotation)} | " +
+                    $"InputSequence={game.Time.UpdateSequence} | InputMouseDelta={inputDeltaBefore} | " +
+                    $"DeltaTime={game.Time.DeltaTime:F6} | FixedDeltaTime={game.Time.FixedDeltaTime:F6} | " +
+                    $"TotalTime={game.Time.TotalTime:F6} | Thread={Environment.CurrentManagedThreadId}");
             }
 
             game.Renderer.Submit(

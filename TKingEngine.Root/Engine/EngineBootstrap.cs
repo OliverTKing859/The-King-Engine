@@ -216,9 +216,12 @@ namespace TKingEngine.Root.Engine
                 },
                 modules.Configuration.ApplyPendingGameChanges);
                 loop.ConfigureRenderThread(
-                    change => modules.Graphics.Manager.Resize(new GraphicsExtent2D(
-                        (uint)Math.Max(0, change.Extent.X),
-                        (uint)Math.Max(0, change.Extent.Y))),
+                    change =>
+                    {
+                        modules.Graphics.Manager.Resize(new GraphicsExtent2D(
+                            (uint)Math.Max(0, change.Extent.X),
+                            (uint)Math.Max(0, change.Extent.Y)));
+                    },
                 () =>
                 {
                     modules.Renderer.Manager.Dispose();
