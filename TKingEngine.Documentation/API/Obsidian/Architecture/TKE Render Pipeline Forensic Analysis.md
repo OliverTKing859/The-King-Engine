@@ -813,3 +813,81 @@ The FIFO Acquire wait is backend/presentation-specific and remains a secondary p
 
 No FPS cap, sleep, queue-capacity change, input fix, camera fix, or backend-specific pacing fix
 was implemented.
+
+## 14. API-Neutral Game/Input Backpressure Fix
+
+The Game/Input transport was changed without introducing any graphics-backend dependency.
+
+### Before
+
+```text
+GameThreadRuntime.messages
+    ├── Frame messages
+    └── Input messages
+```
+
+`EngineLoop.OnUpdate()` also returned before `PollPlatformInput()` whenever `PostFrame()` hit
+backpressure.
+
+### After
+
+```text
+Platform Thread
+    ├── inputMessages  -> Game Thread
+    └── frame scheduler -> Game Thread
+```
+
+Input events now use a dedicated unbounded transport with one Game consumer. They no longer share
+capacity or FIFO position with frame scheduling. The Game Thread drains input before dispatching
+Game scheduling work and again between configuration messages.
+
+`EngineLoop.OnUpdate()` polls Platform input before scheduling the Game frame. A frame scheduling
+condition therefore cannot skip Platform input polling.
+
+Frame scheduling no longer writes one FIFO message per Platform update. It accumulates delta and
+the latest extent in a Game-owned scheduling accumulator and processes one Game frame for the
+currently accumulated schedule. The diagnostic marker `DIAGNOSTIC GAME FRAME SCHEDULE` reports
+how many Platform frame attempts were merged into each processed schedule.
+
+This changes scheduling transport, not the Vulkan renderer, graphics API, camera API, or input
+event semantics. Mouse events are still applied in order and `MouseState` still accumulates
+mouse deltas after application. Keyboard/button/text events remain event messages in the
+dedicated input transport.
+
+### Runtime Comparison
+
+The post-change runtime sample contained:
+
+| Metric | Before | After |
+|---|---:|---:|
+| Input Apply Age average | 574.592 ms | 0.226 ms |
+| Input Apply Age median | 570.662 ms | 0.013 ms |
+| Input Apply Age P95 | 611.986 ms | 1.902 ms |
+| Input Apply Age P99 | 624.698 ms | 4.753 ms |
+| Input Apply Age max | 633.316 ms | 16.544 ms |
+| Input write failures | not separately available | 0 |
+| Input sequences observed | 1,179 with gaps | 4,248 unique sequences |
+| Game frame backpressure | 179,203 observations | 0 observations |
+| RenderFrame created | approximately 177,061 | approximately 152,644 |
+| RenderFrame acquired | approximately 1,529 | approximately 1,554 |
+| Render queue full | approximately 1,790 | approximately 1,549 |
+| Acquire average | approximately 3.17 ms | approximately 3.17 ms |
+
+The input-latency reduction is API-neutral and does not depend on Vulkan. The runtime sample
+shows no input sequence gaps and no input transport write failures after the separation.
+
+Render backpressure remains an independent render-side condition. The renderer still consumes
+roughly the FIFO/Presentation-limited number of snapshots while the Game side can produce more
+current state snapshots. This is no longer propagated back into input transport or Game frame
+submission.
+
+### Remaining Render-Snapshot Concern
+
+The change removes historical Frame messages from the Platform-to-Game FIFO and merges scheduling
+delta, but `RendererManager.PrepareFrame()` still runs for each processed Game schedule. The
+runtime therefore still creates substantially more RenderFrames than the Render Thread acquires.
+This is now an independent Render Snapshot production issue, not an Input backpressure issue.
+
+It should be addressed separately by deciding whether render snapshot production is a latest-state
+mailbox or a bounded frame-owned transfer. No Vulkan-specific mechanism is required, and no such
+second change was implemented here.

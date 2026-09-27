@@ -1,4 +1,4 @@
-using TKingEngine.API.Infrastructure.Logger;
+ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Core.Game;
 using TKingEngine.Core.Context;
@@ -399,6 +399,8 @@ namespace TKingEngine.Core.Loop
                 pendingGameDelta += deltatime;
                 pendingGameExtent = window.ClientExtent;
 
+                window.PollPlatformInput();
+
                 GameFrameWriteResult result = gameThread.PostFrame(pendingGameDelta, pendingGameExtent);
                 if (result == GameFrameWriteResult.Stopping)
                 {
@@ -419,8 +421,6 @@ namespace TKingEngine.Core.Loop
                 }
 
                 pendingGameDelta = 0;
-
-                window.PollPlatformInput();
 
                 if (Interlocked.Exchange(ref gameFrameQueuedObserved, 1) == 0)
                     logger.Info(LogCategory, LogContext,

@@ -34,6 +34,13 @@ internal sealed class GameThreadRuntime : IDisposable
             SingleWriter = false,
             AllowSynchronousContinuations = false
         });
+    private readonly Channel<InputThreadMessage> inputMessages =
+        Channel.CreateUnbounded<InputThreadMessage>(new UnboundedChannelOptions
+        {
+            SingleReader = true,
+            SingleWriter = false,
+            AllowSynchronousContinuations = false
+        });
     // RenderFrameQueue owns render backpressure. The platform-facing snapshot
     // transfer must not block Game processing while Render is catching up.
     private readonly Channel<FrameContextSnapshot> renderFrames =
@@ -44,6 +51,7 @@ internal sealed class GameThreadRuntime : IDisposable
             AllowSynchronousContinuations = false
         });
     private readonly AutoResetEvent wake = new(false);
+    private readonly object frameScheduleGate = new();
     private readonly ManualResetEventSlim initialized = new(false);
     private readonly ManualResetEventSlim runtimeStarted = new(false);
     private readonly CancellationTokenRegistration cancellationRegistration;
@@ -60,10 +68,13 @@ internal sealed class GameThreadRuntime : IDisposable
     private int firstFramePublished;
     private int firstFrameProcessed;
     private int firstFrameQueued;
-    private int frameBackpressureReported;
     private long inputSequence;
     private long lastAppliedInputSequence;
     private long lastAppliedInputTimestamp;
+    private double pendingFrameDelta;
+    private uint pendingFrameWidth;
+    private uint pendingFrameHeight;
+    private long pendingFrameCount;
 
     public GameThreadRuntime(
         IEngineThreadingContext threading,
@@ -171,24 +182,17 @@ internal sealed class GameThreadRuntime : IDisposable
         if (threading.CancellationToken.IsCancellationRequested)
             return GameFrameWriteResult.Stopping;
 
-        GameThreadMessage message = GameThreadMessage.ForFrame(
-            deltaTime,
-            (uint)Math.Max(0, clientExtent.X),
-            (uint)Math.Max(0, clientExtent.Y));
+        if (State != ThreadingLifecycleState.Running)
+            return GameFrameWriteResult.Stopping;
 
-        if (!messages.Writer.TryWrite(message))
+        lock (frameScheduleGate)
         {
-            if (threading.CancellationToken.IsCancellationRequested || State != ThreadingLifecycleState.Running)
-                return GameFrameWriteResult.Stopping;
-
-            if (Interlocked.Exchange(ref frameBackpressureReported, 1) == 0)
-                logger.Warn(LogCategory.Core, nameof(GameThreadRuntime),
-                    $"Game Frame: Backpressure; platform frame retained for the next Game transfer | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
-
-            return GameFrameWriteResult.Backpressure;
+            pendingFrameDelta += Math.Max(0, deltaTime);
+            pendingFrameWidth = (uint)Math.Max(0, clientExtent.X);
+            pendingFrameHeight = (uint)Math.Max(0, clientExtent.Y);
+            pendingFrameCount++;
         }
 
-        Interlocked.Exchange(ref frameBackpressureReported, 0);
         if (Interlocked.Exchange(ref firstFrameQueued, 1) == 0)
             logger.Info(LogCategory.Core, nameof(GameThreadRuntime),
                 $"FIRST GAME FRAME QUEUED | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
@@ -202,7 +206,7 @@ internal sealed class GameThreadRuntime : IDisposable
 
         long sequence = Interlocked.Increment(ref inputSequence);
         bool queued = !threading.CancellationToken.IsCancellationRequested
-            && messages.Writer.TryWrite(GameThreadMessage.ForInput(
+            && inputMessages.Writer.TryWrite(new InputThreadMessage(
                 inputEvent,
                 sequence,
                 Stopwatch.GetTimestamp()));
@@ -211,7 +215,7 @@ internal sealed class GameThreadRuntime : IDisposable
             wake.Set();
         else
             logger.Warn(LogCategory.Core, nameof(GameThreadRuntime),
-                $"Game input queue write failed/full/stopped | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
+                $"Game input transport write failed/stopped | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
 
         return queued;
     }
@@ -276,9 +280,11 @@ internal sealed class GameThreadRuntime : IDisposable
     {
         StopAndJoin();
         messages.Writer.TryComplete();
+        inputMessages.Writer.TryComplete();
         renderFrames.Writer.TryComplete();
 
         while (messages.Reader.TryRead(out _)) { }
+        while (inputMessages.Reader.TryRead(out _)) { }
         while (renderFrames.Reader.TryRead(out _)) { }
 
         cancellationRegistration.Dispose();
@@ -319,7 +325,9 @@ internal sealed class GameThreadRuntime : IDisposable
                     return;
 
                 processGameBoundary!();
+                DrainInputMessages();
                 PublishInitialFrame();
+                ProcessPendingFrame();
 
                 while (!threading.CancellationToken.IsCancellationRequested)
                 {
@@ -333,6 +341,7 @@ internal sealed class GameThreadRuntime : IDisposable
                         break;
 
                     processGameBoundary!();
+                    DrainInputMessages();
 
                     while (messages.Reader.TryRead(out GameThreadMessage message))
                     {
@@ -340,7 +349,10 @@ internal sealed class GameThreadRuntime : IDisposable
                             break;
 
                         Dispatch(message);
+                        DrainInputMessages();
                     }
+
+                    ProcessPendingFrame();
                 }
             }
         }
@@ -386,27 +398,54 @@ internal sealed class GameThreadRuntime : IDisposable
     {
         switch (message.Kind)
         {
-            case GameThreadMessageKind.PlatformInput:
-                Volatile.Write(ref lastAppliedInputSequence, message.InputSequence);
-                Volatile.Write(ref lastAppliedInputTimestamp, message.InputTimestamp);
-                logger.Info(LogCategory.Core, nameof(GameThreadRuntime),
-                    $"DIAGNOSTIC INPUT APPLIED | Sequence={message.InputSequence} | " +
-                    $"AgeMs={Stopwatch.GetElapsedTime(message.InputTimestamp).TotalMilliseconds:F3} | " +
-                    $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
-                applyInputEvent!(message.InputEvent);
-                return;
-
             case GameThreadMessageKind.WindowConfiguration:
                 applyWindowSettings!(message.WindowSettings);
-                return;
-
-            case GameThreadMessageKind.Frame:
-                ProcessFrame(message.DeltaTime, message.Width, message.Height);
                 return;
 
             default:
                 throw new ArgumentOutOfRangeException(nameof(message), message.Kind, "Unknown Game thread message.");
         }
+    }
+
+    private void DrainInputMessages()
+    {
+        while (inputMessages.Reader.TryRead(out InputThreadMessage input))
+        {
+            Volatile.Write(ref lastAppliedInputSequence, input.Sequence);
+            Volatile.Write(ref lastAppliedInputTimestamp, input.Timestamp);
+            logger.Info(LogCategory.Core, nameof(GameThreadRuntime),
+                $"DIAGNOSTIC INPUT APPLIED | Sequence={input.Sequence} | " +
+                $"AgeMs={Stopwatch.GetElapsedTime(input.Timestamp).TotalMilliseconds:F3} | " +
+                $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
+            applyInputEvent!(input.Event);
+        }
+    }
+
+    private void ProcessPendingFrame()
+    {
+        double deltaTime;
+        uint width;
+        uint height;
+        long mergedFrameCount;
+
+        lock (frameScheduleGate)
+        {
+            if (pendingFrameCount == 0)
+                return;
+
+            deltaTime = pendingFrameDelta;
+            width = pendingFrameWidth;
+            height = pendingFrameHeight;
+            mergedFrameCount = pendingFrameCount;
+            pendingFrameDelta = 0;
+            pendingFrameCount = 0;
+        }
+
+        logger.Info(LogCategory.Core, nameof(GameThreadRuntime),
+            $"DIAGNOSTIC GAME FRAME SCHEDULE | MergedFrameCount={mergedFrameCount} | " +
+            $"DeltaTime={deltaTime:F6} | Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | " +
+            $"ThreadId={Environment.CurrentManagedThreadId}");
+        ProcessFrame(deltaTime, width, height);
     }
 
     private void ProcessFrame(double deltaTime, uint width, uint height)
@@ -487,33 +526,21 @@ internal sealed class GameThreadRuntime : IDisposable
 
     private enum GameThreadMessageKind
     {
-        PlatformInput,
-        WindowConfiguration,
-        Frame
+        WindowConfiguration
     }
 
-        private readonly record struct GameThreadMessage(
+    private readonly record struct GameThreadMessage(
         GameThreadMessageKind Kind,
-        PlatformInputEvent InputEvent,
-        WindowSettingsChange WindowSettings,
-        double DeltaTime,
-        uint Width,
-        uint Height,
-        long InputSequence,
-        long InputTimestamp)
+        WindowSettingsChange WindowSettings)
     {
-        public static GameThreadMessage ForInput(
-            PlatformInputEvent inputEvent,
-            long inputSequence,
-            long inputTimestamp)
-            => new(GameThreadMessageKind.PlatformInput, inputEvent, default, 0, 0, 0, inputSequence, inputTimestamp);
-
         public static GameThreadMessage ForWindowConfiguration(WindowSettingsChange settings)
-            => new(GameThreadMessageKind.WindowConfiguration, default, settings, 0, 0, 0, 0, 0);
-
-        public static GameThreadMessage ForFrame(double delta, uint width, uint height)
-            => new(GameThreadMessageKind.Frame, default, default, delta, width, height, 0, 0);
+            => new(GameThreadMessageKind.WindowConfiguration, settings);
     }
+
+    private readonly record struct InputThreadMessage(
+        PlatformInputEvent Event,
+        long Sequence,
+        long Timestamp);
 }
 
 internal enum GameFrameWriteResult
