@@ -34,6 +34,7 @@ namespace TKingEngine.Modules.Cursor.Manager
         private readonly ICursorState         state;
         /// <summary>🧠 <i>Cursor device manager responsible for cursor device disposal.</i></summary>
         private readonly ICursorDeviceManager deviceManager;
+
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════

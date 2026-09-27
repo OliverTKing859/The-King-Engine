@@ -33,6 +33,8 @@ namespace TKingEngine.Internal.Core.Loop.Registry
         /// <param name="target">🟢 <i>Target system participating in the initialization phase.</i></param>
         void RegisterInitializable(IInitializable target);
 
+        void RegisterRenderInitializable(IInitializable target);
+
         /// <summary>
         ///     📜 Registers a system for pre-tick execution during frame processing.
         /// </summary>
@@ -62,6 +64,8 @@ namespace TKingEngine.Internal.Core.Loop.Registry
         /// </summary>
         /// <param name="target">🖥️ <i>Target system participating in the render phase.</i></param>
         void RegisterRenderable(IRenderable target);
+
+        void RegisterFramePreparer(IGameFramePreparable target);
 
         /// <summary>
         ///     📜 Registers a system for disposal during engine shutdown.

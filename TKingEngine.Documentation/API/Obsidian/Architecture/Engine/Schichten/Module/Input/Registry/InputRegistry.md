@@ -1,169 +1,103 @@
 ---
 Datum: 30.07.2026
-Aktualisiert: 13.08.2026
+Aktualisiert: 29.08.2026
 Siehe auch:
   - "[[InputActions]]"
   - "[[InputAnalyzer]]"
   - "[[InputBinding]]"
-  - "[[InputDevice]]"
+  - "[[InputChord]]"
+  - "[[InputDeviceManager]]"
   - "[[InputFacade]]"
   - "[[InputManager]]"
   - "[[InputActionMap]]"
-  - "[[InputSetMaps]]"
   - "[[InputState]]"
-  - "[[InputSubsystem]]"
+  - "[[InputAPI]]"
 Tags:
   - Documentation
   - Module
   - Input
+  - Registry
 ---
 
-# 📜 Input-Registry & Input-Context Management
+# 🧠 InputRegistry & IInputRegistry
 
-Die `InputRegistry` bildet eine **interne Verwaltungs- und Verarbeitungskomponente** des Input-Moduls der TKingEngine.
+Die Klasse `InputRegistry` und das zugehörige Interface `IInputRegistry` bilden die zentrale Verwaltungseinheit für Input Action Maps, deren Actions und Bindings sowie die Kontextsteuerung und Ausführungsreihenfolge während der Laufzeitverarbeitung innerhalb der Engine.
 
-Sie verwaltet registrierte `InputMaps`, stellt deren Auflösung bereit und führt deren deterministische Frame-Auswertung durch.
-
-Zusätzlich verwaltet die Registry die aktuell gültige **Action-Map-Whitelist**, welche durch das ausgewählte `InputMapContext` vorgegeben wird.
-
-Die Registry selbst stellt dabei **keine direkte Public API des Input-Systems** dar.
-
-Die öffentliche API ist stattdessen in spezialisierte Verträge aufgeteilt:
-
-* `IInputCreateMap` – öffentliche Schnittstelle zur Erstellung und Konfiguration von Action-Maps.
-    
-* `IInputContext` – öffentliche Schnittstelle zur Registrierung und Auswahl von Input-Contexts.
-    
-* `IInputMapContextService` – Servicevertrag zur Abfrage des aktuell ausgewählten Contexts.
-    
-
-Die interne `IInputRegistry` abstrahiert dagegen die Infrastruktur, die zur eigentlichen Verarbeitung des Input-Systems benötigt wird.
+---
 
 ## 🏗️ Architektur
 
 ### ❓ Wo befindet sich diese Klasse?
 
-* **Engine Layer**: `Modules`
+* **Engine Layer**: `Modules.Input`
     
 * **Namespace**: 
     
-    * **Schnittstelle**: `TKingEngine.Abstractions.Module.Input.API`
+    * **Schnittstelle**: `TKingEngine.Modules.Input.Registry`
         
     * **Implementierung**: `TKingEngine.Modules.Input.Registry`
         
+* **Verwendete Abstraktionen**: `IInputRegistry`
+    
 
 ### ❓ Warum existiert diese Klasse?
 
-Die `InputRegistry` existiert als zentrale Verwaltungseinheit für alle registrierten `InputActionMaps`.
-
-Sie kapselt deren Speicherung und stellt eine einheitliche Zugriffsschicht für:
-
-* Speicherung registrierter Action-Maps.
-    
-* Auflösung von Action-Maps.
-    
-* Auflösung einzelner `InputAction`-Instanzen.
-    
-* Deterministische Priorisierung der Action-Maps.
-    
-* Verwaltung der aktuell zugelassenen Action-Maps.
-    
-* Frame-basierte Evaluation der zugelassenen Action-Maps.
-    
-* Bereinigung und Zerstörung der registrierten Maps.
-    
-
-Die Registry kapselt damit die **interne Verwaltung und Verarbeitung** des Input-Systems.
-
-Die Entscheidung, welche Maps aktuell aktiv sein dürfen, wird dagegen nicht durch einzelne Maps selbst getroffen. Diese Information wird über den ausgewählten Input-Context als Whitelist an die Registry weitergegeben.
+Die Klasse existiert als zentraler Registrierungs-, Koordinations- und Ausführungspunkt für das gesamte Action-basierte Input-System. Sie ermöglicht das dynamische Erstellen und Verwalten von `IInputActionMap`-Instanzen, das Zuweisen verschiedener Bindings (Tastatur, Maus, Gamepad) an Actions, die Priorisierung von Action-Maps sowie das Filtern und Verarbeiten aktiver Maps zur Laufzeit mittels eines Whitelist-Mechanismus.
 
 ### ❓ Welche Beziehungen hat die Klasse zu anderen Klassen?
 
 * **Verträge / Schnittstellen**:
     
-    * `IInputRegistry` – Öffentlicher Vertrag für Erstellung und Auflösung von Action-Maps.
+    * `IInputRegistry` – *Hauptvertrag zur Bereitstellung der Map-Verwaltung, Registrierung von Actions und Bindings, Whitelist-Steuerung und Laufzeitverarbeitung.*
         
-    * `IInputActionMaps` – Abstraktion einer registrierten Action-Map.
-        
-* **Klassen / Komponenten**:
+* **Klassenabhängigkeiten**:
     
-    * `InputActionMaps` – Konkrete Implementierung einer Action-Map, die von der Registry erstellt und verwaltet wird.
+    * `InputActionMap` – *Wird von `InputRegistry` direkt im `CreateMap`-Aufruf instanziiert und verwaltet.*
         
-    * `InputAction` – Wird über eine registrierte Action-Map aufgelöst.
+    * `ILogger` – *Wird im Konstruktor injiziert und für Diagnose- sowie Statusmeldungen verwendet.*
         
-    * `InputAnalyzer` – Liefert den aktuellen Hardware-Input-Zustand für die Frame-Auswertung.
+    * `IInputAnalyzer` – *Wird der `Process`-Methode zur Evaluation der Maps übergeben.*
+        
+    * `IInputAction` – *Wird über Maps aufgelöst und für das Hinzufügen von Bindings (`AddKey`, `AddMouse`, `AddGamepad`, `AddAxis`) verwendet.*
         
 * **Klasseneigenschaften**:
     
-    * `InputRegistry`: `sealed` (Kann nicht vererbt werden).
-    
-    * `InputRegistry` implementiert `IInputRegistry`.
+    * `sealed` (Kann nicht vererbt werden).
         
+    * `internal` (Nur innerhalb des Moduls/Assemblies sichtbar).
+        
+
+#### **Schnittstellen-Dokumentationen**
+
+##### `IInputRegistry`
+Definiert den zentralen Vertrag für die Erstellung und Abfrage von `IInputActionMap`, das Registrieren von `IInputAction`, das Zuweisen von Hardware-Bindings, das Einschränken der Ausführung via Whitelist sowie die Methoden `Process()` und `Clear()`.
 
 ### ❓ Warum wurde diese Architektur entschieden?
 
-Die Registry wurde bewusst als **interne Infrastrukturkomponente** von der öffentlichen Input-API getrennt.
+Die Architektur nutzt das **Registry- und Strategy-Muster**: Sämtliche Input-Zuordnungen werden in einer zentralen Registry verwaltet, während die Laufzeitauswertung deterministisch nach Prioritäten sortiert und an die jeweiligen Maps delegiert wird.
 
-Eine einzige große `IInputRegistry`-Schnittstelle würde sowohl interne Engine-Funktionen als auch tatsächlich vom Game benötigte Funktionen nach außen abstrahieren.
-
-Das würde eine unnötig große Public API erzeugen.
-Stattdessen werden die Fähigkeiten nach ihrer tatsächlichen Sichtbarkeit getrennt.
-
-Dadurch besitzt das Game nur Zugriff auf die Funktionen, die es tatsächlich benötigt.
-
-**Architektonische Vorteile:**
-
-* **Kleinere Public API:** Interne Registry-Funktionen werden nicht unnötig nach außen exponiert.
+* **Gründe für das Design:**
     
-* **Klare Verantwortungen:** Erstellung, Context-Steuerung und interne Verarbeitung sind getrennt.
-    
-* **Geringere Kopplung:** Das Game muss die interne Registry-Struktur nicht kennen.
-    
-* **Bessere Evolvierbarkeit:** Interne Registry-Implementierungen können verändert werden, ohne die Public API entsprechend erweitern zu müssen.
-    
-* **Kapselung:** Die Input-Verarbeitung bleibt vollständig innerhalb des Input-Moduls.
-    
-
-**Alternative:**
-
-Eine vollständige Sortierung der Maps innerhalb jedes `Process`-Aufrufs wäre möglich, würde jedoch unnötige Arbeit im Engine-Update-Loop verursachen.
+    * **Zentrale Verwaltung & Kapselung:** Entwickler und Subsysteme müssen nicht einzelne Maps manuell verwalten, sondern steuern Erstellung, Whitelisting und Ausführung über eine einzige Instanz.
+        
+    * **Caching & Performance:** Durch die Speicherung in `maps` (Dictionary mit `StringComparer.Ordinal`) und das verzögerte Neu-Sortieren (`RebuildSortedMaps` via `dirty`-Flag) wird unnötiger Overhead in Hot-Loops vermieden.
+        
+    * **Deterministisches Evaluation-Ordering:** Maps werden nach Priorität absteigend und bei gleicher Priorität nach Erstellungsreihenfolge (`creationCounter`) sortiert.
+        
 
 ### ❓ Fehlerverhalten?
 
-Die Registry verwendet für ungültige Argumente Exceptions und für reguläre Zustandsinformationen Logging.
-
-* `CreateMap`, `GetMap` und `GetAction` validieren ihre String-Parameter.
+* **Null-Prüfung im Konstruktor:** Wenn die übergebene `ILogger`-Instanz `null` ist, wirft die Klasse eine `ArgumentNullException` (`ArgumentNullException.ThrowIfNull(logger)`).
     
-* `Process` validiert die übergebene `InputAnalyzer`-Instanz.
+* **Validierung von Identifikatoren:** Methoden mit Bezeichner-Parametern (`name`, `mapName`, `actionName`) werfen eine `ArgumentException` (`ArgumentException.ThrowIfNullOrWhiteSpace`), falls diese `null`, leer oder nur aus Whitespace bestehen.
     
-* Bei ungültigen Argumenten werden die entsprechenden Argument-Exceptions ausgelöst.
+* **Abfrage nicht existierender Maps:** `GetMap()` wirft eine `KeyNotFoundException`, wenn eine angeforderte Map nicht existiert.
     
-* Wird eine Action-Map mit einem bereits registrierten Namen erneut erstellt, wird keine Exception ausgelöst. Stattdessen wird eine Warnung geloggt und die bereits vorhandene Instanz zurückgegeben.
+* **Binding-Zuweisung an fehlende Actions:** `GetRequiredAction()` wirft eine `InvalidOperationException`, wenn eine Action nicht in der angegebenen Map existiert.
     
-* Wird eine Map oder Action nicht gefunden, wird `null` zurückgegeben.
+* **Whitelist-Validierung:** `SetMapWhitelist()` wirft eine `ArgumentNullException` bei `null`-Listen sowie eine `InvalidOperationException`, wenn versucht wird, eine nicht registrierte Map auf die Whitelist zu setzen.
     
-* `InputRegistry` enthält keine `try-catch`-Blöcke zur Unterdrückung oder Weiterleitung von Exceptions.
-    
-
-Die Registry verwendet Exceptions für ungültige Argumente und ungültige interne Zustände.
-
-* `CreateMap()` validiert den Map-Namen.
-    
-* `GetMap()` validiert den Map-Namen.
-    
-* `GetAction()` validiert Map- und Action-Namen.
-    
-* `SetMapWhitelist()` validiert die übergebene Map-Liste.
-    
-* `Process()` validiert den übergebenen `InputAnalyzer`.
-    
-* Wird eine unbekannte Map in `SetMapWhitelist()` angegeben, wird ein Fehler geloggt und eine `InvalidOperationException` ausgelöst.
-    
-* Wird eine bereits vorhandene Map erneut erstellt, wird die bestehende Instanz zurückgegeben und eine Warnung geloggt.
-    
-* Wird eine Map oder Action nicht gefunden, wird `null` zurückgegeben.
-    
-* `InputRegistry` enthält keine `try-catch`-Blöcke zur Unterdrückung von Exceptions.
+* **Process-Validierung:** `Process()` wirft eine `ArgumentNullException`, wenn der übergebene `IInputAnalyzer` `null` ist.
     
 
 ---
@@ -172,203 +106,72 @@ Die Registry verwendet Exceptions für ungültige Argumente und ungültige inter
 
 ### ❓ Wie funktioniert die Klasse?
 
-Die `InputRegistry` verwaltet die registrierten `InputMaps` intern über mehrere Strukturen.
-
-Das Dictionary `maps` ermöglicht eine direkte Auflösung anhand des Map-Namens.
-
-Die Liste `sortedMaps` enthält eine gecachte, nach Priorität sortierte Verarbeitungsliste.
-
-Der `mapWhitelist` enthält ausschließlich die Map-Namen, die durch den aktuell ausgewählten Input-Context für die Verarbeitung freigegeben wurden.
-
-Damit existieren zwei voneinander getrennte Zustände:
-
-* **Registrierter Zustand:** Welche Maps existieren?
-    
-* **Aktueller Context-Zustand:** Welche dieser Maps dürfen momentan verarbeitet werden?
-    
-
-Die Registry wertet anschließend nur Maps aus, die sowohl registriert als auch in der aktuellen Whitelist enthalten sind.
+`InputRegistry` speichert registrierte Action-Maps in einem Dictionary (`maps`). Beim Erzeugen einer neuen Map wird ein `dirty`-Flag gesetzt und die Map mit einer fortlaufenden `creationCounter`-Id versehen. Beim Aufruf von `Process()` prüft die Klasse das `dirty`-Flag; ist es gesetzt, wird die Liste `sortedMaps` nach Priorität und Erstellungsindex neu sortiert. Anschließend iteriert `Process()` über `sortedMaps`, ignoriert nicht-whitelisted Maps und bricht die Iteration ab, sobald eine Map bei `map.Evaluate(analyzer)` `true` zurückgibt.
 
 ### ❓ Welche Prozesse führt sie aus?
 
-1. **CreateMap**
+1. **Konstruktion:** Validiert den `ILogger` und initialisiert interne Datenstrukturen (`maps`, `sortedMaps`, `mapWhitelist`).
     
-    * Validiert den Map-Namen.
-        
-    * Prüft, ob bereits eine Map mit diesem Namen existiert.
-        
-    * Gibt bei einer vorhandenen Map die bestehende Instanz zurück.
-        
-    * Erstellt andernfalls eine neue `InputMaps`.
-        
-    * Vergibt einen monoton steigenden `CreationIndex`.
-        
-    * Registriert die Map im internen Dictionary.
-        
-    * Invalidiert den Sortier-Cache.
-        
-2. **GetMap**
+2. **Map Management (CreateMap / GetMap):** Erstellt Instanzen von `InputActionMap` oder liefert bestehende zurück. Macht bei Neu-Erstellung den Cache ungültig (`dirty = true`).
     
-    * Validiert den Map-Namen.
-        
-    * Führt einen Dictionary-Lookup durch.
-        
-    * Gibt die Map oder `null` zurück.
-        
-3. **GetAction**
+3. **Action & Binding Delegation:** Registriert Actions über die jeweilige Map und stellt Helper (`AddKey`, `AddMouse`, `AddGamepad`, `AddAxis`) bereit, die Ziel-Actions auflösen und Bindings an diese weiterleiten.
     
-    * Validiert Map- und Action-Namen.
-        
-    * Löst die entsprechende Map auf.
-        
-    * Löst anschließend die Action innerhalb der Map auf.
-        
-    * Gibt die `InputAction` oder `null` zurück.
-        
-4. **SetMapWhitelist**
+4. **Whitelist Management (SetMapWhitelist):** Validiert alle übergebenen Map-Namen auf Existenz und ersetzt den aktuellen Inhalt von `mapWhitelist`.
     
-    * Ersetzt die bisherige Map-Whitelist vollständig.
-        
-    * Validiert jeden übergebenen Map-Namen.
-        
-    * Stellt sicher, dass jede Map tatsächlich registriert wurde.
-        
-    * Fügt die gültigen Map-Namen in den aktuellen Whitelist-Zustand ein.
-        
-5. **Process**
+5. **Runtime Processing (Process):** Sortiert bei Bedarf die Maps neu (`RebuildSortedMaps`) und wertet whitelisted Maps sequentiell aus.
     
-    * Validiert den `InputAnalyzer`.
-        
-    * Baut bei Bedarf den Sortier-Cache neu auf.
-        
-    * Iteriert über die Maps in deterministischer Prioritätsreihenfolge.
-        
-    * Überspringt Maps, die nicht in der aktuellen Whitelist enthalten sind.
-        
-    * Übergibt den aktuellen Input-Zustand an `InputMaps.Evaluate()`.
-        
-    * Beendet die Verarbeitung, sobald eine Map den Input konsumiert.
-        
-6. **Clear**
+6. **Lifecycle Cleanup (Clear):** Ruft `Destroy()` auf allen verbleibenden Maps auf und leert die internen Sammlungen.
     
-    * Zerstört alle registrierten Maps.
-        
-    * Leert die Map-Verwaltung.
-        
-    * Leert den Sortier-Cache.
-        
-    * Leert die aktuelle Context-Whitelist.
-        
-    * Behält den monotonen `creationCounter`.
-        
-7. **RebuildSortedMaps**
+* **Was darf sie nicht tätigen?**: Sie darf Eingabezustände der Hardware nicht selbst auslesen oder interpretieren; dies obliegt dem `IInputAnalyzer` und den einzelnen `IInputAction`-Instanzen.
     
-    * Überträgt alle registrierten Maps in den Sortier-Cache.
-        
-    * Sortiert nach Priorität absteigend.
-        
-    * Bei gleicher Priorität entscheidet der `CreationIndex`.
-        
-    * Markiert den Cache anschließend als aktuell.
-        
-* **Was darf sie nicht tätigen?**
+* **Macht sie für eine andere Klasse Aufgaben oder für sich?**: Sie übernimmt die zentrale Organisations- und Ablaufsteuerung für das gesamte Input-Action-System der Engine.
     
-    * Sie liest keine Hardware direkt aus.
-        
-    * Sie registriert keine einzelnen Bindings.
-        
-    * Sie definiert keine Input-Actions.
-        
-    * Sie entscheidet nicht selbst, welcher Context ausgewählt wird.
-        
-    * Sie führt keine Context-Registrierung durch.
-        
-* **Macht sie für eine andere Klasse Aufgaben oder für sich?**
-    
-    * Die Registry übernimmt ihre eigenen internen Verwaltungs- und Verarbeitungsaufgaben.
-        
-    * Die Context-Verwaltung wird über die dafür vorgesehenen Context-Komponenten gesteuert.
-        
-    * Die eigentliche Action-Map-Evaluation verbleibt bei `InputMaps`.
-        
 
 ### ❓ Welche Verantwortungen besitzt die Klasse?
 
 * **Verantwortlich für**:
     
-    * Registrierung und Speicherung von `InputMaps`.
+    * Speicherung und Verwaltung aller `IInputActionMap`-Instanzen nach eindeutigen Namen.
         
-    * Eindeutige Zuordnung von Map-Namen zu Map-Instanzen.
+    * Sortierung und Caching der Auswertungsreihenfolge basierend auf Priorität und Erstellungszeitpunkt.
         
-    * Auflösung registrierter Maps.
+    * Verwaltung der aktiven Whitelist für die Laufzeitauswertung.
         
-    * Auflösung einzelner Actions.
+    * Weiterleitung von Binding-Registrierungen an die entsprechenden Actions.
         
-    * Deterministische Priorisierung der Maps.
+    * Sequentielle Ausführung der Map-Evaluation während `Process`.
         
-    * Verwaltung der aktuellen Map-Whitelist.
-        
-    * Weiterleitung des aktuellen Input-Zustands an zugelassene Maps.
-        
-    * Abbruch der Evaluation bei konsumiertem Input.
-        
-    * Zerstörung und Bereinigung registrierter Maps.
+    * Bereinigung und Zerstörung von Maps im Lifecycle-Schritt `Clear`.
         
 * **Ausdrücklich nicht verantwortlich für**:
     
-    * Direkte Hardware-Input-Abfrage.
+    * Die Erkennung oder Erfassung von rohen Betriebssystem-Eingaben.
         
-    * Analyse des Hardware-Zustands.
-        
-    * Definition von Actions.
-        
-    * Definition einzelner Bindings.
-        
-    * Auswahl des aktuellen Contexts.
-        
-    * Speicherung der Context-Definitionen.
-        
-    * Die interne Evaluation einzelner Maps.
+    * Die konkrete Auswertungslogik einzelner Actions oder Bindings.
         
 
 ### ❓ Welche IO-Daten (Input & Output) fließen durch?
 
 * **Input**:
     
-    * `string name` und `int priority` über `CreateMap()`.
+    * `ILogger logger` via Konstruktor.
         
-    * `string name` über `GetMap()`.
+    * Map- und Action-Bezeichner (`string`), Prioritäten (`int`), Action-Typen (`InputActionType`).
         
-    * `string mapName` und `string actionName` über `GetAction()`.
+    * Binding-Daten: `KeyCode[]`, `MouseButton[]`, `GamepadButton[]`, `GamepadAxis`.
         
-    * `IReadOnlyList<string>` über `SetMapWhitelist()`.
+    * Filterlisten: `IReadOnlyList<string> mapNames`.
         
-    * `InputAnalyzer` über `Process()`.
+    * `IInputAnalyzer analyzer` im `Process`-Aufruf.
         
 * **Output**:
     
-    * `IInputMaps` über `CreateMap()`.
+    * `IInputActionMap`-Instanzen über `CreateMap` und `GetMap`.
         
-    * `IInputMaps?` über `GetMap()`.
+    * `IInputAction`-Instanzen über `RegisterAction` und `GetAction`.
         
-    * `InputAction?` über `GetAction()`.
-        
-    * Kein Rückgabewert über `SetMapWhitelist()`, `Process()` oder `Clear()`.
-        
-* **Datenfluss**:
+* **Datenfluss**: Parameter und Bindings fließen über die Methoden der Registry ein und werden direkt an die betroffenen `InputActionMap`- und `InputAction`-Instanzen weitergereicht. Bei `Process` fließt der `IInputAnalyzer` durch die whitelisted Maps zur Auswertung.
     
-    * Action-Maps werden registriert und intern gespeichert.
-        
-    * Die registrierten Maps werden nach Priorität sortiert.
-        
-    * Ein Input-Context liefert indirekt die aktuell zugelassenen Map-Namen.
-        
-    * Diese Map-Namen bilden die Whitelist der Registry.
-        
-    * Während `Process()` werden nur whitelisted Maps ausgewertet.
-        
-    * Das Ergebnis von `Evaluate()` entscheidet, ob die weitere Input-Propagation beendet wird.
-        
 
 ---
 
@@ -376,71 +179,33 @@ Die Registry wertet anschließend nur Maps aus, die sowohl registriert als auch 
 
 ### ❓ Welches Thread-Verhalten besteht?
 
-* **Single-Threaded / nicht Thread-Safe**.
+* **Nicht-Thread-Sicher (Not-Thread-Safe)**. Es sind keine internen Synchronisationsmechanismen (z. B. Locks oder thread-sichere Collections) vorhanden.
     
-* Die Registry ist für die Ausführung innerhalb des Engine-Hauptthreads vorgesehen.
-    
-* Gleichzeitiger Zugriff auf die internen Collections wird nicht unterstützt.
+* **Warum ist dieses Verhalten so?**: Registrierung und Ausführung von Input-Actions finden im Engine-Lifecycle deterministisch auf dem Haupt-/Frame-Thread statt.
     
 
 ### ❓ Hat es besondere Performance Regeln?
 
-* Die Prioritätssortierung wird nicht bei jedem Frame durchgeführt.
+* Das Nachsortieren der Maps erfolgt verzögert über ein `dirty`-Flag und wird nur ausgeführt, wenn neue Maps hinzukommen.
     
-* `sortedMaps` wird ausschließlich bei `dirty == true` neu aufgebaut.
+* Namensvergleiche nutzen `StringComparer.Ordinal`, um String-Allokationen und Kultur-abhängige Vergleiche zu vermeiden.
     
-* Map-Auflösung erfolgt über Dictionary-Lookups.
-    
-* Die Whitelist verwendet ein `HashSet<string>` und ermöglicht dadurch schnelle Membership-Prüfungen während `Process()`.
-    
-* `Process()` iteriert direkt über den vorbereiteten Sortier-Cache.
-    
-* `GetAction()` ist als Convenience-Lookup vorgesehen und sollte bei bekannten Action-Referenzen nicht wiederholt im Hot-Path verwendet werden.
+* Die Methode `GetAction` ist als Registry-Lookup gedacht und sollte nicht innerhalb von Hot-Loops aufgerufen werden; Referenzen auf `IInputAction` sollten stattdessen lokal gehalten werden.
     
 
-### ❓ Gibt es bestimmte Vorraussetzungen?
+### ❓ Gibt es bestimmte Voraussetzungen?
 
-* `InputRegistry` benötigt eine gültige `ILogger`-Instanz.
-      
-* `Process()` benötigt einen gültigen `InputAnalyzer`.
-      
-* Maps müssen vor ihrer Verarbeitung registriert worden sein.
-      
-* Jede Map, die über `SetMapWhitelist()` freigegeben wird, muss bereits registriert sein.
-      
-* Die Registry muss innerhalb des vorgesehenen Engine-Threads verwendet werden.
-      
+* Eine gültige `ILogger`-Instanz muss beim Erzeugen der Klasse an den Konstruktor übergeben werden.
+    
 
 ### ❓ Welche Garantien bzw. Invarianten gelten?
 
-* **Map-Eindeutigkeit**:
+* **Garantien**: Maps in `sortedMaps` sind bei der Verarbeitung stets korrekt nach Priorität (absteigend) und Erstellungsindex (aufsteigend) sortiert. `CreateMap` erzeugt keine Duplikate, sondern liefert existierende Maps zurück.
     
-    * Jeder Map-Name identifiziert innerhalb der Registry höchstens eine `InputActionMaps`-Instanz.
-        
-* **Prioritätsgarantie**:
+* **Invarianten**: Alle Einträge in `mapWhitelist` verweisen ausnahmslos auf tatsächlich registrierte Maps in `maps`.
     
-    * Maps mit höherer Priorität werden vor Maps mit niedrigerer Priorität ausgewertet.
-        
-* **Determinismus**:
+* **Regeln**: Es dürfen nur existierende Maps in die Whitelist aufgenommen werden.
     
-    * Bei identischer Priorität wird die Map mit dem niedrigeren `CreationIndex` zuerst ausgewertet.
-        
-* **Whitelist-Garantie:**
-    
-    * Eine Map außerhalb der aktuellen Whitelist wird während `Process()` nicht ausgewertet.
-        
-* **Propagation-Garantie**:
-    
-    * Sobald eine aktive Map `Evaluate()` mit `true` beantwortet, werden nachfolgende Maps in diesem `Process()`-Aufruf nicht mehr ausgewertet.
-        
-* **Whitelist-Validität:**
-    
-    * `SetMapWhitelist()` akzeptiert ausschließlich Namen bereits registrierter Maps.
-        
-* **Creation-Counter**:
-    
-    * Der `creationCounter` steigt monoton an und wird auch durch `Clear()` nicht zurückgesetzt.
-        
 
 ---
 
@@ -448,64 +213,47 @@ Die Registry wertet anschließend nur Maps aus, die sowohl registriert als auch 
 
 ### ❓ Was ist ihr Cycle?
 
-Die `InputRegistry` besitzt keinen eigenen Orchestrator-Lifecycle.
-
-Sie ist Bestandteil des laufenden Input-Cycles und wird während der Runtime über `Process()` verarbeitet.
-
-Der relevante Verarbeitungspfad ist:
-
-1. Context bestimmt zugelassene Maps.
+* Der Cycle umfasst:
     
-2. Whitelist wird an die Registry übertragen.
-    
-3. `Process()`
-    
-4. Sortier-Cache prüfen.
-    
-5. Maps nach Priorität durchlaufen.
-    
-6. Nicht whitelisted Maps überspringen.
-    
-7. Zugelassene Map evaluieren.
-    
-8. Bei `consumed == true` Verarbeitung abbrechen.
-    
+    1. Registrierungsphase (Erstellen von Maps, Actions und Bindings vor/während des Setups).
+        
+    2. Konfigurierungsphase (`SetMapWhitelist` zur Aktivierung spezifischer Maps).
+        
+    3. Frame-Cycle (`Process(analyzer)` wird pro Frame aufgerufen).
+        
+    4. Cleanup-Phase (`Clear()` beim Herunterfahren oder Szenenwechsel).
+        
 
 ### ❓ Welche Aufgabe hat die Klasse in diesem Cycle?
 
-Die Registry bildet die interne **Verteiler- und Orchestrierungsschicht zwischen Input-Analyse, Context-Zustand und Action-Map-Evaluation**.
-
-Sie entscheidet nicht, welcher Context aktiv ist, sondern verarbeitet die daraus resultierende Whitelist.
+Sie stellt in der Laufzeitphase sicher, dass pro Frame alle aktiven (whitelisted) Maps in der korrekten Prioritätsreihenfolge ausgewertet werden.
 
 ### ❓ Was passiert wenn die Klasse diesen Cycle nicht abarbeitet?
 
-Wenn `Process()` nicht ausgeführt wird, erhalten die zugelassenen Action-Maps keinen aktuellen Input-Zustand zur Evaluation.
-
-Dadurch können die registrierten Input-Actions innerhalb dieses Frames nicht auf den aktuellen Hardware-Zustand reagieren.
+Wird `Process()` im Frame-Cycle nicht aufgerufen, findet keine Auswertung der Input-Actions statt. Das System reagiert nicht auf Benutzereingaben, und Action-Zustände werden nicht aktualisiert.
 
 ---
 
 ## 🐍 Pipeline
 
-### ❓ Wie ist von der Klasse ihre Verbindung zu anderen Daten in Form eines Diagramms?
+### ❓ Wie ist von der Klasse ihre Verbindung zu anderen Daten?
 
-Das Diagramm beschreibt den internen Laufzeit-Datenfluss zwischen Context-Auswahl, Registry und Action-Map-Evaluation.
+Das folgende Diagramm zeigt den Ablauf der Registrierung, Whitelist-Filterung und Auswertung in `InputRegistry`:
 
 ```mermaid
-graph TD
-    InputAnalyzer --> InputRegistry
-    InputRegistry --> DirtyCheck
-    DirtyCheck -->|dirty = true| RebuildSortedMaps
-    DirtyCheck -->|dirty = false| SortedMaps
-    RebuildSortedMaps --> SortedMaps
-    SortedMaps --> EnabledMap
-    EnabledMap --> InputActionMaps
-    InputActionMaps --> Evaluate
-    Evaluate -->|consumed = false| NextMap
-    Evaluate -->|consumed = true| StopPropagation
+graph LR
+    Setup[Engine Setup / Config] -->|CreateMap / AddKey...| Reg[InputRegistry]
+    Setup -->|SetMapWhitelist| Whitelist[mapWhitelist]
+    
+    Frame[Frame Processing] -->|"Process (analyzer)"| Reg
+    
+    subgraph Execution Pipeline
+        Reg -->|1. Check dirty| Rebuild[RebuildSortedMaps]
+        Reg -->|2. Filter| Whitelist
+        Reg -->|3. Evaluate in Priority Order| Map[IInputActionMap]
+        Map -->|Evaluate| Action[IInputAction]
+    end
 ```
-
-Die Context-Komponente bestimmt damit den zulässigen Eingabebereich, während die Registry ausschließlich dessen technische Verarbeitung übernimmt.
 
 ---
 
@@ -514,57 +262,88 @@ Die Context-Komponente bestimmt damit den zulässigen Eingabebereich, während d
 ### ❓ Wie sieht die Verbindung der Klasse zu anderen Daten/Komponenten aus?
 
 ```mermaid
-graph TD
-    IInputRegistry .-> InputRegistry
+classDiagram
 
-    IInputCreateMap .-> InputRegistry
-    InputRegistry -->|erstellt| InputMaps
-
-    InputRegistry -->|löst auf| InputAction
-
-    InputContext -->|bestimmt Map-Whitelist| InputRegistry
-    InputRegistry -->|setzt| mapWhitelist
-
-    InputAnalyzer -->|liefert Input-Zustand| InputRegistry
-    InputRegistry -->|evaluiert| InputMaps
-    InputMaps -->|enthält| InputAction
+    class IInputRegistry {
+        <<interface>>
+    }
+    
+    class InputRegistry
+    
+    class IInputActionMap {
+        <<interface>>
+    }
+    
+    class InputActionMap
+    
+    class IInputAction {
+        <<interface>>
+    }
+    
+    class IInputAnalyzer {
+        <<interface>>
+    }
+    
+    class ILogger {
+        <<interface>>
+    }
+    
+    IInputRegistry <|.. InputRegistry
+    
+    InputRegistry --> InputActionMap : erzeugt & verwaltet
+    InputActionMap ..|> IInputActionMap
+    
+    InputRegistry --> ILogger : verwendet
+    InputRegistry --> IInputAnalyzer : evaluiert via
+    InputRegistry --> IInputAction : delegiert Bindings an
 ```
 
-* **Classes**:
-    
-    * `InputRegistry`
-        
-    * `InputActionMaps`
-        
-    * `InputAction`
-        
-    * `InputAnalyzer`
-        
 * **Interfaces**:
     
     * `IInputRegistry`
         
-    * `IInputActionMaps`
+    * `IInputActionMap`
         
-* **Weitere Dokumentation**:
+    * `IInputAction`
+        
+    * `IInputAnalyzer`
+        
+    * `ILogger`
+        
+* **Enums**:
     
-    * `[[InputActions]]`
+    * `InputActionType`
         
-    * `[[InputActionsMaps]]`
+    * `KeyCode`
         
-    * `[[InputAnalyzer]]`
+    * `MouseButton`
         
-    * `[[InputBinding]]`
+    * `GamepadButton`
         
-    * `[[InputContext]]`
+    * `GamepadAxis`
         
-    * `[[InputFacade]]`
+    * `LogCategory`
         
-    * `[[InputManager]]`
+* **Klassen**:
         
-    * `[[InputState]]`
+    * `InputRegistry`
         
-    * `[[InputSubsystem]]`
+    * `InputActionMap`
         
+* **Systeme**:
+    
+    * `TKingEngine.API.Infrastructure.Logger`
+        
+    * `TKingEngine.Modules.Input`
+        
+
+---
+
+## 📄 Weitere relevante Dokumentation
+
+* `IInputRegistry` API-Dokumentation
+    
+* Engine Input Architecture & Action Mapping Specification
+    
 
 ---

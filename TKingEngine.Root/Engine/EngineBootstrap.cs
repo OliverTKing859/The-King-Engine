@@ -1,40 +1,40 @@
 ﻿using TKingEngine.API.Core.Event;
+using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
-using TKingEngine.Composition.Context.Modules;
-using TKingEngine.Composition.Registry.Runtime;
-
 using TKingEngine.Core.Context;
 using TKingEngine.Core.Events;
-using TKingEngine.Core.Game.Services;
+using TKingEngine.Core.Game.Adapter;
 using TKingEngine.Core.Loop;
 using TKingEngine.Core.Loop.Registry;
 using TKingEngine.Core.Orchestrator;
-using TKingEngine.Core.Time;
+using TKingEngine.Core.Threading;
+using TKingEngine.Internal.Core.Threading;
+using TKingEngine.Graphics.Primitives;
 
-using TKingEngine.Infrastructure.Cursor.Backend.Services;
-using TKingEngine.Infrastructure.Graphics.Backend.Services;
-using TKingEngine.Infrastructure.Input.Backend.Services;
-using TKingEngine.Infrastructure.Window.Backend.Services;
-using TKingEngine.Internal.Core.Game.Application;
-using TKingEngine.Internal.Core.Lifecycle.Cycles;
-using TKingEngine.Internal.Cursor.Backend;
+using TKingEngine.Composition.Runtime.Registry;
+using TKingEngine.Composition.Game.Context;
 
-using TKingEngine.Root.Engine.Modules;
+using TKingEngine.Internal.Core.Time;
 
+using TKingEngine.Root.Engine.Composition.Module;
+using TKingEngine.Root.Engine.Composition.Services;
+
+using EngineWindowDevice = TKingEngine.Internal.Window.Device.IWindowDevice;
+
+using Vec2I = TKingEngine.Mathematics.Albredo.Vector2.Vec2I<int>;
 
 namespace TKingEngine.Root.Engine
 {
     /// <summary>
-    ///     🚀 <b>Root composition entry point</b> of the engine responsible for constructing
-    ///     the full module composition graph and wiring lifecycle execution.
+    ///     🚀 <b>Root composition entry point</b> coordinating composition and runtime creation.
     /// </summary>
     /// <remarks>
     ///     <para>
     ///         The bootstrap class serves as the initial coordination routine that executes at startup.
-    ///         It compiles all necessary modules, hooks up cross-cutting concerns, and transfers
-    ///         execution over to the update loop.
+    ///         It requests the selected composition, prepares its lifecycle, and delegates
+    ///         runtime construction to the composition runtime builder.
     ///     </para>
     ///
     ///     <para>
@@ -72,7 +72,7 @@ namespace TKingEngine.Root.Engine
     ///
     ///     <para>
     ///         🧱 <i>Related classes:</i>
-    ///         <seealso cref="IGameApplication"/>
+    ///         <seealso cref="IGame"/>
     ///         <seealso cref="EngineOrchestrator"/>
     ///         <seealso cref="EngineContext"/>
     ///         <seealso cref="EngineLoop"/>
@@ -84,17 +84,9 @@ namespace TKingEngine.Root.Engine
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console logger for bootstrap diagnostics and lifecycle tracing.</i></summary>
-        private readonly        ILogger     logger;
-        /// <summary>📑 <i>Logging category for root orchestration.</i></summary>
-        private static readonly LogCategory LogCategory = LogCategory.Root;
-        /// <summary>🧭 <i>Logging context identifying bootstrap operations.</i></summary>
-        private static readonly string      LogContext  = "Bootstrap";
-
+        private readonly ILogger     logger;
         /// <summary>🎆 <i>Engine event bus for inter-system decoupling.</i></summary>
         private readonly IEventBus   eventBus;
-
-        /// <summary>⌛ <i>Engine time manager for dynamics and delta updates.</i></summary>
-        private readonly EngineTimeManager timeManager;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -111,10 +103,11 @@ namespace TKingEngine.Root.Engine
         /// <param name="logger">🖨️ <i>Engine-wide logging provider for bootstrap tracking.</i></param>
         public EngineBootstrap(ILogger logger)
         {
+            ArgumentNullException.ThrowIfNull(logger);
+
             this.logger = logger;
 
             eventBus    = new EventBus();
-            timeManager = new EngineTimeManager();
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -131,12 +124,9 @@ namespace TKingEngine.Root.Engine
         ///     </para>
         ///     <para>
         ///         After engine modules are activated, the game entry point receives its resolved
-        ///         <see cref="IGameApplication"/> through <c>LoadServices</c>.
-        ///         If the game implementation supports lifecycle contracts
-        ///         (<see cref="IInitializable"/>, <see cref="IPreTickable"/>,
-        ///         <see cref="ITickable"/>, <see cref="IFixedTickable"/>,
-        ///         <see cref="IPostTickable"/>, <see cref="IRenderable"/>),
-        ///         it is registered into the runtime lifecycle dispatcher.
+        ///         <see cref="IGame"/> through <see cref="IGame.Initialize"/>.
+        ///         The public game update methods are adapted to the internal tick
+        ///         lifecycle without exposing those lifecycle contracts to the game.
         ///     </para>
         ///     <para>
         ///         ⛔ Main-Thread <b>ONLY</b>.
@@ -144,175 +134,412 @@ namespace TKingEngine.Root.Engine
         /// </remarks>
         /// <param name="game">🎮 <i>Game specification supplying custom runtime initialization.</i></param>
         /// <returns>🧱 <i>A configured, runnable engine wrapper instance.</i></returns>
-        public TKingEngine Build(IGameApplication game)
+        public TKingEngine Build(IGame game)
+            => Build(game, new GameInstanceId(1), new GameConfig());
+
+        internal TKingEngine Build(
+            IGame          game,
+            GameInstanceId gameInstanceId,
+            GameConfig     gameConfig
+            )
         {
-            // ════════════════════════════════════════════════════════════════════════════════
-            // COMPOSITION LAYER
-            // ════════════════════════════════════════════════════════════════════════════════
-            var orchestrator = EngineOrchestrator.Create(logger);
+            ArgumentNullException.ThrowIfNull(game);
+            ArgumentNullException.ThrowIfNull(gameConfig);
 
-            // ════════════════════════════════════════════════════════════════════════════════
-            // MODULE REGISTRATION
-            // ════════════════════════════════════════════════════════════════════════════════
-            orchestrator.Register(new WindowModule(logger));
+            var threading = new EngineThreadingContext();
+            var workerPool = new WorkerPool(
+                threading,
+                logger,
+                WorkerPool.DefaultWorkerCount);
+            EngineOrchestrator orchestrator = EngineOrchestrator.Create(logger);
 
-            orchestrator.Register(new InputModule(logger));
+            EngineModules modules = new ModuleRegistration(logger).Register(orchestrator,gameConfig.ProjectRootPath);
 
-            orchestrator.Register(new CursorModule(logger));
+            new ServiceRegistration().Register(orchestrator.ServiceRegistry, eventBus, threading);
 
-            orchestrator.Register(new GraphicsModule(logger,eventBus));
-
-            logger.Info(
-                LogCategory,
-                LogContext,
-                $"Engine composition completed. Registered {orchestrator.ModuleCount} modules."
-            );
-
-            // ════════════════════════════════════════════════════════════════════════════════
-            // LIFECYCLE PHASE (PRE-RUNTIME)
-            // ════════════════════════════════════════════════════════════════════════════════
             orchestrator.RunBuildPhase();
-
             orchestrator.RunConfigPhase();
-
-            // ════════════════════════════════════════════════════════════════════════════════
-            // SERVICES
-            // ════════════════════════════════════════════════════════════════════════════════
-            orchestrator.ServiceRegistry.Register
-                <IWindowBackendServices>(new WindowBackendServices());
-
-            orchestrator.ServiceRegistry.Register
-                <IInputBackendServices>(new InputBackendServices());
-
-            orchestrator.ServiceRegistry.Register
-                <ICursorBackendServices>(new CursorBackendServices());
-
-            orchestrator.ServiceRegistry.Register
-                <IGraphicsBackendServices>(new GraphicsBackendServices());
-
-            // ════════════════════════════════════════════════════════════════════════════════
-
             orchestrator.RunWirePhase();
+
+            modules.Configuration.ConfigurationApplying += modules.WindowConfiguration.ApplyExternalConfiguration;
 
             orchestrator.RunValidatePhase();
 
-            // ════════════════════════════════════════════════════════════════════════════════
-            // ENGINE CONTEXT
-            // ════════════════════════════════════════════════════════════════════════════════
-            var moduleContext = orchestrator.Context;
+            IEngineTime engineTime = modules.Time.Manager;
 
-            var window = moduleContext.Get<WindowModule>();
-
-            // ════════════════════════════════════════════════════════════════════════════════
-            // ENGINE CONTEXT + LOOP INITIALIZATION
-            // ════════════════════════════════════════════════════════════════════════════════
             var engineContext = new EngineContext(
                 eventBus,
-                timeManager,
-                timeManager,
-                timeManager
+                engineTime,
+                engineTime,
+                engineTime
             );
 
+            var windowAdapter = new WindowLoopAdapter(modules.Window.Registry.Get(modules.Window.WindowId).Device);
+            windowAdapter.SetPlatformCommandPump(modules.Window.ProcessPlatformCommands);
+            windowAdapter.SetCloseRequest(() =>
+                modules.Window.RequestPlatformClose(modules.Window.WindowId));
+            modules.Renderer.Manager.AttachDiagnosticsSink(modules.ImGui);
+            modules.Renderer.Manager.AttachImGuiFrameSource(modules.ImGui);
             var loop = new EngineLoop(
                 engineContext,
-                timeManager,
-                window.Window,
-                logger
+                modules.Time.Manager,
+                windowAdapter,
+                modules.Window.WindowId,
+                threading,
+                workerPool,
+                logger,
+                modules.ImGui
             );
+            loop.ConfigureRenderRate(modules.Renderer.Settings.Hz);
 
-            var registry = new EngineLoopRegistry(loop.Lifecycle);
 
-            // ════════════════════════════════════════════════════════════════════════════════
-            // WINDOW LOADED HOOK -> RUNTIME ACTIVATION
-            // ════════════════════════════════════════════════════════════════════════════════
-            Action? loadedHandler = null;
+            GameContext gameContext = new(
+                gameInstanceId,
+                logger,
+                modules.Configuration.Configuration,
+                new BaselineRuntimeSettings(change =>
+                    modules.WindowConfiguration.ApplyRuntimeSettings(change)),
+                modules.Time.Time,
+                modules.Input.Input,
+                modules.Cursor.Cursor,
+                modules.Window.Registry.Get(modules.Window.WindowId).Facade,
+                modules.Camera.Camera,
+                modules.Assets.Assets,
+                modules.Mesh.Facade,
+                modules.Texture.Facade,
+                modules.Shader.Shader,
+                modules.Material.Facade,
+                modules.Renderer.Renderer);
 
-            loadedHandler = () =>
+            loop.ConfigureGameThread(
+                () => game.Initialize(gameContext),
+                modules.Input.Manager.ApplyPlatformInputEvent,
+                change =>
+                {
+                    modules.WindowConfiguration.ApplyExternalConfigurationOnGameThread(change);
+                },
+                modules.Configuration.ApplyPendingGameChanges);
+                loop.ConfigureRenderThread(
+                    change =>
+                    {
+                        modules.Graphics.Manager.Resize(new GraphicsExtent2D(
+                            (uint)Math.Max(0, change.Extent.X),
+                            (uint)Math.Max(0, change.Extent.Y)));
+                    },
+                () =>
+                {
+                    modules.Renderer.Manager.Dispose();
+                    modules.ImGui.DisposeRenderResources();
+                    modules.Graphics.Manager.ReleaseResourceBindings();
+                    modules.Texture.Manager.Dispose();
+                    modules.Mesh.Manager.Dispose();
+                    modules.Graphics.Manager.Dispose();
+                });
+            modules.Input.Manager.BindPlatformInputDispatcher(loop.PostPlatformInputEvent);
+            modules.Configuration.ConfigurationService.BindThreadingContext(threading);
+            modules.Configuration.ConfigurationService.BindWorkerPool(workerPool);
+            modules.Configuration.ConfigurationService.BindGameThreadWake(loop.WakeGameThread);
+            modules.WindowConfiguration.BindGameThreadDispatcher(loop.PostWindowConfiguration);
+            windowAdapter.SetPlatformInputPoller(modules.Input.Manager.PollPlatformDevices);
+
+            var gameAdapter = new GameLifecycleAdapter(game, gameContext);
+
+            loop.Lifecycle.RegisterUpdate(gameAdapter);
+            loop.Lifecycle.RegisterFixedUpdate(gameAdapter);
+
+            TKingEngine? engineOwner = null;
+            int shutdownStarted = 0;
+            Exception? deferredShutdownFailure = null;
+            Action closeRuntime = () =>
             {
-                // ═══ Ensure one-time execution
-                window.Facade.Loaded -= loadedHandler;
+                if (Interlocked.Exchange(ref shutdownStarted, 1) != 0)
+                {
+                    logger.Debug(LogCategory.Core, nameof(EngineBootstrap),
+                        "Shutdown request ignored because shutdown is already executing or complete.");
+                    return;
+                }
 
-                // ═══ Activate runtime-bound modules
-                orchestrator.RunActivatePhase();
-
-                // ═══ Create runtime registry after loop is available
-                var runtimeRegistry = new RuntimeRegistry(registry);
-
-                // ═══ Execute runtime phase for all runtime-capable modules
-                orchestrator.RunRuntimePhase(runtimeRegistry);
-
-                logger.Info(
-                    LogCategory,
-                    LogContext,
-                    "Initializing game"
-                );
-
-                // ═══ Initialize game with fully resolved engine context
-                game.LoadServices(BuildGameContext(
-                    game,
-                    moduleContext
-                    )
-                );
-
-                if (game is IInitializable initializable)
-                    runtimeRegistry.RegisterInitializable(initializable);
-
-                if (game is IPreTickable preTickable)
-                    runtimeRegistry.RegisterPreUpdate(preTickable);
-
-                if (game is ITickable tickable)
-                    runtimeRegistry.RegisterUpdate(tickable);
-
-                if (game is IFixedTickable fixedTickable)
-                    runtimeRegistry.RegisterFixedUpdate(fixedTickable);
-
-                if (game is IPostTickable postTickable)
-                    runtimeRegistry.RegisterPostUpdate(postTickable);
-
-                if (game is IRenderable renderable)
-                    runtimeRegistry.RegisterRender(renderable);
+                engineOwner?.MarkShutdownRequested();
+                threading.RequireRoleOwnerThread(ThreadRole.Platform);
+                using (threading.EnterRole(ThreadRole.Platform))
+                {
+                    modules.Window.StopAcceptingPlatformCommands();
+                    threading.BeginShutdown();
+                }
             };
 
-            window.Facade.Loaded  += loadedHandler;
-            window.Facade.OnClose += orchestrator.RunDisposePhase;
+            Action completeRuntimeShutdown = () =>
+            {
+                threading.RequireRoleOwnerThread(ThreadRole.Platform);
+                var failures = new List<Exception>();
+                bool runtimeStopFailed = false;
 
-            return new TKingEngine(loop);
+                using (threading.EnterRole(ThreadRole.Platform))
+                {
+                    logger.Info(LogCategory.Core, nameof(EngineBootstrap), "[SHUTDOWN TRACE] Module shutdown starting");
+                    try
+                    {
+                        orchestrator.RunShutdownPhase();
+                    }
+                    catch (Exception exception)
+                    {
+                        failures.Add(exception);
+                    }
+
+                    try
+                    {
+                        logger.Info(LogCategory.Core, nameof(EngineBootstrap), "[SHUTDOWN TRACE] Game stop starting");
+                        loop.StopGameThread();
+                        logger.Info(LogCategory.Core, nameof(EngineBootstrap), "GAME THREAD STOPPED");
+                    }
+                    catch (Exception exception)
+                    {
+                        failures.Add(exception);
+                        runtimeStopFailed = true;
+                    }
+
+                    try
+                    {
+                        logger.Info(LogCategory.Core, nameof(EngineBootstrap), "[SHUTDOWN TRACE] Render stop starting");
+                        loop.StopRenderThread();
+                        logger.Info(LogCategory.Core, nameof(EngineBootstrap), "RENDER THREAD STOPPED");
+                    }
+                    catch (Exception exception)
+                    {
+                        failures.Add(exception);
+                        runtimeStopFailed = true;
+                    }
+
+                    try
+                    {
+                        logger.Info(LogCategory.Core, nameof(EngineBootstrap), "[SHUTDOWN TRACE] Worker stop starting");
+                        loop.StopWorkerPool();
+                        logger.Info(LogCategory.Core, nameof(EngineBootstrap), "WORKER POOL STOPPED");
+                    }
+                    catch (Exception exception)
+                    {
+                        failures.Add(exception);
+                        runtimeStopFailed = true;
+                    }
+
+                    try
+                    {
+                        threading.CompleteShutdown();
+                    }
+                    catch (Exception exception)
+                    {
+                        failures.Add(exception);
+                        runtimeStopFailed = true;
+                    }
+
+                    if (!runtimeStopFailed)
+                    {
+                        try
+                        {
+                            threading.AcknowledgeRuntimeStopped();
+                            orchestrator.AcknowledgeRuntimeShutdownComplete();
+                        }
+                        catch (Exception exception)
+                        {
+                            failures.Add(exception);
+                            runtimeStopFailed = true;
+                        }
+                    }
+                }
+
+                if (failures.Count == 0)
+                    return;
+
+                deferredShutdownFailure = failures.Count == 1
+                    ? failures[0]
+                    : new AggregateException("Runtime shutdown failed.", failures);
+
+                // A stop failure means the runtime completion boundary was not proven.
+                // Throwing prevents module disposal from crossing that boundary.
+                if (runtimeStopFailed)
+                    throw deferredShutdownFailure;
+            };
+
+            Action? loaded = null;
+
+            loop.BindRuntimeShutdown(closeRuntime);
+            loop.BindRuntimeCompletion(completeRuntimeShutdown);
+
+            loaded = () =>
+            {
+                windowAdapter.Loaded -= loaded;
+
+                logger.Info(LogCategory.Core, nameof(EngineBootstrap),
+                    $"Platform Loaded callback entered: EngineBootstrap.loaded | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
+
+                using (threading.EnterRole(ThreadRole.Platform))
+                {
+                    logger.Info(LogCategory.Core, nameof(EngineBootstrap), "Startup step: WorkerPool.Start");
+                    loop.StartWorkerPool();
+                    logger.Info(LogCategory.Core, nameof(EngineBootstrap), "Startup step: RunActivatePhase");
+                    orchestrator.RunActivatePhase();
+                    logger.Info(LogCategory.Core, nameof(EngineBootstrap), "Startup step: RunRuntimePhase");
+                    orchestrator.RunRuntimePhase(new RuntimeRegistry(new EngineLoopRegistry(loop.Lifecycle)));
+                    logger.Info(LogCategory.Core, nameof(EngineBootstrap), "Startup step: RenderThread.Start");
+                    loop.StartRenderThread();
+                    logger.Info(LogCategory.Core, nameof(EngineBootstrap), "Startup step: GameThread.Start");
+                    loop.StartGameThread();
+                }
+
+                logger.Info(LogCategory.Core, nameof(EngineBootstrap),
+                    $"Platform Loaded callback completed: EngineBootstrap.loaded | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
+            };
+
+            windowAdapter.Loaded         += loaded;
+            logger.Debug(LogCategory.Core, nameof(EngineBootstrap),
+                "Loaded callback subscription: EngineBootstrap.loaded");
+
+            loop.BindRuntimeDisposal(() =>
+            {
+                logger.Info(LogCategory.Core, nameof(EngineBootstrap), "DISPOSE BEGIN");
+                var failures = new List<Exception>();
+
+                try
+                {
+                    logger.Info(LogCategory.Core, nameof(EngineBootstrap), "[DISPOSE TRACE] Module dispose starting");
+                    orchestrator.RunDisposePhase();
+                    logger.Info(LogCategory.Core, nameof(EngineBootstrap), "[DISPOSE TRACE] Module dispose completed");
+                }
+                catch (Exception exception)
+                {
+                    failures.Add(exception);
+                }
+
+                try
+                {
+                    loop.DisposeLifecycleSystems();
+                }
+                catch (Exception exception)
+                {
+                    failures.Add(exception);
+                }
+
+                if (failures.Count == 0)
+                {
+                    try
+                    {
+                        engineOwner?.MarkDisposedAfterRuntimeShutdown();
+                        logger.Info(LogCategory.Core, nameof(EngineBootstrap), "ENGINE DISPOSED");
+                    }
+                    catch (Exception exception)
+                    {
+                        failures.Add(exception);
+                    }
+                }
+
+                if (deferredShutdownFailure is not null)
+                    failures.Add(deferredShutdownFailure);
+
+                if (failures.Count == 1)
+                    throw failures[0];
+
+                if (failures.Count > 1)
+                    throw new AggregateException("Engine disposal failed.", failures);
+            });
+
+            TKingEngine engine = new(
+                loop,
+                logger,
+                game,
+                closeRuntime,
+                gameInstanceId,
+                gameConfig);
+            engineOwner = engine;
+            return engine;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // GAME CONTEXT
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🎮 Construct the client-facing game initialization context from resolved module backends.
-        /// </summary>
-        /// <remarks>
-        ///     <para>
-        ///         This method gathers core module states, such as input and cursors, and packs them
-        ///         into a structured layout to easily expose essential engine components.
-        ///     </para>
-        /// </remarks>
-        /// <param name="game">🎮 <i>Game client requiring startup context.</i></param>
-        /// <param name="moduleContext">🧩 <i>Internal module resolution context containing registered singletons.</i></param>
-        /// <returns>🧷 <i>State and service routing container with active framework handles.</i></returns>
-        private GameServices BuildGameContext(
-            IGameApplication game,
-            IModuleContext   moduleContext
-            )
+        private sealed class WindowLoopAdapter : IEngineLoopWindow
         {
-            var input = moduleContext.Get<InputModule>();
+            private readonly EngineWindowDevice device;
+            private Action? processPlatformCommands;
+            private Action? pollPlatformInput;
+            private Func<bool>? requestClose;
 
-            var cursor = moduleContext.Get<CursorModule>();
+            public WindowLoopAdapter(EngineWindowDevice device)
+            {
+                this.device = device ?? throw new ArgumentNullException(nameof(device));
+            }
 
-            // WIP: Renderer context integration
-            // var renderer =
-            //    moduleContext.Get<RendererModule>();
+            public event Action? Loaded
+            {
+                add    => device.Loaded += value;
+                remove => device.Loaded -= value;
+            }
 
-            return new GameServices(
-                logger,
-                input.Input,
-                cursor.Cursor,
-                timeManager
-            );
+            public event Action<double>? Updated
+            {
+                add    => device.Updated += value;
+                remove => device.Updated -= value;
+            }
+
+            public event Action<double>? Rendered
+            {
+                add    => device.Rendered += value;
+                remove => device.Rendered -= value;
+            }
+
+            public event Action? CloseRequested
+            {
+                add    => device.CloseRequested += value;
+                remove => device.CloseRequested -= value;
+            }
+
+            public event Action<Vec2I>? Resized
+            {
+                add    => device.Resized += value;
+                remove => device.Resized -= value;
+            }
+
+            public Vec2I ClientExtent
+                => device.ClientExtent;
+
+            public bool IsMinimized => device.IsMinimized;
+
+            public void Close()     => requestClose?.Invoke();
+
+            public bool TryCenter() => device.TryCenter();
+
+            public void SetPlatformCommandPump(Action processPlatformCommands)
+                => this.processPlatformCommands = processPlatformCommands
+                    ?? throw new ArgumentNullException(nameof(processPlatformCommands));
+
+            public void SetCloseRequest(Func<bool> requestClose)
+                => this.requestClose = requestClose
+                    ?? throw new ArgumentNullException(nameof(requestClose));
+
+            public void SetPlatformInputPoller(Action pollPlatformInput)
+                => this.pollPlatformInput = pollPlatformInput
+                    ?? throw new ArgumentNullException(nameof(pollPlatformInput));
+
+            public void ProcessPlatformCommands()
+                => processPlatformCommands?.Invoke();
+
+            public void PollPlatformInput()
+                => pollPlatformInput?.Invoke();
+
+            public void Run()       => device.Run();
+        }
+
+        private sealed class BaselineRuntimeSettings : IRuntimeSettings
+        {
+            private readonly Func<WindowSettingsChange, RuntimeSettingsChangeResult> updateWindow;
+
+            public BaselineRuntimeSettings(
+                Func<WindowSettingsChange, RuntimeSettingsChangeResult> updateWindow)
+            {
+                this.updateWindow = updateWindow;
+            }
+
+            public RuntimeSettingsChangeResult UpdateWindow(WindowSettingsChange change)
+                => updateWindow(change);
+
+            public RuntimeSettingsChangeResult Persist()
+                => new(RuntimeSettingsChangeStatus.Unhandled);
         }
     }
 }

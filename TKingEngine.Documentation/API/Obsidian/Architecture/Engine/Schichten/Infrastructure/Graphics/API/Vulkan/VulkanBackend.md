@@ -1,5 +1,8 @@
 ---
 Datum: 01.08.2026
+Status: Legacy
+Architektur: 4.x
+Ersetzt durch: "[[Graphics Layer (WIP)]]"
 Siehe auch:
   - "[[VulkanCommand]]"
   - "[[VulkanCore]]"
@@ -19,6 +22,9 @@ Tags:
   - Infrastructure
   - Vulkan
 ---
+
+> [!warning] Legacy Architecture 4.x
+> Pfade, Namespaces und Vertraege auf dieser Seite beschreiben den abgeloesten Infrastructure-Stand. Die aktive Vulkan-Implementierung liegt unter `TKingEngine.Graphics/Vulkan`; siehe [[Graphics Layer (WIP)]].
 
 # 🧠 Vulkan Graphics Backend & Context Architecture
 

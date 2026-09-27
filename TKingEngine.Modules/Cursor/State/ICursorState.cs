@@ -23,5 +23,9 @@ namespace TKingEngine.Modules.Cursor.State
         ///     🗺️ Applies cursor confinement according to the active <see cref="CursorMode"/>.
         /// </summary>
         void ApplyConfinement();
+
+        void ApplyPlatformMode(CursorMode cursorMode);
+
+        void ApplyPlatformPosition(TKingEngine.Mathematics.Albredo.Vector2.Vec2F<double> position);
     }
 }

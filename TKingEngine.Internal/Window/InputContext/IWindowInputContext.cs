@@ -16,5 +16,7 @@
     ///         <seealso cref="IWindowContext"/>
     ///     </para>
     /// </remarks>
-    public interface IWindowInputContext { }
+    internal interface IWindowInputContext
+    {
+    }
 }

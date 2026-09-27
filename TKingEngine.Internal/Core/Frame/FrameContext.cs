@@ -1,7 +1,9 @@
-﻿namespace TKingEngine.Internal.Core.Frame
+﻿using TKingEngine.Mathematics.Albredo;
+
+namespace TKingEngine.Internal.Core.Frame
 {
     /// <summary>
-    ///     📦 <b>Immutable frame state snapshot</b> containing timing,
+    ///     📦 <b>Neutral render frame snapshot</b> containing timing,
     ///     interpolation, and framebuffer information for the current render frame.
     /// </summary>
     /// <remarks>
@@ -21,18 +23,18 @@
     ///         <seealso cref="TKingEngine.Core.Lifecycle.EngineLifecycle"/>
     ///     </para>
     /// </remarks>
-    public readonly struct FrameContext
+    public sealed class FrameContext
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🕰️ Monotonically increasing identifier of the current frame.</summary>
-        public ulong FrameId { get; init; }
+        public ulong UpdateSequence { get; set; }
         /// <summary>⌛ Elapsed time in seconds since the previous frame.</summary>
-        public double DeltaTime { get; init; }
+        public double DeltaTime { get; set; }
 
         /// <summary>⏱️ Normalized interpolation factor representing the remaining fixed-step fraction.</summary>
-        public double Alpha { get; init; }
+        public double Alpha { get; set; }
 
         /// <summary>
         ///     🪟 <i>Current framebuffer width in pixels.</i>
@@ -40,13 +42,27 @@
         /// <remarks>
         ///     A value of <c>0</c> indicates that the framebuffer currently has no drawable width.
         /// </remarks>
-        public uint Width { get; init; }
+        public uint Width { get; set; }
         /// <summary>
         ///     🪟 <i>Current framebuffer height in pixels.</i>
         /// </summary>
         /// <remarks>
         ///     A value of <c>0</c> indicates that the framebuffer currently has no drawable height.
         /// </remarks>
-        public uint Height { get; init; }
+        public uint Height { get; set; }
+
+        // Diagnostic-only producer metadata carried with the immutable frame snapshot.
+        public long DiagnosticUpdateSequence { get; set; }
+        public long DiagnosticInputSequence { get; set; }
+        public long DiagnosticResizeSequence { get; set; }
+
+        /// <summary>World-to-camera matrix captured for this render frame.</summary>
+        public Mat4x4<float> View { get; set; }
+
+        /// <summary>Camera-to-clip matrix captured for this render frame.</summary>
+        public Mat4x4<float> Projection { get; set; }
+
+        /// <summary>Combined view-projection matrix captured for this render frame.</summary>
+        public Mat4x4<float> ViewProjection { get; set; }
     }
 }

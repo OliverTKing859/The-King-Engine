@@ -1,6 +1,5 @@
 ﻿using Silk.NET.Input;
 
-using System;
 using System.Numerics;
 
 using TKingEngine.Infrastructure.Cursor.API.SilkNet.Converter;

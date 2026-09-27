@@ -1,35 +1,37 @@
-﻿namespace TKingEngine.Internal.Window.Config
+using TKingEngine.API.Module.Window;
+
+namespace TKingEngine.Internal.Window.Config
 {
     /// <summary>
-    ///     📋 Immutable backend-independent configuration record for window creation and surface setup.
+    ///     Blueprint for the internal Window configuration boundary.
     /// </summary>
     /// <remarks>
-    ///     <para>
-    ///         Contains platform-agnostic settings such as window title, dimensions, and display modes.
-    ///         Used by window backend resolvers alongside specific backend settings during engine startup.
-    ///     </para>
+    ///     This boundary record is intentionally not wired into the current module or
+    ///     infrastructure construction path yet. It documents the data that may cross
+    ///     the internal Window boundary without copying backend-specific settings into
+    ///     the Window domain.
+    ///
+    ///     The later module reconstruction must map the public configuration to this
+    ///     boundary representation explicitly rather than making this type a wrapper
+    ///     around infrastructure data.
     /// </remarks>
-    public sealed record WindowConfig
+    internal sealed record WindowConfig
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>📄 Window title text displayed in the OS desktop environment and title bar.</summary>
-        public string Title { get; init; } = "King Engine";
+        /// <summary>Game-composed title for the initial window.</summary>
+        public string Title { get; init; } = "Game";
 
-        /// <summary>📦 Requested initial window width in pixels.</summary>
-        public int Width { get; init; } = 1280;
+        /// <summary>Requested initial width in pixels.</summary>
+        public int Width    { get; init; } = 1280;
+        /// <summary>Requested initial height in pixels.</summary>
+        public int Height   { get; init; } = 720;
 
-        /// <summary>📦 Requested initial window height in pixels.</summary>
-        public int Height { get; init; } = 720;
+        /// <summary>Requested TKE presentation mode.</summary>
+        public WindowMode Mode { get; init; } = WindowMode.Windowed;
 
-        /// <summary>🔼 Controls whether the window frame permits dynamic user resizing.</summary>
-        public bool Resizable { get; init; } = true;
-
-        /// <summary>🔼 Controls whether the window starts in explicit fullscreen presentation mode.</summary>
-        public bool Fullscreen { get; init; } = false;
-
-        /// <summary>🔼 Controls whether window decorations and OS window borders are hidden.</summary>
-        public bool Borderless { get; init; } = false;
+        /// <summary>Whether the window should permit user resizing.</summary>
+        public bool Resizable  { get; init; } = true;
     }
 }

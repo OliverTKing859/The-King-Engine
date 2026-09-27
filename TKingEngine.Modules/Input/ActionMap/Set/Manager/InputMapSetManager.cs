@@ -57,7 +57,7 @@ namespace TKingEngine.Modules.Input.ActionMap.Set.Manager
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public IInputMapSet CurrentMapSet { get; private set; }
+        public IInputMapSet CurrentMapSet { get; private set; } = null!;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR

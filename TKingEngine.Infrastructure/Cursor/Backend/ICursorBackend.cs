@@ -1,4 +1,5 @@
 ﻿using TKingEngine.Internal.Cursor.Device;
+using TKingEngine.Internal.Cursor.State;
 
 namespace TKingEngine.Internal.Cursor.Backend
 {
@@ -19,7 +20,7 @@ namespace TKingEngine.Internal.Cursor.Backend
     ///         <seealso cref="ICursorDevice"/>
     ///     </para>
     /// </remarks>
-    internal interface ICursorBackend
+    internal interface ICursorBackend : ICursorConfinementCapability
     {
         // ════════════════════════════════════════════════════════════════
         // DEVICE

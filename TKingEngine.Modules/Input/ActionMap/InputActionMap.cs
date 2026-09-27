@@ -133,11 +133,19 @@ namespace TKingEngine.Modules.Input.Map
 
             if (actionLookup.TryGetValue(actionName, out var existing))
             {
-                logger.Warn(
-                    LogCategory,
-                    LogContext,
-                    $"Action '{actionName}' already exists in map '{Name}'."
-                );
+                if (existing.Type != actionType)
+                    logger.Warn(
+                        LogCategory,
+                        LogContext,
+                        $"Action '{actionName}' already exists in map '{Name}' with type '{existing.Type}'. " +
+                        $"Requested type '{actionType}' is ignored; add bindings to the existing action instead."
+                    );
+                else
+                    logger.Warn(
+                        LogCategory,
+                        LogContext,
+                        $"Action '{actionName}' already exists in map '{Name}'."
+                    );
 
                 return existing;
             }

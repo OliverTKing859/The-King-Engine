@@ -65,7 +65,7 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
         /// <summary>📦 <i>Logging category assigned to mouse input analysis.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
         /// <summary>🧭 <i>Logging context identifier for the mouse analyzer.</i></summary>
-        private static readonly string LogContext = "MouseAnalyzer";
+        private static readonly string LogContext = nameof(MouseAnalyzer);
 
         /// <summary>📦 <i>Shared input state used to evaluate current and previous mouse button states.</i></summary>
         private readonly IInputState state;

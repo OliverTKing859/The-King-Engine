@@ -19,6 +19,6 @@
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🕰️ Monotonically increasing unique frame sequence identifier.</summary>
-        ulong FrameID { get; }
+        ulong UpdateSequence { get; }
     }
 }

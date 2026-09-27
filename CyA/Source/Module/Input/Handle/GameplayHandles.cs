@@ -40,5 +40,6 @@ namespace CyA.Source.Module.Input.Handle
         // ════════════════════════════════════════════════════════════
         public static readonly InputActionHandle ToggleCursorLock = new(Map, "ToggleCursorLock");
         public static readonly InputActionHandle Debug            = new(Map, "Debug");
+        public static readonly InputActionHandle ToggleWindowMode  = new(Map, "ToggleWindowMode");
     }
 }

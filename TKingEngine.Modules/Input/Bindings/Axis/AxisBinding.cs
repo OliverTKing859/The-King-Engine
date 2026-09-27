@@ -3,6 +3,7 @@ using TKingEngine.API.Module.Input.Mapping.Axis;
 
 using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Bindings.Kind;
+using TKingEngine.Modules.Input.Composition.Chord;
 using TKingEngine.Modules.Input.Constant;
 
 namespace TKingEngine.Modules.Input.Bindings.Axis
@@ -74,6 +75,8 @@ namespace TKingEngine.Modules.Input.Bindings.Axis
 
             Axis = axis;
             Deadzone = deadzone;
+
+            Chord = new InputChord(triggerType);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

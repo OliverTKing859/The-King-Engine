@@ -16,7 +16,7 @@
               "state": {
                 "file": "API/Obsidian/Architecture/Markdown/Markdown Prompt.md",
                 "mode": "source",
-                "source": true
+                "source": false
               },
               "pinned": true,
               "icon": "lucide-file",
@@ -24,17 +24,67 @@
             }
           },
           {
-            "id": "6f8a7601c6036ed1",
+            "id": "57213baf1b89a091",
             "type": "leaf",
+            "pinned": true,
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "API/Obsidian/Architecture/Markdown/Markdown Architektur.md",
+                "mode": "source",
+                "source": false
+              },
+              "pinned": true,
+              "icon": "lucide-file",
+              "title": "Markdown Architektur"
+            }
+          },
+          {
+            "id": "f1df3e90fc26d28e",
+            "type": "leaf",
+            "pinned": true,
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "API/Obsidian/Architecture/Markdown/Markdown Strukture.md",
+                "mode": "source",
+                "source": false
+              },
+              "pinned": true,
+              "icon": "lucide-file",
+              "title": "Markdown Strukture"
+            }
+          },
+          {
+            "id": "9d18e1555d50fc4a",
+            "type": "leaf",
+            "pinned": true,
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "API/Obsidian/Architecture/Markdown/Extras/Markdown Referenz.md",
+                "mode": "source",
+                "source": false
+              },
+              "pinned": true,
+              "icon": "lucide-file",
+              "title": "Markdown Referenz"
+            }
+          },
+          {
+            "id": "751600817527c198",
+            "type": "leaf",
+            "pinned": true,
             "state": {
               "type": "empty",
               "state": {},
+              "pinned": true,
               "icon": "lucide-file",
               "title": "Neuer Tab"
             }
           }
         ],
-        "currentTab": 1
+        "currentTab": 4
       }
     ],
     "direction": "vertical"
@@ -93,7 +143,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 302.16668701171875
+    "width": 397.5
   },
   "right": {
     "id": "1c8d21402ab0ab46",
@@ -198,44 +248,45 @@
       "bases:Neue Base erstellen": false
     }
   },
-  "active": "6f8a7601c6036ed1",
+  "active": "751600817527c198",
   "lastOpenFiles": [
-    "API/Obsidian/Architecture/Markdown/Markdown Prompt.md",
-    "API/Obsidian/The King's Engine.md",
-    "API/Obsidian/Architecture/Engine/Schichten/API/Cursor/CursorSubsystem.md",
-    "API/Obsidian/Architecture/Engine/Schichten/API/Input/InputSubsystem.md",
-    "API/Obsidian/Architecture/Engine/Schichten/API/Renderer/RenderSubsystem.md",
-    "API/Obsidian/Architecture/Engine/Schichten/API/Window/WindowSubsystem.md",
-    "API/Obsidian/Architecture/Engine/Schichten/Root/EngineBootstrapper.md",
-    "API/Obsidian/Architecture/Engine/Schichten/Root/Module/WindowModule.md",
-    "API/Obsidian/Architecture/Engine/Schichten/Root/Module/RendererModule.md",
-    "API/Obsidian/Architecture/Engine/Schichten/Root/Module/InputModule.md",
-    "API/Obsidian/Architecture/Engine/Schichten/Root/Module/CursorModule.md",
-    "API/Obsidian/Architecture/Engine/Schichten/Composition/Registry/ModuleRegistry & ServiceRegistry.md",
-    "API/Obsidian/Architecture/Engine/Schichten/Composition/Registry/RuntimeRegistry.md",
-    "API/Obsidian/Architecture/Engine/Schichten/Composition/Module/ModuleContext & ModuleService.md",
-    "API/Obsidian/Architecture/Engine/Schichten/Composition/Lifecycle/ModuleLifecycle.md",
-    "API/Obsidian/Architecture/Engine/Schichten/Core/Event/EngineEventBus.md",
-    "API/Obsidian/Architecture/Engine/Schichten/Core/FrameCycle/EngineFrameCycle.md",
-    "API/Obsidian/Architecture/Engine/Schichten/Core/Lifecycle/EngineLifecycle.md",
-    "API/Obsidian/Architecture/Engine/Schichten/Core/Loop/EngineLoopRegistry.md",
-    "API/Obsidian/Architecture/Engine/Schichten/Core/Loop/EngineLoop.md",
-    "API/Obsidian/Architecture/Engine/Schichten/Core/Orchestrator/EngineOrchestrator.md",
-    "API/Obsidian/Architecture/Engine/Schichten/Core/Time/EngineTimeManager.md",
-    "API/Obsidian/Architecture/Engine/Engine Architektur.md",
-    "API/Obsidian/Architecture/Engine/Schichten/Engine Schichtensystem.md",
-    "API/Obsidian/Architecture/Engine/Engine Emoji Vokabular.md",
-    "API/Obsidian/Architecture/Engine/Engine Threading.md",
-    "API/Obsidian/Architecture/Changelog/Extras",
-    "API/Obsidian/Architecture/Logger/Extras",
-    "API/Obsidian/Architecture/Old/Code",
-    "API/Obsidian/Architecture/Code/Extras",
-    "API/Obsidian/Architecture/Old/XML",
-    "API/Obsidian/Architecture/Engine/Schichten/Assets",
-    "API/Obsidian/Architecture/Engine/Schichten/API",
-    "API/Obsidian/Architecture/Engine/Schichten/Graphics",
-    "API/Obsidian/Architecture/Engine/Architektur",
-    "API/Obsidian/Architecture/Engine/Threading",
+    "API/Obsidian/Personal/Todo/To-Do.md",
+    "API/Obsidian/Personal/Todo/To-do Multithreading - TKE.md",
+    "API/Obsidian/Personal/Todo/To-Do Roadmap - TKE – Threading.md",
+    "API/Obsidian/Architecture/TKE Threading Worker Pool Phase 5.md",
+    "API/Obsidian/Architecture/TKE Render Pipeline Forensic Analysis.md",
+    "API/Obsidian/Architecture/TKE Multi Thread Rendering Failure Root Cause Analysis.md",
+    "API/Obsidian/Architecture/TKE Render Graphics Responsibility Analysis.md",
+    "API/Obsidian/Architecture/TKE Render Graphics Failure Analysis Phase 10.md",
+    "API/Obsidian/Architecture/TKE Threading Runtime Failure Analysis Phase 10 Instrumentation.md",
+    "API/Obsidian/Architecture/TKE Threading Runtime Failure Analysis Phase 10.md",
+    "API/Obsidian/Architecture/TKE Thread Runtime Architecture Implementation Phase 10.md",
+    "API/Obsidian/Architecture/TKE Thread Ownership & Responsibility Reconciliation Phase 10.md",
+    "API/Obsidian/Architecture/TKE Threading Ownership Responsibility Analysis Phase 10A.md",
+    "API/Obsidian/Architecture/TKE Threading Problem Resolution Phase 10.md",
+    "API/Obsidian/Architecture/TKE Threading Complete Runtime Analysis Phase 9.md",
+    "API/Obsidian/Architecture/TKE Threading Validation Audit Phase 8.md",
+    "API/Obsidian/Architecture/TKE Threading Lifecycle Shutdown Phase 7.md",
+    "API/Obsidian/Architecture/TKE Threading Cross Thread Communication Phase 6.md",
+    "API/Obsidian/Architecture/TKE Threading Render Thread Phase 4.md",
+    "API/Obsidian/Architecture/Standards/Markdown/Markdown Architektur.md",
+    "API/Obsidian/Architecture/Standards/Logger/Logger & Exception Architektur.md",
+    "API/Obsidian/Architecture/Standards/Logger/Extras/Logger & Exception Formatierung.md",
+    "API/Obsidian/Architecture/Standards/Logger/Logger & Exception Prompt.md",
+    "API/Obsidian/Architecture/Standards/Markdown/Extras/Markdown Referenz.md",
+    "API/Obsidian/Architecture/TKE Threading Graphics Platform Boundary Phase 3.5.md",
+    "API/Obsidian/Architecture/Standards/Code/Code Architektur.md",
+    "API/Obsidian/Architecture/Standards",
+    "Architecture",
+    "API/Obsidian/Agent-Plans/OpenCode/Block Face Texture",
+    "API/Obsidian/Agent-Plans/OpenCode/NewFolder",
+    "API/Obsidian/Agent-Plans/OpenCode/Window Overhaul",
+    "API/Obsidian/Agent-Plans/OpenCode",
+    "API/Obsidian/Agent-Plans/NewFolder",
+    "API/Obsidian/Agent-Plans/Copilot",
+    "OldArchitecture/NewFolder",
+    "OldArchitecture",
+    "API/Obsidian/Architecture/Engine/Schichten/Module/Input/Binding/Unbenannt.canvas",
     "API/Obsidian/Architecture/Engine/Unbenannt.canvas",
     "Unbenannt 1.canvas",
     "Unbenannt.canvas"

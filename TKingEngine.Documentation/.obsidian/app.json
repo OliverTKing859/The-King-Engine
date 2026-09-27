@@ -11,5 +11,5 @@
   "smartIndentList": true,
   "autoPairMarkdown": true,
   "autoPairBrackets": true,
-  "livePreview": false
+  "livePreview": true
 }

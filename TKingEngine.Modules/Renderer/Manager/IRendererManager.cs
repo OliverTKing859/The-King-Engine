@@ -1,0 +1,42 @@
+using TKingEngine.Internal.Core.Lifecycle.Cycles;
+using TKingEngine.Internal.Core.Diagnostics;
+using TKingEngine.Internal.Core.ImGui;
+using TKingEngine.Internal.Core.Threading;
+using TKingEngine.Modules.Graphics.Manager;
+using TKingEngine.Modules.Mesh.Domain;
+using TKingEngine.Modules.Texture.Domain;
+using TKingEngine.Graphics.Binding;
+using TKingEngine.API.Module.Material;
+using TKingEngine.API.Module.Mesh;
+using TKingEngine.Mathematics.Albredo;
+using TKingEngine.API.Module.Texture;
+
+namespace TKingEngine.Modules.Renderer.Manager
+{
+    /// <summary>
+    ///     Connects the engine render cycle to a neutral graphics frame sink.
+    /// </summary>
+    internal interface IRendererManager : IRenderable, IGameFramePreparable, IDisposable
+    {
+        void Shutdown();
+
+        void Attach(IGraphicsManager graphics);
+
+        void AttachDiagnosticsSink(IEngineDiagnosticsSink sink);
+
+        void AttachImGuiFrameSource(IImGuiFrameSource source);
+
+        void AttachThreadingContext(IEngineThreadingContext threading);
+
+        void Enqueue(IMesh mesh, IMaterial material, Mat4x4<float> model);
+
+        void AttachMeshDataCapture(Func<IMesh, MeshData> capture);
+
+        void AttachMeshBindingFactory(Func<MeshData, GraphicsBinding> bindingFactory);
+
+        void AttachTextureDataCapture(Func<ITexture, TextureRenderData> capture);
+
+        void AttachMaterialResourceSetFactory(
+            Func<IReadOnlyDictionary<string, TextureRenderData>, GraphicsResourceSet?> factory);
+    }
+}

@@ -1,5 +1,6 @@
 ---
 Datum: 30.07.2026
+Aktualisiert: 29.08.2026
 Siehe auch:
   - "[[InputBackendSubsystem]]"
   - "[[SNInputConverter]]"
@@ -12,70 +13,96 @@ Tags:
   - Backend
 ---
 
-# 🛠️ Silk-Net-Input-Backend
+# 🧠 SilkNetInputBackend & SilkNetInputContext
 
-Die Klasse `SilkNetInputBackend` bildet eine konkrete **Silk.NET-Implementierung** des `IInputBackend`-Interfaces innerhalb der TKingEngine. Sie fungiert als Low-Level-Brücke (Infrastructure Seam) zwischen dem nativen Silk.NET-Input-Kontext und den abstrahierten Input-Systemen der Engine.
+Die Klassen `SilkNetInputBackend` (welche das Interface `IInputBackend` implementiert) und `SilkNetInputContext` bilden die Infrastruktur-Schnittstelle der Engine zu den nativen Eingabesystemen von `Silk.NET`. Sie sind verantwortlich für die verzögerte (deferred) Initialisierung des nativen Input-Kontexts sowie die anschließende Erzeugung und Bereitstellung der konfigurierten Eingabegeräte.
+
+---
 
 ## 🏗️ Architektur
 
 ### ❓ Wo befindet sich diese Klasse?
 
-* **Engine Layer**: `Infrastructure`
+* **Engine Layer**: `Infrastructure.Input.API.SilkNet`
     
 * **Namespace**: 
     
-    * **Schnittstelle**: `TKingEngine.Abstractions.Infrastructure.Input.Backend`
+    * `TKingEngine.Infrastructure.Input.API.SilkNet`
         
-    * **Implementierung**: `TKingEngine.Infrastructure.Input.API.SilkNet`
+* **Klasse**:
+    
+    * `SilkNetInputBackend`
+        
+    * `SilkNetInputContext`
+        
+* **Verwendete Abstraktionen**:
+    
+    * `IInputBackend`
+        
+    * `IWindowInputContext`
+        
+    * `IInputDeviceCycle`
+        
+    * `IMouseDeltaReset`
         
 
 ### ❓ Warum existiert diese Klasse?
 
-Die Klasse existiert, um native Ressourcenallokationen und die Initialisierung des Silk.NET-Input-Systems zu verzögern (**Deferred Initialization**). Bei der Instanziierung werden lediglich Konfigurationsparameter gespeichert. Die eigentliche Erzeugung nativer Hardware-Kontexte und Geräte erfolgt erst explizit durch den Aufruf der `Initialize()`-Methode.
+* **`SilkNetInputBackend`**: Dient als konkrete Backend-Implementierung für Silk.NET im Input-System der Engine. Sie kapselt die verzögerte Bereitstellung des nativen Input-Kontexts und orchestriert das Erzeugen der Eingabegeräte.
+    
+* **`SilkNetInputContext`**: Bildet die explizite Infrastruktur-Grenze zwischen dem abstrakten `IWindowInputContext` der Engine und dem nativen `Silk.NET.Input.IInputContext`. Sie speichert den nativen Konfigurationsobjekt-Bezug für die spätere Geräteerzeugung.
+    
 
 ### ❓ Welche Beziehungen hat die Klasse zu anderen Klassen?
 
+* **Klassenabhängigkeiten**:
+    
+    * `SilkNetInputBackend` besitzt ein `InputBackendContext`-Feld sowie eine Instanz der `SilkNetInputDeviceFactory`.
+        
+    * `SilkNetInputBackend` hält eine optionale/verzögerte Referenz auf `SilkNetInputContext`.
+        
+    * `SilkNetInputContext` verweist auf den nativen `Silk.NET.Input.IInputContext` (`Native`) und die `InputConfig` (`Config`).
+        
 * **Verträge / Schnittstellen**:
     
-    * `IInputBackend` – *Low-Level-Vertrag für das Hardware-Input-Lifecycle-Management, Geräte-Instanziierung und Mouse-Delta-Steuerung.*
+    * `SilkNetInputBackend` implementiert `IInputBackend`.
+        
+    * `SilkNetInputContext` führt einen expliziten Cast von `IWindowInputContext` auf `SilkNetWindowInputContext` durch.
         
 * **Klasseneigenschaften**:
     
-    * `sealed` (Kann nicht vererbt werden).
+    * `SilkNetInputBackend`: `internal sealed`
         
-    * `internal` (Kapselung innerhalb des Infrastructure-Layers).
+    * `SilkNetInputContext`: `internal sealed`
         
 
-#### Schnittstellen-Dokumentationen
+#### **Schnittstellen-Dokumentationen**
 
 ##### `IInputBackend`
-
-* **Schnittstelle**: `IInputBackend`
-    
-* **Namespace**: `TKingEngine.Abstractions.Infrastructure.Input.Backend`
-    
-* **Verantwortung**: Definiert Methoden für die Initialisierung nativer Kontexte (`Initialize`), das Abfragen der erzeugten Eingabegeräte (`GetDevices`) und den Zugriff auf die optionale Maus-Delta-Unterdrückung (`GetMouseDeltaControl`).
-    
+Definiert den Vertrag für Eingabe-Backends inklusive der Methoden `Initialize()`, `GetDevices()` und `GetMouseResetDelta()`.
 
 ### ❓ Warum wurde diese Architektur entschieden?
 
-Die Architektur wurde so gewählt, um native Plattform-Abhängigkeiten und Silk.NET-Spezifika vollständig hinter der Engine-Abstraktion zu kapseln.
-
-* **Gründe für das Design:**
+* **Verzögerte Ressourcenallokation (Deferred Initialization)**: Durch die Trennung von Konstruktor und `Initialize()` werden native Silk.NET-Ressourcen erst dann erzeugt, wenn das Fenstersystem und der Input-Kontext vollständig einsatzbereit sind.
     
-    * **Ressourcenschonung & Entkopplung:** Keine Zuweisung nativer Windows-/Plattform-Handles während der Konstruktor-Phase.
-        
-    * **Infrastruktur-Seam:** Der native Silk.NET `IInputContext` wird in `SilkNetInputContext` verborgen und nicht nach außen hin exponiert.
-        
+* **Infrastruktur-Seam**: `SilkNetInputContext` isoliert native Silk.NET-Typen von der restlichen Engine-Logik.
+    
 
 ### ❓ Fehlerverhalten?
 
-* **Behandlung von nicht-initialisierten Aufrufen**:
+* **Null-Prüfungen**:
     
-    * WIRD `GetDevices()` aufgerufen, bevor `Initialize()` ausgeführt wurde, wirft die Klasse eine `InvalidOperationException`.
+    * `SilkNetInputBackend` Konstruktor wirft eine `ArgumentNullException`, wenn `context` `null` ist (`ArgumentNullException.ThrowIfNull(context)`).
         
-    * WIRD `GetMouseDeltaControl()` vor `Initialize()` aufgerufen, wird der Aufruf abgefangen und es wird `null` zurückgegeben.
-        * Gibt `null` zurück, wenn das Backend nicht initialisiert wurde oder keine Maus-Delta-Steuerung verfügbar ist.
+    * `SilkNetInputContext` Konstruktor wirft eine `ArgumentNullException`, wenn `windowInputContext` oder `deviceConfig` `null` sind (`ArgumentNullException.ThrowIfNull(...)`).
+        
+* **Status-Prüfung / Lifecycle-Fehler**:
+    
+    * Wird `GetDevices()` aufgerufen, bevor `Initialize()` ausgeführt wurde (oder falls `silkNetInputdeviceFactory` `null` ist), wirft `SilkNetInputBackend` eine `InvalidOperationException`.
+        
+* **Typ-Casting**:
+    
+    * `SilkNetInputContext` castet `windowInputContext` direkt zu `SilkNetWindowInputContext`. Passt der übergebene Typ nicht, tritt eine `InvalidCastException` auf.
         
 
 ---
@@ -84,53 +111,63 @@ Die Architektur wurde so gewählt, um native Plattform-Abhängigkeiten und Silk.
 
 ### ❓ Wie funktioniert die Klasse?
 
-Die `SilkNetInputBackend`-Klasse nimmt beim Erzeugen eine `InputBackendContext`-Instanz entgegen. Beim Aufruf von `Initialize()` instanziiert sie intern einen `SilkNetInputContext`, der wiederum den abstrakten `IWindowInputContext` in den nativen `SilkNetWindowInputContext` umwandelt. Über den internen Kontext werden anschließend die Eingabegeräte erzeugt oder die Delta-Control-Schnittstelle abgefragt.
+`SilkNetInputBackend` nimmt bei der Konstruktion den `InputBackendContext` und einen `ILogger` entgegen und erzeugt intern eine `SilkNetInputDeviceFactory`. Erst beim Aufruf von `Initialize()` wird ein `SilkNetInputContext` erzeugt, welcher aus dem `IWindowInputContext` den nativen `Silk.NET.Input.IInputContext` extrahiert. Anschließend erzeugt `GetDevices()` über die Factory die entsprechenden Eingabegeräte.
 
 ### ❓ Welche Prozesse führt sie aus?
 
-1. **Konstruktor:** Nimmt `InputBackendContext` entgegen und speichert diesen intern ab, ohne native Handles zu erzeugen.
+1. **Konstruktion (`SilkNetInputBackend`)**: Speichert den `InputBackendContext` und instanziiert die `SilkNetInputDeviceFactory` mit dem übergebenen Logger.
     
-2. **Initialize:** Instanziiert das native Kontext-Wrapper-Objekt `SilkNetInputContext` unter Verwendung der gespeicherten Konfiguration.
+2. **Initialisierung (`Initialize`)**: Erzeugt `SilkNetInputContext`, welcher den abstrakten Fenster-Kontext zu `SilkNetWindowInputContext` castet und dessen `Native`-Objekt sowie die `InputConfig` liest.
     
-3. **GetDevices:** Erstellt (oder liefert bei gecachter Implementierung) die konfigurierten Eingabegeräte über `SilkNetInputContext`.
+3. **Geräte-Abruf (`GetDevices`)**: Validiert, dass `Initialize()` aufgerufen wurde, und delegiert die Erzeugung der `IReadOnlyList<IInputDeviceCycle>` an `silkNetInputdeviceFactory.CreateDevices(silkNetInputContext)`.
     
-4. **GetMouseDeltaControl:** Fragt die Maus-Delta-Rücksetzfunktion über den internen `SilkNetInputContext` ab.
+4. **Maus-Delta-Reset (`GetMouseResetDelta`)**: Gibt explizit `null` zurück.
     
-* **Was darf sie nicht tätigen?**: Native `Silk.NET.Input`-Typen direkt über die eigene Klassengrenze hinweg nach außen exponieren.
+* **Was darf sie nicht tätigen?**: Sie erzeugt native Ressourcen nicht direkt im Konstruktor und liest selbst keine Hardware-Eingaben aus.
     
-* **Macht sie für eine andere Klasse Aufgaben oder für sich?**: Sie agiert als Bridge für die High-Level-Input-Systeme der Engine, um Zugriff auf die native Hardware zu gewähren.
+* **Macht sie für eine andere Klasse Aufgaben oder für sich?**: Sie erfüllt die Infrastruktur-Aufgabe des Input-Backends für das übergeordnete Input-System.
     
 
 ### ❓ Welche Verantwortungen besitzt die Klasse?
 
 * **Verantwortlich für**:
     
-    * Verwaltung des Lebenszyklus des Silk.NET-Input-Backends.
+    * Kapselung der Erzeugung des nativen Silk.NET Input-Kontexts.
         
-    * Verzögerte Erzeugung des nativen `SilkNetInputContext`.
+    * Bereitstellung der konfigurierten Eingabegeräte über die `SilkNetInputDeviceFactory`.
         
-    * Koordiniert die Erstellung des nativen Eingabekontexts und delegiert die Geräteerzeugung an `SilkNetInputContext`.
+    * Einhaltung der Initialisierungsreihenfolge (`Initialize()` vor `GetDevices()`).
         
 * **Ausdrücklich nicht verantwortlich für**:
     
-    * Die direkte Verarbeitung oder Abfrage von konkreten Tasten- und Mauseingaben (Dies obliegt den jeweiligen `IInputDevice`-Implementierungen wie `SilkNetKeyboardDevice`, `SilkNetMouseDevice`, etc.).
+    * Die direkte Verarbeitung der Input-Events der einzelnen Geräte.
         
-    * Das direkte Rendern oder Verwalten von Fenster-Instanzen.
+    * Die Verwaltung der Fenster-Lifecycle-Zustände.
+        
+* **Andere Klassen sind verantwortlich für**:
+    
+    * `SilkNetInputDeviceFactory`: Die konkrete Erzeugung der einzelnen Geräte-Instanzen.
+        
+    * `SilkNetWindowInputContext`: Bereitstellung des nativen Silk.NET `IInputContext`.
         
 
 ### ❓ Welche IO-Daten (Input & Output) fließen durch?
 
 * **Input**:
     
-    * `InputBackendContext` (enthält `WindowInputContext`, `DeviceConfig`, `Logger`) beim Konstruktoraufruf.
+    * `ILogger logger` und `InputBackendContext context` via Konstruktor.
+        
+    * `IWindowInputContext` und `InputConfig` (enthalten in `InputBackendContext`).
         
 * **Output**:
     
-    * `IReadOnlyList<IInputDevice>` über `GetDevices()`.
+    * `IReadOnlyList<IInputDeviceCycle>` via `GetDevices()`.
         
-    * `IInputMouseDeltaResetControl?` über `GetMouseDeltaControl()`.
+    * `IMouseDeltaReset?` (liefert stets `null`) via `GetMouseResetDelta()`.
         
-* **Datenfluss**: Die Infrastruktur-Konfiguration fließt hinein, wird bei `Initialize()` in den nativen Kontext konvertiert und stellt abstrahierte `IInputDevice`-Implementierungen bereit, welche die nativen Silk.NET-Geräte kapseln.
+    * `SilkInputContext Native` und `InputConfig Config` über Properties von `SilkNetInputContext`.
+        
+* **Datenfluss**: Der Fenster-Kontext wird über `InputBackendContext` hineingereicht, in `SilkNetInputContext` entpackt, von der `SilkNetInputDeviceFactory` verarbeitet und als Liste von `IInputDeviceCycle`-Geräten ausgegeben.
     
 
 ---
@@ -139,91 +176,153 @@ Die `SilkNetInputBackend`-Klasse nimmt beim Erzeugen eine `InputBackendContext`-
 
 ### ❓ Welches Thread-Verhalten besteht?
 
-* **Not Thread-Safe**. Es sind keine expliziten Synchronisationsmechanismen im Quellcode enthalten.
+* **❗Nicht-Thread-Sicher (Not-Thread-Safe)**.
+    
+* **Warum ist dieses Verhalten so?**: Die Initialisierung und Bereitstellung von Input-Backends und nativen Fenster-Kontexten findet deterministisch im Haupt-/Render-Thread während der Startphase der Engine statt. Synchronisationsmechanismen sind nicht vorhanden.
     
 
 ### ❓ Hat es besondere Performance Regeln?
 
-* Keine Allokation von nativen System-Handles vor dem Aufruf von `Initialize()`.
+* Keine Allokationen im laufenden Betrieb. Allokationen von Kontext und Geräten finden ausschließlich einmalig während der Initialisierungsphase (`Initialize` / `GetDevices`) statt.
     
 
-### ❓ Gibt es bestimmte Vorraussetzungen?
+### ❓ Gibt es bestimmte Voraussetzungen?
 
-* Vor dem Aufruf von `GetDevices()` **MUSS** die Methode `Initialize()` erfolgreich ausgeführt worden sein.
+* `Initialize()` **muss** vor `GetDevices()` aufgerufen werden.
     
-* Der übergebene `IWindowInputContext` im `InputBackendContext` muss sich erfolgreich in einen `SilkNetWindowInputContext` casten lassen.
+* Der in `InputBackendContext` enthaltene `IWindowInputContext` muss zwingend eine Instanz von `SilkNetWindowInputContext` sein.
     
 
 ### ❓ Welche Garantien bzw. Invarianten gelten?
 
-* **Garantie**: Bis zum Aufruf von `Initialize()` werden keinerlei native Plattform-Ressourcen belegt.
+* **Garantien**: Nach erfolgreichem `Initialize()` ist `silkNetInputContext` nicht mehr `null`.
+    
+* **Invarianten**: `GetMouseResetDelta()` gibt stets `null` zurück.
+    
+* **Regeln**: Es darf nicht `GetDevices()` aufgerufen werden, ohne zuvor `Initialize()` ausgeführt zu haben.
     
 
 ---
 
 ## 🩷 Cycle
 
-Nicht relevant. Die Klasse implementiert keine Orchestrator- oder Engine-Lifecycle-Phasen (`IModule`, `IBuildableModule`, etc.) direkt.
+### ❓ Was ist ihr Cycle?
+
+* Der Lifecycle ist ein einmaliger Initialisierungs-Cycle während des Engine-Starts:
+    
+    1. Instanziierung (`SilkNetInputBackend`)
+        
+    2. `Initialize()`
+        
+    3. `GetDevices()`
+        
+
+### ❓ Welche Aufgabe hat die Klasse in diesem Cycle?
+
+Sie stellt sicher, dass der native Input-Kontext erst erzeugt wird, wenn das Fenstersystem bereit ist, und liefert die initialisierten Geräte an das übergeordnete System.
+
+### ❓ Was passiert wenn die Klasse diesen Cycle nicht abarbeitet?
+
+Wird `Initialize()` nicht aufgerufen, schlägt der Aufruf von `GetDevices()` mit einer `InvalidOperationException` fehl, wodurch keine Eingabegeräte geladen werden können.
 
 ---
 
 ## 🐍 Pipeline
 
-### ❓ Wie ist von der Klasse ihre Verbindung zu anderen Daten in Form eines Diagramms?
+### ❓ Wie ist von der Klasse ihre Verbindung zu anderen Daten?
 
-`InputBackendContext` ➔ `SilkNetInputBackend` ➔ `Initialize` ➔ `SilkNetInputContext` ➔ `CreateDevices` ➔ `IReadOnlyList<IInputDevice>`
+Das folgende Diagramm beschreibt den Daten- und Aufruffluss während der Initialisierung:
 
-`SilkNetInputContext` ➔ `GetMouseDeltaControl()` ➔ `IInputMouseDeltaResetControl`
-
----
+```mermaid
+graph LR
+    IBC[InputBackendContext] -->|WindowInputContext & DeviceConfig| Backend[SilkNetInputBackend]
+    Backend -->|Initialize| Context[SilkNetInputContext]
+    Context -->|Extract Native Context| Native[Silk.NET IInputContext]
+    Backend -->|GetDevices| Factory[SilkNetInputDeviceFactory]
+    Context -->|Passed to| Factory
+    Factory -->|Creates| Devices[IReadOnlyList IInputDeviceCycle]
+```
 
 ## 📂 Verweise
 
 ### ❓ Wie sieht die Verbindung der Klasse zu anderen Daten/Komponenten aus?
 
 ```mermaid
-graph TD
-    Context[InputBackendContext] .-> Backend[SilkNetInputBackend]
-    Backend ==>|implementiert| IBackend[IInputBackend]
-    
-    Backend -->|erzeugt bei Initialize| NetContext[SilkNetInputContext]
-    
-    NetContext .->|wandelt um| WindowCtx[SilkNetWindowInputContext]
-    
-    NetContext -->|erzeugt| Keyboard[SilkNetKeyboardDevice]
-    NetContext -->|erzeugt| Mouse[SilkNetMouseDevice]
-    NetContext -->|erzeugt| Gamepad[SilkNetGamepadDevice]
-    
-    Keyboard ==>|implementiert| IDevice[IInputDevice]
-    Mouse ==>|implementiert| IDevice
-    Gamepad ==>|implementiert| IDevice
-    
-    Mouse ==>|implementiert| IDelta[IInputMouseDeltaResetControl]
+classDiagram
+    class IInputBackend {
+        <<interface>>
+        +Initialize()
+        +GetDevices() IReadOnlyList~IInputDeviceCycle~
+        +GetMouseResetDelta() IMouseDeltaReset
+    }
+
+    class SilkNetInputBackend {
+        -InputBackendContext context
+        -SilkNetInputContext silkNetInputContext
+        -SilkNetInputDeviceFactory silkNetInputdeviceFactory
+        +Initialize()
+        +GetDevices() IReadOnlyList~IInputDeviceCycle~
+        +GetMouseResetDelta() IMouseDeltaReset
+    }
+
+    class SilkNetInputContext {
+        +SilkInputContext Native
+        +InputConfig Config
+    }
+
+    class SilkNetWindowInputContext {
+        +SilkInputContext Native
+    }
+
+    class IWindowInputContext {
+        <<interface>>
+    }
+
+    IInputBackend <|.. SilkNetInputBackend
+    SilkNetInputBackend --> SilkNetInputContext : erzeugt & nutzt
+    SilkNetInputBackend --> InputBackendContext : liest
+    SilkNetInputContext ..> SilkNetWindowInputContext : castet von IWindowInputContext
+    SilkNetWindowInputContext --|> IWindowInputContext
 ```
 
 * **Interfaces**:
-    
+     
     * `IInputBackend`
-        
-    * `IInputDevice`
-        
-    * `IInputMouseDeltaResetControl`
         
     * `IWindowInputContext`
         
-* **Klassen / Komponenten**:
-    
-    * `SilkNetInputContext`
+    * `IInputDeviceCycle`
         
-    * `InputBackendContext`
+    * `IMouseDeltaReset`
+        
+* **Klassen**:
+    
+    * `SilkNetInputBackend`
+        
+    * `SilkNetInputContext`
         
     * `SilkNetWindowInputContext`
         
-    * `SilkNetKeyboardDevice`
+    * `InputBackendContext`
         
-    * `SilkNetMouseDevice`
+    * `SilkNetInputDeviceFactory`
         
-    * `SilkNetGamepadDevice`
+    * `InputConfig`
         
+* **Systeme**:
+    
+    * `Silk.NET.Input` (`IInputContext`)
+        
+    * `TKingEngine.API.Infrastructure.Logger` (`ILogger`, `LogCategory`)
+        
+
+## 📄 Weitere relevante Dokumentation
+
+* `IInputBackend` API-Dokumentation
+    
+* Engine Input Lifecycle Specification
+    
+* Silk.NET Integration Guide
+    
 
 ---

@@ -8,41 +8,25 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="assets\base\audio\musics\" />
-    <Folder Include="assets\base\audio\sounds\" />
-    <Folder Include="assets\base\models\" />
-    <Folder Include="assets\base\shaders\vulkan\" />
-    <Folder Include="assets\modded\" />
-    <Folder Include="Source\Core\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\TKingEngine.API\TKingEngine.API.csproj" />
     <ProjectReference Include="..\TKingEngine.Root\TKingEngine.Root.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <None Update="assets\base\shaders\opengl\basic.frag">
+    <None Update="assets\**">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="assets\base\shaders\opengl\basic.vert">
+    <None Update="options\**">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="assets\base\textures\blocks\debug_block.png">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="assets\base\textures\blocks\dirt.png">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="assets\base\textures\blocks\stone.png">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="assets\base\textures\blocks\unused\debug.png">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="assets\base\textures\blocks\unused\stone1.png">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="assets\base\shaders\triangle\" />
+    <Folder Include="assets\modded\" />
+	<Folder Include="options\config\" />
+	<Folder Include="options\settings\" />
+    <Folder Include="Source\Core\" />
   </ItemGroup>
 
 </Project>

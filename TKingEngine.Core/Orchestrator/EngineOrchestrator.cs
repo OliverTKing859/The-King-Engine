@@ -1,14 +1,15 @@
-﻿using TKingEngine.API.Infrastructure.Logger;
+﻿using System.Runtime.ExceptionServices;
+
+using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
-using TKingEngine.Composition.Context.Modules;
-using TKingEngine.Composition.Context.Services;
-using TKingEngine.Composition.Lifecycle;
-using TKingEngine.Composition.Registry.Module;
-using TKingEngine.Composition.Registry.Runtime;
-using TKingEngine.Composition.Registry.Services;
-
-using TKingEngine.Internal.Composition.Module;
+using TKingEngine.Composition.Modules;
+using TKingEngine.Composition.Modules.Context;
+using TKingEngine.Composition.Modules.Lifecycle;
+using TKingEngine.Composition.Modules.Registry;
+using TKingEngine.Composition.Runtime.Registry;
+using TKingEngine.Composition.Services.Context;
+using TKingEngine.Composition.Services.Registry;
 
 namespace TKingEngine.Core.Orchestrator
 {
@@ -93,6 +94,9 @@ namespace TKingEngine.Core.Orchestrator
 
         /// <summary>📊 <i>Ordered collection containing registered modules in execution order.</i></summary>
         private readonly List<IModule> order = new();
+        private bool disposed;
+        private bool runtimeShutdownComplete;
+        private int shutdownStarted;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -369,6 +373,53 @@ namespace TKingEngine.Core.Orchestrator
         // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE PHASE
         // ════════════════════════════════════════════════════════════════════════════════
+        public void RunShutdownPhase()
+        {
+            if (Interlocked.Exchange(ref shutdownStarted, 1) != 0)
+                return;
+
+            logger.Info(LogCategory, LogContext, "Running module shutdown phase (reverse order)");
+            var failures = new List<Exception>();
+
+            for (int i = order.Count - 1; i >= 0; i--)
+            {
+                if (order[i] is IShutdownableModule shutdownable)
+                {
+                    logger.Info(LogCategory, LogContext,
+                        $"Module shutdown: {order[i].Name}");
+                    try
+                    {
+                        shutdownable.Shutdown();
+                    }
+                    catch (Exception exception)
+                    {
+                        failures.Add(new InvalidOperationException(
+                            $"Module shutdown failed: {order[i].Name}.",
+                            exception));
+                    }
+                }
+            }
+
+            logger.Info(LogCategory, LogContext, "Module shutdown phase completed");
+
+            if (failures.Count == 1)
+                ExceptionDispatchInfo.Capture(failures[0]).Throw();
+
+            if (failures.Count > 1)
+                throw new AggregateException("One or more module shutdown operations failed.", failures);
+        }
+
+        public void AcknowledgeRuntimeShutdownComplete()
+        {
+            if (Volatile.Read(ref shutdownStarted) == 0)
+                throw new InvalidOperationException("Runtime shutdown cannot complete before shutdown has started.");
+
+            if (disposed)
+                throw new InvalidOperationException("Runtime shutdown cannot complete after module disposal.");
+
+            runtimeShutdownComplete = true;
+        }
+
         /// <summary>
         ///     🧹 <b>Executes</b> the disposal phase for all registered <see cref="IDisposableModule"/> modules.
         /// </summary>
@@ -384,15 +435,50 @@ namespace TKingEngine.Core.Orchestrator
         /// </remarks>
         public void RunDisposePhase()
         {
+            if (disposed)
+                return;
+
+            if (!runtimeShutdownComplete)
+                throw new InvalidOperationException(
+                    "Module disposal requires verified runtime shutdown completion.");
+
             logger.Info(
                 LogCategory,
                 LogContext,
                 "Running module dispose phase (reverse order)"
             );
 
+            var failures = new List<Exception>();
+
             for (int i = order.Count - 1; i >= 0; i--)
                 if (order[i] is IDisposableModule disposable)
-                    disposable.Dispose();
+                {
+                    logger.Info(LogCategory, LogContext,
+                        $"[DISPOSE TRACE] {order[i].Name} BEGIN");
+                    try
+                    {
+                        disposable.Dispose();
+                        logger.Info(LogCategory, LogContext,
+                            $"[DISPOSE TRACE] {order[i].Name} END");
+                    }
+                    catch (Exception exception)
+                    {
+                        failures.Add(new InvalidOperationException(
+                            $"Module disposal failed: {order[i].Name}.",
+                            exception));
+                    }
+                }
+
+            if (failures.Count > 0)
+            {
+                Exception failure = failures.Count == 1
+                    ? failures[0]
+                    : new AggregateException("One or more module disposal operations failed.", failures);
+
+                throw failure;
+            }
+
+            disposed = true;
 
             logger.Info(
                 LogCategory,

@@ -12,13 +12,17 @@
   </ItemGroup>
 	
   <ItemGroup>
-	  <InternalsVisibleTo Include="TKingEngine.Modules" />
-	  <InternalsVisibleTo Include="TKingEngine.Infrastructure" />
-	  <InternalsVisibleTo Include="TKingEngine.Root" />
+	<InternalsVisibleTo Include="TKingEngine.Graphics" />
+	<InternalsVisibleTo Include="TKingEngine.Infrastructure" />
+	<InternalsVisibleTo Include="TKingEngine.Core" />
+	<InternalsVisibleTo Include="TKingEngine.Modules" />
+    <InternalsVisibleTo Include="TKingEngine.Root" />
+	<InternalsVisibleTo Include="TKingEngine.Test" />
   </ItemGroup>
 	
   <ItemGroup>
     <Folder Include="Input\Sink\Mouse\Control\" />
+    <Folder Include="Shader\Binary\" />
   </ItemGroup>
 	
 </Project>

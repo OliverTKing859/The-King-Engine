@@ -21,7 +21,7 @@
         LongPress,
         /// <summary>⚙️ Evaluates to active upon two rapid press triggers within a time window.</summary>
         DoublePress,
-        /// <summary>🕹️ Evaluates continuous dynamic scalar values from analog controls.</summary>
+        /// <summary>🕹️ Evaluates continuous dynamic scalar values from analog controls. Retained for compatibility; digital action types also support analog bindings.</summary>
         Axis
     }
 }

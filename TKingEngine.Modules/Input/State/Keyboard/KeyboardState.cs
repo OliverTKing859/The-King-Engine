@@ -42,7 +42,7 @@ namespace TKingEngine.Modules.Input.State.Keyboard
         /// <summary>📦 <i>Logging category assigned to the input state.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
         /// <summary>🧭 <i>Logging context identifying the axis state source.</i></summary>
-        private static readonly string      LogContext  = "KeyboardState";
+        private static readonly string      LogContext  = nameof(KeyboardState);
 
         /// <summary>⚙️ <i>Number of bits contained in each keyboard state segment.</i></summary>
         private const int BitSegmentSize = 64;
@@ -162,7 +162,7 @@ namespace TKingEngine.Modules.Input.State.Keyboard
 
             return high
                 ? (PreviousKeysHigh & bit) != 0
-                : (PreviousKeysLow  & bit)  != 0;
+                : (PreviousKeysLow  & bit) != 0;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

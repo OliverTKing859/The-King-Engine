@@ -213,21 +213,45 @@ Nicht relevant.
 Code-Snippet
 
 ```mermaid
-graph TD
-    Services[InputBackendServices] .->|implementiert| IServices[IInputBackendServices]
-    Resolver[InputBackendResolver] .->|implementiert| IResolver[IInputBackendResolver]
+classDiagram
     
-    Services -->|erzeugt| Context[InputBackendContext]
-    Services -->|instanziiert| Resolver
+    class InputBackendServices
+    class IInputBackendServices {
+        <<interface>>
+    }
     
-    Context -->|kapselt| WindowContext[IWindowInputContext]
-    Context -->|kapselt| DevConfig[InputDeviceConfig]
+    class InputBackendResolver
+    class IInputBackendResolver {
+        <<interface>>
+    }
     
-    Resolver -->|verwendet| Context
-    Resolver -->|wertet aus| Settings[InputBackendSettings]
-    Resolver -->|instanziiert| SilkBackend[SilkNetInputBackend]
+    class InputBackendContext
+    class IWindowInputContext {
+        <<interface>>
+    }
     
-    SilkBackend .->|implementiert| IBackend[IInputBackend]
+    class InputDeviceConfig
+    
+    class InputBackendSettings
+    
+    class SilkNetInputBackend
+    class IInputBackend {
+        <<interface>>
+    }
+    
+    InputBackendServices ..|> IInputBackendServices
+    InputBackendResolver ..|> IInputBackendResolver
+    SilkNetInputBackend ..|> IInputBackend
+    
+    InputBackendServices --> InputBackendContext : erzeugt
+    InputBackendServices --> InputBackendResolver : instanziiert
+    
+    InputBackendContext --> IWindowInputContext : kapselt
+    InputBackendContext --> InputDeviceConfig : kapselt
+    
+    InputBackendResolver --> InputBackendContext : verwendet
+    InputBackendResolver --> InputBackendSettings : wertet aus
+    InputBackendResolver --> SilkNetInputBackend : instanziiert
 ```
 
 * **Interfaces**:

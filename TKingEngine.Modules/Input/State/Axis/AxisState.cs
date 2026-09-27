@@ -41,7 +41,7 @@ namespace TKingEngine.Modules.Input.State.Axis
         /// <summary>📦 <i>Logging category assigned to the input state.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
         /// <summary>🧭 <i>Logging context identifying the axis state source.</i></summary>
-        private static readonly string      LogContext = "AxisState";
+        private static readonly string      LogContext = nameof(AxisState);
 
         /// <summary>
         ///     📦 <i>Fixed-size storage containing the current value of each supported gamepad axis.</i>

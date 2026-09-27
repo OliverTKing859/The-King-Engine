@@ -1,5 +1,6 @@
 ﻿using TKingEngine.Internal.Input;
 using TKingEngine.Internal.Input.Backend.Device;
+using TKingEngine.Internal.Input.Sink;
 
 using TKingEngine.Modules.Input.State;
 
@@ -42,12 +43,12 @@ namespace TKingEngine.Modules.Input.Device
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🟢 Initializes all attached input devices and connects their state events
-        ///     to the supplied <see cref="IInputState"/>.
+        ///     to the supplied <see cref="IInputSink"/>.
         /// </summary>
-        /// <param name="state">
-        ///     📦 <i>Input state container receiving device-generated state information.</i>
+        /// <param name="sink">
+        ///     📦 <i>Input event sink receiving device-generated events.</i>
         /// </param>
-        void Initialize(IInputState state);
+        void Initialize(IInputSink sink);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // POLLING

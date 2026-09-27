@@ -464,48 +464,50 @@ namespace TKingEngine.Mathematics.Albredo
         /// <param name="far">📦 <i>Distance to the far coordinate clip boundary plane. Must be greater than nearby bounds.</i></param>
         /// <returns>🏗️ <i>A new perspective projection matrix.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Mat4x4<T> CreatePerspective(
-            T fovYRadians,
-            T aspectRatio,
-            T near,
-            T far
-            )
+        public static Mat4x4<T> CreatePerspective(T fovYRadians, T aspectRatio, T near, T far)
         {
             if (aspectRatio <= T.Zero)
-            {
-                throw new ArgumentOutOfRangeException(
-                    nameof(aspectRatio),
-                    "Aspect ratio must be greater than zero."
-                );
-            }
-
+                throw new ArgumentOutOfRangeException(nameof(aspectRatio));
             if (near <= T.Zero)
-            {
-                throw new ArgumentOutOfRangeException(
-                    nameof(near),
-                    "Near plane distance must be greater than zero."
-                );
-            }
-
+                throw new ArgumentOutOfRangeException(nameof(near));
             if (far <= near)
-            {
-                throw new ArgumentOutOfRangeException(
-                    nameof(far),
-                    "Far plane distance must be greater than the near plane."
-                );
-            }
+                throw new ArgumentOutOfRangeException(nameof(far));
 
-            T two    = T.One  + T.One;
-            T yScale = T.One  / T.Tan(fovYRadians / two);
+            T two = T.One + T.One;
+            T yScale = T.One / T.Tan(fovYRadians / two);
             T xScale = yScale / aspectRatio;
-            T zRange = far    / (near             - far);
+            T zRange = far / (near - far);
 
             return new Mat4x4<T>(
-                xScale, T.Zero, T.Zero,         T.Zero,
-                T.Zero, yScale, T.Zero,         T.Zero,
-                T.Zero, T.Zero, zRange,        -T.One,
-                T.Zero, T.Zero, near * zRange,  T.Zero
-            );
+                xScale, T.Zero, T.Zero, T.Zero,
+                T.Zero, yScale, T.Zero, T.Zero,
+                T.Zero, T.Zero, zRange, -T.One,
+                T.Zero, T.Zero, near * zRange, T.Zero);
+        }
+
+        /// <summary>Creates a right-handed orthographic projection with a zero-to-one depth range.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Mat4x4<T> CreateOrthographic(T left, T right, T bottom, T top, T near, T far)
+        {
+            if (left >= right)
+                throw new ArgumentOutOfRangeException(nameof(left));
+            if (bottom >= top)
+                throw new ArgumentOutOfRangeException(nameof(bottom));
+            if (near <= T.Zero)
+                throw new ArgumentOutOfRangeException(nameof(near));
+            if (far <= near)
+                throw new ArgumentOutOfRangeException(nameof(far));
+
+            T two = T.One + T.One;
+            T depth = far - near;
+
+            return new Mat4x4<T>(
+                two / (right - left), T.Zero, T.Zero, T.Zero,
+                T.Zero, two / (top - bottom), T.Zero, T.Zero,
+                T.Zero, T.Zero, -T.One / depth, T.Zero,
+                -(right + left) / (right - left),
+                -(top + bottom) / (top - bottom),
+                -near / depth, T.One);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

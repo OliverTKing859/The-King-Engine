@@ -1,0 +1,223 @@
+# TKingEngine — Agent Context
+
+## What is TKingEngine?
+
+**TKingEngine (TKE)** is a modular game engine/runtime built around strict separation of **public API, internal contracts, composition, runtime orchestration, modules, infrastructure, graphics, and mathematics**.
+
+The repository contains the engine itself. Preserve the existing architecture when modifying code.
+
+For detailed architecture documentation, see `README.md` and `TKE.Documentation`.
+
+---
+
+## Architecture
+
+The main layers are:
+
+```text
+TKE.Mathematics
+    ↓
+TKE.API
+    ↓
+TKE.Composition
+    ↓
+TKE.Core
+    ↓
+TKE.Modules
+    ↓
+TKE.Root
+```
+
+Supporting layers:
+
+```text
+TKE.Internal        → internal engine contracts
+TKE.Infrastructure  → platform/external-library boundary
+TKE.Graphics        → graphics abstraction + GPU backends
+TKE.Documentation   → documentation only
+```
+
+`TKE.Mathematics` is independent and must not depend on higher layers.
+
+`TKE.Root` is the **Composition Root** and assembles the engine. It should not contain subsystem implementations.
+
+---
+
+## Core Principles
+
+### 1. Public vs Internal
+
+* `TKE.API` = contracts exposed to external applications/games.
+* `TKE.Internal` = contracts used only between trusted engine assemblies.
+* Prefer `internal` over `public` for implementation details.
+* Use `InternalsVisibleTo` deliberately.
+* Never expose internal engine infrastructure merely for convenience.
+
+### 2. Composition vs Runtime
+
+Keep these responsibilities separate:
+
+```text
+Composition:
+Bootstrap → Orchestrator → Modules → Contexts / Services
+
+Runtime:
+EngineLoop → EngineLifecycle → Runtime Managers
+```
+
+* `EngineBootstrap` composes the engine.
+* `EngineOrchestrator` controls module lifecycle.
+* `EngineLoop` controls frame execution.
+* `EngineLifecycle` manages runtime registrations.
+
+Do not turn one of these into a god class.
+
+### 3. Module Ownership
+
+Modules own their own managers, backends, and resources.
+
+A module may access another module, but **must not own or dispose its lifetime**.
+
+```text
+Module A
+ ├─ owns → own managers/resources
+ └─ accesses → Module B
+
+Module A ✕ disposes Module B
+```
+
+### 4. Lifecycle
+
+The intended lifecycle is:
+
+```text
+Build
+→ Config
+→ Service Registration
+→ Wire
+→ Validate
+→ Activate
+→ Runtime
+→ Dispose
+```
+
+Do not change lifecycle order without understanding the ownership and dependency consequences.
+
+### 5. Runtime
+
+`EngineLoop` operates through runtime contracts:
+
+```text
+IPreTickable
+ITickable
+IFixedTickable
+IPostTickable
+IRenderable
+```
+
+Do not add concrete module-specific logic to the loop when a runtime contract can express the behavior.
+
+---
+
+## Graphics Boundary
+
+`TKE.Graphics` is backend-oriented and must remain independent from platform/window infrastructure.
+
+```text
+Platform / Window
+    ↓
+neutral surface data
+    ↓
+TKE.Graphics
+    ↓
+IGraphicsBackend
+    ↓
+Vulkan / other GPU backend
+```
+
+Rules:
+
+* `TKE.Graphics` must not depend on `TKE.Infrastructure`.
+* Graphics must not depend on `WindowModule`.
+* Do not pass native window/platform types through the Graphics boundary.
+* `RendererModule` adapts `FrameContext` → `GraphicsFrame`.
+* `GraphicsModule` / `GraphicsManager` owns the graphics backend.
+* Renderer does not own the graphics backend.
+* Graphics resize handling uses frame/surface data, not Window events or `IEventBus`.
+
+---
+
+## Dependency Rules
+
+Avoid dependency cycles and unnecessary project references.
+
+In particular:
+
+```text
+TKE.Mathematics  → no TKE dependencies
+TKE.API          → no concrete implementations
+TKE.Core         → no direct platform-library usage
+TKE.Graphics     → no Infrastructure dependency
+```
+
+If a dependency seems necessary, first consider whether it belongs behind an existing:
+
+* API contract
+* internal contract
+* context
+* service
+* module boundary
+* neutral data type
+
+Do not bypass architectural boundaries for convenience.
+
+---
+
+## When Adding Code
+
+Before implementing something, ask:
+
+1. **Which layer owns this responsibility?**
+2. **Does an existing abstraction already solve this?**
+3. **Should this be public or internal?**
+4. **Who owns its lifetime?**
+5. **Which lifecycle phase should create/use/dispose it?**
+6. **Does this introduce a new dependency or violate an existing boundary?**
+
+Prefer the **smallest change that preserves the architecture**.
+
+---
+
+## Important Current Constraints
+
+Current module registration order:
+
+```text
+WindowModule
+→ InputModule
+→ CursorModule
+→ GraphicsModule
+→ RendererModule
+```
+
+Current module disposal order:
+
+```text
+RendererModule
+→ GraphicsModule
+→ CursorModule
+→ InputModule
+→ WindowModule
+```
+
+Do not change either order casually.
+
+---
+
+## Agent Rule
+
+When in doubt:
+
+> **Preserve boundaries, ownership, visibility, dependency direction, and lifecycle semantics before optimizing for implementation convenience.**
+
+Do not introduce new architecture unless the existing architecture demonstrably cannot support the required behavior.

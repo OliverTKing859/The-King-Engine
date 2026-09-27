@@ -1,10 +1,11 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
-
+using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Core.Game;
+using TKingEngine.API.Core.Engine;
 using TKingEngine.Core.Loop;
 
-using TKingEngine.Internal.Core.Game.Application;
-
 using TKingEngine.Root.Engine.Config.Logging;
+using TKingEngine.Core.Game.Instance;
 
 namespace TKingEngine.Root.Engine
 {
@@ -38,8 +39,17 @@ namespace TKingEngine.Root.Engine
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🔄 <i>Main execution loop driving window updates, telemetry, and rendering cycles.</i></summary>
+        private readonly ILogger logger;
         private readonly EngineLoop loop;
+        private readonly Dictionary<GameInstanceId, GameInstance> gameInstances = new();
+        private long nextGameInstanceId;
+
+        /// <summary>Game runtimes currently owned by this engine.</summary>
+        public IReadOnlyCollection<GameInstance> GameInstances => gameInstances.Values;
+        private int state = (int)EngineState.Ready;
+
+        public EngineState State
+            => (EngineState)Volatile.Read(ref state);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -54,9 +64,23 @@ namespace TKingEngine.Root.Engine
         ///     </para>
         /// </remarks>
         /// <param name="loop">🔄 <i>The pre-wired update execution engine loop.</i></param>
-        internal TKingEngine(EngineLoop loop)
+        internal TKingEngine(
+            EngineLoop loop,
+            ILogger logger,
+            IGame game,
+            Action closeRuntime,
+            GameInstanceId initialId,
+            GameConfig gameConfig
+            )
         {
+            ArgumentNullException.ThrowIfNull(loop);
+            this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            ArgumentNullException.ThrowIfNull(game);
+            ArgumentNullException.ThrowIfNull(closeRuntime);
+            ArgumentNullException.ThrowIfNull(gameConfig);
+
             this.loop = loop;
+            AddGameInstance(initialId, game, gameConfig, loop, closeRuntime);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -71,7 +95,138 @@ namespace TKingEngine.Root.Engine
         ///         the window pipeline and keeps control of the thread until module shutdown.
         ///     </para>
         /// </remarks>
-        public void Run() => loop.Run();
+        public void Run()
+        {
+            Interlocked.CompareExchange(
+                ref state,
+                (int)EngineState.Running,
+                (int)EngineState.Ready);
+
+            var instance = gameInstances.Values.FirstOrDefault()
+                ?? throw new InvalidOperationException("The engine has no game instances to run.");
+
+            logger.Info(LogCategory.Core, nameof(TKingEngine), "[SHUTDOWN TRACE] TKingEngine.Run entering runtime");
+            instance.Run();
+            logger.Info(LogCategory.Core, nameof(TKingEngine), "[SHUTDOWN TRACE] TKingEngine.Run returning from runtime");
+        }
+
+        /// <summary>Runs one explicitly selected game runtime.</summary>
+        public void Run(GameInstanceId id)
+        {
+            if (!gameInstances.TryGetValue(id, out var instance))
+                throw new KeyNotFoundException($"GameInstance '{id}' is not registered.");
+
+            Interlocked.CompareExchange(
+                ref state,
+                (int)EngineState.Running,
+                (int)EngineState.Ready);
+
+            (instance ?? throw new KeyNotFoundException($"GameInstance '{id}' is not registered.")).Run();
+        }
+
+        /// <summary>Creates another game runtime in this engine process.</summary>
+        /// <summary>Creates a game runtime with configuration local to that instance.</summary>
+        public GameInstance CreateGameInstance(IGame game, GameConfig? gameConfig = null)
+        {
+            ArgumentNullException.ThrowIfNull(game);
+
+            // Each instance currently receives its own module graph. The shared logger and
+            // configuration remain engine-owned until dynamic composition is introduced.
+            var id = new GameInstanceId(++nextGameInstanceId);
+            var runtime = new EngineBootstrap(logger).Build(
+                game,
+                id,
+                gameConfig ?? new GameConfig());
+            var instance = runtime.TakeGameInstance(id);
+
+            gameInstances.Add(instance.Id, instance);
+            return instance;
+        }
+
+        /// <summary>Closes all game runtimes owned by this engine.</summary>
+        public void Shutdown()
+        {
+            while (true)
+            {
+                EngineState current = State;
+                if (current is EngineState.ShuttingDown or EngineState.Disposed)
+                    return;
+
+                if (Interlocked.CompareExchange(
+                        ref state,
+                        (int)EngineState.ShuttingDown,
+                        (int)current)
+                    == (int)current)
+                {
+                    loop.Close();
+                    return;
+                }
+            }
+        }
+
+        /// <summary>Requests shutdown of the current legacy runtime only.</summary>
+        public void Close() => Shutdown();
+
+        /// <summary>Explicitly persists the current engine settings.</summary>
+        public void SaveEngineSettings()
+        {
+            // Configuration persistence is outside the Phase 0 baseline.
+        }
+
+        /// <summary>Explicitly persists the current game settings.</summary>
+        public void SaveGameSettings()
+        {
+            // Configuration persistence is outside the Phase 0 baseline.
+        }
+
+        internal void MarkDisposedAfterRuntimeShutdown()
+        {
+            foreach (GameInstance instance in gameInstances.Values)
+                instance.MarkDisposedAfterRuntimeShutdown();
+
+            Volatile.Write(ref state, (int)EngineState.Disposed);
+        }
+
+        internal void MarkShutdownRequested()
+        {
+            while (true)
+            {
+                EngineState current = State;
+                if (current is EngineState.ShuttingDown or EngineState.Disposed)
+                    return;
+
+                if (Interlocked.CompareExchange(
+                        ref state,
+                        (int)EngineState.ShuttingDown,
+                        (int)current)
+                    == (int)current)
+                    return;
+            }
+        }
+
+        private void AddGameInstance(
+            GameInstanceId id,
+            IGame game,
+            GameConfig gameConfig,
+            EngineLoop runtimeLoop,
+            Action closeRuntime)
+        {
+            var instance = new GameInstance(
+                id,
+                game,
+                gameConfig,
+                runtimeLoop.Run,
+                closeRuntime
+            );
+
+            nextGameInstanceId = Math.Max(nextGameInstanceId, id.Value);
+            gameInstances.Add(id, instance);
+        }
+
+        internal GameInstance TakeGameInstance(GameInstanceId id)
+            => gameInstances.Remove(id, out GameInstance? instance)
+                ? instance
+                : throw new KeyNotFoundException($"GameInstance '{id}' is not registered.");
 
         /// <summary>
         ///     🚀 Bootstraps a fully wired engine instance and immediately initiates runtime execution.
@@ -83,11 +238,15 @@ namespace TKingEngine.Root.Engine
         ///     </para>
         /// </remarks>
         /// <param name="game">🎮 <i>The user game application instance to configure and run.</i></param>
-        public static void Start(IGameApplication game)
+        /// <summary>Bootstraps and runs a game with instance-local configuration.</summary>
+        public static void Start(IGame game, GameConfig? gameConfig = null)
         {
             ILogger logger = ConfigEngineLogging.CreateDevelopmentLogger();
 
-            var engine = new EngineBootstrap(logger).Build(game);
+            var engine = new EngineBootstrap(logger).Build(
+                game,
+                new GameInstanceId(1),
+                gameConfig ?? new GameConfig());
 
             // ═══ Future
             // ═══ optional hooks

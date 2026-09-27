@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 using TKingEngine.Internal.Input.Backend.Device;
 
@@ -37,7 +38,7 @@ namespace TKingEngine.Internal .Input.Backend
     ///         <seealso cref="IMouseDeltaReset"/>
     ///     </para>
     /// </remarks>
-    internal interface IInputBackend
+    internal interface IInputBackend : IDisposable
     {
         // ════════════════════════════════════════════════════════════════════════════════════
         // LIFECYCLE

@@ -9,5 +9,5 @@
   <ItemGroup>
 	  <Content Include="**\*.md" />
   </ItemGroup>
-
+	
 </Project>
