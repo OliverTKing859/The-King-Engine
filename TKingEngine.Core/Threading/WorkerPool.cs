@@ -17,6 +17,7 @@ internal sealed class WorkerPool : IDisposable
     private readonly BoundedMessageQueue<WorkItem> work;
     private readonly BoundedMessageQueue<WorkerResult> results;
     private readonly AutoResetEvent wake = new(false);
+    private readonly CountdownEvent workersStopped;
     private readonly CancellationTokenRegistration cancellationRegistration;
     private readonly ConcurrentDictionary<ulong, WorkerJob> jobs = new();
     private readonly Thread[] workers;
@@ -50,6 +51,7 @@ internal sealed class WorkerPool : IDisposable
             resultCapacity);
 
         workers = new Thread[workerCount];
+        workersStopped = new CountdownEvent(workerCount);
         cancellationRegistration = threading.CancellationToken.Register(() => wake.Set());
     }
 
@@ -58,6 +60,10 @@ internal sealed class WorkerPool : IDisposable
 
     public ThreadingLifecycleState State
         => (ThreadingLifecycleState)Volatile.Read(ref state);
+
+    public bool AreWorkersStopped => workersStopped.IsSet;
+
+    public void WaitForWorkersStopped() => workersStopped.Wait();
 
     public void Start()
     {
@@ -139,6 +145,8 @@ internal sealed class WorkerPool : IDisposable
 
         threading.RequireRole(ThreadRole.Platform);
 
+        threading.BeginShutdown();
+
         Volatile.Write(ref state, (int)ThreadingLifecycleState.Stopping);
         work.Complete();
 
@@ -152,6 +160,7 @@ internal sealed class WorkerPool : IDisposable
                 worker.Join();
         }
 
+        workersStopped.Wait();
         Volatile.Write(ref state, (int)ThreadingLifecycleState.Stopped);
     }
 
@@ -170,6 +179,7 @@ internal sealed class WorkerPool : IDisposable
         }
 
         cancellationRegistration.Dispose();
+        workersStopped.Dispose();
         wake.Dispose();
         Volatile.Write(ref state, (int)ThreadingLifecycleState.Disposed);
     }
@@ -215,6 +225,7 @@ internal sealed class WorkerPool : IDisposable
         }
         finally
         {
+            workersStopped.Signal();
             logger.Info(LogCategory.Core, nameof(WorkerPool),
                 $"Worker {workerIndex + 1:00} stopped | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={ThreadRole.Worker}");
         }

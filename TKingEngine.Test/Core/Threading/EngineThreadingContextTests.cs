@@ -193,6 +193,7 @@ public sealed class EngineThreadingContextTests
         Assert.True(token.IsCancellationRequested);
 
         threading.CompleteShutdown();
+        threading.AcknowledgeRuntimeStopped();
         Assert.Equal(ThreadingLifecycleState.Stopped, threading.State);
 
         threading.Dispose();

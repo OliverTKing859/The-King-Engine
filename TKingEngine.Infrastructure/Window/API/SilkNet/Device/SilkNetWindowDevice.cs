@@ -31,6 +31,10 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
         private readonly NativeWindowPlatform platform;
         private IWindowInputContext? inputContext;
         private bool isOpen    = true;
+        private int closeRequested;
+        private int loopExited;
+        private int disposeStarted;
+        private int disposed;
         private bool isFocused = true;
         private bool isResizable;
         private bool hasPendingResize;
@@ -71,6 +75,12 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
             }
         }
 
+        public bool IsCloseRequested => Volatile.Read(ref closeRequested) != 0;
+
+        public bool IsLoopExited => Volatile.Read(ref loopExited) != 0;
+
+        public bool IsDisposed => Volatile.Read(ref disposed) != 0;
+
         public bool IsFocused
         {
             get
@@ -102,6 +112,7 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
         public event Action<double>?     Updated;
         public event Action<double>?     Rendered;
         public event Action?             CloseRequested;
+        public event Action?             LoopExited;
         public event Action<Vec2I<int>>? Resized;
         public event Action<bool>?       FocusChanged;
 
@@ -138,12 +149,23 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
         // ════════════════════════════════════════════════════════════════════════════════
         public void Close()
         {
+            if (IsDisposed)
+                return;
+
             window.Close();
         }
 
         public void Run()
         {
-            window.Run();
+            try
+            {
+                window.Run();
+            }
+            finally
+            {
+                Volatile.Write(ref loopExited, 1);
+                LoopExited?.Invoke();
+            }
         }
 
         public void SetTitle(string title)
@@ -233,6 +255,9 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
 
         private void OnWindowClosing()
         {
+            if (Interlocked.Exchange(ref closeRequested, 1) != 0)
+                return;
+
             isOpen = false;
             CloseRequested?.Invoke();
         }
@@ -250,6 +275,16 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
         // ════════════════════════════════════════════════════════════════════════════════
         public void Dispose()
         {
+            if (Interlocked.Exchange(ref disposeStarted, 1) != 0)
+                return;
+
+            window.Load         -= OnWindowLoad;
+            window.Update       -= OnWindowUpdate;
+            window.Render       -= OnWindowRender;
+            window.Closing      -= OnWindowClosing;
+            window.Resize       -= OnWindowResize;
+            window.FocusChanged -= OnWindowFocusChanged;
+
             if (inputContext is SilkNetWindowInputContext silkInput)
                 silkInput.Native.Dispose();
 
@@ -257,11 +292,13 @@ namespace TKingEngine.Infrastructure.Window.API.SilkNet.Device
             isOpen       = false;
 
             window.Dispose();
+            Volatile.Write(ref disposed, 1);
 
             Loaded         = null;
             Updated        = null;
             Rendered       = null;
             CloseRequested = null;
+            LoopExited     = null;
             Resized        = null;
             FocusChanged   = null;
         }

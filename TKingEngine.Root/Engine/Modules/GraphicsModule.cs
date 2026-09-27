@@ -256,8 +256,6 @@ namespace TKingEngine.Root.Engine.Modules
                 "Dispose started"
             );
 
-            Manager?.Dispose();
-
             Manager       = null!;
             Facade        = null!;
 

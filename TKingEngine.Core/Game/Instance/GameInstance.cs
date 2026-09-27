@@ -71,7 +71,6 @@ public sealed class GameInstance : IDisposable
         try
         {
             close();
-            State = GameInstanceState.Disposed;
         }
         catch
         {

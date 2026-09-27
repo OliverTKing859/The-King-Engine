@@ -19,6 +19,7 @@ namespace TKingEngine.Modules.Window.Instance
         private readonly Action<Vec2I<int>> resizedHandler;
         private readonly Action<bool> focusChangedHandler;
         private WindowSnapshot snapshot;
+        private int disposeStarted;
 
         public WindowId Id { get; }
         public IWindowContext Context => resource.Context;
@@ -73,6 +74,9 @@ namespace TKingEngine.Modules.Window.Instance
 
         public void Dispose()
         {
+            if (Interlocked.Exchange(ref disposeStarted, 1) != 0)
+                return;
+
             resource.Device.Loaded -= loadedHandler;
             resource.Device.Resized -= resizedHandler;
             resource.Device.FocusChanged -= focusChangedHandler;

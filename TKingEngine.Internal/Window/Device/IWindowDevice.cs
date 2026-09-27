@@ -15,6 +15,9 @@ namespace TKingEngine.Internal.Window.Device
         Vec2I<int> ClientExtent { get; }
         bool IsResizable        { get; }
         bool IsOpen             { get; }
+        bool IsCloseRequested   { get; }
+        bool IsLoopExited       { get; }
+        bool IsDisposed         { get; }
         bool IsFocused          { get; }
         bool IsMinimized        { get; }
         bool HasPendingResize   { get; }
@@ -26,6 +29,7 @@ namespace TKingEngine.Internal.Window.Device
         event Action<double>?     Updated;
         event Action<double>?     Rendered;
         event Action?             CloseRequested;
+        event Action?             LoopExited;
         event Action<Vec2I<int>>? Resized;
         event Action<bool>?       FocusChanged;
 

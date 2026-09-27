@@ -21,6 +21,7 @@ internal sealed class RenderThreadRuntime : IDisposable
     private readonly ManualResetEventSlim initialized = new(false);
     private readonly ManualResetEventSlim runtimeStarted = new(false);
     private readonly ManualResetEventSlim renderInitialized = new(false);
+    private readonly ManualResetEventSlim stopped = new(false);
     private readonly AutoResetEvent wake = new(false);
     private readonly CancellationTokenRegistration cancellationRegistration;
 
@@ -58,6 +59,10 @@ internal sealed class RenderThreadRuntime : IDisposable
 
     public ThreadingLifecycleState State
         => (ThreadingLifecycleState)Volatile.Read(ref state);
+
+    public bool IsStopped => stopped.IsSet;
+
+    public void WaitForStopped() => stopped.Wait();
 
     public void Configure(Action disposeRenderResources)
         => this.disposeRenderResources = disposeRenderResources
@@ -171,6 +176,8 @@ internal sealed class RenderThreadRuntime : IDisposable
         if (ReferenceEquals(Thread.CurrentThread, renderThread))
             throw new InvalidOperationException("The Render thread cannot synchronously join itself.");
 
+        threading.BeginShutdown();
+
         Interlocked.Exchange(ref stopRequested, 1);
         Interlocked.CompareExchange(
             ref state,
@@ -184,8 +191,8 @@ internal sealed class RenderThreadRuntime : IDisposable
         wake.Set();
         renderThread.Join();
 
-        if (State != ThreadingLifecycleState.Disposed)
-            Volatile.Write(ref state, (int)ThreadingLifecycleState.Stopped);
+        if (!stopped.IsSet)
+            throw new InvalidOperationException("The Render thread joined without reporting completion.");
     }
 
     public void ThrowIfFailed()
@@ -198,6 +205,7 @@ internal sealed class RenderThreadRuntime : IDisposable
         initialized.Dispose();
         runtimeStarted.Dispose();
         renderInitialized.Dispose();
+        stopped.Dispose();
         wake.Dispose();
         Volatile.Write(ref state, (int)ThreadingLifecycleState.Disposed);
     }
@@ -267,8 +275,8 @@ internal sealed class RenderThreadRuntime : IDisposable
                 }
             }
         }
-        catch (Exception exception)
-        {
+            catch (Exception exception)
+            {
             Interlocked.CompareExchange(
                 ref failure,
                 ExceptionDispatchInfo.Capture(exception),
@@ -293,11 +301,14 @@ internal sealed class RenderThreadRuntime : IDisposable
                     cancellationFailure);
             }
 
-            // Keep Render ownership until the platform has stopped Game and explicitly
-            // releases this thread. This prevents Render-owned disposal from racing a
-            // Game-thread frame that is still leaving ProcessFrame.
+            // Render-owned resources must not be released while the Game thread
+            // may still be leaving a frame that references them. The platform
+            // shutdown coordinator stops Game first and then sets stopRequested
+            // through StopAndJoin(), allowing this wait to complete without the
+            // native window callback being blocked by the join.
             while (Volatile.Read(ref stopRequested) == 0)
                 wake.WaitOne();
+
         }
         finally
         {
@@ -327,8 +338,9 @@ internal sealed class RenderThreadRuntime : IDisposable
 
             initialized.Set();
             renderInitialized.Set();
-            Volatile.Write(ref state, (int)ThreadingLifecycleState.Stopped);
             wake.Set();
+            Volatile.Write(ref state, (int)ThreadingLifecycleState.Stopped);
+            stopped.Set();
             logger.Info(LogCategory.Core, nameof(RenderThreadRuntime),
                 $"Render thread stopped | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={ThreadRole.Render}");
         }

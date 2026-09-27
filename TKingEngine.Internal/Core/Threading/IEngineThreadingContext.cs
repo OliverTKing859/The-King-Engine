@@ -29,4 +29,6 @@ internal interface IEngineThreadingContext : IDisposable
     void BeginShutdown();
 
     void CompleteShutdown();
+
+    void AcknowledgeRuntimeStopped();
 }

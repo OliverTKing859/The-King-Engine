@@ -89,7 +89,6 @@ namespace TKingEngine.Root.Engine.Modules
         public void Dispose()
         {
             logger.Info(LogCategory, LogContext, "Dispose started");
-            Facade?.Dispose();
             Facade = null!;
             Manager = null!;
             logger.Info(LogCategory, LogContext, "Dispose completed");

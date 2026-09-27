@@ -80,8 +80,6 @@ namespace TKingEngine.Root.Engine.Modules
 
         public void Dispose()
         {
-            graphicsManager?.ReleaseResourceBindings();
-            Facade?.Dispose();
             ImageService?.Dispose();
             ImageService = null;
             Facade = null!;

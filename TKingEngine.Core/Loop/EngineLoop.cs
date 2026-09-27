@@ -1,4 +1,6 @@
- using TKingEngine.API.Infrastructure.Logger;
+using System.Runtime.ExceptionServices;
+
+using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Core.Game;
 using TKingEngine.Core.Context;
@@ -88,6 +90,7 @@ namespace TKingEngine.Core.Loop
         private readonly RenderThreadRuntime renderThread;
         private readonly WorkerPool workerPool;
         private Action? runtimeShutdown;
+        private Action? runtimeCompletion;
         private Action? runtimeDisposal;
         private int lifecycleDisposeStarted;
         private int updateCallbackObserved;
@@ -152,6 +155,10 @@ namespace TKingEngine.Core.Loop
         internal void BindRuntimeShutdown(Action runtimeShutdown)
             => this.runtimeShutdown = runtimeShutdown
                 ?? throw new ArgumentNullException(nameof(runtimeShutdown));
+
+        internal void BindRuntimeCompletion(Action runtimeCompletion)
+            => this.runtimeCompletion = runtimeCompletion
+                ?? throw new ArgumentNullException(nameof(runtimeCompletion));
 
         internal void BindRuntimeDisposal(Action runtimeDisposal)
             => this.runtimeDisposal = runtimeDisposal
@@ -235,6 +242,11 @@ namespace TKingEngine.Core.Loop
 
             threading.Start();
 
+            var failures = new List<Exception>();
+            bool runtimeShutdownComplete = false;
+            bool windowRunEntered = false;
+            bool windowLoopExited = false;
+
             try
             {
                 if (window is null)
@@ -264,7 +276,9 @@ namespace TKingEngine.Core.Loop
                         $"Platform runtime entered | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
                     logger.Info(LogCategory, LogContext,
                         $"Platform loop entered | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
+                    windowRunEntered = true;
                     window.Run();
+                    windowLoopExited = true;
                 }
             }
             catch (Exception exception)
@@ -275,37 +289,88 @@ namespace TKingEngine.Core.Loop
                     $"===== PLATFORM LOOP FAILURE =====\nThread: Platform\nManagedThreadId: {Environment.CurrentManagedThreadId}\nThreadRole: {ThreadRole.Platform}\nState: {threading.State}\nException: {exception}\nStackTrace: {exception.StackTrace}\n=================================",
                     exception);
 
-                if (threading.State != ThreadingLifecycleState.Disposed &&
-                    threading.IsRoleOwnerThread(ThreadRole.Platform))
+                if (windowRunEntered)
+                    windowLoopExited = true;
+
+                failures.Add(exception);
+            }
+            finally
+            {
+                if (!windowLoopExited && windowRunEntered)
+                    logger.Warn(LogCategory, LogContext,
+                        "Platform window loop exited through an exception; beginning runtime finalization.");
+
+                try
+                {
+                    using (threading.EnterRole(ThreadRole.Platform))
+                        runtimeShutdown?.Invoke();
+                }
+                catch (Exception exception)
+                {
+                    failures.Add(exception);
+                }
+
+                try
+                {
+                    if (runtimeCompletion is null)
+                    {
+                        failures.Add(new InvalidOperationException(
+                            "Runtime completion was not bound before the engine loop started."));
+                    }
+                    else
+                    {
+                        using (threading.EnterRole(ThreadRole.Platform))
+                            runtimeCompletion();
+
+                        runtimeShutdownComplete = true;
+                    }
+                }
+                catch (Exception exception)
+                {
+                    failures.Add(exception);
+                }
+
+                if (runtimeShutdownComplete && runtimeDisposal is not null)
                 {
                     try
                     {
                         using (threading.EnterRole(ThreadRole.Platform))
-                        {
-                            runtimeShutdown?.Invoke();
-                        }
+                            runtimeDisposal();
                     }
-                    catch
+                    catch (Exception exception)
                     {
-                        // Preserve the original window-loop exception.
+                        failures.Add(exception);
                     }
                 }
 
-                throw;
-            }
-            finally
-            {
-                if (runtimeDisposal is not null)
+                if (runtimeShutdownComplete)
                 {
-                    using (threading.EnterRole(ThreadRole.Platform))
-                        runtimeDisposal();
+                    try
+                    {
+                        gameThread.Dispose();
+                        renderThread.Dispose();
+                        workerPool.Dispose();
+                        threading.Dispose();
+                    }
+                    catch (Exception exception)
+                    {
+                        failures.Add(exception);
+                    }
                 }
-
-                gameThread.Dispose();
-                renderThread.Dispose();
-                workerPool.Dispose();
-                threading.Dispose();
+                else
+                {
+                    logger.Error(
+                        LogCategory,
+                        LogContext,
+                        "Runtime completion was not proven; runtime-owned synchronization resources remain undisposed.");
+                }
             }
+
+            if (failures.Count == 1)
+                ExceptionDispatchInfo.Capture(failures[0]).Throw();
+
+            if (failures.Count > 1)
+                throw new AggregateException("Engine loop shutdown failed.", failures);
         }
 
         /// <summary>Requests shutdown of this loop's associated window only.</summary>
@@ -590,21 +655,7 @@ namespace TKingEngine.Core.Loop
                 "TKingEngine shutdown initiated."
             );
 
-            try
-            {
-                runtimeShutdown?.Invoke();
-                if (runtimeShutdown is null)
-                {
-                    threading.BeginShutdown();
-                    gameThread.StopAndJoin();
-                    renderThread.StopAndJoin();
-                    DisposeLifecycleSystems();
-                }
-            }
-            finally
-            {
-                threading.CompleteShutdown();
-            }
+            runtimeShutdown?.Invoke();
 
             logger.Info(
                 LogCategory,

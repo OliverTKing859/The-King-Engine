@@ -54,6 +54,7 @@ internal sealed class GameThreadRuntime : IDisposable
     private readonly object frameScheduleGate = new();
     private readonly ManualResetEventSlim initialized = new(false);
     private readonly ManualResetEventSlim runtimeStarted = new(false);
+    private readonly ManualResetEventSlim stopped = new(false);
     private readonly CancellationTokenRegistration cancellationRegistration;
 
     private Thread? thread;
@@ -101,6 +102,10 @@ internal sealed class GameThreadRuntime : IDisposable
 
     public FrameContextSnapshot? LatestFrame
         => Volatile.Read(ref latestFrame);
+
+    public bool IsStopped => stopped.IsSet;
+
+    public void WaitForStopped() => stopped.Wait();
 
     public bool TryReadRenderFrame(out FrameContextSnapshot? snapshot)
     {
@@ -248,6 +253,8 @@ internal sealed class GameThreadRuntime : IDisposable
         if (ReferenceEquals(Thread.CurrentThread, gameThread))
             throw new InvalidOperationException("The Game thread cannot synchronously join itself.");
 
+        threading.BeginShutdown();
+
         while (true)
         {
             ThreadingLifecycleState current = State;
@@ -269,8 +276,8 @@ internal sealed class GameThreadRuntime : IDisposable
         wake.Set();
         gameThread.Join();
 
-        if (State != ThreadingLifecycleState.Disposed)
-            Volatile.Write(ref state, (int)ThreadingLifecycleState.Stopped);
+        if (!stopped.IsSet)
+            throw new InvalidOperationException("The Game thread joined without reporting completion.");
     }
 
     public void ThrowIfFailed()
@@ -290,6 +297,7 @@ internal sealed class GameThreadRuntime : IDisposable
         cancellationRegistration.Dispose();
         initialized.Dispose();
         runtimeStarted.Dispose();
+        stopped.Dispose();
         wake.Dispose();
         Volatile.Write(ref state, (int)ThreadingLifecycleState.Disposed);
     }
@@ -387,8 +395,9 @@ internal sealed class GameThreadRuntime : IDisposable
             logger.Info(LogCategory.Core, nameof(GameThreadRuntime),
                 $"Game thread stopping | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={ThreadRole.Game}");
             initialized.Set();
-            Volatile.Write(ref state, (int)ThreadingLifecycleState.Stopped);
             wake.Set();
+            Volatile.Write(ref state, (int)ThreadingLifecycleState.Stopped);
+            stopped.Set();
             logger.Info(LogCategory.Core, nameof(GameThreadRuntime),
                 $"Game thread stopped | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={ThreadRole.Game}");
         }

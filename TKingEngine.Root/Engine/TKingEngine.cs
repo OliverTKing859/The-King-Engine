@@ -45,7 +45,10 @@ namespace TKingEngine.Root.Engine
 
         /// <summary>Game runtimes currently owned by this engine.</summary>
         public IReadOnlyCollection<GameInstance> GameInstances => gameInstances.Values;
-        public EngineState State { get; private set; } = EngineState.Ready;
+        private int state = (int)EngineState.Ready;
+
+        public EngineState State
+            => (EngineState)Volatile.Read(ref state);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -93,7 +96,11 @@ namespace TKingEngine.Root.Engine
         /// </remarks>
         public void Run()
         {
-            State = EngineState.Running;
+            Interlocked.CompareExchange(
+                ref state,
+                (int)EngineState.Running,
+                (int)EngineState.Ready);
+
             var instance = gameInstances.Values.FirstOrDefault()
                 ?? throw new InvalidOperationException("The engine has no game instances to run.");
 
@@ -105,6 +112,11 @@ namespace TKingEngine.Root.Engine
         {
             if (!gameInstances.TryGetValue(id, out var instance))
                 throw new KeyNotFoundException($"GameInstance '{id}' is not registered.");
+
+            Interlocked.CompareExchange(
+                ref state,
+                (int)EngineState.Running,
+                (int)EngineState.Ready);
 
             (instance ?? throw new KeyNotFoundException($"GameInstance '{id}' is not registered.")).Run();
         }
@@ -131,11 +143,22 @@ namespace TKingEngine.Root.Engine
         /// <summary>Closes all game runtimes owned by this engine.</summary>
         public void Shutdown()
         {
-            if (State is EngineState.ShuttingDown or EngineState.Disposed)
-                return;
+            while (true)
+            {
+                EngineState current = State;
+                if (current is EngineState.ShuttingDown or EngineState.Disposed)
+                    return;
 
-            State = EngineState.ShuttingDown;
-            loop.Close();
+                if (Interlocked.CompareExchange(
+                        ref state,
+                        (int)EngineState.ShuttingDown,
+                        (int)current)
+                    == (int)current)
+                {
+                    loop.Close();
+                    return;
+                }
+            }
         }
 
         /// <summary>Requests shutdown of the current legacy runtime only.</summary>
@@ -158,7 +181,24 @@ namespace TKingEngine.Root.Engine
             foreach (GameInstance instance in gameInstances.Values)
                 instance.MarkDisposedAfterRuntimeShutdown();
 
-            State = EngineState.Disposed;
+            Volatile.Write(ref state, (int)EngineState.Disposed);
+        }
+
+        internal void MarkShutdownRequested()
+        {
+            while (true)
+            {
+                EngineState current = State;
+                if (current is EngineState.ShuttingDown or EngineState.Disposed)
+                    return;
+
+                if (Interlocked.CompareExchange(
+                        ref state,
+                        (int)EngineState.ShuttingDown,
+                        (int)current)
+                    == (int)current)
+                    return;
+            }
         }
 
         private void AddGameInstance(

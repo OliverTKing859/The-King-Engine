@@ -242,6 +242,16 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
 
         if (State == ThreadingLifecycleState.Stopping)
             SignalCancellation();
+    }
+
+    /// <summary>
+    ///     Acknowledges runtime completion after the owning coordinator has verified
+    ///     that all runtime participants have exited their entry points.
+    /// </summary>
+    public void AcknowledgeRuntimeStopped()
+    {
+        if (State is ThreadingLifecycleState.Created or ThreadingLifecycleState.Starting or ThreadingLifecycleState.Running)
+            throw new InvalidOperationException("Runtime completion cannot be acknowledged before shutdown was requested.");
 
         Interlocked.CompareExchange(
             ref state,
@@ -254,12 +264,10 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
     {
         CompleteShutdown();
 
-        if (Interlocked.CompareExchange(
-                ref state,
-                (int)ThreadingLifecycleState.Disposed,
-                (int)ThreadingLifecycleState.Stopped)
-            == (int)ThreadingLifecycleState.Stopped)
+        ThreadingLifecycleState current = State;
+        if (current is ThreadingLifecycleState.Stopped or ThreadingLifecycleState.Stopping)
         {
+            Interlocked.Exchange(ref state, (int)ThreadingLifecycleState.Disposed);
             cancellation.Dispose();
         }
     }

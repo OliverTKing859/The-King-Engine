@@ -1,811 +1,162 @@
-Ja. Jetzt würde ich es **bewusst auf 8 Phasen begrenzen**. Mehr als das würde ich aktuell nicht festzurren, weil wir sonst anfangen, Implementierungsdetails vorherzusagen, die sich erst aus den vorherigen Phasen ergeben.
 
-Und ich würde die Phasen anders schneiden als „Game Thread → Render Thread → Worker“. **Erst Foundation und Ownership, dann die einzelnen Ausführungsmodelle.** Dadurch kann OpenCode nach jeder Phase den tatsächlichen Codezustand erneut analysieren.
 
-## TKE Threading — Gesamtplan
+## N. Implementation Plan
 
-```text
-PHASE 1
-Architecture & Bestandsaufnahme
-        ↓
-PHASE 2
-Threading Foundation & Ownership
-        ↓
-PHASE 3
-Game Thread
-        ↓
-PHASE 4
-Render Thread
-        ↓
-PHASE 5
-Worker Pool / Background Work
-        ↓
-PHASE 6
-Cross-Thread Communication & Module Migration
-        ↓
-PHASE 7
-Lifecycle, Shutdown & Resource Lifetime
-        ↓
-PHASE 8
-Validation, Stress Testing & Threading Audit
-```
+Noch keine Implementierung.
 
----
+### N.1 `TKingEngine.Root/Engine/TKingEngine.cs`
 
-# Phase 1 — Architektur & Bestandsaufnahme
+Erforderliche Änderungen:
 
-**Ziel:** Verstehen, was TKE heute tatsächlich macht und daraus den verbindlichen Threading-Blueprint ableiten.
+- Öffentliche `Shutdown()`-Anforderung an einen zentralen Lifecycle weiterleiten.
+- Mehrfachanforderungen atomar idempotent behandeln.
+- Externen Shutdown nicht synchron an unbeschränkte Thread-Joins koppeln.
+- Öffentlichen State nur als Lifecycle-Projektion verwenden.
+- Einen späteren öffentlichen Dispose-Einstieg an dieselbe State Machine binden, falls vorgesehen.
 
-Das hast du bereits durchgeführt.
+### N.2 `TKingEngine.Root/Engine/EngineBootstrap.cs`
 
-### Untersuchung
+Erforderliche Änderungen:
 
-- bestehende `Thread`-/`Task`-/`async`-Nutzung
-    
-- Hot Reload
-    
-- EngineLoop
-    
-- EngineLifecycle
-    
-- FrameContext
-    
-- Window / Platform
-    
-- Game / Composition
-    
-- Graphics
-    
-- Renderer
-    
-- EventBus
-    
-- RenderQueue
-    
-- Config
-    
-- Asset-System
-    
-- bestehende Synchronisation
-    
-- Ownership-Annahmen
-    
-- Lifecycle
-    
+- `closeRuntime` nicht mehr als vollständigen blockierenden Close-Callback verwenden.
+- Runtime-Shutdown-Koordinator bzw. dessen Bindings zentral verdrahten.
+- Fehlerakkumulation für Module-Shutdown und Thread-Stop vorsehen.
+- Sicherstellen, dass Game-, Render- und Worker-Stop-Schritte auch nach Einzel-Exceptions ausgeführt werden.
+- `RuntimeShutdownComplete` erst nach echter Completion setzen.
 
-### Ergebnis
+### N.3 `TKingEngine.Core/Loop/EngineLoop.cs`
 
-Der Blueprint definiert:
+Erforderliche Änderungen:
 
-- Thread-Rollen
-    
-- Ownership
-    
-- Thread-Affinitäten
-    
-- Kommunikationsgrenzen
-    
-- Synchronisationsbedarf
-    
-- Risiken
-    
-- Regeln `RULE-T01` bis `RULE-T15`
-    
+- `OnClose()` auf reine Shutdown-Anforderung reduzieren.
+- `window.Run()`-Rückkehr als `WindowLoopExited` erfassen.
+- Nach der Window-Loop-Rückkehr Runtime-Completion und Dispose in definierter Reihenfolge ausführen.
+- Update-, Render-, Resize- und Command-Pfade nach `ShutdownRequested` zuverlässig beenden oder ablehnen.
+- `finally` nicht mehr als unbedingte Dispose-Abkürzung verwenden, wenn die Completion-Grenze nicht erfüllt ist.
 
-**Keine Implementierung.**
+### N.4 `TKingEngine.Core/Threading/EngineThreadingContext.cs`
 
----
+Erforderliche Änderungen:
 
-# Phase 2 — Threading Foundation & Ownership
+- Cancellation-State von Runtime-Completion-State trennen.
+- `CompleteShutdown()` darf nicht allein aufgrund eines logischen States `Stopped` melden.
+- Der Context sollte nur dann `Stopped` melden, wenn der übergeordnete Runtime-Koordinator alle relevanten Completion-Signale bestätigt hat.
+- Keine Thread-spezifische Completion vortäuschen, die der Context nicht selbst besitzt.
 
-Jetzt beginnt die eigentliche Implementierung.
+### N.5 `TKingEngine.Core/Loop/GameThreadRuntime.cs`
 
-**Ziel:**
+Erforderliche Änderungen:
 
-Die grundlegende Threading-Infrastruktur schaffen, **ohne bereits die komplette Engine auf mehrere Threads umzustellen.**
+- `StopRequested`, `GameLoopExited` und `GameThreadStopped` getrennt modellieren.
+- Der Loop muss auf einen eigenen Stop-Zustand oder die zentrale Cancellation reagieren.
+- Completion muss ausschließlich nach tatsächlichem Entry-Point-Exit signalisiert werden.
+- `StopAndJoin()` darf nicht auf einen Loop warten, der seinen eigenen Runtime-State nicht prüft.
+- Die Grenzen für nicht-kooperatives `IGame`-Verhalten müssen dokumentiert bleiben.
 
-Der wichtigste Grundsatz:
+### N.6 `TKingEngine.Core/Loop/RenderThreadRuntime.cs`
 
-> **Ownership zuerst. Thread-Sicherheit nicht durch globale Locks erzwingen.**
+Erforderliche Änderungen:
 
-### Aufgaben
+- `RenderStopped` erst nach Render-Resource-Cleanup signalisieren.
+- Render-Fehlerpfad darf nicht auf eine Platform-Aktion warten, die durch einen bereits blockierten Shutdown ausgelöst werden muss.
+- Render-Resource-Ownership explizit festlegen.
+- Doppelte physische Dispose-Aufrufe zwischen Render-Thread und Modulen beseitigen.
 
-OpenCode soll aus Phase 1 ableiten und implementieren:
+### N.7 `TKingEngine.Core/Threading/WorkerPool.cs`
 
-- Threading-Kontext
-    
-- Thread-Identität / Thread-Affinität
-    
-- definierte Thread-Rollen
-    
-- Cancellation-Grundlage
-    
-- Thread-Lifecycle
-    
-- notwendige Work-/Command-Abstraktionen
-    
-- sichere Übergabepunkte
-    
-- benötigte Queues
-    
-- gegebenenfalls Snapshot-/Immutable-Mechanismen
-    
+Erforderliche Änderungen:
 
-Aber:
+- `JobCancellationRequested`, `JobCompleted`, `WorkerStopped` und `WorkersStopped` unterscheiden.
+- Worker-Completion erst nach tatsächlichem Worker-Entry-Point-Exit signalisieren.
+- Queue-Schließung und Job-Cancellation vor dem Completion-Wait durchführen.
+- Kooperative Grenzen für beliebige User-Jobs explizit dokumentieren.
+- Keine falsche Garantie einer terminierbaren beliebigen Fremdoperation geben.
 
-**Noch keine komplette Game-/Render-/Worker-Migration.**
+### N.8 `TKingEngine.Core/Orchestrator/EngineOrchestrator.cs`
 
-### Besonders wichtig
+Erforderliche Änderungen:
 
-Keine globale Lösung wie:
+- Shutdown- und Dispose-Phase getrennt beibehalten.
+- Shutdown-Fehler sammeln und nachfolgende zwingende Shutdown-Schritte ausführen.
+- Dispose-Phase erst durch den Runtime-Completion-Gate freigeben.
+- Dispose-Ownership der Render-/Graphics-Manager mit den Runtime-Ownern abstimmen.
 
-```csharp
-lock (_engine)
-```
+### N.9 `TKingEngine.Root/Engine/Modules/*`
 
-oder:
+Erforderliche Änderungen:
 
-```csharp
-lock (_graphics)
-```
+- `Shutdown()` nur für Stop-/Unsubscribe-/No-new-work-Aktionen verwenden.
+- `Dispose()` nur nach `RuntimeShutdownComplete` ausführen.
+- Render-/Graphics-Ressourcen einem einzigen physischen Dispose-Owner zuordnen.
+- Prüfen, ob Module nach Render-Thread-Cleanup noch Manager-Dispose aufrufen dürfen.
 
-als allgemeiner Schutzmechanismus.
+### N.10 Window-Backend-Komponenten
 
-Stattdessen:
+Betroffene Komponenten:
+
+- `SilkNetWindowDevice`
+- `SilkNetWindowBackend`
+- `WindowInstance`
+- `WindowRegistry`
+- `WindowModule`
+- `WindowLoopAdapter`
+
+Erforderliche Klärungen:
+
+- `CloseRequested`, `WindowLoopExited` und `WindowDisposed` getrennt abbilden.
+- Native Close-Callback kurz halten.
+- Native Thread-Affinität von Erstellung, Nutzung und Dispose explizit bestätigen.
+- Kein separater `PlatformDisposed`-State eingeführt werden, solange `IWindowPlatform` keinen eigenen Dispose-Vertrag besitzt.
+- Silk.NET-Verhalten zur Rückkehr aus `window.Run()` muss durch beobachtbaren Codepfad oder Backend-Vertrag abgesichert werden; es darf nicht angenommen werden.
+
+### N.11 Zustände, die ersetzt oder ergänzt werden sollten
+
+Bestehende Zustände mit unklarer Semantik:
 
 ```text
-Owner
-  ↓
-State
-  ↓
-explizite Übergabe
-  ↓
-anderer Thread
+EngineState.ShuttingDown
+ThreadingLifecycleState.Stopping
+ThreadingLifecycleState.Stopped
 ```
 
-### Ergebnis
-
-Eine funktionierende Threading-Grundlage, auf die die folgenden Phasen aufbauen können.
-
----
-
-# Phase 3 — Game Thread
-
-**Ziel:**
-
-Der Game Thread wird zum eindeutigen Owner des Game-/Simulation-Zustands.
-
-### Verantwortlichkeiten
-
-Unter anderem:
+Benötigte klar getrennte Konzepte:
 
 ```text
-Input
-Game Logic
-World State
-Simulation
-Game State
-Config-Anwendung
-Frame Preparation
-Game Lifecycle
+ShutdownRequested
+Stopping
+GameThreadStopped
+RenderThreadStopped
+WorkersStopped
+WindowLoopExited
+RuntimeShutdownComplete
+Disposing
+Disposed
 ```
 
-### Aufgaben
-
-- aktuellen Runtime-Loop entsprechend migrieren
-    
-- Game Thread eindeutig definieren
-    
-- Game-State-Ownership etablieren
-    
-- Input in das Game-Thread-Modell integrieren
-    
-- Game-/World-State nicht mehr beliebig threadübergreifend verändern lassen
-    
-- `FrameContext` sinnvoll als Übergabepunkt verwenden
-    
-- Plattform-Events sauber an den Game-Kontext übergeben
-    
-
-### Wichtig
-
-Der Game Thread soll **nicht** zum globalen Synchronisationspunkt werden.
-
-Er soll Owner seines Zustands sein.
-
----
-
-# Phase 4 — Render Thread
-
-Jetzt kommt die eigentliche Trennung von Game und Rendering.
-
-**Ziel:**
-
-Rendering bekommt einen dedizierten Ausführungskontext.
+Dabei müssen `GameThreadStopped`, `RenderThreadStopped` und `WorkersStopped` keine globalen Engine-States sein. Sie gehören zu den jeweiligen Runtime-Besitzern. Der globale Koordinator aggregiert sie zu:
 
 ```text
-Game Thread
-     │
-     │ Render Commands / Render Data
-     ▼
-Render Thread
-     │
-     ▼
-Graphics API
-     │
-     ▼
-GPU
+RuntimeShutdownComplete
 ```
 
-### Aufgaben
-
-- Render Thread etablieren
-    
-- Renderer auf Render-Thread-Ownership umstellen
-    
-- Graphics State entsprechend zuordnen
-    
-- RenderQueue/Command-System entsprechend implementieren
-    
-- `GraphicsDevice`
-    
-- `GraphicsPresenter`
-    
-- Window-/Surface-Lifetime
-    
-- GPU Resource Creation/Destruction
-    
-- Command Recording
-    
-- Submit
-    
-- Present
-    
-
-entsprechend der in Phase 1/2 definierten Ownership migrieren.
-
-### Wichtig
-
-Nicht alles aus `TKE.Graphics` muss auf den Render Thread.
-
-CPU-Arbeit wie:
+Die Soll-Grenze lautet:
 
 ```text
-Asset Reading
-Texture Decode
-Mesh Generation
-Shader Preparation
-```
-
-bleibt grundsätzlich vom eigentlichen GPU-/Render-Thread-Modell getrennt.
-
-### Ziel
-
-Der Game Thread darf Render-Arbeit **übergeben**, aber nicht einfach den Renderer-State direkt verändern.
-
----
-
-# Phase 5 — Worker Pool / Background Work
-
-Erst **jetzt** wird der Worker-Bereich richtig implementiert.
-
-Warum erst jetzt?
-
-Weil wir nun wissen:
-
-- was Game gehört
-    
-- was Render gehört
-    
-- was zwischen beiden übertragen wird
-    
-
-Damit wissen wir auch, welche Arbeit tatsächlich parallelisiert werden darf.
-
-### Worker-Kandidaten
-
-Zum Beispiel:
-
-```text
-Asset Loading
-File I/O
-Texture Processing
-Shader Compilation
-Mesh Generation
-Chunk Generation
-World Generation
-Noise
-CPU-intensive Berechnungen
-```
-
-### Modell
-
-```text
-Game Thread
-     │
-     │ Work Request
-     ▼
-Worker Pool
-     │
-     │ Result
-     ▼
-Game Thread
-```
-
-oder gegebenenfalls:
-
-```text
-Worker
-   │
-   │ Render Resource Preparation
-   ▼
-Render Boundary
-   │
-   ▼
-Render Thread
-```
-
-### Grundregel
-
-Worker dürfen nicht einfach fremden Engine-State mutieren.
-
-Statt:
-
-```text
-Worker → World State
-```
-
-bevorzugt:
-
-```text
-Worker
-   ↓
-Result / Snapshot / Data
-   ↓
-Owner
-```
-
----
-
-# Phase 6 — Cross-Thread Communication & Module Migration
-
-Jetzt werden die bestehenden TKE-Module schrittweise in die Threading-Architektur integriert.
-
-Das ist wahrscheinlich die **größte Phase**.
-
-### Betroffene Bereiche
-
-Unter anderem:
-
-```text
-TKE.Graphics
-TKE.Composition
-TKE.Core
-TKE.Internal
-TKE.Infrastructure
-TKE.API
-```
-
-und die konkreten Module:
-
-```text
-Camera
-Assets
-Configuration
-Graphics
-Material
-Mesh
-Renderer
-Shader
-Texture
-Time
-Window
-Input
-```
-
-### Für jedes Modul
-
-OpenCode muss feststellen:
-
-```text
-Owner?
-Thread?
-Read Access?
-Write Access?
-Cross-Thread Data?
-Communication?
-Lifetime?
-```
-
-Dann entsprechend migrieren.
-
-### Besonders wichtig
-
-`EventBus` darf nicht einfach „thread-safe gemacht“ werden, nur damit alles funktioniert.
-
-Stattdessen muss entschieden werden:
-
-```text
-Game Event
-Render Event
-Worker Event
-Platform Event
-```
-
-und wie diese Grenzen miteinander kommunizieren.
-
-Dasselbe gilt für:
-
-- Config
-    
-- Window State
-    
-- Input
-    
-- RenderQueue
-    
-- Asset State
-    
-- Graphics State
-    
-
----
-
-# Phase 7 — Lifecycle, Shutdown & Resource Lifetime
-
-Jetzt wird das gesamte Threading-Modell mit deinem Engine-Lifecycle verbunden.
-
-Dein bestehendes Modell:
-
-```text
-Build
-→ Config
-→ Wire
-→ Validate
-→ Activate
-→ Runtime
-→ Dispose
-```
-
-wird dabei explizit thread-aware.
-
-### Startup
-
-Zum Beispiel konzeptionell:
-
-```text
-Build
-   ↓
-Config
-   ↓
-Wire
-   ↓
-Validate
-   ↓
-Create Threading Infrastructure
-   ↓
-Start required Threads
-   ↓
-Activate Modules
-   ↓
-Runtime
-```
-
-Die tatsächliche Reihenfolge muss aus TKE abgeleitet werden.
-
-### Shutdown
-
-Besonders wichtig:
-
-```text
-Stop accepting new work
-        ↓
-Signal cancellation
-        ↓
-Complete required work
-        ↓
-Stop Worker Pool
-        ↓
-Stop Render Thread
-        ↓
-Release GPU Resources
-        ↓
-Release Window / Platform
-        ↓
-Dispose Modules
-        ↓
-Dispose Engine
-```
-
-Auch hier: **nicht blind übernehmen**, sondern anhand der tatsächlichen Abhängigkeiten bestimmen.
-
-### Ziel
-
-Kein:
-
-```text
-Worker läuft noch
+Runtime Active
     ↓
-Engine disposed
+ShutdownRequested
     ↓
-Worker greift auf zerstörtes Objekt zu
+Stopping
+    ↓
+GameThreadStopped
+RenderThreadStopped
+WorkersStopped
+    ↓
+RuntimeShutdownComplete
+    ↓
+Disposing
+    ↓
+Disposed
 ```
 
-und kein:
-
-```text
-Render Thread wartet auf Worker
-Worker wartet auf Render
-```
-
----
-
-# Phase 8 — Validation, Stress Testing & Threading Audit
-
-Jetzt wird nicht mehr primär Architektur gebaut.
-
-Jetzt wird überprüft:
-
-> **Ist die neue TKE-Threading-Architektur tatsächlich korrekt?**
-
-### Tests
-
-Unter anderem:
-
-- Startup/Shutdown wiederholt ausführen
-    
-- schnelle Window-Änderungen
-    
-- Fullscreen ↔ Windowed
-    
-- Resize
-    
-- Config Hot Reload
-    
-- Asset Loading während Runtime
-    
-- Worker Cancellation
-    
-- Render Queue Belastung
-    
-- viele Work Items
-    
-- Engine Shutdown während Worker-Arbeit
-    
-- Engine Shutdown während Render-Arbeit
-    
-- schnelle Game/Render-Frames
-    
-- Ressourcen-Erstellung und -Freigabe
-    
-- Race-Condition-Suche
-    
-- Deadlock-Suche
-    
-- Lifetime-/Dispose-Suche
-    
-
-### Performance
-
-Danach untersuchen:
-
-- Game Thread Stalls
-    
-- Render Thread Stalls
-    
-- Worker Starvation
-    
-- Queue Backpressure
-    
-- unnötige Synchronisation
-    
-- unnötige Kopien
-    
-- Frame Pacing
-    
-- CPU-Auslastung
-    
-- GPU-Auslastung
-    
-
-### Finaler Audit
-
-Für jedes relevante System:
-
-```text
-Owner
-Thread
-Read
-Write
-Communication
-Lifetime
-Synchronization
-```
-
-muss eindeutig sein.
-
----
-
-# Das Entscheidende an den 8 Phasen
-
-Ich würde die Grenze zwischen den Phasen **wirklich ernst nehmen**.
-
-Nicht:
-
-> „Phase 2 ist fertig, aber ich ändere schon mal Render Thread, weil es gerade praktisch ist.“
-
-Sondern:
-
-```text
-Phase 1
-Was haben wir?
-
-        ↓
-
-Phase 2
-Welche Threading-Grundlagen brauchen wir?
-
-        ↓
-
-Phase 3
-Wer besitzt Game State?
-
-        ↓
-
-Phase 4
-Wer besitzt Render State?
-
-        ↓
-
-Phase 5
-Was darf parallel arbeiten?
-
-        ↓
-
-Phase 6
-Wie kommunizieren die Systeme?
-
-        ↓
-
-Phase 7
-Wie lebt und stirbt das Ganze?
-
-        ↓
-
-Phase 8
-Funktioniert es wirklich?
-```
-
-Das passt meiner Meinung nach **sehr gut zu der Architektur, die du seit Januar aufgebaut hast**. Und gerade weil du bereits `EngineLoop`, `EngineLifecycle`, `FrameContext` und die Modulgrenzen hast, müssen wir jetzt nicht anfangen, eine komplett neue Engine neben TKE zu bauen. Die bestehende Architektur bekommt eine **Thread-Ownership-Dimension**.
-
-**Ich würde deshalb jetzt Phase 2 als nächsten OpenCode-Prompt ausformulieren — mit der wichtigen Vorgabe, dass OpenCode vor jeder Änderung den Phase-1-Blueprint gegen den aktuellen Code prüft und keine Architekturentscheidungen erfindet, die dort nicht begründet sind.**
-
-# **Phase 9 — Complete Threading Runtime Analysis**
-
-Diese Phase repariert **nichts**.
-
-Sie untersucht die fertige Threading-Implementierung und beantwortet für **jede relevante Stelle**:
-
-```
-Thread
-Owner
-Input
-Output
-Read
-Write
-Lifetime
-Synchronization
-Queue
-Blocking
-Affinity
-```
-
-Dabei wird zwischen drei Dingen unterschieden:
-
-```
-ARCHITEKTUR
-Was soll passieren?
-
-IMPLEMENTIERUNG
-Was wurde tatsächlich gebaut?
-
-RUNTIME
-Was passiert tatsächlich beim Ausführen?
-```
-
-Gerade deine aktuellen Beobachtungen sind dafür perfekt.
-
-Beispielsweise:
-
-```
-Architektur:
-Game Thread + Render Thread + Platform Thread
-
-Implementierung:
-ThreadRole.Game + ThreadRole.Render vorhanden
-
-Runtime:
-Visual Studio zeigt keinen Game-/Render-Thread
-```
-
-Das ist genau die Art von Differenz, die wir finden wollen.
-
----
-
-# Danach Phase 10 — Threading Problem Resolution
-
-Erst **nach** der Analyse.
-
-Dann nehmen wir beispielsweise:
-
-```
-❌ Engine beendet sich sofort
-❌ Game Thread läuft nicht
-❌ Render Thread läuft nicht
-❌ Input erreicht Game nicht
-❌ Window Title wird nicht aktualisiert
-❌ Platform/Render Boundary funktioniert nicht
-```
-
-und verfolgen jeweils:
-
-```
-Symptom
-   ↓
-Call Path
-   ↓
-Ownership
-   ↓
-Thread
-   ↓
-Boundary
-   ↓
-Lifetime
-   ↓
-Root Cause
-   ↓
-gezielter Fix
-```
-
-Nicht:
-
-```
-Problem
- ↓
-lock(...)
- ↓
-Problem verschwunden
-```
-
-😄
-
----
-
-# **Phase 11 — Threading Verification & Architecture Lock**
-
-Nachdem die Probleme behoben sind:
-
-```
-Visual Studio Threads
-        ↓
-TKE Platform Thread
-TKE Game Thread
-TKE Render Thread
-TKE Worker 01...
-```
-
-und wir prüfen erneut:
-
-- Wer läuft wo?
-- Wer besitzt welchen State?
-- Welche Daten überqueren Threads?
-- Welche Queues werden benutzt?
-- Wo wird gewartet?
-- Wo darf niemals gewartet werden?
-- Wie funktioniert Shutdown?
-- Was passiert bei Resize?
-- Was passiert bei Fullscreen?
-- Was passiert bei Hot Reload?
-- Was passiert bei Worker Cancellation?
-
-Dann wird daraus dein **wirklich gültiges TKE Threading-Modell**.
+Diese Architektur beseitigt die aktuelle begriffliche Verwechslung nur dann, wenn jeder Zustand an eine tatsächliche Completion-Bedingung gebunden wird. Neue State-Namen allein würden das Problem nicht lösen.

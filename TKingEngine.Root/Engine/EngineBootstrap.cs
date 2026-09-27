@@ -214,13 +214,14 @@ namespace TKingEngine.Root.Engine
                     modules.WindowConfiguration.ApplyExternalConfigurationOnGameThread(change);
                 },
                 modules.Configuration.ApplyPendingGameChanges);
-            loop.ConfigureRenderThread(
-                change => modules.Graphics.Manager.Resize(new GraphicsExtent2D(
-                    (uint)Math.Max(0, change.Extent.X),
-                    (uint)Math.Max(0, change.Extent.Y))),
+                loop.ConfigureRenderThread(
+                    change => modules.Graphics.Manager.Resize(new GraphicsExtent2D(
+                        (uint)Math.Max(0, change.Extent.X),
+                        (uint)Math.Max(0, change.Extent.Y))),
                 () =>
                 {
                     modules.Renderer.Manager.Dispose();
+                    modules.Graphics.Manager.ReleaseResourceBindings();
                     modules.Texture.Manager.Dispose();
                     modules.Mesh.Manager.Dispose();
                     modules.Graphics.Manager.Dispose();
@@ -239,6 +240,7 @@ namespace TKingEngine.Root.Engine
 
             TKingEngine? engineOwner = null;
             int shutdownStarted = 0;
+            Exception? deferredShutdownFailure = null;
             Action closeRuntime = () =>
             {
                 if (Interlocked.Exchange(ref shutdownStarted, 1) != 0)
@@ -248,32 +250,107 @@ namespace TKingEngine.Root.Engine
                     return;
                 }
 
+                engineOwner?.MarkShutdownRequested();
                 threading.RequireRoleOwnerThread(ThreadRole.Platform);
-                logger.Info(LogCategory.Core, nameof(EngineBootstrap), "SHUTDOWN BEGIN");
-                try
+                using (threading.EnterRole(ThreadRole.Platform))
                 {
-                    using (threading.EnterRole(ThreadRole.Platform))
+                    modules.Window.StopAcceptingPlatformCommands();
+                    threading.BeginShutdown();
+                }
+            };
+
+            Action completeRuntimeShutdown = () =>
+            {
+                threading.RequireRoleOwnerThread(ThreadRole.Platform);
+                var failures = new List<Exception>();
+                bool runtimeStopFailed = false;
+
+                using (threading.EnterRole(ThreadRole.Platform))
+                {
+                    try
                     {
-                        modules.Window.StopAcceptingPlatformCommands();
-                        threading.BeginShutdown();
                         orchestrator.RunShutdownPhase();
+                    }
+                    catch (Exception exception)
+                    {
+                        failures.Add(exception);
+                    }
+
+                    try
+                    {
                         loop.StopGameThread();
                         logger.Info(LogCategory.Core, nameof(EngineBootstrap), "GAME THREAD STOPPED");
+                    }
+                    catch (Exception exception)
+                    {
+                        failures.Add(exception);
+                        runtimeStopFailed = true;
+                    }
+
+                    try
+                    {
                         loop.StopRenderThread();
                         logger.Info(LogCategory.Core, nameof(EngineBootstrap), "RENDER THREAD STOPPED");
+                    }
+                    catch (Exception exception)
+                    {
+                        failures.Add(exception);
+                        runtimeStopFailed = true;
+                    }
+
+                    try
+                    {
                         loop.StopWorkerPool();
                         logger.Info(LogCategory.Core, nameof(EngineBootstrap), "WORKER POOL STOPPED");
                     }
+                    catch (Exception exception)
+                    {
+                        failures.Add(exception);
+                        runtimeStopFailed = true;
+                    }
+
+                    try
+                    {
+                        threading.CompleteShutdown();
+                    }
+                    catch (Exception exception)
+                    {
+                        failures.Add(exception);
+                        runtimeStopFailed = true;
+                    }
+
+                    if (!runtimeStopFailed)
+                    {
+                        try
+                        {
+                            threading.AcknowledgeRuntimeStopped();
+                            orchestrator.AcknowledgeRuntimeShutdownComplete();
+                        }
+                        catch (Exception exception)
+                        {
+                            failures.Add(exception);
+                            runtimeStopFailed = true;
+                        }
+                    }
                 }
-                finally
-                {
-                    threading.CompleteShutdown();
-                }
+
+                if (failures.Count == 0)
+                    return;
+
+                deferredShutdownFailure = failures.Count == 1
+                    ? failures[0]
+                    : new AggregateException("Runtime shutdown failed.", failures);
+
+                // A stop failure means the runtime completion boundary was not proven.
+                // Throwing prevents module disposal from crossing that boundary.
+                if (runtimeStopFailed)
+                    throw deferredShutdownFailure;
             };
 
             Action? loaded = null;
 
             loop.BindRuntimeShutdown(closeRuntime);
+            loop.BindRuntimeCompletion(completeRuntimeShutdown);
 
             loaded = () =>
             {
@@ -307,10 +384,47 @@ namespace TKingEngine.Root.Engine
             loop.BindRuntimeDisposal(() =>
             {
                 logger.Info(LogCategory.Core, nameof(EngineBootstrap), "DISPOSE BEGIN");
-                orchestrator.RunDisposePhase();
-                loop.DisposeLifecycleSystems();
-                engineOwner?.MarkDisposedAfterRuntimeShutdown();
-                logger.Info(LogCategory.Core, nameof(EngineBootstrap), "ENGINE DISPOSED");
+                var failures = new List<Exception>();
+
+                try
+                {
+                    orchestrator.RunDisposePhase();
+                }
+                catch (Exception exception)
+                {
+                    failures.Add(exception);
+                }
+
+                try
+                {
+                    loop.DisposeLifecycleSystems();
+                }
+                catch (Exception exception)
+                {
+                    failures.Add(exception);
+                }
+
+                if (failures.Count == 0)
+                {
+                    try
+                    {
+                        engineOwner?.MarkDisposedAfterRuntimeShutdown();
+                        logger.Info(LogCategory.Core, nameof(EngineBootstrap), "ENGINE DISPOSED");
+                    }
+                    catch (Exception exception)
+                    {
+                        failures.Add(exception);
+                    }
+                }
+
+                if (deferredShutdownFailure is not null)
+                    failures.Add(deferredShutdownFailure);
+
+                if (failures.Count == 1)
+                    throw failures[0];
+
+                if (failures.Count > 1)
+                    throw new AggregateException("Engine disposal failed.", failures);
             });
 
             TKingEngine engine = new(
