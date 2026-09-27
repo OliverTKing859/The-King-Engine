@@ -14,7 +14,7 @@
     ///         <seealso cref="TKingEngine.Abstractions.Infrastructure.Input.API.SilkNet.Settings.SilkNetInputSettings"/>
     ///     </para>
     /// </remarks>
-    public abstract class InputSettings
+    internal abstract class InputSettings
     {
         // ════════════════════════════════════════════════════════════
         // MARKER BASE TYPE (NO IMPLEMENTATION)

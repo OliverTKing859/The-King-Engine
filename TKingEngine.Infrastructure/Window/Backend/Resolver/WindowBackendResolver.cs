@@ -1,86 +1,44 @@
-﻿using System;
+using System;
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
-using TKingEngine.Infrastructure.Window.API.SilkNet;
-using TKingEngine.Infrastructure.Window.API.SilkNet.Settings;
 using TKingEngine.Infrastructure.Window.Backend.Context;
+using TKingEngine.Infrastructure.Window.API.SilkNet.Settings;
 
-using TKingEngine.Internal.Window.Config;
-using TKingEngine.Internal.Window.Settings;
+using TKingEngine.Internal.Window.Backend.Settings;
 
 namespace TKingEngine.Infrastructure.Window.Backend.Resolver
 {
-    /// <summary>
-    ///     🛠️ Resolves window backend implementations from their corresponding window settings.
-    /// </summary>
-    /// <remarks>
-    ///     <para>
-    ///         🧭 <see cref="WindowBackendResolver"/> forms the composition boundary between
-    ///         window configuration and concrete window backend implementations.
-    ///     </para>
-    ///
-    ///     <para>
-    ///         🔀 The resolver evaluates the runtime type of the provided <see cref="WindowSettings"/>
-    ///         and constructs the corresponding <see cref="IWindowBackend"/> using the
-    ///         deferred <see cref="WindowBackendContext"/>.
-    ///     </para>
-    ///
-    ///     <para>
-    ///         🧱 <i>Related types:</i>
-    ///         <seealso cref="IWindowBackendResolver"/>
-    ///         <seealso cref="WindowBackendContext"/>
-    ///         <seealso cref="SilkNetWindowSettings"/>
-    ///         <seealso cref="SilkNetWindowBackend"/>
-    ///     </para>
-    /// </remarks>
+    /// <summary>Selects the configured technical Window provider.</summary>
     internal sealed class WindowBackendResolver : IWindowBackendResolver
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🖨️ <i>Logger used for backend resolution diagnostics.</i></summary>
         private readonly        ILogger     logger;
-        /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Backend;
-        /// <summary>🧭 <i>Logging context identifier for the window backend resolver.</i></summary>
-        private static readonly string      LogContext  = "WindowBackendResolver";
+        private static readonly string      LogContext  = nameof(WindowBackendResolver);
 
-        /// <summary>📋 <i>Deferred context containing the dependencies required for backend construction.</i></summary>
         private readonly WindowBackendContext context;
-
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="WindowBackendResolver"/> class.
-        /// </summary>
-        /// <param name="context">📋 Deferred context containing the dependencies required for backend construction.</param>
-        /// <param name="logger">🖨️ Shared engine logger used for diagnostic output.</param>
         public WindowBackendResolver(
-            WindowBackendContext context,
-            ILogger              logger
+            ILogger              logger,
+            WindowBackendContext context
             )
         {
-            ArgumentNullException.ThrowIfNull(context);
-            ArgumentNullException.ThrowIfNull(logger);
-
-            this.context = context;
-            this.logger  = logger;
+            this.logger  = logger  ?? throw new ArgumentNullException(nameof(logger));
+            this.context = context ?? throw new ArgumentNullException(nameof(context));
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // BACKEND RESOLVER
+        // BACKEND RESOLUTION
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
-        public IWindowBackend Resolve(
-            WindowSettings settings,
-            WindowConfig   config
-            )
+        public IWindowBackend Resolve(WindowBackendSettings settings)
         {
             ArgumentNullException.ThrowIfNull(settings);
-            ArgumentNullException.ThrowIfNull(config);
 
             logger.Debug(
                 LogCategory,
@@ -91,48 +49,26 @@ namespace TKingEngine.Infrastructure.Window.Backend.Resolver
             IWindowBackend backend = settings switch
             {
                 SilkNetWindowSettings =>
-                    new SilkNetWindowBackend(
-                        config,
-                        context.RendererConfig,
-                        context.GraphicsSettings,
-                        logger
-                    ),
-
-                // GlfwWindowSettings =>
-                //     new GlfwWindowBackend(...),
-
+                    new API.SilkNet.SilkNetWindowBackend(context.Creation),
                 _ => ThrowUnsupportedSettings(settings.GetType().Name)
             };
 
             logger.Info(
                 LogCategory,
                 LogContext,
-                $"Window backend resolved: '{backend.GetType().Name}'"
-            );
+                $"Window backend resolved: '{backend.GetType().Name}'");
 
             return backend;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // HELPER
+        // RESOLUTION ERROR HANDLING
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     💥 Logs an unsupported backend setting and throws a <see cref="NotSupportedException"/>.
-        /// </summary>
-        /// <param name="settingsName">
-        ///     📦 Runtime type name of the unsupported window settings.
-        /// </param>
-        /// <returns>
-        ///     ⚙️ This method never returns normally.
-        /// </returns>
-        /// <exception cref="NotSupportedException">
-        ///     Thrown when no window backend is registered for the specified settings type.
-        /// </exception>
         private IWindowBackend ThrowUnsupportedSettings(string settingsName)
         {
             string message =
-                $"No backend registered for settings type '{settingsName}'. " +
-                $"Add the corresponding case to WindowBackendResolver.";
+                $"No window backend registered for settings type '{settingsName}'. " +
+                $"Add the corresponding case to {nameof(WindowBackendResolver)}.";
 
             logger.Error(
                 LogCategory,
@@ -140,9 +76,7 @@ namespace TKingEngine.Infrastructure.Window.Backend.Resolver
                 message
             );
 
-            throw new NotSupportedException(
-                $"{LogCategory}:{LogContext} {message}"
-            );
+            throw new NotSupportedException($"{LogCategory}:{LogContext} {message}");
         }
     }
 }

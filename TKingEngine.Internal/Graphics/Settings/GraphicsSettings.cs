@@ -11,9 +11,9 @@
     ///
     ///     <para>
     ///         🧱 <i>Related classes:</i>
-    ///         <seealso cref="Graphics.API.Vulkan.Settings.VulkanSettings"/>
-    ///         <seealso cref="Graphics.API.OpenGL.Settings.OpenGLSettings"/>
+        ///         <seealso cref="VulkanSettings"/>
+        ///         <seealso cref="OpenGLSettings"/>
     ///     </para>
     /// </remarks>
-    public abstract class GraphicsSettings { }
+    internal abstract class GraphicsSettings { }
 }

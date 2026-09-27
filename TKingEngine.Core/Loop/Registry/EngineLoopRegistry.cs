@@ -60,6 +60,9 @@ namespace TKingEngine.Core.Loop.Registry
         public void RegisterInitializable(IInitializable target)
             => engineLifecycle.Register(target);
 
+        public void RegisterRenderInitializable(IInitializable target)
+            => engineLifecycle.RegisterRenderInitializable(target);
+
         /// <inheritdoc />
         /// <remarks>
         ///     ⏱️ Forwards registration to <see cref="EngineLifecycle.RegisterPreUpdate(IPreTickable)"/>.
@@ -94,6 +97,9 @@ namespace TKingEngine.Core.Loop.Registry
         /// </remarks>
         public void RegisterRenderable(IRenderable target)
             => engineLifecycle.RegisterRender(target);
+
+        public void RegisterFramePreparer(IGameFramePreparable target)
+            => engineLifecycle.RegisterFramePreparer(target);
 
         /// <inheritdoc />
         /// <remarks>

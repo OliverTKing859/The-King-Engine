@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Internal.Composition.Module
+﻿/*namespace TKingEngine.Internal.Composition.Module
 {
     /// <summary>
     ///     🤝 Base contract for all lifecycle-managed engine modules.
@@ -13,9 +13,17 @@
     ///         for identification, logging, and registration tracking.
     ///     </para>
     /// </remarks>
-    public interface IModule
+    public interface IModule :
+        IBuildableModule,
+        IConfigurableModule,
+        IWireableModule,
+        IValidatableModule,
+        IActivatableModule,
+        IRuntimeableModule,
+        IDisposableModule
     {
         /// <summary>📄 Unique human-readable name of the module.</summary>
         string Name { get; }
     }
 }
+*/

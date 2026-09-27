@@ -15,5 +15,5 @@ namespace TKingEngine.Infrastructure.Input.API.SilkNet.Settings
     ///         <seealso cref="InputSettings"/>
     ///     </para>
     /// </remarks>
-    public sealed class SilkNetInputSettings : InputSettings { }
+    internal sealed class SilkNetInputSettings : InputSettings { }
 }

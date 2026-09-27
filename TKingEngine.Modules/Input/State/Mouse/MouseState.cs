@@ -40,7 +40,7 @@ namespace TKingEngine.Modules.Input.State.Mouse
         /// <summary>📦 <i>Logging category assigned to the input state.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
         /// <summary>🧭 <i>Logging context identifying the axis state source.</i></summary>
-        private static readonly string      LogContext  = "MouseState";
+        private static readonly string      LogContext  = nameof(MouseState);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -96,16 +96,14 @@ namespace TKingEngine.Modules.Input.State.Mouse
             // ═══ Mouse
             PreviousMouseButtons = CurrentMouseButtons;
 
-            // ═══ Reset per-frame accumulators
-            MouseDelta  = Vec2F<double>.Zero;
-            ScrollDelta = Vec2F<double>.Zero;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void EndFrame()
         {
-            // Reserved for future input post-processing pipeline
+            MouseDelta  = Vec2F<double>.Zero;
+            ScrollDelta = Vec2F<double>.Zero;
 
             // Future:
             // - Mouse smoothing!!!

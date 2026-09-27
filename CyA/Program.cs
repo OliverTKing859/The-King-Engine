@@ -1,4 +1,6 @@
 ﻿using CyA.Source;
+using System.IO;
+using TKingEngine.API.Core.Game;
 
 namespace CyA
 {
@@ -23,7 +25,31 @@ namespace CyA
         /// </remarks>
         public static void Main()
         {
-            TKingEngine.Root.Engine.TKingEngine.Start(new CyAGame());
+            TKingEngine.Root.Engine.TKingEngine.Start(
+                new CyAGame(),
+                new GameConfig
+                {
+                    ProjectRootPath = ResolveProjectRoot()
+                }
+            );
+
+        }
+
+        private static string ResolveProjectRoot()
+        {
+            DirectoryInfo? directory = new(AppContext.BaseDirectory);
+
+            while (directory is not null)
+            {
+                if (directory.GetFiles("*.csproj").Length > 0
+                    && (Directory.Exists(Path.Combine(directory.FullName, "Config"))
+                        || Directory.Exists(Path.Combine(directory.FullName, "options"))))
+                    return directory.FullName;
+
+                directory = directory.Parent;
+            }
+
+            return AppContext.BaseDirectory;
         }
     }
 }

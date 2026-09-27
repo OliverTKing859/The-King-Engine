@@ -65,7 +65,7 @@ namespace TKingEngine.Modules.Input.Analyzer.Keyboard
         /// <summary>📦 <i>Logging category assigned to keyboard input analysis.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
         /// <summary>🧭 <i>Logging context identifier for the keyboard analyzer.</i></summary>
-        private static readonly string      LogContext  = "KeyboardAnalyzer";
+        private static readonly string      LogContext  = nameof(KeyboardAnalyzer);
 
         /// <summary>📦 <i>Shared input state used to evaluate current and previous keyboard states.</i></summary>
         private readonly IInputState state;

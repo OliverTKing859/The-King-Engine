@@ -12,9 +12,10 @@ using TKingEngine.API.Module.Input.Mapping.Axis;
 using TKingEngine.API.Module.Input.Mapping.Gamepad;
 using TKingEngine.API.Module.Input.Mapping.Keyboard;
 using TKingEngine.API.Module.Input.Mapping.Mouse;
+using TKingEngine.API.Module.Window;
+using TKingEngine.Internal.Core.Threading;
 
 using TKingEngine.Modules.Input.ActionMap.Set.Manager;
-
 
 namespace TKingEngine.Modules.Input.Facade
 {
@@ -92,6 +93,9 @@ namespace TKingEngine.Modules.Input.Facade
         private readonly IInputMapSetManager contextManager;
         /// <summary>📦 <i>Shared input state containing real-time mouse and scroll information.</i></summary>
         private readonly IInputState             state;
+        private System.Action? nativeMouseDeltaReset;
+        private IEngineThreadingContext? threading;
+        public WindowId WindowId { get; private set; }
 
         /// <summary>📦 <i>Local cache storing resolved action instances by their input handles.</i></summary>
         private readonly Dictionary<InputActionHandle, IInputAction> handleCache = new();
@@ -107,9 +111,9 @@ namespace TKingEngine.Modules.Input.Facade
         /// <param name="contextManager">🧭 <i>Manager responsible for input context registration and activation.</i></param>
         /// <param name="state">📦 <i>Shared input state containing real-time pointer and scroll data.</i></param>
         public InputFacade(
-            IInputRegistry          registry,
+            IInputRegistry      registry,
             IInputMapSetManager contextManager,
-            IInputState             state
+            IInputState         state
             )
         {
             ArgumentNullException.ThrowIfNull(registry);
@@ -121,12 +125,29 @@ namespace TKingEngine.Modules.Input.Facade
             this.state          = state;
         }
 
+        public void Associate(WindowId windowId)
+        {
+            WindowId = windowId;
+        }
+
+        public void BindThreadingContext(IEngineThreadingContext threading)
+            => this.threading = threading ?? throw new ArgumentNullException(nameof(threading));
+
+        internal void RequireGameThread()
+            => threading?.RequireRole(ThreadRole.Game);
+
+        internal void BindNativeMouseDeltaReset(System.Action reset)
+            => nativeMouseDeltaReset = reset ?? throw new ArgumentNullException(nameof(reset));
+
         // ════════════════════════════════════════════════════════════════════════════════
         // MAP REGISTRATION
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void CreateMap(string name, int priority = 0)
-            => registry.CreateMap(name, priority);
+        {
+            RequireGameThread();
+            registry.CreateMap(name, priority);
+        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // ACTION REGISTRATION
@@ -143,6 +164,7 @@ namespace TKingEngine.Modules.Input.Facade
         /// </exception>
         public IInputBindingBuilder Action(string mapName, string actionName, InputActionType actionType)
         {
+            RequireGameThread();
             var map = registry.GetMap(mapName);
 
             if (map == null)
@@ -174,14 +196,20 @@ namespace TKingEngine.Modules.Input.Facade
         /// <param name="handle">🧭 <i>Unique handle identifying the input context.</i></param>
         /// <param name="mapNames">🗺️ <i>Names of the action maps associated with this context.</i></param>
         public void RegisterMapSet(InputMapSetHandle handle, params string[] mapNames)
-            => contextManager.RegisterMapSet(handle, mapNames);
+        {
+            RequireGameThread();
+            contextManager.RegisterMapSet(handle, mapNames);
+        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // SET ACTION-MAP-SET
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void SetActionMapSet(InputMapSetHandle handle)
-            => contextManager.SetActiveMapSet(handle);
+        {
+            RequireGameThread();
+            contextManager.SetActiveMapSet(handle);
+        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // ACTION STATE QUERIES
@@ -211,6 +239,11 @@ namespace TKingEngine.Modules.Input.Facade
             => ResolveAction(handle).IsLongPressed;
 
         // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public double GetActionValue(InputActionHandle handle)
+            => ResolveAction(handle).Value;
+
+        // ════════════════════════════════════════════════════════════════════════════════
         // MOUSE STATE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
@@ -219,7 +252,13 @@ namespace TKingEngine.Modules.Input.Facade
         ///     evaluation overhead.
         /// </remarks>
         public Vec2F<double> Position
-            => state.Mouse.MousePosition;
+        {
+            get
+            {
+                RequireGameThread();
+                return state.Mouse.MousePosition;
+            }
+        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
@@ -227,12 +266,22 @@ namespace TKingEngine.Modules.Input.Facade
         ///     Reflects the accumulated mouse movement during the current frame step.
         /// </remarks>
         public Vec2F<double> MouseDelta
-            => state.Mouse.MouseDelta;
+        {
+            get
+            {
+                RequireGameThread();
+                return state.Mouse.MouseDelta;
+            }
+        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void MouseDeltaControl()
-            => state.Mouse.MouseResetDelta();
+        {
+            RequireGameThread();
+            state.Mouse.MouseResetDelta();
+            nativeMouseDeltaReset?.Invoke();
+        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // SCROLL STATE
@@ -242,7 +291,13 @@ namespace TKingEngine.Modules.Input.Facade
         ///     Retrieves the raw 2D scroll vector accumulated during the active frame.
         /// </remarks>
         public Vec2F<double> ScrollDelta
-            => state.Mouse.ScrollDelta;
+        {
+            get
+            {
+                RequireGameThread();
+                return state.Mouse.ScrollDelta;
+            }
+        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE
@@ -274,6 +329,8 @@ namespace TKingEngine.Modules.Input.Facade
         /// <returns>🔍 <i>The resolved input action, or <see langword="null"/> when no matching action exists.</i></returns>
         private IInputAction ResolveAction(InputActionHandle handle)
         {
+            RequireGameThread();
+
             if (handleCache.TryGetValue(handle, out var cached))
                 return cached;
 
@@ -343,6 +400,7 @@ namespace TKingEngine.Modules.Input.Facade
             /// <returns>🧰 <i>This binding builder for continued binding configuration.</i></returns>
             public IInputBindingBuilder AddKey(params KeyCode[] keys)
             {
+                facade.RequireGameThread();
                 facade.registry.AddKey(
                     mapName,
                     actionName,
@@ -360,6 +418,7 @@ namespace TKingEngine.Modules.Input.Facade
             /// <returns>🧰 <i>This binding builder for continued binding configuration.</i></returns>
             public IInputBindingBuilder AddMouse(params MouseButton[] buttons)
             {
+                facade.RequireGameThread();
                 facade.registry.AddMouse(
                     mapName,
                     actionName,
@@ -377,6 +436,7 @@ namespace TKingEngine.Modules.Input.Facade
             /// <returns>🧰 <i>This binding builder for continued binding configuration.</i></returns>
             public IInputBindingBuilder AddGamepad(params GamepadButton[] buttons)
             {
+                facade.RequireGameThread();
                 facade.registry.AddGamepad(
                     mapName,
                     actionName,
@@ -392,6 +452,7 @@ namespace TKingEngine.Modules.Input.Facade
             /// <inheritdoc />
             public IInputBindingBuilder AddAxis(GamepadAxis axis)
             {
+                facade.RequireGameThread();
                 facade.registry.AddAxis(
                     mapName,
                     actionName,

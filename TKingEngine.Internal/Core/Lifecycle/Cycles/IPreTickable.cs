@@ -21,6 +21,9 @@
     /// </remarks>
     public interface IPreTickable
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PRE-TICK PROCESSING
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔄 Executes preliminary update logic prior to the primary tick pass.
         /// </summary>

@@ -21,6 +21,9 @@
     /// </remarks>
     public interface IPostTickable
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // POST-TICK PROCESSING
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔄 Executes cleanup or synchronization logic after the main tick pass finishes.
         /// </summary>

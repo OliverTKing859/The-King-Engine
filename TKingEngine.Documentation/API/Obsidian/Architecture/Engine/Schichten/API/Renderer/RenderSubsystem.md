@@ -6,7 +6,7 @@ Tags:
   - Documentation
   - Module
   - Renderer
-  - PublicAPI
+  - API
   - TKE
 ---
 

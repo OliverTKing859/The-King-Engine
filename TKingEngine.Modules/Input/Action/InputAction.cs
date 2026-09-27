@@ -20,8 +20,10 @@ namespace TKingEngine.Modules.Input.Action
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         ⚙️ The <b>InputAction</b> evaluates either digital button bindings or
-    ///         analog axis bindings according to its configured <see cref="Type"/>.
+    ///         ⚙️ The <b>InputAction</b> represents a single logical gameplay action that can
+    ///         combine digital button bindings and analog axis bindings at the same time.
+    ///         The configured <see cref="Type"/> describes the evaluation semantics of the
+    ///         logical action, not the kind of its input sources.
     ///     </para>
     ///
     ///     <para>
@@ -31,9 +33,12 @@ namespace TKingEngine.Modules.Input.Action
     ///     </para>
     ///
     ///     <para>
-    ///         🕹️ Axis evaluation combines all registered axis bindings, clamps the resulting
-    ///         value to the range from <c>-1</c> to <c>1</c>, and determines whether the action
-    ///         is active using an internal change threshold.
+    ///         🕹️ Axis bindings are always accumulated into <see cref="Value"/>, clamped to
+    ///         the range from <c>-1</c> to <c>1</c>. An action is active when any digital
+    ///         binding triggers according to <see cref="Type"/> or when the accumulated
+    ///         analog magnitude exceeds an internal change threshold. The analog magnitude
+    ///         itself is preserved in <see cref="Value"/> instead of being reduced to a
+    ///         boolean state.
     ///     </para>
     ///
     ///     <para>
@@ -89,6 +94,8 @@ namespace TKingEngine.Modules.Input.Action
         public bool IsDoublePressed { get; set; }
         /// <inheritdoc />
         public bool IsLongPressed   { get; set; }
+        /// <inheritdoc />
+        public double Value => lastAxisValue;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -196,44 +203,65 @@ namespace TKingEngine.Modules.Input.Action
         // EVALUATION
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
+        /// <remarks>
+        ///     <para>
+        ///         Digital and analog bindings are evaluated together. The action is active
+        ///         when any digital binding triggers according to <see cref="Type"/> or when
+        ///         the accumulated analog magnitude exceeds <see cref="AxisChangeEpsilon"/>.
+        ///         The analog magnitude is always preserved in <see cref="Value"/>.
+        ///     </para>
+        ///     <para>
+        ///         Actions of type <see cref="InputActionType.Axis"/> keep their continuous
+        ///         behavior: digital bindings contribute through their held state because an
+        ///         <c>Axis</c> trigger type never produces a chord trigger transition.
+        ///     </para>
+        /// </remarks>
         public void Evaluate(IInputAnalyzer analyzer)
         {
             ArgumentNullException.ThrowIfNull(analyzer);
 
             Consumed = false;
 
-            switch (Type)
-            {
-                case InputActionType.Axis:
-                    EvaluateAxis(analyzer);
-                    break;
-
-                default:
-                    EvaluateButton(analyzer);
-                    break;
-            }
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // BUTTON
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>👋 Evaluates the registered digital button bindings.</summary>
-        /// <param name="analyzer">🛠️ <i>Input analyzer used to evaluate button bindings.</i></param>
-        private void EvaluateButton(IInputAnalyzer analyzer)
-        {
-            bool active = false;
-
             IsDoublePressed = false;
             IsLongPressed   = false;
 
+            double value = 0;
+
+            for (int i = 0; i < axisBindings.Count; i++)
+                value += axisBindings[i].GetAxis(analyzer);
+
+            value = Math.Clamp(
+                value,
+                -1d,
+                 1d
+            );
+
+            lastAxisValue = value;
+
+            bool axisActive = Math.Abs(value) > AxisChangeEpsilon;
+
+            bool buttonActive = Type == InputActionType.Axis
+                ? EvaluateAxisButtons(analyzer)
+                : EvaluateButtons(analyzer);
+
+            wasActive = isActive;
+            isActive  = buttonActive || axisActive;
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // BUTTONS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>👋 Evaluates the registered digital button bindings.</summary>
+        /// <param name="analyzer">🛠️ <i>Input analyzer used to evaluate button bindings.</i></param>
+        /// <returns><c>true</c> when any digital binding satisfies its trigger condition.</returns>
+        private bool EvaluateButtons(IInputAnalyzer analyzer)
+        {
             for (int i = 0; i < buttonBindings.Count; i++)
             {
                 var binding = buttonBindings[i];
 
                 if (!binding.IsTriggered(analyzer))
                     continue;
-
-                active = true;
 
                 switch (binding.TriggerType)
                 {
@@ -246,37 +274,27 @@ namespace TKingEngine.Modules.Input.Action
                         break;
                 }
 
-                break;
+                return true;
             }
 
-            wasActive = isActive;
-            isActive  = active;
+            return false;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // AXIS
+        // AXIS BUTTONS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🕹️ Evaluates the registered analog axis bindings.</summary>
-        /// <param name="analyzer">🛠️ <i>Input analyzer used to evaluate axis bindings.</i></param>
-        private void EvaluateAxis(IInputAnalyzer analyzer)
+        /// <summary>🕹️ Evaluates digital bindings of a continuous axis action through their held state.</summary>
+        /// <param name="analyzer">🛠️ <i>Input analyzer used to evaluate button bindings.</i></param>
+        /// <returns><c>true</c> when any digital binding is currently held.</returns>
+        private bool EvaluateAxisButtons(IInputAnalyzer analyzer)
         {
-            double value = 0;
+            for (int i = 0; i < buttonBindings.Count; i++)
+            {
+                if (buttonBindings[i].IsHeld(analyzer))
+                    return true;
+            }
 
-            for (int i = 0; i < axisBindings.Count; i++)
-                value += axisBindings[i].GetAxis(analyzer);
-
-            value = Math.Clamp(
-                value,
-                -1d,
-                 1d
-            );
-
-            bool active = Math.Abs(value) > AxisChangeEpsilon;
-
-            wasActive = isActive;
-            isActive  = active;
-
-            lastAxisValue = value;
+            return false;
         }
     }
 }

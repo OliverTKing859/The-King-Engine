@@ -1,35 +1,30 @@
 ---
 Datum: 29.07.2026
-Aktualisiert: 12.08.2026
+Aktualisiert: 28.08.2026
 Siehe auch:
   - "[[InputActions]]"
   - "[[InputBinding]]"
-  - "[[InputDevice]]"
+  - "[[InputChord]]"
+  - "[[InputDeviceManager]]"
   - "[[InputFacade]]"
   - "[[InputManager]]"
   - "[[InputActionMap]]"
-  - "[[InputSetMaps]]"
   - "[[InputRegistry]]"
   - "[[InputState]]"
-  - "[[InputSubsystem]]"
+  - "[[InputAPI]]"
+  - "[[KeyboardAnalyzer]]"
+  - "[[MouseAnalyzer]]"
+  - "[[GamepadAnalyzer]]"
 Tags:
   - Documentation
   - Module
   - Input
+  - Analyzer
 ---
 
+# 🧠 InputAnalyzer & IInputAnalyzer
 
-# 🧠 InputAnalyzer
-
-Die Klasse `InputAnalyzer` bildet das zentrale High-Level-Input-Analysesystem innerhalb des `TKingEngine.Modules.Input` Layers.
-
-Sie stellt eine einheitliche tokenbasierte Abfrageebene über die spezialisierten Geräte-Analyzer für Tastatur, Maus und Gamepad bereit.
-
-Dabei wird ein `InputToken` anhand seines `InputDeviceType` an den zuständigen Geräte-Analyzer weitergeleitet. Die gerätespezifische Interpretation des `Code`-Wertes erfolgt innerhalb des jeweiligen Geräte-Analyzers.
-
-Zusätzlich verarbeitet `InputAnalyzer` kombinierte Eingaben über `InputChord`. Ein Chord besitzt einen Primary Token, optionale Modifier Tokens und einen `InputActionType`, der die Trigger-Semantik des Primary Tokens bestimmt.
-
-Dadurch können einzelne Eingaben sowie geräteübergreifende Kombinationen mit unterschiedlichen Trigger-Verhalten wie `Pressed`, `Held`, `Released`, `LongPress` und `DoublePress` ausgewertet werden.
+Die Klasse `InputAnalyzer` und das zugehörige Interface `IInputAnalyzer` bilden die zentrale Fassade und den Auswertungsvertrag für die High-Level-Eingabeanalyse innerhalb der TKingEngine. Sie orchestrieren die gerätespezifischen Analyzer für Tastatur, Maus und Gamepad, evaluieren Einzeleingaben (`InputToken`), Tastenkombinationen (`InputChord`) sowie analoge Achsen und Sticks.
 
 ---
 
@@ -37,193 +32,72 @@ Dadurch können einzelne Eingaben sowie geräteübergreifende Kombinationen mit 
 
 ### ❓ Wo befindet sich diese Klasse?
 
-* **Engine Layer**:
+* **Engine Layer**: `Modules.Input`
     
-    * `TKingEngine.Modules.Input.Analyzer`
+* **Klasse**: 
+    
+    * **Schnittstelle**: `TKingEngine.Modules.Input.Analyzer.IInputAnalyzer`
         
-* **Klasse**:
-    
-    * `InputAnalyzer`
+    * **Implementierung**: `TKingEngine.Modules.Input.Analyzer.InputAnalyzer`
         
 * **Verwendete Abstraktionen**:
     
-    * `InputToken`
+    * `IInputAnalyzer`
         
-    * `InputChord`
+    * `IInputState`
         
-    * `InputDeviceType`
-        
-    * `InputActionType`
+    * `ILogger`
         
 
 ### ❓ Warum existiert diese Klasse?
 
-Die Klasse existiert als zentrale High-Level-Fassade für die Auswertung von Eingaben.
-
-Sie nimmt geräteunabhängige `InputToken`-Abfragen entgegen und entscheidet anhand von `InputToken.Device`, welcher spezialisierte Geräte-Analyzer die eigentliche Auswertung durchführen muss.
-
-Dadurch können übergeordnete Systeme Tastatur, Maus und Gamepad über dieselbe tokenbasierte API abfragen, ohne direkt mit den jeweiligen Geräte-Analyzern arbeiten zu müssen.
-
-Zusätzlich übernimmt `InputAnalyzer` die Koordination von `InputChord`-Auswertungen. Dabei wird die Kombination aus Modifier Tokens und Primary Token ausgewertet, während `InputActionType` die Trigger-Semantik des Primary Tokens bestimmt.
-
-Die gerätespezifische Interpretation des `InputToken.Code` bleibt weiterhin bewusst in den jeweiligen Geräte-Analyzern.
+Die Klasse existiert als einheitlicher High-Level-Zugriffspunkt (Facade) für die Input-Analyse. Sie entkoppelt die geräteübergreifende Abfragelogik (z. B. "Ist diese Taste/Kombination gedrückt?") von den gerätespezifischen Implementierungen (`KeyboardAnalyzer`, `MouseAnalyzer`, `GamepadAnalyzer`, `AxisAnalyzer`).
 
 ### ❓ Welche Beziehungen hat die Klasse zu anderen Klassen?
 
 * **Klassenabhängigkeiten**:
     
-    * `InputState`
+    * `KeyboardAnalyzer` – *Instanz für die Tastatur-Zustands- und Zeit-Analyse.*
         
-        * Wird beim Erzeugen der spezialisierten Geräte-Analyzer weitergereicht.
-            
-        * Enthält die aktuellen und vorherigen Gerätezustände.
-            
-    * `KeyboardAnalyzer`
+    * `MouseAnalyzer` – *Instanz für die Mausbutton-Zustands- und Zeit-Analyse.*
         
-        * Führt die konkrete Analyse von Tastatur-Inputs durch.
-            
-    * `MouseAnalyzer`
+    * `GamepadAnalyzer` – *Instanz für die Gamepad-Button-Zustands- und Zeit-Analyse.*
         
-        * Führt die konkrete Analyse von Maus-Inputs durch.
-            
-    * `GamepadAnalyzer`
+    * `AxisAnalyzer` – *Instanz für die Verarbeitung von Gamepad-Achsen und Analog-Sticks.*
         
-        * Führt die konkrete Analyse von Gamepad-Inputs und analogen Eingaben durch.
-            
-    * `InputToken`
+    * `IInputState` – *Gemeinsam genutzter Eingabezustand.*
         
-        * Beschreibt eine einzelne Eingabe über `Device` und `Code`.
-            
-    * `InputChord`
+    * `ILogger` – *Engine-Logger für Log-Ausgaben.*
         
-        * Beschreibt eine Kombination mehrerer `InputToken`.
-            
-    * `InputConstants`
-        
-        * Liefert zentrale Konstanten für Deadzones und zeitbasierte Eingabeanalyse.
-            
-* **Verträge / Interfaces**:
+* **Verträge / Schnittstellen**:
     
-    * Keine Interfaces im bereitgestellten Quellcode vorhanden.
+    * `IInputAnalyzer` – *Definiert den öffentlichen Vertrag für die Input-Analyse (Token-, Chord- und Achsen-Abfragen).*
         
-* **Gemeinsamkeiten mit anderen Klassen**:
+* **Klasseneigenschaften**:
     
-    * `InputToken` und `InputChord` bilden die Datenabstraktion der tokenbasierten Input-Schicht.
+    * `sealed` (Kann nicht vererbt werden).
         
-    * `InputAnalyzer` verarbeitet diese Abstraktionen und koordiniert deren Auswertung.
-        
-    * `KeyboardAnalyzer`, `MouseAnalyzer` und `GamepadAnalyzer` übernehmen die gerätespezifische Interpretation.
+    * `internal` (Nur innerhalb des Moduls/Assemblies sichtbar).
         
 
-#### Token-Delegation
+#### **Schnittstellen-Dokumentation**
 
-Die Zuständigkeiten zwischen `InputAnalyzer` und den Geräte-Analyzern sind bewusst getrennt.
-
-`InputAnalyzer` entscheidet anhand von `InputToken.Device`, wohin ein Token weitergeleitet wird.
-
-Der jeweilige Geräte-Analyzer interpretiert anschließend `InputToken.Code` als gerätespezifischen Enum-Wert.
-
-Beispiel:
-
-```text
-InputToken
-    Device = Keyboard
-    Code   = 65
-        |
-        v
-InputAnalyzer
-        |
-        | InputDeviceType.Keyboard
-        v
-KeyboardAnalyzer
-        |
-        | (KeyCode)token.Code
-        v
-KeyCode
-```
-
-Dadurch muss `InputAnalyzer` weder `KeyCode`, `MouseButton` noch `GamepadButton` direkt interpretieren.
-
-#### Chord-Auswertung
-
-`InputChord` trennt Modifier Tokens und Primary Token voneinander.
-
-Die Modifier Tokens werden unabhängig voneinander als gehaltene Eingaben behandelt. Der letzte Token der Chord-Definition wird als Primary Token verwendet.
-
-Der `TriggerType` des Chords bestimmt ausschließlich die erforderliche Trigger-Semantik des Primary Tokens.
-
-```text
-InputChord
-    |
-    +--> ModifierTokens
-    |       |
-    |       +--> Held
-    |       +--> Held
-    |
-    +--> PrimaryToken
-            |
-            +--> TriggerType
-                    |
-                    +--> Pressed
-                    +--> Held
-                    +--> Released
-                    +--> LongPress
-                    +--> DoublePress
-```
-
-Beispielsweise wird ein Chord mit `CTRL + SHIFT + A` und `Pressed` logisch als folgende Kombination ausgewertet:
-
-```text
-CTRL  = Held
-SHIFT = Held
-A     = Pressed
-```
-
-Die Modifier werden dabei deterministisch sortiert. Der Primary Token bleibt unabhängig von dieser Sortierung immer das letzte Element des Chords.
+##### `IInputAnalyzer`
+Definiert Methoden zur Aktualisierung des Frame-Lifecycle (`Update`), zur Auswertung von Akkorden/Kombinationen (`IsChordTriggered`, `IsComboHeld`, `IsComboPressed`, `IsComboReleased`, `IsComboDoublePressed`, `IsComboLongPressed`), zur Auswertung einzelner Tokens (`IsDown`, `IsPressed`, `IsReleased`, `IsDoublePressed`, `IsLongPressed`) sowie zur Berechnung analoger Werte (`GetAxis`, `GetLeftStick`, `GetRightStick`).
 
 ### ❓ Warum wurde diese Architektur entschieden?
 
-Die Architektur trennt die geräteübergreifende Routing-Verantwortung von der gerätespezifischen Interpretation.
-
-`InputAnalyzer` besitzt ausschließlich die Information, welches Gerät für einen `InputToken` zuständig ist.
-
-Der `Code` eines Tokens besitzt dagegen erst innerhalb des jeweiligen Geräte-Kontexts eine konkrete Bedeutung.
-
-Zusätzlich wird die logische Kombination mehrerer Eingaben von deren konkreter Geräteinterpretation getrennt.
-
-Dadurch gilt:
-
-* `InputAnalyzer` entscheidet **welcher Analyzer** zuständig ist.
+* **Warum wurde diese Umgesetzt?**: Die Architektur verwendet das **Facade-Muster**. Der `InputAnalyzer` bietet eine einheitliche, gameplay-orientierte Schnittstelle, während die konkrete Logik nach Geräten getrennt in spezialisierten Unter-Analyzern verbleibt.
     
-* `KeyboardAnalyzer` entscheidet **welcher `KeyCode`** gemeint ist.
+* **Hätte es alternativen gegeben?**: Eine monolithische Klasse, die alle Geräte selbst auswertet. Dies hätte jedoch die Wartbarkeit verschlechtert und das Single Responsibility Principle verletzt.
     
-* `MouseAnalyzer` entscheidet **welcher `MouseButton`** gemeint ist.
-    
-* `GamepadAnalyzer` entscheidet **welcher Gamepad-Code** gemeint ist.
-    
-* `InputChord` beschreibt, **welche Tokens gemeinsam eine Eingabe bilden**.
-    
-* `InputAnalyzer` entscheidet, **wie dieser Chord ausgelöst werden muss**.
-    
-
-Die deterministische Sortierung der Modifier verhindert unterschiedliche interne Anordnungen desselben Modifier-Sets. Der Primary Token bleibt davon ausgenommen, da seine Position die Trigger-Rolle innerhalb des Chords definiert.
 
 ### ❓ Fehlerverhalten?
 
-Im bereitgestellten Quellcode ist keine explizite Fehlerbehandlung durch `try-catch` vorhanden.
-
-Exceptions aus verwendeten Abhängigkeiten werden an den Aufrufer weitergegeben.
-
-Ein unbekannter `InputDeviceType` wird bei den tokenbasierten Abfragen über den `_`-Fallback behandelt.
-
-Dabei liefern die Methoden:
-
-* `false` für boolesche Zustandsabfragen.
+* **Was passiert genau bei Exception Fehlern?**: Im Konstruktor wird über `ArgumentNullException.ThrowIfNull(state)` und `ArgumentNullException.ThrowIfNull(logger)` geprüft, ob die übergebenen Parameter `null` sind. Ist dies der Fall, wird eine `ArgumentNullException` geworfen.
     
-* `0d` für `GetHoldTime()`.
+* **Werden Fehler behandelt oder weitergegeben?**: Bei ungültigen Gerätetypen (`InputDeviceType`) in den Switch-Ausdrücken wird ein Fallback-Wert (`false`) zurückgegeben. Exceptions bei der Konstruktion werden an den Aufrufer weitergereicht.
     
-
-Ein leerer `InputChord` wird bei der Chord-Auswertung ebenfalls definiert behandelt und führt zu `false`.
 
 ---
 
@@ -231,250 +105,74 @@ Ein leerer `InputChord` wird bei der Chord-Auswertung ebenfalls definiert behand
 
 ### ❓ Wie funktioniert die Klasse?
 
-`InputAnalyzer` besitzt jeweils einen spezialisierten Analyzer für Tastatur, Maus und Gamepad.
-
-Während `Update(double delta, double time)` werden alle drei Geräte-Analyzer aktualisiert.
-
-Bei einer tokenbasierten Abfrage wird `token.Device` ausgewertet:
-
-```text
-InputToken
-    |
-    v
-InputAnalyzer
-    |
-    +--> KeyboardAnalyzer
-    |
-    +--> MouseAnalyzer
-    |
-    +--> GamepadAnalyzer
-```
-
-Der `InputAnalyzer` selbst interpretiert den numerischen `Code` nicht.
-
-Die Konvertierung vom allgemeinen `InputToken` in den gerätespezifischen Enum-Typ erfolgt im jeweiligen Geräte-Analyzer.
-
-Bei einer `InputChord`-Abfrage werden zuerst die Modifier Tokens geprüft. Diese müssen grundsätzlich gehalten werden.
-
-Anschließend wird der Primary Token anhand des `TriggerType` ausgewertet.
+Der `InputAnalyzer` nimmt Anfragen für Tokens oder Chords entgegen. Anhand des im `InputToken` hinterlegten `InputDeviceType` routet er die Anfrage an den passenden spezialisierten Sub-Analyzer (`keyboard`, `mouse`, `gamepad`). Bei Akkorden (`InputChord`) prüft er zuerst, ob alle Modifier-Tokens gehalten werden (`IsDown`), und wertet anschließend den `PrimaryToken` gemäß des `InputActionType` aus. Achsen- und Stick-Abfragen werden direkt an den `AxisAnalyzer` weitergeleitet.
 
 ### ❓ Welche Prozesse führt sie aus?
 
-1. **Update-Verarbeitung**
+* **Was ist seine Aufgabe?**: 
     
-    * `Update(double delta, double time)` reicht Delta-Zeit und Engine-Zeit an alle spezialisierten Geräte-Analyzer weiter.
+    1. **Konstruktion**: Validierung von `state` und `logger`, Instanziierung der Sub-Analyzer (`KeyboardAnalyzer`, `MouseAnalyzer`, `GamepadAnalyzer`, `AxisAnalyzer`) und Ausführung einer Debug-Logmeldung.
         
-2. **Token-Routing**
+    2. **Update**: Synchronisation des temporalen Zustands der Sub-Analyzer (`keyboard`, `mouse`, `gamepad`) pro Frame via `Update(delta, time)`.
+        
+    3. **Token Routing**: Weiterleitung von Token-Zustandsabfragen basierend auf `token.Device`.
+        
+    4. **Chord Evaluation**: Validierung von Modifiern und Primary-Token bezüglich Trigger-Typen (`Pressed`, `Held`, `Released`, `LongPress`, `DoublePress`).
+        
+    5. **Axis Delegation**: Weitergabe von Achsen- und Stick-Berechnungen an den `AxisAnalyzer`.
+        
+* **Was darf sie nicht tätigen?**: Sie besitzt den Eingabezustand (`IInputState`) nicht selbst und führt für Achsen keine zeitbasierten Updates aus. Sie führt keine gerätespezifischen Eigenberechnungen durch, wenn diese in die Sub-Analyzer gehören.
     
-    * `InputToken.Device` bestimmt den zuständigen Geräte-Analyzer.
-        
-3. **Gerätespezifische Token-Auswertung**
+* **Macht sie für eine andere Klasse Aufgaben oder für sich?**: Sie erfüllt Koordinations- und Routing-Aufgaben für die gesamte Input-Analyse-Pipeline der Engine.
     
-    * Der jeweilige Geräte-Analyzer prüft den Token.
-        
-    * Der `Code` des Tokens wird dort in den gerätespezifischen Enum-Typ interpretiert.
-        
-4. **Zustandsabfrage**
-    
-    * `IsDown()` prüft den aktuellen Zustand.
-        
-    * `IsPressed()` prüft die steigende Zustandsflanke.
-        
-    * `IsReleased()` prüft die fallende Zustandsflanke.
-        
-5. **Timing-Auswertung**
-    
-    * `GetHoldTime()` liefert die aktuelle Haltezeit.
-        
-    * `IsLongPressed()` prüft den Long-Press-Zustand.
-        
-    * `IsDoublePressed()` prüft die erkannte Doppeldruck-Semantik.
-        
-6. **Chord-Auswertung**
-    
-    * `IsChordTriggered()` wertet einen `InputChord` anhand seines `TriggerType` aus.
-        
-    * Die Modifier Tokens müssen dabei grundsätzlich gehalten werden.
-        
-    * Der Primary Token bestimmt die konkrete Trigger-Semantik.
-        
-    * `IsComboPressed()` prüft Modifier als gehaltene Eingaben und den Primary Token auf `Pressed`.
-        
-    * `IsComboHeld()` prüft, ob alle Tokens aktuell gehalten werden.
-        
-    * `IsComboReleased()` prüft Modifier als gehaltene Eingaben und den Primary Token auf `Released`.
-        
-    * `IsComboLongPressed()` prüft Modifier als gehaltene Eingaben und den Primary Token auf `LongPress`.
-        
-    * `IsComboDoublePressed()` prüft Modifier als gehaltene Eingaben und den Primary Token auf `DoublePress`.
-        
-7. **Gamepad-Verarbeitung**
-    
-    * `GetAxis()` delegiert die Verarbeitung analoger Achsen an den `GamepadAnalyzer`.
-        
-    * `GetLeftStick()` delegiert die Verarbeitung des linken Analog-Sticks an den `GamepadAnalyzer`.
-        
-    * `GetRightStick()` delegiert die Verarbeitung des rechten Analog-Sticks an den `GamepadAnalyzer`.
-        
-* **Was darf sie nicht tätigen?**
-    
-    * Sie darf keine Hardwarezustände direkt abfragen.
-        
-    * Sie darf keine gerätespezifische Token-Konvertierung selbst durchführen.
-        
-    * Sie verwaltet keine einzelnen Tastatur-, Maus- oder Gamepad-Codes.
-        
-    * Sie erzeugt keine Eingaben.
-        
-    * Sie verändert `InputState` nicht direkt.
-        
-    * Sie bestimmt nicht selbst die Bedeutung eines `InputToken.Code`.
-        
-* **Macht sie Aufgaben für eine andere Klasse oder für sich?**
-    
-    * Sie führt Routing- und Koordinationsaufgaben für die spezialisierten Geräte-Analyzer aus.
-        
-    * Sie koordiniert die Auswertung von `InputChord`.
-        
-    * Die konkrete Eingabeanalyse erfolgt innerhalb der jeweiligen Geräte-Analyzer.
-        
 
 ### ❓ Welche Verantwortungen besitzt die Klasse?
 
 * **Verantwortlich für**:
     
-    * Zentrale High-Level-Input-Abfragen.
+    * Koordinierung der spezialisierten Analyzer.
         
-    * Routing von `InputToken` anhand von `InputDeviceType`.
+    * Weiterleiten des zeitbasierten Updates an Tastatur-, Maus- und Gamepad-Analyzer.
         
-    * Koordination der spezialisierten Geräte-Analyzer.
+    * Routing von Token-Abfragen nach Eingabegerätetyp (`InputDeviceType`).
         
-    * Aktualisierung aller Geräte-Analyzer.
+    * Auswertung von Tastenkombinationen (`InputChord`) und Modifier-Zuständen.
         
-    * Auswertung von `InputChord`.
+    * Bereitstellung von verarbeiteten Gamepad-Achsen- und Analog-Stick-Werten.
         
-    * Bereitstellung der Gamepad-Achsen- und Stick-Abfragen.
-        
-* **Ausdrücklich nicht verantwortlich für**:
+* **Nicht Verantwortlich für**:
     
-    * Interpretation eines `InputToken.Code` als gerätespezifischer Enum.
+    * Speicherung und Verwaltung des direkten Hardware- oder Frame-Zustands (liegt bei `IInputState`).
         
-    * Direkte Keyboard-, Mouse- oder Gamepad-Zustandsauswertung.
-        
-    * Speicherung des Eingabestatus.
-        
-    * Hardware-Abfragen.
-        
-    * Verwaltung der Geräte.
+    * Direkte gerätespezifische Detailauswertung (liegt bei `KeyboardAnalyzer`, `MouseAnalyzer`, `GamepadAnalyzer`, `AxisAnalyzer`).
         
 * **Andere Klassen sind verantwortlich für**:
     
-    * `InputState`:
+    * `IInputState`: Speichert aktuelle und vorherige Tastenzustände sowie Achsenwerte.
         
-        * Speicherung des aktuellen und vorherigen Gerätezustands.
-            
-    * `KeyboardAnalyzer`:
+    * `AxisAnalyzer`: Konkrete Berechnung von Deadzones und Response-Kurven für Achsen und Sticks.
         
-        * Konkrete Tastaturzustands- und Timing-Auswertung.
-            
-        * Konvertierung von `InputToken.Code` nach `KeyCode`.
-            
-    * `MouseAnalyzer`:
-        
-        * Konkrete Mausauswertung.
-            
-        * Konvertierung von `InputToken.Code` nach `MouseButton`.
-            
-    * `GamepadAnalyzer`:
-        
-        * Konkrete Gamepadauswertung.
-            
-        * Verarbeitung analoger Gamepad-Daten.
-            
-    * `InputToken`:
-        
-        * Beschreibung einer einzelnen Eingabe.
-            
-    * `InputChord`:
-        
-        * Beschreibung einer Kombination mehrerer Eingaben.
-            
-        * Verwaltung von Primary Token, Modifier Tokens und Trigger-Typ.
-            
 
-### ❓ Welche IO-Daten (`Input & Output`) Daten fließen durch?
+### ❓ Welche IO-Daten (Input & Output) Daten fließen durch?
 
 * **Input**:
     
-    * `InputState`
+    * `IInputState state`, `ILogger logger` (Konstruktor).
         
-        * Wird beim Aufbau der Geräte-Analyzer verwendet.
-            
-    * `InputToken`
+    * `double delta`, `double time` (Methodenaufruf `Update`).
         
-        * Einzelne geräteunabhängige Eingabedefinition.
-            
-    * `InputChord`
+    * `InputToken`, `InputChord`, `GamepadAxis`, Deadzone- und Curve-Parameter (`double`).
         
-        * Kombination aus Modifier Tokens, Primary Token und Trigger-Typ.
-            
-    * `delta`
-        
-        * Frame-Zeit in Sekunden.
-            
-    * `time`
-        
-        * Akkumulierte Engine-Zeit in Sekunden.
-            
-    * `GamepadAxis`
-        
-        * Ziel einer analogen Gamepad-Achsenabfrage.
-            
 * **Output**:
     
-    * `bool`
+    * Boolsche Zustände (`bool`) für Token- und Chord-Abfragen.
         
-        * Ergebnis von Zustands- und Chord-Abfragen.
-            
-    * `double`
+    * Verarbeitete Skalarwerte (`double`) für Achsen.
         
-        * Haltezeit.
-            
-    * `double`
+    * 2D-Vektoren (`Vec2F<double>`) für Analog-Sticks.
         
-        * Verarbeiteter Gamepad-Achsenwert.
-            
-    * `Vec2F<double>`
-        
-        * Verarbeiteter analoger Stick-Vektor.
-            
-* **Datenfluss**:
+* **Datenfluss**: Anfragen gelangen über die Methoden von `IInputAnalyzer` in den `InputAnalyzer`, welcher die Parameter an die Unter-Analyzer weitergibt. Diese lesen die Daten aus dem injizierten `IInputState` aus und geben das Ergebnis über den `InputAnalyzer` an den Aufrufer zurück.
     
-
-```text
-InputState
-    |
-    v
-Device Analyzers
-    |
-    v
-InputAnalyzer
-    |
-    +--> InputToken Routing
-    |
-    +--> InputChord Evaluation
-    |       |
-    |       +--> Modifier Tokens = Held
-    |       |
-    |       +--> Primary Token = TriggerType
-    |
-    +--> Timing Queries
-    |
-    +--> Gamepad Axis / Stick Queries
-    |
-    v
-Gameplay Input Queries
-```
 
 ---
 
@@ -482,77 +180,33 @@ Gameplay Input Queries
 
 ### ❓ Welches Thread-Verhalten besteht?
 
-Die Klasse ist nicht thread-safe.
-
-Sie besitzt veränderliche Referenzen auf die spezialisierten Geräte-Analyzer, deren interne Analysezustände während `Update()` verändert werden.
-
-`Update()` und die darauf aufbauenden Abfragen müssen daher innerhalb desselben Input-Lifecycle-Kontexts verwendet werden.
+* **❗Nicht-Thread-Sicher (Not-Thread-Safe)**.
+    
+* **Warum ist dieses Verhalten so?**: Der `InputAnalyzer` nutzt keine internen Synchronisationsmechanismen (wie Locks). Die Eingabeverarbeitung und -analyse erfolgt innerhalb des Engine-Lifecycles deterministisch auf dem dafür vorgesehenen Thread.
+    
 
 ### ❓ Hat es besondere Performance Regeln?
 
-Die Klasse verwendet eine delegierende Architektur.
-
-Die Geräte-Analyzer werden einmalig im Konstruktor erzeugt und anschließend wiederverwendet.
-
-Während normaler Token-Abfragen werden keine neuen Geräte-Analyzer erzeugt.
-
-`InputChord` sortiert seine Modifier Tokens bei der Konstruktion und speichert sie anschließend in einem internen `InputToken[]`.
-
-Die Abfragen auf `Tokens` und `ModifierTokens` erfolgen über `ReadOnlySpan<InputToken>`.
-
-Die Sortierung betrifft ausschließlich die Modifier Tokens. Der Primary Token wird nicht sortiert und bleibt immer das letzte Element.
-
-Die eigentliche zeitabhängige Zustandsverwaltung befindet sich in den spezialisierten Geräte-Analyzern.
-
-### ❓ Gibt es bestimmte Voraussetzungen?
-
-Die Klasse benötigt:
-
-* Eine gültige `InputState`-Instanz.
-    
-* Einen gültigen `ILogger`.
-    
-* Die benötigten spezialisierten Geräte-Analyzer werden durch den Konstruktor erzeugt.
+* Minimierung von Allokationen während der Laufzeit. Die Sub-Analyzer werden einmalig bei der Konstruktion instanziiert. Token- und Chord-Prüfungen greifen direkt auf Arrays und Switch-Ausdrücke zu. `AxisAnalyzer` benötigt kein explizites Update, da Werte direkt bei Abfrage berechnet werden.
     
 
-Zusätzlich muss `Update(delta, time)` pro Frame ausgeführt werden, bevor zeitabhängige Analyseabfragen sinnvoll verwendet werden.
+### ❓ Gibt es bestimmte Vorraussetzungen?
 
-### ❓ Welche Garantien bzw. Invarianten gelten?
+* Beim Erzeugen müssen gültige (nicht-null) Instanzen von `IInputState` und `ILogger` übergeben werden.
+    
 
-* Ein `InputToken` wird anhand von `InputToken.Device` einem zuständigen Geräte-Analyzer zugeordnet.
+### ❓ Welche Garantien, Invarianten und Regeln gelten?
+
+* **Garantien**: `keyboard`, `mouse`, `gamepad` und `axis` sind nach der Konstruktion niemals `null`.
     
-* Die Interpretation von `InputToken.Code` erfolgt innerhalb des zugehörigen Geräte-Analyzers.
+* **Invarianten**: `Update(delta, time)` hält die zeitbasierten Zustände von Tastatur, Maus und Gamepad synchron zum aktuellen Frame.
     
-* Der letzte Token eines `InputChord` ist immer der Primary Token.
+* **Welche Regeln**: 
     
-* Alle vorherigen Tokens eines mehrteiligen `InputChord` sind Modifier Tokens.
-    
-* Modifier Tokens werden bei der Chord-Auswertung immer als gehaltene Eingaben behandelt.
-    
-* `InputChord.TriggerType` bestimmt die Trigger-Semantik ausschließlich für den Primary Token.
-    
-* Die Modifier Tokens werden deterministisch nach `InputDeviceType` und anschließend nach `Code` sortiert.
-    
-* Die Position des Primary Tokens wird durch die Sortierung nicht verändert.
-    
-* `IsChordTriggered()` verwendet abhängig von `TriggerType` genau eine der unterstützten Trigger-Semantiken:
-    
-    * `Pressed`
+    * Ein `InputChord` ohne Tokens (`chord.Count == 0`) wird immer als `false` ausgewertet.
         
-    * `Held`
+    * Bei Akkorden müssen alle Modifier-Tokens gedrückt sein (`IsDown`), damit der Haupt-Token ausgewertet wird.
         
-    * `Released`
-        
-    * `LongPress`
-        
-    * `DoublePress`
-        
-* Ein leerer `InputChord` wird nicht als ausgelöst betrachtet.
-    
-* Ein unbekannter `InputDeviceType` führt bei den tokenbasierten Abfragen zu einem definierten Fallback-Ergebnis.
-    
-* Zeitbasierte Zustände werden durch die jeweiligen Geräte-Analyzer verwaltet.
-    
 
 ---
 
@@ -560,91 +214,41 @@ Zusätzlich muss `Update(delta, time)` pro Frame ausgeführt werden, bevor zeita
 
 ### ❓ Was ist ihr Cycle?
 
-Die Klasse besitzt keinen eigenen Orchestrator-Lifecycle.
-
-Sie ist Bestandteil des laufenden Input-Lifecycles.
-
-Der relevante Runtime-Cycle besteht aus:
-
-1. `InputState` stellt die aktuellen und vorherigen Zustände bereit.
+* Der Cycle umfasst:
     
-2. `InputAnalyzer.Update(delta, time)` aktualisiert die spezialisierten Geräte-Analyzer.
-    
-3. Gameplay-Systeme führen anschließend ihre Input-Abfragen aus.
-    
-4. `InputAnalyzer` delegiert Token-Abfragen an den zuständigen Geräte-Analyzer.
-    
-5. Bei einem `InputChord` werden zuerst die Modifier geprüft und anschließend die Trigger-Semantik des Primary Tokens ausgewertet.
-    
+    1. Synchronisation über `Update(delta, time)` zu Beginn oder während des Frames.
+        
+    2. Abfrage von Token-, Chord- und Achsenzuständen durch Engine-/Gameplay-Systeme während des Frames.
+        
 
 ### ❓ Welche Aufgabe hat die Klasse in diesem Cycle?
 
-`InputAnalyzer` bildet die zentrale Abfrageebene zwischen dem gespeicherten Input-Zustand und den Gameplay-Systemen.
-
-Während des Updates sorgt sie dafür, dass alle spezialisierten Geräte-Analyzer auf den aktuellen Frame vorbereitet werden.
-
-Anschließend stellt sie die einheitliche High-Level-Abfrage über `InputToken` und `InputChord` bereit.
+Sie reicht das `Update`-Signal an die zeitabhängigen Sub-Analyzer weiter und beantwortet eingehende Abfragen auf Basis des aktuellen Frames.
 
 ### ❓ Was passiert wenn die Klasse diesen Cycle nicht abarbeitet?
 
-Wenn `Update()` nicht ausgeführt wird:
-
-* Werden die spezialisierten Geräte-Analyzer nicht auf den aktuellen Frame aktualisiert.
-    
-* Zeitabhängige Zustände können veraltet bleiben.
-    
-* Haltezeiten können nicht korrekt fortgeschrieben werden.
-    
-* Doppeldruck-Erkennungen können nicht korrekt aktualisiert werden.
-    
-
-Dadurch können nachfolgende Input-Abfragen auf einem veralteten Analysezustand basieren.
+Werden die `Update`-Aufrufe ausgelassen, veralten zeitbasierte Auswertungen (z. B. Long-Press- oder Double-Press-Erkennungen) in den gerätespezifischen Analyzern.
 
 ---
 
 ## 🐍 Pipeline
 
-### ❓ Wie ist von der Klasse ihre Verbindung zu anderen Daten in Form eines Diagramms?
+### ❓ Wie ist von der Klasse ihre Verbindung zu anderen Daten?
+
+Das folgende Diagramm beschreibt den Datenfluss innerhalb des `InputAnalyzer`:
 
 ```mermaid
-graph TD
-    InputState --> Keyboard[KeyboardAnalyzer]
-    InputState --> Mouse[MouseAnalyzer]
-    InputState --> Gamepad[GamepadAnalyzer]
-
-    Keyboard --> InputAnalyzer
-    Mouse --> InputAnalyzer
-    Gamepad --> InputAnalyzer
-
-    InputToken --> InputAnalyzer
-    InputChord --> InputAnalyzer
-
-    InputAnalyzer --> TokenRouting[Token Routing]
-    InputAnalyzer --> ChordEvaluation[Chord Evaluation]
-    InputAnalyzer --> Timing[Timing Queries]
-    InputAnalyzer --> Axis[Gamepad Axis / Stick Queries]
-
-    ChordEvaluation --> Modifiers[Modifier Tokens = Held]
-    ChordEvaluation --> Primary[Primary Token = TriggerType]
-
-    Modifiers --> Gameplay[Gameplay Input Queries]
-    Primary --> Gameplay
-    TokenRouting --> Gameplay
-    Timing --> Gameplay
-    Axis --> Gameplay
-```
-
-### ❓ Was beschreibt das Diagramm?
-
-Das Diagramm beschreibt die Trennung zwischen gespeicherten Eingabezständen, gerätespezifischer Analyse und der zentralen High-Level-Abfrage.
-
-`InputAnalyzer` übernimmt dabei das Routing der `InputToken`.
-
-Bei einem `InputChord` werden die Modifier Tokens unabhängig vom Trigger-Typ als gehaltene Eingaben geprüft.
-
-Der Primary Token wird anschließend anhand des im `InputChord` gespeicherten `TriggerType` ausgewertet.
-
-Dadurch bleibt die Definition einer Eingabekombination von der konkreten Geräteinterpretation getrennt.
+graph LR
+    Engine[Engine Frame Lifecycle] -->|Update delta, time| IA[InputAnalyzer]
+    IA -->|Update| KB[KeyboardAnalyzer]
+    IA -->|Update| MS[MouseAnalyzer]
+    IA -->|Update| GP[GamepadAnalyzer]
+    
+    Query[Input Query Token / Chord / Axis] --> IA
+    IA -->|Read State| State[IInputState]
+    IA -->|Delegate Axis / Stick| AX[AxisAnalyzer]
+    AX -->|Read State| State
+````
 
 ---
 
@@ -652,10 +256,59 @@ Dadurch bleibt die Definition einer Eingabekombination von der konkreten Geräte
 
 ### ❓ Wie sieht die Verbindung der Klasse zu anderen Daten/Komponenten aus?
 
+```mermaid
+classDiagram
+    
+    class IInputAnalyzer {
+        <<interface>>
+    }
+    
+    class InputAnalyzer
+    
+    class IInputState {
+        <<interface>>
+    }
+    
+    class ILogger {
+        <<interface>>
+    }
+    
+    class KeyboardAnalyzer
+    class MouseAnalyzer
+    class GamepadAnalyzer
+    class AxisAnalyzer
+    
+    IInputAnalyzer <|.. InputAnalyzer
+    
+    InputAnalyzer --> IInputState : nutzt
+    InputAnalyzer --> ILogger : nutzt
+    
+    InputAnalyzer --> KeyboardAnalyzer : erzeugt & nutzt
+    InputAnalyzer --> MouseAnalyzer : erzeugt & nutzt
+    InputAnalyzer --> GamepadAnalyzer : erzeugt & nutzt
+    InputAnalyzer --> AxisAnalyzer : erzeugt & nutzt
+```
+
+* **Interfaces**:
+    
+    * `IInputAnalyzer`
+        
+    * `IInputState`
+        
+    * `ILogger`
+        
+* **Enums**:
+    
+    * `InputDeviceType`
+        
+    * `InputActionType`
+        
+    * `GamepadAxis`
+        
+    * `LogCategory`
+        
 * **Klassen**:
     
-    * `InputState`
-        
     * `InputAnalyzer`
         
     * `KeyboardAnalyzer`
@@ -664,51 +317,32 @@ Dadurch bleibt die Definition einer Eingabekombination von der konkreten Geräte
         
     * `GamepadAnalyzer`
         
+    * `AxisAnalyzer`
+        
     * `InputToken`
         
     * `InputChord`
         
+    * `Vec2F<T>`
+        
     * `InputConstants`
         
-* **Strukturen**:
+* **Systeme**:
     
-    * `Vec2F<double>`
+    * `TKingEngine.Modules.Input.Analyzer`
         
-* **Enums**:
+    * `TKingEngine.Modules.Input.State`
+        
+    * `TKingEngine.API.Infrastructure.Logger`
+        
+
+---
+
+## 📄 Weitere relevante Dokumentation
+
+* `IInputState` Dokumentation
     
-    * `InputDeviceType`
-        
-    * `InputActionType`
-        
-    * `KeyCode`
-        
-    * `MouseButton`
-        
-    * `GamepadButton`
-        
-    * `GamepadAxis`
-        
-* **Weitere Dokumentationen**:
+* Engine Input Subsystem Architecture
     
-    * `[[InputState]]`
-        
-    * `[[InputToken]]`
-        
-    * `[[InputChord]]`
-        
-    * `[[InputActions]]`
-        
-    * `[[InputBinding]]`
-        
-    * `[[InputContext]]`
-        
-    * `[[InputFacade]]`
-        
-    * `[[InputManager]]`
-        
-    * `[[InputRegistry]]`
-        
-    * `[[InputSubsystem]]`
-          
 
 ---

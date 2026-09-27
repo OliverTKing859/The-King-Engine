@@ -20,6 +20,9 @@ namespace TKingEngine.Internal.Core.Lifecycle.Cycles
     /// </remarks>
     public interface IInitializable
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // INITIALIZATION
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🟢 Performs one-time setup and allocates system resources required for execution.</summary>
         void Initialize();
     }

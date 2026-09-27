@@ -60,7 +60,7 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Resolver
         /// <summary>📦 <i>Logging category assigned to cursor backend resolution.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Cursor;
         /// <summary>🧭 <i>Logging context identifying the cursor backend resolver.</i></summary>
-        private static readonly string      LogContext  = "CursorBackendResolver";
+        private static readonly string      LogContext  = nameof(CursorBackendResolver);
 
         /// <summary>📦 <i>Context containing the dependencies required for backend construction.</i></summary>
         private readonly CursorBackendContext context;

@@ -1,0 +1,16 @@
+# Engine composition configuration for CyA.
+
+[Window]
+Backend = "SilkNet"
+
+[Graphics]
+Backend = "Vulkan"
+
+[Input]
+Backend = "SilkNet"
+EnableKeyboard = true
+EnableMouse = true
+EnableGamepad = false
+
+[Cursor]
+Backend = "SilkNet"

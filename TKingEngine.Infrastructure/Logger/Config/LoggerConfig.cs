@@ -1,5 +1,7 @@
 ﻿using System.Collections.Generic;
+
 using TKingEngine.API.Infrastructure.Logger.Level;
+
 using TKingEngine.Infrastructure.Logger.Console;
 
 namespace TKingEngine.Infrastructure.Logger.Config
@@ -31,10 +33,6 @@ namespace TKingEngine.Infrastructure.Logger.Config
 
         // ════════════════════════════════════════════════════════════════════════════════
         // FILTERING
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>📜 <i>Set of log categories completely suppressed from output.</i></summary>
-        public HashSet<string> DisabledCategories { get; } = new();
-
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     📜 <i>Set of specific category and log severity suppression rules.</i>

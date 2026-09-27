@@ -1,4 +1,6 @@
-﻿using EngineCursorMode = TKingEngine.API.Module.Cursor.Modes.CursorMode;
+﻿using System;
+
+using EngineCursorMode  = TKingEngine.API.Module.Cursor.Modes.CursorMode;
 
 using SilkNetCursorMode = Silk.NET.Input.CursorMode;
 
@@ -41,12 +43,13 @@ namespace TKingEngine.Infrastructure.Cursor.API.SilkNet.Converter
             EngineCursorMode.Hidden         => SilkNetCursorMode.Hidden,
             EngineCursorMode.Locked         => SilkNetCursorMode.Disabled,
 
-            // ═══ No native Silk.NET / GLFW confined support
-            // ═══ Confinement clamping is handled by CursorManager (engine layer)
+            // ═══ Silk.NET / GLFW provides no native cursor confinement.
+            // ═══ Cursor confinement (bounding box clamping) is handled
+            // ═══ separately by CursorManager at the engine layer.
             EngineCursorMode.Confined       => SilkNetCursorMode.Normal,
             EngineCursorMode.ConfinedHidden => SilkNetCursorMode.Hidden,
 
-            _ => SilkNetCursorMode.Normal
+            _ => throw new ArgumentOutOfRangeException(nameof(CursorMode), CursorMode,"Unknown cursor mode.")
         };
     }
 }

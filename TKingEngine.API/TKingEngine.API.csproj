@@ -9,10 +9,4 @@
   <ItemGroup>
     <ProjectReference Include="..\TKingEngine.Mathematics\TKingEngine.Mathematics.csproj" />
   </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Module\Input\Mouse\" />
-    <Folder Include="Module\Input\Query\" />
-    <Folder Include="Module\Graphics\" />
-  </ItemGroup>
 </Project>

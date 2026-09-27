@@ -4,8 +4,8 @@ using TKingEngine.API.Module.Cursor.Modes;
 using TKingEngine.API.Module.Input;
 using TKingEngine.API.Module.Window;
 
+using TKingEngine.Internal.Cursor.State;
 using TKingEngine.Internal.Cursor.Device;
-using TKingEngine.Internal.Window;
 
 using TKingEngine.Mathematics.Albredo.Vector2;
 
@@ -61,13 +61,16 @@ namespace TKingEngine.Modules.Cursor.State
         /// <summary>📦 <i>Real-time mouse input state supplier.</i></summary>
         private readonly IInputMouseState     mouseState;
         /// <summary>🪟 <i>Window host interface providing boundary metrics.</i></summary>
-        private readonly IWindowContext       windowContext;
-        /// <summary>🪟 <i>Window host interface providing boundary metrics.</i></summary>
         private readonly IWindow              window;
         /// <summary>🛠️ <i>Internal cursor device control abstraction.</i></summary>
         private readonly ICursorDeviceControl deviceControl;
         /// <summary>⚙️ <i>Input sub-system interface for delta manipulation.</i></summary>
         private readonly IMouseDeltaControl   deltaControl;
+        private readonly Func<CursorMode, bool>? requestPlatformMode;
+        private readonly Func<Vec2F<double>, bool>? requestPlatformPosition;
+
+        /// <summary>🔒 <i>🔒 Attaches the cursor confinement capability provided by the resolved backend.</i></summary>
+        private          ICursorConfinementCapability? confinementCapability;
 
         /// <summary>🖱️ <i>Currently active cursor operation mode.</i></summary>
         private CursorMode currentMode = CursorMode.Visible;
@@ -81,34 +84,56 @@ namespace TKingEngine.Modules.Cursor.State
         /// </summary>
         /// <param name="logger">🖨️ <i>Logging instance used for cursor state diagnostics.</i></param>
         /// <param name="mouseState">📦 <i>Mouse state provider supplying the current cursor position.</i></param>
-        /// <param name="windowContext">🪟 <i>Window context associated with the cursor state.</i></param>
         /// <param name="window">🪟 <i>Window interface supplying the current window size.</i></param>
         /// <param name="deviceControl">🛠️ <i>Cursor device control used to apply cursor modes and constrained positions.</i></param>
         /// <param name="deltaControl">⚙️ <i>Input control used to reset accumulated mouse delta values.</i></param>
         public CursorState(
-            ILogger              logger,
-            IInputMouseState     mouseState,
-            IWindowContext       windowContext,
-            IWindow              window,
-            ICursorDeviceControl deviceControl,
-            IMouseDeltaControl   deltaControl
+            ILogger                      logger,
+            IInputMouseState             mouseState,
+            IWindow                      window,
+            ICursorDeviceControl         deviceControl,
+            IMouseDeltaControl           deltaControl,
+            Func<CursorMode, bool>?      requestPlatformMode = null,
+            Func<Vec2F<double>, bool>?   requestPlatformPosition = null
             )
         {
             ArgumentNullException.ThrowIfNull(logger);
             ArgumentNullException.ThrowIfNull(mouseState);
-            ArgumentNullException.ThrowIfNull(windowContext);
             ArgumentNullException.ThrowIfNull(window);
             ArgumentNullException.ThrowIfNull(deviceControl);
             ArgumentNullException.ThrowIfNull(deltaControl);
 
-            this.logger        = logger;
-            this.mouseState    = mouseState;
-            this.windowContext = windowContext;
-            this.window        = window;
-            this.deviceControl = deviceControl;
-            this.deltaControl  = deltaControl;
+            this.logger                = logger;
+            this.mouseState            = mouseState;
+            this.window                = window;
+            this.deviceControl         = deviceControl;
+            this.deltaControl          = deltaControl;
+            this.requestPlatformMode   = requestPlatformMode;
+            this.requestPlatformPosition = requestPlatformPosition;
+        }
+        // ════════════════════════════════════════════════════════════════════════════════
+        // BACKEND
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🔒 Attaches the resolved cursor backend to the manager so that
+        ///     native confinement capability can be queried during runtime.
+        /// </summary>
+        /// <remarks>
+        ///     <para>
+        ///         Must be called after the backend has been resolved during the
+        ///         engine activation phase, before the manager enters the runtime phase.
+        ///     </para>
+        /// </remarks>
+        /// <param name="cursorBackend">🔒 <i>The resolved cursor backend to attach.</i></param>
+        internal void AttachConfinementCapability(ICursorConfinementCapability capability)
+        {
+            ArgumentNullException.ThrowIfNull(capability);
+
+            confinementCapability = capability;
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // SET CURSOR MODE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         /// <remarks>
@@ -121,10 +146,19 @@ namespace TKingEngine.Modules.Cursor.State
         /// <param name="cursorMode">🖱️ <i>The cursor mode to set as the active mode.</i></param>
         public void SetCursorMode(CursorMode cursorMode)
         {
+            if (requestPlatformMode is not null && !requestPlatformMode(cursorMode))
+            {
+                logger.Warn(
+                    LogCategory,
+                    LogContext,
+                    $"Cursor mode request '{cursorMode}' was rejected by the platform boundary.");
+                return;
+            }
+
             currentMode = cursorMode;
 
-            // ═══ Delegate mode change to backend device (NO Silk.NET here)awd 
-            deviceControl.SetMode(cursorMode);
+            if (requestPlatformMode is null)
+                deviceControl.SetMode(cursorMode);
 
             // ═══ Prevent delta spike from mode-change cursor jump
             deltaControl.MouseDeltaControl();
@@ -135,6 +169,12 @@ namespace TKingEngine.Modules.Cursor.State
                 $"Cursor mode set to '{cursorMode}'"
             );
         }
+
+        public void ApplyPlatformMode(CursorMode cursorMode)
+            => deviceControl.SetMode(cursorMode);
+
+        public void ApplyPlatformPosition(Vec2F<double> position)
+            => deviceControl.ConstrainPosition(position);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
@@ -158,11 +198,13 @@ namespace TKingEngine.Modules.Cursor.State
         /// </remarks>
         public void ApplyConfinement()
         {
-            if (currentMode != CursorMode.Confined &&
-                currentMode != CursorMode.ConfinedHidden)
+            if (confinementCapability is null || !confinementCapability.SupportsNativeConfinement)
                 return;
 
-            var pos  = mouseState.Position;
+            if (currentMode != CursorMode.Confined && currentMode != CursorMode.ConfinedHidden)
+                return;
+
+            var pos = mouseState.Position;
             var size = window.Size;
 
             var clampedX = Math.Clamp(pos.X, 0, size.X);
@@ -170,12 +212,14 @@ namespace TKingEngine.Modules.Cursor.State
 
             // ═══ Only teleport when cursor is actually outside window bounds
             if (clampedX != pos.X || clampedY != pos.Y)
-                deviceControl.ConstrainPosition(
-                    new Vec2F<double>(
-                        clampedX,
-                        clampedY
-                )
-            );
+            {
+                var clampedPosition = new Vec2F<double>(clampedX, clampedY);
+
+                if (requestPlatformPosition is not null)
+                    requestPlatformPosition(clampedPosition);
+                else
+                    deviceControl.ConstrainPosition(clampedPosition);
+            }
         }
     }
 }

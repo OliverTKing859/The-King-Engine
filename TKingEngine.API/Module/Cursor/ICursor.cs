@@ -1,4 +1,5 @@
 ﻿using TKingEngine.API.Module.Cursor.Modes;
+using TKingEngine.API.Module.Window;
 
 namespace TKingEngine.API.Module.Cursor
 {
@@ -16,6 +17,9 @@ namespace TKingEngine.API.Module.Cursor
     /// </remarks>
     public interface ICursor
     {
+        /// <summary>Gets the window this cursor facade is associated with.</summary>
+        WindowId WindowId { get; }
+
         /// <summary>
         ///     ⚙️ Requests a cursor mode change.
         /// </summary>
