@@ -23,8 +23,6 @@ Nach Threading
 
 - Kamera aka Delta bewegt sich noch aber nur wenn sich der Window Mode sich verändert.
 
-- Die Kamera kann noch immermal springen, mal leicht schnell, denke das hat immer noch was mit der Synchronisation mit den Frames zu tun.
-
 - Es gibt immer noch Memory Leaks.
 
 - Die Pipeline in Vulkan ist noch nicht zu 100% mit dem Multithreading angekommen. Die THreads Render Disposed sich nach Vulkan, normalerweise müsste es sich während Vulkan sich schließen.

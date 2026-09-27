@@ -87,8 +87,8 @@ public sealed class GameThreadRuntimeTests
                 Assert.True(runtime.PostWindowConfiguration(
                     new WindowSettingsChange { Mode = WindowMode.Fullscreen }));
                 Assert.Equal(
-                    GameFrameWriteResult.Accepted,
-                    runtime.PostFrame(0.1, new Vec2I<int>(1280, 720)));
+                    GameUpdateWriteResult.Accepted,
+                    runtime.PostUpdate(0.1, new Vec2I<int>(1280, 720)));
             }
 
             Assert.True(ticked.Wait(TimeSpan.FromSeconds(5)));
@@ -200,7 +200,7 @@ public sealed class GameThreadRuntimeTests
         public void PrepareFrame(FrameContext frameContext)
         {
             observations.Enqueue(("PrepareFrame", threading.CurrentRole, Environment.CurrentManagedThreadId));
-            if (frameContext.FrameId > 0)
+            if (frameContext.UpdateSequence > 0)
                 framePrepared.Set();
         }
     }

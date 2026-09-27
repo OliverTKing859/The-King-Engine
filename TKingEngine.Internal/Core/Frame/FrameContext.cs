@@ -29,7 +29,7 @@ namespace TKingEngine.Internal.Core.Frame
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🕰️ Monotonically increasing identifier of the current frame.</summary>
-        public ulong FrameId { get; set; }
+        public ulong UpdateSequence { get; set; }
         /// <summary>⌛ Elapsed time in seconds since the previous frame.</summary>
         public double DeltaTime { get; set; }
 
@@ -50,6 +50,10 @@ namespace TKingEngine.Internal.Core.Frame
         ///     A value of <c>0</c> indicates that the framebuffer currently has no drawable height.
         /// </remarks>
         public uint Height { get; set; }
+
+        // Diagnostic-only producer metadata carried with the immutable frame snapshot.
+        public long DiagnosticUpdateSequence { get; set; }
+        public long DiagnosticInputSequence { get; set; }
 
         /// <summary>World-to-camera matrix captured for this render frame.</summary>
         public Mat4x4<float> View { get; set; }

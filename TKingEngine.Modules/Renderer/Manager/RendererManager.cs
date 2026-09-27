@@ -41,10 +41,8 @@ namespace TKingEngine.Modules.Renderer.Manager
         private IGraphicsManager?    graphics;
         private readonly RenderQueue queue = new();
         private readonly List<RenderSubmission> pendingSubmissions = [];
-        private RenderFrame? pendingFrame;
+        private RenderFrame? latestFrame;
         private readonly Dictionary<ulong, RenderFrame> inFlightFrames = new();
-        private RenderFrameQueue? frames;
-        private int renderFrameBackpressureReported;
 
         private IEngineThreadingContext? threading;
         private Func<IMesh, MeshData>? meshDataCapture;
@@ -55,6 +53,9 @@ namespace TKingEngine.Modules.Renderer.Manager
         private bool isDisposed;
         private int isShuttingDown;
         private int renderObserved;
+        private long createdFrameCount;
+        private long retiredFrameCount;
+        private ulong renderFrameId;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -89,7 +90,6 @@ namespace TKingEngine.Modules.Renderer.Manager
                 throw new InvalidOperationException("A renderer threading context is already attached.");
 
             this.threading = threading;
-            frames = new RenderFrameQueue(threading);
         }
 
         public void Enqueue(IMesh mesh, IMaterial material, Mat4x4<float> model)
@@ -125,68 +125,21 @@ namespace TKingEngine.Modules.Renderer.Manager
             if (Volatile.Read(ref isShuttingDown) != 0 || threading?.CancellationToken.IsCancellationRequested == true)
             {
                 pendingSubmissions.Clear();
-                pendingFrame = null;
                 logger.Debug(LogCategory.Render, nameof(RendererManager),
                     "Render Frame: Stopping; pending Game submissions were released.");
                 return;
             }
 
             RenderSubmission[] frameSubmissions = pendingSubmissions
-                .Select(submission => submission with { FrameId = frameContext.FrameId })
+                .Select(submission => submission with { UpdateSequence = frameContext.UpdateSequence })
                 .ToArray();
             pendingSubmissions.Clear();
 
             RenderFrame frame = new(
                 FrameContextSnapshot.Capture(frameContext),
                 frameSubmissions);
-            LogFrameDiagnostic(frame, "Created", 0);
-
-            RenderFrameQueue frameQueue = frames
-                ?? throw new InvalidOperationException("The render frame boundary is not attached.");
-
-            if (pendingFrame is not null)
-            {
-                FrameQueueWriteResult pendingResult = frameQueue.TryWrite(pendingFrame);
-                if (pendingResult == FrameQueueWriteResult.Accepted)
-                {
-                    LogFrameDiagnostic(pendingFrame, "QueuedPending", frameQueue.Depth);
-                    pendingFrame.SetState(RenderFrameState.Queued);
-                    pendingFrame = null;
-                    Interlocked.Exchange(ref renderFrameBackpressureReported, 0);
-                }
-                else if (pendingResult == FrameQueueWriteResult.Stopping)
-                {
-                    pendingFrame = null;
-                    pendingSubmissions.Clear();
-                    logger.Debug(LogCategory.Render, nameof(RendererManager),
-                        "Render Frame: Stopping; pending frames were released.");
-                    return;
-                }
-            }
-
-            FrameQueueWriteResult result = pendingFrame is null
-                ? frameQueue.TryWrite(frame)
-                : FrameQueueWriteResult.Full;
-
-            if (result == FrameQueueWriteResult.Accepted)
-            {
-                LogFrameDiagnostic(frame, "Queued", frameQueue.Depth);
-                frame.SetState(RenderFrameState.Queued);
-                Interlocked.Exchange(ref renderFrameBackpressureReported, 0);
-            }
-            else if (result == FrameQueueWriteResult.Full)
-            {
-                pendingFrame?.SetState(RenderFrameState.Superseded);
-                pendingFrame = frame;
-                if (Interlocked.Exchange(ref renderFrameBackpressureReported, 1) == 0)
-                    logger.Warn(LogCategory.Render, nameof(RendererManager),
-                        "Render Frame: Backpressure; retaining complete frames in Game ownership.");
-            }
-            else
-            {
-                logger.Debug(LogCategory.Render, nameof(RendererManager),
-                    "Render Frame: Stopping; frame was not transferred.");
-            }
+            Volatile.Write(ref latestFrame, frame);
+            Interlocked.Increment(ref createdFrameCount);
         }
 
         public void AttachMaterialResourceSetFactory(
@@ -247,18 +200,21 @@ namespace TKingEngine.Modules.Renderer.Manager
             if (meshBindingFactory is null)
                 throw new InvalidOperationException("The renderer has no mesh binding factory.");
 
-            RenderFrameQueue frames = this.frames
-                ?? throw new InvalidOperationException("The render frame boundary is not attached.");
-
-            if (!frames.TryRead(out RenderFrame? frame) || frame is null)
+            RenderFrame? preparedFrame = Volatile.Read(ref latestFrame);
+            if (preparedFrame is null)
             {
                 logger.Debug(LogCategory.Render, nameof(RendererManager),
                     "Render Frame: No complete frame is currently available; render dispatch skipped.");
                 return;
             }
 
+            // Build a render-owned envelope for this opportunity. The Game-owned
+            // latest snapshot is never mutated by the Render thread.
+            RenderFrame frame = new(preparedFrame.Context, preparedFrame.Submissions)
+            {
+                RenderFrameId = ++renderFrameId
+            };
             frame.SetState(RenderFrameState.Acquired);
-            LogFrameDiagnostic(frame, "Acquired", frames.Depth);
 
             FrameContext renderContext = frame.Context.CreateRenderContext();
             frame.MarkRecording();
@@ -266,9 +222,9 @@ namespace TKingEngine.Modules.Renderer.Manager
 
             foreach (RenderSubmission submission in frame.Submissions)
             {
-                if (submission.FrameId != frame.FrameId)
+                if (submission.UpdateSequence != frame.UpdateSequence)
                     throw new InvalidOperationException(
-                        $"Render submission identity mismatch. Expected {frame.FrameId}, received {submission.FrameId}.");
+                        $"Render submission identity mismatch. Expected {frame.UpdateSequence}, received {submission.UpdateSequence}.");
 
                 GraphicsBinding binding = meshBindingFactory(submission.Mesh);
 
@@ -316,11 +272,11 @@ namespace TKingEngine.Modules.Renderer.Manager
             render.Dispose();
 
             frame.SetState(RenderFrameState.Submitted);
-            graphics.Submit(commands.Finish(frame.FrameId));
+            graphics.Submit(commands.Finish(frame.RenderFrameId));
             frame.MarkSubmitted();
-            LogFrameDiagnostic(frame, "Submitted", frames.Depth);
+            LogFrameDiagnostic(frame, "Submitted", 0);
             frame.SetState(RenderFrameState.InFlight);
-            inFlightFrames.Add(frame.FrameId, frame);
+            inFlightFrames.Add(frame.RenderFrameId, frame);
             queue.Clear();
         }
 
@@ -328,8 +284,9 @@ namespace TKingEngine.Modules.Renderer.Manager
         {
             if (inFlightFrames.Remove(frameId, out RenderFrame? frame))
             {
+                Interlocked.Increment(ref retiredFrameCount);
                 frame.SetState(RenderFrameState.Retired);
-                LogFrameDiagnostic(frame, "Retired", frames?.Depth ?? -1);
+                LogFrameDiagnostic(frame, "Retired", 0);
             }
         }
 
@@ -345,9 +302,12 @@ namespace TKingEngine.Modules.Renderer.Manager
             logger.Info(
                 LogCategory.Render,
                 nameof(RendererManager),
-                $"DIAGNOSTIC FRAME PIPELINE | FrameId={frame.FrameId} | Stage={stage} | QueueDepth={queueDepth} | " +
+                 $"DIAGNOSTIC FRAME PIPELINE | RenderFrameId={frame.RenderFrameId} | Stage={stage} | QueueDepth={queueDepth} | " +
+                 $"UpdateSequence={frame.Context.DiagnosticUpdateSequence} | InputSequence={frame.Context.DiagnosticInputSequence} | " +
+                $"CameraViewHash={frame.Context.View.GetHashCode()} | " +
                 $"AgeMs={age:F3} | QueueWaitMs={(queueWait?.ToString("F3") ?? "n/a")} | " +
                 $"RecordingAgeMs={(recordingAge?.ToString("F3") ?? "n/a")} | " +
+                 "MaximumQueueDepth=n/a | " +
                 $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
         }
 
@@ -359,7 +319,6 @@ namespace TKingEngine.Modules.Renderer.Manager
             if (Interlocked.Exchange(ref isShuttingDown, 1) != 0)
                 return;
 
-            frames?.Complete();
         }
 
         public void Dispose()
@@ -367,10 +326,8 @@ namespace TKingEngine.Modules.Renderer.Manager
             if (isDisposed)
                 return;
 
-            frames?.Complete();
-            frames?.DiscardPending();
             pendingSubmissions.Clear();
-            pendingFrame = null;
+            Volatile.Write(ref latestFrame, null);
             graphics?.TryGetDevice()?.WaitIdle();
             foreach (RenderFrame frame in inFlightFrames.Values)
                 frame.SetState(RenderFrameState.Retired);
@@ -382,7 +339,8 @@ namespace TKingEngine.Modules.Renderer.Manager
             logger.Info(
                 LogCategory.Render,
                 nameof(RendererManager),
-                "Renderer manager disposed."
+                $"Renderer manager disposed | CreatedFrameCount={Volatile.Read(ref createdFrameCount)} | " +
+                $"RetiredFrameCount={Volatile.Read(ref retiredFrameCount)} | PendingFrameCount={inFlightFrames.Count}"
             );
         }
 

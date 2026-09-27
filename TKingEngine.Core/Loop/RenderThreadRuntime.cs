@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.ExceptionServices;
 
 using TKingEngine.API.Infrastructure.Logger;
@@ -34,6 +35,9 @@ internal sealed class RenderThreadRuntime : IDisposable
     private int firstFrameDispatched;
     private int firstFrameQueued;
     private int frameBackpressureReported;
+    private int renderOpportunityPending;
+    private long renderIteration;
+    private long previousRenderFrameTimestamp;
 
     public RenderThreadRuntime(
         IEngineThreadingContext threading,
@@ -131,7 +135,12 @@ internal sealed class RenderThreadRuntime : IDisposable
     {
         threading.RequireRole(ThreadRole.Platform);
 
-        RenderMessageWriteResult result = TryWrite(RenderMessage.ForFrame());
+        if (threading.CancellationToken.IsCancellationRequested ||
+            State != ThreadingLifecycleState.Running)
+            return RenderMessageWriteResult.Stopping;
+
+        Interlocked.Exchange(ref renderOpportunityPending, 1);
+        RenderMessageWriteResult result = RenderMessageWriteResult.Accepted;
         if (result == RenderMessageWriteResult.Accepted)
         {
             Interlocked.Exchange(ref frameBackpressureReported, 0);
@@ -276,6 +285,13 @@ internal sealed class RenderThreadRuntime : IDisposable
 
                         Dispatch(message);
                     }
+
+                    // Render opportunities are coalesced. A slow renderer consumes
+                    // the latest state once instead of replaying historical requests.
+                    if (Interlocked.Exchange(ref renderOpportunityPending, 0) != 0 &&
+                        !threading.CancellationToken.IsCancellationRequested &&
+                        Volatile.Read(ref stopRequested) == 0)
+                        Dispatch(RenderMessage.ForFrame());
                 }
             }
         }
@@ -355,10 +371,21 @@ internal sealed class RenderThreadRuntime : IDisposable
         switch (message.Kind)
         {
             case RenderMessageKind.Frame:
+                long renderStart = Stopwatch.GetTimestamp();
+                long iteration = Interlocked.Increment(ref renderIteration);
+                double renderIntervalMs = previousRenderFrameTimestamp == 0
+                    ? double.NaN
+                    : Stopwatch.GetElapsedTime(previousRenderFrameTimestamp, renderStart).TotalMilliseconds;
+                previousRenderFrameTimestamp = renderStart;
                 if (Interlocked.Exchange(ref firstFrameReceived, 1) == 0)
                     logger.Info(LogCategory.Core, nameof(RenderThreadRuntime),
                         $"FIRST RENDER FRAME RECEIVED | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
                 lifecycle.Render();
+                logger.Info(LogCategory.Core, nameof(RenderThreadRuntime),
+                    $"DIAGNOSTIC RENDER OPPORTUNITY | Iteration={iteration} | RenderFrameId=assigned-by-renderer | " +
+                    $"IntervalMs={(double.IsNaN(renderIntervalMs) ? "n/a" : renderIntervalMs.ToString("F3"))} | " +
+                    $"DurationMs={Stopwatch.GetElapsedTime(renderStart).TotalMilliseconds:F3} | " +
+                    $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
                 if (Interlocked.Exchange(ref firstFrameDispatched, 1) == 0)
                     logger.Info(LogCategory.Core, nameof(RenderThreadRuntime),
                         $"FIRST RENDER FRAME DISPATCHED | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");

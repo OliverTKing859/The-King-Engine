@@ -43,7 +43,7 @@ namespace TKingEngine.Modules.Time.State
         private double deltaTime;
         private double unscaledDeltaTime;
         private double totalTime;
-        private ulong frameId;
+        private ulong updateSequence;
         private ulong tickCount;
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -86,10 +86,10 @@ namespace TKingEngine.Modules.Time.State
         // PROPERTIES — IFRAMETIME
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public ulong FrameID
+        public ulong UpdateSequence
         {
-            get { threading?.RequireRole(ThreadRole.Game); return frameId; }
-            private set => frameId = value;
+            get { threading?.RequireRole(ThreadRole.Game); return updateSequence; }
+            private set => updateSequence = value;
         }
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES — SIMULATION COUNTERS
@@ -134,7 +134,7 @@ namespace TKingEngine.Modules.Time.State
         /// <remarks>
         ///     Clamps the supplied frame delta to <see cref="MaxDeltaTime"/>,
         ///     updates the current variable timing values, advances
-        ///     <see cref="FrameID"/>, and adds the elapsed time to the fixed-step accumulator.
+        ///     <see cref="UpdateSequence"/>, and adds the elapsed time to the fixed-step accumulator.
         /// </remarks>
         public void BeginFrame(double rawDeltaTime)
         {
@@ -150,7 +150,7 @@ namespace TKingEngine.Modules.Time.State
             DeltaTime         = rawDeltaTime;
             TotalTime        += rawDeltaTime;
 
-            FrameID++;
+            UpdateSequence++;
             accumulator += rawDeltaTime;
         }
 
@@ -169,7 +169,7 @@ namespace TKingEngine.Modules.Time.State
             DeltaTime         = 0;
             UnscaledDeltaTime = 0;
             TotalTime         = 0;
-            FrameID           = 0;
+            UpdateSequence    = 0;
             TickCount         = 0;
             accumulator       = 0;
         }

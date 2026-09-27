@@ -45,6 +45,7 @@ namespace CyA.Source
         private Vec2F<float> smoothedLookDelta;
         private bool cameraInputBlocked;
         private WindowMode? pendingWindowMode;
+        private long diagnosticUpdateSequence;
         private CameraInputConfiguration cameraInputConfiguration = new();
         private CyAConfig configuration = CyAConfig.Defaults;
         private CyASettings settings = CyASettings.Defaults;
@@ -182,6 +183,7 @@ namespace CyA.Source
 
         public void Update()
         {
+            long updateSequence = ++diagnosticUpdateSequence;
             if (game.Input.IsActionPressed(GameplayHandles.ToggleWindowMode))
             {
                 WindowMode nextMode = game.Window.Mode switch
@@ -214,6 +216,15 @@ namespace CyA.Source
             }
 
             UpdateCamera();
+
+            if (updateSequence % 60 == 0)
+            {
+                game.Logger.Info(LogCategory.Game, nameof(CyAGame),
+                    $"DIAGNOSTIC CAMERA | UpdateSequence={updateSequence} | WindowMode={game.Window.Mode} | " +
+                    $"WindowFocused={game.Window.IsFocused} | CameraPosition={game.Camera.Position} | " +
+                    $"CameraRotation={game.Camera.Rotation} | Velocity={velocity} | " +
+                    $"SmoothedLookDelta={smoothedLookDelta} | CameraInputBlocked={cameraInputBlocked}");
+            }
 
             game.Renderer.Submit(
                 cubeMesh,

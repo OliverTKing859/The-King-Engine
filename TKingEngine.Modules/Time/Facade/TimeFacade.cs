@@ -36,6 +36,6 @@ namespace TKingEngine.Modules.Time.Facade
 
         public double TotalTime      => engineTime.TotalTime;
 
-        public long   Frame          => checked((long)engineTime.FrameID);
+        public long   UpdateSequence => checked((long)engineTime.UpdateSequence);
     }
 }

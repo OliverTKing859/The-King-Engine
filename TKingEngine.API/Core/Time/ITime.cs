@@ -15,6 +15,6 @@ namespace TKingEngine.API.Core.Time
         double TotalTime { get; }
 
         /// <summary>Current variable-update frame number.</summary>
-        long Frame { get; }
+        long UpdateSequence { get; }
     }
 }

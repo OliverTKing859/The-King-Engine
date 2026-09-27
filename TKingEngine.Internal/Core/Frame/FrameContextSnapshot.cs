@@ -4,7 +4,7 @@ namespace TKingEngine.Internal.Core.Frame;
 
 /// <summary>Immutable Game-to-Render transfer of prepared frame data.</summary>
 internal sealed record FrameContextSnapshot(
-    ulong FrameId,
+    ulong UpdateSequence,
     double DeltaTime,
     double Alpha,
     uint Width,
@@ -13,17 +13,22 @@ internal sealed record FrameContextSnapshot(
     Mat4x4<float> Projection,
     Mat4x4<float> ViewProjection)
 {
+    public long DiagnosticUpdateSequence { get; init; }
+    public long DiagnosticInputSequence { get; init; }
+
     public FrameContext CreateRenderContext()
         => new()
         {
-            FrameId = FrameId,
+            UpdateSequence = UpdateSequence,
             DeltaTime = DeltaTime,
             Alpha = Alpha,
             Width = Width,
             Height = Height,
             View = View,
             Projection = Projection,
-            ViewProjection = ViewProjection
+            ViewProjection = ViewProjection,
+            DiagnosticUpdateSequence = DiagnosticUpdateSequence,
+            DiagnosticInputSequence = DiagnosticInputSequence
         };
 
     public static FrameContextSnapshot Capture(FrameContext frame)
@@ -31,13 +36,17 @@ internal sealed record FrameContextSnapshot(
         ArgumentNullException.ThrowIfNull(frame);
 
         return new FrameContextSnapshot(
-            frame.FrameId,
+            frame.UpdateSequence,
             frame.DeltaTime,
             frame.Alpha,
             frame.Width,
             frame.Height,
             frame.View,
             frame.Projection,
-            frame.ViewProjection);
+            frame.ViewProjection)
+        {
+            DiagnosticUpdateSequence = frame.DiagnosticUpdateSequence,
+            DiagnosticInputSequence = frame.DiagnosticInputSequence
+        };
     }
 }

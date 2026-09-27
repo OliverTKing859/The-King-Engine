@@ -18,7 +18,8 @@ internal sealed class RenderFrame
         CreatedTimestamp = Stopwatch.GetTimestamp();
     }
 
-    public ulong FrameId => Context.FrameId;
+    public ulong UpdateSequence => Context.UpdateSequence;
+    public ulong RenderFrameId { get; internal set; }
 
     public FrameContextSnapshot Context { get; }
 

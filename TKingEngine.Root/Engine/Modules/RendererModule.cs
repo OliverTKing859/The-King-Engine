@@ -9,6 +9,7 @@ using TKingEngine.Composition.Services.Context;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Modules.Renderer.Facade;
 using TKingEngine.Modules.Renderer.Manager;
+using TKingEngine.Modules.Renderer.Config;
 
 namespace TKingEngine.Root.Engine.Modules
 {
@@ -39,6 +40,8 @@ namespace TKingEngine.Root.Engine.Modules
         public IRendererManager Manager { get; private set; } = null!;
 
         public RendererFacade Facade { get; private set; } = null!;
+
+        internal RendererConfig Settings { get; private set; } = new();
 
         public IRenderer Renderer => Facade;
 
@@ -74,6 +77,9 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════════════════════════
         public void Config()
         {
+            if (Settings.Hz < 0 || double.IsNaN(Settings.Hz) || double.IsInfinity(Settings.Hz))
+                throw new InvalidOperationException("Renderer.Hz must be zero or a finite positive value.");
+
             logger.Debug(
                 LogCategory,
                 LogContext,

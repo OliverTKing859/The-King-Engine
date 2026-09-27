@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.ExceptionServices;
 
 using TKingEngine.API.Infrastructure.Logger;
@@ -95,12 +96,16 @@ namespace TKingEngine.Core.Loop
         private int lifecycleDisposeStarted;
         private int updateCallbackObserved;
         private int renderCallbackObserved;
+        private long platformRenderCallbackSequence;
+        private long previousPlatformRenderTimestamp;
         private int gameFrameQueuedObserved;
         private ulong presentationGeneration;
         private RenderPresentationChange? pendingPresentationChange;
         private double pendingGameDelta;
         private Vec2I<int> pendingGameExtent;
         private int renderFrameBackpressureReported;
+        private long nextRenderTimestamp;
+        private double renderHz;
 
         /// <summary>📒 <i>Shared runtime context providing timing and event services.</i></summary>
         private readonly EngineContext context;
@@ -137,6 +142,13 @@ namespace TKingEngine.Core.Loop
         internal void StartRenderThread() => renderThread.Start();
 
         internal void StartRenderRuntime() => renderThread.StartRuntime();
+
+        internal void ConfigureRenderRate(double hz)
+        {
+            if (double.IsNaN(hz) || double.IsInfinity(hz) || hz < 0)
+                throw new ArgumentOutOfRangeException(nameof(hz));
+            renderHz = hz;
+        }
 
         internal bool PostPlatformInputEvent(PlatformInputEvent inputEvent)
             => gameThread.PostInputEvent(inputEvent);
@@ -490,8 +502,8 @@ namespace TKingEngine.Core.Loop
 
                 window.PollPlatformInput();
 
-                GameFrameWriteResult result = gameThread.PostFrame(pendingGameDelta, pendingGameExtent);
-                if (result == GameFrameWriteResult.Stopping)
+                GameUpdateWriteResult result = gameThread.PostUpdate(pendingGameDelta, pendingGameExtent);
+                if (result == GameUpdateWriteResult.Stopping)
                 {
                     logger.Warn(LogCategory, LogContext,
                         $"Game Frame: Stopping | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
@@ -499,10 +511,10 @@ namespace TKingEngine.Core.Loop
                     return;
                 }
 
-                if (result == GameFrameWriteResult.Backpressure)
+                if (result == GameUpdateWriteResult.Backpressure)
                     return;
 
-                if (result == GameFrameWriteResult.Failed)
+                if (result == GameUpdateWriteResult.Failed)
                 {
                     logger.Error(LogCategory.Core, LogContext,
                         $"Game Frame: Failed | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
@@ -538,6 +550,23 @@ namespace TKingEngine.Core.Loop
         /// <param name="delta">⌛ <i>Elapsed time reported by the window render callback since the previous render frame.</i></param>
         private void OnRender(double delta)
         {
+            if (renderHz > 0)
+            {
+                long now = Stopwatch.GetTimestamp();
+                long interval = (long)(Stopwatch.Frequency / renderHz);
+                long due = Volatile.Read(ref nextRenderTimestamp);
+                if (due != 0 && now < due)
+                    return;
+                Volatile.Write(ref nextRenderTimestamp, now + Math.Max(1, interval));
+            }
+
+            long callbackSequence = Interlocked.Increment(ref platformRenderCallbackSequence);
+            long callbackStart = Stopwatch.GetTimestamp();
+            double callbackIntervalMs = previousPlatformRenderTimestamp == 0
+                ? double.NaN
+                : Stopwatch.GetElapsedTime(previousPlatformRenderTimestamp, callbackStart).TotalMilliseconds;
+            previousPlatformRenderTimestamp = callbackStart;
+
             gameThread.ThrowIfFailed();
 
             if (Interlocked.Exchange(ref renderCallbackObserved, 1) == 0)
@@ -574,6 +603,13 @@ namespace TKingEngine.Core.Loop
                 {
                     Interlocked.Exchange(ref renderFrameBackpressureReported, 0);
                 }
+
+                logger.Info(LogCategory.Core, LogContext,
+                    $"DIAGNOSTIC PLATFORM RENDER CALLBACK | Sequence={callbackSequence} | " +
+                    $"IntervalMs={(double.IsNaN(callbackIntervalMs) ? "n/a" : callbackIntervalMs.ToString("F3"))} | " +
+                    $"DurationMs={Stopwatch.GetElapsedTime(callbackStart).TotalMilliseconds:F3} | " +
+                    $"FrameTransferResult={result} | Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | " +
+                    $"ThreadId={Environment.CurrentManagedThreadId}");
             }
         }
 

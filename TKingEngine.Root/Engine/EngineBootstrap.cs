@@ -187,6 +187,7 @@ namespace TKingEngine.Root.Engine
                 workerPool,
                 logger
             );
+            loop.ConfigureRenderRate(modules.Renderer.Settings.Hz);
 
             GameContext gameContext = new(
                 gameInstanceId,
