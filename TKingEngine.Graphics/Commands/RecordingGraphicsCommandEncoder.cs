@@ -101,6 +101,19 @@ namespace TKingEngine.Graphics.Commands
             draws.Add(command);
         }
 
+        public override void DrawOverlay(GraphicsDrawCommand command)
+        {
+            ObjectDisposedException.ThrowIf(isDisposed, this);
+
+            if (command.Overlay is null)
+                throw new ArgumentException("An overlay draw command requires overlay metadata.", nameof(command));
+
+            if (command.IndexCount == 0)
+                throw new ArgumentException("An overlay draw command must contain indices.", nameof(command));
+
+            draws.Add(command);
+        }
+
         public override void Dispose()
             => isDisposed = true;
     }

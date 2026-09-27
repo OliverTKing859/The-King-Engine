@@ -69,7 +69,6 @@ internal sealed class GameThreadRuntime : IDisposable
     private uint pendingUpdateWidth;
     private uint pendingUpdateHeight;
     private long pendingResizeSequence;
-    private long previousDiagnosticInputSequence = -1;
     private long previousGameFrameStartTimestamp;
     private double configuredGameHz;
 
@@ -414,10 +413,6 @@ internal sealed class GameThreadRuntime : IDisposable
         {
             Volatile.Write(ref lastAppliedInputSequence, input.Sequence);
             Volatile.Write(ref lastAppliedInputTimestamp, input.Timestamp);
-            logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),
-                $"DIAGNOSTIC INPUT APPLIED | Sequence={input.Sequence} | " +
-                $"AgeMs={Stopwatch.GetElapsedTime(input.Timestamp).TotalMilliseconds:F3} | " +
-                $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
             applyInputEvent!(input.Event);
         }
     }
@@ -463,7 +458,6 @@ internal sealed class GameThreadRuntime : IDisposable
         lifecycle.PostTickUpdate(tick);
 
         long inputSequence = Volatile.Read(ref lastAppliedInputSequence);
-        bool inputSequenceChanged = inputSequence != previousDiagnosticInputSequence;
         double inputAgeMs = Volatile.Read(ref lastAppliedInputTimestamp) is long timestamp && timestamp != 0
             ? Stopwatch.GetElapsedTime(timestamp).TotalMilliseconds
             : double.NaN;
@@ -481,17 +475,6 @@ internal sealed class GameThreadRuntime : IDisposable
         frame.DiagnosticResizeSequence = resizeSequence;
 
         lifecycle.PrepareFrame(frame);
-        logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),
-            $"DIAGNOSTIC GAME UPDATE | UpdateSequence={currentUpdateSequence} | " +
-            $"LastInputSequence={inputSequence} | PreviousInputSequence={previousDiagnosticInputSequence} | " +
-            $"InputSequenceChanged={inputSequenceChanged} | InputAgeMs={(double.IsNaN(inputAgeMs) ? "n/a" : inputAgeMs.ToString("F3"))} | " +
-             $"DeltaTime={deltaTime:F6} | GameFrameIntervalMs={(double.IsNaN(frameIntervalMs) ? "n/a" : frameIntervalMs.ToString("F3"))} | " +
-             $"ResizeSequence={resizeSequence} | FixedDeltaTime={engineContext.FixedTime.FixedDeltaTime:F6} | " +
-             $"TotalTime={engineContext.Time.TotalTime:F6} | " +
-             $"GameTickIntervalMs={(double.IsNaN(frameIntervalMs) ? "n/a" : frameIntervalMs.ToString("F3"))} | " +
-             $"GameWaitDurationMs={waitDurationMs:F3} | Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | " +
-             $"ActualGameHz={(double.IsNaN(frameIntervalMs) || frameIntervalMs <= 0 ? "n/a" : (1000d / frameIntervalMs).ToString("F3"))} | " +
-            $"ThreadId={Environment.CurrentManagedThreadId}");
         diagnostics?.PublishGame(
             currentUpdateSequence,
             deltaTime,
@@ -501,12 +484,7 @@ internal sealed class GameThreadRuntime : IDisposable
              resizeSequence,
              frameIntervalMs,
              waitDurationMs);
-        previousDiagnosticInputSequence = inputSequence;
         Volatile.Write(ref latestFrame, FrameContextSnapshot.Capture(frame));
-        logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),
-            $"DIAGNOSTIC GAME UPDATE COMPLETE | UpdateSequence={currentUpdateSequence} | " +
-            $"DurationMs={Stopwatch.GetElapsedTime(frameStart).TotalMilliseconds:F3} | " +
-            $"ManagedMemory={GC.GetTotalMemory(false)} | Gen0={GC.CollectionCount(0)} | Gen1={GC.CollectionCount(1)} | Gen2={GC.CollectionCount(2)}");
         if (Interlocked.Exchange(ref firstFrameProcessed, 1) == 0)
             logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),
                 $"FIRST GAME FRAME PROCESSED | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");

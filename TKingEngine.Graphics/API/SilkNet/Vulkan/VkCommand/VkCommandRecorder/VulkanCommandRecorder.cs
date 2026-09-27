@@ -156,6 +156,11 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkCommand.VkCommandRecorder
             );
         }
 
+        public void SetScissor(CommandBuffer commandBuffer, Rect2D scissor)
+        {
+            vkApi.CmdSetScissor(commandBuffer, 0, 1, &scissor);
+        }
+
         public void BindVertexBuffer(
             CommandBuffer commandBuffer,
             VulkanBuffer vertexBuffer)
@@ -210,6 +215,12 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkCommand.VkCommandRecorder
         public void BindIndexBuffer(
             CommandBuffer commandBuffer,
             VulkanBuffer indexBuffer)
+            => BindIndexBuffer(commandBuffer, indexBuffer, IndexType.Uint32);
+
+        public void BindIndexBuffer(
+            CommandBuffer commandBuffer,
+            VulkanBuffer indexBuffer,
+            IndexType indexType)
         {
             ArgumentNullException.ThrowIfNull(indexBuffer);
 
@@ -217,7 +228,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkCommand.VkCommandRecorder
                 commandBuffer,
                 indexBuffer.Handle,
                 offset: 0,
-                IndexType.Uint32
+                indexType
             );
         }
 
@@ -246,6 +257,21 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkCommand.VkCommandRecorder
                 vertexOffset: 0,
                 firstInstance: 0
             );
+        }
+
+        public void DrawIndexed(
+            CommandBuffer commandBuffer,
+            uint indexCount,
+            uint firstIndex,
+            int vertexOffset)
+        {
+            vkApi.CmdDrawIndexed(
+                commandBuffer,
+                indexCount,
+                instanceCount: 1,
+                firstIndex,
+                vertexOffset,
+                firstInstance: 0);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

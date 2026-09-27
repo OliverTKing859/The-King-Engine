@@ -41,6 +41,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkPipeline.VkGraphicsPipeline
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     logger;
+        private readonly        bool        overlayPipeline;
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
         /// <summary>🧭 <i>Logging Context.</i></summary>
@@ -93,12 +94,14 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkPipeline.VkGraphicsPipeline
             ShaderModule   fragmentShader,
             GraphicsVertexLayout vertexLayout,
             DescriptorSetLayout descriptorSetLayout,
-            ILogger        logger
+            ILogger        logger,
+            bool           overlayPipeline = false
             )
         {
             this.vkApi    = vkApi;
             this.vkDevice = vkDevice;
             this.logger   = logger;
+            this.overlayPipeline = overlayPipeline;
 
             ArgumentNullException.ThrowIfNull(vertexLayout);
 
@@ -316,7 +319,14 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkPipeline.VkGraphicsPipeline
                         ColorComponentFlags.RBit |
                         ColorComponentFlags.GBit |
                         ColorComponentFlags.BBit |
-                        ColorComponentFlags.ABit
+                        ColorComponentFlags.ABit,
+                    BlendEnable = overlayPipeline,
+                    SrcColorBlendFactor = BlendFactor.SrcAlpha,
+                    DstColorBlendFactor = BlendFactor.OneMinusSrcAlpha,
+                    ColorBlendOp = BlendOp.Add,
+                    SrcAlphaBlendFactor = BlendFactor.One,
+                    DstAlphaBlendFactor = BlendFactor.OneMinusSrcAlpha,
+                    AlphaBlendOp = BlendOp.Add
                 };
 
                 PipelineColorBlendStateCreateInfo colorBlending = new()

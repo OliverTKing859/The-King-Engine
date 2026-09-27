@@ -40,8 +40,6 @@ internal sealed class RenderThreadRuntime : IDisposable
     private int firstFrameQueued;
     private long renderIteration;
     private long previousRenderFrameTimestamp;
-    private long pendingPlatformRenderCallbackSequence;
-    private long pendingResizeSequence;
     private long presentationDispatchSequence;
     private RenderPresentationChange? pendingPresentationChange;
     private long coalescedPresentationCount;
@@ -158,8 +156,6 @@ internal sealed class RenderThreadRuntime : IDisposable
             State != ThreadingLifecycleState.Running)
             return RenderMessageWriteResult.Stopping;
 
-        Volatile.Write(ref pendingPlatformRenderCallbackSequence, platformRenderCallbackSequence);
-        Volatile.Write(ref pendingResizeSequence, resizeSequence);
         if (Interlocked.Exchange(ref firstFrameQueued, 1) == 0)
             logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
                 $"FIRST RENDER FRAME OBSERVED FROM PLATFORM | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
@@ -194,8 +190,6 @@ internal sealed class RenderThreadRuntime : IDisposable
                 pendingPresentationChange = change;
             }
         }
-
-        Volatile.Write(ref pendingResizeSequence, change.DiagnosticResizeCallbackSequence);
 
         logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
             $"DIAGNOSTIC PRESENTATION STATE | MessageSequence={change.DiagnosticMessageSequence} | " +
@@ -414,17 +408,6 @@ internal sealed class RenderThreadRuntime : IDisposable
                 lifecycle.Render();
                 double executeDurationMs = Stopwatch.GetElapsedTime(renderStart).TotalMilliseconds;
                 diagnostics?.PublishRenderSchedule(iteration, renderIntervalMs, waitDurationMs, executeDurationMs);
-                logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
-                    $"DIAGNOSTIC RENDER OPPORTUNITY | Iteration={iteration} | RenderFrameId=assigned-by-renderer | " +
-                    $"PlatformRenderCallbackSequence={Volatile.Read(ref pendingPlatformRenderCallbackSequence)} | " +
-                    $"ResizeSequence={Volatile.Read(ref pendingResizeSequence)} | " +
-                    $"IntervalMs={(double.IsNaN(renderIntervalMs) ? "n/a" : renderIntervalMs.ToString("F3"))} | " +
-                     $"RenderTickIntervalMs={(double.IsNaN(renderIntervalMs) ? "n/a" : renderIntervalMs.ToString("F3"))} | " +
-                     $"RenderWaitDurationMs={(double.IsNaN(waitDurationMs) ? "n/a" : waitDurationMs.ToString("F3"))} | " +
-                     $"DurationMs={executeDurationMs:F3} | " +
-                     $"RendererConfiguredHz={(configuredRenderHz > 0 ? configuredRenderHz.ToString("F3") : "unlimited")} | " +
-                     $"ActualRenderHz={(double.IsNaN(renderIntervalMs) || renderIntervalMs <= 0 ? "n/a" : (1000d / renderIntervalMs).ToString("F3"))} | " +
-                    $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
                 if (Interlocked.Exchange(ref firstFrameDispatched, 1) == 0)
                     logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
                         $"FIRST RENDER FRAME DISPATCHED | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");

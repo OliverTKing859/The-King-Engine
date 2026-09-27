@@ -72,6 +72,8 @@ namespace CyA.Source
             // game.Assets.Load<IShader>("shaders/triangle/triangle.frag");
             IShader textureShader = game.Assets.Load<IShader>("shaders/cube/cube.vert");
             game.Assets.Load<IShader>("shaders/cube/cube.frag");
+            game.Assets.Load<IShader>("shaders/imgui/imgui.vert");
+            game.Assets.Load<IShader>("shaders/imgui/imgui.frag");
             ITexture dirtTexture = game.Assets.Load<ITexture>("textures/blocks/dirt.png");
 
             cubeMesh = game.Mesh.Create(

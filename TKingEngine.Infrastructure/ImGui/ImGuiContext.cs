@@ -26,6 +26,7 @@ public sealed class ImGuiContext : IDisposable
     private static void BuildFontAtlas()
     {
         ImGuiIOPtr io = DearImGui.GetIO();
+        io.Fonts.TexID = (IntPtr)1;
         IntPtr pixels;
         io.Fonts.GetTexDataAsRGBA32(
             out pixels,
@@ -80,6 +81,15 @@ public sealed class ImGuiContext : IDisposable
         byte[] data = new byte[checked(width * height * bytesPerPixel)];
         System.Runtime.InteropServices.Marshal.Copy(pixels, data, 0, data.Length);
         return (data, checked((uint)width), checked((uint)height));
+    }
+
+    /// <summary>Rebuilds the CPU font atlas on the owning render thread.</summary>
+    public void RebuildFontAtlas()
+    {
+        RequireOwnerThread();
+        ObjectDisposedException.ThrowIf(disposed, this);
+        DearImGui.SetCurrentContext(contextHandle);
+        BuildFontAtlas();
     }
 
     public void Dispose()

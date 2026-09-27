@@ -330,7 +330,8 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
                     fragmentBinary.Handle,
                     layout,
                     descriptors.Layout,
-                    logger);
+                    logger,
+                    shaderPath.Equals("shaders/imgui/imgui.vert", StringComparison.OrdinalIgnoreCase));
                 vkGraphicsPipelines.Add(key, pipeline);
                 return pipeline;
             }

@@ -8,10 +8,17 @@ internal readonly record struct GraphicsOverlayCommand(
     uint IndexOffset,
     int VertexOffset,
     ImGuiTextureHandle Texture,
-    GraphicsScissor Scissor);
+    GraphicsScissor Scissor,
+    GraphicsIndexFormat IndexFormat);
 
 internal readonly record struct GraphicsScissor(
     int X,
     int Y,
     uint Width,
     uint Height);
+
+internal enum GraphicsIndexFormat
+{
+    UInt16,
+    UInt32
+}

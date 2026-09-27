@@ -540,12 +540,6 @@ namespace TKingEngine.Core.Loop
                     throw new InvalidOperationException("The Game frame boundary failed.");
                 }
 
-                logger.Debug(LogCategory.Core, LogContext,
-                    $"DIAGNOSTIC PLATFORM UPDATE CALLBACK | Sequence={callbackSequence} | " +
-                    $"IntervalMs={(double.IsNaN(callbackIntervalMs) ? "n/a" : callbackIntervalMs.ToString("F3"))} | " +
-                    $"DurationMs={Stopwatch.GetElapsedTime(callbackStart).TotalMilliseconds:F3} | " +
-                    $"DeltaTime={deltatime:F6} | ResizeSequence={Volatile.Read(ref lastResizeSequence)} | " +
-                    $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
                 Vec2I<int> updateExtent = window.ClientExtent;
                 diagnostics?.PublishPlatform(
                     callbackSequence,
@@ -607,18 +601,8 @@ namespace TKingEngine.Core.Loop
 
             using (threading.EnterRole(ThreadRole.Platform))
             {
-                logger.Debug(LogCategory, LogContext,
-                    $"Platform Render callback entered | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
                 window!.ProcessPlatformCommands();
                 TryPostPendingPresentationChange();
-
-                logger.Trace(LogCategory.Core, LogContext,
-                    $"DIAGNOSTIC PLATFORM RENDER CALLBACK | Sequence={callbackSequence} | " +
-                    $"IntervalMs={(double.IsNaN(callbackIntervalMs) ? "n/a" : callbackIntervalMs.ToString("F3"))} | " +
-                     $"DurationMs={Stopwatch.GetElapsedTime(callbackStart).TotalMilliseconds:F3} | " +
-                     $"ResizeSequence={Volatile.Read(ref lastResizeSequence)} | " +
-                     $"FrameTransferResult=AutonomousRenderThread | Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | " +
-                    $"ThreadId={Environment.CurrentManagedThreadId}");
                 Vec2I<int> renderExtent = window.ClientExtent;
                 diagnostics?.PublishPlatform(
                     Volatile.Read(ref updateCallbackSequence),

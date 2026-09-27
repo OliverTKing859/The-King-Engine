@@ -482,8 +482,27 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
 
                 if (binding.IndexBuffer is VulkanBuffer indexBuffer && drawCommand.IndexCount > 0)
                 {
-                    vkCommandRecorder.BindIndexBuffer(commandBufferHandle, indexBuffer);
-                    vkCommandRecorder.DrawIndexed(commandBufferHandle, drawCommand.IndexCount);
+                    if (drawCommand.Overlay is GraphicsOverlayCommand overlay)
+                    {
+                        vkCommandRecorder.BindIndexBuffer(commandBufferHandle, indexBuffer,
+                            overlay.IndexFormat == GraphicsIndexFormat.UInt16
+                                ? Silk.NET.Vulkan.IndexType.Uint16
+                                : Silk.NET.Vulkan.IndexType.Uint32);
+                        vkCommandRecorder.SetScissor(commandBufferHandle, new Silk.NET.Vulkan.Rect2D
+                        {
+                            Offset = new Silk.NET.Vulkan.Offset2D(overlay.Scissor.X, overlay.Scissor.Y),
+                            Extent = new Silk.NET.Vulkan.Extent2D(overlay.Scissor.Width, overlay.Scissor.Height)
+                        });
+                        vkCommandRecorder.DrawIndexed(commandBufferHandle,
+                            overlay.ElementCount,
+                            overlay.IndexOffset,
+                            overlay.VertexOffset);
+                    }
+                    else
+                    {
+                        vkCommandRecorder.BindIndexBuffer(commandBufferHandle, indexBuffer);
+                        vkCommandRecorder.DrawIndexed(commandBufferHandle, drawCommand.IndexCount);
+                    }
                 }
                 else
                 {

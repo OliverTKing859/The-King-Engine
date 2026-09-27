@@ -41,6 +41,16 @@ internal sealed class ImGuiModule : IModule, IEngineDiagnosticsSink, IImGuiFrame
     internal ImGuiDiagnosticsStore Diagnostics { get; }
     public ImGuiFrameSnapshot? CurrentFrame => Volatile.Read(ref currentFrame);
 
+    internal void RebuildFontAtlas()
+    {
+        if (context is null)
+            return;
+
+        context.RebuildFontAtlas();
+        fontAtlasRgba = null;
+        Interlocked.Increment(ref fontAtlasGeneration);
+    }
+
     public void Build() { }
     public void Config() { }
 
@@ -145,8 +155,8 @@ internal sealed class ImGuiModule : IModule, IEngineDiagnosticsSink, IImGuiFrame
             {
                 ImDrawVertPtr vertex = drawList.VtxBuffer[i];
                 vertices.Add(new ImGuiVertex(
-                    vertex.NativePtr->pos.X,
-                    vertex.NativePtr->pos.Y,
+                    width > 0 ? (vertex.NativePtr->pos.X / width * 2f) - 1f : -1f,
+                    height > 0 ? 1f - (vertex.NativePtr->pos.Y / height * 2f) : 1f,
                     vertex.NativePtr->uv.X,
                     vertex.NativePtr->uv.Y,
                     vertex.NativePtr->col));
@@ -163,7 +173,9 @@ internal sealed class ImGuiModule : IModule, IEngineDiagnosticsSink, IImGuiFrame
                     checked((int)command.ElemCount),
                     checked(indexBase + (int)command.IdxOffset),
                     checked(vertexBase + (int)command.VtxOffset),
-                    ImGuiTextureHandle.FontAtlas,
+                    command.TextureId == IntPtr.Zero
+                        ? ImGuiTextureHandle.FontAtlas
+                        : new ImGuiTextureHandle(checked((ulong)command.TextureId.ToInt64())),
                     new ImGuiClipRect(clip.X, clip.Y, clip.Z, clip.W)));
             }
         }
@@ -184,6 +196,7 @@ internal sealed class ImGuiModule : IModule, IEngineDiagnosticsSink, IImGuiFrame
             fontAtlasWidth,
             fontAtlasHeight,
             fontAtlasGeneration));
+
     }
 
     private sealed class RenderAdapter : IRenderable

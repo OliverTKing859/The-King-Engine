@@ -15,6 +15,9 @@ namespace TKingEngine.Graphics.Commands
         // ════════════════════════════════════════════════════════════════════════════════
         public abstract void Draw(GraphicsDrawCommand command);
 
+        /// <summary>Records an API-neutral indexed overlay command in the active render pass.</summary>
+        public abstract void DrawOverlay(GraphicsDrawCommand command);
+
         public abstract void Dispose();
     }
 }
