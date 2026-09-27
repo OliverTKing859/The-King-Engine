@@ -43,13 +43,13 @@ namespace TKingEngine.Graphics.Commands
             return new RecordingGraphicsRenderEncoder(this, draws);
         }
 
-        public override GraphicsSubmission Finish()
+        public override GraphicsSubmission Finish(ulong frameId)
         {
             ObjectDisposedException.ThrowIf(isDisposed, this);
 
             isFinished = true;
 
-            return new RecordingGraphicsSubmission(draws.ToArray());
+            return new RecordingGraphicsSubmission(frameId, draws.ToArray());
         }
 
         public override void Dispose()
@@ -106,6 +106,7 @@ namespace TKingEngine.Graphics.Commands
     }
 
     internal sealed record class RecordingGraphicsSubmission(
+        ulong FrameId,
         IReadOnlyList<GraphicsDrawCommand> Draws
-        ) : GraphicsSubmission;
+        ) : GraphicsSubmission(FrameId);
 }

@@ -93,7 +93,6 @@ namespace TKingEngine.Core.Loop
         private int renderCallbackObserved;
         private int gameFrameQueuedObserved;
         private ulong presentationGeneration;
-        private FrameContextSnapshot? pendingRenderFrame;
         private RenderPresentationChange? pendingPresentationChange;
         private double pendingGameDelta;
         private Vec2I<int> pendingGameExtent;
@@ -470,19 +469,11 @@ namespace TKingEngine.Core.Loop
                 window!.ProcessPlatformCommands();
                 TryPostPendingPresentationChange();
 
-                pendingRenderFrame ??= gameThread.TryReadRenderFrame(out FrameContextSnapshot? queuedFrame)
-                    ? queuedFrame
-                    : null;
-
-                if (pendingRenderFrame is null)
-                    return;
-
-                RenderMessageWriteResult result = renderThread.PostFrame(pendingRenderFrame);
+                RenderMessageWriteResult result = renderThread.PostFrame();
                 if (result == RenderMessageWriteResult.Stopping)
                 {
                     logger.Warn(LogCategory, LogContext,
                         $"Render frame rejected because the Render runtime is stopping | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
-                    pendingRenderFrame = null;
                 }
                 else if (result == RenderMessageWriteResult.Full)
                 {
@@ -493,7 +484,6 @@ namespace TKingEngine.Core.Loop
                 else
                 {
                     Interlocked.Exchange(ref renderFrameBackpressureReported, 0);
-                    pendingRenderFrame = null;
                 }
             }
         }

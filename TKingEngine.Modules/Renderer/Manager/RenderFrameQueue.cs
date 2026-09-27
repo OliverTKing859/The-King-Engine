@@ -36,15 +36,21 @@ internal sealed class RenderFrameQueue
             Volatile.Read(ref isCompleted) != 0)
             return FrameQueueWriteResult.Stopping;
 
-        return channel.Writer.TryWrite(frame)
-            ? FrameQueueWriteResult.Accepted
-            : FrameQueueWriteResult.Full;
+        if (!channel.Writer.TryWrite(frame))
+            return FrameQueueWriteResult.Full;
+
+        frame.SetState(RenderFrameState.Queued);
+        return FrameQueueWriteResult.Accepted;
     }
 
     public bool TryRead(out RenderFrame? frame)
     {
         threading.RequireRole(ThreadRole.Render);
-        return channel.Reader.TryRead(out frame);
+        if (!channel.Reader.TryRead(out frame))
+            return false;
+
+        frame!.SetState(RenderFrameState.Acquired);
+        return true;
     }
 
     public void Complete()

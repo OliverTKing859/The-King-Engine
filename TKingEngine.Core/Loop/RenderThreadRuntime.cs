@@ -122,12 +122,11 @@ internal sealed class RenderThreadRuntime : IDisposable
             $"Render runtime started | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
     }
 
-    public RenderMessageWriteResult PostFrame(FrameContextSnapshot snapshot)
+    public RenderMessageWriteResult PostFrame()
     {
         threading.RequireRole(ThreadRole.Platform);
-        ArgumentNullException.ThrowIfNull(snapshot);
 
-        RenderMessageWriteResult result = TryWrite(RenderMessage.ForFrame(snapshot));
+        RenderMessageWriteResult result = TryWrite(RenderMessage.ForFrame());
         if (result == RenderMessageWriteResult.Accepted)
         {
             Interlocked.Exchange(ref frameBackpressureReported, 0);
@@ -340,16 +339,13 @@ internal sealed class RenderThreadRuntime : IDisposable
         switch (message.Kind)
         {
             case RenderMessageKind.Frame:
-                if (message.Frame is not null)
-                {
-                    if (Interlocked.Exchange(ref firstFrameReceived, 1) == 0)
-                        logger.Info(LogCategory.Core, nameof(RenderThreadRuntime),
-                            $"FIRST RENDER FRAME RECEIVED | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
-                    lifecycle.Render(message.Frame.CreateRenderContext());
-                    if (Interlocked.Exchange(ref firstFrameDispatched, 1) == 0)
-                        logger.Info(LogCategory.Core, nameof(RenderThreadRuntime),
-                            $"FIRST RENDER FRAME DISPATCHED | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
-                }
+                if (Interlocked.Exchange(ref firstFrameReceived, 1) == 0)
+                    logger.Info(LogCategory.Core, nameof(RenderThreadRuntime),
+                        $"FIRST RENDER FRAME RECEIVED | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
+                lifecycle.Render();
+                if (Interlocked.Exchange(ref firstFrameDispatched, 1) == 0)
+                    logger.Info(LogCategory.Core, nameof(RenderThreadRuntime),
+                        $"FIRST RENDER FRAME DISPATCHED | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
                 break;
 
             case RenderMessageKind.Presentation:
@@ -380,14 +376,13 @@ internal sealed class RenderThreadRuntime : IDisposable
 
     private readonly record struct RenderMessage(
         RenderMessageKind Kind,
-        FrameContextSnapshot? Frame,
         RenderPresentationChange Presentation)
     {
-        public static RenderMessage ForFrame(FrameContextSnapshot frame)
-            => new(RenderMessageKind.Frame, frame, default);
+        public static RenderMessage ForFrame()
+            => new(RenderMessageKind.Frame, default);
 
         public static RenderMessage ForPresentation(RenderPresentationChange presentation)
-            => new(RenderMessageKind.Presentation, null, presentation);
+            => new(RenderMessageKind.Presentation, presentation);
     }
 
 }

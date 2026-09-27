@@ -40,10 +40,10 @@ namespace TKingEngine.Modules.Renderer.Manager
         private IGraphicsManager?    graphics;
         private readonly RenderQueue queue = new();
         private readonly List<RenderSubmission> pendingSubmissions = [];
-        private readonly Queue<RenderFrame> pendingFrames = new();
+        private RenderFrame? pendingFrame;
+        private readonly Dictionary<ulong, RenderFrame> inFlightFrames = new();
         private RenderFrameQueue? frames;
         private int renderFrameBackpressureReported;
-        private int renderSignalLagReported;
 
         private IEngineThreadingContext? threading;
         private Func<IMesh, MeshData>? meshDataCapture;
@@ -122,7 +122,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             if (threading?.CancellationToken.IsCancellationRequested == true)
             {
                 pendingSubmissions.Clear();
-                pendingFrames.Clear();
+                pendingFrame = null;
                 logger.Debug(LogCategory.Render, nameof(RendererManager),
                     "Render Frame: Stopping; pending Game submissions were released.");
                 return;
@@ -140,18 +140,18 @@ namespace TKingEngine.Modules.Renderer.Manager
             RenderFrameQueue frameQueue = frames
                 ?? throw new InvalidOperationException("The render frame boundary is not attached.");
 
-            bool hadPendingFrames = pendingFrames.Count > 0;
-            if (hadPendingFrames)
+            if (pendingFrame is not null)
             {
-                FrameQueueWriteResult pendingResult = frameQueue.TryWrite(pendingFrames.Peek());
+                FrameQueueWriteResult pendingResult = frameQueue.TryWrite(pendingFrame);
                 if (pendingResult == FrameQueueWriteResult.Accepted)
                 {
-                    pendingFrames.Dequeue();
+                    pendingFrame.SetState(RenderFrameState.Queued);
+                    pendingFrame = null;
                     Interlocked.Exchange(ref renderFrameBackpressureReported, 0);
                 }
                 else if (pendingResult == FrameQueueWriteResult.Stopping)
                 {
-                    pendingFrames.Clear();
+                    pendingFrame = null;
                     pendingSubmissions.Clear();
                     logger.Debug(LogCategory.Render, nameof(RendererManager),
                         "Render Frame: Stopping; pending frames were released.");
@@ -159,18 +159,19 @@ namespace TKingEngine.Modules.Renderer.Manager
                 }
             }
 
-            FrameQueueWriteResult result = pendingFrames.Count == 0
+            FrameQueueWriteResult result = pendingFrame is null
                 ? frameQueue.TryWrite(frame)
                 : FrameQueueWriteResult.Full;
 
             if (result == FrameQueueWriteResult.Accepted)
             {
-                if (!hadPendingFrames)
-                    Interlocked.Exchange(ref renderFrameBackpressureReported, 0);
+                frame.SetState(RenderFrameState.Queued);
+                Interlocked.Exchange(ref renderFrameBackpressureReported, 0);
             }
             else if (result == FrameQueueWriteResult.Full)
             {
-                pendingFrames.Enqueue(frame);
+                pendingFrame?.SetState(RenderFrameState.Superseded);
+                pendingFrame = frame;
                 if (Interlocked.Exchange(ref renderFrameBackpressureReported, 1) == 0)
                     logger.Warn(LogCategory.Render, nameof(RendererManager),
                         "Render Frame: Backpressure; retaining complete frames in Game ownership.");
@@ -226,7 +227,7 @@ namespace TKingEngine.Modules.Renderer.Manager
         // ════════════════════════════════════════════════════════════════════════════════
         // FRAME RENDERING
         // ════════════════════════════════════════════════════════════════════════════════
-        public void Render(FrameContext frameContext)
+        public void Render()
         {
             threading?.RequireRole(ThreadRole.Render);
             ObjectDisposedException.ThrowIf(isDisposed, this);
@@ -250,14 +251,10 @@ namespace TKingEngine.Modules.Renderer.Manager
                 return;
             }
 
-            if (frame.FrameId != frameContext.FrameId &&
-                Interlocked.Exchange(ref renderSignalLagReported, 1) == 0)
-            {
-                logger.Debug(LogCategory.Render, nameof(RendererManager),
-                    $"Render signal lag detected; using RenderFrame-owned context. Signal={frameContext.FrameId}, Frame={frame.FrameId}.");
-            }
+            frame.SetState(RenderFrameState.Acquired);
 
             FrameContext renderContext = frame.Context.CreateRenderContext();
+            frame.SetState(RenderFrameState.Recording);
 
             foreach (RenderSubmission submission in frame.Submissions)
             {
@@ -310,9 +307,17 @@ namespace TKingEngine.Modules.Renderer.Manager
 
             render.Dispose();
 
-            graphics.Submit(commands.Finish());
-
+            frame.SetState(RenderFrameState.Submitted);
+            graphics.Submit(commands.Finish(frame.FrameId));
+            frame.SetState(RenderFrameState.InFlight);
+            inFlightFrames.Add(frame.FrameId, frame);
             queue.Clear();
+        }
+
+        private void RetireFrame(ulong frameId)
+        {
+            if (inFlightFrames.Remove(frameId, out RenderFrame? frame))
+                frame.SetState(RenderFrameState.Retired);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -326,7 +331,11 @@ namespace TKingEngine.Modules.Renderer.Manager
             frames?.Complete();
             frames?.DiscardPending();
             pendingSubmissions.Clear();
-            pendingFrames.Clear();
+            pendingFrame = null;
+            graphics?.TryGetDevice()?.WaitIdle();
+            foreach (RenderFrame frame in inFlightFrames.Values)
+                frame.SetState(RenderFrameState.Retired);
+            inFlightFrames.Clear();
             queue.Clear();
             graphics   = null;
             isDisposed = true;

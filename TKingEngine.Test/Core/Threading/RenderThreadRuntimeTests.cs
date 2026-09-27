@@ -52,15 +52,6 @@ public sealed class RenderThreadRuntimeTests
             disposedThreadId = Environment.CurrentManagedThreadId;
         });
 
-        var time = new TimeState();
-        FrameContext frame = new()
-        {
-            FrameId = 1,
-            Width = 1280,
-            Height = 720
-        };
-        FrameContextSnapshot snapshot = FrameContextSnapshot.Capture(frame);
-
         try
         {
             runtime.Start();
@@ -75,7 +66,7 @@ public sealed class RenderThreadRuntimeTests
                     new(640, 480),
                     false,
                     6)));
-                Assert.Equal(RenderMessageWriteResult.Accepted, runtime.PostFrame(snapshot));
+                Assert.Equal(RenderMessageWriteResult.Accepted, runtime.PostFrame());
             }
 
             Assert.True(presentationApplied.Wait(TimeSpan.FromSeconds(5)));
@@ -112,7 +103,7 @@ public sealed class RenderThreadRuntimeTests
         ConcurrentQueue<(string Phase, ThreadRole Role, int ThreadId)> observations,
         ManualResetEventSlim rendered) : IRenderable
     {
-        public void Render(FrameContext frameContext)
+        public void Render()
         {
             threading.RequireRole(ThreadRole.Render);
             observations.Enqueue(("Render", threading.CurrentRole, Environment.CurrentManagedThreadId));

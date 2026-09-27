@@ -310,12 +310,12 @@ namespace TKingEngine.Core.Lifecycle
         ///     the current <see cref="FrameContext"/>.
         /// </remarks>
         /// <param name="frameContext">📋 <i>Frame context supplied to the registered renderable systems.</i></param>
-        public void Render(FrameContext frameContext)
+        public void Render()
         {
             threading?.RequireRole(ThreadRole.Render);
 
             for (int i = 0; i < render.Count; i++)
-                render[i].Render(frameContext);
+                render[i].Render();
         }
 
         /// <summary>Initializes Render-owned systems on the physical Render thread.</summary>

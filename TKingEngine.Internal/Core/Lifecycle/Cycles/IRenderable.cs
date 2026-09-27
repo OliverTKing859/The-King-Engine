@@ -1,5 +1,3 @@
-using TKingEngine.Internal.Core.Frame;
-
 namespace TKingEngine.Internal.Core.Lifecycle.Cycles
 {
     /// <summary>
@@ -27,6 +25,6 @@ namespace TKingEngine.Internal.Core.Lifecycle.Cycles
         ///     🔄 Renders the current visual frame using the provided frame state.
         /// </summary>
         /// <param name="frameContext">📋 <i>Shared neutral frame state containing timing, interpolation, framebuffer, and render data.</i></param>
-        void Render(FrameContext frameContext);
+        void Render();
     }
 }

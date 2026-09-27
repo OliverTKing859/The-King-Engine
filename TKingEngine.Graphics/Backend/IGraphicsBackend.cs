@@ -40,5 +40,6 @@ namespace TKingEngine.Graphics.Backend
         GraphicsPresenter? TryGetPresenter();
 
         void Resize(GraphicsExtent2D extent);
+
     }
 }

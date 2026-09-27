@@ -25,6 +25,7 @@ namespace TKingEngine.Modules.Graphics.Manager
 
         void Submit(GraphicsSubmission submission);
 
+
         void ReleaseResourceBindings();
 
         void Resize(GraphicsExtent2D extent);

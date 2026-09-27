@@ -21,4 +21,21 @@ internal sealed class RenderFrame
     public FrameContextSnapshot Context { get; }
 
     public IReadOnlyList<RenderSubmission> Submissions { get; }
+
+    public RenderFrameState State { get; private set; } = RenderFrameState.Created;
+
+    internal void SetState(RenderFrameState state)
+        => State = state;
+}
+
+internal enum RenderFrameState
+{
+    Created,
+    Queued,
+    Acquired,
+    Recording,
+    Submitted,
+    InFlight,
+    Retired,
+    Superseded
 }
