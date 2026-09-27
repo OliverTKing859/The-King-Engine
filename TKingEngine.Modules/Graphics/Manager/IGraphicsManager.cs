@@ -17,6 +17,8 @@ namespace TKingEngine.Modules.Graphics.Manager
     {
         void BindThreadingContext(IEngineThreadingContext threading);
 
+        void BindFrameCompletionHandler(Action<ulong> handler);
+
         GraphicsDevice? TryGetDevice();
 
         GraphicsPresenter? TryGetPresenter();

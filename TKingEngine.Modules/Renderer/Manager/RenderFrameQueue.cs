@@ -12,6 +12,7 @@ internal sealed class RenderFrameQueue
     private readonly IEngineThreadingContext threading;
     private readonly Channel<RenderFrame> channel;
     private int isCompleted;
+    private int depth;
 
     public RenderFrameQueue(IEngineThreadingContext threading, int capacity = DefaultFrameCapacity)
     {
@@ -39,6 +40,8 @@ internal sealed class RenderFrameQueue
         if (!channel.Writer.TryWrite(frame))
             return FrameQueueWriteResult.Full;
 
+        Interlocked.Increment(ref depth);
+        frame.MarkQueued();
         frame.SetState(RenderFrameState.Queued);
         return FrameQueueWriteResult.Accepted;
     }
@@ -49,9 +52,13 @@ internal sealed class RenderFrameQueue
         if (!channel.Reader.TryRead(out frame))
             return false;
 
+        Interlocked.Decrement(ref depth);
+        frame!.MarkAcquired();
         frame!.SetState(RenderFrameState.Acquired);
         return true;
     }
+
+    internal int Depth => Volatile.Read(ref depth);
 
     public void Complete()
     {
@@ -61,7 +68,8 @@ internal sealed class RenderFrameQueue
 
     public void DiscardPending()
     {
-        while (channel.Reader.TryRead(out _)) { }
+        while (channel.Reader.TryRead(out _))
+            Interlocked.Decrement(ref depth);
     }
 }
 

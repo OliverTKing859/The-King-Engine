@@ -340,11 +340,13 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VKSwapchain.VkSwapchain
                 }
             }
 
-            logger.Debug(LogCategory, LogContext,
-                $"Swapchain created successfully. Extent: {extent.Width}×{extent.Height} | " +
+            logger.Info(LogCategory, LogContext,
+                $"DIAGNOSTIC SWAPCHAIN CONFIG | Extent={extent.Width}×{extent.Height} | " +
                 $"Format: {selectedFormat.Format} | " +
                 $"PresentMode: {selectedPresentMode} | " +
-                $"Images: {imageCount}"
+                $"RequestedImages={imageCount} | " +
+                $"MinImageCount={caps.MinImageCount} | MaxImageCount={caps.MaxImageCount} | " +
+                $"VSync={info.VSync}"
             );
         }
 
@@ -549,10 +551,10 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VKSwapchain.VkSwapchain
                 }
             }
 
-            logger.Debug(
+            logger.Info(
                 LogCategory,
                 LogContext,
-                $"Retrieved {Images.Length} swapchain images."
+                $"DIAGNOSTIC SWAPCHAIN IMAGES | ActualImageCount={Images.Length}"
             );
         }
 

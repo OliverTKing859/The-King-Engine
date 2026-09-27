@@ -105,6 +105,12 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
             shaderResolver = resolver;
         }
 
+        public void BindFrameCompletionHandler(Action<ulong> handler)
+        {
+            ArgumentNullException.ThrowIfNull(handler);
+            vkCoreContext?.BindFrameCompletionHandler(handler);
+        }
+
         public void ReleaseResourceBindings()
             => vkCoreContext?.ReleaseDescriptorResources();
 

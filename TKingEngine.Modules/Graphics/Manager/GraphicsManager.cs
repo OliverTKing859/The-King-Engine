@@ -38,6 +38,7 @@ namespace TKingEngine.Modules.Graphics.Manager
 
         private bool isDisposed;
         private IEngineThreadingContext? threading;
+        private Action<ulong>? frameCompleted;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -77,9 +78,21 @@ namespace TKingEngine.Modules.Graphics.Manager
             currentExtent = binding.RequireInitialExtent();
 
             backend.Initialize();
+            if (frameCompleted is not null)
+                backend.BindFrameCompletionHandler(frameCompleted);
 
             graphicsDevice    = backend.TryGetDevice();
             graphicsPresenter = backend.TryGetPresenter();
+        }
+
+        public void BindFrameCompletionHandler(Action<ulong> handler)
+        {
+            ArgumentNullException.ThrowIfNull(handler);
+            if (frameCompleted is not null)
+                throw new InvalidOperationException("A frame completion handler is already bound.");
+
+            frameCompleted = handler;
+            backend?.BindFrameCompletionHandler(handler);
         }
 
         public GraphicsDevice? TryGetDevice()

@@ -1,4 +1,5 @@
 using System.Runtime.ExceptionServices;
+using System.Diagnostics;
 using System.Threading.Channels;
 
 using TKingEngine.API.Core.Game;
@@ -60,6 +61,9 @@ internal sealed class GameThreadRuntime : IDisposable
     private int firstFrameProcessed;
     private int firstFrameQueued;
     private int frameBackpressureReported;
+    private long inputSequence;
+    private long lastAppliedInputSequence;
+    private long lastAppliedInputTimestamp;
 
     public GameThreadRuntime(
         IEngineThreadingContext threading,
@@ -196,8 +200,12 @@ internal sealed class GameThreadRuntime : IDisposable
     {
         threading.RequireRole(ThreadRole.Platform);
 
+        long sequence = Interlocked.Increment(ref inputSequence);
         bool queued = !threading.CancellationToken.IsCancellationRequested
-            && messages.Writer.TryWrite(GameThreadMessage.ForInput(inputEvent));
+            && messages.Writer.TryWrite(GameThreadMessage.ForInput(
+                inputEvent,
+                sequence,
+                Stopwatch.GetTimestamp()));
 
         if (queued)
             wake.Set();
@@ -379,6 +387,12 @@ internal sealed class GameThreadRuntime : IDisposable
         switch (message.Kind)
         {
             case GameThreadMessageKind.PlatformInput:
+                Volatile.Write(ref lastAppliedInputSequence, message.InputSequence);
+                Volatile.Write(ref lastAppliedInputTimestamp, message.InputTimestamp);
+                logger.Info(LogCategory.Core, nameof(GameThreadRuntime),
+                    $"DIAGNOSTIC INPUT APPLIED | Sequence={message.InputSequence} | " +
+                    $"AgeMs={Stopwatch.GetElapsedTime(message.InputTimestamp).TotalMilliseconds:F3} | " +
+                    $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
                 applyInputEvent!(message.InputEvent);
                 return;
 
@@ -419,6 +433,13 @@ internal sealed class GameThreadRuntime : IDisposable
         };
 
         lifecycle.PrepareFrame(frame);
+        logger.Info(LogCategory.Core, nameof(GameThreadRuntime),
+            $"DIAGNOSTIC INPUT FRAME | FrameId={frame.FrameId} | " +
+            $"LastInputSequence={Volatile.Read(ref lastAppliedInputSequence)} | " +
+            $"InputAgeMs={(Volatile.Read(ref lastAppliedInputTimestamp) is long timestamp && timestamp != 0
+                ? Stopwatch.GetElapsedTime(timestamp).TotalMilliseconds.ToString("F3")
+                : "n/a")} | Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | " +
+            $"ThreadId={Environment.CurrentManagedThreadId}");
         PublishRenderFrame(FrameContextSnapshot.Capture(frame));
         if (Interlocked.Exchange(ref firstFrameProcessed, 1) == 0)
             logger.Info(LogCategory.Core, nameof(GameThreadRuntime),
@@ -477,16 +498,21 @@ internal sealed class GameThreadRuntime : IDisposable
         WindowSettingsChange WindowSettings,
         double DeltaTime,
         uint Width,
-        uint Height)
+        uint Height,
+        long InputSequence,
+        long InputTimestamp)
     {
-        public static GameThreadMessage ForInput(PlatformInputEvent inputEvent)
-            => new(GameThreadMessageKind.PlatformInput, inputEvent, default, 0, 0, 0);
+        public static GameThreadMessage ForInput(
+            PlatformInputEvent inputEvent,
+            long inputSequence,
+            long inputTimestamp)
+            => new(GameThreadMessageKind.PlatformInput, inputEvent, default, 0, 0, 0, inputSequence, inputTimestamp);
 
         public static GameThreadMessage ForWindowConfiguration(WindowSettingsChange settings)
-            => new(GameThreadMessageKind.WindowConfiguration, default, settings, 0, 0, 0);
+            => new(GameThreadMessageKind.WindowConfiguration, default, settings, 0, 0, 0, 0, 0);
 
         public static GameThreadMessage ForFrame(double delta, uint width, uint height)
-            => new(GameThreadMessageKind.Frame, default, default, delta, width, height);
+            => new(GameThreadMessageKind.Frame, default, default, delta, width, height, 0, 0);
     }
 }
 

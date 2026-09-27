@@ -254,6 +254,12 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan
             vkRenderer.Execute(submission);
         }
 
+        public void BindFrameCompletionHandler(Action<ulong> handler)
+        {
+            ArgumentNullException.ThrowIfNull(handler);
+            vkRenderer.BindFrameCompletionHandler(handler);
+        }
+
         /// <summary>
         ///     ⛓️ Flags the current swapchain state as dirty for recreation on the next frame boundary.
         /// </summary>

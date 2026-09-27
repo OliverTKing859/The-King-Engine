@@ -16,6 +16,7 @@ using TKingEngine.Graphics.Binding;
 
 using TKingEngine.Mathematics.Albredo;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using TKingEngine.Modules.Renderer.Queue;
 using TKingEngine.Modules.Renderer.Submission;
 using TKingEngine.Modules.Renderer.Pass.Context;
@@ -76,6 +77,7 @@ namespace TKingEngine.Modules.Renderer.Manager
                 throw new InvalidOperationException("Graphics is already attached to the renderer.");
 
             this.graphics = graphics;
+            graphics.BindFrameCompletionHandler(RetireFrame);
         }
 
         public void AttachThreadingContext(IEngineThreadingContext threading)
@@ -136,6 +138,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             RenderFrame frame = new(
                 FrameContextSnapshot.Capture(frameContext),
                 frameSubmissions);
+            LogFrameDiagnostic(frame, "Created", 0);
 
             RenderFrameQueue frameQueue = frames
                 ?? throw new InvalidOperationException("The render frame boundary is not attached.");
@@ -145,6 +148,7 @@ namespace TKingEngine.Modules.Renderer.Manager
                 FrameQueueWriteResult pendingResult = frameQueue.TryWrite(pendingFrame);
                 if (pendingResult == FrameQueueWriteResult.Accepted)
                 {
+                    LogFrameDiagnostic(pendingFrame, "QueuedPending", frameQueue.Depth);
                     pendingFrame.SetState(RenderFrameState.Queued);
                     pendingFrame = null;
                     Interlocked.Exchange(ref renderFrameBackpressureReported, 0);
@@ -165,6 +169,7 @@ namespace TKingEngine.Modules.Renderer.Manager
 
             if (result == FrameQueueWriteResult.Accepted)
             {
+                LogFrameDiagnostic(frame, "Queued", frameQueue.Depth);
                 frame.SetState(RenderFrameState.Queued);
                 Interlocked.Exchange(ref renderFrameBackpressureReported, 0);
             }
@@ -252,8 +257,10 @@ namespace TKingEngine.Modules.Renderer.Manager
             }
 
             frame.SetState(RenderFrameState.Acquired);
+            LogFrameDiagnostic(frame, "Acquired", frames.Depth);
 
             FrameContext renderContext = frame.Context.CreateRenderContext();
+            frame.MarkRecording();
             frame.SetState(RenderFrameState.Recording);
 
             foreach (RenderSubmission submission in frame.Submissions)
@@ -309,6 +316,8 @@ namespace TKingEngine.Modules.Renderer.Manager
 
             frame.SetState(RenderFrameState.Submitted);
             graphics.Submit(commands.Finish(frame.FrameId));
+            frame.MarkSubmitted();
+            LogFrameDiagnostic(frame, "Submitted", frames.Depth);
             frame.SetState(RenderFrameState.InFlight);
             inFlightFrames.Add(frame.FrameId, frame);
             queue.Clear();
@@ -317,7 +326,28 @@ namespace TKingEngine.Modules.Renderer.Manager
         private void RetireFrame(ulong frameId)
         {
             if (inFlightFrames.Remove(frameId, out RenderFrame? frame))
+            {
                 frame.SetState(RenderFrameState.Retired);
+                LogFrameDiagnostic(frame, "Retired", frames?.Depth ?? -1);
+            }
+        }
+
+        private void LogFrameDiagnostic(RenderFrame frame, string stage, int queueDepth)
+        {
+            double age = Stopwatch.GetElapsedTime(frame.CreatedTimestamp).TotalMilliseconds;
+            double? queueWait = frame.QueuedTimestamp is long queued
+                ? (Stopwatch.GetElapsedTime(queued).TotalMilliseconds)
+                : null;
+            double? recordingAge = frame.RecordingTimestamp is long recording
+                ? Stopwatch.GetElapsedTime(recording).TotalMilliseconds
+                : null;
+            logger.Info(
+                LogCategory.Render,
+                nameof(RendererManager),
+                $"DIAGNOSTIC FRAME PIPELINE | FrameId={frame.FrameId} | Stage={stage} | QueueDepth={queueDepth} | " +
+                $"AgeMs={age:F3} | QueueWaitMs={(queueWait?.ToString("F3") ?? "n/a")} | " +
+                $"RecordingAgeMs={(recordingAge?.ToString("F3") ?? "n/a")} | " +
+                $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

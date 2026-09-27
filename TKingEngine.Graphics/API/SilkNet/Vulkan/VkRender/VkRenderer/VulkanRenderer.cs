@@ -4,6 +4,7 @@ using Silk.NET.Vulkan.Extensions.KHR;
 using VkDeviceHandle = global::Silk.NET.Vulkan.Device;
 
 using System;
+using System.Diagnostics;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Graphics.Commands;
@@ -152,14 +153,16 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
         /// <summary>🐍 <i>Graphics pipeline encapsulating shaders, rasterization, and pipeline state.</i></summary>
         private readonly Func<GraphicsVertexLayout, string, VulkanGraphicsPipeline> pipelineResolver;
         private readonly VulkanDescriptorManager descriptorManager;
+        private readonly ulong?[] submittedFrameIds = new ulong?[VulkanSynchronization.MaxFramesInFlight];
+        private Action<ulong>? frameCompleted;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTANTS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🚧 <i>Indefinite timeout value for fence CPU synchronization blocks.</i></summary>
         private const ulong FenceTimeoutInfinite        = ulong.MaxValue;
-        /// <summary>⛓️ <i>Indefinite timeout value for swapchain image acquisition calls.</i></summary>
-        private const ulong ImageAcquireTimeoutInfinite = ulong.MaxValue;
+        /// <summary>⛓️ <i>Bounded timeout for swapchain acquisition so shutdown can interrupt Render.</i></summary>
+        private const ulong ImageAcquireTimeoutNanoseconds = 16_000_000;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -241,9 +244,19 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
         public void Execute(GraphicsSubmission submission)
         {
             ArgumentNullException.ThrowIfNull(submission);
-            // Descriptor sets are frame-local; wait before resetting their pool.
-            vkApi.DeviceWaitIdle(vkDevice);
-            descriptorManager.Reset();
+            long executeStart = Stopwatch.GetTimestamp();
+            int diagnosticSlot = currentFrame;
+            long fenceStart = Stopwatch.GetTimestamp();
+            vkSynchronization.WaitForFrameFence(currentFrame);
+            LogDiagnosticTiming(submission.FrameId, $"FenceWait slot={currentFrame}", fenceStart);
+            if (submittedFrameIds[currentFrame] is ulong completedFrameId)
+            {
+                frameCompleted?.Invoke(completedFrameId);
+                submittedFrameIds[currentFrame] = null;
+            }
+            long descriptorResetStart = Stopwatch.GetTimestamp();
+            descriptorManager.Reset(currentFrame);
+            LogDiagnosticTiming(submission.FrameId, "DescriptorReset", descriptorResetStart);
 
             if (!TryResolveActiveFrame(out VulkanSwapchain? activeSwapchain, out VulkanRenderPass? activeRenderPass, out VulkanFrameBuffer? activeFrameBuffer))
                 return;
@@ -256,8 +269,6 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
                 LogContext,
                 "STEP 1 | Waiting for in-flight fence — blocking until previous frame completes."
             );
-
-            vkSynchronization.WaitForFrameFence(currentFrame);
 
             // ════════════════════════════════════════════════════════════════════════════════════
             // STEP 2 — ACQUIRE NEXT SWAPCHAIN IMAGE
@@ -273,15 +284,32 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
             Semaphore imageAvailableSemaphore = vkSynchronization.ImageAvailableSemaphores[currentFrame];
             uint imageIndex;
 
+            long acquireStart = Stopwatch.GetTimestamp();
             Result acquireResult = khrSwapchain.AcquireNextImage(
                 vkDevice,
                 activeSwapchain!.Handle,
-                ImageAcquireTimeoutInfinite,
+                ImageAcquireTimeoutNanoseconds,
                 imageAvailableSemaphore,
                 // ═══ No fence on the acquire side — semaphore synchronization is used instead
                 default,
                 &imageIndex
             );
+            LogDiagnosticTiming(submission.FrameId, $"Acquire slot={diagnosticSlot}", acquireStart);
+            logger.Info(
+                LogCategory,
+                LogContext,
+                $"DIAGNOSTIC ACQUIRE | FrameId={submission.FrameId} | Slot={diagnosticSlot} | " +
+                $"ImageIndex={imageIndex} | Result={acquireResult} | " +
+                $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
+
+            if (acquireResult == Result.Timeout)
+            {
+                logger.Debug(
+                    LogCategory,
+                    LogContext,
+                    $"STEP 2 | Swapchain image acquisition timed out. Skipping frame {submission.FrameId}.");
+                return;
+            }
 
             if (acquireResult == Result.ErrorOutOfDateKhr)
             {
@@ -353,6 +381,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
                 "STEP 4 | Resetting command buffer."
             );
 
+            long recordingStart = Stopwatch.GetTimestamp();
             vkCommandBuffer.Reset(currentFrame);
 
             // ════════════════════════════════════════════════════════════════════════════════════
@@ -446,7 +475,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
                     vkCommandRecorder.BindDescriptorSet(
                         commandBufferHandle,
                         pipeline.Layout,
-                        descriptorManager.GetOrCreate(binding.Resources));
+            descriptorManager.GetOrCreate(currentFrame, binding.Resources));
                 }
                 vkCommandRecorder.BindVertexBuffer(commandBufferHandle, vertexBuffer);
 
@@ -482,6 +511,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
             );
 
             vkCommandBuffer.End(currentFrame);
+            LogDiagnosticTiming(submission.FrameId, $"Recording slot={diagnosticSlot}", recordingStart);
 
             // ════════════════════════════════════════════════════════════════════════════════════
             // STEP 8 — SUBMIT COMMAND BUFFER TO THE GRAPHICS QUEUE
@@ -522,6 +552,7 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
 
             // ═══ Submit — signals inFlightFence upon GPU completion so that
             // ═══ STEP 1 of the next frame can unblock the CPU.
+            long submitStart = Stopwatch.GetTimestamp();
             Result submitResult = vkApi.QueueSubmit(
                 graphicsQueue,
                 submitCount: 1,
@@ -543,11 +574,14 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
                 );
             }
 
+            LogDiagnosticTiming(submission.FrameId, $"QueueSubmit slot={currentFrame}", submitStart);
+
             logger.Trace(
                 LogCategory,
                 LogContext,
                 "STEP 8 | Command buffer submitted to graphics queue successfully."
             );
+            submittedFrameIds[diagnosticSlot] = submission.FrameId;
 
             // ════════════════════════════════════════════════════════════════════════════════════
             // STEP 9 — PRESENT THE RENDERED IMAGE
@@ -581,7 +615,15 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
                 PResults = null
             };
 
+            long presentStart = Stopwatch.GetTimestamp();
             Result presentResult = khrSwapchain.QueuePresent(presentQueue, &presentInfo);
+            LogDiagnosticTiming(submission.FrameId, $"Present slot={currentFrame}", presentStart);
+            logger.Info(
+                LogCategory,
+                LogContext,
+                $"DIAGNOSTIC PRESENT | FrameId={submission.FrameId} | Slot={diagnosticSlot} | " +
+                $"ImageIndex={imageIndex} | Result={presentResult} | " +
+                $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
 
             bool presentOutOfDate = presentResult == Result.ErrorOutOfDateKhr;
             bool presentSuboptimal = presentResult == Result.SuboptimalKhr;
@@ -646,6 +688,26 @@ namespace TKingEngine.Graphics.API.SilkNet.Vulkan.VkRender.VkRenderer
                 $"ImageIndex: {imageIndex} | " +
                 $"Extent: {swapchainExtent.Width}×{swapchainExtent.Height}"
             );
+            LogDiagnosticTiming(submission.FrameId, $"ExecuteTotal slot={diagnosticSlot}", executeStart);
+        }
+
+        private void LogDiagnosticTiming(ulong frameId, string stage, long start)
+        {
+            double milliseconds = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+            logger.Info(
+                LogCategory,
+                LogContext,
+                $"DIAGNOSTIC FRAME TIMING | FrameId={frameId} | Stage={stage} | DurationMs={milliseconds:F3} | " +
+                $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
+        }
+
+        public void BindFrameCompletionHandler(Action<ulong> handler)
+        {
+            ArgumentNullException.ThrowIfNull(handler);
+            if (frameCompleted is not null)
+                throw new InvalidOperationException("A frame completion handler is already bound.");
+
+            frameCompleted = handler;
         }
 
         [StructLayout(LayoutKind.Sequential)]

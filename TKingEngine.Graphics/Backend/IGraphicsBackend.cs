@@ -31,6 +31,8 @@ namespace TKingEngine.Graphics.Backend
 
         void AttachShaderResolver(Func<string, ShaderStage, CompiledShaderArtifact> resolver);
 
+        void BindFrameCompletionHandler(Action<ulong> handler);
+
         void ReleaseResourceBindings();
 
         void Initialize();

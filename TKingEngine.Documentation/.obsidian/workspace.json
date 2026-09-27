@@ -254,6 +254,7 @@
   },
   "active": "751600817527c198",
   "lastOpenFiles": [
+    "API/Obsidian/Architecture/TKE Render Pipeline Forensic Analysis.md",
     "API/Obsidian/Architecture/TKE Multi Thread Rendering Failure Root Cause Analysis.md",
     "API/Obsidian/Architecture/TKE Render Graphics Responsibility Analysis.md",
     "API/Obsidian/Architecture/TKE Render Graphics Failure Analysis Phase 10.md",
@@ -279,7 +280,6 @@
     "API/Obsidian/Architecture/TKE Threading Graphics Platform Boundary Phase 3.5.md",
     "API/Obsidian/Architecture/Standards/Code/Code Architektur.md",
     "API/Obsidian/Architecture/Standards/XML/XML Architektur.md",
-    "API/Obsidian/Architecture/TKE Threading Blueprint Phase 3.md",
     "API/Obsidian/Architecture/Standards",
     "Architecture",
     "API/Obsidian/Agent-Plans/OpenCode/Block Face Texture",

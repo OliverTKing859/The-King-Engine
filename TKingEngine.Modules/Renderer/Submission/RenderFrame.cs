@@ -1,4 +1,5 @@
 using TKingEngine.Internal.Core.Frame;
+using System.Diagnostics;
 
 namespace TKingEngine.Modules.Renderer.Submission;
 
@@ -14,6 +15,7 @@ internal sealed class RenderFrame
 
         Context = context;
         Submissions = Array.AsReadOnly(submissions.ToArray());
+        CreatedTimestamp = Stopwatch.GetTimestamp();
     }
 
     public ulong FrameId => Context.FrameId;
@@ -23,6 +25,24 @@ internal sealed class RenderFrame
     public IReadOnlyList<RenderSubmission> Submissions { get; }
 
     public RenderFrameState State { get; private set; } = RenderFrameState.Created;
+
+    internal long CreatedTimestamp { get; }
+
+    internal long? QueuedTimestamp { get; private set; }
+
+    internal long? AcquiredTimestamp { get; private set; }
+
+    internal long? RecordingTimestamp { get; private set; }
+
+    internal long? SubmittedTimestamp { get; private set; }
+
+    internal void MarkQueued() => QueuedTimestamp = Stopwatch.GetTimestamp();
+
+    internal void MarkAcquired() => AcquiredTimestamp = Stopwatch.GetTimestamp();
+
+    internal void MarkRecording() => RecordingTimestamp = Stopwatch.GetTimestamp();
+
+    internal void MarkSubmitted() => SubmittedTimestamp = Stopwatch.GetTimestamp();
 
     internal void SetState(RenderFrameState state)
         => State = state;
