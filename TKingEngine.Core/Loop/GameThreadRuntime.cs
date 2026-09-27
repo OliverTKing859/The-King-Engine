@@ -274,7 +274,11 @@ internal sealed class GameThreadRuntime : IDisposable
 
         runtimeStarted.Set();
         wake.Set();
+        logger.Info(LogCategory.Core, nameof(GameThreadRuntime),
+            $"[SHUTDOWN TRACE] Game Join starting | State={State} | IsAlive={gameThread.IsAlive} | ThreadId={gameThread.ManagedThreadId}");
         gameThread.Join();
+        logger.Info(LogCategory.Core, nameof(GameThreadRuntime),
+            $"[SHUTDOWN TRACE] Game Join completed | State={State} | IsAlive={gameThread.IsAlive} | ThreadId={gameThread.ManagedThreadId}");
 
         if (!stopped.IsSet)
             throw new InvalidOperationException("The Game thread joined without reporting completion.");

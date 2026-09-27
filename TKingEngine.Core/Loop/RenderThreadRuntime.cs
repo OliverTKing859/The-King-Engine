@@ -189,7 +189,11 @@ internal sealed class RenderThreadRuntime : IDisposable
             $"Render queue completed for shutdown | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
         runtimeStarted.Set();
         wake.Set();
+        logger.Info(LogCategory.Core, nameof(RenderThreadRuntime),
+            $"[SHUTDOWN TRACE] Render Join starting | State={State} | IsAlive={renderThread.IsAlive} | ThreadId={renderThread.ManagedThreadId}");
         renderThread.Join();
+        logger.Info(LogCategory.Core, nameof(RenderThreadRuntime),
+            $"[SHUTDOWN TRACE] Render Join completed | State={State} | IsAlive={renderThread.IsAlive} | ThreadId={renderThread.ManagedThreadId}");
 
         if (!stopped.IsSet)
             throw new InvalidOperationException("The Render thread joined without reporting completion.");

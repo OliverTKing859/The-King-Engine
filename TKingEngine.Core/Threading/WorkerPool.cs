@@ -16,7 +16,7 @@ internal sealed class WorkerPool : IDisposable
     private readonly ILogger logger;
     private readonly BoundedMessageQueue<WorkItem> work;
     private readonly BoundedMessageQueue<WorkerResult> results;
-    private readonly AutoResetEvent wake = new(false);
+    private readonly AutoResetEvent[] workerWakes;
     private readonly CountdownEvent workersStopped;
     private readonly CancellationTokenRegistration cancellationRegistration;
     private readonly ConcurrentDictionary<ulong, WorkerJob> jobs = new();
@@ -51,8 +51,11 @@ internal sealed class WorkerPool : IDisposable
             resultCapacity);
 
         workers = new Thread[workerCount];
+        workerWakes = Enumerable.Range(0, workerCount)
+            .Select(_ => new AutoResetEvent(false))
+            .ToArray();
         workersStopped = new CountdownEvent(workerCount);
-        cancellationRegistration = threading.CancellationToken.Register(() => wake.Set());
+        cancellationRegistration = threading.CancellationToken.Register(SignalWorkerWakes);
     }
 
     public static int DefaultWorkerCount
@@ -125,7 +128,7 @@ internal sealed class WorkerPool : IDisposable
             return null;
         }
 
-        wake.Set();
+        SignalWorkerWakes();
         logger.Debug(LogCategory.Core, nameof(WorkerPool),
             $"WorkerPool shutdown wake signaled | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
         return job;
@@ -153,14 +156,24 @@ internal sealed class WorkerPool : IDisposable
         foreach (WorkerJob job in jobs.Values)
             job.Cancel();
 
-        wake.Set();
+        SignalWorkerWakes();
+        logger.Info(LogCategory.Core, nameof(WorkerPool),
+            $"[SHUTDOWN TRACE] Worker joins starting | State={State} | Workers={workers.Length}");
         for (int i = 0; i < workers.Length; i++)
         {
             if (workers[i] is { } worker)
+            {
+                logger.Info(LogCategory.Core, nameof(WorkerPool),
+                    $"[SHUTDOWN TRACE] Worker Join starting | Index={i} | IsAlive={worker.IsAlive} | ThreadId={worker.ManagedThreadId}");
                 worker.Join();
+                logger.Info(LogCategory.Core, nameof(WorkerPool),
+                    $"[SHUTDOWN TRACE] Worker Join completed | Index={i} | IsAlive={worker.IsAlive} | ThreadId={worker.ManagedThreadId}");
+            }
         }
 
         workersStopped.Wait();
+        logger.Info(LogCategory.Core, nameof(WorkerPool),
+            $"[SHUTDOWN TRACE] WorkersStopped | State={State} | IsSet={workersStopped.IsSet}");
         Volatile.Write(ref state, (int)ThreadingLifecycleState.Stopped);
     }
 
@@ -180,7 +193,8 @@ internal sealed class WorkerPool : IDisposable
 
         cancellationRegistration.Dispose();
         workersStopped.Dispose();
-        wake.Dispose();
+        foreach (AutoResetEvent workerWake in workerWakes)
+            workerWake.Dispose();
         Volatile.Write(ref state, (int)ThreadingLifecycleState.Disposed);
     }
 
@@ -195,7 +209,7 @@ internal sealed class WorkerPool : IDisposable
                 while (!threading.CancellationToken.IsCancellationRequested &&
                        State != ThreadingLifecycleState.Stopping)
                 {
-                    wake.WaitOne();
+                    workerWakes[workerIndex].WaitOne();
 
                     while (work.TryRead(out WorkItem? item))
                     {
@@ -282,6 +296,12 @@ internal sealed class WorkerPool : IDisposable
         }
 
         item.Job.Dispose();
+    }
+
+    private void SignalWorkerWakes()
+    {
+        foreach (AutoResetEvent workerWake in workerWakes)
+            workerWake.Set();
     }
 
     private sealed class WorkItem

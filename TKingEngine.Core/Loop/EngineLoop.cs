@@ -277,8 +277,10 @@ namespace TKingEngine.Core.Loop
                     logger.Info(LogCategory, LogContext,
                         $"Platform loop entered | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
                     windowRunEntered = true;
+                    logger.Info(LogCategory, LogContext, "[SHUTDOWN TRACE] window.Run entering");
                     window.Run();
                     windowLoopExited = true;
+                    logger.Info(LogCategory, LogContext, "[SHUTDOWN TRACE] window.Run returned / WindowLoopExited");
                 }
             }
             catch (Exception exception)
@@ -303,7 +305,11 @@ namespace TKingEngine.Core.Loop
                 try
                 {
                     using (threading.EnterRole(ThreadRole.Platform))
+                    {
+                        logger.Info(LogCategory, LogContext, "[SHUTDOWN TRACE] Runtime shutdown request starting");
                         runtimeShutdown?.Invoke();
+                        logger.Info(LogCategory, LogContext, "[SHUTDOWN TRACE] Runtime shutdown request completed");
+                    }
                 }
                 catch (Exception exception)
                 {
@@ -319,10 +325,12 @@ namespace TKingEngine.Core.Loop
                     }
                     else
                     {
+                        logger.Info(LogCategory, LogContext, "[SHUTDOWN TRACE] Runtime completion starting");
                         using (threading.EnterRole(ThreadRole.Platform))
                             runtimeCompletion();
 
                         runtimeShutdownComplete = true;
+                        logger.Info(LogCategory, LogContext, "[SHUTDOWN TRACE] RuntimeShutdownComplete");
                     }
                 }
                 catch (Exception exception)
@@ -334,14 +342,18 @@ namespace TKingEngine.Core.Loop
                 {
                     try
                     {
+                        logger.Info(LogCategory, LogContext, "[SHUTDOWN TRACE] Dispose starting");
                         using (threading.EnterRole(ThreadRole.Platform))
                             runtimeDisposal();
+                        logger.Info(LogCategory, LogContext, "[SHUTDOWN TRACE] Dispose completed");
                     }
                     catch (Exception exception)
                     {
                         failures.Add(exception);
                     }
                 }
+
+                logger.Info(LogCategory, LogContext, "[SHUTDOWN TRACE] EngineLoop.Run finalization completed");
 
                 if (runtimeShutdownComplete)
                 {
@@ -371,6 +383,8 @@ namespace TKingEngine.Core.Loop
 
             if (failures.Count > 1)
                 throw new AggregateException("Engine loop shutdown failed.", failures);
+
+            logger.Info(LogCategory, LogContext, "[SHUTDOWN TRACE] EngineLoop.Run returning");
         }
 
         /// <summary>Requests shutdown of this loop's associated window only.</summary>

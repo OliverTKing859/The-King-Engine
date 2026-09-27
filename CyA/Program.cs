@@ -32,6 +32,7 @@ namespace CyA
                     ProjectRootPath = ResolveProjectRoot()
                 }
             );
+
         }
 
         private static string ResolveProjectRoot()

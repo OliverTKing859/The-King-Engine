@@ -267,6 +267,7 @@ namespace TKingEngine.Root.Engine
 
                 using (threading.EnterRole(ThreadRole.Platform))
                 {
+                    logger.Info(LogCategory.Core, nameof(EngineBootstrap), "[SHUTDOWN TRACE] Module shutdown starting");
                     try
                     {
                         orchestrator.RunShutdownPhase();
@@ -278,6 +279,7 @@ namespace TKingEngine.Root.Engine
 
                     try
                     {
+                        logger.Info(LogCategory.Core, nameof(EngineBootstrap), "[SHUTDOWN TRACE] Game stop starting");
                         loop.StopGameThread();
                         logger.Info(LogCategory.Core, nameof(EngineBootstrap), "GAME THREAD STOPPED");
                     }
@@ -289,6 +291,7 @@ namespace TKingEngine.Root.Engine
 
                     try
                     {
+                        logger.Info(LogCategory.Core, nameof(EngineBootstrap), "[SHUTDOWN TRACE] Render stop starting");
                         loop.StopRenderThread();
                         logger.Info(LogCategory.Core, nameof(EngineBootstrap), "RENDER THREAD STOPPED");
                     }
@@ -300,6 +303,7 @@ namespace TKingEngine.Root.Engine
 
                     try
                     {
+                        logger.Info(LogCategory.Core, nameof(EngineBootstrap), "[SHUTDOWN TRACE] Worker stop starting");
                         loop.StopWorkerPool();
                         logger.Info(LogCategory.Core, nameof(EngineBootstrap), "WORKER POOL STOPPED");
                     }
@@ -388,7 +392,9 @@ namespace TKingEngine.Root.Engine
 
                 try
                 {
+                    logger.Info(LogCategory.Core, nameof(EngineBootstrap), "[DISPOSE TRACE] Module dispose starting");
                     orchestrator.RunDisposePhase();
+                    logger.Info(LogCategory.Core, nameof(EngineBootstrap), "[DISPOSE TRACE] Module dispose completed");
                 }
                 catch (Exception exception)
                 {

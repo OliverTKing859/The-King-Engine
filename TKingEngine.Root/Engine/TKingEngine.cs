@@ -1,4 +1,5 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Core.Game;
 using TKingEngine.API.Core.Engine;
 using TKingEngine.Core.Loop;
@@ -104,7 +105,9 @@ namespace TKingEngine.Root.Engine
             var instance = gameInstances.Values.FirstOrDefault()
                 ?? throw new InvalidOperationException("The engine has no game instances to run.");
 
+            logger.Info(LogCategory.Core, nameof(TKingEngine), "[SHUTDOWN TRACE] TKingEngine.Run entering runtime");
             instance.Run();
+            logger.Info(LogCategory.Core, nameof(TKingEngine), "[SHUTDOWN TRACE] TKingEngine.Run returning from runtime");
         }
 
         /// <summary>Runs one explicitly selected game runtime.</summary>

@@ -453,9 +453,13 @@ namespace TKingEngine.Core.Orchestrator
             for (int i = order.Count - 1; i >= 0; i--)
                 if (order[i] is IDisposableModule disposable)
                 {
+                    logger.Info(LogCategory, LogContext,
+                        $"[DISPOSE TRACE] {order[i].Name} BEGIN");
                     try
                     {
                         disposable.Dispose();
+                        logger.Info(LogCategory, LogContext,
+                            $"[DISPOSE TRACE] {order[i].Name} END");
                     }
                     catch (Exception exception)
                     {
