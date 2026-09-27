@@ -237,31 +237,32 @@ namespace TKingEngine.Root.Engine
             loop.Lifecycle.RegisterUpdate(gameAdapter);
             loop.Lifecycle.RegisterFixedUpdate(gameAdapter);
 
-            Action? loaded = null;
+            TKingEngine? engineOwner = null;
+            int shutdownStarted = 0;
             Action closeRuntime = () =>
             {
-                if (threading.State == ThreadingLifecycleState.Disposed)
+                if (Interlocked.Exchange(ref shutdownStarted, 1) != 0)
+                {
+                    logger.Debug(LogCategory.Core, nameof(EngineBootstrap),
+                        "Shutdown request ignored because shutdown is already executing or complete.");
                     return;
+                }
 
                 threading.RequireRoleOwnerThread(ThreadRole.Platform);
+                logger.Info(LogCategory.Core, nameof(EngineBootstrap), "SHUTDOWN BEGIN");
                 try
                 {
                     using (threading.EnterRole(ThreadRole.Platform))
                     {
                         modules.Window.StopAcceptingPlatformCommands();
                         threading.BeginShutdown();
+                        orchestrator.RunShutdownPhase();
                         loop.StopGameThread();
+                        logger.Info(LogCategory.Core, nameof(EngineBootstrap), "GAME THREAD STOPPED");
                         loop.StopRenderThread();
+                        logger.Info(LogCategory.Core, nameof(EngineBootstrap), "RENDER THREAD STOPPED");
                         loop.StopWorkerPool();
-                        modules.Window.ProcessPlatformCommands();
-                        try
-                        {
-                            orchestrator.RunDisposePhase();
-                        }
-                        finally
-                        {
-                            loop.DisposeLifecycleSystems();
-                        }
+                        logger.Info(LogCategory.Core, nameof(EngineBootstrap), "WORKER POOL STOPPED");
                     }
                 }
                 finally
@@ -269,6 +270,8 @@ namespace TKingEngine.Root.Engine
                     threading.CompleteShutdown();
                 }
             };
+
+            Action? loaded = null;
 
             loop.BindRuntimeShutdown(closeRuntime);
 
@@ -300,16 +303,25 @@ namespace TKingEngine.Root.Engine
             windowAdapter.Loaded         += loaded;
             logger.Debug(LogCategory.Core, nameof(EngineBootstrap),
                 "Loaded callback subscription: EngineBootstrap.loaded");
-            windowAdapter.CloseRequested += closeRuntime;
 
-            return new TKingEngine(
+            loop.BindRuntimeDisposal(() =>
+            {
+                logger.Info(LogCategory.Core, nameof(EngineBootstrap), "DISPOSE BEGIN");
+                orchestrator.RunDisposePhase();
+                loop.DisposeLifecycleSystems();
+                engineOwner?.MarkDisposedAfterRuntimeShutdown();
+                logger.Info(LogCategory.Core, nameof(EngineBootstrap), "ENGINE DISPOSED");
+            });
+
+            TKingEngine engine = new(
                 loop,
                 logger,
                 game,
                 closeRuntime,
                 gameInstanceId,
-                gameConfig
-            );
+                gameConfig);
+            engineOwner = engine;
+            return engine;
         }
 
         private sealed class WindowLoopAdapter : IEngineLoopWindow

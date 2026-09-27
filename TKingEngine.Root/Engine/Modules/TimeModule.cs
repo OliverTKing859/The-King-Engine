@@ -89,6 +89,11 @@ namespace TKingEngine.Root.Engine.Modules
             logger.Info(LogCategory, LogContext, "Runtime connected to EngineLoop timing");
         }
 
+        public void Shutdown()
+        {
+            // Time state has no independent runtime activity.
+        }
+
         public void Dispose()
         {
             logger.Info(LogCategory, LogContext, "Dispose started");

@@ -172,6 +172,9 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE
         // ════════════════════════════════════════════════════════════════════════════════
+        public void Shutdown()
+            => Manager?.Shutdown();
+
         public void Dispose()
         {
             logger.Info(

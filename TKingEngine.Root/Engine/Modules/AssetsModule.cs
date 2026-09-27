@@ -280,6 +280,11 @@ namespace TKingEngine.Root.Engine.Modules
         /// <inheritdoc />
         /// <remarks>
         /// </remarks>
+        public void Shutdown()
+        {
+            // Assets do not own independent runtime activity.
+        }
+
         public void Dispose()
         {
             logger.Info(

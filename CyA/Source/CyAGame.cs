@@ -44,6 +44,7 @@ namespace CyA.Source
         private Vec3F<float> velocity;
         private Vec2F<float> smoothedLookDelta;
         private bool cameraInputBlocked;
+        private WindowMode? pendingWindowMode;
         private CameraInputConfiguration cameraInputConfiguration = new();
         private CyAConfig configuration = CyAConfig.Defaults;
         private CyASettings settings = CyASettings.Defaults;
@@ -193,6 +194,12 @@ namespace CyA.Source
 
                 RuntimeSettingsChangeResult result = game.Settings.UpdateWindow(
                     new WindowSettingsChange { Mode = nextMode });
+                if (result.Status is RuntimeSettingsChangeStatus.Applied
+                    or RuntimeSettingsChangeStatus.Pending)
+                {
+                    pendingWindowMode = nextMode;
+                    game.Input.MouseDeltaControl();
+                }
                 if (result.Status is not RuntimeSettingsChangeStatus.Applied
                     and not RuntimeSettingsChangeStatus.Pending
                     and not RuntimeSettingsChangeStatus.NoChange)
@@ -241,6 +248,25 @@ namespace CyA.Source
 
         private void UpdateCamera()
         {
+            if (pendingWindowMode is WindowMode pendingMode)
+            {
+                if (game.Window.Mode != pendingMode)
+                {
+                    velocity = Vec3F<float>.Zero;
+                    smoothedLookDelta = Vec2F<float>.Zero;
+                    game.Input.MouseDeltaControl();
+                    cameraInputBlocked = true;
+                    return;
+                }
+
+                pendingWindowMode = null;
+                velocity = Vec3F<float>.Zero;
+                smoothedLookDelta = Vec2F<float>.Zero;
+                game.Input.MouseDeltaControl();
+                cameraInputBlocked = false;
+                return;
+            }
+
             bool inputAllowed = game.Window.IsFocused
                               && game.Cursor.GetCursorMode() == CursorMode.Locked;
             if (!inputAllowed)

@@ -100,6 +100,11 @@ internal sealed class ConfigModule : IModule
     public void Runtime(IRuntimeRegistry registry)
         => ArgumentNullException.ThrowIfNull(registry);
 
+    public void Shutdown()
+    {
+        // Configuration runtime work is quiesced by the engine runtime shutdown.
+    }
+
     public void Dispose()
     {
         if (state is null)

@@ -243,6 +243,11 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE
         // ════════════════════════════════════════════════════════════════════════════════
+        public void Shutdown()
+        {
+            // Graphics runtime work is owned by the Render runtime, stopped before this phase.
+        }
+
         public void Dispose()
         {
             logger.Info(

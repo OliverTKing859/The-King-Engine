@@ -22,6 +22,7 @@ namespace TKingEngine.Composition.Modules
         IValidatableModule,
         IActivatableModule,
         IRuntimeableModule,
+        IShutdownableModule,
         IDisposableModule
     {
         /// <summary>📄 Unique human-readable name of the module.</summary>

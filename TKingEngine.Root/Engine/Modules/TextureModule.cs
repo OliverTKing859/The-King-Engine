@@ -73,6 +73,11 @@ namespace TKingEngine.Root.Engine.Modules
             registry.RegisterRenderInitializable(Manager);
         }
 
+        public void Shutdown()
+        {
+            // Texture runtime work is owned by the Render runtime, stopped before this phase.
+        }
+
         public void Dispose()
         {
             graphicsManager?.ReleaseResourceBindings();

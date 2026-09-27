@@ -93,6 +93,7 @@ namespace TKingEngine.Core.Orchestrator
         /// <summary>📊 <i>Ordered collection containing registered modules in execution order.</i></summary>
         private readonly List<IModule> order = new();
         private bool disposed;
+        private int shutdownStarted;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -369,6 +370,26 @@ namespace TKingEngine.Core.Orchestrator
         // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE PHASE
         // ════════════════════════════════════════════════════════════════════════════════
+        public void RunShutdownPhase()
+        {
+            if (Interlocked.Exchange(ref shutdownStarted, 1) != 0)
+                return;
+
+            logger.Info(LogCategory, LogContext, "Running module shutdown phase (reverse order)");
+
+            for (int i = order.Count - 1; i >= 0; i--)
+            {
+                if (order[i] is IShutdownableModule shutdownable)
+                {
+                    logger.Info(LogCategory, LogContext,
+                        $"Module shutdown: {order[i].Name}");
+                    shutdownable.Shutdown();
+                }
+            }
+
+            logger.Info(LogCategory, LogContext, "Module shutdown phase completed");
+        }
+
         /// <summary>
         ///     🧹 <b>Executes</b> the disposal phase for all registered <see cref="IDisposableModule"/> modules.
         /// </summary>

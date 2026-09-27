@@ -814,6 +814,83 @@ The FIFO Acquire wait is backend/presentation-specific and remains a secondary p
 No FPS cap, sleep, queue-capacity change, input fix, camera fix, or backend-specific pacing fix
 was implemented.
 
+## 15. Shutdown And Window-Mode Boundary Implementation
+
+The lifecycle-boundary changes are API-neutral and do not alter Vulkan synchronization.
+
+### Shutdown Before / After
+
+Before, both `EngineBootstrap.closeRuntime` and `EngineLoop.OnClose` were connected to the same
+native close event, while the direct native-close path did not update the public
+`GameInstance`/`TKingEngine` terminal states.
+
+After:
+
+```text
+SilkNetWindowDevice.CloseRequested
+    -> EngineLoop.OnClose
+    -> runtimeShutdown
+    -> EngineBootstrap.closeRuntime (one-shot Interlocked guard)
+    -> stop accepting platform commands
+    -> BeginShutdown
+    -> Stop Game Thread
+    -> Stop Render Thread
+    -> Stop Worker Pool
+    -> Run module disposal
+    -> Dispose lifecycle systems
+    -> CompleteShutdown
+    -> GameInstance.State = Disposed
+    -> TKingEngine.State = Disposed
+```
+
+The direct second `EngineBootstrap.closeRuntime` event subscription was removed. Repeated
+shutdown requests return without executing the shutdown sequence again. Existing Vulkan waits
+were not changed by this lifecycle boundary.
+
+### Window-Mode Boundary Before / After
+
+Before, the Game tick could request a mode transition and then immediately consume the current
+mouse delta in the same `CyAGame.Update()` call. The logical reset did not update the native
+Silk.NET mouse baseline.
+
+After:
+
+```text
+F11
+    -> CyAGame.Update()
+    -> WindowMode request
+    -> pendingWindowMode recorded
+    -> camera input gated while game.Window.Mode != pendingWindowMode
+    -> platform command applies WindowMode
+    -> WindowInstance publishes the new Window snapshot
+    -> WindowModeDeltaControl detects the applied mode
+    -> logical MouseState reset
+    -> native IMouseDeltaReset reset
+    -> one transition frame is skipped
+    -> camera input resumes
+```
+
+`InputFacade.MouseDeltaControl()` now performs both the logical state reset and the bound native
+mouse reset. The binding uses `IInputBackend.GetMouseResetDelta()` and does not reference Vulkan.
+
+### Verification Status
+
+```text
+dotnet test The-King-Engine.sln --no-restore
+75 successful, 0 failed, 0 skipped
+```
+
+The repository was not run with a controlled F11 interaction or a verified native close event in
+this implementation step. Therefore:
+
+```text
+Graceful native Window close in the interactive Silk.NET host: NOT PROVEN
+F11 camera behavior in a controlled runtime interaction: NOT PROVEN
+```
+
+The code-level ownership and ordering changes are implemented; those two interactive behaviors
+still require runtime verification.
+
 ## 14. API-Neutral Game/Input Backpressure Fix
 
 The Game/Input transport was changed without introducing any graphics-backend dependency.
@@ -891,3 +968,80 @@ This is now an independent Render Snapshot production issue, not an Input backpr
 It should be addressed separately by deciding whether render snapshot production is a latest-state
 mailbox or a bounded frame-owned transfer. No Vulkan-specific mechanism is required, and no such
 second change was implemented here.
+
+## 16. Explicit Module Shutdown Phase
+
+The module lifecycle now contains an explicit semantic phase:
+
+```text
+Runtime
+    ↓
+Global shutdown signal
+    ↓
+Module Shutdown
+    ↓
+Runtime thread Stop/Join
+    ↓
+Module Dispose
+```
+
+The new `IShutdownableModule` phase does not replace thread ownership:
+
+```text
+GameThreadRuntime / RenderThreadRuntime / WorkerPool
+    → own thread termination and Join
+
+Modules
+    → quiesce module-owned runtime activity
+
+Orchestrator
+    → orders module Shutdown and Dispose
+
+Dispose
+    → destroys owned resources
+```
+
+`EngineOrchestrator.RunShutdownPhase()` is reverse-registration ordered and protected against
+double execution. It is called after the global shutdown signal and before runtime thread joins;
+the existing reverse-order `RunDisposePhase()` runs only after those joins.
+
+### Real Shutdown Implementations
+
+- `WindowModule.Shutdown()` stops accepting platform commands.
+- `CursorModule.Shutdown()` unbinds cursor platform handlers.
+- `RendererModule.Shutdown()` delegates to `RendererManager.Shutdown()`, which closes the
+  RenderFrame boundary and releases pending Game-owned render work without destroying Graphics
+  or Vulkan resources.
+
+### Intentional No-Op Shutdowns
+
+The following modules do not own an independent thread, external loop, or separate runtime
+callback boundary in the current repository. Their Shutdown methods are intentional no-ops;
+resource destruction remains in `Dispose()`:
+
+```text
+Input
+Graphics
+Texture
+Mesh
+Material
+Shader
+Camera
+Assets
+Time
+Configuration
+```
+
+### Window Limitation
+
+The Window module now has a distinct quiescence hook, but the native Silk.NET loop completion
+boundary remains externally controlled:
+
+```text
+Window Shutdown request
+    ≠ proven IView.Run() return
+```
+
+The repository does not expose a TKE-owned Platform Thread or a verifiable Silk.NET
+`IView.Run()` completion signal. The Shutdown phase therefore improves ownership and ordering,
+but does not by itself prove that the native loop has returned before Window disposal.

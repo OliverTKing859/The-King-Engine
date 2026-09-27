@@ -53,6 +53,7 @@ namespace TKingEngine.Modules.Renderer.Manager
         private Func<IReadOnlyDictionary<string, TextureRenderData>, GraphicsResourceSet?>? materialResourceSetFactory;
 
         private bool isDisposed;
+        private int isShuttingDown;
         private int renderObserved;
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -121,7 +122,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             ObjectDisposedException.ThrowIf(isDisposed, this);
             ArgumentNullException.ThrowIfNull(frameContext);
 
-            if (threading?.CancellationToken.IsCancellationRequested == true)
+            if (Volatile.Read(ref isShuttingDown) != 0 || threading?.CancellationToken.IsCancellationRequested == true)
             {
                 pendingSubmissions.Clear();
                 pendingFrame = null;
@@ -353,6 +354,14 @@ namespace TKingEngine.Modules.Renderer.Manager
         // ════════════════════════════════════════════════════════════════════════════════
         // RESOURCE LIFECYCLE
         // ════════════════════════════════════════════════════════════════════════════════
+        public void Shutdown()
+        {
+            if (Interlocked.Exchange(ref isShuttingDown, 1) != 0)
+                return;
+
+            frames?.Complete();
+        }
+
         public void Dispose()
         {
             if (isDisposed)

@@ -58,6 +58,11 @@ namespace TKingEngine.Root.Engine.Modules
             ArgumentNullException.ThrowIfNull(registry);
         }
 
+        public void Shutdown()
+        {
+            // Materials do not own independent runtime activity.
+        }
+
         public void Dispose()
         {
             Facade?.Dispose();

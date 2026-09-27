@@ -408,6 +408,9 @@ namespace TKingEngine.Root.Engine.Modules
         ///     Disposes the cursor manager and clears the references maintained
         ///     by the module.
         /// </remarks>
+        public void Shutdown()
+            => windowModule.UnbindCursorPlatformHandlers();
+
         public void Dispose()
         {
             logger.Info(

@@ -93,6 +93,7 @@ namespace TKingEngine.Modules.Input.Facade
         private readonly IInputMapSetManager contextManager;
         /// <summary>📦 <i>Shared input state containing real-time mouse and scroll information.</i></summary>
         private readonly IInputState             state;
+        private System.Action? nativeMouseDeltaReset;
         private IEngineThreadingContext? threading;
         public WindowId WindowId { get; private set; }
 
@@ -134,6 +135,9 @@ namespace TKingEngine.Modules.Input.Facade
 
         internal void RequireGameThread()
             => threading?.RequireRole(ThreadRole.Game);
+
+        internal void BindNativeMouseDeltaReset(System.Action reset)
+            => nativeMouseDeltaReset = reset ?? throw new ArgumentNullException(nameof(reset));
 
         // ════════════════════════════════════════════════════════════════════════════════
         // MAP REGISTRATION
@@ -276,6 +280,7 @@ namespace TKingEngine.Modules.Input.Facade
         {
             RequireGameThread();
             state.Mouse.MouseResetDelta();
+            nativeMouseDeltaReset?.Invoke();
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

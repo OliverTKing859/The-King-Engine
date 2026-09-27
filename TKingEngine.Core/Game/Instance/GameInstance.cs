@@ -81,4 +81,7 @@ public sealed class GameInstance : IDisposable
     }
 
     public void Dispose() => Close();
+
+    internal void MarkDisposedAfterRuntimeShutdown()
+        => State = GameInstanceState.Disposed;
 }

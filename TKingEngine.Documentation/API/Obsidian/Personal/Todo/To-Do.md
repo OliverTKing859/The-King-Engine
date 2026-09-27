@@ -9,13 +9,10 @@ Nach Threading
 - XML Dokumentation
 - Markdown Dokumentation
 
-TKE.API Core: Fragen was wirklcih zur Public API dazu gehört.
+# Nebenbei
 
-Config(Window Title in Engine, nicht vorhaden) und
-Settings(Hot Reload, Start Up, Life Reading wenn die Datei neugespeichert, bzw geladen wurde fehlt)
+- TKE.API Core: Fragen was wirkich zur Public API dazu gehört.
 
-COnfig Module hat keinen Code, warum nicht?
+- Config(Window Title in Engine, nicht vorhaben)
 
-Weiter am Config System arbeiten.
-
-Generell die Philosophie wieder herstellen, vorallem für Config
+- Alle Module sollen eine neue explizite Lifecycle Funktion bekommen, zwischen Runtime() und Disposed(), Shutdown().

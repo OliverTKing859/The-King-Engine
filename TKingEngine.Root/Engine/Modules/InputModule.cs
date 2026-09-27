@@ -479,8 +479,7 @@ namespace TKingEngine.Root.Engine.Modules
             inputBackend.Initialize();
 
             DeviceManager.AttachDevices(inputBackend.GetDevices());
-
-            //DeviceManager.AttachDeltaControl(backend.GetMouseResetDelta());
+            Facade.BindNativeMouseDeltaReset(() => inputBackend.GetMouseResetDelta()?.MouseResetDelta());
 
             logger.Info(
                 LogCategory,
@@ -552,6 +551,11 @@ namespace TKingEngine.Root.Engine.Modules
         ///     manager to release attached physical device resources and associated
         ///     runtime state.
         /// </remarks>
+        public void Shutdown()
+        {
+            // Input activity is owned by the Platform/Game runtimes, stopped before this phase.
+        }
+
         public void Dispose()
         {
             logger.Info(

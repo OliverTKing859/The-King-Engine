@@ -153,6 +153,14 @@ namespace TKingEngine.Root.Engine
             // Configuration persistence is outside the Phase 0 baseline.
         }
 
+        internal void MarkDisposedAfterRuntimeShutdown()
+        {
+            foreach (GameInstance instance in gameInstances.Values)
+                instance.MarkDisposedAfterRuntimeShutdown();
+
+            State = EngineState.Disposed;
+        }
+
         private void AddGameInstance(
             GameInstanceId id,
             IGame game,

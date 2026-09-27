@@ -267,6 +267,11 @@ namespace TKingEngine.Root.Engine.Modules
         /// <inheritdoc />
         /// <remarks>
         /// </remarks>
+        public void Shutdown()
+        {
+            // Shaders do not own independent runtime activity.
+        }
+
         public void Dispose()
         {
             logger.Info(

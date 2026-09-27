@@ -88,6 +88,7 @@ namespace TKingEngine.Core.Loop
         private readonly RenderThreadRuntime renderThread;
         private readonly WorkerPool workerPool;
         private Action? runtimeShutdown;
+        private Action? runtimeDisposal;
         private int lifecycleDisposeStarted;
         private int updateCallbackObserved;
         private int renderCallbackObserved;
@@ -151,6 +152,10 @@ namespace TKingEngine.Core.Loop
         internal void BindRuntimeShutdown(Action runtimeShutdown)
             => this.runtimeShutdown = runtimeShutdown
                 ?? throw new ArgumentNullException(nameof(runtimeShutdown));
+
+        internal void BindRuntimeDisposal(Action runtimeDisposal)
+            => this.runtimeDisposal = runtimeDisposal
+                ?? throw new ArgumentNullException(nameof(runtimeDisposal));
 
         internal void DisposeLifecycleSystems()
         {
@@ -278,7 +283,6 @@ namespace TKingEngine.Core.Loop
                         using (threading.EnterRole(ThreadRole.Platform))
                         {
                             runtimeShutdown?.Invoke();
-                            DisposeLifecycleSystems();
                         }
                     }
                     catch
@@ -291,6 +295,12 @@ namespace TKingEngine.Core.Loop
             }
             finally
             {
+                if (runtimeDisposal is not null)
+                {
+                    using (threading.EnterRole(ThreadRole.Platform))
+                        runtimeDisposal();
+                }
+
                 gameThread.Dispose();
                 renderThread.Dispose();
                 workerPool.Dispose();

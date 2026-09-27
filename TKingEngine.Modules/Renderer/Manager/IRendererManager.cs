@@ -16,6 +16,8 @@ namespace TKingEngine.Modules.Renderer.Manager
     /// </summary>
     internal interface IRendererManager : IRenderable, IGameFramePreparable, IDisposable
     {
+        void Shutdown();
+
         void Attach(IGraphicsManager graphics);
 
         void AttachThreadingContext(IEngineThreadingContext threading);

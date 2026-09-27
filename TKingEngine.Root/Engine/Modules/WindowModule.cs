@@ -412,6 +412,9 @@ namespace TKingEngine.Root.Engine.Modules
         ///         Transitive backend disposal is handled by the backend system.
         ///     </para>
         /// </remarks>
+        public void Shutdown()
+            => platformCommands?.StopAccepting();
+
         public void Dispose()
         {
             logger.Info(

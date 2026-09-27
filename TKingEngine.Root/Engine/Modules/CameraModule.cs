@@ -77,6 +77,11 @@ namespace TKingEngine.Root.Engine.Modules
             registry.RegisterFramePreparer(Manager);
         }
 
+        public void Shutdown()
+        {
+            // Camera state is Game-owned and has no independent runtime loop.
+        }
+
         public void Dispose()
         {
             Manager.Dispose();
