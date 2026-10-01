@@ -2,11 +2,9 @@
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-
-using TKingEngine.Infrastructure.Cursor.API.SilkNet;
-using TKingEngine.Infrastructure.Cursor.API.SilkNet.Settings;
 using TKingEngine.Infrastructure.Cursor.Backend.Context;
-
+using TKingEngine.Infrastructure.Cursor.Integration.SilkNet;
+using TKingEngine.Infrastructure.Cursor.Integration.SilkNet.Settings;
 using TKingEngine.Internal.Cursor.Backend;
 using TKingEngine.Internal.Cursor.Settings;
 

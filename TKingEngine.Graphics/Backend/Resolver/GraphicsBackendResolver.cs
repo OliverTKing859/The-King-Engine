@@ -1,10 +1,8 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-
-using TKingEngine.Graphics.API.SilkNet.Vulkan;
-using TKingEngine.Graphics.API.SilkNet.Vulkan.Settings;
 using TKingEngine.Graphics.Backend.Context;
-
+using TKingEngine.Graphics.Integration.Vulkan;
+using TKingEngine.Graphics.Integration.Vulkan.Settings;
 using TKingEngine.Internal.Graphics.Settings;
 
 namespace TKingEngine.Graphics.Backend.Resolver
@@ -145,9 +143,7 @@ namespace TKingEngine.Graphics.Backend.Resolver
                 message
             );
 
-            throw new NotSupportedException(
-                $"{LogCategory}:{LogContext} {message}"
-            );
+            throw new NotSupportedException($"{LogCategory}:{LogContext} {message}");
         }
     }
 }

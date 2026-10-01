@@ -4,9 +4,9 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
 using TKingEngine.Infrastructure.Window.Backend.Context;
-using TKingEngine.Infrastructure.Window.API.SilkNet.Settings;
 
 using TKingEngine.Internal.Window.Backend.Settings;
+using TKingEngine.Infrastructure.Window.Integration.SilkNet.Settings;
 
 namespace TKingEngine.Infrastructure.Window.Backend.Resolver
 {
@@ -49,7 +49,7 @@ namespace TKingEngine.Infrastructure.Window.Backend.Resolver
             IWindowBackend backend = settings switch
             {
                 SilkNetWindowSettings =>
-                    new API.SilkNet.SilkNetWindowBackend(context.Creation),
+                    new Integration.SilkNet.SilkNetWindowBackend(context.Creation),
                 _ => ThrowUnsupportedSettings(settings.GetType().Name)
             };
 

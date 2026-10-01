@@ -1,4 +1,5 @@
 ﻿using TKingEngine.Graphics.Presentation;
+
 using TKingEngine.Internal.Graphics.Config;
 
 namespace TKingEngine.Graphics.Backend.Context
@@ -32,7 +33,7 @@ namespace TKingEngine.Graphics.Backend.Context
         public PresentationDescription Surface { get; }
 
         /// <summary>⚙️ Graphics configuration supplied to the backend construction process.</summary>
-        public GraphicsConfig Config { get; }
+        public GraphicsConfig          Config  { get; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR

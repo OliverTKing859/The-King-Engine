@@ -28,7 +28,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="API\SilkNet\D3D12\" />
+    <Folder Include="Integration\DX12\" />
   </ItemGroup>
 
 </Project>

@@ -1,0 +1,19 @@
+﻿using TKingEngine.Internal.Input.Backend.Settings;
+
+namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Settings
+{
+    /// <summary>
+    ///     🧱 Concrete marker settings for selecting and configuring the Silk.NET input backend.
+    /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         Identifies the Silk.NET provider within the input pipeline architecture while device settings are passed via dedicated contexts.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="InputSettings"/>
+    ///     </para>
+    /// </remarks>
+    internal sealed class SilkNetInputSettings : InputSettings { }
+}

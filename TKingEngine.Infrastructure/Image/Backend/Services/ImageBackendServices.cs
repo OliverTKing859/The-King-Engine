@@ -2,7 +2,6 @@ using System;
 
 using TKingEngine.API.Infrastructure.Logger;
 
-using TKingEngine.Infrastructure.Image.API.Wrapper;
 using TKingEngine.Infrastructure.Image.Backend.Context;
 using TKingEngine.Infrastructure.Image.Backend.Resolver;
 

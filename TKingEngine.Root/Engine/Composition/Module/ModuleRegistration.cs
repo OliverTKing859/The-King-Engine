@@ -1,22 +1,24 @@
-using TKingEngine.Core.Orchestrator;
 using TKingEngine.API.Infrastructure.Logger;
-using TKingEngine.Graphics.API.SilkNet.Vulkan.Settings;
-using TKingEngine.Infrastructure.Cursor.API.SilkNet.Settings;
-using TKingEngine.Infrastructure.Input.API.SilkNet.Settings;
-using TKingEngine.Infrastructure.Window.API.SilkNet.Settings;
-using TKingEngine.Internal.Graphics.Config;
-using TKingEngine.Internal.Graphics.Settings;
-using TKingEngine.Internal.Input.Backend.Config;
-using TKingEngine.Internal.Input.Backend.Settings;
-using TKingEngine.Internal.Window.Config;
+
+using TKingEngine.Core.Orchestrator;
+
+using TKingEngine.Graphics.Integration.Vulkan.Settings;
+
+using TKingEngine.Infrastructure.Cursor.Integration.SilkNet.Settings;
+using TKingEngine.Infrastructure.Window.Integration.SilkNet.Settings;
+using TKingEngine.Infrastructure.Input.Integration.SilkNet.Settings;
+
 using TKingEngine.Modules.Configuration;
 using TKingEngine.Modules.Window.Config;
 using TKingEngine.Modules.Input.Config;
 using TKingEngine.Modules.Graphics.Config;
+
 using TKingEngine.Root.Engine.Modules;
+
 using EngineGraphicsConfig = TKingEngine.Internal.Graphics.Config.GraphicsConfig;
-using EngineInputConfig = TKingEngine.Internal.Input.Backend.Config.InputConfig;
-using EngineWindowConfig = TKingEngine.Internal.Window.Config.WindowConfig;
+using EngineInputConfig    = TKingEngine.Internal.Input.Backend.Config.InputConfig;
+using EngineWindowConfig   = TKingEngine.Internal.Window.Config.WindowConfig;
+
 
 namespace TKingEngine.Root.Engine.Composition.Module;
 
@@ -30,7 +32,8 @@ internal sealed class ModuleRegistration
 
     public EngineModules Register(
         EngineOrchestrator orchestrator,
-        string projectRootPath)
+        string             projectRootPath
+        )
     {
         ArgumentNullException.ThrowIfNull(orchestrator);
 
@@ -89,20 +92,21 @@ internal sealed class ModuleRegistration
 }
 
 internal sealed record EngineModules(
-    ConfigModule Configuration,
-    TimeModule Time,
-    WindowConfigurationService WindowConfiguration,
-    WindowModule Window,
-    InputConfigurationService InputConfiguration,
-    InputModule Input,
-    CursorModule Cursor,
-    ShaderModule Shader,
+    ConfigModule                 Configuration,
+    TimeModule                   Time,
+    WindowConfigurationService   WindowConfiguration,
+    WindowModule                 Window,
+    InputConfigurationService    InputConfiguration,
+    InputModule                  Input,
+    CursorModule                 Cursor,
+    ShaderModule                 Shader,
     GraphicsConfigurationService GraphicsConfiguration,
-    GraphicsModule Graphics,
-    AssetsModule Assets,
-    MeshModule Mesh,
-    TextureModule Texture,
-    MaterialModule Material,
-    CameraModule Camera,
-    RendererModule Renderer,
-    ImGuiModule ImGui);
+    GraphicsModule               Graphics,
+    AssetsModule                 Assets,
+    MeshModule                   Mesh,
+    TextureModule                Texture,
+    MaterialModule               Material,
+    CameraModule                 Camera,
+    RendererModule               Renderer,
+    ImGuiModule                  ImGui
+);

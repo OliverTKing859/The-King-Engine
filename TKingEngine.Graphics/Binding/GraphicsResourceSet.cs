@@ -33,7 +33,7 @@ namespace TKingEngine.Graphics.Binding
 
             Layout   = new GraphicsResourceLayout(Textures.Keys);
         }
-
+        
         // ════════════════════════════════════════════════════════════════════════════════
         // RESOURCE SET LIFECYCLE
         // ════════════════════════════════════════════════════════════════════════════════

@@ -1,5 +1,4 @@
 using TKingEngine.Graphics.Resources;
-
 using TKingEngine.Graphics.Pipeline;
 
 namespace TKingEngine.Graphics.Binding

@@ -8,17 +8,24 @@ namespace TKingEngine.Graphics.SourceCode.ShaderCompiler
     /// <summary>Shaderc implementation of the neutral shader compiler boundary.</summary>
     internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
     {
-        public CompiledShaderArtifact Compile(string sourcePath, string source, ShaderStage stage)
+        public CompiledShaderArtifact Compile(
+            string      sourcePath,
+            string      source,
+            ShaderStage stage
+            )
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(sourcePath);
             ArgumentNullException.ThrowIfNull(source);
 
             Shaderc shaderc = Shaderc.GetApi();
+
             Compiler* compiler = shaderc.CompilerInitialize();
+
             if (compiler is null)
                 throw new InvalidOperationException("Shaderc compiler initialization failed.");
 
             CompileOptions* options = shaderc.CompileOptionsInitialize();
+
             if (options is null)
             {
                 shaderc.CompilerRelease(compiler);
@@ -42,19 +49,23 @@ namespace TKingEngine.Graphics.SourceCode.ShaderCompiler
                 if (result is null)
                     throw new InvalidOperationException(
                         $"Shader compilation failed. Shader: {sourcePath}; Stage: {stage}; " +
-                        "Compiler: Shaderc; Compiler diagnostic: no result was returned.");
+                        "Compiler: Shaderc; Compiler diagnostic: no result was returned."
+                );
 
                 CompilationStatus status = shaderc.ResultGetCompilationStatus(result);
+
                 if (status != CompilationStatus.Success)
                 {
                     string diagnostic = shaderc.ResultGetErrorMessageS(result) ?? "Unknown Shaderc error.";
                     throw new InvalidOperationException(
                         $"Shader compilation failed. Shader: {sourcePath}; Stage: {stage}; " +
-                        $"Compiler: Shaderc; Compiler diagnostic: {diagnostic}");
+                        $"Compiler: Shaderc; Compiler diagnostic: {diagnostic}"
+                    );
                 }
 
                 nuint length = shaderc.ResultGetLength(result);
-                byte* bytes = shaderc.ResultGetBytes(result);
+                byte* bytes  = shaderc.ResultGetBytes(result);
+
                 byte[] bytecode = new ReadOnlySpan<byte>(bytes, checked((int)length)).ToArray();
 
                 return new CompiledShaderArtifact(stage, bytecode, sourcePath, "main", "SPIR-V");
@@ -72,8 +83,9 @@ namespace TKingEngine.Graphics.SourceCode.ShaderCompiler
         private static ShaderKind ToShaderKind(ShaderStage stage)
             => stage switch
             {
-                ShaderStage.Vertex => ShaderKind.VertexShader,
+                ShaderStage.Vertex   => ShaderKind.VertexShader,
                 ShaderStage.Fragment => ShaderKind.FragmentShader,
+
                 _ => throw new NotSupportedException(
                     $"Shaderc compilation for stage '{stage}' is not configured yet.")
             };

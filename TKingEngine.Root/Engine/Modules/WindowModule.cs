@@ -1,7 +1,6 @@
 ﻿using System.Diagnostics;
 
 using TKingEngine.API.Infrastructure.Logger;
-using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Window;
 using TKingEngine.API.Module.Cursor.Modes;
@@ -11,11 +10,11 @@ using TKingEngine.Composition.Modules.Context;
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
 
-using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Infrastructure.Window.Backend;
 using TKingEngine.Infrastructure.Window.Backend.Resolver;
 using TKingEngine.Infrastructure.Window.Backend.Services;
-using TKingEngine.Infrastructure.Window.API.SilkNet.Settings;
+
+using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Internal.Window.Backend.Settings;
 using TKingEngine.Internal.Window.Config;
 using EngineWindowConfig = TKingEngine.Internal.Window.Config.WindowConfig;
@@ -26,6 +25,7 @@ using TKingEngine.Modules.Window.Manager;
 using TKingEngine.Modules.Window.Instance;
 using TKingEngine.Modules.Window.Config;
 using TKingEngine.Modules.Window.Platform;
+
 using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Root.Engine.Modules

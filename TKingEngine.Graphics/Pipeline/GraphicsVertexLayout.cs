@@ -1,4 +1,4 @@
-using TKingEngine.API.Module.Mesh;
+using TKingEngine.API.Module.Mesh.Element;
 
 namespace TKingEngine.Graphics.Pipeline
 {
@@ -10,7 +10,7 @@ namespace TKingEngine.Graphics.Pipeline
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly MeshVertexElement[] elements;
+        private readonly MeshVertexElement[]    elements;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES

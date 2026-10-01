@@ -1,0 +1,230 @@
+﻿using Silk.NET.Vulkan;
+
+using System;
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
+
+namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkFrameBuffer
+{
+    /// <summary>
+    ///     🖌️ Encapsulates creation, management, and lifetime of Vulkan <b>framebuffers</b>
+    ///     bound to the image views of a specific Vulkan swapchain and a compatible render pass.
+    /// </summary>
+    /// <remarks>
+    ///     <para>
+    ///         The <b>VulkanFrameBuffer</b> binds individual <see cref="ImageView"/> attachments to a compatible
+    ///         <see cref="RenderPass"/>, enabling the GPU rendering pipeline to output color and depth data.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         Execution steps and lifecycle methods:
+    ///         <list type="number">
+    ///             <item>
+    ///                 <term><see cref="CreateFramebuffers"/></term>
+    ///                 <description>🖌️ <i>Allocates native Vulkan framebuffers for each swapchain image view.</i></description>
+    ///             </item>
+    ///             <item>
+    ///                 <term><see cref="Dispose"/></term>
+    ///                 <description>🧹 <i>Destroys all allocated framebuffer handles and releases GPU resources.</i></description>
+    ///             </item>
+    ///         </list>
+    ///     </para>
+    ///
+    ///     <para>
+    ///         ⚠️ <b>Constraints:</b> Framebuffers must be recreated whenever the swapchain extent or render pass configuration changes.
+    ///     </para>
+    ///
+    ///     <para>
+    ///         🧱 <i>Related classes:</i>
+    ///         <seealso cref="Vk"/>
+    ///         <seealso cref="Device"/>
+    ///         <seealso cref="RenderPass"/>
+    ///         <seealso cref="ImageView"/>
+    ///         <seealso cref="Framebuffer"/>
+    ///     </para>
+    /// </remarks>
+    internal sealed unsafe class VulkanFrameBuffer : IDisposable
+    {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖨️ <i>Console Logger.</i></summary>
+        private readonly        ILogger     logger;
+        /// <summary>📦 <i>Logging Category.</i></summary>
+        private static readonly LogCategory LogCategory = LogCategory.Vulkan;
+        /// <summary>🧭 <i>Logging Context.</i></summary>
+        private static readonly string      LogContext  = "FrameBuffer";
+
+        /// <summary>🛠️ <i>Silk.NET Vulkan API function table reference.</i></summary>
+        private readonly Vk         vkApi;
+        /// <summary>🔌 <i>Logical Vulkan device reference.</i></summary>
+        private readonly Silk.NET.Vulkan.Device vkDevice;
+        /// <summary>🛣️ <i>Compatible render pass used for framebuffer creation.</i></summary>
+        private readonly RenderPass renderPass;
+
+        /// <summary>🔽 <i>Disposal status guard flag.</i></summary>
+        private bool isDisposed;
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🖌️ Array of created Vulkan framebuffer handles.</summary>
+        public Framebuffer[] Framebuffers { get; private set; } = [];
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🐣 Initializes the framebuffer manager, allocates all  <see cref="VulkanFrameBuffer"/> immediately
+        ///     and exposes the resulting framebuffer collection for rendering.
+        /// </summary>
+        /// <remarks>
+        ///     <para>
+        ///         Validates parameters and immediately initiates the allocation of native Vulkan framebuffer resources.
+        ///     </para>
+        /// </remarks>
+        /// <param name="vkApi">🛠️ <i>Vulkan API function table reference.</i></param>
+        /// <param name="vkDevice">🔌 <i>Logical Vulkan device handling resource creation.</i></param>
+        /// <param name="renderPass">🛣️ <i>Compatible render pass defining attachment layouts.</i></param>
+        /// <param name="imageViews">🔎 <i>Array of image views acting as render target attachments.</i></param>
+        /// <param name="extent2D">📋 <i>Two-dimensional dimensions of the target framebuffers.</i></param>
+        /// <param name="logger">🖨️ <i>Logger instance for diagnostics and reporting.</i></param>
+        /// <exception cref="InvalidOperationException">
+        ///     💥 Thrown when <paramref name="imageViews"/> is null/empty or when Vulkan framebuffer allocation fails.
+        /// </exception>
+        public VulkanFrameBuffer(
+            Vk           vkApi,
+            Silk.NET.Vulkan.Device vkDevice,
+            RenderPass   renderPass,
+            ImageView[]  imageViews,
+            Extent2D     extent2D,
+            ILogger      logger
+            )
+        {
+            this.vkApi      = vkApi;
+            this.vkDevice   = vkDevice;
+            this.renderPass = renderPass;
+            this.logger     = logger;
+
+            CreateFramebuffers(imageViews, extent2D);
+
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                $"Framebuffers created | Count: {Framebuffers.Length}"
+            );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FRAMEBUFFER CREATION
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     👋 Allocates Vulkan framebuffer handles for each swapchain image view.
+        /// </summary>
+        /// <param name="imageViews">🔎 <i>Array of image views acting as attachments.</i></param>
+        /// <param name="extent2D">📋 <i>Dimensions for the framebuffers.</i></param>
+        /// <exception cref="InvalidOperationException">
+        ///     💥 Thrown when <paramref name="imageViews"/> is null/empty or Vulkan API creation fails.
+        /// </exception>
+        private void CreateFramebuffers(ImageView[] imageViews, Extent2D extent2D)
+        {
+            if (imageViews == null || imageViews.Length == 0)
+            {
+                logger.Error(
+                    LogCategory,
+                    LogContext,
+                    "Framebuffer creation failed: imageViews is null or empty."
+                );
+
+                throw new InvalidOperationException(
+                    $"{LogCategory}:{LogContext} ImageViews array is null or empty."
+                );
+            }
+
+            Framebuffers = new Framebuffer[imageViews.Length];
+
+            fixed (ImageView* pAttachment = imageViews)
+            {
+                for (int i = 0; i < imageViews.Length; i++)
+                {
+                    // ═══ Pin the current ImageView so its address is stable during the Vulkan call
+                    FramebufferCreateInfo createInfo = new()
+                    {
+                        SType           = StructureType.FramebufferCreateInfo,
+                        RenderPass      = renderPass,
+                        AttachmentCount = 1,
+                        PAttachments    = pAttachment + i,
+                        Width           = extent2D.Width,
+                        Height          = extent2D.Height,
+                        Layers          = 1
+                    };
+
+                    Result result = vkApi.CreateFramebuffer(
+                        vkDevice,
+                        &createInfo,
+                        null,
+                        out Framebuffers[i]
+                        );
+
+                    if (result != Result.Success)
+                    {
+                        logger.Error(
+                            LogCategory,
+                            LogContext,
+                            $"vkCreateFramebuffer failed for image view [{i}] with result: {result}"
+                        );
+
+                        throw new InvalidOperationException(
+                            $"{LogCategory}:{LogContext} VULKAN:Framebuffer — vkCreateFramebuffer failed for image view [{i}]. "
+                        );
+                    }
+
+                    logger.Trace(
+                        LogCategory,
+                        LogContext,
+                        $"Framebuffer [{i}] created"
+                    );
+                }
+            }
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DISPOSE
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Destroys all native Vulkan framebuffer handles, clears the managed framebuffer collection and guarantees idempotent disposal.
+        /// </summary>
+        /// <remarks>
+        ///     <para>
+        ///         Safe to invoke multiple times; subsequent calls after the first disposal are ignored.
+        ///     </para>
+        /// </remarks>
+        public void Dispose()
+        {
+            if (isDisposed)
+                return;
+
+            for (int i = 0; i < Framebuffers.Length; i++)
+            {
+                if (Framebuffers[i].Handle != 0)
+                {
+                    vkApi.DestroyFramebuffer(
+                        vkDevice,
+                        Framebuffers[i],
+                        null
+                    );
+                }
+            }
+
+            Framebuffers = [];
+
+            isDisposed = true;
+
+            logger.Debug(
+                LogCategory,
+                LogContext,
+                "Framebuffers destroyed."
+            );
+        }
+    }
+}

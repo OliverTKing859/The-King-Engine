@@ -37,7 +37,7 @@ namespace TKingEngine.Graphics.Backend
 
         void Initialize();
 
-        GraphicsDevice? TryGetDevice();
+        GraphicsDevice?    TryGetDevice();
 
         GraphicsPresenter? TryGetPresenter();
 

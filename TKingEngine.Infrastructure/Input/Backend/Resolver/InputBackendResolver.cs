@@ -2,11 +2,9 @@
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-
-using TKingEngine.Infrastructure.Input.API.SilkNet;
-using TKingEngine.Infrastructure.Input.API.SilkNet.Settings;
 using TKingEngine.Infrastructure.Input.Backend.Context;
-
+using TKingEngine.Infrastructure.Input.Integration.SilkNet;
+using TKingEngine.Infrastructure.Input.Integration.SilkNet.Settings;
 using TKingEngine.Internal.Input.Backend;
 using TKingEngine.Internal.Input.Backend.Settings;
 

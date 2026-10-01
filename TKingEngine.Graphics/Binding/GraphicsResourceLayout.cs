@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.ObjectModel;
 
 namespace TKingEngine.Graphics.Binding
 {
@@ -38,7 +37,7 @@ namespace TKingEngine.Graphics.Binding
 
             public bool Contains(T item) => values.Contains(item);
 
-            public IEnumerator<T> GetEnumerator()  => values.GetEnumerator();
+            public IEnumerator<T> GetEnumerator()   => values.GetEnumerator();
             IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
             public bool IsProperSubsetOf(IEnumerable<T> other)   => values.IsProperSubsetOf(other);

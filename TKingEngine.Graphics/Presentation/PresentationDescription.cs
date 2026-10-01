@@ -7,6 +7,6 @@ namespace TKingEngine.Graphics.Presentation
     /// </summary>
     internal readonly record struct PresentationDescription(
         GraphicsNativeWindowHandle NativeHandle,
-        GraphicsExtent2D InitialExtent
+        GraphicsExtent2D           InitialExtent
     );
 }

@@ -4,7 +4,7 @@ namespace TKingEngine.Graphics.Resources
     ///     Describes a backend-neutral GPU buffer without backend-specific flags or memory concepts.
     /// </summary>
     internal sealed record class GraphicsBufferDescriptor(
-        ulong SizeInBytes,
+        ulong              SizeInBytes,
         GraphicsBufferKind Kind
         )
     {

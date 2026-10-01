@@ -18,7 +18,7 @@ namespace TKingEngine.Graphics.Commands
         // ════════════════════════════════════════════════════════════════════════════════
         public abstract GraphicsRenderEncoder BeginRender(GraphicsPresenter presenter);
 
-        public abstract GraphicsSubmission Finish(ulong frameId);
+        public abstract GraphicsSubmission    Finish(ulong frameId);
 
         public abstract void Dispose();
     }

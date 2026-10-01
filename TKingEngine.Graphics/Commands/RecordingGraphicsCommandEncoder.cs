@@ -36,9 +36,7 @@ namespace TKingEngine.Graphics.Commands
             ArgumentNullException.ThrowIfNull(presenter);
 
             if (isFinished)
-                throw new InvalidOperationException(
-                    "The command encoder has already been finished."
-            );
+                throw new InvalidOperationException("The command encoder has already been finished.");
 
             return new RecordingGraphicsRenderEncoder(this, draws);
         }
@@ -119,7 +117,5 @@ namespace TKingEngine.Graphics.Commands
     }
 
     internal sealed record class RecordingGraphicsSubmission(
-        ulong FrameId,
-        IReadOnlyList<GraphicsDrawCommand> Draws
-        ) : GraphicsSubmission(FrameId);
+        ulong FrameId, IReadOnlyList<GraphicsDrawCommand> Draws) : GraphicsSubmission(FrameId);
 }

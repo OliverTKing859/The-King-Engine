@@ -24,4 +24,11 @@
     <ProjectReference Include="..\TKingEngine.Root\TKingEngine.Root.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Graphics\Benchmarks\Tests\" />
+    <Folder Include="Graphics\Integration\DX12\" />
+    <Folder Include="Graphics\Integration\OpenGL\" />
+    <Folder Include="Graphics\Integration\Vulkan\" />
+  </ItemGroup>
+
 </Project>
