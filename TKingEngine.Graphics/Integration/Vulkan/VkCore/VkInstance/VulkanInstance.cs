@@ -1,9 +1,9 @@
 ﻿using Silk.NET.Core.Native;
 using Silk.NET.Vulkan;
 
-using System;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+
 using TKingEngine.Graphics.Integration.Vulkan.Settings;
 using TKingEngine.Graphics.Integration.Vulkan.VkCore.VkExtensions;
 using TKingEngine.Graphics.Integration.Vulkan.VkDiagnostics.VkValidation;

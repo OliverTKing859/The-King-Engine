@@ -1,13 +1,14 @@
 ﻿using Silk.NET.Vulkan;
 using Silk.NET.Vulkan.Extensions.KHR;
-using VkDeviceHandle = Silk.NET.Vulkan.Device;
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-using TKingEngine.Graphics.Integration.Vulkan.VKSwapchain;
+
 using TKingEngine.Graphics.Integration.Vulkan.VkPasses.VkRenderPass;
 using TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkFrameBuffer;
 using TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchainManager;
+
+using VkDeviceHandle = Silk.NET.Vulkan.Device;
 
 namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain
 {

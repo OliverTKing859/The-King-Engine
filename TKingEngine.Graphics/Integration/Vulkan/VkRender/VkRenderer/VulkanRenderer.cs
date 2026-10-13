@@ -1,19 +1,21 @@
-﻿using Silk.NET.Vulkan;
-
-using Silk.NET.Vulkan.Extensions.KHR;
-using VkDeviceHandle = Silk.NET.Vulkan.Device;
-
-using System;
-using System.Diagnostics;
-using TKingEngine.API.Infrastructure.Logger;
-using TKingEngine.API.Infrastructure.Logger.Category;
-using TKingEngine.Graphics.Commands;
-using TKingEngine.Mathematics.Albredo;
+﻿using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Diagnostics.CodeAnalysis;
-using TKingEngine.Graphics.Binding;
-using TKingEngine.Graphics.Pipeline;
+
+using Silk.NET.Vulkan;
+using Silk.NET.Vulkan.Extensions.KHR;
+
+using VkDeviceHandle = Silk.NET.Vulkan.Device;
 using Semaphore = Silk.NET.Vulkan.Semaphore;
+
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
+
+using TKingEngine.Mathematics.Albredo;
+
+using TKingEngine.Graphics.Binding;
+using TKingEngine.Graphics.Commands;
+using TKingEngine.Graphics.Pipeline;
 using TKingEngine.Graphics.Integration.Vulkan.VkSynchronization;
 using TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandBuffer;
 using TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandRecorder;

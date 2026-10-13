@@ -1,7 +1,7 @@
 ﻿using Silk.NET.Vulkan;
 
-using System;
 using TKingEngine.API.Infrastructure.Logger;
+
 using TKingEngine.Graphics.Integration.Vulkan.Settings;
 using TKingEngine.Graphics.Integration.Vulkan.VkCore.VkInstance;
 using TKingEngine.Graphics.Integration.Vulkan.VkDiagnostics.VkDebugMessenger;

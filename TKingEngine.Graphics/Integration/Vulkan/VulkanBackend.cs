@@ -1,13 +1,15 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+
 using TKingEngine.Graphics.Backend;
 using TKingEngine.Graphics.Device;
 using TKingEngine.Graphics.Presentation;
 using TKingEngine.Graphics.Primitives;
+using TKingEngine.Graphics.Integration.Vulkan.Settings;
+
 using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Stage;
 using TKingEngine.Internal.Graphics.Config;
-using TKingEngine.Graphics.Integration.Vulkan.Settings;
 
 namespace TKingEngine.Graphics.Integration.Vulkan
 {

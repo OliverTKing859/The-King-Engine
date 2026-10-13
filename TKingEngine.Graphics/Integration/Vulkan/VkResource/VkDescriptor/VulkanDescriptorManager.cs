@@ -1,8 +1,10 @@
 using Silk.NET.Vulkan;
-using VkDeviceHandle = Silk.NET.Vulkan.Device;
+
 using TKingEngine.Graphics.Binding;
 using TKingEngine.Graphics.Integration.Vulkan.VkSynchronization;
 using TKingEngine.Graphics.Integration.Vulkan.VkResource.VkImage;
+
+using VkDeviceHandle = Silk.NET.Vulkan.Device;
 
 namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkDescriptor
 {

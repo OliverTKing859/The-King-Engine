@@ -1,10 +1,10 @@
 ﻿using Silk.NET.Vulkan;
-using VkDeviceHandle = Silk.NET.Vulkan.Device;
 
-using System;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-using Semaphore = Silk.NET.Vulkan.Semaphore;
+
+using VkDeviceHandle = Silk.NET.Vulkan.Device;
+using Semaphore      = Silk.NET.Vulkan.Semaphore;
 
 namespace TKingEngine.Graphics.Integration.Vulkan.VkSynchronization
 {

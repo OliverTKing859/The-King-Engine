@@ -1,10 +1,11 @@
 ﻿using Silk.NET.Vulkan;
-using VkDeviceHandle = Silk.NET.Vulkan.Device;
 
-using System;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+
 using TKingEngine.Graphics.Integration.Vulkan.VkSynchronization;
+
+using VkDeviceHandle = Silk.NET.Vulkan.Device;
 
 namespace TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandBuffer
 {

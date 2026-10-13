@@ -1,8 +1,6 @@
 ﻿using Silk.NET.Core.Native;
 using Silk.NET.Vulkan;
 
-using System;
-
 namespace TKingEngine.Graphics.Integration.Vulkan.VkDiagnostics.VkValidation
 {
     /// <summary>

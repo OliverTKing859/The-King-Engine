@@ -72,20 +72,9 @@
             }
           },
           {
-            "id": "751600817527c198",
+            "id": "6673ffb1a3a1a7fa",
             "type": "leaf",
             "pinned": true,
-            "state": {
-              "type": "empty",
-              "state": {},
-              "pinned": true,
-              "icon": "lucide-file",
-              "title": "Neuer Tab"
-            }
-          },
-          {
-            "id": "78095c3a0e588e0e",
-            "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
@@ -93,8 +82,25 @@
                 "mode": "source",
                 "source": false
               },
+              "pinned": true,
               "icon": "lucide-file",
               "title": "To-Do"
+            }
+          },
+          {
+            "id": "78095c3a0e588e0e",
+            "type": "leaf",
+            "pinned": true,
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "API/Obsidian/Personal/Todo/To-Do Vulkan.md",
+                "mode": "source",
+                "source": false
+              },
+              "pinned": true,
+              "icon": "lucide-file",
+              "title": "To-Do Vulkan"
             }
           }
         ],
@@ -265,6 +271,9 @@
   "active": "78095c3a0e588e0e",
   "lastOpenFiles": [
     "API/Obsidian/Personal/Todo/To-Do.md",
+    "API/Obsidian/Personal/Todo/To-Do Vulkan.md",
+    "API/Obsidian/Personal/Todo/To-Do TKE.Graphics ist nicht mehr zu gebrauchen.md",
+    "API/Obsidian/Architecture/Engine/Interior/Engine Schichtensystem.md",
     "API/Obsidian/Personal/Todo/To-do Multithreading - TKE.md",
     "API/Obsidian/Personal/Todo/To-Do Roadmap - TKE – Threading.md",
     "API/Obsidian/Architecture/TKE Threading Worker Pool Phase 5.md",
@@ -287,9 +296,6 @@
     "API/Obsidian/Architecture/Standards/Logger/Logger & Exception Architektur.md",
     "API/Obsidian/Architecture/Standards/Logger/Extras/Logger & Exception Formatierung.md",
     "API/Obsidian/Architecture/Standards/Logger/Logger & Exception Prompt.md",
-    "API/Obsidian/Architecture/Standards/Markdown/Extras/Markdown Referenz.md",
-    "API/Obsidian/Architecture/TKE Threading Graphics Platform Boundary Phase 3.5.md",
-    "API/Obsidian/Architecture/Standards/Code/Code Architektur.md",
     "API/Obsidian/Architecture/Standards",
     "Architecture",
     "API/Obsidian/Agent-Plans/OpenCode/Block Face Texture",

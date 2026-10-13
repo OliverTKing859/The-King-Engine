@@ -1,8 +1,11 @@
 ﻿using Silk.NET.Vulkan;
-using VkDeviceHandle = Silk.NET.Vulkan.Device;
+
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+
 using TKingEngine.Internal.Shader.Artifacts;
+
+using VkDeviceHandle = Silk.NET.Vulkan.Device;
 
 namespace TKingEngine.Graphics.Integration.Vulkan.VKShader
 {

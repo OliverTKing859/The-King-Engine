@@ -1,7 +1,5 @@
 ﻿using Silk.NET.Core.Native;
 
-using System;
-
 namespace TKingEngine.Graphics.Integration.Vulkan.VkCore.VkExtensions
 {
     /// <summary>

@@ -1,13 +1,13 @@
 ﻿using Silk.NET.Core.Native;
 using Silk.NET.Vulkan;
 using Silk.NET.Vulkan.Extensions.KHR;
-using VulkanDevice = Silk.NET.Vulkan.Device;
 
-using System;
-using System.Linq;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+
 using TKingEngine.Graphics.Integration.Vulkan.VkCore.VkExtensions;
+
+using VulkanDevice = Silk.NET.Vulkan.Device;
 
 namespace TKingEngine.Graphics.Integration.Vulkan.VkDevice.VkPhysicalDevice
 {
