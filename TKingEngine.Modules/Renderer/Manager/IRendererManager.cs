@@ -5,11 +5,11 @@ using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Modules.Graphics.Manager;
 using TKingEngine.Modules.Mesh.Domain;
 using TKingEngine.Modules.Texture.Domain;
-using TKingEngine.Graphics.Binding;
 using TKingEngine.API.Module.Material;
 using TKingEngine.API.Module.Mesh;
 using TKingEngine.Mathematics.Albredo;
 using TKingEngine.API.Module.Texture;
+using TKingEngine.Graphics.Binding.Buffer;
 using TKingEngine.Graphics.Binding.Resource;
 
 namespace TKingEngine.Modules.Renderer.Manager
@@ -33,7 +33,7 @@ namespace TKingEngine.Modules.Renderer.Manager
 
         void AttachMeshDataCapture(Func<IMesh, MeshData> capture);
 
-        void AttachMeshBindingFactory(Func<MeshData, GraphicsBinding> bindingFactory);
+        void AttachMeshBindingFactory(Func<MeshData, GraphicsBufferBinding> bindingFactory);
 
         void AttachTextureDataCapture(Func<ITexture, TextureRenderData> capture);
 

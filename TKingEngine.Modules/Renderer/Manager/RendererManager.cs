@@ -12,7 +12,6 @@ using TKingEngine.Modules.Texture.Domain;
 using TKingEngine.Modules.Graphics.Manager;
 
 using TKingEngine.Graphics.Commands;
-using TKingEngine.Graphics.Binding;
 
 using TKingEngine.Mathematics.Albredo;
 using System.Collections.ObjectModel;
@@ -21,7 +20,6 @@ using System.Runtime.InteropServices;
 using TKingEngine.Modules.Renderer.Queue;
 using TKingEngine.Modules.Renderer.Submission;
 using TKingEngine.Modules.Renderer.Pass.Context;
-using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.ImGui;
 using TKingEngine.Graphics.Device;
@@ -65,7 +63,7 @@ namespace TKingEngine.Modules.Renderer.Manager
         private readonly List<GraphicsBuffer> imguiBuffers = [];
         private readonly List<IDisposable> retiredImguiResources = [];
         private Func<IMesh, MeshData>? meshDataCapture;
-        private Func<MeshData, GraphicsBinding>? meshBindingFactory;
+        private Func<MeshData, GraphicsBufferBinding>? meshBindingFactory;
         private Func<ITexture, TextureRenderData>? textureDataCapture;
         private Func<IReadOnlyDictionary<string, TextureRenderData>, GraphicsResourceSet?>? materialResourceSetFactory;
 
@@ -148,7 +146,7 @@ namespace TKingEngine.Modules.Renderer.Manager
 
             RenderSubmission submission = new(
                 meshData,
-                material.Shader.Path,
+                new GraphicsShaderPipelineDescription(material.Shader.Path),
                 new ReadOnlyDictionary<string, TextureRenderData>(textureSnapshots),
                 model);
 
@@ -202,7 +200,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             meshDataCapture = capture;
         }
 
-        public void AttachMeshBindingFactory(Func<MeshData, GraphicsBinding> bindingFactory)
+        public void AttachMeshBindingFactory(Func<MeshData, GraphicsBufferBinding> bindingFactory)
         {
             ArgumentNullException.ThrowIfNull(bindingFactory);
 
@@ -265,22 +263,23 @@ namespace TKingEngine.Modules.Renderer.Manager
                     throw new InvalidOperationException(
                         $"Render submission identity mismatch. Expected {frame.UpdateSequence}, received {submission.UpdateSequence}.");
 
-                GraphicsBinding binding = meshBindingFactory(submission.Mesh);
+                GraphicsBufferBinding geometry = meshBindingFactory(submission.Mesh);
+                GraphicsResourceSet? resources = null;
 
                 if (submission.Textures.Count > 0)
                 {
-                    GraphicsResourceSet resourceSet = (materialResourceSetFactory
+                    resources = (materialResourceSetFactory
                         ?? throw new InvalidOperationException("A material resource set factory is not attached."))(submission.Textures)
                         ?? throw new InvalidOperationException("Material textures produced no graphics resource set.");
-
-                    if (binding is GraphicsBufferBinding bufferBinding)
-                        binding = bufferBinding with { Resources = resourceSet };
                 }
 
-                if (binding is GraphicsBufferBinding shaderBinding)
-                    binding = shaderBinding with { ShaderPath = submission.ShaderPath };
-
-                queue.Enqueue(binding, submission.Model);
+                queue.Enqueue(
+                    geometry,
+                    submission.Mesh.VertexCount,
+                    submission.Mesh.IndexCount,
+                    resources,
+                    submission.Pipeline,
+                    submission.Model);
             }
 
             var presenter = graphics.TryGetPresenter()
@@ -294,13 +293,12 @@ namespace TKingEngine.Modules.Renderer.Manager
 
             foreach (RenderObject renderObject in queue.Objects)
             {
-                GraphicsBufferBinding binding = renderObject.Binding as GraphicsBufferBinding
-                    ?? throw new InvalidOperationException("The render object has no graphics buffer binding.");
-
                 pass.Render.Draw(new GraphicsDrawCommand(
-                    binding.VertexCount,
-                    binding.IndexCount,
-                    binding,
+                    renderObject.VertexCount,
+                    renderObject.IndexCount,
+                    renderObject.Geometry,
+                    renderObject.Resources,
+                    renderObject.Pipeline,
                     renderObject.Model,
                     renderContext.View,
                     renderContext.Projection,
@@ -346,6 +344,8 @@ namespace TKingEngine.Modules.Renderer.Manager
                 new GraphicsBufferDescriptor((ulong)indexBytes.Length, GraphicsBufferKind.Index), indexBytes);
             imguiBuffers.Add(vertexBuffer);
             imguiBuffers.Add(indexBuffer);
+            GraphicsResourceSet fontResources = imguiFontResources
+                ?? throw new InvalidOperationException("The ImGui overlay requires initialized font resources.");
 
             GraphicsVertexLayout layout = new(
                 [
@@ -353,9 +353,8 @@ namespace TKingEngine.Modules.Renderer.Manager
                     new MeshVertexElement("UV", 2, MeshVertexElementFormat.Float32, 8, 1),
                     new MeshVertexElement("Color", 1, MeshVertexElementFormat.UInt32, 16, 2)
                 ], 20);
-            GraphicsBufferBinding binding = new(vertexBuffer, indexBuffer,
-                checked((uint)snapshot.Vertices.Count), checked((uint)snapshot.Indices.Count),
-                layout, imguiFontResources, "shaders/imgui/imgui.vert");
+            GraphicsBufferBinding binding = new(vertexBuffer, indexBuffer, layout);
+            GraphicsShaderPipelineDescription pipeline = new("shaders/imgui/imgui.vert");
 
             foreach (ImGuiDrawCommand command in snapshot.Commands)
             {
@@ -367,6 +366,7 @@ namespace TKingEngine.Modules.Renderer.Manager
                     continue;
 
                 render.DrawOverlay(new GraphicsDrawCommand(0, checked((uint)command.ElementCount), binding,
+                    fontResources, pipeline,
                     Mat4x4<float>.Identity, Mat4x4<float>.Identity, Mat4x4<float>.Identity,
                     Mat4x4<float>.Identity,
                     new GraphicsOverlayCommand(checked((uint)command.ElementCount),

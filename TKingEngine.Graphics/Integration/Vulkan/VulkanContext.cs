@@ -227,7 +227,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan
                 device.CommandBuffer,
                 device.CommandRecorder,
                 presenter.Synchronization,
-                (layout, shaderPath) => GetOrCreatePipeline(layout, initialRenderPass, shaderPath),
+                (layout, pipeline) => GetOrCreatePipeline(layout, initialRenderPass, pipeline),
                 descriptorManager,
                 logger
             );
@@ -285,12 +285,24 @@ namespace TKingEngine.Graphics.Integration.Vulkan
             descriptorManager = null;
         }
 
-        private VulkanGraphicsPipeline GetOrCreatePipeline(GraphicsVertexLayout layout, RenderPass renderPass, string shaderPath)
+        private VulkanGraphicsPipeline GetOrCreatePipeline(
+            GraphicsVertexLayout layout,
+            RenderPass           renderPass,
+            GraphicsPipelineDescription pipelineDescription)
         {
+            ArgumentNullException.ThrowIfNull(pipelineDescription);
+
+            if (pipelineDescription is not GraphicsShaderPipelineDescription shaderPipeline)
+            {
+                throw new InvalidOperationException(
+                    $"The Vulkan backend does not support pipeline descriptions of type '{pipelineDescription.GetType().Name}'.");
+            }
+
+            string shaderPath = shaderPipeline.ShaderPath;
             if (string.IsNullOrWhiteSpace(shaderPath))
                 throw new InvalidOperationException("A shader path is required for a graphics pipeline.");
 
-            PipelineKey key = new(layout, shaderPath);
+            PipelineKey key = new(layout, pipelineDescription);
             if (vkGraphicsPipelines.TryGetValue(key, out VulkanGraphicsPipeline? pipeline))
                 return pipeline;
 
@@ -345,7 +357,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan
             }
         }
 
-        private readonly record struct PipelineKey(GraphicsVertexLayout Layout, string ShaderPath);
+        private readonly record struct PipelineKey(GraphicsVertexLayout Layout, GraphicsPipelineDescription Pipeline);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE

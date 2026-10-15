@@ -1,4 +1,6 @@
-using TKingEngine.Graphics.Binding;
+using TKingEngine.Graphics.Binding.Buffer;
+using TKingEngine.Graphics.Binding.Resource;
+using TKingEngine.Graphics.Pipeline;
 using TKingEngine.Mathematics.Albredo;
 
 namespace TKingEngine.Graphics.Commands
@@ -9,7 +11,9 @@ namespace TKingEngine.Graphics.Commands
     internal readonly record struct GraphicsDrawCommand(
         uint                    VertexCount,
         uint                    IndexCount,
-        GraphicsBinding?        Binding,
+        GraphicsBufferBinding   Geometry,
+        GraphicsResourceSet?    Resources,
+        GraphicsPipelineDescription Pipeline,
         Mat4x4<float>           Model,
         Mat4x4<float>           View,
         Mat4x4<float>           Projection,

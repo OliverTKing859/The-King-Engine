@@ -2,7 +2,6 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Mesh;
 
-using TKingEngine.Graphics.Binding;
 using TKingEngine.Graphics.Pipeline;
 using TKingEngine.Graphics.Resources;
 using TKingEngine.Graphics.Device;
@@ -165,18 +164,9 @@ namespace TKingEngine.Modules.Mesh.Manager
             if (!resources.TryGetValue(meshData, out MeshGpuResource? resource))
                 throw new InvalidOperationException($"Mesh '{meshData.Name}' has no GPU resource.");
 
-            int vertexStrideBytes = meshData.LayoutDefinition.Stride;
-
-            uint vertexCount = checked((uint)(
-                meshData.VertexData.Length / vertexStrideBytes));
-
-            uint indexCount = checked((uint)(meshData.IndexData.Length / sizeof(uint)));
-
             return new GraphicsBufferBinding(
                 resource.VertexBuffer,
                 resource.IndexBuffer,
-                vertexCount,
-                indexCount,
                 new GraphicsVertexLayout(
                     meshData.LayoutDefinition.Elements,
                     meshData.LayoutDefinition.Stride

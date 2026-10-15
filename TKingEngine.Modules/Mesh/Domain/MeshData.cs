@@ -28,6 +28,8 @@ namespace TKingEngine.Modules.Mesh.Domain
             VertexData = vertexData.ToArray();
             IndexData = indexData.ToArray();
             LayoutDefinition = layout;
+            VertexCount = checked((uint)(VertexData.Length / LayoutDefinition.Stride));
+            IndexCount = checked((uint)(IndexData.Length / sizeof(uint)));
         }
 
         public string Name { get; }
@@ -35,6 +37,10 @@ namespace TKingEngine.Modules.Mesh.Domain
         public ReadOnlyMemory<byte> VertexData { get; }
 
         public ReadOnlyMemory<byte> IndexData { get; }
+
+        public uint VertexCount { get; }
+
+        public uint IndexCount { get; }
 
         internal MeshVertexLayout LayoutDefinition { get; }
     }

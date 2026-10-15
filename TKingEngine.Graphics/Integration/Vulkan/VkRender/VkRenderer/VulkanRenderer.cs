@@ -13,7 +13,7 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 
 using TKingEngine.Mathematics.Albredo;
 
-using TKingEngine.Graphics.Binding;
+using TKingEngine.Graphics.Binding.Buffer;
 using TKingEngine.Graphics.Commands;
 using TKingEngine.Graphics.Pipeline;
 using TKingEngine.Graphics.Integration.Vulkan.VkSynchronization;
@@ -154,7 +154,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
         private readonly VulkanCommandRecorder vkCommandRecorder;
 
         /// <summary>🐍 <i>Graphics pipeline encapsulating shaders, rasterization, and pipeline state.</i></summary>
-        private readonly Func<GraphicsVertexLayout, string, VulkanGraphicsPipeline> pipelineResolver;
+        private readonly Func<GraphicsVertexLayout, GraphicsPipelineDescription, VulkanGraphicsPipeline> pipelineResolver;
         private readonly VulkanDescriptorManager descriptorManager;
         private readonly ulong?[] submittedFrameIds = new ulong?[VulkanSynchronization.MaxFramesInFlight];
         private Action<ulong>? frameCompleted;
@@ -199,7 +199,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
             VulkanCommandBuffer    vkCommandBuffer,
             VulkanCommandRecorder  vkCommandRecorder,
             VulkanSynchronization  vkSynchronization,
-            Func<GraphicsVertexLayout, string, VulkanGraphicsPipeline> pipelineResolver,
+            Func<GraphicsVertexLayout, GraphicsPipelineDescription, VulkanGraphicsPipeline> pipelineResolver,
             VulkanDescriptorManager descriptorManager,
             ILogger                logger
             )
@@ -456,15 +456,13 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
 
             foreach (GraphicsDrawCommand drawCommand in recordingSubmission.Draws)
             {
-                GraphicsBufferBinding binding = drawCommand.Binding as GraphicsBufferBinding
-                    ?? throw new InvalidOperationException(
-                        "A draw command is missing its graphics buffer binding.");
+                GraphicsBufferBinding binding = drawCommand.Geometry;
 
                 VulkanBuffer vertexBuffer = binding.VertexBuffer as VulkanBuffer
                     ?? throw new InvalidOperationException(
                         "The draw command vertex buffer is not a Vulkan buffer.");
 
-                VulkanGraphicsPipeline pipeline = pipelineResolver(binding.VertexLayout, binding.ShaderPath);
+                VulkanGraphicsPipeline pipeline = pipelineResolver(binding.VertexLayout, drawCommand.Pipeline);
                 vkCommandRecorder.BindPipeline(commandBufferHandle, pipeline);
                 VulkanTransformPushConstants transforms = new(
                     ToGpuMatrix(drawCommand.Model),
@@ -474,12 +472,12 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
                     commandBufferHandle,
                     pipeline.Layout,
                     MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(ref transforms, 1)));
-                if (binding.Resources is not null)
+                if (drawCommand.Resources is not null)
                 {
                     vkCommandRecorder.BindDescriptorSet(
                         commandBufferHandle,
                         pipeline.Layout,
-            descriptorManager.GetOrCreate(currentFrame, binding.Resources));
+            descriptorManager.GetOrCreate(currentFrame, drawCommand.Resources));
                 }
                 vkCommandRecorder.BindVertexBuffer(commandBufferHandle, vertexBuffer);
 
