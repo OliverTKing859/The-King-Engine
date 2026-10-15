@@ -26,6 +26,7 @@ using TKingEngine.Graphics.Integration.Vulkan.VkResource.VkDescriptor;
 using TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkFrameBuffer;
 using TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain;
 using TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchainManager;
+using TKingEngine.Graphics.Binding.Buffer;
 
 namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
 {

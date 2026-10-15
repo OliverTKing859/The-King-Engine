@@ -86,25 +86,9 @@
               "icon": "lucide-file",
               "title": "To-Do"
             }
-          },
-          {
-            "id": "78095c3a0e588e0e",
-            "type": "leaf",
-            "pinned": true,
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "API/Obsidian/Personal/Todo/To-Do Vulkan.md",
-                "mode": "source",
-                "source": false
-              },
-              "pinned": true,
-              "icon": "lucide-file",
-              "title": "To-Do Vulkan"
-            }
           }
         ],
-        "currentTab": 5
+        "currentTab": 4
       }
     ],
     "direction": "vertical"
@@ -268,10 +252,10 @@
       "bases:Neue Base erstellen": false
     }
   },
-  "active": "78095c3a0e588e0e",
+  "active": "6673ffb1a3a1a7fa",
   "lastOpenFiles": [
-    "API/Obsidian/Personal/Todo/To-Do.md",
     "API/Obsidian/Personal/Todo/To-Do Vulkan.md",
+    "API/Obsidian/Personal/Todo/To-Do.md",
     "API/Obsidian/Personal/Todo/To-Do TKE.Graphics ist nicht mehr zu gebrauchen.md",
     "API/Obsidian/Architecture/Engine/Interior/Engine Schichtensystem.md",
     "API/Obsidian/Personal/Todo/To-do Multithreading - TKE.md",

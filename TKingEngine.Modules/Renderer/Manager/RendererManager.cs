@@ -29,6 +29,8 @@ using TKingEngine.Graphics.Resources;
 using TKingEngine.Graphics.Pipeline;
 using TKingEngine.API.Module.Mesh.Element;
 using TKingEngine.API.Module.Mesh.Element.Format;
+using TKingEngine.Graphics.Binding.Resource;
+using TKingEngine.Graphics.Binding.Buffer;
 
 namespace TKingEngine.Modules.Renderer.Manager
 {

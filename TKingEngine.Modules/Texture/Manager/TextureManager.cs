@@ -2,8 +2,7 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Texture;
 using TKingEngine.API.Module.Texture.Format;
-
-using TKingEngine.Graphics.Binding;
+using TKingEngine.Graphics.Binding.Resource;
 using TKingEngine.Graphics.Device;
 using TKingEngine.Graphics.Resources;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;

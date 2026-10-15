@@ -1,6 +1,6 @@
 using System.Collections;
 
-namespace TKingEngine.Graphics.Binding
+namespace TKingEngine.Graphics.Binding.Resource
 {
     /// <summary>
     ///     Represents a backend-neutral GPU resource layout definition.

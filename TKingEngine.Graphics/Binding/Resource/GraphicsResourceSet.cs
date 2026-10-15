@@ -1,7 +1,7 @@
 using TKingEngine.Graphics.Device;
 using TKingEngine.Graphics.Resources;
 
-namespace TKingEngine.Graphics.Binding
+namespace TKingEngine.Graphics.Binding.Resource
 {
     /// <summary>
     /// Stable, non-owning neutral references to resources required by one material binding.
