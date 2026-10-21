@@ -13,16 +13,16 @@
 
 - GraphicsBinding & GraphicsBufferBinding
 
-    - GraphicsBinding
-        - Was ist seine Verantwortung, hinterfragen
+    - ~~GraphicsBinding~~
+        - ~~Was ist seine Verantwortung, hinterfragen~~
 
-    - GraphicsBufferBinding
-        - Was ist seine Verantwortung, hinterfragen
-            - Besonders ShaderPath
+    - ~~GraphicsBufferBinding~~
+        - ~~Was ist seine Verantwortung, hinterfragen~~
+            - ~~Besonders ShaderPath~~
 
-- GraphicsResourceLayout
-    - Dispose macht keinen sinn.
-    - unnötig kompliziert, das geht einfacher
+- ~~GraphicsResourceLayout~~
+    - ~~Dispose macht keinen sinn.~~
+    - ~~unnötig kompliziert, das geht einfacher~~
 
 - GraphicsResourceSet & GraphicsTextureResource
 

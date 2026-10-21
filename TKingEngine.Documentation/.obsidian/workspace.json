@@ -163,7 +163,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "API/Obsidian/Architecture/Engine/Module/Input/Map/InputMapContext.md",
+                "file": "API/Obsidian/Personal/Todo/To-Do.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -254,9 +254,9 @@
   },
   "active": "6673ffb1a3a1a7fa",
   "lastOpenFiles": [
-    "obj/Debug/net10.0/TKingEng.9E9AE646.Up2Date",
     "API/Obsidian/Personal/Todo/To-Do Vulkan.md",
     "API/Obsidian/Personal/Todo/To-Do.md",
+    "obj/Debug/net10.0/TKingEng.9E9AE646.Up2Date",
     "API/Obsidian/Personal/Todo/To-Do TKE.Graphics ist nicht mehr zu gebrauchen.md",
     "API/Obsidian/Architecture/Engine/Interior/Engine Schichtensystem.md",
     "API/Obsidian/Personal/Todo/To-do Multithreading - TKE.md",
@@ -289,7 +289,6 @@
     "API/Obsidian/Agent-Plans/NewFolder",
     "API/Obsidian/Agent-Plans/Copilot",
     "OldArchitecture/NewFolder",
-    "OldArchitecture",
     "API/Obsidian/Architecture/Engine/Schichten/Module/Input/Binding/Unbenannt.canvas",
     "API/Obsidian/Architecture/Engine/Unbenannt.canvas",
     "Unbenannt 1.canvas",
