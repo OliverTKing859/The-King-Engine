@@ -9,9 +9,9 @@
 - ShaderCShaderCompiler hat SilkNet, dass ist Architekturbruch.
 - Was ist im Backend, warum gibt es Factory?
 
-## Binding
+## ~~Binding~~
 
-- GraphicsBinding & GraphicsBufferBinding
+- ~~GraphicsBinding & GraphicsBufferBinding~~
 
     - ~~GraphicsBinding~~
         - ~~Was ist seine Verantwortung, hinterfragen~~
@@ -24,14 +24,14 @@
     - ~~Dispose macht keinen sinn.~~
     - ~~unnötig kompliziert, das geht einfacher~~
 
-- GraphicsResourceSet & GraphicsTextureResource
+- ~~GraphicsResourceSet & GraphicsTextureResource~~
 
-    - GraphicsResourceSet
-        - Dispose macht keinen sinn.
-        - Warum hat es selbst Device?
+    - ~~GraphicsResourceSet~~
+        - ~~Dispose macht keinen sinn.~~
+        - ~~Warum hat es selbst Device?~~
 
-    - GraphicsTextureResource
-        - gehört raus und als eigene Class und vielleicht als eigenen Namespace
+    - ~~GraphicsTextureResource~~
+        - ~~gehört raus und als eigene Class und vielleicht als eigenen Namespace~~
 
 ## Commands
 
