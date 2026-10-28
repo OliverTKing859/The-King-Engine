@@ -1,13 +1,10 @@
-using TKingEngine.Internal.Core.ImGui;
-
-namespace TKingEngine.Graphics.Commands;
+namespace TKingEngine.Graphics.Commands.Overlay;
 
 /// <summary>API-neutral indexed overlay draw command.</summary>
 internal readonly record struct GraphicsOverlayCommand(
     uint                ElementCount,
     uint                IndexOffset,
     int                 VertexOffset,
-    ImGuiTextureHandle  Texture,
     GraphicsScissor     Scissor,
     GraphicsIndexFormat IndexFormat
 );

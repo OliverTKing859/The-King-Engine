@@ -12,6 +12,7 @@ using TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandRecorder;
 using TKingEngine.Graphics.Integration.Vulkan.VkDevice.VkPhysicalDevice;
 using TKingEngine.Graphics.Integration.Vulkan.VkResource.VkBuffer;
 using TKingEngine.Graphics.Integration.Vulkan.VkResource.VkImage;
+using TKingEngine.Graphics.Commands.Encoder;
 
 namespace TKingEngine.Graphics.Integration.Vulkan
 {

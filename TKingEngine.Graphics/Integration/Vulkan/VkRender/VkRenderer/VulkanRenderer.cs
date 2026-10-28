@@ -14,7 +14,6 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Mathematics.Albredo;
 
 using TKingEngine.Graphics.Binding.Buffer;
-using TKingEngine.Graphics.Commands;
 using TKingEngine.Graphics.Pipeline;
 using TKingEngine.Graphics.Integration.Vulkan.VkSynchronization;
 using TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandBuffer;
@@ -27,6 +26,10 @@ using TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkFrameBuffer;
 using TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain;
 using TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchainManager;
 using TKingEngine.Graphics.Binding.Buffer;
+using TKingEngine.Graphics.Commands;
+using TKingEngine.Graphics.Commands.Draw;
+using TKingEngine.Graphics.Commands.Overlay;
+using TKingEngine.Graphics.Commands.Submission;
 
 namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
 {
@@ -483,31 +486,53 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
 
                 if (binding.IndexBuffer is VulkanBuffer indexBuffer && drawCommand.IndexCount > 0)
                 {
-                    if (drawCommand.Overlay is GraphicsOverlayCommand overlay)
-                    {
-                        vkCommandRecorder.BindIndexBuffer(commandBufferHandle, indexBuffer,
-                            overlay.IndexFormat == GraphicsIndexFormat.UInt16
-                                ? Silk.NET.Vulkan.IndexType.Uint16
-                                : Silk.NET.Vulkan.IndexType.Uint32);
-                        vkCommandRecorder.SetScissor(commandBufferHandle, new Rect2D
-                        {
-                            Offset = new Offset2D(overlay.Scissor.X, overlay.Scissor.Y),
-                            Extent = new Extent2D(overlay.Scissor.Width, overlay.Scissor.Height)
-                        });
-                        vkCommandRecorder.DrawIndexed(commandBufferHandle,
-                            overlay.ElementCount,
-                            overlay.IndexOffset,
-                            overlay.VertexOffset);
-                    }
-                    else
-                    {
-                        vkCommandRecorder.BindIndexBuffer(commandBufferHandle, indexBuffer);
-                        vkCommandRecorder.DrawIndexed(commandBufferHandle, drawCommand.IndexCount);
-                    }
+                    vkCommandRecorder.BindIndexBuffer(commandBufferHandle, indexBuffer);
+                    vkCommandRecorder.DrawIndexed(commandBufferHandle, drawCommand.IndexCount);
                 }
                 else
                 {
                     vkCommandRecorder.Draw(commandBufferHandle, drawCommand.VertexCount);
+                }
+            }
+
+            foreach (GraphicsOverlayDrawCommand drawCommand in recordingSubmission.OverlayDraws)
+            {
+                GraphicsBufferBinding binding = drawCommand.Geometry;
+
+                VulkanBuffer vertexBuffer = binding.VertexBuffer as VulkanBuffer
+                    ?? throw new InvalidOperationException(
+                        "The overlay draw command vertex buffer is not a Vulkan buffer.");
+
+                VulkanGraphicsPipeline pipeline = pipelineResolver(binding.VertexLayout, drawCommand.Pipeline);
+                vkCommandRecorder.BindPipeline(commandBufferHandle, pipeline);
+
+                if (drawCommand.Resources is not null)
+                {
+                    vkCommandRecorder.BindDescriptorSet(
+                        commandBufferHandle,
+                        pipeline.Layout,
+                        descriptorManager.GetOrCreate(currentFrame, drawCommand.Resources));
+                }
+
+                vkCommandRecorder.BindVertexBuffer(commandBufferHandle, vertexBuffer);
+
+                GraphicsOverlayCommand overlay = drawCommand.Overlay;
+
+                if (binding.IndexBuffer is VulkanBuffer indexBuffer)
+                {
+                    vkCommandRecorder.BindIndexBuffer(commandBufferHandle, indexBuffer,
+                        overlay.IndexFormat == GraphicsIndexFormat.UInt16
+                            ? Silk.NET.Vulkan.IndexType.Uint16
+                            : Silk.NET.Vulkan.IndexType.Uint32);
+                    vkCommandRecorder.SetScissor(commandBufferHandle, new Rect2D
+                    {
+                        Offset = new Offset2D(overlay.Scissor.X, overlay.Scissor.Y),
+                        Extent = new Extent2D(overlay.Scissor.Width, overlay.Scissor.Height)
+                    });
+                    vkCommandRecorder.DrawIndexed(commandBufferHandle,
+                        overlay.ElementCount,
+                        overlay.IndexOffset,
+                        overlay.VertexOffset);
                 }
             }
 

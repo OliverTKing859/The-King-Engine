@@ -35,19 +35,19 @@
 
 ## Commands
 
-- GraphicsCommandEncoder
-    - prüfen ob Zustände sauber als State MAchine gehandhabt werden, Code Verstärkung.
+- ~~GraphicsCommandEncoder~~
+    - ~~prüfen ob Zustände sauber als State MAchine gehandhabt werden, Code Verstärkung.~~
 
-- GraphicsDrawCommand
-    - Overlay gehört Verantwortungsgemäß nicht dort rein.
-    - Am besten:
-        - GraphicsDrawCommand
-        - GraphicsOverlayCommand
-    - Braucht das Command wirklich alle vier?
-        - Model
-        - View
-        - Projection
-        - ViewProjection (FRAGWÜRDIG?)
+- ~~GraphicsDrawCommand~~
+    - ~~Overlay gehört Verantwortungsgemäß nicht dort rein.~~
+    - ~~Am besten:~~
+        - ~~GraphicsDrawCommand~~
+        - ~~GraphicsOverlayCommand~~
+    - ~~Braucht das Command wirklich alle vier?~~
+        - ~~Model~~
+        - ~~View~~
+        - ~~Projection~~
+        - ~~ViewProjection (FRAGWÜRDIG?)~~
 
 ```text
 Denn record struct bedeutet hier: Diese ganzen Daten werden Bestandteil des Value Types.

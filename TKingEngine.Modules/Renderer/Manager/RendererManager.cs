@@ -29,6 +29,10 @@ using TKingEngine.API.Module.Mesh.Element;
 using TKingEngine.API.Module.Mesh.Element.Format;
 using TKingEngine.Graphics.Binding.Resource;
 using TKingEngine.Graphics.Binding.Buffer;
+using TKingEngine.Graphics.Commands.Encoder;
+using TKingEngine.Graphics.Commands.Overlay;
+using TKingEngine.Graphics.Commands.Encoder.Render;
+using TKingEngine.Graphics.Commands.Draw;
 
 namespace TKingEngine.Modules.Renderer.Manager
 {
@@ -301,13 +305,15 @@ namespace TKingEngine.Modules.Renderer.Manager
                     renderObject.Pipeline,
                     renderObject.Model,
                     renderContext.View,
-                    renderContext.Projection,
-                    renderContext.ViewProjection)
+                    renderContext.Projection)
                 );
             }
 
             AppendImGuiCommands(frame, graphics, render);
 
+            // Explicitly end the render section so the encoder transitions from Recording
+            // to Ready before Finish() is called below. The using declaration on render
+            // ensures cleanup on exception paths.
             render.Dispose();
 
             frame.SetState(RenderFrameState.Submitted);
@@ -365,12 +371,14 @@ namespace TKingEngine.Modules.Renderer.Manager
                 if (right <= x || bottom <= y)
                     continue;
 
-                render.DrawOverlay(new GraphicsDrawCommand(0, checked((uint)command.ElementCount), binding,
-                    fontResources, pipeline,
-                    Mat4x4<float>.Identity, Mat4x4<float>.Identity, Mat4x4<float>.Identity,
-                    Mat4x4<float>.Identity,
-                    new GraphicsOverlayCommand(checked((uint)command.ElementCount),
-                        checked((uint)command.IndexOffset), command.VertexOffset, command.Texture,
+                render.DrawOverlay(new GraphicsOverlayDrawCommand(
+                    binding,
+                    fontResources,
+                    pipeline,
+                    new GraphicsOverlayCommand(
+                        checked((uint)command.ElementCount),
+                        checked((uint)command.IndexOffset),
+                        command.VertexOffset,
                         new GraphicsScissor(x, y, checked((uint)(right - x)), checked((uint)(bottom - y))),
                         GraphicsIndexFormat.UInt16)));
             }
@@ -383,7 +391,6 @@ namespace TKingEngine.Modules.Renderer.Manager
 
             if (imguiFontImage is not null)
             {
-                retiredImguiResources.Add(imguiFontResources!);
                 retiredImguiResources.Add(imguiFontSampler!);
                 retiredImguiResources.Add(imguiFontImageView!);
                 retiredImguiResources.Add(imguiFontImage);
@@ -395,7 +402,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             imguiFontImageView = device.CreateImageView(new GraphicsImageViewDescriptor(imguiFontImage));
             imguiFontSampler = device.CreateSampler(new GraphicsSamplerDescriptor(
                 TKingEngine.API.Module.Texture.TextureFilter.Linear));
-            imguiFontResources = new GraphicsResourceSet(device,
+            imguiFontResources = new GraphicsResourceSet(
                 new Dictionary<string, GraphicsTextureResource>(StringComparer.Ordinal)
                 {
                     ["Albedo"] = new(imguiFontImage, imguiFontImageView, imguiFontSampler)
@@ -434,7 +441,6 @@ namespace TKingEngine.Modules.Renderer.Manager
                 frame.SetState(RenderFrameState.Retired);
             inFlightFrames.Clear();
             queue.Clear();
-            imguiFontResources?.Dispose();
             imguiFontSampler?.Dispose();
             imguiFontImageView?.Dispose();
             imguiFontImage?.Dispose();

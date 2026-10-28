@@ -240,7 +240,7 @@ namespace TKingEngine.Modules.Texture.Manager
             if (resourceSets.TryGetValue(identity, out GraphicsResourceSet? existingSet))
                 return existingSet;
 
-            GraphicsResourceSet resourceSet = new(device, resourcesBySlot);
+            GraphicsResourceSet resourceSet = new(resourcesBySlot);
             resourceSets.Add(identity, resourceSet);
             return resourceSet;
         }
