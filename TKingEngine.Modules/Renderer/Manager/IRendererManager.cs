@@ -1,6 +1,6 @@
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Diagnostics;
-using TKingEngine.Internal.Core.ImGui;
+using TKingEngine.Internal.Core.Overlay;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Modules.Graphics.Manager;
 using TKingEngine.Modules.Mesh.Domain;
@@ -25,7 +25,7 @@ namespace TKingEngine.Modules.Renderer.Manager
 
         void AttachDiagnosticsSink(IEngineDiagnosticsSink sink);
 
-        void AttachImGuiFrameSource(IImGuiFrameSource source);
+        void AttachOverlayFrameSource(IOverlayFrameSource source);
 
         void AttachThreadingContext(IEngineThreadingContext threading);
 

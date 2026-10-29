@@ -1,13 +1,13 @@
 using System;
 using ImGuiNET;
-using TKingEngine.Infrastructure.ImGui.Diagnostics;
+using TKingEngine.Internal.Core.Diagnostics;
 using DearImGui = ImGuiNET.ImGui;
 
 namespace TKingEngine.Infrastructure.ImGui.Panels.RightWing;
 
 public static class RightWing
 {
-    public static void Draw(ImGuiDiagnosticsSnapshot snapshot, ImGuiConfig config, float viewportWidth)
+    public static void Draw(EngineDiagnosticsSnapshot snapshot, ImGuiConfig config, float viewportWidth)
     {
         DearImGui.SetNextWindowPos(new System.Numerics.Vector2(Math.Max(10, viewportWidth - 330), 10), ImGuiCond.Always);
         DearImGui.SetNextWindowSize(new System.Numerics.Vector2(420, 700), ImGuiCond.FirstUseEver);

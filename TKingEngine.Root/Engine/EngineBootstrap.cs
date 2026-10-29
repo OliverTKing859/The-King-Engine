@@ -179,7 +179,7 @@ namespace TKingEngine.Root.Engine
             windowAdapter.SetCloseRequest(() =>
                 modules.Window.RequestPlatformClose(modules.Window.WindowId));
             modules.Renderer.Manager.AttachDiagnosticsSink(modules.ImGui);
-            modules.Renderer.Manager.AttachImGuiFrameSource(modules.ImGui);
+            modules.Renderer.Manager.AttachOverlayFrameSource(modules.ImGui);
             var loop = new EngineLoop(
                 engineContext,
                 modules.Time.Manager,

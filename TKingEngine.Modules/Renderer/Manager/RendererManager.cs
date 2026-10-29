@@ -21,7 +21,7 @@ using TKingEngine.Modules.Renderer.Queue;
 using TKingEngine.Modules.Renderer.Submission;
 using TKingEngine.Modules.Renderer.Pass.Context;
 using TKingEngine.Internal.Core.Diagnostics;
-using TKingEngine.Internal.Core.ImGui;
+using TKingEngine.Internal.Core.Overlay;
 using TKingEngine.Graphics.Device;
 using TKingEngine.Graphics.Resources;
 using TKingEngine.Graphics.Pipeline;
@@ -58,7 +58,7 @@ namespace TKingEngine.Modules.Renderer.Manager
 
         private IEngineThreadingContext? threading;
         private IEngineDiagnosticsSink? diagnostics;
-        private IImGuiFrameSource? imguiSource;
+        private IOverlayFrameSource? imguiSource;
         private GraphicsImage? imguiFontImage;
         private GraphicsImageView? imguiFontImageView;
         private GraphicsSampler? imguiFontSampler;
@@ -123,12 +123,12 @@ namespace TKingEngine.Modules.Renderer.Manager
             diagnostics = sink;
         }
 
-        public void AttachImGuiFrameSource(IImGuiFrameSource source)
+        public void AttachOverlayFrameSource(IOverlayFrameSource source)
         {
             ArgumentNullException.ThrowIfNull(source);
 
             if (imguiSource is not null)
-                throw new InvalidOperationException("An ImGui frame source is already attached.");
+                throw new InvalidOperationException("An overlay frame source is already attached.");
 
             imguiSource = source;
         }
@@ -309,7 +309,7 @@ namespace TKingEngine.Modules.Renderer.Manager
                 );
             }
 
-            AppendImGuiCommands(frame, graphics, render);
+            AppendOverlayCommands(frame, graphics, render);
 
             // Explicitly end the render section so the encoder transitions from Recording
             // to Ready before Finish() is called below. The using declaration on render
@@ -332,9 +332,9 @@ namespace TKingEngine.Modules.Renderer.Manager
                 frame.Context.Height);
         }
 
-        private void AppendImGuiCommands(RenderFrame frame, IGraphicsManager graphics, GraphicsRenderEncoder render)
+        private void AppendOverlayCommands(RenderFrame frame, IGraphicsManager graphics, GraphicsRenderEncoder render)
         {
-            ImGuiFrameSnapshot? snapshot = imguiSource?.CurrentFrame;
+            OverlayFrameSnapshot? snapshot = imguiSource?.CurrentFrame;
             if (snapshot is null || snapshot.Commands.Count == 0 || snapshot.Vertices.Count == 0)
                 return;
 
@@ -362,7 +362,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             GraphicsBufferBinding binding = new(vertexBuffer, indexBuffer, layout);
             GraphicsShaderPipelineDescription pipeline = new("shaders/imgui/imgui.vert");
 
-            foreach (ImGuiDrawCommand command in snapshot.Commands)
+            foreach (OverlayDrawCommand command in snapshot.Commands)
             {
                 int x = Math.Max(0, (int)MathF.Floor(command.ClipRect.Left));
                 int y = Math.Max(0, (int)MathF.Floor(command.ClipRect.Top));
@@ -384,7 +384,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             }
         }
 
-        private void EnsureImGuiFontResources(GraphicsDevice device, ImGuiFrameSnapshot snapshot)
+        private void EnsureImGuiFontResources(GraphicsDevice device, OverlayFrameSnapshot snapshot)
         {
             if (imguiFontResources is not null && imguiFontGeneration == snapshot.FontAtlasGeneration)
                 return;

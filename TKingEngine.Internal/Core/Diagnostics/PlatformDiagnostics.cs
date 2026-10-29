@@ -1,4 +1,4 @@
-namespace TKingEngine.Infrastructure.ImGui.Diagnostics;
+namespace TKingEngine.Internal.Core.Diagnostics;
 
 /// <summary>Immutable state captured by the platform callback boundary.</summary>
 public readonly record struct PlatformDiagnostics(

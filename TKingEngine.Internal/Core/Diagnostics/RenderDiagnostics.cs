@@ -1,4 +1,4 @@
-namespace TKingEngine.Infrastructure.ImGui.Diagnostics;
+namespace TKingEngine.Internal.Core.Diagnostics;
 
 /// <summary>Immutable timing and queue state captured by the render path.</summary>
 public readonly record struct RenderDiagnostics(

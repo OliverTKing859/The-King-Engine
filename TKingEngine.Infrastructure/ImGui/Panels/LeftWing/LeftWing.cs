@@ -1,12 +1,12 @@
 using ImGuiNET;
-using TKingEngine.Infrastructure.ImGui.Diagnostics;
+using TKingEngine.Internal.Core.Diagnostics;
 using DearImGui = ImGuiNET.ImGui;
 
 namespace TKingEngine.Infrastructure.ImGui.Panels.LeftWing;
 
 public static class LeftWing
 {
-    public static void Draw(ImGuiDiagnosticsSnapshot snapshot, ImGuiConfig config)
+    public static void Draw(EngineDiagnosticsSnapshot snapshot, ImGuiConfig config)
     {
         DearImGui.SetNextWindowPos(new System.Numerics.Vector2(10, 10), ImGuiCond.Always);
         DearImGui.SetNextWindowSize(new System.Numerics.Vector2(320, 240), ImGuiCond.FirstUseEver);

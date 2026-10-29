@@ -7,11 +7,10 @@ using TKingEngine.Composition.Modules.Context;
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
 using TKingEngine.Infrastructure.ImGui;
-using TKingEngine.Infrastructure.ImGui.Diagnostics;
 using TKingEngine.Infrastructure.ImGui.Panels.LeftWing;
 using TKingEngine.Infrastructure.ImGui.Panels.RightWing;
 using TKingEngine.Internal.Core.Diagnostics;
-using TKingEngine.Internal.Core.ImGui;
+using TKingEngine.Internal.Core.Overlay;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 
 using DearImGui = ImGuiNET.ImGui;
@@ -19,12 +18,12 @@ using DearImGui = ImGuiNET.ImGui;
 namespace TKingEngine.Root.Engine.Modules;
 
 /// <summary>Composition module that owns the infrastructure debug overlay.</summary>
-internal sealed class ImGuiModule : IModule, IEngineDiagnosticsSink, IImGuiFrameSource
+internal sealed class ImGuiModule : IModule, IEngineDiagnosticsSink, IOverlayFrameSource
 {
     private readonly ILogger logger;
     private ImGuiContext? context;
     private bool disposed;
-    private ImGuiFrameSnapshot? currentFrame;
+    private OverlayFrameSnapshot? currentFrame;
     private byte[]? fontAtlasRgba;
     private uint fontAtlasWidth;
     private uint fontAtlasHeight;
@@ -34,13 +33,13 @@ internal sealed class ImGuiModule : IModule, IEngineDiagnosticsSink, IImGuiFrame
     {
         this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
         OverlayConfig = new ImGuiConfig();
-        Diagnostics = new ImGuiDiagnosticsStore();
+        Diagnostics = new EngineDiagnosticsStore();
     }
 
     public string Name => "ImGui";
     internal ImGuiConfig OverlayConfig { get; }
-    internal ImGuiDiagnosticsStore Diagnostics { get; }
-    public ImGuiFrameSnapshot? CurrentFrame => Volatile.Read(ref currentFrame);
+    internal EngineDiagnosticsStore Diagnostics { get; }
+    public OverlayFrameSnapshot? CurrentFrame => Volatile.Read(ref currentFrame);
 
     internal void RebuildFontAtlas()
     {
@@ -123,7 +122,7 @@ internal sealed class ImGuiModule : IModule, IEngineDiagnosticsSink, IImGuiFrame
     private void RenderOnRenderThread()
     {
         ObjectDisposedException.ThrowIf(disposed, this);
-        ImGuiDiagnosticsSnapshot snapshot = Diagnostics.Snapshot;
+        EngineDiagnosticsSnapshot snapshot = Diagnostics.Snapshot;
         context ??= new ImGuiContext();
         DearImGui.GetIO().FontGlobalScale = Math.Max(0.5f, OverlayConfig.UiScale);
         context.BeginFrame(snapshot.Render.Width, snapshot.Render.Height, (float)snapshot.Game.DeltaTime);
@@ -143,9 +142,9 @@ internal sealed class ImGuiModule : IModule, IEngineDiagnosticsSink, IImGuiFrame
     private unsafe void PublishDrawData(uint width, uint height)
     {
         ImDrawDataPtr drawData = DearImGui.GetDrawData();
-        List<ImGuiVertex> vertices = [];
+        List<OverlayVertex> vertices = [];
         List<ushort> indices = [];
-        List<ImGuiDrawCommand> commands = [];
+        List<OverlayDrawCommand> commands = [];
 
         for (int listIndex = 0; listIndex < drawData.CmdListsCount; listIndex++)
         {
@@ -156,7 +155,7 @@ internal sealed class ImGuiModule : IModule, IEngineDiagnosticsSink, IImGuiFrame
             for (int i = 0; i < drawList.VtxBuffer.Size; i++)
             {
                 ImDrawVertPtr vertex = drawList.VtxBuffer[i];
-                vertices.Add(new ImGuiVertex(
+                vertices.Add(new OverlayVertex(
                     width > 0 ? (vertex.NativePtr->pos.X / width * 2f) - 1f : -1f,
                     height > 0 ? 1f - (vertex.NativePtr->pos.Y / height * 2f) : 1f,
                     vertex.NativePtr->uv.X,
@@ -171,14 +170,14 @@ internal sealed class ImGuiModule : IModule, IEngineDiagnosticsSink, IImGuiFrame
             {
                 ImDrawCmdPtr command = drawList.CmdBuffer[i];
                 Vector4 clip = command.ClipRect;
-                commands.Add(new ImGuiDrawCommand(
+                commands.Add(new OverlayDrawCommand(
                     checked((int)command.ElemCount),
                     checked(indexBase + (int)command.IdxOffset),
                     checked(vertexBase + (int)command.VtxOffset),
                     command.TextureId == IntPtr.Zero
-                        ? ImGuiTextureHandle.FontAtlas
-                        : new ImGuiTextureHandle(checked((ulong)command.TextureId.ToInt64())),
-                    new ImGuiClipRect(clip.X, clip.Y, clip.Z, clip.W)));
+                        ? OverlayTextureHandle.FontAtlas
+                        : new OverlayTextureHandle(checked((ulong)command.TextureId.ToInt64())),
+                    new OverlayClipRect(clip.X, clip.Y, clip.Z, clip.W)));
             }
         }
 
@@ -188,7 +187,7 @@ internal sealed class ImGuiModule : IModule, IEngineDiagnosticsSink, IImGuiFrame
             fontAtlasGeneration++;
         }
 
-        Volatile.Write(ref currentFrame, new ImGuiFrameSnapshot(
+        Volatile.Write(ref currentFrame, new OverlayFrameSnapshot(
             width,
             height,
             vertices.ToArray(),
