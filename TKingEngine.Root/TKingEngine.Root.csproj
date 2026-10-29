@@ -16,6 +16,7 @@
     <ProjectReference Include="..\TKingEngine.Internal\TKingEngine.Internal.csproj" />
     <ProjectReference Include="..\TKingEngine.Mathematics\TKingEngine.Mathematics.csproj" />
     <ProjectReference Include="..\TKingEngine.Modules\TKingEngine.Modules.csproj" />
+    <ProjectReference Include="..\TKE.Module.UI\TKE.Module.UI.csproj" />
   </ItemGroup>
 
   <ItemGroup>

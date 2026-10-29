@@ -178,8 +178,8 @@ namespace TKingEngine.Root.Engine
             windowAdapter.SetPlatformCommandPump(modules.Window.ProcessPlatformCommands);
             windowAdapter.SetCloseRequest(() =>
                 modules.Window.RequestPlatformClose(modules.Window.WindowId));
-            modules.Renderer.Manager.AttachDiagnosticsSink(modules.ImGui);
-            modules.Renderer.Manager.AttachOverlayFrameSource(modules.ImGui);
+            modules.Renderer.Manager.AttachDiagnosticsSink(modules.UI.Manager);
+            modules.Renderer.Manager.AttachOverlayFrameSource(modules.UI.Manager);
             var loop = new EngineLoop(
                 engineContext,
                 modules.Time.Manager,
@@ -188,7 +188,7 @@ namespace TKingEngine.Root.Engine
                 threading,
                 workerPool,
                 logger,
-                modules.ImGui
+                modules.UI.Manager
             );
             loop.ConfigureRenderRate(modules.Renderer.Settings.Hz);
 
@@ -209,7 +209,8 @@ namespace TKingEngine.Root.Engine
                 modules.Texture.Facade,
                 modules.Shader.Shader,
                 modules.Material.Facade,
-                modules.Renderer.Renderer);
+                modules.Renderer.Renderer,
+                modules.UI.UI);
 
             loop.ConfigureGameThread(
                 () => game.Initialize(gameContext),
@@ -229,7 +230,7 @@ namespace TKingEngine.Root.Engine
                 () =>
                 {
                     modules.Renderer.Manager.Dispose();
-                    modules.ImGui.DisposeRenderResources();
+                    modules.UI.DisposeRenderResources();
                     modules.Graphics.Manager.ReleaseResourceBindings();
                     modules.Texture.Manager.Dispose();
                     modules.Mesh.Manager.Dispose();

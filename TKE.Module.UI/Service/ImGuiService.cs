@@ -1,0 +1,155 @@
+using System.Numerics;
+using ImGuiNET;
+using TKingEngine.Infrastructure.ImGui;
+using TKingEngine.Infrastructure.ImGui.Panels.LeftWing;
+using TKingEngine.Infrastructure.ImGui.Panels.RightWing;
+using TKingEngine.Internal.Core.Diagnostics;
+using TKingEngine.Internal.Core.Overlay;
+using TKingEngine.UI.Config;
+using DearImGui = ImGuiNET.ImGui;
+
+namespace TKingEngine.UI.Service;
+
+/// <summary>
+///     Encapsulates all Dear ImGui–specific operations for the UI subsystem.
+///     All methods that interact with the ImGui context must be called on the owning render thread.
+/// </summary>
+internal sealed class ImGuiService : IDisposable
+{
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FIELDS
+    // ════════════════════════════════════════════════════════════════════════════════
+    private ImGuiContext? context;
+    private byte[]?       fontAtlasRgba;
+    private uint          fontAtlasWidth;
+    private uint          fontAtlasHeight;
+    private ulong         fontAtlasGeneration;
+    private bool          disposed;
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FRAME LIFECYCLE
+    // ════════════════════════════════════════════════════════════════════════════════
+    /// <summary>
+    ///     Begins a new ImGui frame. Creates the ImGui context on first call (render thread).
+    /// </summary>
+    public void BeginFrame(uint width, uint height, float deltaSeconds, UIConfig config)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        context ??= new ImGuiContext();
+        DearImGui.GetIO().FontGlobalScale = Math.Max(0.5f, config.Scale);
+        context.BeginFrame(width, height, deltaSeconds);
+    }
+
+    /// <summary>Draws the engine diagnostic overlay panels.</summary>
+    public void DrawPanels(EngineDiagnosticsSnapshot snapshot, UIConfig config)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        var imguiConfig = ToImGuiConfig(config);
+        if (config.ShowLeftWing)
+            LeftWing.Draw(snapshot, imguiConfig);
+        if (config.ShowRightWing)
+            RightWing.Draw(snapshot, imguiConfig, snapshot.Render.Width);
+    }
+
+    /// <summary>Ends the current ImGui frame and renders it.</summary>
+    public void EndFrame()
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        context!.EndFrame();
+    }
+
+    /// <summary>
+    ///     Extracts the current Dear ImGui draw data into an immutable
+    ///     <see cref="OverlayFrameSnapshot"/> for consumption by the renderer.
+    /// </summary>
+    public unsafe OverlayFrameSnapshot ExtractFrameSnapshot(uint width, uint height)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+
+        ImDrawDataPtr drawData = DearImGui.GetDrawData();
+        List<OverlayVertex>      vertices = [];
+        List<ushort>             indices  = [];
+        List<OverlayDrawCommand> commands = [];
+
+        for (int listIndex = 0; listIndex < drawData.CmdListsCount; listIndex++)
+        {
+            ImDrawListPtr drawList   = drawData.CmdLists[listIndex];
+            int           vertexBase = vertices.Count;
+            int           indexBase  = indices.Count;
+
+            for (int i = 0; i < drawList.VtxBuffer.Size; i++)
+            {
+                ImDrawVertPtr vertex = drawList.VtxBuffer[i];
+                vertices.Add(new OverlayVertex(
+                    width  > 0 ? (vertex.NativePtr->pos.X / width  * 2f) - 1f : -1f,
+                    height > 0 ? 1f - (vertex.NativePtr->pos.Y / height * 2f) : 1f,
+                    vertex.NativePtr->uv.X,
+                    vertex.NativePtr->uv.Y,
+                    vertex.NativePtr->col));
+            }
+
+            for (int i = 0; i < drawList.IdxBuffer.Size; i++)
+                indices.Add(drawList.IdxBuffer[i]);
+
+            for (int i = 0; i < drawList.CmdBuffer.Size; i++)
+            {
+                ImDrawCmdPtr command = drawList.CmdBuffer[i];
+                Vector4      clip    = command.ClipRect;
+                commands.Add(new OverlayDrawCommand(
+                    checked((int)command.ElemCount),
+                    checked(indexBase  + (int)command.IdxOffset),
+                    checked(vertexBase + (int)command.VtxOffset),
+                    command.TextureId == IntPtr.Zero
+                        ? OverlayTextureHandle.FontAtlas
+                        : new OverlayTextureHandle(checked((ulong)command.TextureId.ToInt64())),
+                    new OverlayClipRect(clip.X, clip.Y, clip.Z, clip.W)));
+            }
+        }
+
+        if (fontAtlasRgba is null)
+        {
+            (fontAtlasRgba, fontAtlasWidth, fontAtlasHeight) = context!.CopyFontAtlasRgba();
+            fontAtlasGeneration++;
+        }
+
+        return new OverlayFrameSnapshot(
+            width,
+            height,
+            vertices.ToArray(),
+            indices.ToArray(),
+            commands.ToArray(),
+            fontAtlasRgba,
+            fontAtlasWidth,
+            fontAtlasHeight,
+            fontAtlasGeneration);
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // DISPOSAL
+    // ════════════════════════════════════════════════════════════════════════════════
+    public void Dispose()
+    {
+        if (disposed)
+            return;
+        context?.Dispose();
+        context  = null;
+        disposed = true;
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // HELPERS
+    // ════════════════════════════════════════════════════════════════════════════════
+    private static TKingEngine.Infrastructure.ImGui.ImGuiConfig ToImGuiConfig(UIConfig config)
+        => new()
+        {
+            Enabled               = config.Enabled,
+            ShowLeftWing          = config.ShowLeftWing,
+            ShowRightWing         = config.ShowRightWing,
+            ShowPerformance       = true,
+            ShowRenderDiagnostics = true,
+            ShowGameDiagnostics   = true,
+            ShowPlatformDiagnostics = false,
+            ShowVulkanDiagnostics = true,
+            UiScale               = config.Scale,
+        };
+}

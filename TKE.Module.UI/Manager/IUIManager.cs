@@ -1,0 +1,19 @@
+using TKingEngine.Internal.Core.Diagnostics;
+using TKingEngine.Internal.Core.Lifecycle.Cycles;
+using TKingEngine.Internal.Core.Overlay;
+using TKingEngine.Internal.Core.Threading;
+
+namespace TKingEngine.UI.Manager;
+
+/// <summary>Internal contract for the UI subsystem manager.</summary>
+internal interface IUIManager : IOverlayFrameSource, IEngineDiagnosticsSink, IRenderable
+{
+    bool  IsEnabled { get; }
+    void  SetEnabled(bool enabled);
+    float Scale     { get; set; }
+
+    void BindThreadingContext(IEngineThreadingContext threading);
+
+    /// <summary>Disposes render-thread–owned resources. Must be called on the render thread.</summary>
+    void DisposeRenderResources();
+}

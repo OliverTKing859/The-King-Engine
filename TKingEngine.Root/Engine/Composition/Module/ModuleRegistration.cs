@@ -70,7 +70,7 @@ internal sealed class ModuleRegistration
             new MaterialModule(logger),
             new CameraModule(logger),
             new RendererModule(logger),
-            new ImGuiModule(logger));
+            new UIModule(logger));
 
         orchestrator.Register(modules.Configuration);
         orchestrator.Register(modules.Time);
@@ -85,7 +85,7 @@ internal sealed class ModuleRegistration
         orchestrator.Register(modules.Material);
         orchestrator.Register(modules.Camera);
         orchestrator.Register(modules.Renderer);
-        orchestrator.Register(modules.ImGui);
+        orchestrator.Register(modules.UI);
 
         return modules;
     }
@@ -108,5 +108,5 @@ internal sealed record EngineModules(
     MaterialModule               Material,
     CameraModule                 Camera,
     RendererModule               Renderer,
-    ImGuiModule                  ImGui
+    UIModule                     UI
 );
