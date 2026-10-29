@@ -10,6 +10,7 @@ using TKingEngine.Core.Loop;
 using TKingEngine.Core.Loop.Registry;
 using TKingEngine.Core.Orchestrator;
 using TKingEngine.Core.Threading;
+using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Graphics.Primitives;
 
@@ -178,7 +179,9 @@ namespace TKingEngine.Root.Engine
             windowAdapter.SetPlatformCommandPump(modules.Window.ProcessPlatformCommands);
             windowAdapter.SetCloseRequest(() =>
                 modules.Window.RequestPlatformClose(modules.Window.WindowId));
-            modules.Renderer.Manager.AttachDiagnosticsSink(modules.UI.Manager);
+            var diagnosticsSink = new EngineDiagnosticsSink();
+            modules.Renderer.Manager.AttachDiagnosticsSink(diagnosticsSink);
+            modules.UI.Manager.BindDiagnosticsSink(diagnosticsSink);
             modules.Renderer.Manager.AttachOverlayFrameSource(modules.UI.Manager);
             var loop = new EngineLoop(
                 engineContext,
@@ -188,7 +191,7 @@ namespace TKingEngine.Root.Engine
                 threading,
                 workerPool,
                 logger,
-                modules.UI.Manager
+                diagnosticsSink
             );
             loop.ConfigureRenderRate(modules.Renderer.Settings.Hz);
 

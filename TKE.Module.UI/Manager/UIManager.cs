@@ -7,16 +7,17 @@ using TKingEngine.UI.Service;
 namespace TKingEngine.UI.Manager;
 
 /// <summary>
-///     Coordinates UI frame execution, overlay publication, and diagnostics reception
-///     for the engine UI subsystem.
+///     Coordinates UI frame execution and overlay publication for the engine UI subsystem.
+///     Reads diagnostic snapshots from an injected <see cref="EngineDiagnosticsSink"/>;
+///     does not own the diagnostics store.
 /// </summary>
 internal sealed class UIManager : IUIManager
 {
     // ════════════════════════════════════════════════════════════════════════════════
     // FIELDS
     // ════════════════════════════════════════════════════════════════════════════════
-    private readonly UIConfig               config           = new();
-    private readonly EngineDiagnosticsStore diagnosticsStore = new();
+    private readonly UIConfig               config       = new();
+    private          EngineDiagnosticsSink? diagnostics;
     private          ImGuiService?          imguiService;
     private          OverlayFrameSnapshot?  currentFrame;
     private          IEngineThreadingContext? threading;
@@ -48,48 +49,13 @@ internal sealed class UIManager : IUIManager
         this.threading = threading;
     }
 
-    // ════════════════════════════════════════════════════════════════════════════════
-    // IEngineDiagnosticsSink
-    // ════════════════════════════════════════════════════════════════════════════════
-    public void PublishRender(
-        long frameId, double frameAgeMs, double executeTotalMs,
-        int queueDepth, int inFlightFrames, uint width, uint height)
-        => diagnosticsStore.PublishRender(new RenderDiagnostics(
-            frameId, frameAgeMs,
-            double.NaN, double.NaN, double.NaN, double.NaN, double.NaN, double.NaN,
-            executeTotalMs, queueDepth, inFlightFrames, width, height,
-            double.NaN, double.NaN, double.NaN));
-
-    public void PublishRenderSchedule(
-        long opportunitySequence, double tickIntervalMs,
-        double waitDurationMs, double executeDurationMs)
+    public void BindDiagnosticsSink(EngineDiagnosticsSink sink)
     {
-        RenderDiagnostics previous = diagnosticsStore.Snapshot.Render;
-        diagnosticsStore.PublishRender(previous with
-        {
-            TickIntervalMs      = tickIntervalMs,
-            WaitDurationMs      = waitDurationMs,
-            ExecutionDurationMs = executeDurationMs
-        });
+        ArgumentNullException.ThrowIfNull(sink);
+        if (diagnostics is not null)
+            throw new InvalidOperationException("A diagnostics sink is already bound.");
+        diagnostics = sink;
     }
-
-    public void PublishGame(
-        long updateSequence, double deltaTime, double updateDurationMs,
-        long inputSequence, double inputAgeMs, long resizeSequence,
-        double tickIntervalMs, double waitDurationMs)
-        => diagnosticsStore.PublishGame(new GameDiagnostics(
-            updateSequence, deltaTime, updateDurationMs,
-            inputSequence, inputAgeMs, resizeSequence,
-            tickIntervalMs, waitDurationMs));
-
-    public void PublishPlatform(
-        long updateCallbackSequence, double updateIntervalMs, double updateDurationMs,
-        long renderCallbackSequence, double renderIntervalMs, double renderDurationMs,
-        long resizeSequence, uint width, uint height)
-        => diagnosticsStore.PublishPlatform(new PlatformDiagnostics(
-            updateCallbackSequence, updateIntervalMs, updateDurationMs,
-            renderCallbackSequence, renderIntervalMs, renderDurationMs,
-            resizeSequence, width, height));
 
     // ════════════════════════════════════════════════════════════════════════════════
     // IRenderable
@@ -101,7 +67,7 @@ internal sealed class UIManager : IUIManager
         if (threading?.CancellationToken.IsCancellationRequested == true)
             return;
 
-        EngineDiagnosticsSnapshot snapshot = diagnosticsStore.Snapshot;
+        EngineDiagnosticsSnapshot snapshot = diagnostics?.Snapshot ?? EngineDiagnosticsSnapshot.Empty;
 
         imguiService ??= new ImGuiService();
         imguiService.BeginFrame(snapshot.Render.Width, snapshot.Render.Height,
