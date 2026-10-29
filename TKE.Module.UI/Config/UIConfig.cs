@@ -1,10 +1,47 @@
 namespace TKingEngine.UI.Config;
 
-/// <summary>Runtime configuration for the engine UI overlay.</summary>
+/// <summary>
+///     Runtime configuration for the engine UI overlay.
+/// </summary>
+/// <remarks>
+///     Properties are written on the game thread (via <see cref="TKingEngine.UI.Facade.UIFacade"/>)
+///     and read on the render thread (in <see cref="TKingEngine.UI.Manager.UIManager"/>).
+///     Volatile backing fields and <see cref="System.Threading.Volatile"/> accessors on
+///     <see cref="Scale"/> ensure cross-thread visibility without additional locks.
+/// </remarks>
 internal sealed class UIConfig
 {
-    public bool  Enabled      { get; set; } = true;
-    public float Scale        { get; set; } = 1.5f;
-    public bool  ShowLeftWing { get; set; } = true;
-    public bool  ShowRightWing{ get; set; } = true;
+    private volatile bool _enabled       = true;
+    private volatile bool _showLeftWing  = true;
+    private volatile bool _showRightWing = true;
+    private          int  _scaleBits     = BitConverter.SingleToInt32Bits(1.5f);
+
+    public bool Enabled
+    {
+        get => _enabled;
+        set => _enabled = value;
+    }
+
+    /// <summary>
+    ///     UI scale factor. Reads and writes are performed through
+    ///     <see cref="System.Threading.Volatile"/> to guarantee cross-thread visibility of the
+    ///     underlying <c>int</c> bit representation.
+    /// </summary>
+    public float Scale
+    {
+        get => BitConverter.Int32BitsToSingle(Volatile.Read(ref _scaleBits));
+        set => Volatile.Write(ref _scaleBits, BitConverter.SingleToInt32Bits(value));
+    }
+
+    public bool ShowLeftWing
+    {
+        get => _showLeftWing;
+        set => _showLeftWing = value;
+    }
+
+    public bool ShowRightWing
+    {
+        get => _showRightWing;
+        set => _showRightWing = value;
+    }
 }

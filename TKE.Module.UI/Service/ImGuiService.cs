@@ -24,6 +24,7 @@ internal sealed class ImGuiService : IDisposable
     private uint          fontAtlasWidth;
     private uint          fontAtlasHeight;
     private ulong         fontAtlasGeneration;
+    private bool          frameOpen;
     private bool          disposed;
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -35,9 +36,13 @@ internal sealed class ImGuiService : IDisposable
     public void BeginFrame(uint width, uint height, float deltaSeconds, UIConfig config)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
+        if (frameOpen)
+            throw new InvalidOperationException(
+                "A UI frame is already open. EndFrame must be called before starting a new frame.");
         context ??= new ImGuiContext();
         DearImGui.GetIO().FontGlobalScale = Math.Max(0.5f, config.Scale);
         context.BeginFrame(width, height, deltaSeconds);
+        frameOpen = true;
     }
 
     /// <summary>Draws the engine diagnostic overlay panels.</summary>
@@ -51,11 +56,25 @@ internal sealed class ImGuiService : IDisposable
             RightWing.Draw(snapshot, imguiConfig, snapshot.Render.Width);
     }
 
-    /// <summary>Ends the current ImGui frame and renders it.</summary>
+    /// <summary>
+    ///     Ends the current ImGui frame and renders it.
+    ///     Safe to call when no frame is open — returns immediately without error.
+    ///     <see cref="frameOpen"/> is cleared in a <c>finally</c> block so it is
+    ///     always reset, even when <see cref="ImGuiContext.EndFrame"/> throws.
+    /// </summary>
     public void EndFrame()
     {
         ObjectDisposedException.ThrowIf(disposed, this);
-        context!.EndFrame();
+        if (!frameOpen)
+            return;
+        try
+        {
+            context!.EndFrame();
+        }
+        finally
+        {
+            frameOpen = false;
+        }
     }
 
     /// <summary>

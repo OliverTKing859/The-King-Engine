@@ -229,12 +229,38 @@ namespace TKingEngine.Root.Engine
                     },
                 () =>
                 {
-                    modules.Renderer.Manager.Dispose();
-                    modules.UI.DisposeRenderResources();
-                    modules.Graphics.Manager.ReleaseResourceBindings();
-                    modules.Texture.Manager.Dispose();
-                    modules.Mesh.Manager.Dispose();
-                    modules.Graphics.Manager.Dispose();
+                    // Each cleanup step runs independently so that a failure in one
+                    // step does not prevent later steps from executing.
+                    var renderDisposeFailures = new List<Exception>();
+
+                    void TryDisposeRenderStep(string label, Action action)
+                    {
+                        try
+                        {
+                            action();
+                        }
+                        catch (Exception ex)
+                        {
+                            logger.Error(LogCategory.Core, nameof(EngineBootstrap),
+                                $"Render disposal step failed: {label}", ex);
+                            renderDisposeFailures.Add(ex);
+                        }
+                    }
+
+                    // Ordering is significant: renderer releases its GPU resources first,
+                    // then the UI ImGui context is destroyed, then graphics bindings and
+                    // the device are torn down.
+                    TryDisposeRenderStep("RendererManager",         () => modules.Renderer.Manager.Dispose());
+                    TryDisposeRenderStep("UIRenderResources",        () => modules.UI.DisposeRenderResources());
+                    TryDisposeRenderStep("GraphicsResourceBindings", () => modules.Graphics.Manager.ReleaseResourceBindings());
+                    TryDisposeRenderStep("TextureManager",           () => modules.Texture.Manager.Dispose());
+                    TryDisposeRenderStep("MeshManager",              () => modules.Mesh.Manager.Dispose());
+                    TryDisposeRenderStep("GraphicsManager",          () => modules.Graphics.Manager.Dispose());
+
+                    if (renderDisposeFailures.Count == 1)
+                        throw renderDisposeFailures[0];
+                    if (renderDisposeFailures.Count > 1)
+                        throw new AggregateException("One or more render disposal steps failed.", renderDisposeFailures);
                 });
             modules.Input.Manager.BindPlatformInputDispatcher(loop.PostPlatformInputEvent);
             modules.Configuration.ConfigurationService.BindThreadingContext(threading);

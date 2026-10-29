@@ -84,8 +84,8 @@ internal sealed class ModuleRegistration
         orchestrator.Register(modules.Texture);
         orchestrator.Register(modules.Material);
         orchestrator.Register(modules.Camera);
-        orchestrator.Register(modules.Renderer);
         orchestrator.Register(modules.UI);
+        orchestrator.Register(modules.Renderer);
 
         return modules;
     }

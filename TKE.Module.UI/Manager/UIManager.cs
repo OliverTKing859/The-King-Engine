@@ -98,6 +98,8 @@ internal sealed class UIManager : IUIManager
     {
         threading?.RequireRole(ThreadRole.Render);
         ObjectDisposedException.ThrowIf(disposed, this);
+        if (threading?.CancellationToken.IsCancellationRequested == true)
+            return;
 
         EngineDiagnosticsSnapshot snapshot = diagnosticsStore.Snapshot;
 
@@ -105,11 +107,21 @@ internal sealed class UIManager : IUIManager
         imguiService.BeginFrame(snapshot.Render.Width, snapshot.Render.Height,
             (float)snapshot.Game.DeltaTime, config);
 
-        if (config.Enabled)
-            imguiService.DrawPanels(snapshot, config);
+        // EndFrame is called in the finally block so an open frame is always
+        // closed, even when DrawPanels throws. EndFrame is idempotent when no
+        // frame is open, so it is safe to call in both the normal and error path.
+        try
+        {
+            if (config.Enabled)
+                imguiService.DrawPanels(snapshot, config);
+        }
+        finally
+        {
+            imguiService.EndFrame();
+        }
 
-        imguiService.EndFrame();
-
+        // Snapshot is only published after full frame completion. A failed frame
+        // never reaches this point, so partially produced data is never exposed.
         OverlayFrameSnapshot frame = imguiService.ExtractFrameSnapshot(
             snapshot.Render.Width, snapshot.Render.Height);
         Volatile.Write(ref currentFrame, frame);
@@ -120,8 +132,22 @@ internal sealed class UIManager : IUIManager
     // ════════════════════════════════════════════════════════════════════════════════
     public void DisposeRenderResources()
     {
-        imguiService?.Dispose();
-        imguiService = null;
+        threading?.RequireRole(ThreadRole.Render);
+
+        if (disposed)
+            return;
+
+        // Mark disposed before releasing resources so that any concurrent
+        // Render() call (unexpected but defensive) is rejected immediately.
         disposed = true;
+
+        try
+        {
+            imguiService?.Dispose();
+        }
+        finally
+        {
+            imguiService = null;
+        }
     }
 }
