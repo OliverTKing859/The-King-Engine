@@ -291,13 +291,22 @@ namespace TKingEngine.Graphics.Integration.Vulkan
         {
             ArgumentNullException.ThrowIfNull(pipelineDescription);
 
-            if (pipelineDescription is not GraphicsShaderPipelineDescription shaderPipeline)
+            string shaderPath;
+            bool isOverlayPipeline;
+            switch (pipelineDescription)
             {
-                throw new InvalidOperationException(
-                    $"The Vulkan backend does not support pipeline descriptions of type '{pipelineDescription.GetType().Name}'.");
+                case GraphicsOverlayPipelineDescription overlayDesc:
+                    shaderPath = overlayDesc.ShaderPath;
+                    isOverlayPipeline = true;
+                    break;
+                case GraphicsShaderPipelineDescription shaderDesc:
+                    shaderPath = shaderDesc.ShaderPath;
+                    isOverlayPipeline = false;
+                    break;
+                default:
+                    throw new InvalidOperationException(
+                        $"The Vulkan backend does not support pipeline descriptions of type '{pipelineDescription.GetType().Name}'.");
             }
-
-            string shaderPath = shaderPipeline.ShaderPath;
             if (string.IsNullOrWhiteSpace(shaderPath))
                 throw new InvalidOperationException("A shader path is required for a graphics pipeline.");
 
@@ -345,7 +354,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan
                     layout,
                     descriptors.Layout,
                     logger,
-                    shaderPath.Equals("shaders/imgui/imgui.vert", StringComparison.OrdinalIgnoreCase));
+                    isOverlayPipeline);
                 vkGraphicsPipelines.Add(key, pipeline);
                 return pipeline;
             }

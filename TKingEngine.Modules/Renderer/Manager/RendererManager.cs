@@ -58,14 +58,14 @@ namespace TKingEngine.Modules.Renderer.Manager
 
         private IEngineThreadingContext? threading;
         private IEngineDiagnosticsSink? diagnostics;
-        private IOverlayFrameSource? imguiSource;
-        private GraphicsImage? imguiFontImage;
-        private GraphicsImageView? imguiFontImageView;
-        private GraphicsSampler? imguiFontSampler;
-        private GraphicsResourceSet? imguiFontResources;
-        private ulong imguiFontGeneration;
-        private readonly List<GraphicsBuffer> imguiBuffers = [];
-        private readonly List<IDisposable> retiredImguiResources = [];
+        private IOverlayFrameSource? overlaySource;
+        private GraphicsImage? overlayFontImage;
+        private GraphicsImageView? overlayFontImageView;
+        private GraphicsSampler? overlayFontSampler;
+        private GraphicsResourceSet? overlayFontResources;
+        private ulong overlayFontGeneration;
+        private readonly Dictionary<ulong, (GraphicsBuffer Vertex, GraphicsBuffer Index)> overlayFrameBuffers = new();
+        private readonly List<IDisposable> retiredOverlayResources = [];
         private Func<IMesh, MeshData>? meshDataCapture;
         private Func<MeshData, GraphicsBufferBinding>? meshBindingFactory;
         private Func<ITexture, TextureRenderData>? textureDataCapture;
@@ -127,10 +127,10 @@ namespace TKingEngine.Modules.Renderer.Manager
         {
             ArgumentNullException.ThrowIfNull(source);
 
-            if (imguiSource is not null)
+            if (overlaySource is not null)
                 throw new InvalidOperationException("An overlay frame source is already attached.");
 
-            imguiSource = source;
+            overlaySource = source;
         }
 
         public void Enqueue(IMesh mesh, IMaterial material, Mat4x4<float> model)
@@ -334,13 +334,13 @@ namespace TKingEngine.Modules.Renderer.Manager
 
         private void AppendOverlayCommands(RenderFrame frame, IGraphicsManager graphics, GraphicsRenderEncoder render)
         {
-            OverlayFrameSnapshot? snapshot = imguiSource?.CurrentFrame;
+            OverlayFrameSnapshot? snapshot = overlaySource?.CurrentFrame;
             if (snapshot is null || snapshot.Commands.Count == 0 || snapshot.Vertices.Count == 0)
                 return;
 
             GraphicsDevice device = graphics.TryGetDevice()
-                ?? throw new InvalidOperationException("The ImGui overlay requires an initialized graphics device.");
-            EnsureImGuiFontResources(device, snapshot);
+                ?? throw new InvalidOperationException("The overlay renderer requires an initialized graphics device.");
+            EnsureOverlayFontResources(device, snapshot);
 
             byte[] vertexBytes = MemoryMarshal.AsBytes(snapshot.Vertices.ToArray().AsSpan()).ToArray();
             byte[] indexBytes = MemoryMarshal.AsBytes(snapshot.Indices.ToArray().AsSpan()).ToArray();
@@ -348,10 +348,9 @@ namespace TKingEngine.Modules.Renderer.Manager
                 new GraphicsBufferDescriptor((ulong)vertexBytes.Length, GraphicsBufferKind.Vertex), vertexBytes);
             GraphicsBuffer indexBuffer = device.CreateBuffer(
                 new GraphicsBufferDescriptor((ulong)indexBytes.Length, GraphicsBufferKind.Index), indexBytes);
-            imguiBuffers.Add(vertexBuffer);
-            imguiBuffers.Add(indexBuffer);
-            GraphicsResourceSet fontResources = imguiFontResources
-                ?? throw new InvalidOperationException("The ImGui overlay requires initialized font resources.");
+            overlayFrameBuffers[frame.RenderFrameId] = (vertexBuffer, indexBuffer);
+            GraphicsResourceSet fontResources = overlayFontResources
+                ?? throw new InvalidOperationException("The overlay renderer requires initialized font resources.");
 
             GraphicsVertexLayout layout = new(
                 [
@@ -360,7 +359,7 @@ namespace TKingEngine.Modules.Renderer.Manager
                     new MeshVertexElement("Color", 1, MeshVertexElementFormat.UInt32, 16, 2)
                 ], 20);
             GraphicsBufferBinding binding = new(vertexBuffer, indexBuffer, layout);
-            GraphicsShaderPipelineDescription pipeline = new("shaders/imgui/imgui.vert");
+            GraphicsOverlayPipelineDescription pipeline = new("shaders/imgui/imgui.vert");
 
             foreach (OverlayDrawCommand command in snapshot.Commands)
             {
@@ -384,30 +383,30 @@ namespace TKingEngine.Modules.Renderer.Manager
             }
         }
 
-        private void EnsureImGuiFontResources(GraphicsDevice device, OverlayFrameSnapshot snapshot)
+        private void EnsureOverlayFontResources(GraphicsDevice device, OverlayFrameSnapshot snapshot)
         {
-            if (imguiFontResources is not null && imguiFontGeneration == snapshot.FontAtlasGeneration)
+            if (overlayFontResources is not null && overlayFontGeneration == snapshot.FontAtlasGeneration)
                 return;
 
-            if (imguiFontImage is not null)
+            if (overlayFontImage is not null)
             {
-                retiredImguiResources.Add(imguiFontSampler!);
-                retiredImguiResources.Add(imguiFontImageView!);
-                retiredImguiResources.Add(imguiFontImage);
+                retiredOverlayResources.Add(overlayFontSampler!);
+                retiredOverlayResources.Add(overlayFontImageView!);
+                retiredOverlayResources.Add(overlayFontImage);
             }
 
-            imguiFontImage = device.CreateImage(new GraphicsImageDescriptor(
+            overlayFontImage = device.CreateImage(new GraphicsImageDescriptor(
                 snapshot.FontAtlasWidth, snapshot.FontAtlasHeight, GraphicsImageFormat.Rgba8Unorm, 1),
                 snapshot.FontAtlasRgba);
-            imguiFontImageView = device.CreateImageView(new GraphicsImageViewDescriptor(imguiFontImage));
-            imguiFontSampler = device.CreateSampler(new GraphicsSamplerDescriptor(
+            overlayFontImageView = device.CreateImageView(new GraphicsImageViewDescriptor(overlayFontImage));
+            overlayFontSampler = device.CreateSampler(new GraphicsSamplerDescriptor(
                 TKingEngine.API.Module.Texture.TextureFilter.Linear));
-            imguiFontResources = new GraphicsResourceSet(
+            overlayFontResources = new GraphicsResourceSet(
                 new Dictionary<string, GraphicsTextureResource>(StringComparer.Ordinal)
                 {
-                    ["Albedo"] = new(imguiFontImage, imguiFontImageView, imguiFontSampler)
+                    ["Albedo"] = new(overlayFontImage, overlayFontImageView, overlayFontSampler)
                 });
-            imguiFontGeneration = snapshot.FontAtlasGeneration;
+            overlayFontGeneration = snapshot.FontAtlasGeneration;
         }
 
         private void RetireFrame(ulong frameId)
@@ -416,6 +415,11 @@ namespace TKingEngine.Modules.Renderer.Manager
             {
                 Interlocked.Increment(ref retiredFrameCount);
                 frame.SetState(RenderFrameState.Retired);
+            }
+            if (overlayFrameBuffers.Remove(frameId, out var overlayBuffers))
+            {
+                overlayBuffers.Vertex.Dispose();
+                overlayBuffers.Index.Dispose();
             }
         }
 
@@ -441,15 +445,18 @@ namespace TKingEngine.Modules.Renderer.Manager
                 frame.SetState(RenderFrameState.Retired);
             inFlightFrames.Clear();
             queue.Clear();
-            imguiFontSampler?.Dispose();
-            imguiFontImageView?.Dispose();
-            imguiFontImage?.Dispose();
-            foreach (GraphicsBuffer buffer in imguiBuffers)
-                buffer.Dispose();
-            imguiBuffers.Clear();
-            foreach (IDisposable resource in retiredImguiResources)
+            overlayFontSampler?.Dispose();
+            overlayFontImageView?.Dispose();
+            overlayFontImage?.Dispose();
+            foreach (var (vertex, index) in overlayFrameBuffers.Values)
+            {
+                vertex.Dispose();
+                index.Dispose();
+            }
+            overlayFrameBuffers.Clear();
+            foreach (IDisposable resource in retiredOverlayResources)
                 resource.Dispose();
-            retiredImguiResources.Clear();
+            retiredOverlayResources.Clear();
             graphics   = null;
             isDisposed = true;
 
