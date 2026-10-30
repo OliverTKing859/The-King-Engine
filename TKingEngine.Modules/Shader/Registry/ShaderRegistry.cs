@@ -15,10 +15,12 @@ namespace TKingEngine.Modules.Shader.Registry
         IShaderRegistry,
         IShaderBinarySource
     {
-        private readonly Dictionary<string, ShaderData> shaderAssets = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, ShaderData>            shaderAssets   = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, CompiledShaderArtifact> shaderBinaries = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<ShaderStage, CompiledShaderArtifact> stageBinaries = new();
         private readonly IShaderManager manager;
+        // Protects all three dictionaries for concurrent access during hot reload.
+        private readonly object registryLock = new();
 
         public ShaderRegistry(IShaderManager manager)
         {
@@ -27,14 +29,17 @@ namespace TKingEngine.Modules.Shader.Registry
 
         public bool TryGetAsset(string assetPath, out IShader shader)
         {
-            if (shaderAssets.TryGetValue(assetPath, out ShaderData shaderAsset))
+            lock (registryLock)
             {
-                shader = new ShaderFacade(shaderAsset);
-                return true;
-            }
+                if (shaderAssets.TryGetValue(assetPath, out ShaderData shaderAsset))
+                {
+                    shader = new ShaderFacade(shaderAsset);
+                    return true;
+                }
 
-            shader = null!;
-            return false;
+                shader = null!;
+                return false;
+            }
         }
 
         public void Register(string assetPath, ShaderData shaderAsset, CompiledShaderArtifact shaderBinary)
@@ -42,28 +47,44 @@ namespace TKingEngine.Modules.Shader.Registry
             ArgumentException.ThrowIfNullOrWhiteSpace(assetPath);
             ArgumentNullException.ThrowIfNull(shaderBinary);
 
-            shaderAssets[assetPath] = shaderAsset;
-            manager.Register(assetPath, shaderAsset);
-            shaderBinaries[assetPath] = shaderBinary;
-            stageBinaries[shaderBinary.Stage] = shaderBinary;
+            lock (registryLock)
+            {
+                shaderAssets[assetPath] = shaderAsset;
+                manager.Register(assetPath, shaderAsset);
+                shaderBinaries[assetPath] = shaderBinary;
+                stageBinaries[shaderBinary.Stage] = shaderBinary;
+            }
         }
 
         public CompiledShaderArtifact RequireStage(ShaderStage stage)
-            => stageBinaries.TryGetValue(stage, out CompiledShaderArtifact? shaderBinary)
-                ? shaderBinary
-                : throw new InvalidOperationException($"No shader binary for stage '{stage}' has been loaded.");
+        {
+            lock (registryLock)
+            {
+                return stageBinaries.TryGetValue(stage, out CompiledShaderArtifact? shaderBinary)
+                    ? shaderBinary
+                    : throw new InvalidOperationException($"No shader binary for stage '{stage}' has been loaded.");
+            }
+        }
 
         public CompiledShaderArtifact Require(string assetPath, ShaderStage stage)
-            => shaderBinaries.TryGetValue(assetPath, out CompiledShaderArtifact? binary) && binary.Stage == stage
-                ? binary
-                : throw new InvalidOperationException(
-                    $"No shader binary for path '{assetPath}' and stage '{stage}' has been loaded.");
+        {
+            lock (registryLock)
+            {
+                return shaderBinaries.TryGetValue(assetPath, out CompiledShaderArtifact? binary) && binary.Stage == stage
+                    ? binary
+                    : throw new InvalidOperationException(
+                        $"No shader binary for path '{assetPath}' and stage '{stage}' has been loaded.");
+            }
+        }
 
         public void Clear()
         {
-            shaderAssets.Clear();
-            shaderBinaries.Clear();
-            stageBinaries.Clear();
+            lock (registryLock)
+            {
+                shaderAssets.Clear();
+                shaderBinaries.Clear();
+                stageBinaries.Clear();
+            }
         }
     }
 }

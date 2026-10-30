@@ -32,5 +32,12 @@ namespace TKingEngine.Modules.Graphics.Manager
         void ReleaseResourceBindings();
 
         void Resize(GraphicsExtent2D extent);
+
+        /// <summary>
+        ///     Enqueues a request to invalidate all cached pipelines that reference
+        ///     <paramref name="vertexShaderLogicalPath"/>. Applied at the start of the
+        ///     next render frame on the render thread. Safe to call from any thread.
+        /// </summary>
+        void RequestPipelineInvalidation(string vertexShaderLogicalPath);
     }
 }

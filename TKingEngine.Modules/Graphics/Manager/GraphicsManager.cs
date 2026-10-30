@@ -152,6 +152,14 @@ namespace TKingEngine.Modules.Graphics.Manager
             graphicsPresenter?.Resize(extent);
         }
 
+        /// <inheritdoc/>
+        public void RequestPipelineInvalidation(string vertexShaderLogicalPath)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(vertexShaderLogicalPath);
+            // No thread-role check: this may be called from a background compilation thread.
+            backend?.RequestPipelineInvalidation(vertexShaderLogicalPath);
+        }
+
         // ════════════════════════════════════════════════════════════════════════════════
         // RESOURCE LIFECYCLE
         // ════════════════════════════════════════════════════════════════════════════════

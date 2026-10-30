@@ -359,7 +359,7 @@ namespace TKingEngine.Modules.Renderer.Manager
                     new MeshVertexElement("Color", 1, MeshVertexElementFormat.UInt32, 16, 2)
                 ], 20);
             GraphicsBufferBinding binding = new(vertexBuffer, indexBuffer, layout);
-            GraphicsOverlayPipelineDescription pipeline = new("shaders/imgui/imgui.vert");
+            GraphicsOverlayPipelineDescription pipeline = new("engine://shaders/imgui/imgui.vert");
 
             foreach (OverlayDrawCommand command in snapshot.Commands)
             {

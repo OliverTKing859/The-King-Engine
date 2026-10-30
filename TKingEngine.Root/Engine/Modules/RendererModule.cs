@@ -1,6 +1,8 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Module.Assets;
 using TKingEngine.API.Module.Renderer;
+using TKingEngine.API.Module.Shader;
 
 using TKingEngine.Composition.Modules;
 using TKingEngine.Composition.Modules.Context;
@@ -31,6 +33,8 @@ namespace TKingEngine.Root.Engine.Modules
         private static readonly LogCategory LogCategory = LogCategory.Root;
         /// <summary>🧭 <i>Logging context identifier for the graphic module.</i></summary>
         private static readonly string      LogContext  = nameof(RendererModule);
+        /// <summary>Asset access used to preload engine-owned overlay shaders during Activate.</summary>
+        private IAssets? engineAssets;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -117,6 +121,8 @@ namespace TKingEngine.Root.Engine.Modules
                 context.Get<TextureModule>().Manager.CreateResourceSet
             );
 
+            engineAssets = context.Get<AssetsModule>().Assets;
+
             logger.Info(
                 LogCategory,
                 LogContext,
@@ -156,6 +162,33 @@ namespace TKingEngine.Root.Engine.Modules
                 LogContext,
                 "Renderer activation delegated to Graphics."
             );
+
+            LoadEngineOverlayShaders();
+        }
+
+        private void LoadEngineOverlayShaders()
+        {
+            if (engineAssets is null)
+            {
+                logger.Error(LogCategory, LogContext,
+                    "Cannot preload engine overlay shaders: asset system not available.");
+                return;
+            }
+
+            try
+            {
+                engineAssets.Load<IShader>("engine://shaders/imgui/imgui.vert");
+                engineAssets.Load<IShader>("engine://shaders/imgui/imgui.frag");
+
+                logger.Info(LogCategory, LogContext, "Engine overlay shaders loaded.");
+            }
+            catch (FileNotFoundException ex)
+            {
+                throw new InvalidOperationException(
+                    "Engine overlay shaders could not be found in the engine asset mount. " +
+                    "Ensure 'engine-assets/base/shaders/imgui/' is present in the output directory.",
+                    ex);
+            }
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -190,7 +223,8 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             Manager = null!;
-            Facade = null!;
+            Facade  = null!;
+            engineAssets = null;
 
             logger.Info(
                 LogCategory,

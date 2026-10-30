@@ -1,4 +1,6 @@
-﻿using Silk.NET.Vulkan;
+﻿using System.Collections.Generic;
+using System.Linq;
+using Silk.NET.Vulkan;
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
@@ -112,12 +114,15 @@ namespace TKingEngine.Graphics.Integration.Vulkan
         private readonly VulkanPresenter     presenter;
         /// <summary>🐍 <i>Graphics pipeline layout and shader configuration.</i></summary>
         private readonly Dictionary<PipelineKey, VulkanGraphicsPipeline> vkGraphicsPipelines;
-        private readonly VulkanShaderBinary           vkVertexShader;
-        private readonly VulkanShaderBinary           vkFragmentShader;
-        private readonly CompiledShaderArtifact       vkVertexShaderArtifact;
-        private readonly CompiledShaderArtifact       vkFragmentShaderArtifact;
+        private VulkanShaderBinary           vkVertexShader;
+        private VulkanShaderBinary           vkFragmentShader;
+        private CompiledShaderArtifact       vkVertexShaderArtifact;
+        private CompiledShaderArtifact       vkFragmentShaderArtifact;
         private VulkanDescriptorManager?             descriptorManager;
         private readonly Func<string, ShaderStage, CompiledShaderArtifact> shaderResolver;
+        // Thread-safe queue of vertex-shader logical paths whose dependent pipelines
+        // need to be invalidated on the next render frame.
+        private readonly System.Collections.Concurrent.ConcurrentQueue<string> pendingPipelineInvalidations = new();
         /// <summary>🪄 <i>Per-frame rendering execution pipeline.</i></summary>
         private readonly VulkanRenderer               vkRenderer;
         /// <summary>🔽 <i>Disposal guard status flag.</i></summary>
@@ -253,6 +258,8 @@ namespace TKingEngine.Graphics.Integration.Vulkan
         public void Execute(GraphicsSubmission submission)
         {
             ArgumentNullException.ThrowIfNull(submission);
+            // Apply any pending hot-reload shader/pipeline invalidations before the frame starts.
+            DrainPendingPipelineInvalidations();
             vkRenderer.Execute(submission);
         }
 
@@ -363,6 +370,87 @@ namespace TKingEngine.Graphics.Integration.Vulkan
                 ownedFragmentBinary?.Dispose();
                 ownedVertexBinary?.Dispose();
             }
+        }
+
+        /// <summary>
+        ///     Enqueues a request to invalidate all cached pipelines that reference
+        ///     <paramref name="vertexShaderLogicalPath"/>. Safe to call from any thread.
+        ///     The actual disposal runs on the render thread at the start of the next frame.
+        /// </summary>
+        public void RequestPipelineInvalidation(string vertexShaderLogicalPath)
+        {
+            if (!string.IsNullOrWhiteSpace(vertexShaderLogicalPath))
+                pendingPipelineInvalidations.Enqueue(vertexShaderLogicalPath);
+        }
+
+        private void DrainPendingPipelineInvalidations()
+        {
+            if (pendingPipelineInvalidations.IsEmpty)
+                return;
+
+            // GPU stall: safe because hot reload is infrequent and DeviceWaitIdle is
+            // the same synchronization used during swapchain recreation.
+            device.WaitIdle();
+
+            while (pendingPipelineInvalidations.TryDequeue(out string? path))
+                ApplyPipelineInvalidation(path);
+        }
+
+        private void ApplyPipelineInvalidation(string vertexShaderPath)
+        {
+            // Dispose and remove all cached pipelines that use the given vertex shader.
+            List<PipelineKey> affected = vkGraphicsPipelines.Keys
+                .Where(k => PipelineUsesShader(k.Pipeline, vertexShaderPath))
+                .ToList();
+
+            foreach (PipelineKey key in affected)
+            {
+                if (vkGraphicsPipelines.Remove(key, out VulkanGraphicsPipeline? old))
+                    old.Dispose();
+            }
+
+            logger.Info(LogCategory, LogContext,
+                $"Pipeline invalidation applied for shader '{vertexShaderPath}' "
+                + $"({affected.Count} pipeline(s) disposed).");
+
+            // Derive the fragment path (imgui.vert → imgui.frag).
+            string fragmentPath = vertexShaderPath.EndsWith(".vert", StringComparison.OrdinalIgnoreCase)
+                ? $"{vertexShaderPath[..^5]}.frag"
+                : vertexShaderPath;
+
+            // If the bootstrap vertex shader was reloaded, recreate its VkShaderModule so
+            // future pipeline creation reuses the new bytecode instead of the stale module.
+            if (string.Equals(vkVertexShaderArtifact.Name, vertexShaderPath, StringComparison.OrdinalIgnoreCase))
+            {
+                vkVertexShader.Dispose();
+                vkVertexShaderArtifact = shaderResolver(vertexShaderPath, ShaderStage.Vertex);
+                vkVertexShader = new VulkanShaderBinary(
+                    vkContext.Api, device.NativeDevice.LogicalDevice, vkVertexShaderArtifact, logger);
+                logger.Info(LogCategory, LogContext,
+                    $"Bootstrap vertex shader module updated: '{vertexShaderPath}'.");
+            }
+
+            // Similarly for the bootstrap fragment shader.
+            if (string.Equals(vkFragmentShaderArtifact.Name, fragmentPath, StringComparison.OrdinalIgnoreCase))
+            {
+                vkFragmentShader.Dispose();
+                vkFragmentShaderArtifact = shaderResolver(fragmentPath, ShaderStage.Fragment);
+                vkFragmentShader = new VulkanShaderBinary(
+                    vkContext.Api, device.NativeDevice.LogicalDevice, vkFragmentShaderArtifact, logger);
+                logger.Info(LogCategory, LogContext,
+                    $"Bootstrap fragment shader module updated: '{fragmentPath}'.");
+            }
+        }
+
+        private static bool PipelineUsesShader(GraphicsPipelineDescription desc, string vertexShaderPath)
+        {
+            string? pipelinePath = desc switch
+            {
+                GraphicsShaderPipelineDescription  sd => sd.ShaderPath,
+                GraphicsOverlayPipelineDescription od => od.ShaderPath,
+                _ => null
+            };
+            return string.Equals(pipelinePath, vertexShaderPath, StringComparison.OrdinalIgnoreCase);
         }
 
         private readonly record struct PipelineKey(GraphicsVertexLayout Layout, GraphicsPipelineDescription Pipeline);

@@ -142,6 +142,10 @@ namespace TKingEngine.Graphics.Integration.Vulkan
         public GraphicsPresenter? TryGetPresenter()
             => vkCoreContext?.Presenter;
 
+        /// <inheritdoc/>
+        public void RequestPipelineInvalidation(string vertexShaderLogicalPath)
+            => vkCoreContext?.RequestPipelineInvalidation(vertexShaderLogicalPath);
+
         // ════════════════════════════════════════════════════════════════════════════════
         // SURFACE RESIZE
         // ════════════════════════════════════════════════════════════════════════════════

@@ -7,11 +7,15 @@ using TKingEngine.Composition.Modules.Context;
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
 
+using TKingEngine.Internal.Core.Threading;
+
 using TKingEngine.Modules.Assets.Facade;
 using TKingEngine.Modules.Assets.Loader;
 using TKingEngine.Modules.Assets.Manager;
 using TKingEngine.Modules.Assets.Registry;
 using TKingEngine.Modules.Texture.Loader;
+
+using TKingEngine.Root.Engine.Shader.HotReload;
 
 namespace TKingEngine.Root.Engine.Modules
 {
@@ -70,6 +74,8 @@ namespace TKingEngine.Root.Engine.Modules
         private static readonly LogCategory LogCategory = LogCategory.Root;
         /// <summary>🧭 <i>Logging context identifying this assets module.</i></summary>
         private static readonly string      LogContext  = nameof(AssetsModule);
+        /// <summary>Hot-reload coordinator; null when the shader module is absent.</summary>
+        private ShaderHotReloadCoordinator? coordinator;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -143,9 +149,51 @@ namespace TKingEngine.Root.Engine.Modules
                 "Build started"
             );
 
-            Loader   = new AssetLoader(logger);
+            var assetLoader = new AssetLoader(logger);
+
+            // Discover the engine asset root from the application binary's directory hierarchy.
+            // Engine assets are packaged in an 'engine-assets/' directory alongside the binary.
+            string? engineRoot = DiscoverEngineAssetRoot();
+            if (engineRoot is not null)
+            {
+                assetLoader.RegisterMount(AssetLoader.EngineMountId, engineRoot);
+                logger.Info(LogCategory, LogContext, $"Engine asset root registered: '{engineRoot}'.");
+            }
+            else
+            {
+                assetLoader.RegisterMount(AssetLoader.EngineMountId);
+                logger.Warn(LogCategory, LogContext,
+                    "Engine asset root 'engine-assets/' was not found near the application binary. " +
+                    "Engine-owned assets will not be available until it is present.");
+            }
+
+            Loader   = assetLoader;
             Manager  = new AssetManager();
             Registry = new AssetTypeRegistry();
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // ENGINE ASSET ROOT DISCOVERY
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     Walks up from <see cref="AppContext.BaseDirectory"/> looking for the
+        ///     engine-owned <c>engine-assets/</c> directory that is packaged alongside
+        ///     the application binary by <c>TKingEngine.Root.csproj</c>.
+        /// </summary>
+        private static string? DiscoverEngineAssetRoot()
+        {
+            DirectoryInfo? current = new(AppContext.BaseDirectory);
+
+            while (current is not null)
+            {
+                string candidate = Path.Combine(current.FullName, "engine-assets");
+                if (Directory.Exists(candidate))
+                    return candidate;
+
+                current = current.Parent;
+            }
+
+            return null;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -190,7 +238,18 @@ namespace TKingEngine.Root.Engine.Modules
             var textureModule = context.Get<TextureModule>();
 
             if (context.TryGet<ShaderModule>(out var shaderModule))
+            {
                 Registry.Register(path => shaderModule!.Loader.Load(path));
+
+                // Create the hot-reload coordinator so shader source changes at runtime
+                // trigger recompilation and pipeline invalidation without requiring a restart.
+                coordinator = new ShaderHotReloadCoordinator(
+                    logger,
+                    Loader,
+                    shaderModule.Loader,
+                    context.Get<GraphicsModule>().Manager,
+                    services.Get<IEngineThreadingContext>().CancellationToken);
+            }
             Registry.Register<ITexture>(new TextureLoader(
                 logger,
                 Loader,
@@ -247,11 +306,20 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Activate()
         {
-            logger.Debug(
-                LogCategory,
-                LogContext,
-                "Activate skipped"
-            );
+            // Start watching all registered engine and game asset roots for shader changes.
+            if (coordinator is not null)
+            {
+                foreach (string root in Loader.GetMountRoots(AssetLoader.EngineMountId))
+                    coordinator.Watch(root);
+                foreach (string root in Loader.GetMountRoots(AssetLoader.GameMountId))
+                    coordinator.Watch(root);
+
+                logger.Info(LogCategory, LogContext, "Shader hot-reload watchers started.");
+            }
+            else
+            {
+                logger.Debug(LogCategory, LogContext, "Activate skipped");
+            }
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -282,7 +350,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Shutdown()
         {
-            // Assets do not own independent runtime activity.
+            coordinator?.StopAll();
         }
 
         public void Dispose()
@@ -292,6 +360,9 @@ namespace TKingEngine.Root.Engine.Modules
                 LogContext,
                 "Dispose started"
             );
+
+            coordinator?.Dispose();
+            coordinator = null;
 
             Facade   = null!;
             Manager  = null!;

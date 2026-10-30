@@ -43,5 +43,13 @@ namespace TKingEngine.Graphics.Backend
 
         void Resize(GraphicsExtent2D extent);
 
+        /// <summary>
+        ///     Enqueues a request to invalidate all cached pipelines that use the shader
+        ///     identified by <paramref name="vertexShaderLogicalPath"/>. The invalidation
+        ///     is applied safely at the start of the next render frame on the render thread.
+        ///     Safe to call from any thread.
+        /// </summary>
+        void RequestPipelineInvalidation(string vertexShaderLogicalPath);
+
     }
 }

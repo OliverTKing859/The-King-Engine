@@ -8,5 +8,5 @@ layout(set = 0, binding = 0) uniform sampler2D Albedo;
 
 void main()
 {
-    outColor = texture(Albedo, fragUv) * fragColor;
+	outColor = texture(Albedo, fragUv) * fragColor;
 }

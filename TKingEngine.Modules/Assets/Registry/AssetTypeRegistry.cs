@@ -5,14 +5,8 @@ namespace TKingEngine.Modules.Assets.Registry
     /// </summary>
     internal sealed class AssetTypeRegistry : IAssetTypeRegistry
     {
-        // ════════════════════════════════════════════════════════════════════════════════
-        // FIELDS
-        // ════════════════════════════════════════════════════════════════════════════════
         private readonly Dictionary<Type, Func<string, object>> loaders = new();
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // ASSET TYPE REGISTRATION AND LOADING
-        // ════════════════════════════════════════════════════════════════════════════════
         public void Register<T>(Func<string, T> loader) where T : class
         {
             ArgumentNullException.ThrowIfNull(loader);

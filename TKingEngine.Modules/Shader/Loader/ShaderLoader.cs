@@ -90,6 +90,34 @@ namespace TKingEngine.Modules.Shader.Loader
             return new ShaderFacade(shaderAsset);
         }
 
+        /// <inheritdoc cref="IShaderLoader.Reload"/>
+        public IShader Reload(string assetPath)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(assetPath);
+
+            string normalizedAssetPath = NormalizeAssetPath(assetPath);
+            const string entryPoint    = "main";
+            ShaderStage stage          = stageResolver.Resolve(normalizedAssetPath);
+
+            // Clear path caches so the file is re-read from disk.
+            assetLoader.ClearCachedPath(normalizedAssetPath);
+            assetLoader.ClearCachedPath(ResolveBinaryAssetPath(normalizedAssetPath));
+
+            // Recompile — throws on error without modifying the registry.
+            CompiledShaderArtifact binary = LoadOrCompile(normalizedAssetPath, stage, entryPoint);
+
+            ShaderData shaderAsset = new(normalizedAssetPath, stage, entryPoint);
+            registry.Register(normalizedAssetPath, shaderAsset, binary);
+
+            logger.Info(
+                LogCategory.Render,
+                nameof(ShaderLoader),
+                $"Hot-reloaded shader '{normalizedAssetPath}' ({stage})."
+            );
+
+            return new ShaderFacade(shaderAsset);
+        }
+
         // ════════════════════════════════════════════════════════════════════════════════
         // HELPER METHODS
         // ════════════════════════════════════════════════════════════════════════════════
