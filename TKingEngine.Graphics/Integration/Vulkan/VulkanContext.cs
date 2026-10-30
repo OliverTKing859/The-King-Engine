@@ -413,7 +413,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan
                 $"Pipeline invalidation applied for shader '{vertexShaderPath}' "
                 + $"({affected.Count} pipeline(s) disposed).");
 
-            // Derive the fragment path (imgui.vert → imgui.frag).
+            // Derive the paired fragment path for the invalidated vertex shader.
             string fragmentPath = vertexShaderPath.EndsWith(".vert", StringComparison.OrdinalIgnoreCase)
                 ? $"{vertexShaderPath[..^5]}.frag"
                 : vertexShaderPath;

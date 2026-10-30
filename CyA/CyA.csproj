@@ -23,7 +23,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="assets\base\shaders\imgui\" />
     <Folder Include="assets\base\shaders\triangle\" />
     <Folder Include="assets\modded\" />
     <Folder Include="Options\config\" />

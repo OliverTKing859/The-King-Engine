@@ -27,7 +27,4 @@
       <InternalsVisibleTo Include="TKingEngine.Test" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="ImGui\Diagnostics\" />
-  </ItemGroup>
 </Project>
