@@ -17,6 +17,11 @@ namespace TKingEngine.Root.Engine.Configuration;
 internal sealed class ConfigurationService : IDisposable
 {
     private readonly string projectRootPath;
+    /// <summary>
+    ///     Engine-owned configuration root discovered near the application binary.
+    ///     Null when no engine options directory is present (e.g. in unit tests).
+    /// </summary>
+    private readonly string? engineConfigRoot;
     private readonly List<Action<ConfigManager>> pendingConfigurations = new();
     private readonly Channel<ConfigurationReloadCandidate> pendingGameApplications =
         Channel.CreateBounded<ConfigurationReloadCandidate>(new BoundedChannelOptions(16)
@@ -53,6 +58,29 @@ internal sealed class ConfigurationService : IDisposable
     public ConfigurationService(string projectRootPath)
     {
         this.projectRootPath = Path.GetFullPath(projectRootPath);
+        engineConfigRoot     = DiscoverEngineConfigRoot();
+    }
+
+    /// <summary>
+    ///     Walks up from <see cref="AppContext.BaseDirectory"/> looking for the
+    ///     engine-owned <c>options/</c> directory that is packaged alongside the
+    ///     application binary by <c>TKingEngine.Assets.csproj</c>.
+    ///     Returns <c>null</c> when the directory cannot be found.
+    /// </summary>
+    private static string? DiscoverEngineConfigRoot()
+    {
+        DirectoryInfo? current = new(AppContext.BaseDirectory);
+
+        while (current is not null)
+        {
+            string candidate = Path.Combine(current.FullName, "options");
+            if (Directory.Exists(candidate))
+                return candidate;
+
+            current = current.Parent;
+        }
+
+        return null;
     }
 
     public void BindGameThreadWake(Action wakeGameThread)
@@ -69,14 +97,16 @@ internal sealed class ConfigurationService : IDisposable
     {
         ArgumentNullException.ThrowIfNull(manager);
 
-        string configurationRoot = GetConfigurationRoot();
-        if (!Directory.Exists(configurationRoot))
-        {
-            ApplyPendingConfigurations(manager);
-            return;
-        }
+        // Engine config is loaded first so game config can override engine defaults.
+        ConfigurationDocument? effective = null;
 
-        ConfigurationDocument? effective = LoadEffectiveDocument(configurationRoot);
+        if (engineConfigRoot is not null && Directory.Exists(engineConfigRoot))
+            effective = LoadEffectiveDocument(engineConfigRoot, effective);
+
+        string gameConfigRoot = GetGameConfigurationRoot();
+        if (Directory.Exists(gameConfigRoot))
+            effective = LoadEffectiveDocument(gameConfigRoot, effective);
+
         if (effective is not null)
         {
             PublishConfiguration(manager, effective, new ConfigurationData(ToDictionary(effective.Root)));
@@ -130,16 +160,18 @@ internal sealed class ConfigurationService : IDisposable
     {
         ArgumentNullException.ThrowIfNull(manager);
 
-        string configurationRoot = GetConfigurationRoot();
-        if (!Directory.Exists(configurationRoot))
+        // Watch the game configuration root for runtime hot-reload.
+        // Engine configuration is not watched at runtime (it is considered boot-time config).
+        string gameConfigRoot = GetGameConfigurationRoot();
+        if (!Directory.Exists(gameConfigRoot))
             return;
 
         stabilizer = new ResourceChangeStabilizer(
-            configurationRoot,
+            gameConfigRoot,
             _ => ReloadStartupConfiguration(),
             failed: _ => { });
         watcher = new ResourceWatcher(
-            configurationRoot,
+            gameConfigRoot,
             "*.toml",
             stabilizer.Observe,
             _ => { });
@@ -212,11 +244,11 @@ internal sealed class ConfigurationService : IDisposable
             if (threading?.CancellationToken.IsCancellationRequested == true)
                 return;
 
-            string configurationRoot = GetConfigurationRoot();
-            if (!Directory.Exists(configurationRoot))
+            string gameConfigRoot = GetGameConfigurationRoot();
+            if (!Directory.Exists(gameConfigRoot))
                 return;
 
-            if (pendingReloadRequests.Writer.TryWrite(configurationRoot))
+            if (pendingReloadRequests.Writer.TryWrite(gameConfigRoot))
                 wakeGameThread?.Invoke();
         }
         catch
@@ -225,9 +257,10 @@ internal sealed class ConfigurationService : IDisposable
         }
     }
 
-    private static ConfigurationReloadCandidate? CreateReloadCandidate(string configurationRoot)
+    private static ConfigurationReloadCandidate? CreateReloadCandidate(string gameConfigRoot)
     {
-        ConfigurationDocument? effective = LoadEffectiveDocument(configurationRoot);
+        // Engine config is static (boot-time only); reload merges game config on top of it.
+        ConfigurationDocument? effective = LoadEffectiveDocument(gameConfigRoot, null);
         return effective is null
             ? null
             : new ConfigurationReloadCandidate(
@@ -255,9 +288,11 @@ internal sealed class ConfigurationService : IDisposable
         return true;
     }
 
-    private static ConfigurationDocument? LoadEffectiveDocument(string configurationRoot)
+    private static ConfigurationDocument? LoadEffectiveDocument(
+        string configurationRoot,
+        ConfigurationDocument? seed)
     {
-        ConfigurationDocument? effective = null;
+        ConfigurationDocument? effective = seed;
         var loader = new ConfigLoader();
 
         foreach (string path in Directory.EnumerateFiles(
@@ -273,18 +308,32 @@ internal sealed class ConfigurationService : IDisposable
         return effective;
     }
 
-    private string GetConfigurationRoot()
+    /// <summary>
+    ///     Returns the game-owned configuration root directory.
+    ///     Checks for <c>Config</c> then <c>options</c> / <c>Options</c> under the project root.
+    /// </summary>
+    private string GetGameConfigurationRoot()
     {
         string configRoot = Path.Combine(projectRootPath, "Config");
         if (Directory.Exists(configRoot))
             return configRoot;
 
-        return Path.Combine(projectRootPath, "options");
+        // Check lowercase first (matches TKingEngine.Assets output convention),
+        // then title-case (CyA source tree uses Options/).
+        string optionsLower = Path.Combine(projectRootPath, "options");
+        if (Directory.Exists(optionsLower))
+            return optionsLower;
+
+        return Path.Combine(projectRootPath, "Options");
     }
 
     private string GetEngineSettingsPath()
     {
-        string root = GetConfigurationRoot();
+        // Runtime persistence targets the game configuration root.
+        // The engine configuration in the output directory is managed by the build
+        // and is not written at runtime.
+        string root = GetGameConfigurationRoot();
+
         string fileName = Path.Combine(root, "settings", "Engine.toml");
         if (Directory.Exists(Path.Combine(root, "settings")))
             return fileName;

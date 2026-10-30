@@ -8,7 +8,7 @@ namespace TKingEngine.UI.Manager;
 
 /// <summary>
 ///     Coordinates UI frame execution and overlay publication for the engine UI subsystem.
-///     Reads diagnostic snapshots from an injected <see cref="EngineDiagnosticsSink"/>;
+///     Reads diagnostic snapshots from an injected <see cref="IEngineDiagnosticsSink"/>;
 ///     does not own the diagnostics store.
 /// </summary>
 internal sealed class UIManager : IUIManager
@@ -17,7 +17,7 @@ internal sealed class UIManager : IUIManager
     // FIELDS
     // ════════════════════════════════════════════════════════════════════════════════
     private readonly UIConfig               config       = new();
-    private          EngineDiagnosticsSink? diagnostics;
+    private          IEngineDiagnosticsSink? diagnostics;
     private          ImGuiService?          imguiService;
     private          OverlayFrameSnapshot?  currentFrame;
     private          IEngineThreadingContext? threading;
@@ -49,7 +49,7 @@ internal sealed class UIManager : IUIManager
         this.threading = threading;
     }
 
-    public void BindDiagnosticsSink(EngineDiagnosticsSink sink)
+    public void BindDiagnosticsSink(IEngineDiagnosticsSink sink)
     {
         ArgumentNullException.ThrowIfNull(sink);
         if (diagnostics is not null)

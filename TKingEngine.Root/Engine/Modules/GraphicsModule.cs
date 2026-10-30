@@ -28,10 +28,9 @@ namespace TKingEngine.Root.Engine.Modules
     ///     Owns graphics composition, presentation target projection, and backend lifetime binding for the current runtime path.
     /// </summary>
     /// <remarks>
-    ///     The dependency on the window module represents the current presentation boundary.
-    ///     The dependency on the shader module is transitional and retained only for the legacy backend bootstrap flow.
-    ///     The module remains the engine composition entry point for future graphics concepts such as
-    ///     device, surface, and presenter ownership.
+    ///     The dependency on the window module provides the presentation boundary.
+    ///     The dependency on the shader module provides the shader source registry required by the graphics backend bootstrap flow.
+    ///     The module is the engine composition entry point for device, surface, and presenter ownership.
     /// </remarks>
     internal sealed class GraphicsModule : IModule
     {

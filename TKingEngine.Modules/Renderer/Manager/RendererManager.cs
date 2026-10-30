@@ -37,11 +37,10 @@ using TKingEngine.Graphics.Commands.Draw;
 namespace TKingEngine.Modules.Renderer.Manager
 {
     /// <summary>
-    ///     Temporary render-loop adapter for the current graphics runtime path.
+    ///     Render-loop adapter connecting engine frame snapshots to the graphics frame contract.
     /// </summary>
     /// <remarks>
-    ///     Projects engine frame snapshots into the existing graphics frame contract.
-    ///     This type is not the long-term renderer architecture and retains the legacy frame bridge only until command submission replaces it.
+    ///     Projects engine frame snapshots into the graphics frame contract.
     /// </remarks>
         internal sealed class RendererManager : IRendererManager
         {
@@ -370,9 +369,17 @@ namespace TKingEngine.Modules.Renderer.Manager
                 if (right <= x || bottom <= y)
                     continue;
 
+                // Resolve the resource set for this specific draw command.
+                // FontAtlas is the default; other handles are currently unsupported
+                // and their commands are skipped rather than rendered incorrectly.
+                GraphicsResourceSet? commandResources = ResolveOverlayCommandResources(
+                    command.Texture, fontResources);
+                if (commandResources is null)
+                    continue;
+
                 render.DrawOverlay(new GraphicsOverlayDrawCommand(
                     binding,
-                    fontResources,
+                    commandResources,
                     pipeline,
                     new GraphicsOverlayCommand(
                         checked((uint)command.ElementCount),
@@ -381,6 +388,27 @@ namespace TKingEngine.Modules.Renderer.Manager
                         new GraphicsScissor(x, y, checked((uint)(right - x)), checked((uint)(bottom - y))),
                         GraphicsIndexFormat.UInt16)));
             }
+        }
+
+        /// <summary>
+        ///     Resolves the graphics resource set for a single overlay draw command.
+        ///     Returns the font-atlas resources for the standard font-atlas handle.
+        ///     Returns <c>null</c> for unrecognized handles, causing the command to be skipped.
+        /// </summary>
+        private GraphicsResourceSet? ResolveOverlayCommandResources(
+            OverlayTextureHandle handle,
+            GraphicsResourceSet fontResources)
+        {
+            if (handle == OverlayTextureHandle.FontAtlas)
+                return fontResources;
+
+            // Non-font-atlas handles are not yet supported. Returning null causes the
+            // caller to skip the command rather than rendering with the wrong texture.
+            // When overlay texture registration is added, this method will consult
+            // the registered texture table before falling back to null.
+            logger.Debug(LogCategory.Render, nameof(RendererManager),
+                $"Overlay draw command references unregistered texture handle {handle.Value}; command skipped.");
+            return null;
         }
 
         private void EnsureOverlayFontResources(GraphicsDevice device, OverlayFrameSnapshot snapshot)

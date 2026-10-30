@@ -18,8 +18,8 @@ internal interface IUIManager : IOverlayFrameSource, IRenderable
     ///     Binds the diagnostics sink whose snapshots are consumed during UI rendering.
     ///     Must be called before the first <see cref="IRenderable.Render"/> call.
     /// </summary>
-    void BindDiagnosticsSink(EngineDiagnosticsSink sink);
+    void BindDiagnosticsSink(IEngineDiagnosticsSink sink);
 
-    /// <summary>Disposes render-thread–owned resources. Must be called on the render thread.</summary>
+    /// <summary>Disposes render-thread-owned resources. Must be called on the render thread.</summary>
     void DisposeRenderResources();
 }
