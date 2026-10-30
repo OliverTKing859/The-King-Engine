@@ -320,12 +320,13 @@ namespace TKingEngine.Modules.Renderer.Manager
             frame.MarkSubmitted();
             frame.SetState(RenderFrameState.InFlight);
             inFlightFrames.Add(frame.RenderFrameId, frame);
+            int queueDepth = queue.Objects.Count;
             queue.Clear();
             diagnostics?.PublishRender(
                 checked((long)frame.RenderFrameId),
                 Stopwatch.GetElapsedTime(frame.CreatedTimestamp).TotalMilliseconds,
                 Stopwatch.GetElapsedTime(executeStart).TotalMilliseconds,
-                queue.Objects.Count,
+                queueDepth,
                 inFlightFrames.Count,
                 frame.Context.Width,
                 frame.Context.Height);

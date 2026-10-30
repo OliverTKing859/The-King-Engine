@@ -114,6 +114,8 @@ namespace TKingEngine.Graphics.Integration.Vulkan
         private readonly VulkanPresenter     presenter;
         /// <summary>🐍 <i>Graphics pipeline layout and shader configuration.</i></summary>
         private readonly Dictionary<PipelineKey, VulkanGraphicsPipeline> vkGraphicsPipelines;
+        private RenderPass pipelineRenderPass;
+        private bool       hasPipelineRenderPass;
         private VulkanShaderBinary           vkVertexShader;
         private VulkanShaderBinary           vkFragmentShader;
         private CompiledShaderArtifact       vkVertexShaderArtifact;
@@ -196,12 +198,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan
 
             presenter.SwapchainManager.EnsureSwapchain();
 
-            RenderPass initialRenderPass;
-
-            if (presenter.SwapchainManager.Swapchain?.RenderPass?.Handle != null)
-                initialRenderPass = presenter.SwapchainManager.Swapchain.RenderPass.Handle;
-
-            else
+            if (presenter.SwapchainManager.Swapchain?.RenderPass?.Handle == null)
             {
                 logger.Error(
                     LogCategory,
@@ -231,7 +228,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan
                 device.CommandBuffer,
                 device.CommandRecorder,
                 presenter.Synchronization,
-                (layout, pipeline) => GetOrCreatePipeline(layout, initialRenderPass, pipeline),
+                (layout, renderPass, pipeline) => GetOrCreatePipeline(layout, renderPass, pipeline),
                 descriptorManager,
                 logger
             );
@@ -278,6 +275,10 @@ namespace TKingEngine.Graphics.Integration.Vulkan
         /// <param name="extent">📋 <i>Target frame dimensions in pixels.</i></param>
         public void RecreateSwapchain(GraphicsExtent2D extent)
         {
+            device.WaitIdle();
+            foreach (VulkanGraphicsPipeline pipeline in vkGraphicsPipelines.Values)
+                pipeline.Dispose();
+            vkGraphicsPipelines.Clear();
             presenter.Resize(extent);
         }
 
@@ -316,6 +317,15 @@ namespace TKingEngine.Graphics.Integration.Vulkan
             }
             if (string.IsNullOrWhiteSpace(shaderPath))
                 throw new InvalidOperationException("A shader path is required for a graphics pipeline.");
+
+            if (!hasPipelineRenderPass || pipelineRenderPass.Handle != renderPass.Handle)
+            {
+                foreach (VulkanGraphicsPipeline cachedPipeline in vkGraphicsPipelines.Values)
+                    cachedPipeline.Dispose();
+                vkGraphicsPipelines.Clear();
+                pipelineRenderPass = renderPass;
+                hasPipelineRenderPass = true;
+            }
 
             PipelineKey key = new(layout, pipelineDescription);
             if (vkGraphicsPipelines.TryGetValue(key, out VulkanGraphicsPipeline? pipeline))

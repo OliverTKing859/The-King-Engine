@@ -67,6 +67,12 @@ internal sealed class UIManager : IUIManager
         if (threading?.CancellationToken.IsCancellationRequested == true)
             return;
 
+        if (!config.Enabled)
+        {
+            Volatile.Write(ref currentFrame, null);
+            return;
+        }
+
         EngineDiagnosticsSnapshot snapshot = diagnostics?.Snapshot ?? EngineDiagnosticsSnapshot.Empty;
 
         imguiService ??= new ImGuiService();
@@ -78,8 +84,7 @@ internal sealed class UIManager : IUIManager
         // frame is open, so it is safe to call in both the normal and error path.
         try
         {
-            if (config.Enabled)
-                imguiService.DrawPanels(snapshot, config);
+            imguiService.DrawPanels(snapshot, config);
         }
         finally
         {

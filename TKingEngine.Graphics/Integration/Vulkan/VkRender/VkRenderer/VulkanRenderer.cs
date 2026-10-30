@@ -157,7 +157,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
         private readonly VulkanCommandRecorder vkCommandRecorder;
 
         /// <summary>🐍 <i>Graphics pipeline encapsulating shaders, rasterization, and pipeline state.</i></summary>
-        private readonly Func<GraphicsVertexLayout, GraphicsPipelineDescription, VulkanGraphicsPipeline> pipelineResolver;
+        private readonly Func<GraphicsVertexLayout, RenderPass, GraphicsPipelineDescription, VulkanGraphicsPipeline> pipelineResolver;
         private readonly VulkanDescriptorManager descriptorManager;
         private readonly ulong?[] submittedFrameIds = new ulong?[VulkanSynchronization.MaxFramesInFlight];
         private Action<ulong>? frameCompleted;
@@ -202,7 +202,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
             VulkanCommandBuffer    vkCommandBuffer,
             VulkanCommandRecorder  vkCommandRecorder,
             VulkanSynchronization  vkSynchronization,
-            Func<GraphicsVertexLayout, GraphicsPipelineDescription, VulkanGraphicsPipeline> pipelineResolver,
+            Func<GraphicsVertexLayout, RenderPass, GraphicsPipelineDescription, VulkanGraphicsPipeline> pipelineResolver,
             VulkanDescriptorManager descriptorManager,
             ILogger                logger
             )
@@ -265,7 +265,10 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
             LogDiagnosticTiming(submission.FrameId, "DescriptorReset", descriptorResetStart);
 
             if (!TryResolveActiveFrame(out VulkanSwapchain? activeSwapchain, out VulkanRenderPass? activeRenderPass, out VulkanFrameBuffer? activeFrameBuffer))
+            {
+                frameCompleted?.Invoke(submission.FrameId);
                 return;
+            }
 
             // ════════════════════════════════════════════════════════════════════════════════════
             // STEP 1 — WAIT FOR GPU COMPLETION (CPU–GPU FENCE)
@@ -314,6 +317,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
                     LogCategory,
                     LogContext,
                     $"STEP 2 | Swapchain image acquisition timed out. Skipping frame {submission.FrameId}.");
+                frameCompleted?.Invoke(submission.FrameId);
                 return;
             }
 
@@ -333,6 +337,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
                     $"recreated on next frame entry."
                 );
 
+                frameCompleted?.Invoke(submission.FrameId);
                 return;
             }
 
@@ -345,6 +350,8 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
                     LogContext,
                     $"STEP 2 | vkAcquireNextImageKHR failed. Vulkan result: {acquireResult}."
                 );
+
+                frameCompleted?.Invoke(submission.FrameId);
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Vulkan vkAcquireNextImageKHR failed. " +
@@ -465,7 +472,8 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
                     ?? throw new InvalidOperationException(
                         "The draw command vertex buffer is not a Vulkan buffer.");
 
-                VulkanGraphicsPipeline pipeline = pipelineResolver(binding.VertexLayout, drawCommand.Pipeline);
+                VulkanGraphicsPipeline pipeline = pipelineResolver(
+                    binding.VertexLayout, renderPassHandle, drawCommand.Pipeline);
                 vkCommandRecorder.BindPipeline(commandBufferHandle, pipeline);
                 VulkanTransformPushConstants transforms = new(
                     ToGpuMatrix(drawCommand.Model),
@@ -503,7 +511,8 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
                     ?? throw new InvalidOperationException(
                         "The overlay draw command vertex buffer is not a Vulkan buffer.");
 
-                VulkanGraphicsPipeline pipeline = pipelineResolver(binding.VertexLayout, drawCommand.Pipeline);
+                VulkanGraphicsPipeline pipeline = pipelineResolver(
+                    binding.VertexLayout, renderPassHandle, drawCommand.Pipeline);
                 vkCommandRecorder.BindPipeline(commandBufferHandle, pipeline);
 
                 if (drawCommand.Resources is not null)
