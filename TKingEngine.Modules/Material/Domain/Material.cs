@@ -10,16 +10,16 @@ namespace TKingEngine.Modules.Material.Domain
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly Dictionary<string, MaterialParameter> parameters = new(StringComparer.Ordinal);
-        private readonly Dictionary<string, ITexture>         textures   = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, MaterialParameter> _parameters = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, ITexture>         _textures   = new(StringComparer.Ordinal);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         public string   Name       { get; }
         public IShader  Shader     { get; }
-        public IReadOnlyDictionary<string, MaterialParameter> Parameters => parameters;
-        public IReadOnlyDictionary<string, ITexture>          Textures   => textures;
+        public IReadOnlyDictionary<string, MaterialParameter> Parameters => _parameters;
+        public IReadOnlyDictionary<string, ITexture>          Textures   => _textures;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -39,13 +39,13 @@ namespace TKingEngine.Modules.Material.Domain
         public void SetParameter(string name, MaterialParameter value)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(name);
-            parameters[name] = value;
+            _parameters[name] = value;
         }
 
         public void SetTexture(string slot, ITexture texture)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(slot);
-            textures[slot] = texture ?? throw new ArgumentNullException(nameof(texture));
+            _textures[slot] = texture ?? throw new ArgumentNullException(nameof(texture));
         }
 
         public void SetTexture(string slot, ITexture texture, TextureFilter filter)
@@ -53,7 +53,7 @@ namespace TKingEngine.Modules.Material.Domain
             ArgumentException.ThrowIfNullOrWhiteSpace(slot);
             ArgumentNullException.ThrowIfNull(texture);
             texture.Filter = filter;
-            textures[slot] = texture;
+            _textures[slot] = texture;
         }
     }
 }

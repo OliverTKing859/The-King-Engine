@@ -25,7 +25,7 @@ namespace TKingEngine.Infrastructure.Window.Integration.OS.Windows
         private const uint SwpShowWindow = 0x0040;
         private const uint MonitorDefaultToNearest = 2;
 
-        private NativeStyles? originalStyles;
+        private NativeStyles? _originalStyles;
 
         public WindowsWindowPlatform(IWindow window) : base(window) { }
 
@@ -46,7 +46,7 @@ namespace TKingEngine.Infrastructure.Window.Integration.OS.Windows
                 return;
             }
 
-            if (originalStyles is not { } saved)
+            if (_originalStyles is not { } saved)
             {
                 base.SetDecorated(true);
                 return;
@@ -57,7 +57,7 @@ namespace TKingEngine.Infrastructure.Window.Integration.OS.Windows
             SetWindowPos(hwnd, 0, 0, 0, 0, 0,
                 SwpNoActivate | SwpNoZOrder | SwpNoSize | SwpNoMove |
                 SwpFrameChanged | SwpShowWindow);
-            originalStyles = null;
+            _originalStyles = null;
         }
 
         public override void SetMonitorBounds()
@@ -91,8 +91,8 @@ namespace TKingEngine.Infrastructure.Window.Integration.OS.Windows
 
         private void CaptureStyles(nint hwnd)
         {
-            if (originalStyles is null)
-                originalStyles = new NativeStyles(
+            if (_originalStyles is null)
+                _originalStyles = new NativeStyles(
                     GetWindowLongPtr(hwnd, GwlStyle),
                     GetWindowLongPtr(hwnd, GwlExStyle));
         }

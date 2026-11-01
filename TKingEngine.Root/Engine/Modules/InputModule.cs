@@ -125,7 +125,7 @@ namespace TKingEngine.Root.Engine.Modules
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Logger used for input subsystem lifecycle diagnostics.</i></summary>
-        private readonly        ILogger     logger;
+        private readonly        ILogger     _logger;
         /// <summary>📦 <i>Logging category assigned to the input module.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Root;
         /// <summary>🧭 <i>Logging context identifying this input module.</i></summary>
@@ -135,32 +135,32 @@ namespace TKingEngine.Root.Engine.Modules
         ///     🎮 <i>Input backend settings identifying the concrete backend implementation
         ///     to be resolved during <see cref="Activate"/>.</i>
         /// </summary>
-        private readonly InputSettings inputSettings;
+        private readonly InputSettings _inputSettings;
 
         /// <summary>
         ///     📦 <i>Input device configuration controlling which device types are activated
         ///     during <see cref="Activate"/>.</i>
         /// </summary>
-        private InputConfig inputConfig;
+        private InputConfig _inputConfig;
         internal InputConfigurationService Configuration { get; }
 
         /// <summary>
         ///     🛠️ <i>Owned concrete input backend resolved and initialized during <see cref="Activate"/>.
         ///     Disposed during <see cref="Dispose"/>.</i>
         /// </summary>
-        private IInputBackend?        inputBackend;
+        private IInputBackend?        _inputBackend;
         /// <summary>
         ///     🏭 <i>Input backend service factory resolved during the <see cref="Wire"/>
         ///     phase and consumed during <see cref="Activate"/>.</i>
         /// </summary>
-        private IInputBackendServices backendServices = null!;
+        private IInputBackendServices _backendServices = null!;
 
         /// <summary>
         ///     🪟 <i>Wired window input context providing the native input context
         ///     required for input device backend creation.</i>
         /// </summary>
-        private IWindowContext        windowContext   = null!;
-        private WindowModule          windowModule    = null!;
+        private IWindowContext        _windowContext   = null!;
+        private WindowModule          _windowModule    = null!;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -246,9 +246,9 @@ namespace TKingEngine.Root.Engine.Modules
             ArgumentNullException.ThrowIfNull(inputSettings);
             ArgumentNullException.ThrowIfNull(inputConfig);
 
-            this.logger        = logger;
-            this.inputSettings = inputSettings;
-            this.inputConfig   = inputConfig;
+            this._logger        = logger;
+            this._inputSettings = inputSettings;
+            this._inputConfig   = inputConfig;
             Configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
 
             logger.Debug(
@@ -281,26 +281,26 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Build()
         {
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Build started"
             );
 
-            DeviceManager = new InputDeviceManager(logger);
+            DeviceManager = new InputDeviceManager(_logger);
 
-            State = new InputState(logger);
+            State = new InputState(_logger);
 
             Analyzer = new InputAnalyzer(
                 State,
-                logger
+                _logger
             );
 
-            Registry = new InputRegistry(logger);
+            Registry = new InputRegistry(_logger);
 
             MapManager = new InputMapSetManager(
                 Registry,
-                logger
+                _logger
             );
 
             Facade = new InputFacade(
@@ -310,7 +310,7 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             Manager = new InputManager(
-                logger,
+                _logger,
                 DeviceManager,
                 State,
                 Analyzer,
@@ -330,9 +330,9 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Config()
         {
-            inputConfig = Configuration.Prepare();
+            _inputConfig = Configuration.Prepare();
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 "Input configuration accepted"
@@ -360,24 +360,24 @@ namespace TKingEngine.Root.Engine.Modules
             IServiceContext services
             )
         {
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Wire started"
             );
 
             var windowModule = context.Get<WindowModule>();
-            this.windowModule = windowModule;
+            this._windowModule = windowModule;
 
             IEngineThreadingContext threading = services.Get<IEngineThreadingContext>();
             Manager.BindThreadingContext(threading);
             Facade.BindThreadingContext(threading);
 
             var window = windowModule.Registry.Get(windowModule.WindowId);
-            windowContext    = window.Context;
+            _windowContext    = window.Context;
             Facade.Associate(window.Id);
 
-            backendServices  = services.Get<IInputBackendServices>();
+            _backendServices  = services.Get<IInputBackendServices>();
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -395,14 +395,14 @@ namespace TKingEngine.Root.Engine.Modules
         /// </exception>
         public void Validate()
         {
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Validate input module"
             );
 
-            ArgumentNullException.ThrowIfNull(windowContext);
-            ArgumentNullException.ThrowIfNull(backendServices);
+            ArgumentNullException.ThrowIfNull(_windowContext);
+            ArgumentNullException.ThrowIfNull(_backendServices);
 
             if (DeviceManager is null)
                 throw new InvalidOperationException(
@@ -460,28 +460,28 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Activate()
         {
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Activate started"
             );
 
-            var resolver = backendServices.CreateResolver(
-                windowContext.GetInput(),
-                inputConfig,
-                logger
+            var resolver = _backendServices.CreateResolver(
+                _windowContext.GetInput(),
+                _inputConfig,
+                _logger
             );
 
             // ═══ Backend is resolved via abstraction — no direct API dependency
-            inputBackend = resolver.Resolve(inputSettings);
+            _inputBackend = resolver.Resolve(_inputSettings);
 
             // ═══ Initialize backend: creates SNInputContext + all devices
-            inputBackend.Initialize();
+            _inputBackend.Initialize();
 
-            DeviceManager.AttachDevices(inputBackend.GetDevices());
-            Facade.BindNativeMouseDeltaReset(() => inputBackend.GetMouseResetDelta()?.MouseResetDelta());
+            DeviceManager.AttachDevices(_inputBackend.GetDevices());
+            Facade.BindNativeMouseDeltaReset(() => _inputBackend.GetMouseResetDelta()?.MouseResetDelta());
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Activate completed"
@@ -506,7 +506,7 @@ namespace TKingEngine.Root.Engine.Modules
         {
             ArgumentNullException.ThrowIfNull(registry);
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Runtime started"
@@ -514,31 +514,31 @@ namespace TKingEngine.Root.Engine.Modules
 
             registry.RegisterInitializable(Manager);
             registry.RegisterPreUpdate(Manager);
-            registry.RegisterPreUpdate(new WindowModeDeltaControl(windowModule, Input));
+            registry.RegisterPreUpdate(new WindowModeDeltaControl(_windowModule, Input));
             registry.RegisterPostUpdate(Manager);
         }
 
         private sealed class WindowModeDeltaControl : IPreTickable
         {
-            private readonly IWindow window;
-            private readonly IMouseDeltaControl deltaControl;
-            private WindowMode lastMode;
+            private readonly IWindow _window;
+            private readonly IMouseDeltaControl _deltaControl;
+            private WindowMode _lastMode;
 
             public WindowModeDeltaControl(WindowModule windowModule, IInput input)
             {
                 var instance = windowModule.Registry.Get(windowModule.WindowId);
-                window = instance.Window;
-                deltaControl = input;
-                lastMode = window.Mode;
+                _window = instance.Window;
+                _deltaControl = input;
+                _lastMode = _window.Mode;
             }
 
             public void PreTick(double preDeltaTime)
             {
-                if (window.Mode == lastMode)
+                if (_window.Mode == _lastMode)
                     return;
 
-                lastMode = window.Mode;
-                deltaControl.MouseDeltaControl();
+                _lastMode = _window.Mode;
+                _deltaControl.MouseDeltaControl();
             }
         }
 
@@ -558,16 +558,16 @@ namespace TKingEngine.Root.Engine.Modules
 
         public void Dispose()
         {
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Dispose started"
             );
 
             Manager?.Dispose();
-            inputBackend?.Dispose();
+            _inputBackend?.Dispose();
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Dispose completed"

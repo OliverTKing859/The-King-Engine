@@ -10,12 +10,12 @@ namespace TKingEngine.Graphics.Pipeline
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly MeshVertexElement[]    elements;
+        private readonly MeshVertexElement[]    _elements;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        public IReadOnlyList<MeshVertexElement> Elements => elements;
+        public IReadOnlyList<MeshVertexElement> Elements => _elements;
 
         public int Stride { get; }
 
@@ -32,7 +32,7 @@ namespace TKingEngine.Graphics.Pipeline
             if (stride <= 0)
                 throw new ArgumentOutOfRangeException(nameof(stride));
 
-            this.elements = [.. elements];
+            this._elements = [.. elements];
 
             Stride = stride;
         }
@@ -41,7 +41,7 @@ namespace TKingEngine.Graphics.Pipeline
         // VALUE COMPARISON
         // ════════════════════════════════════════════════════════════════════════════════
         public bool Equals(GraphicsVertexLayout? other)
-            => other is not null && Stride == other.Stride && elements.SequenceEqual(other.elements);
+            => other is not null && Stride == other.Stride && _elements.SequenceEqual(other._elements);
 
         public override bool Equals(object? obj)
             => obj is GraphicsVertexLayout other && Equals(other);
@@ -52,7 +52,7 @@ namespace TKingEngine.Graphics.Pipeline
 
             hash.Add(Stride);
 
-            foreach (MeshVertexElement element in elements)
+            foreach (MeshVertexElement element in _elements)
                 hash.Add(element);
 
             return hash.ToHashCode();

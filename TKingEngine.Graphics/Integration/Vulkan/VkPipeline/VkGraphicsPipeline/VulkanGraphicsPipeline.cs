@@ -40,17 +40,17 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkPipeline.VkGraphicsPipeline
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console Logger.</i></summary>
-        private readonly        ILogger     logger;
-        private readonly        bool        overlayPipeline;
+        private readonly        ILogger     _logger;
+        private readonly        bool        _overlayPipeline;
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
         /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string LogContext = "GraphicsPipeline";
 
         /// <summary>🛠️ <i>Silk.NET Vulkan API function table reference.</i></summary>
-        private readonly Vk     vkApi;
+        private readonly Vk     _vkApi;
         /// <summary>🔌 <i>Logical Vulkan device owning pipeline resources.</i></summary>
-        private readonly VkDeviceHandle vkDevice;
+        private readonly VkDeviceHandle _vkDevice;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -98,10 +98,10 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkPipeline.VkGraphicsPipeline
             bool           overlayPipeline = false
             )
         {
-            this.vkApi    = vkApi;
-            this.vkDevice = vkDevice;
-            this.logger   = logger;
-            this.overlayPipeline = overlayPipeline;
+            this._vkApi    = vkApi;
+            this._vkDevice = vkDevice;
+            this._logger   = logger;
+            this._overlayPipeline = overlayPipeline;
 
             ArgumentNullException.ThrowIfNull(vertexLayout);
 
@@ -144,7 +144,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkPipeline.VkGraphicsPipeline
         /// </exception>
         private void CreatePipelineLayout(DescriptorSetLayout descriptorSetLayout)
         {
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 "Creating pipeline layout."
@@ -166,8 +166,8 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkPipeline.VkGraphicsPipeline
             };
             pipelineLayoutCreateInfo.PPushConstantRanges = &pushConstants;
 
-            Result result = vkApi.CreatePipelineLayout(
-                vkDevice,
+            Result result = _vkApi.CreatePipelineLayout(
+                _vkDevice,
                 &pipelineLayoutCreateInfo,
                 null,
                 out PipelineLayout pipelineLayout
@@ -175,7 +175,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkPipeline.VkGraphicsPipeline
 
             if (result != Result.Success)
             {
-                logger.Error(
+                _logger.Error(
                     LogCategory,
                     LogContext,
                     $"Pipeline layout creation failed: {result}"
@@ -187,7 +187,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkPipeline.VkGraphicsPipeline
 
             Layout = pipelineLayout;
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 "Pipeline layout created."
@@ -221,7 +221,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkPipeline.VkGraphicsPipeline
             GraphicsVertexLayout vertexLayout
             )
         {
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 "Creating graphics pipeline."
@@ -301,7 +301,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkPipeline.VkGraphicsPipeline
                     SType       = StructureType.PipelineRasterizationStateCreateInfo,
 
                     PolygonMode = PolygonMode.Fill,
-                    CullMode    = overlayPipeline
+                    CullMode    = _overlayPipeline
                         ? CullModeFlags.None
                         : CullModeFlags.BackBit,
                     FrontFace   = FrontFace.CounterClockwise,
@@ -322,7 +322,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkPipeline.VkGraphicsPipeline
                         ColorComponentFlags.GBit |
                         ColorComponentFlags.BBit |
                         ColorComponentFlags.ABit,
-                    BlendEnable = overlayPipeline,
+                    BlendEnable = _overlayPipeline,
                     SrcColorBlendFactor = BlendFactor.SrcAlpha,
                     DstColorBlendFactor = BlendFactor.OneMinusSrcAlpha,
                     ColorBlendOp = BlendOp.Add,
@@ -360,8 +360,8 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkPipeline.VkGraphicsPipeline
                     Subpass             = 0
                 };
 
-                Result result = vkApi.CreateGraphicsPipelines(
-                    vkDevice,
+                Result result = _vkApi.CreateGraphicsPipelines(
+                    _vkDevice,
                     default,
                     1,
                     &graphicsPipelineCreateInfo,
@@ -370,7 +370,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkPipeline.VkGraphicsPipeline
                     );
                 if (result != Result.Success)
                 {
-                    logger.Error(
+                    _logger.Error(
                         LogCategory,
                         LogContext,
                         $"Graphics pipeline creation failed: {result}"
@@ -383,7 +383,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkPipeline.VkGraphicsPipeline
 
                 Handle = pipeline;
 
-                logger.Debug(
+                _logger.Debug(
                     LogCategory,
                     LogContext,
                     "Graphics pipeline created."
@@ -406,15 +406,15 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkPipeline.VkGraphicsPipeline
         public void Dispose()
         {
             if (Handle.Handle != 0)
-            vkApi.DestroyPipeline(
-                vkDevice,
+            _vkApi.DestroyPipeline(
+                _vkDevice,
                 Handle,
                 null
             );
 
             if (Layout.Handle != 0)
-            vkApi.DestroyPipelineLayout(
-                vkDevice,
+            _vkApi.DestroyPipelineLayout(
+                _vkDevice,
                 Layout,
                 null
             );
@@ -422,7 +422,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkPipeline.VkGraphicsPipeline
             Handle = default;
             Layout = default;
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 "Graphics pipeline destroyed."

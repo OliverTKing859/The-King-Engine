@@ -52,19 +52,19 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkSynchronization
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console Logger instance.</i></summary>
-        private readonly        ILogger     logger;
+        private readonly        ILogger     _logger;
         /// <summary>📦 <i>Logging Category for Vulkan subsystems.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
         /// <summary>🧭 <i>Logging Context identifier for synchronization operations.</i></summary>
         private static readonly string      LogContext  = "Synchronization";
 
         /// <summary>🛠️ <i>Silk.NET Vulkan API entry point binding.</i></summary>
-        private readonly Vk     vkApi;
+        private readonly Vk     _vkApi;
         /// <summary>🔌 <i>Logical Vulkan device handle used to manage synchronization primitives.</i></summary>
-        private readonly VkDeviceHandle vkDevice;
+        private readonly VkDeviceHandle _vkDevice;
 
         /// <summary>🔽 <i>Disposal guard state preventing redundant cleanups.</i></summary>
-        private bool isDisposed;
+        private bool _isDisposed;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTANTS
@@ -111,9 +111,9 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkSynchronization
             ILogger logger
             ) 
         {
-            this.vkApi    = vkApi;
-            this.vkDevice = vkDevice;
-            this.logger   = logger;
+            this._vkApi    = vkApi;
+            this._vkDevice = vkDevice;
+            this._logger   = logger;
 
             ImageAvailableSemaphores = new Semaphore[MaxFramesInFlight];
             RenderFinishedSemaphores = new Semaphore[MaxFramesInFlight];
@@ -153,8 +153,8 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkSynchronization
 
             // ═══ Wait indefinitely for the GPU to signal that the previous frame is complete.
             // ═══ waitAll = true ensures all fences in the array are awaited (only one here).
-            Result result = vkApi.WaitForFences(
-                vkDevice,
+            Result result = _vkApi.WaitForFences(
+                _vkDevice,
                 fenceCount: 1,
                 &vkFence,
                 true,
@@ -163,7 +163,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkSynchronization
 
             if (result != Result.Success)
             {
-                logger.Error(
+                _logger.Error(
                     LogCategory,
                     LogContext,
                     $"vkWaitForFences failed. Vulkan result: {result}"
@@ -193,15 +193,15 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkSynchronization
             // ═══ Capture the fence handle to avoid repeated property access
             Fence vkFence = InFlightFences[frameIndex];
 
-            Result result = vkApi.ResetFences(
-                vkDevice,
+            Result result = _vkApi.ResetFences(
+                _vkDevice,
                 fenceCount: 1,
                 &vkFence
             );
 
             if (result != Result.Success)
             {
-                logger.Error(
+                _logger.Error(
                     LogCategory,
                     LogContext,
                     $"vkResetFences failed. Vulkan result: {result}"
@@ -243,8 +243,8 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkSynchronization
             // STEP 2 — CREATE THE SEMAPHORE
             // ════════════════════════════════════════════════════════════════════════════════
             Semaphore vkSemaphore;
-            Result result = vkApi.CreateSemaphore(
-                vkDevice,
+            Result result = _vkApi.CreateSemaphore(
+                _vkDevice,
                 &semaphoreCreateInfo,
                 null,
                 &vkSemaphore
@@ -252,7 +252,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkSynchronization
 
             if (result != Result.Success)
             {
-                logger.Error(
+                _logger.Error(
                     LogCategory,
                     LogContext,
                     $"Failed to create {role}[{index}]. Vulkan result: {result}"
@@ -263,7 +263,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkSynchronization
                 );
             }
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 $"VkSemaphore created | Role: {role} | Index: {index}"
@@ -318,8 +318,8 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkSynchronization
             // ════════════════════════════════════════════════════════════════════════════════
             Fence vkFence;
 
-            Result result = vkApi.CreateFence(
-                vkDevice,
+            Result result = _vkApi.CreateFence(
+                _vkDevice,
                 &fenceCreateInfo,
                 null,
                 &vkFence
@@ -327,7 +327,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkSynchronization
 
             if (result != Result.Success)
             {
-                logger.Error(
+                _logger.Error(
                     LogCategory,
                     LogContext,
                     $"Failed to create {role}[{index}]. Vulkan result: {result}"
@@ -338,7 +338,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkSynchronization
                 );
             }
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 $"VkFence created | Role: {role} | Index: {index} | InitialState: Signaled"
@@ -358,7 +358,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkSynchronization
         /// </remarks>
         public void Dispose()
         {
-            if (isDisposed)
+            if (_isDisposed)
                 return;
 
             for (int i = 0; i < MaxFramesInFlight; i++)
@@ -368,8 +368,8 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkSynchronization
                 // ════════════════════════════════════════════════════════════════════════════════
                 // ═══ Destroy the fence only when the handle is valid
                 if (InFlightFences[i].Handle != 0)
-                    vkApi.DestroyFence(
-                        vkDevice,
+                    _vkApi.DestroyFence(
+                        _vkDevice,
                         InFlightFences[i],
                         null
                     );
@@ -378,8 +378,8 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkSynchronization
                 // STEP 2 — DESTROY RENDER FINISHED SEMAPHORE
                 // ════════════════════════════════════════════════════════════════════════════════
                 if (RenderFinishedSemaphores[i].Handle != 0)
-                    vkApi.DestroySemaphore(
-                        vkDevice,
+                    _vkApi.DestroySemaphore(
+                        _vkDevice,
                         RenderFinishedSemaphores[i],
                         null
                     );
@@ -388,16 +388,16 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkSynchronization
                 // STEP 3 — DESTROY IMAGE AVAILABLE SEMAPHORE
                 // ════════════════════════════════════════════════════════════════════════════════
                 if (ImageAvailableSemaphores[i].Handle != 0)
-                    vkApi.DestroySemaphore(
-                        vkDevice,
+                    _vkApi.DestroySemaphore(
+                        _vkDevice,
                         ImageAvailableSemaphores[i],
                         null
                     );
             }
 
-            isDisposed = true;
+            _isDisposed = true;
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 "Destroyed Vulkan synchronization primitives (Fence, RenderFinishedSemaphore, ImageAvailableSemaphore)."

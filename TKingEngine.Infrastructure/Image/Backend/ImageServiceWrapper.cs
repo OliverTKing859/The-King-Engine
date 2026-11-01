@@ -12,15 +12,15 @@ namespace TKingEngine.Infrastructure.Image.Backend
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly IImageBackend backend;
-        private bool disposed;
+        private readonly IImageBackend _backend;
+        private bool _disposed;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         public ImageServiceWrapper(IImageBackend backend)
         {
-            this.backend = backend ?? throw new ArgumentNullException(nameof(backend));
+            this._backend = backend ?? throw new ArgumentNullException(nameof(backend));
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -28,9 +28,9 @@ namespace TKingEngine.Infrastructure.Image.Backend
         // ════════════════════════════════════════════════════════════════════════════════
         public DecodedImage Decode(ReadOnlyMemory<byte> encodedData)
         {
-            ObjectDisposedException.ThrowIf(disposed, this);
+            ObjectDisposedException.ThrowIf(_disposed, this);
 
-            return backend.Decode(encodedData);
+            return _backend.Decode(encodedData);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -38,12 +38,12 @@ namespace TKingEngine.Infrastructure.Image.Backend
         // ════════════════════════════════════════════════════════════════════════════════
         public void Dispose()
         {
-            if (disposed)
+            if (_disposed)
                 return;
 
-            disposed = true;
+            _disposed = true;
 
-            backend.Dispose();
+            _backend.Dispose();
         }
     }
 }

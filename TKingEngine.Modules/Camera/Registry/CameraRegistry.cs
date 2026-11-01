@@ -5,8 +5,8 @@ namespace TKingEngine.Modules.Camera.Registry
     /// </summary>
     internal sealed class CameraRegistry : IDisposable
     {
-        private readonly Dictionary<string, Camera> cameras = new(StringComparer.Ordinal);
-        private bool isDisposed;
+        private readonly Dictionary<string, Camera> _cameras = new(StringComparer.Ordinal);
+        private bool _isDisposed;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -26,23 +26,23 @@ namespace TKingEngine.Modules.Camera.Registry
         // ════════════════════════════════════════════════════════════════════════════════
         public Camera Create(string name)
         {
-            ObjectDisposedException.ThrowIf(isDisposed, this);
+            ObjectDisposedException.ThrowIf(_isDisposed, this);
             ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
-            if (cameras.TryGetValue(name, out Camera? existing))
+            if (_cameras.TryGetValue(name, out Camera? existing))
                 return existing;
 
             Camera camera = new();
 
-            cameras.Add(name, camera);
+            _cameras.Add(name, camera);
 
             return camera;
         }
 
         public void SetActive(string name)
         {
-            ObjectDisposedException.ThrowIf(isDisposed, this);
-            ActiveCamera = cameras.TryGetValue(name, out Camera? camera)
+            ObjectDisposedException.ThrowIf(_isDisposed, this);
+            ActiveCamera = _cameras.TryGetValue(name, out Camera? camera)
                 ? camera
                 : throw new KeyNotFoundException($"Camera '{name}' is not registered.");
         }
@@ -52,12 +52,12 @@ namespace TKingEngine.Modules.Camera.Registry
         // ════════════════════════════════════════════════════════════════════════════════
         public void Dispose()
         {
-            if (isDisposed)
+            if (_isDisposed)
                 return;
 
             ActiveCamera = null;
-            cameras.Clear();
-            isDisposed   = true;
+            _cameras.Clear();
+            _isDisposed   = true;
         }
     }
 }

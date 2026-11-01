@@ -59,19 +59,19 @@ namespace TKingEngine.Modules.Input.Action
         private const double AxisChangeEpsilon = 0.001;
 
         /// <summary>📦 <i>Stores all registered digital button input bindings.</i></summary>
-        private readonly List<IInputBinding> buttonBindings = new(4);
+        private readonly List<IInputBinding> _buttonBindings = new(4);
         /// <summary>📦 <i>Stores all registered analog axis input bindings.</i></summary>
-        private readonly List<IAxisBinding>  axisBindings   = new(2);
+        private readonly List<IAxisBinding>  _axisBindings   = new(2);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // RUNTIME STATE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 <i>Previous evaluated active state used for state transition detection.</i></summary>
-        private bool   wasActive;
+        private bool   _wasActive;
         /// <summary>📦 <i>Current evaluated active state of this input action.</i></summary>
-        private bool   isActive;
+        private bool   _isActive;
         /// <summary>📦 <i>Last evaluated axis value used to track the current analog state.</i></summary>
-        private double lastAxisValue;
+        private double _lastAxisValue;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -85,17 +85,17 @@ namespace TKingEngine.Modules.Input.Action
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public bool IsHeld          => isActive;
+        public bool IsHeld          => _isActive;
         /// <inheritdoc />
-        public bool JustPressed     => isActive && !wasActive;
+        public bool JustPressed     => _isActive && !_wasActive;
         /// <inheritdoc />
-        public bool JustReleased    => !isActive && wasActive;
+        public bool JustReleased    => !_isActive && _wasActive;
         /// <inheritdoc />
         public bool IsDoublePressed { get; set; }
         /// <inheritdoc />
         public bool IsLongPressed   { get; set; }
         /// <inheritdoc />
-        public double Value => lastAxisValue;
+        public double Value => _lastAxisValue;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -125,7 +125,7 @@ namespace TKingEngine.Modules.Input.Action
         {
             ArgumentNullException.ThrowIfNull(keys);
 
-            buttonBindings.Add(
+            _buttonBindings.Add(
                 new KeyCodeBinding(
                     Type,
                     keys
@@ -139,7 +139,7 @@ namespace TKingEngine.Modules.Input.Action
         {
             ArgumentNullException.ThrowIfNull(buttons);
 
-            buttonBindings.Add(
+            _buttonBindings.Add(
                 new MouseButtonBinding(
                     Type,
                     buttons
@@ -152,7 +152,7 @@ namespace TKingEngine.Modules.Input.Action
         {
             ArgumentNullException.ThrowIfNull(buttons);
 
-            buttonBindings.Add(
+            _buttonBindings.Add(
                 new GamepadButtonBinding(
                     Type,
                     buttons
@@ -164,7 +164,7 @@ namespace TKingEngine.Modules.Input.Action
         /// <inheritdoc />
         public void AddAxis(GamepadAxis axis)
         {
-            axisBindings.Add(
+            _axisBindings.Add(
                 new AxisBinding(
                     Type,
                     axis
@@ -187,16 +187,16 @@ namespace TKingEngine.Modules.Input.Action
         {
             Consumed = false;
 
-            wasActive = false;
-            isActive  = false;
+            _wasActive = false;
+            _isActive  = false;
 
-            lastAxisValue = 0;
+            _lastAxisValue = 0;
 
             IsDoublePressed = false;
             IsLongPressed = false;
 
-            buttonBindings.Clear();
-            axisBindings.Clear();
+            _buttonBindings.Clear();
+            _axisBindings.Clear();
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -227,8 +227,8 @@ namespace TKingEngine.Modules.Input.Action
 
             double value = 0;
 
-            for (int i = 0; i < axisBindings.Count; i++)
-                value += axisBindings[i].GetAxis(analyzer);
+            for (int i = 0; i < _axisBindings.Count; i++)
+                value += _axisBindings[i].GetAxis(analyzer);
 
             value = Math.Clamp(
                 value,
@@ -236,7 +236,7 @@ namespace TKingEngine.Modules.Input.Action
                  1d
             );
 
-            lastAxisValue = value;
+            _lastAxisValue = value;
 
             bool axisActive = Math.Abs(value) > AxisChangeEpsilon;
 
@@ -244,8 +244,8 @@ namespace TKingEngine.Modules.Input.Action
                 ? EvaluateAxisButtons(analyzer)
                 : EvaluateButtons(analyzer);
 
-            wasActive = isActive;
-            isActive  = buttonActive || axisActive;
+            _wasActive = _isActive;
+            _isActive  = buttonActive || axisActive;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -256,9 +256,9 @@ namespace TKingEngine.Modules.Input.Action
         /// <returns><c>true</c> when any digital binding satisfies its trigger condition.</returns>
         private bool EvaluateButtons(IInputAnalyzer analyzer)
         {
-            for (int i = 0; i < buttonBindings.Count; i++)
+            for (int i = 0; i < _buttonBindings.Count; i++)
             {
-                var binding = buttonBindings[i];
+                var binding = _buttonBindings[i];
 
                 if (!binding.IsTriggered(analyzer))
                     continue;
@@ -288,9 +288,9 @@ namespace TKingEngine.Modules.Input.Action
         /// <returns><c>true</c> when any digital binding is currently held.</returns>
         private bool EvaluateAxisButtons(IInputAnalyzer analyzer)
         {
-            for (int i = 0; i < buttonBindings.Count; i++)
+            for (int i = 0; i < _buttonBindings.Count; i++)
             {
-                if (buttonBindings[i].IsHeld(analyzer))
+                if (_buttonBindings[i].IsHeld(analyzer))
                     return true;
             }
 

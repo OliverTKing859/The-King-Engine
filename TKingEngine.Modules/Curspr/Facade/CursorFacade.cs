@@ -29,7 +29,7 @@ namespace TKingEngine.Modules.Cursor.Facade
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 <i>Internal cursor state provider used to execute cursor operations.</i></summary>
-        private readonly ICursorState state;
+        private readonly ICursorState _state;
         public WindowId WindowId { get; }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -44,7 +44,7 @@ namespace TKingEngine.Modules.Cursor.Facade
         {
             ArgumentNullException.ThrowIfNull(state);
 
-            this.state = state;
+            this._state = state;
             WindowId = windowId;
         }
 
@@ -56,7 +56,7 @@ namespace TKingEngine.Modules.Cursor.Facade
         /// </summary>
         /// <param name="mode">🖱️ <i>The cursor mode to apply.</i></param>
         public void SetCursorMode(CursorMode mode)
-            => state.SetCursorMode(mode);
+            => _state.SetCursorMode(mode);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // GET CURSOR MODE
@@ -66,6 +66,6 @@ namespace TKingEngine.Modules.Cursor.Facade
         /// </summary>
         /// <returns>The active <see cref="CursorMode"/> value.</returns>
         public CursorMode GetCursorMode()
-            => state.GetCursorMode();
+            => _state.GetCursorMode();
     }
 }

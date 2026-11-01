@@ -75,7 +75,7 @@ namespace TKingEngine.Modules.Input.Registry
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console logger used for registry diagnostics and state changes.</i></summary>
-        private readonly        ILogger     logger;
+        private readonly        ILogger     _logger;
         /// <summary>📑 <i>Logging category assigned to input registry messages.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
         /// <summary>🧭 <i>Logging context identifier used for registry messages.</i></summary>
@@ -88,16 +88,16 @@ namespace TKingEngine.Modules.Input.Registry
         ///     Map identifiers use ordinal string comparison because they represent
         ///     technical engine identifiers rather than user-facing textual values.
         /// </remarks>
-        private readonly Dictionary<string, IInputActionMap> maps         = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, IInputActionMap> _maps         = new(StringComparer.Ordinal);
         /// <summary>📦 <i>Cached collection of registered action maps ordered for runtime evaluation.</i></summary>
-        private readonly List<IInputActionMap>               sortedMaps   = new();
+        private readonly List<IInputActionMap>               _sortedMaps   = new();
         /// <summary>📋 <i>Set of action map identifiers permitted to participate in the current input evaluation.</i></summary>
-        private readonly HashSet<string>                     mapWhitelist = new(StringComparer.Ordinal);
+        private readonly HashSet<string>                     _mapWhitelist = new(StringComparer.Ordinal);
 
         /// <summary>🚩 <i>Indicates whether the cached action map evaluation order requires rebuilding.</i></summary>
-        private bool  dirty = true;
+        private bool  _dirty = true;
         /// <summary>🔢 <i>Monotonic counter used to preserve deterministic action map creation order.</i></summary>
-        private ulong creationCounter;
+        private ulong _creationCounter;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -113,7 +113,7 @@ namespace TKingEngine.Modules.Input.Registry
         {
             ArgumentNullException.ThrowIfNull(logger);
 
-            this.logger = logger;
+            this._logger = logger;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -140,9 +140,9 @@ namespace TKingEngine.Modules.Input.Registry
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
-            if (maps.TryGetValue(name, out var existingMap))
+            if (_maps.TryGetValue(name, out var existingMap))
             {
-                logger.Warn(
+                _logger.Warn(
                     LogCategory,
                     LogContext,
                     $"Map '{name}' already exists."
@@ -154,15 +154,15 @@ namespace TKingEngine.Modules.Input.Registry
             var map = new InputActionMap(
                 name,
                 priority,
-                creationCounter++,
-                logger
+                _creationCounter++,
+                _logger
             );
 
-            maps.Add(name, map);
+            _maps.Add(name, map);
 
-            dirty = true;
+            _dirty = true;
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 $"Map '{name}' created with priority {priority}."
@@ -180,7 +180,7 @@ namespace TKingEngine.Modules.Input.Registry
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
-            if (maps.TryGetValue(name, out var map))
+            if (_maps.TryGetValue(name, out var map))
                 return map;
 
             throw new KeyNotFoundException(
@@ -349,21 +349,21 @@ namespace TKingEngine.Modules.Input.Registry
 
                 ArgumentException.ThrowIfNullOrWhiteSpace(mapName);
 
-                if (!maps.ContainsKey(mapName))
+                if (!_maps.ContainsKey(mapName))
                     throw new InvalidOperationException(
                         $"Cannot add unknown map '{mapName}' to input whitelist."
                 );
             }
 
-            mapWhitelist.Clear();
+            _mapWhitelist.Clear();
 
             for (int i = 0; i < mapNames.Count; i++)
-                mapWhitelist.Add(mapNames[i]);
+                _mapWhitelist.Add(mapNames[i]);
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
-                $"Input map whitelist updated: [{string.Join(", ", mapWhitelist)}]"
+                $"Input map whitelist updated: [{string.Join(", ", _mapWhitelist)}]"
             );
         }
 
@@ -389,14 +389,14 @@ namespace TKingEngine.Modules.Input.Registry
         {
             ArgumentNullException.ThrowIfNull(analyzer);
 
-            if (dirty)
+            if (_dirty)
                 RebuildSortedMaps();
 
-            for (int i = 0; i < sortedMaps.Count; i++)
+            for (int i = 0; i < _sortedMaps.Count; i++)
             {
-                var map = sortedMaps[i];
+                var map = _sortedMaps[i];
 
-                if (!mapWhitelist.Contains(map.Name))
+                if (!_mapWhitelist.Contains(map.Name))
                     continue;
 
                 if (map.Evaluate(analyzer))
@@ -421,16 +421,16 @@ namespace TKingEngine.Modules.Input.Registry
         /// </remarks>
         public void Clear()
         {
-            foreach (var map in maps.Values)
+            foreach (var map in _maps.Values)
                 map.Destroy();
 
-            maps.Clear();
-            sortedMaps.Clear();
-            mapWhitelist.Clear();
+            _maps.Clear();
+            _sortedMaps.Clear();
+            _mapWhitelist.Clear();
 
-            dirty = false;
+            _dirty = false;
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 "All input maps cleared."
@@ -480,11 +480,11 @@ namespace TKingEngine.Modules.Input.Registry
         /// </remarks>
         private void RebuildSortedMaps()
         {
-            sortedMaps.Clear();
+            _sortedMaps.Clear();
 
-            sortedMaps.AddRange(maps.Values);
+            _sortedMaps.AddRange(_maps.Values);
 
-            sortedMaps.Sort(
+            _sortedMaps.Sort(
                 static (a, b) =>
                 {
                     int priorityCompare =
@@ -499,7 +499,7 @@ namespace TKingEngine.Modules.Input.Registry
                 }
             );
 
-            dirty = false;
+            _dirty = false;
         }
     }
 }

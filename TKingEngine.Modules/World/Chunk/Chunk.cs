@@ -54,7 +54,7 @@
         // ═══ byte = 255 Blocktypen, 0 = Luft
         // ═══ Later, it is converted using a complex string-to-ID system
         // ═══ Example: Mod compatibility
-        private readonly ushort[,,] blocks = new ushort[Size, Size, Size];
+        private readonly ushort[,,] _blocks = new ushort[Size, Size, Size];
 
 
         // ════════════════════════════════════════════════════════════
@@ -78,7 +78,7 @@
         /// <param name="y">Local Y coordinate within the chunk (0-15).</param>
         /// <param name="z">Local Z coordinate within the chunk (0-15).</param>
         /// <returns>The block ID at the specified position (0 = air).</returns>
-        public ushort GetBlock(int x, int y, int z) => blocks[x, y, z];
+        public ushort GetBlock(int x, int y, int z) => _blocks[x, y, z];
 
         /// <summary>
         /// Sets the block ID at the specified local chunk coordinates.
@@ -91,9 +91,9 @@
         /// <param name="id">The block ID to assign (0 = air, 1-65535 = block types).</param>
         public void SetBlock(int x, int y, int z, ushort id)
         {
-            if (blocks[x, y, z] == id) return;
+            if (_blocks[x, y, z] == id) return;
 
-            blocks[x, y, z] = id;
+            _blocks[x, y, z] = id;
             MarkDirty();
             MarkNeedsToMesh();
 
@@ -116,7 +116,7 @@
         /// <param name="y">Local Y coordinate within the chunk (0-15).</param>
         /// <param name="z">Local Z coordinate within the chunk (0-15).</param>
         /// <returns>True if the block is air (ID = 0), false otherwise.</returns>
-        public bool IsAir(int x, int y, int z) => blocks[x, y, z] == 0;
+        public bool IsAir(int x, int y, int z) => _blocks[x, y, z] == 0;
 
         /// <summary>
         /// Checks if the specified coordinates are within the valid chunk bounds.

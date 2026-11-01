@@ -6,9 +6,9 @@ namespace TKingEngine.Internal.Core.Diagnostics;
 /// </summary>
 internal sealed class EngineDiagnosticsStore
 {
-    private EngineDiagnosticsSnapshot snapshot = EngineDiagnosticsSnapshot.Empty;
+    private EngineDiagnosticsSnapshot _snapshot = EngineDiagnosticsSnapshot.Empty;
 
-    public EngineDiagnosticsSnapshot Snapshot => Volatile.Read(ref snapshot);
+    public EngineDiagnosticsSnapshot Snapshot => Volatile.Read(ref _snapshot);
 
     public void PublishRender(RenderDiagnostics diagnostics)
         => Update(current => current with { Render = diagnostics });
@@ -20,7 +20,7 @@ internal sealed class EngineDiagnosticsStore
         => Update(current => current with { Platform = diagnostics });
 
     public void Publish(EngineDiagnosticsSnapshot diagnostics)
-        => Volatile.Write(ref snapshot, diagnostics ?? throw new ArgumentNullException(nameof(diagnostics)));
+        => Volatile.Write(ref _snapshot, diagnostics ?? throw new ArgumentNullException(nameof(diagnostics)));
 
     private void Update(Func<EngineDiagnosticsSnapshot, EngineDiagnosticsSnapshot> update)
     {
@@ -28,7 +28,7 @@ internal sealed class EngineDiagnosticsStore
         {
             EngineDiagnosticsSnapshot current = Snapshot;
             EngineDiagnosticsSnapshot next = update(current);
-            if (ReferenceEquals(Interlocked.CompareExchange(ref snapshot, next, current), current))
+            if (ReferenceEquals(Interlocked.CompareExchange(ref _snapshot, next, current), current))
                 return;
         }
     }

@@ -7,20 +7,20 @@ namespace TKingEngine.Modules.Configuration.Registry;
 /// <summary>Stores configuration entries and their type-based identity.</summary>
 internal sealed class ConfigRegistry
 {
-    private readonly Dictionary<Type, ConfigRegistration> registrations = new();
+    private readonly Dictionary<Type, ConfigRegistration> _registrations = new();
 
     // ════════════════════════════════════════════════════════════════════════════════
     // PROPERTIES
     // ════════════════════════════════════════════════════════════════════════════════
     public IReadOnlyCollection<Type> RegisteredTypes
-        => registrations.Keys.ToArray();
+        => _registrations.Keys.ToArray();
 
     // ════════════════════════════════════════════════════════════════════════════════
     // CONFIGURATION REGISTRATION
     // ════════════════════════════════════════════════════════════════════════════════
     public bool Contains<TConfig>()
         where TConfig : class
-        => registrations.ContainsKey(typeof(TConfig));
+        => _registrations.ContainsKey(typeof(TConfig));
 
     public void Register<TConfig>(TConfig configuration)
         where TConfig : class
@@ -28,7 +28,7 @@ internal sealed class ConfigRegistry
         ArgumentNullException.ThrowIfNull(configuration);
 
         Type type = typeof(TConfig);
-        if (!registrations.TryAdd(type, new ConfigRegistration(type, configuration)))
+        if (!_registrations.TryAdd(type, new ConfigRegistration(type, configuration)))
             throw new InvalidOperationException(
                 $"Configuration type '{type.FullName}' is already registered.");
     }
@@ -36,7 +36,7 @@ internal sealed class ConfigRegistry
     public bool TryGet<TConfig>(out TConfig? configuration)
         where TConfig : class
     {
-        if (registrations.TryGetValue(typeof(TConfig), out ConfigRegistration? entry))
+        if (_registrations.TryGetValue(typeof(TConfig), out ConfigRegistration? entry))
         {
             configuration = (TConfig)entry.Value;
             return true;
@@ -52,14 +52,14 @@ internal sealed class ConfigRegistry
         ArgumentNullException.ThrowIfNull(configuration);
 
         Type type = typeof(TConfig);
-        if (!registrations.ContainsKey(type))
+        if (!_registrations.ContainsKey(type))
             return false;
 
-        registrations[type] = new ConfigRegistration(type, configuration);
+        _registrations[type] = new ConfigRegistration(type, configuration);
         return true;
     }
 
     public bool Remove<TConfig>()
         where TConfig : class
-        => registrations.Remove(typeof(TConfig));
+        => _registrations.Remove(typeof(TConfig));
 }

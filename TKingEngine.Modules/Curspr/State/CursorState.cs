@@ -52,28 +52,28 @@ namespace TKingEngine.Modules.Cursor.State
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console logger used for state resolution diagnostics.</i></summary>
-        private readonly        ILogger     logger;
+        private readonly        ILogger     _logger;
         /// <summary>📦 <i>Logging category assigned to cursor state resolution.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Cursor;
         /// <summary>🧭 <i>Logging context identifying the cursor state.</i></summary>
         private static readonly string      LogContext  = "Manager";
 
         /// <summary>📦 <i>Real-time mouse input state supplier.</i></summary>
-        private readonly IInputMouseState     mouseState;
+        private readonly IInputMouseState     _mouseState;
         /// <summary>🪟 <i>Window host interface providing boundary metrics.</i></summary>
-        private readonly IWindow              window;
+        private readonly IWindow              _window;
         /// <summary>🛠️ <i>Internal cursor device control abstraction.</i></summary>
-        private readonly ICursorDeviceControl deviceControl;
+        private readonly ICursorDeviceControl _deviceControl;
         /// <summary>⚙️ <i>Input sub-system interface for delta manipulation.</i></summary>
-        private readonly IMouseDeltaControl   deltaControl;
-        private readonly Func<CursorMode, bool>? requestPlatformMode;
-        private readonly Func<Vec2F<double>, bool>? requestPlatformPosition;
+        private readonly IMouseDeltaControl   _deltaControl;
+        private readonly Func<CursorMode, bool>? _requestPlatformMode;
+        private readonly Func<Vec2F<double>, bool>? _requestPlatformPosition;
 
         /// <summary>🔒 <i>🔒 Attaches the cursor confinement capability provided by the resolved backend.</i></summary>
-        private          ICursorConfinementCapability? confinementCapability;
+        private          ICursorConfinementCapability? _confinementCapability;
 
         /// <summary>🖱️ <i>Currently active cursor operation mode.</i></summary>
-        private CursorMode currentMode = CursorMode.Visible;
+        private CursorMode _currentMode = CursorMode.Visible;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -103,13 +103,13 @@ namespace TKingEngine.Modules.Cursor.State
             ArgumentNullException.ThrowIfNull(deviceControl);
             ArgumentNullException.ThrowIfNull(deltaControl);
 
-            this.logger                = logger;
-            this.mouseState            = mouseState;
-            this.window                = window;
-            this.deviceControl         = deviceControl;
-            this.deltaControl          = deltaControl;
-            this.requestPlatformMode   = requestPlatformMode;
-            this.requestPlatformPosition = requestPlatformPosition;
+            this._logger                = logger;
+            this._mouseState            = mouseState;
+            this._window                = window;
+            this._deviceControl         = deviceControl;
+            this._deltaControl          = deltaControl;
+            this._requestPlatformMode   = requestPlatformMode;
+            this._requestPlatformPosition = requestPlatformPosition;
         }
         // ════════════════════════════════════════════════════════════════════════════════
         // BACKEND
@@ -129,7 +129,7 @@ namespace TKingEngine.Modules.Cursor.State
         {
             ArgumentNullException.ThrowIfNull(capability);
 
-            confinementCapability = capability;
+            _confinementCapability = capability;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -146,24 +146,24 @@ namespace TKingEngine.Modules.Cursor.State
         /// <param name="cursorMode">🖱️ <i>The cursor mode to set as the active mode.</i></param>
         public void SetCursorMode(CursorMode cursorMode)
         {
-            if (requestPlatformMode is not null && !requestPlatformMode(cursorMode))
+            if (_requestPlatformMode is not null && !_requestPlatformMode(cursorMode))
             {
-                logger.Warn(
+                _logger.Warn(
                     LogCategory,
                     LogContext,
                     $"Cursor mode request '{cursorMode}' was rejected by the platform boundary.");
                 return;
             }
 
-            currentMode = cursorMode;
+            _currentMode = cursorMode;
 
-            if (requestPlatformMode is null)
-                deviceControl.SetMode(cursorMode);
+            if (_requestPlatformMode is null)
+                _deviceControl.SetMode(cursorMode);
 
             // ═══ Prevent delta spike from mode-change cursor jump
-            deltaControl.MouseDeltaControl();
+            _deltaControl.MouseDeltaControl();
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 $"Cursor mode set to '{cursorMode}'"
@@ -171,16 +171,16 @@ namespace TKingEngine.Modules.Cursor.State
         }
 
         public void ApplyPlatformMode(CursorMode cursorMode)
-            => deviceControl.SetMode(cursorMode);
+            => _deviceControl.SetMode(cursorMode);
 
         public void ApplyPlatformPosition(Vec2F<double> position)
-            => deviceControl.ConstrainPosition(position);
+            => _deviceControl.ConstrainPosition(position);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         /// <returns>The active <see cref="CursorMode"/> value.</returns>
         public CursorMode GetCursorMode()
-            => currentMode;
+            => _currentMode;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONFINEMENT LOGIC
@@ -198,14 +198,14 @@ namespace TKingEngine.Modules.Cursor.State
         /// </remarks>
         public void ApplyConfinement()
         {
-            if (confinementCapability is null || !confinementCapability.SupportsNativeConfinement)
+            if (_confinementCapability is null || !_confinementCapability.SupportsNativeConfinement)
                 return;
 
-            if (currentMode != CursorMode.Confined && currentMode != CursorMode.ConfinedHidden)
+            if (_currentMode != CursorMode.Confined && _currentMode != CursorMode.ConfinedHidden)
                 return;
 
-            var pos = mouseState.Position;
-            var size = window.Size;
+            var pos = _mouseState.Position;
+            var size = _window.Size;
 
             var clampedX = Math.Clamp(pos.X, 0, size.X);
             var clampedY = Math.Clamp(pos.Y, 0, size.Y);
@@ -215,10 +215,10 @@ namespace TKingEngine.Modules.Cursor.State
             {
                 var clampedPosition = new Vec2F<double>(clampedX, clampedY);
 
-                if (requestPlatformPosition is not null)
-                    requestPlatformPosition(clampedPosition);
+                if (_requestPlatformPosition is not null)
+                    _requestPlatformPosition(clampedPosition);
                 else
-                    deviceControl.ConstrainPosition(clampedPosition);
+                    _deviceControl.ConstrainPosition(clampedPosition);
             }
         }
     }

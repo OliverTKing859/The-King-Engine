@@ -36,7 +36,7 @@ namespace TKingEngine.Infrastructure.Cursor.Integration.SilkNet.Device
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖱️ <i>Silk.NET mouse interface used to modify the hardware cursor.</i></summary>
-        private readonly IMouse? mouse;
+        private readonly IMouse? _mouse;
 
         // ════════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -48,7 +48,7 @@ namespace TKingEngine.Infrastructure.Cursor.Integration.SilkNet.Device
         /// <param name="mouse">🖱️ <i>Silk.NET mouse interface used for hardware cursor operations.</i></param>
         internal SilkNetCursorDevice(IMouse? mouse)
         {
-            this.mouse = mouse;
+            this._mouse = mouse;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════════
@@ -57,25 +57,25 @@ namespace TKingEngine.Infrastructure.Cursor.Integration.SilkNet.Device
         /// <inheritdoc />
         public void SetMode(EngineCursorMode cursorMode)
         {
-            if (mouse is null)
+            if (_mouse is null)
                 return;
 
-            var cursor = mouse.Cursor;
+            var cursor = _mouse.Cursor;
 
             if (cursor is null)
                 return;
 
-            mouse.Cursor.CursorMode = CursorConverter.ToSilkNetMode(cursorMode);
+            _mouse.Cursor.CursorMode = CursorConverter.ToSilkNetMode(cursorMode);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void ConstrainPosition(Vec2F<double> position)
         {
-            if (mouse is null)
+            if (_mouse is null)
                 return;
 
-            mouse.Position = new Vector2(
+            _mouse.Position = new Vector2(
                 (float)position.X,
                 (float)position.Y
             );

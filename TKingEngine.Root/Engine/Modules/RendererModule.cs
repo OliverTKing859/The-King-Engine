@@ -28,13 +28,13 @@ namespace TKingEngine.Root.Engine.Modules
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Logger instance used for graphic module lifecycle diagnostics.</i></summary>
-        private readonly        ILogger     logger;
+        private readonly        ILogger     _logger;
         /// <summary>📦 <i>Logging category associated with root-level engine module operations.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Root;
         /// <summary>🧭 <i>Logging context identifier for the graphic module.</i></summary>
         private static readonly string      LogContext  = nameof(RendererModule);
         /// <summary>Asset access used to preload engine-owned overlay shaders during Activate.</summary>
-        private IAssets? engineAssets;
+        private IAssets? _engineAssets;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -55,7 +55,7 @@ namespace TKingEngine.Root.Engine.Modules
         public RendererModule(ILogger logger)
         {
             ArgumentNullException.ThrowIfNull(logger);
-            this.logger = logger;
+            this._logger = logger;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -66,13 +66,13 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════════════════════════
         public void Build()
         {
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Build started"
             );
 
-            Manager = new RendererManager(logger);
+            Manager = new RendererManager(_logger);
             Facade = new RendererFacade(Manager);
         }
 
@@ -84,7 +84,7 @@ namespace TKingEngine.Root.Engine.Modules
             if (Settings.Hz < 0 || double.IsNaN(Settings.Hz) || double.IsInfinity(Settings.Hz))
                 throw new InvalidOperationException("Renderer.Hz must be zero or a finite positive value.");
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 "Config skipped"
@@ -99,7 +99,7 @@ namespace TKingEngine.Root.Engine.Modules
             IServiceContext services
             )
         {
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Wire started"
@@ -121,9 +121,9 @@ namespace TKingEngine.Root.Engine.Modules
                 context.Get<TextureModule>().Manager.CreateResourceSet
             );
 
-            engineAssets = context.Get<AssetsModule>().Assets;
+            _engineAssets = context.Get<AssetsModule>().Assets;
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Wire completed"
@@ -135,7 +135,7 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════════════════════════
         public void Validate()
         {
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Validating renderer module."
@@ -157,7 +157,7 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════════════════════════
         public void Activate()
         {
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 "Renderer activation delegated to Graphics."
@@ -168,19 +168,19 @@ namespace TKingEngine.Root.Engine.Modules
 
         private void LoadEngineOverlayShaders()
         {
-            if (engineAssets is null)
+            if (_engineAssets is null)
             {
-                logger.Error(LogCategory, LogContext,
+                _logger.Error(LogCategory, LogContext,
                     "Cannot preload engine overlay shaders: asset system not available.");
                 return;
             }
 
             try
             {
-                engineAssets.Load<IShader>("engine://shaders/imgui/imgui.vert");
-                engineAssets.Load<IShader>("engine://shaders/imgui/imgui.frag");
+                _engineAssets.Load<IShader>("engine://shaders/imgui/imgui.vert");
+                _engineAssets.Load<IShader>("engine://shaders/imgui/imgui.frag");
 
-                logger.Info(LogCategory, LogContext, "Engine overlay shaders loaded.");
+                _logger.Info(LogCategory, LogContext, "Engine overlay shaders loaded.");
             }
             catch (FileNotFoundException ex)
             {
@@ -198,7 +198,7 @@ namespace TKingEngine.Root.Engine.Modules
         {
             ArgumentNullException.ThrowIfNull(registry);
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Runtime started"
@@ -216,7 +216,7 @@ namespace TKingEngine.Root.Engine.Modules
 
         public void Dispose()
         {
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Dispose started"
@@ -224,9 +224,9 @@ namespace TKingEngine.Root.Engine.Modules
 
             Manager = null!;
             Facade  = null!;
-            engineAssets = null;
+            _engineAssets = null;
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Dispose completed"

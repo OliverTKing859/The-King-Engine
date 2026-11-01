@@ -13,7 +13,7 @@ namespace TKingEngine.Modules.Window.Mode.Registry
     {
         internal static WindowModeRegistry Shared { get; } = new();
 
-        private readonly IReadOnlyDictionary<WindowMode, WindowModeSpecification> specifications =
+        private readonly IReadOnlyDictionary<WindowMode, WindowModeSpecification> _specifications =
             new Dictionary<WindowMode, WindowModeSpecification>
             {
                 [WindowMode.Windowed] = new WindowedSpecification(),
@@ -24,15 +24,15 @@ namespace TKingEngine.Modules.Window.Mode.Registry
             };
 
         public IReadOnlyCollection<WindowModeSpecification> Specifications
-            => specifications.Values.ToArray();
+            => _specifications.Values.ToArray();
 
         public WindowModeSpecification Get(WindowMode mode)
-            => specifications.TryGetValue(mode, out WindowModeSpecification? specification)
+            => _specifications.TryGetValue(mode, out WindowModeSpecification? specification)
                 ? specification
                 : throw new NotSupportedException(
                     $"Window mode '{mode}' is not registered by the window engine.");
 
         public bool TryGet(WindowMode mode, out WindowModeSpecification? specification)
-            => specifications.TryGetValue(mode, out specification);
+            => _specifications.TryGetValue(mode, out specification);
     }
 }

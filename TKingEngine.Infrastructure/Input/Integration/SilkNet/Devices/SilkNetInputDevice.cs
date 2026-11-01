@@ -60,7 +60,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices
         protected abstract string LogContext { get; }
 
         /// <summary>🚩 <i>Internal guard indicating whether an input sink is currently registered.</i></summary>
-        private bool isRegistered;
+        private bool _isRegistered;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // SHARED STATE
@@ -110,7 +110,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices
         {
             ArgumentNullException.ThrowIfNull(sink);
 
-            if (isRegistered)
+            if (_isRegistered)
             {
                 logger.Warn(
                     LogCategory,
@@ -122,7 +122,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices
             }
 
             this.sink    = sink;
-            isRegistered = true;
+            _isRegistered = true;
 
             logger.Trace(
                 LogCategory,
@@ -143,10 +143,10 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices
         /// </returns>
         protected bool TryUnregister()
         {
-            if (!isRegistered)
+            if (!_isRegistered)
                 return false;
 
-            isRegistered = false;
+            _isRegistered = false;
             sink         = null;
 
             logger.Trace(

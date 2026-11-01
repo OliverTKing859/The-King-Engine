@@ -142,37 +142,37 @@ public sealed class ModuleOptionsTests
 
     private sealed class TestConfiguration : TKingEngine.API.Module.Config.IConfig
     {
-        private readonly IReadOnlyDictionary<(string Section, string Key), object?> values;
-        private readonly TKingEngine.API.Core.Game.IGameConfiguration gameConfiguration;
+        private readonly IReadOnlyDictionary<(string Section, string Key), object?> _values;
+        private readonly TKingEngine.API.Core.Game.IGameConfiguration _gameConfiguration;
 
         public TestConfiguration(
             IReadOnlyDictionary<(string Section, string Key), object?> values)
         {
-            this.values = values;
-            gameConfiguration = new GameConfiguration(values);
+            this._values = values;
+            _gameConfiguration = new GameConfiguration(values);
         }
 
         public bool TryGet<TConfig>(out TConfig? configuration)
             where TConfig : class
         {
-            configuration = gameConfiguration as TConfig;
+            configuration = _gameConfiguration as TConfig;
             return configuration is not null;
         }
 
         private sealed class GameConfiguration : TKingEngine.API.Core.Game.IGameConfiguration
         {
-            private readonly IReadOnlyDictionary<(string Section, string Key), object?> values;
+            private readonly IReadOnlyDictionary<(string Section, string Key), object?> _values;
 
             public GameConfiguration(
                 IReadOnlyDictionary<(string Section, string Key), object?> values)
-                => this.values = values;
+                => this._values = values;
 
             public IReadOnlyDictionary<string, object?> Values
                 => new Dictionary<string, object?>();
 
             public bool TryGet<T>(string section, string key, out T value)
             {
-                if (values.TryGetValue((section, key), out object? raw)
+                if (_values.TryGetValue((section, key), out object? raw)
                     && raw is T typed)
                 {
                     value = typed;

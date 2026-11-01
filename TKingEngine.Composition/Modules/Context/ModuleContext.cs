@@ -26,7 +26,7 @@ namespace TKingEngine.Composition.Modules.Context
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console Logger.</i></summary>
-        private readonly        ILogger     logger;
+        private readonly        ILogger     _logger;
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Module;
         /// <summary>🧭 <i>Logging Context.</i></summary>
@@ -45,7 +45,7 @@ namespace TKingEngine.Composition.Modules.Context
         /// <param name="logger">🖨️ <i>Logger instance used for module resolution diagnostics and error reporting.</i></param>
         public ModuleContext(ILogger logger)
         {
-            this.logger = logger;
+            this._logger = logger;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -64,7 +64,7 @@ namespace TKingEngine.Composition.Modules.Context
             {
                 string typeName = type.Name;
 
-                logger.Error(
+                _logger.Error(
                     LogCategory,
                     LogContext,
                     $"'{typeName}' Not registered."

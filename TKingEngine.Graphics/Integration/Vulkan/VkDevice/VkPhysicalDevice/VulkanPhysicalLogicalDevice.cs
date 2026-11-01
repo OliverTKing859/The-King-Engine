@@ -49,17 +49,17 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkDevice.VkPhysicalDevice
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console Logger.</i></summary>
-        private readonly        ILogger     logger;
+        private readonly        ILogger     _logger;
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
         /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "DeviceContext";
 
         /// <summary>🛠️ <i>Silk.NET Vulkan API entry point for direct queue commands.</i></summary>
-        private readonly Vk vkApi;
+        private readonly Vk _vkApi;
 
         /// <summary>🔽 <i>Tracks the disposal state of the device context.</i></summary>
-        private bool isDisposed;
+        private bool _isDisposed;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -100,8 +100,8 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkDevice.VkPhysicalDevice
             ILogger    logger
             )
         {
-            this.vkApi  = vkApi;
-            this.logger = logger;
+            this._vkApi  = vkApi;
+            this._logger = logger;
 
             SelectPhysicalDevice(
                 vkInstance,
@@ -135,7 +135,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkDevice.VkPhysicalDevice
         {
             uint deviceCount = 0;
 
-            vkApi.EnumeratePhysicalDevices(
+            _vkApi.EnumeratePhysicalDevices(
                 instance,
                 ref deviceCount,
                 null
@@ -143,7 +143,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkDevice.VkPhysicalDevice
 
             if (deviceCount == 0)
             {
-                logger.Error(
+                _logger.Error(
                     LogCategory,
                     LogContext,
                     "No Vulkan-capable GPU found."
@@ -157,18 +157,18 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkDevice.VkPhysicalDevice
             var devices = new PhysicalDevice[deviceCount];
 
             fixed (PhysicalDevice* pDevices = devices)
-                vkApi.EnumeratePhysicalDevices(
+                _vkApi.EnumeratePhysicalDevices(
                     instance,
                     ref deviceCount,
                     pDevices
                 );
 
-            if (!vkApi.TryGetInstanceExtension<KhrSurface>(
+            if (!_vkApi.TryGetInstanceExtension<KhrSurface>(
                 instance,
                 out var khrSurface
                 ))
             {
-                logger.Error(
+                _logger.Error(
                     LogCategory,
                     LogContext,
                     "VK_KHR_surface extension not available."
@@ -194,11 +194,11 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkDevice.VkPhysicalDevice
                     GraphicsFamily = graphicsFamily;
                     PresentFamily  = presentFamily;
 
-                    vkApi.GetPhysicalDeviceProperties(vkDevice, out var properties);
+                    _vkApi.GetPhysicalDeviceProperties(vkDevice, out var properties);
 
                     string gpuName = SilkMarshal.PtrToString((nint)properties.DeviceName) ?? "Unknown GPU";
 
-                    logger.Info(
+                    _logger.Info(
                         LogCategory,
                         LogContext,
                         $"Selected GPU: {gpuName} | " +
@@ -210,7 +210,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkDevice.VkPhysicalDevice
                 }
             }
 
-            logger.Error(
+            _logger.Error(
                 LogCategory,
                 LogContext,
                 "No suitable GPU with required queue families found."
@@ -246,7 +246,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkDevice.VkPhysicalDevice
 
             uint familyCount = 0;
 
-            vkApi.GetPhysicalDeviceQueueFamilyProperties(
+            _vkApi.GetPhysicalDeviceQueueFamilyProperties(
                 vkDevice,
                 ref familyCount,
                 null
@@ -258,7 +258,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkDevice.VkPhysicalDevice
 
             fixed (QueueFamilyProperties* pFamilies = families)
             {
-                vkApi.GetPhysicalDeviceQueueFamilyProperties(
+                _vkApi.GetPhysicalDeviceQueueFamilyProperties(
                     vkDevice,
                     ref familyCount,
                     pFamilies
@@ -358,14 +358,14 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkDevice.VkPhysicalDevice
                         PEnabledFeatures        = &features
                     };
 
-                    if (vkApi.CreateDevice(
+                    if (_vkApi.CreateDevice(
                         PhysicalDevice,
                         in createInfo,
                         null,
                         out var vkDevice)
                         != Result.Success)
                     {
-                        logger.Error(
+                        _logger.Error(
                             LogCategory,
                             LogContext,
                             "Failed to create logical Vulkan device."
@@ -389,7 +389,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkDevice.VkPhysicalDevice
             }
 
             // ═══ Retrieve graphics queue handle from logical device
-            vkApi.GetDeviceQueue(
+            _vkApi.GetDeviceQueue(
                 LogicalDevice,
                 GraphicsFamily,
                 0,
@@ -397,7 +397,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkDevice.VkPhysicalDevice
             );
 
             // ═══ Retrieve presentation queue handle from logical device
-            vkApi.GetDeviceQueue(
+            _vkApi.GetDeviceQueue(
                 LogicalDevice,
                 PresentFamily,
                 0,
@@ -407,7 +407,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkDevice.VkPhysicalDevice
             GraphicsQueue = graphicQueue;
             PresentQueue  = presentQueue;
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Logical device and queues created."
@@ -422,9 +422,9 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkDevice.VkPhysicalDevice
         /// </summary>
         public void WaitIdle()
         {
-            vkApi.DeviceWaitIdle(LogicalDevice);
+            _vkApi.DeviceWaitIdle(LogicalDevice);
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 "DeviceWaitIdle completed."
@@ -442,9 +442,9 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkDevice.VkPhysicalDevice
         /// </remarks>
         public void Dispose()
         {
-            if (isDisposed) return;
+            if (_isDisposed) return;
 
-            vkApi.DestroyDevice(
+            _vkApi.DestroyDevice(
                 LogicalDevice,
                 null
             );
@@ -454,9 +454,9 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkDevice.VkPhysicalDevice
             PresentQueue   = default;
             PhysicalDevice = default;
 
-            isDisposed = true;
+            _isDisposed = true;
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "VulkanDeviceContext disposed."

@@ -38,7 +38,7 @@ namespace TKingEngine.Modules.Input.State.Keyboard
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console logger used for axis state diagnostics.</i></summary>
-        private readonly        ILogger     logger;
+        private readonly        ILogger     _logger;
         /// <summary>📦 <i>Logging category assigned to the input state.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
         /// <summary>🧭 <i>Logging context identifying the axis state source.</i></summary>
@@ -70,7 +70,7 @@ namespace TKingEngine.Modules.Input.State.Keyboard
         {
             ArgumentNullException.ThrowIfNull(logger);
 
-            this.logger = logger;
+            this._logger = logger;
 
             logger.Debug(
                 LogCategory,

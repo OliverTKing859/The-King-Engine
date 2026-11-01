@@ -15,11 +15,11 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkImage
     /// </summary>
     internal sealed unsafe class VulkanImage : GraphicsImage
     {
-        private readonly Vk vkApi;
-        private readonly VkDeviceHandle vkDevice;
-        private readonly PhysicalDevice physicalDevice;
-        private readonly ILogger logger;
-        private bool isDisposed;
+        private readonly Vk _vkApi;
+        private readonly VkDeviceHandle _vkDevice;
+        private readonly PhysicalDevice _physicalDevice;
+        private readonly ILogger _logger;
+        private bool _isDisposed;
 
         public VulkanImage(
             GraphicsDevice device,
@@ -31,10 +31,10 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkImage
             ILogger logger)
         {
             Device = device ?? throw new ArgumentNullException(nameof(device));
-            this.vkApi = vkApi;
-            this.vkDevice = vkDevice;
-            this.physicalDevice = physicalDevice;
-            this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            this._vkApi = vkApi;
+            this._vkDevice = vkDevice;
+            this._physicalDevice = physicalDevice;
+            this._logger = logger ?? throw new ArgumentNullException(nameof(logger));
             ArgumentNullException.ThrowIfNull(descriptor);
             if (!descriptor.IsValid)
                 throw new ArgumentException("Graphics image descriptor is invalid.", nameof(descriptor));
@@ -66,11 +66,11 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkImage
                 InitialLayout = ImageLayout.Undefined
             };
 
-            if (vkApi.CreateImage(vkDevice, ref createInfo, null, out Image image) != Result.Success)
+            if (_vkApi.CreateImage(_vkDevice, ref createInfo, null, out Image image) != Result.Success)
                 throw new InvalidOperationException("Failed to create Vulkan image.");
 
             Handle = image;
-            vkApi.GetImageMemoryRequirements(vkDevice, Handle, out MemoryRequirements requirements);
+            _vkApi.GetImageMemoryRequirements(_vkDevice, Handle, out MemoryRequirements requirements);
             MemoryAllocateInfo allocation = new()
             {
                 SType = StructureType.MemoryAllocateInfo,
@@ -78,11 +78,11 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkImage
                 MemoryTypeIndex = FindMemoryType(requirements.MemoryTypeBits, MemoryPropertyFlags.DeviceLocalBit)
             };
 
-            if (vkApi.AllocateMemory(vkDevice, ref allocation, null, out DeviceMemory memory) != Result.Success)
+            if (_vkApi.AllocateMemory(_vkDevice, ref allocation, null, out DeviceMemory memory) != Result.Success)
                 throw new InvalidOperationException("Failed to allocate Vulkan image memory.");
 
             Memory = memory;
-            if (vkApi.BindImageMemory(vkDevice, Handle, Memory, 0) != Result.Success)
+            if (_vkApi.BindImageMemory(_vkDevice, Handle, Memory, 0) != Result.Success)
                 throw new InvalidOperationException("Failed to bind Vulkan image memory.");
         }
 
@@ -96,12 +96,12 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkImage
 
             using VulkanBuffer stagingBuffer = new(
                 graphicsDevice,
-                vkApi,
-                vkDevice,
-                physicalDevice,
+                _vkApi,
+                _vkDevice,
+                _physicalDevice,
                 new GraphicsBufferDescriptor((ulong)data.Length, GraphicsBufferKind.Staging),
                 data,
-                logger);
+                _logger);
 
             CommandBuffer commandBuffer = BeginUploadCommand(graphicsDevice.CommandPool.Handle);
             try
@@ -118,27 +118,27 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkImage
                     SrcAccessMask = 0,
                     DstAccessMask = AccessFlags.TransferWriteBit
                 };
-                vkApi.CmdPipelineBarrier(commandBuffer, PipelineStageFlags.TopOfPipeBit, PipelineStageFlags.TransferBit, 0, 0, null, 0, null, 1, &toTransfer);
+                _vkApi.CmdPipelineBarrier(commandBuffer, PipelineStageFlags.TopOfPipeBit, PipelineStageFlags.TransferBit, 0, 0, null, 0, null, 1, &toTransfer);
 
                 BufferImageCopy copy = new()
                 {
                     ImageSubresource = new ImageSubresourceLayers(ImageAspectFlags.ColorBit, 0, 0, 1),
                     ImageExtent = new Extent3D(Descriptor.Width, Descriptor.Height, 1)
                 };
-                vkApi.CmdCopyBufferToImage(commandBuffer, stagingBuffer.Handle, Handle, ImageLayout.TransferDstOptimal, 1, &copy);
+                _vkApi.CmdCopyBufferToImage(commandBuffer, stagingBuffer.Handle, Handle, ImageLayout.TransferDstOptimal, 1, &copy);
 
                 ImageMemoryBarrier toShaderRead = toTransfer;
                 toShaderRead.OldLayout = ImageLayout.TransferDstOptimal;
                 toShaderRead.NewLayout = ImageLayout.ShaderReadOnlyOptimal;
                 toShaderRead.SrcAccessMask = AccessFlags.TransferWriteBit;
                 toShaderRead.DstAccessMask = AccessFlags.ShaderReadBit;
-                vkApi.CmdPipelineBarrier(commandBuffer, PipelineStageFlags.TransferBit, PipelineStageFlags.FragmentShaderBit, 0, 0, null, 0, null, 1, &toShaderRead);
+                _vkApi.CmdPipelineBarrier(commandBuffer, PipelineStageFlags.TransferBit, PipelineStageFlags.FragmentShaderBit, 0, 0, null, 0, null, 1, &toShaderRead);
 
                 EndUploadCommand(graphicsDevice, commandBuffer);
             }
             finally
             {
-                vkApi.FreeCommandBuffers(vkDevice, graphicsDevice.CommandPool.Handle, 1, &commandBuffer);
+                _vkApi.FreeCommandBuffers(_vkDevice, graphicsDevice.CommandPool.Handle, 1, &commandBuffer);
             }
         }
 
@@ -151,7 +151,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkImage
                 Level = CommandBufferLevel.Primary,
                 CommandBufferCount = 1
             };
-            if (vkApi.AllocateCommandBuffers(vkDevice, ref allocation, out CommandBuffer commandBuffer) != Result.Success)
+            if (_vkApi.AllocateCommandBuffers(_vkDevice, ref allocation, out CommandBuffer commandBuffer) != Result.Success)
                 throw new InvalidOperationException("Failed to allocate image upload command buffer.");
 
             CommandBufferBeginInfo begin = new()
@@ -159,14 +159,14 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkImage
                 SType = StructureType.CommandBufferBeginInfo,
                 Flags = CommandBufferUsageFlags.OneTimeSubmitBit
             };
-            if (vkApi.BeginCommandBuffer(commandBuffer, ref begin) != Result.Success)
+            if (_vkApi.BeginCommandBuffer(commandBuffer, ref begin) != Result.Success)
                 throw new InvalidOperationException("Failed to begin image upload command buffer.");
             return commandBuffer;
         }
 
         private void EndUploadCommand(VulkanGraphicsDevice graphicsDevice, CommandBuffer commandBuffer)
         {
-            if (vkApi.EndCommandBuffer(commandBuffer) != Result.Success)
+            if (_vkApi.EndCommandBuffer(commandBuffer) != Result.Success)
                 throw new InvalidOperationException("Failed to end image upload command buffer.");
 
             SubmitInfo submit = new()
@@ -175,14 +175,14 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkImage
                 CommandBufferCount = 1,
                 PCommandBuffers = &commandBuffer
             };
-            if (vkApi.QueueSubmit(graphicsDevice.NativeDevice.GraphicsQueue, 1, &submit, default) != Result.Success)
+            if (_vkApi.QueueSubmit(graphicsDevice.NativeDevice.GraphicsQueue, 1, &submit, default) != Result.Success)
                 throw new InvalidOperationException("Failed to submit image upload command buffer.");
-            vkApi.QueueWaitIdle(graphicsDevice.NativeDevice.GraphicsQueue);
+            _vkApi.QueueWaitIdle(graphicsDevice.NativeDevice.GraphicsQueue);
         }
 
         private uint FindMemoryType(uint typeFilter, MemoryPropertyFlags properties)
         {
-            vkApi.GetPhysicalDeviceMemoryProperties(physicalDevice, out PhysicalDeviceMemoryProperties propertiesInfo);
+            _vkApi.GetPhysicalDeviceMemoryProperties(_physicalDevice, out PhysicalDeviceMemoryProperties propertiesInfo);
             for (uint index = 0; index < propertiesInfo.MemoryTypeCount; index++)
             {
                 bool supported = (typeFilter & (1u << (int)index)) != 0;
@@ -195,13 +195,13 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkImage
 
         public override void Dispose()
         {
-            if (isDisposed)
+            if (_isDisposed)
                 return;
             if (Memory.Handle != 0)
-                vkApi.FreeMemory(vkDevice, Memory, null);
+                _vkApi.FreeMemory(_vkDevice, Memory, null);
             if (Handle.Handle != 0)
-                vkApi.DestroyImage(vkDevice, Handle, null);
-            isDisposed = true;
+                _vkApi.DestroyImage(_vkDevice, Handle, null);
+            _isDisposed = true;
         }
     }
 }

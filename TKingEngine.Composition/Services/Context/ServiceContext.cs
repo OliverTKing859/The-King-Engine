@@ -23,7 +23,7 @@ namespace TKingEngine.Composition.Services.Context
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console Logger.</i></summary>
-        private readonly        ILogger     logger;
+        private readonly        ILogger     _logger;
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Module;
         /// <summary>🧭 <i>Logging Context.</i></summary>
@@ -42,7 +42,7 @@ namespace TKingEngine.Composition.Services.Context
         /// <param name="logger">🖨️ <i>Logger instance used for service resolution diagnostics and error handling.</i></param>
         public ServiceContext(ILogger logger)
         {
-            this.logger = logger;
+            this._logger = logger;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -59,7 +59,7 @@ namespace TKingEngine.Composition.Services.Context
 
             if (!Services.TryGetValue(type, out var service))
             {
-                logger.Error(
+                _logger.Error(
                     LogCategory,
                     LogContext,
                     $"Service '{type.Name}' is not registered."

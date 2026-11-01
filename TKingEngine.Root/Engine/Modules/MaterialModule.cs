@@ -14,13 +14,13 @@ namespace TKingEngine.Root.Engine.Modules
     /// </summary>
     internal sealed class MaterialModule : IModule
     {
-        private readonly ILogger logger;
+        private readonly ILogger _logger;
         private static readonly LogCategory LogCategory = LogCategory.Root;
         private static readonly string LogContext = nameof(MaterialModule);
 
         public MaterialModule(ILogger logger)
         {
-            this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            this._logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
         public string Name => "Material";
@@ -29,12 +29,12 @@ namespace TKingEngine.Root.Engine.Modules
 
         public void Build()
         {
-            logger.Info(LogCategory, LogContext, "Build started");
-            Manager = new MaterialManager(logger);
+            _logger.Info(LogCategory, LogContext, "Build started");
+            Manager = new MaterialManager(_logger);
             Facade = new MaterialFacade(Manager);
         }
 
-        public void Config() => logger.Debug(LogCategory, LogContext, "Config skipped");
+        public void Config() => _logger.Debug(LogCategory, LogContext, "Config skipped");
 
         public void Wire(IModuleContext context, IServiceContext services)
         {
@@ -51,7 +51,7 @@ namespace TKingEngine.Root.Engine.Modules
                 throw new InvalidOperationException("The material facade was not built.");
         }
 
-        public void Activate() => logger.Debug(LogCategory, LogContext, "Activate skipped");
+        public void Activate() => _logger.Debug(LogCategory, LogContext, "Activate skipped");
 
         public void Runtime(IRuntimeRegistry registry)
         {

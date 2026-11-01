@@ -31,27 +31,27 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkDiagnostics.VkDebugMessenger
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console logger instance used for forwarding diagnostics.</i></summary>
-        private readonly        ILogger     logger;
+        private readonly        ILogger     _logger;
         /// <summary>📦 <i>Log category assigned to Vulkan diagnostics.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
         /// <summary>🧭 <i>Log context string identifying debug messenger output.</i></summary>
         private static readonly string      LogContext  = "DebugMessenger";
 
         /// <summary>🛠️ <i>Silk.NET Vulkan API function entry reference.</i></summary>
-        private readonly Vk       vkApi;
+        private readonly Vk       _vkApi;
         /// <summary>🪢 <i>Active Vulkan instance handle bound to the messenger.</i></summary>
-        private readonly Instance vkInstance;
+        private readonly Instance _vkInstance;
 
         /// <summary>🎆 <i>Pinned native delegate reference kept alive to prevent garbage collection.</i></summary>
-        private readonly DebugUtilsMessengerCallbackFunctionEXT callbackDelegate;
+        private readonly DebugUtilsMessengerCallbackFunctionEXT _callbackDelegate;
         /// <summary>🗃️ <i>Loaded EXT_debug_utils extension wrapper instance.</i></summary>
-        private readonly ExtDebugUtils                          debugUtilsExtension;
+        private readonly ExtDebugUtils                          _debugUtilsExtension;
 
         /// <summary>⚠️ <i>Native handle pointing to the active Vulkan debug messenger.</i></summary>
-        private DebugUtilsMessengerEXT handle;
+        private DebugUtilsMessengerEXT _handle;
 
         /// <summary>🔽 <i>Disposal status flag preventing redundant unbinding calls.</i></summary>
-        private bool isDisposed;
+        private bool _isDisposed;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -76,17 +76,17 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkDiagnostics.VkDebugMessenger
             ILogger  logger
             )
         {
-            this.vkApi      = vkApi;
-            this.vkInstance = vkInstance;
+            this._vkApi      = vkApi;
+            this._vkInstance = vkInstance;
 
-            this.logger     = logger;
+            this._logger     = logger;
 
             // ═══ Keep delegate alive for full lifetime
-            callbackDelegate = DebugCallback;
+            _callbackDelegate = DebugCallback;
 
             if (!vkApi.TryGetInstanceExtension(
                 vkInstance,
-                out debugUtilsExtension!
+                out _debugUtilsExtension!
                 ))
             {
                 throw new InvalidOperationException(
@@ -126,14 +126,14 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkDiagnostics.VkDebugMessenger
                     | DebugUtilsMessageTypeFlagsEXT.ValidationBitExt
                     | DebugUtilsMessageTypeFlagsEXT.PerformanceBitExt,
 
-                PfnUserCallback = new(callbackDelegate)
+                PfnUserCallback = new(_callbackDelegate)
             };
 
-            Result result = debugUtilsExtension.CreateDebugUtilsMessenger(
-                vkInstance,
+            Result result = _debugUtilsExtension.CreateDebugUtilsMessenger(
+                _vkInstance,
                 in createInfo,
                 null,
-                out handle
+                out _handle
                 );
 
             if (result is not Result.Success)
@@ -143,7 +143,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkDiagnostics.VkDebugMessenger
                 );
             }
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 "Debug messenger created."
@@ -182,7 +182,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkDiagnostics.VkDebugMessenger
             // ═══ Route to the appropriate log level based on Vulkan severity
             if (severity.HasFlag(DebugUtilsMessageSeverityFlagsEXT.ErrorBitExt))
             {
-                logger.Error(
+                _logger.Error(
                     LogCategory,
                     $"{LogContext}:{category}",
                     message
@@ -190,7 +190,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkDiagnostics.VkDebugMessenger
             }
             else if (severity.HasFlag(DebugUtilsMessageSeverityFlagsEXT.WarningBitExt))
             {
-                logger.Warn(
+                _logger.Warn(
                     LogCategory,
                     $"{LogContext}:{category}",
                     message
@@ -198,7 +198,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkDiagnostics.VkDebugMessenger
             }
             else
             {
-                logger.Info(
+                _logger.Info(
                     LogCategory,
                     $"{LogContext}:{category}",
                     message
@@ -219,25 +219,25 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkDiagnostics.VkDebugMessenger
         /// </remarks>
         public void Dispose()
         {
-            if (isDisposed)
+            if (_isDisposed)
                 return;
 
             // ═══ Destroy the native debug messenger if it was created
-            if (handle.Handle != 0)
+            if (_handle.Handle != 0)
             {
-                debugUtilsExtension.DestroyDebugUtilsMessenger(
-                    vkInstance,
-                    handle,
+                _debugUtilsExtension.DestroyDebugUtilsMessenger(
+                    _vkInstance,
+                    _handle,
                     null
                 );
             }
 
-            debugUtilsExtension.Dispose();
+            _debugUtilsExtension.Dispose();
 
-            handle     = default;
-            isDisposed = true;
+            _handle     = default;
+            _isDisposed = true;
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 "Debug messenger destroyed."

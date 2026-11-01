@@ -8,7 +8,7 @@ namespace TKingEngine.Modules.Mesh.Layout
     /// </summary>
     internal sealed class MeshVertexLayout : IEquatable<MeshVertexLayout>
     {
-        private readonly MeshVertexElement[] elements;
+        private readonly MeshVertexElement[] _elements;
 
         public MeshVertexLayout(params MeshVertexElement[] elements)
         {
@@ -16,13 +16,13 @@ namespace TKingEngine.Modules.Mesh.Layout
             if (elements.Length == 0)
                 throw new ArgumentException("A mesh vertex layout must contain at least one element.", nameof(elements));
 
-            this.elements = [.. elements];
-            Validate(this.elements);
-            Stride = checked(this.elements.Max(element =>
+            this._elements = [.. elements];
+            Validate(this._elements);
+            Stride = checked(this._elements.Max(element =>
                 element.Offset + GetElementSize(element)));
         }
 
-        public IReadOnlyList<MeshVertexElement> Elements => elements;
+        public IReadOnlyList<MeshVertexElement> Elements => _elements;
 
         public int Stride { get; }
 
@@ -40,12 +40,12 @@ namespace TKingEngine.Modules.Mesh.Layout
         {
             if (ReferenceEquals(this, other))
                 return true;
-            if (other is null || elements.Length != other.elements.Length)
+            if (other is null || _elements.Length != other._elements.Length)
                 return false;
 
-            for (int i = 0; i < elements.Length; i++)
+            for (int i = 0; i < _elements.Length; i++)
             {
-                if (elements[i] != other.elements[i])
+                if (_elements[i] != other._elements[i])
                     return false;
             }
 
@@ -58,7 +58,7 @@ namespace TKingEngine.Modules.Mesh.Layout
         public override int GetHashCode()
         {
             HashCode hash = new();
-            foreach (MeshVertexElement element in elements)
+            foreach (MeshVertexElement element in _elements)
                 hash.Add(element);
             return hash.ToHashCode();
         }

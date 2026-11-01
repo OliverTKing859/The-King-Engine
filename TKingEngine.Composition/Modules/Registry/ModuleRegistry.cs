@@ -26,7 +26,7 @@ namespace TKingEngine.Composition.Modules.Registry
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🧩 <i>Shared module context instance receiving registered modules.</i></summary>
-        private readonly ModuleContext moduleContext;
+        private readonly ModuleContext _moduleContext;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -38,7 +38,7 @@ namespace TKingEngine.Composition.Modules.Registry
         /// <param name="moduleContext">🧩 <i>Shared module context that receives registered module instances.</i></param>
         public ModuleRegistry(ModuleContext moduleContext)
         {
-            this.moduleContext = moduleContext;
+            this._moduleContext = moduleContext;
         }
         // ════════════════════════════════════════════════════════════════════════════════
         // REGISTRATION
@@ -46,7 +46,7 @@ namespace TKingEngine.Composition.Modules.Registry
         /// <inheritdoc />
         public void Register<TModule>(TModule module) where TModule : class, IModule
         {
-            moduleContext.Modules[typeof(TModule)] = module;
+            _moduleContext.Modules[typeof(TModule)] = module;
         }
     }
 }

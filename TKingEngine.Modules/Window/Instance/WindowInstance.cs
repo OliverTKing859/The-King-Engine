@@ -14,21 +14,21 @@ namespace TKingEngine.Modules.Window.Instance
     /// <summary>Owns the engine state and technical resource of one window.</summary>
     internal sealed class WindowInstance : IDisposable
     {
-        private readonly IWindowResource resource;
-        private readonly Action loadedHandler;
-        private readonly Action<Vec2I<int>> resizedHandler;
-        private readonly Action<bool> focusChangedHandler;
-        private WindowSnapshot snapshot;
-        private int disposeStarted;
+        private readonly IWindowResource _resource;
+        private readonly Action _loadedHandler;
+        private readonly Action<Vec2I<int>> _resizedHandler;
+        private readonly Action<bool> _focusChangedHandler;
+        private WindowSnapshot _snapshot;
+        private int _disposeStarted;
 
         public WindowId Id { get; }
-        public IWindowContext Context => resource.Context;
-        internal IWindowDevice Device => resource.Device;
+        public IWindowContext Context => _resource.Context;
+        internal IWindowDevice Device => _resource.Device;
         public WindowFacade Facade { get; }
         public IWindow Window => Facade;
         public WindowRuntimeState RuntimeState { get; }
         public WindowBaseline Baseline { get; }
-        internal WindowSnapshot Snapshot => Volatile.Read(ref snapshot);
+        internal WindowSnapshot Snapshot => Volatile.Read(ref _snapshot);
         internal WindowTransition Transition { get; }
 
         public WindowInstance(
@@ -36,15 +36,15 @@ namespace TKingEngine.Modules.Window.Instance
             WindowId id,
             Action<WindowRuntimeState>? presentationChanged = null)
         {
-            this.resource = resource ?? throw new ArgumentNullException(nameof(resource));
+            this._resource = resource ?? throw new ArgumentNullException(nameof(resource));
             Id = id;
             RuntimeState = new WindowRuntimeState(resource.Device.ClientExtent, WindowMode.Windowed);
             Baseline = new WindowBaseline(resource.Device.ClientExtent);
-            snapshot = CaptureSnapshot();
-            loadedHandler = CaptureInitialWindowedBaseline;
-            resizedHandler = CaptureWindowedResize;
-            focusChangedHandler = _ => PublishSnapshot();
-            resource.Device.Loaded += loadedHandler;
+            _snapshot = CaptureSnapshot();
+            _loadedHandler = CaptureInitialWindowedBaseline;
+            _resizedHandler = CaptureWindowedResize;
+            _focusChangedHandler = _ => PublishSnapshot();
+            resource.Device.Loaded += _loadedHandler;
             Transition = new WindowTransition(
                 RuntimeState,
                 Baseline,
@@ -61,26 +61,26 @@ namespace TKingEngine.Modules.Window.Instance
                     PublishSnapshot();
                     presentationChanged?.Invoke(state);
                 });
-            resource.Device.Resized += resizedHandler;
-            resource.Device.FocusChanged += focusChangedHandler;
+            resource.Device.Resized += _resizedHandler;
+            resource.Device.FocusChanged += _focusChangedHandler;
             Facade = new WindowFacade(() => Snapshot);
         }
 
         internal void RequestMode(WindowMode mode) => Transition.Execute(mode);
 
-        internal void RequestClose() => resource.Device.Close();
+        internal void RequestClose() => _resource.Device.Close();
 
-        internal bool TryCenter() => resource.Device.TryCenter();
+        internal bool TryCenter() => _resource.Device.TryCenter();
 
         public void Dispose()
         {
-            if (Interlocked.Exchange(ref disposeStarted, 1) != 0)
+            if (Interlocked.Exchange(ref _disposeStarted, 1) != 0)
                 return;
 
-            resource.Device.Loaded -= loadedHandler;
-            resource.Device.Resized -= resizedHandler;
-            resource.Device.FocusChanged -= focusChangedHandler;
-            resource.Dispose();
+            _resource.Device.Loaded -= _loadedHandler;
+            _resource.Device.Resized -= _resizedHandler;
+            _resource.Device.FocusChanged -= _focusChangedHandler;
+            _resource.Dispose();
         }
 
         private void CaptureInitialWindowedBaseline()
@@ -104,79 +104,79 @@ namespace TKingEngine.Modules.Window.Instance
 
         private void UpdateRuntimePresentation()
             => RuntimeState.UpdatePresentation(
-                resource.Device.Position,
-                resource.Device.ClientExtent,
+                _resource.Device.Position,
+                _resource.Device.ClientExtent,
                 RuntimeState.Mode,
-                resource.Device.IsResizable);
+                _resource.Device.IsResizable);
 
         private WindowSnapshot CaptureSnapshot()
             => new(
-                resource.Device.ClientExtent,
+                _resource.Device.ClientExtent,
                 RuntimeState.Mode,
-                resource.Device.IsFocused,
-                resource.Device.IsMinimized);
+                _resource.Device.IsFocused,
+                _resource.Device.IsMinimized);
 
         private void PublishSnapshot()
-            => Volatile.Write(ref snapshot, CaptureSnapshot());
+            => Volatile.Write(ref _snapshot, CaptureSnapshot());
 
         private void CaptureCurrentWindowedBaseline()
             => Baseline.Capture(
-                resource.Device.Position,
-                resource.Device.ClientExtent,
-                resource.Device.IsResizable);
+                _resource.Device.Position,
+                _resource.Device.ClientExtent,
+                _resource.Device.IsResizable);
 
         private sealed class TechnicalTransitionDriver : IWindowTransitionDriver
         {
-            private readonly IWindowDevice device;
+            private readonly IWindowDevice _device;
 
             public TechnicalTransitionDriver(IWindowDevice device)
             {
-                this.device = device ?? throw new ArgumentNullException(nameof(device));
+                this._device = device ?? throw new ArgumentNullException(nameof(device));
             }
 
             public void Reset(WindowModeSpecification current)
             {
-                device.SetFullscreen(false);
-                device.SetDecorated(true);
-                device.SetResizable(true);
+                _device.SetFullscreen(false);
+                _device.SetDecorated(true);
+                _device.SetResizable(true);
             }
 
             public void RestoreBaseline(WindowBaseline baseline)
             {
-                device.SetResizable(baseline.Resizable);
-                device.RestoreWindowedBounds(baseline.Position, baseline.Size);
+                _device.SetResizable(baseline.Resizable);
+                _device.RestoreWindowedBounds(baseline.Position, baseline.Size);
             }
 
             public void Apply(WindowModeSpecification target, WindowBaseline baseline)
             {
-                device.SetResizable(target.AllowsUserResize);
+                _device.SetResizable(target.AllowsUserResize);
                 // Apply the final decoration state last because native resizable/style
                 // operations may otherwise overwrite borderless presentation.
-                device.SetDecorated(!target.RequiresBorderlessPresentation);
+                _device.SetDecorated(!target.RequiresBorderlessPresentation);
 
                 if (target.UsesMonitorBounds)
-                    device.SetMonitorBounds();
+                    _device.SetMonitorBounds();
 
-                device.SetFullscreen(target.RequiresFullscreenWindow);
+                _device.SetFullscreen(target.RequiresFullscreenWindow);
 
                 if (target.Mode is WindowMode.Windowed or WindowMode.BorderlessWindowed)
-                    device.TryCenter();
+                    _device.TryCenter();
             }
 
             public void Restore(WindowModeSpecification mode, WindowBaseline baseline)
             {
-                device.SetResizable(mode.AllowsUserResize);
-                device.SetDecorated(!mode.RequiresBorderlessPresentation);
+                _device.SetResizable(mode.AllowsUserResize);
+                _device.SetDecorated(!mode.RequiresBorderlessPresentation);
 
                 if (mode.UsesMonitorBounds)
-                    device.SetMonitorBounds();
+                    _device.SetMonitorBounds();
 
-                device.SetFullscreen(mode.RequiresFullscreenWindow);
+                _device.SetFullscreen(mode.RequiresFullscreenWindow);
 
                 if (!mode.RequiresFullscreenWindow)
                 {
-                    device.SetResizable(baseline.Resizable);
-                    device.RestoreWindowedBounds(baseline.Position, baseline.Size);
+                    _device.SetResizable(baseline.Resizable);
+                    _device.RestoreWindowedBounds(baseline.Position, baseline.Size);
                 }
             }
         }

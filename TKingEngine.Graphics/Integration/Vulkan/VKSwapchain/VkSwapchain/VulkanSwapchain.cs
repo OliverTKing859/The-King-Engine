@@ -55,30 +55,30 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Logger instance used for Vulkan swapchain diagnostics.</i></summary>
-        private readonly        ILogger     logger;
+        private readonly        ILogger     _logger;
         /// <summary>📦 <i>Logging category assigned to Vulkan operations.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
         /// <summary>🧭 <i>Logging context identifying swapchain related messages.</i></summary>
         private static readonly string      LogContext = "Swapchain";
 
         /// <summary>🛠️ <i>Silk.NET Vulkan API entry point used for native operations.</i></summary>
-        private readonly Vk     vkApi;
+        private readonly Vk     _vkApi;
         /// <summary>🔌 <i>Logical Vulkan device used for resource ownership and destruction.</i></summary>
-        private readonly VkDeviceHandle vkDevice;
+        private readonly VkDeviceHandle _vkDevice;
 
         /// <summary>🪢 <i>VK_KHR_swapchain extension wrapper used for swapchain operations.</i></summary>
-        private readonly KhrSwapchain khrSwapchain;
+        private readonly KhrSwapchain _khrSwapchain;
 
         /// <summary>⛓️ <i>Native Vulkan swapchain handle owned by this resource.</i></summary>
-        private SwapchainKHR handle;
+        private SwapchainKHR _handle;
         /// <summary>📦 <i>Immutable configuration snapshot used during swapchain creation.</i></summary>
-        private SwapchainBuildInfo buildInfo;
+        private SwapchainBuildInfo _buildInfo;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>⛓️ Native Vulkan swapchain handle owned by this instance.</summary>
-        public SwapchainKHR Handle => handle;
+        public SwapchainKHR Handle => _handle;
 
         /// <summary>🖼️ Swapchain images retrieved from the Vulkan driver.</summary>
         public Image[]     Images      { get; private set; } = [];
@@ -114,10 +114,10 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain
             ILogger      logger
             )
         {
-            this.vkApi        = vkApi;
-            this.vkDevice     = vkDevice;
-            this.khrSwapchain = khrSwapchain;
-            this.logger       = logger;
+            this._vkApi        = vkApi;
+            this._vkDevice     = vkDevice;
+            this._khrSwapchain = khrSwapchain;
+            this._logger       = logger;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -142,9 +142,9 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain
         /// <param name="buildInfo">📦 Immutable configuration container whose own fields cannot be reassigned after construction. Referenced arrays are treated as read-only by convention.</param>
         internal void Build(in SwapchainBuildInfo buildInfo)
         {
-            this.buildInfo = buildInfo;
+            this._buildInfo = buildInfo;
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Building Vulkan swapchain."
@@ -156,7 +156,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain
             CreateRenderPass();
             CreateFrameBuffer();
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 $"Built | Extent: {Extent.Width}x{Extent.Height} | Format: {ImageFormat}"
@@ -182,7 +182,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain
         /// </remarks>
         internal void Destroy()
         {
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 "Destroying Vulkan swapchain resources."
@@ -194,7 +194,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain
             DestroyHandle();
             ResetState();
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Vulkan swapchain destroyed."
@@ -209,7 +209,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain
         /// <exception cref="InvalidOperationException">Thrown when swapchain creation fails.</exception>
         private void CreateSwapchain(in SwapchainBuildInfo info)
         {
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 "Creating native Vulkan swapchain."
@@ -222,7 +222,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain
             // ═══ Prefer MAILBOX presentation mode when available
             PresentModeKHR selectedPresentMode = ChoosePresentMode(info.PresentModes, info.VSync);
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 $"Selected present mode: {selectedPresentMode}"
@@ -256,7 +256,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain
 
             Extent = extent;
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 $"Resolved extent: {extent.Width}x{extent.Height}"
@@ -320,16 +320,16 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain
                     OldSwapchain          = info.OldSwapchain
                 };
 
-                Result result = khrSwapchain.CreateSwapchain(
-                    vkDevice,
+                Result result = _khrSwapchain.CreateSwapchain(
+                    _vkDevice,
                     &createInfoKHR,
                     null,
-                    out handle
+                    out _handle
                 );
 
                 if (result != Result.Success)
                 {
-                    logger.Error(
+                    _logger.Error(
                         LogCategory,
                         LogContext,
                         $"Swapchain creation failed: {result}"
@@ -341,7 +341,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain
                 }
             }
 
-            logger.Info(LogCategory, LogContext,
+            _logger.Info(LogCategory, LogContext,
                 $"DIAGNOSTIC SWAPCHAIN CONFIG | Extent={extent.Width}×{extent.Height} | " +
                 $"Format: {selectedFormat.Format} | " +
                 $"PresentMode: {selectedPresentMode} | " +
@@ -483,7 +483,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain
         /// <exception cref="InvalidOperationException">Thrown when image retrieval fails.</exception>
         private void RetrieveSwapchainImages()
         {
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 "Retrieving swapchain images."
@@ -492,8 +492,8 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain
             // ═══ First query retrieves image count
             uint imageCount = 0;
 
-            Result countResult = khrSwapchain.GetSwapchainImages(
-                vkDevice,
+            Result countResult = _khrSwapchain.GetSwapchainImages(
+                _vkDevice,
                 Handle,
                 ref imageCount,
                 null
@@ -501,7 +501,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain
 
             if (countResult != Result.Success)
             {
-                logger.Error(
+                _logger.Error(
                     LogCategory,
                     LogContext,
                     $"Failed to query swapchain image count: {countResult}"
@@ -514,7 +514,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain
 
             if (imageCount == 0)
             {
-                logger.Error(
+                _logger.Error(
                     LogCategory,
                     LogContext,
                     "Swapchain returned zero images."
@@ -531,8 +531,8 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain
             fixed (Image* pImages = Images)
             {
                 // ═══ Second query retrieves image handles
-                Result retrieveResult = khrSwapchain.GetSwapchainImages(
-                    vkDevice,
+                Result retrieveResult = _khrSwapchain.GetSwapchainImages(
+                    _vkDevice,
                     Handle,
                     ref imageCount,
                     pImages
@@ -540,7 +540,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain
 
                 if (retrieveResult != Result.Success)
                 {
-                    logger.Error(
+                    _logger.Error(
                         LogCategory,
                         LogContext,
                         $"Failed to retrieve swapchain images: {retrieveResult}"
@@ -552,7 +552,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain
                 }
             }
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 $"DIAGNOSTIC SWAPCHAIN IMAGES | ActualImageCount={Images.Length}"
@@ -566,7 +566,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain
         /// <exception cref="InvalidOperationException">Thrown when image view creation fails.</exception>
         private void CreateImageViews()
         {
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 "Creating swapchain image views."
@@ -610,8 +610,8 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain
 
                 ImageView imageView;
 
-                Result result = vkApi.CreateImageView(
-                    vkDevice,
+                Result result = _vkApi.CreateImageView(
+                    _vkDevice,
                     &createInfo,
                     null,
                     &imageView
@@ -619,7 +619,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain
 
                 if (result != Result.Success)
                 {
-                    logger.Error(
+                    _logger.Error(
                         LogCategory,
                         LogContext,
                         $"Failed to create image view [{i}]: {result}"
@@ -633,14 +633,14 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain
 
                 ImageViews[i] = imageView;
 
-                logger.Trace(
+                _logger.Trace(
                     LogCategory,
                     LogContext,
                     $"Image view [{i}] created."
                 );
             }
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 $"Created {ImageViews.Length} image views."
@@ -654,13 +654,13 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain
         private void CreateRenderPass()
         {
             RenderPass = new VulkanRenderPass(
-                vkApi,
-                vkDevice,
+                _vkApi,
+                _vkDevice,
                 ImageFormat,
-                logger
+                _logger
             );
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 "Render pass create."
@@ -674,15 +674,15 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain
         private void CreateFrameBuffer()
         {
             FrameBuffer = new VulkanFrameBuffer(
-                vkApi,
-                vkDevice,
+                _vkApi,
+                _vkDevice,
                 RenderPass!.Handle,
                 ImageViews,
                 Extent,
-                logger
+                _logger
             );
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 "Framebuffers created."
@@ -730,13 +730,13 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain
             {
                 if (ImageViews[i].Handle != 0)
                 {
-                    vkApi.DestroyImageView(
-                        vkDevice,
+                    _vkApi.DestroyImageView(
+                        _vkDevice,
                         ImageViews[i],
                         null
                     );
 
-                    logger.Trace(
+                    _logger.Trace(
                         LogCategory,
                         LogContext,
                         $"ImageView [{i}] destroyed."
@@ -746,7 +746,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain
 
             ImageViews = [];
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 "All image views destroyed."
@@ -765,15 +765,15 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain
             if (Handle.Handle == 0)
                 return;
 
-            khrSwapchain.DestroySwapchain(
-                vkDevice,
+            _khrSwapchain.DestroySwapchain(
+                _vkDevice,
                 Handle,
                 null
                 );
 
-            handle = default;
+            _handle = default;
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 "Destroyed Swapchain Handle"

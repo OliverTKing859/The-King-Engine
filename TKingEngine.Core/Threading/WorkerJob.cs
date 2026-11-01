@@ -3,22 +3,22 @@ namespace TKingEngine.Core.Threading;
 /// <summary>Controls cancellation for one accepted Worker request.</summary>
 internal sealed class WorkerJob : IDisposable
 {
-    private readonly CancellationTokenSource cancellation;
+    private readonly CancellationTokenSource _cancellation;
 
     internal WorkerJob(ulong id, ulong generation, CancellationTokenSource cancellation)
     {
         Id = id;
         Generation = generation;
-        this.cancellation = cancellation;
+        this._cancellation = cancellation;
     }
 
     public ulong Id { get; }
 
     public ulong Generation { get; }
 
-    public CancellationToken Token => cancellation.Token;
+    public CancellationToken Token => _cancellation.Token;
 
-    public void Cancel() => cancellation.Cancel();
+    public void Cancel() => _cancellation.Cancel();
 
-    public void Dispose() => cancellation.Dispose();
+    public void Dispose() => _cancellation.Dispose();
 }

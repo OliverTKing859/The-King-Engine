@@ -9,15 +9,15 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkImage
 {
     internal sealed unsafe class VulkanImageView : GraphicsImageView
     {
-        private readonly Vk vkApi;
-        private readonly VkDeviceHandle vkDevice;
-        private bool isDisposed;
+        private readonly Vk _vkApi;
+        private readonly VkDeviceHandle _vkDevice;
+        private bool _isDisposed;
 
         public VulkanImageView(GraphicsDevice device, Vk vkApi, VkDeviceHandle vkDevice, GraphicsImageViewDescriptor descriptor)
         {
             Device = device ?? throw new ArgumentNullException(nameof(device));
-            this.vkApi = vkApi;
-            this.vkDevice = vkDevice;
+            this._vkApi = vkApi;
+            this._vkDevice = vkDevice;
             ArgumentNullException.ThrowIfNull(descriptor);
             Image = descriptor.Image ?? throw new ArgumentNullException(nameof(descriptor.Image));
             Descriptor = descriptor;
@@ -42,11 +42,11 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkImage
 
         public override void Dispose()
         {
-            if (isDisposed)
+            if (_isDisposed)
                 return;
             if (Handle.Handle != 0)
-                vkApi.DestroyImageView(vkDevice, Handle, null);
-            isDisposed = true;
+                _vkApi.DestroyImageView(_vkDevice, Handle, null);
+            _isDisposed = true;
         }
     }
 }

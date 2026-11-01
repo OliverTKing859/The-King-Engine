@@ -11,8 +11,8 @@ namespace TKingEngine.Modules.Mesh.Facade
     /// </summary>
     internal sealed class MeshFacade : IMesh, IDisposable
     {
-        private readonly IMeshManager manager;
-        private readonly MeshData?    data;
+        private readonly IMeshManager _manager;
+        private readonly MeshData?    _data;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -21,8 +21,8 @@ namespace TKingEngine.Modules.Mesh.Facade
         {
             ArgumentNullException.ThrowIfNull(manager);
 
-            this.manager = manager;
-            this.data    = data;
+            this._manager = manager;
+            this._data    = data;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -35,7 +35,7 @@ namespace TKingEngine.Modules.Mesh.Facade
         public ReadOnlyMemory<byte> IndexData  => RequireData().IndexData;
 
         public IMesh Create(string name, ReadOnlyMemory<byte> vertexData, ReadOnlyMemory<byte> indexData)
-            => new MeshFacade(manager, manager.Create(name, vertexData, indexData));
+            => new MeshFacade(_manager, _manager.Create(name, vertexData, indexData));
 
         public IMesh Create(
             string name,
@@ -43,26 +43,26 @@ namespace TKingEngine.Modules.Mesh.Facade
             ReadOnlyMemory<byte>       indexData,
             params MeshVertexElement[] vertexElements)
             => new MeshFacade(
-                manager,
-                manager.Create(name, vertexData, indexData, new MeshVertexLayout(vertexElements))
+                _manager,
+                _manager.Create(name, vertexData, indexData, new MeshVertexLayout(vertexElements))
             );
 
         public IMesh? Get(string name)
-            => manager.Get(name) is MeshData mesh ? new MeshFacade(manager, mesh) : null;
+            => _manager.Get(name) is MeshData mesh ? new MeshFacade(_manager, mesh) : null;
 
         public bool Remove(string name)
-            => manager.Remove(name);
+            => _manager.Remove(name);
 
         public void Dispose()
-            => manager.Dispose();
+            => _manager.Dispose();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // HELPER METHODS
         // ════════════════════════════════════════════════════════════════════════════════
         private MeshData RequireData()
         {
-            manager.RequireGameThread();
-            return data ?? throw new InvalidOperationException("This mesh facade is a manager facade and not a mesh resource.");
+            _manager.RequireGameThread();
+            return _data ?? throw new InvalidOperationException("This mesh facade is a manager facade and not a mesh resource.");
         }
     }
 }

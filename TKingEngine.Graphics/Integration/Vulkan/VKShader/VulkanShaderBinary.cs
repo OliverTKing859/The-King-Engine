@@ -22,13 +22,13 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKShader
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly ILogger logger;
+        private readonly ILogger _logger;
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
         private static readonly string LogContext = nameof(VulkanShaderBinary);
 
-        private readonly Vk vkApi;
-        private readonly VkDeviceHandle vkDevice;
-        private bool isDisposed;
+        private readonly Vk _vkApi;
+        private readonly VkDeviceHandle _vkDevice;
+        private bool _isDisposed;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -50,9 +50,9 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKShader
             CompiledShaderArtifact shaderBinary,
             ILogger logger)
         {
-            this.vkApi = vkApi;
-            this.vkDevice = vkDevice;
-            this.logger = logger;
+            this._vkApi = vkApi;
+            this._vkDevice = vkDevice;
+            this._logger = logger;
 
             Handle = CreateVkShaderModule(shaderBinary);
         }
@@ -74,12 +74,12 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKShader
                     PCode = (uint*)ptr
                 };
 
-                Result result = vkApi.CreateShaderModule(
-                    vkDevice, &createInfo, null, out ShaderModule module);
+                Result result = _vkApi.CreateShaderModule(
+                    _vkDevice, &createInfo, null, out ShaderModule module);
 
                 if (result != Result.Success)
                 {
-                    logger.Error(
+                    _logger.Error(
                         LogCategory,
                         LogContext,
                         $"vkCreateShaderModule failed for '{shaderBinary.Name}'. Result: {result}"
@@ -91,7 +91,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKShader
                     );
                 }
 
-                logger.Debug(
+                _logger.Debug(
                     LogCategory,
                     LogContext,
                     $"VkShaderModule created: '{shaderBinary.Name}' [{shaderBinary.Stage}]"
@@ -107,11 +107,11 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKShader
 
         public void Dispose()
         {
-            if (isDisposed) return;
-            isDisposed = true;
+            if (_isDisposed) return;
+            _isDisposed = true;
 
             if (Handle.Handle != 0)
-                vkApi.DestroyShaderModule(vkDevice, Handle, null);
+                _vkApi.DestroyShaderModule(_vkDevice, Handle, null);
         }
     }
 }

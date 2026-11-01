@@ -27,7 +27,7 @@ namespace TKingEngine.Infrastructure.Window.Integration.SilkNet.NativeHandle
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🛠️ <i>Underlying Silk.NET native window context wrapper.</i></summary>
-        private readonly INativeWindow native;
+        private readonly INativeWindow _native;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -41,40 +41,40 @@ namespace TKingEngine.Infrastructure.Window.Integration.SilkNet.NativeHandle
         /// <param name="native">🛠️ <i>The native window handle instance provided by Silk.NET.</i></param>
         internal SilkNetNativeWindowHandle(INativeWindow native)
         {
-            this.native = native;
+            this._native = native;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // NATIVE WINDOW HANDLE PROPERTIES FOR WINDOWS (WIN32)
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public nint? Hwnd      => (nint?)native.Win32?.Hwnd;
+        public nint? Hwnd      => (nint?)_native.Win32?.Hwnd;
 
         /// <inheritdoc />
-        public nint? HInstance => (nint?)native.Win32?.HInstance;
+        public nint? HInstance => (nint?)_native.Win32?.HInstance;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // NATIVE WINDOW HANDLE PROPERTIES FOR LINUX (X11)
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public nint? Display => native.X11 is { } x11 ? (nint)x11.Display : null;
+        public nint? Display => _native.X11 is { } x11 ? (nint)x11.Display : null;
 
         /// <inheritdoc />
-        public nint? XWindow => native.X11 is { } x11 ? (nint)x11.Window : null;
+        public nint? XWindow => _native.X11 is { } x11 ? (nint)x11.Window : null;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // NATIVE WINDOW HANDLE PROPERTIES FOR LINUX (WAYLAND)
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public nint? WaylandDisplay => native.Wayland is { } wayland ? (nint)wayland.Display : null;
+        public nint? WaylandDisplay => _native.Wayland is { } wayland ? (nint)wayland.Display : null;
 
         /// <inheritdoc />
-        public nint? WaylandSurface => native.Wayland is { } wayland ? (nint)wayland.Surface : null;
+        public nint? WaylandSurface => _native.Wayland is { } wayland ? (nint)wayland.Surface : null;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // NATIVE WINDOW HANDLE PROPERTIES FOR MACOS (COCOA)
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public nint? NSWindow => native.Cocoa is { } cocoa ? (nint)cocoa : null;
+        public nint? NSWindow => _native.Cocoa is { } cocoa ? (nint)cocoa : null;
     }
 }

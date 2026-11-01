@@ -13,10 +13,10 @@ namespace TKingEngine.Core.Threading;
 /// <typeparam name="T">Message payload type.</typeparam>
 internal sealed class BoundedMessageQueue<T>
 {
-    private readonly IEngineThreadingContext threading;
-    private readonly ThreadRole producerRole;
-    private readonly ThreadRole consumerRole;
-    private readonly Channel<T> channel;
+    private readonly IEngineThreadingContext _threading;
+    private readonly ThreadRole _producerRole;
+    private readonly ThreadRole _consumerRole;
+    private readonly Channel<T> _channel;
 
     /// <summary>Creates a bounded message boundary with explicit endpoint roles.</summary>
     public BoundedMessageQueue(
@@ -39,11 +39,11 @@ internal sealed class BoundedMessageQueue<T>
         if (capacity <= 0)
             throw new ArgumentOutOfRangeException(nameof(capacity), "Queue capacity must be positive.");
 
-        this.threading = threading;
-        this.producerRole = producerRole;
-        this.consumerRole = consumerRole;
+        this._threading = threading;
+        this._producerRole = producerRole;
+        this._consumerRole = consumerRole;
 
-        channel = Channel.CreateBounded<T>(new BoundedChannelOptions(capacity)
+        _channel = Channel.CreateBounded<T>(new BoundedChannelOptions(capacity)
         {
             FullMode = BoundedChannelFullMode.Wait,
             SingleReader = consumerRole != ThreadRole.Worker,
@@ -58,24 +58,24 @@ internal sealed class BoundedMessageQueue<T>
     /// </summary>
     public bool TryWrite(T item)
     {
-        threading.RequireRole(producerRole);
+        _threading.RequireRole(_producerRole);
 
-        if (threading.CancellationToken.IsCancellationRequested)
+        if (_threading.CancellationToken.IsCancellationRequested)
             return false;
 
-        return channel.Writer.TryWrite(item);
+        return _channel.Writer.TryWrite(item);
     }
 
     /// <summary>Attempts to receive one message and transfer its ownership to the consumer.</summary>
     public bool TryRead(out T? item)
     {
-        threading.RequireRole(consumerRole);
-        return channel.Reader.TryRead(out item);
+        _threading.RequireRole(_consumerRole);
+        return _channel.Reader.TryRead(out item);
     }
 
     /// <summary>
     ///     Stops accepting new messages. Already accepted messages remain available
     ///     for draining by the declared consumer.
     /// </summary>
-    public void Complete() => channel.Writer.TryComplete();
+    public void Complete() => _channel.Writer.TryComplete();
 }

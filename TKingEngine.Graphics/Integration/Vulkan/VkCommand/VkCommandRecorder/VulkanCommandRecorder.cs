@@ -49,14 +49,14 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandRecorder
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console Logger.</i></summary>
-        private readonly        ILogger     logger;
+        private readonly        ILogger     _logger;
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
         /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "CommandRecorder";
 
         /// <summary>🛠️ <i>Silk.NET Vulkan API reference.</i></summary>
-        private readonly Vk vkApi;
+        private readonly Vk _vkApi;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -71,8 +71,8 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandRecorder
             ILogger logger
             )
         {
-            this.vkApi  = vkApi;
-            this.logger = logger;
+            this._vkApi  = vkApi;
+            this._logger = logger;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -98,14 +98,14 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandRecorder
                 MaxDepth = 1.0f
             };
 
-            vkApi.CmdSetViewport(
+            _vkApi.CmdSetViewport(
                 commandBuffer,
                 0,
                 1,
                 &viewport
             );
 
-            logger.Trace(
+            _logger.Trace(
                 LogCategory,
                 LogContext,
                 $"CmdSetViewport | {extent.Width}x{extent.Height}"
@@ -131,14 +131,14 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandRecorder
                 Extent = extent
             };
 
-            vkApi.CmdSetScissor(
+            _vkApi.CmdSetScissor(
                 commandBuffer,
                 0,
                 1,
                 &scissor
             );
 
-            logger.Trace(
+            _logger.Trace(
                 LogCategory,
                 LogContext,
                 $"CmdSetScissor | {extent.Width}x{extent.Height}"
@@ -151,7 +151,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandRecorder
         {
             ArgumentNullException.ThrowIfNull(pipeline);
 
-            vkApi.CmdBindPipeline(
+            _vkApi.CmdBindPipeline(
                 commandBuffer,
                 PipelineBindPoint.Graphics,
                 pipeline.Handle
@@ -160,7 +160,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandRecorder
 
         public void SetScissor(CommandBuffer commandBuffer, Rect2D scissor)
         {
-            vkApi.CmdSetScissor(commandBuffer, 0, 1, &scissor);
+            _vkApi.CmdSetScissor(commandBuffer, 0, 1, &scissor);
         }
 
         public void BindVertexBuffer(
@@ -172,7 +172,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandRecorder
             VkBufferHandle buffer = vertexBuffer.Handle;
             ulong offset = 0;
 
-            vkApi.CmdBindVertexBuffers(
+            _vkApi.CmdBindVertexBuffers(
                 commandBuffer,
                 firstBinding: 0,
                 bindingCount: 1,
@@ -186,7 +186,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandRecorder
             PipelineLayout pipelineLayout,
             DescriptorSet descriptorSet)
         {
-            vkApi.CmdBindDescriptorSets(
+            _vkApi.CmdBindDescriptorSets(
                 commandBuffer,
                 PipelineBindPoint.Graphics,
                 pipelineLayout,
@@ -204,7 +204,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandRecorder
         {
             fixed (byte* pointer = data)
             {
-                vkApi.CmdPushConstants(
+                _vkApi.CmdPushConstants(
                     commandBuffer,
                     pipelineLayout,
                     ShaderStageFlags.VertexBit,
@@ -226,7 +226,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandRecorder
         {
             ArgumentNullException.ThrowIfNull(indexBuffer);
 
-            vkApi.CmdBindIndexBuffer(
+            _vkApi.CmdBindIndexBuffer(
                 commandBuffer,
                 indexBuffer.Handle,
                 offset: 0,
@@ -238,7 +238,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandRecorder
             CommandBuffer commandBuffer,
             uint vertexCount)
         {
-            vkApi.CmdDraw(
+            _vkApi.CmdDraw(
                 commandBuffer,
                 vertexCount,
                 instanceCount: 1,
@@ -251,7 +251,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandRecorder
             CommandBuffer commandBuffer,
             uint indexCount)
         {
-            vkApi.CmdDrawIndexed(
+            _vkApi.CmdDrawIndexed(
                 commandBuffer,
                 indexCount,
                 instanceCount: 1,
@@ -267,7 +267,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandRecorder
             uint firstIndex,
             int vertexOffset)
         {
-            vkApi.CmdDrawIndexed(
+            _vkApi.CmdDrawIndexed(
                 commandBuffer,
                 indexCount,
                 instanceCount: 1,
@@ -330,13 +330,13 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandRecorder
             // STEP 3 — RECORD BEGIN RENDER PASS
             // ════════════════════════════════════════════════════════════════════════════════
             // ═══ Inline: subpass commands are recorded inline (no secondary command buffers)
-            vkApi.CmdBeginRenderPass(
+            _vkApi.CmdBeginRenderPass(
                 commandBuffer,
                 &renderPassBeginInfo,
                 SubpassContents.Inline
                 );
 
-            logger.Trace(
+            _logger.Trace(
                 LogCategory,
                 LogContext,
                 $"CmdBeginRenderPass | Extent: {extent2D.Width}x{extent2D.Height}"
@@ -352,9 +352,9 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandRecorder
         /// <param name="commandBuffer">📦 <i>The target command buffer executing within an active render pass context.</i></param>
         public void EndRenderPass(CommandBuffer commandBuffer)
         {
-            vkApi.CmdEndRenderPass(commandBuffer);
+            _vkApi.CmdEndRenderPass(commandBuffer);
 
-            logger.Trace(
+            _logger.Trace(
                 LogCategory,
                 LogContext,
                 "CmdEndRenderPass recorded."

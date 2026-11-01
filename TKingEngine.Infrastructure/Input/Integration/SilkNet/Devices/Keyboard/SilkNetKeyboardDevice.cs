@@ -56,15 +56,15 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Keyboard
         protected override string           LogContext  => "SilkNetKeyboard";
 
         /// <summary>⌨️ <i>Underlying Silk.NET keyboard device handle.</i></summary>
-        private readonly IKeyboard? keyboard;
+        private readonly IKeyboard? _keyboard;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
-        public override string Name        => keyboard?.Name ?? "Unknown Keyboard";
+        public override string Name        => _keyboard?.Name ?? "Unknown Keyboard";
         /// <inheritdoc/>
-        public override bool   IsConnected => keyboard is not null;
+        public override bool   IsConnected => _keyboard is not null;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -82,7 +82,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Keyboard
         {
             ArgumentNullException.ThrowIfNull(context);
 
-            keyboard = context.Keyboards.Count > 0 
+            _keyboard = context.Keyboards.Count > 0 
                 ? context.Keyboards[0]
                 : null;
         }
@@ -117,7 +117,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Keyboard
         /// <inheritdoc/>
         public override void RegisterEvents(IInputSink sink)
         {
-            if (keyboard is null)
+            if (_keyboard is null)
             {
                 logger.Warn(
                     LogCategory,
@@ -131,8 +131,8 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Keyboard
             if (!TryRegister(sink))
                 return;
 
-            keyboard.KeyDown += OnKeyDown;
-            keyboard.KeyUp   += OnKeyUp;
+            _keyboard.KeyDown += OnKeyDown;
+            _keyboard.KeyUp   += OnKeyUp;
 
             logger.Debug(
                 LogCategory,
@@ -145,14 +145,14 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Keyboard
         /// <inheritdoc/>
         public override void UnregisterEvents()
         {
-            if (keyboard is null)
+            if (_keyboard is null)
                 return;
 
             if (!TryUnregister())
                 return;
 
-            keyboard.KeyDown -= OnKeyDown;
-            keyboard.KeyUp   -= OnKeyUp;
+            _keyboard.KeyDown -= OnKeyDown;
+            _keyboard.KeyUp   -= OnKeyUp;
 
             logger.Debug(
                 LogCategory,

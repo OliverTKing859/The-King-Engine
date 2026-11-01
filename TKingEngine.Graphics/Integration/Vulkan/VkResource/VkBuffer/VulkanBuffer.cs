@@ -16,15 +16,15 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkBuffer
     /// </summary>
     internal sealed unsafe class VulkanBuffer : GraphicsBuffer
     {
-        private readonly        ILogger     logger;
+        private readonly        ILogger     _logger;
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
         private static readonly string      LogContext  = nameof(VulkanBuffer);
 
-        private readonly Vk             vkApi;
-        private readonly VkDeviceHandle vkDevice;
-        private readonly PhysicalDevice vkPhysicalDevice;
+        private readonly Vk             _vkApi;
+        private readonly VkDeviceHandle _vkDevice;
+        private readonly PhysicalDevice _vkPhysicalDevice;
 
-        private bool isDisposed;
+        private bool _isDisposed;
 
         public VulkanBuffer(
             GraphicsDevice           device,
@@ -47,10 +47,10 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkBuffer
             if ((ulong)data.Length != descriptor.SizeInBytes)
                 throw new ArgumentException("Graphics buffer data length must match the descriptor size.", nameof(data));
 
-            this.vkApi            = vkApi;
-            this.vkDevice         = vkDevice;
-            this.vkPhysicalDevice = vkPhysicalDevice;
-            this.logger           = logger;
+            this._vkApi            = vkApi;
+            this._vkDevice         = vkDevice;
+            this._vkPhysicalDevice = vkPhysicalDevice;
+            this._logger           = logger;
             Descriptor            = descriptor;
 
             CreateBuffer(data);
@@ -81,14 +81,14 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkBuffer
                 SharingMode = SharingMode.Exclusive
             };
 
-            Result bufferResult = vkApi.CreateBuffer(vkDevice, ref bufferCreateInfo, null, out Buffer buffer);
+            Result bufferResult = _vkApi.CreateBuffer(_vkDevice, ref bufferCreateInfo, null, out Buffer buffer);
             if (bufferResult != Result.Success)
                 throw new InvalidOperationException($"{LogCategory}:{LogContext} Failed to create buffer: {bufferResult}");
 
             Handle = buffer;
 
-            vkApi.GetBufferMemoryRequirements(
-                vkDevice,
+            _vkApi.GetBufferMemoryRequirements(
+                _vkDevice,
                 Handle,
                 out MemoryRequirements requirements
             );
@@ -103,8 +103,8 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkBuffer
                 )
             };
 
-            Result allocationResult = vkApi.AllocateMemory(
-                vkDevice,
+            Result allocationResult = _vkApi.AllocateMemory(
+                _vkDevice,
                 ref allocationInfo,
                 null,
                 out DeviceMemory memory
@@ -115,8 +115,8 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkBuffer
 
             Memory = memory;
 
-            Result bindResult = vkApi.BindBufferMemory(
-                vkDevice,
+            Result bindResult = _vkApi.BindBufferMemory(
+                _vkDevice,
                 Handle,
                 Memory,
                 0
@@ -127,8 +127,8 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkBuffer
 
             void* destination;
 
-            Result mapResult = vkApi.MapMemory(
-                vkDevice,
+            Result mapResult = _vkApi.MapMemory(
+                _vkDevice,
                 Memory,
                 0,
                 Descriptor.SizeInBytes,
@@ -149,9 +149,9 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkBuffer
                 );
             }
 
-            vkApi.UnmapMemory(vkDevice, Memory);
+            _vkApi.UnmapMemory(_vkDevice, Memory);
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 $"Created VulkanBuffer for {Descriptor.Kind} with {Descriptor.SizeInBytes} bytes."
@@ -160,7 +160,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkBuffer
 
         private uint FindMemoryType(uint typeFilter, MemoryPropertyFlags properties)
         {
-            vkApi.GetPhysicalDeviceMemoryProperties(vkPhysicalDevice, out PhysicalDeviceMemoryProperties memoryProperties);
+            _vkApi.GetPhysicalDeviceMemoryProperties(_vkPhysicalDevice, out PhysicalDeviceMemoryProperties memoryProperties);
 
             for (uint index = 0; index < memoryProperties.MemoryTypeCount; index++)
             {
@@ -176,24 +176,24 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkBuffer
 
         public override void Dispose()
         {
-            if (isDisposed)
+            if (_isDisposed)
                 return;
 
             if (Memory.Handle != 0)
-                vkApi.FreeMemory(
-                    vkDevice,
+                _vkApi.FreeMemory(
+                    _vkDevice,
                     Memory,
                     null
             );
 
             if (Handle.Handle != 0)
-                vkApi.DestroyBuffer(
-                    vkDevice,
+                _vkApi.DestroyBuffer(
+                    _vkDevice,
                     Handle,
                     null
             );
 
-            isDisposed = true;
+            _isDisposed = true;
         }
     }
 }

@@ -87,7 +87,7 @@ namespace TKingEngine.Root.Engine.Modules
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Logger instance used for cursor module lifecycle diagnostics.</i></summary>
-        private readonly        ILogger     logger;
+        private readonly        ILogger     _logger;
         /// <summary>📦 <i>Logging category associated with root-level engine module operations.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Root;
         /// <summary>🧭 <i>Logging context identifier for the cursor module.</i></summary>
@@ -97,28 +97,28 @@ namespace TKingEngine.Root.Engine.Modules
         ///     🖱️ <i>Backend settings identifying the concrete cursor backend implementation
         ///     to be resolved during <see cref="Activate"/>.</i>
         /// </summary>
-        private readonly CursorSettings cursorSettings;
-        private readonly ConfigurationData? engineConfiguration;
-        private ConfigurationData? configuredEngineConfiguration;
+        private readonly CursorSettings _cursorSettings;
+        private readonly ConfigurationData? _engineConfiguration;
+        private ConfigurationData? _configuredEngineConfiguration;
 
         /// <summary>
         ///     🛠️ <i>Owned concrete cursor backend resolved during <see cref="Activate"/>.
         ///     Retained for the module lifetime to ensure the backend and its underlying
         ///     cursor context remain valid while the cursor device is in use.</i>
         /// </summary>
-        private ICursorBackend?        cursorBackend;
+        private ICursorBackend?        _cursorBackend;
         /// <summary>🏭 <i>Cursor backend service factory resolved during the wire phase and consumed during activation.</i></summary>
-        private ICursorBackendServices cursorBackendServices = null!;
+        private ICursorBackendServices _cursorBackendServices = null!;
 
         /// <summary>🪟 <i>Window context required for cursor backend resolution and cursor state construction.</i></summary>
-        private IWindowContext windowContext = null!;
-        private WindowModule windowModule = null!;
+        private IWindowContext _windowContext = null!;
+        private WindowModule _windowModule = null!;
 
         /// <summary>🪟 <i>Window abstraction associated with the active cursor subsystem.</i></summary>
-        private IWindow window = null!;
+        private IWindow _window = null!;
 
         /// <summary>🎮 <i>Input service providing mouse state and delta reset functionality.</i></summary>
-        private IInput  input  = null!;
+        private IInput  _input  = null!;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -162,9 +162,9 @@ namespace TKingEngine.Root.Engine.Modules
             ArgumentNullException.ThrowIfNull(logger);
             ArgumentNullException.ThrowIfNull(cursorSettings);
 
-            this.logger         = logger;
-            this.cursorSettings = cursorSettings;
-            this.engineConfiguration = engineConfiguration;
+            this._logger         = logger;
+            this._cursorSettings = cursorSettings;
+            this._engineConfiguration = engineConfiguration;
 
             logger.Debug(
                 LogCategory,
@@ -186,7 +186,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Build()
         {
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Build started"
@@ -194,7 +194,7 @@ namespace TKingEngine.Root.Engine.Modules
 
             // ═══ Create internal device manager.
             //     No concrete hardware device exists yet.
-            DeviceManager = new CursorDeviceManager(logger);
+            DeviceManager = new CursorDeviceManager(_logger);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -208,9 +208,9 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Config()
         {
-            configuredEngineConfiguration = engineConfiguration;
+            _configuredEngineConfiguration = _engineConfiguration;
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 "Cursor configuration accepted"
@@ -240,7 +240,7 @@ namespace TKingEngine.Root.Engine.Modules
             ArgumentNullException.ThrowIfNull(context);
             ArgumentNullException.ThrowIfNull(services);
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Wire started"
@@ -250,24 +250,24 @@ namespace TKingEngine.Root.Engine.Modules
             var inputModule = context.Get<InputModule>();
 
             var windowModule = context.Get<WindowModule>();
-            this.windowModule = windowModule;
+            this._windowModule = windowModule;
 
             var windowInstance = windowModule.Registry.Get(windowModule.WindowId);
-            windowContext = windowInstance.Context;
-            window        = windowInstance.Window;
-            input         = inputModule.Input;
+            _windowContext = windowInstance.Context;
+            _window        = windowInstance.Window;
+            _input         = inputModule.Input;
 
             // ═══ Store backend services — resolver is created in Activate()
             //     once input.InputContext is available
-            cursorBackendServices = services.Get<ICursorBackendServices>();
+            _cursorBackendServices = services.Get<ICursorBackendServices>();
 
             // ═══ CursorState — IInput serves as both IInputMouseState and IInputMouseDeltaResetControl
             State   = new CursorState(
-                logger,
-                input,
-                window,
+                _logger,
+                _input,
+                _window,
                 DeviceManager,
-                input,
+                _input,
                 windowModule.PlatformCommands.RequestCursorMode,
                 windowModule.PlatformCommands.RequestCursorPosition
             );
@@ -277,7 +277,7 @@ namespace TKingEngine.Root.Engine.Modules
             );
             Facade  = new CursorFacade(windowInstance.Id, State);
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Wire completed"
@@ -297,18 +297,18 @@ namespace TKingEngine.Root.Engine.Modules
         /// </exception>
         public void Validate()
         {
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Validating cursor module."
             );
 
-            if (input is null)
+            if (_input is null)
                 throw new InvalidOperationException(
                     "Cursor input dependency is not initialized."
             );
 
-            if (cursorBackendServices is null)
+            if (_cursorBackendServices is null)
                 throw new InvalidOperationException(
                     "Cursor backend services are not initialized."
             );
@@ -345,7 +345,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Activate()
         {
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Activate started"
@@ -353,23 +353,23 @@ namespace TKingEngine.Root.Engine.Modules
 
             // ═══ Build the resolver now that both prerequisites are ready.
             var resolver =
-                cursorBackendServices.CreateResolver(
-                windowContext,
-                input,
-                logger
+                _cursorBackendServices.CreateResolver(
+                _windowContext,
+                _input,
+                _logger
             );
 
             // ═══ Backend is resolved via abstraction layer (no direct cursor API dependency)
-            cursorBackend = resolver.Resolve(cursorSettings);
+            _cursorBackend = resolver.Resolve(_cursorSettings);
 
             // ═══ Supply the concrete hardware device to the device manager.
             //     CursorState remains completely unaware of the backend.
-            DeviceManager.AttachDevice(cursorBackend.GetDevice());
-            windowModule.BindCursorPlatformHandlers(
+            DeviceManager.AttachDevice(_cursorBackend.GetDevice());
+            _windowModule.BindCursorPlatformHandlers(
                 State.ApplyPlatformMode,
                 State.ApplyPlatformPosition);
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Activate completed"
@@ -391,7 +391,7 @@ namespace TKingEngine.Root.Engine.Modules
         {
             ArgumentNullException.ThrowIfNull(registry);
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Runtime started"
@@ -409,17 +409,17 @@ namespace TKingEngine.Root.Engine.Modules
         ///     by the module.
         /// </remarks>
         public void Shutdown()
-            => windowModule.UnbindCursorPlatformHandlers();
+            => _windowModule.UnbindCursorPlatformHandlers();
 
         public void Dispose()
         {
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Dispose started"
             );
 
-            windowModule.UnbindCursorPlatformHandlers();
+            _windowModule.UnbindCursorPlatformHandlers();
             Manager.Dispose();
 
             Facade        = null!;
@@ -427,13 +427,13 @@ namespace TKingEngine.Root.Engine.Modules
             Manager       = null!;
             DeviceManager = null!;
 
-            windowContext = null!;
-            input         = null!;
+            _windowContext = null!;
+            _input         = null!;
 
-            cursorBackend         = null!;
-            cursorBackendServices = null!;
+            _cursorBackend         = null!;
+            _cursorBackendServices = null!;
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Dispose completed"

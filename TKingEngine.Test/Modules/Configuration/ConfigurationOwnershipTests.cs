@@ -16,17 +16,17 @@ public sealed class ConfigurationOwnershipTests : IDisposable
     // ════════════════════════════════════════════════════════════════════════════════
     // SETUP / TEARDOWN
     // ════════════════════════════════════════════════════════════════════════════════
-    private readonly string testRoot = Path.Combine(
+    private readonly string _testRoot = Path.Combine(
         Path.GetTempPath(),
         "TKingEngine.ConfigOwnershipTests",
         Guid.NewGuid().ToString("N"));
 
-    public ConfigurationOwnershipTests() => Directory.CreateDirectory(testRoot);
+    public ConfigurationOwnershipTests() => Directory.CreateDirectory(_testRoot);
 
     public void Dispose()
     {
-        if (Directory.Exists(testRoot))
-            Directory.Delete(testRoot, recursive: true);
+        if (Directory.Exists(_testRoot))
+            Directory.Delete(_testRoot, recursive: true);
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -37,13 +37,13 @@ public sealed class ConfigurationOwnershipTests : IDisposable
     public void GameConfig_LoadedFromProjectRoot_WithoutEngineConfig()
     {
         // Arrange: game config only, no engine options dir under the project root.
-        string settings = Path.Combine(testRoot, "Config", "Settings");
+        string settings = Path.Combine(_testRoot, "Config", "Settings");
         Directory.CreateDirectory(settings);
         File.WriteAllText(
             Path.Combine(settings, "Game.toml"),
             "[world]\nchunk_distance = 8\n");
 
-        var module = new ConfigModule(testRoot);
+        var module = new ConfigModule(_testRoot);
         module.Build();
         module.Config();
 
@@ -64,8 +64,8 @@ public sealed class ConfigurationOwnershipTests : IDisposable
         // Arrange: write both engine-style and game-style config under the same
         // project root (simulating the output-directory layout where both options/
         // and Options/ can coexist).
-        string engineSettings = Path.Combine(testRoot, "options", "settings");
-        string gameSettings   = Path.Combine(testRoot, "options", "config");
+        string engineSettings = Path.Combine(_testRoot, "options", "settings");
+        string gameSettings   = Path.Combine(_testRoot, "options", "config");
         Directory.CreateDirectory(engineSettings);
         Directory.CreateDirectory(gameSettings);
 
@@ -79,7 +79,7 @@ public sealed class ConfigurationOwnershipTests : IDisposable
             Path.Combine(gameSettings, "Game.toml"),
             "[Window]\nWidth = 1280\n");
 
-        var module = new ConfigModule(testRoot);
+        var module = new ConfigModule(_testRoot);
         module.Build();
         module.Config();
 
@@ -105,7 +105,7 @@ public sealed class ConfigurationOwnershipTests : IDisposable
     {
         // A project root with no Config/ or options/ directory must not throw.
         // The module should simply load no game config.
-        string emptyRoot = Path.Combine(testRoot, "empty");
+        string emptyRoot = Path.Combine(_testRoot, "empty");
         Directory.CreateDirectory(emptyRoot);
 
         var module = new ConfigModule(emptyRoot);
@@ -126,12 +126,12 @@ public sealed class ConfigurationOwnershipTests : IDisposable
     [Fact]
     public void PersistSection_WritesToGameConfigRoot_NotEngineRoot()
     {
-        string configSettings = Path.Combine(testRoot, "Config", "Settings");
+        string configSettings = Path.Combine(_testRoot, "Config", "Settings");
         Directory.CreateDirectory(configSettings);
         string gameSettingsFile = Path.Combine(configSettings, "Engine.toml");
         File.WriteAllText(gameSettingsFile, "[Window]\nmode = \"Windowed\"\nwidth = 800\n");
 
-        var module = new ConfigModule(testRoot);
+        var module = new ConfigModule(_testRoot);
         module.Build();
         module.Config();
 

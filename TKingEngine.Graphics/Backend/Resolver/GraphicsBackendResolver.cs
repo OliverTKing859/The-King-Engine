@@ -47,14 +47,14 @@ namespace TKingEngine.Graphics.Backend.Resolver
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ Shared engine logger used for graphics infrastructure diagnostics.</summary>
-        private readonly        ILogger     logger;
+        private readonly        ILogger     _logger;
         /// <summary>📦 <i>Logging category assigned to graphics backend resolution diagnostics.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Backend;
         /// <summary>🧭 <i>Logging context identifier used for graphics backend resolution diagnostics.</i></summary>
         private static readonly string      LogContext  = nameof(GraphicsBackendResolver);
 
         /// <summary>📒 <i>Deferred construction context required to create graphics backend instances.</i></summary>
-        private readonly GraphicsBackendContext context;
+        private readonly GraphicsBackendContext _context;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -73,8 +73,8 @@ namespace TKingEngine.Graphics.Backend.Resolver
             ArgumentNullException.ThrowIfNull(logger);
             ArgumentNullException.ThrowIfNull(context);
 
-            this.logger  = logger;
-            this.context = context;
+            this._logger  = logger;
+            this._context = context;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -93,7 +93,7 @@ namespace TKingEngine.Graphics.Backend.Resolver
         {
             ArgumentNullException.ThrowIfNull(settings);
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 $"Resolving graphics backend for settings type: '{settings.GetType().Name}'"
@@ -103,16 +103,16 @@ namespace TKingEngine.Graphics.Backend.Resolver
             {
                 VulkanSettings vulkan =>
                     new VulkanBackend(
-                        context.Surface,
-                        context.Config,
+                        _context.Surface,
+                        _context.Config,
                         vulkan,
-                        logger
+                        _logger
                     ),
 
                 _ => ThrowUnsupportedSettings(settings.GetType().Name)
             };
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 $"Graphics backend resolved: '{backend.GetType().Name}'"
@@ -137,7 +137,7 @@ namespace TKingEngine.Graphics.Backend.Resolver
                 $"No graphics backend registered for settings type '{settingsName}'. " +
                 $"Add the corresponding case to {nameof(GraphicsBackendResolver)}.";
 
-            logger.Error(
+            _logger.Error(
                 LogCategory,
                 LogContext,
                 message

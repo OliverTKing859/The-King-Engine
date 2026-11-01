@@ -71,24 +71,24 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
         protected override string           LogContext  => "SilkNetGamepad";
 
         /// <summary>🎮 <i>Underlying Silk.NET gamepad device handle.</i></summary>
-        private readonly IGamepad? gamepad;
+        private readonly IGamepad? _gamepad;
 
         /// <summary>🚩 <i>Digital activation state tracker for the left analog trigger.</i></summary>
-        private bool leftTriggerPressed;
+        private bool _leftTriggerPressed;
         /// <summary>🚩 <i>Digital activation state tracker for the right analog trigger.</i></summary>
-        private bool rightTriggerPressed;
+        private bool _rightTriggerPressed;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // STATE CACHE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 <i>Cached X-axis position for the left analog thumbstick.</i></summary>
-        private double lastLX;
+        private double _lastLX;
         /// <summary>📦 <i>Cached Y-axis position for the left analog thumbstick.</i></summary>
-        private double lastLY;
+        private double _lastLY;
         /// <summary>📦 <i>Cached X-axis position for the right analog thumbstick.</i></summary>
-        private double lastRX;
+        private double _lastRX;
         /// <summary>📦 <i>Cached Y-axis position for the right analog thumbstick.</i></summary>
-        private double lastRY;
+        private double _lastRY;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -101,9 +101,9 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
         public double          TriggerThreshold { get; set; } = 0.5f;
 
         /// <inheritdoc/>
-        public override string Name        => gamepad?.Name ?? "No Gamepad";
+        public override string Name        => _gamepad?.Name ?? "No Gamepad";
         /// <inheritdoc/>
-        public override bool   IsConnected => gamepad is not null;
+        public override bool   IsConnected => _gamepad is not null;
 
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -122,7 +122,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
         {
             ArgumentNullException.ThrowIfNull(context);
 
-            gamepad = context.Gamepads.Count > 0 
+            _gamepad = context.Gamepads.Count > 0 
                 ? context.Gamepads[0]
                 : null;
         }
@@ -157,7 +157,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
         /// <inheritdoc/>
         public override void RegisterEvents(IInputSink sink)
         {
-            if (gamepad is null)
+            if (_gamepad is null)
             {
                 logger.Warn(
                     LogCategory,
@@ -171,8 +171,8 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
             if (!TryRegister(sink))
                 return;
 
-            gamepad.ButtonDown += OnButtonDown;
-            gamepad.ButtonUp   += OnButtonUp;
+            _gamepad.ButtonDown += OnButtonDown;
+            _gamepad.ButtonUp   += OnButtonUp;
 
             logger.Debug(
                 LogCategory,
@@ -185,14 +185,14 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
         /// <inheritdoc/>
         public override void UnregisterEvents()
         {
-            if (gamepad is null)
+            if (_gamepad is null)
                 return;
 
             if (!TryUnregister())
                 return;
 
-            gamepad.ButtonDown -= OnButtonDown;
-            gamepad.ButtonUp   -= OnButtonUp;
+            _gamepad.ButtonDown -= OnButtonDown;
+            _gamepad.ButtonUp   -= OnButtonUp;
 
             logger.Debug(
                 LogCategory,
@@ -207,56 +207,56 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
         /// <inheritdoc/>
         public override void Poll()
         {
-            if (gamepad is null)
+            if (_gamepad is null)
                 return;
 
             if (sink is null)
                 return;
 
             // ═══ ANALOG STICKS
-            var sticks = gamepad.Thumbsticks;
+            var sticks = _gamepad.Thumbsticks;
 
             if (sticks.Count >= 2)
             {
-                if (Math.Abs(sticks[0].X - lastLX) > 0.001)
+                if (Math.Abs(sticks[0].X - _lastLX) > 0.001)
                 {
-                    lastLX = sticks[0].X;
+                    _lastLX = sticks[0].X;
                     sink.OnGamepadAxis(
                         GamepadAxis.LeftStickX,
-                        (float)lastLX
+                        (float)_lastLX
                     );
                 }
 
-                if (Math.Abs(sticks[0].Y - lastLY) > 0.001)
+                if (Math.Abs(sticks[0].Y - _lastLY) > 0.001)
                 {
-                    lastLY = sticks[0].Y;
+                    _lastLY = sticks[0].Y;
                     sink.OnGamepadAxis(
                         GamepadAxis.LeftStickY,
-                        (float)lastLY
+                        (float)_lastLY
                     );
                 }
 
-                if (Math.Abs(sticks[1].X - lastRX) > 0.001)
+                if (Math.Abs(sticks[1].X - _lastRX) > 0.001)
                 {
-                    lastRX = sticks[1].X;
+                    _lastRX = sticks[1].X;
                     sink.OnGamepadAxis(
                         GamepadAxis.RightStickX,
-                        (float)lastRX
+                        (float)_lastRX
                     );
                 }
 
-                if (Math.Abs(sticks[1].Y - lastRY) > 0.001)
+                if (Math.Abs(sticks[1].Y - _lastRY) > 0.001)
                 {
-                    lastRY = sticks[1].Y;
+                    _lastRY = sticks[1].Y;
                     sink.OnGamepadAxis(
                         GamepadAxis.RightStickY,
-                        (float)lastRY
+                        (float)_lastRY
                     );
                 }
             }
 
             // ═══ TRIGGERS (ANALOG + DIGITAL MAPPING)
-            var triggers = gamepad.Triggers;
+            var triggers = _gamepad.Triggers;
 
             if (triggers.Count >= 2)
             {
@@ -277,14 +277,14 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
                 // ═══ Digital threshold mapping (important for gameplay actions)
                 HandleTriggerButton(
                     left,
-                    ref leftTriggerPressed,
+                    ref _leftTriggerPressed,
                     GamepadButton.LeftTrigger,
                     sink
                 );
 
                 HandleTriggerButton(
                     right,
-                    ref rightTriggerPressed,
+                    ref _rightTriggerPressed,
                     GamepadButton.RightTrigger,
                     sink
                 );

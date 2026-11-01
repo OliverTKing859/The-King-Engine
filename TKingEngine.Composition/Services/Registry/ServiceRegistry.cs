@@ -24,7 +24,7 @@ namespace TKingEngine.Composition.Services.Registry
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🧺 <i>Internal service shared runtime service registry context storing registered service instances.</i></summary>
-        private readonly ServiceContext services;
+        private readonly ServiceContext _services;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -36,7 +36,7 @@ namespace TKingEngine.Composition.Services.Registry
         /// <param name="services">🧺 <i>The internal service context used for registration.</i></param>
         public ServiceRegistry(ServiceContext services)
         {
-            this.services = services;
+            this._services = services;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -45,7 +45,7 @@ namespace TKingEngine.Composition.Services.Registry
         /// <inheritdoc />
         public void Register<TService>(TService instance) where TService : class
         {
-            services.Services[typeof(TService)] = instance;
+            _services.Services[typeof(TService)] = instance;
         }
     }
 }

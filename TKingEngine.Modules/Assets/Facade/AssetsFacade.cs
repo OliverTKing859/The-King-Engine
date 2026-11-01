@@ -9,16 +9,16 @@ namespace TKingEngine.Modules.Assets.Facade
     /// </summary>
     internal sealed class AssetsFacade : IAssets
     {
-        private readonly IAssetTypeRegistry registry;
+        private readonly IAssetTypeRegistry _registry;
 
         public AssetsFacade(IAssetTypeRegistry registry)
         {
             ArgumentNullException.ThrowIfNull(registry);
 
-            this.registry = registry;
+            this._registry = registry;
         }
 
         public T Load<T>(string path) where T : class
-            => registry.Load<T>(path);
+            => _registry.Load<T>(path);
     }
 }

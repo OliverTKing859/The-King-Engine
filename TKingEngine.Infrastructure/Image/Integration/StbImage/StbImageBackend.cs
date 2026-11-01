@@ -14,14 +14,14 @@ namespace TKingEngine.Infrastructure.Image.Integration.StbImage
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly ImageBackendContext context;
+        private readonly ImageBackendContext _context;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         public StbImageBackend(ImageBackendContext context)
         {
-            this.context = context ?? throw new ArgumentNullException(nameof(context));
+            this._context = context ?? throw new ArgumentNullException(nameof(context));
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -37,7 +37,7 @@ namespace TKingEngine.Infrastructure.Image.Integration.StbImage
                 ColorComponents.RedGreenBlueAlpha
             );
 
-            context.Logger.Debug(
+            _context.Logger.Debug(
                 TKingEngine.API.Infrastructure.Logger.Category.LogCategory.Backend,
                 nameof(StbImageBackend),
                 $"Decoded image ({image.Width}x{image.Height})."

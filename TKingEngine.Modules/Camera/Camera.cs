@@ -13,44 +13,44 @@ namespace TKingEngine.Modules.Camera
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private Vec3F<float>     position;
-        private Quat<float>      rotation   = Quat<float>.Identity;
-        private CameraProjection projection = CameraProjection.Default;
+        private Vec3F<float>     _position;
+        private Quat<float>      _rotation   = Quat<float>.Identity;
+        private CameraProjection _projection = CameraProjection.Default;
 
-        private bool allowRoll;
+        private bool _allowRoll;
 
         private const float MaxPitchRadians = 89f * MathF.PI / 180f;
         private const float RollReturnRate  = 5f;
 
-        private float yawRadians;
-        private float pitchRadians;
-        private float rollRadians;
+        private float _yawRadians;
+        private float _pitchRadians;
+        private float _rollRadians;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         public Vec3F<float> Position
         {
-            get => position;
-            set => position = value;
+            get => _position;
+            set => _position = value;
         }
 
         public Quat<float> Rotation
         {
-            get => rotation;
+            get => _rotation;
         }
 
         public bool AllowRoll
         {
-            get => allowRoll;
+            get => _allowRoll;
             set
             {
-                bool wasAllowed = allowRoll;
+                bool wasAllowed = _allowRoll;
 
-                allowRoll = value;
+                _allowRoll = value;
 
-                if (!allowRoll && !wasAllowed)
-                    rollRadians = 0f;
+                if (!_allowRoll && !wasAllowed)
+                    _rollRadians = 0f;
 
                 UpdateRotation();
             }
@@ -58,40 +58,40 @@ namespace TKingEngine.Modules.Camera
 
         public CameraProjection Projection
         {
-            get => projection;
-            set => projection = value;
+            get => _projection;
+            set => _projection = value;
         }
 
         public Mat4x4<float> ViewMatrix
         {
             get
             {
-                Vec3F<float> forward = rotation.RotateVector(-Vec3F<float>.UnitZ);
-                Vec3F<float> up      = rotation.RotateVector( Vec3F<float>.UnitY);
+                Vec3F<float> forward = _rotation.RotateVector(-Vec3F<float>.UnitZ);
+                Vec3F<float> up      = _rotation.RotateVector( Vec3F<float>.UnitY);
 
                 return Mat4x4<float>.CreateLookAt(
-                    position,
-                    position + forward,
+                    _position,
+                    _position + forward,
                     up
                 );
             }
         }
 
         public Mat4x4<float> ProjectionMatrix
-            => projection.ProjectionType == CameraProjectionType.Perspective
+            => _projection.ProjectionType == CameraProjectionType.Perspective
                 ? Mat4x4<float>.CreatePerspective(
-                    projection.FieldOfViewRadians,
-                    projection.AspectRatio,
-                    projection.NearPlane,
-                    projection.FarPlane
+                    _projection.FieldOfViewRadians,
+                    _projection.AspectRatio,
+                    _projection.NearPlane,
+                    _projection.FarPlane
                 )
                 : Mat4x4<float>.CreateOrthographic(
-                    projection.OrthographicLeft,
-                    projection.OrthographicRight,
-                    projection.OrthographicBottom,
-                    projection.OrthographicTop,
-                    projection.NearPlane,
-                    projection.FarPlane
+                    _projection.OrthographicLeft,
+                    _projection.OrthographicRight,
+                    _projection.OrthographicBottom,
+                    _projection.OrthographicTop,
+                    _projection.NearPlane,
+                    _projection.FarPlane
                 );
 
         public Mat4x4<float> ViewProjectionMatrix
@@ -105,44 +105,44 @@ namespace TKingEngine.Modules.Camera
             if (aspectRatio <= 0f)
                 throw new ArgumentOutOfRangeException(nameof(aspectRatio));
 
-            if (projection.ProjectionType == CameraProjectionType.Perspective)
+            if (_projection.ProjectionType == CameraProjectionType.Perspective)
             {
-                projection = CameraProjection.Perspective(
-                    projection.FieldOfViewRadians,
+                _projection = CameraProjection.Perspective(
+                    _projection.FieldOfViewRadians,
                     aspectRatio,
-                    projection.NearPlane,
-                    projection.FarPlane
+                    _projection.NearPlane,
+                    _projection.FarPlane
                 );
             }
         }
 
         internal void Update(double deltaTime)
         {
-            if (allowRoll || MathF.Abs(rollRadians) <= 0.0001f)
+            if (_allowRoll || MathF.Abs(_rollRadians) <= 0.0001f)
                 return;
 
             float delta =  Math.Max(0f, (float)deltaTime);
-            rollRadians *= MathF.Exp(-RollReturnRate * delta);
+            _rollRadians *= MathF.Exp(-RollReturnRate * delta);
 
-            if (MathF.Abs(rollRadians) <= 0.0001f)
-                rollRadians = 0f;
+            if (MathF.Abs(_rollRadians) <= 0.0001f)
+                _rollRadians = 0f;
 
             UpdateRotation();
         }
 
         public void Move(Vec3F<float> displacement)
-            => position += displacement;
+            => _position += displacement;
 
         public void RotateYaw(float radians)
         {
-            yawRadians += radians;
+            _yawRadians += radians;
             UpdateRotation();
         }
 
         public void RotatePitch(float radians)
         {
-            pitchRadians = Math.Clamp(
-                pitchRadians + radians,
+            _pitchRadians = Math.Clamp(
+                _pitchRadians + radians,
                 -MaxPitchRadians,
                 MaxPitchRadians
             );
@@ -152,22 +152,22 @@ namespace TKingEngine.Modules.Camera
 
         public void RotateRoll(float radians)
         {
-            if (!allowRoll)
+            if (!_allowRoll)
                 return;
 
-            rollRadians += radians;
+            _rollRadians += radians;
 
             UpdateRotation();
         }
 
         public void MoveForward(float distance)
-            => position += rotation.RotateVector(-Vec3F<float>.UnitZ) * distance;
+            => _position += _rotation.RotateVector(-Vec3F<float>.UnitZ) * distance;
 
         public void MoveRight(float distance)
-            => position += rotation.RotateVector( Vec3F<float>.UnitX) * distance;
+            => _position += _rotation.RotateVector( Vec3F<float>.UnitX) * distance;
 
         public void MoveUp(float distance)
-            => position += rotation.RotateVector( Vec3F<float>.UnitY) * distance;
+            => _position += _rotation.RotateVector( Vec3F<float>.UnitY) * distance;
 
         public void SetEulerRotation(
             float yawRadians,
@@ -175,15 +175,15 @@ namespace TKingEngine.Modules.Camera
             float rollRadians
             )
         {
-            this.yawRadians   = yawRadians;
+            this._yawRadians   = yawRadians;
 
-            this.pitchRadians = Math.Clamp(
+            this._pitchRadians = Math.Clamp(
                 pitchRadians,
                 -MaxPitchRadians,
                 MaxPitchRadians
              );
 
-            this.rollRadians = allowRoll ? rollRadians : 0f;
+            this._rollRadians = _allowRoll ? rollRadians : 0f;
 
             UpdateRotation();
         }
@@ -192,10 +192,10 @@ namespace TKingEngine.Modules.Camera
         // HELPER METHODS
         // ════════════════════════════════════════════════════════════════════════════════
         private void UpdateRotation()
-            => rotation = Quat<float>.FromEuler(
-                yawRadians,
-                pitchRadians,
-                allowRoll ? rollRadians : 0f
+            => _rotation = Quat<float>.FromEuler(
+                _yawRadians,
+                _pitchRadians,
+                _allowRoll ? _rollRadians : 0f
             );
     }
 }

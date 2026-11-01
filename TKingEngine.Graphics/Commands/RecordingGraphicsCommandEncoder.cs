@@ -22,9 +22,9 @@ namespace TKingEngine.Graphics.Commands
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly List<GraphicsDrawCommand>        draws        = new();
-        private readonly List<GraphicsOverlayDrawCommand> overlayDraws = new();
-        private CommandEncoderState state = CommandEncoderState.Ready;
+        private readonly List<GraphicsDrawCommand>        _draws        = new();
+        private readonly List<GraphicsOverlayDrawCommand> _overlayDraws = new();
+        private CommandEncoderState _state = CommandEncoderState.Ready;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -46,42 +46,42 @@ namespace TKingEngine.Graphics.Commands
 
             ArgumentNullException.ThrowIfNull(presenter);
 
-            if (state == CommandEncoderState.Recording)
+            if (_state == CommandEncoderState.Recording)
                 throw new InvalidOperationException(
                     "A render encoder is already active. Dispose it before beginning a new render section.");
 
-            if (state == CommandEncoderState.Finished)
+            if (_state == CommandEncoderState.Finished)
                 throw new InvalidOperationException(
                     "The command encoder has already been finished.");
 
-            state = CommandEncoderState.Recording;
-            return new RecordingGraphicsRenderEncoder(this, draws, overlayDraws, OnRenderEncoderEnded);
+            _state = CommandEncoderState.Recording;
+            return new RecordingGraphicsRenderEncoder(this, _draws, _overlayDraws, OnRenderEncoderEnded);
         }
 
         public override GraphicsSubmission Finish(ulong frameId)
         {
             ThrowIfDisposed();
 
-            if (state == CommandEncoderState.Recording)
+            if (_state == CommandEncoderState.Recording)
                 throw new InvalidOperationException(
                     "A render encoder is still active. Dispose it before finishing the command encoder.");
 
-            if (state == CommandEncoderState.Finished)
+            if (_state == CommandEncoderState.Finished)
                 throw new InvalidOperationException(
                     "The command encoder has already been finished.");
 
-            state = CommandEncoderState.Finished;
-            return new RecordingGraphicsSubmission(frameId, draws.ToArray(), overlayDraws.ToArray());
+            _state = CommandEncoderState.Finished;
+            return new RecordingGraphicsSubmission(frameId, _draws.ToArray(), _overlayDraws.ToArray());
         }
 
         public override void Dispose()
         {
-            if (state == CommandEncoderState.Disposed)
+            if (_state == CommandEncoderState.Disposed)
                 return;
 
-            draws.Clear();
-            overlayDraws.Clear();
-            state = CommandEncoderState.Disposed;
+            _draws.Clear();
+            _overlayDraws.Clear();
+            _state = CommandEncoderState.Disposed;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -92,15 +92,15 @@ namespace TKingEngine.Graphics.Commands
             // Transition back to Ready so sequential render sections are permitted.
             // If the encoder was disposed while a render encoder was still outstanding,
             // ignore the late callback.
-            if (state == CommandEncoderState.Recording)
-                state = CommandEncoderState.Ready;
+            if (_state == CommandEncoderState.Recording)
+                _state = CommandEncoderState.Ready;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // HELPERS
         // ════════════════════════════════════════════════════════════════════════════════
         private void ThrowIfDisposed()
-            => ObjectDisposedException.ThrowIf(state == CommandEncoderState.Disposed, this);
+            => ObjectDisposedException.ThrowIf(_state == CommandEncoderState.Disposed, this);
     }
 
     internal sealed class RecordingGraphicsRenderEncoder : GraphicsRenderEncoder
@@ -108,10 +108,10 @@ namespace TKingEngine.Graphics.Commands
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly List<GraphicsDrawCommand>        draws;
-        private readonly List<GraphicsOverlayDrawCommand> overlayDraws;
-        private readonly Action                           onDisposed;
-        private bool isDisposed;
+        private readonly List<GraphicsDrawCommand>        _draws;
+        private readonly List<GraphicsOverlayDrawCommand> _overlayDraws;
+        private readonly Action                           _onDisposed;
+        private bool _isDisposed;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -129,9 +129,9 @@ namespace TKingEngine.Graphics.Commands
             )
         {
             CommandEncoder     = commandEncoder;
-            this.draws        = draws;
-            this.overlayDraws = overlayDraws;
-            this.onDisposed   = onDisposed;
+            this._draws        = draws;
+            this._overlayDraws = overlayDraws;
+            this._onDisposed   = onDisposed;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -139,22 +139,22 @@ namespace TKingEngine.Graphics.Commands
         // ════════════════════════════════════════════════════════════════════════════════
         public override void Draw(GraphicsDrawCommand command)
         {
-            ObjectDisposedException.ThrowIf(isDisposed, this);
+            ObjectDisposedException.ThrowIf(_isDisposed, this);
 
             if (command.VertexCount == 0 && command.IndexCount == 0)
                 throw new ArgumentException("A draw command must contain vertices or indices.", nameof(command));
 
-            draws.Add(command);
+            _draws.Add(command);
         }
 
         public override void DrawOverlay(GraphicsOverlayDrawCommand command)
         {
-            ObjectDisposedException.ThrowIf(isDisposed, this);
+            ObjectDisposedException.ThrowIf(_isDisposed, this);
 
             if (command.Overlay.ElementCount == 0)
                 throw new ArgumentException("An overlay draw command must contain indices.", nameof(command));
 
-            overlayDraws.Add(command);
+            _overlayDraws.Add(command);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -162,11 +162,11 @@ namespace TKingEngine.Graphics.Commands
         // ════════════════════════════════════════════════════════════════════════════════
         public override void Dispose()
         {
-            if (isDisposed)
+            if (_isDisposed)
                 return;
 
-            isDisposed = true;
-            onDisposed();
+            _isDisposed = true;
+            _onDisposed();
         }
     }
 

@@ -14,14 +14,14 @@ namespace TKingEngine.Modules.Window.Config;
 /// <summary>Owns Window desired-state interpretation and apply decisions.</summary>
 internal sealed class WindowConfigurationService
 {
-    private readonly ILogger logger;
-    private readonly Func<IConfig> configurationProvider;
-    private readonly Action<string, IReadOnlyDictionary<string, object?>>? persist;
-    private readonly EngineWindowConfig defaults;
-    private Func<WindowMode, bool>? applyMode;
-    private WindowPlatformCommandQueue? platformCommands;
-    private IEngineThreadingContext? threading;
-    private Func<WindowSettingsChange, bool>? gameThreadDispatcher;
+    private readonly ILogger _logger;
+    private readonly Func<IConfig> _configurationProvider;
+    private readonly Action<string, IReadOnlyDictionary<string, object?>>? _persist;
+    private readonly EngineWindowConfig _defaults;
+    private Func<WindowMode, bool>? _applyMode;
+    private WindowPlatformCommandQueue? _platformCommands;
+    private IEngineThreadingContext? _threading;
+    private Func<WindowSettingsChange, bool>? _gameThreadDispatcher;
 
     public WindowConfigState State { get; } = new();
 
@@ -31,22 +31,22 @@ internal sealed class WindowConfigurationService
         EngineWindowConfig defaults,
         Action<string, IReadOnlyDictionary<string, object?>>? persist = null)
     {
-        this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
-        this.configurationProvider = configurationProvider
+        this._logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        this._configurationProvider = configurationProvider
             ?? throw new ArgumentNullException(nameof(configurationProvider));
-        this.defaults = defaults ?? throw new ArgumentNullException(nameof(defaults));
-        this.persist = persist;
+        this._defaults = defaults ?? throw new ArgumentNullException(nameof(defaults));
+        this._persist = persist;
     }
 
     public EngineWindowConfig Prepare()
     {
-        string title = defaults.Title;
-        int width = defaults.Width;
-        int height = defaults.Height;
-        bool resizable = defaults.Resizable;
-        WindowMode mode = defaults.Mode;
+        string title = _defaults.Title;
+        int width = _defaults.Width;
+        int height = _defaults.Height;
+        bool resizable = _defaults.Resizable;
+        WindowMode mode = _defaults.Mode;
 
-        if (configurationProvider().TryGet<IGameConfiguration>(
+        if (_configurationProvider().TryGet<IGameConfiguration>(
                 out IGameConfiguration? configuration)
             && configuration is not null)
         {
@@ -76,41 +76,41 @@ internal sealed class WindowConfigurationService
     }
 
     public void BindTransition(Func<WindowMode, bool> applyMode)
-        => this.applyMode = applyMode ?? throw new ArgumentNullException(nameof(applyMode));
+        => this._applyMode = applyMode ?? throw new ArgumentNullException(nameof(applyMode));
 
     public void BindPlatformCommands(WindowPlatformCommandQueue platformCommands)
-        => this.platformCommands = platformCommands
+        => this._platformCommands = platformCommands
             ?? throw new ArgumentNullException(nameof(platformCommands));
 
     public void BindThreadingContext(IEngineThreadingContext threading)
-        => this.threading = threading ?? throw new ArgumentNullException(nameof(threading));
+        => this._threading = threading ?? throw new ArgumentNullException(nameof(threading));
 
     public void BindGameThreadDispatcher(Func<WindowSettingsChange, bool> dispatcher)
-        => gameThreadDispatcher = dispatcher ?? throw new ArgumentNullException(nameof(dispatcher));
+        => _gameThreadDispatcher = dispatcher ?? throw new ArgumentNullException(nameof(dispatcher));
 
     public void Activate()
     {
         try
         {
-            if (applyMode is null)
+            if (_applyMode is null)
                 throw new InvalidOperationException(
                     "The window transition has not been wired.");
 
             // The configuration is desired state. The transition owns the
             // runtime apply and commits its runtime state only on success.
-            bool applied = applyMode(State.Mode);
+            bool applied = _applyMode(State.Mode);
             if (!applied && State.Mode != WindowMode.Windowed)
                 throw new InvalidOperationException(
                     $"The window mode '{State.Mode}' could not be applied.");
 
-            logger.Info(
+            _logger.Info(
                 LogCategory.Window,
                 nameof(WindowConfigurationService),
                 $"Initial window configuration applied: mode={State.Mode}.");
         }
         catch (Exception exception)
         {
-            logger.Error(
+            _logger.Error(
                 LogCategory.Window,
                 nameof(WindowConfigurationService),
                 "Failed to apply window configuration.",
@@ -143,7 +143,7 @@ internal sealed class WindowConfigurationService
         {
             if (!Enum.TryParse(modeName, ignoreCase: true, out WindowMode parsedMode))
             {
-                logger.Warn(LogCategory.Window, nameof(WindowConfigurationService),
+                _logger.Warn(LogCategory.Window, nameof(WindowConfigurationService),
                     "Window configuration reload contained an invalid mode.");
                 return false;
             }
@@ -160,15 +160,15 @@ internal sealed class WindowConfigurationService
             Mode = mode
         };
 
-        if (threading?.CurrentRole == ThreadRole.Game || threading is null)
+        if (_threading?.CurrentRole == ThreadRole.Game || _threading is null)
             return ApplyExternalConfigurationOnGameThread(request);
 
-        return gameThreadDispatcher?.Invoke(request) == true;
+        return _gameThreadDispatcher?.Invoke(request) == true;
     }
 
     internal bool ApplyExternalConfigurationOnGameThread(WindowSettingsChange request)
     {
-        threading?.RequireRole(ThreadRole.Game);
+        _threading?.RequireRole(ThreadRole.Game);
 
         try
         {
@@ -180,7 +180,7 @@ internal sealed class WindowConfigurationService
                 request.Resizable ?? State.Resizable,
                 request.Mode ?? State.Mode);
 
-            if (applyMode is null)
+            if (_applyMode is null)
                 return false;
 
             if (candidate.Mode != State.Mode)
@@ -192,7 +192,7 @@ internal sealed class WindowConfigurationService
 
             if (!string.Equals(candidate.Title, State.Title, StringComparison.Ordinal))
             {
-                WindowPlatformRequestStatus status = platformCommands?.RequestWindowTitle(candidate.Title)
+                WindowPlatformRequestStatus status = _platformCommands?.RequestWindowTitle(candidate.Title)
                     ?? WindowPlatformRequestStatus.Rejected;
                 if (status == WindowPlatformRequestStatus.Rejected)
                     return false;
@@ -204,7 +204,7 @@ internal sealed class WindowConfigurationService
         }
         catch (Exception exception)
         {
-            logger.Error(LogCategory.Window, nameof(WindowConfigurationService),
+            _logger.Error(LogCategory.Window, nameof(WindowConfigurationService),
                 "Failed to apply window configuration.", exception);
             return false;
         }
@@ -212,16 +212,16 @@ internal sealed class WindowConfigurationService
 
     public RuntimeSettingsChangeResult ApplyRuntimeSettings(WindowSettingsChange change)
     {
-        if (threading is null)
+        if (_threading is null)
             return ApplyRuntimeSettingsOnGameThread(change);
 
-        threading.RequireRole(ThreadRole.Game);
+        _threading.RequireRole(ThreadRole.Game);
         return ApplyRuntimeSettingsOnGameThread(change);
     }
 
     private RuntimeSettingsChangeResult ApplyRuntimeSettingsOnGameThread(WindowSettingsChange change)
     {
-        threading?.RequireRole(ThreadRole.Game);
+        _threading?.RequireRole(ThreadRole.Game);
 
         if (!change.HasChanges || change.Mode is null)
             return new(RuntimeSettingsChangeStatus.Unhandled);
@@ -242,23 +242,23 @@ internal sealed class WindowConfigurationService
 
             State.Set(State.Title, State.Width, State.Height,
                 State.Resizable, change.Mode.Value);
-            logger.Info(LogCategory.Window, nameof(WindowConfigurationService),
+            _logger.Info(LogCategory.Window, nameof(WindowConfigurationService),
                 $"Window configuration applied successfully: mode={change.Mode.Value}.");
         }
         catch (Exception exception)
         {
-            logger.Error(LogCategory.Window, nameof(WindowConfigurationService),
+            _logger.Error(LogCategory.Window, nameof(WindowConfigurationService),
                 "Failed to apply window configuration.", exception);
             return new(RuntimeSettingsChangeStatus.Failed, exception.Message);
         }
 
         try
         {
-            persist?.Invoke("Window", new Dictionary<string, object?>
+            _persist?.Invoke("Window", new Dictionary<string, object?>
             {
                 ["Mode"] = change.Mode.Value.ToString()
             });
-            logger.Info(LogCategory.Window, nameof(WindowConfigurationService),
+            _logger.Info(LogCategory.Window, nameof(WindowConfigurationService),
                 "Window configuration persisted successfully.");
             return new(submission == WindowPlatformRequestStatus.Queued
                 ? RuntimeSettingsChangeStatus.Pending
@@ -266,7 +266,7 @@ internal sealed class WindowConfigurationService
         }
         catch (Exception exception)
         {
-            logger.Error(LogCategory.Window, nameof(WindowConfigurationService),
+            _logger.Error(LogCategory.Window, nameof(WindowConfigurationService),
                 "Window configuration was applied successfully, but persistence failed.",
                 exception);
             return new(RuntimeSettingsChangeStatus.PersistenceFailed, exception.Message);
@@ -275,10 +275,10 @@ internal sealed class WindowConfigurationService
 
     private WindowPlatformRequestStatus RequestPlatformMode(WindowMode mode)
     {
-        if (platformCommands is not null)
-            return platformCommands.RequestWindowMode(mode);
+        if (_platformCommands is not null)
+            return _platformCommands.RequestWindowMode(mode);
 
-        if (applyMode is null || !applyMode(mode))
+        if (_applyMode is null || !_applyMode(mode))
             return WindowPlatformRequestStatus.Rejected;
 
         return WindowPlatformRequestStatus.Applied;
@@ -286,12 +286,12 @@ internal sealed class WindowConfigurationService
 
     private bool ApplyMode(WindowMode mode, bool shouldPersist)
     {
-        if (applyMode is null || !applyMode(mode))
+        if (_applyMode is null || !_applyMode(mode))
             return false;
 
         State.Set(State.Title, State.Width, State.Height, State.Resizable, mode);
         if (shouldPersist)
-            persist?.Invoke("Window", new Dictionary<string, object?> { ["Mode"] = mode.ToString() });
+            _persist?.Invoke("Window", new Dictionary<string, object?> { ["Mode"] = mode.ToString() });
         return true;
     }
 }

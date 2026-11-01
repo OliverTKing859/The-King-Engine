@@ -25,10 +25,10 @@ namespace TKingEngine.Root.Engine.Composition.Module;
 /// <summary>Creates and registers the modules that make up one engine composition.</summary>
 internal sealed class ModuleRegistration
 {
-    private readonly ILogger logger;
+    private readonly ILogger _logger;
 
     public ModuleRegistration(ILogger logger)
-        => this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        => this._logger = logger ?? throw new ArgumentNullException(nameof(logger));
 
     public EngineModules Register(
         EngineOrchestrator orchestrator,
@@ -39,7 +39,7 @@ internal sealed class ModuleRegistration
 
         var configuration = new ConfigModule(projectRootPath);
         var windowConfiguration = new WindowConfigurationService(
-            logger,
+            _logger,
             () => configuration.Configuration,
             new EngineWindowConfig(),
             configuration.ConfigurationService.PersistSection);
@@ -51,26 +51,26 @@ internal sealed class ModuleRegistration
             new EngineGraphicsConfig());
         var modules = new EngineModules(
             configuration,
-            new TimeModule(logger),
+            new TimeModule(_logger),
             windowConfiguration,
             new WindowModule(
-                logger,
+                _logger,
                 new SilkNetWindowSettings(),
                 new EngineWindowConfig(),
                 windowConfiguration),
             inputConfiguration,
-            new InputModule(logger, new SilkNetInputSettings(), new EngineInputConfig(), inputConfiguration),
-            new CursorModule(logger, new SilkNetCursorSettings()),
-            new ShaderModule(logger),
+            new InputModule(_logger, new SilkNetInputSettings(), new EngineInputConfig(), inputConfiguration),
+            new CursorModule(_logger, new SilkNetCursorSettings()),
+            new ShaderModule(_logger),
             graphicsConfiguration,
-            new GraphicsModule(logger, new VulkanSettings(), new EngineGraphicsConfig(), graphicsConfiguration),
-            new AssetsModule(logger),
-            new MeshModule(logger),
-            new TextureModule(logger),
-            new MaterialModule(logger),
-            new CameraModule(logger),
-            new RendererModule(logger),
-            new UIModule(logger));
+            new GraphicsModule(_logger, new VulkanSettings(), new EngineGraphicsConfig(), graphicsConfiguration),
+            new AssetsModule(_logger),
+            new MeshModule(_logger),
+            new TextureModule(_logger),
+            new MaterialModule(_logger),
+            new CameraModule(_logger),
+            new RendererModule(_logger),
+            new UIModule(_logger));
 
         orchestrator.Register(modules.Configuration);
         orchestrator.Register(modules.Time);

@@ -51,16 +51,16 @@ namespace TKingEngine.Modules.Cursor.Device
         IDisposable
     {
         /// <summary>🖨️ <i>Console logger used for device manager resolution diagnostics.</i></summary>
-        private readonly ILogger logger;
+        private readonly ILogger _logger;
         /// <summary>📑 <i>Logging category assigned to cursor device manager resolution.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Cursor;
         /// <summary>🧭 <i>Logging context identifying the cursor device manager.</i></summary>
         private static readonly string LogContext = "Device";
 
         /// <summary>🛠️ <i>Currently attached cursor device.</i></summary>
-        private ICursorDevice? device;
+        private ICursorDevice? _device;
         /// <summary>🚩 <i>Indicates whether the manager has been disposed.</i></summary>
-        private bool disposed;
+        private bool _disposed;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -76,7 +76,7 @@ namespace TKingEngine.Modules.Cursor.Device
         {
             ArgumentNullException.ThrowIfNull(logger);
 
-            this.logger = logger;
+            this._logger = logger;
         }
 
 
@@ -110,17 +110,17 @@ namespace TKingEngine.Modules.Cursor.Device
         /// </exception>
         public void AttachDevice(ICursorDevice cursorDevice)
         {
-            ObjectDisposedException.ThrowIf(disposed, this);
+            ObjectDisposedException.ThrowIf(_disposed, this);
             ArgumentNullException.ThrowIfNull(cursorDevice);
 
-            if (device is not null)
+            if (_device is not null)
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Cursor device is already attached."
                 );
 
-            device = cursorDevice;
+            _device = cursorDevice;
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Cursor device attached"
@@ -145,9 +145,9 @@ namespace TKingEngine.Modules.Cursor.Device
         /// </exception>
         private ICursorDevice GetAttachedDevice()
         {
-            ObjectDisposedException.ThrowIf(disposed, this);
+            ObjectDisposedException.ThrowIf(_disposed, this);
 
-            return device
+            return _device
                 ?? throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} No cursor device is attached."
                 );
@@ -178,20 +178,20 @@ namespace TKingEngine.Modules.Cursor.Device
         /// </remarks>
         public void Dispose()
         {
-            if (disposed)
+            if (_disposed)
                 return;
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 "CursorDevice disposing"
             );
 
-            device = null;
+            _device = null;
 
-            disposed = true;
+            _disposed = true;
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 "CursorDevice disposed"

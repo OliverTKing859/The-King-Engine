@@ -7,18 +7,18 @@ internal sealed class MonotonicTickScheduler
 {
     private const int UnboundedWaitQuantumMs = 1;
 
-    private long intervalTicks;
-    private long nextTick;
+    private long _intervalTicks;
+    private long _nextTick;
 
     public void ConfigureRate(double hz)
     {
         if (double.IsNaN(hz) || double.IsInfinity(hz) || hz < 0)
             throw new ArgumentOutOfRangeException(nameof(hz));
 
-        intervalTicks = hz > 0
+        _intervalTicks = hz > 0
             ? Math.Max(1, (long)Math.Round(Stopwatch.Frequency / hz))
             : 0;
-        nextTick = 0;
+        _nextTick = 0;
     }
 
     public bool WaitForNextTick(CancellationToken cancellationToken, out double waitDurationMs)
@@ -28,18 +28,18 @@ internal sealed class MonotonicTickScheduler
         while (!cancellationToken.IsCancellationRequested)
         {
             long now = Stopwatch.GetTimestamp();
-            if (nextTick == 0)
-                nextTick = now;
+            if (_nextTick == 0)
+                _nextTick = now;
 
             int timeoutMs;
-            if (intervalTicks == 0)
+            if (_intervalTicks == 0)
             {
                 // No engine rate limit: yield to the OS instead of spinning.
                 timeoutMs = UnboundedWaitQuantumMs;
             }
             else
             {
-                long remainingTicks = nextTick - now;
+                long remainingTicks = _nextTick - now;
                 if (remainingTicks <= 0)
                 {
                     waitDurationMs = Stopwatch.GetElapsedTime(waitStart).TotalMilliseconds;
@@ -53,14 +53,14 @@ internal sealed class MonotonicTickScheduler
             if (cancellationToken.WaitHandle.WaitOne(timeoutMs))
                 break;
 
-            if (intervalTicks == 0)
+            if (_intervalTicks == 0)
             {
                 waitDurationMs = Stopwatch.GetElapsedTime(waitStart).TotalMilliseconds;
                 return true;
             }
 
             now = Stopwatch.GetTimestamp();
-            if (now >= nextTick)
+            if (now >= _nextTick)
             {
                 waitDurationMs = Stopwatch.GetElapsedTime(waitStart).TotalMilliseconds;
                 return true;
@@ -73,12 +73,12 @@ internal sealed class MonotonicTickScheduler
 
     public void CompleteTick()
     {
-        if (intervalTicks == 0)
+        if (_intervalTicks == 0)
             return;
 
         long now = Stopwatch.GetTimestamp();
-        nextTick += intervalTicks;
-        if (nextTick <= now)
-            nextTick = now + intervalTicks;
+        _nextTick += _intervalTicks;
+        if (_nextTick <= now)
+            _nextTick = now + _intervalTicks;
     }
 }

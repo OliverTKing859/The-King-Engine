@@ -11,38 +11,38 @@ namespace TKingEngine.Modules.Shader.Manager
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly Dictionary<string, ShaderData> shaders = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, ShaderData> _shaders = new(StringComparer.OrdinalIgnoreCase);
 
-        private bool isDisposed;
+        private bool _isDisposed;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // SHADER REGISTRATION
         // ════════════════════════════════════════════════════════════════════════════════
         public void Register(string path, ShaderData shader)
         {
-            ObjectDisposedException.ThrowIf(isDisposed, this);
+            ObjectDisposedException.ThrowIf(_isDisposed, this);
             ArgumentException.ThrowIfNullOrWhiteSpace(path);
 
-            shaders[path] = shader;
+            _shaders[path] = shader;
         }
 
         public ShaderData? Get(string path)
-            => shaders.TryGetValue(path, out ShaderData shader) ? shader : null;
+            => _shaders.TryGetValue(path, out ShaderData shader) ? shader : null;
 
         public bool Remove(string path)
-            => shaders.Remove(path);
+            => _shaders.Remove(path);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // RESOURCE LIFECYCLE
         // ════════════════════════════════════════════════════════════════════════════════
         public void Dispose()
         {
-            if (isDisposed)
+            if (_isDisposed)
                 return;
 
-            shaders.Clear();
+            _shaders.Clear();
 
-            isDisposed = true;
+            _isDisposed = true;
         }
     }
 }

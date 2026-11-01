@@ -26,18 +26,18 @@ namespace TKingEngine.Infrastructure.Window.Integration.SilkNet.Device
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly IWindow window;
-        private readonly NativeWindowPlatform platform;
-        private IWindowInputContext? inputContext;
-        private bool isOpen    = true;
-        private int closeRequested;
-        private int loopExited;
-        private int disposeStarted;
-        private int disposed;
-        private bool isFocused = true;
-        private bool isResizable;
-        private bool hasPendingResize;
-        private Vec2I<int> size;
+        private readonly IWindow _window;
+        private readonly NativeWindowPlatform _platform;
+        private IWindowInputContext? _inputContext;
+        private bool _isOpen    = true;
+        private int _closeRequested;
+        private int _loopExited;
+        private int _disposeStarted;
+        private int _disposed;
+        private bool _isFocused = true;
+        private bool _isResizable;
+        private bool _hasPendingResize;
+        private Vec2I<int> _size;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -46,7 +46,7 @@ namespace TKingEngine.Infrastructure.Window.Integration.SilkNet.Device
         {
             get
             {
-                return window.Position.ToAbstraction();
+                return _window.Position.ToAbstraction();
             }
         }
 
@@ -54,7 +54,7 @@ namespace TKingEngine.Infrastructure.Window.Integration.SilkNet.Device
         {
             get
             {
-                return size;
+                return _size;
             }
         }
 
@@ -62,7 +62,7 @@ namespace TKingEngine.Infrastructure.Window.Integration.SilkNet.Device
         {
             get
             {
-                return isResizable;
+                return _isResizable;
             }
         }
 
@@ -70,21 +70,21 @@ namespace TKingEngine.Infrastructure.Window.Integration.SilkNet.Device
         {
             get
             {
-                return isOpen && !window.IsClosing;
+                return _isOpen && !_window.IsClosing;
             }
         }
 
-        public bool IsCloseRequested => Volatile.Read(ref closeRequested) != 0;
+        public bool IsCloseRequested => Volatile.Read(ref _closeRequested) != 0;
 
-        public bool IsLoopExited => Volatile.Read(ref loopExited) != 0;
+        public bool IsLoopExited => Volatile.Read(ref _loopExited) != 0;
 
-        public bool IsDisposed => Volatile.Read(ref disposed) != 0;
+        public bool IsDisposed => Volatile.Read(ref _disposed) != 0;
 
         public bool IsFocused
         {
             get
             {
-                return isFocused;
+                return _isFocused;
             }
         }
 
@@ -92,7 +92,7 @@ namespace TKingEngine.Infrastructure.Window.Integration.SilkNet.Device
         {
             get
             {
-                return size.X == 0 || size.Y == 0;
+                return _size.X == 0 || _size.Y == 0;
             }
         }
 
@@ -100,7 +100,7 @@ namespace TKingEngine.Infrastructure.Window.Integration.SilkNet.Device
         {
             get
             {
-                return hasPendingResize;
+                return _hasPendingResize;
             }
         }
 
@@ -130,17 +130,17 @@ namespace TKingEngine.Infrastructure.Window.Integration.SilkNet.Device
                 API          = GraphicsAPI.None
             };
 
-            window      = Silk.NET.Windowing.Window.Create(options);
-            platform    = WindowPlatformFactory.Create(window);
-            size        = window.Size.ToAbstraction();
-            isResizable = creation.Resizable;
+            _window      = Silk.NET.Windowing.Window.Create(options);
+            _platform    = WindowPlatformFactory.Create(_window);
+            _size        = _window.Size.ToAbstraction();
+            _isResizable = creation.Resizable;
 
-            window.Load         += OnWindowLoad;
-            window.Update       += OnWindowUpdate;
-            window.Render       += OnWindowRender;
-            window.Closing      += OnWindowClosing;
-            window.Resize       += OnWindowResize;
-            window.FocusChanged += OnWindowFocusChanged;
+            _window.Load         += OnWindowLoad;
+            _window.Update       += OnWindowUpdate;
+            _window.Render       += OnWindowRender;
+            _window.Closing      += OnWindowClosing;
+            _window.Resize       += OnWindowResize;
+            _window.FocusChanged += OnWindowFocusChanged;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -151,18 +151,18 @@ namespace TKingEngine.Infrastructure.Window.Integration.SilkNet.Device
             if (IsDisposed)
                 return;
 
-            window.Close();
+            _window.Close();
         }
 
         public void Run()
         {
             try
             {
-                window.Run();
+                _window.Run();
             }
             finally
             {
-                Volatile.Write(ref loopExited, 1);
+                Volatile.Write(ref _loopExited, 1);
                 LoopExited?.Invoke();
             }
         }
@@ -170,56 +170,56 @@ namespace TKingEngine.Infrastructure.Window.Integration.SilkNet.Device
         public void SetTitle(string title)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(title);
-            window.Title = title;
+            _window.Title = title;
         }
 
         public void SetDecorated(bool decorated)
         {
-            platform.SetDecorated(decorated);
+            _platform.SetDecorated(decorated);
         }
 
         public void SetFullscreen(bool fullscreen)
         {
-            platform.SetFullscreen(fullscreen);
+            _platform.SetFullscreen(fullscreen);
         }
 
         public void SetResizable(bool resizable)
         {
-            platform.SetResizable(resizable);
+            _platform.SetResizable(resizable);
 
-            isResizable = resizable;
+            _isResizable = resizable;
         }
 
         public void SetMonitorBounds()
         {
-            platform.SetMonitorBounds();
+            _platform.SetMonitorBounds();
         }
 
         public void RestoreWindowedSize(Vec2I<int> requestedSize)
         {
-            var bounds = platform.GetBounds();
+            var bounds = _platform.GetBounds();
 
-            platform.SetBounds(bounds with { Size = requestedSize });
+            _platform.SetBounds(bounds with { Size = requestedSize });
         }
 
         public void RestoreWindowedBounds(Vec2I<int> requestedPosition, Vec2I<int> requestedSize)
         {
-            platform.SetBounds(new WindowBounds(requestedPosition, requestedSize));
+            _platform.SetBounds(new WindowBounds(requestedPosition, requestedSize));
         }
 
         public bool TryCenter()
         {
-            return platform.TryCenter();
+            return _platform.TryCenter();
         }
 
         public INativeWindowHandle GetNativeHandle()
         {
-            return platform.GetNativeHandle();
+            return _platform.GetNativeHandle();
         }
 
         public IWindowInputContext GetInput()
         {
-            return inputContext ?? throw new InvalidOperationException("Input is unavailable before window load.");
+            return _inputContext ?? throw new InvalidOperationException("Input is unavailable before window load.");
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -230,8 +230,8 @@ namespace TKingEngine.Infrastructure.Window.Integration.SilkNet.Device
             // Silk.NET may expose its placeholder size before the native window
             // has completed loading. Refresh the client extent at the real load
             // boundary before the engine captures its initial baseline.
-            size         = window.Size.ToAbstraction();
-            inputContext = new SilkNetWindowInputContext(window.CreateInput());
+            _size         = _window.Size.ToAbstraction();
+            _inputContext = new SilkNetWindowInputContext(_window.CreateInput());
 
             Loaded?.Invoke();
         }
@@ -248,25 +248,25 @@ namespace TKingEngine.Infrastructure.Window.Integration.SilkNet.Device
 
         private void OnWindowFocusChanged(bool focused)
         {
-            isFocused = focused;
+            _isFocused = focused;
             FocusChanged?.Invoke(focused);
         }
 
         private void OnWindowClosing()
         {
-            if (Interlocked.Exchange(ref closeRequested, 1) != 0)
+            if (Interlocked.Exchange(ref _closeRequested, 1) != 0)
                 return;
 
-            isOpen = false;
+            _isOpen = false;
             CloseRequested?.Invoke();
         }
 
         private void OnWindowResize(Silk.NET.Maths.Vector2D<int> value)
         {
-            size             = value.ToAbstraction();
-            hasPendingResize = true;
-            Resized?.Invoke(size);
-            hasPendingResize = false;
+            _size             = value.ToAbstraction();
+            _hasPendingResize = true;
+            Resized?.Invoke(_size);
+            _hasPendingResize = false;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -274,24 +274,24 @@ namespace TKingEngine.Infrastructure.Window.Integration.SilkNet.Device
         // ════════════════════════════════════════════════════════════════════════════════
         public void Dispose()
         {
-            if (Interlocked.Exchange(ref disposeStarted, 1) != 0)
+            if (Interlocked.Exchange(ref _disposeStarted, 1) != 0)
                 return;
 
-            window.Load         -= OnWindowLoad;
-            window.Update       -= OnWindowUpdate;
-            window.Render       -= OnWindowRender;
-            window.Closing      -= OnWindowClosing;
-            window.Resize       -= OnWindowResize;
-            window.FocusChanged -= OnWindowFocusChanged;
+            _window.Load         -= OnWindowLoad;
+            _window.Update       -= OnWindowUpdate;
+            _window.Render       -= OnWindowRender;
+            _window.Closing      -= OnWindowClosing;
+            _window.Resize       -= OnWindowResize;
+            _window.FocusChanged -= OnWindowFocusChanged;
 
-            if (inputContext is SilkNetWindowInputContext silkInput)
+            if (_inputContext is SilkNetWindowInputContext silkInput)
                 silkInput.Native.Dispose();
 
-            inputContext = null;
-            isOpen       = false;
+            _inputContext = null;
+            _isOpen       = false;
 
-            window.Dispose();
-            Volatile.Write(ref disposed, 1);
+            _window.Dispose();
+            Volatile.Write(ref _disposed, 1);
 
             Loaded         = null;
             Updated        = null;

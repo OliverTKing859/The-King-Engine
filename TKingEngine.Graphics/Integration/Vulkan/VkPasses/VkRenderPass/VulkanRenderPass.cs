@@ -54,19 +54,19 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkPasses.VkRenderPass
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console Logger.</i></summary>
-        private readonly        ILogger     logger;
+        private readonly        ILogger     _logger;
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
         /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext = "RenderPass";
 
         /// <summary>🛠️ <i>Silk.NET Vulkan API function table reference.</i></summary>
-        private readonly Vk     vkApi;
+        private readonly Vk     _vkApi;
         /// <summary>🔌 <i>Logical Vulkan device reference used for handle management.</i></summary>
-        private readonly Silk.NET.Vulkan.Device vkDevice;
+        private readonly Silk.NET.Vulkan.Device _vkDevice;
 
         /// <summary>🔽 <i>Disposal guard tracking handle lifecycle state.</i></summary>
-        private bool isDisposed;
+        private bool _isDisposed;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -104,9 +104,9 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkPasses.VkRenderPass
             ILogger      logger
             )
         {
-            this.vkApi    = vkApi;
-            this.vkDevice = vkDevice;
-            this.logger   = logger;
+            this._vkApi    = vkApi;
+            this._vkDevice = vkDevice;
+            this._logger   = logger;
 
             CreateRenderPass(swapchainImageFormat);
 
@@ -249,8 +249,8 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkPasses.VkRenderPass
 
             RenderPass renderPass;
 
-            Result result = vkApi.CreateRenderPass(
-                vkDevice,
+            Result result = _vkApi.CreateRenderPass(
+                _vkDevice,
                 &renderPassCreateInfo,
                 null,
                 &renderPass
@@ -258,7 +258,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkPasses.VkRenderPass
 
             if (result != Result.Success)
             {
-                logger.Error(
+                _logger.Error(
                     LogCategory,
                     LogContext,
                     $"Failed to create render pass. Vulkan result: {result}"
@@ -271,7 +271,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkPasses.VkRenderPass
 
             Handle = renderPass;
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 $"VkRenderPass created | Format: {swapchainImageFormat}"
@@ -293,14 +293,14 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkPasses.VkRenderPass
         /// </remarks>
         public void Dispose()
         {
-            if (isDisposed)
+            if (_isDisposed)
                 return;
 
             // ═══ Destroy the render pass only when the handle is valid
             if (Handle.Handle != 0)
             {
-                vkApi.DestroyRenderPass(
-                    vkDevice,
+                _vkApi.DestroyRenderPass(
+                    _vkDevice,
                     Handle,
                     null
                 );
@@ -309,9 +309,9 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkPasses.VkRenderPass
                 Handle = default;
             }
 
-            isDisposed = true;
+            _isDisposed = true;
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 "Destroyed Vulkan render pass."

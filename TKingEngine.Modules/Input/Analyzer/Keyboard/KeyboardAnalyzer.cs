@@ -68,24 +68,24 @@ namespace TKingEngine.Modules.Input.Analyzer.Keyboard
         private static readonly string      LogContext  = nameof(KeyboardAnalyzer);
 
         /// <summary>📦 <i>Shared input state used to evaluate current and previous keyboard states.</i></summary>
-        private readonly IInputState state;
+        private readonly IInputState _state;
 
         /// <summary>⌛ <i>Clamped frame delta time used for temporal input calculations.</i></summary>
-        private double deltaTime;
+        private double _deltaTime;
         /// <summary>⏱️ <i>Current accumulated engine runtime used for press timing.</i></summary>
-        private double currentTime;
+        private double _currentTime;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // STORAGE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>⌛ <i>Accumulated hold duration for each keyboard key in seconds.</i></summary>
-        private readonly double[] holdTimes;
+        private readonly double[] _holdTimes;
         /// <summary>⏱️ <i>Timestamp of the most recently recorded press for each keyboard key.</i></summary>
-        private readonly double[] lastPressTime;
+        private readonly double[] _lastPressTime;
         /// <summary>🚩 <i>Tracks whether each keyboard key has an active previous press for double-press detection.</i></summary>
-        private readonly bool[] everPressed;
+        private readonly bool[] _everPressed;
         /// <summary>🚩 <i>Stores double-press results generated during the current frame.</i></summary>
-        private readonly bool[] doublePressed;
+        private readonly bool[] _doublePressed;
 
         /// <summary>⌨️ <i>Cached set of all available keyboard key codes.</i></summary>
         private static readonly KeyCode[] Keys = Enum.GetValues<KeyCode>();
@@ -106,13 +106,13 @@ namespace TKingEngine.Modules.Input.Analyzer.Keyboard
             ArgumentNullException.ThrowIfNull(state);
             ArgumentNullException.ThrowIfNull(logger);
 
-            this.state = state;
+            this._state = state;
 
-            holdTimes     = new double[Keys.Length];
-            lastPressTime = new double[Keys.Length];
+            _holdTimes     = new double[Keys.Length];
+            _lastPressTime = new double[Keys.Length];
 
-            everPressed   = new bool[Keys.Length];
-            doublePressed = new bool[Keys.Length];
+            _everPressed   = new bool[Keys.Length];
+            _doublePressed = new bool[Keys.Length];
 
             logger.Debug(
                 LogCategory,
@@ -135,8 +135,8 @@ namespace TKingEngine.Modules.Input.Analyzer.Keyboard
             )
         {
             // ═══ Clamp delta to protect timing logic against lag spikes
-            deltaTime   = Math.Min(delta, InputConstants.MaxDeltaTime);
-            currentTime = time;
+            _deltaTime   = Math.Min(delta, InputConstants.MaxDeltaTime);
+            _currentTime = time;
 
             // ═══ Keyboard
             for (int i = 0; i < Keys.Length; i++)
@@ -154,32 +154,32 @@ namespace TKingEngine.Modules.Input.Analyzer.Keyboard
         {
             int index = (int)key;
 
-            doublePressed[index] = false;
+            _doublePressed[index] = false;
 
             if (IsDown(key))
-                holdTimes[index] += deltaTime;
+                _holdTimes[index] += _deltaTime;
             else
-                holdTimes[index] = 0d;
+                _holdTimes[index] = 0d;
 
             if (!IsPressed(key))
                 return;
 
-            if (everPressed[index])
+            if (_everPressed[index])
             {
-                double timeSinceLast = currentTime - lastPressTime[index];
+                double timeSinceLast = _currentTime - _lastPressTime[index];
 
                 if (timeSinceLast <= InputConstants.DoublePressTime)
                 {
-                    doublePressed[index] = true;
-                    lastPressTime[index] = 0d;
-                    everPressed[index] = false;
+                    _doublePressed[index] = true;
+                    _lastPressTime[index] = 0d;
+                    _everPressed[index] = false;
 
                     return;
                 }
             }
 
-            everPressed[index] = true;
-            lastPressTime[index] = currentTime;
+            _everPressed[index] = true;
+            _lastPressTime[index] = _currentTime;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -188,21 +188,21 @@ namespace TKingEngine.Modules.Input.Analyzer.Keyboard
         /// <summary>🔼 Determines whether a keyboard key is currently held down.</summary>
         /// <param name="key">⌨️ <i>Keyboard key to evaluate.</i></param>
         internal bool IsDown(KeyCode key)
-            => state.Keyboard.GetCurrentKey((int)key);
+            => _state.Keyboard.GetCurrentKey((int)key);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🚩 Determines whether a keyboard key transitioned to the pressed state during the current frame.</summary>
         /// <param name="key">⌨️ <i>Keyboard key to evaluate.</i></param>
         internal bool IsPressed(KeyCode key)
-            => state.Keyboard.GetCurrentKey((int)key)
-            && !state.Keyboard.GetPreviousKey((int)key);
+            => _state.Keyboard.GetCurrentKey((int)key)
+            && !_state.Keyboard.GetPreviousKey((int)key);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔽 Determines whether a keyboard key transitioned to the released state during the current frame.</summary>
         /// <param name="key">⌨️ <i>Keyboard key to evaluate.</i></param>
         internal bool IsReleased(KeyCode key)
-            => !state.Keyboard.GetCurrentKey((int)key)
-            && state.Keyboard.GetPreviousKey((int)key);
+            => !_state.Keyboard.GetCurrentKey((int)key)
+            && _state.Keyboard.GetPreviousKey((int)key);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // TOKEN API
@@ -251,7 +251,7 @@ namespace TKingEngine.Modules.Input.Analyzer.Keyboard
         /// <param name="token">⌨️ <i>Input token identifying the keyboard input to evaluate.</i></param>
         internal bool IsDoublePressed(InputToken token)
             => token.Device == InputDeviceType.Keyboard
-            && doublePressed[token.Code];
+            && _doublePressed[token.Code];
 
         // ════════════════════════════════════════════════════════════════════════════════
         // HELPER | TIMING API
@@ -260,6 +260,6 @@ namespace TKingEngine.Modules.Input.Analyzer.Keyboard
         /// <param name="token">⌨️ <i>Input token whose hold duration is requested.</i></param>
         private double GetHoldTime(InputToken token)
             => token.Device == InputDeviceType.Keyboard
-            ? holdTimes[token.Code] : 0d;
+            ? _holdTimes[token.Code] : 0d;
     }
 }

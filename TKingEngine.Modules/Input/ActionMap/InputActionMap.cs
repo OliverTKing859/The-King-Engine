@@ -43,16 +43,16 @@ namespace TKingEngine.Modules.Input.Map
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console logger used for action map diagnostics.</i></summary>
-        private readonly        ILogger     logger;
+        private readonly        ILogger     _logger;
         /// <summary>📑 <i>Logging category used for input action map operations.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
         /// <summary>🧭 <i>Logging context identifying the action map.</i></summary>
         private static readonly string      LogContext  = "ActionMap";
 
         /// <summary>📚 <i>Ordered collection of registered input actions.</i></summary>
-        private readonly List<IInputAction> actions = new(16);
+        private readonly List<IInputAction> _actions = new(16);
         /// <summary>🔍 <i>Name-based lookup of registered input actions.</i></summary>
-        private readonly Dictionary<string, IInputAction> actionLookup = new(16);
+        private readonly Dictionary<string, IInputAction> _actionLookup = new(16);
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
@@ -97,7 +97,7 @@ namespace TKingEngine.Modules.Input.Map
             Priority      = priority;
             CreationIndex = creationIndex;
 
-            this.logger   = logger;
+            this._logger   = logger;
 
             logger.Debug(
                 LogCategory,
@@ -131,17 +131,17 @@ namespace TKingEngine.Modules.Input.Map
 
             ThrowIfDestroyed();
 
-            if (actionLookup.TryGetValue(actionName, out var existing))
+            if (_actionLookup.TryGetValue(actionName, out var existing))
             {
                 if (existing.Type != actionType)
-                    logger.Warn(
+                    _logger.Warn(
                         LogCategory,
                         LogContext,
                         $"Action '{actionName}' already exists in map '{Name}' with type '{existing.Type}'. " +
                         $"Requested type '{actionType}' is ignored; add bindings to the existing action instead."
                     );
                 else
-                    logger.Warn(
+                    _logger.Warn(
                         LogCategory,
                         LogContext,
                         $"Action '{actionName}' already exists in map '{Name}'."
@@ -152,8 +152,8 @@ namespace TKingEngine.Modules.Input.Map
 
             var action = new InputAction(actionName, actionType);
 
-            actions.Add(action);
-            actionLookup.Add(actionName, action);
+            _actions.Add(action);
+            _actionLookup.Add(actionName, action);
 
             return action;
         }
@@ -174,7 +174,7 @@ namespace TKingEngine.Modules.Input.Map
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(actionName);
 
-            if (actionLookup.TryGetValue(actionName, out var action))
+            if (_actionLookup.TryGetValue(actionName, out var action))
                 return action;
 
             throw new KeyNotFoundException(
@@ -196,9 +196,9 @@ namespace TKingEngine.Modules.Input.Map
             if (IsDestroyed)
                 return false;
 
-            for (int i = 0; i < actions.Count; i++)
+            for (int i = 0; i < _actions.Count; i++)
             {
-                var action = actions[i];
+                var action = _actions[i];
 
                 action.Evaluate(analyzer);
 
@@ -225,7 +225,7 @@ namespace TKingEngine.Modules.Input.Map
 
             IsDestroyed = true;
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 $"ActionMap '{Name}' destroyed."
@@ -240,11 +240,11 @@ namespace TKingEngine.Modules.Input.Map
         /// </summary>
         private void Clear()
         {
-            for (int i = 0; i < actions.Count; i++)
-                actions[i].Reset();
+            for (int i = 0; i < _actions.Count; i++)
+                _actions[i].Reset();
 
-            actions.Clear();
-            actionLookup.Clear();
+            _actions.Clear();
+            _actionLookup.Clear();
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

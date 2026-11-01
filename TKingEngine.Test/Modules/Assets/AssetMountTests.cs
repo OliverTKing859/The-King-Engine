@@ -18,22 +18,22 @@ public sealed class AssetMountTests : IDisposable
     // ════════════════════════════════════════════════════════════════════════════════
     // SETUP / TEARDOWN
     // ════════════════════════════════════════════════════════════════════════════════
-    private readonly string testRoot = Path.Combine(
+    private readonly string _testRoot = Path.Combine(
         Path.GetTempPath(),
         "TKingEngine.AssetMountTests",
         Guid.NewGuid().ToString("N"));
 
-    private readonly NullLogger logger = new();
+    private readonly NullLogger _logger = new();
 
     public AssetMountTests()
     {
-        Directory.CreateDirectory(testRoot);
+        Directory.CreateDirectory(_testRoot);
     }
 
     public void Dispose()
     {
-        if (Directory.Exists(testRoot))
-            Directory.Delete(testRoot, recursive: true);
+        if (Directory.Exists(_testRoot))
+            Directory.Delete(_testRoot, recursive: true);
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -341,12 +341,12 @@ public sealed class AssetMountTests : IDisposable
     // HELPERS
     // ════════════════════════════════════════════════════════════════════════════════
     private AssetLoader BuildLoader(string[] preconfiguredRoots)
-        => new(logger, preconfiguredRoots);
+        => new(_logger, preconfiguredRoots);
 
     /// <summary>Creates and returns the path to an <c>assets/</c> directory.</summary>
     private string CreateAssetsDir(string name)
     {
-        string assetsDir = Path.Combine(testRoot, name, "assets");
+        string assetsDir = Path.Combine(_testRoot, name, "assets");
         Directory.CreateDirectory(assetsDir);
         return assetsDir;
     }
@@ -398,19 +398,19 @@ public sealed class AssetMountTests : IDisposable
 /// </summary>
 public sealed class EngineShaderMountTests : IDisposable
 {
-    private readonly string testRoot = Path.Combine(
+    private readonly string _testRoot = Path.Combine(
         Path.GetTempPath(),
         "TKingEngine.EngineShaderMountTests",
         Guid.NewGuid().ToString("N"));
 
-    private readonly NullLogger logger = new();
+    private readonly NullLogger _logger = new();
 
-    public EngineShaderMountTests() => Directory.CreateDirectory(testRoot);
+    public EngineShaderMountTests() => Directory.CreateDirectory(_testRoot);
 
     public void Dispose()
     {
-        if (Directory.Exists(testRoot))
-            Directory.Delete(testRoot, recursive: true);
+        if (Directory.Exists(_testRoot))
+            Directory.Delete(_testRoot, recursive: true);
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -544,18 +544,18 @@ public sealed class EngineShaderMountTests : IDisposable
     // ════════════════════════════════════════════════════════════════════════════════
     // HELPERS
     // ════════════════════════════════════════════════════════════════════════════════
-    private AssetLoader BuildLoader(string[] preconfiguredRoots) => new(logger, preconfiguredRoots);
+    private AssetLoader BuildLoader(string[] preconfiguredRoots) => new(_logger, preconfiguredRoots);
 
     private string CreateEngineAssetsDir()
     {
-        string dir = Path.Combine(testRoot, "engine", "engine-assets");
+        string dir = Path.Combine(_testRoot, "engine", "engine-assets");
         Directory.CreateDirectory(dir);
         return dir;
     }
 
     private string CreateGameAssetsDir()
     {
-        string dir = Path.Combine(testRoot, "game", "assets");
+        string dir = Path.Combine(_testRoot, "game", "assets");
         Directory.CreateDirectory(dir);
         return dir;
     }

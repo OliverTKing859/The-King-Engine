@@ -109,25 +109,25 @@ public sealed class WindowConfigurationServiceTests
 
     private sealed class TestConfiguration : IConfig
     {
-        private readonly IGameConfiguration gameConfiguration;
+        private readonly IGameConfiguration _gameConfiguration;
 
         public TestConfiguration(string mode)
-            => gameConfiguration = new GameConfiguration(mode);
+            => _gameConfiguration = new GameConfiguration(mode);
 
         public bool TryGet<TConfig>(out TConfig? configuration)
             where TConfig : class
         {
-            configuration = gameConfiguration as TConfig;
+            configuration = _gameConfiguration as TConfig;
             return configuration is not null;
         }
     }
 
     private sealed class GameConfiguration : IGameConfiguration
     {
-        private readonly string mode;
+        private readonly string _mode;
 
         public GameConfiguration(string mode)
-            => this.mode = mode;
+            => this._mode = mode;
 
         public IReadOnlyDictionary<string, object?> Values
             => new Dictionary<string, object?>();
@@ -136,7 +136,7 @@ public sealed class WindowConfigurationServiceTests
         {
             if (section == "Window" && key == "Mode" && typeof(T) == typeof(string))
             {
-                value = (T)(object)mode;
+                value = (T)(object)_mode;
                 return true;
             }
 

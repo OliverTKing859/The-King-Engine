@@ -13,17 +13,17 @@ namespace TKingEngine.Core.HotReload
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly string rootPath;
-        private readonly Action<ResourceChange> changed;
-        private readonly Action<Exception>? error;
-        private readonly FileSystemWatcher watcher;
-        private int running;
-        private int disposed;
+        private readonly string _rootPath;
+        private readonly Action<ResourceChange> _changed;
+        private readonly Action<Exception>? _error;
+        private readonly FileSystemWatcher _watcher;
+        private int _running;
+        private int _disposed;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        public bool IsRunning => Volatile.Read(ref running) != 0;
+        public bool IsRunning => Volatile.Read(ref _running) != 0;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -36,11 +36,11 @@ namespace TKingEngine.Core.HotReload
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(rootPath);
             ArgumentException.ThrowIfNullOrWhiteSpace(filter);
-            this.rootPath = Path.GetFullPath(rootPath);
-            this.changed = changed ?? throw new ArgumentNullException(nameof(changed));
-            this.error = error;
+            this._rootPath = Path.GetFullPath(rootPath);
+            this._changed = changed ?? throw new ArgumentNullException(nameof(changed));
+            this._error = error;
 
-            watcher = new FileSystemWatcher(this.rootPath, filter)
+            _watcher = new FileSystemWatcher(this._rootPath, filter)
             {
                 IncludeSubdirectories = true,
                 NotifyFilter = NotifyFilters.LastWrite
@@ -50,11 +50,11 @@ namespace TKingEngine.Core.HotReload
                 EnableRaisingEvents = false
             };
 
-            watcher.Created += OnCreated;
-            watcher.Changed += OnChanged;
-            watcher.Deleted += OnDeleted;
-            watcher.Renamed += OnRenamed;
-            watcher.Error += OnError;
+            _watcher.Created += OnCreated;
+            _watcher.Changed += OnChanged;
+            _watcher.Deleted += OnDeleted;
+            _watcher.Renamed += OnRenamed;
+            _watcher.Error += OnError;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -64,27 +64,27 @@ namespace TKingEngine.Core.HotReload
         {
             ThrowIfDisposed();
 
-            if (Interlocked.Exchange(ref running, 1) == 0)
-                watcher.EnableRaisingEvents = true;
+            if (Interlocked.Exchange(ref _running, 1) == 0)
+                _watcher.EnableRaisingEvents = true;
         }
 
         public void Stop()
         {
-            if (Volatile.Read(ref disposed) != 0)
+            if (Volatile.Read(ref _disposed) != 0)
                 return;
 
-            if (Interlocked.Exchange(ref running, 0) != 0)
-                watcher.EnableRaisingEvents = false;
+            if (Interlocked.Exchange(ref _running, 0) != 0)
+                _watcher.EnableRaisingEvents = false;
         }
 
         public void Dispose()
         {
-            if (Interlocked.Exchange(ref disposed, 1) != 0)
+            if (Interlocked.Exchange(ref _disposed, 1) != 0)
                 return;
 
-            Interlocked.Exchange(ref running, 0);
-            watcher.EnableRaisingEvents = false;
-            watcher.Dispose();
+            Interlocked.Exchange(ref _running, 0);
+            _watcher.EnableRaisingEvents = false;
+            _watcher.Dispose();
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -113,20 +113,20 @@ namespace TKingEngine.Core.HotReload
 
         private void OnError(object sender, ErrorEventArgs args)
         {
-            if (Volatile.Read(ref running) != 0)
-                error?.Invoke(args.GetException());
+            if (Volatile.Read(ref _running) != 0)
+                _error?.Invoke(args.GetException());
         }
 
         private void Report(ResourceChange change)
         {
-            if (Volatile.Read(ref running) != 0
-                && Volatile.Read(ref disposed) == 0)
-                changed(change);
+            if (Volatile.Read(ref _running) != 0
+                && Volatile.Read(ref _disposed) == 0)
+                _changed(change);
         }
 
         private string ToRelativePath(string path)
         {
-            string relative = System.IO.Path.GetRelativePath(rootPath, path);
+            string relative = System.IO.Path.GetRelativePath(_rootPath, path);
             return relative.Replace(
                 System.IO.Path.AltDirectorySeparatorChar,
                 System.IO.Path.DirectorySeparatorChar);
@@ -134,7 +134,7 @@ namespace TKingEngine.Core.HotReload
 
         private void ThrowIfDisposed()
         {
-            if (Volatile.Read(ref disposed) != 0)
+            if (Volatile.Read(ref _disposed) != 0)
                 throw new ObjectDisposedException(nameof(ResourceWatcher));
         }
     }

@@ -20,7 +20,7 @@ internal sealed class UIModule : IModule
     // ════════════════════════════════════════════════════════════════════════════════
     // FIELDS
     // ════════════════════════════════════════════════════════════════════════════════
-    private readonly        ILogger     logger;
+    private readonly        ILogger     _logger;
     private static readonly LogCategory LogCategory = LogCategory.Root;
     private static readonly string      LogContext  = nameof(UIModule);
 
@@ -39,7 +39,7 @@ internal sealed class UIModule : IModule
     public UIModule(ILogger logger)
     {
         ArgumentNullException.ThrowIfNull(logger);
-        this.logger = logger;
+        this._logger = logger;
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -47,11 +47,11 @@ internal sealed class UIModule : IModule
     // ════════════════════════════════════════════════════════════════════════════════
     public void Build()
     {
-        logger.Info(LogCategory, LogContext, "Build started");
+        _logger.Info(LogCategory, LogContext, "Build started");
         var manager = new UIManager();
         Manager = manager;
         Facade  = new UIFacade(manager);
-        logger.Info(LogCategory, LogContext, "Build completed");
+        _logger.Info(LogCategory, LogContext, "Build completed");
     }
 
     public void Config() { }
@@ -86,10 +86,10 @@ internal sealed class UIModule : IModule
 
     public void Dispose()
     {
-        logger.Info(LogCategory, LogContext, "Dispose started");
+        _logger.Info(LogCategory, LogContext, "Dispose started");
         Manager = null!;
         Facade  = null!;
-        logger.Info(LogCategory, LogContext, "Dispose completed");
+        _logger.Info(LogCategory, LogContext, "Dispose completed");
     }
 
     /// <summary>

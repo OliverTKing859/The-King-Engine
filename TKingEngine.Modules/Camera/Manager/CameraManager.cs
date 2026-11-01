@@ -11,9 +11,9 @@ namespace TKingEngine.Modules.Camera.Manager
     /// </summary>
     internal sealed class CameraManager : IGameFramePreparable, IDisposable
     {
-        private readonly CameraRegistry registry;
-        private IEngineThreadingContext? threading;
-        private bool isDisposed;
+        private readonly CameraRegistry _registry;
+        private IEngineThreadingContext? _threading;
+        private bool _isDisposed;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -22,15 +22,15 @@ namespace TKingEngine.Modules.Camera.Manager
         {
             get
             {
-                threading?.RequireRole(ThreadRole.Game);
-                return registry.ActiveCamera;
+                _threading?.RequireRole(ThreadRole.Game);
+                return _registry.ActiveCamera;
             }
         }
 
         internal void BindThreadingContext(IEngineThreadingContext threading)
         {
             ArgumentNullException.ThrowIfNull(threading);
-            this.threading = threading;
+            this._threading = threading;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -38,7 +38,7 @@ namespace TKingEngine.Modules.Camera.Manager
         // ════════════════════════════════════════════════════════════════════════════════
         public CameraManager(CameraRegistry registry)
         {
-            this.registry = registry ?? throw new ArgumentNullException(nameof(registry));
+            this._registry = registry ?? throw new ArgumentNullException(nameof(registry));
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -46,7 +46,7 @@ namespace TKingEngine.Modules.Camera.Manager
         // ════════════════════════════════════════════════════════════════════════════════
         public void PrepareFrame(FrameContext frameContext)
         {
-            threading?.RequireRole(ThreadRole.Game);
+            _threading?.RequireRole(ThreadRole.Game);
             ArgumentNullException.ThrowIfNull(frameContext);
 
             Camera camera = ActiveCamera
@@ -67,12 +67,12 @@ namespace TKingEngine.Modules.Camera.Manager
         // ════════════════════════════════════════════════════════════════════════════════
         public void Dispose()
         {
-            if (isDisposed)
+            if (_isDisposed)
                 return;
 
-            registry.Dispose();
+            _registry.Dispose();
 
-            isDisposed = true;
+            _isDisposed = true;
         }
     }
 }

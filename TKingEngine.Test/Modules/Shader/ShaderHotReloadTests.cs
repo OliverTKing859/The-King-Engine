@@ -20,19 +20,19 @@ namespace TKingEngine.Test.Modules.Shader;
 /// </summary>
 public sealed class ShaderHotReloadTests : IDisposable
 {
-    private readonly string testRoot = Path.Combine(
+    private readonly string _testRoot = Path.Combine(
         Path.GetTempPath(),
         "TKingEngine.ShaderHotReloadTests",
         Guid.NewGuid().ToString("N"));
 
-    private readonly NullLogger logger = new();
+    private readonly NullLogger _logger = new();
 
-    public ShaderHotReloadTests() => Directory.CreateDirectory(testRoot);
+    public ShaderHotReloadTests() => Directory.CreateDirectory(_testRoot);
 
     public void Dispose()
     {
-        if (Directory.Exists(testRoot))
-            Directory.Delete(testRoot, recursive: true);
+        if (Directory.Exists(_testRoot))
+            Directory.Delete(_testRoot, recursive: true);
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -61,7 +61,7 @@ public sealed class ShaderHotReloadTests : IDisposable
         using var cts         = new CancellationTokenSource();
 
         using var coordinator = new ShaderHotReloadCoordinator(
-            logger, assetLoader, mockShaderLoader, mockGraphics, cts.Token,
+            _logger, assetLoader, mockShaderLoader, mockGraphics, cts.Token,
             debounceWindow: TimeSpan.FromMilliseconds(20),
             isAccessible: _ => true);
         coordinator.Watch(assetsDir);
@@ -88,7 +88,7 @@ public sealed class ShaderHotReloadTests : IDisposable
         using var cts           = new CancellationTokenSource();
 
         using var coordinator = new ShaderHotReloadCoordinator(
-            logger, assetLoader, mockShaderLoader, mockGraphics, cts.Token,
+            _logger, assetLoader, mockShaderLoader, mockGraphics, cts.Token,
             debounceWindow: TimeSpan.FromMilliseconds(20),
             isAccessible: _ => true);
         coordinator.Watch(assetsDir);
@@ -122,7 +122,7 @@ public sealed class ShaderHotReloadTests : IDisposable
         using var cts        = new CancellationTokenSource();
 
         using var coordinator = new ShaderHotReloadCoordinator(
-            logger, assetLoader, mockShaderLoader, mockGraphics, cts.Token,
+            _logger, assetLoader, mockShaderLoader, mockGraphics, cts.Token,
             debounceWindow: TimeSpan.FromMilliseconds(20),
             isAccessible: _ => true);
         coordinator.Watch(assetsDir);
@@ -153,7 +153,7 @@ public sealed class ShaderHotReloadTests : IDisposable
         using var cts        = new CancellationTokenSource();
 
         using var coordinator = new ShaderHotReloadCoordinator(
-            logger, assetLoader, mockShaderLoader, mockGraphics, cts.Token,
+            _logger, assetLoader, mockShaderLoader, mockGraphics, cts.Token,
             debounceWindow: TimeSpan.FromMilliseconds(20),
             isAccessible: _ => true);
         coordinator.Watch(assetsDir);
@@ -232,7 +232,7 @@ public sealed class ShaderHotReloadTests : IDisposable
         AssetLoader assetLoader = BuildLoader(Array.Empty<string>());
 
         bool found = assetLoader.TryGetLogicalPath(
-            Path.Combine(testRoot, "nonexistent.vert"),
+            Path.Combine(_testRoot, "nonexistent.vert"),
             out string? key);
 
         Assert.False(found);
@@ -273,7 +273,7 @@ public sealed class ShaderHotReloadTests : IDisposable
         using var cts        = new CancellationTokenSource();
 
         using var coordinator = new ShaderHotReloadCoordinator(
-            logger, assetLoader, mockShaderLoader, mockGraphics, cts.Token,
+            _logger, assetLoader, mockShaderLoader, mockGraphics, cts.Token,
             debounceWindow: TimeSpan.FromMilliseconds(20),
             isAccessible: _ => true);
         coordinator.Watch(assetsDir);
@@ -301,7 +301,7 @@ public sealed class ShaderHotReloadTests : IDisposable
         var registry  = new TKingEngine.Modules.Shader.Registry.ShaderRegistry(
             new TKingEngine.Modules.Shader.Manager.ShaderManager());
         var shaderLoader = new TKingEngine.Modules.Shader.Loader.ShaderLoader(
-            logger, assetLoader, registry,
+            _logger, assetLoader, registry,
             new TKingEngine.Modules.Shader.Stage.ShaderStageResolver(), compiler);
 
         // Initial load: compiles once.
@@ -320,11 +320,11 @@ public sealed class ShaderHotReloadTests : IDisposable
     // ════════════════════════════════════════════════════════════════════════════════
     // HELPERS
     // ════════════════════════════════════════════════════════════════════════════════
-    private AssetLoader BuildLoader(string[] preconfiguredRoots) => new(logger, preconfiguredRoots);
+    private AssetLoader BuildLoader(string[] preconfiguredRoots) => new(_logger, preconfiguredRoots);
 
     private string CreateAssetsDir(string name)
     {
-        string dir = Path.Combine(testRoot, name, "assets");
+        string dir = Path.Combine(_testRoot, name, "assets");
         Directory.CreateDirectory(dir);
         return dir;
     }
@@ -343,44 +343,44 @@ public sealed class ShaderHotReloadTests : IDisposable
     // ════════════════════════════════════════════════════════════════════════════════
     private sealed class RecordingShaderLoader : IShaderLoader
     {
-        private readonly Action<string> onReload;
+        private readonly Action<string> _onReload;
         private int _count;
         public int ReloadCount => Volatile.Read(ref _count);
 
-        public RecordingShaderLoader(Action<string> onReload) => this.onReload = onReload;
+        public RecordingShaderLoader(Action<string> onReload) => this._onReload = onReload;
 
         public IShader Load(string assetPath) => new NullShader(assetPath);
 
         public IShader Reload(string assetPath)
         {
             Interlocked.Increment(ref _count);
-            onReload(assetPath);
+            _onReload(assetPath);
             return new NullShader(assetPath);
         }
     }
 
     private sealed class FailingShaderLoader : IShaderLoader
     {
-        private readonly ManualResetEventSlim signal;
-        public FailingShaderLoader(ManualResetEventSlim signal) => this.signal = signal;
+        private readonly ManualResetEventSlim _signal;
+        public FailingShaderLoader(ManualResetEventSlim signal) => this._signal = signal;
 
         public IShader Load(string assetPath) => new NullShader(assetPath);
 
         public IShader Reload(string assetPath)
         {
-            signal.Set();
+            _signal.Set();
             throw new InvalidOperationException("Intentional shader compilation failure.");
         }
     }
 
     private sealed class RecordingGraphicsManager : IGraphicsManager
     {
-        private readonly Action<string> onInvalidation;
+        private readonly Action<string> _onInvalidation;
         public RecordingGraphicsManager(Action<string> onInvalidation)
-            => this.onInvalidation = onInvalidation;
+            => this._onInvalidation = onInvalidation;
 
         public void RequestPipelineInvalidation(string vertexShaderLogicalPath)
-            => onInvalidation(vertexShaderLogicalPath);
+            => _onInvalidation(vertexShaderLogicalPath);
 
         // Remaining IGraphicsManager members — unused in these tests.
         public void BindThreadingContext(TKingEngine.Internal.Core.Threading.IEngineThreadingContext t) { }
@@ -399,17 +399,17 @@ public sealed class ShaderHotReloadTests : IDisposable
 
     private sealed class CountingCompiler : TKingEngine.Graphics.SourceCode.ShaderCompiler.IShaderCompiler
     {
-        private readonly Action onCompile;
+        private readonly Action _onCompile;
 
         public CountingCompiler(Action onCompile)
         {
             ArgumentNullException.ThrowIfNull(onCompile);
-            this.onCompile = onCompile;
+            this._onCompile = onCompile;
         }
 
         public CompiledShaderArtifact Compile(string sourcePath, string source, ShaderStage stage)
         {
-            onCompile();
+            _onCompile();
             return new CompiledShaderArtifact(stage, new byte[] { 0x03, 0x02, 0x23, 0x07 }, sourcePath);
         }
     }

@@ -5,7 +5,7 @@ namespace TKingEngine.Modules.Assets.Mount
     /// </summary>
     internal sealed class AssetMountEntry
     {
-        private readonly List<string> roots = new();
+        private readonly List<string> _roots = new();
 
         public AssetMountEntry(string mountId)
         {
@@ -15,9 +15,9 @@ namespace TKingEngine.Modules.Assets.Mount
 
         public string MountId { get; }
 
-        public IReadOnlyList<string> Roots => roots;
+        public IReadOnlyList<string> Roots => _roots;
 
-        public bool HasRoots => roots.Count > 0;
+        public bool HasRoots => _roots.Count > 0;
 
         public void AddRoot(string assetsDirectory)
         {
@@ -25,8 +25,8 @@ namespace TKingEngine.Modules.Assets.Mount
 
             string normalized = System.IO.Path.GetFullPath(assetsDirectory);
 
-            if (!roots.Any(r => string.Equals(r, normalized, StringComparison.OrdinalIgnoreCase)))
-                roots.Add(normalized);
+            if (!_roots.Any(r => string.Equals(r, normalized, StringComparison.OrdinalIgnoreCase)))
+                _roots.Add(normalized);
         }
     }
 }

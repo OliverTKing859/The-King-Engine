@@ -21,9 +21,9 @@ namespace TKingEngine.Graphics.Integration.Vulkan
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly ILogger logger;
+        private readonly ILogger _logger;
 
-        private readonly Vk      vkApi;
+        private readonly Vk      _vkApi;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -49,8 +49,8 @@ namespace TKingEngine.Graphics.Integration.Vulkan
             ILogger                     logger
             )
         {
-            this.vkApi   = vkApi;
-            this.logger  = logger;
+            this._vkApi   = vkApi;
+            this._logger  = logger;
 
             NativeDevice = nativeDevice;
 
@@ -91,29 +91,29 @@ namespace TKingEngine.Graphics.Integration.Vulkan
             )
             => new VulkanBuffer(
                 this,
-                vkApi,
+                _vkApi,
                 NativeDevice.LogicalDevice,
                 NativeDevice.PhysicalDevice,
                 descriptor,
                 data,
-                logger
+                _logger
             );
 
         public override GraphicsImage CreateImage(GraphicsImageDescriptor descriptor, ReadOnlySpan<byte> data)
             => new VulkanImage(
                 this,
-                vkApi,
+                _vkApi,
                 NativeDevice.LogicalDevice,
                 NativeDevice.PhysicalDevice,
                 descriptor,
                 data,
-                logger
+                _logger
         );
 
         public override GraphicsImageView CreateImageView(GraphicsImageViewDescriptor descriptor)
             => new VulkanImageView(
                 this,
-                vkApi,
+                _vkApi,
                 NativeDevice.LogicalDevice,
                 descriptor
         );
@@ -121,7 +121,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan
         public override GraphicsSampler CreateSampler(GraphicsSamplerDescriptor descriptor)
             => new VulkanSampler(
                 this,
-                vkApi,
+                _vkApi,
                 NativeDevice.LogicalDevice,
                 descriptor
         );

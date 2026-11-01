@@ -30,19 +30,19 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandPool
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console Logger.</i></summary>
-        private readonly        ILogger     logger;
+        private readonly        ILogger     _logger;
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
         /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "CommandPool";
 
         /// <summary>🛠️ <i>Silk.NET Vulkan API reference.</i></summary>
-        private readonly Vk     vkApi;
+        private readonly Vk     _vkApi;
         /// <summary>🔌 <i>Logical Vulkan device context handle.</i></summary>
-        private readonly VkDeviceHandle vkDevice;
+        private readonly VkDeviceHandle _vkDevice;
 
         /// <summary>🔽 <i>Disposal status guard preventing redundant object teardown.</i></summary>
-        private bool isDisposed;
+        private bool _isDisposed;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -68,9 +68,9 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandPool
             ILogger      logger
             )
         {
-            this.vkApi    = vkApi;
-            this.vkDevice = vkDevice;
-            this.logger   = logger;
+            this._vkApi    = vkApi;
+            this._vkDevice = vkDevice;
+            this._logger   = logger;
 
             CreateCommandPool(graphicsFamilyIndex);
 
@@ -108,8 +108,8 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandPool
             // ════════════════════════════════════════════════════════════════════════════════
             CommandPool commandPool;
 
-            Result result = vkApi.CreateCommandPool(
-                vkDevice,
+            Result result = _vkApi.CreateCommandPool(
+                _vkDevice,
                 &commandPoolCreateInfo,
                 null,
                 &commandPool
@@ -117,7 +117,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandPool
 
             if (result != Result.Success)
             {
-                logger.Error(
+                _logger.Error(
                     LogCategory,
                     LogContext,
                     $"Failed to create command pool. Vulkan result: {result}"
@@ -131,7 +131,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandPool
             // ═══ Store the successfully created native command pool handle
             Handle = commandPool;
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 $"VkCommandPool created | QueueFamilyIndex: {graphicsFamilyIndex}"
@@ -146,14 +146,14 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandPool
         /// </summary>
         public void Dispose()
         {
-            if (isDisposed)
+            if (_isDisposed)
                 return;
 
             // ═══ Destroy the command pool only when the handle is valid
             if (Handle.Handle != 0)
             {
-                vkApi.DestroyCommandPool(
-                    vkDevice,
+                _vkApi.DestroyCommandPool(
+                    _vkDevice,
                     Handle,
                     null
                     );
@@ -162,9 +162,9 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandPool
                 Handle = default;
             }
 
-            isDisposed = true;
+            _isDisposed = true;
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 "Destroyed Vulkan command pool."

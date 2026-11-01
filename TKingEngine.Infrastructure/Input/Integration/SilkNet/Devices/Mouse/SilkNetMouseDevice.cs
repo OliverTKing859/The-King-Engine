@@ -74,26 +74,26 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Mouse
         protected override string           LogContext  => "SilkNetMouse";
 
         /// <summary>🖱️ <i>Underlying Silk.NET mouse device handle.</i></summary>
-        private readonly IMouse? mouse;
+        private readonly IMouse? _mouse;
 
         /// <summary>📦 <i>Cached absolute cursor position from the previous input event.</i></summary>
-        private Vector2 lastPosition;
+        private Vector2 _lastPosition;
         /// <summary>🚩 <i>Indicates whether the next calculated mouse movement delta should be suppressed.</i></summary>
-        private bool    skipNextDelta;
+        private bool    _skipNextDelta;
         /// <summary>🚩 <i>Indicates whether the initial cursor position has been captured.</i></summary>
-        private bool    hasInitialPosition;
+        private bool    _hasInitialPosition;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖱️ Gets the underlying raw Silk.NET mouse device instance.</summary>
-        public IMouse?         RawMouse    => mouse;
+        public IMouse?         RawMouse    => _mouse;
 
         /// <inheritdoc/>
-        public override string Name        => mouse?.Name ?? "Unknown Mouse";
+        public override string Name        => _mouse?.Name ?? "Unknown Mouse";
 
         /// <inheritdoc/>
-        public override bool   IsConnected => mouse is not null;
+        public override bool   IsConnected => _mouse is not null;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -111,7 +111,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Mouse
         {
             ArgumentNullException.ThrowIfNull(context);
 
-            mouse = context.Mice.Count > 0 
+            _mouse = context.Mice.Count > 0 
                 ? context.Mice[0]
                 : null;
         }
@@ -133,7 +133,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Mouse
                 return;
             }
 
-            lastPosition = mouse!.Position;
+            _lastPosition = _mouse!.Position;
 
             logger.Debug(
                 LogCategory,
@@ -148,7 +148,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Mouse
         /// <inheritdoc/>
         public override void RegisterEvents(IInputSink sink)
         {
-            if (mouse is null)
+            if (_mouse is null)
             {
                 logger.Warn(
                     LogCategory,
@@ -162,10 +162,10 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Mouse
             if (!TryRegister(sink))
                 return;
 
-            mouse.MouseMove += OnMouseMove;
-            mouse.MouseDown += OnMouseButtonDown;
-            mouse.MouseUp   += OnMouseButtonUp;
-            mouse.Scroll    += OnScroll;
+            _mouse.MouseMove += OnMouseMove;
+            _mouse.MouseDown += OnMouseButtonDown;
+            _mouse.MouseUp   += OnMouseButtonUp;
+            _mouse.Scroll    += OnScroll;
 
             logger.Debug(
                 LogCategory,
@@ -178,16 +178,16 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Mouse
         /// <inheritdoc />
         public override void UnregisterEvents()
         {
-            if (mouse is null)
+            if (_mouse is null)
                 return;
 
             if (!TryUnregister())
                 return;
 
-            mouse.MouseMove -= OnMouseMove;
-            mouse.MouseDown -= OnMouseButtonDown;
-            mouse.MouseUp   -= OnMouseButtonUp;
-            mouse.Scroll    -= OnScroll;
+            _mouse.MouseMove -= OnMouseMove;
+            _mouse.MouseDown -= OnMouseButtonDown;
+            _mouse.MouseUp   -= OnMouseButtonUp;
+            _mouse.Scroll    -= OnScroll;
 
             logger.Debug(
                 LogCategory,
@@ -248,10 +248,10 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Mouse
             if (sink is null)
                 return;
 
-            if (!hasInitialPosition)
+            if (!_hasInitialPosition)
             {
-                lastPosition       = position;
-                hasInitialPosition = true;
+                _lastPosition       = position;
+                _hasInitialPosition = true;
 
                 sink.OnMouseMove(
                     new Vec2F<double>(
@@ -273,10 +273,10 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Mouse
             );
 
             // ═══ Skip delta once after cursor mode changes to prevent input spikes
-            if (skipNextDelta)
+            if (_skipNextDelta)
             {
-                lastPosition  = position;
-                skipNextDelta = false;
+                _lastPosition  = position;
+                _skipNextDelta = false;
 
                 sink.OnMouseMove(
                     current,
@@ -287,8 +287,8 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Mouse
             }
 
             // ═══ Calculate relative cursor movement for frame-independent input
-            var deltaVector = position - lastPosition;
-            lastPosition    = position;
+            var deltaVector = position - _lastPosition;
+            _lastPosition    = position;
 
             var delta = new Vec2F<double>(
                 deltaVector.X,
@@ -322,11 +322,11 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Mouse
         /// <inheritdoc/>
         public void MouseResetDelta()
         {
-            if (mouse is null)
+            if (_mouse is null)
                 return;
 
-            skipNextDelta = true;
-            lastPosition  = mouse.Position;
+            _skipNextDelta = true;
+            _lastPosition  = _mouse.Position;
         }
     }
 }

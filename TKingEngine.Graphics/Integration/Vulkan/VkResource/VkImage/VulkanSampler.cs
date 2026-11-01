@@ -9,15 +9,15 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkImage
 {
     internal sealed unsafe class VulkanSampler : GraphicsSampler
     {
-        private readonly Vk vkApi;
-        private readonly VkDeviceHandle vkDevice;
-        private bool isDisposed;
+        private readonly Vk _vkApi;
+        private readonly VkDeviceHandle _vkDevice;
+        private bool _isDisposed;
 
         public VulkanSampler(GraphicsDevice device, Vk vkApi, VkDeviceHandle vkDevice, GraphicsSamplerDescriptor descriptor)
         {
             Device = device ?? throw new ArgumentNullException(nameof(device));
-            this.vkApi = vkApi;
-            this.vkDevice = vkDevice;
+            this._vkApi = vkApi;
+            this._vkDevice = vkDevice;
             Descriptor = descriptor ?? throw new ArgumentNullException(nameof(descriptor));
             SamplerCreateInfo createInfo = new()
             {
@@ -49,11 +49,11 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkImage
 
         public override void Dispose()
         {
-            if (isDisposed)
+            if (_isDisposed)
                 return;
             if (Handle.Handle != 0)
-                vkApi.DestroySampler(vkDevice, Handle, null);
-            isDisposed = true;
+                _vkApi.DestroySampler(_vkDevice, Handle, null);
+            _isDisposed = true;
         }
     }
 }

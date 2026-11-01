@@ -12,12 +12,12 @@ namespace TKingEngine.Graphics.Integration.Vulkan
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly VulkanSurface nativeSurface;
+        private readonly VulkanSurface _nativeSurface;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        public VulkanSurface NativeSurface => nativeSurface;
+        public VulkanSurface NativeSurface => _nativeSurface;
 
         public override PresentationDescription Description { get; }
 
@@ -33,7 +33,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan
         {
             Description   = description;
 
-            nativeSurface = new VulkanSurface(
+            _nativeSurface = new VulkanSurface(
                 vkApi,
                 instance,
                 description.NativeHandle,
@@ -45,6 +45,6 @@ namespace TKingEngine.Graphics.Integration.Vulkan
         // SURFACE LIFECYCLE
         // ════════════════════════════════════════════════════════════════════════════════
         public override void Dispose()
-            => nativeSurface.Dispose();
+            => _nativeSurface.Dispose();
     }
 }

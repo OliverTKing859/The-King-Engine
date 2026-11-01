@@ -21,7 +21,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan
 
         public VulkanSwapchainManager SwapchainManager { get; }
 
-        private Action<GraphicsSubmission>? submissionHandler;
+        private Action<GraphicsSubmission>? _submissionHandler;
 
         public Queue GraphicsQueue => RuntimeDevice.NativeDevice.GraphicsQueue;
 
@@ -69,15 +69,15 @@ namespace TKingEngine.Graphics.Integration.Vulkan
         internal void AttachSubmissionHandler(Action<GraphicsSubmission> submissionHandler)
         {
             ArgumentNullException.ThrowIfNull(submissionHandler);
-            if (this.submissionHandler is not null)
+            if (this._submissionHandler is not null)
                 throw new InvalidOperationException("A graphics submission handler is already attached.");
-            this.submissionHandler = submissionHandler;
+            this._submissionHandler = submissionHandler;
         }
 
         public override void Present(GraphicsSubmission submission)
         {
             ArgumentNullException.ThrowIfNull(submission);
-            (submissionHandler ?? throw new InvalidOperationException("The Vulkan submission handler is not initialized."))(submission);
+            (_submissionHandler ?? throw new InvalidOperationException("The Vulkan submission handler is not initialized."))(submission);
         }
 
         public override void Dispose()
@@ -85,7 +85,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan
             Synchronization.Dispose();
             SwapchainManager.Dispose();
             Surface.Dispose();
-            submissionHandler = null;
+            _submissionHandler = null;
         }
     }
 }

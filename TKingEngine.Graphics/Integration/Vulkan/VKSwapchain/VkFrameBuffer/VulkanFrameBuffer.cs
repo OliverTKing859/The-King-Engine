@@ -48,21 +48,21 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkFrameBuffer
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console Logger.</i></summary>
-        private readonly        ILogger     logger;
+        private readonly        ILogger     _logger;
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
         /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "FrameBuffer";
 
         /// <summary>🛠️ <i>Silk.NET Vulkan API function table reference.</i></summary>
-        private readonly Vk         vkApi;
+        private readonly Vk         _vkApi;
         /// <summary>🔌 <i>Logical Vulkan device reference.</i></summary>
-        private readonly Silk.NET.Vulkan.Device vkDevice;
+        private readonly Silk.NET.Vulkan.Device _vkDevice;
         /// <summary>🛣️ <i>Compatible render pass used for framebuffer creation.</i></summary>
-        private readonly RenderPass renderPass;
+        private readonly RenderPass _renderPass;
 
         /// <summary>🔽 <i>Disposal status guard flag.</i></summary>
-        private bool isDisposed;
+        private bool _isDisposed;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -100,10 +100,10 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkFrameBuffer
             ILogger      logger
             )
         {
-            this.vkApi      = vkApi;
-            this.vkDevice   = vkDevice;
-            this.renderPass = renderPass;
-            this.logger     = logger;
+            this._vkApi      = vkApi;
+            this._vkDevice   = vkDevice;
+            this._renderPass = renderPass;
+            this._logger     = logger;
 
             CreateFramebuffers(imageViews, extent2D);
 
@@ -129,7 +129,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkFrameBuffer
         {
             if (imageViews == null || imageViews.Length == 0)
             {
-                logger.Error(
+                _logger.Error(
                     LogCategory,
                     LogContext,
                     "Framebuffer creation failed: imageViews is null or empty."
@@ -150,7 +150,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkFrameBuffer
                     FramebufferCreateInfo createInfo = new()
                     {
                         SType           = StructureType.FramebufferCreateInfo,
-                        RenderPass      = renderPass,
+                        RenderPass      = _renderPass,
                         AttachmentCount = 1,
                         PAttachments    = pAttachment + i,
                         Width           = extent2D.Width,
@@ -158,8 +158,8 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkFrameBuffer
                         Layers          = 1
                     };
 
-                    Result result = vkApi.CreateFramebuffer(
-                        vkDevice,
+                    Result result = _vkApi.CreateFramebuffer(
+                        _vkDevice,
                         &createInfo,
                         null,
                         out Framebuffers[i]
@@ -167,7 +167,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkFrameBuffer
 
                     if (result != Result.Success)
                     {
-                        logger.Error(
+                        _logger.Error(
                             LogCategory,
                             LogContext,
                             $"vkCreateFramebuffer failed for image view [{i}] with result: {result}"
@@ -178,7 +178,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkFrameBuffer
                         );
                     }
 
-                    logger.Trace(
+                    _logger.Trace(
                         LogCategory,
                         LogContext,
                         $"Framebuffer [{i}] created"
@@ -200,15 +200,15 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkFrameBuffer
         /// </remarks>
         public void Dispose()
         {
-            if (isDisposed)
+            if (_isDisposed)
                 return;
 
             for (int i = 0; i < Framebuffers.Length; i++)
             {
                 if (Framebuffers[i].Handle != 0)
                 {
-                    vkApi.DestroyFramebuffer(
-                        vkDevice,
+                    _vkApi.DestroyFramebuffer(
+                        _vkDevice,
                         Framebuffers[i],
                         null
                     );
@@ -217,9 +217,9 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkFrameBuffer
 
             Framebuffers = [];
 
-            isDisposed = true;
+            _isDisposed = true;
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 "Framebuffers destroyed."

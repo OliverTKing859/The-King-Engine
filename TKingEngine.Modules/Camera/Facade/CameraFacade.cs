@@ -12,14 +12,14 @@ namespace TKingEngine.Modules.Camera.Facade
     /// </summary>
     internal sealed class CameraFacade : ICamera
     {
-        private readonly CameraManager manager;
+        private readonly CameraManager _manager;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         public CameraFacade(CameraManager manager)
         {
-            this.manager = manager ?? throw new ArgumentNullException(nameof(manager));
+            this._manager = manager ?? throw new ArgumentNullException(nameof(manager));
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -85,7 +85,7 @@ namespace TKingEngine.Modules.Camera.Facade
         // HELPER METHODS
         // ════════════════════════════════════════════════════════════════════════════════
         private Camera ActiveCamera
-            => manager.ActiveCamera
+            => _manager.ActiveCamera
                 ?? throw new InvalidOperationException("The camera manager has no active camera.");
     }
 }

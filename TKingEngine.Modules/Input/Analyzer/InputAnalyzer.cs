@@ -108,13 +108,13 @@ namespace TKingEngine.Modules.Input.Analyzer
         private static readonly string      LogContext  = "Analyzer";
 
         /// <summary>⌨️ <i>Keyboard-specific input analyzer.</i></summary>
-        private readonly KeyboardAnalyzer keyboard;
+        private readonly KeyboardAnalyzer _keyboard;
         /// <summary>🖱️ <i>Mouse-specific input analyzer.</i></summary>
-        private readonly MouseAnalyzer    mouse;
+        private readonly MouseAnalyzer    _mouse;
         /// <summary>🎮 <i>Gamepad button-specific input analyzer.</i></summary>
-        private readonly GamepadAnalyzer  gamepad;
+        private readonly GamepadAnalyzer  _gamepad;
         /// <summary>🎚️ <i>Gamepad axis and analog stick analyzer.</i></summary>
-        private readonly AxisAnalyzer     axis;
+        private readonly AxisAnalyzer     _axis;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -140,13 +140,13 @@ namespace TKingEngine.Modules.Input.Analyzer
             ArgumentNullException.ThrowIfNull(state);
             ArgumentNullException.ThrowIfNull(logger);
 
-            keyboard = new KeyboardAnalyzer(state, logger);
+            _keyboard = new KeyboardAnalyzer(state, logger);
 
-            mouse    = new MouseAnalyzer(state, logger);
+            _mouse    = new MouseAnalyzer(state, logger);
 
-            gamepad  = new GamepadAnalyzer(state, logger);
+            _gamepad  = new GamepadAnalyzer(state, logger);
 
-            axis     = new AxisAnalyzer(state, logger);
+            _axis     = new AxisAnalyzer(state, logger);
 
             logger.Debug(
                 LogCategory,
@@ -172,9 +172,9 @@ namespace TKingEngine.Modules.Input.Analyzer
         /// </remarks>
         public void Update(double delta, double time)
         {
-            keyboard.Update(delta, time);
-            mouse.Update(delta, time);
-            gamepad.Update(delta, time);
+            _keyboard.Update(delta, time);
+            _mouse.Update(delta, time);
+            _gamepad.Update(delta, time);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -247,9 +247,9 @@ namespace TKingEngine.Modules.Input.Analyzer
         {
             return token.Device switch
             {
-                InputDeviceType.Keyboard => keyboard.IsDown(token),
-                InputDeviceType.Mouse    => mouse.IsDown(token),
-                InputDeviceType.Gamepad  => gamepad.IsDown(token),
+                InputDeviceType.Keyboard => _keyboard.IsDown(token),
+                InputDeviceType.Mouse    => _mouse.IsDown(token),
+                InputDeviceType.Gamepad  => _gamepad.IsDown(token),
 
                 _ => false
             };
@@ -261,9 +261,9 @@ namespace TKingEngine.Modules.Input.Analyzer
         {
             return token.Device switch
             {
-                InputDeviceType.Keyboard => keyboard.IsPressed(token),
-                InputDeviceType.Mouse    => mouse.IsPressed(token),
-                InputDeviceType.Gamepad  => gamepad.IsPressed(token),
+                InputDeviceType.Keyboard => _keyboard.IsPressed(token),
+                InputDeviceType.Mouse    => _mouse.IsPressed(token),
+                InputDeviceType.Gamepad  => _gamepad.IsPressed(token),
 
                 _ => false
             };
@@ -275,9 +275,9 @@ namespace TKingEngine.Modules.Input.Analyzer
         {
             return token.Device switch
             {
-                InputDeviceType.Keyboard => keyboard.IsReleased(token),
-                InputDeviceType.Mouse    => mouse.IsReleased(token),
-                InputDeviceType.Gamepad  => gamepad.IsReleased(token),
+                InputDeviceType.Keyboard => _keyboard.IsReleased(token),
+                InputDeviceType.Mouse    => _mouse.IsReleased(token),
+                InputDeviceType.Gamepad  => _gamepad.IsReleased(token),
 
                 _ => false
             };
@@ -289,9 +289,9 @@ namespace TKingEngine.Modules.Input.Analyzer
         {
             return token.Device switch
             {
-                InputDeviceType.Keyboard => keyboard.IsLongPressed(token),
-                InputDeviceType.Mouse    => mouse.IsLongPressed(token),
-                InputDeviceType.Gamepad  => gamepad.IsLongPressed(token),
+                InputDeviceType.Keyboard => _keyboard.IsLongPressed(token),
+                InputDeviceType.Mouse    => _mouse.IsLongPressed(token),
+                InputDeviceType.Gamepad  => _gamepad.IsLongPressed(token),
 
                 _ => false
             };
@@ -303,9 +303,9 @@ namespace TKingEngine.Modules.Input.Analyzer
         {
             return token.Device switch
             {
-                InputDeviceType.Keyboard => keyboard.IsDoublePressed(token),
-                InputDeviceType.Mouse    => mouse.IsDoublePressed(token),
-                InputDeviceType.Gamepad  => gamepad.IsDoublePressed(token),
+                InputDeviceType.Keyboard => _keyboard.IsDoublePressed(token),
+                InputDeviceType.Mouse    => _mouse.IsDoublePressed(token),
+                InputDeviceType.Gamepad  => _gamepad.IsDoublePressed(token),
 
                 _ => false
             };
@@ -430,7 +430,7 @@ namespace TKingEngine.Modules.Input.Analyzer
             GamepadAxis gamepadAxis,
             double      deadzone = InputConstants.DefaultDeadzone
             )
-            => axis.GetAxis(gamepadAxis, deadzone);
+            => _axis.GetAxis(gamepadAxis, deadzone);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // GAMEPAD STICK API
@@ -443,7 +443,7 @@ namespace TKingEngine.Modules.Input.Analyzer
             double deadzone = InputConstants.DefaultDeadzone,
             double curve    = 1.8
             )
-            => axis.GetLeftStick(deadzone, curve);
+            => _axis.GetLeftStick(deadzone, curve);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
@@ -454,6 +454,6 @@ namespace TKingEngine.Modules.Input.Analyzer
             double deadzone = InputConstants.DefaultDeadzone,
             double curve    = 1.8
             )
-            => axis.GetRightStick(deadzone, curve);
+            => _axis.GetRightStick(deadzone, curve);
     }
 }

@@ -49,19 +49,19 @@ namespace TKingEngine.Modules.Assets.Loader
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly ILogger logger;
+        private readonly ILogger _logger;
 
-        private readonly ConcurrentDictionary<string, string> pathCache =
+        private readonly ConcurrentDictionary<string, string> _pathCache =
             new(StringComparer.OrdinalIgnoreCase);
 
         // Reverse lookup: canonical physical path → logical cache key, used by hot-reload.
-        private readonly ConcurrentDictionary<string, string> reversePathCache =
+        private readonly ConcurrentDictionary<string, string> _reversePathCache =
             new(StringComparer.OrdinalIgnoreCase);
 
-        private readonly string[] assetRoots;
+        private readonly string[] _assetRoots;
 
         // Mount registration happens during the composition Build phase (single-threaded).
-        private readonly Dictionary<string, AssetMountEntry> mounts =
+        private readonly Dictionary<string, AssetMountEntry> _mounts =
             new(StringComparer.OrdinalIgnoreCase);
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -81,9 +81,9 @@ namespace TKingEngine.Modules.Assets.Loader
         {
             ArgumentNullException.ThrowIfNull(logger);
 
-            this.logger   = logger;
-            assetRoots    = ResolveAssetRoots();
-            AssetRootPath = assetRoots[0];
+            this._logger   = logger;
+            _assetRoots    = ResolveAssetRoots();
+            AssetRootPath = _assetRoots[0];
 
             InitializeGameMount();
         }
@@ -97,9 +97,9 @@ namespace TKingEngine.Modules.Assets.Loader
             ArgumentNullException.ThrowIfNull(logger);
             ArgumentNullException.ThrowIfNull(preconfiguredRoots);
 
-            this.logger   = logger;
-            assetRoots    = preconfiguredRoots;
-            AssetRootPath = assetRoots.Length > 0 ? assetRoots[0] : string.Empty;
+            this._logger   = logger;
+            _assetRoots    = preconfiguredRoots;
+            AssetRootPath = _assetRoots.Length > 0 ? _assetRoots[0] : string.Empty;
 
             InitializeGameMount();
         }
@@ -116,8 +116,8 @@ namespace TKingEngine.Modules.Assets.Loader
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(mountId);
 
-            if (!mounts.ContainsKey(mountId))
-                mounts[mountId] = new AssetMountEntry(mountId);
+            if (!_mounts.ContainsKey(mountId))
+                _mounts[mountId] = new AssetMountEntry(mountId);
         }
 
         /// <summary>
@@ -130,10 +130,10 @@ namespace TKingEngine.Modules.Assets.Loader
             ArgumentException.ThrowIfNullOrWhiteSpace(mountId);
             ArgumentException.ThrowIfNullOrWhiteSpace(assetsDirectory);
 
-            if (!mounts.TryGetValue(mountId, out AssetMountEntry? entry))
+            if (!_mounts.TryGetValue(mountId, out AssetMountEntry? entry))
             {
                 entry        = new AssetMountEntry(mountId);
-                mounts[mountId] = entry;
+                _mounts[mountId] = entry;
             }
 
             entry.AddRoot(assetsDirectory);
@@ -149,7 +149,7 @@ namespace TKingEngine.Modules.Assets.Loader
 
             byte[] bytes = File.ReadAllBytes(assetPath);
 
-            logger.Info(
+            _logger.Info(
                 LogCategory.Root,
                 nameof(AssetLoader),
                 $"Resolved asset '{path}' from '{assetPath}'."
@@ -167,7 +167,7 @@ namespace TKingEngine.Modules.Assets.Loader
 
             string cacheKey = AssetPathParser.ToCacheKey(mountId, relativePath);
 
-            if (pathCache.TryGetValue(cacheKey, out string? cachedPath))
+            if (_pathCache.TryGetValue(cacheKey, out string? cachedPath))
                 return cachedPath;
 
             string? resolvedPath = mountId is null
@@ -176,8 +176,8 @@ namespace TKingEngine.Modules.Assets.Loader
 
             if (resolvedPath is not null)
             {
-                pathCache[cacheKey] = resolvedPath;
-                reversePathCache[resolvedPath] = cacheKey;
+                _pathCache[cacheKey] = resolvedPath;
+                _reversePathCache[resolvedPath] = cacheKey;
             }
 
             return resolvedPath;
@@ -195,7 +195,7 @@ namespace TKingEngine.Modules.Assets.Loader
             {
                 var (mountId, relativePath) = AssetPathParser.Parse(path);
                 string cacheKey = AssetPathParser.ToCacheKey(mountId, relativePath);
-                pathCache.TryRemove(cacheKey, out _);
+                _pathCache.TryRemove(cacheKey, out _);
             }
             catch
             {
@@ -204,13 +204,13 @@ namespace TKingEngine.Modules.Assets.Loader
         }
 
         public bool TryGetLogicalPath(string physicalPath, out string? logicalKey)
-            => reversePathCache.TryGetValue(physicalPath, out logicalKey);
+            => _reversePathCache.TryGetValue(physicalPath, out logicalKey);
 
         public IReadOnlyList<string> GetMountRoots(string mountId)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(mountId);
 
-            return mounts.TryGetValue(mountId, out AssetMountEntry? entry)
+            return _mounts.TryGetValue(mountId, out AssetMountEntry? entry)
                 ? entry.Roots
                 : Array.Empty<string>();
         }
@@ -220,7 +220,7 @@ namespace TKingEngine.Modules.Assets.Loader
         // ════════════════════════════════════════════════════════════════════════════════
         private string? ResolveInLegacyRoots(string relativePath)
         {
-            foreach (string assetRoot in assetRoots)
+            foreach (string assetRoot in _assetRoots)
             {
                 string? found = SearchInFolder(Path.Combine(assetRoot, ModdedFolder), relativePath)
                              ?? SearchInFolder(Path.Combine(assetRoot, BaseFolder),   relativePath);
@@ -234,7 +234,7 @@ namespace TKingEngine.Modules.Assets.Loader
 
         private string? ResolveInMount(string mountId, string relativePath)
         {
-            if (!mounts.TryGetValue(mountId, out AssetMountEntry? mount))
+            if (!_mounts.TryGetValue(mountId, out AssetMountEntry? mount))
                 throw new InvalidOperationException(
                     $"Asset mount '{mountId}' is not registered. " +
                     "Register the mount before loading assets from it.");
@@ -254,9 +254,9 @@ namespace TKingEngine.Modules.Assets.Loader
         private void InitializeGameMount()
         {
             var gameMount = new AssetMountEntry(GameMountId);
-            foreach (string root in assetRoots)
+            foreach (string root in _assetRoots)
                 gameMount.AddRoot(root);
-            mounts[GameMountId] = gameMount;
+            _mounts[GameMountId] = gameMount;
         }
 
         private string BuildNotFoundMessage(string path)
@@ -268,7 +268,7 @@ namespace TKingEngine.Modules.Assets.Loader
                 if (mountId is null)
                     return $"Asset '{relativePath}' was not found below '{AssetRootPath}'.";
 
-                if (!mounts.TryGetValue(mountId, out AssetMountEntry? mount) || !mount.HasRoots)
+                if (!_mounts.TryGetValue(mountId, out AssetMountEntry? mount) || !mount.HasRoots)
                     return $"Asset '{relativePath}' was not found. " +
                            $"Mount '{mountId}' has no registered roots.";
 
@@ -294,7 +294,7 @@ namespace TKingEngine.Modules.Assets.Loader
                     if (!roots.Add(resolved))
                         continue;
 
-                    logger.Info(
+                    _logger.Info(
                         LogCategory.Root,
                         nameof(AssetLoader),
                         $"Resolved asset root candidate '{resolved}'."

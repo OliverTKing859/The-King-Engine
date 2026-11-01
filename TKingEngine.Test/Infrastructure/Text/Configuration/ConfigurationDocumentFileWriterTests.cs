@@ -10,7 +10,7 @@ namespace TKingEngine.Test.Infrastructure.Text.Configuration;
 
 public sealed class ConfigurationDocumentFileWriterTests : IDisposable
 {
-    private readonly string rootPath = Path.Combine(
+    private readonly string _rootPath = Path.Combine(
         Path.GetTempPath(),
         "TKingEngine.ConfigurationDocumentWriter.Tests",
         Guid.NewGuid().ToString("N"));
@@ -19,7 +19,7 @@ public sealed class ConfigurationDocumentFileWriterTests : IDisposable
     public void WritesAConfigurationDocumentAtomicallyThroughTheFormatWriter()
     {
         var source = new ConfigurationSource(
-            Path.Combine(rootPath, "nested", "Game.toml"));
+            Path.Combine(_rootPath, "nested", "Game.toml"));
         var document = new ConfigurationDocument(
             source,
             new ConfigurationTable(
@@ -44,7 +44,7 @@ public sealed class ConfigurationDocumentFileWriterTests : IDisposable
 
     public void Dispose()
     {
-        if (Directory.Exists(rootPath))
-            Directory.Delete(rootPath, recursive: true);
+        if (Directory.Exists(_rootPath))
+            Directory.Delete(_rootPath, recursive: true);
     }
 }

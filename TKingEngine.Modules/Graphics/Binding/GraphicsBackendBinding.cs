@@ -15,41 +15,41 @@ namespace TKingEngine.Modules.Graphics.Binding
     /// </remarks>
     internal sealed class GraphicsBackendBinding
     {
-        private IGraphicsBackend? backend;
-        private GraphicsExtent2D initialExtent;
-        private IShaderBinarySource? shaderSource;
+        private IGraphicsBackend? _backend;
+        private GraphicsExtent2D _initialExtent;
+        private IShaderBinarySource? _shaderSource;
 
         public void AttachBackend(IGraphicsBackend backend, GraphicsExtent2D initialExtent)
         {
             ArgumentNullException.ThrowIfNull(backend);
 
-            if (this.backend is not null)
+            if (this._backend is not null)
                 throw new InvalidOperationException("A graphics backend is already attached.");
 
             if (initialExtent.IsEmpty)
                 throw new ArgumentException("The initial graphics surface extent cannot be empty.", nameof(initialExtent));
 
-            this.backend = backend;
-            this.initialExtent = initialExtent;
+            this._backend = backend;
+            this._initialExtent = initialExtent;
         }
 
         public void AttachShaderSource(IShaderBinarySource shaderSource)
         {
             ArgumentNullException.ThrowIfNull(shaderSource);
-            this.shaderSource = shaderSource;
+            this._shaderSource = shaderSource;
         }
 
         public GraphicsExtent2D RequireInitialExtent()
-            => initialExtent.IsEmpty
+            => _initialExtent.IsEmpty
                 ? throw new InvalidOperationException("A graphics surface must be attached before initialization.")
-                : initialExtent;
+                : _initialExtent;
 
         public IGraphicsBackend PrepareBackend()
         {
-            IGraphicsBackend attachedBackend = backend
+            IGraphicsBackend attachedBackend = _backend
                 ?? throw new InvalidOperationException("A graphics backend must be attached before initialization.");
 
-            IShaderBinarySource attachedShaderSource = shaderSource
+            IShaderBinarySource attachedShaderSource = _shaderSource
                 ?? throw new InvalidOperationException("A shader binary source must be attached before initialization.");
 
             CompiledShaderArtifact vertexShader = attachedShaderSource.RequireStage(ShaderStage.Vertex);
@@ -62,9 +62,9 @@ namespace TKingEngine.Modules.Graphics.Binding
 
         public void Reset()
         {
-            backend = null;
-            initialExtent = default;
-            shaderSource = null;
+            _backend = null;
+            _initialExtent = default;
+            _shaderSource = null;
         }
     }
 }

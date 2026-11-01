@@ -16,11 +16,11 @@ namespace TKingEngine.Infrastructure.Window.Backend.Resolver
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly        ILogger     logger;
+        private readonly        ILogger     _logger;
         private static readonly LogCategory LogCategory = LogCategory.Backend;
         private static readonly string      LogContext  = nameof(WindowBackendResolver);
 
-        private readonly WindowBackendContext context;
+        private readonly WindowBackendContext _context;
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
@@ -29,8 +29,8 @@ namespace TKingEngine.Infrastructure.Window.Backend.Resolver
             WindowBackendContext context
             )
         {
-            this.logger  = logger  ?? throw new ArgumentNullException(nameof(logger));
-            this.context = context ?? throw new ArgumentNullException(nameof(context));
+            this._logger  = logger  ?? throw new ArgumentNullException(nameof(logger));
+            this._context = context ?? throw new ArgumentNullException(nameof(context));
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -40,7 +40,7 @@ namespace TKingEngine.Infrastructure.Window.Backend.Resolver
         {
             ArgumentNullException.ThrowIfNull(settings);
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 $"Resolving window backend for settings type: '{settings.GetType().Name}'"
@@ -49,11 +49,11 @@ namespace TKingEngine.Infrastructure.Window.Backend.Resolver
             IWindowBackend backend = settings switch
             {
                 SilkNetWindowSettings =>
-                    new Integration.SilkNet.SilkNetWindowBackend(context.Creation),
+                    new Integration.SilkNet.SilkNetWindowBackend(_context.Creation),
                 _ => ThrowUnsupportedSettings(settings.GetType().Name)
             };
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 $"Window backend resolved: '{backend.GetType().Name}'");
@@ -70,7 +70,7 @@ namespace TKingEngine.Infrastructure.Window.Backend.Resolver
                 $"No window backend registered for settings type '{settingsName}'. " +
                 $"Add the corresponding case to {nameof(WindowBackendResolver)}.";
 
-            logger.Error(
+            _logger.Error(
                 LogCategory,
                 LogContext,
                 message

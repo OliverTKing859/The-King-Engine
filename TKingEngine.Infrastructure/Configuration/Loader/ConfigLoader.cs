@@ -19,7 +19,7 @@ namespace TKingEngine.Infrastructure.Configuration.Loader
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly IConfigurationSourceReader sourceReader;
+        private readonly IConfigurationSourceReader _sourceReader;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -29,7 +29,7 @@ namespace TKingEngine.Infrastructure.Configuration.Loader
 
         public ConfigLoader(IConfigurationSourceReader sourceReader)
         {
-            this.sourceReader = sourceReader ?? throw new ArgumentNullException(nameof(sourceReader));
+            this._sourceReader = sourceReader ?? throw new ArgumentNullException(nameof(sourceReader));
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -47,7 +47,7 @@ namespace TKingEngine.Infrastructure.Configuration.Loader
             ArgumentNullException.ThrowIfNull(source);
             ArgumentNullException.ThrowIfNull(parser);
 
-            using Stream content = sourceReader.OpenRead(source);
+            using Stream content = _sourceReader.OpenRead(source);
 
             return parser.Parse(source, content) ?? throw new InvalidOperationException("A configuration parser returned no document.");
         }

@@ -18,29 +18,29 @@ namespace TKingEngine.Root.Engine.Modules
     /// </summary>
     internal sealed class TextureModule : IModule
     {
-        private readonly ILogger logger;
+        private readonly ILogger _logger;
         private static readonly LogCategory LogCategory = LogCategory.Root;
         private static readonly string LogContext = nameof(TextureModule);
 
         public TextureModule(ILogger logger)
         {
-            this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            this._logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
         public string Name => "Texture";
         public ITextureManager Manager { get; private set; } = null!;
         public TextureFacade Facade { get; private set; } = null!;
         public IImageService? ImageService { get; private set; }
-        private IGraphicsManager? graphicsManager;
-        private IImageBackendServices imageBackendServices = null!;
+        private IGraphicsManager? _graphicsManager;
+        private IImageBackendServices _imageBackendServices = null!;
         public void Build()
         {
-            logger.Info(LogCategory, LogContext, "Build started");
-            Manager = new TextureManager(logger);
+            _logger.Info(LogCategory, LogContext, "Build started");
+            Manager = new TextureManager(_logger);
             Facade = new TextureFacade(Manager);
         }
 
-        public void Config() => logger.Debug(LogCategory, LogContext, "Config skipped");
+        public void Config() => _logger.Debug(LogCategory, LogContext, "Config skipped");
 
         public void Wire(IModuleContext context, IServiceContext services)
         {
@@ -48,9 +48,9 @@ namespace TKingEngine.Root.Engine.Modules
             ArgumentNullException.ThrowIfNull(services);
             GraphicsModule graphics = context.Get<GraphicsModule>();
             Manager.BindThreadingContext(services.Get<IEngineThreadingContext>());
-            graphicsManager = graphics.Manager;
+            _graphicsManager = graphics.Manager;
             Manager.AttachDeviceAccessor(() => graphics.Manager.TryGetDevice());
-            imageBackendServices = services.Get<IImageBackendServices>();
+            _imageBackendServices = services.Get<IImageBackendServices>();
         }
 
         public void Validate()
@@ -63,8 +63,8 @@ namespace TKingEngine.Root.Engine.Modules
 
         public void Activate()
         {
-            ImageService = imageBackendServices.CreateService(logger);
-            logger.Debug(LogCategory, LogContext, "Image service activated");
+            ImageService = _imageBackendServices.CreateService(_logger);
+            _logger.Debug(LogCategory, LogContext, "Image service activated");
         }
 
         public void Runtime(IRuntimeRegistry registry)
@@ -84,7 +84,7 @@ namespace TKingEngine.Root.Engine.Modules
             ImageService = null;
             Facade = null!;
             Manager = null!;
-            graphicsManager = null;
+            _graphicsManager = null;
         }
     }
 }

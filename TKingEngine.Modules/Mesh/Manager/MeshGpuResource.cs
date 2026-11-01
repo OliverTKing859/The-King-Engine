@@ -8,7 +8,7 @@ namespace TKingEngine.Modules.Mesh.Manager
     /// </summary>
     internal sealed class MeshGpuResource : IDisposable
     {
-        private bool isDisposed;
+        private bool _isDisposed;
 
         public MeshGpuResource(
             MeshData mesh,
@@ -28,12 +28,12 @@ namespace TKingEngine.Modules.Mesh.Manager
 
         public void Dispose()
         {
-            if (isDisposed)
+            if (_isDisposed)
                 return;
 
             IndexBuffer?.Dispose();
             VertexBuffer.Dispose();
-            isDisposed = true;
+            _isDisposed = true;
         }
     }
 }

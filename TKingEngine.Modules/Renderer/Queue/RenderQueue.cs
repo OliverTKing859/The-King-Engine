@@ -11,12 +11,12 @@ namespace TKingEngine.Modules.Renderer.Queue
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly List<RenderObject> objects = new();
+        private readonly List<RenderObject> _objects = new();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        public IReadOnlyList<RenderObject> Objects => objects;
+        public IReadOnlyList<RenderObject> Objects => _objects;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // RENDER QUEUE OPERATIONS
@@ -33,11 +33,11 @@ namespace TKingEngine.Modules.Renderer.Queue
             ArgumentNullException.ThrowIfNull(geometry);
             ArgumentNullException.ThrowIfNull(pipeline);
 
-            objects.Add(new RenderObject(geometry, vertexCount, indexCount, resources, pipeline, model));
+            _objects.Add(new RenderObject(geometry, vertexCount, indexCount, resources, pipeline, model));
         }
 
         public void Clear()
-            => objects.Clear();
+            => _objects.Clear();
     }
 
     internal readonly record struct RenderObject(

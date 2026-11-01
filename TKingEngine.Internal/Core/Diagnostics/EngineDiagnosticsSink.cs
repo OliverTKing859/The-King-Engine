@@ -8,10 +8,10 @@ namespace TKingEngine.Internal.Core.Diagnostics;
 /// </summary>
 public sealed class EngineDiagnosticsSink : IEngineDiagnosticsSink
 {
-    private readonly EngineDiagnosticsStore store = new();
+    private readonly EngineDiagnosticsStore _store = new();
 
     /// <summary>Returns the latest immutable snapshot of all engine diagnostics.</summary>
-    public EngineDiagnosticsSnapshot Snapshot => store.Snapshot;
+    public EngineDiagnosticsSnapshot Snapshot => _store.Snapshot;
 
     // ════════════════════════════════════════════════════════════════════════════════
     // IEngineDiagnosticsSink
@@ -24,7 +24,7 @@ public sealed class EngineDiagnosticsSink : IEngineDiagnosticsSink
         int inFlightFrames,
         uint width,
         uint height)
-        => store.PublishRender(new RenderDiagnostics(
+        => _store.PublishRender(new RenderDiagnostics(
             frameId, frameAgeMs,
             double.NaN, double.NaN, double.NaN, double.NaN, double.NaN, double.NaN,
             executeTotalMs, queueDepth, inFlightFrames, width, height,
@@ -36,8 +36,8 @@ public sealed class EngineDiagnosticsSink : IEngineDiagnosticsSink
         double waitDurationMs,
         double executeDurationMs)
     {
-        RenderDiagnostics previous = store.Snapshot.Render;
-        store.PublishRender(previous with
+        RenderDiagnostics previous = _store.Snapshot.Render;
+        _store.PublishRender(previous with
         {
             TickIntervalMs      = tickIntervalMs,
             WaitDurationMs      = waitDurationMs,
@@ -54,7 +54,7 @@ public sealed class EngineDiagnosticsSink : IEngineDiagnosticsSink
         long resizeSequence,
         double tickIntervalMs,
         double waitDurationMs)
-        => store.PublishGame(new GameDiagnostics(
+        => _store.PublishGame(new GameDiagnostics(
             updateSequence, deltaTime, updateDurationMs,
             inputSequence, inputAgeMs, resizeSequence,
             tickIntervalMs, waitDurationMs));
@@ -69,7 +69,7 @@ public sealed class EngineDiagnosticsSink : IEngineDiagnosticsSink
         long resizeSequence,
         uint width,
         uint height)
-        => store.PublishPlatform(new PlatformDiagnostics(
+        => _store.PublishPlatform(new PlatformDiagnostics(
             updateCallbackSequence, updateIntervalMs, updateDurationMs,
             renderCallbackSequence, renderIntervalMs, renderDurationMs,
             resizeSequence, width, height));

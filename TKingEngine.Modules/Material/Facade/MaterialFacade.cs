@@ -12,16 +12,16 @@ namespace TKingEngine.Modules.Material.Facade
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly IMaterialManager manager;
-        private readonly MaterialData?    data;
+        private readonly IMaterialManager _manager;
+        private readonly MaterialData?    _data;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         public MaterialFacade(IMaterialManager manager, MaterialData? data = null)
         {
-            this.manager = manager ?? throw new ArgumentNullException(nameof(manager));
-            this.data    = data;
+            this._manager = manager ?? throw new ArgumentNullException(nameof(manager));
+            this._data    = data;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -57,22 +57,22 @@ namespace TKingEngine.Modules.Material.Facade
         // MATERIAL LIFECYCLE MANAGEMENT
         // ════════════════════════════════════════════════════════════════════════════════
         public IMaterial Create(string name, IShader shader)
-            => new MaterialFacade(manager, manager.Create(name, shader));
+            => new MaterialFacade(_manager, _manager.Create(name, shader));
 
         public IMaterial? Get(string name)
-            => manager.Get(name) is MaterialData material ? new MaterialFacade(manager, material) : null;
+            => _manager.Get(name) is MaterialData material ? new MaterialFacade(_manager, material) : null;
 
-        public bool Remove(string name) => manager.Remove(name);
+        public bool Remove(string name) => _manager.Remove(name);
 
-        public void Dispose() => manager.Dispose();
+        public void Dispose() => _manager.Dispose();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // MATERIAL RESOURCE HELPERS
         // ════════════════════════════════════════════════════════════════════════════════
         private MaterialData RequireData()
         {
-            manager.RequireGameThread();
-            return data ?? throw new InvalidOperationException("This material facade is a manager facade and not a material resource.");
+            _manager.RequireGameThread();
+            return _data ?? throw new InvalidOperationException("This material facade is a manager facade and not a material resource.");
         }
     }
 }

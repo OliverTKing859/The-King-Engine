@@ -44,31 +44,31 @@ namespace CyA.Source
         private const float VerticalDecelerationRate = 9f;
         private const float CameraLookSmoothing = 18f;
 
-        private IGameContext game = null!;
-        private Vec3F<float> velocity;
-        private Vec2F<float> smoothedLookDelta;
-        private bool cameraInputBlocked;
-        private WindowMode? pendingWindowMode;
-        private long diagnosticUpdateSequence;
-        private CameraInputConfiguration cameraInputConfiguration = new();
-        private CyAConfig configuration = CyAConfig.Defaults;
-        private CyASettings settings = CyASettings.Defaults;
+        private IGameContext _game = null!;
+        private Vec3F<float> _velocity;
+        private Vec2F<float> _smoothedLookDelta;
+        private bool _cameraInputBlocked;
+        private WindowMode? _pendingWindowMode;
+        private long _diagnosticUpdateSequence;
+        private CameraInputConfiguration _cameraInputConfiguration = new();
+        private CyAConfig _configuration = CyAConfig.Defaults;
+        private CyASettings _settings = CyASettings.Defaults;
         // Previous RGB triangle reference path retained for regression testing.
         // private IMesh triangleMesh = null!;
-        private IMesh cubeMesh = null!;
+        private IMesh _cubeMesh = null!;
         // private IMaterial triangleMaterial = null!;
-        private IMaterial cubeMaterial = null!;
+        private IMaterial _cubeMaterial = null!;
 
         public void Initialize(IGameContext game)
         {
             ArgumentNullException.ThrowIfNull(game);
 
-            this.game = game;
+            this._game = game;
 
             if (game.Configuration.TryGet<IGameConfiguration>(
                     out IGameConfiguration? startupConfiguration))
             {
-                configuration = CyAConfig.From(startupConfiguration!);
+                _configuration = CyAConfig.From(startupConfiguration!);
             }
 
             // Previous RGB triangle shader path retained for regression testing.
@@ -78,7 +78,7 @@ namespace CyA.Source
             game.Assets.Load<IShader>("shaders/cube/cube.frag");
             ITexture dirtTexture = game.Assets.Load<ITexture>("textures/blocks/dirt.png");
 
-            cubeMesh = game.Mesh.Create(
+            _cubeMesh = game.Mesh.Create(
                 "TestCube",
                 MemoryMarshal.AsBytes(CreateCubeVertices().AsSpan()).ToArray(),
                 MemoryMarshal.AsBytes(CreateCubeIndices().AsSpan()).ToArray(),
@@ -87,9 +87,9 @@ namespace CyA.Source
                 new MeshVertexElement("UV", 2, MeshVertexElementFormat.Float32, 24, 2)
             );
 
-            cubeMaterial = game.Material.Create("CubeDirt", textureShader);
+            _cubeMaterial = game.Material.Create("CubeDirt", textureShader);
             TextureFilter filter = TextureFilter.Nearest;
-            cubeMaterial.SetTexture("Albedo", dirtTexture, filter);
+            _cubeMaterial.SetTexture("Albedo", dirtTexture, filter);
 
             game.Input.Register.CreateMap("Gameplay", 50);
 
@@ -155,46 +155,46 @@ namespace CyA.Source
             game.Logger.Info(
                 LogCategory.Game,
                 nameof(CyAGame),
-                $"Initialized successfully (chunk distance: {configuration.World.ChunkDistance})"
+                $"Initialized successfully (chunk distance: {_configuration.World.ChunkDistance})"
             );
         }
 
         public void Configure(GameConfig config)
         {
             ArgumentNullException.ThrowIfNull(config);
-            cameraInputConfiguration = config.CameraInput;
+            _cameraInputConfiguration = config.CameraInput;
         }
 
         public void ConfigureSettings(IGameConfiguration settings)
         {
             ArgumentNullException.ThrowIfNull(settings);
-            this.settings = CyASettings.From(settings);
-            cameraInputConfiguration = new CameraInputConfiguration
+            this._settings = CyASettings.From(settings);
+            _cameraInputConfiguration = new CameraInputConfiguration
             {
-                InvertX = this.settings.Camera.InvertX,
-                InvertY = this.settings.Camera.InvertY
+                InvertX = this._settings.Camera.InvertX,
+                InvertY = this._settings.Camera.InvertY
             };
         }
 
         public IGameConfiguration GetSettings()
         {
-            if (settings.Camera.Sensitivity <= 0f)
+            if (_settings.Camera.Sensitivity <= 0f)
                 throw new InvalidOperationException(
                     "Camera sensitivity must be greater than zero before saving.");
 
-            return settings;
+            return _settings;
         }
 
         public void Update()
         {
-            long updateSequence = ++diagnosticUpdateSequence;
-            Vec3F<float> cameraPositionBefore = game.Camera.Position;
-            var cameraRotationBefore = game.Camera.Rotation;
-            Vec2F<double> inputDeltaBefore = game.Input.MouseDelta;
-            bool blockedBefore = cameraInputBlocked;
-            if (game.Input.IsActionPressed(GameplayHandles.ToggleWindowMode))
+            long updateSequence = ++_diagnosticUpdateSequence;
+            Vec3F<float> cameraPositionBefore = _game.Camera.Position;
+            var cameraRotationBefore = _game.Camera.Rotation;
+            Vec2F<double> inputDeltaBefore = _game.Input.MouseDelta;
+            bool blockedBefore = _cameraInputBlocked;
+            if (_game.Input.IsActionPressed(GameplayHandles.ToggleWindowMode))
             {
-                WindowMode nextMode = game.Window.Mode switch
+                WindowMode nextMode = _game.Window.Mode switch
                 {
                     WindowMode.Windowed => WindowMode.BorderlessWindowed,
                     WindowMode.BorderlessWindowed => WindowMode.Fullscreen,
@@ -202,19 +202,19 @@ namespace CyA.Source
                     _ => WindowMode.Windowed
                 };
 
-                RuntimeSettingsChangeResult result = game.Settings.UpdateWindow(
+                RuntimeSettingsChangeResult result = _game.Settings.UpdateWindow(
                     new WindowSettingsChange { Mode = nextMode });
                 if (result.Status is RuntimeSettingsChangeStatus.Applied
                     or RuntimeSettingsChangeStatus.Pending)
                 {
-                    pendingWindowMode = nextMode;
-                    game.Input.MouseDeltaControl();
+                    _pendingWindowMode = nextMode;
+                    _game.Input.MouseDeltaControl();
                 }
                 if (result.Status is not RuntimeSettingsChangeStatus.Applied
                     and not RuntimeSettingsChangeStatus.Pending
                     and not RuntimeSettingsChangeStatus.NoChange)
                 {
-                    game.Logger.Error(
+                    _game.Logger.Error(
                         LogCategory.Game,
                         nameof(CyAGame),
                         $"Could not apply window mode '{nextMode}'. "
@@ -227,90 +227,90 @@ namespace CyA.Source
 
             if (updateSequence % 60 == 0)
             {
-                game.Logger.Trace(LogCategory.Game, nameof(CyAGame),
-                    $"DIAGNOSTIC CAMERA | UpdateSequence={updateSequence} | WindowMode={game.Window.Mode} | " +
-                    $"WindowFocused={game.Window.IsFocused} | CameraPosition={game.Camera.Position} | " +
-                    $"CameraRotation={game.Camera.Rotation} | Velocity={velocity} | " +
-                    $"SmoothedLookDelta={smoothedLookDelta} | CameraInputBlocked={cameraInputBlocked} | " +
-                    $"CameraInputBlockedChanged={blockedBefore != cameraInputBlocked} | " +
-                    $"CameraStateChanged={!cameraPositionBefore.Equals(game.Camera.Position) || !cameraRotationBefore.Equals(game.Camera.Rotation)} | " +
-                    $"InputSequence={game.Time.UpdateSequence} | InputMouseDelta={inputDeltaBefore} | " +
-                    $"DeltaTime={game.Time.DeltaTime:F6} | FixedDeltaTime={game.Time.FixedDeltaTime:F6} | " +
-                    $"TotalTime={game.Time.TotalTime:F6} | Thread={Environment.CurrentManagedThreadId}");
+                _game.Logger.Trace(LogCategory.Game, nameof(CyAGame),
+                    $"DIAGNOSTIC CAMERA | UpdateSequence={updateSequence} | WindowMode={_game.Window.Mode} | " +
+                    $"WindowFocused={_game.Window.IsFocused} | CameraPosition={_game.Camera.Position} | " +
+                    $"CameraRotation={_game.Camera.Rotation} | Velocity={_velocity} | " +
+                    $"SmoothedLookDelta={_smoothedLookDelta} | CameraInputBlocked={_cameraInputBlocked} | " +
+                    $"CameraInputBlockedChanged={blockedBefore != _cameraInputBlocked} | " +
+                    $"CameraStateChanged={!cameraPositionBefore.Equals(_game.Camera.Position) || !cameraRotationBefore.Equals(_game.Camera.Rotation)} | " +
+                    $"InputSequence={_game.Time.UpdateSequence} | InputMouseDelta={inputDeltaBefore} | " +
+                    $"DeltaTime={_game.Time.DeltaTime:F6} | FixedDeltaTime={_game.Time.FixedDeltaTime:F6} | " +
+                    $"TotalTime={_game.Time.TotalTime:F6} | Thread={Environment.CurrentManagedThreadId}");
             }
 
-            game.Renderer.Submit(
-                cubeMesh,
-                cubeMaterial,
+            _game.Renderer.Submit(
+                _cubeMesh,
+                _cubeMaterial,
                 Mat4x4<float>.CreateTranslation(new Vec3F<float>(0f, 0f, -3f)));
 
-            if (game.Input.IsActionPressed(GameplayHandles.Attack))
+            if (_game.Input.IsActionPressed(GameplayHandles.Attack))
             {
-                game.Logger.Info(LogCategory.Game, nameof(CyAGame), "Attack");
+                _game.Logger.Info(LogCategory.Game, nameof(CyAGame), "Attack");
 
-                if (game.Cursor.GetCursorMode() == CursorMode.Locked)
+                if (_game.Cursor.GetCursorMode() == CursorMode.Locked)
                 {
-                    game.Cursor.SetCursorMode(CursorMode.Visible);
-                    game.Logger.Info(LogCategory.Game, nameof(CyAGame), "Cursor NORMAL");
+                    _game.Cursor.SetCursorMode(CursorMode.Visible);
+                    _game.Logger.Info(LogCategory.Game, nameof(CyAGame), "Cursor NORMAL");
                 }
                 else
                 {
-                    game.Cursor.SetCursorMode(CursorMode.Locked);
-                    game.Logger.Info(LogCategory.Game, nameof(CyAGame), "Cursor LOCKED");
+                    _game.Cursor.SetCursorMode(CursorMode.Locked);
+                    _game.Logger.Info(LogCategory.Game, nameof(CyAGame), "Cursor LOCKED");
                 }
             }
 
-            if (game.Input.IsActionDoublePressed(GameplayHandles.MoveUpDouble))
-                game.Logger.Info(LogCategory.Game, nameof(CyAGame), "DOUBLE JUMP");
+            if (_game.Input.IsActionDoublePressed(GameplayHandles.MoveUpDouble))
+                _game.Logger.Info(LogCategory.Game, nameof(CyAGame), "DOUBLE JUMP");
 
-            if (game.Input.IsActionLongPressed(GameplayHandles.MoveUpLong))
-                game.Logger.Info(LogCategory.Game, nameof(CyAGame), "LONG JUMP");
+            if (_game.Input.IsActionLongPressed(GameplayHandles.MoveUpLong))
+                _game.Logger.Info(LogCategory.Game, nameof(CyAGame), "LONG JUMP");
 
-            if (game.Input.IsActionHeld(GameplayHandles.Debug))
-                game.Logger.Info(LogCategory.Game, nameof(CyAGame), "F3");
+            if (_game.Input.IsActionHeld(GameplayHandles.Debug))
+                _game.Logger.Info(LogCategory.Game, nameof(CyAGame), "F3");
         }
 
         private void UpdateCamera()
         {
-            if (pendingWindowMode is WindowMode pendingMode)
+            if (_pendingWindowMode is WindowMode pendingMode)
             {
-                if (game.Window.Mode != pendingMode)
+                if (_game.Window.Mode != pendingMode)
                 {
-                    velocity = Vec3F<float>.Zero;
-                    smoothedLookDelta = Vec2F<float>.Zero;
-                    game.Input.MouseDeltaControl();
-                    cameraInputBlocked = true;
+                    _velocity = Vec3F<float>.Zero;
+                    _smoothedLookDelta = Vec2F<float>.Zero;
+                    _game.Input.MouseDeltaControl();
+                    _cameraInputBlocked = true;
                     return;
                 }
 
-                pendingWindowMode = null;
-                velocity = Vec3F<float>.Zero;
-                smoothedLookDelta = Vec2F<float>.Zero;
-                game.Input.MouseDeltaControl();
-                cameraInputBlocked = false;
+                _pendingWindowMode = null;
+                _velocity = Vec3F<float>.Zero;
+                _smoothedLookDelta = Vec2F<float>.Zero;
+                _game.Input.MouseDeltaControl();
+                _cameraInputBlocked = false;
                 return;
             }
 
-            bool inputAllowed = game.Window.IsFocused
-                              && game.Cursor.GetCursorMode() == CursorMode.Locked;
+            bool inputAllowed = _game.Window.IsFocused
+                              && _game.Cursor.GetCursorMode() == CursorMode.Locked;
             if (!inputAllowed)
             {
-                velocity = Vec3F<float>.Zero;
-                smoothedLookDelta = Vec2F<float>.Zero;
+                _velocity = Vec3F<float>.Zero;
+                _smoothedLookDelta = Vec2F<float>.Zero;
 
-                if (!cameraInputBlocked)
+                if (!_cameraInputBlocked)
                 {
-                    game.Input.MouseDeltaControl();
-                    cameraInputBlocked = true;
+                    _game.Input.MouseDeltaControl();
+                    _cameraInputBlocked = true;
                 }
 
                 return;
             }
 
-            if (cameraInputBlocked)
+            if (_cameraInputBlocked)
             {
-                game.Input.MouseDeltaControl();
-                cameraInputBlocked = false;
+                _game.Input.MouseDeltaControl();
+                _cameraInputBlocked = false;
                 return;
             }
 
@@ -319,9 +319,9 @@ namespace CyA.Source
             float up = Axis(GameplayHandles.MoveUp, GameplayHandles.MoveDown);
 
             Vec3F<float> groundForward = ProjectToGround(
-                game.Camera.Rotation.RotateVector(-Vec3F<float>.UnitZ));
+                _game.Camera.Rotation.RotateVector(-Vec3F<float>.UnitZ));
             Vec3F<float> groundRight = ProjectToGround(
-                game.Camera.Rotation.RotateVector(Vec3F<float>.UnitX));
+                _game.Camera.Rotation.RotateVector(Vec3F<float>.UnitX));
 
             float horizontalLength = MathF.Sqrt(forward * forward + right * right);
             if (horizontalLength > 1f)
@@ -332,54 +332,54 @@ namespace CyA.Source
 
             Vec3F<float> targetVelocity =
                 (groundForward * forward + groundRight * right)
-                * (game.Input.IsActionHeld(GameplayHandles.Sprint)
+                * (_game.Input.IsActionHeld(GameplayHandles.Sprint)
                     ? MaxSpeed * SprintMultiplier
                     : MaxSpeed)
                 + Vec3F<float>.UnitY * (up * VerticalSpeed);
 
-            float deltaTime = (float)Math.Max(0d, game.Time.DeltaTime);
-            velocity = new Vec3F<float>(
+            float deltaTime = (float)Math.Max(0d, _game.Time.DeltaTime);
+            _velocity = new Vec3F<float>(
                 Approach(
-                    velocity.X,
+                    _velocity.X,
                     targetVelocity.X,
                     deltaTime,
                     HorizontalAccelerationRate,
                     HorizontalDecelerationRate),
                 Approach(
-                    velocity.Y,
+                    _velocity.Y,
                     targetVelocity.Y,
                     deltaTime,
                     VerticalAccelerationRate,
                     VerticalDecelerationRate),
                 Approach(
-                    velocity.Z,
+                    _velocity.Z,
                     targetVelocity.Z,
                     deltaTime,
                     HorizontalAccelerationRate,
                     HorizontalDecelerationRate));
-            game.Camera.Move(velocity * deltaTime);
+            _game.Camera.Move(_velocity * deltaTime);
 
             float smoothing = 1f - MathF.Exp(-CameraLookSmoothing * deltaTime);
-            float yawSign = cameraInputConfiguration.InvertX ? 1f : -1f;
-            float pitchSign = cameraInputConfiguration.InvertY ? 1f : -1f;
+            float yawSign = _cameraInputConfiguration.InvertX ? 1f : -1f;
+            float pitchSign = _cameraInputConfiguration.InvertY ? 1f : -1f;
 
             Vec2F<float> targetLookDelta = new(
-                (float)game.Input.MouseDelta.X * settings.Camera.Sensitivity * yawSign,
-                (float)game.Input.MouseDelta.Y * settings.Camera.Sensitivity * pitchSign);
-            smoothedLookDelta = Vec2F<float>.Lerp(
-                smoothedLookDelta,
+                (float)_game.Input.MouseDelta.X * _settings.Camera.Sensitivity * yawSign,
+                (float)_game.Input.MouseDelta.Y * _settings.Camera.Sensitivity * pitchSign);
+            _smoothedLookDelta = Vec2F<float>.Lerp(
+                _smoothedLookDelta,
                 targetLookDelta,
                 smoothing);
 
-            game.Camera.RotateYaw(
-                smoothedLookDelta.X);
-            game.Camera.RotatePitch(
-                smoothedLookDelta.Y);
+            _game.Camera.RotateYaw(
+                _smoothedLookDelta.X);
+            _game.Camera.RotatePitch(
+                _smoothedLookDelta.Y);
         }
 
         private float Axis(InputActionHandle positive, InputActionHandle negative)
-            => (game.Input.IsActionHeld(positive) ? 1f : 0f)
-             - (game.Input.IsActionHeld(negative) ? 1f : 0f);
+            => (_game.Input.IsActionHeld(positive) ? 1f : 0f)
+             - (_game.Input.IsActionHeld(negative) ? 1f : 0f);
 
         private static float Approach(
             float current,

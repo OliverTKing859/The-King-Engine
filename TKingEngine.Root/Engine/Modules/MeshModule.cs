@@ -16,7 +16,7 @@ namespace TKingEngine.Root.Engine.Modules
     /// </summary>
     internal sealed class MeshModule : IModule
     {
-        private readonly ILogger logger;
+        private readonly ILogger _logger;
         private static readonly LogCategory LogCategory = LogCategory.Root;
         private static readonly string LogContext = nameof(MeshModule);
 
@@ -29,19 +29,19 @@ namespace TKingEngine.Root.Engine.Modules
         public MeshModule(ILogger logger)
         {
             ArgumentNullException.ThrowIfNull(logger);
-            this.logger = logger;
+            this._logger = logger;
         }
 
         public void Build()
         {
-            logger.Info(LogCategory, LogContext, "Build started");
-            Manager = new MeshManager(logger);
+            _logger.Info(LogCategory, LogContext, "Build started");
+            Manager = new MeshManager(_logger);
             Facade = new MeshFacade(Manager);
         }
 
         public void Config()
         {
-            logger.Debug(LogCategory, LogContext, "Config skipped");
+            _logger.Debug(LogCategory, LogContext, "Config skipped");
         }
 
         public void Wire(IModuleContext context, IServiceContext services)
@@ -49,18 +49,18 @@ namespace TKingEngine.Root.Engine.Modules
             ArgumentNullException.ThrowIfNull(context);
             ArgumentNullException.ThrowIfNull(services);
 
-            logger.Info(LogCategory, LogContext, "Wire started");
+            _logger.Info(LogCategory, LogContext, "Wire started");
 
             GraphicsModule graphicsModule = context.Get<GraphicsModule>();
             Manager.BindThreadingContext(services.Get<IEngineThreadingContext>());
             Manager.AttachDeviceAccessor(() => graphicsModule.Manager.TryGetDevice());
 
-            logger.Info(LogCategory, LogContext, "Wire completed");
+            _logger.Info(LogCategory, LogContext, "Wire completed");
         }
 
         public void Validate()
         {
-            logger.Info(LogCategory, LogContext, "Validating mesh module.");
+            _logger.Info(LogCategory, LogContext, "Validating mesh module.");
 
             if (Manager is null)
                 throw new InvalidOperationException("The mesh manager was not built.");
@@ -71,13 +71,13 @@ namespace TKingEngine.Root.Engine.Modules
 
         public void Activate()
         {
-            logger.Debug(LogCategory, LogContext, "Activate skipped");
+            _logger.Debug(LogCategory, LogContext, "Activate skipped");
         }
 
         public void Runtime(IRuntimeRegistry registry)
         {
             ArgumentNullException.ThrowIfNull(registry);
-            logger.Info(LogCategory, LogContext, "Runtime started");
+            _logger.Info(LogCategory, LogContext, "Runtime started");
             registry.RegisterRenderInitializable(Manager);
         }
 
@@ -88,10 +88,10 @@ namespace TKingEngine.Root.Engine.Modules
 
         public void Dispose()
         {
-            logger.Info(LogCategory, LogContext, "Dispose started");
+            _logger.Info(LogCategory, LogContext, "Dispose started");
             Facade = null!;
             Manager = null!;
-            logger.Info(LogCategory, LogContext, "Dispose completed");
+            _logger.Info(LogCategory, LogContext, "Dispose completed");
         }
     }
 }

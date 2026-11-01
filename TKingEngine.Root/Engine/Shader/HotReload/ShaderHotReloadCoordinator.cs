@@ -48,16 +48,16 @@ namespace TKingEngine.Root.Engine.Shader.HotReload
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly ILogger           logger;
-        private readonly IAssetLoader      assetLoader;
-        private readonly IShaderLoader     shaderLoader;
-        private readonly IGraphicsManager  graphicsManager;
-        private readonly CancellationToken shutdownToken;
-        private readonly TimeSpan?         debounceWindow;
-        private readonly Func<string, bool>? isAccessible;
+        private readonly ILogger           _logger;
+        private readonly IAssetLoader      _assetLoader;
+        private readonly IShaderLoader     _shaderLoader;
+        private readonly IGraphicsManager  _graphicsManager;
+        private readonly CancellationToken _shutdownToken;
+        private readonly TimeSpan?         _debounceWindow;
+        private readonly Func<string, bool>? _isAccessible;
 
-        private readonly List<(ResourceWatcher Watcher, ResourceChangeStabilizer Stabilizer, string Root)> watchers = new();
-        private bool disposed;
+        private readonly List<(ResourceWatcher Watcher, ResourceChangeStabilizer Stabilizer, string Root)> _watchers = new();
+        private bool _disposed;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTORS
@@ -87,13 +87,13 @@ namespace TKingEngine.Root.Engine.Shader.HotReload
             ArgumentNullException.ThrowIfNull(shaderLoader);
             ArgumentNullException.ThrowIfNull(graphicsManager);
 
-            this.logger          = logger;
-            this.assetLoader     = assetLoader;
-            this.shaderLoader    = shaderLoader;
-            this.graphicsManager = graphicsManager;
-            this.shutdownToken   = shutdownToken;
-            this.debounceWindow  = debounceWindow;
-            this.isAccessible    = isAccessible;
+            this._logger          = logger;
+            this._assetLoader     = assetLoader;
+            this._shaderLoader    = shaderLoader;
+            this._graphicsManager = graphicsManager;
+            this._shutdownToken   = shutdownToken;
+            this._debounceWindow  = debounceWindow;
+            this._isAccessible    = isAccessible;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -106,7 +106,7 @@ namespace TKingEngine.Root.Engine.Shader.HotReload
         public void Watch(string assetsRoot)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(assetsRoot);
-            ObjectDisposedException.ThrowIf(disposed, this);
+            ObjectDisposedException.ThrowIf(_disposed, this);
 
             string root = Path.GetFullPath(assetsRoot);
             if (!Directory.Exists(root))
@@ -115,42 +115,42 @@ namespace TKingEngine.Root.Engine.Shader.HotReload
             var stabilizer = new ResourceChangeStabilizer(
                 root,
                 change => OnStabilized(root, change),
-                debounceWindow: debounceWindow,
-                isAccessible: isAccessible,
-                failed: ex => logger.Error(LogCategory, LogContext,
+                debounceWindow: _debounceWindow,
+                isAccessible: _isAccessible,
+                failed: ex => _logger.Error(LogCategory, LogContext,
                     $"Stabilizer failure for '{root}'.", ex));
 
             var watcher = new ResourceWatcher(
                 root,
                 "*.*",
                 stabilizer.Observe,
-                ex => logger.Error(LogCategory, LogContext,
+                ex => _logger.Error(LogCategory, LogContext,
                     $"Watcher error for '{root}'.", ex));
 
-            watchers.Add((watcher, stabilizer, root));
+            _watchers.Add((watcher, stabilizer, root));
             watcher.Start();
 
-            logger.Info(LogCategory, LogContext, $"Shader hot-reload watching: '{root}'.");
+            _logger.Info(LogCategory, LogContext, $"Shader hot-reload watching: '{root}'.");
         }
 
         /// <summary>Stops all watchers without disposing them, so no further change events fire.</summary>
         public void StopAll()
         {
-            foreach (var (watcher, _, _) in watchers)
+            foreach (var (watcher, _, _) in _watchers)
                 watcher.Stop();
         }
 
         public void Dispose()
         {
-            if (disposed) return;
-            disposed = true;
+            if (_disposed) return;
+            _disposed = true;
 
-            foreach (var (watcher, stabilizer, _) in watchers)
+            foreach (var (watcher, stabilizer, _) in _watchers)
             {
                 watcher.Dispose();
                 stabilizer.Dispose();
             }
-            watchers.Clear();
+            _watchers.Clear();
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -158,7 +158,7 @@ namespace TKingEngine.Root.Engine.Shader.HotReload
         // ════════════════════════════════════════════════════════════════════════════════
         private void OnStabilized(string assetsRoot, StableResourceChange change)
         {
-            if (shutdownToken.IsCancellationRequested)
+            if (_shutdownToken.IsCancellationRequested)
                 return;
 
             // Deleted files cannot be recompiled; ignore them.
@@ -168,10 +168,10 @@ namespace TKingEngine.Root.Engine.Shader.HotReload
             string physicalPath = Path.GetFullPath(Path.Combine(assetsRoot, change.Path));
 
             // Map physical path back to the logical key that was registered when first loaded.
-            if (!assetLoader.TryGetLogicalPath(physicalPath, out string? rawLogicalKey)
+            if (!_assetLoader.TryGetLogicalPath(physicalPath, out string? rawLogicalKey)
                 || rawLogicalKey is null)
             {
-                logger.Debug(LogCategory, LogContext,
+                _logger.Debug(LogCategory, LogContext,
                     $"File changed but is not tracked: '{physicalPath}'. Skipping.");
                 return;
             }
@@ -184,10 +184,10 @@ namespace TKingEngine.Root.Engine.Shader.HotReload
             if (!ShaderExtensions.Contains(ext))
                 return;
 
-            logger.Info(LogCategory, LogContext,
+            _logger.Info(LogCategory, LogContext,
                 $"Shader change detected: '{shaderKey}' — scheduling recompilation.");
 
-            Task.Run(() => ReloadShader(shaderKey), shutdownToken);
+            Task.Run(() => ReloadShader(shaderKey), _shutdownToken);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -195,27 +195,27 @@ namespace TKingEngine.Root.Engine.Shader.HotReload
         // ════════════════════════════════════════════════════════════════════════════════
         private void ReloadShader(string shaderKey)
         {
-            if (shutdownToken.IsCancellationRequested)
+            if (_shutdownToken.IsCancellationRequested)
                 return;
 
             try
             {
-                shaderLoader.Reload(shaderKey);
+                _shaderLoader.Reload(shaderKey);
 
                 // Pipelines are cached by vertex-shader path. Derive it so the right
                 // pipelines are invalidated whether a .vert or .frag file changed.
                 string vertexPath = DeriveVertexPath(shaderKey);
 
-                graphicsManager.RequestPipelineInvalidation(vertexPath);
+                _graphicsManager.RequestPipelineInvalidation(vertexPath);
 
-                logger.Info(LogCategory, LogContext,
+                _logger.Info(LogCategory, LogContext,
                     $"Shader reload completed: '{shaderKey}'. " +
                     $"Pipeline invalidation requested for '{vertexPath}'.");
             }
             catch (OperationCanceledException) { /* engine shutting down */ }
             catch (Exception ex)
             {
-                logger.Error(LogCategory, LogContext,
+                _logger.Error(LogCategory, LogContext,
                     $"Shader reload FAILED for '{shaderKey}'. " +
                     "The last known-good shader and pipeline remain active.", ex);
             }

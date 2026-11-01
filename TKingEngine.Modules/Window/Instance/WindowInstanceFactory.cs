@@ -8,29 +8,29 @@ namespace TKingEngine.Modules.Window.Instance
     /// <summary>Creates and removes Window instances through an injected resource factory.</summary>
     internal sealed class WindowInstanceFactory
     {
-        private readonly IWindowRegistry registry;
-        private readonly Func<WindowCreationData, WindowId, IWindowResource> resourceFactory;
+        private readonly IWindowRegistry _registry;
+        private readonly Func<WindowCreationData, WindowId, IWindowResource> _resourceFactory;
 
         public WindowInstanceFactory(
             IWindowRegistry registry,
             Func<WindowCreationData, WindowId, IWindowResource> resourceFactory)
         {
-            this.registry = registry ?? throw new ArgumentNullException(nameof(registry));
-            this.resourceFactory = resourceFactory ?? throw new ArgumentNullException(nameof(resourceFactory));
+            this._registry = registry ?? throw new ArgumentNullException(nameof(registry));
+            this._resourceFactory = resourceFactory ?? throw new ArgumentNullException(nameof(resourceFactory));
         }
 
         public WindowInstance Create(WindowCreationData creation)
         {
             ArgumentNullException.ThrowIfNull(creation);
-            return registry.Create(id => resourceFactory(creation, id));
+            return _registry.Create(id => _resourceFactory(creation, id));
         }
 
         public bool CloseAndRemove(WindowId id)
         {
-            if (!registry.Close(id))
+            if (!_registry.Close(id))
                 return false;
 
-            return registry.Remove(id);
+            return _registry.Remove(id);
         }
     }
 }

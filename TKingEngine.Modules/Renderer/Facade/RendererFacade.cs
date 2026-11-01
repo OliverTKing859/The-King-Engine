@@ -12,7 +12,7 @@ namespace TKingEngine.Modules.Renderer.Facade
     /// </summary>
     internal sealed class RendererFacade : IRenderer
     {
-        private readonly IRendererManager manager;
+        private readonly IRendererManager _manager;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -21,7 +21,7 @@ namespace TKingEngine.Modules.Renderer.Facade
         {
             ArgumentNullException.ThrowIfNull(manager);
 
-            this.manager = manager;
+            this._manager = manager;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -35,7 +35,7 @@ namespace TKingEngine.Modules.Renderer.Facade
             ArgumentNullException.ThrowIfNull(mesh);
             ArgumentNullException.ThrowIfNull(material);
 
-            manager.Enqueue(mesh, material, model);
+            _manager.Enqueue(mesh, material, model);
         }
     }
 }

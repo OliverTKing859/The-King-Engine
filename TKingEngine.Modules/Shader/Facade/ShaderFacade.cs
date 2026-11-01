@@ -6,14 +6,14 @@ namespace TKingEngine.Modules.Shader.Facade
 {
     internal sealed class ShaderFacade : IShader
     {
-        private readonly ShaderData? data;
+        private readonly ShaderData? _data;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         public ShaderFacade(ShaderData? data = null)
         {
-            this.data = data;
+            this._data = data;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -29,6 +29,6 @@ namespace TKingEngine.Modules.Shader.Facade
         // HELPER METHODS
         // ════════════════════════════════════════════════════════════════════════════════
         private ShaderData RequireData()
-            => data ?? throw new InvalidOperationException("This shader facade is not bound to a shader resource.");
+            => _data ?? throw new InvalidOperationException("This shader facade is not bound to a shader resource.");
     }
 }

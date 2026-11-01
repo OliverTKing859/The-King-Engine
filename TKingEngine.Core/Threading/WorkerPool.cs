@@ -12,18 +12,18 @@ internal sealed class WorkerPool : IDisposable
 {
     private const int WorkCapacity = 256;
 
-    private readonly IEngineThreadingContext threading;
-    private readonly ILogger logger;
-    private readonly BoundedMessageQueue<WorkItem> work;
-    private readonly BoundedMessageQueue<WorkerResult> results;
-    private readonly AutoResetEvent[] workerWakes;
-    private readonly CountdownEvent workersStopped;
-    private readonly CancellationTokenRegistration cancellationRegistration;
-    private readonly ConcurrentDictionary<ulong, WorkerJob> jobs = new();
-    private readonly Thread[] workers;
-    private int state = (int)ThreadingLifecycleState.Created;
-    private long nextJobId;
-    private ExceptionDispatchInfo? failure;
+    private readonly IEngineThreadingContext _threading;
+    private readonly ILogger _logger;
+    private readonly BoundedMessageQueue<WorkItem> _work;
+    private readonly BoundedMessageQueue<WorkerResult> _results;
+    private readonly AutoResetEvent[] _workerWakes;
+    private readonly CountdownEvent _workersStopped;
+    private readonly CancellationTokenRegistration _cancellationRegistration;
+    private readonly ConcurrentDictionary<ulong, WorkerJob> _jobs = new();
+    private readonly Thread[] _workers;
+    private int _state = (int)ThreadingLifecycleState.Created;
+    private long _nextJobId;
+    private ExceptionDispatchInfo? _failure;
 
     public WorkerPool(
         IEngineThreadingContext threading,
@@ -31,49 +31,49 @@ internal sealed class WorkerPool : IDisposable
         int workerCount,
         int resultCapacity = WorkCapacity)
     {
-        this.threading = threading ?? throw new ArgumentNullException(nameof(threading));
-        this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        this._threading = threading ?? throw new ArgumentNullException(nameof(threading));
+        this._logger = logger ?? throw new ArgumentNullException(nameof(logger));
 
         if (workerCount <= 0)
             throw new ArgumentOutOfRangeException(nameof(workerCount));
         if (resultCapacity <= 0)
             throw new ArgumentOutOfRangeException(nameof(resultCapacity));
 
-        work = new BoundedMessageQueue<WorkItem>(
+        _work = new BoundedMessageQueue<WorkItem>(
             threading,
             ThreadRole.Game,
             ThreadRole.Worker,
             WorkCapacity);
-        results = new BoundedMessageQueue<WorkerResult>(
+        _results = new BoundedMessageQueue<WorkerResult>(
             threading,
             ThreadRole.Worker,
             ThreadRole.Game,
             resultCapacity);
 
-        workers = new Thread[workerCount];
-        workerWakes = Enumerable.Range(0, workerCount)
+        _workers = new Thread[workerCount];
+        _workerWakes = Enumerable.Range(0, workerCount)
             .Select(_ => new AutoResetEvent(false))
             .ToArray();
-        workersStopped = new CountdownEvent(workerCount);
-        cancellationRegistration = threading.CancellationToken.Register(SignalWorkerWakes);
+        _workersStopped = new CountdownEvent(workerCount);
+        _cancellationRegistration = threading.CancellationToken.Register(SignalWorkerWakes);
     }
 
     public static int DefaultWorkerCount
         => Math.Max(1, Environment.ProcessorCount - 2);
 
     public ThreadingLifecycleState State
-        => (ThreadingLifecycleState)Volatile.Read(ref state);
+        => (ThreadingLifecycleState)Volatile.Read(ref _state);
 
-    public bool AreWorkersStopped => workersStopped.IsSet;
+    public bool AreWorkersStopped => _workersStopped.IsSet;
 
-    public void WaitForWorkersStopped() => workersStopped.Wait();
+    public void WaitForWorkersStopped() => _workersStopped.Wait();
 
     public void Start()
     {
-        threading.RequireRole(ThreadRole.Platform);
+        _threading.RequireRole(ThreadRole.Platform);
 
         if (Interlocked.CompareExchange(
-                ref state,
+                ref _state,
                 (int)ThreadingLifecycleState.Starting,
                 (int)ThreadingLifecycleState.Created)
             != (int)ThreadingLifecycleState.Created)
@@ -81,20 +81,20 @@ internal sealed class WorkerPool : IDisposable
             throw new InvalidOperationException($"Cannot start Worker pool in state {State}.");
         }
 
-        for (int i = 0; i < workers.Length; i++)
+        for (int i = 0; i < _workers.Length; i++)
         {
             int workerIndex = i;
-            workers[i] = new Thread(() => RunWorker(workerIndex))
+            _workers[i] = new Thread(() => RunWorker(workerIndex))
             {
                 IsBackground = false,
                 Name = $"TKE Worker {workerIndex + 1:00}"
             };
-            logger.Info(LogCategory.Core, nameof(WorkerPool),
-                $"Worker {workerIndex + 1:00} created | Name={workers[i].Name} | Id={workers[i].ManagedThreadId} | Role={ThreadRole.Worker}");
-            workers[i].Start();
+            _logger.Info(LogCategory.Core, nameof(WorkerPool),
+                $"Worker {workerIndex + 1:00} created | Name={_workers[i].Name} | Id={_workers[i].ManagedThreadId} | Role={ThreadRole.Worker}");
+            _workers[i].Start();
         }
 
-        Volatile.Write(ref state, (int)ThreadingLifecycleState.Running);
+        Volatile.Write(ref _state, (int)ThreadingLifecycleState.Running);
     }
 
     public WorkerJob? Submit<T>(
@@ -102,42 +102,42 @@ internal sealed class WorkerPool : IDisposable
         ulong generation = 0,
         CancellationToken cancellationToken = default)
     {
-        threading.RequireRole(ThreadRole.Game);
+        _threading.RequireRole(ThreadRole.Game);
         ArgumentNullException.ThrowIfNull(work);
 
         if (State != ThreadingLifecycleState.Running ||
-            threading.CancellationToken.IsCancellationRequested)
+            _threading.CancellationToken.IsCancellationRequested)
             return null;
 
         CancellationTokenSource cancellation = CancellationTokenSource.CreateLinkedTokenSource(
-            threading.CancellationToken,
+            _threading.CancellationToken,
             cancellationToken);
         var job = new WorkerJob(
-            unchecked((ulong)Interlocked.Increment(ref nextJobId)),
+            unchecked((ulong)Interlocked.Increment(ref _nextJobId)),
             generation,
             cancellation);
 
-        jobs[job.Id] = job;
-        if (!this.work.TryWrite(new WorkItem(
+        _jobs[job.Id] = job;
+        if (!this._work.TryWrite(new WorkItem(
                 job,
                 token => work(token))) )
         {
-            jobs.TryRemove(job.Id, out _);
+            _jobs.TryRemove(job.Id, out _);
             job.Cancel();
             job.Dispose();
             return null;
         }
 
         SignalWorkerWakes();
-        logger.Debug(LogCategory.Core, nameof(WorkerPool),
-            $"WorkerPool shutdown wake signaled | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
+        _logger.Debug(LogCategory.Core, nameof(WorkerPool),
+            $"WorkerPool shutdown wake signaled | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
         return job;
     }
 
     public bool TryReadResult(out WorkerResult result)
     {
-        threading.RequireRole(ThreadRole.Game);
-        return results.TryRead(out result);
+        _threading.RequireRole(ThreadRole.Game);
+        return _results.TryRead(out result);
     }
 
     public void StopAndJoin()
@@ -146,79 +146,79 @@ internal sealed class WorkerPool : IDisposable
         if (current is ThreadingLifecycleState.Created or ThreadingLifecycleState.Stopped or ThreadingLifecycleState.Disposed)
             return;
 
-        threading.RequireRole(ThreadRole.Platform);
+        _threading.RequireRole(ThreadRole.Platform);
 
-        threading.BeginShutdown();
+        _threading.BeginShutdown();
 
-        Volatile.Write(ref state, (int)ThreadingLifecycleState.Stopping);
-        work.Complete();
+        Volatile.Write(ref _state, (int)ThreadingLifecycleState.Stopping);
+        _work.Complete();
 
-        foreach (WorkerJob job in jobs.Values)
+        foreach (WorkerJob job in _jobs.Values)
             job.Cancel();
 
         SignalWorkerWakes();
-        logger.Info(LogCategory.Core, nameof(WorkerPool),
-            $"[SHUTDOWN TRACE] Worker joins starting | State={State} | Workers={workers.Length}");
-        for (int i = 0; i < workers.Length; i++)
+        _logger.Info(LogCategory.Core, nameof(WorkerPool),
+            $"[SHUTDOWN TRACE] Worker joins starting | State={State} | Workers={_workers.Length}");
+        for (int i = 0; i < _workers.Length; i++)
         {
-            if (workers[i] is { } worker)
+            if (_workers[i] is { } worker)
             {
-                logger.Info(LogCategory.Core, nameof(WorkerPool),
+                _logger.Info(LogCategory.Core, nameof(WorkerPool),
                     $"[SHUTDOWN TRACE] Worker Join starting | Index={i} | IsAlive={worker.IsAlive} | ThreadId={worker.ManagedThreadId}");
                 worker.Join();
-                logger.Info(LogCategory.Core, nameof(WorkerPool),
+                _logger.Info(LogCategory.Core, nameof(WorkerPool),
                     $"[SHUTDOWN TRACE] Worker Join completed | Index={i} | IsAlive={worker.IsAlive} | ThreadId={worker.ManagedThreadId}");
             }
         }
 
-        workersStopped.Wait();
-        logger.Info(LogCategory.Core, nameof(WorkerPool),
-            $"[SHUTDOWN TRACE] WorkersStopped | State={State} | IsSet={workersStopped.IsSet}");
-        Volatile.Write(ref state, (int)ThreadingLifecycleState.Stopped);
+        _workersStopped.Wait();
+        _logger.Info(LogCategory.Core, nameof(WorkerPool),
+            $"[SHUTDOWN TRACE] WorkersStopped | State={State} | IsSet={_workersStopped.IsSet}");
+        Volatile.Write(ref _state, (int)ThreadingLifecycleState.Stopped);
     }
 
     public void ThrowIfFailed()
-        => Volatile.Read(ref failure)?.Throw();
+        => Volatile.Read(ref _failure)?.Throw();
 
     public void Dispose()
     {
         if (State is not ThreadingLifecycleState.Disposed)
             StopAndJoin();
 
-        foreach (WorkerJob job in jobs.Values)
+        foreach (WorkerJob job in _jobs.Values)
         {
-            if (jobs.TryRemove(job.Id, out _))
+            if (_jobs.TryRemove(job.Id, out _))
                 job.Dispose();
         }
 
-        cancellationRegistration.Dispose();
-        workersStopped.Dispose();
-        foreach (AutoResetEvent workerWake in workerWakes)
+        _cancellationRegistration.Dispose();
+        _workersStopped.Dispose();
+        foreach (AutoResetEvent workerWake in _workerWakes)
             workerWake.Dispose();
-        Volatile.Write(ref state, (int)ThreadingLifecycleState.Disposed);
+        Volatile.Write(ref _state, (int)ThreadingLifecycleState.Disposed);
     }
 
     private void RunWorker(int workerIndex)
     {
         try
         {
-            using (threading.EnterRole(ThreadRole.Worker))
+            using (_threading.EnterRole(ThreadRole.Worker))
             {
-                logger.Info(LogCategory.Core, nameof(WorkerPool),
-                    $"Worker {workerIndex + 1:00} started | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
-                while (!threading.CancellationToken.IsCancellationRequested &&
+                _logger.Info(LogCategory.Core, nameof(WorkerPool),
+                    $"Worker {workerIndex + 1:00} started | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
+                while (!_threading.CancellationToken.IsCancellationRequested &&
                        State != ThreadingLifecycleState.Stopping)
                 {
-                    workerWakes[workerIndex].WaitOne();
+                    _workerWakes[workerIndex].WaitOne();
 
-                    while (work.TryRead(out WorkItem? item))
+                    while (_work.TryRead(out WorkItem? item))
                     {
                         if (item is null)
                             continue;
 
                         Execute(item);
 
-                        if (threading.CancellationToken.IsCancellationRequested)
+                        if (_threading.CancellationToken.IsCancellationRequested)
                             break;
                     }
                 }
@@ -227,11 +227,11 @@ internal sealed class WorkerPool : IDisposable
         catch (Exception exception)
         {
             Interlocked.CompareExchange(
-                ref failure,
+                ref _failure,
                 ExceptionDispatchInfo.Capture(exception),
                 null);
 
-            logger.Error(
+            _logger.Error(
                 LogCategory.Core,
                 nameof(WorkerPool),
                 $"WORKER FAILURE\nWorker: {workerIndex + 1:00}\nThreadId: {Environment.CurrentManagedThreadId}\nThreadRole: {ThreadRole.Worker}\nException: {exception}\nStackTrace: {exception.StackTrace}",
@@ -239,8 +239,8 @@ internal sealed class WorkerPool : IDisposable
         }
         finally
         {
-            workersStopped.Signal();
-            logger.Info(LogCategory.Core, nameof(WorkerPool),
+            _workersStopped.Signal();
+            _logger.Info(LogCategory.Core, nameof(WorkerPool),
                 $"Worker {workerIndex + 1:00} stopped | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={ThreadRole.Worker}");
         }
     }
@@ -288,8 +288,8 @@ internal sealed class WorkerPool : IDisposable
                 exception);
         }
 
-        jobs.TryRemove(item.Job.Id, out _);
-        if (!results.TryWrite(result))
+        _jobs.TryRemove(item.Job.Id, out _);
+        if (!_results.TryWrite(result))
         {
             item.Job.Dispose();
             return;
@@ -300,22 +300,22 @@ internal sealed class WorkerPool : IDisposable
 
     private void SignalWorkerWakes()
     {
-        foreach (AutoResetEvent workerWake in workerWakes)
+        foreach (AutoResetEvent workerWake in _workerWakes)
             workerWake.Set();
     }
 
     private sealed class WorkItem
     {
-        private readonly Func<CancellationToken, object?> execute;
+        private readonly Func<CancellationToken, object?> _execute;
 
         public WorkItem(WorkerJob job, Func<CancellationToken, object?> execute)
         {
             Job = job ?? throw new ArgumentNullException(nameof(job));
-            this.execute = execute ?? throw new ArgumentNullException(nameof(execute));
+            this._execute = execute ?? throw new ArgumentNullException(nameof(execute));
         }
 
         public WorkerJob Job { get; }
 
-        public object? Execute(CancellationToken token) => execute(token);
+        public object? Execute(CancellationToken token) => _execute(token);
     }
 }

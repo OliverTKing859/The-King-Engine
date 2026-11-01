@@ -39,7 +39,7 @@ namespace TKingEngine.Infrastructure.Logger.Console
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 <i>Internal configuration instance controlling severity thresholds and suppression rules.</i></summary>
-        private readonly LoggerConfig config = new();
+        private readonly LoggerConfig _config = new();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONFIGURATION
@@ -48,8 +48,8 @@ namespace TKingEngine.Infrastructure.Logger.Console
         /// <remarks>🔼 <i>Global switch enabling or disabling debug-level messages.</i></remarks>
         public bool IsEnableDebug
         {
-            get => config.IsEnableDebug;
-            set => config.IsEnableDebug = value;
+            get => _config.IsEnableDebug;
+            set => _config.IsEnableDebug = value;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -57,8 +57,8 @@ namespace TKingEngine.Infrastructure.Logger.Console
         /// <remarks>🔼 <i>Minimum severity threshold required for log processing.</i></remarks>
         public LogLevel MinimumLevel
         {
-            get => config.MinimumLevel;
-            set => config.MinimumLevel = value;
+            get => _config.MinimumLevel;
+            set => _config.MinimumLevel = value;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -69,7 +69,7 @@ namespace TKingEngine.Infrastructure.Logger.Console
         /// </summary>
         /// <param name="category">📄 <i>Target logging category name to suppress.</i></param>
         public void DisableCategory(string category)
-            => config.DisabledRules.Add((category.ToUpperInvariant(), null));
+            => _config.DisabledRules.Add((category.ToUpperInvariant(), null));
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
@@ -79,7 +79,7 @@ namespace TKingEngine.Infrastructure.Logger.Console
         /// <param name="category">📄 <i>Target logging category name to suppress.</i></param>
         /// <param name="level">🎚️ <i>Specific log level severity to disable.</i></param>
         public void DisableCategory(string category, LogLevel level)
-            => config.DisabledRules.Add((category.ToUpperInvariant(), level));
+            => _config.DisabledRules.Add((category.ToUpperInvariant(), level));
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
@@ -87,7 +87,7 @@ namespace TKingEngine.Infrastructure.Logger.Console
         /// </summary>
         /// <param name="category">📄 <i>Target logging category name to restore.</i></param>
         public void EnableCategory(string category)
-            => config.DisabledRules.Remove((category.ToUpperInvariant(), null));
+            => _config.DisabledRules.Remove((category.ToUpperInvariant(), null));
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
@@ -97,7 +97,7 @@ namespace TKingEngine.Infrastructure.Logger.Console
         /// <param name="category">📄 <i>Target logging category name to restore.</i></param>
         /// <param name="level">🎚️ <i>Specific log level severity to re-enable.</i></param>
         public void EnableCategory(string category, LogLevel level)
-            => config.DisabledRules.Remove((category.ToUpperInvariant(), level));
+            => _config.DisabledRules.Remove((category.ToUpperInvariant(), level));
 
         // ════════════════════════════════════════════════════════════════════════════════
         // RULE CONTROL
@@ -108,7 +108,7 @@ namespace TKingEngine.Infrastructure.Logger.Console
         /// </summary>
         /// <param name="category">📄 <i>Exact logging category name to suppress.</i></param>
         public void Disable(string category)
-            => config.DisabledRules.Add((category.ToUpperInvariant(), null));
+            => _config.DisabledRules.Add((category.ToUpperInvariant(), null));
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
@@ -117,7 +117,7 @@ namespace TKingEngine.Infrastructure.Logger.Console
         /// <param name="category">📄 <i>Target logging category name.</i></param>
         /// <param name="level">🎚️ <i>Specific log level severity to disable.</i></param>
         public void Disable(string category, LogLevel level)
-            => config.DisabledRules.Add((category.ToUpperInvariant(), level));
+            => _config.DisabledRules.Add((category.ToUpperInvariant(), level));
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
@@ -126,7 +126,7 @@ namespace TKingEngine.Infrastructure.Logger.Console
         /// </summary>
         /// <param name="category">📄 <i>Exact logging category name to restore.</i></param>
         public void Enable(string category)
-            => config.DisabledRules.Remove((category.ToUpperInvariant(), null));
+            => _config.DisabledRules.Remove((category.ToUpperInvariant(), null));
         
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
@@ -135,7 +135,7 @@ namespace TKingEngine.Infrastructure.Logger.Console
         /// <param name="category">📄 <i>Target logging category name.</i></param>
         /// <param name="level">🎚️ <i>Specific log level severity to re-enable.</i></param>
         public void Enable(string category, LogLevel level)
-            => config.DisabledRules.Remove((category.ToUpperInvariant(), level));
+            => _config.DisabledRules.Remove((category.ToUpperInvariant(), level));
 
         // ════════════════════════════════════════════════════════════════════════════════
         // RULE CHECK
@@ -151,8 +151,8 @@ namespace TKingEngine.Infrastructure.Logger.Console
             category = category.ToUpperInvariant();
 
             // Exact rule
-            if (config.DisabledRules.Contains((category, null)) ||
-                config.DisabledRules.Contains((category, level)))
+            if (_config.DisabledRules.Contains((category, null)) ||
+                _config.DisabledRules.Contains((category, level)))
                 return true;
 
             // Category rules
@@ -162,8 +162,8 @@ namespace TKingEngine.Infrastructure.Logger.Console
             {
                 var parentCategory = category[..separator];
 
-                if (config.DisabledRules.Contains((parentCategory, null)) ||
-                    config.DisabledRules.Contains((parentCategory, level)))
+                if (_config.DisabledRules.Contains((parentCategory, null)) ||
+                    _config.DisabledRules.Contains((parentCategory, level)))
                     return true;
 
                 separator = category.IndexOf(':', separator + 1);
@@ -196,7 +196,7 @@ namespace TKingEngine.Infrastructure.Logger.Console
                 return;
 
             // ═══ Minimum level filter
-            if (level < config.MinimumLevel)
+            if (level < _config.MinimumLevel)
                 return;
 
             var finalCategory = $"{category.ToCategoryString()}:{context}";
@@ -370,32 +370,32 @@ namespace TKingEngine.Infrastructure.Logger.Console
     /// <summary>Serializes console I/O away from engine worker and render threads.</summary>
     internal sealed class ConsoleOutputDispatcher
     {
-        private readonly ConcurrentQueue<(string Message, ConsoleColor Color)> pending = new();
-        private readonly AutoResetEvent wake = new(false);
-        private readonly Thread worker;
+        private readonly ConcurrentQueue<(string Message, ConsoleColor Color)> _pending = new();
+        private readonly AutoResetEvent _wake = new(false);
+        private readonly Thread _worker;
 
         public ConsoleOutputDispatcher()
         {
-            worker = new Thread(Drain)
+            _worker = new Thread(Drain)
             {
                 IsBackground = true,
                 Name = "TKE Console Logger"
             };
-            worker.Start();
+            _worker.Start();
         }
 
         public void Enqueue(string message, ConsoleColor color)
         {
-            pending.Enqueue((message, color));
-            wake.Set();
+            _pending.Enqueue((message, color));
+            _wake.Set();
         }
 
         private void Drain()
         {
             while (true)
             {
-                wake.WaitOne();
-                while (pending.TryDequeue(out (string Message, ConsoleColor Color) entry))
+                _wake.WaitOne();
+                while (_pending.TryDequeue(out (string Message, ConsoleColor Color) entry))
                 {
                     try
                     {

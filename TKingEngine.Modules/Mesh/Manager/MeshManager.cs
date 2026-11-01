@@ -23,18 +23,18 @@ namespace TKingEngine.Modules.Mesh.Manager
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly        ILogger     logger;
+        private readonly        ILogger     _logger;
         private static readonly LogCategory LogCategory = LogCategory.Render;
         private static readonly string      LogContext  = nameof(MeshManager);
 
-        private readonly Dictionary<string, MeshData> meshes = new(StringComparer.Ordinal);
-        private readonly Dictionary<MeshData, MeshGpuResource> resources = new();
+        private readonly Dictionary<string, MeshData> _meshes = new(StringComparer.Ordinal);
+        private readonly Dictionary<MeshData, MeshGpuResource> _resources = new();
 
-        private Func<GraphicsDevice?>? deviceAccessor;
-        private GraphicsDevice?        graphicsDevice;
-        private IEngineThreadingContext? threading;
+        private Func<GraphicsDevice?>? _deviceAccessor;
+        private GraphicsDevice?        _graphicsDevice;
+        private IEngineThreadingContext? _threading;
 
-        private bool isDisposed;
+        private bool _isDisposed;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -43,7 +43,7 @@ namespace TKingEngine.Modules.Mesh.Manager
         {
             ArgumentNullException.ThrowIfNull(logger);
 
-            this.logger = logger;
+            this._logger = logger;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -53,38 +53,38 @@ namespace TKingEngine.Modules.Mesh.Manager
         {
             ArgumentNullException.ThrowIfNull(deviceAccessor);
 
-            if (this.deviceAccessor is not null)
+            if (this._deviceAccessor is not null)
                 throw new InvalidOperationException("A mesh device accessor is already attached.");
 
-            this.deviceAccessor = deviceAccessor;
+            this._deviceAccessor = deviceAccessor;
         }
 
         public void BindThreadingContext(IEngineThreadingContext threading)
         {
             ArgumentNullException.ThrowIfNull(threading);
 
-            if (this.threading is not null)
+            if (this._threading is not null)
                 throw new InvalidOperationException("Mesh threading context is already bound.");
 
-            this.threading = threading;
+            this._threading = threading;
         }
 
         public void RequireGameThread()
-            => threading?.RequireRole(ThreadRole.Game);
+            => _threading?.RequireRole(ThreadRole.Game);
 
         public void Initialize()
         {
-            threading?.RequireRole(ThreadRole.Render);
-            ObjectDisposedException.ThrowIf(isDisposed, this);
+            _threading?.RequireRole(ThreadRole.Render);
+            ObjectDisposedException.ThrowIf(_isDisposed, this);
 
-            if (graphicsDevice is not null)
+            if (_graphicsDevice is not null)
                 return;
 
-            graphicsDevice = deviceAccessor?.Invoke();
+            _graphicsDevice = _deviceAccessor?.Invoke();
 
-            if (graphicsDevice is not null)
+            if (_graphicsDevice is not null)
             {
-                foreach (MeshData mesh in meshes.Values)
+                foreach (MeshData mesh in _meshes.Values)
                     CreateGpuResource(mesh);
             }
         }
@@ -96,13 +96,13 @@ namespace TKingEngine.Modules.Mesh.Manager
             MeshVertexLayout?    vertexLayout = null
             )
         {
-            threading?.RequireRole(ThreadRole.Game);
-            ObjectDisposedException.ThrowIf(isDisposed, this);
+            _threading?.RequireRole(ThreadRole.Game);
+            ObjectDisposedException.ThrowIf(_isDisposed, this);
 
             if (string.IsNullOrWhiteSpace(name))
                 throw new ArgumentException("Mesh name cannot be null or whitespace.", nameof(name));
 
-            if (meshes.TryGetValue(name, out MeshData? existingMesh))
+            if (_meshes.TryGetValue(name, out MeshData? existingMesh))
                 return existingMesh;
 
             MeshVertexLayout layout = vertexLayout ?? MeshVertexLayout.CreatePackedFloat32();
@@ -111,44 +111,44 @@ namespace TKingEngine.Modules.Mesh.Manager
                 throw new ArgumentException("Mesh vertex data length must be an exact multiple of the vertex layout stride.", nameof(vertexData));
 
             MeshData mesh = new(name, vertexData, indexData, layout);
-            meshes.Add(name, mesh);
+            _meshes.Add(name, mesh);
 
-            logger.Info(LogCategory, LogContext, $"Mesh '{name}' created.");
+            _logger.Info(LogCategory, LogContext, $"Mesh '{name}' created.");
             return mesh;
         }
 
         private void CreateGpuResource(MeshData mesh)
         {
-            if (graphicsDevice is null || resources.ContainsKey(mesh))
+            if (_graphicsDevice is null || _resources.ContainsKey(mesh))
                 return;
 
-            GraphicsBuffer vertexBuffer = graphicsDevice.CreateBuffer(
+            GraphicsBuffer vertexBuffer = _graphicsDevice.CreateBuffer(
                 new GraphicsBufferDescriptor((ulong)mesh.VertexData.Length, GraphicsBufferKind.Vertex),
                 mesh.VertexData.Span
             );
 
             GraphicsBuffer? indexBuffer = mesh.IndexData.IsEmpty
                 ? null
-                : graphicsDevice.CreateBuffer(
+                : _graphicsDevice.CreateBuffer(
                     new GraphicsBufferDescriptor((ulong)mesh.IndexData.Length, GraphicsBufferKind.Index),
                     mesh.IndexData.Span
             );
 
-            resources.Add(mesh, new MeshGpuResource(mesh, vertexBuffer, indexBuffer));
+            _resources.Add(mesh, new MeshGpuResource(mesh, vertexBuffer, indexBuffer));
         }
 
         public MeshData? Get(string name)
         {
-            threading?.RequireRole(ThreadRole.Game);
-            return meshes.TryGetValue(name, out MeshData? mesh) ? mesh : null;
+            _threading?.RequireRole(ThreadRole.Game);
+            return _meshes.TryGetValue(name, out MeshData? mesh) ? mesh : null;
         }
 
         public MeshData CaptureRenderData(IMesh mesh)
         {
-            threading?.RequireRole(ThreadRole.Game);
+            _threading?.RequireRole(ThreadRole.Game);
             ArgumentNullException.ThrowIfNull(mesh);
 
-            if (!meshes.TryGetValue(mesh.Name, out MeshData? meshData))
+            if (!_meshes.TryGetValue(mesh.Name, out MeshData? meshData))
                 throw new InvalidOperationException($"Mesh '{mesh.Name}' is not registered.");
 
             return meshData;
@@ -156,12 +156,12 @@ namespace TKingEngine.Modules.Mesh.Manager
 
         public GraphicsBufferBinding CreateBinding(MeshData meshData)
         {
-            threading?.RequireRole(ThreadRole.Render);
+            _threading?.RequireRole(ThreadRole.Render);
             ArgumentNullException.ThrowIfNull(meshData);
 
             CreateGpuResource(meshData);
 
-            if (!resources.TryGetValue(meshData, out MeshGpuResource? resource))
+            if (!_resources.TryGetValue(meshData, out MeshGpuResource? resource))
                 throw new InvalidOperationException($"Mesh '{meshData.Name}' has no GPU resource.");
 
             return new GraphicsBufferBinding(
@@ -176,8 +176,8 @@ namespace TKingEngine.Modules.Mesh.Manager
 
         public bool Remove(string name)
         {
-            threading?.RequireRole(ThreadRole.Game);
-            if (!meshes.Remove(name))
+            _threading?.RequireRole(ThreadRole.Game);
+            if (!_meshes.Remove(name))
                 return false;
 
             // GPU resources remain render-owned and are retired with the manager.
@@ -189,23 +189,23 @@ namespace TKingEngine.Modules.Mesh.Manager
         // ════════════════════════════════════════════════════════════════════════════════
         public void Dispose()
         {
-            if (isDisposed)
+            if (_isDisposed)
                 return;
 
-            threading?.RequireRole(ThreadRole.Render);
+            _threading?.RequireRole(ThreadRole.Render);
 
-            graphicsDevice?.WaitIdle();
+            _graphicsDevice?.WaitIdle();
 
-            foreach (MeshGpuResource resource in resources.Values)
+            foreach (MeshGpuResource resource in _resources.Values)
                 resource.Dispose();
 
-            resources.Clear();
-            meshes.Clear();
-            graphicsDevice = null;
-            deviceAccessor = null;
-            isDisposed     = true;
+            _resources.Clear();
+            _meshes.Clear();
+            _graphicsDevice = null;
+            _deviceAccessor = null;
+            _isDisposed     = true;
 
-            logger.Info(LogCategory, LogContext, "Mesh manager disposed.");
+            _logger.Info(LogCategory, LogContext, "Mesh manager disposed.");
         }
     }
 }

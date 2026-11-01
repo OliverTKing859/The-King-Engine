@@ -31,9 +31,9 @@ namespace TKingEngine.Modules.Cursor.Manager
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 <i>Cursor state used for operational cursor processing.</i></summary>
-        private readonly ICursorState         state;
+        private readonly ICursorState         _state;
         /// <summary>🧠 <i>Cursor device manager responsible for cursor device disposal.</i></summary>
-        private readonly ICursorDeviceManager deviceManager;
+        private readonly ICursorDeviceManager _deviceManager;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -52,8 +52,8 @@ namespace TKingEngine.Modules.Cursor.Manager
             ArgumentNullException.ThrowIfNull(state);
             ArgumentNullException.ThrowIfNull(deviceManager);
 
-            this.state         = state;
-            this.deviceManager = deviceManager;
+            this._state         = state;
+            this._deviceManager = deviceManager;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -73,7 +73,7 @@ namespace TKingEngine.Modules.Cursor.Manager
         /// </remarks>
         /// <param name="delta">⌛ <i>The elapsed frame time delta in seconds.</i></param>
         public void PreTick(double delta)
-            => state.ApplyConfinement();
+            => _state.ApplyConfinement();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE
@@ -83,6 +83,6 @@ namespace TKingEngine.Modules.Cursor.Manager
         ///     🧹 Disposes the associated cursor device manager and its owned resources.
         /// </remarks>
         public void Dispose()
-            => deviceManager.Dispose();
+            => _deviceManager.Dispose();
     }
 }

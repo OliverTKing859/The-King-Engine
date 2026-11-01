@@ -16,14 +16,14 @@ namespace TKingEngine.Root.Engine.Configuration;
 /// <summary>Owns technical configuration loading, reload and persistence coordination.</summary>
 internal sealed class ConfigurationService : IDisposable
 {
-    private readonly string projectRootPath;
+    private readonly string _projectRootPath;
     /// <summary>
     ///     Engine-owned configuration root discovered near the application binary.
     ///     Null when no engine options directory is present (e.g. in unit tests).
     /// </summary>
-    private readonly string? engineConfigRoot;
-    private readonly List<Action<ConfigManager>> pendingConfigurations = new();
-    private readonly Channel<ConfigurationReloadCandidate> pendingGameApplications =
+    private readonly string? _engineConfigRoot;
+    private readonly List<Action<ConfigManager>> _pendingConfigurations = new();
+    private readonly Channel<ConfigurationReloadCandidate> _pendingGameApplications =
         Channel.CreateBounded<ConfigurationReloadCandidate>(new BoundedChannelOptions(16)
         {
             FullMode = BoundedChannelFullMode.Wait,
@@ -31,7 +31,7 @@ internal sealed class ConfigurationService : IDisposable
             SingleWriter = false,
             AllowSynchronousContinuations = false
         });
-    private readonly Channel<string> pendingReloadRequests =
+    private readonly Channel<string> _pendingReloadRequests =
         Channel.CreateBounded<string>(new BoundedChannelOptions(16)
         {
             FullMode = BoundedChannelFullMode.DropOldest,
@@ -39,12 +39,12 @@ internal sealed class ConfigurationService : IDisposable
             SingleWriter = false,
             AllowSynchronousContinuations = false
         });
-    private ConfigurationDocument? effectiveDocument;
-    private ResourceWatcher? watcher;
-    private ResourceChangeStabilizer? stabilizer;
-    private Action? wakeGameThread;
-    private IEngineThreadingContext? threading;
-    private WorkerPool? workerPool;
+    private ConfigurationDocument? _effectiveDocument;
+    private ResourceWatcher? _watcher;
+    private ResourceChangeStabilizer? _stabilizer;
+    private Action? _wakeGameThread;
+    private IEngineThreadingContext? _threading;
+    private WorkerPool? _workerPool;
 
     public event Func<IGameConfiguration, bool>? Applying;
 
@@ -52,13 +52,13 @@ internal sealed class ConfigurationService : IDisposable
         where TConfiguration : class
     {
         ArgumentNullException.ThrowIfNull(configuration);
-        pendingConfigurations.Add(manager => manager.Register(configuration));
+        _pendingConfigurations.Add(manager => manager.Register(configuration));
     }
 
     public ConfigurationService(string projectRootPath)
     {
-        this.projectRootPath = Path.GetFullPath(projectRootPath);
-        engineConfigRoot     = DiscoverEngineConfigRoot();
+        this._projectRootPath = Path.GetFullPath(projectRootPath);
+        _engineConfigRoot     = DiscoverEngineConfigRoot();
     }
 
     /// <summary>
@@ -84,14 +84,14 @@ internal sealed class ConfigurationService : IDisposable
     }
 
     public void BindGameThreadWake(Action wakeGameThread)
-        => this.wakeGameThread = wakeGameThread
+        => this._wakeGameThread = wakeGameThread
             ?? throw new ArgumentNullException(nameof(wakeGameThread));
 
     public void BindThreadingContext(IEngineThreadingContext threading)
-        => this.threading = threading ?? throw new ArgumentNullException(nameof(threading));
+        => this._threading = threading ?? throw new ArgumentNullException(nameof(threading));
 
     public void BindWorkerPool(WorkerPool workerPool)
-        => this.workerPool = workerPool ?? throw new ArgumentNullException(nameof(workerPool));
+        => this._workerPool = workerPool ?? throw new ArgumentNullException(nameof(workerPool));
 
     public void LoadStartupConfiguration(ConfigManager manager)
     {
@@ -100,8 +100,8 @@ internal sealed class ConfigurationService : IDisposable
         // Engine config is loaded first so game config can override engine defaults.
         ConfigurationDocument? effective = null;
 
-        if (engineConfigRoot is not null && Directory.Exists(engineConfigRoot))
-            effective = LoadEffectiveDocument(engineConfigRoot, effective);
+        if (_engineConfigRoot is not null && Directory.Exists(_engineConfigRoot))
+            effective = LoadEffectiveDocument(_engineConfigRoot, effective);
 
         string gameConfigRoot = GetGameConfigurationRoot();
         if (Directory.Exists(gameConfigRoot))
@@ -118,22 +118,22 @@ internal sealed class ConfigurationService : IDisposable
     public void ApplyPendingGameChanges(ConfigManager manager)
     {
         ArgumentNullException.ThrowIfNull(manager);
-        threading?.RequireRole(ThreadRole.Game);
+        _threading?.RequireRole(ThreadRole.Game);
 
-        while (pendingReloadRequests.Reader.TryRead(out string? configurationRoot))
-            workerPool?.Submit(_ => CreateReloadCandidate(configurationRoot));
+        while (_pendingReloadRequests.Reader.TryRead(out string? configurationRoot))
+            _workerPool?.Submit(_ => CreateReloadCandidate(configurationRoot));
 
-        while (workerPool?.TryReadResult(out WorkerResult result) == true)
+        while (_workerPool?.TryReadResult(out WorkerResult result) == true)
         {
             if (result.Status == WorkerWorkStatus.Completed &&
                 result.Value is ConfigurationReloadCandidate candidate &&
-                !pendingGameApplications.Writer.TryWrite(candidate))
+                !_pendingGameApplications.Writer.TryWrite(candidate))
             {
                 // Keep the newest owner-side application bounded.
             }
         }
 
-        while (pendingGameApplications.Reader.TryRead(out ConfigurationReloadCandidate? candidate))
+        while (_pendingGameApplications.Reader.TryRead(out ConfigurationReloadCandidate? candidate))
         {
             if (candidate is null)
                 continue;
@@ -151,9 +151,9 @@ internal sealed class ConfigurationService : IDisposable
 
     private void ApplyPendingConfigurations(ConfigManager manager)
     {
-        foreach (Action<ConfigManager> pendingConfiguration in pendingConfigurations)
+        foreach (Action<ConfigManager> pendingConfiguration in _pendingConfigurations)
             pendingConfiguration(manager);
-        pendingConfigurations.Clear();
+        _pendingConfigurations.Clear();
     }
 
     public void Activate(ConfigManager manager)
@@ -166,16 +166,16 @@ internal sealed class ConfigurationService : IDisposable
         if (!Directory.Exists(gameConfigRoot))
             return;
 
-        stabilizer = new ResourceChangeStabilizer(
+        _stabilizer = new ResourceChangeStabilizer(
             gameConfigRoot,
             _ => ReloadStartupConfiguration(),
             failed: _ => { });
-        watcher = new ResourceWatcher(
+        _watcher = new ResourceWatcher(
             gameConfigRoot,
             "*.toml",
-            stabilizer.Observe,
+            _stabilizer.Observe,
             _ => { });
-        watcher.Start();
+        _watcher.Start();
     }
 
     public void PersistSection(
@@ -184,7 +184,7 @@ internal sealed class ConfigurationService : IDisposable
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(section);
         ArgumentNullException.ThrowIfNull(values);
-        if (effectiveDocument is null)
+        if (_effectiveDocument is null)
             return;
 
         string destinationPath = GetEngineSettingsPath();
@@ -227,29 +227,29 @@ internal sealed class ConfigurationService : IDisposable
 
     public void Dispose()
     {
-        watcher?.Dispose();
-        stabilizer?.Dispose();
-        pendingGameApplications.Writer.TryComplete();
-        while (pendingGameApplications.Reader.TryRead(out _)) { }
-        pendingReloadRequests.Writer.TryComplete();
-        while (pendingReloadRequests.Reader.TryRead(out _)) { }
-        watcher = null;
-        stabilizer = null;
+        _watcher?.Dispose();
+        _stabilizer?.Dispose();
+        _pendingGameApplications.Writer.TryComplete();
+        while (_pendingGameApplications.Reader.TryRead(out _)) { }
+        _pendingReloadRequests.Writer.TryComplete();
+        while (_pendingReloadRequests.Reader.TryRead(out _)) { }
+        _watcher = null;
+        _stabilizer = null;
     }
 
     private void ReloadStartupConfiguration()
     {
         try
         {
-            if (threading?.CancellationToken.IsCancellationRequested == true)
+            if (_threading?.CancellationToken.IsCancellationRequested == true)
                 return;
 
             string gameConfigRoot = GetGameConfigurationRoot();
             if (!Directory.Exists(gameConfigRoot))
                 return;
 
-            if (pendingReloadRequests.Writer.TryWrite(gameConfigRoot))
-                wakeGameThread?.Invoke();
+            if (_pendingReloadRequests.Writer.TryWrite(gameConfigRoot))
+                _wakeGameThread?.Invoke();
         }
         catch
         {
@@ -284,7 +284,7 @@ internal sealed class ConfigurationService : IDisposable
         else
             manager.Register<IGameConfiguration>(configuration);
 
-        effectiveDocument = document;
+        _effectiveDocument = document;
         return true;
     }
 
@@ -314,17 +314,17 @@ internal sealed class ConfigurationService : IDisposable
     /// </summary>
     private string GetGameConfigurationRoot()
     {
-        string configRoot = Path.Combine(projectRootPath, "Config");
+        string configRoot = Path.Combine(_projectRootPath, "Config");
         if (Directory.Exists(configRoot))
             return configRoot;
 
         // Check lowercase first (matches TKingEngine.Assets output convention),
         // then title-case (CyA source tree uses Options/).
-        string optionsLower = Path.Combine(projectRootPath, "options");
+        string optionsLower = Path.Combine(_projectRootPath, "options");
         if (Directory.Exists(optionsLower))
             return optionsLower;
 
-        return Path.Combine(projectRootPath, "Options");
+        return Path.Combine(_projectRootPath, "Options");
     }
 
     private string GetEngineSettingsPath()

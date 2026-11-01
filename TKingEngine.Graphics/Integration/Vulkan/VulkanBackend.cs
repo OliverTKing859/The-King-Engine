@@ -37,22 +37,22 @@ namespace TKingEngine.Graphics.Integration.Vulkan
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console Logger instance.</i></summary>
-        private readonly ILogger logger;
+        private readonly ILogger _logger;
 
         /// <summary>🪟 <i>Native OS window handle data for surface construction.</i></summary>
-        private readonly PresentationDescription surface;
+        private readonly PresentationDescription _surface;
         /// <summary>⚙️ <i>Backend-independent graphics configuration.</i></summary>
-        private readonly GraphicsConfig          graphicsConfig;
+        private readonly GraphicsConfig          _graphicsConfig;
         /// <summary>📦 <i>Vulkan-specific API configuration.</i></summary>
-        private readonly VulkanSettings          settings;
+        private readonly VulkanSettings          _settings;
 
         /// <summary>🌋 <i>Encapsulated Vulkan runtime orchestration context instance.</i></summary>
-        private VulkanContext? vkCoreContext;
+        private VulkanContext? _vkCoreContext;
 
-        private CompiledShaderArtifact? pendingVert;
-        private CompiledShaderArtifact? pendingFrag;
+        private CompiledShaderArtifact? _pendingVert;
+        private CompiledShaderArtifact? _pendingFrag;
          
-        private Func<string, ShaderStage, CompiledShaderArtifact>? shaderResolver;
+        private Func<string, ShaderStage, CompiledShaderArtifact>? _shaderResolver;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -78,10 +78,10 @@ namespace TKingEngine.Graphics.Integration.Vulkan
             ArgumentNullException.ThrowIfNull(settings);
             ArgumentNullException.ThrowIfNull(logger);
 
-            this.surface        = surface;
-            this.graphicsConfig = graphicsConfig;
-            this.settings       = settings;
-            this.logger         = logger;
+            this._surface        = surface;
+            this._graphicsConfig = graphicsConfig;
+            this._settings       = settings;
+            this._logger         = logger;
         }
 
         /// <inheritdoc />
@@ -93,8 +93,8 @@ namespace TKingEngine.Graphics.Integration.Vulkan
         /// <inheritdoc />
         public void SubmitShaders(CompiledShaderArtifact vertexShader, CompiledShaderArtifact fragmentShader)
         {
-            pendingVert = vertexShader;
-            pendingFrag = fragmentShader;
+            _pendingVert = vertexShader;
+            _pendingFrag = fragmentShader;
         }
 
         public void AttachShaderResolver(
@@ -104,47 +104,47 @@ namespace TKingEngine.Graphics.Integration.Vulkan
         {
             ArgumentNullException.ThrowIfNull(resolver);
 
-            shaderResolver = resolver;
+            _shaderResolver = resolver;
         }
 
         public void BindFrameCompletionHandler(Action<ulong> handler)
         {
             ArgumentNullException.ThrowIfNull(handler);
-            vkCoreContext?.BindFrameCompletionHandler(handler);
+            _vkCoreContext?.BindFrameCompletionHandler(handler);
         }
 
         public void ReleaseResourceBindings()
-            => vkCoreContext?.ReleaseDescriptorResources();
+            => _vkCoreContext?.ReleaseDescriptorResources();
 
         /// <summary>
         ///     🟢 Initializes the backend by constructing the underlying <see cref="VulkanContext"/> and allocating GPU objects.
         /// </summary>
         public void Initialize()
         {
-            if (pendingVert is null || pendingFrag is null || shaderResolver is null)
+            if (_pendingVert is null || _pendingFrag is null || _shaderResolver is null)
                 throw new InvalidOperationException("SubmitShaders and AttachShaderResolver must be called before Initialize.");
 
-            vkCoreContext =
+            _vkCoreContext =
                 new VulkanContext(
-                logger,
-                surface,
-                graphicsConfig,
-                settings,
-                pendingVert,
-                pendingFrag,
-                shaderResolver
+                _logger,
+                _surface,
+                _graphicsConfig,
+                _settings,
+                _pendingVert,
+                _pendingFrag,
+                _shaderResolver
             );
         }
 
         public GraphicsDevice? TryGetDevice()
-            => vkCoreContext?.Device;
+            => _vkCoreContext?.Device;
 
         public GraphicsPresenter? TryGetPresenter()
-            => vkCoreContext?.Presenter;
+            => _vkCoreContext?.Presenter;
 
         /// <inheritdoc/>
         public void RequestPipelineInvalidation(string vertexShaderLogicalPath)
-            => vkCoreContext?.RequestPipelineInvalidation(vertexShaderLogicalPath);
+            => _vkCoreContext?.RequestPipelineInvalidation(vertexShaderLogicalPath);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // SURFACE RESIZE
@@ -154,11 +154,11 @@ namespace TKingEngine.Graphics.Integration.Vulkan
         /// </summary>
         public void Resize(GraphicsExtent2D extent)
         {
-            logger.Info(LogCategory.Vulkan, nameof(VulkanBackend),
+            _logger.Info(LogCategory.Vulkan, nameof(VulkanBackend),
                 $"DIAGNOSTIC VULKAN BACKEND RESIZE | Timestamp={System.Diagnostics.Stopwatch.GetTimestamp()} | " +
                 $"Width={extent.Width} | Height={extent.Height} | Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | " +
                 $"ThreadId={Environment.CurrentManagedThreadId}");
-            vkCoreContext?.RecreateSwapchain(extent);
+            _vkCoreContext?.RecreateSwapchain(extent);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -169,9 +169,9 @@ namespace TKingEngine.Graphics.Integration.Vulkan
         /// </summary>
         public void Shutdown()
         {
-            vkCoreContext?.Dispose();
+            _vkCoreContext?.Dispose();
 
-            vkCoreContext = null;
+            _vkCoreContext = null;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

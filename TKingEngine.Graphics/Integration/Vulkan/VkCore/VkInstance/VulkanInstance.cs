@@ -39,17 +39,17 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkCore.VkInstance
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console Logger.</i></summary>
-        private readonly        ILogger     logger;
+        private readonly        ILogger     _logger;
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
         /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "Instance";
 
         /// <summary>🛠️ <i>Silk.NET Vulkan API entry point reference.</i></summary>
-        private readonly Vk vkApi;
+        private readonly Vk _vkApi;
 
         /// <summary>🔽 <i>Disposal status guard flag.</i></summary>
-        private bool isDisposed;
+        private bool _isDisposed;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -75,8 +75,8 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkCore.VkInstance
             ArgumentNullException.ThrowIfNull(settings);
             ArgumentNullException.ThrowIfNull(logger);
 
-            this.vkApi  = vkApi;
-            this.logger = logger;
+            this._vkApi  = vkApi;
+            this._logger = logger;
 
             CreateInstance(settings);
 
@@ -102,7 +102,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkCore.VkInstance
 
             // ═══ Enable validation layers only when supported by the runtime
             bool validationSupported =
-                settings.EnableValidateLayers && VulkanValidationLayers.AreSupported(vkApi);
+                settings.EnableValidateLayers && VulkanValidationLayers.AreSupported(_vkApi);
 
             // ═══ Build unmanaged extension name array required by Vulkan
             byte** extensionPtr = VulkanExtensions.ToPointerArray(VulkanExtensions.InstanceExtensions);
@@ -137,7 +137,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkCore.VkInstance
                     PpEnabledLayerNames     = validatePtr
                 };
 
-                Result result = vkApi.CreateInstance(
+                Result result = _vkApi.CreateInstance(
                     in           createInfo,
                     null,
                     out Instance instance
@@ -145,7 +145,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkCore.VkInstance
 
                 if (result != Result.Success)
                 {
-                    logger.Error(
+                    _logger.Error(
                         LogCategory,
                         LogContext,
                         $"Failed to create Vulkan instance. Result: {result}"
@@ -158,7 +158,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkCore.VkInstance
 
                 Handle = instance;
 
-                logger.Debug(
+                _logger.Debug(
                     LogCategory,
                     LogContext,
                     $"VkInstance created | ValidationLayers: {validationSupported}"
@@ -204,20 +204,20 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkCore.VkInstance
         /// </summary>
         public void Dispose()
         {
-            if (isDisposed)
+            if (_isDisposed)
                 return;
 
             // ═══ Destroy the native Vulkan instance
-            vkApi.DestroyInstance(
+            _vkApi.DestroyInstance(
                 Handle,
                 null
             );
 
             Handle = default;
 
-            isDisposed = true;
+            _isDisposed = true;
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 "Vulkan Instance destroyed."

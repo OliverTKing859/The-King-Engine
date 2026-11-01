@@ -6,20 +6,20 @@ namespace TKingEngine.UI.Facade;
 /// <summary>Thin public boundary that implements <see cref="IUI"/> by delegating to the UI manager.</summary>
 internal sealed class UIFacade : IUI
 {
-    private readonly IUIManager manager;
+    private readonly IUIManager _manager;
 
     internal UIFacade(IUIManager manager)
     {
         ArgumentNullException.ThrowIfNull(manager);
-        this.manager = manager;
+        this._manager = manager;
     }
 
-    public bool  IsEnabled => manager.IsEnabled;
-    public void  Enable()  => manager.SetEnabled(true);
-    public void  Disable() => manager.SetEnabled(false);
+    public bool  IsEnabled => _manager.IsEnabled;
+    public void  Enable()  => _manager.SetEnabled(true);
+    public void  Disable() => _manager.SetEnabled(false);
     public float Scale
     {
-        get => manager.Scale;
-        set => manager.Scale = value;
+        get => _manager.Scale;
+        set => _manager.Scale = value;
     }
 }

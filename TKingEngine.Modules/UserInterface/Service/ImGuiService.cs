@@ -19,13 +19,13 @@ internal sealed class ImGuiService : IDisposable
     // ════════════════════════════════════════════════════════════════════════════════
     // FIELDS
     // ════════════════════════════════════════════════════════════════════════════════
-    private ImGuiContext? context;
-    private byte[]?       fontAtlasRgba;
-    private uint          fontAtlasWidth;
-    private uint          fontAtlasHeight;
-    private ulong         fontAtlasGeneration;
-    private bool          frameOpen;
-    private bool          disposed;
+    private ImGuiContext? _context;
+    private byte[]?       _fontAtlasRgba;
+    private uint          _fontAtlasWidth;
+    private uint          _fontAtlasHeight;
+    private ulong         _fontAtlasGeneration;
+    private bool          _frameOpen;
+    private bool          _disposed;
 
     // ════════════════════════════════════════════════════════════════════════════════
     // FRAME LIFECYCLE
@@ -35,20 +35,20 @@ internal sealed class ImGuiService : IDisposable
     /// </summary>
     public void BeginFrame(uint width, uint height, float deltaSeconds, UIConfig config)
     {
-        ObjectDisposedException.ThrowIf(disposed, this);
-        if (frameOpen)
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_frameOpen)
             throw new InvalidOperationException(
                 "A UI frame is already open. EndFrame must be called before starting a new frame.");
-        context ??= new ImGuiContext();
+        _context ??= new ImGuiContext();
         DearImGui.GetIO().FontGlobalScale = Math.Max(0.5f, config.Scale);
-        context.BeginFrame(width, height, deltaSeconds);
-        frameOpen = true;
+        _context.BeginFrame(width, height, deltaSeconds);
+        _frameOpen = true;
     }
 
     /// <summary>Draws the engine diagnostic overlay panels.</summary>
     public void DrawPanels(EngineDiagnosticsSnapshot snapshot, UIConfig config)
     {
-        ObjectDisposedException.ThrowIf(disposed, this);
+        ObjectDisposedException.ThrowIf(_disposed, this);
         var imguiConfig = ToImGuiConfig(config);
         if (config.ShowLeftWing)
             LeftWing.Draw(snapshot, imguiConfig);
@@ -59,21 +59,21 @@ internal sealed class ImGuiService : IDisposable
     /// <summary>
     ///     Ends the current ImGui frame and renders it.
     ///     Safe to call when no frame is open — returns immediately without error.
-    ///     <see cref="frameOpen"/> is cleared in a <c>finally</c> block so it is
+    ///     <see cref="_frameOpen"/> is cleared in a <c>finally</c> block so it is
     ///     always reset, even when <see cref="ImGuiContext.EndFrame"/> throws.
     /// </summary>
     public void EndFrame()
     {
-        ObjectDisposedException.ThrowIf(disposed, this);
-        if (!frameOpen)
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (!_frameOpen)
             return;
         try
         {
-            context!.EndFrame();
+            _context!.EndFrame();
         }
         finally
         {
-            frameOpen = false;
+            _frameOpen = false;
         }
     }
 
@@ -83,7 +83,7 @@ internal sealed class ImGuiService : IDisposable
     /// </summary>
     public unsafe OverlayFrameSnapshot ExtractFrameSnapshot(uint width, uint height)
     {
-        ObjectDisposedException.ThrowIf(disposed, this);
+        ObjectDisposedException.ThrowIf(_disposed, this);
 
         ImDrawDataPtr drawData = DearImGui.GetDrawData();
         List<OverlayVertex>      vertices = [];
@@ -125,10 +125,10 @@ internal sealed class ImGuiService : IDisposable
             }
         }
 
-        if (fontAtlasRgba is null)
+        if (_fontAtlasRgba is null)
         {
-            (fontAtlasRgba, fontAtlasWidth, fontAtlasHeight) = context!.CopyFontAtlasRgba();
-            fontAtlasGeneration++;
+            (_fontAtlasRgba, _fontAtlasWidth, _fontAtlasHeight) = _context!.CopyFontAtlasRgba();
+            _fontAtlasGeneration++;
         }
 
         return new OverlayFrameSnapshot(
@@ -137,10 +137,10 @@ internal sealed class ImGuiService : IDisposable
             vertices.ToArray(),
             indices.ToArray(),
             commands.ToArray(),
-            fontAtlasRgba,
-            fontAtlasWidth,
-            fontAtlasHeight,
-            fontAtlasGeneration);
+            _fontAtlasRgba,
+            _fontAtlasWidth,
+            _fontAtlasHeight,
+            _fontAtlasGeneration);
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -148,11 +148,11 @@ internal sealed class ImGuiService : IDisposable
     // ════════════════════════════════════════════════════════════════════════════════
     public void Dispose()
     {
-        if (disposed)
+        if (_disposed)
             return;
-        context?.Dispose();
-        context  = null;
-        disposed = true;
+        _context?.Dispose();
+        _context  = null;
+        _disposed = true;
     }
 
     // ════════════════════════════════════════════════════════════════════════════════

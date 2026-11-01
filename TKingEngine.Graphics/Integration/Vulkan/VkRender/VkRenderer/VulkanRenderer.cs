@@ -125,42 +125,42 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console Logger.</i></summary>
-        private readonly        ILogger     logger;
+        private readonly        ILogger     _logger;
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
         /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "Renderer";
 
         /// <summary>🛠️ <i>Silk.NET Vulkan API entry point for direct queue submission calls.</i></summary>
-        private readonly Vk                     vkApi;
+        private readonly Vk                     _vkApi;
         /// <summary>🔌 <i>Logical device required for image acquisition and queue execution.</i></summary>
-        private readonly VkDeviceHandle vkDevice;
+        private readonly VkDeviceHandle _vkDevice;
 
         /// <summary>🔄️ <i>Synchronization manager owning frame semaphores and fences.</i></summary>
-        private readonly VulkanSynchronization vkSynchronization;
+        private readonly VulkanSynchronization _vkSynchronization;
         /// <summary>🔄️ <i>The renderer uses a multi-frame-in-flight model where currentFrame selects synchronization resources for the active frame.</i></summary>
-        private int                            currentFrame = 0;
+        private int                            _currentFrame = 0;
 
         /// <summary>🎯 <i>Graphics queue accepting command buffer submissions.</i></summary>
-        private readonly Queue graphicsQueue;
+        private readonly Queue _graphicsQueue;
         /// <summary>🎯 <i>Presentation queue receiving rendered images.</i></summary>
-        private readonly Queue presentQueue;
+        private readonly Queue _presentQueue;
 
         /// <summary>🗃️ <i>VK_KHR_swapchain extension wrapper for image acquisition and presentation.</i></summary>
-        private readonly KhrSwapchain           khrSwapchain;
+        private readonly KhrSwapchain           _khrSwapchain;
         /// <summary>⛓️ <i>Swapchain manager handling swapchain lifecycle, extent, and framebuffers.</i></summary>
-        private readonly VulkanSwapchainManager vkSwapchainManager;
+        private readonly VulkanSwapchainManager _vkSwapchainManager;
 
         /// <summary>📦 <i>Primary command buffer wrapper managing per-frame recording state.</i></summary>
-        private readonly VulkanCommandBuffer   vkCommandBuffer;
+        private readonly VulkanCommandBuffer   _vkCommandBuffer;
         /// <summary>📹 <i>Stateless recorder emitting render commands into command buffers.</i></summary>
-        private readonly VulkanCommandRecorder vkCommandRecorder;
+        private readonly VulkanCommandRecorder _vkCommandRecorder;
 
         /// <summary>🐍 <i>Graphics pipeline encapsulating shaders, rasterization, and pipeline state.</i></summary>
-        private readonly Func<GraphicsVertexLayout, RenderPass, GraphicsPipelineDescription, VulkanGraphicsPipeline> pipelineResolver;
-        private readonly VulkanDescriptorManager descriptorManager;
-        private readonly ulong?[] submittedFrameIds = new ulong?[VulkanSynchronization.MaxFramesInFlight];
-        private Action<ulong>? frameCompleted;
+        private readonly Func<GraphicsVertexLayout, RenderPass, GraphicsPipelineDescription, VulkanGraphicsPipeline> _pipelineResolver;
+        private readonly VulkanDescriptorManager _descriptorManager;
+        private readonly ulong?[] _submittedFrameIds = new ulong?[VulkanSynchronization.MaxFramesInFlight];
+        private Action<ulong>? _frameCompleted;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTANTS
@@ -207,18 +207,18 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
             ILogger                logger
             )
         {
-            this.vkApi              = vkApi;
-            this.vkDevice           = vkDevice;
-            this.graphicsQueue      = graphicsQueue;
-            this.presentQueue       = presentQueue;
-            this.khrSwapchain       = khrSwapchain;
-            this.vkSwapchainManager = vkSwapchainManager;
-            this.vkCommandBuffer    = vkCommandBuffer;
-            this.vkCommandRecorder  = vkCommandRecorder;
-            this.vkSynchronization  = vkSynchronization;
-            this.pipelineResolver    = pipelineResolver;
-            this.descriptorManager   = descriptorManager;
-            this.logger             = logger;
+            this._vkApi              = vkApi;
+            this._vkDevice           = vkDevice;
+            this._graphicsQueue      = graphicsQueue;
+            this._presentQueue       = presentQueue;
+            this._khrSwapchain       = khrSwapchain;
+            this._vkSwapchainManager = vkSwapchainManager;
+            this._vkCommandBuffer    = vkCommandBuffer;
+            this._vkCommandRecorder  = vkCommandRecorder;
+            this._vkSynchronization  = vkSynchronization;
+            this._pipelineResolver    = pipelineResolver;
+            this._descriptorManager   = descriptorManager;
+            this._logger             = logger;
 
             logger.Trace(
                 LogCategory,
@@ -251,29 +251,29 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
         {
             ArgumentNullException.ThrowIfNull(submission);
             long executeStart = Stopwatch.GetTimestamp();
-            int diagnosticSlot = currentFrame;
+            int diagnosticSlot = _currentFrame;
             long fenceStart = Stopwatch.GetTimestamp();
-            vkSynchronization.WaitForFrameFence(currentFrame);
-            LogDiagnosticTiming(submission.FrameId, $"FenceWait slot={currentFrame}", fenceStart);
-            if (submittedFrameIds[currentFrame] is ulong completedFrameId)
+            _vkSynchronization.WaitForFrameFence(_currentFrame);
+            LogDiagnosticTiming(submission.FrameId, $"FenceWait slot={_currentFrame}", fenceStart);
+            if (_submittedFrameIds[_currentFrame] is ulong completedFrameId)
             {
-                frameCompleted?.Invoke(completedFrameId);
-                submittedFrameIds[currentFrame] = null;
+                _frameCompleted?.Invoke(completedFrameId);
+                _submittedFrameIds[_currentFrame] = null;
             }
             long descriptorResetStart = Stopwatch.GetTimestamp();
-            descriptorManager.Reset(currentFrame);
+            _descriptorManager.Reset(_currentFrame);
             LogDiagnosticTiming(submission.FrameId, "DescriptorReset", descriptorResetStart);
 
             if (!TryResolveActiveFrame(out VulkanSwapchain? activeSwapchain, out VulkanRenderPass? activeRenderPass, out VulkanFrameBuffer? activeFrameBuffer))
             {
-                frameCompleted?.Invoke(submission.FrameId);
+                _frameCompleted?.Invoke(submission.FrameId);
                 return;
             }
 
             // ════════════════════════════════════════════════════════════════════════════════════
             // STEP 1 — WAIT FOR GPU COMPLETION (CPU–GPU FENCE)
             // ════════════════════════════════════════════════════════════════════════════════════
-            logger.Trace(
+            _logger.Trace(
                 LogCategory,
                 LogContext,
                 "STEP 1 | Waiting for in-flight fence — blocking until previous frame completes."
@@ -282,7 +282,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
             // ════════════════════════════════════════════════════════════════════════════════════
             // STEP 2 — ACQUIRE NEXT SWAPCHAIN IMAGE
             // ════════════════════════════════════════════════════════════════════════════════════
-            logger.Trace(
+            _logger.Trace(
                 LogCategory,
                 LogContext,
                 "STEP 2 | Acquiring next swapchain image."
@@ -290,12 +290,12 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
 
             // ═══ Capture the semaphore handle into a local variable so its
             // ═══ address can be passed via an unmanaged pointer to the Vulkan API.
-            Semaphore imageAvailableSemaphore = vkSynchronization.ImageAvailableSemaphores[currentFrame];
+            Semaphore imageAvailableSemaphore = _vkSynchronization.ImageAvailableSemaphores[_currentFrame];
             uint imageIndex;
 
             long acquireStart = Stopwatch.GetTimestamp();
-            Result acquireResult = khrSwapchain.AcquireNextImage(
-                vkDevice,
+            Result acquireResult = _khrSwapchain.AcquireNextImage(
+                _vkDevice,
                 activeSwapchain!.Handle,
                 ImageAcquireTimeoutNanoseconds,
                 imageAvailableSemaphore,
@@ -304,7 +304,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
                 &imageIndex
             );
             LogDiagnosticTiming(submission.FrameId, $"Acquire slot={diagnosticSlot}", acquireStart);
-            logger.Trace(
+            _logger.Trace(
                 LogCategory,
                 LogContext,
                 $"DIAGNOSTIC ACQUIRE | Timestamp={Stopwatch.GetTimestamp()} | FrameId={submission.FrameId} | Slot={diagnosticSlot} | " +
@@ -313,23 +313,23 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
 
             if (acquireResult == Result.Timeout)
             {
-                logger.Debug(
+                _logger.Debug(
                     LogCategory,
                     LogContext,
                     $"STEP 2 | Swapchain image acquisition timed out. Skipping frame {submission.FrameId}.");
-                frameCompleted?.Invoke(submission.FrameId);
+                _frameCompleted?.Invoke(submission.FrameId);
                 return;
             }
 
             if (acquireResult == Result.ErrorOutOfDateKhr)
             {
-                vkSwapchainManager.OnSwapchainInvalidated(
+                _vkSwapchainManager.OnSwapchainInvalidated(
                     activeSwapchain.Extent.Width,
                     activeSwapchain.Extent.Height,
                     "AcquireOutOfDate"
                 );
 
-                logger.Warn(
+                _logger.Warn(
                     LogCategory,
                     LogContext,
                     $"STEP 2 | vkAcquireNextImageKHR returned VK_ERROR_OUT_OF_DATE_KHR. " +
@@ -337,7 +337,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
                     $"recreated on next frame entry."
                 );
 
-                frameCompleted?.Invoke(submission.FrameId);
+                _frameCompleted?.Invoke(submission.FrameId);
                 return;
             }
 
@@ -345,13 +345,13 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
 
             if (acquireResult != Result.Success && !acquireSuboptimal)
             {
-                logger.Error(
+                _logger.Error(
                     LogCategory,
                     LogContext,
                     $"STEP 2 | vkAcquireNextImageKHR failed. Vulkan result: {acquireResult}."
                 );
 
-                frameCompleted?.Invoke(submission.FrameId);
+                _frameCompleted?.Invoke(submission.FrameId);
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Vulkan vkAcquireNextImageKHR failed. " +
@@ -361,7 +361,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
 
             if (acquireSuboptimal)
             {
-                logger.Warn(
+                _logger.Warn(
                     LogCategory,
                     LogContext,
                     "STEP 2 | vkAcquireNextImageKHR returned VK_SUBOPTIMAL_KHR. " +
@@ -369,7 +369,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
                 );
             }
 
-            logger.Trace(
+            _logger.Trace(
                 LogCategory,
                 LogContext,
                 $"STEP 2 | Swapchain image acquired successfully. ImageIndex: {imageIndex}"
@@ -378,41 +378,41 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
             // ════════════════════════════════════════════════════════════════════════════════════
             // STEP 3 — RESET THE IN-FLIGHT FENCE
             // ════════════════════════════════════════════════════════════════════════════════════
-            logger.Trace(
+            _logger.Trace(
                 LogCategory,
                 LogContext,
                 "STEP 3 | Resetting in-flight fence."
             );
 
-            vkSynchronization.ResetFrameFence(currentFrame);
+            _vkSynchronization.ResetFrameFence(_currentFrame);
 
             // ════════════════════════════════════════════════════════════════════════════════════
             // STEP 4 — RESET THE COMMAND BUFFER
             // ════════════════════════════════════════════════════════════════════════════════════
-            logger.Trace(
+            _logger.Trace(
                 LogCategory,
                 LogContext,
                 "STEP 4 | Resetting command buffer."
             );
 
             long recordingStart = Stopwatch.GetTimestamp();
-            vkCommandBuffer.Reset(currentFrame);
+            _vkCommandBuffer.Reset(_currentFrame);
 
             // ════════════════════════════════════════════════════════════════════════════════════
             // STEP 5 — BEGIN COMMAND BUFFER RECORDING
             // ════════════════════════════════════════════════════════════════════════════════════
-            logger.Trace(
+            _logger.Trace(
                 LogCategory,
                 LogContext,
                 "STEP 5 | Beginning command buffer recording."
             );
 
-            vkCommandBuffer.Begin(currentFrame);
+            _vkCommandBuffer.Begin(_currentFrame);
 
             // ════════════════════════════════════════════════════════════════════════════════════
             // STEP 6 — RECORD RENDER PASS AND DRAW COMMANDS
             // ════════════════════════════════════════════════════════════════════════════════════
-            logger.Trace(
+            _logger.Trace(
                 LogCategory,
                 LogContext,
                 $"STEP 6 | Recording render pass. " +
@@ -437,12 +437,12 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
 
             // ═══ Retrieve the native handles needed by the recorder.
             // ═══ These are value types so local copies are safe and inexpensive.
-            CommandBuffer commandBufferHandle = vkCommandBuffer.Handles[currentFrame];
+            CommandBuffer commandBufferHandle = _vkCommandBuffer.Handles[_currentFrame];
             RenderPass    renderPassHandle    = activeRenderPass!.Handle;
             Framebuffer   frameBufferHandle   = activeFrameBuffer!.Framebuffers[imageIndex];
             Extent2D      swapchainExtent     = activeSwapchain.Extent;
 
-            vkCommandRecorder.BeginRenderPass(
+            _vkCommandRecorder.BeginRenderPass(
                 commandBufferHandle,
                 renderPassHandle,
                 frameBufferHandle,
@@ -450,12 +450,12 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
                 clearValue
             );
 
-            vkCommandRecorder.SetViewport(
+            _vkCommandRecorder.SetViewport(
                 commandBufferHandle,
                 swapchainExtent
             );
 
-            vkCommandRecorder.SetScissor(
+            _vkCommandRecorder.SetScissor(
                 commandBufferHandle,
                 swapchainExtent
             );
@@ -472,34 +472,34 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
                     ?? throw new InvalidOperationException(
                         "The draw command vertex buffer is not a Vulkan buffer.");
 
-                VulkanGraphicsPipeline pipeline = pipelineResolver(
+                VulkanGraphicsPipeline pipeline = _pipelineResolver(
                     binding.VertexLayout, renderPassHandle, drawCommand.Pipeline);
-                vkCommandRecorder.BindPipeline(commandBufferHandle, pipeline);
+                _vkCommandRecorder.BindPipeline(commandBufferHandle, pipeline);
                 VulkanTransformPushConstants transforms = new(
                     ToGpuMatrix(drawCommand.Model),
                     ToGpuMatrix(drawCommand.View),
                     ToGpuMatrix(drawCommand.Projection));
-                vkCommandRecorder.PushConstants(
+                _vkCommandRecorder.PushConstants(
                     commandBufferHandle,
                     pipeline.Layout,
                     MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(ref transforms, 1)));
                 if (drawCommand.Resources is not null)
                 {
-                    vkCommandRecorder.BindDescriptorSet(
+                    _vkCommandRecorder.BindDescriptorSet(
                         commandBufferHandle,
                         pipeline.Layout,
-            descriptorManager.GetOrCreate(currentFrame, drawCommand.Resources));
+            _descriptorManager.GetOrCreate(_currentFrame, drawCommand.Resources));
                 }
-                vkCommandRecorder.BindVertexBuffer(commandBufferHandle, vertexBuffer);
+                _vkCommandRecorder.BindVertexBuffer(commandBufferHandle, vertexBuffer);
 
                 if (binding.IndexBuffer is VulkanBuffer indexBuffer && drawCommand.IndexCount > 0)
                 {
-                    vkCommandRecorder.BindIndexBuffer(commandBufferHandle, indexBuffer);
-                    vkCommandRecorder.DrawIndexed(commandBufferHandle, drawCommand.IndexCount);
+                    _vkCommandRecorder.BindIndexBuffer(commandBufferHandle, indexBuffer);
+                    _vkCommandRecorder.DrawIndexed(commandBufferHandle, drawCommand.IndexCount);
                 }
                 else
                 {
-                    vkCommandRecorder.Draw(commandBufferHandle, drawCommand.VertexCount);
+                    _vkCommandRecorder.Draw(commandBufferHandle, drawCommand.VertexCount);
                 }
             }
 
@@ -511,34 +511,34 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
                     ?? throw new InvalidOperationException(
                         "The overlay draw command vertex buffer is not a Vulkan buffer.");
 
-                VulkanGraphicsPipeline pipeline = pipelineResolver(
+                VulkanGraphicsPipeline pipeline = _pipelineResolver(
                     binding.VertexLayout, renderPassHandle, drawCommand.Pipeline);
-                vkCommandRecorder.BindPipeline(commandBufferHandle, pipeline);
+                _vkCommandRecorder.BindPipeline(commandBufferHandle, pipeline);
 
                 if (drawCommand.Resources is not null)
                 {
-                    vkCommandRecorder.BindDescriptorSet(
+                    _vkCommandRecorder.BindDescriptorSet(
                         commandBufferHandle,
                         pipeline.Layout,
-                        descriptorManager.GetOrCreate(currentFrame, drawCommand.Resources));
+                        _descriptorManager.GetOrCreate(_currentFrame, drawCommand.Resources));
                 }
 
-                vkCommandRecorder.BindVertexBuffer(commandBufferHandle, vertexBuffer);
+                _vkCommandRecorder.BindVertexBuffer(commandBufferHandle, vertexBuffer);
 
                 GraphicsOverlayCommand overlay = drawCommand.Overlay;
 
                 if (binding.IndexBuffer is VulkanBuffer indexBuffer)
                 {
-                    vkCommandRecorder.BindIndexBuffer(commandBufferHandle, indexBuffer,
+                    _vkCommandRecorder.BindIndexBuffer(commandBufferHandle, indexBuffer,
                         overlay.IndexFormat == GraphicsIndexFormat.UInt16
                             ? Silk.NET.Vulkan.IndexType.Uint16
                             : Silk.NET.Vulkan.IndexType.Uint32);
-                    vkCommandRecorder.SetScissor(commandBufferHandle, new Rect2D
+                    _vkCommandRecorder.SetScissor(commandBufferHandle, new Rect2D
                     {
                         Offset = new Offset2D(overlay.Scissor.X, overlay.Scissor.Y),
                         Extent = new Extent2D(overlay.Scissor.Width, overlay.Scissor.Height)
                     });
-                    vkCommandRecorder.DrawIndexed(commandBufferHandle,
+                    _vkCommandRecorder.DrawIndexed(commandBufferHandle,
                         overlay.ElementCount,
                         overlay.IndexOffset,
                         overlay.VertexOffset);
@@ -551,7 +551,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
             // ═══ End the render pass. At this point all colour attachment stores
             // ═══ are finalised and the image layout transitions to PresentSrcKhr
             // ═══ as specified in the render pass dependency chain.
-            vkCommandRecorder.EndRenderPass(commandBufferHandle);
+            _vkCommandRecorder.EndRenderPass(commandBufferHandle);
 
             // ════════════════════════════════════════════════════════════════════════════════════
             // STEP 7 — END COMMAND BUFFER RECORDING
@@ -559,19 +559,19 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
             // ═══ Finalise the command buffer. After this call the buffer is
             // ═══ in the executable state and may be submitted to a queue.
 
-            logger.Trace(
+            _logger.Trace(
                 LogCategory,
                 LogContext,
                 "STEP 7 | Ending command buffer recording."
             );
 
-            vkCommandBuffer.End(currentFrame);
+            _vkCommandBuffer.End(_currentFrame);
             LogDiagnosticTiming(submission.FrameId, $"Recording slot={diagnosticSlot}", recordingStart);
 
             // ════════════════════════════════════════════════════════════════════════════════════
             // STEP 8 — SUBMIT COMMAND BUFFER TO THE GRAPHICS QUEUE
             // ════════════════════════════════════════════════════════════════════════════════════
-            logger.Trace(
+            _logger.Trace(
                 LogCategory,
                 LogContext,
                 "STEP 8 | Submitting command buffer to graphics queue."
@@ -579,9 +579,9 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
 
             // ═══ Capture semaphore and fence handles into locals so that their
             // ═══ managed addresses are stable across the fixed pointer expressions.
-            Semaphore waitSemaphore   = vkSynchronization.ImageAvailableSemaphores[currentFrame];
-            Semaphore signalSemaphore = vkSynchronization.RenderFinishedSemaphores[currentFrame];
-            Fence     inFlightFence   = vkSynchronization.InFlightFences[currentFrame];
+            Semaphore waitSemaphore   = _vkSynchronization.ImageAvailableSemaphores[_currentFrame];
+            Semaphore signalSemaphore = _vkSynchronization.RenderFinishedSemaphores[_currentFrame];
+            Fence     inFlightFence   = _vkSynchronization.InFlightFences[_currentFrame];
 
             // ═══ The pipeline stage at which the GPU must wait for imageAvailableSemaphore.
             PipelineStageFlags colorAttachmentOutputStage =
@@ -608,8 +608,8 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
             // ═══ Submit — signals inFlightFence upon GPU completion so that
             // ═══ STEP 1 of the next frame can unblock the CPU.
             long submitStart = Stopwatch.GetTimestamp();
-            Result submitResult = vkApi.QueueSubmit(
-                graphicsQueue,
+            Result submitResult = _vkApi.QueueSubmit(
+                _graphicsQueue,
                 submitCount: 1,
                 &submitInfo,
                 inFlightFence
@@ -617,7 +617,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
 
             if (submitResult != Result.Success)
             {
-                logger.Error(
+                _logger.Error(
                     LogCategory,
                     LogContext,
                     $"STEP 8 | vkQueueSubmit failed. Vulkan result: {submitResult}. " +
@@ -629,19 +629,19 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
                 );
             }
 
-            LogDiagnosticTiming(submission.FrameId, $"QueueSubmit slot={currentFrame}", submitStart);
+            LogDiagnosticTiming(submission.FrameId, $"QueueSubmit slot={_currentFrame}", submitStart);
 
-            logger.Trace(
+            _logger.Trace(
                 LogCategory,
                 LogContext,
                 "STEP 8 | Command buffer submitted to graphics queue successfully."
             );
-            submittedFrameIds[diagnosticSlot] = submission.FrameId;
+            _submittedFrameIds[diagnosticSlot] = submission.FrameId;
 
             // ════════════════════════════════════════════════════════════════════════════════════
             // STEP 9 — PRESENT THE RENDERED IMAGE
             // ════════════════════════════════════════════════════════════════════════════════════
-            logger.Trace(
+            _logger.Trace(
                 LogCategory,
                 LogContext,
                 $"STEP 9 | Presenting image to presentation queue. ImageIndex: {imageIndex}"
@@ -650,7 +650,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
             // ═══ Capture the swapchain handle and renderFinishedSemaphore into
             // ═══ locals for stable pointer addressing.
             SwapchainKHR swapchainHandle = activeSwapchain.Handle;
-            Semaphore SyncRenderFinishedSemaphore = vkSynchronization.RenderFinishedSemaphores[currentFrame];
+            Semaphore SyncRenderFinishedSemaphore = _vkSynchronization.RenderFinishedSemaphores[_currentFrame];
 
             PresentInfoKHR presentInfo = new()
             {
@@ -671,9 +671,9 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
             };
 
             long presentStart = Stopwatch.GetTimestamp();
-            Result presentResult = khrSwapchain.QueuePresent(presentQueue, &presentInfo);
-            LogDiagnosticTiming(submission.FrameId, $"Present slot={currentFrame}", presentStart);
-            logger.Trace(
+            Result presentResult = _khrSwapchain.QueuePresent(_presentQueue, &presentInfo);
+            LogDiagnosticTiming(submission.FrameId, $"Present slot={_currentFrame}", presentStart);
+            _logger.Trace(
                 LogCategory,
                 LogContext,
                 $"DIAGNOSTIC PRESENT | Timestamp={Stopwatch.GetTimestamp()} | FrameId={submission.FrameId} | Slot={diagnosticSlot} | " +
@@ -685,7 +685,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
 
             if (presentResult != Result.Success && !presentOutOfDate && !presentSuboptimal)
             {
-                logger.Error(
+                _logger.Error(
                     LogCategory,
                     LogContext,
                     $"STEP 9 | vkQueuePresentKHR failed. Vulkan result: {presentResult}."
@@ -706,18 +706,18 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
                         : presentSuboptimal
                             ? "PresentSuboptimal"
                             : "AcquireSuboptimal";
-                vkSwapchainManager.OnSwapchainInvalidated(
+                _vkSwapchainManager.OnSwapchainInvalidated(
                     activeSwapchain.Extent.Width,
                     activeSwapchain.Extent.Height,
                     triggerSource
                 );
             }
 
-            currentFrame = (currentFrame + 1) % VulkanSynchronization.MaxFramesInFlight;
+            _currentFrame = (_currentFrame + 1) % VulkanSynchronization.MaxFramesInFlight;
 
             if (presentOutOfDate)
             {
-                logger.Warn(
+                _logger.Warn(
                     LogCategory,
                     LogContext,
                     "STEP 9 | vkQueuePresentKHR returned VK_ERROR_OUT_OF_DATE_KHR. " +
@@ -730,7 +730,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
 
             if (presentSuboptimal)
             {
-                logger.Warn(
+                _logger.Warn(
                     LogCategory,
                     LogContext,
                     "STEP 9 | vkQueuePresentKHR returned VK_SUBOPTIMAL_KHR. " +
@@ -744,7 +744,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
             // ════════════════════════════════════════════════════════════════════════════════════
             // STEP 10 — LOG SUCCESSFUL FRAME COMPLETION
             // ════════════════════════════════════════════════════════════════════════════════════
-            logger.Trace(
+            _logger.Trace(
                 LogCategory,
                 LogContext,
                 $"STEP 10 | Frame completed successfully. " +
@@ -757,7 +757,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
         private void LogDiagnosticTiming(ulong frameId, string stage, long start)
         {
             double milliseconds = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
-            logger.Trace(
+            _logger.Trace(
                 LogCategory,
                 LogContext,
                 $"DIAGNOSTIC FRAME TIMING | FrameId={frameId} | Stage={stage} | DurationMs={milliseconds:F3} | " +
@@ -767,10 +767,10 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
         public void BindFrameCompletionHandler(Action<ulong> handler)
         {
             ArgumentNullException.ThrowIfNull(handler);
-            if (frameCompleted is not null)
+            if (_frameCompleted is not null)
                 throw new InvalidOperationException("A frame completion handler is already bound.");
 
-            frameCompleted = handler;
+            _frameCompleted = handler;
         }
 
         [StructLayout(LayoutKind.Sequential)]
@@ -800,9 +800,9 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
             [NotNullWhen(true)] out VulkanRenderPass? activeRenderPass,
             [NotNullWhen(true)] out VulkanFrameBuffer? activeFrameBuffer)
         {
-            if (!vkSwapchainManager.EnsureSwapchain())
+            if (!_vkSwapchainManager.EnsureSwapchain())
             {
-                logger.Trace(
+                _logger.Trace(
                     LogCategory,
                     LogContext,
                     "Submission execution skipped — swapchain not ready (window minimized or swapchain invalid)."
@@ -814,7 +814,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
                 return false;
             }
 
-            activeSwapchain = vkSwapchainManager.Swapchain
+            activeSwapchain = _vkSwapchainManager.Swapchain
                 ?? throw new InvalidOperationException(
                     "EnsureSwapchain() returned true but Swapchain is null. This indicates an internal engine state inconsistency.");
 

@@ -68,24 +68,24 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
         private static readonly string LogContext = nameof(MouseAnalyzer);
 
         /// <summary>📦 <i>Shared input state used to evaluate current and previous mouse button states.</i></summary>
-        private readonly IInputState state;
+        private readonly IInputState _state;
 
         /// <summary>⌛ <i>Clamped frame delta time used for temporal input calculations.</i></summary>
-        private double deltaTime;
+        private double _deltaTime;
         /// <summary>⏱️ <i>Current accumulated engine runtime used for press timing.</i></summary>
-        private double currentTime;
+        private double _currentTime;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // STORAGE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>⌛ <i>Accumulated hold duration for each mouse button in seconds.</i></summary>
-        private readonly double[] holdTimes;
+        private readonly double[] _holdTimes;
         /// <summary>⏱️ <i>Timestamp of the most recently recorded press for each mouse button.</i></summary>
-        private readonly double[] lastPressTime;
+        private readonly double[] _lastPressTime;
         /// <summary>🚩 <i>Tracks whether each mouse button has an active previous press for double-press detection.</i></summary>
-        private readonly bool[] everPressed;
+        private readonly bool[] _everPressed;
         /// <summary>🚩 <i>Stores double-press results generated during the current frame.</i></summary>
-        private readonly bool[] doublePressed;
+        private readonly bool[] _doublePressed;
 
         /// <summary>🖱️ <i>Cached set of all available mouse button values.</i></summary>
         private static readonly MouseButton[] Buttons = Enum.GetValues<MouseButton>();
@@ -106,13 +106,13 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
             ArgumentNullException.ThrowIfNull(state);
             ArgumentNullException.ThrowIfNull(logger);
 
-            this.state = state;
+            this._state = state;
 
-            holdTimes     = new double[Buttons.Length];
-            lastPressTime = new double[Buttons.Length];
+            _holdTimes     = new double[Buttons.Length];
+            _lastPressTime = new double[Buttons.Length];
 
-            everPressed   = new bool[Buttons.Length];
-            doublePressed = new bool[Buttons.Length];
+            _everPressed   = new bool[Buttons.Length];
+            _doublePressed = new bool[Buttons.Length];
 
             logger.Debug(
                 LogCategory,
@@ -134,8 +134,8 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
             double time
             )
         {
-            deltaTime   = Math.Min(delta, InputConstants.MaxDeltaTime);
-            currentTime = time;
+            _deltaTime   = Math.Min(delta, InputConstants.MaxDeltaTime);
+            _currentTime = time;
 
             for (int i = 0; i < Buttons.Length; i++)
                 UpdateButton(Buttons[i]);
@@ -152,32 +152,32 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
         {
             int index = (int)button;
 
-            doublePressed[index] = false;
+            _doublePressed[index] = false;
 
             if (IsDown(button))
-                holdTimes[index] += deltaTime;
+                _holdTimes[index] += _deltaTime;
             else
-                holdTimes[index] = 0d;
+                _holdTimes[index] = 0d;
 
             if (!IsPressed(button))
                 return;
 
-            if (everPressed[index])
+            if (_everPressed[index])
             {
-                double timeSinceLast = currentTime - lastPressTime[index];
+                double timeSinceLast = _currentTime - _lastPressTime[index];
 
                 if (timeSinceLast <= InputConstants.DoublePressTime)
                 {
-                    doublePressed[index] = true;
-                    lastPressTime[index] = 0d;
-                    everPressed[index] = false;
+                    _doublePressed[index] = true;
+                    _lastPressTime[index] = 0d;
+                    _everPressed[index] = false;
 
                     return;
                 }
             }
 
-            everPressed[index] = true;
-            lastPressTime[index] = currentTime;
+            _everPressed[index] = true;
+            _lastPressTime[index] = _currentTime;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -189,7 +189,7 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
         {
             ulong mask = 1UL << (int)button;
 
-            return (state.Mouse.CurrentMouseButtons & mask) != 0;
+            return (_state.Mouse.CurrentMouseButtons & mask) != 0;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -202,8 +202,8 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
         {
             ulong mask = 1UL << (int)button;
 
-            return (state.Mouse.CurrentMouseButtons & mask) != 0
-                && (state.Mouse.PreviousMouseButtons & mask) == 0;
+            return (_state.Mouse.CurrentMouseButtons & mask) != 0
+                && (_state.Mouse.PreviousMouseButtons & mask) == 0;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -216,8 +216,8 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
         {
             ulong mask = 1UL << (int)button;
 
-            return (state.Mouse.CurrentMouseButtons & mask) == 0
-                && (state.Mouse.PreviousMouseButtons & mask) != 0;
+            return (_state.Mouse.CurrentMouseButtons & mask) == 0
+                && (_state.Mouse.PreviousMouseButtons & mask) != 0;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -273,7 +273,7 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
         /// <param name="token">🖱️ <i>Input token identifying the mouse input to evaluate.</i></param>
         internal bool IsDoublePressed(InputToken token)
             => token.Device == InputDeviceType.Mouse
-            && doublePressed[token.Code];
+            && _doublePressed[token.Code];
 
         // ════════════════════════════════════════════════════════════════════════════════
         // HELPER | TIMING API
@@ -282,6 +282,6 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
         /// <param name="token">🖱️ <i>Input token whose hold duration is requested.</i></param>
         private double GetHoldTime(InputToken token)
             => token.Device == InputDeviceType.Mouse
-            ? holdTimes[token.Code] : 0d;
+            ? _holdTimes[token.Code] : 0d;
     }
 }

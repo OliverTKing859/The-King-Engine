@@ -8,8 +8,8 @@ public sealed class GameInstance : IDisposable
     // ════════════════════════════════════════════════════════════════════════════════
     // FIELDS
     // ════════════════════════════════════════════════════════════════════════════════
-    private readonly Action run;
-    private readonly Action close;
+    private readonly Action _run;
+    private readonly Action _close;
 
     // ════════════════════════════════════════════════════════════════════════════════
     // PROPERTIES
@@ -34,8 +34,8 @@ public sealed class GameInstance : IDisposable
     {
         Game       = game   ?? throw new ArgumentNullException(nameof(game));
         Config     = config ?? throw new ArgumentNullException(nameof(config));
-        this.run   = run    ?? throw new ArgumentNullException(nameof(run));
-        this.close = close  ?? throw new ArgumentNullException(nameof(close));
+        this._run   = run    ?? throw new ArgumentNullException(nameof(run));
+        this._close = close  ?? throw new ArgumentNullException(nameof(close));
 
         Id    = id;
         State = GameInstanceState.Validated;
@@ -52,7 +52,7 @@ public sealed class GameInstance : IDisposable
         try
         {
             State = GameInstanceState.Running;
-            run();
+            _run();
         }
         catch
         {
@@ -70,7 +70,7 @@ public sealed class GameInstance : IDisposable
 
         try
         {
-            close();
+            _close();
         }
         catch
         {
