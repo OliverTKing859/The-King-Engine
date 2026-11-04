@@ -9,7 +9,7 @@ using TKingEngine.Graphics.Commands.Submission;
 namespace TKingEngine.Graphics.Commands
 {
     /// <summary>
-    ///     Neutral command recorder used while backend command execution is migrated.
+    ///     Neutral command recorder that accumulates draw commands for deferred backend execution.
     /// </summary>
     /// <remarks>
     ///     Enforces a strict <see cref="CommandEncoderState"/> state machine.
@@ -22,8 +22,8 @@ namespace TKingEngine.Graphics.Commands
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly List<GraphicsDrawCommand>        _draws        = new();
-        private readonly List<GraphicsOverlayDrawCommand> _overlayDraws = new();
+        private readonly List<GraphicsDrawCommand>          _draws          = new();
+        private readonly List<GraphicsScissoredDrawCommand> _scissoredDraws = new();
         private CommandEncoderState _state = CommandEncoderState.Ready;
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -55,7 +55,7 @@ namespace TKingEngine.Graphics.Commands
                     "The command encoder has already been finished.");
 
             _state = CommandEncoderState.Recording;
-            return new RecordingGraphicsRenderEncoder(this, _draws, _overlayDraws, OnRenderEncoderEnded);
+            return new RecordingGraphicsRenderEncoder(this, _draws, _scissoredDraws, OnRenderEncoderEnded);
         }
 
         public override GraphicsSubmission Finish(ulong frameId)
@@ -71,7 +71,7 @@ namespace TKingEngine.Graphics.Commands
                     "The command encoder has already been finished.");
 
             _state = CommandEncoderState.Finished;
-            return new RecordingGraphicsSubmission(frameId, _draws.ToArray(), _overlayDraws.ToArray());
+            return new GraphicsSubmission(frameId, _draws.ToArray(), _scissoredDraws.ToArray());
         }
 
         public override void Dispose()
@@ -80,7 +80,7 @@ namespace TKingEngine.Graphics.Commands
                 return;
 
             _draws.Clear();
-            _overlayDraws.Clear();
+            _scissoredDraws.Clear();
             _state = CommandEncoderState.Disposed;
         }
 
@@ -102,76 +102,4 @@ namespace TKingEngine.Graphics.Commands
         private void ThrowIfDisposed()
             => ObjectDisposedException.ThrowIf(_state == CommandEncoderState.Disposed, this);
     }
-
-    internal sealed class RecordingGraphicsRenderEncoder : GraphicsRenderEncoder
-    {
-        // ════════════════════════════════════════════════════════════════════════════════
-        // FIELDS
-        // ════════════════════════════════════════════════════════════════════════════════
-        private readonly List<GraphicsDrawCommand>        _draws;
-        private readonly List<GraphicsOverlayDrawCommand> _overlayDraws;
-        private readonly Action                           _onDisposed;
-        private bool _isDisposed;
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // PROPERTIES
-        // ════════════════════════════════════════════════════════════════════════════════
-        public override GraphicsCommandEncoder CommandEncoder { get; }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════════════════════════
-        public RecordingGraphicsRenderEncoder(
-            GraphicsCommandEncoder            commandEncoder,
-            List<GraphicsDrawCommand>         draws,
-            List<GraphicsOverlayDrawCommand>  overlayDraws,
-            Action                            onDisposed
-            )
-        {
-            CommandEncoder     = commandEncoder;
-            this._draws        = draws;
-            this._overlayDraws = overlayDraws;
-            this._onDisposed   = onDisposed;
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // DRAW COMMAND RECORDING
-        // ════════════════════════════════════════════════════════════════════════════════
-        public override void Draw(GraphicsDrawCommand command)
-        {
-            ObjectDisposedException.ThrowIf(_isDisposed, this);
-
-            if (command.VertexCount == 0 && command.IndexCount == 0)
-                throw new ArgumentException("A draw command must contain vertices or indices.", nameof(command));
-
-            _draws.Add(command);
-        }
-
-        public override void DrawOverlay(GraphicsOverlayDrawCommand command)
-        {
-            ObjectDisposedException.ThrowIf(_isDisposed, this);
-
-            if (command.Overlay.ElementCount == 0)
-                throw new ArgumentException("An overlay draw command must contain indices.", nameof(command));
-
-            _overlayDraws.Add(command);
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // LIFECYCLE
-        // ════════════════════════════════════════════════════════════════════════════════
-        public override void Dispose()
-        {
-            if (_isDisposed)
-                return;
-
-            _isDisposed = true;
-            _onDisposed();
-        }
-    }
-
-    internal sealed record class RecordingGraphicsSubmission(
-        ulong FrameId,
-        IReadOnlyList<GraphicsDrawCommand>        Draws,
-        IReadOnlyList<GraphicsOverlayDrawCommand> OverlayDraws) : GraphicsSubmission(FrameId);
 }

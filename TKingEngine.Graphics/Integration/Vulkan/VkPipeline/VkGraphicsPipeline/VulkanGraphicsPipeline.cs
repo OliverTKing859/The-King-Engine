@@ -41,7 +41,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkPipeline.VkGraphicsPipeline
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     _logger;
-        private readonly        bool        _overlayPipeline;
+        private readonly        bool        _blendedPipeline;
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
         /// <summary>🧭 <i>Logging Context.</i></summary>
@@ -95,13 +95,13 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkPipeline.VkGraphicsPipeline
             GraphicsVertexLayout vertexLayout,
             DescriptorSetLayout descriptorSetLayout,
             ILogger        logger,
-            bool           overlayPipeline = false
+            bool           blendedPipeline = false
             )
         {
             this._vkApi    = vkApi;
             this._vkDevice = vkDevice;
             this._logger   = logger;
-            this._overlayPipeline = overlayPipeline;
+            this._blendedPipeline = blendedPipeline;
 
             ArgumentNullException.ThrowIfNull(vertexLayout);
 
@@ -135,9 +135,9 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkPipeline.VkGraphicsPipeline
         ///     and push constant bindings.
         /// </summary>
         /// <remarks>
-        ///     Currently creates an empty layout.
-        ///     Descriptor set layouts and push constants will be added
-        ///     when the resource binding system is implemented.
+        ///     Scene pipelines declare a 192-byte vertex-stage push constant range for
+        ///     model/view/projection matrices. Blended pipelines (used for transparent
+        ///     geometry such as UI overlays) do not use push constants and declare none.
         /// </remarks>
         /// <exception cref="InvalidOperationException">
         ///     💥 Thrown when the native Vulkan API fails to create the pipeline layout.
@@ -150,21 +150,25 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkPipeline.VkGraphicsPipeline
                 "Creating pipeline layout."
             );
 
-            PipelineLayoutCreateInfo pipelineLayoutCreateInfo = new()
-            {
-                SType = StructureType.PipelineLayoutCreateInfo,
-                SetLayoutCount = 1,
-                PSetLayouts = &descriptorSetLayout,
-                PushConstantRangeCount = 1
-            };
-
+            // Stack-allocate the push constant range; it is only referenced when
+            // _blendedPipeline is false, within the same stack frame.
             PushConstantRange pushConstants = new()
             {
                 StageFlags = ShaderStageFlags.VertexBit,
                 Offset = 0,
                 Size = 192
             };
-            pipelineLayoutCreateInfo.PPushConstantRanges = &pushConstants;
+
+            PipelineLayoutCreateInfo pipelineLayoutCreateInfo = new()
+            {
+                SType = StructureType.PipelineLayoutCreateInfo,
+                SetLayoutCount = 1,
+                PSetLayouts = &descriptorSetLayout,
+                PushConstantRangeCount = _blendedPipeline ? 0u : 1u,
+            };
+
+            if (!_blendedPipeline)
+                pipelineLayoutCreateInfo.PPushConstantRanges = &pushConstants;
 
             Result result = _vkApi.CreatePipelineLayout(
                 _vkDevice,
@@ -301,7 +305,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkPipeline.VkGraphicsPipeline
                     SType       = StructureType.PipelineRasterizationStateCreateInfo,
 
                     PolygonMode = PolygonMode.Fill,
-                    CullMode    = _overlayPipeline
+                    CullMode    = _blendedPipeline
                         ? CullModeFlags.None
                         : CullModeFlags.BackBit,
                     FrontFace   = FrontFace.CounterClockwise,
@@ -322,7 +326,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkPipeline.VkGraphicsPipeline
                         ColorComponentFlags.GBit |
                         ColorComponentFlags.BBit |
                         ColorComponentFlags.ABit,
-                    BlendEnable = _overlayPipeline,
+                    BlendEnable = _blendedPipeline,
                     SrcColorBlendFactor = BlendFactor.SrcAlpha,
                     DstColorBlendFactor = BlendFactor.OneMinusSrcAlpha,
                     ColorBlendOp = BlendOp.Add,

@@ -300,16 +300,16 @@ namespace TKingEngine.Graphics.Integration.Vulkan
             ArgumentNullException.ThrowIfNull(pipelineDescription);
 
             string shaderPath;
-            bool isOverlayPipeline;
+            bool isBlendedPipeline;
             switch (pipelineDescription)
             {
-                case GraphicsOverlayPipelineDescription overlayDesc:
-                    shaderPath = overlayDesc.ShaderPath;
-                    isOverlayPipeline = true;
+                case GraphicsBlendedPipelineDescription blendedDesc:
+                    shaderPath = blendedDesc.ShaderPath;
+                    isBlendedPipeline = true;
                     break;
                 case GraphicsShaderPipelineDescription shaderDesc:
                     shaderPath = shaderDesc.ShaderPath;
-                    isOverlayPipeline = false;
+                    isBlendedPipeline = false;
                     break;
                 default:
                     throw new InvalidOperationException(
@@ -371,7 +371,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan
                     layout,
                     descriptors.Layout,
                     _logger,
-                    isOverlayPipeline);
+                    isBlendedPipeline);
                 _vkGraphicsPipelines.Add(key, pipeline);
                 return pipeline;
             }
@@ -457,7 +457,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan
             string? pipelinePath = desc switch
             {
                 GraphicsShaderPipelineDescription  sd => sd.ShaderPath,
-                GraphicsOverlayPipelineDescription od => od.ShaderPath,
+                GraphicsBlendedPipelineDescription bd => bd.ShaderPath,
                 _ => null
             };
             return string.Equals(pipelinePath, vertexShaderPath, StringComparison.OrdinalIgnoreCase);

@@ -22,10 +22,14 @@ namespace TKingEngine.Graphics.Commands.Encoder.Render
         // ════════════════════════════════════════════════════════════════════════════════
         // DRAW COMMAND RECORDING
         // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>Records a backend-neutral indexed draw command in the active render pass.</summary>
         public abstract void Draw(GraphicsDrawCommand command);
 
-        /// <summary>Records an API-neutral indexed overlay command in the active render pass.</summary>
-        public abstract void DrawOverlay(GraphicsOverlayDrawCommand command);
+        /// <summary>
+        ///     Records a backend-neutral sub-range indexed draw command with per-command scissor clipping.
+        ///     Suitable for rendering that uses a shared vertex/index buffer and requires clip regions.
+        /// </summary>
+        public abstract void DrawScissored(GraphicsScissoredDrawCommand command);
 
         /// <summary>
         ///     Ends the render section and notifies the parent command encoder.

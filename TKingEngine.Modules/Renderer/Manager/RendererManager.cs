@@ -10,27 +10,20 @@ using TKingEngine.Modules.Mesh.Domain;
 using TKingEngine.Modules.Texture.Domain;
 
 using TKingEngine.Modules.Graphics.Manager;
-
-using TKingEngine.Graphics.Commands;
+using TKingEngine.Modules.Renderer.Overlay;
 
 using TKingEngine.Mathematics.Albredo;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
-using System.Runtime.InteropServices;
 using TKingEngine.Modules.Renderer.Queue;
 using TKingEngine.Modules.Renderer.Submission;
 using TKingEngine.Modules.Renderer.Pass.Context;
 using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Overlay;
-using TKingEngine.Graphics.Device;
-using TKingEngine.Graphics.Resources;
 using TKingEngine.Graphics.Pipeline;
-using TKingEngine.API.Module.Mesh.Element;
-using TKingEngine.API.Module.Mesh.Element.Format;
 using TKingEngine.Graphics.Binding.Resource;
 using TKingEngine.Graphics.Binding.Buffer;
 using TKingEngine.Graphics.Commands.Encoder;
-using TKingEngine.Graphics.Commands.Overlay;
 using TKingEngine.Graphics.Commands.Encoder.Render;
 using TKingEngine.Graphics.Commands.Draw;
 
@@ -58,13 +51,7 @@ namespace TKingEngine.Modules.Renderer.Manager
         private IEngineThreadingContext? _threading;
         private IEngineDiagnosticsSink? _diagnostics;
         private IOverlayFrameSource? _overlaySource;
-        private GraphicsImage? _overlayFontImage;
-        private GraphicsImageView? _overlayFontImageView;
-        private GraphicsSampler? _overlayFontSampler;
-        private GraphicsResourceSet? _overlayFontResources;
-        private ulong _overlayFontGeneration;
-        private readonly Dictionary<ulong, (GraphicsBuffer Vertex, GraphicsBuffer Index)> _overlayFrameBuffers = new();
-        private readonly List<IDisposable> _retiredOverlayResources = [];
+        private OverlayGpuResources? _overlayGpuResources;
         private Func<IMesh, MeshData>? _meshDataCapture;
         private Func<MeshData, GraphicsBufferBinding>? _meshBindingFactory;
         private Func<ITexture, TextureRenderData>? _textureDataCapture;
@@ -338,104 +325,41 @@ namespace TKingEngine.Modules.Renderer.Manager
             if (snapshot is null || snapshot.Commands.Count == 0 || snapshot.Vertices.Count == 0)
                 return;
 
-            GraphicsDevice device = graphics.TryGetDevice()
+            var device = graphics.TryGetDevice()
                 ?? throw new InvalidOperationException("The overlay renderer requires an initialized graphics device.");
-            EnsureOverlayFontResources(device, snapshot);
 
-            byte[] vertexBytes = MemoryMarshal.AsBytes(snapshot.Vertices.ToArray().AsSpan()).ToArray();
-            byte[] indexBytes = MemoryMarshal.AsBytes(snapshot.Indices.ToArray().AsSpan()).ToArray();
-            GraphicsBuffer vertexBuffer = device.CreateBuffer(
-                new GraphicsBufferDescriptor((ulong)vertexBytes.Length, GraphicsBufferKind.Vertex), vertexBytes);
-            GraphicsBuffer indexBuffer = device.CreateBuffer(
-                new GraphicsBufferDescriptor((ulong)indexBytes.Length, GraphicsBufferKind.Index), indexBytes);
-            _overlayFrameBuffers[frame.RenderFrameId] = (vertexBuffer, indexBuffer);
-            GraphicsResourceSet fontResources = _overlayFontResources
-                ?? throw new InvalidOperationException("The overlay renderer requires initialized font resources.");
+            _overlayGpuResources ??= new OverlayGpuResources(_logger);
 
-            GraphicsVertexLayout layout = new(
-                [
-                    new MeshVertexElement("Position", 2, MeshVertexElementFormat.Float32, 0, 0),
-                    new MeshVertexElement("UV", 2, MeshVertexElementFormat.Float32, 8, 1),
-                    new MeshVertexElement("Color", 1, MeshVertexElementFormat.UInt32, 16, 2)
-                ], 20);
-            GraphicsBufferBinding binding = new(vertexBuffer, indexBuffer, layout);
-            GraphicsOverlayPipelineDescription pipeline = new("engine://shaders/imgui/imgui.vert");
+            GraphicsResourceSet fontResources = _overlayGpuResources.EnsureFontResources(device, snapshot);
+            GraphicsBufferBinding binding     = _overlayGpuResources.CreateFrameGeometry(device, snapshot, frame.RenderFrameId);
+
+            GraphicsBlendedPipelineDescription pipeline = new("engine://shaders/imgui/imgui.vert");
 
             foreach (OverlayDrawCommand command in snapshot.Commands)
             {
-                int x = Math.Max(0, (int)MathF.Floor(command.ClipRect.Left));
-                int y = Math.Max(0, (int)MathF.Floor(command.ClipRect.Top));
-                int right = Math.Min((int)snapshot.Width, (int)MathF.Ceiling(command.ClipRect.Right));
+                int x      = Math.Max(0, (int)MathF.Floor(command.ClipRect.Left));
+                int y      = Math.Max(0, (int)MathF.Floor(command.ClipRect.Top));
+                int right  = Math.Min((int)snapshot.Width,  (int)MathF.Ceiling(command.ClipRect.Right));
                 int bottom = Math.Min((int)snapshot.Height, (int)MathF.Ceiling(command.ClipRect.Bottom));
                 if (right <= x || bottom <= y)
                     continue;
 
-                // Resolve the resource set for this specific draw command.
-                // FontAtlas is the default; other handles are currently unsupported
-                // and their commands are skipped rather than rendered incorrectly.
-                GraphicsResourceSet? commandResources = ResolveOverlayCommandResources(
-                    command.Texture, fontResources);
+                GraphicsResourceSet? commandResources =
+                    _overlayGpuResources.ResolveCommandResources(command.Texture, fontResources);
                 if (commandResources is null)
                     continue;
 
-                render.DrawOverlay(new GraphicsOverlayDrawCommand(
+                render.DrawScissored(new GraphicsScissoredDrawCommand(
                     binding,
                     commandResources,
                     pipeline,
-                    new GraphicsOverlayCommand(
+                    new GraphicsDrawRange(
                         checked((uint)command.ElementCount),
                         checked((uint)command.IndexOffset),
                         command.VertexOffset,
                         new GraphicsScissor(x, y, checked((uint)(right - x)), checked((uint)(bottom - y))),
                         GraphicsIndexFormat.UInt16)));
             }
-        }
-
-        /// <summary>
-        ///     Resolves the graphics resource set for a single overlay draw command.
-        ///     Returns the font-atlas resources for the standard font-atlas handle.
-        ///     Returns <c>null</c> for unrecognized handles, causing the command to be skipped.
-        /// </summary>
-        private GraphicsResourceSet? ResolveOverlayCommandResources(
-            OverlayTextureHandle handle,
-            GraphicsResourceSet fontResources)
-        {
-            if (handle == OverlayTextureHandle.FontAtlas)
-                return fontResources;
-
-            // Non-font-atlas handles are not yet supported. Returning null causes the
-            // caller to skip the command rather than rendering with the wrong texture.
-            // When overlay texture registration is added, this method will consult
-            // the registered texture table before falling back to null.
-            _logger.Debug(LogCategory.Render, nameof(RendererManager),
-                $"Overlay draw command references unregistered texture handle {handle.Value}; command skipped.");
-            return null;
-        }
-
-        private void EnsureOverlayFontResources(GraphicsDevice device, OverlayFrameSnapshot snapshot)
-        {
-            if (_overlayFontResources is not null && _overlayFontGeneration == snapshot.FontAtlasGeneration)
-                return;
-
-            if (_overlayFontImage is not null)
-            {
-                _retiredOverlayResources.Add(_overlayFontSampler!);
-                _retiredOverlayResources.Add(_overlayFontImageView!);
-                _retiredOverlayResources.Add(_overlayFontImage);
-            }
-
-            _overlayFontImage = device.CreateImage(new GraphicsImageDescriptor(
-                snapshot.FontAtlasWidth, snapshot.FontAtlasHeight, GraphicsImageFormat.Rgba8Unorm, 1),
-                snapshot.FontAtlasRgba);
-            _overlayFontImageView = device.CreateImageView(new GraphicsImageViewDescriptor(_overlayFontImage));
-            _overlayFontSampler = device.CreateSampler(new GraphicsSamplerDescriptor(
-                TKingEngine.API.Module.Texture.TextureFilter.Linear));
-            _overlayFontResources = new GraphicsResourceSet(
-                new Dictionary<string, GraphicsTextureResource>(StringComparer.Ordinal)
-                {
-                    ["Albedo"] = new(_overlayFontImage, _overlayFontImageView, _overlayFontSampler)
-                });
-            _overlayFontGeneration = snapshot.FontAtlasGeneration;
         }
 
         private void RetireFrame(ulong frameId)
@@ -445,11 +369,7 @@ namespace TKingEngine.Modules.Renderer.Manager
                 Interlocked.Increment(ref _retiredFrameCount);
                 frame.SetState(RenderFrameState.Retired);
             }
-            if (_overlayFrameBuffers.Remove(frameId, out var overlayBuffers))
-            {
-                overlayBuffers.Vertex.Dispose();
-                overlayBuffers.Index.Dispose();
-            }
+            _overlayGpuResources?.RetireFrame(frameId);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -474,18 +394,8 @@ namespace TKingEngine.Modules.Renderer.Manager
                 frame.SetState(RenderFrameState.Retired);
             _inFlightFrames.Clear();
             _queue.Clear();
-            _overlayFontSampler?.Dispose();
-            _overlayFontImageView?.Dispose();
-            _overlayFontImage?.Dispose();
-            foreach (var (vertex, index) in _overlayFrameBuffers.Values)
-            {
-                vertex.Dispose();
-                index.Dispose();
-            }
-            _overlayFrameBuffers.Clear();
-            foreach (IDisposable resource in _retiredOverlayResources)
-                resource.Dispose();
-            _retiredOverlayResources.Clear();
+            _overlayGpuResources?.Dispose();
+            _overlayGpuResources = null;
             _graphics   = null;
             _isDisposed = true;
 

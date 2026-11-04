@@ -1,4 +1,5 @@
 using TKingEngine.Graphics.Commands;
+using TKingEngine.Graphics.Commands.Draw;
 using TKingEngine.Graphics.Commands.Encoder;
 using TKingEngine.Graphics.Commands.Submission;
 using TKingEngine.Graphics.Device;
@@ -74,9 +75,8 @@ namespace TKingEngine.Test.Graphics.Commands
         {
             using var encoder = CreateEncoder();
             var submission = encoder.Finish(42UL);
-            var recording = Assert.IsType<RecordingGraphicsSubmission>(submission);
-            Assert.Equal(42UL, recording.FrameId);
-            Assert.Empty(recording.Draws);
+            Assert.Equal(42UL, submission.FrameId);
+            Assert.Empty(submission.Draws);
         }
 
         [Fact]
@@ -236,13 +236,13 @@ namespace TKingEngine.Test.Graphics.Commands
         }
 
         [Fact]
-        public void RenderEncoder_DrawOverlay_AfterDispose_ThrowsObjectDisposedException()
+        public void RenderEncoder_DrawScissored_AfterDispose_ThrowsObjectDisposedException()
         {
             using var encoder = CreateEncoder();
             var render = encoder.BeginRender(CreatePresenter());
             render.Dispose();
 
-            Assert.Throws<ObjectDisposedException>(() => render.DrawOverlay(default(GraphicsOverlayDrawCommand)));
+            Assert.Throws<ObjectDisposedException>(() => render.DrawScissored(default(GraphicsScissoredDrawCommand)));
         }
 
         [Fact]

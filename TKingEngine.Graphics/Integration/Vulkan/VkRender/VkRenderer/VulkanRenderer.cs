@@ -26,9 +26,7 @@ using TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkFrameBuffer;
 using TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain;
 using TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchainManager;
 using TKingEngine.Graphics.Binding.Buffer;
-using TKingEngine.Graphics.Commands;
 using TKingEngine.Graphics.Commands.Draw;
-using TKingEngine.Graphics.Commands.Overlay;
 using TKingEngine.Graphics.Commands.Submission;
 
 namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
@@ -460,11 +458,9 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
                 swapchainExtent
             );
 
-            if (submission is not RecordingGraphicsSubmission recordingSubmission)
-                throw new InvalidOperationException(
-                    "The Vulkan renderer requires a recording graphics submission.");
-
-            foreach (GraphicsDrawCommand drawCommand in recordingSubmission.Draws)
+            // Regular scene draws execute first (opaque geometry before transparent),
+            // then scissored draws (UI overlays, particles) follow in submission order.
+            foreach (GraphicsDrawCommand drawCommand in submission.Draws)
             {
                 GraphicsBufferBinding binding = drawCommand.Geometry;
 
@@ -488,7 +484,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
                     _vkCommandRecorder.BindDescriptorSet(
                         commandBufferHandle,
                         pipeline.Layout,
-            _descriptorManager.GetOrCreate(_currentFrame, drawCommand.Resources));
+                        _descriptorManager.GetOrCreate(_currentFrame, drawCommand.Resources));
                 }
                 _vkCommandRecorder.BindVertexBuffer(commandBufferHandle, vertexBuffer);
 
@@ -503,13 +499,13 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
                 }
             }
 
-            foreach (GraphicsOverlayDrawCommand drawCommand in recordingSubmission.OverlayDraws)
+            foreach (GraphicsScissoredDrawCommand drawCommand in submission.ScissoredDraws)
             {
                 GraphicsBufferBinding binding = drawCommand.Geometry;
 
                 VulkanBuffer vertexBuffer = binding.VertexBuffer as VulkanBuffer
                     ?? throw new InvalidOperationException(
-                        "The overlay draw command vertex buffer is not a Vulkan buffer.");
+                        "The scissored draw command vertex buffer is not a Vulkan buffer.");
 
                 VulkanGraphicsPipeline pipeline = _pipelineResolver(
                     binding.VertexLayout, renderPassHandle, drawCommand.Pipeline);
@@ -525,23 +521,23 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
 
                 _vkCommandRecorder.BindVertexBuffer(commandBufferHandle, vertexBuffer);
 
-                GraphicsOverlayCommand overlay = drawCommand.Overlay;
+                GraphicsDrawRange range = drawCommand.Range;
 
                 if (binding.IndexBuffer is VulkanBuffer indexBuffer)
                 {
                     _vkCommandRecorder.BindIndexBuffer(commandBufferHandle, indexBuffer,
-                        overlay.IndexFormat == GraphicsIndexFormat.UInt16
+                        range.IndexFormat == GraphicsIndexFormat.UInt16
                             ? Silk.NET.Vulkan.IndexType.Uint16
                             : Silk.NET.Vulkan.IndexType.Uint32);
                     _vkCommandRecorder.SetScissor(commandBufferHandle, new Rect2D
                     {
-                        Offset = new Offset2D(overlay.Scissor.X, overlay.Scissor.Y),
-                        Extent = new Extent2D(overlay.Scissor.Width, overlay.Scissor.Height)
+                        Offset = new Offset2D(range.Scissor.X, range.Scissor.Y),
+                        Extent = new Extent2D(range.Scissor.Width, range.Scissor.Height)
                     });
                     _vkCommandRecorder.DrawIndexed(commandBufferHandle,
-                        overlay.ElementCount,
-                        overlay.IndexOffset,
-                        overlay.VertexOffset);
+                        range.ElementCount,
+                        range.IndexOffset,
+                        range.VertexOffset);
                 }
             }
 
