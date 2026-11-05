@@ -14,6 +14,8 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Mathematics.Albredo;
 
 using TKingEngine.Graphics.Binding.Buffer;
+using TKingEngine.Graphics.Primitives;
+using TKingEngine.Graphics.Resources;
 using TKingEngine.Graphics.Pipeline;
 using TKingEngine.Graphics.Integration.Vulkan.VkSynchronization;
 using TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandBuffer;
@@ -25,7 +27,6 @@ using TKingEngine.Graphics.Integration.Vulkan.VkResource.VkDescriptor;
 using TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkFrameBuffer;
 using TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain;
 using TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchainManager;
-using TKingEngine.Graphics.Binding.Buffer;
 using TKingEngine.Graphics.Commands.Draw;
 using TKingEngine.Graphics.Commands.Submission;
 

@@ -21,6 +21,8 @@ using TKingEngine.Modules.Renderer.Pass.Context;
 using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Overlay;
 using TKingEngine.Graphics.Pipeline;
+using TKingEngine.Graphics.Primitives;
+using TKingEngine.Graphics.Resources;
 using TKingEngine.Graphics.Binding.Resource;
 using TKingEngine.Graphics.Binding.Buffer;
 using TKingEngine.Graphics.Commands.Encoder;

@@ -1,3 +1,6 @@
+using TKingEngine.Graphics.Primitives;
+using TKingEngine.Graphics.Resources;
+
 namespace TKingEngine.Graphics.Commands.Draw
 {
     /// <summary>
@@ -12,19 +15,4 @@ namespace TKingEngine.Graphics.Commands.Draw
         GraphicsScissor     Scissor,
         GraphicsIndexFormat IndexFormat
     );
-
-    /// <summary>Backend-neutral axis-aligned scissor rectangle for a draw command.</summary>
-    internal readonly record struct GraphicsScissor(
-        int  X,
-        int  Y,
-        uint Width,
-        uint Height
-    );
-
-    /// <summary>Index buffer element format used by a draw command.</summary>
-    internal enum GraphicsIndexFormat
-    {
-        UInt16,
-        UInt32
-    }
 }
