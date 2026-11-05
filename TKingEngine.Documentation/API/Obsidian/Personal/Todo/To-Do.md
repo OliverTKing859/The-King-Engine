@@ -55,31 +55,27 @@
         - ~~Draw(GraphicsDrawCommand command);~~
         - ~~DrawOverlay(GraphicsOverlayCommand command);~~
 
-- GraphicsOverlayCommand, GraphicsScissor & GraphicsIndexFormat
-    - GraphicsOverlayCommand
-        - IMGUI zwar unter Internal, aber UI sollte und ist ein reiner Engine Code geschichte, ImGui ist Infrastructure und holt die Daten zur verwendung. NICHT NEUTRAL IST DAS.
-        - Am besten eher ein neutrales TKE.Graphics.UI
-    - GraphicsScissor
-        - Sollte ein eigene Klasse sein anstatt in einer integriert zu sein.
-    - GraphicsIndexFormat
-        - Sollte ein eigene Klasse sein anstatt in einer integriert zu sein.
+- ~~GraphicsOverlayCommand, GraphicsScissor & GraphicsIndexFormat~~
+    - ~~GraphicsOverlayCommand~~
+        - ~~IMGUI zwar unter Internal, aber UI sollte und ist ein reiner Engine Code geschichte, ImGui ist Infrastructure und holt die Daten zur verwendung. NICHT NEUTRAL IST DAS.~~
+        - ~~Am besten eher ein neutrales TKE.Graphics.UI~~
+    - ~~GraphicsScissor~~
+        - ~~Sollte ein eigene Klasse sein anstatt in einer integriert zu sein.~~
+    - ~~GraphicsIndexFormat~~
+        - ~~Sollte ein eigene Klasse sein anstatt in einer integriert zu sein.~~
 
-- GraphicsSubmission
-    - Hinterfragen warum gibt es das hier?
+- ~~GraphicsSubmission~~
+    - ~~Hinterfragen warum gibt es das hier?~~
 
-- RecordingGraphicsCommandEncoder, RecordingGraphicsRenderEncoder & RecordingGraphicsSubmission
-
-    - RecordingGraphicsCommandEncoder
-        - BUG Finish() prüft nix Lifecycle Bug 
-        - BeginRender() kann mehrfach geöffnet werden
-            - Wenn dein Modell nur einen aktiven Render-Encoder erlaubt, muss die Engine das auch verhindern.
-
-    - RecordingGraphicsRenderEncoder
-        - klare Definition, State Machine, Finish(), Parent weiß von nix.
-        - echtes Produktions-Backend, Performance kritik (Siehe Text)
-
-    - RecordingGraphicsSubmission
-        - In eine eigene Klasse stecken
+- ~~RecordingGraphicsCommandEncoder, RecordingGraphicsRenderEncoder & RecordingGraphicsSubmission~~
+    - ~~RecordingGraphicsCommandEncoder~~
+        - ~~BUG Finish() prüft nix Lifecycle Bug~~
+        - ~~BeginRender() kann mehrfach geöffnet werden~~
+            - ~~Wenn dein Modell nur einen aktiven Render-Encoder erlaubt, muss die Engine das auch verhindern.~~
+    - ~~RecordingGraphicsRenderEncoder~~
+        - ~~klare Definition, State Machine, Finish(), Parent weiß von nix.~~
+        - ~~echtes Produktions-Backend, Performance kritik (Siehe Text)~~
+    - ~~RecordingGraphicsSubmission: nicht eingeführt; direkte Child-Invalidierung durch Parent implementiert.~~
 
 ```text
 List allocation
@@ -995,17 +991,11 @@ Darum prüfen, ob die Basisklasse wirklich einen eigenen Vertrag darstellt.
 
 RecordingGraphicsCommandEncoder
 
-🟢 Als Test-/Fallback-Implementierung sinnvoll.
+🟢 Produktions-Encoder (einzige Implementierung). State Machine vollständig korrekt abgesichert.
 
-Aber:
+🟢 Finish(), BeginRender() und Parent-Child-Lifecycle korrekt implementiert. Child wird bei Parent-Dispose invalidiert.
 
-🟡 Finish() kann mehrfach aufgerufen werden.
-
-🟡 BeginRender() kann mehrfach geöffnet werden.
-
-🟡 State Machine ist nicht vollständig abgesichert.
-
-⚡ List → ToArray() ist für Testbackend okay, aber kein echtes Performance-Modell.
+⚡ List → ToArray() produziert pro Frame kurzlebige GC-Objekte. Bei aktueller Szenengröße akzeptabel; bei höherem Draw-Count überwachen.
 
 5. Device
 GraphicsAdapter

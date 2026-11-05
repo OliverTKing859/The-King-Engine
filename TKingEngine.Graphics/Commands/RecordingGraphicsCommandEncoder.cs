@@ -24,6 +24,7 @@ namespace TKingEngine.Graphics.Commands
         // ════════════════════════════════════════════════════════════════════════════════
         private readonly List<GraphicsDrawCommand>          _draws          = new();
         private readonly List<GraphicsScissoredDrawCommand> _scissoredDraws = new();
+        private RecordingGraphicsRenderEncoder?             _activeRenderEncoder;
         private CommandEncoderState _state = CommandEncoderState.Ready;
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -55,7 +56,8 @@ namespace TKingEngine.Graphics.Commands
                     "The command encoder has already been finished.");
 
             _state = CommandEncoderState.Recording;
-            return new RecordingGraphicsRenderEncoder(this, _draws, _scissoredDraws, OnRenderEncoderEnded);
+            _activeRenderEncoder = new RecordingGraphicsRenderEncoder(this, _draws, _scissoredDraws, OnRenderEncoderEnded);
+            return _activeRenderEncoder;
         }
 
         public override GraphicsSubmission Finish(ulong frameId)
@@ -70,8 +72,10 @@ namespace TKingEngine.Graphics.Commands
                 throw new InvalidOperationException(
                     "The command encoder has already been finished.");
 
+            var draws          = _draws.ToArray();
+            var scissoredDraws = _scissoredDraws.ToArray();
             _state = CommandEncoderState.Finished;
-            return new GraphicsSubmission(frameId, _draws.ToArray(), _scissoredDraws.ToArray());
+            return new GraphicsSubmission(frameId, draws, scissoredDraws);
         }
 
         public override void Dispose()
@@ -79,6 +83,8 @@ namespace TKingEngine.Graphics.Commands
             if (_state == CommandEncoderState.Disposed)
                 return;
 
+            _activeRenderEncoder?.Invalidate();
+            _activeRenderEncoder = null;
             _draws.Clear();
             _scissoredDraws.Clear();
             _state = CommandEncoderState.Disposed;
@@ -91,9 +97,12 @@ namespace TKingEngine.Graphics.Commands
         {
             // Transition back to Ready so sequential render sections are permitted.
             // If the encoder was disposed while a render encoder was still outstanding,
-            // ignore the late callback.
+            // the child has already been invalidated — ignore the late callback.
             if (_state == CommandEncoderState.Recording)
+            {
+                _activeRenderEncoder = null;
                 _state = CommandEncoderState.Ready;
+            }
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

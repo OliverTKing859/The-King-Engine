@@ -68,5 +68,12 @@ namespace TKingEngine.Graphics.Commands
             _isDisposed = true;
             _onDisposed();
         }
+
+        /// <summary>
+        ///     Called by the parent encoder on its own disposal to prevent this orphaned child
+        ///     from writing further commands. Subsequent <see cref="Dispose"/> calls are safe no-ops.
+        /// </summary>
+        internal void Invalidate()
+            => _isDisposed = true;
     }
 }

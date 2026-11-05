@@ -28,7 +28,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Commands\Overlay\" />
     <Folder Include="Integration\DX12\" />
   </ItemGroup>
 

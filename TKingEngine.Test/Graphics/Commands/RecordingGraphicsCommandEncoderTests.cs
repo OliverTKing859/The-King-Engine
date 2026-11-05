@@ -278,5 +278,45 @@ namespace TKingEngine.Test.Graphics.Commands
 
             Assert.Same(encoder, render.CommandEncoder);
         }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PARENT INVALIDATION
+        // ════════════════════════════════════════════════════════════════════════════════
+        [Fact]
+        public void RenderEncoder_Draw_AfterParentDispose_ThrowsObjectDisposedException()
+        {
+            var encoder = CreateEncoder();
+            var render  = encoder.BeginRender(CreatePresenter());
+            encoder.Dispose();
+
+            // The parent must have invalidated the child; Draw must not silently succeed.
+            Assert.Throws<ObjectDisposedException>(() => render.Draw(default));
+        }
+
+        [Fact]
+        public void RenderEncoder_DrawScissored_AfterParentDispose_ThrowsObjectDisposedException()
+        {
+            var encoder = CreateEncoder();
+            var render  = encoder.BeginRender(CreatePresenter());
+            encoder.Dispose();
+
+            Assert.Throws<ObjectDisposedException>(() => render.DrawScissored(default(GraphicsScissoredDrawCommand)));
+        }
+
+        [Fact]
+        public void RenderEncoder_Dispose_AfterParentDispose_DoesNotCorruptParentState()
+        {
+            // Disposing the child after the parent must not invoke OnRenderEncoderEnded
+            // and must not move the parent out of Disposed state.
+            var encoder = CreateEncoder();
+            var render  = encoder.BeginRender(CreatePresenter());
+            encoder.Dispose();
+
+            render.Dispose();
+
+            // Parent must remain Disposed: Finish throws ObjectDisposedException, not
+            // InvalidOperationException.
+            Assert.Throws<ObjectDisposedException>(() => encoder.Finish(1));
+        }
     }
 }
