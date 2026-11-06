@@ -33,7 +33,7 @@
     - ~~GraphicsTextureResource~~
         - ~~gehört raus und als eigene Class und vielleicht als eigenen Namespace~~
 
-## Commands
+## ~~Commands~~
 
 - ~~GraphicsCommandEncoder~~
     - ~~prüfen ob Zustände sauber als State MAchine gehandhabt werden, Code Verstärkung.~~
@@ -77,24 +77,10 @@
         - ~~echtes Produktions-Backend, Performance kritik (Siehe Text)~~
     - ~~RecordingGraphicsSubmission: nicht eingeführt; direkte Child-Invalidierung durch Parent implementiert.~~
 
-```text
-List allocation
-   ↓
-potential growth allocations
-   ↓
-ToArray()
-   ↓
-second array allocation + copy
-
-Als Recording/Test Backend vollkommen akzeptabel.
-
-Als echtes Produktions-Backend wäre ich damit deutlich skeptischer.
-```
-
 ## Device
 
-- GraphicsAdapter
-    - Siehe Text
+- ~~GraphicsAdapter~~
+    - ~~Siehe Text~~
 
 ```text
 Vendor als string ist relativ frei:
@@ -106,19 +92,19 @@ Vendor als string ist relativ frei:
 Wenn du das später für Hardware-Erkennung, Logging oder Capability-Auswahl nutzt, könnte ein stabilerer Identifier sinnvoll sein.
 ```
 
-- GraphicsCapabilities
-    - Was ist seine Verantwortung? Hinterfragen.
-    - Warum nicht Echte?
-        - GraphicsCapabilities
-        - MaxTextureSize
-        - MaxBufferSize
-        - MaxSamples
-        - SupportsCompute
-        - SupportsGeometryShaders
-        - SupportsTessellation
-        - SupportsRayTracing
-        - SupportsIndirectDraw
-        - SupportsMultiDraw
+- ~~GraphicsCapabilities~~
+    - ~~Was ist seine Verantwortung? Hinterfragen.~~
+    - ~~Warum nicht Echte?~~
+        - ~~GraphicsCapabilities~~
+        - ~~MaxTextureSize~~
+        - ~~MaxBufferSize~~
+        - ~~MaxSamples~~
+        - ~~SupportsCompute~~
+        - ~~SupportsGeometryShaders~~
+        - ~~SupportsTessellation~~
+        - ~~SupportsRayTracing~~
+        - ~~SupportsIndirectDraw~~
+        - ~~SupportsMultiDraw~~
         
 - GraphicsDevice
     - Könnte zu einer God Class werden, das ist nicht wirklich gut

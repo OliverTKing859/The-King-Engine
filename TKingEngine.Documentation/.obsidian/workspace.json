@@ -8,70 +8,6 @@
         "type": "tabs",
         "children": [
           {
-            "id": "d0cff322cfce1ef1",
-            "type": "leaf",
-            "pinned": true,
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "API/Obsidian/Architecture/Markdown/Markdown Prompt.md",
-                "mode": "source",
-                "source": false
-              },
-              "pinned": true,
-              "icon": "lucide-file",
-              "title": "Markdown Prompt"
-            }
-          },
-          {
-            "id": "57213baf1b89a091",
-            "type": "leaf",
-            "pinned": true,
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "API/Obsidian/Architecture/Markdown/Markdown Architektur.md",
-                "mode": "source",
-                "source": false
-              },
-              "pinned": true,
-              "icon": "lucide-file",
-              "title": "Markdown Architektur"
-            }
-          },
-          {
-            "id": "f1df3e90fc26d28e",
-            "type": "leaf",
-            "pinned": true,
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "API/Obsidian/Architecture/Markdown/Markdown Strukture.md",
-                "mode": "source",
-                "source": false
-              },
-              "pinned": true,
-              "icon": "lucide-file",
-              "title": "Markdown Strukture"
-            }
-          },
-          {
-            "id": "9d18e1555d50fc4a",
-            "type": "leaf",
-            "pinned": true,
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "API/Obsidian/Architecture/Markdown/Extras/Markdown Referenz.md",
-                "mode": "source",
-                "source": false
-              },
-              "pinned": true,
-              "icon": "lucide-file",
-              "title": "Markdown Referenz"
-            }
-          },
-          {
             "id": "6673ffb1a3a1a7fa",
             "type": "leaf",
             "pinned": true,
@@ -87,8 +23,7 @@
               "title": "To-Do"
             }
           }
-        ],
-        "currentTab": 4
+        ]
       }
     ],
     "direction": "vertical"
@@ -254,6 +189,7 @@
   },
   "active": "6673ffb1a3a1a7fa",
   "lastOpenFiles": [
+    "API/Obsidian/Personal/Todo/To-Do.md",
     "API/Obsidian/Architecture/Engine/Interior/Engine Schichtensystem.md",
     "bin/Debug/net10.0/TKingEngine.Documentation.pdb",
     "obj/Debug/net10.0/TKingEng.9E9AE646.Up2Date",
@@ -263,7 +199,6 @@
     "obj/Debug/net10.0/refint/TKingEngine.Documentation.dll",
     "obj/Debug/net10.0/TKingEngine.Documentation.pdb",
     "obj/Debug/net10.0/TKingEngine.Documentation.dll",
-    "API/Obsidian/Personal/Todo/To-Do.md",
     "API/Obsidian/Personal/Todo/To-Do Vulkan.md",
     "API/Obsidian/Personal/Todo/To-Do TKE.Graphics ist nicht mehr zu gebrauchen.md",
     "API/Obsidian/Personal/Todo/To-do Multithreading - TKE.md",

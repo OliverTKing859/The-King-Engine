@@ -79,6 +79,20 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkDevice.VkPhysicalDevice
         /// <summary>🎯 Queue handle used to submit presentation commands to display surfaces.</summary>
         public Queue PresentQueue  { get; private set; }
 
+        /// <summary>🏷️ Human-readable GPU name extracted from device properties.</summary>
+        public string             DeviceName     { get; private set; } = string.Empty;
+        /// <summary>🏭 PCI vendor identifier of the selected physical device.</summary>
+        public uint               DeviceVendorId { get; private set; }
+        /// <summary>📐 Vulkan device type of the selected physical device.</summary>
+        public PhysicalDeviceType DeviceType     { get; private set; }
+
+        /// <summary>📏 Hardware limits queried from the selected physical device.</summary>
+        public PhysicalDeviceLimits   DeviceLimits      { get; private set; }
+        /// <summary>🎛️ Optional features supported by the selected physical device.</summary>
+        public PhysicalDeviceFeatures SupportedFeatures { get; private set; }
+        /// <summary>✅ Optional features actually enabled on the logical device.</summary>
+        public PhysicalDeviceFeatures EnabledFeatures   { get; private set; }
+
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
@@ -196,12 +210,18 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkDevice.VkPhysicalDevice
 
                     _vkApi.GetPhysicalDeviceProperties(vkDevice, out var properties);
 
-                    string gpuName = SilkMarshal.PtrToString((nint)properties.DeviceName) ?? "Unknown GPU";
+                    DeviceName     = SilkMarshal.PtrToString((nint)properties.DeviceName) ?? "Unknown GPU";
+                    DeviceVendorId = properties.VendorID;
+                    DeviceType     = properties.DeviceType;
+                    DeviceLimits   = properties.Limits;
+
+                    _vkApi.GetPhysicalDeviceFeatures(vkDevice, out var supportedFeatures);
+                    SupportedFeatures = supportedFeatures;
 
                     _logger.Info(
                         LogCategory,
                         LogContext,
-                        $"Selected GPU: {gpuName} | " +
+                        $"Selected GPU: {DeviceName} | " +
                          "Graphics family: {graphicsFamily} | " + 
                          "Present family: {presentFamily}"
                     );
@@ -378,6 +398,9 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkDevice.VkPhysicalDevice
 
                     // ═══ Logical device is owned by this context and used for all GPU operations
                     LogicalDevice = vkDevice;
+
+                    // ═══ Capture exactly the features that were requested and passed to vkCreateDevice
+                    EnabledFeatures = features;
                 }
             }
             finally

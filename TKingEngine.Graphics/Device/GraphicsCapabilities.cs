@@ -1,21 +1,23 @@
 namespace TKingEngine.Graphics.Device
 {
     /// <summary>
-    ///     Describes the backend-neutral GPU capabilities exposed by the active graphics device.
+    ///     Immutable descriptor of the active GPU device's hardware limits and enabled features.
     /// </summary>
+    /// <remarks>
+    ///     Populated from real Vulkan queries during device creation and fixed for the device lifetime.
+    ///     <see cref="Limits"/> reflects values from <c>VkPhysicalDeviceLimits</c>.
+    ///     <see cref="Features"/> reflects optional features actually enabled on the logical device.
+    /// </remarks>
     internal sealed record class GraphicsCapabilities
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        public bool SupportsGraphics        { get; init; }
 
-        public bool SupportsPresentation    { get; init; }
+        /// <summary>Hardware limits queried from the selected physical device.</summary>
+        public GraphicsDeviceLimits   Limits   { get; init; } = new();
 
-        public bool SupportsResourceBinding { get; init; }
-
-        public bool SupportsPipelines       { get; init; }
-
-        public bool SupportsCommandEncoding { get; init; }
+        /// <summary>Optional GPU features enabled on the logical device.</summary>
+        public GraphicsFeatureSupport Features { get; init; } = new();
     }
 }

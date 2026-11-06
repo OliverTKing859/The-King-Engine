@@ -70,15 +70,17 @@ namespace TKingEngine.Graphics.Integration.Vulkan
 
             CommandRecorder = new VulkanCommandRecorder(vkApi, logger);
 
-            Adapter      = new GraphicsAdapter("Vulkan Adapter");
+            Adapter = new GraphicsAdapter
+            {
+                Name              = nativeDevice.DeviceName,
+                VendorId          = new GraphicsVendorId(nativeDevice.DeviceVendorId),
+                IsSoftwareAdapter = nativeDevice.DeviceType == PhysicalDeviceType.Cpu
+            };
 
             Capabilities = new GraphicsCapabilities
             {
-                SupportsGraphics        = true,
-                SupportsPresentation    = true,
-                SupportsResourceBinding = false,
-                SupportsPipelines       = true,
-                SupportsCommandEncoding = true
+                Limits   = BuildDeviceLimits(nativeDevice.DeviceLimits),
+                Features = BuildFeatureSupport(nativeDevice.EnabledFeatures)
             };
         }
 
@@ -140,6 +142,44 @@ namespace TKingEngine.Graphics.Integration.Vulkan
             CommandBuffer.Dispose();
             CommandPool.Dispose();
             NativeDevice.Dispose();
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CAPABILITY CONVERSION
+        // ════════════════════════════════════════════════════════════════════════════════
+        private static GraphicsDeviceLimits BuildDeviceLimits(PhysicalDeviceLimits limits)
+            => new()
+            {
+                MaxTextureDimension2D = limits.MaxImageDimension2D,
+                MaxTextureDimension3D = limits.MaxImageDimension3D,
+                MaxUniformBufferRange = limits.MaxUniformBufferRange,
+                MaxStorageBufferRange = limits.MaxStorageBufferRange,
+                MaxColorSamples       = DeriveMaxColorSamples(limits.FramebufferColorSampleCounts)
+            };
+
+        private static GraphicsFeatureSupport BuildFeatureSupport(PhysicalDeviceFeatures enabled)
+            => new()
+            {
+                GeometryShaders    = enabled.GeometryShader,
+                TessellationShader = enabled.TessellationShader,
+                MultiDrawIndirect  = enabled.MultiDrawIndirect,
+                SamplerAnisotropy  = enabled.SamplerAnisotropy
+            };
+
+        /// <summary>
+        ///     Derives the maximum MSAA sample count for color framebuffer attachments
+        ///     from the <see cref="SampleCountFlags"/> bitmask returned by Vulkan.
+        ///     Returns the integer value of the highest set sample-count bit.
+        /// </summary>
+        private static int DeriveMaxColorSamples(SampleCountFlags flags)
+        {
+            if ((flags & SampleCountFlags.Count64Bit) != 0) return 64;
+            if ((flags & SampleCountFlags.Count32Bit) != 0) return 32;
+            if ((flags & SampleCountFlags.Count16Bit) != 0) return 16;
+            if ((flags & SampleCountFlags.Count8Bit)  != 0) return 8;
+            if ((flags & SampleCountFlags.Count4Bit)  != 0) return 4;
+            if ((flags & SampleCountFlags.Count2Bit)  != 0) return 2;
+            return 1;
         }
     }
 }

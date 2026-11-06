@@ -18,7 +18,7 @@ namespace TKingEngine.Test.Graphics.Commands
         // ════════════════════════════════════════════════════════════════════════════════
         private sealed class StubDevice : GraphicsDevice
         {
-            public override GraphicsAdapter      Adapter      => new("Stub");
+            public override GraphicsAdapter      Adapter      => new() { Name = "Stub" };
             public override GraphicsCapabilities Capabilities => new();
 
             public override GraphicsBuffer       CreateBuffer(GraphicsBufferDescriptor d, ReadOnlySpan<byte> data) => throw new NotImplementedException();
