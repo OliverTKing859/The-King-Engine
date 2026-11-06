@@ -5,6 +5,7 @@ using TKingEngine.API.Module.Texture.Format;
 using TKingEngine.Graphics.Binding.Resource;
 using TKingEngine.Graphics.Device;
 using TKingEngine.Graphics.Resources;
+using TKingEngine.Graphics.Transfer;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Threading;
 
@@ -29,6 +30,7 @@ namespace TKingEngine.Modules.Texture.Manager
         private readonly Dictionary<string, TextureData>        _textures  = new(StringComparer.Ordinal);
         private readonly Dictionary<TextureData, TextureGpuResource> _resources = new();
         private readonly Dictionary<string, GraphicsResourceSet> _resourceSets = new(StringComparer.Ordinal);
+        private readonly Queue<(GraphicsSampler Sampler, GraphicsTransferFence Fence)> _pendingSamplerDisposals = new();
 
         private Func<GraphicsDevice?>? _deviceAccessor;
         private GraphicsDevice?        _graphicsDevice;
@@ -206,6 +208,10 @@ namespace TKingEngine.Modules.Texture.Manager
 
             GraphicsDevice device = _graphicsDevice
                 ?? throw new InvalidOperationException("The texture graphics device is not initialized.");
+
+            // Retire any samplers whose GPU-side fence has signalled.
+            DrainCompletedSamplerDisposals();
+
             Dictionary<string, GraphicsTextureResource> resourcesBySlot = new(StringComparer.Ordinal);
 
             foreach ((string slot, TextureRenderData textureSnapshot) in textureReferences)
@@ -221,10 +227,14 @@ namespace TKingEngine.Modules.Texture.Manager
                 }
                 else if (resource.Filter != textureSnapshot.Filter)
                 {
-                    device.WaitIdle();
-                    resource.ReplaceSampler(
-                        device.CreateSampler(new GraphicsSamplerDescriptor(textureSnapshot.Filter)),
-                        textureSnapshot.Filter);
+                    // Queue the old sampler for deferred disposal after the GPU is done.
+                    // CreateQueueFence() submits a no-op to the graphics queue and returns a
+                    // fence that signals when all prior work on that queue is complete.
+                    GraphicsTransferFence completionFence = device.CreateQueueFence();
+                    GraphicsSampler newSampler = device.CreateSampler(
+                        new GraphicsSamplerDescriptor(textureSnapshot.Filter));
+                    GraphicsSampler oldSampler = resource.ReplaceSampler(newSampler, textureSnapshot.Filter);
+                    _pendingSamplerDisposals.Enqueue((oldSampler, completionFence));
                     _resourceSets.Clear();
                 }
 
@@ -257,6 +267,26 @@ namespace TKingEngine.Modules.Texture.Manager
         // ════════════════════════════════════════════════════════════════════════════════
         // RESOURCE LIFECYCLE
         // ════════════════════════════════════════════════════════════════════════════════
+        private void DrainCompletedSamplerDisposals()
+        {
+            while (_pendingSamplerDisposals.TryPeek(out var pending) && pending.Fence.IsComplete)
+            {
+                _pendingSamplerDisposals.Dequeue();
+                pending.Sampler.Dispose();
+                pending.Fence.Dispose();
+            }
+        }
+
+        private void FlushAllPendingSamplerDisposals()
+        {
+            while (_pendingSamplerDisposals.TryDequeue(out var pending))
+            {
+                pending.Fence.Wait();
+                pending.Sampler.Dispose();
+                pending.Fence.Dispose();
+            }
+        }
+
         public void Dispose()
         {
             if (_isDisposed)
@@ -265,6 +295,9 @@ namespace TKingEngine.Modules.Texture.Manager
             _threading?.RequireRole(ThreadRole.Render);
 
             _graphicsDevice?.WaitIdle();
+
+            // All GPU work is done after WaitIdle; flush any deferred sampler disposals.
+            FlushAllPendingSamplerDisposals();
 
             foreach (TextureGpuResource resource in _resources.Values)
                 resource.Dispose();

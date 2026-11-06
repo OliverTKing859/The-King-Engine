@@ -65,14 +65,15 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandPool
             Vk           vkApi,
             VkDeviceHandle vkDevice,
             uint         graphicsFamilyIndex,
-            ILogger      logger
+            ILogger      logger,
+            CommandPoolCreateFlags flags = CommandPoolCreateFlags.ResetCommandBufferBit
             )
         {
             this._vkApi    = vkApi;
             this._vkDevice = vkDevice;
             this._logger   = logger;
 
-            CreateCommandPool(graphicsFamilyIndex);
+            CreateCommandPool(graphicsFamilyIndex, flags);
 
             logger.Info(
                 LogCategory,
@@ -89,7 +90,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandPool
         /// </summary>
         /// <param name="graphicsFamilyIndex">🚦 <i>The queue family index bound to the new command pool.</i></param>
         /// <exception cref="InvalidOperationException">💥 Thrown when native command pool creation fails.</exception>
-        private void CreateCommandPool(uint graphicsFamilyIndex)
+        private void CreateCommandPool(uint graphicsFamilyIndex, CommandPoolCreateFlags flags)
         {
             // ════════════════════════════════════════════════════════════
             // STEP 1 — COMMAND POOL CREATE INFO
@@ -97,9 +98,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandPool
             CommandPoolCreateInfo commandPoolCreateInfo = new()
             {
                 SType            = StructureType.CommandPoolCreateInfo,
-                // ═══ Allow individual command buffers to be reset
-                Flags            = CommandPoolCreateFlags.ResetCommandBufferBit,
-                // ═══ Bind to the graphics queue family
+                Flags            = flags,
                 QueueFamilyIndex = graphicsFamilyIndex
             };
 

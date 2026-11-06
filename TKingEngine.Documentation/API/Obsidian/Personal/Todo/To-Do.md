@@ -77,7 +77,7 @@
         - ~~echtes Produktions-Backend, Performance kritik (Siehe Text)~~
     - ~~RecordingGraphicsSubmission: nicht eingeführt; direkte Child-Invalidierung durch Parent implementiert.~~
 
-## Device
+## ~~Device~~
 
 - ~~GraphicsAdapter~~
     - ~~Siehe Text~~
@@ -106,23 +106,21 @@ Wenn du das später für Hardware-Erkennung, Logging oder Capability-Auswahl nut
         - ~~SupportsIndirectDraw~~
         - ~~SupportsMultiDraw~~
         
-- GraphicsDevice
-    - Könnte zu einer God Class werden, das ist nicht wirklich gut
-    - Gerade wenn es später erweitert wird:
-        - CreatePipeline()
-        - CreateDescriptorSet()
-        - CreateShader()
-        - CreateFramebuffer()
-        - CreateQueryPool()
-        - CreateFence()
-        - CreateSemaphore()
-    - CreateBuffer(... data), PERFORMANCE (Siehe Text)
-    - WaitIdle ist ein Performance Killer
-        - Denn: Frame -> WaitIdle() -> weiter
-        - Tötest man möglicherweise genau die GPU/CPU-Parallelität, die du eigentlich willst.
-        - WaitIdle() ist Lifecycle-/Shutdown-/Recovery-Werkzeug, kein normaler Rendermechanismus. Guter Kandidat für Benchmark Testing
-
-
+- ~~GraphicsDevice~~
+    - ~~Könnte zu einer God Class werden, das ist nicht wirklich gut~~
+    - ~~Gerade wenn es später erweitert wird:~~
+        - ~~CreatePipeline()~~
+        - ~~CreateDescriptorSet()~~
+        - ~~CreateShader()~~
+        - ~~CreateFramebuffer()~~
+        - ~~CreateQueryPool()~~
+        - ~~CreateFence()~~
+        - ~~CreateSemaphore()~~
+    - ~~CreateBuffer(... data), PERFORMANCE (Siehe Text)~~
+    - ~~WaitIdle ist ein Performance Killer~~
+        - ~~Denn: Frame -> WaitIdle() -> weiter~~
+        - ~~Tötest man möglicherweise genau die GPU/CPU-Parallelität, die du eigentlich willst.~~
+        - ~~WaitIdle() ist Lifecycle-/Shutdown-/Recovery-Werkzeug, kein normaler Rendermechanismus. Guter Kandidat für Benchmark Testing~~
 
 ```text
 Das ist bequem:

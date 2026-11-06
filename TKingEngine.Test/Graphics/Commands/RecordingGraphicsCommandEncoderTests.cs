@@ -6,6 +6,7 @@ using TKingEngine.Graphics.Device;
 using TKingEngine.Graphics.Presentation;
 using TKingEngine.Graphics.Primitives;
 using TKingEngine.Graphics.Resources;
+using TKingEngine.Graphics.Transfer;
 
 using Xunit;
 
@@ -21,11 +22,19 @@ namespace TKingEngine.Test.Graphics.Commands
             public override GraphicsAdapter      Adapter      => new() { Name = "Stub" };
             public override GraphicsCapabilities Capabilities => new();
 
-            public override GraphicsBuffer       CreateBuffer(GraphicsBufferDescriptor d, ReadOnlySpan<byte> data) => throw new NotImplementedException();
-            public override GraphicsImage        CreateImage(GraphicsImageDescriptor d, ReadOnlySpan<byte> data)   => throw new NotImplementedException();
-            public override GraphicsImageView    CreateImageView(GraphicsImageViewDescriptor d)                    => throw new NotImplementedException();
-            public override GraphicsSampler      CreateSampler(GraphicsSamplerDescriptor d)                       => throw new NotImplementedException();
-            public override GraphicsCommandEncoder CreateCommandEncoder()                                         => throw new NotImplementedException();
+            public override GraphicsBuffer CreateBuffer(GraphicsBufferDescriptor d)
+                => throw new NotImplementedException();
+            public override GraphicsBuffer CreateBuffer(GraphicsBufferDescriptor d, ReadOnlySpan<byte> data)
+                => throw new NotImplementedException();
+            public override GraphicsImage CreateImage(GraphicsImageDescriptor d)
+                => throw new NotImplementedException();
+            public override GraphicsImage CreateImage(GraphicsImageDescriptor d, ReadOnlySpan<byte> data)
+                => throw new NotImplementedException();
+            public override GraphicsImageView    CreateImageView(GraphicsImageViewDescriptor d)  => throw new NotImplementedException();
+            public override GraphicsSampler      CreateSampler(GraphicsSamplerDescriptor d)      => throw new NotImplementedException();
+            public override GraphicsCommandEncoder CreateCommandEncoder()                        => throw new NotImplementedException();
+            public override GraphicsTransferBatch  CreateTransferBatch()                        => throw new NotImplementedException();
+            public override GraphicsTransferFence  CreateQueueFence()                           => throw new NotImplementedException();
             public override void WaitIdle() { }
             public override void Dispose()  { }
         }

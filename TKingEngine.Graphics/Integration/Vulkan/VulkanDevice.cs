@@ -5,13 +5,16 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.Graphics.Commands;
 using TKingEngine.Graphics.Device;
 using TKingEngine.Graphics.Resources;
+using TKingEngine.Graphics.Transfer;
 
 using TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandBuffer;
 using TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandPool;
 using TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandRecorder;
 using TKingEngine.Graphics.Integration.Vulkan.VkDevice.VkPhysicalDevice;
+using TKingEngine.Graphics.Integration.Vulkan.VkMemory;
 using TKingEngine.Graphics.Integration.Vulkan.VkResource.VkBuffer;
 using TKingEngine.Graphics.Integration.Vulkan.VkResource.VkImage;
+using TKingEngine.Graphics.Integration.Vulkan.VkTransfer;
 using TKingEngine.Graphics.Commands.Encoder;
 
 namespace TKingEngine.Graphics.Integration.Vulkan
@@ -22,23 +25,20 @@ namespace TKingEngine.Graphics.Integration.Vulkan
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         private readonly ILogger _logger;
-
         private readonly Vk      _vkApi;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        public VulkanPhysicalLogicalDevice   NativeDevice    { get; }
+        public VulkanPhysicalLogicalDevice   NativeDevice        { get; }
+        public VulkanCommandPool             CommandPool         { get; }
+        public VulkanCommandBuffer           CommandBuffer       { get; }
+        public VulkanCommandRecorder         CommandRecorder     { get; }
+        public VulkanMemoryAllocator         MemoryAllocator     { get; }
+        public VulkanCommandPool             TransferCommandPool { get; }
 
-        public VulkanCommandPool             CommandPool     { get; }
-
-        public VulkanCommandBuffer           CommandBuffer   { get; }
-
-        public VulkanCommandRecorder         CommandRecorder { get; }
-
-        public override GraphicsAdapter      Adapter         { get; }
-
-        public override GraphicsCapabilities Capabilities    { get; }
+        public override GraphicsAdapter      Adapter      { get; }
+        public override GraphicsCapabilities Capabilities { get; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -46,29 +46,39 @@ namespace TKingEngine.Graphics.Integration.Vulkan
         public VulkanGraphicsDevice(
             Vk                          vkApi,
             VulkanPhysicalLogicalDevice nativeDevice,
-            ILogger                     logger
-            )
+            ILogger                     logger)
         {
-            this._vkApi   = vkApi;
-            this._logger  = logger;
+            _vkApi  = vkApi;
+            _logger = logger;
 
             NativeDevice = nativeDevice;
 
-            CommandPool  = new VulkanCommandPool(
+            CommandPool = new VulkanCommandPool(
                 vkApi,
                 nativeDevice.LogicalDevice,
                 nativeDevice.GraphicsFamily,
-                logger
-            );
+                logger);
 
             CommandBuffer = new VulkanCommandBuffer(
                 vkApi,
                 nativeDevice.LogicalDevice,
                 CommandPool.Handle,
-                logger
-            );
+                logger);
 
             CommandRecorder = new VulkanCommandRecorder(vkApi, logger);
+
+            MemoryAllocator = new VulkanMemoryAllocator(
+                vkApi,
+                nativeDevice.LogicalDevice,
+                nativeDevice.PhysicalDevice,
+                logger);
+
+            TransferCommandPool = new VulkanCommandPool(
+                vkApi,
+                nativeDevice.LogicalDevice,
+                nativeDevice.GraphicsFamily,
+                logger,
+                CommandPoolCreateFlags.TransientBit | CommandPoolCreateFlags.ResetCommandBufferBit);
 
             Adapter = new GraphicsAdapter
             {
@@ -80,56 +90,136 @@ namespace TKingEngine.Graphics.Integration.Vulkan
             Capabilities = new GraphicsCapabilities
             {
                 Limits   = BuildDeviceLimits(nativeDevice.DeviceLimits),
-                Features = BuildFeatureSupport(nativeDevice.EnabledFeatures)
+                Features = BuildFeatureSupport(nativeDevice.EnabledFeatures),
+                Transfer = new GraphicsTransferCapabilities
+                {
+                    HasDedicatedTransferQueue     = false, // single graphics queue for now
+                    SupportsAsynchronousTransfers = true
+                }
             };
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // RESOURCE AND COMMAND CREATION
+        // RESOURCE CREATION — NO DATA
         // ════════════════════════════════════════════════════════════════════════════════
-        public override GraphicsBuffer CreateBuffer(
-            GraphicsBufferDescriptor descriptor,
-            ReadOnlySpan<byte>       data
-            )
+        public override GraphicsBuffer CreateBuffer(GraphicsBufferDescriptor descriptor)
             => new VulkanBuffer(
                 this,
                 _vkApi,
                 NativeDevice.LogicalDevice,
-                NativeDevice.PhysicalDevice,
+                MemoryAllocator,
                 descriptor,
-                data,
-                _logger
-            );
+                _logger);
 
-        public override GraphicsImage CreateImage(GraphicsImageDescriptor descriptor, ReadOnlySpan<byte> data)
+        public override GraphicsImage CreateImage(GraphicsImageDescriptor descriptor)
             => new VulkanImage(
                 this,
                 _vkApi,
                 NativeDevice.LogicalDevice,
-                NativeDevice.PhysicalDevice,
+                MemoryAllocator,
                 descriptor,
-                data,
-                _logger
-        );
+                _logger);
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // RESOURCE CREATION — CONVENIENCE (WITH DATA)
+        // ════════════════════════════════════════════════════════════════════════════════
+        public override GraphicsBuffer CreateBuffer(
+            GraphicsBufferDescriptor descriptor,
+            ReadOnlySpan<byte>       data)
+        {
+            if (!VulkanBuffer.IsDeviceLocalKind(descriptor.Kind))
+            {
+                // Host-visible: direct map-copy, no transfer needed.
+                return new VulkanBuffer(
+                    this, _vkApi, NativeDevice.LogicalDevice,
+                    MemoryAllocator, descriptor, data, _logger);
+            }
+
+            // Device-local: allocate, then perform a synchronous staged transfer.
+            VulkanBuffer buffer = (VulkanBuffer)CreateBuffer(descriptor);
+            SynchronousUploadBuffer(buffer, data);
+            return buffer;
+        }
+
+        public override GraphicsImage CreateImage(
+            GraphicsImageDescriptor descriptor,
+            ReadOnlySpan<byte>      data)
+        {
+            VulkanImage image = (VulkanImage)CreateImage(descriptor);
+            if (!data.IsEmpty)
+                SynchronousUploadImage(image, data);
+            return image;
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // REMAINING RESOURCE CREATION
+        // ════════════════════════════════════════════════════════════════════════════════
         public override GraphicsImageView CreateImageView(GraphicsImageViewDescriptor descriptor)
             => new VulkanImageView(
                 this,
                 _vkApi,
                 NativeDevice.LogicalDevice,
-                descriptor
-        );
+                descriptor);
 
         public override GraphicsSampler CreateSampler(GraphicsSamplerDescriptor descriptor)
             => new VulkanSampler(
                 this,
                 _vkApi,
                 NativeDevice.LogicalDevice,
-                descriptor
-        );
+                descriptor);
 
         public override GraphicsCommandEncoder CreateCommandEncoder()
             => new RecordingGraphicsCommandEncoder(this);
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // TRANSFER
+        // ════════════════════════════════════════════════════════════════════════════════
+        public override GraphicsTransferBatch CreateTransferBatch()
+            => new VulkanTransferBatch(
+                this,
+                _vkApi,
+                NativeDevice.LogicalDevice,
+                NativeDevice.GraphicsQueue,
+                TransferCommandPool.Handle,
+                MemoryAllocator);
+
+        public override unsafe GraphicsTransferFence CreateQueueFence()
+        {
+            FenceCreateInfo fenceInfo = new() { SType = StructureType.FenceCreateInfo };
+            if (_vkApi.CreateFence(NativeDevice.LogicalDevice, ref fenceInfo, null, out Fence fence) != Result.Success)
+                throw new InvalidOperationException("VulkanGraphicsDevice: Failed to create queue fence.");
+
+            // Submit a no-op to the graphics queue so the fence signals after all prior work.
+            SubmitInfo submit = new() { SType = StructureType.SubmitInfo };
+            _vkApi.QueueSubmit(NativeDevice.GraphicsQueue, 1, ref submit, fence);
+
+            return new VulkanTransferFence(
+                _vkApi,
+                NativeDevice.LogicalDevice,
+                fence,
+                commandBuffer: default,
+                commandPool:   default,
+                stagingBuffers: new List<VulkanStagingBuffer>());
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // SYNCHRONOUS UPLOAD HELPERS  (used only by convenience CreateBuffer/CreateImage)
+        // ════════════════════════════════════════════════════════════════════════════════
+        private void SynchronousUploadBuffer(VulkanBuffer destination, ReadOnlySpan<byte> data)
+        {
+            using GraphicsTransferBatch batch = CreateTransferBatch();
+            batch.UploadBuffer(destination, data);
+            using GraphicsTransferFence fence = batch.Submit();
+            fence.Wait();
+        }
+
+        private void SynchronousUploadImage(VulkanImage destination, ReadOnlySpan<byte> data)
+        {
+            using GraphicsTransferBatch batch = CreateTransferBatch();
+            batch.UploadImage(destination, data);
+            using GraphicsTransferFence fence = batch.Submit();
+            fence.Wait();
+        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // DEVICE LIFECYCLE
@@ -140,7 +230,9 @@ namespace TKingEngine.Graphics.Integration.Vulkan
         public override void Dispose()
         {
             CommandBuffer.Dispose();
+            TransferCommandPool.Dispose();
             CommandPool.Dispose();
+            MemoryAllocator.Dispose();
             NativeDevice.Dispose();
         }
 
@@ -166,11 +258,6 @@ namespace TKingEngine.Graphics.Integration.Vulkan
                 SamplerAnisotropy  = enabled.SamplerAnisotropy
             };
 
-        /// <summary>
-        ///     Derives the maximum MSAA sample count for color framebuffer attachments
-        ///     from the <see cref="SampleCountFlags"/> bitmask returned by Vulkan.
-        ///     Returns the integer value of the highest set sample-count bit.
-        /// </summary>
         private static int DeriveMaxColorSamples(SampleCountFlags flags)
         {
             if ((flags & SampleCountFlags.Count64Bit) != 0) return 64;

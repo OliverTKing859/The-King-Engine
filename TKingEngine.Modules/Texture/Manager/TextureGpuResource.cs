@@ -25,14 +25,19 @@ namespace TKingEngine.Modules.Texture.Manager
         public GraphicsTextureResource AsGraphicsResource()
             => new(Image, View, Sampler);
 
-        public void ReplaceSampler(
+        /// <summary>
+        ///     Replaces the active sampler and returns the old one without disposing it.
+        ///     The caller is responsible for disposing the returned sampler at a safe point.
+        /// </summary>
+        public GraphicsSampler ReplaceSampler(
             GraphicsSampler sampler,
             TKingEngine.API.Module.Texture.TextureFilter filter)
         {
             ArgumentNullException.ThrowIfNull(sampler);
-            Sampler.Dispose();
+            GraphicsSampler old = Sampler;
             Sampler = sampler;
-            Filter = filter;
+            Filter  = filter;
+            return old;
         }
 
         public void Dispose()

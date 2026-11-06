@@ -19,5 +19,8 @@ namespace TKingEngine.Graphics.Device
 
         /// <summary>Optional GPU features enabled on the logical device.</summary>
         public GraphicsFeatureSupport Features { get; init; } = new();
+
+        /// <summary>Transfer and upload capabilities of the active backend.</summary>
+        public GraphicsTransferCapabilities Transfer { get; init; } = new();
     }
 }

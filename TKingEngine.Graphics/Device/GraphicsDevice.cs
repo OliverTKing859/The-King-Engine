@@ -1,5 +1,6 @@
 using TKingEngine.Graphics.Commands.Encoder;
 using TKingEngine.Graphics.Resources;
+using TKingEngine.Graphics.Transfer;
 
 namespace TKingEngine.Graphics.Device
 {
@@ -23,11 +24,34 @@ namespace TKingEngine.Graphics.Device
         // ════════════════════════════════════════════════════════════════════════════════
         // RESOURCE AND COMMAND CREATION
         // ════════════════════════════════════════════════════════════════════════════════
+
+        /// <summary>
+        ///     Allocates a GPU buffer without uploading any initial data.
+        ///     Use with <see cref="CreateTransferBatch"/> to upload data asynchronously.
+        /// </summary>
+        public abstract GraphicsBuffer CreateBuffer(GraphicsBufferDescriptor descriptor);
+
+        /// <summary>
+        ///     Allocates a GPU buffer and synchronously uploads <paramref name="data"/> into it.
+        ///     Convenience overload suitable for static resources; prefer
+        ///     <see cref="CreateBuffer(GraphicsBufferDescriptor)"/> plus
+        ///     <see cref="CreateTransferBatch"/> for streaming or multithreaded uploads.
+        /// </summary>
         public abstract GraphicsBuffer CreateBuffer(
             GraphicsBufferDescriptor descriptor,
             ReadOnlySpan<byte>       data
         );
 
+        /// <summary>
+        ///     Allocates a GPU image without uploading any initial data.
+        ///     Use with <see cref="CreateTransferBatch"/> to upload data asynchronously.
+        /// </summary>
+        public abstract GraphicsImage CreateImage(GraphicsImageDescriptor descriptor);
+
+        /// <summary>
+        ///     Allocates a GPU image and synchronously uploads <paramref name="data"/> into it.
+        ///     Convenience overload suitable for static resources.
+        /// </summary>
         public abstract GraphicsImage CreateImage(
             GraphicsImageDescriptor descriptor,
             ReadOnlySpan<byte>      data
@@ -38,6 +62,24 @@ namespace TKingEngine.Graphics.Device
         public abstract GraphicsSampler        CreateSampler(GraphicsSamplerDescriptor descriptor);
 
         public abstract GraphicsCommandEncoder CreateCommandEncoder();
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // TRANSFER
+        // ════════════════════════════════════════════════════════════════════════════════
+
+        /// <summary>
+        ///     Creates a new <see cref="GraphicsTransferBatch"/> for recording buffer and image uploads.
+        ///     The caller owns the batch and is responsible for disposing it.
+        /// </summary>
+        public abstract GraphicsTransferBatch CreateTransferBatch();
+
+        /// <summary>
+        ///     Creates a <see cref="GraphicsTransferFence"/> that signals when all work currently
+        ///     submitted to the graphics queue has completed.  Does not block the CPU.
+        ///     Use this to safely defer resource destruction without a device-wide stall.
+        ///     The caller owns the returned fence and is responsible for disposing it.
+        /// </summary>
+        public abstract GraphicsTransferFence CreateQueueFence();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // DEVICE LIFECYCLE
