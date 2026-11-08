@@ -102,6 +102,7 @@ namespace TKingEngine.Core.Loop
         private long _previousPlatformRenderTimestamp;
         private long _updateCallbackSequence;
         private long _previousUpdateCallbackTimestamp;
+        private long _lastPlatformDiagnosticsTimestamp;
         private long _resizeCallbackSequence;
         private long _previousResizeCallbackTimestamp;
         private long _lastResizeSequence;
@@ -541,7 +542,7 @@ namespace TKingEngine.Core.Loop
                 }
 
                 Vec2I<int> updateExtent = _window.ClientExtent;
-                _diagnostics?.PublishPlatform(
+                PublishPlatformDiagnostics(
                     callbackSequence,
                     callbackIntervalMs,
                     Stopwatch.GetElapsedTime(callbackStart).TotalMilliseconds,
@@ -555,6 +556,7 @@ namespace TKingEngine.Core.Loop
                 if (Interlocked.Exchange(ref _gameFrameQueuedObserved, 1) == 0)
                     _logger.Info(LogCategory, LogContext,
                         $"FIRST GAME FRAME QUEUED BY PLATFORM | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
+
             }
         }
 
@@ -604,7 +606,7 @@ namespace TKingEngine.Core.Loop
                 _window!.ProcessPlatformCommands();
                 TryPostPendingPresentationChange();
                 Vec2I<int> renderExtent = _window.ClientExtent;
-                _diagnostics?.PublishPlatform(
+                PublishPlatformDiagnostics(
                     Volatile.Read(ref _updateCallbackSequence),
                     double.NaN,
                     double.NaN,
@@ -615,6 +617,38 @@ namespace TKingEngine.Core.Loop
                     (uint)Math.Max(0, renderExtent.X),
                     (uint)Math.Max(0, renderExtent.Y));
             }
+        }
+
+        private void PublishPlatformDiagnostics(
+            long updateCallbackSequence,
+            double updateIntervalMs,
+            double updateDurationMs,
+            long renderCallbackSequence,
+            double renderIntervalMs,
+            double renderDurationMs,
+            long resizeSequence,
+            uint width,
+            uint height)
+        {
+            if (_diagnostics is null)
+                return;
+
+            long now = Stopwatch.GetTimestamp();
+            long previous = Volatile.Read(ref _lastPlatformDiagnosticsTimestamp);
+            if (previous != 0 && Stopwatch.GetElapsedTime(previous, now).TotalMilliseconds < 1000d / 60d)
+                return;
+
+            Volatile.Write(ref _lastPlatformDiagnosticsTimestamp, now);
+            _diagnostics.PublishPlatform(
+                updateCallbackSequence,
+                updateIntervalMs,
+                updateDurationMs,
+                renderCallbackSequence,
+                renderIntervalMs,
+                renderDurationMs,
+                resizeSequence,
+                width,
+                height);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

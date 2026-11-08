@@ -89,6 +89,10 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
         private double _lastRX;
         /// <summary>📦 <i>Cached Y-axis position for the right analog thumbstick.</i></summary>
         private double _lastRY;
+        /// <summary>📦 <i>Cached analog position for the left trigger.</i></summary>
+        private double _lastLeftTrigger;
+        /// <summary>📦 <i>Cached analog position for the right trigger.</i></summary>
+        private double _lastRightTrigger;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -263,16 +267,18 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
                 var left  = triggers[0].Position;
                 var right = triggers[1].Position;
 
-                // ═══ Analog values
-                sink.OnGamepadAxis(
-                    GamepadAxis.LeftTrigger,
-                    left
-                );
+                // ═══ Analog values are edge-triggered like the stick axes above.
+                if (Math.Abs(left - _lastLeftTrigger) > 0.001)
+                {
+                    _lastLeftTrigger = left;
+                    sink.OnGamepadAxis(GamepadAxis.LeftTrigger, left);
+                }
 
-                sink.OnGamepadAxis(
-                    GamepadAxis.RightTrigger,
-                    right
-                );
+                if (Math.Abs(right - _lastRightTrigger) > 0.001)
+                {
+                    _lastRightTrigger = right;
+                    sink.OnGamepadAxis(GamepadAxis.RightTrigger, right);
+                }
 
                 // ═══ Digital threshold mapping (important for gameplay actions)
                 HandleTriggerButton(
