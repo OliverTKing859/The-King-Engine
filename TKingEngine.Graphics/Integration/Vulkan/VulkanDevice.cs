@@ -183,6 +183,28 @@ namespace TKingEngine.Graphics.Integration.Vulkan
                 TransferCommandPool.Handle,
                 MemoryAllocator);
 
+        public override unsafe void WriteBuffer(GraphicsBuffer buffer, ReadOnlySpan<byte> data)
+        {
+            if (buffer is not VulkanBuffer vkBuffer)
+                throw new InvalidOperationException("WriteBuffer: buffer must be a VulkanBuffer.");
+            if (!VulkanBuffer.IsHostWritableKind(vkBuffer.Descriptor.Kind))
+                throw new InvalidOperationException(
+                    $"WriteBuffer: buffer of kind {vkBuffer.Descriptor.Kind} is not host-writable. " +
+                    $"Use DynamicVertex, DynamicIndex, Staging, or Uniform.");
+            if (vkBuffer.MappedPointer is null)
+                throw new InvalidOperationException("WriteBuffer: buffer has no persistent mapped pointer.");
+            if ((ulong)data.Length > vkBuffer.Descriptor.SizeInBytes)
+                throw new ArgumentException(
+                    $"WriteBuffer: data length ({data.Length}) exceeds buffer size ({vkBuffer.Descriptor.SizeInBytes}).",
+                    nameof(data));
+
+            if (data.IsEmpty)
+                return;
+
+            fixed (byte* src = data)
+                System.Buffer.MemoryCopy(src, vkBuffer.MappedPointer, (long)vkBuffer.Descriptor.SizeInBytes, data.Length);
+        }
+
         public override unsafe GraphicsTransferFence CreateQueueFence()
         {
             FenceCreateInfo fenceInfo = new() { SType = StructureType.FenceCreateInfo };
@@ -199,7 +221,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan
                 fence,
                 commandBuffer: default,
                 commandPool:   default,
-                stagingBuffers: new List<VulkanStagingBuffer>());
+                stagingBuffers: VulkanTransferFence.EmptyStagingBuffers);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

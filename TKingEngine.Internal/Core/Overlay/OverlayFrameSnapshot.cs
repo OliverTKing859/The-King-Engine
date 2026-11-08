@@ -20,12 +20,17 @@ public readonly record struct OverlayDrawCommand(
     OverlayTextureHandle Texture,
     OverlayClipRect ClipRect);
 
-/// <summary>Immutable API-neutral overlay draw data transferred to the Graphics layer.</summary>
+/// <summary>
+///     Immutable API-neutral overlay draw data transferred to the Graphics layer.
+///     <see cref="Vertices"/> and <see cref="Indices"/> are <see cref="ReadOnlyMemory{T}"/>
+///     backed by arrays owned by the snapshot; they can be reinterpreted as bytes
+///     without copying.
+/// </summary>
 public sealed record OverlayFrameSnapshot(
     uint Width,
     uint Height,
-    IReadOnlyList<OverlayVertex> Vertices,
-    IReadOnlyList<ushort> Indices,
+    ReadOnlyMemory<OverlayVertex> Vertices,
+    ReadOnlyMemory<ushort> Indices,
     IReadOnlyList<OverlayDrawCommand> Commands,
     byte[] FontAtlasRgba,
     uint FontAtlasWidth,

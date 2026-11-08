@@ -1,10 +1,15 @@
 using TKingEngine.Modules.Mesh.Domain;
+using TKingEngine.Modules.Mesh.Layout;
+using TKingEngine.Graphics.Binding.Buffer;
+using TKingEngine.Graphics.Pipeline;
 using TKingEngine.Graphics.Resources;
 
 namespace TKingEngine.Modules.Mesh.Manager
 {
     /// <summary>
-    ///     Verknüpft ein internes Mesh mit seinen API-neutralen GPU-Buffer-Ressourcen.
+    ///     Links an internal mesh with its backend-neutral GPU buffer resources.
+    ///     Pre-builds and caches the <see cref="GraphicsBufferBinding"/> so the render
+    ///     thread never re-allocates it per frame.
     /// </summary>
     internal sealed class MeshGpuResource : IDisposable
     {
@@ -18,6 +23,8 @@ namespace TKingEngine.Modules.Mesh.Manager
             Mesh = mesh ?? throw new ArgumentNullException(nameof(mesh));
             VertexBuffer = vertexBuffer ?? throw new ArgumentNullException(nameof(vertexBuffer));
             IndexBuffer = indexBuffer;
+
+            Binding = BuildBinding(mesh, vertexBuffer, indexBuffer);
         }
 
         public MeshData Mesh { get; }
@@ -25,6 +32,9 @@ namespace TKingEngine.Modules.Mesh.Manager
         public GraphicsBuffer VertexBuffer { get; }
 
         public GraphicsBuffer? IndexBuffer { get; }
+
+        /// <summary>Pre-built, immutable binding reused every render frame.</summary>
+        public GraphicsBufferBinding Binding { get; }
 
         public void Dispose()
         {
@@ -35,5 +45,16 @@ namespace TKingEngine.Modules.Mesh.Manager
             VertexBuffer.Dispose();
             _isDisposed = true;
         }
+
+        private static GraphicsBufferBinding BuildBinding(
+            MeshData mesh,
+            GraphicsBuffer vertexBuffer,
+            GraphicsBuffer? indexBuffer)
+            => new(
+                vertexBuffer,
+                indexBuffer,
+                new GraphicsVertexLayout(
+                    mesh.LayoutDefinition.Elements,
+                    mesh.LayoutDefinition.Stride));
     }
 }

@@ -44,6 +44,14 @@ namespace TKingEngine.Modules.Renderer.Manager
         // ════════════════════════════════════════════════════════════════════════════════
         private readonly ILogger _logger;
 
+        // Reused every render frame — the overlay always uses the same pipeline.
+        private static readonly GraphicsBlendedPipelineDescription OverlayPipeline =
+            new("engine://shaders/imgui/imgui.vert");
+
+        // Shader path → pipeline description cache; avoids allocating a new description per Enqueue.
+        private readonly Dictionary<string, GraphicsShaderPipelineDescription> _pipelineCache =
+            new(StringComparer.Ordinal);
+
         private IGraphicsManager?    _graphics;
         private readonly RenderQueue _queue = new();
         private readonly List<RenderSubmission> _pendingSubmissions = [];
@@ -129,18 +137,24 @@ namespace TKingEngine.Modules.Renderer.Manager
 
             MeshData meshData = (_meshDataCapture
                 ?? throw new InvalidOperationException("A mesh snapshot factory is not attached."))(mesh);
-            var textureSnapshots = new Dictionary<string, TextureRenderData>(StringComparer.Ordinal);
             Func<ITexture, TextureRenderData> captureTexture = _textureDataCapture
                 ?? throw new InvalidOperationException("A texture snapshot factory is not attached.");
 
+            var textureSnapshots = new Dictionary<string, TextureRenderData>(
+                material.Textures.Count, StringComparer.Ordinal);
             foreach ((string slot, ITexture texture) in material.Textures)
                 textureSnapshots.Add(slot, captureTexture(texture));
 
-            RenderSubmission submission = new(
-                meshData,
-                new GraphicsShaderPipelineDescription(material.Shader.Path),
-                new ReadOnlyDictionary<string, TextureRenderData>(textureSnapshots),
-                model);
+            // Cache pipeline descriptions by shader path to avoid per-frame allocations.
+            string shaderPath = material.Shader.Path;
+            if (!_pipelineCache.TryGetValue(shaderPath, out GraphicsShaderPipelineDescription? pipeline))
+            {
+                pipeline = new GraphicsShaderPipelineDescription(shaderPath);
+                _pipelineCache[shaderPath] = pipeline;
+            }
+
+            // Dictionary<,> implements IReadOnlyDictionary<,> — no ReadOnlyDictionary wrapper needed.
+            RenderSubmission submission = new(meshData, pipeline, textureSnapshots, model);
 
             _pendingSubmissions.Add(submission);
         }
@@ -159,14 +173,16 @@ namespace TKingEngine.Modules.Renderer.Manager
                 return;
             }
 
-            RenderSubmission[] frameSubmissions = _pendingSubmissions
-                .Select(submission => submission with { UpdateSequence = frameContext.UpdateSequence })
-                .ToArray();
+            var frameSubmissions = new RenderSubmission[_pendingSubmissions.Count];
+            ulong updateSeq = frameContext.UpdateSequence;
+            for (int i = 0; i < _pendingSubmissions.Count; i++)
+                frameSubmissions[i] = _pendingSubmissions[i] with { UpdateSequence = updateSeq };
             _pendingSubmissions.Clear();
 
+            // Pass as ReadOnlyCollection to avoid a copy inside RenderFrame's constructor.
             RenderFrame frame = new(
                 FrameContextSnapshot.Capture(frameContext),
-                frameSubmissions);
+                Array.AsReadOnly(frameSubmissions));
             Volatile.Write(ref _latestFrame, frame);
             Interlocked.Increment(ref _createdFrameCount);
         }
@@ -324,7 +340,7 @@ namespace TKingEngine.Modules.Renderer.Manager
         private void AppendOverlayCommands(RenderFrame frame, IGraphicsManager graphics, GraphicsRenderEncoder render)
         {
             OverlayFrameSnapshot? snapshot = _overlaySource?.CurrentFrame;
-            if (snapshot is null || snapshot.Commands.Count == 0 || snapshot.Vertices.Count == 0)
+            if (snapshot is null || snapshot.Commands.Count == 0 || snapshot.Vertices.Length == 0)
                 return;
 
             var device = graphics.TryGetDevice()
@@ -335,7 +351,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             GraphicsResourceSet fontResources = _overlayGpuResources.EnsureFontResources(device, snapshot);
             GraphicsBufferBinding binding     = _overlayGpuResources.CreateFrameGeometry(device, snapshot, frame.RenderFrameId);
 
-            GraphicsBlendedPipelineDescription pipeline = new("engine://shaders/imgui/imgui.vert");
+            GraphicsBlendedPipelineDescription pipeline = OverlayPipeline;
 
             foreach (OverlayDrawCommand command in snapshot.Commands)
             {

@@ -241,11 +241,7 @@ namespace TKingEngine.Modules.Texture.Manager
                 resourcesBySlot.Add(slot, resource.AsGraphicsResource());
             }
 
-            string identity = string.Join(
-                "|",
-                resourcesBySlot
-                    .OrderBy(pair => pair.Key, StringComparer.Ordinal)
-                    .Select(pair => $"{pair.Key}:{textureReferences[pair.Key].Texture.Name}:{textureReferences[pair.Key].Filter}"));
+            string identity = BuildCacheIdentity(textureReferences);
 
             if (_resourceSets.TryGetValue(identity, out GraphicsResourceSet? existingSet))
                 return existingSet;
@@ -253,6 +249,40 @@ namespace TKingEngine.Modules.Texture.Manager
             GraphicsResourceSet resourceSet = new(resourcesBySlot);
             _resourceSets.Add(identity, resourceSet);
             return resourceSet;
+        }
+
+        /// <summary>
+        ///     Builds a deterministic cache-identity string for a texture reference set without
+        ///     LINQ enumerators.  Keys are sorted alphabetically to ensure consistency regardless
+        ///     of dictionary iteration order.
+        /// </summary>
+        private static string BuildCacheIdentity(
+            IReadOnlyDictionary<string, TextureRenderData> refs)
+        {
+            if (refs.Count == 1)
+            {
+                // Fast path: single-texture materials are the common case.
+                var e = refs.GetEnumerator();
+                e.MoveNext();
+                var pair = e.Current;
+                return $"{pair.Key}:{pair.Value.Texture.Name}:{pair.Value.Filter}";
+            }
+
+            // Multi-texture: collect keys, sort, then build identity.
+            var keys = new string[refs.Count];
+            int idx = 0;
+            foreach (string key in refs.Keys)
+                keys[idx++] = key;
+            Array.Sort(keys, StringComparer.Ordinal);
+
+            var sb = new System.Text.StringBuilder();
+            for (int i = 0; i < keys.Length; i++)
+            {
+                if (i > 0) sb.Append('|');
+                TextureRenderData data = refs[keys[i]];
+                sb.Append(keys[i]).Append(':').Append(data.Texture.Name).Append(':').Append(data.Filter);
+            }
+            return sb.ToString();
         }
 
         public bool Remove(string name)

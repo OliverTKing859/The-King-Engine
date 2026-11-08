@@ -14,6 +14,16 @@ namespace TKingEngine.Graphics.Resources
         /// <summary>Uniform constant data updated per-frame from the CPU. Host-visible and coherent.</summary>
         Uniform,
         /// <summary>Shader storage data. Allocated in device-local memory.</summary>
-        Storage
+        Storage,
+        /// <summary>
+        ///     Dynamically updated vertex data written from the CPU on every frame.
+        ///     Host-visible and coherent. Use <see cref="GraphicsDevice.WriteBuffer"/> to update contents.
+        /// </summary>
+        DynamicVertex,
+        /// <summary>
+        ///     Dynamically updated index data written from the CPU on every frame.
+        ///     Host-visible and coherent. Use <see cref="GraphicsDevice.WriteBuffer"/> to update contents.
+        /// </summary>
+        DynamicIndex
     }
 }

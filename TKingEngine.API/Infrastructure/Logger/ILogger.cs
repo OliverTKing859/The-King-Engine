@@ -37,6 +37,19 @@ namespace TKingEngine.API.Infrastructure.Logger
         // LOG METHODS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
+        ///     Returns <see langword="true"/> when Trace-level messages will be emitted.
+        ///     Call this before constructing expensive diagnostic strings for Trace logging.
+        /// </summary>
+        bool IsTraceEnabled(LogCategory category) => MinimumLevel <= LogLevel.Trace;
+
+        /// <summary>
+        ///     Returns <see langword="true"/> when Debug-level messages will be emitted.
+        ///     Call this before constructing expensive diagnostic strings for Debug logging.
+        /// </summary>
+        bool IsDebugEnabled(LogCategory category) => IsEnableDebug && MinimumLevel <= LogLevel.Debug;
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
         ///     🖨️ Emits a high-density <b>trace message</b> for detailed diagnostic tracking.
         /// </summary>
         /// <param name="category">📑 <i>Domain category originating the event.</i></param>

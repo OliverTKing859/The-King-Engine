@@ -140,6 +140,13 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkBuffer
                     or GraphicsBufferKind.Index
                     or GraphicsBufferKind.Storage;
 
+        /// <summary>Returns <see langword="true"/> for kinds that are host-visible and CPU-writable.</summary>
+        public static bool IsHostWritableKind(GraphicsBufferKind kind)
+            => kind is GraphicsBufferKind.DynamicVertex
+                    or GraphicsBufferKind.DynamicIndex
+                    or GraphicsBufferKind.Staging
+                    or GraphicsBufferKind.Uniform;
+
         // ════════════════════════════════════════════════════════════════════════════════
         // ALLOCATION
         // ════════════════════════════════════════════════════════════════════════════════
@@ -147,14 +154,16 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkBuffer
         {
             BufferUsageFlags usage = Descriptor.Kind switch
             {
-                GraphicsBufferKind.Index   => BufferUsageFlags.IndexBufferBit
-                                            | BufferUsageFlags.TransferDstBit,
-                GraphicsBufferKind.Staging => BufferUsageFlags.TransferSrcBit,
-                GraphicsBufferKind.Uniform => BufferUsageFlags.UniformBufferBit,
-                GraphicsBufferKind.Storage => BufferUsageFlags.StorageBufferBit
-                                            | BufferUsageFlags.TransferDstBit,
-                _                          => BufferUsageFlags.VertexBufferBit
-                                            | BufferUsageFlags.TransferDstBit
+                GraphicsBufferKind.Index        => BufferUsageFlags.IndexBufferBit
+                                                 | BufferUsageFlags.TransferDstBit,
+                GraphicsBufferKind.Staging      => BufferUsageFlags.TransferSrcBit,
+                GraphicsBufferKind.Uniform      => BufferUsageFlags.UniformBufferBit,
+                GraphicsBufferKind.Storage      => BufferUsageFlags.StorageBufferBit
+                                                 | BufferUsageFlags.TransferDstBit,
+                GraphicsBufferKind.DynamicVertex => BufferUsageFlags.VertexBufferBit,
+                GraphicsBufferKind.DynamicIndex  => BufferUsageFlags.IndexBufferBit,
+                _                               => BufferUsageFlags.VertexBufferBit
+                                                 | BufferUsageFlags.TransferDstBit
             };
 
             BufferCreateInfo createInfo = new()
@@ -187,10 +196,11 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkBuffer
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Failed to bind buffer memory: {bindResult}");
 
-            _logger.Debug(
-                LogCategory, LogContext,
-                $"Created VulkanBuffer | Kind={Descriptor.Kind} | Size={Descriptor.SizeInBytes} B " +
-                $"| DeviceLocal={IsDeviceLocalKind(Descriptor.Kind)}");
+            if (_logger.IsDebugEnabled(LogCategory))
+                _logger.Debug(
+                    LogCategory, LogContext,
+                    $"Created VulkanBuffer | Kind={Descriptor.Kind} | Size={Descriptor.SizeInBytes} B " +
+                    $"| DeviceLocal={IsDeviceLocalKind(Descriptor.Kind)}");
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

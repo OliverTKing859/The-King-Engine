@@ -27,6 +27,12 @@ internal sealed class ImGuiService : IDisposable
     private bool          _frameOpen;
     private bool          _disposed;
 
+    // Reusable accumulation lists — cleared and repopulated each frame.
+    // This avoids allocating new List<T> instances per render call.
+    private readonly List<OverlayVertex>      _vertices = new();
+    private readonly List<ushort>             _indices  = new();
+    private readonly List<OverlayDrawCommand> _commands = new();
+
     // ════════════════════════════════════════════════════════════════════════════════
     // FRAME LIFECYCLE
     // ════════════════════════════════════════════════════════════════════════════════
@@ -86,20 +92,21 @@ internal sealed class ImGuiService : IDisposable
         ObjectDisposedException.ThrowIf(_disposed, this);
 
         ImDrawDataPtr drawData = DearImGui.GetDrawData();
-        List<OverlayVertex>      vertices = [];
-        List<ushort>             indices  = [];
-        List<OverlayDrawCommand> commands = [];
+
+        _vertices.Clear();
+        _indices.Clear();
+        _commands.Clear();
 
         for (int listIndex = 0; listIndex < drawData.CmdListsCount; listIndex++)
         {
             ImDrawListPtr drawList   = drawData.CmdLists[listIndex];
-            int           vertexBase = vertices.Count;
-            int           indexBase  = indices.Count;
+            int           vertexBase = _vertices.Count;
+            int           indexBase  = _indices.Count;
 
             for (int i = 0; i < drawList.VtxBuffer.Size; i++)
             {
                 ImDrawVertPtr vertex = drawList.VtxBuffer[i];
-                vertices.Add(new OverlayVertex(
+                _vertices.Add(new OverlayVertex(
                     width  > 0 ? (vertex.NativePtr->pos.X / width  * 2f) - 1f : -1f,
                     height > 0 ? 1f - (vertex.NativePtr->pos.Y / height * 2f) : 1f,
                     vertex.NativePtr->uv.X,
@@ -108,13 +115,13 @@ internal sealed class ImGuiService : IDisposable
             }
 
             for (int i = 0; i < drawList.IdxBuffer.Size; i++)
-                indices.Add(drawList.IdxBuffer[i]);
+                _indices.Add(drawList.IdxBuffer[i]);
 
             for (int i = 0; i < drawList.CmdBuffer.Size; i++)
             {
                 ImDrawCmdPtr command = drawList.CmdBuffer[i];
                 Vector4      clip    = command.ClipRect;
-                commands.Add(new OverlayDrawCommand(
+                _commands.Add(new OverlayDrawCommand(
                     checked((int)command.ElemCount),
                     checked(indexBase  + (int)command.IdxOffset),
                     checked(vertexBase + (int)command.VtxOffset),
@@ -134,9 +141,9 @@ internal sealed class ImGuiService : IDisposable
         return new OverlayFrameSnapshot(
             width,
             height,
-            vertices.ToArray(),
-            indices.ToArray(),
-            commands.ToArray(),
+            _vertices.ToArray(),
+            _indices.ToArray(),
+            _commands.ToArray(),
             _fontAtlasRgba,
             _fontAtlasWidth,
             _fontAtlasHeight,

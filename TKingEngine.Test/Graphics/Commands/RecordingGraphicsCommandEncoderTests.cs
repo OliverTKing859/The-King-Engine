@@ -35,6 +35,7 @@ namespace TKingEngine.Test.Graphics.Commands
             public override GraphicsCommandEncoder CreateCommandEncoder()                        => throw new NotImplementedException();
             public override GraphicsTransferBatch  CreateTransferBatch()                        => throw new NotImplementedException();
             public override GraphicsTransferFence  CreateQueueFence()                           => throw new NotImplementedException();
+            public override void WriteBuffer(GraphicsBuffer buffer, ReadOnlySpan<byte> data)   => throw new NotImplementedException();
             public override void WaitIdle() { }
             public override void Dispose()  { }
         }

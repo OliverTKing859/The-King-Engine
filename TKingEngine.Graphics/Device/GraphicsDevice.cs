@@ -81,6 +81,15 @@ namespace TKingEngine.Graphics.Device
         /// </summary>
         public abstract GraphicsTransferFence CreateQueueFence();
 
+        /// <summary>
+        ///     Writes <paramref name="data"/> directly into <paramref name="buffer"/>.
+        ///     Only valid for buffers created with <see cref="GraphicsBufferKind.DynamicVertex"/>
+        ///     or <see cref="GraphicsBufferKind.DynamicIndex"/>. The data must fit within the
+        ///     buffer's allocated size.  No GPU synchronization is performed; the caller is
+        ///     responsible for ensuring the GPU has finished reading the buffer before writing.
+        /// </summary>
+        public abstract void WriteBuffer(GraphicsBuffer buffer, ReadOnlySpan<byte> data);
+
         // ════════════════════════════════════════════════════════════════════════════════
         // DEVICE LIFECYCLE
         // ════════════════════════════════════════════════════════════════════════════════

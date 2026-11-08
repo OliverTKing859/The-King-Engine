@@ -18,6 +18,12 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkTransfer
     internal sealed unsafe class VulkanTransferFence : GraphicsTransferFence
     {
         // ════════════════════════════════════════════════════════════════════════════════
+        // SHARED EMPTY COLLECTION
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>Shared empty list used by no-op queue fences to avoid per-fence allocation.</summary>
+        internal static readonly List<VulkanStagingBuffer> EmptyStagingBuffers = new(0);
+
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         private readonly Vk             _vkApi;
@@ -106,9 +112,12 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkTransfer
             }
 
             // Release all staging buffers; their suballocations return to the allocator.
-            foreach (VulkanStagingBuffer staging in _stagingBuffers)
-                staging.Dispose();
-            _stagingBuffers.Clear();
+            if (!ReferenceEquals(_stagingBuffers, EmptyStagingBuffers))
+            {
+                foreach (VulkanStagingBuffer staging in _stagingBuffers)
+                    staging.Dispose();
+                _stagingBuffers.Clear();
+            }
 
             // Destroy the fence.
             if (_fence.Handle != 0)

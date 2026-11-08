@@ -164,14 +164,7 @@ namespace TKingEngine.Modules.Mesh.Manager
             if (!_resources.TryGetValue(meshData, out MeshGpuResource? resource))
                 throw new InvalidOperationException($"Mesh '{meshData.Name}' has no GPU resource.");
 
-            return new GraphicsBufferBinding(
-                resource.VertexBuffer,
-                resource.IndexBuffer,
-                new GraphicsVertexLayout(
-                    meshData.LayoutDefinition.Elements,
-                    meshData.LayoutDefinition.Stride
-                )
-            );
+            return resource.Binding;
         }
 
         public bool Remove(string name)

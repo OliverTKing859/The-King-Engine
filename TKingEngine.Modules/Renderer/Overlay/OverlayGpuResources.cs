@@ -1,4 +1,4 @@
-using TKingEngine.API.Module.Mesh.Element;
+﻿using TKingEngine.API.Module.Mesh.Element;
 using TKingEngine.API.Module.Mesh.Element.Format;
 using TKingEngine.API.Module.Texture;
 using TKingEngine.API.Infrastructure.Logger;
@@ -20,10 +20,53 @@ namespace TKingEngine.Modules.Renderer.Overlay
     ///     Owns and manages all GPU resources required for scissored draw rendering
     ///     produced from an <see cref="OverlayFrameSnapshot"/>.
     ///     Responsibilities include the font atlas image lifecycle, per-frame vertex/index
-    ///     buffer allocation, and deferred disposal of retired GPU resources.
+    ///     buffer management, and deferred disposal of retired GPU resources.
     /// </summary>
+    /// <remarks>
+    ///     Overlay geometry buffers use <see cref="GraphicsBufferKind.DynamicVertex"/> and
+    ///     <see cref="GraphicsBufferKind.DynamicIndex"/> so they are host-visible and can be
+    ///     written directly from the CPU each frame without a staging transfer or fence wait.
+    ///     Buffer pairs are pooled and reused across frames; a new pair is only allocated when
+    ///     the pool is empty or existing capacity is insufficient.
+    /// </remarks>
     internal sealed class OverlayGpuResources : IDisposable
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // INNER TYPE
+        // ════════════════════════════════════════════════════════════════════════════════
+        private sealed class OverlayBufferPair : IDisposable
+        {
+            public GraphicsBuffer Vertex;
+            public GraphicsBuffer Index;
+            public ulong VertexCapacityBytes;
+            public ulong IndexCapacityBytes;
+            private bool _isDisposed;
+
+            public OverlayBufferPair(GraphicsBuffer vertex, GraphicsBuffer index)
+            {
+                Vertex = vertex;
+                Index  = index;
+                VertexCapacityBytes = vertex.Descriptor.SizeInBytes;
+                IndexCapacityBytes  = index.Descriptor.SizeInBytes;
+            }
+
+            public void Dispose()
+            {
+                if (_isDisposed)
+                    return;
+                _isDisposed = true;
+                Vertex.Dispose();
+                Index.Dispose();
+            }
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTANTS
+        // ════════════════════════════════════════════════════════════════════════════════
+        private const int   MaxPoolSize                = 4;
+        private const ulong InitialVertexCapacityBytes = 128 * 1024;
+        private const ulong InitialIndexCapacityBytes  =  64 * 1024;
+
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
@@ -35,15 +78,15 @@ namespace TKingEngine.Modules.Renderer.Overlay
         private GraphicsResourceSet? _fontResources;
         private ulong                _fontAtlasGeneration;
 
-        private readonly Dictionary<ulong, (GraphicsBuffer Vertex, GraphicsBuffer Index)> _frameBuffers = new();
-        private readonly List<IDisposable> _retiredResources = [];
+        private readonly Dictionary<ulong, OverlayBufferPair> _activeFrameBuffers = new();
+        private readonly Queue<OverlayBufferPair>             _bufferPool         = new();
+        private readonly List<IDisposable>                    _retiredResources   = [];
 
         private bool _isDisposed;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // OVERLAY VERTEX LAYOUT
         // ════════════════════════════════════════════════════════════════════════════════
-        // Layout matches the packed overlay vertex structure: Position(2f) + UV(2f) + Color(u32) = 20 bytes.
         private static readonly GraphicsVertexLayout OverlayVertexLayout = new(
             [
                 new MeshVertexElement("Position", 2, MeshVertexElementFormat.Float32,  0, 0),
@@ -63,10 +106,6 @@ namespace TKingEngine.Modules.Renderer.Overlay
         // ════════════════════════════════════════════════════════════════════════════════
         // FONT ATLAS
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Returns the current font atlas resource set, creating or recreating it
-        ///     when the atlas generation has changed.
-        /// </summary>
         public GraphicsResourceSet EnsureFontResources(GraphicsDevice device, OverlayFrameSnapshot snapshot)
         {
             ObjectDisposedException.ThrowIf(_isDisposed, this);
@@ -78,8 +117,6 @@ namespace TKingEngine.Modules.Renderer.Overlay
 
             if (_fontImage is not null)
             {
-                // Retire the old GPU resources; they cannot be destroyed until the GPU
-                // finishes the last frame that referenced them.
                 _retiredResources.Add(_fontSampler!);
                 _retiredResources.Add(_fontImageView!);
                 _retiredResources.Add(_fontImage);
@@ -94,8 +131,7 @@ namespace TKingEngine.Modules.Renderer.Overlay
                 snapshot.FontAtlasRgba);
 
             _fontImageView = device.CreateImageView(new GraphicsImageViewDescriptor(_fontImage));
-
-            _fontSampler = device.CreateSampler(new GraphicsSamplerDescriptor(TextureFilter.Linear));
+            _fontSampler   = device.CreateSampler(new GraphicsSamplerDescriptor(TextureFilter.Linear));
 
             _fontResources = new GraphicsResourceSet(
                 new Dictionary<string, GraphicsTextureResource>(StringComparer.Ordinal)
@@ -115,11 +151,13 @@ namespace TKingEngine.Modules.Renderer.Overlay
         // PER-FRAME GEOMETRY BUFFERS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Uploads per-frame overlay vertex and index data to GPU buffers and returns
-        ///     the buffer binding for use in scissored draw commands.
+        ///     Writes per-frame overlay vertex and index data into reusable host-visible GPU buffers
+        ///     and returns the buffer binding for use in scissored draw commands.
+        ///     Buffers grow when the current frame's data exceeds the existing capacity.
+        ///     No staging transfer or GPU fence wait is performed.
         /// </summary>
         public GraphicsBufferBinding CreateFrameGeometry(
-            GraphicsDevice      device,
+            GraphicsDevice       device,
             OverlayFrameSnapshot snapshot,
             ulong                frameId)
         {
@@ -127,30 +165,63 @@ namespace TKingEngine.Modules.Renderer.Overlay
             ArgumentNullException.ThrowIfNull(device);
             ArgumentNullException.ThrowIfNull(snapshot);
 
-            byte[] vertexBytes = MemoryMarshal.AsBytes(snapshot.Vertices.ToArray().AsSpan()).ToArray();
-            byte[] indexBytes  = MemoryMarshal.AsBytes(snapshot.Indices.ToArray().AsSpan()).ToArray();
+            ReadOnlySpan<byte> vertexBytes = MemoryMarshal.AsBytes(snapshot.Vertices.Span);
+            ReadOnlySpan<byte> indexBytes  = MemoryMarshal.AsBytes(snapshot.Indices.Span);
 
-            GraphicsBuffer vertexBuffer = device.CreateBuffer(
-                new GraphicsBufferDescriptor((ulong)vertexBytes.Length, GraphicsBufferKind.Vertex),
-                vertexBytes);
+            ulong requiredVertex = (ulong)vertexBytes.Length;
+            ulong requiredIndex  = (ulong)indexBytes.Length;
 
-            GraphicsBuffer indexBuffer = device.CreateBuffer(
-                new GraphicsBufferDescriptor((ulong)indexBytes.Length, GraphicsBufferKind.Index),
-                indexBytes);
+            ulong allocVertex = Math.Max(requiredVertex, InitialVertexCapacityBytes);
+            ulong allocIndex  = Math.Max(requiredIndex,  InitialIndexCapacityBytes);
 
-            _frameBuffers[frameId] = (vertexBuffer, indexBuffer);
+            OverlayBufferPair pair = AcquireBufferPair(device, allocVertex, allocIndex);
 
-            return new GraphicsBufferBinding(vertexBuffer, indexBuffer, OverlayVertexLayout);
+            if (!vertexBytes.IsEmpty)
+                device.WriteBuffer(pair.Vertex, vertexBytes);
+            if (!indexBytes.IsEmpty)
+                device.WriteBuffer(pair.Index, indexBytes);
+
+            _activeFrameBuffers[frameId] = pair;
+
+            return new GraphicsBufferBinding(pair.Vertex, pair.Index, OverlayVertexLayout);
+        }
+
+        private OverlayBufferPair AcquireBufferPair(
+            GraphicsDevice device,
+            ulong          requiredVertexBytes,
+            ulong          requiredIndexBytes)
+        {
+            if (!_bufferPool.TryDequeue(out OverlayBufferPair? pair))
+            {
+                GraphicsBuffer vertex = device.CreateBuffer(
+                    new GraphicsBufferDescriptor(requiredVertexBytes, GraphicsBufferKind.DynamicVertex));
+                GraphicsBuffer index = device.CreateBuffer(
+                    new GraphicsBufferDescriptor(requiredIndexBytes, GraphicsBufferKind.DynamicIndex));
+                return new OverlayBufferPair(vertex, index);
+            }
+
+            if (requiredVertexBytes > pair.VertexCapacityBytes)
+            {
+                pair.Vertex.Dispose();
+                pair.Vertex = device.CreateBuffer(
+                    new GraphicsBufferDescriptor(requiredVertexBytes, GraphicsBufferKind.DynamicVertex));
+                pair.VertexCapacityBytes = requiredVertexBytes;
+            }
+
+            if (requiredIndexBytes > pair.IndexCapacityBytes)
+            {
+                pair.Index.Dispose();
+                pair.Index = device.CreateBuffer(
+                    new GraphicsBufferDescriptor(requiredIndexBytes, GraphicsBufferKind.DynamicIndex));
+                pair.IndexCapacityBytes = requiredIndexBytes;
+            }
+
+            return pair;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // RESOURCE RESOLUTION
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Resolves the resource set for a single overlay draw command.
-        ///     Returns <c>null</c> for unrecognised texture handles; the caller should
-        ///     skip the corresponding draw command.
-        /// </summary>
         public GraphicsResourceSet? ResolveCommandResources(
             OverlayTextureHandle handle,
             GraphicsResourceSet  fontResources)
@@ -167,18 +238,19 @@ namespace TKingEngine.Modules.Renderer.Overlay
         // FRAME RETIREMENT
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     Releases GPU buffers associated with a completed frame.
+        ///     Returns the buffer pair for a completed frame to the pool for reuse.
         ///     Called from the frame completion handler on the render thread.
         /// </summary>
         public void RetireFrame(ulong frameId)
         {
-            if (_frameBuffers.Remove(frameId, out var buffers))
+            if (_activeFrameBuffers.Remove(frameId, out OverlayBufferPair? pair))
             {
-                buffers.Vertex.Dispose();
-                buffers.Index.Dispose();
+                if (_bufferPool.Count < MaxPoolSize)
+                    _bufferPool.Enqueue(pair);
+                else
+                    pair.Dispose();
             }
 
-            // Flush any retired font-atlas resources accumulated during atlas regeneration.
             if (_retiredResources.Count > 0)
             {
                 foreach (IDisposable resource in _retiredResources)
@@ -202,12 +274,12 @@ namespace TKingEngine.Modules.Renderer.Overlay
             _fontImage?.Dispose();
             _fontResources = null;
 
-            foreach (var (vertex, index) in _frameBuffers.Values)
-            {
-                vertex.Dispose();
-                index.Dispose();
-            }
-            _frameBuffers.Clear();
+            foreach (OverlayBufferPair pair in _activeFrameBuffers.Values)
+                pair.Dispose();
+            _activeFrameBuffers.Clear();
+
+            while (_bufferPool.TryDequeue(out OverlayBufferPair? pooled))
+                pooled.Dispose();
 
             foreach (IDisposable resource in _retiredResources)
                 resource.Dispose();

@@ -62,6 +62,23 @@ namespace TKingEngine.Infrastructure.Logger.Console
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
+        // LEVEL CHECKS
+        // ════════════════════════════════════════════════════════════════════════════════
+        public bool IsTraceEnabled(LogCategory category)
+        {
+            if (_config.MinimumLevel > LogLevel.Trace)
+                return false;
+            return !IsBlocked(category.ToCategoryString(), LogLevel.Trace);
+        }
+
+        public bool IsDebugEnabled(LogCategory category)
+        {
+            if (!_config.IsEnableDebug || _config.MinimumLevel > LogLevel.Debug)
+                return false;
+            return !IsBlocked(category.ToCategoryString(), LogLevel.Debug);
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
         // CATEGORY CONTROL
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
