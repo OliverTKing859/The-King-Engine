@@ -479,11 +479,11 @@ internal sealed class GameThreadRuntime : IDisposable
             currentUpdateSequence,
             deltaTime,
             Stopwatch.GetElapsedTime(frameStart).TotalMilliseconds,
-             inputSequence,
-             inputAgeMs,
-             resizeSequence,
-             frameIntervalMs,
-             waitDurationMs);
+            inputSequence,
+            inputAgeMs,
+            resizeSequence,
+            frameIntervalMs,
+            waitDurationMs);
         Volatile.Write(ref _latestFrame, FrameContextSnapshot.Capture(frame));
         if (Interlocked.Exchange(ref _firstFrameProcessed, 1) == 0)
             _logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),

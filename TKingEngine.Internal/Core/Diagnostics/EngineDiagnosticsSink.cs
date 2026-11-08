@@ -24,11 +24,13 @@ public sealed class EngineDiagnosticsSink : IEngineDiagnosticsSink
         int inFlightFrames,
         uint width,
         uint height)
-        => _store.PublishRender(new RenderDiagnostics(
+    {
+        _store.PublishRender(new RenderDiagnostics(
             frameId, frameAgeMs,
             double.NaN, double.NaN, double.NaN, double.NaN, double.NaN, double.NaN,
             executeTotalMs, queueDepth, inFlightFrames, width, height,
             double.NaN, double.NaN, double.NaN));
+    }
 
     public void PublishRenderSchedule(
         long opportunitySequence,
@@ -54,10 +56,12 @@ public sealed class EngineDiagnosticsSink : IEngineDiagnosticsSink
         long resizeSequence,
         double tickIntervalMs,
         double waitDurationMs)
-        => _store.PublishGame(new GameDiagnostics(
+    {
+        _store.PublishGame(new GameDiagnostics(
             updateSequence, deltaTime, updateDurationMs,
             inputSequence, inputAgeMs, resizeSequence,
             tickIntervalMs, waitDurationMs));
+    }
 
     public void PublishPlatform(
         long updateCallbackSequence,
@@ -69,8 +73,10 @@ public sealed class EngineDiagnosticsSink : IEngineDiagnosticsSink
         long resizeSequence,
         uint width,
         uint height)
-        => _store.PublishPlatform(new PlatformDiagnostics(
+    {
+        _store.PublishPlatform(new PlatformDiagnostics(
             updateCallbackSequence, updateIntervalMs, updateDurationMs,
             renderCallbackSequence, renderIntervalMs, renderDurationMs,
             resizeSequence, width, height));
+    }
 }
