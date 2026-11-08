@@ -196,11 +196,10 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkBuffer
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Failed to bind buffer memory: {bindResult}");
 
-            if (_logger.IsDebugEnabled(LogCategory))
-                _logger.Debug(
-                    LogCategory, LogContext,
-                    $"Created VulkanBuffer | Kind={Descriptor.Kind} | Size={Descriptor.SizeInBytes} B " +
-                    $"| DeviceLocal={IsDeviceLocalKind(Descriptor.Kind)}");
+            _logger.Debug(
+                LogCategory, LogContext,
+                $"Created VulkanBuffer | Kind={Descriptor.Kind} | Size={Descriptor.SizeInBytes} B " +
+                $"| DeviceLocal={IsDeviceLocalKind(Descriptor.Kind)}");
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

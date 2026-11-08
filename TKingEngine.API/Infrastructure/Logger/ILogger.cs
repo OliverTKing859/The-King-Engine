@@ -36,17 +36,29 @@ namespace TKingEngine.API.Infrastructure.Logger
         // ════════════════════════════════════════════════════════════════════════════════
         // LOG METHODS
         // ════════════════════════════════════════════════════════════════════════════════
+
+        /// <summary>
+        ///     Returns <see langword="true"/> when messages at <paramref name="level"/> for
+        ///     <paramref name="category"/> will be emitted.  Implementations apply all active
+        ///     filter rules (minimum level, debug switch, category suppressions).
+        ///     The interpolated string handlers call this before evaluating any interpolated holes.
+        /// </summary>
+        bool IsEnabled(LogCategory category, LogLevel level)
+            => MinimumLevel <= level && !(level == LogLevel.Debug && !IsEnableDebug);
+
         /// <summary>
         ///     Returns <see langword="true"/> when Trace-level messages will be emitted.
-        ///     Call this before constructing expensive diagnostic strings for Trace logging.
+        ///     Prefer <see cref="IsEnabled"/> for centralized filtering; this method is
+        ///     retained for callers that cannot use the interpolated string handler overloads.
         /// </summary>
-        bool IsTraceEnabled(LogCategory category) => MinimumLevel <= LogLevel.Trace;
+        bool IsTraceEnabled(LogCategory category) => IsEnabled(category, LogLevel.Trace);
 
         /// <summary>
         ///     Returns <see langword="true"/> when Debug-level messages will be emitted.
-        ///     Call this before constructing expensive diagnostic strings for Debug logging.
+        ///     Prefer <see cref="IsEnabled"/> for centralized filtering; this method is
+        ///     retained for callers that cannot use the interpolated string handler overloads.
         /// </summary>
-        bool IsDebugEnabled(LogCategory category) => IsEnableDebug && MinimumLevel <= LogLevel.Debug;
+        bool IsDebugEnabled(LogCategory category) => IsEnabled(category, LogLevel.Debug);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
@@ -57,6 +69,20 @@ namespace TKingEngine.API.Infrastructure.Logger
         /// <param name="message">💬 <i>Diagnostic trace content.</i></param>
         void Trace(LogCategory category, string context, string message);
 
+        /// <summary>
+        ///     Emits a <b>trace message</b> from an interpolated string.
+        ///     When Trace is disabled the interpolated holes are never evaluated.
+        /// </summary>
+        void Trace(
+            LogCategory category,
+            string context,
+            [System.Runtime.CompilerServices.InterpolatedStringHandlerArgument("", "category")]
+            LogTraceHandler message)
+        {
+            if (message.IsEnabled)
+                Trace(category, context, message.ToStringAndClear());
+        }
+
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🖨️ Emits a <b>debug message</b> intended for development and troubleshooting context.
@@ -65,6 +91,20 @@ namespace TKingEngine.API.Infrastructure.Logger
         /// <param name="context">📜 <i>Subsystem or component context name.</i></param>
         /// <param name="message">💬 <i>Debug statement payload.</i></param>
         void Debug(LogCategory category, string context, string message);
+
+        /// <summary>
+        ///     Emits a <b>debug message</b> from an interpolated string.
+        ///     When Debug is disabled the interpolated holes are never evaluated.
+        /// </summary>
+        void Debug(
+            LogCategory category,
+            string context,
+            [System.Runtime.CompilerServices.InterpolatedStringHandlerArgument("", "category")]
+            LogDebugHandler message)
+        {
+            if (message.IsEnabled)
+                Debug(category, context, message.ToStringAndClear());
+        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
@@ -75,6 +115,20 @@ namespace TKingEngine.API.Infrastructure.Logger
         /// <param name="message">💬 <i>Informational statement content.</i></param>
         void Info(LogCategory category, string context, string message);
 
+        /// <summary>
+        ///     Emits an <b>informational message</b> from an interpolated string.
+        ///     When Info is disabled the interpolated holes are never evaluated.
+        /// </summary>
+        void Info(
+            LogCategory category,
+            string context,
+            [System.Runtime.CompilerServices.InterpolatedStringHandlerArgument("", "category")]
+            LogInfoHandler message)
+        {
+            if (message.IsEnabled)
+                Info(category, context, message.ToStringAndClear());
+        }
+
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🖨️ Emits a <b>warning message</b> highlighting unexpected occurrences or non-fatal issues.
@@ -84,6 +138,20 @@ namespace TKingEngine.API.Infrastructure.Logger
         /// <param name="message">💬 <i>Warning description payload.</i></param>
         void Warn(LogCategory category, string context, string message);
 
+        /// <summary>
+        ///     Emits a <b>warning message</b> from an interpolated string.
+        ///     When Warn is disabled the interpolated holes are never evaluated.
+        /// </summary>
+        void Warn(
+            LogCategory category,
+            string context,
+            [System.Runtime.CompilerServices.InterpolatedStringHandlerArgument("", "category")]
+            LogWarnHandler message)
+        {
+            if (message.IsEnabled)
+                Warn(category, context, message.ToStringAndClear());
+        }
+
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🖨️ Emits an <b>error message</b> describing a recoverable subsystem failure.
@@ -92,6 +160,20 @@ namespace TKingEngine.API.Infrastructure.Logger
         /// <param name="context">📜 <i>Subsystem or component context name.</i></param>
         /// <param name="message">💬 <i>Operational error details.</i></param>
         void Error(LogCategory category, string context, string message);
+
+        /// <summary>
+        ///     Emits an <b>error message</b> from an interpolated string.
+        ///     When Error is disabled the interpolated holes are never evaluated.
+        /// </summary>
+        void Error(
+            LogCategory category,
+            string context,
+            [System.Runtime.CompilerServices.InterpolatedStringHandlerArgument("", "category")]
+            LogErrorHandler message)
+        {
+            if (message.IsEnabled)
+                Error(category, context, message.ToStringAndClear());
+        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
@@ -111,6 +193,20 @@ namespace TKingEngine.API.Infrastructure.Logger
         /// <param name="context">📜 <i>Subsystem or component context name.</i></param>
         /// <param name="message">💬 <i>Critical failure description.</i></param>
         void Fatal(LogCategory category, string context, string message);
+
+        /// <summary>
+        ///     Emits a <b>fatal error message</b> from an interpolated string.
+        ///     When Fatal is disabled the interpolated holes are never evaluated.
+        /// </summary>
+        void Fatal(
+            LogCategory category,
+            string context,
+            [System.Runtime.CompilerServices.InterpolatedStringHandlerArgument("", "category")]
+            LogFatalHandler message)
+        {
+            if (message.IsEnabled)
+                Fatal(category, context, message.ToStringAndClear());
+        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>

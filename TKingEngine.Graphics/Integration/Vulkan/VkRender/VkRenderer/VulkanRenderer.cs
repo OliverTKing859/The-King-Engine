@@ -249,12 +249,11 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
         public void Execute(GraphicsSubmission submission)
         {
             ArgumentNullException.ThrowIfNull(submission);
-            bool traceEnabled = _logger.IsTraceEnabled(LogCategory);
             long executeStart = Stopwatch.GetTimestamp();
             int diagnosticSlot = _currentFrame;
             long fenceStart = Stopwatch.GetTimestamp();
             _vkSynchronization.WaitForFrameFence(_currentFrame);
-            if (traceEnabled) LogDiagnosticTiming(submission.FrameId, $"FenceWait slot={_currentFrame}", fenceStart);
+            LogDiagnosticTiming(submission.FrameId, $"FenceWait slot={_currentFrame}", fenceStart);
             if (_submittedFrameIds[_currentFrame] is ulong completedFrameId)
             {
                 _frameCompleted?.Invoke(completedFrameId);
@@ -262,7 +261,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
             }
             long descriptorResetStart = Stopwatch.GetTimestamp();
             _descriptorManager.Reset(_currentFrame);
-            if (traceEnabled) LogDiagnosticTiming(submission.FrameId, "DescriptorReset", descriptorResetStart);
+            LogDiagnosticTiming(submission.FrameId, "DescriptorReset", descriptorResetStart);
 
             if (!TryResolveActiveFrame(out VulkanSwapchain? activeSwapchain, out VulkanRenderPass? activeRenderPass, out VulkanFrameBuffer? activeFrameBuffer))
             {
@@ -303,14 +302,13 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
                 default,
                 &imageIndex
             );
-            if (traceEnabled) LogDiagnosticTiming(submission.FrameId, $"Acquire slot={diagnosticSlot}", acquireStart);
-            if (traceEnabled)
-                _logger.Trace(
-                    LogCategory,
-                    LogContext,
-                    $"DIAGNOSTIC ACQUIRE | Timestamp={Stopwatch.GetTimestamp()} | FrameId={submission.FrameId} | Slot={diagnosticSlot} | " +
-                    $"ImageIndex={imageIndex} | Result={acquireResult} | " +
-                    $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
+            LogDiagnosticTiming(submission.FrameId, $"Acquire slot={diagnosticSlot}", acquireStart);
+            _logger.Trace(
+                LogCategory,
+                LogContext,
+                $"DIAGNOSTIC ACQUIRE | Timestamp={Stopwatch.GetTimestamp()} | FrameId={submission.FrameId} | Slot={diagnosticSlot} | " +
+                $"ImageIndex={imageIndex} | Result={acquireResult} | " +
+                $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
 
             if (acquireResult == Result.Timeout)
             {
@@ -565,7 +563,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
             );
 
             _vkCommandBuffer.End(_currentFrame);
-            if (traceEnabled) LogDiagnosticTiming(submission.FrameId, $"Recording slot={diagnosticSlot}", recordingStart);
+            LogDiagnosticTiming(submission.FrameId, $"Recording slot={diagnosticSlot}", recordingStart);
 
             // ════════════════════════════════════════════════════════════════════════════════════
             // STEP 8 — SUBMIT COMMAND BUFFER TO THE GRAPHICS QUEUE
@@ -628,7 +626,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
                 );
             }
 
-            if (traceEnabled) LogDiagnosticTiming(submission.FrameId, $"QueueSubmit slot={_currentFrame}", submitStart);
+            LogDiagnosticTiming(submission.FrameId, $"QueueSubmit slot={_currentFrame}", submitStart);
 
             _logger.Trace(
                 LogCategory,
@@ -671,14 +669,13 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
 
             long presentStart = Stopwatch.GetTimestamp();
             Result presentResult = _khrSwapchain.QueuePresent(_presentQueue, &presentInfo);
-            if (traceEnabled) LogDiagnosticTiming(submission.FrameId, $"Present slot={_currentFrame}", presentStart);
-            if (traceEnabled)
-                _logger.Trace(
-                    LogCategory,
-                    LogContext,
-                    $"DIAGNOSTIC PRESENT | Timestamp={Stopwatch.GetTimestamp()} | FrameId={submission.FrameId} | Slot={diagnosticSlot} | " +
-                    $"ImageIndex={imageIndex} | Result={presentResult} | " +
-                    $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
+            LogDiagnosticTiming(submission.FrameId, $"Present slot={_currentFrame}", presentStart);
+            _logger.Trace(
+                LogCategory,
+                LogContext,
+                $"DIAGNOSTIC PRESENT | Timestamp={Stopwatch.GetTimestamp()} | FrameId={submission.FrameId} | Slot={diagnosticSlot} | " +
+                $"ImageIndex={imageIndex} | Result={presentResult} | " +
+                $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
 
             bool presentOutOfDate = presentResult == Result.ErrorOutOfDateKhr;
             bool presentSuboptimal = presentResult == Result.SuboptimalKhr;
@@ -751,13 +748,11 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
                 $"ImageIndex: {imageIndex} | " +
                 $"Extent: {swapchainExtent.Width}×{swapchainExtent.Height}"
             );
-            if (traceEnabled) LogDiagnosticTiming(submission.FrameId, $"ExecuteTotal slot={diagnosticSlot}", executeStart);
+            LogDiagnosticTiming(submission.FrameId, $"ExecuteTotal slot={diagnosticSlot}", executeStart);
         }
 
         private void LogDiagnosticTiming(ulong frameId, string stage, long start)
         {
-            if (!_logger.IsTraceEnabled(LogCategory))
-                return;
             double milliseconds = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
             _logger.Trace(
                 LogCategory,
