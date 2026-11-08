@@ -10,5 +10,9 @@ internal sealed record RenderSubmission(
     MeshData Mesh,
     GraphicsPipelineDescription Pipeline,
     IReadOnlyDictionary<string, TextureRenderData> Textures,
-    Mat4x4<float> Model,
-    ulong UpdateSequence = 0);
+    Mat4x4<float> Model)
+{
+    // Assigned by RendererManager immediately before the immutable submission
+    // array is published to the Render thread. It is not changed afterward.
+    public ulong UpdateSequence { get; internal set; }
+}

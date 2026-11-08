@@ -26,6 +26,7 @@ internal sealed class ImGuiService : IDisposable
     private ulong         _fontAtlasGeneration;
     private bool          _frameOpen;
     private bool          _disposed;
+    private readonly TKingEngine.Infrastructure.ImGui.ImGuiConfig _imguiConfig = new();
 
     // Reusable accumulation lists — cleared and repopulated each frame.
     // This avoids allocating new List<T> instances per render call.
@@ -55,11 +56,11 @@ internal sealed class ImGuiService : IDisposable
     public void DrawPanels(EngineDiagnosticsSnapshot snapshot, UIConfig config)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        var imguiConfig = ToImGuiConfig(config);
+        UpdateImGuiConfig(config);
         if (config.ShowLeftWing)
-            LeftWing.Draw(snapshot, imguiConfig);
+            LeftWing.Draw(snapshot, _imguiConfig);
         if (config.ShowRightWing)
-            RightWing.Draw(snapshot, imguiConfig, snapshot.Render.Width);
+            RightWing.Draw(snapshot, _imguiConfig, snapshot.Render.Width);
     }
 
     /// <summary>
@@ -165,17 +166,16 @@ internal sealed class ImGuiService : IDisposable
     // ════════════════════════════════════════════════════════════════════════════════
     // HELPERS
     // ════════════════════════════════════════════════════════════════════════════════
-    private static TKingEngine.Infrastructure.ImGui.ImGuiConfig ToImGuiConfig(UIConfig config)
-        => new()
-        {
-            Enabled               = config.Enabled,
-            ShowLeftWing          = config.ShowLeftWing,
-            ShowRightWing         = config.ShowRightWing,
-            ShowPerformance       = true,
-            ShowRenderDiagnostics = true,
-            ShowGameDiagnostics   = true,
-            ShowPlatformDiagnostics = false,
-            ShowVulkanDiagnostics = true,
-            UiScale               = config.Scale,
-        };
+    private void UpdateImGuiConfig(UIConfig config)
+    {
+        _imguiConfig.Enabled                 = config.Enabled;
+        _imguiConfig.ShowLeftWing            = config.ShowLeftWing;
+        _imguiConfig.ShowRightWing           = config.ShowRightWing;
+        _imguiConfig.ShowPerformance         = true;
+        _imguiConfig.ShowRenderDiagnostics   = true;
+        _imguiConfig.ShowGameDiagnostics     = true;
+        _imguiConfig.ShowPlatformDiagnostics = false;
+        _imguiConfig.ShowVulkanDiagnostics   = true;
+        _imguiConfig.UiScale                 = config.Scale;
+    }
 }

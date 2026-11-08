@@ -29,7 +29,8 @@ namespace TKingEngine.Modules.Texture.Manager
 
         private readonly Dictionary<string, TextureData>        _textures  = new(StringComparer.Ordinal);
         private readonly Dictionary<TextureData, TextureGpuResource> _resources = new();
-        private readonly Dictionary<string, GraphicsResourceSet> _resourceSets = new(StringComparer.Ordinal);
+        private readonly Dictionary<IReadOnlyDictionary<string, TextureRenderData>, GraphicsResourceSet> _resourceSets =
+            new(ReferenceEqualityComparer.Instance);
         private readonly Queue<(GraphicsSampler Sampler, GraphicsTransferFence Fence)> _pendingSamplerDisposals = new();
 
         private Func<GraphicsDevice?>? _deviceAccessor;
@@ -212,6 +213,9 @@ namespace TKingEngine.Modules.Texture.Manager
             // Retire any samplers whose GPU-side fence has signalled.
             DrainCompletedSamplerDisposals();
 
+            if (_resourceSets.TryGetValue(textureReferences, out GraphicsResourceSet? existingSet))
+                return existingSet;
+
             Dictionary<string, GraphicsTextureResource> resourcesBySlot = new(StringComparer.Ordinal);
 
             foreach ((string slot, TextureRenderData textureSnapshot) in textureReferences)
@@ -241,48 +245,9 @@ namespace TKingEngine.Modules.Texture.Manager
                 resourcesBySlot.Add(slot, resource.AsGraphicsResource());
             }
 
-            string identity = BuildCacheIdentity(textureReferences);
-
-            if (_resourceSets.TryGetValue(identity, out GraphicsResourceSet? existingSet))
-                return existingSet;
-
             GraphicsResourceSet resourceSet = new(resourcesBySlot);
-            _resourceSets.Add(identity, resourceSet);
+            _resourceSets.Add(textureReferences, resourceSet);
             return resourceSet;
-        }
-
-        /// <summary>
-        ///     Builds a deterministic cache-identity string for a texture reference set without
-        ///     LINQ enumerators.  Keys are sorted alphabetically to ensure consistency regardless
-        ///     of dictionary iteration order.
-        /// </summary>
-        private static string BuildCacheIdentity(
-            IReadOnlyDictionary<string, TextureRenderData> refs)
-        {
-            if (refs.Count == 1)
-            {
-                // Fast path: single-texture materials are the common case.
-                var e = refs.GetEnumerator();
-                e.MoveNext();
-                var pair = e.Current;
-                return $"{pair.Key}:{pair.Value.Texture.Name}:{pair.Value.Filter}";
-            }
-
-            // Multi-texture: collect keys, sort, then build identity.
-            var keys = new string[refs.Count];
-            int idx = 0;
-            foreach (string key in refs.Keys)
-                keys[idx++] = key;
-            Array.Sort(keys, StringComparer.Ordinal);
-
-            var sb = new System.Text.StringBuilder();
-            for (int i = 0; i < keys.Length; i++)
-            {
-                if (i > 0) sb.Append('|');
-                TextureRenderData data = refs[keys[i]];
-                sb.Append(keys[i]).Append(':').Append(data.Texture.Name).Append(':').Append(data.Filter);
-            }
-            return sb.ToString();
         }
 
         public bool Remove(string name)

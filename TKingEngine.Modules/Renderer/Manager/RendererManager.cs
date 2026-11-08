@@ -52,6 +52,10 @@ namespace TKingEngine.Modules.Renderer.Manager
         private readonly Dictionary<string, GraphicsShaderPipelineDescription> _pipelineCache =
             new(StringComparer.Ordinal);
 
+        // Reuse immutable texture snapshots while a material's texture state is unchanged.
+        private readonly Dictionary<IMaterial, MaterialTextureSnapshot> _materialTextureSnapshots =
+            new(ReferenceEqualityComparer.Instance);
+
         private IGraphicsManager?    _graphics;
         private readonly RenderQueue _queue = new();
         private readonly List<RenderSubmission> _pendingSubmissions = [];
@@ -137,13 +141,8 @@ namespace TKingEngine.Modules.Renderer.Manager
 
             MeshData meshData = (_meshDataCapture
                 ?? throw new InvalidOperationException("A mesh snapshot factory is not attached."))(mesh);
-            Func<ITexture, TextureRenderData> captureTexture = _textureDataCapture
-                ?? throw new InvalidOperationException("A texture snapshot factory is not attached.");
-
-            var textureSnapshots = new Dictionary<string, TextureRenderData>(
-                material.Textures.Count, StringComparer.Ordinal);
-            foreach ((string slot, ITexture texture) in material.Textures)
-                textureSnapshots.Add(slot, captureTexture(texture));
+            IReadOnlyDictionary<string, TextureRenderData> textureSnapshots =
+                CaptureTextureSnapshots(material);
 
             // Cache pipeline descriptions by shader path to avoid per-frame allocations.
             string shaderPath = material.Shader.Path;
@@ -157,6 +156,27 @@ namespace TKingEngine.Modules.Renderer.Manager
             RenderSubmission submission = new(meshData, pipeline, textureSnapshots, model);
 
             _pendingSubmissions.Add(submission);
+        }
+
+        private IReadOnlyDictionary<string, TextureRenderData> CaptureTextureSnapshots(IMaterial material)
+        {
+            IReadOnlyDictionary<string, ITexture> textures = material.Textures;
+
+            if (_materialTextureSnapshots.TryGetValue(material, out MaterialTextureSnapshot? cached)
+                && cached.Matches(textures))
+                return cached.RenderTextures;
+
+            Func<ITexture, TextureRenderData> captureTexture = _textureDataCapture
+                ?? throw new InvalidOperationException("A texture snapshot factory is not attached.");
+
+            var renderTextures = new Dictionary<string, TextureRenderData>(
+                textures.Count, StringComparer.Ordinal);
+            foreach ((string slot, ITexture texture) in textures)
+                renderTextures.Add(slot, captureTexture(texture));
+
+            var snapshot = new MaterialTextureSnapshot(textures, renderTextures);
+            _materialTextureSnapshots[material] = snapshot;
+            return renderTextures;
         }
 
         public void PrepareFrame(FrameContext frameContext)
@@ -176,7 +196,11 @@ namespace TKingEngine.Modules.Renderer.Manager
             var frameSubmissions = new RenderSubmission[_pendingSubmissions.Count];
             ulong updateSeq = frameContext.UpdateSequence;
             for (int i = 0; i < _pendingSubmissions.Count; i++)
-                frameSubmissions[i] = _pendingSubmissions[i] with { UpdateSequence = updateSeq };
+            {
+                RenderSubmission submission = _pendingSubmissions[i];
+                submission.UpdateSequence = updateSeq;
+                frameSubmissions[i] = submission;
+            }
             _pendingSubmissions.Clear();
 
             // Pass as ReadOnlyCollection to avoid a copy inside RenderFrame's constructor.
@@ -406,6 +430,7 @@ namespace TKingEngine.Modules.Renderer.Manager
                 return;
 
             _pendingSubmissions.Clear();
+            _materialTextureSnapshots.Clear();
             Volatile.Write(ref _latestFrame, null);
             _graphics?.TryGetDevice()?.WaitIdle();
             foreach (RenderFrame frame in _inFlightFrames.Values)
@@ -423,6 +448,37 @@ namespace TKingEngine.Modules.Renderer.Manager
                 $"Renderer manager disposed | CreatedFrameCount={Volatile.Read(ref _createdFrameCount)} | " +
                 $"RetiredFrameCount={Volatile.Read(ref _retiredFrameCount)} | PendingFrameCount={_inFlightFrames.Count}"
             );
+        }
+
+        private sealed class MaterialTextureSnapshot
+        {
+            private readonly IReadOnlyDictionary<string, ITexture> _sourceTextures;
+            public IReadOnlyDictionary<string, TextureRenderData> RenderTextures { get; }
+
+            public MaterialTextureSnapshot(
+                IReadOnlyDictionary<string, ITexture> sourceTextures,
+                IReadOnlyDictionary<string, TextureRenderData> renderTextures)
+            {
+                _sourceTextures = sourceTextures;
+                RenderTextures = renderTextures;
+            }
+
+            public bool Matches(IReadOnlyDictionary<string, ITexture> currentTextures)
+            {
+                if (!ReferenceEquals(_sourceTextures, currentTextures)
+                    || _sourceTextures.Count != currentTextures.Count)
+                    return false;
+
+                foreach ((string slot, ITexture texture) in currentTextures)
+                {
+                    if (!_sourceTextures.TryGetValue(slot, out ITexture? previous)
+                        || !ReferenceEquals(previous, texture)
+                        || RenderTextures[slot].Filter != texture.Filter)
+                        return false;
+                }
+
+                return true;
+            }
         }
 
     }
