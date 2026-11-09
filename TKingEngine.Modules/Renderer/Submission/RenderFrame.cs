@@ -1,5 +1,4 @@
 using TKingEngine.Internal.Core.Frame;
-using System.Collections.ObjectModel;
 using System.Diagnostics;
 
 namespace TKingEngine.Modules.Renderer.Submission;
@@ -14,11 +13,8 @@ internal sealed class RenderFrame
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(submissions);
 
-        Context = context;
-        // Avoid copying when the caller already provided a ReadOnlyCollection.
-        Submissions = submissions is ReadOnlyCollection<RenderSubmission> existing
-            ? existing
-            : Array.AsReadOnly(submissions.ToArray());
+        Context          = context;
+        Submissions      = submissions;
         CreatedTimestamp = Stopwatch.GetTimestamp();
     }
 

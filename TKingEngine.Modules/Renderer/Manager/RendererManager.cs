@@ -203,10 +203,11 @@ namespace TKingEngine.Modules.Renderer.Manager
             }
             _pendingSubmissions.Clear();
 
-            // Pass as ReadOnlyCollection to avoid a copy inside RenderFrame's constructor.
+            // Pass as array directly — T[] implements IReadOnlyList<T> and RenderFrame
+            // stores it without copying; no ReadOnlyCollection wrapper needed.
             RenderFrame frame = new(
                 FrameContextSnapshot.Capture(frameContext),
-                Array.AsReadOnly(frameSubmissions));
+                frameSubmissions);
             Volatile.Write(ref _latestFrame, frame);
             Interlocked.Increment(ref _createdFrameCount);
         }

@@ -11,25 +11,39 @@ internal sealed class EngineDiagnosticsStore
     public EngineDiagnosticsSnapshot Snapshot => Volatile.Read(ref _snapshot);
 
     public void PublishRender(RenderDiagnostics diagnostics)
-        => Update(current => current with { Render = diagnostics });
-
-    public void PublishGame(GameDiagnostics diagnostics)
-        => Update(current => current with { Game = diagnostics });
-
-    public void PublishPlatform(PlatformDiagnostics diagnostics)
-        => Update(current => current with { Platform = diagnostics });
-
-    public void Publish(EngineDiagnosticsSnapshot diagnostics)
-        => Volatile.Write(ref _snapshot, diagnostics ?? throw new ArgumentNullException(nameof(diagnostics)));
-
-    private void Update(Func<EngineDiagnosticsSnapshot, EngineDiagnosticsSnapshot> update)
     {
         while (true)
         {
             EngineDiagnosticsSnapshot current = Snapshot;
-            EngineDiagnosticsSnapshot next = update(current);
+            EngineDiagnosticsSnapshot next    = current with { Render = diagnostics };
             if (ReferenceEquals(Interlocked.CompareExchange(ref _snapshot, next, current), current))
                 return;
         }
     }
+
+    public void PublishGame(GameDiagnostics diagnostics)
+    {
+        while (true)
+        {
+            EngineDiagnosticsSnapshot current = Snapshot;
+            EngineDiagnosticsSnapshot next    = current with { Game = diagnostics };
+            if (ReferenceEquals(Interlocked.CompareExchange(ref _snapshot, next, current), current))
+                return;
+        }
+    }
+
+    public void PublishPlatform(PlatformDiagnostics diagnostics)
+    {
+        while (true)
+        {
+            EngineDiagnosticsSnapshot current = Snapshot;
+            EngineDiagnosticsSnapshot next    = current with { Platform = diagnostics };
+            if (ReferenceEquals(Interlocked.CompareExchange(ref _snapshot, next, current), current))
+                return;
+        }
+    }
+
+    public void Publish(EngineDiagnosticsSnapshot diagnostics)
+        => Volatile.Write(ref _snapshot, diagnostics ?? throw new ArgumentNullException(nameof(diagnostics)));
 }
+

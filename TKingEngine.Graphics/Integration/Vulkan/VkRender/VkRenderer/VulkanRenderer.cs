@@ -10,6 +10,7 @@ using Semaphore = Silk.NET.Vulkan.Semaphore;
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Infrastructure.Logger.Level;
 
 using TKingEngine.Mathematics.Albredo;
 
@@ -251,9 +252,12 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
             ArgumentNullException.ThrowIfNull(submission);
             long executeStart = Stopwatch.GetTimestamp();
             int diagnosticSlot = _currentFrame;
+            // Guard all LogDiagnosticTiming call sites once so that $"..." stage
+            // string arguments are never materialized at production log levels.
+            bool traceEnabled = _logger.IsEnabled(LogCategory, LogLevel.Trace);
             long fenceStart = Stopwatch.GetTimestamp();
             _vkSynchronization.WaitForFrameFence(_currentFrame);
-            LogDiagnosticTiming(submission.FrameId, $"FenceWait slot={_currentFrame}", fenceStart);
+            if (traceEnabled) LogDiagnosticTiming(submission.FrameId, $"FenceWait slot={_currentFrame}", fenceStart);
             if (_submittedFrameIds[_currentFrame] is ulong completedFrameId)
             {
                 _frameCompleted?.Invoke(completedFrameId);
@@ -261,7 +265,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
             }
             long descriptorResetStart = Stopwatch.GetTimestamp();
             _descriptorManager.Reset(_currentFrame);
-            LogDiagnosticTiming(submission.FrameId, "DescriptorReset", descriptorResetStart);
+            if (traceEnabled) LogDiagnosticTiming(submission.FrameId, "DescriptorReset", descriptorResetStart);
 
             if (!TryResolveActiveFrame(out VulkanSwapchain? activeSwapchain, out VulkanRenderPass? activeRenderPass, out VulkanFrameBuffer? activeFrameBuffer))
             {
@@ -302,7 +306,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
                 default,
                 &imageIndex
             );
-            LogDiagnosticTiming(submission.FrameId, $"Acquire slot={diagnosticSlot}", acquireStart);
+            if (traceEnabled) LogDiagnosticTiming(submission.FrameId, $"Acquire slot={diagnosticSlot}", acquireStart);
             _logger.Trace(
                 LogCategory,
                 LogContext,
@@ -563,7 +567,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
             );
 
             _vkCommandBuffer.End(_currentFrame);
-            LogDiagnosticTiming(submission.FrameId, $"Recording slot={diagnosticSlot}", recordingStart);
+            if (traceEnabled) LogDiagnosticTiming(submission.FrameId, $"Recording slot={diagnosticSlot}", recordingStart);
 
             // ════════════════════════════════════════════════════════════════════════════════════
             // STEP 8 — SUBMIT COMMAND BUFFER TO THE GRAPHICS QUEUE
@@ -626,7 +630,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
                 );
             }
 
-            LogDiagnosticTiming(submission.FrameId, $"QueueSubmit slot={_currentFrame}", submitStart);
+            if (traceEnabled) LogDiagnosticTiming(submission.FrameId, $"QueueSubmit slot={_currentFrame}", submitStart);
 
             _logger.Trace(
                 LogCategory,
@@ -669,7 +673,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
 
             long presentStart = Stopwatch.GetTimestamp();
             Result presentResult = _khrSwapchain.QueuePresent(_presentQueue, &presentInfo);
-            LogDiagnosticTiming(submission.FrameId, $"Present slot={_currentFrame}", presentStart);
+            if (traceEnabled) LogDiagnosticTiming(submission.FrameId, $"Present slot={_currentFrame}", presentStart);
             _logger.Trace(
                 LogCategory,
                 LogContext,
@@ -748,7 +752,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
                 $"ImageIndex: {imageIndex} | " +
                 $"Extent: {swapchainExtent.Width}×{swapchainExtent.Height}"
             );
-            LogDiagnosticTiming(submission.FrameId, $"ExecuteTotal slot={diagnosticSlot}", executeStart);
+            if (traceEnabled) LogDiagnosticTiming(submission.FrameId, $"ExecuteTotal slot={diagnosticSlot}", executeStart);
         }
 
         private void LogDiagnosticTiming(ulong frameId, string stage, long start)
