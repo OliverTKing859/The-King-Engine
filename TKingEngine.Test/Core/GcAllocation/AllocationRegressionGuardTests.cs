@@ -6,7 +6,7 @@ using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Infrastructure.Logger;
-using System.Collections.ObjectModel;
+using TKingEngine.Modules.Renderer.Submission;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -48,8 +48,7 @@ public sealed class AllocationRegressionGuardTests
     [InlineData("PublishPlatform")]
     public void DiagnosticsStore_Publish_AllocatesAtMostOneSnapshot(string publishMethod)
     {
-        // Budget: snapshot only (~272 bytes). Allow 320 for alignment headroom.
-        const long BudgetBytes = 320;
+        const long BudgetBytes = AllocationBudgets.DiagnosticsPublish;
         var store = new TestDiagnosticsStore();
         long bytes = publishMethod switch
         {
@@ -137,7 +136,6 @@ public sealed class AllocationRegressionGuardTests
         var logger = new NullLoggerBase { MinimumLevel = LogLevel.Info };
         ILogger ilogger = logger;
         int currentFrame = 0;
-        ulong frameId    = 42;
 
         // The guard prevents the $"..." from being evaluated when trace is off.
         bool traceEnabled = ilogger.IsEnabled(LogCategory.Vulkan, LogLevel.Trace);
@@ -177,9 +175,9 @@ public sealed class AllocationRegressionGuardTests
         });
 
         _output.WriteLine($"[EnterRole(Platform)] {bytes} bytes/call");
-        Assert.True(bytes <= 128,
-            $"EnterRole allocated {bytes} bytes/call (budget ≤128). " +
-            "If this grew due to new fields on RoleFrame/RoleScope, update the budget comment.");
+        Assert.True(bytes <= AllocationBudgets.EnterRole,
+            $"EnterRole allocated {bytes} bytes/call (budget ≤{AllocationBudgets.EnterRole}). " +
+            "If this grew due to new fields on RoleFrame/RoleScope, update AllocationBudgets.EnterRole.");
     }
 
     // ══════════════════════════════════════════════════════════════════════════════════
@@ -204,41 +202,40 @@ public sealed class AllocationRegressionGuardTests
             () => FrameContextSnapshot.Capture(frame));
 
         _output.WriteLine($"[FrameContextSnapshot.Capture] {bytes} bytes/call");
-        Assert.True(bytes <= 320,
-            $"FrameContextSnapshot.Capture allocated {bytes} bytes/call (budget ≤320). " +
-            "If this grew due to new fields added to FrameContext, update the budget.");
+        Assert.True(bytes <= AllocationBudgets.FrameContextSnapshotCapture,
+            $"FrameContextSnapshot.Capture allocated {bytes} bytes/call (budget ≤{AllocationBudgets.FrameContextSnapshotCapture}). " +
+            "If this grew due to new fields added to FrameContext, update AllocationBudgets.FrameContextSnapshotCapture.");
     }
 
     // ══════════════════════════════════════════════════════════════════════════════════
-    // Array.AsReadOnly eliminated — regression guard
+    // RenderFrame — intentional allocation, ReadOnlyCollection regression guard
     // ══════════════════════════════════════════════════════════════════════════════════
 
     /// <summary>
-    ///     After removing Array.AsReadOnly() from PrepareFrame, the ReadOnlyCollection
-    ///     wrapper (24 bytes) should no longer appear in the render frame path.
-    ///     This test verifies the FrameContextSnapshot path only, not the wrapper.
-    ///     The Array.AsReadOnly baseline is retained in AllocationBaselineTests for reference.
+    ///     <c>RenderFrame</c> is allocated once per rendered frame; that allocation is
+    ///     intentional. This guard detects the re-introduction of the
+    ///     <c>ReadOnlyCollection&lt;T&gt;</c> wrapper (+24 bytes) previously created
+    ///     inside <c>PrepareFrame</c>. See <see cref="AllocationBudgets.RenderFrameConstruction"/>.
     /// </summary>
     [Fact]
-    public void RenderFrame_AcceptsRawArray_WithoutReadOnlyCollectionWrapper()
+    public void RenderFrame_New_WithinBudget_NoReadOnlyCollectionWrapper()
     {
-        // Verify RenderFrame constructor still works with a raw array (T[] implements IReadOnlyList<T>).
         var snapshot = FrameContextSnapshot.Capture(new FrameContext
             { UpdateSequence = 1, DeltaTime = 0.016, Width = 1920, Height = 1080 });
-        var submissions = Array.Empty<RenderFrameAcceptsArrayStub>();
+        var submissions = Array.Empty<RenderSubmission>(); // T[] implements IReadOnlyList<T>
 
-        // IReadOnlyList<T> - no ReadOnlyCollection wrapper passed.
         long bytes = AllocationMeasurementHelper.MeasureBytesPerCall(() =>
         {
-            _ = new RenderFrameConstructorStub(snapshot, submissions);
+            _ = new RenderFrame(snapshot, submissions);
         });
 
-        _output.WriteLine($"[RenderFrame with raw array] {bytes} bytes/call");
-        // Only the RenderFrame object itself should be allocated — not an extra ReadOnlyCollection.
-        // Budget: 96 bytes (generous for any future fields added to RenderFrame).
-        Assert.True(bytes <= 96,
-            $"RenderFrame constructor allocated {bytes} bytes/call (budget ≤96). " +
-            "Check for a re-introduced ReadOnlyCollection wrapper in PrepareFrame.");
+        _output.WriteLine(
+            $"[new RenderFrame()] {bytes} bytes/call (budget ≤{AllocationBudgets.RenderFrameConstruction})");
+        Assert.True(bytes <= AllocationBudgets.RenderFrameConstruction,
+            $"RenderFrame constructor allocated {bytes} bytes/call " +
+            $"(budget ≤{AllocationBudgets.RenderFrameConstruction}). " +
+            "If RenderFrame grew due to new fields, update AllocationBudgets.RenderFrameConstruction. " +
+            "If the increase is unexpected, check for a re-introduced ReadOnlyCollection wrapper in PrepareFrame.");
     }
 
     // ══════════════════════════════════════════════════════════════════════════════════
@@ -265,17 +262,4 @@ public sealed class AllocationRegressionGuardTests
         public void PublishPlatform(PlatformDiagnostics d) => _store.PublishPlatform(d);
     }
 
-    private readonly struct RenderFrameAcceptsArrayStub { }
-
-    private sealed class RenderFrameConstructorStub
-    {
-        public RenderFrameConstructorStub(FrameContextSnapshot context,
-            IReadOnlyList<RenderFrameAcceptsArrayStub> submissions)
-        {
-            Context     = context;
-            Submissions = submissions; // raw array — no ReadOnlyCollection wrapping
-        }
-        public FrameContextSnapshot                          Context     { get; }
-        public IReadOnlyList<RenderFrameAcceptsArrayStub> Submissions { get; }
     }
-}

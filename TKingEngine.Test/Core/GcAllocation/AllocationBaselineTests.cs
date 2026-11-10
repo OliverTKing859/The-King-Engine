@@ -7,7 +7,7 @@ using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Infrastructure.Logger;
 using TKingEngine.Mathematics.Albredo;
-using System.Collections.ObjectModel;
+using TKingEngine.Modules.Renderer.Submission;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -24,20 +24,13 @@ public sealed class AllocationBaselineTests
 {
     private readonly ITestOutputHelper _output;
 
-    private static readonly string ResultsFile =
-        System.IO.Path.Combine(AppContext.BaseDirectory, "gc_baseline_results.txt");
-
     public AllocationBaselineTests(ITestOutputHelper output)
     {
         _output = output;
     }
 
     private void Report(string label, long bytes)
-    {
-        string line = $"{label}: {bytes} bytes/call";
-        _output.WriteLine(line);
-        System.IO.File.AppendAllText(ResultsFile, line + System.Environment.NewLine);
-    }
+        => _output.WriteLine($"{label}: {bytes} bytes/call");
 
     // ══════════════════════════════════════════════════════════════════════════════════
     // EngineDiagnosticsStore — Confirmed-01
@@ -157,21 +150,19 @@ public sealed class AllocationBaselineTests
     // ══════════════════════════════════════════════════════════════════════════════════
 
     [Fact]
-    public void Measure_RenderFrame_New_ViaReadOnlyCollection()
+    public void Measure_RenderFrame_New()
     {
-        // Simulate PrepareFrame: array wrapped in ReadOnlyCollection.
+        // Raw T[] is passed directly; T[] implements IReadOnlyList<T> so no wrapper is needed.
         var snapshot = FrameContextSnapshot.Capture(new FrameContext
             { UpdateSequence = 1, DeltaTime = 0.016, Width = 1920, Height = 1080 });
-        var submissions = Array.Empty<RenderSubmissionStub>();
-        ReadOnlyCollection<RenderSubmissionStub> wrapped = Array.AsReadOnly(submissions);
+        var submissions = Array.Empty<RenderSubmission>();
 
-        // Measure only the RenderFrame allocation (constructor fast-path).
         long bytes = AllocationMeasurementHelper.MeasureBytesPerCall(() =>
         {
-            _ = new RenderFrameStub(snapshot, wrapped);
+            _ = new RenderFrame(snapshot, submissions);
         });
 
-        Report("[new RenderFrame (ReadOnlyCollection fast-path)]", bytes);
+        Report("[new RenderFrame()]", bytes);
     }
 
     // ══════════════════════════════════════════════════════════════════════════════════
@@ -228,8 +219,16 @@ public sealed class AllocationBaselineTests
     [Fact]
     public void Measure_MultiPartInterpolation_Bypass_WhenTraceDisabled()
     {
-        // Simulates the $"..." + $"..." + $"..." pattern in VulkanRenderer that
-        // bypasses the handler and allocates even when Trace is disabled.
+        // Demonstrates the $"..." + $"..." + $"..." concatenation pattern.
+        // Concatenation produces a plain string before the method call, so the
+        // interpolated-string-handler overload is never selected. In production
+        // code with a real (non-trivial) logger, strings are always built before
+        // the call regardless of log level.
+        // NOTE: This test uses NullLoggerBase (empty Trace method). In Release,
+        // the JIT devirtualizes and inlines the no-op, eliminating string-building
+        // as dead code, so the measured allocation may be 0. The pattern remains
+        // architecturally problematic in production where the logger cannot be
+        // inlined away. See AllocationRegressionGuardTests for the guarded fix.
         var logger = new NullLoggerBase { MinimumLevel = LogLevel.Info };
         ILogger ilogger = logger;
         long timestamp = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -331,22 +330,6 @@ public sealed class AllocationBaselineTests
         public override void Error(LogCategory c, string ctx, string m, Exception e) { }
         public override void Fatal(LogCategory c, string ctx, string m) { }
         public override void Fatal(LogCategory c, string ctx, string m, Exception e) { }
-    }
-
-    // Minimal stubs for types that cannot be constructed in isolation.
-    private readonly struct RenderSubmissionStub { }
-
-    private sealed class RenderFrameStub
-    {
-        public RenderFrameStub(FrameContextSnapshot context, IReadOnlyList<RenderSubmissionStub> subs)
-        {
-            Context     = context;
-            Submissions = subs is ReadOnlyCollection<RenderSubmissionStub> existing
-                ? existing
-                : Array.AsReadOnly(subs.ToArray());
-        }
-        public FrameContextSnapshot               Context     { get; }
-        public IReadOnlyList<RenderSubmissionStub> Submissions { get; }
     }
 
     // Internal accessor for EngineDiagnosticsStore (internal type).
