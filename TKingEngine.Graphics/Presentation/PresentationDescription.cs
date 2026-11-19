@@ -6,7 +6,7 @@ namespace TKingEngine.Graphics.Presentation
     ///     Describes the backend-neutral native presentation target used to connect a window to GPU presentation.
     /// </summary>
     internal readonly record struct PresentationDescription(
-        GraphicsNativeWindowHandle NativeHandle,
-        GraphicsExtent2D           InitialExtent
+        INativePresentationTarget NativeHandle,
+        GraphicsExtent2D          InitialExtent
     );
 }

@@ -1,8 +1,6 @@
 ﻿using Silk.NET.Vulkan;
 using Silk.NET.Vulkan.Extensions.KHR;
 
-using System.Runtime.InteropServices;
-
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Graphics.Presentation;
@@ -16,19 +14,20 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkSurface
     /// <remarks>
     ///     <para>
     ///         The <b>VulkanSurface</b> encapsulates the creation and destruction of a native <c>VkSurfaceKHR</c> handle.
-    ///         Converts platform-specific native window handles into a Vulkan presentation surface required for swapchain creation,
-    ///         The created surface acts as the presentation target used by Vulkan swapchains and presentation queues.
+    ///         Converts a platform-specific <see cref="INativePresentationTarget"/> into a Vulkan presentation surface
+    ///         required for swapchain creation. The created surface acts as the presentation target used by Vulkan
+    ///         swapchains and presentation queues.
     ///     </para>
     ///     <para>
-    ///         The creation workflow is dispatched through platform-specific initialization routines:
+    ///         The creation workflow dispatches on the concrete target type:
     ///         <list type="number">
     ///             <item>
     ///                 <term><see cref="CreateSurface"/></term>
-    ///                 <description>🛠️ <i>Evaluates host OS platform constraints and routes execution.</i></description>
+    ///                 <description>🛠️ <i>Pattern-matches the native target type and routes to the platform handler.</i></description>
     ///             </item>
     ///             <item>
     ///                 <term><see cref="CreateWin32Surface"/></term>
-    ///                 <description>🪟 <i>Instantiates native Win32 surface handles via <c>VK_KHR_win32_surface</c>.</i></description>
+    ///                 <description>🪟 <i>Instantiates a Win32 surface handle via <c>VK_KHR_win32_surface</c>.</i></description>
     ///             </item>
     ///         </list>
     ///     </para>
@@ -38,7 +37,8 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkSurface
     ///     </para>
     ///     <para>
     ///         🧱 <i>Related classes:</i>
-    ///         <seealso cref="GraphicsNativeWindowHandle"/>
+    ///         <seealso cref="INativePresentationTarget"/>
+    ///         <seealso cref="Win32PresentationTarget"/>
     ///         <seealso cref="IDisposable"/>
     ///     </para>
     /// </remarks>
@@ -85,10 +85,10 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkSurface
         /// </remarks>
         /// <param name="vkApi">🛠️ <i>Active Vulkan API entry point instance.</i></param>
         /// <param name="vkInstance">🪢 <i>Vulkan instance associated with the surface lifetime.</i></param>
-        /// <param name="window">🪟 <i>Platform-specific native window handle container.</i></param>
+        /// <param name="nativeTarget">🪟 <i>Platform-specific native presentation target.</i></param>
         /// <param name="logger">🖨️ <i>Diagnostic logging provider.</i></param>
-        /// <exception cref="PlatformNotSupportedException">
-        ///     💥 Thrown when execution occurs on an unsupported operating system platform.
+        /// <exception cref="NotSupportedException">
+        ///     💥 Thrown when the target type has no registered Vulkan surface creation handler.
         /// </exception>
         /// <exception cref="InvalidOperationException">
         ///     💥 Thrown when the required <c>VK_KHR_surface</c> extension is missing on the instance.
@@ -97,10 +97,10 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkSurface
         ///     Thrown when required dependencies are null.
         /// </exception>
         public VulkanSurface(
-            Vk                         vkApi,
-            Instance                   vkInstance,
-            GraphicsNativeWindowHandle nativeWindow,
-            ILogger                    logger
+            Vk                        vkApi,
+            Instance                  vkInstance,
+            INativePresentationTarget nativeTarget,
+            ILogger                   logger
             )
         {
             this._vkApi      = vkApi;
@@ -124,7 +124,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkSurface
 
             this._khrSurface = khrSurface;
 
-            Handle = CreateSurface(nativeWindow);
+            Handle = CreateSurface(nativeTarget);
 
             logger.Info(
                 LogCategory,
@@ -137,32 +137,28 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkSurface
         // SURFACE CREATION
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
-        ///     🛠️ Evaluates host platform runtime environments and dispatches creation to platform-specific extension handlers.
+        ///     🛠️ Dispatches surface creation by pattern-matching the concrete <see cref="INativePresentationTarget"/> type.
         /// </summary>
-        /// <param name="nativeWindow">🪟 <i>Native window handle containing platform-specific window references.</i></param>
+        /// <param name="nativeTarget">🪟 <i>Platform-specific native presentation target.</i></param>
         /// <returns>🪞 <i>The newly constructed <see cref="SurfaceKHR"/> handle.</i></returns>
-        /// <exception cref="PlatformNotSupportedException">
-        ///     💥 Thrown when the current runtime platform lacks native Vulkan presentation support.
+        /// <exception cref="NotSupportedException">
+        ///     💥 Thrown when the target type has no registered Vulkan surface creation handler.
         /// </exception>
-        private SurfaceKHR CreateSurface(GraphicsNativeWindowHandle nativeWindow)
+        private SurfaceKHR CreateSurface(INativePresentationTarget nativeTarget)
         {
-            // ═══ Dispatch to the platform-specific surface implementation
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-            {
-                return CreateWin32Surface(nativeWindow);
-            }
+            if (nativeTarget is Win32PresentationTarget win32)
+                return CreateWin32Surface(win32);
 
-            // ═══ TODO FUTURE: Other Platforms
-            // ═══ Structure prepared for future platform extensions (X11, Wayland)
+            // ═══ TODO FUTURE: Add X11PresentationTarget and WaylandPresentationTarget cases here
 
             _logger.Error(
                 LogCategory,
                 LogContext,
-                $"Vulkan surface creation is not supported on platform: {RuntimeInformation.OSDescription}"
+                $"Vulkan surface creation is not supported for presentation target type: {nativeTarget.GetType().Name}"
             );
 
-            throw new PlatformNotSupportedException(
-                $"{LogCategory}:{LogContext} Vulkan surface creation is not supported on platform: {RuntimeInformation.OSDescription}");
+            throw new NotSupportedException(
+                $"{LogCategory}:{LogContext} Vulkan surface creation is not supported for presentation target type: {nativeTarget.GetType().Name}");
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -171,12 +167,12 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkSurface
         /// <summary>
         ///     🪟 Allocates a Win32-specific Vulkan surface using <c>vkCreateWin32SurfaceKHR</c>.
         /// </summary>
-        /// <param name="nativeWindow">🪟 <i>Native window container containing valid <c>HWND</c> and <c>HINSTANCE</c> handles.</i></param>
+        /// <param name="target">🪟 <i>Win32 presentation target providing the validated <c>HWND</c> and <c>HINSTANCE</c>.</i></param>
         /// <returns>🪞 <i>The allocated Win32 <see cref="SurfaceKHR"/> handle.</i></returns>
         /// <exception cref="InvalidOperationException">
-        ///     💥 Thrown when <c>VK_KHR_win32_surface</c> is missing or window handles are uninitialized.
+        ///     💥 Thrown when <c>VK_KHR_win32_surface</c> is missing or surface creation fails.
         /// </exception>
-        private SurfaceKHR CreateWin32Surface(GraphicsNativeWindowHandle nativeWindow)
+        private SurfaceKHR CreateWin32Surface(Win32PresentationTarget target)
         {
             // ═══ Load the Win32 surface extension required for HWND presentation
             if (!_vkApi.TryGetInstanceExtension(
@@ -198,26 +194,12 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkSurface
                 );
             }
 
-            // ═══ Win32 surface creation requires both HWND and HINSTANCE
-            if (nativeWindow.Hwnd is null || nativeWindow.HInstance is null)
-            {
-                _logger.Error(
-                    LogCategory,
-                    LogContext,
-                    "Native Win32 window handle is missing (HWND or HINSTANCE)."
-                );
-
-                throw new InvalidOperationException(
-                    $"{LogCategory}:{LogContext} Native Win32 window handle is missing (HWND or HINSTANCE)."
-                );
-            }
-
-            // ═══ Configure Win32 window information for Vulkan surface creation
+            // ═══ HWND and HINSTANCE are guaranteed non-zero by Win32PresentationTarget construction
             var createInfoKHR = new Win32SurfaceCreateInfoKHR
             {
                 SType     = StructureType.Win32SurfaceCreateInfoKhr,
-                Hwnd      = (nint)nativeWindow.Hwnd.Value,
-                Hinstance = (nint)nativeWindow.HInstance.Value
+                Hwnd      = target.Hwnd,
+                Hinstance = target.HInstance
             };
 
             SurfaceKHR surface;

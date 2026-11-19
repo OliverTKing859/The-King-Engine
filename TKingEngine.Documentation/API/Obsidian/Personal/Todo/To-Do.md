@@ -198,15 +198,15 @@ Das ist kein aktueller Fehler aus diesem Code alleine, aber definitiv etwas, das
 
 ## Pipeline
 
-- GraphicsPipeline
-    - Warum muss es Device kennen?
+- ~~GraphicsPipeline~~
+    - ~~Warum muss es Device kennen?~~
 
-- GraphicsPipelineDescription
-    - Warum gibt es überhaupt diese Klasse, wenn es keine Funktion aufweist?
+- ~~GraphicsPipelineDescription~~
+    - ~~Warum gibt es überhaupt diese Klasse, wenn es keine Funktion aufweist?~~
 
-- GraphicsVertexLayout
-    - Stride Semantik prüfen
-    - Hot Path überprüfen, nicht das es ein Performance Killer ist.
+- ~~GraphicsVertexLayout~~
+    - ~~Stride Semantik prüfen~~
+    - ~~Hot Path überprüfen, nicht das es ein Performance Killer ist.~~
 
 # Presentation
 

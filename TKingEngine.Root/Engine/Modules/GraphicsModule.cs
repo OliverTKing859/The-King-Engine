@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Graphics;
@@ -13,6 +15,7 @@ using TKingEngine.Graphics.Primitives;
 
 using TKingEngine.Internal.Graphics.Config;
 using TKingEngine.Internal.Graphics.Settings;
+using TKingEngine.Internal.Window.Context.Handle;
 using TKingEngine.Internal.Window.Device;
 using TKingEngine.Internal.Window;
 
@@ -194,16 +197,10 @@ namespace TKingEngine.Root.Engine.Modules
             var native = _windowContext.GetNativeHandle();
             var size = _window.ClientExtent;
 
+            INativePresentationTarget nativeTarget = BuildPresentationTarget(native);
+
             var surface = new PresentationDescription(
-                new GraphicsNativeWindowHandle(
-                    native.Hwnd,
-                    native.HInstance,
-                    native.Display,
-                    native.XWindow,
-                    native.WaylandDisplay,
-                    native.WaylandSurface,
-                    native.NSWindow
-                ),
+                nativeTarget,
                 new GraphicsExtent2D(
                     (uint)Math.Max(1, size.X),
                     (uint)Math.Max(1, size.Y)
@@ -220,6 +217,35 @@ namespace TKingEngine.Root.Engine.Modules
                 LogCategory,
                 LogContext,
                 "Activate completed"
+            );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PRESENTATION TARGET CONSTRUCTION
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     Constructs the platform-specific <see cref="INativePresentationTarget"/> from the native window handle.
+        ///     Platform detection and handle validation are centralized here.
+        /// </summary>
+        private INativePresentationTarget BuildPresentationTarget(INativeWindowHandle native)
+        {
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            {
+                if (native.Hwnd is not { } hwnd)
+                    throw new InvalidOperationException(
+                        "Win32 HWND is not available from the native window handle on Windows."
+                    );
+
+                if (native.HInstance is not { } hinstance)
+                    throw new InvalidOperationException(
+                        "Win32 HINSTANCE is not available from the native window handle on Windows."
+                    );
+
+                return new Win32PresentationTarget(hwnd, hinstance);
+            }
+
+            throw new PlatformNotSupportedException(
+                $"Native presentation target construction is not supported on platform: {RuntimeInformation.OSDescription}"
             );
         }
 
