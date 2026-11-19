@@ -27,7 +27,10 @@ public sealed class EngineDiagnosticsSinkTests
             queueDepth: 3,
             inFlightFrames: 2,
             width: 1920,
-            height: 1080);
+            height: 1080,
+            isRepeatedFrame: false,
+            skippedGameFrames: 0,
+            handoffLatencyMs: double.NaN);
 
         RenderDiagnostics render = sink.Snapshot.Render;
         Assert.Equal(42, render.FrameId);
@@ -96,7 +99,10 @@ public sealed class EngineDiagnosticsSinkTests
             queueDepth: 1,
             inFlightFrames: 1,
             width: 1280,
-            height: 720);
+            height: 720,
+            isRepeatedFrame: false,
+            skippedGameFrames: 0,
+            handoffLatencyMs: double.NaN);
 
         sink.PublishRenderSchedule(
             opportunitySequence: 100,
@@ -130,7 +136,7 @@ public sealed class EngineDiagnosticsSinkTests
         var t1 = Task.Run(() =>
         {
             for (int i = 0; i < iterations; i++)
-                sink.PublishRender(i, 0, 0, 0, 0, 0, 0);
+                sink.PublishRender(i, 0, 0, 0, 0, 0, 0, false, 0, double.NaN);
         });
 
         var t2 = Task.Run(() =>

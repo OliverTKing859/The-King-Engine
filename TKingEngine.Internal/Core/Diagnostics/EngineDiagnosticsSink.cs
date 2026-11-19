@@ -23,13 +23,17 @@ public sealed class EngineDiagnosticsSink : IEngineDiagnosticsSink
         int queueDepth,
         int inFlightFrames,
         uint width,
-        uint height)
+        uint height,
+        bool isRepeatedFrame,
+        long skippedGameFrames,
+        double handoffLatencyMs)
     {
         _store.PublishRender(new RenderDiagnostics(
             frameId, frameAgeMs,
             double.NaN, double.NaN, double.NaN, double.NaN, double.NaN, double.NaN,
             executeTotalMs, queueDepth, inFlightFrames, width, height,
-            double.NaN, double.NaN, double.NaN));
+            double.NaN, double.NaN, double.NaN,
+            isRepeatedFrame, skippedGameFrames, handoffLatencyMs));
     }
 
     public void PublishRenderSchedule(

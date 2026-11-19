@@ -39,7 +39,10 @@ public sealed class EngineDiagnosticsAbstractionTests
             queueDepth: 3,
             inFlightFrames: 1,
             width: 1280,
-            height: 720);
+            height: 720,
+            isRepeatedFrame: false,
+            skippedGameFrames: 0,
+            handoffLatencyMs: double.NaN);
 
         Assert.Equal(7, sink.Snapshot.Render.FrameId);
         Assert.Equal(1280u, sink.Snapshot.Render.Width);
@@ -98,7 +101,8 @@ public sealed class EngineDiagnosticsAbstractionTests
         public EngineDiagnosticsSnapshot Snapshot => EngineDiagnosticsSnapshot.Empty;
 
         public void PublishRender(long frameId, double frameAgeMs, double executeTotalMs,
-            int queueDepth, int inFlightFrames, uint width, uint height) { }
+            int queueDepth, int inFlightFrames, uint width, uint height,
+            bool isRepeatedFrame, long skippedGameFrames, double handoffLatencyMs) { }
 
         public void PublishRenderSchedule(long opportunitySequence, double tickIntervalMs,
             double waitDurationMs, double executeDurationMs) { }

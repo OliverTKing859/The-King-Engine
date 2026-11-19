@@ -17,7 +17,10 @@ public interface IEngineDiagnosticsSink
         int queueDepth,
         int inFlightFrames,
         uint width,
-        uint height);
+        uint height,
+        bool isRepeatedFrame,
+        long skippedGameFrames,
+        double handoffLatencyMs);
 
     void PublishRenderSchedule(
         long opportunitySequence,

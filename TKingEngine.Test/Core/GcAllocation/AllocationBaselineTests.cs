@@ -78,7 +78,7 @@ public sealed class AllocationBaselineTests
         var sink = new EngineDiagnosticsSink();
         // Prime with an initial render snapshot so PublishRenderSchedule has a
         // previous value to merge into.
-        sink.PublishRender(1, 0, 0, 0, 0, 0, 0);
+        sink.PublishRender(1, 0, 0, 0, 0, 0, 0, false, 0, double.NaN);
 
         long bytes = AllocationMeasurementHelper.MeasureBytesPerCall(
             () => sink.PublishRenderSchedule(1, 16.0, 14.0, 2.0));

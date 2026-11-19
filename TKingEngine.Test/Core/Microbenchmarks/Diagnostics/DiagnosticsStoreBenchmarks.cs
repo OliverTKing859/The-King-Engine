@@ -71,7 +71,7 @@ public sealed class DiagnosticsStoreBenchmarks
         var sink = new EngineDiagnosticsSink();
 
         var profile = MicrobenchmarkHelper.MeasureProfile(
-            () => sink.PublishRender(1, 0, 16.0, 0, 0, 1920, 1080));
+            () => sink.PublishRender(1, 0, 16.0, 0, 0, 1920, 1080, false, 0, double.NaN));
 
         Report("[DiagnosticsSink.PublishRender]", profile);
     }
@@ -103,7 +103,7 @@ public sealed class DiagnosticsStoreBenchmarks
     {
         // Prime the sink so PublishRenderSchedule has an existing snapshot to merge.
         var sink = new EngineDiagnosticsSink();
-        sink.PublishRender(1, 0, 16.0, 0, 0, 1920, 1080);
+        sink.PublishRender(1, 0, 16.0, 0, 0, 1920, 1080, false, 0, double.NaN);
 
         var profile = MicrobenchmarkHelper.MeasureProfile(
             () => sink.PublishRenderSchedule(1, 16.6, 14.0, 2.0));
@@ -120,7 +120,7 @@ public sealed class DiagnosticsStoreBenchmarks
     {
         // Measures the Volatile.Read path consumed by the UI / overlay.
         var sink = new EngineDiagnosticsSink();
-        sink.PublishRender(1, 0, 16.0, 0, 0, 1920, 1080);
+        sink.PublishRender(1, 0, 16.0, 0, 0, 1920, 1080, false, 0, double.NaN);
 
         var profile = MicrobenchmarkHelper.MeasureProfile(
             () => { var _ = sink.Snapshot; });

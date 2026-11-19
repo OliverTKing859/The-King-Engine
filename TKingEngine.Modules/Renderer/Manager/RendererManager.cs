@@ -78,6 +78,10 @@ namespace TKingEngine.Modules.Renderer.Manager
         private long _retiredFrameCount;
         private ulong _renderFrameId;
 
+        // Render-thread-only frame tracking — no synchronization needed.
+        private ulong _lastRenderedUpdateSequence;
+        private bool  _hasRenderedFrame;
+
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
@@ -279,6 +283,20 @@ namespace TKingEngine.Modules.Renderer.Manager
                 return;
             }
 
+            long preparedTimestamp = preparedFrame.CreatedTimestamp;
+            long readTimestamp = Stopwatch.GetTimestamp();
+
+            ulong currentSeq = preparedFrame.Context.UpdateSequence;
+            bool isRepeat = _hasRenderedFrame && currentSeq == _lastRenderedUpdateSequence;
+            long skippedCount = (_hasRenderedFrame && !isRepeat && currentSeq > _lastRenderedUpdateSequence)
+                ? (long)(currentSeq - _lastRenderedUpdateSequence - 1)
+                : 0L;
+            _hasRenderedFrame = true;
+            _lastRenderedUpdateSequence = currentSeq;
+
+            double actualFrameAgeMs = Stopwatch.GetElapsedTime(preparedTimestamp, readTimestamp).TotalMilliseconds;
+            double handoffLatencyMs = isRepeat ? double.NaN : actualFrameAgeMs;
+
             // Build a render-owned envelope for this opportunity. The Game-owned
             // latest snapshot is never mutated by the Render thread.
             RenderFrame frame = new(preparedFrame.Context, preparedFrame.Submissions)
@@ -354,12 +372,15 @@ namespace TKingEngine.Modules.Renderer.Manager
             _queue.Clear();
             _diagnostics?.PublishRender(
                 checked((long)frame.RenderFrameId),
-                Stopwatch.GetElapsedTime(frame.CreatedTimestamp).TotalMilliseconds,
+                actualFrameAgeMs,
                 Stopwatch.GetElapsedTime(executeStart).TotalMilliseconds,
                 queueDepth,
                 _inFlightFrames.Count,
                 frame.Context.Width,
-                frame.Context.Height);
+                frame.Context.Height,
+                isRepeat,
+                skippedCount,
+                handoffLatencyMs);
         }
 
         private void AppendOverlayCommands(RenderFrame frame, IGraphicsManager graphics, GraphicsRenderEncoder render)

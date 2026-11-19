@@ -17,9 +17,25 @@ public readonly record struct RenderDiagnostics(
     uint Height,
     double TickIntervalMs,
     double WaitDurationMs,
-    double ExecutionDurationMs)
+    double ExecutionDurationMs,
+    bool IsRepeatedFrame,
+    long SkippedGameFrames,
+    double HandoffLatencyMs)
 {
+    /// <summary>Backward-compatible constructor that defaults the three new fields.</summary>
+    public RenderDiagnostics(long frameId, double frameAgeMs, double fenceWaitMs,
+        double descriptorResetMs, double acquireMs, double recordingMs,
+        double queueSubmitMs, double presentMs, double executeTotalMs,
+        int queueDepth, int inFlightFrames, uint width, uint height,
+        double tickIntervalMs, double waitDurationMs, double executionDurationMs)
+        : this(frameId, frameAgeMs, fenceWaitMs, descriptorResetMs, acquireMs,
+               recordingMs, queueSubmitMs, presentMs, executeTotalMs,
+               queueDepth, inFlightFrames, width, height,
+               tickIntervalMs, waitDurationMs, executionDurationMs,
+               false, 0, double.NaN) { }
+
     public static RenderDiagnostics Empty => new(
         0, double.NaN, double.NaN, double.NaN, double.NaN, double.NaN,
-        double.NaN, double.NaN, double.NaN, 0, 0, 0, 0, double.NaN, double.NaN, double.NaN);
+        double.NaN, double.NaN, double.NaN, 0, 0, 0, 0, double.NaN, double.NaN, double.NaN,
+        false, 0, double.NaN);
 }
