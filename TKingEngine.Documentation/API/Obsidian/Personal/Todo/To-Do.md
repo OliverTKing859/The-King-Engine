@@ -379,14 +379,14 @@ Gerade wegen deiner neu eingeführten Multithreading-Architektur ist das wichtig
 
 # Resources
 
-- GraphicsBuffer
-    - Sauber
-    - Device wieder fragen warum es das gibt.
-        - dann ist das entweder ein schönes konsistentes Konzept — oder viel redundanter Zustand.
+- ~~GraphicsBuffer~~
+    - ~~Sauber~~
+    - ~~Device wieder fragen warum es das gibt.~~
+        - ~~dann ist das entweder ein schönes konsistentes Konzept — oder viel redundanter Zustand.~~
 
-- GraphicsBufferDescriptor
-    - IsEmpty ist sematisch fragwürdig
-    - Ob der Konstruktor 0 Byte erlauben sollte, müssen wir beim tatsächlichen CreateBuffer-Verhalten prüfen.
+- ~~GraphicsBufferDescriptor~~
+    - ~~IsEmpty ist sematisch fragwürdig~~
+    - ~~Ob der Konstruktor 0 Byte erlauben sollte, müssen wir beim tatsächlichen CreateBuffer-Verhalten prüfen.~~
 
 - GraphicsBufferKind
     - Ist GraphicsBufferKind wirklich ein Kind, oder versucht es gerade, verschiedene Eigenschaften in ein einziges Enum zu quetschen?

@@ -11,6 +11,6 @@ namespace TKingEngine.Graphics.Resources
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        public bool IsEmpty => SizeInBytes == 0;
+        public bool IsZeroSized => SizeInBytes == 0;
     }
 }

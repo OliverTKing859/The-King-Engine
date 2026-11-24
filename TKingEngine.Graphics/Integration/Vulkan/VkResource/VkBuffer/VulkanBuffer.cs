@@ -64,8 +64,8 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkBuffer
             ArgumentNullException.ThrowIfNull(descriptor);
             ArgumentNullException.ThrowIfNull(logger);
 
-            if (descriptor.IsEmpty)
-                throw new ArgumentException("Graphics buffer descriptor cannot be empty.", nameof(descriptor));
+            if (descriptor.IsZeroSized)
+                throw new ArgumentException("Graphics buffer size must be greater than zero.", nameof(descriptor));
 
             _vkApi     = vkApi;
             _vkDevice  = vkDevice;
