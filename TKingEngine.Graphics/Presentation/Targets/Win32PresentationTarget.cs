@@ -1,4 +1,4 @@
-namespace TKingEngine.Graphics.Presentation
+namespace TKingEngine.Graphics.Presentation.Targets
 {
     /// <summary>
     ///     Win32 native presentation target carrying the window and module instance handles

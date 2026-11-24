@@ -3,7 +3,6 @@ using Silk.NET.Vulkan;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
-using TKingEngine.Graphics.Device;
 using TKingEngine.Graphics.Resources;
 using TKingEngine.Graphics.Integration.Vulkan.VkMemory;
 
@@ -56,14 +55,12 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkBuffer
         ///     For host-visible buffers, write data via <see cref="MappedPointer"/>.
         /// </summary>
         public VulkanBuffer(
-            GraphicsDevice           device,
             Vk                       vkApi,
             VkDeviceHandle           vkDevice,
             VulkanMemoryAllocator    allocator,
             GraphicsBufferDescriptor descriptor,
             ILogger                  logger)
         {
-            Device = device ?? throw new ArgumentNullException(nameof(device));
             ArgumentNullException.ThrowIfNull(descriptor);
             ArgumentNullException.ThrowIfNull(logger);
 
@@ -86,14 +83,13 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkBuffer
         ///     Device-local buffers must be initialized via a <see cref="Transfer.GraphicsTransferBatch"/>.
         /// </summary>
         public VulkanBuffer(
-            GraphicsDevice           device,
             Vk                       vkApi,
             VkDeviceHandle           vkDevice,
             VulkanMemoryAllocator    allocator,
             GraphicsBufferDescriptor descriptor,
             ReadOnlySpan<byte>       data,
             ILogger                  logger)
-            : this(device, vkApi, vkDevice, allocator, descriptor, logger)
+            : this(vkApi, vkDevice, allocator, descriptor, logger)
         {
             if ((ulong)data.Length != descriptor.SizeInBytes)
                 throw new ArgumentException(
@@ -115,7 +111,6 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkBuffer
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        public override GraphicsDevice           Device     { get; }
         public override GraphicsBufferDescriptor Descriptor { get; }
 
         /// <summary>Native Vulkan buffer handle.</summary>

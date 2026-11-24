@@ -36,7 +36,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan
             _nativeSurface = new VulkanSurface(
                 vkApi,
                 instance,
-                description.NativeHandle,
+                description.NativeTarget,
                 logger
             );
         }

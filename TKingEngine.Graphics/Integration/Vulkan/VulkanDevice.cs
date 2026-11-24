@@ -104,7 +104,6 @@ namespace TKingEngine.Graphics.Integration.Vulkan
         // ════════════════════════════════════════════════════════════════════════════════
         public override GraphicsBuffer CreateBuffer(GraphicsBufferDescriptor descriptor)
             => new VulkanBuffer(
-                this,
                 _vkApi,
                 NativeDevice.LogicalDevice,
                 MemoryAllocator,
@@ -131,7 +130,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan
             {
                 // Host-visible: direct map-copy, no transfer needed.
                 return new VulkanBuffer(
-                    this, _vkApi, NativeDevice.LogicalDevice,
+                    _vkApi, NativeDevice.LogicalDevice,
                     MemoryAllocator, descriptor, data, _logger);
             }
 

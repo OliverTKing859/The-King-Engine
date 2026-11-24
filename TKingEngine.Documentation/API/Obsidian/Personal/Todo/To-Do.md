@@ -208,18 +208,18 @@ Das ist kein aktueller Fehler aus diesem Code alleine, aber definitiv etwas, das
     - ~~Stride Semantik prüfen~~
     - ~~Hot Path überprüfen, nicht das es ein Performance Killer ist.~~
 
-# Presentation
+# ~~Presentation~~
 
-- GraphicsNativeWindowHandle
-    - gefahr läuft zu einer Handle Sammelobjekt zu werden.
-    - inkonsistente Kombinationen könne.
+- ~~GraphicsNativeWindowHandle~~
+    - ~~gefahr läuft zu einer Handle Sammelobjekt zu werden.~~
+    - ~~inkonsistente Kombinationen könne.~~
 
-- GraphicsSurface
-    - ist InitialExtent wirklich eine einmalige Initialinformation?
-    - Ist nur gut wenn: "InitialExtent ist deshalb gut, wenn wirklich nur die Erzeugungsinformation gemeint ist."
+- ~~GraphicsSurface~~
+    - ~~ist InitialExtent wirklich eine einmalige Initialinformation?~~
+    - ~~Ist nur gut wenn: "InitialExtent ist deshalb gut, wenn wirklich nur die Erzeugungsinformation gemeint ist."~~
 
-- GraphicsPresenter
-    - Siehe Text
+- ~~GraphicsPresenter~~
+    - ~~Siehe Text~~
 
 ```text
 🔥 Aber Present(GraphicsSubmission) ist eine Sache, die ich ganz genau hinterfragen würde
@@ -369,13 +369,13 @@ statt mitten in Present() irgendwelche Swapchain-Objekte auszutauschen.
 Gerade wegen deiner neu eingeführten Multithreading-Architektur ist das wichtig.
 ```
 
-- PresentationDescription
-    - Sauber
+- ~~PresentationDescription~~
+    - ~~Sauber~~
 
-# Primitives
+# ~~Primitives~~
 
-- GraphicsExtend2D
-    - Sauber
+- ~~GraphicsExtend2D~~
+    - ~~Sauber~~
 
 # Resources
 

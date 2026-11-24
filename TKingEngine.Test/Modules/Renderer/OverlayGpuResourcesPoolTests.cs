@@ -32,13 +32,11 @@ namespace TKingEngine.Test.Modules.Renderer
             public int WriteCallCount { get; private set; }
             public int LastWriteLength { get; private set; }
 
-            public TrackingBuffer(GraphicsDevice device, GraphicsBufferDescriptor descriptor)
+            public TrackingBuffer(GraphicsBufferDescriptor descriptor)
             {
-                Device     = device;
                 Descriptor = descriptor;
             }
 
-            public override GraphicsDevice           Device     { get; }
             public override GraphicsBufferDescriptor Descriptor { get; }
 
             public void RecordWrite(int length)
@@ -63,7 +61,7 @@ namespace TKingEngine.Test.Modules.Renderer
 
             public override GraphicsBuffer CreateBuffer(GraphicsBufferDescriptor descriptor)
             {
-                var buf = new TrackingBuffer(this, descriptor);
+                var buf = new TrackingBuffer(descriptor);
                 CreatedBuffers.Add(buf);
                 return buf;
             }

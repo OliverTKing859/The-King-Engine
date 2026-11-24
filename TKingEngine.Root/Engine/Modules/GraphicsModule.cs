@@ -24,6 +24,7 @@ using TKingEngine.Modules.Graphics.Facade;
 using TKingEngine.Modules.Graphics.Manager;
 using TKingEngine.Modules.Graphics.Config;
 using TKingEngine.Modules.Shader.Binary;
+using TKingEngine.Graphics.Presentation.Targets;
 
 namespace TKingEngine.Root.Engine.Modules
 {
