@@ -23,9 +23,8 @@ namespace TKingEngine.Modules.Renderer.Overlay
     ///     buffer management, and deferred disposal of retired GPU resources.
     /// </summary>
     /// <remarks>
-    ///     Overlay geometry buffers use <see cref="GraphicsBufferKind.DynamicVertex"/> and
-    ///     <see cref="GraphicsBufferKind.DynamicIndex"/> so they are host-visible and can be
-    ///     written directly from the CPU each frame without a staging transfer or fence wait.
+    ///     Overlay geometry buffers request vertex/index usage, CPU write access, and per-frame
+    ///     updates. The backend chooses the appropriate host-visible or upload strategy.
     ///     Buffer pairs are pooled and reused across frames; a new pair is only allocated when
     ///     the pool is empty or existing capacity is insufficient.
     /// </remarks>
@@ -194,9 +193,19 @@ namespace TKingEngine.Modules.Renderer.Overlay
             if (!_bufferPool.TryDequeue(out OverlayBufferPair? pair))
             {
                 GraphicsBuffer vertex = device.CreateBuffer(
-                    new GraphicsBufferDescriptor(requiredVertexBytes, GraphicsBufferKind.DynamicVertex));
+                    new GraphicsBufferDescriptor(
+                        requiredVertexBytes,
+                        GraphicsBufferUsage.Vertex,
+                        GraphicsBufferCpuAccess.Write,
+                        GraphicsBufferUpdateMode.PerFrame,
+                        GraphicsBufferMemoryPreference.HostVisiblePreferred));
                 GraphicsBuffer index = device.CreateBuffer(
-                    new GraphicsBufferDescriptor(requiredIndexBytes, GraphicsBufferKind.DynamicIndex));
+                    new GraphicsBufferDescriptor(
+                        requiredIndexBytes,
+                        GraphicsBufferUsage.Index,
+                        GraphicsBufferCpuAccess.Write,
+                        GraphicsBufferUpdateMode.PerFrame,
+                        GraphicsBufferMemoryPreference.HostVisiblePreferred));
                 return new OverlayBufferPair(vertex, index);
             }
 
@@ -204,7 +213,12 @@ namespace TKingEngine.Modules.Renderer.Overlay
             {
                 pair.Vertex.Dispose();
                 pair.Vertex = device.CreateBuffer(
-                    new GraphicsBufferDescriptor(requiredVertexBytes, GraphicsBufferKind.DynamicVertex));
+                    new GraphicsBufferDescriptor(
+                        requiredVertexBytes,
+                        GraphicsBufferUsage.Vertex,
+                        GraphicsBufferCpuAccess.Write,
+                        GraphicsBufferUpdateMode.PerFrame,
+                        GraphicsBufferMemoryPreference.HostVisiblePreferred));
                 pair.VertexCapacityBytes = requiredVertexBytes;
             }
 
@@ -212,7 +226,12 @@ namespace TKingEngine.Modules.Renderer.Overlay
             {
                 pair.Index.Dispose();
                 pair.Index = device.CreateBuffer(
-                    new GraphicsBufferDescriptor(requiredIndexBytes, GraphicsBufferKind.DynamicIndex));
+                    new GraphicsBufferDescriptor(
+                        requiredIndexBytes,
+                        GraphicsBufferUsage.Index,
+                        GraphicsBufferCpuAccess.Write,
+                        GraphicsBufferUpdateMode.PerFrame,
+                        GraphicsBufferMemoryPreference.HostVisiblePreferred));
                 pair.IndexCapacityBytes = requiredIndexBytes;
             }
 

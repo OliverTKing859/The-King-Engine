@@ -749,7 +749,7 @@ Priorität: Hoch — besonders Ressourcenlebenszyklus und Fehlerbehandlung.
     
 - Speicheranforderungen anhand des tatsächlichen Verwendungszwecks definieren, statt für alle Buffer pauschal `HostVisibleBit | HostCoherentBit` anzufordern.
     
-- `GraphicsBufferKind` vollständig und explizit auf Vulkan-Usage-Flags abbilden; unbekannte oder zukünftige Werte nicht stillschweigend als Vertex-Buffer behandeln.
+- `GraphicsBufferUsage` vollständig auf Vulkan-Usage-Flags abbilden; unbekannte Usage-Bits werden im Descriptor abgewiesen und nicht stillschweigend als Vertex-Buffer behandelt.
     
 - Prüfen, ob `Descriptor.SizeInBytes` und die angeforderte Speichergröße mit den jeweiligen Vulkan-Anforderungen korrekt verwendet werden.
     

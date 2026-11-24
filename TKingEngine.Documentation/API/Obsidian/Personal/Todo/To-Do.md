@@ -388,30 +388,8 @@ Gerade wegen deiner neu eingeführten Multithreading-Architektur ist das wichtig
     - ~~IsEmpty ist sematisch fragwürdig~~
     - ~~Ob der Konstruktor 0 Byte erlauben sollte, müssen wir beim tatsächlichen CreateBuffer-Verhalten prüfen.~~
 
-- GraphicsBufferKind
-    - Ist GraphicsBufferKind wirklich ein Kind, oder versucht es gerade, verschiedene Eigenschaften in ein einziges Enum zu quetschen?
-
-```text
-🟡 Der Name klingt neutral, aber die Werte sind nicht ganz auf derselben Ebene
-Vertex
-Index
-
-beschreiben Verwendung.
-
-Staging
-
-beschreibt eher Rolle im Datenfluss / Speicherpfad.
-
-Und zukünftig könnten ganz schnell Dinge dazukommen:
-
-Uniform
-Storage
-Indirect
-TransferSource
-TransferDestination
-Readback
-Constant
-```
+- ~~Exklusive Buffer-Klassifizierung~~
+    - ~~Durch `GraphicsBufferUsage`, `GraphicsBufferCpuAccess`, `GraphicsBufferUpdateMode` und `GraphicsBufferMemoryPreference ersetzt.~~
 
 - GraphicsImage
     - Sauber
@@ -1094,26 +1072,9 @@ GraphicsBuffer
 
 GraphicsBufferDescriptor
 
-🟢 grundsätzlich gut.
+🟢 Beschreibt jetzt Größe, kombinierbare GPU-Nutzung, CPU-Zugriff sowie optionale Update- und Speicherpräferenzen.
 
-🟡 IsEmpty semantisch prüfen.
-
-GraphicsBufferKind
-
-🟡 Zukunftsfrage.
-
-Aktuell:
-
-Vertex
-Index
-Staging
-
-mischt möglicherweise unterschiedliche Konzepte:
-
-Vertex/Index = Nutzung
-Staging = Speicher-/Transferrolle
-
-Bei Vulkan könnte das langfristig zu eng werden.
+`GraphicsBufferUsage` und die getrennten Descriptor-Eigenschaften halten GPU-Nutzung, CPU-Zugriff und Backend-Speicherstrategie auseinander.
 
 Image
 GraphicsImage
@@ -1593,5 +1554,3 @@ Und ich würde Variante B zumindest untersuchen, gerade weil du deine Engine aus
 - Alle Module sollen eine neue explizite Lifecycle Funktion bekommen, zwischen Runtime() und Disposed(), Shutdown().
 
 - RenderThread wird nicht mit Vulkan richtig disposed.
-
-

@@ -123,14 +123,24 @@ namespace TKingEngine.Modules.Mesh.Manager
                 return;
 
             GraphicsBuffer vertexBuffer = _graphicsDevice.CreateBuffer(
-                new GraphicsBufferDescriptor((ulong)mesh.VertexData.Length, GraphicsBufferKind.Vertex),
+                new GraphicsBufferDescriptor(
+                    (ulong)mesh.VertexData.Length,
+                    GraphicsBufferUsage.Vertex | GraphicsBufferUsage.TransferDestination,
+                    GraphicsBufferCpuAccess.None,
+                    GraphicsBufferUpdateMode.Static,
+                    GraphicsBufferMemoryPreference.DeviceLocalPreferred),
                 mesh.VertexData.Span
             );
 
             GraphicsBuffer? indexBuffer = mesh.IndexData.IsEmpty
                 ? null
                 : _graphicsDevice.CreateBuffer(
-                    new GraphicsBufferDescriptor((ulong)mesh.IndexData.Length, GraphicsBufferKind.Index),
+                    new GraphicsBufferDescriptor(
+                        (ulong)mesh.IndexData.Length,
+                        GraphicsBufferUsage.Index | GraphicsBufferUsage.TransferDestination,
+                        GraphicsBufferCpuAccess.None,
+                        GraphicsBufferUpdateMode.Static,
+                        GraphicsBufferMemoryPreference.DeviceLocalPreferred),
                     mesh.IndexData.Span
             );
 

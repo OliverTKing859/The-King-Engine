@@ -126,7 +126,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan
             GraphicsBufferDescriptor descriptor,
             ReadOnlySpan<byte>       data)
         {
-            if (!VulkanBuffer.IsDeviceLocalKind(descriptor.Kind))
+            if (VulkanBuffer.UsesHostVisibleMemory(descriptor))
             {
                 // Host-visible: direct map-copy, no transfer needed.
                 return new VulkanBuffer(
@@ -186,22 +186,21 @@ namespace TKingEngine.Graphics.Integration.Vulkan
         {
             if (buffer is not VulkanBuffer vkBuffer)
                 throw new InvalidOperationException("WriteBuffer: buffer must be a VulkanBuffer.");
-            if (!VulkanBuffer.IsHostWritableKind(vkBuffer.Descriptor.Kind))
+            if (!vkBuffer.AllowsCpuWrite)
                 throw new InvalidOperationException(
-                    $"WriteBuffer: buffer of kind {vkBuffer.Descriptor.Kind} is not host-writable. " +
-                    $"Use DynamicVertex, DynamicIndex, Staging, or Uniform.");
+                    $"WriteBuffer: buffer with usage {vkBuffer.Descriptor.Usage} does not allow CPU writes.");
             if (vkBuffer.MappedPointer is null)
-                throw new InvalidOperationException("WriteBuffer: buffer has no persistent mapped pointer.");
-            if ((ulong)data.Length > vkBuffer.Descriptor.SizeInBytes)
+                throw new InvalidOperationException("WriteBuffer: backend did not provide a writable mapping.");
+            if ((ulong)data.Length > vkBuffer.SizeInBytes)
                 throw new ArgumentException(
-                    $"WriteBuffer: data length ({data.Length}) exceeds buffer size ({vkBuffer.Descriptor.SizeInBytes}).",
+                    $"WriteBuffer: data length ({data.Length}) exceeds buffer size ({vkBuffer.SizeInBytes}).",
                     nameof(data));
 
             if (data.IsEmpty)
                 return;
 
             fixed (byte* src = data)
-                System.Buffer.MemoryCopy(src, vkBuffer.MappedPointer, (long)vkBuffer.Descriptor.SizeInBytes, data.Length);
+                System.Buffer.MemoryCopy(src, vkBuffer.MappedPointer, (long)vkBuffer.SizeInBytes, data.Length);
         }
 
         public override unsafe GraphicsTransferFence CreateQueueFence()

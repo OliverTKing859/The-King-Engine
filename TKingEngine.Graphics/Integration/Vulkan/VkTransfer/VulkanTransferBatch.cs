@@ -89,6 +89,10 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkTransfer
                 throw new InvalidOperationException(
                     "VulkanTransferBatch: destination must be a VulkanBuffer.");
 
+            if ((vkBuffer.Descriptor.Usage & GraphicsBufferUsage.TransferDestination) == 0)
+                throw new InvalidOperationException(
+                    "VulkanTransferBatch: destination was not created with TransferDestination usage.");
+
             if ((ulong)data.Length != vkBuffer.Descriptor.SizeInBytes)
                 throw new ArgumentException(
                     "VulkanTransferBatch: data length must match buffer descriptor size.", nameof(data));
@@ -200,7 +204,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkTransfer
 
                 // Memory barrier: transfer write → appropriate read stage.
                 (PipelineStageFlags dstStage, AccessFlags dstAccess) = GetBufferBarrierTarget(
-                    upload.Destination.Descriptor.Kind);
+                    upload.Destination.Descriptor);
 
                 BufferMemoryBarrier barrier = new()
                 {
@@ -291,19 +295,40 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkTransfer
         // BARRIER HELPERS
         // ════════════════════════════════════════════════════════════════════════════════
         private static (PipelineStageFlags Stage, AccessFlags Access) GetBufferBarrierTarget(
-            GraphicsBufferKind kind)
-            => kind switch
+            GraphicsBufferDescriptor descriptor)
+        {
+            PipelineStageFlags stage = 0;
+            AccessFlags access = 0;
+
+            if ((descriptor.Usage & GraphicsBufferUsage.Vertex) != 0)
             {
-                GraphicsBufferKind.Vertex  => (PipelineStageFlags.VertexInputBit,
-                                               AccessFlags.VertexAttributeReadBit),
-                GraphicsBufferKind.Index   => (PipelineStageFlags.VertexInputBit,
-                                               AccessFlags.IndexReadBit),
-                GraphicsBufferKind.Storage => (PipelineStageFlags.ComputeShaderBit
-                                              | PipelineStageFlags.FragmentShaderBit,
-                                               AccessFlags.ShaderReadBit),
-                _                          => (PipelineStageFlags.AllCommandsBit,
-                                               AccessFlags.MemoryReadBit)
-            };
+                stage |= PipelineStageFlags.VertexInputBit;
+                access |= AccessFlags.VertexAttributeReadBit;
+            }
+
+            if ((descriptor.Usage & GraphicsBufferUsage.Index) != 0)
+            {
+                stage |= PipelineStageFlags.VertexInputBit;
+                access |= AccessFlags.IndexReadBit;
+            }
+
+            if ((descriptor.Usage & GraphicsBufferUsage.Indirect) != 0)
+            {
+                stage |= PipelineStageFlags.DrawIndirectBit;
+                access |= AccessFlags.IndirectCommandReadBit;
+            }
+
+            if ((descriptor.Usage & (GraphicsBufferUsage.Uniform | GraphicsBufferUsage.Storage)) != 0)
+            {
+                stage |= PipelineStageFlags.ComputeShaderBit | PipelineStageFlags.FragmentShaderBit;
+                access |= AccessFlags.ShaderReadBit;
+            }
+
+            if (stage == 0)
+                return (PipelineStageFlags.AllCommandsBit, AccessFlags.MemoryReadBit);
+
+            return (stage, access);
+        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // VULKAN HELPERS
