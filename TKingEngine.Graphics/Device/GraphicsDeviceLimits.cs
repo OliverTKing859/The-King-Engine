@@ -43,5 +43,11 @@ namespace TKingEngine.Graphics.Device
         ///     Represents color attachment samples only; depth and stencil attachment limits may differ.
         /// </summary>
         public int MaxColorSamples { get; init; }
+
+        /// <summary>
+        ///     Maximum sampler anisotropy supported by the physical device.
+        ///     Maps to <c>VkPhysicalDeviceLimits.maxSamplerAnisotropy</c>.
+        /// </summary>
+        public float MaxSamplerAnisotropy { get; init; }
     }
 }

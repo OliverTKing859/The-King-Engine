@@ -120,6 +120,17 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkTransfer
                 throw new InvalidOperationException(
                     "VulkanTransferBatch: destination must be a VulkanImage.");
 
+            // The recorded copy fills mip level 0 of the destination image, so the source
+            // payload must match the described image exactly. The byte count comes from the
+            // neutral descriptor contract, not from a backend-local size assumption.
+            long requiredBytes = vkImage.Descriptor.GetMipLevel0ByteCount();
+            if ((long)data.Length != requiredBytes)
+                throw new ArgumentException(
+                    "VulkanTransferBatch: data length must match the image mip level 0 size " +
+                    $"({requiredBytes} bytes for {vkImage.Descriptor.Width}x{vkImage.Descriptor.Height} " +
+                    $"{vkImage.Descriptor.Format}), but was {data.Length}.",
+                    nameof(data));
+
             VulkanStagingBuffer staging = new(_vkApi, _vkDevice, _allocator, (ulong)data.Length);
             try
             {
@@ -235,7 +246,8 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkTransfer
             {
                 VulkanImage img = upload.Destination;
 
-                // Transition: Undefined → TransferDst
+                // Transition the complete chain to TransferDst. Level 0 receives the upload;
+                // the remaining levels are populated by filtered blits below.
                 ImageMemoryBarrier toTransfer = new()
                 {
                     SType               = StructureType.ImageMemoryBarrier,
@@ -276,19 +288,106 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkTransfer
                     1,
                     &copy);
 
-                // Transition: TransferDst → ShaderReadOnly
-                ImageMemoryBarrier toShaderRead = toTransfer;
-                toShaderRead.OldLayout      = ImageLayout.TransferDstOptimal;
-                toShaderRead.NewLayout      = ImageLayout.ShaderReadOnlyOptimal;
-                toShaderRead.SrcAccessMask  = AccessFlags.TransferWriteBit;
-                toShaderRead.DstAccessMask  = AccessFlags.ShaderReadBit;
+                GenerateMipmaps(commandBuffer, img);
+            }
+        }
+
+        private void GenerateMipmaps(CommandBuffer commandBuffer, VulkanImage image)
+        {
+            uint mipLevels = image.Descriptor.MipLevels;
+
+            for (uint level = 1; level < mipLevels; level++)
+            {
+                ImageMemoryBarrier sourceReady = new()
+                {
+                    SType               = StructureType.ImageMemoryBarrier,
+                    OldLayout           = ImageLayout.TransferDstOptimal,
+                    NewLayout           = ImageLayout.TransferSrcOptimal,
+                    SrcQueueFamilyIndex = Vk.QueueFamilyIgnored,
+                    DstQueueFamilyIndex = Vk.QueueFamilyIgnored,
+                    Image               = image.Handle,
+                    SubresourceRange    = new ImageSubresourceRange(
+                        ImageAspectFlags.ColorBit, level - 1, 1, 0, 1),
+                    SrcAccessMask       = AccessFlags.TransferWriteBit,
+                    DstAccessMask       = AccessFlags.TransferReadBit
+                };
+
+                _vkApi.CmdPipelineBarrier(
+                    commandBuffer,
+                    PipelineStageFlags.TransferBit,
+                    PipelineStageFlags.TransferBit,
+                    0, 0, null, 0, null, 1, &sourceReady);
+
+                uint sourceWidth  = Math.Max(1u, image.Descriptor.Width >> (int)(level - 1));
+                uint sourceHeight = Math.Max(1u, image.Descriptor.Height >> (int)(level - 1));
+                uint targetWidth  = Math.Max(1u, image.Descriptor.Width >> (int)level);
+                uint targetHeight = Math.Max(1u, image.Descriptor.Height >> (int)level);
+
+                ImageBlit blit = new()
+                {
+                    SrcSubresource = new ImageSubresourceLayers(
+                        ImageAspectFlags.ColorBit, level - 1, 0, 1),
+                    DstSubresource = new ImageSubresourceLayers(
+                        ImageAspectFlags.ColorBit, level, 0, 1)
+                };
+                blit.SrcOffsets[0] = new Offset3D(0, 0, 0);
+                blit.SrcOffsets[1] = new Offset3D((int)sourceWidth, (int)sourceHeight, 1);
+                blit.DstOffsets[0] = new Offset3D(0, 0, 0);
+                blit.DstOffsets[1] = new Offset3D((int)targetWidth, (int)targetHeight, 1);
+
+                _vkApi.CmdBlitImage(
+                    commandBuffer,
+                    image.Handle,
+                    ImageLayout.TransferSrcOptimal,
+                    image.Handle,
+                    ImageLayout.TransferDstOptimal,
+                    1,
+                    &blit,
+                    Filter.Linear);
+            }
+
+            if (mipLevels > 1)
+            {
+                ImageMemoryBarrier generatedLevels = new()
+                {
+                    SType               = StructureType.ImageMemoryBarrier,
+                    OldLayout           = ImageLayout.TransferSrcOptimal,
+                    NewLayout           = ImageLayout.ShaderReadOnlyOptimal,
+                    SrcQueueFamilyIndex = Vk.QueueFamilyIgnored,
+                    DstQueueFamilyIndex = Vk.QueueFamilyIgnored,
+                    Image               = image.Handle,
+                    SubresourceRange    = new ImageSubresourceRange(
+                        ImageAspectFlags.ColorBit, 0, mipLevels - 1, 0, 1),
+                    SrcAccessMask       = AccessFlags.TransferReadBit,
+                    DstAccessMask       = AccessFlags.ShaderReadBit
+                };
 
                 _vkApi.CmdPipelineBarrier(
                     commandBuffer,
                     PipelineStageFlags.TransferBit,
                     PipelineStageFlags.FragmentShaderBit,
-                    0, 0, null, 0, null, 1, &toShaderRead);
+                    0, 0, null, 0, null, 1, &generatedLevels);
             }
+
+            ImageMemoryBarrier lastLevel = new()
+            {
+                SType               = StructureType.ImageMemoryBarrier,
+                OldLayout           = ImageLayout.TransferDstOptimal,
+                NewLayout           = ImageLayout.ShaderReadOnlyOptimal,
+                SrcQueueFamilyIndex = Vk.QueueFamilyIgnored,
+                DstQueueFamilyIndex = Vk.QueueFamilyIgnored,
+                Image               = image.Handle,
+                SubresourceRange    = new ImageSubresourceRange(
+                    ImageAspectFlags.ColorBit, mipLevels - 1, 1, 0, 1),
+                SrcAccessMask       = AccessFlags.TransferWriteBit,
+                DstAccessMask       = AccessFlags.ShaderReadBit
+            };
+
+            _vkApi.CmdPipelineBarrier(
+                commandBuffer,
+                PipelineStageFlags.TransferBit,
+                PipelineStageFlags.FragmentShaderBit,
+                0, 0, null, 0, null, 1, &lastLevel);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

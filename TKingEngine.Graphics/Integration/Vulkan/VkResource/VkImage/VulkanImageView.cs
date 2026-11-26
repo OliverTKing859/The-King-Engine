@@ -19,16 +19,21 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkImage
             this._vkApi = vkApi;
             this._vkDevice = vkDevice;
             ArgumentNullException.ThrowIfNull(descriptor);
-            Image = descriptor.Image ?? throw new ArgumentNullException(nameof(descriptor.Image));
+
+            if (descriptor.Image is not VulkanImage vkImage)
+                throw new InvalidOperationException("VulkanImageView: image must be a VulkanImage.");
+
+            Image = vkImage;
             Descriptor = descriptor;
 
+            // The view format is derived from the image descriptor, never declared independently.
             ImageViewCreateInfo createInfo = new()
             {
                 SType = StructureType.ImageViewCreateInfo,
-                Image = ((VulkanImage)Image).Handle,
+                Image = vkImage.Handle,
                 ViewType = ImageViewType.Type2D,
-                Format = Format.R8G8B8A8Unorm,
-                SubresourceRange = new ImageSubresourceRange(ImageAspectFlags.ColorBit, 0, Image.Descriptor.MipLevels, 0, 1)
+                Format = VulkanImage.ToVulkanFormat(vkImage.Descriptor.Format),
+                SubresourceRange = new ImageSubresourceRange(ImageAspectFlags.ColorBit, 0, vkImage.Descriptor.MipLevels, 0, 1)
             };
             if (vkApi.CreateImageView(vkDevice, ref createInfo, null, out ImageView handle) != Result.Success)
                 throw new InvalidOperationException("Failed to create Vulkan image view.");

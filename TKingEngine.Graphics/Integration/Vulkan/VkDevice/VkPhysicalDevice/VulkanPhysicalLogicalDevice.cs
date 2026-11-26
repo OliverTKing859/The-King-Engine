@@ -350,7 +350,12 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkDevice.VkPhysicalDevice
 
             try
             {
-                PhysicalDeviceFeatures features = new();
+                PhysicalDeviceFeatures features = new()
+                {
+                    // Optional: devices without sampler anisotropy remain usable, while the
+                    // enabled-feature contract accurately reports whether it can be requested.
+                    SamplerAnisotropy = SupportedFeatures.SamplerAnisotropy
+                };
 
                 fixed (float* pPriorities = priorities)
                 fixed (DeviceQueueCreateInfo* pQueueInfos = queueCreateInfos)

@@ -19,16 +19,35 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkImage
             this._vkApi = vkApi;
             this._vkDevice = vkDevice;
             Descriptor = descriptor ?? throw new ArgumentNullException(nameof(descriptor));
+
+            if (descriptor.MaxAnisotropy > 1f)
+            {
+                if (!device.Capabilities.Features.SamplerAnisotropy)
+                    throw new NotSupportedException(
+                        "Sampler anisotropy was requested but is not enabled on the graphics device.");
+
+                if (descriptor.MaxAnisotropy > device.Capabilities.Limits.MaxSamplerAnisotropy)
+                    throw new ArgumentOutOfRangeException(
+                        nameof(descriptor),
+                        $"Requested anisotropy {descriptor.MaxAnisotropy} exceeds the device limit " +
+                        $"{device.Capabilities.Limits.MaxSamplerAnisotropy}.");
+            }
+
             SamplerCreateInfo createInfo = new()
             {
                 SType = StructureType.SamplerCreateInfo,
                 MagFilter = ToVulkanFilter(descriptor.Filter),
                 MinFilter = ToVulkanFilter(descriptor.Filter),
-                MipmapMode = SamplerMipmapMode.Linear,
                 AddressModeU = SamplerAddressMode.Repeat,
                 AddressModeV = SamplerAddressMode.Repeat,
                 AddressModeW = SamplerAddressMode.Repeat,
-                MaxLod = float.MaxValue
+                MipmapMode = descriptor.Filter == TKingEngine.API.Module.Texture.TextureFilter.Linear
+                    ? SamplerMipmapMode.Linear
+                    : SamplerMipmapMode.Nearest,
+                MinLod = 0,
+                MaxLod = float.MaxValue,
+                AnisotropyEnable = descriptor.MaxAnisotropy > 1f,
+                MaxAnisotropy = descriptor.MaxAnisotropy
             };
             if (vkApi.CreateSampler(vkDevice, ref createInfo, null, out Sampler handle) != Result.Success)
                 throw new InvalidOperationException("Failed to create Vulkan sampler.");

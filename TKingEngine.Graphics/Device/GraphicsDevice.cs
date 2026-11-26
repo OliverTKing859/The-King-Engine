@@ -51,6 +51,8 @@ namespace TKingEngine.Graphics.Device
         /// <summary>
         ///     Allocates a GPU image and synchronously uploads <paramref name="data"/> into it.
         ///     Convenience overload suitable for static resources.
+        ///     The payload must match the described image (mip level 0); a mismatch is rejected
+        ///     and the allocated image is released again.
         /// </summary>
         public abstract GraphicsImage CreateImage(
             GraphicsImageDescriptor descriptor,

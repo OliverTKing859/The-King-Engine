@@ -49,6 +49,14 @@ namespace TKingEngine.Test.Graphics.Device
             Assert.Equal(0, limits.MaxColorSamples);
         }
 
+        [Fact]
+        public void Default_MaxSamplerAnisotropy_IsZero()
+        {
+            var limits = new GraphicsDeviceLimits();
+
+            Assert.Equal(0f, limits.MaxSamplerAnisotropy);
+        }
+
         // ════════════════════════════════════════════════════════════════════════════════
         // EXPLICIT ASSIGNMENT
         // ════════════════════════════════════════════════════════════════════════════════
@@ -102,7 +110,8 @@ namespace TKingEngine.Test.Graphics.Device
                 MaxTextureDimension3D = 4096u,
                 MaxUniformBufferRange = 65536u,
                 MaxStorageBufferRange = 134217728u,
-                MaxColorSamples       = 4
+                MaxColorSamples       = 4,
+                MaxSamplerAnisotropy  = 16f
             };
 
             Assert.Equal(32768u,     limits.MaxTextureDimension2D);
@@ -110,6 +119,7 @@ namespace TKingEngine.Test.Graphics.Device
             Assert.Equal(65536u,     limits.MaxUniformBufferRange);
             Assert.Equal(134217728u, limits.MaxStorageBufferRange);
             Assert.Equal(4,          limits.MaxColorSamples);
+            Assert.Equal(16f,        limits.MaxSamplerAnisotropy);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

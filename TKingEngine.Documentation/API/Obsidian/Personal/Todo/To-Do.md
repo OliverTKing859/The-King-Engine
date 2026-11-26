@@ -391,11 +391,11 @@ Gerade wegen deiner neu eingeführten Multithreading-Architektur ist das wichtig
 - ~~Exklusive Buffer-Klassifizierung~~
     - ~~Durch `GraphicsBufferUsage`, `GraphicsBufferCpuAccess`, `GraphicsBufferUpdateMode` und `GraphicsBufferMemoryPreference ersetzt.~~
 
-- GraphicsImage
-    - Sauber
+- ~~GraphicsImage~~
+    - ~~Sauber~~
 
-- GraphicsImageDescriptor
-    - Siehe Text
+- ~~GraphicsImageDescriptor~~
+    - ~~Siehe Text~~
 
 ```text
 🟡 MipLevels

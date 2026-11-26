@@ -66,7 +66,11 @@ namespace TKingEngine.Graphics.Transfer
         /// <param name="destination">
         ///     The target image.  Must have been created without initial data.
         /// </param>
-        /// <param name="data">CPU-side pixel bytes to transfer.</param>
+        /// <param name="data">
+        ///     CPU-side pixel bytes to transfer.  Length must equal the image's mip level 0 size
+        ///     (<c>Width x Height x BytesPerPixel</c> as described by the image descriptor).
+        ///     Additional mip levels are allocated but are not filled by this operation.
+        /// </param>
         /// <exception cref="InvalidOperationException">
         ///     Thrown when the batch has already been submitted or disposed.
         /// </exception>

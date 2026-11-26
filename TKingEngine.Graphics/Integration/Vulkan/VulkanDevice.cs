@@ -112,8 +112,8 @@ namespace TKingEngine.Graphics.Integration.Vulkan
 
         public override GraphicsImage CreateImage(GraphicsImageDescriptor descriptor)
             => new VulkanImage(
-                this,
                 _vkApi,
+                NativeDevice.PhysicalDevice,
                 NativeDevice.LogicalDevice,
                 MemoryAllocator,
                 descriptor,
@@ -144,9 +144,19 @@ namespace TKingEngine.Graphics.Integration.Vulkan
             GraphicsImageDescriptor descriptor,
             ReadOnlySpan<byte>      data)
         {
+            // The upload funnel validates that data matches the described image.
+            // A rejected request must not leave an allocated image behind.
             VulkanImage image = (VulkanImage)CreateImage(descriptor);
-            if (!data.IsEmpty)
+            try
+            {
                 SynchronousUploadImage(image, data);
+            }
+            catch
+            {
+                image.Dispose();
+                throw;
+            }
+
             return image;
         }
 
@@ -266,7 +276,8 @@ namespace TKingEngine.Graphics.Integration.Vulkan
                 MaxTextureDimension3D = limits.MaxImageDimension3D,
                 MaxUniformBufferRange = limits.MaxUniformBufferRange,
                 MaxStorageBufferRange = limits.MaxStorageBufferRange,
-                MaxColorSamples       = DeriveMaxColorSamples(limits.FramebufferColorSampleCounts)
+                MaxColorSamples       = DeriveMaxColorSamples(limits.FramebufferColorSampleCounts),
+                MaxSamplerAnisotropy  = limits.MaxSamplerAnisotropy
             };
 
         private static GraphicsFeatureSupport BuildFeatureSupport(PhysicalDeviceFeatures enabled)
