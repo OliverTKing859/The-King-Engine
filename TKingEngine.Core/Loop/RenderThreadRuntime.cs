@@ -262,7 +262,7 @@ internal sealed class RenderThreadRuntime : IDisposable
 
     private void Run()
     {
-        bool renderResourcesInitialized = false;
+        bool renderResourceInitializationStarted = false;
 
         try
         {
@@ -286,10 +286,10 @@ internal sealed class RenderThreadRuntime : IDisposable
 
                 _logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
                     $"Render lifecycle initialization START | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
+                renderResourceInitializationStarted = true;
                 _lifecycle.InitializeRenderAll();
                 _logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
                     $"Render lifecycle initialization COMPLETE | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
-                renderResourcesInitialized = true;
                 _renderInitialized.Set();
                 _logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
                     $"Render initialized signal set | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
@@ -359,7 +359,7 @@ internal sealed class RenderThreadRuntime : IDisposable
         {
             _logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
                 $"Render thread stopping | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={ThreadRole.Render}");
-            if (renderResourcesInitialized)
+            if (renderResourceInitializationStarted)
             {
                 try
                 {

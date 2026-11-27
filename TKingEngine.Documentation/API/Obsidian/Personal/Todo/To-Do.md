@@ -417,9 +417,9 @@ Dann könnte eine spezielle Semantik interessant werden.
 Aber jetzt nicht vorwegnehmen.
 ```
 
-- GraphicsImageFormat
-    - Aktuell sauber
-    - Siehe Text
+- ~~GraphicsImageFormat~~
+    - ~~Aktuell sauber~~
+    - ~~Siehe Text~~
 
 ```text
 🟡 Später wird dieser Enum aber eine größere Aufgabe bekommen
@@ -464,8 +464,8 @@ Resource recreation
 Also genau beim Vulkan-Code.
 ```
 
-- GraphicsImageView
-    - Siehe Text
+- ~~GraphicsImageView~~
+    - ~~Siehe Text~~
 
 ```text
 ⚠️ Aber hier steckt ein mögliches Lifetime-Problem
