@@ -15,7 +15,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkImage
 
         public VulkanSampler(GraphicsDevice device, Vk vkApi, VkDeviceHandle vkDevice, GraphicsSamplerDescriptor descriptor)
         {
-            Device = device ?? throw new ArgumentNullException(nameof(device));
+            ArgumentNullException.ThrowIfNull(device);
             this._vkApi = vkApi;
             this._vkDevice = vkDevice;
             Descriptor = descriptor ?? throw new ArgumentNullException(nameof(descriptor));
@@ -62,7 +62,6 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkImage
                 _ => throw new ArgumentOutOfRangeException(nameof(filter), filter, "Unsupported texture filter.")
             };
 
-        public override GraphicsDevice Device { get; }
         public override GraphicsSamplerDescriptor Descriptor { get; }
         public Sampler Handle { get; private set; }
 

@@ -560,9 +560,9 @@ Mein aktueller Status:
 🟠 nicht zwingend falsch, aber stark refactoring-verdächtig.
 ```
 
-- GraphicsSampler
-    - Sauber
-    - Siehe Text
+- ~~GraphicsSampler~~
+    - ~~Sauber~~
+    - ~~Siehe Text~~
     
 ```text
 🟡 Aber Filter ist wahrscheinlich zu klein

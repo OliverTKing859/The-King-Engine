@@ -20,7 +20,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkImage
             GraphicsImage            image,
             GraphicsImageViewDescriptor descriptor)
         {
-            Device = device ?? throw new ArgumentNullException(nameof(device));
+            ArgumentNullException.ThrowIfNull(device);
             this._vkApi = vkApi;
             this._vkDevice = vkDevice;
             ArgumentNullException.ThrowIfNull(image);
@@ -46,7 +46,6 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkImage
             Handle = handle;
         }
 
-        public override GraphicsDevice Device { get; }
         public override GraphicsImage Image { get; }
         public override GraphicsImageViewDescriptor Descriptor { get; }
         public ImageView Handle { get; private set; }
