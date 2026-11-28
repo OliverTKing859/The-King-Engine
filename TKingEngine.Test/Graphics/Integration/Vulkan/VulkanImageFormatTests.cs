@@ -1,6 +1,6 @@
 using Silk.NET.Vulkan;
 
-using TKingEngine.Graphics.Integration.Vulkan.VkResource.VkImage;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkImage;
 using TKingEngine.Graphics.Resources;
 
 using Xunit;

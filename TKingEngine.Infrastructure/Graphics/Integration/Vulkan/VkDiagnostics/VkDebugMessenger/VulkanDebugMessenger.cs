@@ -1,11 +1,11 @@
-﻿using Silk.NET.Core.Native;
+using Silk.NET.Core.Native;
 using Silk.NET.Vulkan;
 using Silk.NET.Vulkan.Extensions.EXT;
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
-namespace TKingEngine.Graphics.Integration.Vulkan.VkDiagnostics.VkDebugMessenger
+namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDiagnostics.VkDebugMessenger
 {
     /// <summary>
     ///     ⚠️ Manages the complete lifecycle of the Vulkan debug messenger, including native callback registration, message routing and resource cleanup via VK_EXT_debug_utils.

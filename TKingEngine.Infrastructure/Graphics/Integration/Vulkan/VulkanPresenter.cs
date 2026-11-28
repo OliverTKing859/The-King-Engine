@@ -3,15 +3,15 @@ using Silk.NET.Vulkan;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.Graphics.Presentation;
 using TKingEngine.Graphics.Primitives;
-using TKingEngine.Graphics.Integration.Vulkan.VkSynchronization;
-using TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchainManager;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSynchronization;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchainManager;
 
 using TKingEngine.Internal.Graphics.Config;
 
 using EngineGraphicsDevice = TKingEngine.Graphics.Device.GraphicsDevice;
 using TKingEngine.Graphics.Commands.Submission;
 
-namespace TKingEngine.Graphics.Integration.Vulkan
+namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
 {
     internal sealed class VulkanPresenter : GraphicsPresenter
     {

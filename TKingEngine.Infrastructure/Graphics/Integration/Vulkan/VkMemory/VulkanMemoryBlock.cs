@@ -2,7 +2,7 @@ using Silk.NET.Vulkan;
 
 using VkDeviceHandle = Silk.NET.Vulkan.Device;
 
-namespace TKingEngine.Graphics.Integration.Vulkan.VkMemory
+namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory
 {
     /// <summary>
     ///     A single <c>VkDeviceMemory</c> allocation subdivided into smaller suballocations via a

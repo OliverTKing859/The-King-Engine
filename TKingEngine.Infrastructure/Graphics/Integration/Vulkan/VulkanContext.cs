@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using Silk.NET.Vulkan;
 
@@ -12,16 +12,16 @@ using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Graphics.Config;
 using TKingEngine.Internal.Shader.Stage;
 
-using TKingEngine.Graphics.Integration.Vulkan.Settings;
-using TKingEngine.Graphics.Integration.Vulkan.VKShader;
-using TKingEngine.Graphics.Integration.Vulkan.VkDevice.VkDeviceContext;
-using TKingEngine.Graphics.Integration.Vulkan.VkDevice.VkPhysicalDevice;
-using TKingEngine.Graphics.Integration.Vulkan.VkPipeline.VkGraphicsPipeline;
-using TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer;
-using TKingEngine.Graphics.Integration.Vulkan.VkResource.VkDescriptor;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.Settings;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKShader;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkDeviceContext;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkPhysicalDevice;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGraphicsPipeline;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRenderer;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkDescriptor;
 using TKingEngine.Graphics.Commands.Submission;
 
-namespace TKingEngine.Graphics.Integration.Vulkan
+namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
 {
     /// <summary>
     ///     Vulkan runtime composition root coordinating device, command and presentation execution.

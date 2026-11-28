@@ -4,12 +4,12 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
 using TKingEngine.Graphics.Resources;
-using TKingEngine.Graphics.Integration.Vulkan.VkMemory;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory;
 
 using VkDeviceHandle = Silk.NET.Vulkan.Device;
 using Buffer         = Silk.NET.Vulkan.Buffer;
 
-namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkBuffer
+namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkBuffer
 {
     /// <summary>
     ///     Concrete Vulkan implementation of the backend-neutral <see cref="GraphicsBuffer"/> contract.

@@ -1,17 +1,17 @@
-﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
 using TKingEngine.Infrastructure.Graphics.Backend;
 using TKingEngine.Graphics.Device;
 using TKingEngine.Graphics.Presentation;
 using TKingEngine.Graphics.Primitives;
-using TKingEngine.Graphics.Integration.Vulkan.Settings;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.Settings;
 
 using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Stage;
 using TKingEngine.Internal.Graphics.Config;
 
-namespace TKingEngine.Graphics.Integration.Vulkan
+namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
 {
     /// <summary>
     ///     🛠️ Concrete <b>Vulkan implementation</b> of <see cref="IGraphicsBackend"/>.

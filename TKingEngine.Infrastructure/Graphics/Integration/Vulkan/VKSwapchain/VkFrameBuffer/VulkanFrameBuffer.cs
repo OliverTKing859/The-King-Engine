@@ -1,9 +1,9 @@
-﻿using Silk.NET.Vulkan;
+using Silk.NET.Vulkan;
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
-namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkFrameBuffer
+namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkFrameBuffer
 {
     /// <summary>
     ///     🖌️ Encapsulates creation, management, and lifetime of Vulkan <b>framebuffers</b>

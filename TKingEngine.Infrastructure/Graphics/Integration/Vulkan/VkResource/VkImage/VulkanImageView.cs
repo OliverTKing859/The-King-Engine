@@ -5,7 +5,7 @@ using TKingEngine.Graphics.Resources;
 
 using VkDeviceHandle = Silk.NET.Vulkan.Device;
 
-namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkImage
+namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkImage
 {
     internal sealed unsafe class VulkanImageView : GraphicsImageView
     {

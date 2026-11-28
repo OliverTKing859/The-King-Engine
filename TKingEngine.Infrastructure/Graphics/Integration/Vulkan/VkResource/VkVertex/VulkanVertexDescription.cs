@@ -5,7 +5,7 @@ using TKingEngine.API.Module.Mesh.Element.Format;
 
 using TKingEngine.Graphics.Pipeline;
 
-namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkVertex
+namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkVertex
 {
     /// <summary>
     ///     Translates the neutral graphics vertex layout into Vulkan vertex-input descriptions.

@@ -1,12 +1,12 @@
-﻿using Silk.NET.Vulkan;
+using Silk.NET.Vulkan;
 
 using TKingEngine.API.Infrastructure.Logger;
 
-using TKingEngine.Graphics.Integration.Vulkan.Settings;
-using TKingEngine.Graphics.Integration.Vulkan.VkCore.VkInstance;
-using TKingEngine.Graphics.Integration.Vulkan.VkDiagnostics.VkDebugMessenger;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.Settings;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCore.VkInstance;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDiagnostics.VkDebugMessenger;
 
-namespace TKingEngine.Graphics.Integration.Vulkan.VkDevice.VkDeviceContext
+namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkDeviceContext
 {
     /// <summary>
     ///     🌋 Central Vulkan instance context managing the lifetime of the API entry point, Vulkan instance and validation messenger.

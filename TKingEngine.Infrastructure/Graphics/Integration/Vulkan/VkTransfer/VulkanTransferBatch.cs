@@ -3,13 +3,13 @@ using Silk.NET.Vulkan;
 using TKingEngine.Graphics.Device;
 using TKingEngine.Graphics.Resources;
 using TKingEngine.Graphics.Transfer;
-using TKingEngine.Graphics.Integration.Vulkan.VkMemory;
-using TKingEngine.Graphics.Integration.Vulkan.VkResource.VkBuffer;
-using TKingEngine.Graphics.Integration.Vulkan.VkResource.VkImage;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkBuffer;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkImage;
 
 using VkDeviceHandle = Silk.NET.Vulkan.Device;
 
-namespace TKingEngine.Graphics.Integration.Vulkan.VkTransfer
+namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
 {
     /// <summary>
     ///     Vulkan implementation of <see cref="GraphicsTransferBatch"/>.

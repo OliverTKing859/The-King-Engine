@@ -1,4 +1,4 @@
-﻿using Silk.NET.Vulkan;
+using Silk.NET.Vulkan;
 using Silk.NET.Vulkan.Extensions.KHR;
 
 using TKingEngine.API.Infrastructure.Logger;
@@ -6,7 +6,7 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Graphics.Presentation;
 using TKingEngine.Graphics.Presentation.Targets;
 
-namespace TKingEngine.Graphics.Integration.Vulkan.VkSurface
+namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSurface
 {
     /// <summary>
     ///     🪞 <b>Vulkan presentation surface wrapper</b> responsible for creating

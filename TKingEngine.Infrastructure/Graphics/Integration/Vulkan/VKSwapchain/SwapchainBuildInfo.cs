@@ -1,8 +1,8 @@
-﻿using Silk.NET.Vulkan;
+using Silk.NET.Vulkan;
 
-using TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain;
 
-namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain
+namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain
 {
     /// <summary>
     ///     📋 Immutable data container holding all requirements to construct or recreate a <see cref="VulkanSwapchain"/>.

@@ -1,13 +1,13 @@
-﻿using Silk.NET.Vulkan;
+using Silk.NET.Vulkan;
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-using TKingEngine.Graphics.Integration.Vulkan.VkPipeline.VkGraphicsPipeline;
-using TKingEngine.Graphics.Integration.Vulkan.VkResource.VkBuffer;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGraphicsPipeline;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkBuffer;
 
 using VkBufferHandle = Silk.NET.Vulkan.Buffer;
 
-namespace TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandRecorder
+namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCommandRecorder
 {
     /// <summary>
     ///     🌋 <b>Vulkan Command Recorder</b> responsible for recording low-level Vulkan vkCmd* commands into active command buffers.

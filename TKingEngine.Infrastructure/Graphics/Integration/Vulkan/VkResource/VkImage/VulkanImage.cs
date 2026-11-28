@@ -3,11 +3,12 @@ using Silk.NET.Vulkan;
 using TKingEngine.API.Infrastructure.Logger;
 
 using TKingEngine.Graphics.Resources;
-using TKingEngine.Graphics.Integration.Vulkan.VkMemory;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory;
 
 using VkDeviceHandle = Silk.NET.Vulkan.Device;
+using VkImageHandle  = Silk.NET.Vulkan.Image;
 
-namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkImage
+namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkImage
 {
     /// <summary>
     ///     Vulkan implementation of the backend-neutral <see cref="GraphicsImage"/> contract.
@@ -67,7 +68,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkImage
         public override GraphicsImageDescriptor Descriptor { get; }
 
         /// <summary>Native Vulkan image handle.</summary>
-        public Image Handle { get; private set; }
+        public VkImageHandle Handle { get; private set; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // FORMAT CONTRACT
@@ -108,7 +109,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkImage
                 InitialLayout = ImageLayout.Undefined
             };
 
-            if (_vkApi.CreateImage(_vkDevice, ref createInfo, null, out Image image) != Result.Success)
+            if (_vkApi.CreateImage(_vkDevice, ref createInfo, null, out VkImageHandle image) != Result.Success)
                 throw new InvalidOperationException("VulkanImage: Failed to create Vulkan image.");
 
             Handle = image;

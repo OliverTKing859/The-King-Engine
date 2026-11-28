@@ -1,9 +1,9 @@
-﻿using Silk.NET.Vulkan;
+using Silk.NET.Vulkan;
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
-namespace TKingEngine.Graphics.Integration.Vulkan.VkPasses.VkRenderPass
+namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPasses.VkRenderPass
 {
     /// <summary>
     ///     🛣️ <b>Native Vulkan render pass wrapper</b> responsible for describing the rendering workflow and managing the underlying <c>VkRenderPass</c> handle.

@@ -2,7 +2,7 @@ using TKingEngine.API.Infrastructure.Logger;
 
 using TKingEngine.Core.Orchestrator;
 
-using TKingEngine.Graphics.Integration.Vulkan.Settings;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.Settings;
 
 using TKingEngine.Infrastructure.Cursor.Integration.SilkNet.Settings;
 using TKingEngine.Infrastructure.Window.Integration.SilkNet.Settings;

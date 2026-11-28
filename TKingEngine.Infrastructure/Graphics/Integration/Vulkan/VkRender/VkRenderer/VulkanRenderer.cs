@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Diagnostics.CodeAnalysis;
 
@@ -18,20 +18,20 @@ using TKingEngine.Graphics.Binding.Buffer;
 using TKingEngine.Graphics.Primitives;
 using TKingEngine.Graphics.Resources;
 using TKingEngine.Graphics.Pipeline;
-using TKingEngine.Graphics.Integration.Vulkan.VkSynchronization;
-using TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandBuffer;
-using TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandRecorder;
-using TKingEngine.Graphics.Integration.Vulkan.VkPasses.VkRenderPass;
-using TKingEngine.Graphics.Integration.Vulkan.VkPipeline.VkGraphicsPipeline;
-using TKingEngine.Graphics.Integration.Vulkan.VkResource.VkBuffer;
-using TKingEngine.Graphics.Integration.Vulkan.VkResource.VkDescriptor;
-using TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkFrameBuffer;
-using TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain;
-using TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchainManager;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSynchronization;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCommandBuffer;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCommandRecorder;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPasses.VkRenderPass;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGraphicsPipeline;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkBuffer;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkDescriptor;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkFrameBuffer;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchainManager;
 using TKingEngine.Graphics.Commands.Draw;
 using TKingEngine.Graphics.Commands.Submission;
 
-namespace TKingEngine.Graphics.Integration.Vulkan.VkRender.VkRenderer
+namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRenderer
 {
     /// <summary>
     ///     Executes the Vulkan frame lifecycle for the active presenter and graphics submission.

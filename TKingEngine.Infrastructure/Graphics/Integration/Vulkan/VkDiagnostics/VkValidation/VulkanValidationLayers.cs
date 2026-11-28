@@ -1,7 +1,7 @@
-﻿using Silk.NET.Core.Native;
+using Silk.NET.Core.Native;
 using Silk.NET.Vulkan;
 
-namespace TKingEngine.Graphics.Integration.Vulkan.VkDiagnostics.VkValidation
+namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDiagnostics.VkValidation
 {
     /// <summary>
     ///     🛠️ Utility class responsible for verifying that all required Vulkan validation layers defined by the engine are available on the current Vulkan runtime.

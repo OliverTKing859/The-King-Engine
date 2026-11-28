@@ -7,17 +7,17 @@ using TKingEngine.Graphics.Device;
 using TKingEngine.Graphics.Resources;
 using TKingEngine.Graphics.Transfer;
 
-using TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandBuffer;
-using TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandPool;
-using TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandRecorder;
-using TKingEngine.Graphics.Integration.Vulkan.VkDevice.VkPhysicalDevice;
-using TKingEngine.Graphics.Integration.Vulkan.VkMemory;
-using TKingEngine.Graphics.Integration.Vulkan.VkResource.VkBuffer;
-using TKingEngine.Graphics.Integration.Vulkan.VkResource.VkImage;
-using TKingEngine.Graphics.Integration.Vulkan.VkTransfer;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCommandBuffer;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCommandPool;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCommandRecorder;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkPhysicalDevice;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkBuffer;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkImage;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer;
 using TKingEngine.Graphics.Commands.Encoder;
 
-namespace TKingEngine.Graphics.Integration.Vulkan
+namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
 {
     internal sealed class VulkanGraphicsDevice : GraphicsDevice
     {

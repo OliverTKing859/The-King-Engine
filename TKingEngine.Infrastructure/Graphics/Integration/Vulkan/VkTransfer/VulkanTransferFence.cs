@@ -4,7 +4,7 @@ using TKingEngine.Graphics.Transfer;
 
 using VkDeviceHandle = Silk.NET.Vulkan.Device;
 
-namespace TKingEngine.Graphics.Integration.Vulkan.VkTransfer
+namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
 {
     /// <summary>
     ///     Vulkan implementation of <see cref="GraphicsTransferFence"/>.

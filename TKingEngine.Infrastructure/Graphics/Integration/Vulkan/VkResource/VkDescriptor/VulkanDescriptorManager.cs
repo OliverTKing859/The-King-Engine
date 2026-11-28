@@ -1,11 +1,11 @@
 using Silk.NET.Vulkan;
-using TKingEngine.Graphics.Integration.Vulkan.VkSynchronization;
-using TKingEngine.Graphics.Integration.Vulkan.VkResource.VkImage;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSynchronization;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkImage;
 
 using VkDeviceHandle = Silk.NET.Vulkan.Device;
 using TKingEngine.Graphics.Binding.Resource;
 
-namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkDescriptor
+namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkDescriptor
 {
     /// <summary>
     /// Minimal Vulkan descriptor manager for set 0, binding 0 combined image samplers.

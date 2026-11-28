@@ -1,4 +1,4 @@
-﻿using Silk.NET.Vulkan;
+using Silk.NET.Vulkan;
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
@@ -7,7 +7,7 @@ using TKingEngine.Internal.Shader.Artifacts;
 
 using VkDeviceHandle = Silk.NET.Vulkan.Device;
 
-namespace TKingEngine.Graphics.Integration.Vulkan.VKShader
+namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKShader
 {
     /// <summary>
     ///     🔩 Owns a native <c>VkShaderModule</c> created from a backend-neutral

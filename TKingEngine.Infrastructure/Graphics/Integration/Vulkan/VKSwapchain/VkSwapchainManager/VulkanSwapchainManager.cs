@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 
 using Silk.NET.Vulkan;
 using Silk.NET.Vulkan.Extensions.KHR;
@@ -6,11 +6,11 @@ using Silk.NET.Vulkan.Extensions.KHR;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
-using TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain;
 
 using VkDeviceHandle = Silk.NET.Vulkan.Device;
 
-namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchainManager
+namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchainManager
 {
     /// <summary>
     ///     🧠 Central manager responsible for orchestrating the complete Vulkan swapchain lifecycle.

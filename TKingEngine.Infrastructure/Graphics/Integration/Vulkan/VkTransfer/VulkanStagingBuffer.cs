@@ -1,11 +1,11 @@
 using Silk.NET.Vulkan;
 
-using TKingEngine.Graphics.Integration.Vulkan.VkMemory;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory;
 
 using VkDeviceHandle = Silk.NET.Vulkan.Device;
 using VkBuffer       = Silk.NET.Vulkan.Buffer;
 
-namespace TKingEngine.Graphics.Integration.Vulkan.VkTransfer
+namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
 {
     /// <summary>
     ///     A transient host-visible buffer used internally by <see cref="VulkanTransferBatch"/>

@@ -1,6 +1,6 @@
-﻿using Silk.NET.Core.Native;
+using Silk.NET.Core.Native;
 
-namespace TKingEngine.Graphics.Integration.Vulkan.VkCore.VkExtensions
+namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCore.VkExtensions
 {
     /// <summary>
     ///     🛠️ Utility class for converting managed Vulkan string arrays into unmanaged UTF-8 pointer arrays and releasing the allocated memory.

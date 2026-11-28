@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain
+namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain
 {
     /// <summary>
     ///     🤝 Defines the contract for components that defer Vulkan swapchain recreation after framebuffer size changes.

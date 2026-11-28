@@ -1,14 +1,14 @@
-﻿using Silk.NET.Core.Native;
+using Silk.NET.Core.Native;
 using Silk.NET.Vulkan;
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
-using TKingEngine.Graphics.Integration.Vulkan.Settings;
-using TKingEngine.Graphics.Integration.Vulkan.VkCore.VkExtensions;
-using TKingEngine.Graphics.Integration.Vulkan.VkDiagnostics.VkValidation;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.Settings;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCore.VkExtensions;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDiagnostics.VkValidation;
 
-namespace TKingEngine.Graphics.Integration.Vulkan.VkCore.VkInstance
+namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCore.VkInstance
 {
     /// <summary>
     ///     🪢 Creates, owns and manages the lifetime of the native Vulkan <see cref="Instance"/> handle.

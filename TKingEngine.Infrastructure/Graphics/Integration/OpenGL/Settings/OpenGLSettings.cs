@@ -1,6 +1,6 @@
 ﻿using TKingEngine.Internal.Graphics.Settings;
 
-namespace TKingEngine.Graphics.Integration.OpenGL.Settings
+namespace TKingEngine.Infrastructure.Graphics.Integration.OpenGL.Settings
 {
     /// <summary>
     ///     📦 Configuration settings container for initializing the OpenGL graphics context.

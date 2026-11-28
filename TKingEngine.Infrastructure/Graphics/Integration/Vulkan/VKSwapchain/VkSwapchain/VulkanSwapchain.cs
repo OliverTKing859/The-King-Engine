@@ -1,16 +1,17 @@
-﻿using Silk.NET.Vulkan;
+using Silk.NET.Vulkan;
 using Silk.NET.Vulkan.Extensions.KHR;
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
-using TKingEngine.Graphics.Integration.Vulkan.VkPasses.VkRenderPass;
-using TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkFrameBuffer;
-using TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchainManager;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPasses.VkRenderPass;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkFrameBuffer;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchainManager;
 
 using VkDeviceHandle = Silk.NET.Vulkan.Device;
+using VkImageHandle  = Silk.NET.Vulkan.Image;
 
-namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain
+namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain
 {
     /// <summary>
     ///     🌋 <b>Vulkan swapchain resource node</b> responsible for owning the native
@@ -81,7 +82,7 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain
         public SwapchainKHR Handle => _handle;
 
         /// <summary>🖼️ Swapchain images retrieved from the Vulkan driver.</summary>
-        public Image[]     Images      { get; private set; } = [];
+        public VkImageHandle[] Images      { get; private set; } = [];
         /// <summary>🔎 Image views created for each swapchain image.</summary>
         public ImageView[] ImageViews  { get; private set; } = [];
         /// <summary>🎨 Selected pixel format used by swapchain images.</summary>
@@ -526,9 +527,9 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchain
             }
 
             // ═══ Allocate managed image array
-            Images = new Image[imageCount];
+            Images = new VkImageHandle[imageCount];
 
-            fixed (Image* pImages = Images)
+            fixed (VkImageHandle* pImages = Images)
             {
                 // ═══ Second query retrieves image handles
                 Result retrieveResult = _khrSwapchain.GetSwapchainImages(

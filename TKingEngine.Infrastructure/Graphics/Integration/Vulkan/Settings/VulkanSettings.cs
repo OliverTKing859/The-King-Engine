@@ -1,6 +1,6 @@
-﻿using TKingEngine.Internal.Graphics.Settings;
+using TKingEngine.Internal.Graphics.Settings;
 
-namespace TKingEngine.Graphics.Integration.Vulkan.Settings
+namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.Settings
 {
     /// <summary>
     ///     📦 Configuration settings container for initializing the Vulkan graphics API backend.

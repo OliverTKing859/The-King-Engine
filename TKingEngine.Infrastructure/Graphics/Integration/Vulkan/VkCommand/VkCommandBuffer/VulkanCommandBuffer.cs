@@ -1,13 +1,13 @@
-﻿using Silk.NET.Vulkan;
+using Silk.NET.Vulkan;
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
-using TKingEngine.Graphics.Integration.Vulkan.VkSynchronization;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSynchronization;
 
 using VkDeviceHandle = Silk.NET.Vulkan.Device;
 
-namespace TKingEngine.Graphics.Integration.Vulkan.VkCommand.VkCommandBuffer
+namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCommandBuffer
 {
     /// <summary>
     ///     🌋 <b>Vulkan Command Buffer</b> handles allocation, recording lifecycle, recording state tracking and reset operations for per-frame Vulkan command buffers.

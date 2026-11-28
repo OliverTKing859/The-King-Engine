@@ -1,4 +1,4 @@
-﻿using Silk.NET.Vulkan;
+using Silk.NET.Vulkan;
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
@@ -6,7 +6,7 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 using VkDeviceHandle = Silk.NET.Vulkan.Device;
 using Semaphore      = Silk.NET.Vulkan.Semaphore;
 
-namespace TKingEngine.Graphics.Integration.Vulkan.VkSynchronization
+namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSynchronization
 {
     /// <summary>
     ///     🔄️ <b>Owns and manages the lifecycle of per-frame Vulkan synchronization

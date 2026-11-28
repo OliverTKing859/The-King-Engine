@@ -1,15 +1,15 @@
-﻿using Silk.NET.Core.Native;
+using Silk.NET.Core.Native;
 using Silk.NET.Vulkan;
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Graphics.Pipeline;
-using TKingEngine.Graphics.Integration.Vulkan.VkResource.VkVertex;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkVertex;
 
 using VkDeviceHandle = Silk.NET.Vulkan.Device;
 using VulkanPipeline = Silk.NET.Vulkan.Pipeline;
 
-namespace TKingEngine.Graphics.Integration.Vulkan.VkPipeline.VkGraphicsPipeline
+namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGraphicsPipeline
 {
     /// <summary>
     ///     🐍 Encapsulates a native Vulkan graphics pipeline state object,

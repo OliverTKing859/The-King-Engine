@@ -1,6 +1,6 @@
 using Silk.NET.Vulkan;
 
-namespace TKingEngine.Graphics.Integration.Vulkan.VkMemory
+namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory
 {
     /// <summary>
     ///     Represents a sub-allocated region within a <see cref="VulkanMemoryBlock"/>.

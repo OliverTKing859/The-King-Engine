@@ -3,9 +3,9 @@ using Silk.NET.Vulkan;
 using TKingEngine.API.Infrastructure.Logger;
 
 using TKingEngine.Graphics.Presentation;
-using TKingEngine.Graphics.Integration.Vulkan.VkSurface;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSurface;
 
-namespace TKingEngine.Graphics.Integration.Vulkan
+namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
 {
     internal sealed class VulkanSurfaceResource : GraphicsSurface
     {

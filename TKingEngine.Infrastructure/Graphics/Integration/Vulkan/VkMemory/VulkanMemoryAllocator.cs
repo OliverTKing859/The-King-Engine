@@ -5,7 +5,7 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 
 using VkDeviceHandle = Silk.NET.Vulkan.Device;
 
-namespace TKingEngine.Graphics.Integration.Vulkan.VkMemory
+namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory
 {
     /// <summary>
     ///     Manages a pool of <see cref="VulkanMemoryBlock"/> instances per Vulkan memory type,
