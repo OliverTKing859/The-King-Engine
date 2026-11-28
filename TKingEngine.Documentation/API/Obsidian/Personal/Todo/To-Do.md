@@ -587,12 +587,12 @@ Das ist für deinen aktuellen Stand okay.
 Aber beim Ausbau wird GraphicsSamplerDescriptor ziemlich sicher wachsen.
 ```
 
-- GraphicsSamplerDescriptor
-    - Später: 
-        - Linear
-        - Nearest
-        - Anisotropic
-        - Shadow
+- ~~GraphicsSamplerDescriptor~~
+    - ~~Später:~~
+        - ~~Linear~~
+        - ~~Nearest~~
+        - ~~Anisotropic~~
+        - ~~Shadow~~
 
 - GraphicsShaderModule
     - Siehe Text
