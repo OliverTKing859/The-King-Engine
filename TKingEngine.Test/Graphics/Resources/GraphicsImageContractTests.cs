@@ -40,7 +40,7 @@ namespace TKingEngine.Test.Graphics.Resources
             public override GraphicsBuffer CreateBuffer(GraphicsBufferDescriptor d, ReadOnlySpan<byte> data)=> throw new NotImplementedException();
             public override GraphicsImage  CreateImage(GraphicsImageDescriptor d)                          => new StubImage(d);
             public override GraphicsImage  CreateImage(GraphicsImageDescriptor d, ReadOnlySpan<byte> data)  => new StubImage(d);
-            public override GraphicsImageView      CreateImageView(GraphicsImageViewDescriptor d)  => throw new NotImplementedException();
+            public override GraphicsImageView      CreateImageView(GraphicsImage image, GraphicsImageViewDescriptor d)  => throw new NotImplementedException();
             public override GraphicsSampler        CreateSampler(GraphicsSamplerDescriptor d)      => throw new NotImplementedException();
             public override GraphicsCommandEncoder CreateCommandEncoder()                          => throw new NotImplementedException();
             public override GraphicsTransferBatch  CreateTransferBatch()                           => throw new NotImplementedException();
@@ -100,15 +100,12 @@ namespace TKingEngine.Test.Graphics.Resources
         }
 
         [Fact]
-        public void ImageViewDescriptor_StillCarriesItsImageAssociation()
+        public void ImageViewDescriptor_DoesNotCarryAnImageAssociation()
         {
-            using StubDevice device = new();
-            GraphicsImage image = device.CreateImage(
-                new GraphicsImageDescriptor(8, 8, GraphicsImageFormat.Rgba8Unorm, 1));
+            GraphicsImageViewDescriptor viewDescriptor = new();
 
-            GraphicsImageViewDescriptor viewDescriptor = new(image);
-
-            Assert.Same(image, viewDescriptor.Image);
+            Assert.NotNull(viewDescriptor);
+            Assert.Null(typeof(GraphicsImageViewDescriptor).GetProperty("Image"));
         }
     }
 }

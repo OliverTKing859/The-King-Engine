@@ -1,4 +1,4 @@
 namespace TKingEngine.Graphics.Resources
 {
-    internal sealed record class GraphicsImageViewDescriptor(GraphicsImage Image);
+    internal sealed record class GraphicsImageViewDescriptor;
 }

@@ -129,7 +129,7 @@ namespace TKingEngine.Modules.Renderer.Overlay
                     1),
                 snapshot.FontAtlasRgba);
 
-            _fontImageView = device.CreateImageView(new GraphicsImageViewDescriptor(_fontImage));
+            _fontImageView = device.CreateImageView(_fontImage, new GraphicsImageViewDescriptor());
             _fontSampler   = device.CreateSampler(new GraphicsSamplerDescriptor(TextureFilter.Linear));
 
             _fontResources = new GraphicsResourceSet(

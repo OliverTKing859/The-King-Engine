@@ -13,14 +13,20 @@ namespace TKingEngine.Graphics.Integration.Vulkan.VkResource.VkImage
         private readonly VkDeviceHandle _vkDevice;
         private bool _isDisposed;
 
-        public VulkanImageView(GraphicsDevice device, Vk vkApi, VkDeviceHandle vkDevice, GraphicsImageViewDescriptor descriptor)
+        public VulkanImageView(
+            GraphicsDevice           device,
+            Vk                      vkApi,
+            VkDeviceHandle          vkDevice,
+            GraphicsImage            image,
+            GraphicsImageViewDescriptor descriptor)
         {
             Device = device ?? throw new ArgumentNullException(nameof(device));
             this._vkApi = vkApi;
             this._vkDevice = vkDevice;
+            ArgumentNullException.ThrowIfNull(image);
             ArgumentNullException.ThrowIfNull(descriptor);
 
-            if (descriptor.Image is not VulkanImage vkImage)
+            if (image is not VulkanImage vkImage)
                 throw new InvalidOperationException("VulkanImageView: image must be a VulkanImage.");
 
             Image = vkImage;

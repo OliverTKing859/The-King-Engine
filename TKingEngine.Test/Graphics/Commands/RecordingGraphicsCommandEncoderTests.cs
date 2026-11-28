@@ -30,7 +30,7 @@ namespace TKingEngine.Test.Graphics.Commands
                 => throw new NotImplementedException();
             public override GraphicsImage CreateImage(GraphicsImageDescriptor d, ReadOnlySpan<byte> data)
                 => throw new NotImplementedException();
-            public override GraphicsImageView    CreateImageView(GraphicsImageViewDescriptor d)  => throw new NotImplementedException();
+            public override GraphicsImageView    CreateImageView(GraphicsImage image, GraphicsImageViewDescriptor d)  => throw new NotImplementedException();
             public override GraphicsSampler      CreateSampler(GraphicsSamplerDescriptor d)      => throw new NotImplementedException();
             public override GraphicsCommandEncoder CreateCommandEncoder()                        => throw new NotImplementedException();
             public override GraphicsTransferBatch  CreateTransferBatch()                        => throw new NotImplementedException();

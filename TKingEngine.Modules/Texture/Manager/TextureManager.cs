@@ -172,7 +172,7 @@ namespace TKingEngine.Modules.Texture.Manager
                 texture.Data.Span
             );
 
-            GraphicsImageView view  = _graphicsDevice.CreateImageView(new GraphicsImageViewDescriptor(image));
+            GraphicsImageView view  = _graphicsDevice.CreateImageView(image, new GraphicsImageViewDescriptor());
             GraphicsSampler sampler = _graphicsDevice.CreateSampler(new GraphicsSamplerDescriptor(filter));
 
             _resources.Add(texture, new TextureGpuResource(image, view, sampler, filter));

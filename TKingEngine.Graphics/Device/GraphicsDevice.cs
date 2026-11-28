@@ -59,7 +59,10 @@ namespace TKingEngine.Graphics.Device
             ReadOnlySpan<byte>      data
         );
 
-        public abstract GraphicsImageView      CreateImageView(GraphicsImageViewDescriptor descriptor);
+        public abstract GraphicsImageView      CreateImageView(
+            GraphicsImage             image,
+            GraphicsImageViewDescriptor descriptor
+        );
 
         public abstract GraphicsSampler        CreateSampler(GraphicsSamplerDescriptor descriptor);
 

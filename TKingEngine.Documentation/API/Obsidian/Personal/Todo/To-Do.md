@@ -495,8 +495,8 @@ Aber dann muss die Engine sicherstellen, dass die Lebensdauer korrekt ist.
 Das ist für Vulkan besonders wichtig.
 ```
 
-- GraphicsImageViewDescriptor
-    - Siehe Text
+- ~~GraphicsImageViewDescriptor~~
+    - ~~Siehe Text~~
 
 ```text
 Hier habe ich deutlich mehr Bauchschmerzen.

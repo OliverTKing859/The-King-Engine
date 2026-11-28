@@ -163,11 +163,14 @@ namespace TKingEngine.Graphics.Integration.Vulkan
         // ════════════════════════════════════════════════════════════════════════════════
         // REMAINING RESOURCE CREATION
         // ════════════════════════════════════════════════════════════════════════════════
-        public override GraphicsImageView CreateImageView(GraphicsImageViewDescriptor descriptor)
+        public override GraphicsImageView CreateImageView(
+            GraphicsImage             image,
+            GraphicsImageViewDescriptor descriptor)
             => new VulkanImageView(
                 this,
                 _vkApi,
                 NativeDevice.LogicalDevice,
+                image,
                 descriptor);
 
         public override GraphicsSampler CreateSampler(GraphicsSamplerDescriptor descriptor)
