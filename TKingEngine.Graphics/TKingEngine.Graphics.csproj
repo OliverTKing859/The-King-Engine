@@ -8,12 +8,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Silk.NET.Direct3D12" Version="2.23.0" />
-    <PackageReference Include="Silk.NET.OpenGL" Version="2.23.0" />
-    <PackageReference Include="Silk.NET.Shaderc" Version="2.23.0" />
-    <PackageReference Include="Silk.NET.Vulkan" Version="2.23.0" />
-    <PackageReference Include="Silk.NET.Vulkan.Extensions.EXT" Version="2.23.0" />
-    <PackageReference Include="Silk.NET.Vulkan.Extensions.KHR" Version="2.23.0" />
+    <Compile Remove="Integration\**" />
+    <EmbeddedResource Remove="Integration\**" />
+    <None Remove="Integration\**" />
   </ItemGroup>
 
   <ItemGroup>
@@ -25,10 +22,6 @@
     <InternalsVisibleTo Include="TKingEngine.Modules" />
     <InternalsVisibleTo Include="TKingEngine.Root" />
     <InternalsVisibleTo Include="TKingEngine.Test" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Integration\DX12\" />
   </ItemGroup>
 
 </Project>

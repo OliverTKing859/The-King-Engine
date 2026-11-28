@@ -4,6 +4,7 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Infrastructure.Logger.Level;
 using TKingEngine.API.Module.Shader;
 using TKingEngine.Graphics.Backend;
+using TKingEngine.Infrastructure.Graphics.ShaderCompiler;
 using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Stage;
 using TKingEngine.Modules.Assets.Loader;
@@ -397,7 +398,7 @@ public sealed class ShaderHotReloadTests : IDisposable
         public void Dispose() { }
     }
 
-    private sealed class CountingCompiler : TKingEngine.Graphics.SourceCode.ShaderCompiler.IShaderCompiler
+    private sealed class CountingCompiler : IShaderCompiler
     {
         private readonly Action _onCompile;
 

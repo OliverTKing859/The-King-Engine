@@ -1,9 +1,8 @@
 using Silk.NET.Shaderc;
-
 using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Stage;
 
-namespace TKingEngine.Graphics.SourceCode.ShaderCompiler
+namespace TKingEngine.Infrastructure.Graphics.ShaderCompiler
 {
     /// <summary>Shaderc implementation of the neutral shader compiler boundary.</summary>
     internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
