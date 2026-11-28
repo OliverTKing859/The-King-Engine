@@ -8,6 +8,7 @@
 
 - ShaderCShaderCompiler hat SilkNet, dass ist Architekturbruch.
 - Was ist im Backend, warum gibt es Factory?
+- Tke.Graphics.Resources - ob man da nicht eine bessere Ordnung schaffen kann.
 
 # Zusammenfassung
 
