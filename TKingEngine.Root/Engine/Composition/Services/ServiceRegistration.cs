@@ -1,6 +1,6 @@
 using TKingEngine.API.Core.Event;
 using TKingEngine.Composition.Services.Registry;
-using TKingEngine.Graphics.Backend.Services;
+using TKingEngine.Infrastructure.Graphics.Backend.Services;
 using TKingEngine.Infrastructure.Cursor.Backend.Services;
 using TKingEngine.Infrastructure.Image.Backend.Services;
 using TKingEngine.Infrastructure.Input.Backend.Services;

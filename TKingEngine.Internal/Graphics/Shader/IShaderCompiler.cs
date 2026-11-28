@@ -1,7 +1,7 @@
 using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Stage;
 
-namespace TKingEngine.Infrastructure.Graphics.ShaderCompiler
+namespace TKingEngine.Internal.Graphics.Shader
 {
     /// <summary>Neutral source-to-SPIR-V compiler boundary.</summary>
     internal interface IShaderCompiler

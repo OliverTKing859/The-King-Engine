@@ -4,7 +4,7 @@ using TKingEngine.API.Module.Shader;
 
 using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Stage;
-using TKingEngine.Graphics.SourceCode.ShaderCompiler;
+using TKingEngine.Internal.Graphics.Shader;
 using TKingEngine.Modules.Assets.Loader;
 using TKingEngine.Modules.Shader.Asset;
 using TKingEngine.Modules.Shader.Facade;

@@ -9,7 +9,7 @@ using TKingEngine.Modules.Shader.Loader;
 using TKingEngine.Modules.Shader.Manager;
 using TKingEngine.Modules.Shader.Registry;
 using TKingEngine.Modules.Shader.Stage;
-using TKingEngine.Graphics.SourceCode.ShaderCompiler;
+using TKingEngine.Infrastructure.Graphics.ShaderCompiler;
 
 namespace TKingEngine.Root.Engine.Modules
 {

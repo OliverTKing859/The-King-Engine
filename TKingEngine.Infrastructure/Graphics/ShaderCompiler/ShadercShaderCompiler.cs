@@ -1,5 +1,6 @@
 using Silk.NET.Shaderc;
 using TKingEngine.Internal.Shader.Artifacts;
+using TKingEngine.Internal.Graphics.Shader;
 using TKingEngine.Internal.Shader.Stage;
 
 namespace TKingEngine.Infrastructure.Graphics.ShaderCompiler

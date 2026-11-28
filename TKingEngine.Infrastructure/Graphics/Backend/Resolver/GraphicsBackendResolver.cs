@@ -1,11 +1,13 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-using TKingEngine.Graphics.Backend.Context;
+using TKingEngine.Infrastructure.Graphics.Backend;
+using TKingEngine.Infrastructure.Graphics.Backend.Context;
+using TKingEngine.Infrastructure.Graphics.Backend.Resolver;
 using TKingEngine.Graphics.Integration.Vulkan;
 using TKingEngine.Graphics.Integration.Vulkan.Settings;
 using TKingEngine.Internal.Graphics.Settings;
 
-namespace TKingEngine.Graphics.Backend.Resolver
+namespace TKingEngine.Infrastructure.Graphics.Backend.Resolver
 {
     /// <summary>
     ///     🛠️ Concrete resolver responsible for selecting and creating the graphics backend

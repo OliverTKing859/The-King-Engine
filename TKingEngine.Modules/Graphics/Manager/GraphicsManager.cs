@@ -6,7 +6,7 @@ using TKingEngine.Graphics.Device;
 using TKingEngine.Graphics.Presentation;
 using TKingEngine.Graphics.Primitives;
 
-using GraphicsBackend = TKingEngine.Graphics.Backend.IGraphicsBackend;
+using GraphicsBackend = TKingEngine.Infrastructure.Graphics.Backend.IGraphicsBackend;
 using TKingEngine.Graphics.Commands.Encoder;
 using TKingEngine.Graphics.Commands.Submission;
 

@@ -1,12 +1,13 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
 
-using TKingEngine.Graphics.Backend.Context;
-using TKingEngine.Graphics.Backend.Resolver;
+using TKingEngine.Infrastructure.Graphics.Backend.Context;
+using TKingEngine.Infrastructure.Graphics.Backend.Resolver;
+using TKingEngine.Infrastructure.Graphics.Backend.Services;
 using TKingEngine.Graphics.Presentation;
 
 using TKingEngine.Internal.Graphics.Config;
 
-namespace TKingEngine.Graphics.Backend.Services
+namespace TKingEngine.Infrastructure.Graphics.Backend.Services
 {
     /// <summary>
     ///     🧵 Concrete infrastructure service responsible for creating graphics backend resolver instances
