@@ -202,12 +202,14 @@ public sealed class GameThreadRuntimeTests
         // ManualResetEventSlim.Set() / Wait() provide the required acquire-release fence:
         // the test reads this field only after Wait() returns, guaranteeing visibility.
         private double _capturedFirstDeltaTime;
+        private int _firstFrameCaptured;
         public double CapturedFirstDeltaTime => _capturedFirstDeltaTime;
 
         public void PrepareFrame(FrameContext frameContext)
         {
             observations.Enqueue(("PrepareFrame", threading.CurrentRole, Environment.CurrentManagedThreadId));
-            if (frameContext.UpdateSequence > 0)
+            if (frameContext.UpdateSequence > 0 &&
+                Interlocked.CompareExchange(ref _firstFrameCaptured, 1, 0) == 0)
             {
                 _capturedFirstDeltaTime = frameContext.DeltaTime;
                 framePrepared.Set();
