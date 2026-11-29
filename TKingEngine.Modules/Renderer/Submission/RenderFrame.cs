@@ -13,8 +13,8 @@ internal sealed class RenderFrame
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(submissions);
 
-        Context = context;
-        Submissions = Array.AsReadOnly(submissions.ToArray());
+        Context          = context;
+        Submissions      = submissions;
         CreatedTimestamp = Stopwatch.GetTimestamp();
     }
 

@@ -71,25 +71,25 @@ namespace TKingEngine.Modules.Input.State
         private static readonly string      LogContext  = "State";
 
         /// <summary>⌨️ <i>Keyboard input state.</i></summary>
-        private readonly IKeyboardState keyboard;
+        private readonly IKeyboardState _keyboard;
         /// <summary>🖱️ <i>Mouse input state.</i></summary>
-        private readonly IMouseState    mouse;
+        private readonly IMouseState    _mouse;
         /// <summary>🎮 <i>Gamepad button input state.</i></summary>
-        private readonly IGamepadState  gamepad;
+        private readonly IGamepadState  _gamepad;
         /// <summary>🕹️ <i>Gamepad analog axis input state.</i></summary>
-        private readonly IAxisState     axis;
+        private readonly IAxisState     _axis;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public IKeyboardState Keyboard => keyboard;
+        public IKeyboardState Keyboard => _keyboard;
         /// <inheritdoc />
-        public IMouseState    Mouse    => mouse;
+        public IMouseState    Mouse    => _mouse;
         /// <inheritdoc />
-        public IGamepadState  Gamepad  => gamepad;
+        public IGamepadState  Gamepad  => _gamepad;
         /// <inheritdoc />
-        public IAxisState     Axis     => axis;
+        public IAxisState     Axis     => _axis;
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
@@ -102,10 +102,10 @@ namespace TKingEngine.Modules.Input.State
         {
             ArgumentNullException.ThrowIfNull(logger);
 
-            keyboard = new KeyboardState(logger);
-            mouse    = new MouseState(logger);
-            gamepad  = new GamepadState(logger);
-            axis     = new AxisState(logger);
+            _keyboard = new KeyboardState(logger);
+            _mouse    = new MouseState(logger);
+            _gamepad  = new GamepadState(logger);
+            _axis     = new AxisState(logger);
             
 
             logger.Debug(
@@ -121,20 +121,20 @@ namespace TKingEngine.Modules.Input.State
         /// <inheritdoc />
         public void CommitFrame()
         {
-            keyboard.CommitFrame();
-            mouse.CommitFrame();
-            gamepad.CommitFrame();
-            axis.CommitFrame();
+            _keyboard.CommitFrame();
+            _mouse.CommitFrame();
+            _gamepad.CommitFrame();
+            _axis.CommitFrame();
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void EndFrame()
         {
-            keyboard.EndFrame();
-            mouse.EndFrame();
-            gamepad.EndFrame();
-            axis.EndFrame();
+            _keyboard.EndFrame();
+            _mouse.EndFrame();
+            _gamepad.EndFrame();
+            _axis.EndFrame();
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -142,55 +142,55 @@ namespace TKingEngine.Modules.Input.State
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnKeyDown(KeyCode key)
-            => keyboard.OnKeyDown(key);
+            => _keyboard.OnKeyDown(key);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnKeyUp(KeyCode key)
-            => keyboard.OnKeyUp(key);
+            => _keyboard.OnKeyUp(key);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // IINPUTSINK – MOUSE
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnMouseButtonDown(MouseButton button)
-            => mouse.OnMouseButtonDown(button);
+            => _mouse.OnMouseButtonDown(button);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnMouseButtonUp(MouseButton button)
-            => mouse.OnMouseButtonUp(button);
+            => _mouse.OnMouseButtonUp(button);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnMouseMove(Vec2F<double> position, Vec2F<double> delta)
-            => mouse.OnMouseMove(position, delta);
+            => _mouse.OnMouseMove(position, delta);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnScroll(Vec2F<double> delta)
-            => mouse.OnScroll(delta);
+            => _mouse.OnScroll(delta);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void MouseResetDelta()
-            => mouse.MouseResetDelta();
+            => _mouse.MouseResetDelta();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // IINPUTSINK – GAMEPAD
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnGamepadButtonDown(GamepadButton button)
-            => gamepad.OnGamepadButtonDown(button);
+            => _gamepad.OnGamepadButtonDown(button);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnGamepadButtonUp(GamepadButton button)
-            => gamepad.OnGamepadButtonUp(button);
+            => _gamepad.OnGamepadButtonUp(button);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnGamepadAxis(GamepadAxis gamepadAxis, double value)
-            => axis.OnGamepadAxis(gamepadAxis, value);
+            => _axis.OnGamepadAxis(gamepadAxis, value);
     }
 }

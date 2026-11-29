@@ -53,7 +53,7 @@ namespace TKingEngine.Modules.Input.Analyzer.Axis
         private static readonly string LogContext = nameof(AxisAnalyzer);
 
         /// <summary>📦 <i>Shared processed input state reference.</i></summary>
-        private readonly IInputState state;
+        private readonly IInputState _state;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -71,7 +71,7 @@ namespace TKingEngine.Modules.Input.Analyzer.Axis
             ArgumentNullException.ThrowIfNull(state);
             ArgumentNullException.ThrowIfNull(logger);
 
-            this.state = state;
+            this._state = state;
 
             logger.Debug(
                 LogCategory,
@@ -111,10 +111,10 @@ namespace TKingEngine.Modules.Input.Analyzer.Axis
         {
             int index = (int)axis;
 
-            if ((uint)index >= (uint)state.Axis.Axes.Length)
+            if ((uint)index >= (uint)_state.Axis.Axes.Length)
                 return 0d;
 
-            var value = state.Axis.Axes[index];
+            var value = _state.Axis.Axes[index];
 
             return Math.Abs(value) < deadzone
                 ? 0d : value;

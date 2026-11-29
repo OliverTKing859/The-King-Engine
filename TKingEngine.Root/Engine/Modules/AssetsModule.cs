@@ -7,11 +7,15 @@ using TKingEngine.Composition.Modules.Context;
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
 
+using TKingEngine.Internal.Core.Threading;
+
 using TKingEngine.Modules.Assets.Facade;
 using TKingEngine.Modules.Assets.Loader;
 using TKingEngine.Modules.Assets.Manager;
 using TKingEngine.Modules.Assets.Registry;
 using TKingEngine.Modules.Texture.Loader;
+
+using TKingEngine.Root.Engine.Shader.HotReload;
 
 namespace TKingEngine.Root.Engine.Modules
 {
@@ -65,11 +69,13 @@ namespace TKingEngine.Root.Engine.Modules
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Logger used for assets subsystem lifecycle diagnostics.</i></summary>
-        private readonly        ILogger     logger;
+        private readonly        ILogger     _logger;
         /// <summary>📦 <i>Logging category assigned to the input module.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Root;
         /// <summary>🧭 <i>Logging context identifying this assets module.</i></summary>
         private static readonly string      LogContext  = nameof(AssetsModule);
+        /// <summary>Hot-reload coordinator; null when the shader module is absent.</summary>
+        private ShaderHotReloadCoordinator? _coordinator;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -116,7 +122,7 @@ namespace TKingEngine.Root.Engine.Modules
         {
             ArgumentNullException.ThrowIfNull(logger);
 
-            this.logger = logger;
+            this._logger = logger;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -137,15 +143,57 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Build()
         {
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Build started"
             );
 
-            Loader   = new AssetLoader(logger);
+            var assetLoader = new AssetLoader(_logger);
+
+            // Discover the engine asset root from the application binary's directory hierarchy.
+            // Engine assets are packaged in an 'engine-assets/' directory alongside the binary.
+            string? engineRoot = DiscoverEngineAssetRoot();
+            if (engineRoot is not null)
+            {
+                assetLoader.RegisterMount(AssetLoader.EngineMountId, engineRoot);
+                _logger.Info(LogCategory, LogContext, $"Engine asset root registered: '{engineRoot}'.");
+            }
+            else
+            {
+                assetLoader.RegisterMount(AssetLoader.EngineMountId);
+                _logger.Warn(LogCategory, LogContext,
+                    "Engine asset root 'engine-assets/' was not found near the application binary. " +
+                    "Engine-owned assets will not be available until it is present.");
+            }
+
+            Loader   = assetLoader;
             Manager  = new AssetManager();
             Registry = new AssetTypeRegistry();
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // ENGINE ASSET ROOT DISCOVERY
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     Walks up from <see cref="AppContext.BaseDirectory"/> looking for the
+        ///     engine-owned <c>engine-assets/</c> directory that is packaged alongside
+        ///     the application binary by <c>TKingEngine.Root.csproj</c>.
+        /// </summary>
+        private static string? DiscoverEngineAssetRoot()
+        {
+            DirectoryInfo? current = new(AppContext.BaseDirectory);
+
+            while (current is not null)
+            {
+                string candidate = Path.Combine(current.FullName, "engine-assets");
+                if (Directory.Exists(candidate))
+                    return candidate;
+
+                current = current.Parent;
+            }
+
+            return null;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -156,7 +204,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Config()
         {
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 "Config skipped"
@@ -181,7 +229,7 @@ namespace TKingEngine.Root.Engine.Modules
             ArgumentNullException.ThrowIfNull(context);
             ArgumentNullException.ThrowIfNull(services);
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Wire started"
@@ -190,9 +238,20 @@ namespace TKingEngine.Root.Engine.Modules
             var textureModule = context.Get<TextureModule>();
 
             if (context.TryGet<ShaderModule>(out var shaderModule))
+            {
                 Registry.Register(path => shaderModule!.Loader.Load(path));
+
+                // Create the hot-reload coordinator so shader source changes at runtime
+                // trigger recompilation and pipeline invalidation without requiring a restart.
+                _coordinator = new ShaderHotReloadCoordinator(
+                    _logger,
+                    Loader,
+                    shaderModule.Loader,
+                    context.Get<GraphicsModule>().Manager,
+                    services.Get<IEngineThreadingContext>().CancellationToken);
+            }
             Registry.Register<ITexture>(new TextureLoader(
-                logger,
+                _logger,
                 Loader,
                 textureModule.Manager,
                 () => textureModule.ImageService
@@ -212,7 +271,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// </exception>
         public void Validate()
         {
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Validate assets module"
@@ -247,11 +306,20 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Activate()
         {
-            logger.Debug(
-                LogCategory,
-                LogContext,
-                "Activate skipped"
-            );
+            // Start watching all registered engine and game asset roots for shader changes.
+            if (_coordinator is not null)
+            {
+                foreach (string root in Loader.GetMountRoots(AssetLoader.EngineMountId))
+                    _coordinator.Watch(root);
+                foreach (string root in Loader.GetMountRoots(AssetLoader.GameMountId))
+                    _coordinator.Watch(root);
+
+                _logger.Info(LogCategory, LogContext, "Shader hot-reload watchers started.");
+            }
+            else
+            {
+                _logger.Debug(LogCategory, LogContext, "Activate skipped");
+            }
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -267,7 +335,7 @@ namespace TKingEngine.Root.Engine.Modules
         {
             ArgumentNullException.ThrowIfNull(registry);
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 "Runtime skipped"
@@ -282,23 +350,26 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Shutdown()
         {
-            // Assets do not own independent runtime activity.
+            _coordinator?.StopAll();
         }
 
         public void Dispose()
         {
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Dispose started"
             );
+
+            _coordinator?.Dispose();
+            _coordinator = null;
 
             Facade   = null!;
             Manager  = null!;
             Registry = null!;
             Loader   = null!;
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Dispose completed"

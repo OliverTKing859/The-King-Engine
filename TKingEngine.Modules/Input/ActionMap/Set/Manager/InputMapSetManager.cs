@@ -42,16 +42,16 @@ namespace TKingEngine.Modules.Input.ActionMap.Set.Manager
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>>Console logger used for context management diagnostics.</i></summary>
-        private readonly        ILogger     logger;
+        private readonly        ILogger     _logger;
         /// <summary>📦 <i>Logging category used for input context management.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
         /// <summary>🧭 <i>Logging context identifying the input context manager.</i></summary>
         private static readonly string      LogContext  = "ContextManager";
 
         /// <summary>📚 <i>Input registry used for action map resolution and whitelist application.</i></summary>
-        private readonly IInputRegistry registry;
+        private readonly IInputRegistry _registry;
         /// <summary>📦 <i>Registered input contexts indexed by their handles.</i></summary>
-        private readonly Dictionary<InputMapSetHandle, IInputMapSet> sets = new();
+        private readonly Dictionary<InputMapSetHandle, IInputMapSet> _sets = new();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -73,8 +73,8 @@ namespace TKingEngine.Modules.Input.ActionMap.Set.Manager
             ILogger        logger
             )
         {
-            this.registry = registry;
-            this.logger   = logger;
+            this._registry = registry;
+            this._logger   = logger;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -88,9 +88,9 @@ namespace TKingEngine.Modules.Input.ActionMap.Set.Manager
         {
             ArgumentNullException.ThrowIfNull(mapNames);
 
-            if (sets.ContainsKey(handle))
+            if (_sets.ContainsKey(handle))
             {
-                logger.Warn(
+                _logger.Warn(
                     LogCategory,
                     LogContext,
                     $"Context '{handle.Name}' already registered"
@@ -105,9 +105,9 @@ namespace TKingEngine.Modules.Input.ActionMap.Set.Manager
 
                 ArgumentException.ThrowIfNullOrWhiteSpace(mapName);
 
-                if (registry.GetMap(mapName) is null)
+                if (_registry.GetMap(mapName) is null)
                 {
-                    logger.Error(
+                    _logger.Error(
                         LogCategory,
                         LogContext,
                         $"{LogCategory}:{LogContext} " +
@@ -123,9 +123,9 @@ namespace TKingEngine.Modules.Input.ActionMap.Set.Manager
 
             var set = new InputMapSet(handle.Name, mapNames);
 
-            sets.Add(handle, set);
+            _sets.Add(handle, set);
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 $"Context '{handle.Name}' registered with maps: [{string.Join(", ", mapNames)}]"
@@ -138,9 +138,9 @@ namespace TKingEngine.Modules.Input.ActionMap.Set.Manager
         /// <inheritdoc />
         public void SetActiveMapSet(InputMapSetHandle handle)
         {
-            if (!sets.TryGetValue(handle, out var set))
+            if (!_sets.TryGetValue(handle, out var set))
             {
-                logger.Warn(
+                _logger.Warn(
                     LogCategory,
                     LogContext,
                     $"SetContext: context '{handle.Name}' not found"
@@ -149,11 +149,11 @@ namespace TKingEngine.Modules.Input.ActionMap.Set.Manager
                 return;
             }
 
-            registry.SetMapWhitelist(set.MapNames);
+            _registry.SetMapWhitelist(set.MapNames);
 
             CurrentMapSet = set;
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 $"Input context set to '{set.Name}'"

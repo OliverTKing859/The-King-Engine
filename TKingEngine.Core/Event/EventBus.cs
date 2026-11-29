@@ -43,7 +43,7 @@ namespace TKingEngine.Core.Events
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📜 <i>Type-keyed registry storing the handler collection associated with each event payload type.</i></summary>
-        private readonly Dictionary<Type, object> handlers = [];
+        private readonly Dictionary<Type, object> _handlers = [];
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -59,7 +59,7 @@ namespace TKingEngine.Core.Events
         /// <inheritdoc />
         public void Publish<T>(T eventData) where T : struct
         {
-            if (!handlers.TryGetValue(typeof(T), out var obj))
+            if (!_handlers.TryGetValue(typeof(T), out var obj))
                 return;
 
             var list     = (List<Action<T>>)obj;
@@ -77,10 +77,10 @@ namespace TKingEngine.Core.Events
         {
             ArgumentNullException.ThrowIfNull(handler);
 
-            if (!handlers.TryGetValue(typeof(T), out var obj))
+            if (!_handlers.TryGetValue(typeof(T), out var obj))
             {
                 obj                 = new List<Action<T>>();
-                handlers[typeof(T)] = obj;
+                _handlers[typeof(T)] = obj;
             }
 
             var list = (List<Action<T>>)obj;
@@ -97,7 +97,7 @@ namespace TKingEngine.Core.Events
         {
             ArgumentNullException.ThrowIfNull(handler);
 
-            if (!handlers.TryGetValue(typeof(T), out var obj))
+            if (!_handlers.TryGetValue(typeof(T), out var obj))
                 return;
 
             var list = (List<Action<T>>)obj;
@@ -106,7 +106,7 @@ namespace TKingEngine.Core.Events
 
             // ═══ Prune the entry when the last handler is removed.
             if (list.Count == 0)
-                handlers.Remove(typeof(T));
+                _handlers.Remove(typeof(T));
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -116,6 +116,6 @@ namespace TKingEngine.Core.Events
         ///     🧹 <b>Clears</b> all registered event subscriptions and removes all event type entries from the registry.
         /// </summary>
         public void Clear()
-            => handlers.Clear();
+            => _handlers.Clear();
     }
 }

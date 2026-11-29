@@ -17,7 +17,7 @@ namespace TKingEngine.Root.Engine.Modules
     /// </summary>
     internal sealed class TimeModule : IModule
     {
-        private readonly ILogger logger;
+        private readonly ILogger _logger;
         private static readonly LogCategory LogCategory = LogCategory.Root;
         private static readonly string LogContext = nameof(TimeModule);
 
@@ -36,7 +36,7 @@ namespace TKingEngine.Root.Engine.Modules
         {
             ArgumentNullException.ThrowIfNull(logger);
 
-            this.logger = logger;
+            this._logger = logger;
 
             logger.Debug(
                 LogCategory,
@@ -47,14 +47,14 @@ namespace TKingEngine.Root.Engine.Modules
 
         public void Build()
         {
-            logger.Info(LogCategory, LogContext, "Build started");
+            _logger.Info(LogCategory, LogContext, "Build started");
 
             Manager = new TimeState();
             Facade = new TimeFacade(Manager);
         }
 
         public void Config()
-            => logger.Debug(LogCategory, LogContext, "Config skipped");
+            => _logger.Debug(LogCategory, LogContext, "Config skipped");
 
         public void Wire(IModuleContext context, IServiceContext services)
         {
@@ -66,7 +66,7 @@ namespace TKingEngine.Root.Engine.Modules
 
         public void Validate()
         {
-            logger.Info(LogCategory, LogContext, "Validating time module");
+            _logger.Info(LogCategory, LogContext, "Validating time module");
 
             if (Manager is null)
                 throw new InvalidOperationException("The time manager was not built.");
@@ -79,14 +79,14 @@ namespace TKingEngine.Root.Engine.Modules
         }
 
         public void Activate()
-            => logger.Debug(LogCategory, LogContext, "Activate completed");
+            => _logger.Debug(LogCategory, LogContext, "Activate completed");
 
         public void Runtime(IRuntimeRegistry registry)
         {
             ArgumentNullException.ThrowIfNull(registry);
 
             // EngineLoop drives Manager through ITimeUpdater; no second runtime system is registered.
-            logger.Info(LogCategory, LogContext, "Runtime connected to EngineLoop timing");
+            _logger.Info(LogCategory, LogContext, "Runtime connected to EngineLoop timing");
         }
 
         public void Shutdown()
@@ -96,12 +96,12 @@ namespace TKingEngine.Root.Engine.Modules
 
         public void Dispose()
         {
-            logger.Info(LogCategory, LogContext, "Dispose started");
+            _logger.Info(LogCategory, LogContext, "Dispose started");
 
             Facade = null!;
             Manager = null!;
 
-            logger.Info(LogCategory, LogContext, "Dispose completed");
+            _logger.Info(LogCategory, LogContext, "Dispose completed");
         }
     }
 }

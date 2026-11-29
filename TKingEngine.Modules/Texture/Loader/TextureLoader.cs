@@ -16,12 +16,12 @@ namespace TKingEngine.Modules.Texture.Loader
     /// </summary>
     internal sealed class TextureLoader
     {
-        private readonly ILogger logger;
+        private readonly ILogger _logger;
 
-        private readonly IAssetLoader        assetLoader;
-        private readonly ITextureManager     textureManager;
+        private readonly IAssetLoader        _assetLoader;
+        private readonly ITextureManager     _textureManager;
 
-        private readonly Func<IImageService> imageServiceAccessor;
+        private readonly Func<IImageService> _imageServiceAccessor;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -33,10 +33,10 @@ namespace TKingEngine.Modules.Texture.Loader
             Func<IImageService> imageServiceAccessor
             )
         {
-            this.logger               = logger               ?? throw new ArgumentNullException(nameof(logger));
-            this.assetLoader          = assetLoader          ?? throw new ArgumentNullException(nameof(assetLoader));
-            this.textureManager       = textureManager       ?? throw new ArgumentNullException(nameof(textureManager));
-            this.imageServiceAccessor = imageServiceAccessor ?? throw new ArgumentNullException(nameof(imageServiceAccessor));
+            this._logger               = logger               ?? throw new ArgumentNullException(nameof(logger));
+            this._assetLoader          = assetLoader          ?? throw new ArgumentNullException(nameof(assetLoader));
+            this._textureManager       = textureManager       ?? throw new ArgumentNullException(nameof(textureManager));
+            this._imageServiceAccessor = imageServiceAccessor ?? throw new ArgumentNullException(nameof(imageServiceAccessor));
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -48,14 +48,14 @@ namespace TKingEngine.Modules.Texture.Loader
 
             string normalizedAssetPath = NormalizeAssetPath(assetPath);
 
-            if (textureManager.Get(normalizedAssetPath) is { } cachedTexture)
-                return new TextureFacade(textureManager, cachedTexture);
+            if (_textureManager.Get(normalizedAssetPath) is { } cachedTexture)
+                return new TextureFacade(_textureManager, cachedTexture);
 
-            byte[] encodedImage = assetLoader.LoadBinaryAsset(normalizedAssetPath);
+            byte[] encodedImage = _assetLoader.LoadBinaryAsset(normalizedAssetPath);
 
-            DecodedImage image = imageServiceAccessor().Decode(encodedImage);
+            DecodedImage image = _imageServiceAccessor().Decode(encodedImage);
 
-            var data = textureManager.CreateLogical(
+            var data = _textureManager.CreateLogical(
                 normalizedAssetPath,
                 image.Width,
                 image.Height,
@@ -64,13 +64,13 @@ namespace TKingEngine.Modules.Texture.Loader
                 image.PixelData
             );
 
-            logger.Info(
+            _logger.Info(
                 LogCategory.Render,
                 nameof(TextureLoader),
                 $"Loaded texture asset '{normalizedAssetPath}' ({image.Width}x{image.Height})."
             );
 
-            return new TextureFacade(textureManager, data);
+            return new TextureFacade(_textureManager, data);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

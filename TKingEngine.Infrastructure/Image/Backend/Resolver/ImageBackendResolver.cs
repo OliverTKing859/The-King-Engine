@@ -1,6 +1,7 @@
 using System;
 
 using TKingEngine.Infrastructure.Image.Backend.Context;
+using TKingEngine.Infrastructure.Image.Integration.StbImage;
 
 namespace TKingEngine.Infrastructure.Image.Backend.Resolver
 {
@@ -9,20 +10,20 @@ namespace TKingEngine.Infrastructure.Image.Backend.Resolver
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly ImageBackendContext context;
+        private readonly ImageBackendContext _context;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         public ImageBackendResolver(ImageBackendContext context)
         {
-            this.context = context ?? throw new ArgumentNullException(nameof(context));
+            this._context = context ?? throw new ArgumentNullException(nameof(context));
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // BACKEND RESOLUTION
         // ════════════════════════════════════════════════════════════════════════════════
         public IImageBackend Resolve()
-            => new StbImageBackend(context);
+            => new StbImageBackend(_context);
     }
 }

@@ -12,55 +12,55 @@ namespace TKingEngine.Modules.Window.Registry
     /// </remarks>
     internal sealed class WindowRegistry : IWindowRegistry
     {
-        private readonly Func<WindowId, IWindowResource>      factory;
-        private readonly Dictionary<WindowId, WindowInstance> windows = new();
+        private readonly Func<WindowId, IWindowResource>      _factory;
+        private readonly Dictionary<WindowId, WindowInstance> _windows = new();
 
-        private long nextId;
+        private long _nextId;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         public IReadOnlyCollection<WindowInstance> Windows
-            => windows.Values;
+            => _windows.Values;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         public WindowRegistry(Func<WindowId, IWindowResource> factory)
         {
-            this.factory = factory ?? throw new ArgumentNullException(nameof(factory));
+            this._factory = factory ?? throw new ArgumentNullException(nameof(factory));
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // WINDOW REGISTRATION
         // ════════════════════════════════════════════════════════════════════════════════
         public WindowInstance Create()
-            => Create(factory);
+            => Create(_factory);
 
         public WindowInstance Create(Func<WindowId, IWindowResource> resourceFactory)
         {
             ArgumentNullException.ThrowIfNull(resourceFactory);
 
-            var id       = new WindowId(++nextId);
+            var id       = new WindowId(++_nextId);
             var instance = new WindowInstance(resourceFactory(id), id);
 
-            windows.Add(id, instance);
+            _windows.Add(id, instance);
 
             return instance;
         }
 
         public WindowInstance Get(WindowId id)
-            => windows.TryGetValue(id, out var window)
+            => _windows.TryGetValue(id, out var window)
                 ? window
                 : throw new KeyNotFoundException($"Window '{id}' is not registered.");
 
         public bool TryGet(WindowId id, out WindowInstance? window)
-            => windows.TryGetValue(id, out window);
+            => _windows.TryGetValue(id, out window);
 
         /// <summary>Requests closure while retaining the instance in the registry.</summary>
         public bool Close(WindowId id)
         {
-            if (!windows.TryGetValue(id, out var window))
+            if (!_windows.TryGetValue(id, out var window))
                 return false;
 
             window.RequestClose();
@@ -70,7 +70,7 @@ namespace TKingEngine.Modules.Window.Registry
 
         public bool Remove(WindowId id)
         {
-            if (!windows.Remove(id, out var window))
+            if (!_windows.Remove(id, out var window))
                 return false;
 
             window.Dispose();
@@ -83,10 +83,10 @@ namespace TKingEngine.Modules.Window.Registry
         // ════════════════════════════════════════════════════════════════════════════════
         public void Dispose()
         {
-            foreach (var window in windows.Values)
+            foreach (var window in _windows.Values)
                 window.Dispose();
 
-            windows.Clear();
+            _windows.Clear();
         }
     }
 }

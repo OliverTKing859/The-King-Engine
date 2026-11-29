@@ -32,7 +32,7 @@
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 <i>Copied collection of action map identifiers permitted by the context.</i></summary>
-        private readonly string[] mapNames;
+        private readonly string[] _mapNames;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -42,7 +42,7 @@
 
         /// <inheritdoc />
         public IReadOnlyList<string> MapNames
-            => mapNames;
+            => _mapNames;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONTRUCTOR
@@ -71,7 +71,7 @@
                 ArgumentException.ThrowIfNullOrWhiteSpace(names[i]);
 
             Name          = name;
-            this.mapNames = names;
+            this._mapNames = names;
         }
     }
 }

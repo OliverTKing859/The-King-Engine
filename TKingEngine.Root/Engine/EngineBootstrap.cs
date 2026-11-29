@@ -10,6 +10,7 @@ using TKingEngine.Core.Loop;
 using TKingEngine.Core.Loop.Registry;
 using TKingEngine.Core.Orchestrator;
 using TKingEngine.Core.Threading;
+using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Graphics.Primitives;
 
@@ -84,9 +85,9 @@ namespace TKingEngine.Root.Engine
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console logger for bootstrap diagnostics and lifecycle tracing.</i></summary>
-        private readonly ILogger     logger;
+        private readonly ILogger     _logger;
         /// <summary>🎆 <i>Engine event bus for inter-system decoupling.</i></summary>
-        private readonly IEventBus   eventBus;
+        private readonly IEventBus   _eventBus;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -105,9 +106,9 @@ namespace TKingEngine.Root.Engine
         {
             ArgumentNullException.ThrowIfNull(logger);
 
-            this.logger = logger;
+            this._logger = logger;
 
-            eventBus    = new EventBus();
+            _eventBus    = new EventBus();
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -149,13 +150,13 @@ namespace TKingEngine.Root.Engine
             var threading = new EngineThreadingContext();
             var workerPool = new WorkerPool(
                 threading,
-                logger,
+                _logger,
                 WorkerPool.DefaultWorkerCount);
-            EngineOrchestrator orchestrator = EngineOrchestrator.Create(logger);
+            EngineOrchestrator orchestrator = EngineOrchestrator.Create(_logger);
 
-            EngineModules modules = new ModuleRegistration(logger).Register(orchestrator,gameConfig.ProjectRootPath);
+            EngineModules modules = new ModuleRegistration(_logger).Register(orchestrator,gameConfig.ProjectRootPath);
 
-            new ServiceRegistration().Register(orchestrator.ServiceRegistry, eventBus, threading);
+            new ServiceRegistration().Register(orchestrator.ServiceRegistry, _eventBus, threading);
 
             orchestrator.RunBuildPhase();
             orchestrator.RunConfigPhase();
@@ -168,7 +169,7 @@ namespace TKingEngine.Root.Engine
             IEngineTime engineTime = modules.Time.Manager;
 
             var engineContext = new EngineContext(
-                eventBus,
+                _eventBus,
                 engineTime,
                 engineTime,
                 engineTime
@@ -178,8 +179,10 @@ namespace TKingEngine.Root.Engine
             windowAdapter.SetPlatformCommandPump(modules.Window.ProcessPlatformCommands);
             windowAdapter.SetCloseRequest(() =>
                 modules.Window.RequestPlatformClose(modules.Window.WindowId));
-            modules.Renderer.Manager.AttachDiagnosticsSink(modules.ImGui);
-            modules.Renderer.Manager.AttachImGuiFrameSource(modules.ImGui);
+            var diagnosticsSink = new EngineDiagnosticsSink();
+            modules.Renderer.Manager.AttachDiagnosticsSink(diagnosticsSink);
+            modules.UI.Manager.BindDiagnosticsSink(diagnosticsSink);
+            modules.Renderer.Manager.AttachOverlayFrameSource(modules.UI.Manager);
             var loop = new EngineLoop(
                 engineContext,
                 modules.Time.Manager,
@@ -187,15 +190,15 @@ namespace TKingEngine.Root.Engine
                 modules.Window.WindowId,
                 threading,
                 workerPool,
-                logger,
-                modules.ImGui
+                _logger,
+                diagnosticsSink
             );
             loop.ConfigureRenderRate(modules.Renderer.Settings.Hz);
 
 
             GameContext gameContext = new(
                 gameInstanceId,
-                logger,
+                _logger,
                 modules.Configuration.Configuration,
                 new BaselineRuntimeSettings(change =>
                     modules.WindowConfiguration.ApplyRuntimeSettings(change)),
@@ -209,7 +212,8 @@ namespace TKingEngine.Root.Engine
                 modules.Texture.Facade,
                 modules.Shader.Shader,
                 modules.Material.Facade,
-                modules.Renderer.Renderer);
+                modules.Renderer.Renderer,
+                modules.UI.UI);
 
             loop.ConfigureGameThread(
                 () => game.Initialize(gameContext),
@@ -228,12 +232,38 @@ namespace TKingEngine.Root.Engine
                     },
                 () =>
                 {
-                    modules.Renderer.Manager.Dispose();
-                    modules.ImGui.DisposeRenderResources();
-                    modules.Graphics.Manager.ReleaseResourceBindings();
-                    modules.Texture.Manager.Dispose();
-                    modules.Mesh.Manager.Dispose();
-                    modules.Graphics.Manager.Dispose();
+                    // Each cleanup step runs independently so that a failure in one
+                    // step does not prevent later steps from executing.
+                    var renderDisposeFailures = new List<Exception>();
+
+                    void TryDisposeRenderStep(string label, Action action)
+                    {
+                        try
+                        {
+                            action();
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.Error(LogCategory.Core, nameof(EngineBootstrap),
+                                $"Render disposal step failed: {label}", ex);
+                            renderDisposeFailures.Add(ex);
+                        }
+                    }
+
+                    // Ordering is significant: renderer releases its GPU resources first,
+                    // then the UI ImGui context is destroyed, then graphics bindings and
+                    // the device are torn down.
+                    TryDisposeRenderStep("RendererManager",         () => modules.Renderer.Manager.Dispose());
+                    TryDisposeRenderStep("UIRenderResources",        () => modules.UI.DisposeRenderResources());
+                    TryDisposeRenderStep("GraphicsResourceBindings", () => modules.Graphics.Manager.ReleaseResourceBindings());
+                    TryDisposeRenderStep("TextureManager",           () => modules.Texture.Manager.Dispose());
+                    TryDisposeRenderStep("MeshManager",              () => modules.Mesh.Manager.Dispose());
+                    TryDisposeRenderStep("GraphicsManager",          () => modules.Graphics.Manager.Dispose());
+
+                    if (renderDisposeFailures.Count == 1)
+                        throw renderDisposeFailures[0];
+                    if (renderDisposeFailures.Count > 1)
+                        throw new AggregateException("One or more render disposal steps failed.", renderDisposeFailures);
                 });
             modules.Input.Manager.BindPlatformInputDispatcher(loop.PostPlatformInputEvent);
             modules.Configuration.ConfigurationService.BindThreadingContext(threading);
@@ -254,7 +284,7 @@ namespace TKingEngine.Root.Engine
             {
                 if (Interlocked.Exchange(ref shutdownStarted, 1) != 0)
                 {
-                    logger.Debug(LogCategory.Core, nameof(EngineBootstrap),
+                    _logger.Debug(LogCategory.Core, nameof(EngineBootstrap),
                         "Shutdown request ignored because shutdown is already executing or complete.");
                     return;
                 }
@@ -276,7 +306,7 @@ namespace TKingEngine.Root.Engine
 
                 using (threading.EnterRole(ThreadRole.Platform))
                 {
-                    logger.Info(LogCategory.Core, nameof(EngineBootstrap), "[SHUTDOWN TRACE] Module shutdown starting");
+                    _logger.Info(LogCategory.Core, nameof(EngineBootstrap), "[SHUTDOWN TRACE] Module shutdown starting");
                     try
                     {
                         orchestrator.RunShutdownPhase();
@@ -288,9 +318,9 @@ namespace TKingEngine.Root.Engine
 
                     try
                     {
-                        logger.Info(LogCategory.Core, nameof(EngineBootstrap), "[SHUTDOWN TRACE] Game stop starting");
+                        _logger.Info(LogCategory.Core, nameof(EngineBootstrap), "[SHUTDOWN TRACE] Game stop starting");
                         loop.StopGameThread();
-                        logger.Info(LogCategory.Core, nameof(EngineBootstrap), "GAME THREAD STOPPED");
+                        _logger.Info(LogCategory.Core, nameof(EngineBootstrap), "GAME THREAD STOPPED");
                     }
                     catch (Exception exception)
                     {
@@ -300,9 +330,9 @@ namespace TKingEngine.Root.Engine
 
                     try
                     {
-                        logger.Info(LogCategory.Core, nameof(EngineBootstrap), "[SHUTDOWN TRACE] Render stop starting");
+                        _logger.Info(LogCategory.Core, nameof(EngineBootstrap), "[SHUTDOWN TRACE] Render stop starting");
                         loop.StopRenderThread();
-                        logger.Info(LogCategory.Core, nameof(EngineBootstrap), "RENDER THREAD STOPPED");
+                        _logger.Info(LogCategory.Core, nameof(EngineBootstrap), "RENDER THREAD STOPPED");
                     }
                     catch (Exception exception)
                     {
@@ -312,9 +342,9 @@ namespace TKingEngine.Root.Engine
 
                     try
                     {
-                        logger.Info(LogCategory.Core, nameof(EngineBootstrap), "[SHUTDOWN TRACE] Worker stop starting");
+                        _logger.Info(LogCategory.Core, nameof(EngineBootstrap), "[SHUTDOWN TRACE] Worker stop starting");
                         loop.StopWorkerPool();
-                        logger.Info(LogCategory.Core, nameof(EngineBootstrap), "WORKER POOL STOPPED");
+                        _logger.Info(LogCategory.Core, nameof(EngineBootstrap), "WORKER POOL STOPPED");
                     }
                     catch (Exception exception)
                     {
@@ -369,41 +399,41 @@ namespace TKingEngine.Root.Engine
             {
                 windowAdapter.Loaded -= loaded;
 
-                logger.Info(LogCategory.Core, nameof(EngineBootstrap),
+                _logger.Info(LogCategory.Core, nameof(EngineBootstrap),
                     $"Platform Loaded callback entered: EngineBootstrap.loaded | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
 
                 using (threading.EnterRole(ThreadRole.Platform))
                 {
-                    logger.Info(LogCategory.Core, nameof(EngineBootstrap), "Startup step: WorkerPool.Start");
+                    _logger.Info(LogCategory.Core, nameof(EngineBootstrap), "Startup step: WorkerPool.Start");
                     loop.StartWorkerPool();
-                    logger.Info(LogCategory.Core, nameof(EngineBootstrap), "Startup step: RunActivatePhase");
+                    _logger.Info(LogCategory.Core, nameof(EngineBootstrap), "Startup step: RunActivatePhase");
                     orchestrator.RunActivatePhase();
-                    logger.Info(LogCategory.Core, nameof(EngineBootstrap), "Startup step: RunRuntimePhase");
+                    _logger.Info(LogCategory.Core, nameof(EngineBootstrap), "Startup step: RunRuntimePhase");
                     orchestrator.RunRuntimePhase(new RuntimeRegistry(new EngineLoopRegistry(loop.Lifecycle)));
-                    logger.Info(LogCategory.Core, nameof(EngineBootstrap), "Startup step: RenderThread.Start");
+                    _logger.Info(LogCategory.Core, nameof(EngineBootstrap), "Startup step: RenderThread.Start");
                     loop.StartRenderThread();
-                    logger.Info(LogCategory.Core, nameof(EngineBootstrap), "Startup step: GameThread.Start");
+                    _logger.Info(LogCategory.Core, nameof(EngineBootstrap), "Startup step: GameThread.Start");
                     loop.StartGameThread();
                 }
 
-                logger.Info(LogCategory.Core, nameof(EngineBootstrap),
+                _logger.Info(LogCategory.Core, nameof(EngineBootstrap),
                     $"Platform Loaded callback completed: EngineBootstrap.loaded | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
             };
 
             windowAdapter.Loaded         += loaded;
-            logger.Debug(LogCategory.Core, nameof(EngineBootstrap),
+            _logger.Debug(LogCategory.Core, nameof(EngineBootstrap),
                 "Loaded callback subscription: EngineBootstrap.loaded");
 
             loop.BindRuntimeDisposal(() =>
             {
-                logger.Info(LogCategory.Core, nameof(EngineBootstrap), "DISPOSE BEGIN");
+                _logger.Info(LogCategory.Core, nameof(EngineBootstrap), "DISPOSE BEGIN");
                 var failures = new List<Exception>();
 
                 try
                 {
-                    logger.Info(LogCategory.Core, nameof(EngineBootstrap), "[DISPOSE TRACE] Module dispose starting");
+                    _logger.Info(LogCategory.Core, nameof(EngineBootstrap), "[DISPOSE TRACE] Module dispose starting");
                     orchestrator.RunDisposePhase();
-                    logger.Info(LogCategory.Core, nameof(EngineBootstrap), "[DISPOSE TRACE] Module dispose completed");
+                    _logger.Info(LogCategory.Core, nameof(EngineBootstrap), "[DISPOSE TRACE] Module dispose completed");
                 }
                 catch (Exception exception)
                 {
@@ -424,7 +454,7 @@ namespace TKingEngine.Root.Engine
                     try
                     {
                         engineOwner?.MarkDisposedAfterRuntimeShutdown();
-                        logger.Info(LogCategory.Core, nameof(EngineBootstrap), "ENGINE DISPOSED");
+                        _logger.Info(LogCategory.Core, nameof(EngineBootstrap), "ENGINE DISPOSED");
                     }
                     catch (Exception exception)
                     {
@@ -444,7 +474,7 @@ namespace TKingEngine.Root.Engine
 
             TKingEngine engine = new(
                 loop,
-                logger,
+                _logger,
                 game,
                 closeRuntime,
                 gameInstanceId,
@@ -455,88 +485,88 @@ namespace TKingEngine.Root.Engine
 
         private sealed class WindowLoopAdapter : IEngineLoopWindow
         {
-            private readonly EngineWindowDevice device;
-            private Action? processPlatformCommands;
-            private Action? pollPlatformInput;
-            private Func<bool>? requestClose;
+            private readonly EngineWindowDevice _device;
+            private Action? _processPlatformCommands;
+            private Action? _pollPlatformInput;
+            private Func<bool>? _requestClose;
 
             public WindowLoopAdapter(EngineWindowDevice device)
             {
-                this.device = device ?? throw new ArgumentNullException(nameof(device));
+                this._device = device ?? throw new ArgumentNullException(nameof(device));
             }
 
             public event Action? Loaded
             {
-                add    => device.Loaded += value;
-                remove => device.Loaded -= value;
+                add    => _device.Loaded += value;
+                remove => _device.Loaded -= value;
             }
 
             public event Action<double>? Updated
             {
-                add    => device.Updated += value;
-                remove => device.Updated -= value;
+                add    => _device.Updated += value;
+                remove => _device.Updated -= value;
             }
 
             public event Action<double>? Rendered
             {
-                add    => device.Rendered += value;
-                remove => device.Rendered -= value;
+                add    => _device.Rendered += value;
+                remove => _device.Rendered -= value;
             }
 
             public event Action? CloseRequested
             {
-                add    => device.CloseRequested += value;
-                remove => device.CloseRequested -= value;
+                add    => _device.CloseRequested += value;
+                remove => _device.CloseRequested -= value;
             }
 
             public event Action<Vec2I>? Resized
             {
-                add    => device.Resized += value;
-                remove => device.Resized -= value;
+                add    => _device.Resized += value;
+                remove => _device.Resized -= value;
             }
 
             public Vec2I ClientExtent
-                => device.ClientExtent;
+                => _device.ClientExtent;
 
-            public bool IsMinimized => device.IsMinimized;
+            public bool IsMinimized => _device.IsMinimized;
 
-            public void Close()     => requestClose?.Invoke();
+            public void Close()     => _requestClose?.Invoke();
 
-            public bool TryCenter() => device.TryCenter();
+            public bool TryCenter() => _device.TryCenter();
 
             public void SetPlatformCommandPump(Action processPlatformCommands)
-                => this.processPlatformCommands = processPlatformCommands
+                => this._processPlatformCommands = processPlatformCommands
                     ?? throw new ArgumentNullException(nameof(processPlatformCommands));
 
             public void SetCloseRequest(Func<bool> requestClose)
-                => this.requestClose = requestClose
+                => this._requestClose = requestClose
                     ?? throw new ArgumentNullException(nameof(requestClose));
 
             public void SetPlatformInputPoller(Action pollPlatformInput)
-                => this.pollPlatformInput = pollPlatformInput
+                => this._pollPlatformInput = pollPlatformInput
                     ?? throw new ArgumentNullException(nameof(pollPlatformInput));
 
             public void ProcessPlatformCommands()
-                => processPlatformCommands?.Invoke();
+                => _processPlatformCommands?.Invoke();
 
             public void PollPlatformInput()
-                => pollPlatformInput?.Invoke();
+                => _pollPlatformInput?.Invoke();
 
-            public void Run()       => device.Run();
+            public void Run()       => _device.Run();
         }
 
         private sealed class BaselineRuntimeSettings : IRuntimeSettings
         {
-            private readonly Func<WindowSettingsChange, RuntimeSettingsChangeResult> updateWindow;
+            private readonly Func<WindowSettingsChange, RuntimeSettingsChangeResult> _updateWindow;
 
             public BaselineRuntimeSettings(
                 Func<WindowSettingsChange, RuntimeSettingsChangeResult> updateWindow)
             {
-                this.updateWindow = updateWindow;
+                this._updateWindow = updateWindow;
             }
 
             public RuntimeSettingsChangeResult UpdateWindow(WindowSettingsChange change)
-                => updateWindow(change);
+                => _updateWindow(change);
 
             public RuntimeSettingsChangeResult Persist()
                 => new(RuntimeSettingsChangeStatus.Unhandled);

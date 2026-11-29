@@ -15,20 +15,20 @@ namespace TKingEngine.Modules.Configuration;
 /// <summary>Lifecycle adapter that owns the configuration module components.</summary>
 internal sealed class ConfigModule : IModule
 {
-    private ConfigState? state;
-    private ConfigManager? manager;
-    private ConfigFacade? facade;
-    private readonly ConfigurationService configurationService;
+    private ConfigState? _state;
+    private ConfigManager? _manager;
+    private ConfigFacade? _facade;
+    private readonly ConfigurationService _configurationService;
 
     internal event Func<IGameConfiguration, bool>? ConfigurationApplying
     {
-        add => configurationService.Applying += value;
-        remove => configurationService.Applying -= value;
+        add => _configurationService.Applying += value;
+        remove => _configurationService.Applying -= value;
     }
 
     public ConfigModule(string? projectRootPath = null)
     {
-        configurationService = new ConfigurationService(
+        _configurationService = new ConfigurationService(
             string.IsNullOrWhiteSpace(projectRootPath)
                 ? AppContext.BaseDirectory
                 : projectRootPath);
@@ -37,40 +37,40 @@ internal sealed class ConfigModule : IModule
     public string Name => "Configuration";
 
     internal IConfig Configuration
-        => facade ?? throw new InvalidOperationException(
+        => _facade ?? throw new InvalidOperationException(
             "The configuration module has not been built.");
 
     internal ConfigManager Manager
-        => manager ?? throw new InvalidOperationException(
+        => _manager ?? throw new InvalidOperationException(
             "The configuration module has not been built.");
 
     internal ConfigState State
-        => state ?? throw new InvalidOperationException(
+        => _state ?? throw new InvalidOperationException(
             "The configuration module has not been built.");
 
-    internal ConfigurationService ConfigurationService => configurationService;
+    internal ConfigurationService ConfigurationService => _configurationService;
 
     internal void ApplyPendingGameChanges()
-        => configurationService.ApplyPendingGameChanges(Manager);
+        => _configurationService.ApplyPendingGameChanges(Manager);
 
     public void Build()
     {
-        if (state is not null)
+        if (_state is not null)
             throw new InvalidOperationException("The configuration module is already built.");
 
-        state = new ConfigState();
+        _state = new ConfigState();
         var registry = new ConfigRegistry();
-        manager = new ConfigManager(registry, state);
-        facade = new ConfigFacade(manager);
-        state.TransitionTo(ConfigModuleStatus.Built);
+        _manager = new ConfigManager(registry, _state);
+        _facade = new ConfigFacade(_manager);
+        _state.TransitionTo(ConfigModuleStatus.Built);
     }
 
     public void Config()
     {
-        ConfigState currentState = state ?? throw new InvalidOperationException(
+        ConfigState currentState = _state ?? throw new InvalidOperationException(
             "The configuration module has not been built.");
 
-        configurationService.LoadStartupConfiguration(manager!);
+        _configurationService.LoadStartupConfiguration(_manager!);
         currentState.TransitionTo(ConfigModuleStatus.Configured);
     }
 
@@ -78,23 +78,23 @@ internal sealed class ConfigModule : IModule
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(services);
-        (state ?? throw new InvalidOperationException(
+        (_state ?? throw new InvalidOperationException(
             "The configuration module has not been built.")).TransitionTo(
                 ConfigModuleStatus.Wired);
     }
 
     public void Validate()
-        => (state ?? throw new InvalidOperationException(
+        => (_state ?? throw new InvalidOperationException(
             "The configuration module has not been built.")).TransitionTo(
                 ConfigModuleStatus.Validated);
 
     public void Activate()
     {
-        (state ?? throw new InvalidOperationException(
+        (_state ?? throw new InvalidOperationException(
             "The configuration module has not been built.")).TransitionTo(
                 ConfigModuleStatus.Active);
 
-        configurationService.Activate(manager!);
+        _configurationService.Activate(_manager!);
     }
 
     public void Runtime(IRuntimeRegistry registry)
@@ -107,16 +107,16 @@ internal sealed class ConfigModule : IModule
 
     public void Dispose()
     {
-        if (state is null)
+        if (_state is null)
             return;
 
-        if (state.Status is ConfigModuleStatus.Validated or ConfigModuleStatus.Active)
-            state.TransitionTo(ConfigModuleStatus.Disposed);
-        else if (state.Status != ConfigModuleStatus.Disposed)
+        if (_state.Status is ConfigModuleStatus.Validated or ConfigModuleStatus.Active)
+            _state.TransitionTo(ConfigModuleStatus.Disposed);
+        else if (_state.Status != ConfigModuleStatus.Disposed)
             throw new InvalidOperationException(
-                $"Cannot dispose configuration module from '{state.Status}'.");
+                $"Cannot dispose configuration module from '{_state.Status}'.");
 
-        configurationService.Dispose();
+        _configurationService.Dispose();
     }
 
 }

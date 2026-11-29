@@ -80,29 +80,29 @@ namespace TKingEngine.Modules.Input.Device
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console logger used for device lifecycle diagnostics.</i></summary>
-        private readonly        ILogger     logger;
+        private readonly        ILogger     _logger;
         /// <summary>📦 <i>Logging category used for device manager messages.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
         /// <summary>🧭 <i>Logging context identifying the input device subsystem.</i></summary>
         private static readonly string      LogContext = "DeviceManager";
 
         /// <summary>📚 <i>Input devices currently owned by the manager.</i></summary>
-        private IReadOnlyList<IInputDeviceCycle> devices = [];
+        private IReadOnlyList<IInputDeviceCycle> _devices = [];
         /// <summary>🖱️ <i>Optional backend control for resetting mouse delta state.</i></summary>
-        private IMouseDeltaReset? deltaControl;
+        private IMouseDeltaReset? _deltaControl;
 
         /// <summary>🚩 <i>Indicates whether the device manager has been initialized.</i></summary>
-        private bool initialized;
+        private bool _initialized;
         /// <summary>🚩 <i>Indicates whether the device manager has been disposed.</i></summary>
-        private bool disposed;
+        private bool _disposed;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📚 Gets the input devices currently owned by the manager.</summary>
-        internal IReadOnlyList<IInputDeviceCycle> Devices => devices;
+        internal IReadOnlyList<IInputDeviceCycle> Devices => _devices;
         /// <summary>🖱️ Gets the optional backend mouse delta reset control.</summary>
-        internal IMouseDeltaReset? DeltaControl => deltaControl;
+        internal IMouseDeltaReset? DeltaControl => _deltaControl;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -120,7 +120,7 @@ namespace TKingEngine.Modules.Input.Device
         {
             ArgumentNullException.ThrowIfNull(logger);
 
-            this.logger = logger;
+            this._logger = logger;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -150,38 +150,38 @@ namespace TKingEngine.Modules.Input.Device
         /// </exception>
         public void Initialize(IInputSink sink)
         {
-            ObjectDisposedException.ThrowIf(disposed, this);
+            ObjectDisposedException.ThrowIf(_disposed, this);
             ArgumentNullException.ThrowIfNull(sink);
 
-            if (initialized)
+            if (_initialized)
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Device is already initialized."
                 );
 
-            if (devices.Count == 0)
+            if (_devices.Count == 0)
             {
-                logger.Warn(
+                _logger.Warn(
                     LogCategory,
                     LogContext,
                     "No input devices configured. Input hardware is inactive."
                 );
 
-                initialized = true;
+                _initialized = true;
                 return;
             }
 
-            for (int i = 0; i < devices.Count; i++)
+            for (int i = 0; i < _devices.Count; i++)
             {
-                devices[i].Initialize();
-                devices[i].RegisterEvents(sink);
+                _devices[i].Initialize();
+                _devices[i].RegisterEvents(sink);
             }
 
-            initialized = true;
+            _initialized = true;
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
-                $"{devices.Count} input device(s) initialized"
+                $"{_devices.Count} input device(s) initialized"
             );
         }
 
@@ -198,13 +198,13 @@ namespace TKingEngine.Modules.Input.Device
         /// </exception>
         public void Poll()
         {
-            ObjectDisposedException.ThrowIf(disposed, this);
+            ObjectDisposedException.ThrowIf(_disposed, this);
 
-            if (!initialized || devices.Count == 0)
+            if (!_initialized || _devices.Count == 0)
                 return;
 
-            for (int i = 0; i < devices.Count; i++)
-                devices[i].Poll();
+            for (int i = 0; i < _devices.Count; i++)
+                _devices[i].Poll();
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -228,30 +228,30 @@ namespace TKingEngine.Modules.Input.Device
         /// </remarks>
         public void AttachDevices(IReadOnlyList<IInputDeviceCycle> deviceCycle)
         {
-            ObjectDisposedException.ThrowIf(disposed, this);
+            ObjectDisposedException.ThrowIf(_disposed, this);
             ArgumentNullException.ThrowIfNull(deviceCycle);
 
-            if (initialized)
+            if (_initialized)
             {
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Devices cannot be attached after initialization."
                 );
             }
 
-            devices = deviceCycle;
+            _devices = deviceCycle;
 
             // ═══ Auto-detect IMouseDeltaReset implementation
-            deltaControl = devices.OfType<IMouseDeltaReset>().FirstOrDefault();
+            _deltaControl = _devices.OfType<IMouseDeltaReset>().FirstOrDefault();
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
-                $"{devices.Count} input device(s) attached"
+                $"{_devices.Count} input device(s) attached"
             );
 
-            if (deltaControl is not null)
+            if (_deltaControl is not null)
             {
-                logger.Info(
+                _logger.Info(
                     LogCategory,
                     LogContext,
                     "Mouse delta control auto-attached"
@@ -259,7 +259,7 @@ namespace TKingEngine.Modules.Input.Device
             }
             else
             {
-                logger.Info(
+                _logger.Info(
                     LogCategory,
                     LogContext,
                     "No mouse delta control found — mouse delta reset unavailable"
@@ -289,18 +289,18 @@ namespace TKingEngine.Modules.Input.Device
         /// </exception>
         public void AttachDeltaControl(IMouseDeltaReset resetDelta)
         {
-            ObjectDisposedException.ThrowIf(disposed, this);
+            ObjectDisposedException.ThrowIf(_disposed, this);
 
-            if (initialized)
+            if (_initialized)
             {
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Delta control cannot be attached after initialization."
                 );
             }
 
-            deltaControl = resetDelta;
+            _deltaControl = resetDelta;
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 resetDelta is not null
@@ -334,24 +334,24 @@ namespace TKingEngine.Modules.Input.Device
         /// </exception>
         public void Dispose()
         {
-            if (disposed)
+            if (_disposed)
                 return;
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
-                $"InputDevice disposing: {devices.Count} device(s)"
+                $"InputDevice disposing: {_devices.Count} device(s)"
             );
 
-            for (int i = 0; i < devices.Count; i++)
+            for (int i = 0; i < _devices.Count; i++)
             {
                 try
                 {
-                    devices[i].Dispose();
+                    _devices[i].Dispose();
                 }
                 catch (Exception ex)
                 {
-                    logger.Error(
+                    _logger.Error(
                         LogCategory,
                         LogContext,
                         "Input device dispose failed: ",
@@ -360,10 +360,10 @@ namespace TKingEngine.Modules.Input.Device
                 }
             }
 
-            initialized = false;
-            disposed = true;
+            _initialized = false;
+            _disposed = true;
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 "InputDevice disposed"

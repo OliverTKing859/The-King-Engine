@@ -4,7 +4,7 @@ using TKingEngine.API.Module.Shader;
 
 using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Stage;
-using TKingEngine.Graphics.SourceCode.ShaderCompiler;
+using TKingEngine.Internal.Graphics.Shader;
 using TKingEngine.Modules.Assets.Loader;
 using TKingEngine.Modules.Shader.Asset;
 using TKingEngine.Modules.Shader.Facade;
@@ -18,11 +18,11 @@ namespace TKingEngine.Modules.Shader.Loader
     /// </summary>
     internal sealed class ShaderLoader : IShaderLoader
     {
-        private readonly ILogger             logger;
-        private readonly IAssetLoader        assetLoader;
-        private readonly IShaderRegistry     registry;
-        private readonly ShaderStageResolver stageResolver;
-        private readonly IShaderCompiler     compiler;
+        private readonly ILogger             _logger;
+        private readonly IAssetLoader        _assetLoader;
+        private readonly IShaderRegistry     _registry;
+        private readonly ShaderStageResolver _stageResolver;
+        private readonly IShaderCompiler     _compiler;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -40,11 +40,11 @@ namespace TKingEngine.Modules.Shader.Loader
             ArgumentNullException.ThrowIfNull(registry);
             ArgumentNullException.ThrowIfNull(stageResolver);
 
-            this.logger        = logger;
-            this.assetLoader   = assetLoader;
-            this.registry      = registry;
-            this.stageResolver = stageResolver;
-            this.compiler      = compiler ?? throw new ArgumentNullException(nameof(compiler));
+            this._logger        = logger;
+            this._assetLoader   = assetLoader;
+            this._registry      = registry;
+            this._stageResolver = stageResolver;
+            this._compiler      = compiler ?? throw new ArgumentNullException(nameof(compiler));
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -56,12 +56,12 @@ namespace TKingEngine.Modules.Shader.Loader
 
             string normalizedAssetPath = NormalizeAssetPath(assetPath);
 
-            if (registry.TryGetAsset(normalizedAssetPath, out IShader shader))
+            if (_registry.TryGetAsset(normalizedAssetPath, out IShader shader))
                 return shader;
 
             const string entryPoint = "main";
 
-            ShaderStage stage = stageResolver.Resolve(normalizedAssetPath);
+            ShaderStage stage = _stageResolver.Resolve(normalizedAssetPath);
 
             CompiledShaderArtifact binary = LoadOrCompile(
                 normalizedAssetPath,
@@ -75,16 +75,44 @@ namespace TKingEngine.Modules.Shader.Loader
                 entryPoint
             );
 
-            registry.Register(
+            _registry.Register(
                 normalizedAssetPath,
                 shaderAsset,
                 binary
             );
 
-            logger.Info(
+            _logger.Info(
                 LogCategory.Render,
                 nameof(ShaderLoader),
                 $"Loaded shader asset '{normalizedAssetPath}' ({stage})."
+            );
+
+            return new ShaderFacade(shaderAsset);
+        }
+
+        /// <inheritdoc cref="IShaderLoader.Reload"/>
+        public IShader Reload(string assetPath)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(assetPath);
+
+            string normalizedAssetPath = NormalizeAssetPath(assetPath);
+            const string entryPoint    = "main";
+            ShaderStage stage          = _stageResolver.Resolve(normalizedAssetPath);
+
+            // Clear path caches so the file is re-read from disk.
+            _assetLoader.ClearCachedPath(normalizedAssetPath);
+            _assetLoader.ClearCachedPath(ResolveBinaryAssetPath(normalizedAssetPath));
+
+            // Recompile — throws on error without modifying the registry.
+            CompiledShaderArtifact binary = LoadOrCompile(normalizedAssetPath, stage, entryPoint);
+
+            ShaderData shaderAsset = new(normalizedAssetPath, stage, entryPoint);
+            _registry.Register(normalizedAssetPath, shaderAsset, binary);
+
+            _logger.Info(
+                LogCategory.Render,
+                nameof(ShaderLoader),
+                $"Hot-reloaded shader '{normalizedAssetPath}' ({stage})."
             );
 
             return new ShaderFacade(shaderAsset);
@@ -114,7 +142,7 @@ namespace TKingEngine.Modules.Shader.Loader
             {
                 return new CompiledShaderArtifact(
                     stage,
-                    assetLoader.LoadBinaryAsset(normalizedAssetPath),
+                    _assetLoader.LoadBinaryAsset(normalizedAssetPath),
                     normalizedAssetPath,
                     entryPoint,
                     "SPIR-V");
@@ -122,14 +150,14 @@ namespace TKingEngine.Modules.Shader.Loader
 
             string binaryAssetPath = ResolveBinaryAssetPath(normalizedAssetPath);
 
-            string? sourceFile = assetLoader.ResolveAssetPath(normalizedAssetPath);
-            string? binaryFile = assetLoader.ResolveAssetPath(binaryAssetPath);
+            string? sourceFile = _assetLoader.ResolveAssetPath(normalizedAssetPath);
+            string? binaryFile = _assetLoader.ResolveAssetPath(binaryAssetPath);
 
             if (binaryFile is not null && (sourceFile is null || File.GetLastWriteTimeUtc(binaryFile) >= File.GetLastWriteTimeUtc(sourceFile)))
             {
                 return new CompiledShaderArtifact(
                     stage,
-                    assetLoader.LoadBinaryAsset(binaryAssetPath),
+                    _assetLoader.LoadBinaryAsset(binaryAssetPath),
                     normalizedAssetPath,
                     entryPoint,
                     "SPIR-V"
@@ -141,7 +169,7 @@ namespace TKingEngine.Modules.Shader.Loader
 
             string source = File.ReadAllText(sourceFile);
 
-            return compiler.Compile(
+            return _compiler.Compile(
                 normalizedAssetPath,
                 source,
                 stage

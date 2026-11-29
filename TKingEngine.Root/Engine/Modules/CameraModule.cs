@@ -19,7 +19,7 @@ namespace TKingEngine.Root.Engine.Modules
     /// </summary>
     internal sealed class CameraModule : IModule
     {
-        private readonly ILogger logger;
+        private readonly ILogger _logger;
         private static readonly LogCategory LogCategory = LogCategory.Root;
         private static readonly string LogContext = nameof(CameraModule);
 
@@ -35,7 +35,7 @@ namespace TKingEngine.Root.Engine.Modules
 
         public CameraModule(ILogger logger)
         {
-            this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            this._logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
         public void Build()
@@ -43,7 +43,7 @@ namespace TKingEngine.Root.Engine.Modules
             Registry = new CameraRegistry();
             Manager = new CameraManager(Registry);
             Facade = new CameraFacade(Manager);
-            logger.Info(LogCategory, LogContext, "Build completed");
+            _logger.Info(LogCategory, LogContext, "Build completed");
         }
 
         public void Config()

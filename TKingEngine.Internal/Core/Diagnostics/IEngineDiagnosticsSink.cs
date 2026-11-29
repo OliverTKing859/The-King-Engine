@@ -1,8 +1,15 @@
 namespace TKingEngine.Internal.Core.Diagnostics;
 
-/// <summary>Internal bridge for structured runtime diagnostics consumers.</summary>
+/// <summary>
+///     Internal bridge for structured runtime diagnostics. Producers publish data through
+///     the Publish* methods; consumers read the latest immutable snapshot through
+///     <see cref="Snapshot"/>.
+/// </summary>
 public interface IEngineDiagnosticsSink
 {
+    /// <summary>Returns the latest immutable snapshot of all engine diagnostics.</summary>
+    EngineDiagnosticsSnapshot Snapshot { get; }
+
     void PublishRender(
         long frameId,
         double frameAgeMs,
@@ -10,7 +17,10 @@ public interface IEngineDiagnosticsSink
         int queueDepth,
         int inFlightFrames,
         uint width,
-        uint height);
+        uint height,
+        bool isRepeatedFrame,
+        long skippedGameFrames,
+        double handoffLatencyMs);
 
     void PublishRenderSchedule(
         long opportunitySequence,

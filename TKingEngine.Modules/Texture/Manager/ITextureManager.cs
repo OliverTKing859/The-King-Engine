@@ -1,11 +1,11 @@
 using TKingEngine.API.Module.Texture.Format;
 using TKingEngine.Graphics.Device;
-using TKingEngine.Graphics.Binding;
 using TKingEngine.API.Module.Texture;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Modules.Texture.Domain;
 using TextureData = TKingEngine.Modules.Texture.Domain.Texture;
+using TKingEngine.Graphics.Binding.Resource;
 
 namespace TKingEngine.Modules.Texture.Manager
 {

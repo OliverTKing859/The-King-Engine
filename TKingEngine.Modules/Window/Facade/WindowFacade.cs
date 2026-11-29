@@ -7,23 +7,23 @@ namespace TKingEngine.Modules.Window.Facade
     /// <summary>Game-facing read-only adapter over the engine Window runtime.</summary>
     internal sealed class WindowFacade : IWindow
     {
-        private readonly Func<WindowSnapshot> snapshot;
+        private readonly Func<WindowSnapshot> _snapshot;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         internal WindowFacade(Func<WindowSnapshot> snapshot)
         {
-            this.snapshot = snapshot ?? throw new ArgumentNullException(nameof(snapshot));
+            this._snapshot = snapshot ?? throw new ArgumentNullException(nameof(snapshot));
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // WINDOW STATE
         // ════════════════════════════════════════════════════════════════════════════════
-        public Vec2I<int> Size        => snapshot().Size;
-        public WindowMode Mode        => snapshot().Mode;
+        public Vec2I<int> Size        => _snapshot().Size;
+        public WindowMode Mode        => _snapshot().Mode;
 
-        public bool       IsFocused   => snapshot().IsFocused;
-        public bool       IsMinimized => snapshot().IsMinimized;
+        public bool       IsFocused   => _snapshot().IsFocused;
+        public bool       IsMinimized => _snapshot().IsMinimized;
     }
 }

@@ -9,16 +9,16 @@ namespace TKingEngine.Modules.Texture.Facade
 {
     internal sealed class TextureFacade : ITexture, IDisposable
     {
-        private readonly ITextureManager manager;
-        private readonly TextureData?    data;
+        private readonly ITextureManager _manager;
+        private readonly TextureData?    _data;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         public TextureFacade(ITextureManager manager, TextureData? data = null)
         {
-            this.manager = manager ?? throw new ArgumentNullException(nameof(manager));
-            this.data    = data;
+            this._manager = manager ?? throw new ArgumentNullException(nameof(manager));
+            this._data    = data;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -37,7 +37,7 @@ namespace TKingEngine.Modules.Texture.Facade
         public TextureFilter Filter
         {
             get => RequireData().Filter;
-            set => manager.SetFilter(RequireData().Name, value);
+            set => _manager.SetFilter(RequireData().Name, value);
         }
 
         public ITexture Create(
@@ -48,7 +48,7 @@ namespace TKingEngine.Modules.Texture.Facade
             uint                 mipLevels,
             ReadOnlyMemory<byte> data
             )
-            => new TextureFacade(manager, manager.Create(
+            => new TextureFacade(_manager, _manager.Create(
                 name,
                 width,
                 height,
@@ -58,21 +58,21 @@ namespace TKingEngine.Modules.Texture.Facade
             );
 
         public ITexture? Get(string name)
-            => manager.Get(name) is TextureData texture ? new TextureFacade(manager, texture) : null;
+            => _manager.Get(name) is TextureData texture ? new TextureFacade(_manager, texture) : null;
 
         public bool Remove(string name)
-            => manager.Remove(name);
+            => _manager.Remove(name);
 
         public void Dispose()
-            => manager.Dispose();
+            => _manager.Dispose();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // HELPER METHODS
         // ════════════════════════════════════════════════════════════════════════════════
         private TextureData RequireData()
         {
-            manager.RequireGameThread();
-            return data ?? throw new InvalidOperationException("This texture facade is a manager facade and not a texture resource.");
+            _manager.RequireGameThread();
+            return _data ?? throw new InvalidOperationException("This texture facade is a manager facade and not a texture resource.");
         }
     }
 }

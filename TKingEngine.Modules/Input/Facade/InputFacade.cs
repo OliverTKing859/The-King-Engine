@@ -87,18 +87,18 @@ namespace TKingEngine.Modules.Input.Facade
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📚 <i>Registry responsible for action map and action registration and lookup.</i></summary>
-        private readonly IInputRegistry          registry;
+        private readonly IInputRegistry          _registry;
 
         /// <summary>🧭 <i>Manager responsible for input context registration and activation.</i></summary>
-        private readonly IInputMapSetManager contextManager;
+        private readonly IInputMapSetManager _contextManager;
         /// <summary>📦 <i>Shared input state containing real-time mouse and scroll information.</i></summary>
-        private readonly IInputState             state;
-        private System.Action? nativeMouseDeltaReset;
-        private IEngineThreadingContext? threading;
+        private readonly IInputState             _state;
+        private System.Action? _nativeMouseDeltaReset;
+        private IEngineThreadingContext? _threading;
         public WindowId WindowId { get; private set; }
 
         /// <summary>📦 <i>Local cache storing resolved action instances by their input handles.</i></summary>
-        private readonly Dictionary<InputActionHandle, IInputAction> handleCache = new();
+        private readonly Dictionary<InputActionHandle, IInputAction> _handleCache = new();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -120,9 +120,9 @@ namespace TKingEngine.Modules.Input.Facade
             ArgumentNullException.ThrowIfNull(contextManager);
             ArgumentNullException.ThrowIfNull(state);
 
-            this.registry       = registry;
-            this.contextManager = contextManager;
-            this.state          = state;
+            this._registry       = registry;
+            this._contextManager = contextManager;
+            this._state          = state;
         }
 
         public void Associate(WindowId windowId)
@@ -131,13 +131,13 @@ namespace TKingEngine.Modules.Input.Facade
         }
 
         public void BindThreadingContext(IEngineThreadingContext threading)
-            => this.threading = threading ?? throw new ArgumentNullException(nameof(threading));
+            => this._threading = threading ?? throw new ArgumentNullException(nameof(threading));
 
         internal void RequireGameThread()
-            => threading?.RequireRole(ThreadRole.Game);
+            => _threading?.RequireRole(ThreadRole.Game);
 
         internal void BindNativeMouseDeltaReset(System.Action reset)
-            => nativeMouseDeltaReset = reset ?? throw new ArgumentNullException(nameof(reset));
+            => _nativeMouseDeltaReset = reset ?? throw new ArgumentNullException(nameof(reset));
 
         // ════════════════════════════════════════════════════════════════════════════════
         // MAP REGISTRATION
@@ -146,7 +146,7 @@ namespace TKingEngine.Modules.Input.Facade
         public void CreateMap(string name, int priority = 0)
         {
             RequireGameThread();
-            registry.CreateMap(name, priority);
+            _registry.CreateMap(name, priority);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -165,7 +165,7 @@ namespace TKingEngine.Modules.Input.Facade
         public IInputBindingBuilder Action(string mapName, string actionName, InputActionType actionType)
         {
             RequireGameThread();
-            var map = registry.GetMap(mapName);
+            var map = _registry.GetMap(mapName);
 
             if (map == null)
             {
@@ -198,7 +198,7 @@ namespace TKingEngine.Modules.Input.Facade
         public void RegisterMapSet(InputMapSetHandle handle, params string[] mapNames)
         {
             RequireGameThread();
-            contextManager.RegisterMapSet(handle, mapNames);
+            _contextManager.RegisterMapSet(handle, mapNames);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -208,7 +208,7 @@ namespace TKingEngine.Modules.Input.Facade
         public void SetActionMapSet(InputMapSetHandle handle)
         {
             RequireGameThread();
-            contextManager.SetActiveMapSet(handle);
+            _contextManager.SetActiveMapSet(handle);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -256,7 +256,7 @@ namespace TKingEngine.Modules.Input.Facade
             get
             {
                 RequireGameThread();
-                return state.Mouse.MousePosition;
+                return _state.Mouse.MousePosition;
             }
         }
 
@@ -270,7 +270,7 @@ namespace TKingEngine.Modules.Input.Facade
             get
             {
                 RequireGameThread();
-                return state.Mouse.MouseDelta;
+                return _state.Mouse.MouseDelta;
             }
         }
 
@@ -279,8 +279,8 @@ namespace TKingEngine.Modules.Input.Facade
         public void MouseDeltaControl()
         {
             RequireGameThread();
-            state.Mouse.MouseResetDelta();
-            nativeMouseDeltaReset?.Invoke();
+            _state.Mouse.MouseResetDelta();
+            _nativeMouseDeltaReset?.Invoke();
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -295,7 +295,7 @@ namespace TKingEngine.Modules.Input.Facade
             get
             {
                 RequireGameThread();
-                return state.Mouse.ScrollDelta;
+                return _state.Mouse.ScrollDelta;
             }
         }
 
@@ -310,7 +310,7 @@ namespace TKingEngine.Modules.Input.Facade
         ///     </para>
         /// </remarks>
         public void Dispose()
-            => handleCache.Clear();
+            => _handleCache.Clear();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // HELPER | CACHE RESOLVER
@@ -331,15 +331,15 @@ namespace TKingEngine.Modules.Input.Facade
         {
             RequireGameThread();
 
-            if (handleCache.TryGetValue(handle, out var cached))
+            if (_handleCache.TryGetValue(handle, out var cached))
                 return cached;
 
-            var action = registry.GetAction(
+            var action = _registry.GetAction(
                 handle.Map,
                 handle.Action
             );
 
-            handleCache[handle] = action;
+            _handleCache[handle] = action;
 
             return action;
         }
@@ -361,12 +361,12 @@ namespace TKingEngine.Modules.Input.Facade
         private sealed class BindingBuilder : IInputBindingBuilder
         {
             /// <summary>🧰 <i>Owning input facade used to access the input registry.</i></summary>
-            private readonly InputFacade facade;
+            private readonly InputFacade _facade;
 
             /// <summary>📄 <i>Name of the target input map.</i></summary>
-            private readonly string mapName;
+            private readonly string _mapName;
             /// <summary>📄 <i>Name of the target input action.</i></summary>
-            private readonly string actionName;
+            private readonly string _actionName;
             
             // ════════════════════════════════════════════════════════════════════════════════
             // CONSTRUCTOR
@@ -387,9 +387,9 @@ namespace TKingEngine.Modules.Input.Facade
                 ArgumentException.ThrowIfNullOrWhiteSpace(mapName);
                 ArgumentException.ThrowIfNullOrWhiteSpace(actionName);
 
-                this.facade     = facade;
-                this.mapName    = mapName;
-                this.actionName = actionName;
+                this._facade     = facade;
+                this._mapName    = mapName;
+                this._actionName = actionName;
             }
 
             // ════════════════════════════════════════════════════════════════════════════════
@@ -400,10 +400,10 @@ namespace TKingEngine.Modules.Input.Facade
             /// <returns>🧰 <i>This binding builder for continued binding configuration.</i></returns>
             public IInputBindingBuilder AddKey(params KeyCode[] keys)
             {
-                facade.RequireGameThread();
-                facade.registry.AddKey(
-                    mapName,
-                    actionName,
+                _facade.RequireGameThread();
+                _facade._registry.AddKey(
+                    _mapName,
+                    _actionName,
                     keys
                 );
 
@@ -418,10 +418,10 @@ namespace TKingEngine.Modules.Input.Facade
             /// <returns>🧰 <i>This binding builder for continued binding configuration.</i></returns>
             public IInputBindingBuilder AddMouse(params MouseButton[] buttons)
             {
-                facade.RequireGameThread();
-                facade.registry.AddMouse(
-                    mapName,
-                    actionName,
+                _facade.RequireGameThread();
+                _facade._registry.AddMouse(
+                    _mapName,
+                    _actionName,
                     buttons
                 );
 
@@ -436,10 +436,10 @@ namespace TKingEngine.Modules.Input.Facade
             /// <returns>🧰 <i>This binding builder for continued binding configuration.</i></returns>
             public IInputBindingBuilder AddGamepad(params GamepadButton[] buttons)
             {
-                facade.RequireGameThread();
-                facade.registry.AddGamepad(
-                    mapName,
-                    actionName,
+                _facade.RequireGameThread();
+                _facade._registry.AddGamepad(
+                    _mapName,
+                    _actionName,
                     buttons
                 );
 
@@ -452,10 +452,10 @@ namespace TKingEngine.Modules.Input.Facade
             /// <inheritdoc />
             public IInputBindingBuilder AddAxis(GamepadAxis axis)
             {
-                facade.RequireGameThread();
-                facade.registry.AddAxis(
-                    mapName,
-                    actionName,
+                _facade.RequireGameThread();
+                _facade._registry.AddAxis(
+                    _mapName,
+                    _actionName,
                     axis
                 );
 

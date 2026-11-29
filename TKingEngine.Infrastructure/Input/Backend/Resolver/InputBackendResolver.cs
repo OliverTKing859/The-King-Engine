@@ -2,11 +2,9 @@
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-
-using TKingEngine.Infrastructure.Input.API.SilkNet;
-using TKingEngine.Infrastructure.Input.API.SilkNet.Settings;
 using TKingEngine.Infrastructure.Input.Backend.Context;
-
+using TKingEngine.Infrastructure.Input.Integration.SilkNet;
+using TKingEngine.Infrastructure.Input.Integration.SilkNet.Settings;
 using TKingEngine.Internal.Input.Backend;
 using TKingEngine.Internal.Input.Backend.Settings;
 
@@ -52,14 +50,14 @@ namespace TKingEngine.Infrastructure.Input.Backend.Resolver
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ Shared engine logger used for input infrastructure diagnostics.</summary>
-        private readonly        ILogger     logger;
+        private readonly        ILogger     _logger;
         /// <summary>📦 <i>Logging category assigned to input backend resolution diagnostics.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Backend;
         /// <summary>🧭 <i>Logging context identifier used for input backend resolution diagnostics.</i></summary>
         private static readonly string      LogContext  = nameof(InputBackendResolver);
 
         /// <summary>📒 <i>Deferred construction context required to create input backend instances.</i></summary>
-        private readonly InputBackendContext context;
+        private readonly InputBackendContext _context;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -74,8 +72,8 @@ namespace TKingEngine.Infrastructure.Input.Backend.Resolver
         {
             ArgumentNullException.ThrowIfNull(context);
 
-            this.logger  = logger;
-            this.context = context;
+            this._logger  = logger;
+            this._context = context;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -94,7 +92,7 @@ namespace TKingEngine.Infrastructure.Input.Backend.Resolver
         {
             ArgumentNullException.ThrowIfNull(settings);
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 $"Resolving input backend for settings type: '{settings.GetType().Name}'"
@@ -103,7 +101,7 @@ namespace TKingEngine.Infrastructure.Input.Backend.Resolver
             IInputBackend backend = settings switch
             {
                 SilkNetInputSettings =>
-                    new SilkNetInputBackend(context, logger),
+                    new SilkNetInputBackend(_context, _logger),
 
                 // SDLInputSettings =>
                 //     new SDLInputBackend(context),
@@ -111,7 +109,7 @@ namespace TKingEngine.Infrastructure.Input.Backend.Resolver
                 _ => ThrowUnsupportedSettings(settings.GetType().Name)
             };
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 $"Input backend resolved: '{backend.GetType().Name}'"
@@ -136,7 +134,7 @@ namespace TKingEngine.Infrastructure.Input.Backend.Resolver
                 $"No input backend registered for settings type '{settingsName}'. " +
                 $"Add the corresponding case to InputBackendResolver.";
 
-            logger.Error(
+            _logger.Error(
                 LogCategory,
                 LogContext,
                 message

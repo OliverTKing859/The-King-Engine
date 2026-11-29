@@ -40,7 +40,8 @@ public sealed class GameThreadRuntimeTests
         lifecycle.RegisterFixedUpdate(new RecordingFixedTick(threading, observations));
         lifecycle.RegisterPreUpdate(new RecordingPreTick(threading, observations));
         lifecycle.RegisterPostUpdate(new RecordingPostTick(threading, observations));
-        lifecycle.RegisterFramePreparer(new RecordingFramePreparer(threading, observations, framePrepared));
+        var recordingPreparer = new RecordingFramePreparer(threading, observations, framePrepared);
+        lifecycle.RegisterFramePreparer(recordingPreparer);
 
         var context = new EngineContext(new EventBus(), time, time, time);
         var runtime = new GameThreadRuntime(threading, lifecycle, context, time, logger);
@@ -98,7 +99,10 @@ public sealed class GameThreadRuntimeTests
             Assert.NotNull(snapshot);
             Assert.Equal((uint)1280, snapshot.Width);
             Assert.Equal((uint)720, snapshot.Height);
-            Assert.Equal(time.FixedDeltaTime, snapshot.DeltaTime, precision: 3);
+            // Use the DeltaTime captured directly from the first signalling FrameContext
+            // to avoid a race where the game thread publishes a later frame before this
+            // thread reads LatestFrame.
+            Assert.Equal(time.FixedDeltaTime, recordingPreparer.CapturedFirstDeltaTime, precision: 3);
             Assert.All(observations, observation =>
             {
                 Assert.Equal(ThreadRole.Game, observation.Role);
@@ -194,11 +198,22 @@ public sealed class GameThreadRuntimeTests
         ConcurrentQueue<(string Phase, ThreadRole Role, int ThreadId)> observations,
         ManualResetEventSlim framePrepared) : IGameFramePreparable
     {
+        // Captured from the first FrameContext with UpdateSequence > 0 at signal time.
+        // ManualResetEventSlim.Set() / Wait() provide the required acquire-release fence:
+        // the test reads this field only after Wait() returns, guaranteeing visibility.
+        private double _capturedFirstDeltaTime;
+        private int _firstFrameCaptured;
+        public double CapturedFirstDeltaTime => _capturedFirstDeltaTime;
+
         public void PrepareFrame(FrameContext frameContext)
         {
             observations.Enqueue(("PrepareFrame", threading.CurrentRole, Environment.CurrentManagedThreadId));
-            if (frameContext.UpdateSequence > 0)
+            if (frameContext.UpdateSequence > 0 &&
+                Interlocked.CompareExchange(ref _firstFrameCaptured, 1, 0) == 0)
+            {
+                _capturedFirstDeltaTime = frameContext.DeltaTime;
                 framePrepared.Set();
+            }
         }
     }
 }

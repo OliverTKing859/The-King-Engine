@@ -10,6 +10,7 @@ using TKingEngine.API.Module.Mesh;
 using TKingEngine.API.Module.Renderer;
 using TKingEngine.API.Module.Shader;
 using TKingEngine.API.Module.Texture;
+using TKingEngine.API.Module.UI;
 using TKingEngine.API.Module.Window;
 
 namespace TKingEngine.API.Core.Game
@@ -36,5 +37,6 @@ namespace TKingEngine.API.Core.Game
         IShader Shader { get; }
         IMaterial Material { get; }
         IRenderer Renderer { get; }
+        IUI UI { get; }
     }
 }

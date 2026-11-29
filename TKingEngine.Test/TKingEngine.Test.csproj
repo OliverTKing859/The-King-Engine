@@ -17,11 +17,20 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TKingEngine.API\TKingEngine.API.csproj" />
+    <ProjectReference Include="..\TKingEngine.Assets\TKingEngine.Assets.csproj" />
     <ProjectReference Include="..\TKingEngine.Composition\TKingEngine.Composition.csproj" />
-    <ProjectReference Include="..\TKingEngine.Composition\TKingEngine.Composition.csproj" />
+    <ProjectReference Include="..\TKingEngine.Graphics\TKingEngine.Graphics.csproj" />
     <ProjectReference Include="..\TKingEngine.Infrastructure\TKingEngine.Infrastructure.csproj" />
     <ProjectReference Include="..\TKingEngine.Internal\TKingEngine.Internal.csproj" />
+    <ProjectReference Include="..\TKingEngine.Modules\TKingEngine.Modules.csproj" />
     <ProjectReference Include="..\TKingEngine.Root\TKingEngine.Root.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Graphics\Benchmarks\Tests\" />
+    <Folder Include="Graphics\Integration\DX12\" />
+    <Folder Include="Graphics\Integration\OpenGL\" />
+    <Folder Include="Graphics\Integration\Vulkan\" />
   </ItemGroup>
 
 </Project>

@@ -12,21 +12,21 @@ namespace TKingEngine.Modules.Material.Manager
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly        ILogger     logger;
+        private readonly        ILogger     _logger;
         private static readonly LogCategory LogCategory = LogCategory.Render;
         private static readonly string      LogContext  = nameof(MaterialManager);
 
-        private readonly Dictionary<string, MaterialData> materials = new(StringComparer.Ordinal);
-        private IEngineThreadingContext? threading;
+        private readonly Dictionary<string, MaterialData> _materials = new(StringComparer.Ordinal);
+        private IEngineThreadingContext? _threading;
 
-        private bool isDisposed;
+        private bool _isDisposed;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         public MaterialManager(ILogger logger)
         {
-            this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            this._logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -34,17 +34,17 @@ namespace TKingEngine.Modules.Material.Manager
         // ════════════════════════════════════════════════════════════════════════════════
         public MaterialData Create(string name, IShader shader)
         {
-            threading?.RequireRole(ThreadRole.Game);
-            ObjectDisposedException.ThrowIf(isDisposed, this);
+            _threading?.RequireRole(ThreadRole.Game);
+            ObjectDisposedException.ThrowIf(_isDisposed, this);
 
-            if (materials.TryGetValue(name, out MaterialData? existing))
+            if (_materials.TryGetValue(name, out MaterialData? existing))
                 return existing;
 
             MaterialData material = new(name, shader);
 
-            materials.Add(name, material);
+            _materials.Add(name, material);
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 $"Material '{name}' created."
@@ -55,32 +55,32 @@ namespace TKingEngine.Modules.Material.Manager
 
         public MaterialData? Get(string name)
         {
-            threading?.RequireRole(ThreadRole.Game);
-            return materials.TryGetValue(name, out MaterialData? material) ? material : null;
+            _threading?.RequireRole(ThreadRole.Game);
+            return _materials.TryGetValue(name, out MaterialData? material) ? material : null;
         }
 
         public bool Remove(string name)
         {
-            threading?.RequireRole(ThreadRole.Game);
-            return materials.Remove(name);
+            _threading?.RequireRole(ThreadRole.Game);
+            return _materials.Remove(name);
         }
 
         public void BindThreadingContext(IEngineThreadingContext threading)
-            => this.threading = threading ?? throw new ArgumentNullException(nameof(threading));
+            => this._threading = threading ?? throw new ArgumentNullException(nameof(threading));
 
         public void RequireGameThread()
-            => threading?.RequireRole(ThreadRole.Game);
+            => _threading?.RequireRole(ThreadRole.Game);
 
         public void Dispose()
         {
-            if (isDisposed)
+            if (_isDisposed)
                 return;
 
-            materials.Clear();
+            _materials.Clear();
 
-            isDisposed = true;
+            _isDisposed = true;
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Material manager disposed."

@@ -11,8 +11,8 @@ namespace TKingEngine.Core.Game.Adapter
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly IGame        game;
-        private readonly IGameContext context;
+        private readonly IGame        _game;
+        private readonly IGameContext _context;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -22,20 +22,20 @@ namespace TKingEngine.Core.Game.Adapter
             ArgumentNullException.ThrowIfNull(game);
             ArgumentNullException.ThrowIfNull(context);
 
-            this.game    = game;
-            this.context = context;
+            this._game    = game;
+            this._context = context;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // GAME LIFECYCLE ADAPTATION
         // ════════════════════════════════════════════════════════════════════════════════
         public void Initialize()
-            => game.Initialize(context);
+            => _game.Initialize(_context);
 
         public void Tick(double deltaTime)
-            => game.Update();
+            => _game.Update();
 
         public void FixedTick(double fixedDeltaTime)
-            => game.FixedUpdate();
+            => _game.FixedUpdate();
     }
 }

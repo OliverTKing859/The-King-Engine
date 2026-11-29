@@ -8,83 +8,37 @@
         "type": "tabs",
         "children": [
           {
-            "id": "d0cff322cfce1ef1",
+            "id": "6673ffb1a3a1a7fa",
             "type": "leaf",
             "pinned": true,
             "state": {
               "type": "markdown",
               "state": {
-                "file": "API/Obsidian/Architecture/Markdown/Markdown Prompt.md",
+                "file": "API/Obsidian/Personal/Todo/To-Do.md",
                 "mode": "source",
                 "source": false
               },
               "pinned": true,
               "icon": "lucide-file",
-              "title": "Markdown Prompt"
+              "title": "To-Do"
             }
           },
           {
-            "id": "57213baf1b89a091",
+            "id": "a73e57b7967dbe01",
             "type": "leaf",
-            "pinned": true,
             "state": {
               "type": "markdown",
               "state": {
-                "file": "API/Obsidian/Architecture/Markdown/Markdown Architektur.md",
+                "file": "API/Obsidian/Architecture/Engine/Interior/Engine Module Lifecycle.md",
                 "mode": "source",
                 "source": false
               },
-              "pinned": true,
               "icon": "lucide-file",
-              "title": "Markdown Architektur"
-            }
-          },
-          {
-            "id": "f1df3e90fc26d28e",
-            "type": "leaf",
-            "pinned": true,
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "API/Obsidian/Architecture/Markdown/Markdown Strukture.md",
-                "mode": "source",
-                "source": false
-              },
-              "pinned": true,
-              "icon": "lucide-file",
-              "title": "Markdown Strukture"
-            }
-          },
-          {
-            "id": "9d18e1555d50fc4a",
-            "type": "leaf",
-            "pinned": true,
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "API/Obsidian/Architecture/Markdown/Extras/Markdown Referenz.md",
-                "mode": "source",
-                "source": false
-              },
-              "pinned": true,
-              "icon": "lucide-file",
-              "title": "Markdown Referenz"
-            }
-          },
-          {
-            "id": "751600817527c198",
-            "type": "leaf",
-            "pinned": true,
-            "state": {
-              "type": "empty",
-              "state": {},
-              "pinned": true,
-              "icon": "lucide-file",
-              "title": "Neuer Tab"
+              "title": "Engine Module Lifecycle"
             }
           }
         ],
-        "currentTab": 4
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -159,7 +113,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "API/Obsidian/Architecture/Engine/Module/Input/Map/InputMapContext.md",
+                "file": "API/Obsidian/Personal/Todo/To-Do.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -248,9 +202,21 @@
       "bases:Neue Base erstellen": false
     }
   },
-  "active": "751600817527c198",
+  "active": "31cdb9b5fcc7099f",
   "lastOpenFiles": [
+    "API/Obsidian/Architecture/Engine/Interior/Engine Threading.md",
+    "API/Obsidian/Architecture/Engine/Interior/Engine Schichtensystem.md",
     "API/Obsidian/Personal/Todo/To-Do.md",
+    "bin/Debug/net10.0/TKingEngine.Documentation.pdb",
+    "obj/Debug/net10.0/TKingEng.9E9AE646.Up2Date",
+    "obj/Debug/net10.0/ref/TKingEngine.Documentation.dll",
+    "bin/Debug/net10.0/TKingEngine.Documentation.dll",
+    "bin/Debug/net10.0/TKingEngine.Documentation.deps.json",
+    "obj/Debug/net10.0/refint/TKingEngine.Documentation.dll",
+    "obj/Debug/net10.0/TKingEngine.Documentation.pdb",
+    "obj/Debug/net10.0/TKingEngine.Documentation.dll",
+    "API/Obsidian/Personal/Todo/To-Do Vulkan.md",
+    "API/Obsidian/Personal/Todo/To-Do TKE.Graphics ist nicht mehr zu gebrauchen.md",
     "API/Obsidian/Personal/Todo/To-do Multithreading - TKE.md",
     "API/Obsidian/Personal/Todo/To-Do Roadmap - TKE – Threading.md",
     "API/Obsidian/Architecture/TKE Threading Worker Pool Phase 5.md",
@@ -272,20 +238,8 @@
     "API/Obsidian/Architecture/Standards/Markdown/Markdown Architektur.md",
     "API/Obsidian/Architecture/Standards/Logger/Logger & Exception Architektur.md",
     "API/Obsidian/Architecture/Standards/Logger/Extras/Logger & Exception Formatierung.md",
-    "API/Obsidian/Architecture/Standards/Logger/Logger & Exception Prompt.md",
-    "API/Obsidian/Architecture/Standards/Markdown/Extras/Markdown Referenz.md",
-    "API/Obsidian/Architecture/TKE Threading Graphics Platform Boundary Phase 3.5.md",
-    "API/Obsidian/Architecture/Standards/Code/Code Architektur.md",
     "API/Obsidian/Architecture/Standards",
     "Architecture",
-    "API/Obsidian/Agent-Plans/OpenCode/Block Face Texture",
-    "API/Obsidian/Agent-Plans/OpenCode/NewFolder",
-    "API/Obsidian/Agent-Plans/OpenCode/Window Overhaul",
-    "API/Obsidian/Agent-Plans/OpenCode",
-    "API/Obsidian/Agent-Plans/NewFolder",
-    "API/Obsidian/Agent-Plans/Copilot",
-    "OldArchitecture/NewFolder",
-    "OldArchitecture",
     "API/Obsidian/Architecture/Engine/Schichten/Module/Input/Binding/Unbenannt.canvas",
     "API/Obsidian/Architecture/Engine/Unbenannt.canvas",
     "Unbenannt 1.canvas",

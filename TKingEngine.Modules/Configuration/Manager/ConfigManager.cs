@@ -10,16 +10,16 @@ namespace TKingEngine.Modules.Configuration.Manager
     // ════════════════════════════════════════════════════════════════════════════════
     // FIELDS
     // ════════════════════════════════════════════════════════════════════════════════
-        private readonly ConfigRegistry registry;
-        private readonly ConfigState state;
+        private readonly ConfigRegistry _registry;
+        private readonly ConfigState _state;
 
     // ════════════════════════════════════════════════════════════════════════════════
     // CONSTRUCTOR
     // ════════════════════════════════════════════════════════════════════════════════
         public ConfigManager(ConfigRegistry registry, ConfigState state)
         {
-            this.registry = registry ?? throw new ArgumentNullException(nameof(registry));
-            this.state = state ?? throw new ArgumentNullException(nameof(state));
+            this._registry = registry ?? throw new ArgumentNullException(nameof(registry));
+            this._state = state ?? throw new ArgumentNullException(nameof(state));
         }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -28,18 +28,18 @@ namespace TKingEngine.Modules.Configuration.Manager
         public void Register<TConfig>(TConfig configuration)
             where TConfig : class
         {
-            registry.Register(configuration);
+            _registry.Register(configuration);
             SynchronizeState();
         }
 
         public bool TryGet<TConfig>(out TConfig? configuration)
             where TConfig : class
-            => registry.TryGet(out configuration);
+            => _registry.TryGet(out configuration);
 
         public TConfig Get<TConfig>()
             where TConfig : class
         {
-            if (registry.TryGet(out TConfig? configuration))
+            if (_registry.TryGet(out TConfig? configuration))
                 return configuration!;
 
             throw new KeyNotFoundException(
@@ -49,7 +49,7 @@ namespace TKingEngine.Modules.Configuration.Manager
         public bool Update<TConfig>(TConfig configuration)
             where TConfig : class
         {
-            bool updated = registry.TryUpdate(configuration);
+            bool updated = _registry.TryUpdate(configuration);
             if (updated)
                 SynchronizeState();
 
@@ -59,7 +59,7 @@ namespace TKingEngine.Modules.Configuration.Manager
         public bool Remove<TConfig>()
             where TConfig : class
         {
-            bool removed = registry.Remove<TConfig>();
+            bool removed = _registry.Remove<TConfig>();
             if (removed)
                 SynchronizeState();
 
@@ -70,6 +70,6 @@ namespace TKingEngine.Modules.Configuration.Manager
     // HELPERS
     // ════════════════════════════════════════════════════════════════════════════════
         private void SynchronizeState()
-            => state.SetRegisteredConfigurationCount(registry.RegisteredTypes.Count);
+            => _state.SetRegisteredConfigurationCount(_registry.RegisteredTypes.Count);
     }
 }

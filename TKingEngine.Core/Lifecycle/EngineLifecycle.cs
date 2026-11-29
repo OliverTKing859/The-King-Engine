@@ -49,29 +49,29 @@ namespace TKingEngine.Core.Lifecycle
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Logger used for lifecycle execution diagnostics.</i></summary>
-        private readonly        ILogger     logger;
-        private IEngineThreadingContext? threading;
+        private readonly        ILogger     _logger;
+        private IEngineThreadingContext? _threading;
         /// <summary>📦 <i>Logging category used for lifecycle messages.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Core;
         /// <summary>🧭 <i>Logging context identifying the engine lifecycle dispatcher.</i></summary>
         private static readonly string      LogContext  = "EngineLifeCycle";
 
         /// <summary>📜 <i>Registered systems participating in the initialization phase.</i></summary>
-        private readonly List<IInitializable> initializables = [];
-        private readonly List<IInitializable> renderInitializables = [];
+        private readonly List<IInitializable> _initializables = [];
+        private readonly List<IInitializable> _renderInitializables = [];
         /// <summary>📜 <i>Registered systems participating in the pre-tick phase.</i></summary>
-        private readonly List<IPreTickable>   preTickable    = [];
+        private readonly List<IPreTickable>   _preTickable    = [];
         /// <summary>📜 <i>Registered systems participating in the tick phase.</i></summary>
-        private readonly List<ITickable>      tickable       = [];
+        private readonly List<ITickable>      _tickable       = [];
         /// <summary>📜 <i>Registered systems participating in the fixed-tick phase.</i></summary>
-        private readonly List<IFixedTickable> fixedTickable  = [];
+        private readonly List<IFixedTickable> _fixedTickable  = [];
         /// <summary>📜 <i>Registered systems participating in the post-tick phase.</i></summary>
-        private readonly List<IPostTickable>  postTickable   = [];
+        private readonly List<IPostTickable>  _postTickable   = [];
         /// <summary>📜 <i>Registered systems participating in the render phase.</i></summary>
-        private readonly List<IRenderable>    render         = [];
-        private readonly List<IGameFramePreparable> framePreparers = [];
+        private readonly List<IRenderable>    _render         = [];
+        private readonly List<IGameFramePreparable> _framePreparers = [];
         /// <summary>📜 <i>Registered systems participating in the disposal phase.</i></summary>
-        private readonly List<IDisposable>    disposables    = [];
+        private readonly List<IDisposable>    _disposables    = [];
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -84,17 +84,17 @@ namespace TKingEngine.Core.Lifecycle
         {
             ArgumentNullException.ThrowIfNull(logger);
 
-            this.logger      = logger;
+            this._logger      = logger;
         }
 
         internal void BindThreadingContext(IEngineThreadingContext threading)
         {
             ArgumentNullException.ThrowIfNull(threading);
 
-            if (this.threading is not null)
+            if (this._threading is not null)
                 throw new InvalidOperationException("Engine lifecycle threading context is already bound.");
 
-            this.threading = threading;
+            this._threading = threading;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -111,14 +111,14 @@ namespace TKingEngine.Core.Lifecycle
         {
             ArgumentNullException.ThrowIfNull(system);
 
-            initializables.Add(system);
+            _initializables.Add(system);
         }
 
         /// <summary>Registers a system whose initialization allocates Render-owned resources.</summary>
         public void RegisterRenderInitializable(IInitializable system)
         {
             ArgumentNullException.ThrowIfNull(system);
-            renderInitializables.Add(system);
+            _renderInitializables.Add(system);
         }
 
         /// <summary>
@@ -129,7 +129,7 @@ namespace TKingEngine.Core.Lifecycle
         /// </remarks>
         /// <param name="system">⚙️ <i>Pre-tickable system to register.</i></param>
         public void RegisterPreUpdate(IPreTickable system)
-            => preTickable.Add(system);
+            => _preTickable.Add(system);
 
         /// <summary>
         ///     📜 <b>Registers</b> a system for the tick phase.
@@ -139,7 +139,7 @@ namespace TKingEngine.Core.Lifecycle
         /// </remarks>
         /// <param name="system">⚙️ <i>Tickable system to register.</i></param>
         public void RegisterUpdate(ITickable system)
-            => tickable.Add(system);
+            => _tickable.Add(system);
         
         /// <summary>
         ///     📜 <b>Registers</b> a system for the fixed-tick phase.
@@ -149,7 +149,7 @@ namespace TKingEngine.Core.Lifecycle
         /// </remarks>
         /// <param name="system">⚙️ <i>Fixed-tickable system to register.</i></param>
         public void RegisterFixedUpdate(IFixedTickable system)
-            => fixedTickable.Add(system);
+            => _fixedTickable.Add(system);
 
         /// <summary>
         ///     📜 <b>Registers</b> a system for the post-tick phase.
@@ -159,7 +159,7 @@ namespace TKingEngine.Core.Lifecycle
         /// </remarks>
         /// <param name="system">⚙️ <i>Post-tickable system to register.</i></param>
         public void RegisterPostUpdate(IPostTickable system)
-            => postTickable.Add(system);
+            => _postTickable.Add(system);
 
         /// <summary>
         ///     📜 <b>Registers</b> a system for the render phase.
@@ -169,13 +169,13 @@ namespace TKingEngine.Core.Lifecycle
         /// </remarks>
         /// <param name="system">⚙️ <i>Renderable system to register.</i></param>
         public void RegisterRender(IRenderable system)
-            => render.Add(system);
+            => _render.Add(system);
 
         /// <summary>Registers Game-owned frame preparation before the immutable render handoff.</summary>
         public void RegisterFramePreparer(IGameFramePreparable system)
         {
             ArgumentNullException.ThrowIfNull(system);
-            framePreparers.Add(system);
+            _framePreparers.Add(system);
         }
 
         /// <summary>
@@ -187,7 +187,7 @@ namespace TKingEngine.Core.Lifecycle
         /// </remarks>
         /// <param name="system">⚙️ <i>Disposable system to register.</i></param>
         public void Register(IDisposable system)
-            => disposables.Add(system);
+            => _disposables.Add(system);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // EXECUTION
@@ -209,18 +209,18 @@ namespace TKingEngine.Core.Lifecycle
         /// </remarks>
         public void InitializeAll()
         {
-            threading?.RequireRole(ThreadRole.Platform);
+            _threading?.RequireRole(ThreadRole.Platform);
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
-                $"Initializing systems: {initializables.Count}"
+                $"Initializing systems: {_initializables.Count}"
             );
 
-            for (int i = 0; i < initializables.Count; i++)
-                initializables[i].Initialize();
+            for (int i = 0; i < _initializables.Count; i++)
+                _initializables[i].Initialize();
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "All systems initialized."
@@ -239,10 +239,10 @@ namespace TKingEngine.Core.Lifecycle
         /// <param name="preDeltatime">⌛ <i>Variable frame delta time in seconds.</i></param>
         public void PreTickUpdate(double preDeltatime)
         {
-            threading?.RequireRole(ThreadRole.Game);
+            _threading?.RequireRole(ThreadRole.Game);
 
-            for (int i = 0; i < preTickable.Count; i++)
-                preTickable[i].PreTick(preDeltatime);
+            for (int i = 0; i < _preTickable.Count; i++)
+                _preTickable[i].PreTick(preDeltatime);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -257,10 +257,10 @@ namespace TKingEngine.Core.Lifecycle
         /// <param name="deltatime">⌛ <i>Delta time in seconds supplied to the tick phase.</i></param>
         public void TickUpdate(double deltatime)
         {
-            threading?.RequireRole(ThreadRole.Game);
+            _threading?.RequireRole(ThreadRole.Game);
 
-            for (int i = 0; i < tickable.Count; i++)
-                tickable[i].Tick(deltatime);
+            for (int i = 0; i < _tickable.Count; i++)
+                _tickable[i].Tick(deltatime);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -275,10 +275,10 @@ namespace TKingEngine.Core.Lifecycle
         /// <param name="fixedDeltatime">⏱️ <i>Fixed delta time step in seconds.</i></param>
         public void FixedTickUpdate(double fixedDeltatime)
         {
-            threading?.RequireRole(ThreadRole.Game);
+            _threading?.RequireRole(ThreadRole.Game);
 
-            for (int i = 0; i < fixedTickable.Count; i++)
-                fixedTickable[i].FixedTick(fixedDeltatime);
+            for (int i = 0; i < _fixedTickable.Count; i++)
+                _fixedTickable[i].FixedTick(fixedDeltatime);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -293,10 +293,10 @@ namespace TKingEngine.Core.Lifecycle
         /// <param name="postDeltatime">⌛ <i>Variable frame delta time in seconds.</i></param>
         public void PostTickUpdate(double postDeltatime)
         {
-            threading?.RequireRole(ThreadRole.Game);
+            _threading?.RequireRole(ThreadRole.Game);
 
-            for (int i = 0; i < postTickable.Count; i++)
-                postTickable[i].PostTick(postDeltatime);
+            for (int i = 0; i < _postTickable.Count; i++)
+                _postTickable[i].PostTick(postDeltatime);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -312,27 +312,27 @@ namespace TKingEngine.Core.Lifecycle
         /// <param name="frameContext">📋 <i>Frame context supplied to the registered renderable systems.</i></param>
         public void Render()
         {
-            threading?.RequireRole(ThreadRole.Render);
+            _threading?.RequireRole(ThreadRole.Render);
 
-            for (int i = 0; i < render.Count; i++)
-                render[i].Render();
+            for (int i = 0; i < _render.Count; i++)
+                _render[i].Render();
         }
 
         /// <summary>Initializes Render-owned systems on the physical Render thread.</summary>
         public void InitializeRenderAll()
         {
-            threading?.RequireRole(ThreadRole.Render);
+            _threading?.RequireRole(ThreadRole.Render);
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
-                $"Initializing Render systems: {renderInitializables.Count}"
+                $"Initializing Render systems: {_renderInitializables.Count}"
             );
 
-            for (int i = 0; i < renderInitializables.Count; i++)
-                renderInitializables[i].Initialize();
+            for (int i = 0; i < _renderInitializables.Count; i++)
+                _renderInitializables[i].Initialize();
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "All Render systems initialized."
@@ -342,18 +342,18 @@ namespace TKingEngine.Core.Lifecycle
         /// <summary>Runs Game-owned frame preparation before data crosses to Render.</summary>
         public void PrepareFrame(FrameContext frameContext)
         {
-            threading?.RequireRole(ThreadRole.Game);
+            _threading?.RequireRole(ThreadRole.Game);
 
             ArgumentNullException.ThrowIfNull(frameContext);
 
-            if (threading?.CancellationToken.IsCancellationRequested == true)
+            if (_threading?.CancellationToken.IsCancellationRequested == true)
                 return;
 
-            for (int i = 0; i < framePreparers.Count; i++)
+            for (int i = 0; i < _framePreparers.Count; i++)
             {
-                if (threading?.CancellationToken.IsCancellationRequested == true)
+                if (_threading?.CancellationToken.IsCancellationRequested == true)
                     return;
-                framePreparers[i].PrepareFrame(frameContext);
+                _framePreparers[i].PrepareFrame(frameContext);
             }
         }
 
@@ -373,18 +373,18 @@ namespace TKingEngine.Core.Lifecycle
         /// </remarks>
         public void DisposeAll()
         {
-            threading?.RequireRole(ThreadRole.Platform);
+            _threading?.RequireRole(ThreadRole.Platform);
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
-                $"Disposing systems: {disposables.Count}"
+                $"Disposing systems: {_disposables.Count}"
             );
 
-            for (int i = disposables.Count - 1; i >= 0; i--)
-                disposables[i].Dispose();
+            for (int i = _disposables.Count - 1; i >= 0; i--)
+                _disposables[i].Dispose();
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "All systems disposed."

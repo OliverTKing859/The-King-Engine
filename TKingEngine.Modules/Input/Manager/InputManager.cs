@@ -62,27 +62,27 @@ namespace TKingEngine.Modules.Input.Manager
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Logger used for input manager diagnostics.</i></summary>
-        private readonly        ILogger     logger;
+        private readonly        ILogger     _logger;
         /// <summary>📦 <i>Logging category assigned to the input subsystem.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
         /// <summary>🧭 <i>Logging context identifying the input manager.</i></summary>
         private static readonly string      LogContext  = "Manager";
 
         /// <summary>⚙️ <i>Analyzer responsible for interpreting processed input patterns and timing conditions.</i></summary>
-        private readonly IInputAnalyzer      analyzer;
+        private readonly IInputAnalyzer      _analyzer;
         /// <summary>🎮 <i>Manager responsible for initializing, polling, and releasing input devices.</i></summary>
-        private readonly IInputDeviceManager device;
+        private readonly IInputDeviceManager _device;
         /// <summary>🛠️ <i>Facade providing the input subsystem's higher-level access layer.</i></summary>
-        private readonly IInputFacade        facade;
+        private readonly IInputFacade        _facade;
         /// <summary>📜 <i>Registry responsible for processing registered input action maps.</i></summary>
-        private readonly IInputRegistry      registry;
+        private readonly IInputRegistry      _registry;
         /// <summary>📦 <i>Input state container holding the current frame state and frame transitions.</i></summary>
-        private readonly IInputState         state;
-        private IEngineThreadingContext? threading;
-        private Func<PlatformInputEvent, bool>? postPlatformInputEvent;
+        private readonly IInputState         _state;
+        private IEngineThreadingContext? _threading;
+        private Func<PlatformInputEvent, bool>? _postPlatformInputEvent;
 
         /// <summary>⌛ <i>Accumulated engine time used for time-dependent input analysis.</i></summary>
-        private double elapsedTime;
+        private double _elapsedTime;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -119,12 +119,12 @@ namespace TKingEngine.Modules.Input.Manager
             ArgumentNullException.ThrowIfNull(registry);
             ArgumentNullException.ThrowIfNull(facade);
 
-            this.logger   = logger;
-            this.device   = device;
-            this.state    = state;
-            this.analyzer = analyzer;
-            this.registry = registry;
-            this.facade   = facade;
+            this._logger   = logger;
+            this._device   = device;
+            this._state    = state;
+            this._analyzer = analyzer;
+            this._registry = registry;
+            this._facade   = facade;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -141,71 +141,71 @@ namespace TKingEngine.Modules.Input.Manager
         /// </remarks>
         public void Initialize()
         {
-            IInputSink sink = threading is null || postPlatformInputEvent is null
-                ? state
-                : new PlatformInputEventSink(threading, postPlatformInputEvent);
+            IInputSink sink = _threading is null || _postPlatformInputEvent is null
+                ? _state
+                : new PlatformInputEventSink(_threading, _postPlatformInputEvent);
 
-            device.Initialize(sink);
+            _device.Initialize(sink);
         }
 
         public void BindThreadingContext(IEngineThreadingContext threading)
         {
             ArgumentNullException.ThrowIfNull(threading);
 
-            if (this.threading is not null)
+            if (this._threading is not null)
                 throw new InvalidOperationException("Input threading context is already bound.");
 
-            this.threading = threading;
+            this._threading = threading;
         }
 
         public void BindPlatformInputDispatcher(Func<PlatformInputEvent, bool> postEvent)
         {
             ArgumentNullException.ThrowIfNull(postEvent);
 
-            if (postPlatformInputEvent is not null)
+            if (_postPlatformInputEvent is not null)
                 throw new InvalidOperationException("Platform input dispatcher is already bound.");
 
-            postPlatformInputEvent = postEvent;
+            _postPlatformInputEvent = postEvent;
         }
 
         public void PollPlatformDevices()
         {
-            threading?.RequireRole(ThreadRole.Platform);
-            device.Poll();
+            _threading?.RequireRole(ThreadRole.Platform);
+            _device.Poll();
         }
 
         public void ApplyPlatformInputEvent(PlatformInputEvent inputEvent)
         {
-            threading?.RequireRole(ThreadRole.Game);
+            _threading?.RequireRole(ThreadRole.Game);
 
             switch (inputEvent.Kind)
             {
                 case PlatformInputEventKind.KeyDown:
-                    state.OnKeyDown(inputEvent.Key);
+                    _state.OnKeyDown(inputEvent.Key);
                     break;
                 case PlatformInputEventKind.KeyUp:
-                    state.OnKeyUp(inputEvent.Key);
+                    _state.OnKeyUp(inputEvent.Key);
                     break;
                 case PlatformInputEventKind.MouseMove:
-                    state.OnMouseMove(inputEvent.Position, inputEvent.Delta);
+                    _state.OnMouseMove(inputEvent.Position, inputEvent.Delta);
                     break;
                 case PlatformInputEventKind.MouseButtonDown:
-                    state.OnMouseButtonDown(inputEvent.MouseButton);
+                    _state.OnMouseButtonDown(inputEvent.MouseButton);
                     break;
                 case PlatformInputEventKind.MouseButtonUp:
-                    state.OnMouseButtonUp(inputEvent.MouseButton);
+                    _state.OnMouseButtonUp(inputEvent.MouseButton);
                     break;
                 case PlatformInputEventKind.Scroll:
-                    state.OnScroll(inputEvent.Delta);
+                    _state.OnScroll(inputEvent.Delta);
                     break;
                 case PlatformInputEventKind.GamepadButtonDown:
-                    state.OnGamepadButtonDown(inputEvent.GamepadButton);
+                    _state.OnGamepadButtonDown(inputEvent.GamepadButton);
                     break;
                 case PlatformInputEventKind.GamepadButtonUp:
-                    state.OnGamepadButtonUp(inputEvent.GamepadButton);
+                    _state.OnGamepadButtonUp(inputEvent.GamepadButton);
                     break;
                 case PlatformInputEventKind.GamepadAxis:
-                    state.OnGamepadAxis(inputEvent.GamepadAxis, inputEvent.AxisValue);
+                    _state.OnGamepadAxis(inputEvent.GamepadAxis, inputEvent.AxisValue);
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(inputEvent), inputEvent.Kind, "Unknown platform input event.");
@@ -253,16 +253,16 @@ namespace TKingEngine.Modules.Input.Manager
         public void PreTick(double delta)
         {
             // ═══ Accumulate engine time – required for time-based input detection
-            elapsedTime += delta;
+            _elapsedTime += delta;
 
             // ═══ Analyze processed input
-            analyzer.Update(delta, elapsedTime);
+            _analyzer.Update(delta, _elapsedTime);
 
             // ═══ Evaluate action maps
-            registry.Process(analyzer);
+            _registry.Process(_analyzer);
 
             // ═══ Snapshot current → previous for next frame edge detection
-            state.CommitFrame();
+            _state.CommitFrame();
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -274,7 +274,7 @@ namespace TKingEngine.Modules.Input.Manager
         /// <param name="delta">⌛ <i>Elapsed time in seconds since the previous frame.</i></param>
         public void PostTick(double delta)
         {
-            state.EndFrame();
+            _state.EndFrame();
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -291,13 +291,13 @@ namespace TKingEngine.Modules.Input.Manager
         /// </remarks>
         public void Dispose()
         {
-            facade.Dispose();
+            _facade.Dispose();
 
-            registry.Clear();
+            _registry.Clear();
 
-            device.Dispose();
+            _device.Dispose();
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 "InputManager disposed" 

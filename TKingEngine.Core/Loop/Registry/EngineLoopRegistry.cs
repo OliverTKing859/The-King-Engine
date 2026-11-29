@@ -32,7 +32,7 @@ namespace TKingEngine.Core.Loop.Registry
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🩷 <i>Internal engine lifecycle registry receiving forwarded system registrations.</i></summary>
-        private readonly EngineLifecycle engineLifecycle;
+        private readonly EngineLifecycle _engineLifecycle;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -47,7 +47,7 @@ namespace TKingEngine.Core.Loop.Registry
         /// <param name="lifecycle">🩷 <i>Engine lifecycle registry receiving system registrations.</i></param>
         public EngineLoopRegistry(EngineLifecycle lifecycle)
         { 
-            engineLifecycle = lifecycle;
+            _engineLifecycle = lifecycle;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -58,54 +58,54 @@ namespace TKingEngine.Core.Loop.Registry
         ///     🟢 Forwards registration to <see cref="EngineLifecycle.Register(IInitializable)"/>.
         /// </remarks>
         public void RegisterInitializable(IInitializable target)
-            => engineLifecycle.Register(target);
+            => _engineLifecycle.Register(target);
 
         public void RegisterRenderInitializable(IInitializable target)
-            => engineLifecycle.RegisterRenderInitializable(target);
+            => _engineLifecycle.RegisterRenderInitializable(target);
 
         /// <inheritdoc />
         /// <remarks>
         ///     ⏱️ Forwards registration to <see cref="EngineLifecycle.RegisterPreUpdate(IPreTickable)"/>.
         /// </remarks>
         public void RegisterPreUpdate(IPreTickable target)
-            => engineLifecycle.RegisterPreUpdate(target);
+            => _engineLifecycle.RegisterPreUpdate(target);
 
         /// <inheritdoc />
         /// <remarks>
         ///     🔄 Forwards registration to <see cref="EngineLifecycle.RegisterUpdate(ITickable)"/>.
         /// </remarks>
         public void RegisterUpdate(ITickable target)
-            => engineLifecycle.RegisterUpdate(target);
+            => _engineLifecycle.RegisterUpdate(target);
 
         /// <inheritdoc />
         /// <remarks>
         ///     ⏱️ Forwards registration to <see cref="EngineLifecycle.RegisterFixedUpdate(IFixedTickable)"/>.
         /// </remarks>
         public void RegisterFixedUpdate(IFixedTickable target)
-            => engineLifecycle.RegisterFixedUpdate(target);
+            => _engineLifecycle.RegisterFixedUpdate(target);
 
         /// <inheritdoc />
         /// <remarks>
         ///     ⏱️ Forwards registration to <see cref="EngineLifecycle.RegisterPostUpdate(IPostTickable)"/>.
         /// </remarks>
         public void RegisterPostUpdate(IPostTickable target)
-            => engineLifecycle.RegisterPostUpdate(target);
+            => _engineLifecycle.RegisterPostUpdate(target);
 
         /// <inheritdoc />
         /// <remarks>
         ///     🖥️ Forwards registration to <see cref="EngineLifecycle.RegisterRender(IRenderable)"/>.
         /// </remarks>
         public void RegisterRenderable(IRenderable target)
-            => engineLifecycle.RegisterRender(target);
+            => _engineLifecycle.RegisterRender(target);
 
         public void RegisterFramePreparer(IGameFramePreparable target)
-            => engineLifecycle.RegisterFramePreparer(target);
+            => _engineLifecycle.RegisterFramePreparer(target);
 
         /// <inheritdoc />
         /// <remarks>
         ///     🧹 Forwards registration to <see cref="EngineLifecycle.Register(IDisposable)"/>.
         /// </remarks>
         public void RegisterDisposable(IDisposable target)
-            => engineLifecycle.Register(target);
+            => _engineLifecycle.Register(target);
     }
 }

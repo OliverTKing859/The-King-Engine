@@ -43,13 +43,13 @@ namespace TKingEngine.Modules.Input.Composition.Chord
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 <i>Ordered collection of modifier and primary input tokens.</i></summary>
-        private readonly InputToken[] tokens;
+        private readonly InputToken[] _tokens;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 Gets the number of input tokens contained in the chord.</summary>
-        public int Count => tokens.Length;
+        public int Count => _tokens.Length;
 
         /// <summary>
         ///     📦 Gets a read-only span containing all input tokens in chord order.
@@ -57,12 +57,12 @@ namespace TKingEngine.Modules.Input.Composition.Chord
         /// <remarks>
         ///     Modifier tokens are stored first and the primary token is stored last.
         /// </remarks>
-        public ReadOnlySpan<InputToken> Tokens => tokens;
+        public ReadOnlySpan<InputToken> Tokens => _tokens;
 
         /// <summary>📦 Gets the primary trigger token of the chord.</summary>
         public InputToken PrimaryToken
-            => tokens.Length > 0
-            ? tokens[^1]
+            => _tokens.Length > 0
+            ? _tokens[^1]
             : default;
 
         /// <summary>
@@ -70,8 +70,8 @@ namespace TKingEngine.Modules.Input.Composition.Chord
         ///     preceding the primary token.
         /// </summary>
         public ReadOnlySpan<InputToken> ModifierTokens
-            => tokens.Length > 1
-            ? tokens.AsSpan(0, tokens.Length - 1)
+            => _tokens.Length > 1
+            ? _tokens.AsSpan(0, _tokens.Length - 1)
             : ReadOnlySpan<InputToken>.Empty;
 
         /// <summary>📄 Gets the trigger behavior assigned to the primary token.</summary>
@@ -79,7 +79,7 @@ namespace TKingEngine.Modules.Input.Composition.Chord
 
         /// <summary>🚩 Indicates whether the chord contains more than one input token.</summary>
         public bool IsCombo
-            => tokens.Length > 1;
+            => _tokens.Length > 1;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTUCTOR
@@ -98,13 +98,13 @@ namespace TKingEngine.Modules.Input.Composition.Chord
 
             if (tokens is null || tokens.Length == 0)
             {
-                this.tokens = Array.Empty<InputToken>();
+                this._tokens = Array.Empty<InputToken>();
                 return;
             }
 
             if (tokens.Length == 1)
             {
-                this.tokens = new[]
+                this._tokens = new[]
                 {
                     tokens[0]
                 };
@@ -126,18 +126,18 @@ namespace TKingEngine.Modules.Input.Composition.Chord
             Array.Sort(modifiers, Compare);
 
             // ═══ Rebuild chord while preserving primary token as final element.
-            this.tokens = new InputToken[tokens.Length];
+            this._tokens = new InputToken[tokens.Length];
 
             Array.Copy(
                 modifiers,
                 0,
-                this.tokens,
+                this._tokens,
                 0,
                 modifiers.Length
             );
 
             // ═══ Primary token always remains last.
-            this.tokens[^1] = tokens[^1];
+            this._tokens[^1] = tokens[^1];
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

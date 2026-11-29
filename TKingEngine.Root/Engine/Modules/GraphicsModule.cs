@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Graphics;
@@ -7,12 +9,13 @@ using TKingEngine.Composition.Modules.Context;
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
 
-using TKingEngine.Graphics.Backend.Services;
+using TKingEngine.Infrastructure.Graphics.Backend.Services;
 using TKingEngine.Graphics.Presentation;
 using TKingEngine.Graphics.Primitives;
 
 using TKingEngine.Internal.Graphics.Config;
 using TKingEngine.Internal.Graphics.Settings;
+using TKingEngine.Internal.Window.Context.Handle;
 using TKingEngine.Internal.Window.Device;
 using TKingEngine.Internal.Window;
 
@@ -21,6 +24,7 @@ using TKingEngine.Modules.Graphics.Facade;
 using TKingEngine.Modules.Graphics.Manager;
 using TKingEngine.Modules.Graphics.Config;
 using TKingEngine.Modules.Shader.Binary;
+using TKingEngine.Graphics.Presentation.Targets;
 
 namespace TKingEngine.Root.Engine.Modules
 {
@@ -28,10 +32,9 @@ namespace TKingEngine.Root.Engine.Modules
     ///     Owns graphics composition, presentation target projection, and backend lifetime binding for the current runtime path.
     /// </summary>
     /// <remarks>
-    ///     The dependency on the window module represents the current presentation boundary.
-    ///     The dependency on the shader module is transitional and retained only for the legacy backend bootstrap flow.
-    ///     The module remains the engine composition entry point for future graphics concepts such as
-    ///     device, surface, and presenter ownership.
+    ///     The dependency on the window module provides the presentation boundary.
+    ///     The dependency on the shader module provides the shader source registry required by the graphics backend bootstrap flow.
+    ///     The module is the engine composition entry point for device, surface, and presenter ownership.
     /// </remarks>
     internal sealed class GraphicsModule : IModule
     {
@@ -39,20 +42,20 @@ namespace TKingEngine.Root.Engine.Modules
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Logger instance used for graphic module lifecycle diagnostics.</i></summary>
-        private readonly        ILogger     logger;
+        private readonly        ILogger     _logger;
         /// <summary>📦 <i>Logging category associated with root-level engine module operations.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Root;
         /// <summary>🧭 <i>Logging context identifier for the graphic module.</i></summary>
         private static readonly string      LogContext  = nameof(GraphicsModule);
-        private readonly GraphicsSettings settings;
-        private GraphicsConfig config;
+        private readonly GraphicsSettings _settings;
+        private GraphicsConfig _config;
         internal GraphicsConfigurationService Configuration { get; }
-        private readonly GraphicsBackendBinding binding = new();
+        private readonly GraphicsBackendBinding _binding = new();
 
-        private IGraphicsBackendServices backendServices = null!;
-        private IShaderBinarySource shaderSource = null!;
-        private IWindowContext windowContext = null!;
-        private IWindowDevice window = null!;
+        private IGraphicsBackendServices _backendServices = null!;
+        private IShaderBinarySource _shaderSource = null!;
+        private IWindowContext _windowContext = null!;
+        private IWindowDevice _window = null!;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -79,9 +82,9 @@ namespace TKingEngine.Root.Engine.Modules
             ArgumentNullException.ThrowIfNull(settings);
             ArgumentNullException.ThrowIfNull(config);
 
-            this.logger   = logger;
-            this.settings = settings;
-            this.config   = config;
+            this._logger   = logger;
+            this._settings = settings;
+            this._config   = config;
             Configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
 
             logger.Debug(
@@ -99,13 +102,13 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════════════════════════
         public void Build()
         {
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Build started"
             );
 
-            Manager = new GraphicsManager(logger, binding);
+            Manager = new GraphicsManager(_logger, _binding);
             Facade  = new GraphicsFacade();
         }
 
@@ -114,8 +117,8 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════════════════════════
         public void Config()
         {
-            config = Configuration.Prepare();
-            logger.Debug(
+            _config = Configuration.Prepare();
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 "Initial graphics settings received from runtime state"
@@ -133,7 +136,7 @@ namespace TKingEngine.Root.Engine.Modules
             ArgumentNullException.ThrowIfNull(context);
             ArgumentNullException.ThrowIfNull(services);
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Wire started"
@@ -143,16 +146,16 @@ namespace TKingEngine.Root.Engine.Modules
             ShaderModule shaderModule = context.Get<ShaderModule>();
 
             var windowInstance = windowModule.Registry.Get(windowModule.WindowId);
-            windowContext = windowInstance.Context;
-            window        = windowInstance.Device;
-            shaderSource  = shaderModule.Registry;
+            _windowContext = windowInstance.Context;
+            _window        = windowInstance.Device;
+            _shaderSource  = shaderModule.Registry;
 
-            backendServices = services.Get<IGraphicsBackendServices>();
+            _backendServices = services.Get<IGraphicsBackendServices>();
             Manager.BindThreadingContext(services.Get<global::TKingEngine.Internal.Core.Threading.IEngineThreadingContext>());
 
-            binding.AttachShaderSource(shaderSource);
+            _binding.AttachShaderSource(_shaderSource);
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Wire completed"
@@ -164,7 +167,7 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════════════════════════
         public void Validate()
         {
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Validating graphics module."
@@ -186,25 +189,19 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════════════════════════
         public void Activate()
         {
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Activate started"
             );
 
-            var native = windowContext.GetNativeHandle();
-            var size = window.ClientExtent;
+            var native = _windowContext.GetNativeHandle();
+            var size = _window.ClientExtent;
+
+            INativePresentationTarget nativeTarget = BuildPresentationTarget(native);
 
             var surface = new PresentationDescription(
-                new GraphicsNativeWindowHandle(
-                    native.Hwnd,
-                    native.HInstance,
-                    native.Display,
-                    native.XWindow,
-                    native.WaylandDisplay,
-                    native.WaylandSurface,
-                    native.NSWindow
-                ),
+                nativeTarget,
                 new GraphicsExtent2D(
                     (uint)Math.Max(1, size.X),
                     (uint)Math.Max(1, size.Y)
@@ -212,15 +209,44 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             // ═══ Resolve backend via infrastructure Resolver → Services → Context pattern
-            var resolver = backendServices.CreateResolver(surface, config, logger);
-            var backend = resolver.Resolve(settings);
+            var resolver = _backendServices.CreateResolver(surface, _config, _logger);
+            var backend = resolver.Resolve(_settings);
 
-            binding.AttachBackend(backend, surface.InitialExtent);
+            _binding.AttachBackend(backend, surface.InitialExtent);
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Activate completed"
+            );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PRESENTATION TARGET CONSTRUCTION
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     Constructs the platform-specific <see cref="INativePresentationTarget"/> from the native window handle.
+        ///     Platform detection and handle validation are centralized here.
+        /// </summary>
+        private INativePresentationTarget BuildPresentationTarget(INativeWindowHandle native)
+        {
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            {
+                if (native.Hwnd is not { } hwnd)
+                    throw new InvalidOperationException(
+                        "Win32 HWND is not available from the native window handle on Windows."
+                    );
+
+                if (native.HInstance is not { } hinstance)
+                    throw new InvalidOperationException(
+                        "Win32 HINSTANCE is not available from the native window handle on Windows."
+                    );
+
+                return new Win32PresentationTarget(hwnd, hinstance);
+            }
+
+            throw new PlatformNotSupportedException(
+                $"Native presentation target construction is not supported on platform: {RuntimeInformation.OSDescription}"
             );
         }
 
@@ -231,7 +257,7 @@ namespace TKingEngine.Root.Engine.Modules
         {
             ArgumentNullException.ThrowIfNull(registry);
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Runtime started"
@@ -250,7 +276,7 @@ namespace TKingEngine.Root.Engine.Modules
 
         public void Dispose()
         {
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Dispose started"
@@ -259,12 +285,12 @@ namespace TKingEngine.Root.Engine.Modules
             Manager       = null!;
             Facade        = null!;
 
-            binding.Reset();
-            windowContext = null!;
-            window        = null!;
-            shaderSource  = null!;
+            _binding.Reset();
+            _windowContext = null!;
+            _window        = null!;
+            _shaderSource  = null!;
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 "Dispose completed"

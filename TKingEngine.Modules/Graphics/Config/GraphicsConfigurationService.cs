@@ -12,8 +12,8 @@ internal sealed class GraphicsConfigurationService
     // ════════════════════════════════════════════════════════════════════════════════
     // FIELDS
     // ════════════════════════════════════════════════════════════════════════════════
-    private readonly Func<IConfig> configurationProvider;
-    private readonly GraphicsConfig defaults;
+    private readonly Func<IConfig> _configurationProvider;
+    private readonly GraphicsConfig _defaults;
 
     // ════════════════════════════════════════════════════════════════════════════════
     // PROPERTIES
@@ -27,9 +27,9 @@ internal sealed class GraphicsConfigurationService
         Func<IConfig> configurationProvider,
         GraphicsConfig defaults)
     {
-        this.configurationProvider = configurationProvider
+        this._configurationProvider = configurationProvider
             ?? throw new ArgumentNullException(nameof(configurationProvider));
-        this.defaults = defaults ?? throw new ArgumentNullException(nameof(defaults));
+        this._defaults = defaults ?? throw new ArgumentNullException(nameof(defaults));
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -37,9 +37,9 @@ internal sealed class GraphicsConfigurationService
     // ════════════════════════════════════════════════════════════════════════════════
     public GraphicsConfig Prepare()
     {
-        bool vsync = defaults.VSync;
+        bool vsync = _defaults.VSync;
 
-        if (configurationProvider().TryGet<IGameConfiguration>(
+        if (_configurationProvider().TryGet<IGameConfiguration>(
                 out IGameConfiguration? configuration)
             && configuration is not null)
             if (configuration.TryGet("Graphics", "VSync", out bool configuredVSync))

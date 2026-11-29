@@ -2,11 +2,9 @@
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-
-using TKingEngine.Infrastructure.Cursor.API.SilkNet;
-using TKingEngine.Infrastructure.Cursor.API.SilkNet.Settings;
 using TKingEngine.Infrastructure.Cursor.Backend.Context;
-
+using TKingEngine.Infrastructure.Cursor.Integration.SilkNet;
+using TKingEngine.Infrastructure.Cursor.Integration.SilkNet.Settings;
 using TKingEngine.Internal.Cursor.Backend;
 using TKingEngine.Internal.Cursor.Settings;
 
@@ -56,14 +54,14 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Resolver
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console logger used for backend resolution diagnostics.</i></summary>
-        private readonly        ILogger     logger;
+        private readonly        ILogger     _logger;
         /// <summary>📦 <i>Logging category assigned to cursor backend resolution.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Cursor;
         /// <summary>🧭 <i>Logging context identifying the cursor backend resolver.</i></summary>
         private static readonly string      LogContext  = nameof(CursorBackendResolver);
 
         /// <summary>📦 <i>Context containing the dependencies required for backend construction.</i></summary>
-        private readonly CursorBackendContext context;
+        private readonly CursorBackendContext _context;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -81,8 +79,8 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Resolver
             ArgumentNullException.ThrowIfNull(context);
             ArgumentNullException.ThrowIfNull(logger);
 
-            this.context = context;
-            this.logger  = logger;
+            this._context = context;
+            this._logger  = logger;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -93,7 +91,7 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Resolver
         {
             ArgumentNullException.ThrowIfNull(settings);
 
-            logger.Debug(
+            _logger.Debug(
                 LogCategory,
                 LogContext,
                 $"Resolving cursor backend for settings type: '{settings.GetType().Name}'"
@@ -103,8 +101,8 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Resolver
             {
                 SilkNetCursorSettings =>
                     new SilkNetCursorBackend(
-                        context,
-                        logger
+                        _context,
+                        _logger
                     ),
 
                 // GlfwCursorSettings =>
@@ -113,7 +111,7 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Resolver
                 _ => ThrowUnsupportedSettings(settings.GetType().Name)
             };
 
-            logger.Info(
+            _logger.Info(
                 LogCategory,
                 LogContext,
                 $"Cursor backend resolved: '{backend.GetType().Name}'"
@@ -141,7 +139,7 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Resolver
                 $"No backend registered for settings type '{settingsName}'. " +
                 $"Add the corresponding case to CursorBackendResolver.";
 
-            logger.Error(
+            _logger.Error(
                 LogCategory,
                 LogContext,
                 message

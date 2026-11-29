@@ -10,67 +10,77 @@ using TKingEngine.Modules.Mesh.Domain;
 using TKingEngine.Modules.Texture.Domain;
 
 using TKingEngine.Modules.Graphics.Manager;
-
-using TKingEngine.Graphics.Commands;
-using TKingEngine.Graphics.Binding;
+using TKingEngine.Modules.Renderer.Overlay;
 
 using TKingEngine.Mathematics.Albredo;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
-using System.Runtime.InteropServices;
 using TKingEngine.Modules.Renderer.Queue;
 using TKingEngine.Modules.Renderer.Submission;
 using TKingEngine.Modules.Renderer.Pass.Context;
-using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Diagnostics;
-using TKingEngine.Internal.Core.ImGui;
-using TKingEngine.Graphics.Device;
-using TKingEngine.Graphics.Resources;
+using TKingEngine.Internal.Core.Overlay;
 using TKingEngine.Graphics.Pipeline;
+using TKingEngine.Graphics.Primitives;
+using TKingEngine.Graphics.Resources;
+using TKingEngine.Graphics.Binding.Resource;
+using TKingEngine.Graphics.Binding.Buffer;
+using TKingEngine.Graphics.Commands.Encoder;
+using TKingEngine.Graphics.Commands.Encoder.Render;
+using TKingEngine.Graphics.Commands.Draw;
 
 namespace TKingEngine.Modules.Renderer.Manager
 {
     /// <summary>
-    ///     Temporary render-loop adapter for the current graphics runtime path.
+    ///     Render-loop adapter connecting engine frame snapshots to the graphics frame contract.
     /// </summary>
     /// <remarks>
-    ///     Projects engine frame snapshots into the existing graphics frame contract.
-    ///     This type is not the long-term renderer architecture and retains the legacy frame bridge only until command submission replaces it.
+    ///     Projects engine frame snapshots into the graphics frame contract.
     /// </remarks>
         internal sealed class RendererManager : IRendererManager
         {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly ILogger logger;
+        private readonly ILogger _logger;
 
-        private IGraphicsManager?    graphics;
-        private readonly RenderQueue queue = new();
-        private readonly List<RenderSubmission> pendingSubmissions = [];
-        private RenderFrame? latestFrame;
-        private readonly Dictionary<ulong, RenderFrame> inFlightFrames = new();
+        // Reused every render frame — the overlay always uses the same pipeline.
+        private static readonly GraphicsBlendedPipelineDescription OverlayPipeline =
+            new("engine://shaders/imgui/imgui.vert");
 
-        private IEngineThreadingContext? threading;
-        private IEngineDiagnosticsSink? diagnostics;
-        private IImGuiFrameSource? imguiSource;
-        private GraphicsImage? imguiFontImage;
-        private GraphicsImageView? imguiFontImageView;
-        private GraphicsSampler? imguiFontSampler;
-        private GraphicsResourceSet? imguiFontResources;
-        private ulong imguiFontGeneration;
-        private readonly List<GraphicsBuffer> imguiBuffers = [];
-        private readonly List<IDisposable> retiredImguiResources = [];
-        private Func<IMesh, MeshData>? meshDataCapture;
-        private Func<MeshData, GraphicsBinding>? meshBindingFactory;
-        private Func<ITexture, TextureRenderData>? textureDataCapture;
-        private Func<IReadOnlyDictionary<string, TextureRenderData>, GraphicsResourceSet?>? materialResourceSetFactory;
+        // Shader path → pipeline description cache; avoids allocating a new description per Enqueue.
+        private readonly Dictionary<string, GraphicsShaderPipelineDescription> _pipelineCache =
+            new(StringComparer.Ordinal);
 
-        private bool isDisposed;
-        private int isShuttingDown;
-        private int renderObserved;
-        private long createdFrameCount;
-        private long retiredFrameCount;
-        private ulong renderFrameId;
+        // Reuse immutable texture snapshots while a material's texture state is unchanged.
+        private readonly Dictionary<IMaterial, MaterialTextureSnapshot> _materialTextureSnapshots =
+            new(ReferenceEqualityComparer.Instance);
+
+        private IGraphicsManager?    _graphics;
+        private readonly RenderQueue _queue = new();
+        private readonly List<RenderSubmission> _pendingSubmissions = [];
+        private RenderFrame? _latestFrame;
+        private readonly Dictionary<ulong, RenderFrame> _inFlightFrames = new();
+
+        private IEngineThreadingContext? _threading;
+        private IEngineDiagnosticsSink? _diagnostics;
+        private IOverlayFrameSource? _overlaySource;
+        private OverlayGpuResources? _overlayGpuResources;
+        private Func<IMesh, MeshData>? _meshDataCapture;
+        private Func<MeshData, GraphicsBufferBinding>? _meshBindingFactory;
+        private Func<ITexture, TextureRenderData>? _textureDataCapture;
+        private Func<IReadOnlyDictionary<string, TextureRenderData>, GraphicsResourceSet?>? _materialResourceSetFactory;
+
+        private bool _isDisposed;
+        private int _isShuttingDown;
+        private int _renderObserved;
+        private long _createdFrameCount;
+        private long _retiredFrameCount;
+        private ulong _renderFrameId;
+
+        // Render-thread-only frame tracking — no synchronization needed.
+        private ulong _lastRenderedUpdateSequence;
+        private bool  _hasRenderedFrame;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -79,7 +89,7 @@ namespace TKingEngine.Modules.Renderer.Manager
         {
             ArgumentNullException.ThrowIfNull(logger);
 
-            this.logger = logger;
+            this._logger = logger;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -87,13 +97,13 @@ namespace TKingEngine.Modules.Renderer.Manager
         // ════════════════════════════════════════════════════════════════════════════════
         public void Attach(IGraphicsManager graphics)
         {
-            ObjectDisposedException.ThrowIf(isDisposed, this);
+            ObjectDisposedException.ThrowIf(_isDisposed, this);
             ArgumentNullException.ThrowIfNull(graphics);
 
-            if (this.graphics is not null)
+            if (this._graphics is not null)
                 throw new InvalidOperationException("Graphics is already attached to the renderer.");
 
-            this.graphics = graphics;
+            this._graphics = graphics;
             graphics.BindFrameCompletionHandler(RetireFrame);
         }
 
@@ -101,80 +111,109 @@ namespace TKingEngine.Modules.Renderer.Manager
         {
             ArgumentNullException.ThrowIfNull(threading);
 
-            if (this.threading is not null)
+            if (this._threading is not null)
                 throw new InvalidOperationException("A renderer threading context is already attached.");
 
-            this.threading = threading;
+            this._threading = threading;
         }
 
         public void AttachDiagnosticsSink(IEngineDiagnosticsSink sink)
         {
             ArgumentNullException.ThrowIfNull(sink);
 
-            if (diagnostics is not null)
+            if (_diagnostics is not null)
                 throw new InvalidOperationException("A renderer diagnostics sink is already attached.");
 
-            diagnostics = sink;
+            _diagnostics = sink;
         }
 
-        public void AttachImGuiFrameSource(IImGuiFrameSource source)
+        public void AttachOverlayFrameSource(IOverlayFrameSource source)
         {
             ArgumentNullException.ThrowIfNull(source);
 
-            if (imguiSource is not null)
-                throw new InvalidOperationException("An ImGui frame source is already attached.");
+            if (_overlaySource is not null)
+                throw new InvalidOperationException("An overlay frame source is already attached.");
 
-            imguiSource = source;
+            _overlaySource = source;
         }
 
         public void Enqueue(IMesh mesh, IMaterial material, Mat4x4<float> model)
         {
-            threading?.RequireRole(ThreadRole.Game);
+            _threading?.RequireRole(ThreadRole.Game);
             ArgumentNullException.ThrowIfNull(mesh);
             ArgumentNullException.ThrowIfNull(material);
 
-            MeshData meshData = (meshDataCapture
+            MeshData meshData = (_meshDataCapture
                 ?? throw new InvalidOperationException("A mesh snapshot factory is not attached."))(mesh);
-            var textureSnapshots = new Dictionary<string, TextureRenderData>(StringComparer.Ordinal);
-            Func<ITexture, TextureRenderData> captureTexture = textureDataCapture
+            IReadOnlyDictionary<string, TextureRenderData> textureSnapshots =
+                CaptureTextureSnapshots(material);
+
+            // Cache pipeline descriptions by shader path to avoid per-frame allocations.
+            string shaderPath = material.Shader.Path;
+            if (!_pipelineCache.TryGetValue(shaderPath, out GraphicsShaderPipelineDescription? pipeline))
+            {
+                pipeline = new GraphicsShaderPipelineDescription(shaderPath);
+                _pipelineCache[shaderPath] = pipeline;
+            }
+
+            // Dictionary<,> implements IReadOnlyDictionary<,> — no ReadOnlyDictionary wrapper needed.
+            RenderSubmission submission = new(meshData, pipeline, textureSnapshots, model);
+
+            _pendingSubmissions.Add(submission);
+        }
+
+        private IReadOnlyDictionary<string, TextureRenderData> CaptureTextureSnapshots(IMaterial material)
+        {
+            IReadOnlyDictionary<string, ITexture> textures = material.Textures;
+
+            if (_materialTextureSnapshots.TryGetValue(material, out MaterialTextureSnapshot? cached)
+                && cached.Matches(textures))
+                return cached.RenderTextures;
+
+            Func<ITexture, TextureRenderData> captureTexture = _textureDataCapture
                 ?? throw new InvalidOperationException("A texture snapshot factory is not attached.");
 
-            foreach ((string slot, ITexture texture) in material.Textures)
-                textureSnapshots.Add(slot, captureTexture(texture));
+            var renderTextures = new Dictionary<string, TextureRenderData>(
+                textures.Count, StringComparer.Ordinal);
+            foreach ((string slot, ITexture texture) in textures)
+                renderTextures.Add(slot, captureTexture(texture));
 
-            RenderSubmission submission = new(
-                meshData,
-                material.Shader.Path,
-                new ReadOnlyDictionary<string, TextureRenderData>(textureSnapshots),
-                model);
-
-            pendingSubmissions.Add(submission);
+            var snapshot = new MaterialTextureSnapshot(textures, renderTextures);
+            _materialTextureSnapshots[material] = snapshot;
+            return renderTextures;
         }
 
         public void PrepareFrame(FrameContext frameContext)
         {
-            threading?.RequireRole(ThreadRole.Game);
-            ObjectDisposedException.ThrowIf(isDisposed, this);
+            _threading?.RequireRole(ThreadRole.Game);
+            ObjectDisposedException.ThrowIf(_isDisposed, this);
             ArgumentNullException.ThrowIfNull(frameContext);
 
-            if (Volatile.Read(ref isShuttingDown) != 0 || threading?.CancellationToken.IsCancellationRequested == true)
+            if (Volatile.Read(ref _isShuttingDown) != 0 || _threading?.CancellationToken.IsCancellationRequested == true)
             {
-                pendingSubmissions.Clear();
-                logger.Debug(LogCategory.Render, nameof(RendererManager),
+                _pendingSubmissions.Clear();
+                _logger.Debug(LogCategory.Render, nameof(RendererManager),
                     "Render Frame: Stopping; pending Game submissions were released.");
                 return;
             }
 
-            RenderSubmission[] frameSubmissions = pendingSubmissions
-                .Select(submission => submission with { UpdateSequence = frameContext.UpdateSequence })
-                .ToArray();
-            pendingSubmissions.Clear();
+            var frameSubmissions = new RenderSubmission[_pendingSubmissions.Count];
+            ulong updateSeq = frameContext.UpdateSequence;
+            for (int i = 0; i < _pendingSubmissions.Count; i++)
+            {
+                RenderSubmission submission = _pendingSubmissions[i];
+                submission.UpdateSequence = updateSeq;
+                frameSubmissions[i] = submission;
+            }
+            _pendingSubmissions.Clear();
 
+            // Pass as array directly — T[] implements IReadOnlyList<T> and RenderFrame
+            // stores it without copying; no ReadOnlyCollection wrapper needed.
             RenderFrame frame = new(
                 FrameContextSnapshot.Capture(frameContext),
                 frameSubmissions);
-            Volatile.Write(ref latestFrame, frame);
-            Interlocked.Increment(ref createdFrameCount);
+            Volatile.Write(ref _latestFrame, frame);
+            Interlocked.Increment(ref _createdFrameCount);
         }
 
         public void AttachMaterialResourceSetFactory(
@@ -182,40 +221,40 @@ namespace TKingEngine.Modules.Renderer.Manager
         {
             ArgumentNullException.ThrowIfNull(factory);
 
-            if (materialResourceSetFactory is not null)
+            if (_materialResourceSetFactory is not null)
                 throw new InvalidOperationException("A material resource set factory is already attached.");
 
-            materialResourceSetFactory = factory;
+            _materialResourceSetFactory = factory;
         }
 
         public void AttachMeshDataCapture(Func<IMesh, MeshData> capture)
         {
             ArgumentNullException.ThrowIfNull(capture);
 
-            if (meshDataCapture is not null)
+            if (_meshDataCapture is not null)
                 throw new InvalidOperationException("A mesh snapshot factory is already attached.");
 
-            meshDataCapture = capture;
+            _meshDataCapture = capture;
         }
 
-        public void AttachMeshBindingFactory(Func<MeshData, GraphicsBinding> bindingFactory)
+        public void AttachMeshBindingFactory(Func<MeshData, GraphicsBufferBinding> bindingFactory)
         {
             ArgumentNullException.ThrowIfNull(bindingFactory);
 
-            if (meshBindingFactory is not null)
+            if (_meshBindingFactory is not null)
                 throw new InvalidOperationException("A mesh binding factory is already attached.");
 
-            meshBindingFactory = bindingFactory;
+            _meshBindingFactory = bindingFactory;
         }
 
         public void AttachTextureDataCapture(Func<ITexture, TextureRenderData> capture)
         {
             ArgumentNullException.ThrowIfNull(capture);
 
-            if (textureDataCapture is not null)
+            if (_textureDataCapture is not null)
                 throw new InvalidOperationException("A texture snapshot factory is already attached.");
 
-            textureDataCapture = capture;
+            _textureDataCapture = capture;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -223,32 +262,46 @@ namespace TKingEngine.Modules.Renderer.Manager
         // ════════════════════════════════════════════════════════════════════════════════
         public void Render()
         {
-            threading?.RequireRole(ThreadRole.Render);
-            ObjectDisposedException.ThrowIf(isDisposed, this);
+            _threading?.RequireRole(ThreadRole.Render);
+            ObjectDisposedException.ThrowIf(_isDisposed, this);
             long executeStart = Stopwatch.GetTimestamp();
 
-            if (Interlocked.Exchange(ref renderObserved, 1) == 0)
-                logger.Trace(LogCategory.Render, nameof(RendererManager), "First RenderManager frame observed.");
+            if (Interlocked.Exchange(ref _renderObserved, 1) == 0)
+                _logger.Trace(LogCategory.Render, nameof(RendererManager), "First RenderManager frame observed.");
 
-            IGraphicsManager graphics = this.graphics
+            IGraphicsManager graphics = this._graphics
                 ?? throw new InvalidOperationException("The renderer has no graphics manager.");
 
-            if (meshBindingFactory is null)
+            if (_meshBindingFactory is null)
                 throw new InvalidOperationException("The renderer has no mesh binding factory.");
 
-            RenderFrame? preparedFrame = Volatile.Read(ref latestFrame);
+            RenderFrame? preparedFrame = Volatile.Read(ref _latestFrame);
             if (preparedFrame is null)
             {
-                logger.Debug(LogCategory.Render, nameof(RendererManager),
+                _logger.Debug(LogCategory.Render, nameof(RendererManager),
                     "Render Frame: No complete frame is currently available; render dispatch skipped.");
                 return;
             }
+
+            long preparedTimestamp = preparedFrame.CreatedTimestamp;
+            long readTimestamp = Stopwatch.GetTimestamp();
+
+            ulong currentSeq = preparedFrame.Context.UpdateSequence;
+            bool isRepeat = _hasRenderedFrame && currentSeq == _lastRenderedUpdateSequence;
+            long skippedCount = (_hasRenderedFrame && !isRepeat && currentSeq > _lastRenderedUpdateSequence)
+                ? (long)(currentSeq - _lastRenderedUpdateSequence - 1)
+                : 0L;
+            _hasRenderedFrame = true;
+            _lastRenderedUpdateSequence = currentSeq;
+
+            double actualFrameAgeMs = Stopwatch.GetElapsedTime(preparedTimestamp, readTimestamp).TotalMilliseconds;
+            double handoffLatencyMs = isRepeat ? double.NaN : actualFrameAgeMs;
 
             // Build a render-owned envelope for this opportunity. The Game-owned
             // latest snapshot is never mutated by the Render thread.
             RenderFrame frame = new(preparedFrame.Context, preparedFrame.Submissions)
             {
-                RenderFrameId = ++renderFrameId
+                RenderFrameId = ++_renderFrameId
             };
             frame.SetState(RenderFrameState.Acquired);
             FrameContext renderContext = frame.Context.CreateRenderContext();
@@ -261,22 +314,23 @@ namespace TKingEngine.Modules.Renderer.Manager
                     throw new InvalidOperationException(
                         $"Render submission identity mismatch. Expected {frame.UpdateSequence}, received {submission.UpdateSequence}.");
 
-                GraphicsBinding binding = meshBindingFactory(submission.Mesh);
+                GraphicsBufferBinding geometry = _meshBindingFactory(submission.Mesh);
+                GraphicsResourceSet? resources = null;
 
                 if (submission.Textures.Count > 0)
                 {
-                    GraphicsResourceSet resourceSet = (materialResourceSetFactory
+                    resources = (_materialResourceSetFactory
                         ?? throw new InvalidOperationException("A material resource set factory is not attached."))(submission.Textures)
                         ?? throw new InvalidOperationException("Material textures produced no graphics resource set.");
-
-                    if (binding is GraphicsBufferBinding bufferBinding)
-                        binding = bufferBinding with { Resources = resourceSet };
                 }
 
-                if (binding is GraphicsBufferBinding shaderBinding)
-                    binding = shaderBinding with { ShaderPath = submission.ShaderPath };
-
-                queue.Enqueue(binding, submission.Model);
+                _queue.Enqueue(
+                    geometry,
+                    submission.Mesh.VertexCount,
+                    submission.Mesh.IndexCount,
+                    resources,
+                    submission.Pipeline,
+                    submission.Model);
             }
 
             var presenter = graphics.TryGetPresenter()
@@ -288,124 +342,98 @@ namespace TKingEngine.Modules.Renderer.Manager
 
             RenderPassContext pass = new(renderContext, presenter, commands, render);
 
-            foreach (RenderObject renderObject in queue.Objects)
+            foreach (RenderObject renderObject in _queue.Objects)
             {
-                GraphicsBufferBinding binding = renderObject.Binding as GraphicsBufferBinding
-                    ?? throw new InvalidOperationException("The render object has no graphics buffer binding.");
-
                 pass.Render.Draw(new GraphicsDrawCommand(
-                    binding.VertexCount,
-                    binding.IndexCount,
-                    binding,
+                    renderObject.VertexCount,
+                    renderObject.IndexCount,
+                    renderObject.Geometry,
+                    renderObject.Resources,
+                    renderObject.Pipeline,
                     renderObject.Model,
                     renderContext.View,
-                    renderContext.Projection,
-                    renderContext.ViewProjection)
+                    renderContext.Projection)
                 );
             }
 
-            AppendImGuiCommands(frame, graphics, render);
+            AppendOverlayCommands(frame, graphics, render);
 
+            // Explicitly end the render section so the encoder transitions from Recording
+            // to Ready before Finish() is called below. The using declaration on render
+            // ensures cleanup on exception paths.
             render.Dispose();
 
             frame.SetState(RenderFrameState.Submitted);
             graphics.Submit(commands.Finish(frame.RenderFrameId));
             frame.MarkSubmitted();
             frame.SetState(RenderFrameState.InFlight);
-            inFlightFrames.Add(frame.RenderFrameId, frame);
-            queue.Clear();
-            diagnostics?.PublishRender(
+            _inFlightFrames.Add(frame.RenderFrameId, frame);
+            int queueDepth = _queue.Objects.Count;
+            _queue.Clear();
+            _diagnostics?.PublishRender(
                 checked((long)frame.RenderFrameId),
-                Stopwatch.GetElapsedTime(frame.CreatedTimestamp).TotalMilliseconds,
+                actualFrameAgeMs,
                 Stopwatch.GetElapsedTime(executeStart).TotalMilliseconds,
-                queue.Objects.Count,
-                inFlightFrames.Count,
+                queueDepth,
+                _inFlightFrames.Count,
                 frame.Context.Width,
-                frame.Context.Height);
+                frame.Context.Height,
+                isRepeat,
+                skippedCount,
+                handoffLatencyMs);
         }
 
-        private void AppendImGuiCommands(RenderFrame frame, IGraphicsManager graphics, GraphicsRenderEncoder render)
+        private void AppendOverlayCommands(RenderFrame frame, IGraphicsManager graphics, GraphicsRenderEncoder render)
         {
-            ImGuiFrameSnapshot? snapshot = imguiSource?.CurrentFrame;
-            if (snapshot is null || snapshot.Commands.Count == 0 || snapshot.Vertices.Count == 0)
+            OverlayFrameSnapshot? snapshot = _overlaySource?.CurrentFrame;
+            if (snapshot is null || snapshot.Commands.Count == 0 || snapshot.Vertices.Length == 0)
                 return;
 
-            GraphicsDevice device = graphics.TryGetDevice()
-                ?? throw new InvalidOperationException("The ImGui overlay requires an initialized graphics device.");
-            EnsureImGuiFontResources(device, snapshot);
+            var device = graphics.TryGetDevice()
+                ?? throw new InvalidOperationException("The overlay renderer requires an initialized graphics device.");
 
-            byte[] vertexBytes = MemoryMarshal.AsBytes(snapshot.Vertices.ToArray().AsSpan()).ToArray();
-            byte[] indexBytes = MemoryMarshal.AsBytes(snapshot.Indices.ToArray().AsSpan()).ToArray();
-            GraphicsBuffer vertexBuffer = device.CreateBuffer(
-                new GraphicsBufferDescriptor((ulong)vertexBytes.Length, GraphicsBufferKind.Vertex), vertexBytes);
-            GraphicsBuffer indexBuffer = device.CreateBuffer(
-                new GraphicsBufferDescriptor((ulong)indexBytes.Length, GraphicsBufferKind.Index), indexBytes);
-            imguiBuffers.Add(vertexBuffer);
-            imguiBuffers.Add(indexBuffer);
+            _overlayGpuResources ??= new OverlayGpuResources(_logger);
 
-            GraphicsVertexLayout layout = new(
-                [
-                    new MeshVertexElement("Position", 2, MeshVertexElementFormat.Float32, 0, 0),
-                    new MeshVertexElement("UV", 2, MeshVertexElementFormat.Float32, 8, 1),
-                    new MeshVertexElement("Color", 1, MeshVertexElementFormat.UInt32, 16, 2)
-                ], 20);
-            GraphicsBufferBinding binding = new(vertexBuffer, indexBuffer,
-                checked((uint)snapshot.Vertices.Count), checked((uint)snapshot.Indices.Count),
-                layout, imguiFontResources, "shaders/imgui/imgui.vert");
+            GraphicsResourceSet fontResources = _overlayGpuResources.EnsureFontResources(device, snapshot);
+            GraphicsBufferBinding binding     = _overlayGpuResources.CreateFrameGeometry(device, snapshot, frame.RenderFrameId);
 
-            foreach (ImGuiDrawCommand command in snapshot.Commands)
+            GraphicsBlendedPipelineDescription pipeline = OverlayPipeline;
+
+            foreach (OverlayDrawCommand command in snapshot.Commands)
             {
-                int x = Math.Max(0, (int)MathF.Floor(command.ClipRect.Left));
-                int y = Math.Max(0, (int)MathF.Floor(command.ClipRect.Top));
-                int right = Math.Min((int)snapshot.Width, (int)MathF.Ceiling(command.ClipRect.Right));
+                int x      = Math.Max(0, (int)MathF.Floor(command.ClipRect.Left));
+                int y      = Math.Max(0, (int)MathF.Floor(command.ClipRect.Top));
+                int right  = Math.Min((int)snapshot.Width,  (int)MathF.Ceiling(command.ClipRect.Right));
                 int bottom = Math.Min((int)snapshot.Height, (int)MathF.Ceiling(command.ClipRect.Bottom));
                 if (right <= x || bottom <= y)
                     continue;
 
-                render.DrawOverlay(new GraphicsDrawCommand(0, checked((uint)command.ElementCount), binding,
-                    Mat4x4<float>.Identity, Mat4x4<float>.Identity, Mat4x4<float>.Identity,
-                    Mat4x4<float>.Identity,
-                    new GraphicsOverlayCommand(checked((uint)command.ElementCount),
-                        checked((uint)command.IndexOffset), command.VertexOffset, command.Texture,
+                GraphicsResourceSet? commandResources =
+                    _overlayGpuResources.ResolveCommandResources(command.Texture, fontResources);
+                if (commandResources is null)
+                    continue;
+
+                render.DrawScissored(new GraphicsScissoredDrawCommand(
+                    binding,
+                    commandResources,
+                    pipeline,
+                    new GraphicsDrawRange(
+                        checked((uint)command.ElementCount),
+                        checked((uint)command.IndexOffset),
+                        command.VertexOffset,
                         new GraphicsScissor(x, y, checked((uint)(right - x)), checked((uint)(bottom - y))),
                         GraphicsIndexFormat.UInt16)));
             }
         }
 
-        private void EnsureImGuiFontResources(GraphicsDevice device, ImGuiFrameSnapshot snapshot)
-        {
-            if (imguiFontResources is not null && imguiFontGeneration == snapshot.FontAtlasGeneration)
-                return;
-
-            if (imguiFontImage is not null)
-            {
-                retiredImguiResources.Add(imguiFontResources!);
-                retiredImguiResources.Add(imguiFontSampler!);
-                retiredImguiResources.Add(imguiFontImageView!);
-                retiredImguiResources.Add(imguiFontImage);
-            }
-
-            imguiFontImage = device.CreateImage(new GraphicsImageDescriptor(
-                snapshot.FontAtlasWidth, snapshot.FontAtlasHeight, GraphicsImageFormat.Rgba8Unorm, 1),
-                snapshot.FontAtlasRgba);
-            imguiFontImageView = device.CreateImageView(new GraphicsImageViewDescriptor(imguiFontImage));
-            imguiFontSampler = device.CreateSampler(new GraphicsSamplerDescriptor(
-                TKingEngine.API.Module.Texture.TextureFilter.Linear));
-            imguiFontResources = new GraphicsResourceSet(device,
-                new Dictionary<string, GraphicsTextureResource>(StringComparer.Ordinal)
-                {
-                    ["Albedo"] = new(imguiFontImage, imguiFontImageView, imguiFontSampler)
-                });
-            imguiFontGeneration = snapshot.FontAtlasGeneration;
-        }
-
         private void RetireFrame(ulong frameId)
         {
-            if (inFlightFrames.Remove(frameId, out RenderFrame? frame))
+            if (_inFlightFrames.Remove(frameId, out RenderFrame? frame))
             {
-                Interlocked.Increment(ref retiredFrameCount);
+                Interlocked.Increment(ref _retiredFrameCount);
                 frame.SetState(RenderFrameState.Retired);
             }
+            _overlayGpuResources?.RetireFrame(frameId);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -413,42 +441,66 @@ namespace TKingEngine.Modules.Renderer.Manager
         // ════════════════════════════════════════════════════════════════════════════════
         public void Shutdown()
         {
-            if (Interlocked.Exchange(ref isShuttingDown, 1) != 0)
+            if (Interlocked.Exchange(ref _isShuttingDown, 1) != 0)
                 return;
 
         }
 
         public void Dispose()
         {
-            if (isDisposed)
+            if (_isDisposed)
                 return;
 
-            pendingSubmissions.Clear();
-            Volatile.Write(ref latestFrame, null);
-            graphics?.TryGetDevice()?.WaitIdle();
-            foreach (RenderFrame frame in inFlightFrames.Values)
+            _pendingSubmissions.Clear();
+            _materialTextureSnapshots.Clear();
+            Volatile.Write(ref _latestFrame, null);
+            _graphics?.TryGetDevice()?.WaitIdle();
+            foreach (RenderFrame frame in _inFlightFrames.Values)
                 frame.SetState(RenderFrameState.Retired);
-            inFlightFrames.Clear();
-            queue.Clear();
-            imguiFontResources?.Dispose();
-            imguiFontSampler?.Dispose();
-            imguiFontImageView?.Dispose();
-            imguiFontImage?.Dispose();
-            foreach (GraphicsBuffer buffer in imguiBuffers)
-                buffer.Dispose();
-            imguiBuffers.Clear();
-            foreach (IDisposable resource in retiredImguiResources)
-                resource.Dispose();
-            retiredImguiResources.Clear();
-            graphics   = null;
-            isDisposed = true;
+            _inFlightFrames.Clear();
+            _queue.Clear();
+            _overlayGpuResources?.Dispose();
+            _overlayGpuResources = null;
+            _graphics   = null;
+            _isDisposed = true;
 
-            logger.Trace(
+            _logger.Trace(
                 LogCategory.Render,
                 nameof(RendererManager),
-                $"Renderer manager disposed | CreatedFrameCount={Volatile.Read(ref createdFrameCount)} | " +
-                $"RetiredFrameCount={Volatile.Read(ref retiredFrameCount)} | PendingFrameCount={inFlightFrames.Count}"
+                $"Renderer manager disposed | CreatedFrameCount={Volatile.Read(ref _createdFrameCount)} | " +
+                $"RetiredFrameCount={Volatile.Read(ref _retiredFrameCount)} | PendingFrameCount={_inFlightFrames.Count}"
             );
+        }
+
+        private sealed class MaterialTextureSnapshot
+        {
+            private readonly IReadOnlyDictionary<string, ITexture> _sourceTextures;
+            public IReadOnlyDictionary<string, TextureRenderData> RenderTextures { get; }
+
+            public MaterialTextureSnapshot(
+                IReadOnlyDictionary<string, ITexture> sourceTextures,
+                IReadOnlyDictionary<string, TextureRenderData> renderTextures)
+            {
+                _sourceTextures = sourceTextures;
+                RenderTextures = renderTextures;
+            }
+
+            public bool Matches(IReadOnlyDictionary<string, ITexture> currentTextures)
+            {
+                if (!ReferenceEquals(_sourceTextures, currentTextures)
+                    || _sourceTextures.Count != currentTextures.Count)
+                    return false;
+
+                foreach ((string slot, ITexture texture) in currentTextures)
+                {
+                    if (!_sourceTextures.TryGetValue(slot, out ITexture? previous)
+                        || !ReferenceEquals(previous, texture)
+                        || RenderTextures[slot].Filter != texture.Filter)
+                        return false;
+                }
+
+                return true;
+            }
         }
 
     }

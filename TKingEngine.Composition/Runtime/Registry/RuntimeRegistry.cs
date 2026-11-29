@@ -25,7 +25,7 @@ namespace TKingEngine.Composition.Runtime.Registry
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 <i>Target engine loop registry receiving all runtime system registrations.</i></summary>
-        private readonly IEngineLoopRegistry registry;
+        private readonly IEngineLoopRegistry _registry;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -37,7 +37,7 @@ namespace TKingEngine.Composition.Runtime.Registry
         /// <param name="registry">🔄 <i>Target engine loop registry instance for system binding.</i></param>
         public RuntimeRegistry(IEngineLoopRegistry registry)
         {
-            this.registry = registry;
+            this._registry = registry;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -45,37 +45,37 @@ namespace TKingEngine.Composition.Runtime.Registry
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public void RegisterInitializable(IInitializable system)
-            => registry.RegisterInitializable(system);
+            => _registry.RegisterInitializable(system);
 
         public void RegisterRenderInitializable(IInitializable system)
-            => registry.RegisterRenderInitializable(system);
+            => _registry.RegisterRenderInitializable(system);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public void RegisterPreUpdate(IPreTickable system)
-            => registry.RegisterPreUpdate(system);
+            => _registry.RegisterPreUpdate(system);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public void RegisterUpdate(ITickable system)
-            => registry.RegisterUpdate(system);
+            => _registry.RegisterUpdate(system);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public void RegisterFixedUpdate(IFixedTickable system)
-            => registry.RegisterFixedUpdate(system);
+            => _registry.RegisterFixedUpdate(system);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public void RegisterPostUpdate(IPostTickable system)
-            => registry.RegisterPostUpdate(system);
+            => _registry.RegisterPostUpdate(system);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public void RegisterRender(IRenderable system)
-            => registry.RegisterRenderable(system);
+            => _registry.RegisterRenderable(system);
 
         public void RegisterFramePreparer(IGameFramePreparable system)
-            => registry.RegisterFramePreparer(system);
+            => _registry.RegisterFramePreparer(system);
     }
 }

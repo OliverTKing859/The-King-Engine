@@ -1,11 +1,2 @@
 [Window]
-Width = 1920
-Height = 1080
-Resizable = true
 Mode = "Windowed"
-[Graphics]
-VSync = true
-[camera]
-invert_x = false
-invert_y = false
-sensitivity = 0.0025

@@ -11,6 +11,7 @@ using TKingEngine.API.Module.Mesh;
 using TKingEngine.API.Module.Renderer;
 using TKingEngine.API.Module.Shader;
 using TKingEngine.API.Module.Texture;
+using TKingEngine.API.Module.UI;
 using TKingEngine.API.Module.Window;
 
 namespace TKingEngine.Composition.Game.Context
@@ -38,6 +39,7 @@ namespace TKingEngine.Composition.Game.Context
         public IShader Shader                { get; }
         public IMaterial Material            { get; }
         public IRenderer Renderer            { get; }
+        public IUI UI                        { get; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -57,7 +59,8 @@ namespace TKingEngine.Composition.Game.Context
             ITexture?        texture,
             IShader?         shader,
             IMaterial?       material,
-            IRenderer?       renderer)
+            IRenderer?       renderer,
+            IUI?             ui)
         {
             GameInstanceId = gameInstanceId;
             Logger         = logger        ?? throw new ArgumentNullException(nameof(logger));
@@ -74,6 +77,7 @@ namespace TKingEngine.Composition.Game.Context
             Shader         = shader!;
             Material       = material!;
             Renderer       = renderer!;
+            UI             = ui!;
         }
     }
 }

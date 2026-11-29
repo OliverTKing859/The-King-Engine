@@ -13,30 +13,30 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
     [ThreadStatic]
     private static RoleFrame? currentFrame;
 
-    private readonly CancellationTokenSource cancellation = new();
-    private readonly CancellationToken cancellationToken;
-    private readonly Thread?[] roleOwners;
-    private readonly object[] roleGates;
-    private readonly int[] activeRoleScopes;
-    private int state = (int)ThreadingLifecycleState.Created;
-    private int cancellationSignalState;
-    private int cancellationSignalThreadId;
+    private readonly CancellationTokenSource _cancellation = new();
+    private readonly CancellationToken _cancellationToken;
+    private readonly Thread?[] _roleOwners;
+    private readonly object[] _roleGates;
+    private readonly int[] _activeRoleScopes;
+    private int _state = (int)ThreadingLifecycleState.Created;
+    private int _cancellationSignalState;
+    private int _cancellationSignalThreadId;
 
     public EngineThreadingContext()
     {
-        cancellationToken = cancellation.Token;
+        _cancellationToken = _cancellation.Token;
         int roleCount = Enum.GetValues<ThreadRole>().Length;
-        roleOwners = new Thread?[roleCount];
-        roleGates = Enumerable.Range(0, roleCount).Select(_ => new object()).ToArray();
-        activeRoleScopes = new int[roleCount];
+        _roleOwners = new Thread?[roleCount];
+        _roleGates = Enumerable.Range(0, roleCount).Select(_ => new object()).ToArray();
+        _activeRoleScopes = new int[roleCount];
     }
 
     /// <inheritdoc />
     public ThreadingLifecycleState State
-        => (ThreadingLifecycleState)Volatile.Read(ref state);
+        => (ThreadingLifecycleState)Volatile.Read(ref _state);
 
     /// <inheritdoc />
-    public CancellationToken CancellationToken => cancellationToken;
+    public CancellationToken CancellationToken => _cancellationToken;
 
     /// <inheritdoc />
     public ThreadRole CurrentRole
@@ -54,7 +54,7 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
             return false;
 
         return ReferenceEquals(
-            Volatile.Read(ref roleOwners[(int)role]),
+            Volatile.Read(ref _roleOwners[(int)role]),
             Thread.CurrentThread);
     }
 
@@ -62,7 +62,7 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
     public void Start()
     {
         if (Interlocked.CompareExchange(
-                ref state,
+                ref _state,
                 (int)ThreadingLifecycleState.Starting,
                 (int)ThreadingLifecycleState.Created)
             != (int)ThreadingLifecycleState.Created)
@@ -71,7 +71,7 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
         }
 
         if (Interlocked.CompareExchange(
-                ref state,
+                ref _state,
                 (int)ThreadingLifecycleState.Running,
                 (int)ThreadingLifecycleState.Starting)
             != (int)ThreadingLifecycleState.Starting)
@@ -94,7 +94,7 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
         Thread thread = Thread.CurrentThread;
         int roleIndex = (int)role;
 
-        lock (roleGates[roleIndex])
+        lock (_roleGates[roleIndex])
         {
             currentState = State;
 
@@ -105,7 +105,7 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
 
             if (role != ThreadRole.Worker)
             {
-                Thread? owner = roleOwners[roleIndex];
+                Thread? owner = _roleOwners[roleIndex];
 
                 if (owner is not null && !ReferenceEquals(owner, thread))
                 {
@@ -116,10 +116,10 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
                         owner.ManagedThreadId);
                 }
 
-                roleOwners[roleIndex] = thread;
+                _roleOwners[roleIndex] = thread;
             }
 
-            activeRoleScopes[roleIndex]++;
+            _activeRoleScopes[roleIndex]++;
         }
 
         RoleFrame frame = new(this, role, thread, currentFrame);
@@ -143,7 +143,7 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
         {
             Thread? owner = expectedRole == ThreadRole.Worker
                 ? null
-                : Volatile.Read(ref roleOwners[(int)expectedRole]);
+                : Volatile.Read(ref _roleOwners[(int)expectedRole]);
 
             throw new ThreadAffinityException(
                 expectedRole,
@@ -162,7 +162,7 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
         if (IsRoleOwnerThread(expectedRole))
             return;
 
-        Thread? owner = Volatile.Read(ref roleOwners[(int)expectedRole]);
+        Thread? owner = Volatile.Read(ref _roleOwners[(int)expectedRole]);
         throw new ThreadAffinityException(
             expectedRole,
             CurrentRole,
@@ -180,12 +180,12 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
             throw new InvalidOperationException($"Cannot transfer role {role} in threading-context state {State}.");
 
         int roleIndex = (int)role;
-        lock (roleGates[roleIndex])
+        lock (_roleGates[roleIndex])
         {
-            if (activeRoleScopes[roleIndex] != 0)
+            if (_activeRoleScopes[roleIndex] != 0)
                 throw new InvalidOperationException($"Cannot release role {role} while one or more role scopes are active.");
 
-            Thread? owner = roleOwners[roleIndex];
+            Thread? owner = _roleOwners[roleIndex];
             if (owner is null)
                 return;
 
@@ -198,7 +198,7 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
                     owner.ManagedThreadId);
             }
 
-            roleOwners[roleIndex] = null;
+            _roleOwners[roleIndex] = null;
         }
     }
 
@@ -221,7 +221,7 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
             }
 
             if (Interlocked.CompareExchange(
-                    ref state,
+                    ref _state,
                     (int)ThreadingLifecycleState.Stopping,
                     (int)current)
                 != (int)current)
@@ -254,7 +254,7 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
             throw new InvalidOperationException("Runtime completion cannot be acknowledged before shutdown was requested.");
 
         Interlocked.CompareExchange(
-            ref state,
+            ref _state,
             (int)ThreadingLifecycleState.Stopped,
             (int)ThreadingLifecycleState.Stopping);
     }
@@ -267,8 +267,8 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
         ThreadingLifecycleState current = State;
         if (current is ThreadingLifecycleState.Stopped or ThreadingLifecycleState.Stopping)
         {
-            Interlocked.Exchange(ref state, (int)ThreadingLifecycleState.Disposed);
-            cancellation.Dispose();
+            Interlocked.Exchange(ref _state, (int)ThreadingLifecycleState.Disposed);
+            _cancellation.Dispose();
         }
     }
 
@@ -282,8 +282,8 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
 
         currentFrame = frame.Previous;
 
-        lock (roleGates[(int)frame.Role])
-            activeRoleScopes[(int)frame.Role]--;
+        lock (_roleGates[(int)frame.Role])
+            _activeRoleScopes[(int)frame.Role]--;
     }
 
     private static bool CanEnterRole(ThreadingLifecycleState state, ThreadRole role)
@@ -295,27 +295,27 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
 
     private void SignalCancellation()
     {
-        int signalState = Interlocked.CompareExchange(ref cancellationSignalState, 1, 0);
+        int signalState = Interlocked.CompareExchange(ref _cancellationSignalState, 1, 0);
 
         if (signalState == 0)
         {
-            Volatile.Write(ref cancellationSignalThreadId, Environment.CurrentManagedThreadId);
+            Volatile.Write(ref _cancellationSignalThreadId, Environment.CurrentManagedThreadId);
 
             try
             {
-                cancellation.Cancel();
+                _cancellation.Cancel();
             }
             finally
             {
-                Volatile.Write(ref cancellationSignalThreadId, 0);
-                Volatile.Write(ref cancellationSignalState, 2);
+                Volatile.Write(ref _cancellationSignalThreadId, 0);
+                Volatile.Write(ref _cancellationSignalState, 2);
             }
 
             return;
         }
 
         if (signalState == 1 &&
-            Volatile.Read(ref cancellationSignalThreadId) == Environment.CurrentManagedThreadId)
+            Volatile.Read(ref _cancellationSignalThreadId) == Environment.CurrentManagedThreadId)
         {
             return;
         }
@@ -324,7 +324,7 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
         {
             SpinWait spinner = new();
 
-            while (Volatile.Read(ref cancellationSignalState) == 1)
+            while (Volatile.Read(ref _cancellationSignalState) == 1)
                 spinner.SpinOnce();
         }
     }
@@ -346,15 +346,15 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
 
     private sealed class RoleScope(RoleFrame frame) : IDisposable
     {
-        private int disposed;
+        private int _disposed;
 
         public void Dispose()
         {
-            if (Volatile.Read(ref disposed) != 0)
+            if (Volatile.Read(ref _disposed) != 0)
                 return;
 
             frame.Context.ExitRole(frame);
-            Interlocked.Exchange(ref disposed, 1);
+            Interlocked.Exchange(ref _disposed, 1);
         }
     }
 }

@@ -13,22 +13,22 @@ namespace TKingEngine.Core.HotReload
         public static readonly TimeSpan DefaultRetryDelay     = TimeSpan.FromMilliseconds(50);
         public const  int               DefaultMaxAttempts    = 3;
 
-        private readonly string rootPath;
+        private readonly string _rootPath;
 
-        private readonly Action<StableResourceChange> stabilized;
-        private readonly Action<Exception>?           failed;
+        private readonly Action<StableResourceChange> _stabilized;
+        private readonly Action<Exception>?           _failed;
 
-        private readonly TimeSpan debounceWindow;
-        private readonly TimeSpan retryDelay;
+        private readonly TimeSpan _debounceWindow;
+        private readonly TimeSpan _retryDelay;
 
-        private readonly int maxAttempts;
+        private readonly int _maxAttempts;
 
-        private readonly Func<string, bool> isAccessible;
+        private readonly Func<string, bool> _isAccessible;
 
-        private readonly object sync = new();
-        private readonly Dictionary<string, PendingChange> pending = new(StringComparer.OrdinalIgnoreCase);
+        private readonly object _sync = new();
+        private readonly Dictionary<string, PendingChange> _pending = new(StringComparer.OrdinalIgnoreCase);
 
-        private int disposed;
+        private int _disposed;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -45,24 +45,24 @@ namespace TKingEngine.Core.HotReload
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(rootPath);
 
-            this.rootPath       = Path.GetFullPath(rootPath);
+            this._rootPath       = Path.GetFullPath(rootPath);
 
-            this.stabilized     = stabilized     ?? throw new ArgumentNullException(nameof(stabilized));
-            this.failed         = failed;
-            this.debounceWindow = debounceWindow ?? DefaultDebounceWindow;
-            this.retryDelay     = retryDelay     ?? DefaultRetryDelay;
+            this._stabilized     = stabilized     ?? throw new ArgumentNullException(nameof(stabilized));
+            this._failed         = failed;
+            this._debounceWindow = debounceWindow ?? DefaultDebounceWindow;
+            this._retryDelay     = retryDelay     ?? DefaultRetryDelay;
 
-            if (this.debounceWindow < TimeSpan.Zero)
+            if (this._debounceWindow < TimeSpan.Zero)
                 throw new ArgumentOutOfRangeException(nameof(debounceWindow));
 
-            if (this.retryDelay < TimeSpan.Zero)
+            if (this._retryDelay < TimeSpan.Zero)
                 throw new ArgumentOutOfRangeException(nameof(retryDelay));
 
             if (maxAttempts <= 0)
                 throw new ArgumentOutOfRangeException(nameof(maxAttempts));
 
-            this.maxAttempts  = maxAttempts;
-            this.isAccessible = isAccessible ?? CanRead;
+            this._maxAttempts  = maxAttempts;
+            this._isAccessible = isAccessible ?? CanRead;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -73,15 +73,15 @@ namespace TKingEngine.Core.HotReload
             ArgumentNullException.ThrowIfNull(change);
 
             PendingChange current;
-            lock (sync)
+            lock (_sync)
             {
                 ThrowIfDisposed();
 
                 string key = GetKey(change);
-                if (!pending.TryGetValue(key, out current!))
+                if (!_pending.TryGetValue(key, out current!))
                 {
                     (key, current) = FindRenamePredecessor(change, key);
-                    pending[key]   = current;
+                    _pending[key]   = current;
                 }
                 else
                 {
@@ -92,7 +92,7 @@ namespace TKingEngine.Core.HotReload
                         new CancellationTokenSource()
                     );
 
-                    pending[key] = current;
+                    _pending[key] = current;
                 }
             }
 
@@ -101,15 +101,15 @@ namespace TKingEngine.Core.HotReload
 
         public void Dispose()
         {
-            if (Interlocked.Exchange(ref disposed, 1) != 0)
+            if (Interlocked.Exchange(ref _disposed, 1) != 0)
                 return;
 
-            lock (sync)
+            lock (_sync)
             {
-                foreach (PendingChange change in pending.Values)
+                foreach (PendingChange change in _pending.Values)
                     change.TokenSource.Cancel();
 
-                pending.Clear();
+                _pending.Clear();
             }
         }
 
@@ -120,26 +120,26 @@ namespace TKingEngine.Core.HotReload
         {
             try
             {
-                await Task.Delay(debounceWindow, expected.TokenSource.Token).ConfigureAwait(false);
+                await Task.Delay(_debounceWindow, expected.TokenSource.Token).ConfigureAwait(false);
 
-                for (int attempt = 1; attempt <= maxAttempts; attempt++)
+                for (int attempt = 1; attempt <= _maxAttempts; attempt++)
                 {
                     expected.TokenSource.Token.ThrowIfCancellationRequested();
 
                     if (expected.Change.ChangeType == ResourceChangeType.Deleted || IsChangeAccessible(expected.Change))
                     {
                         if (TryRemove(key, expected))
-                            stabilized(ToStableChange(expected.Change));
+                            _stabilized(ToStableChange(expected.Change));
 
                         return;
                     }
 
-                    if (attempt < maxAttempts)
-                        await Task.Delay(retryDelay, expected.TokenSource.Token).ConfigureAwait(false);
+                    if (attempt < _maxAttempts)
+                        await Task.Delay(_retryDelay, expected.TokenSource.Token).ConfigureAwait(false);
                 }
 
                 if (TryRemove(key, expected))
-                    failed?.Invoke(new IOException
+                    _failed?.Invoke(new IOException
                         ($"Resource '{expected.Change.Path}' did not stabilize.")
                     );
             }
@@ -150,7 +150,7 @@ namespace TKingEngine.Core.HotReload
             catch (Exception exception)
             {
                 if (TryRemove(key, expected))
-                    failed?.Invoke(exception);
+                    _failed?.Invoke(exception);
             }
             finally
             {
@@ -160,10 +160,10 @@ namespace TKingEngine.Core.HotReload
 
         private bool IsChangeAccessible(ResourceChange change)
         {
-            string path = Path.Combine(rootPath, change.Path);
+            string path = Path.Combine(_rootPath, change.Path);
             try
             {
-                return isAccessible(path);
+                return _isAccessible(path);
             }
             catch (Exception exception) when (
                 exception is IOException or UnauthorizedAccessException
@@ -175,12 +175,12 @@ namespace TKingEngine.Core.HotReload
 
         private bool TryRemove(string key, PendingChange expected)
         {
-            lock (sync)
+            lock (_sync)
             {
-                if (!pending.TryGetValue(key, out PendingChange? current) || !ReferenceEquals(current, expected))
+                if (!_pending.TryGetValue(key, out PendingChange? current) || !ReferenceEquals(current, expected))
                     return false;
 
-                pending.Remove(key);
+                _pending.Remove(key);
 
                 return true;
             }
@@ -193,7 +193,7 @@ namespace TKingEngine.Core.HotReload
         {
             if (change.ChangeType == ResourceChangeType.Renamed && change.PreviousPath is not null)
             {
-                foreach ((string existingKey, PendingChange existing) in pending)
+                foreach ((string existingKey, PendingChange existing) in _pending)
                 {
                     if (!string.Equals(
                             existing.Change.Path,
@@ -279,7 +279,7 @@ namespace TKingEngine.Core.HotReload
 
         private void ThrowIfDisposed()
         {
-            if (Volatile.Read(ref disposed) != 0)
+            if (Volatile.Read(ref _disposed) != 0)
                 throw new ObjectDisposedException(nameof(ResourceChangeStabilizer));
         }
 

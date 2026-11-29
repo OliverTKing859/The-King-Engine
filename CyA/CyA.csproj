@@ -16,7 +16,8 @@
     <None Update="assets\**">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="options\**">
+    <!-- Game-owned configuration. Engine configuration is copied by TKingEngine.Assets. -->
+    <None Update="Options\**">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
@@ -24,8 +25,8 @@
   <ItemGroup>
     <Folder Include="assets\base\shaders\triangle\" />
     <Folder Include="assets\modded\" />
-	<Folder Include="options\config\" />
-	<Folder Include="options\settings\" />
+    <Folder Include="Options\config\" />
+    <Folder Include="Options\settings\" />
     <Folder Include="Source\Core\" />
   </ItemGroup>
 

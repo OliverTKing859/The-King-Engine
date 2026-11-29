@@ -1,4 +1,6 @@
-using TKingEngine.Graphics.Binding;
+using TKingEngine.Graphics.Binding.Buffer;
+using TKingEngine.Graphics.Binding.Resource;
+using TKingEngine.Graphics.Pipeline;
 
 using TKingEngine.Mathematics.Albredo;
 
@@ -9,29 +11,41 @@ namespace TKingEngine.Modules.Renderer.Queue
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly List<RenderObject> objects = new();
+        private readonly List<RenderObject> _objects = new();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        public IReadOnlyList<RenderObject> Objects => objects;
+        public IReadOnlyList<RenderObject> Objects => _objects;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // RENDER QUEUE OPERATIONS
         // ════════════════════════════════════════════════════════════════════════════════
-        public void Enqueue(GraphicsBinding binding, Mat4x4<float> model)
+        public void Enqueue(
+            GraphicsBufferBinding       geometry,
+            uint                        vertexCount,
+            uint                        indexCount,
+            GraphicsResourceSet?        resources,
+            GraphicsPipelineDescription pipeline,
+            Mat4x4<float>               model
+)
         {
-            ArgumentNullException.ThrowIfNull(binding);
+            ArgumentNullException.ThrowIfNull(geometry);
+            ArgumentNullException.ThrowIfNull(pipeline);
 
-            objects.Add(new RenderObject(binding, model));
+            _objects.Add(new RenderObject(geometry, vertexCount, indexCount, resources, pipeline, model));
         }
 
         public void Clear()
-            => objects.Clear();
+            => _objects.Clear();
     }
 
     internal readonly record struct RenderObject(
-        GraphicsBinding Binding,
-        Mat4x4<float>   Model
+        GraphicsBufferBinding      Geometry,
+        uint                       VertexCount,
+        uint                       IndexCount,
+        GraphicsResourceSet?       Resources,
+        GraphicsPipelineDescription Pipeline,
+        Mat4x4<float>              Model
     );
 }

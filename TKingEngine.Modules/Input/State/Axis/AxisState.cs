@@ -37,7 +37,7 @@ namespace TKingEngine.Modules.Input.State.Axis
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console logger used for axis state diagnostics.</i></summary>
-        private readonly        ILogger     logger;
+        private readonly        ILogger     _logger;
         /// <summary>📦 <i>Logging category assigned to the input state.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
         /// <summary>🧭 <i>Logging context identifying the axis state source.</i></summary>
@@ -46,13 +46,13 @@ namespace TKingEngine.Modules.Input.State.Axis
         /// <summary>
         ///     📦 <i>Fixed-size storage containing the current value of each supported gamepad axis.</i>
         /// </summary>
-        private readonly double[] axes = new double[Enum.GetValues<GamepadAxis>().Length];
+        private readonly double[] _axes = new double[Enum.GetValues<GamepadAxis>().Length];
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public ReadOnlySpan<double> Axes => axes;
+        public ReadOnlySpan<double> Axes => _axes;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -66,7 +66,7 @@ namespace TKingEngine.Modules.Input.State.Axis
         {
             ArgumentNullException.ThrowIfNull(logger);
 
-            this.logger = logger;
+            this._logger = logger;
 
             logger.Debug(
                 LogCategory,
@@ -94,9 +94,9 @@ namespace TKingEngine.Modules.Input.State.Axis
         {
             int index = (int)axis;
 
-            if ((uint)index >= (uint)axes.Length)
+            if ((uint)index >= (uint)_axes.Length)
             {
-                logger.Warn(
+                _logger.Warn(
                     LogCategory,
                     LogContext,
                     $"Invalid gamepad axis index: {index}"
@@ -105,7 +105,7 @@ namespace TKingEngine.Modules.Input.State.Axis
                 return; // ═══ safety guard against invalid enum values
             }
 
-            axes[index] = value;
+            _axes[index] = value;
         }
     }
 }

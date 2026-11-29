@@ -22,13 +22,13 @@ internal sealed class GameThreadRuntime : IDisposable
 {
     private const int MessageCapacity = 16_384;
 
-    private readonly IEngineThreadingContext threading;
-    private readonly EngineLifecycle lifecycle;
-    private readonly EngineContext engineContext;
-    private readonly ITimeUpdater timeUpdater;
-    private readonly ILogger logger;
-    private readonly IEngineDiagnosticsSink? diagnostics;
-    private readonly Channel<GameThreadMessage> messages =
+    private readonly IEngineThreadingContext _threading;
+    private readonly EngineLifecycle _lifecycle;
+    private readonly EngineContext _engineContext;
+    private readonly ITimeUpdater _timeUpdater;
+    private readonly ILogger _logger;
+    private readonly IEngineDiagnosticsSink? _diagnostics;
+    private readonly Channel<GameThreadMessage> _messages =
         Channel.CreateBounded<GameThreadMessage>(new BoundedChannelOptions(MessageCapacity)
         {
             FullMode = BoundedChannelFullMode.Wait,
@@ -36,41 +36,41 @@ internal sealed class GameThreadRuntime : IDisposable
             SingleWriter = false,
             AllowSynchronousContinuations = false
         });
-    private readonly Channel<InputThreadMessage> inputMessages =
+    private readonly Channel<InputThreadMessage> _inputMessages =
         Channel.CreateUnbounded<InputThreadMessage>(new UnboundedChannelOptions
         {
             SingleReader = true,
             SingleWriter = false,
             AllowSynchronousContinuations = false
         });
-    private readonly AutoResetEvent wake = new(false);
-    private readonly object frameScheduleGate = new();
-    private readonly ManualResetEventSlim initialized = new(false);
-    private readonly ManualResetEventSlim runtimeStarted = new(false);
-    private readonly ManualResetEventSlim stopped = new(false);
-    private readonly CancellationTokenRegistration cancellationRegistration;
-    private readonly MonotonicTickScheduler tickScheduler = new();
+    private readonly AutoResetEvent _wake = new(false);
+    private readonly object _frameScheduleGate = new();
+    private readonly ManualResetEventSlim _initialized = new(false);
+    private readonly ManualResetEventSlim _runtimeStarted = new(false);
+    private readonly ManualResetEventSlim _stopped = new(false);
+    private readonly CancellationTokenRegistration _cancellationRegistration;
+    private readonly MonotonicTickScheduler _tickScheduler = new();
 
-    private Thread? thread;
-    private Action? initializeGame;
-    private Action<PlatformInputEvent>? applyInputEvent;
-    private Action<WindowSettingsChange>? applyWindowSettings;
-    private Action? processGameBoundary;
-    private Vec2I<int> initialExtent;
-    private FrameContextSnapshot? latestFrame;
-    private ExceptionDispatchInfo? failure;
-    private int state = (int)ThreadingLifecycleState.Created;
-    private int firstFramePublished;
-    private int firstFrameProcessed;
-    private int firstFrameQueued;
-    private long inputSequence;
-    private long lastAppliedInputSequence;
-    private long lastAppliedInputTimestamp;
-    private uint pendingUpdateWidth;
-    private uint pendingUpdateHeight;
-    private long pendingResizeSequence;
-    private long previousGameFrameStartTimestamp;
-    private double configuredGameHz;
+    private Thread? _thread;
+    private Action? _initializeGame;
+    private Action<PlatformInputEvent>? _applyInputEvent;
+    private Action<WindowSettingsChange>? _applyWindowSettings;
+    private Action? _processGameBoundary;
+    private Vec2I<int> _initialExtent;
+    private FrameContextSnapshot? _latestFrame;
+    private ExceptionDispatchInfo? _failure;
+    private int _state = (int)ThreadingLifecycleState.Created;
+    private int _firstFramePublished;
+    private int _firstFrameProcessed;
+    private int _firstFrameQueued;
+    private long _inputSequence;
+    private long _lastAppliedInputSequence;
+    private long _lastAppliedInputTimestamp;
+    private uint _pendingUpdateWidth;
+    private uint _pendingUpdateHeight;
+    private long _pendingResizeSequence;
+    private long _previousGameFrameStartTimestamp;
+    private double _configuredGameHz;
 
     public GameThreadRuntime(
         IEngineThreadingContext threading,
@@ -80,29 +80,29 @@ internal sealed class GameThreadRuntime : IDisposable
         ILogger logger,
         IEngineDiagnosticsSink? diagnostics = null)
     {
-        this.threading = threading ?? throw new ArgumentNullException(nameof(threading));
-        this.lifecycle = lifecycle ?? throw new ArgumentNullException(nameof(lifecycle));
-        this.engineContext = engineContext ?? throw new ArgumentNullException(nameof(engineContext));
-        this.timeUpdater = timeUpdater ?? throw new ArgumentNullException(nameof(timeUpdater));
-        this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
-        this.diagnostics = diagnostics;
+        this._threading = threading ?? throw new ArgumentNullException(nameof(threading));
+        this._lifecycle = lifecycle ?? throw new ArgumentNullException(nameof(lifecycle));
+        this._engineContext = engineContext ?? throw new ArgumentNullException(nameof(engineContext));
+        this._timeUpdater = timeUpdater ?? throw new ArgumentNullException(nameof(timeUpdater));
+        this._logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        this._diagnostics = diagnostics;
 
-        cancellationRegistration = threading.CancellationToken.Register(() =>
+        _cancellationRegistration = threading.CancellationToken.Register(() =>
         {
-            runtimeStarted.Set();
-            wake.Set();
+            _runtimeStarted.Set();
+            _wake.Set();
         });
     }
 
     public ThreadingLifecycleState State
-        => (ThreadingLifecycleState)Volatile.Read(ref state);
+        => (ThreadingLifecycleState)Volatile.Read(ref _state);
 
     public FrameContextSnapshot? LatestFrame
-        => Volatile.Read(ref latestFrame);
+        => Volatile.Read(ref _latestFrame);
 
-    public bool IsStopped => stopped.IsSet;
+    public bool IsStopped => _stopped.IsSet;
 
-    public void WaitForStopped() => stopped.Wait();
+    public void WaitForStopped() => _stopped.Wait();
 
     public void Configure(
         Action initializeGame,
@@ -113,19 +113,19 @@ internal sealed class GameThreadRuntime : IDisposable
         if (State != ThreadingLifecycleState.Created)
             throw new InvalidOperationException($"Cannot configure Game runtime in state {State}.");
 
-        this.initializeGame = initializeGame ?? throw new ArgumentNullException(nameof(initializeGame));
-        this.applyInputEvent = applyInputEvent ?? throw new ArgumentNullException(nameof(applyInputEvent));
-        this.applyWindowSettings = applyWindowSettings ?? throw new ArgumentNullException(nameof(applyWindowSettings));
-        this.processGameBoundary = processGameBoundary ?? throw new ArgumentNullException(nameof(processGameBoundary));
+        this._initializeGame = initializeGame ?? throw new ArgumentNullException(nameof(initializeGame));
+        this._applyInputEvent = applyInputEvent ?? throw new ArgumentNullException(nameof(applyInputEvent));
+        this._applyWindowSettings = applyWindowSettings ?? throw new ArgumentNullException(nameof(applyWindowSettings));
+        this._processGameBoundary = processGameBoundary ?? throw new ArgumentNullException(nameof(processGameBoundary));
     }
 
     public void Start()
     {
-        if (initializeGame is null || applyInputEvent is null || applyWindowSettings is null || processGameBoundary is null)
+        if (_initializeGame is null || _applyInputEvent is null || _applyWindowSettings is null || _processGameBoundary is null)
             throw new InvalidOperationException("Game runtime callbacks must be configured before starting.");
 
         if (Interlocked.CompareExchange(
-                ref state,
+                ref _state,
                 (int)ThreadingLifecycleState.Starting,
                 (int)ThreadingLifecycleState.Created)
             != (int)ThreadingLifecycleState.Created)
@@ -133,41 +133,41 @@ internal sealed class GameThreadRuntime : IDisposable
             throw new InvalidOperationException($"Cannot start Game runtime in state {State}.");
         }
 
-        thread = new Thread(Run)
+        _thread = new Thread(Run)
         {
             IsBackground = false,
             Name = "TKE Game Thread"
         };
-        logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),
-            $"Game thread created | Name={thread.Name} | Id={thread.ManagedThreadId} | Role={ThreadRole.Game}");
-        thread.Start();
-        logger.Debug(LogCategory.Core, nameof(GameThreadRuntime),
-            $"Game waiting for initialization | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
-        initialized.Wait();
-        logger.Debug(LogCategory.Core, nameof(GameThreadRuntime),
-            $"Game finished waiting for initialization | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
+        _logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),
+            $"Game thread created | Name={_thread.Name} | Id={_thread.ManagedThreadId} | Role={ThreadRole.Game}");
+        _thread.Start();
+        _logger.Debug(LogCategory.Core, nameof(GameThreadRuntime),
+            $"Game waiting for initialization | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
+        _initialized.Wait();
+        _logger.Debug(LogCategory.Core, nameof(GameThreadRuntime),
+            $"Game finished waiting for initialization | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
         ThrowIfFailed();
     }
 
     public void StartRuntime(Vec2I<int> clientExtent)
     {
-        threading.RequireRole(ThreadRole.Platform);
-        logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),
-            $"Game runtime start requested | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
-        initialExtent = clientExtent;
-        lock (frameScheduleGate)
+        _threading.RequireRole(ThreadRole.Platform);
+        _logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),
+            $"Game runtime start requested | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
+        _initialExtent = clientExtent;
+        lock (_frameScheduleGate)
         {
-            pendingUpdateWidth = (uint)Math.Max(0, clientExtent.X);
-            pendingUpdateHeight = (uint)Math.Max(0, clientExtent.Y);
-            pendingResizeSequence = 0;
+            _pendingUpdateWidth = (uint)Math.Max(0, clientExtent.X);
+            _pendingUpdateHeight = (uint)Math.Max(0, clientExtent.Y);
+            _pendingResizeSequence = 0;
         }
-        configuredGameHz = 1d / engineContext.FixedTime.FixedDeltaTime;
-        tickScheduler.ConfigureRate(configuredGameHz);
-        logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),
-            $"Game scheduler configured | ConfiguredGameHz={configuredGameHz:F3} | FixedDeltaTime={engineContext.FixedTime.FixedDeltaTime:F6}");
+        _configuredGameHz = 1d / _engineContext.FixedTime.FixedDeltaTime;
+        _tickScheduler.ConfigureRate(_configuredGameHz);
+        _logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),
+            $"Game scheduler configured | ConfiguredGameHz={_configuredGameHz:F3} | FixedDeltaTime={_engineContext.FixedTime.FixedDeltaTime:F6}");
 
         if (Interlocked.CompareExchange(
-                ref state,
+                ref _state,
                 (int)ThreadingLifecycleState.Running,
                 (int)ThreadingLifecycleState.Starting)
             != (int)ThreadingLifecycleState.Starting)
@@ -176,48 +176,48 @@ internal sealed class GameThreadRuntime : IDisposable
             throw new InvalidOperationException($"Cannot start Game runtime phase in state {State}.");
         }
 
-        runtimeStarted.Set();
-        logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),
-            $"Game runtime started / runtime signal set | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
+        _runtimeStarted.Set();
+        _logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),
+            $"Game runtime started / runtime signal set | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
     }
 
     public GameUpdateWriteResult PostUpdate(double deltaTime, Vec2I<int> clientExtent, long resizeSequence = 0)
     {
-        threading.RequireRole(ThreadRole.Platform);
+        _threading.RequireRole(ThreadRole.Platform);
 
-        if (threading.CancellationToken.IsCancellationRequested)
+        if (_threading.CancellationToken.IsCancellationRequested)
             return GameUpdateWriteResult.Stopping;
 
         if (State != ThreadingLifecycleState.Running)
             return GameUpdateWriteResult.Stopping;
 
-        lock (frameScheduleGate)
+        lock (_frameScheduleGate)
         {
-            pendingUpdateWidth = (uint)Math.Max(0, clientExtent.X);
-            pendingUpdateHeight = (uint)Math.Max(0, clientExtent.Y);
-            pendingResizeSequence = resizeSequence;
+            _pendingUpdateWidth = (uint)Math.Max(0, clientExtent.X);
+            _pendingUpdateHeight = (uint)Math.Max(0, clientExtent.Y);
+            _pendingResizeSequence = resizeSequence;
         }
 
-        if (Interlocked.Exchange(ref firstFrameQueued, 1) == 0)
-            logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),
-                $"FIRST GAME FRAME QUEUED | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
+        if (Interlocked.Exchange(ref _firstFrameQueued, 1) == 0)
+            _logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),
+                $"FIRST GAME FRAME QUEUED | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
         return GameUpdateWriteResult.Accepted;
     }
 
     public bool PostInputEvent(PlatformInputEvent inputEvent)
     {
-        threading.RequireRole(ThreadRole.Platform);
+        _threading.RequireRole(ThreadRole.Platform);
 
-        long sequence = Interlocked.Increment(ref inputSequence);
-        bool queued = !threading.CancellationToken.IsCancellationRequested
-            && inputMessages.Writer.TryWrite(new InputThreadMessage(
+        long sequence = Interlocked.Increment(ref _inputSequence);
+        bool queued = !_threading.CancellationToken.IsCancellationRequested
+            && _inputMessages.Writer.TryWrite(new InputThreadMessage(
                 inputEvent,
                 sequence,
                 Stopwatch.GetTimestamp()));
 
         if (!queued)
-            logger.Warn(LogCategory.Core, nameof(GameThreadRuntime),
-                $"Game input transport write failed/stopped | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
+            _logger.Warn(LogCategory.Core, nameof(GameThreadRuntime),
+                $"Game input transport write failed/stopped | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
 
         return queued;
     }
@@ -225,30 +225,30 @@ internal sealed class GameThreadRuntime : IDisposable
     /// <summary>Posts an immutable window-config candidate from a non-Game producer.</summary>
     public bool PostWindowConfiguration(WindowSettingsChange change)
     {
-        bool queued = !threading.CancellationToken.IsCancellationRequested
-            && messages.Writer.TryWrite(GameThreadMessage.ForWindowConfiguration(change));
+        bool queued = !_threading.CancellationToken.IsCancellationRequested
+            && _messages.Writer.TryWrite(GameThreadMessage.ForWindowConfiguration(change));
 
         if (!queued)
-            logger.Warn(LogCategory.Core, nameof(GameThreadRuntime),
-                $"Game configuration queue write failed/full/stopped | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
+            _logger.Warn(LogCategory.Core, nameof(GameThreadRuntime),
+                $"Game configuration queue write failed/full/stopped | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
 
         return queued;
     }
 
-    public void WakeGameThread() => wake.Set();
+    public void WakeGameThread() => _wake.Set();
 
-    public void WakeGameBoundary() => wake.Set();
+    public void WakeGameBoundary() => _wake.Set();
 
     public void StopAndJoin()
     {
-        Thread? gameThread = thread;
+        Thread? gameThread = _thread;
         if (gameThread is null)
             return;
 
         if (ReferenceEquals(Thread.CurrentThread, gameThread))
             throw new InvalidOperationException("The Game thread cannot synchronously join itself.");
 
-        threading.BeginShutdown();
+        _threading.BeginShutdown();
 
         while (true)
         {
@@ -258,7 +258,7 @@ internal sealed class GameThreadRuntime : IDisposable
 
             if (current == ThreadingLifecycleState.Stopping ||
                 Interlocked.CompareExchange(
-                    ref state,
+                    ref _state,
                     (int)ThreadingLifecycleState.Stopping,
                     (int)current)
                 == (int)current)
@@ -267,83 +267,83 @@ internal sealed class GameThreadRuntime : IDisposable
             }
         }
 
-        runtimeStarted.Set();
-        wake.Set();
-        logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),
+        _runtimeStarted.Set();
+        _wake.Set();
+        _logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),
             $"[SHUTDOWN TRACE] Game Join starting | State={State} | IsAlive={gameThread.IsAlive} | ThreadId={gameThread.ManagedThreadId}");
         gameThread.Join();
-        logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),
+        _logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),
             $"[SHUTDOWN TRACE] Game Join completed | State={State} | IsAlive={gameThread.IsAlive} | ThreadId={gameThread.ManagedThreadId}");
 
-        if (!stopped.IsSet)
+        if (!_stopped.IsSet)
             throw new InvalidOperationException("The Game thread joined without reporting completion.");
     }
 
     public void ThrowIfFailed()
-        => Volatile.Read(ref failure)?.Throw();
+        => Volatile.Read(ref _failure)?.Throw();
 
     public void Dispose()
     {
         StopAndJoin();
-        messages.Writer.TryComplete();
-        inputMessages.Writer.TryComplete();
+        _messages.Writer.TryComplete();
+        _inputMessages.Writer.TryComplete();
 
-        while (messages.Reader.TryRead(out _)) { }
-        while (inputMessages.Reader.TryRead(out _)) { }
+        while (_messages.Reader.TryRead(out _)) { }
+        while (_inputMessages.Reader.TryRead(out _)) { }
 
-        cancellationRegistration.Dispose();
-        initialized.Dispose();
-        runtimeStarted.Dispose();
-        stopped.Dispose();
-        wake.Dispose();
-        Volatile.Write(ref state, (int)ThreadingLifecycleState.Disposed);
+        _cancellationRegistration.Dispose();
+        _initialized.Dispose();
+        _runtimeStarted.Dispose();
+        _stopped.Dispose();
+        _wake.Dispose();
+        Volatile.Write(ref _state, (int)ThreadingLifecycleState.Disposed);
     }
 
     private void Run()
     {
         try
         {
-            using (threading.EnterRole(ThreadRole.Game))
+            using (_threading.EnterRole(ThreadRole.Game))
             {
-                logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),
-                    $"Game thread entered Run | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
-                timeUpdater.Reset();
-                logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),
-                    $"Game initialization START | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
-                initializeGame!();
-                logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),
-                    $"Game initialization COMPLETE | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
-                initialized.Set();
-                logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),
-                    $"Game initialized signal set | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
+                _logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),
+                    $"Game thread entered Run | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
+                _timeUpdater.Reset();
+                _logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),
+                    $"Game initialization START | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
+                _initializeGame!();
+                _logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),
+                    $"Game initialization COMPLETE | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
+                _initialized.Set();
+                _logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),
+                    $"Game initialized signal set | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
 
-                logger.Debug(LogCategory.Core, nameof(GameThreadRuntime),
-                    $"Game waiting for runtime/cancellation | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
+                _logger.Debug(LogCategory.Core, nameof(GameThreadRuntime),
+                    $"Game waiting for runtime/cancellation | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
                 WaitHandle.WaitAny([
-                    runtimeStarted.WaitHandle,
-                    threading.CancellationToken.WaitHandle
+                    _runtimeStarted.WaitHandle,
+                    _threading.CancellationToken.WaitHandle
                 ]);
-                logger.Debug(LogCategory.Core, nameof(GameThreadRuntime),
-                    $"Game finished waiting for runtime/cancellation | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
+                _logger.Debug(LogCategory.Core, nameof(GameThreadRuntime),
+                    $"Game finished waiting for runtime/cancellation | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
 
-                if (threading.CancellationToken.IsCancellationRequested)
+                if (_threading.CancellationToken.IsCancellationRequested)
                     return;
 
-                processGameBoundary!();
+                _processGameBoundary!();
                 DrainInputMessages();
                 PublishInitialFrame();
 
-                while (!threading.CancellationToken.IsCancellationRequested)
+                while (!_threading.CancellationToken.IsCancellationRequested)
                 {
-                    if (!tickScheduler.WaitForNextTick(threading.CancellationToken, out double waitDurationMs))
+                    if (!_tickScheduler.WaitForNextTick(_threading.CancellationToken, out double waitDurationMs))
                         break;
 
-                    processGameBoundary!();
+                    _processGameBoundary!();
                     DrainInputMessages();
 
-                    while (messages.Reader.TryRead(out GameThreadMessage message))
+                    while (_messages.Reader.TryRead(out GameThreadMessage message))
                     {
-                        if (threading.CancellationToken.IsCancellationRequested)
+                        if (_threading.CancellationToken.IsCancellationRequested)
                             break;
 
                         Dispatch(message);
@@ -351,18 +351,18 @@ internal sealed class GameThreadRuntime : IDisposable
                     }
 
                     ProcessPendingFrame(waitDurationMs);
-                    tickScheduler.CompleteTick();
+                    _tickScheduler.CompleteTick();
                 }
             }
         }
         catch (Exception exception)
         {
             Interlocked.CompareExchange(
-                ref failure,
+                ref _failure,
                 ExceptionDispatchInfo.Capture(exception),
                 null);
 
-            logger.Error(
+            _logger.Error(
                 LogCategory.Core,
                 nameof(GameThreadRuntime),
                 $"===== ENGINE THREAD FAILURE =====\nThread: Game\nManagedThreadId: {Environment.CurrentManagedThreadId}\nThreadRole: {ThreadRole.Game}\nState: {State}\nException: {exception}\nStackTrace: {exception.StackTrace}\n=================================",
@@ -370,11 +370,11 @@ internal sealed class GameThreadRuntime : IDisposable
 
             try
             {
-                threading.BeginShutdown();
+                _threading.BeginShutdown();
             }
             catch (Exception cancellationFailure)
             {
-                logger.Error(
+                _logger.Error(
                     LogCategory.Core,
                     nameof(GameThreadRuntime),
                     "Game thread failed and cancellation signaling also failed.",
@@ -383,13 +383,13 @@ internal sealed class GameThreadRuntime : IDisposable
         }
         finally
         {
-            logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),
+            _logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),
                 $"Game thread stopping | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={ThreadRole.Game}");
-            initialized.Set();
-            wake.Set();
-            Volatile.Write(ref state, (int)ThreadingLifecycleState.Stopped);
-            stopped.Set();
-            logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),
+            _initialized.Set();
+            _wake.Set();
+            Volatile.Write(ref _state, (int)ThreadingLifecycleState.Stopped);
+            _stopped.Set();
+            _logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),
                 $"Game thread stopped | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={ThreadRole.Game}");
         }
     }
@@ -399,7 +399,7 @@ internal sealed class GameThreadRuntime : IDisposable
         switch (message.Kind)
         {
             case GameThreadMessageKind.WindowConfiguration:
-                applyWindowSettings!(message.WindowSettings);
+                _applyWindowSettings!(message.WindowSettings);
                 return;
 
             default:
@@ -409,11 +409,11 @@ internal sealed class GameThreadRuntime : IDisposable
 
     private void DrainInputMessages()
     {
-        while (inputMessages.Reader.TryRead(out InputThreadMessage input))
+        while (_inputMessages.Reader.TryRead(out InputThreadMessage input))
         {
-            Volatile.Write(ref lastAppliedInputSequence, input.Sequence);
-            Volatile.Write(ref lastAppliedInputTimestamp, input.Timestamp);
-            applyInputEvent!(input.Event);
+            Volatile.Write(ref _lastAppliedInputSequence, input.Sequence);
+            Volatile.Write(ref _lastAppliedInputTimestamp, input.Timestamp);
+            _applyInputEvent!(input.Event);
         }
     }
 
@@ -423,50 +423,50 @@ internal sealed class GameThreadRuntime : IDisposable
         uint height;
         long resizeSequence;
 
-        lock (frameScheduleGate)
+        lock (_frameScheduleGate)
         {
-            width = pendingUpdateWidth;
-            height = pendingUpdateHeight;
-            resizeSequence = pendingResizeSequence;
+            width = _pendingUpdateWidth;
+            height = _pendingUpdateHeight;
+            resizeSequence = _pendingResizeSequence;
         }
 
         long frameStart = Stopwatch.GetTimestamp();
-        double deltaTime = previousGameFrameStartTimestamp == 0
-            ? engineContext.FixedTime.FixedDeltaTime
-            : Stopwatch.GetElapsedTime(previousGameFrameStartTimestamp, frameStart).TotalSeconds;
+        double deltaTime = _previousGameFrameStartTimestamp == 0
+            ? _engineContext.FixedTime.FixedDeltaTime
+            : Stopwatch.GetElapsedTime(_previousGameFrameStartTimestamp, frameStart).TotalSeconds;
         ProcessFrame(deltaTime, width, height, resizeSequence, waitDurationMs);
     }
 
     private void ProcessFrame(double deltaTime, uint width, uint height, long resizeSequence, double waitDurationMs)
     {
         long frameStart = Stopwatch.GetTimestamp();
-        double frameIntervalMs = previousGameFrameStartTimestamp == 0
+        double frameIntervalMs = _previousGameFrameStartTimestamp == 0
             ? double.NaN
-            : Stopwatch.GetElapsedTime(previousGameFrameStartTimestamp, frameStart).TotalMilliseconds;
-        previousGameFrameStartTimestamp = frameStart;
-        timeUpdater.BeginFrame(deltaTime);
-        long currentUpdateSequence = checked((long)engineContext.FrameTime.UpdateSequence);
-        double tick = engineContext.Time.DeltaTime;
+            : Stopwatch.GetElapsedTime(_previousGameFrameStartTimestamp, frameStart).TotalMilliseconds;
+        _previousGameFrameStartTimestamp = frameStart;
+        _timeUpdater.BeginFrame(deltaTime);
+        long currentUpdateSequence = checked((long)_engineContext.FrameTime.UpdateSequence);
+        double tick = _engineContext.Time.DeltaTime;
 
-        lifecycle.PreTickUpdate(tick);
-        lifecycle.TickUpdate(tick);
+        _lifecycle.PreTickUpdate(tick);
+        _lifecycle.TickUpdate(tick);
 
-        int fixedTicks = engineContext.FixedTime.ConsumeFixedTicks();
+        int fixedTicks = _engineContext.FixedTime.ConsumeFixedTicks();
         for (int i = 0; i < fixedTicks; i++)
-            lifecycle.FixedTickUpdate(engineContext.FixedTime.FixedDeltaTime);
+            _lifecycle.FixedTickUpdate(_engineContext.FixedTime.FixedDeltaTime);
 
-        lifecycle.PostTickUpdate(tick);
+        _lifecycle.PostTickUpdate(tick);
 
-        long inputSequence = Volatile.Read(ref lastAppliedInputSequence);
-        double inputAgeMs = Volatile.Read(ref lastAppliedInputTimestamp) is long timestamp && timestamp != 0
+        long inputSequence = Volatile.Read(ref _lastAppliedInputSequence);
+        double inputAgeMs = Volatile.Read(ref _lastAppliedInputTimestamp) is long timestamp && timestamp != 0
             ? Stopwatch.GetElapsedTime(timestamp).TotalMilliseconds
             : double.NaN;
 
         FrameContext frame = new()
         {
-            UpdateSequence = engineContext.FrameTime.UpdateSequence,
-            DeltaTime = engineContext.Time.DeltaTime,
-            Alpha = engineContext.FixedTime.GetInterpolationAlpha(),
+            UpdateSequence = _engineContext.FrameTime.UpdateSequence,
+            DeltaTime = _engineContext.Time.DeltaTime,
+            Alpha = _engineContext.FixedTime.GetInterpolationAlpha(),
             Width = width,
             Height = height
         };
@@ -474,40 +474,40 @@ internal sealed class GameThreadRuntime : IDisposable
         frame.DiagnosticInputSequence = inputSequence;
         frame.DiagnosticResizeSequence = resizeSequence;
 
-        lifecycle.PrepareFrame(frame);
-        diagnostics?.PublishGame(
+        _lifecycle.PrepareFrame(frame);
+        _diagnostics?.PublishGame(
             currentUpdateSequence,
             deltaTime,
             Stopwatch.GetElapsedTime(frameStart).TotalMilliseconds,
-             inputSequence,
-             inputAgeMs,
-             resizeSequence,
-             frameIntervalMs,
-             waitDurationMs);
-        Volatile.Write(ref latestFrame, FrameContextSnapshot.Capture(frame));
-        if (Interlocked.Exchange(ref firstFrameProcessed, 1) == 0)
-            logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),
-                $"FIRST GAME FRAME PROCESSED | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
+            inputSequence,
+            inputAgeMs,
+            resizeSequence,
+            frameIntervalMs,
+            waitDurationMs);
+        Volatile.Write(ref _latestFrame, FrameContextSnapshot.Capture(frame));
+        if (Interlocked.Exchange(ref _firstFrameProcessed, 1) == 0)
+            _logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),
+                $"FIRST GAME FRAME PROCESSED | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
     }
 
     private void PublishInitialFrame()
     {
         FrameContext frame = new()
         {
-            UpdateSequence = engineContext.FrameTime.UpdateSequence,
-            DeltaTime = engineContext.Time.DeltaTime,
-            Alpha = engineContext.FixedTime.GetInterpolationAlpha(),
-            Width = (uint)Math.Max(0, initialExtent.X),
-            Height = (uint)Math.Max(0, initialExtent.Y)
+            UpdateSequence = _engineContext.FrameTime.UpdateSequence,
+            DeltaTime = _engineContext.Time.DeltaTime,
+            Alpha = _engineContext.FixedTime.GetInterpolationAlpha(),
+            Width = (uint)Math.Max(0, _initialExtent.X),
+            Height = (uint)Math.Max(0, _initialExtent.Y)
         };
         frame.DiagnosticUpdateSequence = 0;
-        frame.DiagnosticInputSequence = Volatile.Read(ref lastAppliedInputSequence);
+        frame.DiagnosticInputSequence = Volatile.Read(ref _lastAppliedInputSequence);
 
-        lifecycle.PrepareFrame(frame);
-        Volatile.Write(ref latestFrame, FrameContextSnapshot.Capture(frame));
-        if (Interlocked.Exchange(ref firstFramePublished, 1) == 0)
-            logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),
-                $"FIRST GAME FRAME PUBLISHED | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={threading.CurrentRole}");
+        _lifecycle.PrepareFrame(frame);
+        Volatile.Write(ref _latestFrame, FrameContextSnapshot.Capture(frame));
+        if (Interlocked.Exchange(ref _firstFramePublished, 1) == 0)
+            _logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),
+                $"FIRST GAME FRAME PUBLISHED | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
     }
 
     private enum GameThreadMessageKind

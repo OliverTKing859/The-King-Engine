@@ -9,7 +9,7 @@ namespace TKingEngine.Test.Core.HotReload;
 
 public sealed class ResourceHotReloadTests : IDisposable
 {
-    private readonly string rootPath = Path.Combine(
+    private readonly string _rootPath = Path.Combine(
         Path.GetTempPath(),
         "TKingEngine.ResourceHotReload.Tests",
         Guid.NewGuid().ToString("N"));
@@ -17,11 +17,11 @@ public sealed class ResourceHotReloadTests : IDisposable
     [Fact]
     public void WatcherReportsChangesWithoutKnowingResourceSemantics()
     {
-        Directory.CreateDirectory(rootPath);
+        Directory.CreateDirectory(_rootPath);
         using var signal = new ManualResetEventSlim();
         var changes = new ConcurrentQueue<ResourceChange>();
         using var watcher = new ResourceWatcher(
-            rootPath,
+            _rootPath,
             "*.*",
             change =>
             {
@@ -30,7 +30,7 @@ public sealed class ResourceHotReloadTests : IDisposable
             });
 
         watcher.Start();
-        File.WriteAllText(Path.Combine(rootPath, "resource.data"), "value");
+        File.WriteAllText(Path.Combine(_rootPath, "resource.data"), "value");
 
         Assert.True(signal.Wait(TimeSpan.FromSeconds(5)));
         Assert.Contains(
@@ -43,11 +43,11 @@ public sealed class ResourceHotReloadTests : IDisposable
     [Fact]
     public void StabilizerCoalescesAChangeBurstIntoOneStableChange()
     {
-        Directory.CreateDirectory(rootPath);
+        Directory.CreateDirectory(_rootPath);
         var stableChanges = new ConcurrentQueue<StableResourceChange>();
         using var signal = new ManualResetEventSlim();
         using var stabilizer = new ResourceChangeStabilizer(
-            rootPath,
+            _rootPath,
             change =>
             {
                 stableChanges.Enqueue(change);
@@ -73,16 +73,16 @@ public sealed class ResourceHotReloadTests : IDisposable
     [Fact]
     public void StopPreventsFurtherWatcherNotifications()
     {
-        Directory.CreateDirectory(rootPath);
+        Directory.CreateDirectory(_rootPath);
         int notifications = 0;
         using var watcher = new ResourceWatcher(
-            rootPath,
+            _rootPath,
             "*.*",
             _ => Interlocked.Increment(ref notifications));
 
         watcher.Start();
         watcher.Stop();
-        File.WriteAllText(Path.Combine(rootPath, "stopped.data"), "value");
+        File.WriteAllText(Path.Combine(_rootPath, "stopped.data"), "value");
         Thread.Sleep(200);
 
         Assert.False(watcher.IsRunning);
@@ -91,7 +91,7 @@ public sealed class ResourceHotReloadTests : IDisposable
 
     public void Dispose()
     {
-        if (Directory.Exists(rootPath))
-            Directory.Delete(rootPath, recursive: true);
+        if (Directory.Exists(_rootPath))
+            Directory.Delete(_rootPath, recursive: true);
     }
 }

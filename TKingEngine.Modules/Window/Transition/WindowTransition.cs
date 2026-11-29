@@ -13,15 +13,15 @@ namespace TKingEngine.Modules.Window.Transition
     /// </remarks>
     internal sealed class WindowTransition
     {
-        private readonly WindowRuntimeState          runtimeState;
-        private readonly WindowBaseline              baseline;
-        private readonly WindowModeRegistry          modeRegistry;
-        private readonly IWindowTransitionDriver     driver;
-        private readonly Action?                     captureBaseline;
-        private readonly Action<WindowRuntimeState>? committed;
-        private readonly object                      gate = new();
+        private readonly WindowRuntimeState          _runtimeState;
+        private readonly WindowBaseline              _baseline;
+        private readonly WindowModeRegistry          _modeRegistry;
+        private readonly IWindowTransitionDriver     _driver;
+        private readonly Action?                     _captureBaseline;
+        private readonly Action<WindowRuntimeState>? _committed;
+        private readonly object                      _gate = new();
 
-        private bool isExecuting;
+        private bool _isExecuting;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -34,54 +34,54 @@ namespace TKingEngine.Modules.Window.Transition
             Action?                     captureBaseline = null,
             Action<WindowRuntimeState>? committed = null)
         {
-            this.runtimeState    = runtimeState ?? throw new ArgumentNullException(nameof(runtimeState));
-            this.baseline        = baseline     ?? throw new ArgumentNullException(nameof(baseline));
-            this.modeRegistry    = modeRegistry ?? throw new ArgumentNullException(nameof(modeRegistry));
-            this.driver          = driver       ?? throw new ArgumentNullException(nameof(driver));
-            this.captureBaseline = captureBaseline;
-            this.committed       = committed;
+            this._runtimeState    = runtimeState ?? throw new ArgumentNullException(nameof(runtimeState));
+            this._baseline        = baseline     ?? throw new ArgumentNullException(nameof(baseline));
+            this._modeRegistry    = modeRegistry ?? throw new ArgumentNullException(nameof(modeRegistry));
+            this._driver          = driver       ?? throw new ArgumentNullException(nameof(driver));
+            this._captureBaseline = captureBaseline;
+            this._committed       = committed;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // TRANSITION EXECUTION
         // ════════════════════════════════════════════════════════════════════════════════
-        public WindowMode CurrentMode => runtimeState.Mode;
-        internal bool IsExecuting     => isExecuting;
+        public WindowMode CurrentMode => _runtimeState.Mode;
+        internal bool IsExecuting     => _isExecuting;
 
         /// <summary>Executes a mode transition and returns whether a change occurred.</summary>
         public bool Execute(WindowMode targetMode)
         {
-            lock (gate)
+            lock (_gate)
             return ExecuteCore(targetMode);
         }
 
         private bool ExecuteCore(WindowMode targetMode)
         {
-            WindowModeSpecification target = modeRegistry.Get(targetMode);
+            WindowModeSpecification target = _modeRegistry.Get(targetMode);
 
-            if (runtimeState.Mode == target.Mode)
+            if (_runtimeState.Mode == target.Mode)
                 return false;
 
-            if (isExecuting)
+            if (_isExecuting)
                 throw new InvalidOperationException("A window mode transition is already executing for this window.");
 
-            isExecuting = true;
+            _isExecuting = true;
 
-            WindowMode currentMode = runtimeState.Mode;
+            WindowMode currentMode = _runtimeState.Mode;
 
-            WindowModeSpecification current = modeRegistry.Get(currentMode);
+            WindowModeSpecification current = _modeRegistry.Get(currentMode);
 
             try
             {
                 if (currentMode == WindowMode.Windowed)
-                    captureBaseline?.Invoke();
+                    _captureBaseline?.Invoke();
 
-                driver.Reset(current);
-                driver.RestoreBaseline(baseline);
-                driver.Apply(target, baseline);
+                _driver.Reset(current);
+                _driver.RestoreBaseline(_baseline);
+                _driver.Apply(target, _baseline);
 
-                runtimeState.UpdatePresentation(runtimeState.Size, target.Mode);
-                committed?.Invoke(runtimeState);
+                _runtimeState.UpdatePresentation(_runtimeState.Size, target.Mode);
+                _committed?.Invoke(_runtimeState);
 
                 return true;
             }
@@ -89,7 +89,7 @@ namespace TKingEngine.Modules.Window.Transition
             {
                 try
                 {
-                    driver.Restore(current, baseline);
+                    _driver.Restore(current, _baseline);
                 }
                 catch (Exception restoreFailure)
                 {
@@ -102,7 +102,7 @@ namespace TKingEngine.Modules.Window.Transition
             }
             finally
             {
-                isExecuting = false;
+                _isExecuting = false;
             }
         }
     }

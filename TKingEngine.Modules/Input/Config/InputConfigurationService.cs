@@ -9,8 +9,8 @@ namespace TKingEngine.Modules.Input.Config;
 /// <summary>Owns Input configuration interpretation without owning Input runtime state.</summary>
 internal sealed class InputConfigurationService
 {
-    private readonly Func<IConfig> configurationProvider;
-    private readonly InputConfig defaults;
+    private readonly Func<IConfig> _configurationProvider;
+    private readonly InputConfig _defaults;
 
     public InputConfigState State { get; } = new();
 
@@ -18,18 +18,18 @@ internal sealed class InputConfigurationService
         Func<IConfig> configurationProvider,
         InputConfig defaults)
     {
-        this.configurationProvider = configurationProvider
+        this._configurationProvider = configurationProvider
             ?? throw new ArgumentNullException(nameof(configurationProvider));
-        this.defaults = defaults ?? throw new ArgumentNullException(nameof(defaults));
+        this._defaults = defaults ?? throw new ArgumentNullException(nameof(defaults));
     }
 
     public InputConfig Prepare()
     {
-        bool keyboard = defaults.EnableKeyboard;
-        bool mouse = defaults.EnableMouse;
-        bool gamepad = defaults.EnableGamepad;
+        bool keyboard = _defaults.EnableKeyboard;
+        bool mouse = _defaults.EnableMouse;
+        bool gamepad = _defaults.EnableGamepad;
 
-        if (configurationProvider().TryGet<IGameConfiguration>(
+        if (_configurationProvider().TryGet<IGameConfiguration>(
                 out IGameConfiguration? configuration)
             && configuration is not null)
         {

@@ -1,5 +1,3 @@
-using TKingEngine.Graphics.Device;
-
 namespace TKingEngine.Graphics.Resources
 {
     /// <summary>
@@ -10,8 +8,6 @@ namespace TKingEngine.Graphics.Resources
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        public abstract GraphicsDevice Device { get; }
-
         // ════════════════════════════════════════════════════════════════════════════════
         // RESOURCE LIFECYCLE
         // ════════════════════════════════════════════════════════════════════════════════
