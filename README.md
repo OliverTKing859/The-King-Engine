@@ -157,9 +157,9 @@ The engine is not presented as a finished commercial product. The implementation
 
 This project is licensed under the [MIT License](LICENSE).
 
-## Author
+## License
 
-**Oliver**: [LinkedIn](https://www.linkedin.com/in/DEIN-PROFIL)
+Copyright (c) 2026 Oliver. All rights reserved.
 
 TKingEngine is developed independently as a long-term game engine project.
 
