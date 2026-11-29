@@ -166,5 +166,3 @@ TKingEngine is developed independently as a long-term game engine project.
 <p align="center">
   <strong>*Build the foundation. Create the game.*</strong>
 </p>
----
-
