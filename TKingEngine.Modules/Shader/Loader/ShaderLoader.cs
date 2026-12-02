@@ -5,12 +5,14 @@ using TKingEngine.API.Module.Shader;
 using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Compiler;
 using TKingEngine.Internal.Shader.Domain;
+using TKingEngine.Internal.Shader.Source;
 using TKingEngine.Internal.Shader.Stage;
 using TKingEngine.Modules.Assets.Loader;
 using TKingEngine.Modules.Shader.Asset;
 using TKingEngine.Modules.Shader.Facade;
 using TKingEngine.Modules.Shader.Registry;
 using TKingEngine.Modules.Shader.Stage;
+using TKingEngine.Modules.Shader.Source;
 
 namespace TKingEngine.Modules.Shader.Loader
 {
@@ -24,6 +26,7 @@ namespace TKingEngine.Modules.Shader.Loader
         private readonly IShaderRegistry     _registry;
         private readonly ShaderStageResolver _stageResolver;
         private readonly IShaderCompiler     _compiler;
+        private readonly IShaderSourceProcessingService _sourceProcessing;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -34,6 +37,23 @@ namespace TKingEngine.Modules.Shader.Loader
             IShaderRegistry     registry,
             ShaderStageResolver stageResolver,
             IShaderCompiler     compiler
+            )
+            : this(
+                logger,
+                assetLoader,
+                registry,
+                stageResolver,
+                compiler,
+                CreateDefaultSourceProcessing(assetLoader))
+        { }
+
+        public ShaderLoader(
+            ILogger             logger,
+            IAssetLoader        assetLoader,
+            IShaderRegistry     registry,
+            ShaderStageResolver stageResolver,
+            IShaderCompiler     compiler,
+            IShaderSourceProcessingService sourceProcessing
             )
         {
             ArgumentNullException.ThrowIfNull(logger);
@@ -46,6 +66,8 @@ namespace TKingEngine.Modules.Shader.Loader
             this._registry      = registry;
             this._stageResolver = stageResolver;
             this._compiler      = compiler ?? throw new ArgumentNullException(nameof(compiler));
+            this._sourceProcessing = sourceProcessing
+                ?? throw new ArgumentNullException(nameof(sourceProcessing));
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -168,21 +190,21 @@ namespace TKingEngine.Modules.Shader.Loader
             if (sourceFile is null)
                 throw new FileNotFoundException($"Shader source '{normalizedAssetPath}' was not found.", normalizedAssetPath);
 
-            string source = File.ReadAllText(sourceFile);
+            ShaderSourceProcessingResult processing = _sourceProcessing.Process(
+                new ShaderSourceReference(normalizedAssetPath, ShaderSourceReferenceKind.Root));
+            if (!processing.Succeeded)
+            {
+                string diagnostics = string.Join(
+                    Environment.NewLine,
+                    processing.Diagnostics.Select(static diagnostic => diagnostic.Message));
 
-            var sourceAsset = new ShaderSourceAsset(
-                new ShaderSourceAssetId(normalizedAssetPath),
-                normalizedAssetPath,
-                sourceLanguage: "GLSL");
-            var sourceUnit = new ShaderSourceUnit(
-                new ShaderSourceUnitId($"source:{normalizedAssetPath}"),
-                sourceAsset.Id,
-                "GLSL",
-                source,
-                format: "GLSL",
-                declaredStage: stage);
+                throw new InvalidOperationException(
+                    $"Shader source processing failed for '{normalizedAssetPath}'.{Environment.NewLine}{diagnostics}");
+            }
+
+            IShaderSourceUnit sourceUnit = processing.ProcessedRootSource;
             var request = new ShaderCompilationRequest(
-                new ShaderCompilationRequestId($"compile:{normalizedAssetPath}:{stage}:{entryPoint}"),
+                new ShaderCompilationRequestId($"compile:{sourceUnit.Id}:{stage}:{entryPoint}"),
                 sourceUnit,
                 stage,
                 entryPoint,
@@ -210,5 +232,12 @@ namespace TKingEngine.Modules.Shader.Loader
                 result.Artifact.EntryPoint,
                 result.Artifact.Format.Value);
         }
+
+        private static IShaderSourceProcessingService CreateDefaultSourceProcessing(
+            IAssetLoader assetLoader)
+            => new ShaderSourceProcessingService(
+                new ShaderSourceResolver(assetLoader),
+                new ShaderSourceProcessorRegistry(
+                    new IShaderSourceProcessor[] { new GlslShaderSourceProcessor() }));
     }
 }

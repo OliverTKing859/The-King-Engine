@@ -11,8 +11,10 @@ using TKingEngine.Modules.Shader.Manager;
 using TKingEngine.Modules.Shader.Registry;
 using TKingEngine.Modules.Shader.Stage;
 using TKingEngine.Modules.Shader.HotReload;
+using TKingEngine.Modules.Shader.Source;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Internal.Shader.Compiler;
+using TKingEngine.Internal.Shader.Source;
 
 namespace TKingEngine.Root.Engine.Modules
 {
@@ -204,7 +206,11 @@ namespace TKingEngine.Root.Engine.Modules
                 assetsModule.Loader,
                 Registry,
                 new ShaderStageResolver(),
-                _compiler
+                _compiler,
+                new ShaderSourceProcessingService(
+                    new ShaderSourceResolver(assetsModule.Loader),
+                    new ShaderSourceProcessorRegistry(
+                        new IShaderSourceProcessor[] { new GlslShaderSourceProcessor() }))
             );
 
             _hotReload = new ShaderHotReloadCoordinator(

@@ -424,3 +424,7 @@ Ich würde die Phasen genau so als Ausgangspunkt nehmen. Phase 0 ist dabei kein 
 Danach beginnt Phase 1 mit den tatsächlichen strukturellen Änderungen.
 
 Damit haben wir endlich eine klare Route für **SHADER REWORK**, die wir nicht jedes Mal neu erfinden müssen.
+
+---
+
+Bei Shader Source Unit und ShaderSourceContracts, die Klassen alle splitten

@@ -2,6 +2,12 @@ using TKingEngine.Internal.Shader.Stage;
 
 namespace TKingEngine.Internal.Shader.Domain;
 
+public enum ShaderSourceUnitKind
+{
+    Raw,
+    Processed
+}
+
 /// <summary>
 ///     Concrete shader-source representation that can be used as compilation input.
 /// </summary>
@@ -23,6 +29,8 @@ public interface IShaderSourceUnit
     string Content { get; }
 
     ShaderStage? DeclaredStage { get; }
+
+    ShaderSourceUnitKind Kind { get; }
 }
 
 public sealed class ShaderSourceUnit : IShaderSourceUnit
@@ -34,7 +42,8 @@ public sealed class ShaderSourceUnit : IShaderSourceUnit
         string content,
         string? format = null,
         string? languageVersion = null,
-        ShaderStage? declaredStage = null)
+        ShaderStage? declaredStage = null,
+        ShaderSourceUnitKind kind = ShaderSourceUnitKind.Raw)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(language);
         ArgumentNullException.ThrowIfNull(content);
@@ -50,6 +59,7 @@ public sealed class ShaderSourceUnit : IShaderSourceUnit
         Content = content;
         Format = string.IsNullOrWhiteSpace(format) ? null : format;
         DeclaredStage = declaredStage;
+        Kind = kind;
     }
 
     public ShaderSourceUnitId Id { get; }
@@ -65,4 +75,6 @@ public sealed class ShaderSourceUnit : IShaderSourceUnit
     public string Content { get; }
 
     public ShaderStage? DeclaredStage { get; }
+
+    public ShaderSourceUnitKind Kind { get; }
 }

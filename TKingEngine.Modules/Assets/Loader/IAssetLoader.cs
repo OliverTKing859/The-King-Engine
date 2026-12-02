@@ -8,6 +8,8 @@ namespace TKingEngine.Modules.Assets.Loader
 
         byte[]  LoadBinaryAsset(string path);
 
+        string LoadTextAsset(string path);
+
         /// <summary>Removes the cached physical path for <paramref name="path"/> so the next
         /// resolution re-reads from disk. No-op for unknown or invalid paths.</summary>
         void ClearCachedPath(string path);
