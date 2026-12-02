@@ -1,0 +1,218 @@
+using System.Text;
+
+using Silk.NET.Shaderc;
+using ShadercApi = Silk.NET.Shaderc.Shaderc;
+
+using TKingEngine.Internal.Shader.Artifacts;
+using TKingEngine.Internal.Shader.Compiler;
+using TKingEngine.Internal.Shader.Domain;
+using TKingEngine.Internal.Shader.Stage;
+
+namespace TKingEngine.Infrastructure.ShaderCompiler.Shaderc;
+
+/// <summary>
+///     Shaderc implementation of the neutral shader compiler integration contract.
+/// </summary>
+internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
+{
+    private const string Language = "GLSL";
+    private const string TargetApi = "Vulkan";
+    private const string TargetFormat = "SPIR-V";
+
+    private static readonly IReadOnlySet<ShaderStage> SupportedStages =
+        new HashSet<ShaderStage>
+        {
+            ShaderStage.Vertex,
+            ShaderStage.Fragment
+        };
+
+    private static readonly ShaderCompilerCapabilities CompilerCapabilities =
+        new(
+            new[] { new ShaderLanguageCapability(Language) },
+            new[]
+            {
+                new ShaderCompilerTargetCapability(
+                    Language,
+                    LanguageVersion: null,
+                    new ShaderCompilationTarget(TargetApi, TargetFormat),
+                    SupportedStages,
+                    new ShaderEntryPointCapability(
+                        SupportsExplicitEntryPoint: true,
+                        SupportsArbitraryNames: true,
+                        RequiresExplicitEntryPoint: true),
+                    new HashSet<ShaderCompilerOptionKind>())
+            });
+
+    public ShaderCompilerDescriptor Descriptor
+    {
+        get
+        {
+            bool available;
+            string? message = null;
+
+            try
+            {
+                _ = ShadercApi.GetApi();
+                available = true;
+            }
+            catch (Exception exception)
+            {
+                available = false;
+                message = exception.Message;
+            }
+
+            return new ShaderCompilerDescriptor(
+                new ShaderCompilerIdentity(
+                    new ShaderCompilerId("shaderc"),
+                    "Shaderc",
+                    "Shaderc via Silk.NET",
+                    typeof(ShadercShaderCompiler).Assembly.GetName().Version?.ToString() ?? "unknown"),
+                available,
+                message);
+        }
+    }
+
+    public ShaderCompilerCapabilities Capabilities => CompilerCapabilities;
+
+    public ShaderCompilationResult Compile(
+        IShaderCompilationRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        try
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            ShaderCapabilityAssessment assessment = Capabilities.Assess(request);
+            if (!assessment.IsSupported)
+            {
+                return ShaderCompilationResult.Failure(
+                    assessment.Issues.Select(static issue => new ShaderDiagnostic(
+                        ShaderDiagnosticSeverity.Error,
+                        issue.Message,
+                        Code: issue.Kind.ToString(),
+                        Context: issue.Capability)));
+            }
+
+            IShaderSourceUnit sourceUnit = request.SourceUnit
+                ?? throw new InvalidOperationException("The compilation request has no source unit.");
+
+            ShadercApi shaderc = ShadercApi.GetApi();
+            Compiler* compiler = shaderc.CompilerInitialize();
+
+            if (compiler is null)
+            {
+                return Failure(
+                    request,
+                    "Shaderc compiler initialization failed.",
+                    "CompilerInitialize");
+            }
+
+            CompileOptions* options = shaderc.CompileOptionsInitialize();
+            if (options is null)
+            {
+                shaderc.CompilerRelease(compiler);
+                return Failure(
+                    request,
+                    "Shaderc compile options initialization failed.",
+                    "CompileOptionsInitialize");
+            }
+
+            CompilationResult* result = null;
+            try
+            {
+                shaderc.CompileOptionsSetSourceLanguage(options, SourceLanguage.Glsl);
+                cancellationToken.ThrowIfCancellationRequested();
+
+                result = shaderc.CompileIntoSpv(
+                    compiler,
+                    sourceUnit.Content,
+                    (nuint)Encoding.UTF8.GetByteCount(sourceUnit.Content),
+                    ToShaderKind(request.Stage),
+                    sourceUnit.SourceAsset.Value,
+                    request.EntryPoint,
+                    options);
+
+                if (result is null)
+                {
+                    return Failure(
+                        request,
+                        "Shaderc returned no compilation result.",
+                        "CompileIntoSpv");
+                }
+
+                CompilationStatus status = shaderc.ResultGetCompilationStatus(result);
+                if (status != CompilationStatus.Success)
+                {
+                    string diagnostic = shaderc.ResultGetErrorMessageS(result)
+                        ?? "Unknown Shaderc compilation error.";
+
+                    return Failure(request, diagnostic, status.ToString());
+                }
+
+                nuint length = shaderc.ResultGetLength(result);
+                byte* bytes = shaderc.ResultGetBytes(result);
+                byte[] bytecode = new ReadOnlySpan<byte>(bytes, checked((int)length)).ToArray();
+
+                var artifact = new ShaderArtifact(
+                    new ShaderArtifactId($"artifact:{request.Id}:{TargetFormat}"),
+                    request.Id,
+                    request.Stage,
+                    request.EntryPoint,
+                    new ShaderArtifactFormat(TargetFormat),
+                    bytecode);
+
+                return ShaderCompilationResult.Success(artifact);
+            }
+            finally
+            {
+                if (result is not null)
+                    shaderc.ResultRelease(result);
+
+                shaderc.CompileOptionsRelease(options);
+                shaderc.CompilerRelease(compiler);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            return ShaderCompilationResult.Failure(
+                new[]
+                {
+                    new ShaderDiagnostic(
+                        ShaderDiagnosticSeverity.Error,
+                        exception.Message,
+                        Code: exception.GetType().Name,
+                        Context: "Shaderc")
+                });
+        }
+    }
+
+    private static ShaderCompilationResult Failure(
+        IShaderCompilationRequest request,
+        string message,
+        string code)
+        => ShaderCompilationResult.Failure(
+            new[]
+            {
+                new ShaderDiagnostic(
+                    ShaderDiagnosticSeverity.Error,
+                    $"Shader compilation failed for '{request.SourceUnit?.SourceAsset.Value ?? request.Source.Value}'. {message}",
+                    SourceName: request.SourceUnit?.SourceAsset.Value,
+                    Code: code,
+                    Context: "Shaderc")
+            });
+
+    private static ShaderKind ToShaderKind(ShaderStage stage)
+        => stage switch
+        {
+            ShaderStage.Vertex   => ShaderKind.VertexShader,
+            ShaderStage.Fragment => ShaderKind.FragmentShader,
+            _ => throw new NotSupportedException(
+                $"Shaderc compilation for stage '{stage}' is not configured.")
+        };
+}

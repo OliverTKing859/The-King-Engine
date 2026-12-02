@@ -33,6 +33,12 @@ public interface IShaderCompilationRequest
 
     ShaderSourceUnitId Source { get; }
 
+    /// <summary>
+    ///     Source content and metadata associated with <see cref="Source"/>.
+    ///     A null value is retained only for compatibility with the phase-2 identity-only constructor.
+    /// </summary>
+    IShaderSourceUnit? SourceUnit { get; }
+
     ShaderStage Stage { get; }
 
     string EntryPoint { get; }
@@ -40,6 +46,8 @@ public interface IShaderCompilationRequest
     ShaderCompilationTarget Target { get; }
 
     ShaderVariantId? Variant { get; }
+
+    ShaderCompilationOptions Options { get; }
 }
 
 public sealed class ShaderCompilationRequest : IShaderCompilationRequest
@@ -50,7 +58,47 @@ public sealed class ShaderCompilationRequest : IShaderCompilationRequest
         ShaderStage stage,
         string entryPoint,
         ShaderCompilationTarget target,
-        ShaderVariantId? variant = null)
+        ShaderVariantId? variant = null,
+        ShaderCompilationOptions? options = null)
+        : this(
+            id,
+            source,
+            sourceUnit: null,
+            stage,
+            entryPoint,
+            target,
+            variant,
+            options)
+    { }
+
+    public ShaderCompilationRequest(
+        ShaderCompilationRequestId id,
+        IShaderSourceUnit sourceUnit,
+        ShaderStage stage,
+        string entryPoint,
+        ShaderCompilationTarget target,
+        ShaderVariantId? variant = null,
+        ShaderCompilationOptions? options = null)
+        : this(
+            id,
+            sourceUnit.Id,
+            sourceUnit,
+            stage,
+            entryPoint,
+            target,
+            variant,
+            options)
+    { }
+
+    private ShaderCompilationRequest(
+        ShaderCompilationRequestId id,
+        ShaderSourceUnitId source,
+        IShaderSourceUnit? sourceUnit,
+        ShaderStage stage,
+        string entryPoint,
+        ShaderCompilationTarget target,
+        ShaderVariantId? variant,
+        ShaderCompilationOptions? options)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(entryPoint);
         if (!id.IsValid)
@@ -59,18 +107,24 @@ public sealed class ShaderCompilationRequest : IShaderCompilationRequest
             throw new ArgumentException("The source-unit identity is invalid.", nameof(source));
         if (!target.IsValid)
             throw new ArgumentException("The compilation target is invalid.", nameof(target));
+        if (sourceUnit is not null && sourceUnit.Id != source)
+            throw new ArgumentException("The source-unit identity does not match the request.", nameof(sourceUnit));
 
         Id = id;
         Source = source;
+        SourceUnit = sourceUnit;
         Stage = stage;
         EntryPoint = entryPoint;
         Target = target;
         Variant = variant;
+        Options = options ?? new ShaderCompilationOptions();
     }
 
     public ShaderCompilationRequestId Id { get; }
 
     public ShaderSourceUnitId Source { get; }
+
+    public IShaderSourceUnit? SourceUnit { get; }
 
     public ShaderStage Stage { get; }
 
@@ -79,4 +133,6 @@ public sealed class ShaderCompilationRequest : IShaderCompilationRequest
     public ShaderCompilationTarget Target { get; }
 
     public ShaderVariantId? Variant { get; }
+
+    public ShaderCompilationOptions Options { get; }
 }

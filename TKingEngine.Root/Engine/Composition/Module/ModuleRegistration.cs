@@ -14,7 +14,7 @@ using TKingEngine.Modules.Input.Config;
 using TKingEngine.Modules.Graphics.Config;
 
 using TKingEngine.Root.Engine.Modules;
-using TKingEngine.Infrastructure.Graphics.ShaderCompiler;
+using TKingEngine.Infrastructure.ShaderCompiler.Shaderc;
 
 using EngineGraphicsConfig = TKingEngine.Internal.Graphics.Config.GraphicsConfig;
 using EngineInputConfig    = TKingEngine.Internal.Input.Backend.Config.InputConfig;

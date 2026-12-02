@@ -12,7 +12,7 @@ using TKingEngine.Modules.Shader.Registry;
 using TKingEngine.Modules.Shader.Stage;
 using TKingEngine.Modules.Shader.HotReload;
 using TKingEngine.Internal.Core.Threading;
-using TKingEngine.Internal.Graphics.Shader;
+using TKingEngine.Internal.Shader.Compiler;
 
 namespace TKingEngine.Root.Engine.Modules
 {

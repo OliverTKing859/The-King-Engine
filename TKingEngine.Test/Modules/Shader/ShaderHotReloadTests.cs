@@ -4,8 +4,8 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Infrastructure.Logger.Level;
 using TKingEngine.API.Module.Shader;
 using TKingEngine.Infrastructure.Graphics.Backend;
-using TKingEngine.Infrastructure.Graphics.ShaderCompiler;
-using TKingEngine.Internal.Graphics.Shader;
+using TKingEngine.Internal.Shader.Compiler;
+using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Stage;
 using TKingEngine.Modules.Assets.Loader;
@@ -409,10 +409,31 @@ public sealed class ShaderHotReloadTests : IDisposable
             this._onCompile = onCompile;
         }
 
-        public CompiledShaderArtifact Compile(string sourcePath, string source, ShaderStage stage)
+        public ShaderCompilerDescriptor Descriptor => new(
+            new ShaderCompilerIdentity(
+                new ShaderCompilerId("test"),
+                "Test Compiler",
+                "Test",
+                "1.0"),
+            IsAvailable: true);
+
+        public ShaderCompilerCapabilities Capabilities => new(
+            new[] { new ShaderLanguageCapability("GLSL") },
+            Array.Empty<ShaderCompilerTargetCapability>());
+
+        public ShaderCompilationResult Compile(
+            IShaderCompilationRequest request,
+            CancellationToken cancellationToken = default)
         {
             _onCompile();
-            return new CompiledShaderArtifact(stage, new byte[] { 0x03, 0x02, 0x23, 0x07 }, sourcePath);
+            return ShaderCompilationResult.Success(
+                new ShaderArtifact(
+                    new ShaderArtifactId($"test:{request.Id}"),
+                    request.Id,
+                    request.Stage,
+                    request.EntryPoint,
+                    new ShaderArtifactFormat("test-format"),
+                    new byte[] { 0x03, 0x02, 0x23, 0x07 }));
         }
     }
 

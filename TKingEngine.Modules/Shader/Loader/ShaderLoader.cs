@@ -3,8 +3,9 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Shader;
 
 using TKingEngine.Internal.Shader.Artifacts;
+using TKingEngine.Internal.Shader.Compiler;
+using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Stage;
-using TKingEngine.Internal.Graphics.Shader;
 using TKingEngine.Modules.Assets.Loader;
 using TKingEngine.Modules.Shader.Asset;
 using TKingEngine.Modules.Shader.Facade;
@@ -169,11 +170,45 @@ namespace TKingEngine.Modules.Shader.Loader
 
             string source = File.ReadAllText(sourceFile);
 
-            return _compiler.Compile(
+            var sourceAsset = new ShaderSourceAsset(
+                new ShaderSourceAssetId(normalizedAssetPath),
                 normalizedAssetPath,
+                sourceLanguage: "GLSL");
+            var sourceUnit = new ShaderSourceUnit(
+                new ShaderSourceUnitId($"source:{normalizedAssetPath}"),
+                sourceAsset.Id,
+                "GLSL",
                 source,
-                stage
-            );
+                format: "GLSL",
+                declaredStage: stage);
+            var request = new ShaderCompilationRequest(
+                new ShaderCompilationRequestId($"compile:{normalizedAssetPath}:{stage}:{entryPoint}"),
+                sourceUnit,
+                stage,
+                entryPoint,
+                new ShaderCompilationTarget("Vulkan", "SPIR-V"));
+
+            ShaderCompilationResult result = _compiler.Compile(request);
+            if (!result.Succeeded || result.Artifact is null)
+            {
+                string diagnostics = string.Join(
+                    Environment.NewLine,
+                    result.Diagnostics.Select(static diagnostic => diagnostic.Message));
+
+                throw new InvalidOperationException(
+                    $"Shader compilation failed for '{normalizedAssetPath}'.{Environment.NewLine}{diagnostics}");
+            }
+
+            // The current graphics bootstrap still consumes CompiledShaderArtifact.
+            // Keep that bridge local while the later artifact-management phase replaces it.
+            return new CompiledShaderArtifact(
+                result.Artifact.Id,
+                result.Artifact.Request,
+                result.Artifact.Stage,
+                result.Artifact.Data,
+                normalizedAssetPath,
+                result.Artifact.EntryPoint,
+                result.Artifact.Format.Value);
         }
     }
 }

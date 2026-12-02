@@ -16,6 +16,8 @@ public interface IShaderSourceUnit
 
     string Language { get; }
 
+    string? LanguageVersion { get; }
+
     string? Format { get; }
 
     string Content { get; }
@@ -31,6 +33,7 @@ public sealed class ShaderSourceUnit : IShaderSourceUnit
         string language,
         string content,
         string? format = null,
+        string? languageVersion = null,
         ShaderStage? declaredStage = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(language);
@@ -43,6 +46,7 @@ public sealed class ShaderSourceUnit : IShaderSourceUnit
         Id = id;
         SourceAsset = sourceAsset;
         Language = language;
+        LanguageVersion = string.IsNullOrWhiteSpace(languageVersion) ? null : languageVersion;
         Content = content;
         Format = string.IsNullOrWhiteSpace(format) ? null : format;
         DeclaredStage = declaredStage;
@@ -53,6 +57,8 @@ public sealed class ShaderSourceUnit : IShaderSourceUnit
     public ShaderSourceAssetId SourceAsset { get; }
 
     public string Language { get; }
+
+    public string? LanguageVersion { get; }
 
     public string? Format { get; }
 
