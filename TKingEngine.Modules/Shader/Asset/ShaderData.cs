@@ -1,4 +1,5 @@
 ﻿using TKingEngine.Internal.Shader.Stage;
+using TKingEngine.Internal.Shader.Domain;
 
 namespace TKingEngine.Modules.Shader.Asset
 {
@@ -8,9 +9,14 @@ namespace TKingEngine.Modules.Shader.Asset
     internal readonly record struct ShaderData
     {
         /// <summary>
+        ///     Domain representation of the logical source asset.
+        /// </summary>
+        public ShaderSourceAsset SourceAsset { get; init; }
+
+        /// <summary>
         ///     Relativer Asset-Pfad.
         /// </summary>
-        public string Path { get; init; }
+        public string Path => SourceAsset.LogicalPath;
 
         /// <summary>
         ///     Shader-Stage des angeforderten Assets.
@@ -27,7 +33,12 @@ namespace TKingEngine.Modules.Shader.Asset
             ShaderStage stage,
             string      entryPoint = "main")
         {
-            Path       = path;
+            ArgumentException.ThrowIfNullOrWhiteSpace(path);
+            ArgumentException.ThrowIfNullOrWhiteSpace(entryPoint);
+
+            SourceAsset = new ShaderSourceAsset(
+                new ShaderSourceAssetId(path),
+                path);
             Stage      = stage;
             EntryPoint = entryPoint;
         }
