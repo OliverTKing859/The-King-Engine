@@ -29,12 +29,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "API/Obsidian/Architecture/Engine/Interior/Engine Module Lifecycle.md",
+                "file": "API/Obsidian/Personal/Moltivation/Moltivation.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Engine Module Lifecycle"
+              "title": "Moltivation"
             }
           }
         ],
@@ -202,8 +202,11 @@
       "bases:Neue Base erstellen": false
     }
   },
-  "active": "31cdb9b5fcc7099f",
+  "active": "a73e57b7967dbe01",
   "lastOpenFiles": [
+    "API/Obsidian/Architecture/Engine/Interior/Engine Module Lifecycle.md",
+    "API/Obsidian/Personal/Moltivation/Moltivation.md",
+    "API/Obsidian/Personal/Moltivation",
     "API/Obsidian/Architecture/Engine/Interior/Engine Threading.md",
     "API/Obsidian/Architecture/Engine/Interior/Engine Schichtensystem.md",
     "API/Obsidian/Personal/Todo/To-Do.md",
@@ -236,10 +239,7 @@
     "API/Obsidian/Architecture/TKE Threading Cross Thread Communication Phase 6.md",
     "API/Obsidian/Architecture/TKE Threading Render Thread Phase 4.md",
     "API/Obsidian/Architecture/Standards/Markdown/Markdown Architektur.md",
-    "API/Obsidian/Architecture/Standards/Logger/Logger & Exception Architektur.md",
-    "API/Obsidian/Architecture/Standards/Logger/Extras/Logger & Exception Formatierung.md",
     "API/Obsidian/Architecture/Standards",
-    "Architecture",
     "API/Obsidian/Architecture/Engine/Schichten/Module/Input/Binding/Unbenannt.canvas",
     "API/Obsidian/Architecture/Engine/Unbenannt.canvas",
     "Unbenannt 1.canvas",

@@ -11,7 +11,7 @@ using TKingEngine.Internal.Shader.Stage;
 using TKingEngine.Modules.Assets.Loader;
 using TKingEngine.Modules.Graphics.Manager;
 using TKingEngine.Modules.Shader.Loader;
-using TKingEngine.Root.Engine.Shader.HotReload;
+using TKingEngine.Modules.Shader.HotReload;
 using Xunit;
 
 namespace TKingEngine.Test.Modules.Shader;

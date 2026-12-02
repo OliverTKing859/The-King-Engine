@@ -6,6 +6,11 @@ namespace TKingEngine.Modules.Shader.Binary
     /// <summary>
     ///     Exposes shader binaries required by runtime graphics initialization.
     /// </summary>
+    /// <remarks>
+    ///     This is a transitional bridge for the current graphics bootstrap path.
+    ///     It does not transfer shader registry ownership to Graphics and is not the
+    ///     artifact or program model defined by the later Shader Rework phases.
+    /// </remarks>
     internal interface IShaderBinarySource
     {
         CompiledShaderArtifact RequireStage(ShaderStage stage);

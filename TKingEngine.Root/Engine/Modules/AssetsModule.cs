@@ -15,8 +15,6 @@ using TKingEngine.Modules.Assets.Manager;
 using TKingEngine.Modules.Assets.Registry;
 using TKingEngine.Modules.Texture.Loader;
 
-using TKingEngine.Root.Engine.Shader.HotReload;
-
 namespace TKingEngine.Root.Engine.Modules
 {
     /// <summary>
@@ -74,9 +72,6 @@ namespace TKingEngine.Root.Engine.Modules
         private static readonly LogCategory LogCategory = LogCategory.Root;
         /// <summary>🧭 <i>Logging context identifying this assets module.</i></summary>
         private static readonly string      LogContext  = nameof(AssetsModule);
-        /// <summary>Hot-reload coordinator; null when the shader module is absent.</summary>
-        private ShaderHotReloadCoordinator? _coordinator;
-
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
@@ -238,18 +233,7 @@ namespace TKingEngine.Root.Engine.Modules
             var textureModule = context.Get<TextureModule>();
 
             if (context.TryGet<ShaderModule>(out var shaderModule))
-            {
                 Registry.Register(path => shaderModule!.Loader.Load(path));
-
-                // Create the hot-reload coordinator so shader source changes at runtime
-                // trigger recompilation and pipeline invalidation without requiring a restart.
-                _coordinator = new ShaderHotReloadCoordinator(
-                    _logger,
-                    Loader,
-                    shaderModule.Loader,
-                    context.Get<GraphicsModule>().Manager,
-                    services.Get<IEngineThreadingContext>().CancellationToken);
-            }
             Registry.Register<ITexture>(new TextureLoader(
                 _logger,
                 Loader,
@@ -306,20 +290,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Activate()
         {
-            // Start watching all registered engine and game asset roots for shader changes.
-            if (_coordinator is not null)
-            {
-                foreach (string root in Loader.GetMountRoots(AssetLoader.EngineMountId))
-                    _coordinator.Watch(root);
-                foreach (string root in Loader.GetMountRoots(AssetLoader.GameMountId))
-                    _coordinator.Watch(root);
-
-                _logger.Info(LogCategory, LogContext, "Shader hot-reload watchers started.");
-            }
-            else
-            {
-                _logger.Debug(LogCategory, LogContext, "Activate skipped");
-            }
+            _logger.Debug(LogCategory, LogContext, "Activate skipped");
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -350,7 +321,6 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Shutdown()
         {
-            _coordinator?.StopAll();
         }
 
         public void Dispose()
@@ -360,9 +330,6 @@ namespace TKingEngine.Root.Engine.Modules
                 LogContext,
                 "Dispose started"
             );
-
-            _coordinator?.Dispose();
-            _coordinator = null;
 
             Facade   = null!;
             Manager  = null!;

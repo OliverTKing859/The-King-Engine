@@ -5,11 +5,14 @@ using TKingEngine.Composition.Modules.Context;
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
 using TKingEngine.Modules.Shader.Facade;
+using TKingEngine.Modules.Assets.Loader;
 using TKingEngine.Modules.Shader.Loader;
 using TKingEngine.Modules.Shader.Manager;
 using TKingEngine.Modules.Shader.Registry;
 using TKingEngine.Modules.Shader.Stage;
-using TKingEngine.Infrastructure.Graphics.ShaderCompiler;
+using TKingEngine.Modules.Shader.HotReload;
+using TKingEngine.Internal.Core.Threading;
+using TKingEngine.Internal.Graphics.Shader;
 
 namespace TKingEngine.Root.Engine.Modules
 {
@@ -20,6 +23,11 @@ namespace TKingEngine.Root.Engine.Modules
     ///     <para>
     ///         The module currently exposes shader binaries through the existing graphics runtime path.
     ///         This coupling is transitional and will be separated in a later migration phase.
+    ///     </para>
+    ///     <para>
+    ///         Shader hot reload is owned by the Shader Module. Asset access and the existing
+    ///         graphics invalidation bridge are injected dependencies; Assets does not own the
+    ///         shader reload lifecycle.
     ///     </para>
     ///
     ///     <para>
@@ -67,6 +75,9 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Logger used for assets subsystem lifecycle diagnostics.</i></summary>
         private readonly        ILogger     _logger;
+        private readonly        IShaderCompiler _compiler;
+        private IAssetLoader? _assetLoader;
+        private ShaderHotReloadCoordinator? _hotReload;
         /// <summary>📦 <i>Logging category assigned to the input module.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Root;
         /// <summary>🧭 <i>Logging context identifying this assets module.</i></summary>
@@ -111,11 +122,13 @@ namespace TKingEngine.Root.Engine.Modules
         /// <inheritdoc />
         /// <remarks>
         /// </remarks>
-        public ShaderModule(ILogger logger)
+        public ShaderModule(ILogger logger, IShaderCompiler compiler)
         {
             ArgumentNullException.ThrowIfNull(logger);
+            ArgumentNullException.ThrowIfNull(compiler);
 
             this._logger = logger;
+            this._compiler = compiler;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -184,14 +197,22 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             AssetsModule assetsModule = context.Get<AssetsModule>();
+            _assetLoader = assetsModule.Loader;
             
             Loader = new ShaderLoader(
                 _logger,
                 assetsModule.Loader,
                 Registry,
                 new ShaderStageResolver(),
-                new ShadercShaderCompiler()
+                _compiler
             );
+
+            _hotReload = new ShaderHotReloadCoordinator(
+                _logger,
+                assetsModule.Loader,
+                Loader,
+                context.Get<GraphicsModule>().Manager,
+                services.Get<IEngineThreadingContext>().CancellationToken);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -234,6 +255,17 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Activate()
         {
+            if (_hotReload is null)
+                throw new InvalidOperationException("Shader hot-reload coordinator is not initialized.");
+
+            IAssetLoader assetLoader = _assetLoader
+                ?? throw new InvalidOperationException("Asset loader is not wired.");
+
+            foreach (string root in assetLoader.GetMountRoots(AssetLoader.EngineMountId))
+                _hotReload.Watch(root);
+            foreach (string root in assetLoader.GetMountRoots(AssetLoader.GameMountId))
+                _hotReload.Watch(root);
+
             _logger.Debug(
                 LogCategory,
                 LogContext,
@@ -269,7 +301,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Shutdown()
         {
-            // Shaders do not own independent runtime activity.
+            _hotReload?.StopAll();
         }
 
         public void Dispose()
@@ -280,12 +312,15 @@ namespace TKingEngine.Root.Engine.Modules
                 "Dispose started"
             );
 
+            _hotReload?.Dispose();
+            _hotReload = null;
             Registry?.Clear();
             Manager?.Dispose();
 
             Manager  = null!;
             Registry = null!;
             Loader   = null!;
+            _assetLoader = null;
 
             _logger.Info(
                 LogCategory,
