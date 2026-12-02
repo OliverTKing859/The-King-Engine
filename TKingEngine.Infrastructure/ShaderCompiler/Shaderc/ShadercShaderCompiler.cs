@@ -87,12 +87,14 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
             ShaderCapabilityAssessment assessment = Capabilities.Assess(request);
             if (!assessment.IsSupported)
             {
-                return ShaderCompilationResult.Failure(
+                return ShaderCompilationResult.Unsupported(
                     assessment.Issues.Select(static issue => new ShaderDiagnostic(
                         ShaderDiagnosticSeverity.Error,
                         issue.Message,
                         Code: issue.Kind.ToString(),
-                        Context: issue.Capability)));
+                        Context: issue.Capability,
+                        Origin: ShaderDiagnosticOrigin.Capability)),
+                    request.Id);
             }
 
             IShaderSourceUnit sourceUnit = request.SourceUnit

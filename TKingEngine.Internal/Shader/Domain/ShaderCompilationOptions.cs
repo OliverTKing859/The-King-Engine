@@ -24,9 +24,10 @@ public sealed class ShaderCompilationOptions
         Optimization = optimization;
         GenerateDebugInfo = generateDebugInfo;
         WarningsAsErrors = warningsAsErrors;
-        Defines = new Dictionary<string, string>(
-            defines ?? new Dictionary<string, string>(),
-            StringComparer.Ordinal);
+        Defines = new System.Collections.ObjectModel.ReadOnlyDictionary<string, string>(
+            new Dictionary<string, string>(
+                defines ?? new Dictionary<string, string>(),
+                StringComparer.Ordinal));
     }
 
     public ShaderOptimizationLevel Optimization { get; }

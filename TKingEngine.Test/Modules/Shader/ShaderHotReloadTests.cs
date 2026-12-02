@@ -7,11 +7,14 @@ using TKingEngine.Infrastructure.Graphics.Backend;
 using TKingEngine.Internal.Shader.Compiler;
 using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Artifacts;
+using TKingEngine.Internal.Shader.Source;
 using TKingEngine.Internal.Shader.Stage;
 using TKingEngine.Modules.Assets.Loader;
 using TKingEngine.Modules.Graphics.Manager;
 using TKingEngine.Modules.Shader.Loader;
 using TKingEngine.Modules.Shader.HotReload;
+using TKingEngine.Modules.Shader.Compilation;
+using TKingEngine.Modules.Shader.Source;
 using Xunit;
 
 namespace TKingEngine.Test.Modules.Shader;
@@ -302,9 +305,18 @@ public sealed class ShaderHotReloadTests : IDisposable
         var compiler  = new CountingCompiler(onCompile: () => compilations++);
         var registry  = new TKingEngine.Modules.Shader.Registry.ShaderRegistry(
             new TKingEngine.Modules.Shader.Manager.ShaderManager());
+        var compilationService = new ShaderCompilationService(
+            new ShaderCompilationRequestValidator(),
+            new ShaderCompilerResolver(
+                new ShaderCompilerRegistry(new[] { compiler })));
         var shaderLoader = new TKingEngine.Modules.Shader.Loader.ShaderLoader(
             _logger, assetLoader, registry,
-            new TKingEngine.Modules.Shader.Stage.ShaderStageResolver(), compiler);
+            new TKingEngine.Modules.Shader.Stage.ShaderStageResolver(),
+            new ShaderSourceProcessingService(
+                new ShaderSourceResolver(assetLoader),
+                new ShaderSourceProcessorRegistry(
+                    new IShaderSourceProcessor[] { new GlslShaderSourceProcessor() })),
+            compilationService);
 
         // Initial load: compiles once.
         shaderLoader.Load("shaders/hot.vert");
@@ -419,7 +431,16 @@ public sealed class ShaderHotReloadTests : IDisposable
 
         public ShaderCompilerCapabilities Capabilities => new(
             new[] { new ShaderLanguageCapability("GLSL") },
-            Array.Empty<ShaderCompilerTargetCapability>());
+            new[]
+            {
+                new ShaderCompilerTargetCapability(
+                    "GLSL",
+                    null,
+                    new ShaderCompilationTarget("Vulkan", "SPIR-V"),
+                    new HashSet<ShaderStage> { ShaderStage.Vertex, ShaderStage.Fragment },
+                    new ShaderEntryPointCapability(true, true, true),
+                    new HashSet<ShaderCompilerOptionKind>())
+            });
 
         public ShaderCompilationResult Compile(
             IShaderCompilationRequest request,

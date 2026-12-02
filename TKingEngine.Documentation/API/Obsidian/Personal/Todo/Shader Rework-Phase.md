@@ -6,7 +6,7 @@ Dabei ist das Ziel nicht, künstlich möglichst viele Phasen zu erzeugen. Jede P
 
 # **SHADER REWORK – Implementation Roadmap**
 
-## **Phase 0 – Architectural Baseline & Rework Preparation**
+## **~~Phase 0 – Architectural Baseline & Rework Preparation~~**
 
 Ziel: Das bestehende Repository als Ausgangspunkt für den Rework festlegen, bevor strukturelle Veränderungen vorgenommen werden.
 
@@ -23,7 +23,7 @@ Ziel: Das bestehende Repository als Ausgangspunkt für den Rework festlegen, bev
 
 Ein verifizierter Ausgangspunkt für die Umsetzung. Keine unnötigen Neuentwicklungen oder Änderungen, bevor die tatsächlichen Abhängigkeiten verstanden sind.
 
-## **Phase 1 – Shader Ownership & Structural Separation**
+## **~~Phase 1 – Shader Ownership & Structural Separation~~**
 
 Ziel: Die Verantwortlichkeiten der Shader-System-Komponenten sauber etablieren und bestehende Fehlzuordnungen beseitigen.
 
@@ -43,7 +43,7 @@ Ziel: Die Verantwortlichkeiten der Shader-System-Komponenten sauber etablieren u
 
 Das Shader System ist strukturell von Asset System, Compiler-Wrapper, Graphics und Renderer getrennt, ohne bereits sämtliche Shader-Funktionalitäten neu zu implementieren.
 
-## **Phase 2 – Shader Domain & Core Contracts**
+## **~~Phase 2 – Shader Domain & Core Contracts~~**
 
 Ziel: Das logische Fundament des Shader Systems etablieren.
 
@@ -61,7 +61,7 @@ Ziel: Das logische Fundament des Shader Systems etablieren.
 
 **Eine klare Shader Domain als Grundlage aller folgenden Implementierungen.**
 
-## **Phase 3 – Compiler Integration & Capability Model**
+## **~~Phase 3 – Compiler Integration & Capability Model~~**
 
 Ziel: Compiler-Technologien austauschbar und über definierte Verträge nutzbar machen.
 
@@ -83,7 +83,7 @@ Ziel: Compiler-Technologien austauschbar und über definierte Verträge nutzbar 
 
 Die Shader Domain kann Compiler über definierte Verträge nutzen, ohne an Shaderc oder eine konkrete Technologie gebunden zu sein.
 
-## **Phase 4 – Shader Source Processing & Dependency Model**
+## **~~Phase 4 – Shader Source Processing & Dependency Model~~**
 
 Ziel: Shader-Quellen kontrolliert aufbereiten und deren Abhängigkeiten nachvollziehbar machen.
 
@@ -105,7 +105,7 @@ Ziel: Shader-Quellen kontrolliert aufbereiten und deren Abhängigkeiten nachvoll
 
 Shader-Quellen können aufbereitet und ihre Abhängigkeiten ermittelt werden, ohne dass Compiler oder Graphics Integration die Asset-Auflösung übernehmen.
 
-## **Phase 5 – Compilation Request & Compilation Workflow**
+## **~~Phase 5 – Compilation Request & Compilation Workflow~~**
 
 Ziel: Die eigentliche Compilation-Orchestrierung innerhalb des Shader Modules etablieren.
 
@@ -427,4 +427,418 @@ Damit haben wir endlich eine klare Route für **SHADER REWORK**, die wir nicht j
 
 ---
 
-Bei Shader Source Unit und ShaderSourceContracts, die Klassen alle splitten
+# Todo - die mir aufgefallen sind
+
+- Bei Shader Source Unit und ShaderSourceContracts, die Klassen alle splitten
+
+# Zwischenbericht nach Phase 5
+
+# SHADER REWORK – HANDOFF / CURRENT PROJECT STATE
+
+## A. Projektkontext
+
+TKingEngine ist eine modulare Game Engine mit getrennten Schichten für:
+
+```
+TKE.API
+TKE.Internal
+TKE.Composition
+TKE.Core
+TKE.Modules
+TKE.Graphics
+TKE.Infrastructure
+TKE.Root
+```
+
+Das Shader Rework etabliert ein compiler- und backend-neutrales Shader System.
+
+Grundprinzipien:
+
+- Assets besitzen generische Asset-Auflösung und Source-Zugriff.
+- Das Shader Module besitzt Shader-Workflow und Orchestrierung.
+- Compilerimplementierungen liegen in Infrastructure.
+- Graphics verarbeitet Artefakte und GPU-Ressourcen.
+- Root/Composition übernimmt Wiring.
+- Vulkan-, Shaderc- und Silk.NET-Typen dürfen nicht in neutrale Shader-Verträge gelangen.
+
+---
+
+## B. Roadmap-Stand
+
+### Phase 1 – Shader Ownership & Structural Separation
+
+Abgeschlossen.
+
+Wichtige Ergebnisse:
+
+- Shader-Hot-Reload liegt im Shader Module.
+- `AssetsModule` besitzt keine Shader-Hot-Reload-Orchestrierung.
+- Shaderc wird über neutrale Verträge verdrahtet.
+- Root/Composition übernimmt Compiler-Wiring.
+
+### Phase 2 – Shader Domain & Core Contracts
+
+Abgeschlossen.
+
+Vorhandene Domain-Konzepte:
+
+```
+ShaderSourceAsset
+ShaderSourceUnit
+ShaderCompilationRequest
+ShaderArtifact
+ShaderProgram
+ShaderVariant
+ShaderPipeline
+```
+
+Domain-Verträge liegen in:
+
+```
+TKingEngine.Internal/Shader/Domain/
+```
+
+### Phase 3 – Compiler Integration & Capability Model
+
+Abgeschlossen.
+
+Vorhanden:
+
+```
+IShaderCompiler
+ShaderCompilerIdentity
+ShaderCompilerDescriptor
+ShaderCompilerCapabilities
+ShaderCapabilityAssessment
+ShaderCompilationResult
+ShaderDiagnostic
+```
+
+Shaderc liegt in:
+
+```
+TKingEngine.Infrastructure/ShaderCompiler/Shaderc/ShadercShaderCompiler.cs
+```
+
+### Phase 4 – Source Processing & Dependency Model
+
+Abgeschlossen.
+
+Vorhanden:
+
+```
+TKingEngine.Internal/Shader/Source/ShaderSourceContracts.cs
+```
+
+Implementierungen:
+
+```
+TKingEngine.Modules/Shader/Source/ShaderSourceResolver.cs
+TKingEngine.Modules/Shader/Source/GlslShaderSourceProcessor.cs
+TKingEngine.Modules/Shader/Source/ShaderSourceProcessorRegistry.cs
+TKingEngine.Modules/Shader/Source/ShaderDependencyGraph.cs
+TKingEngine.Modules/Shader/Source/ShaderSourceProcessingService.cs
+```
+
+Unterstützt werden:
+
+- Raw-/Processed Source Units,
+- logische Source-Auflösung,
+- relative Referenzen,
+- `engine://`- und `game://`-Pfade,
+- GLSL Include/Import-Erkennung,
+- direkte und transitive Dependencies,
+- Zykluserkennung,
+- Processing Diagnostics.
+
+### Phase 5 – Compilation Request & Compilation Workflow
+
+Abgeschlossen.
+
+Implementiert:
+
+```
+ShaderCompilationRequestValidator
+ShaderCompilerRegistry
+ShaderCompilerResolver
+ShaderCompilationService
+ShaderCompilationStatus
+ShaderDiagnosticOrigin
+```
+
+Die nächste Roadmap-Phase ist Phase 6.
+
+---
+
+## C. Aktueller Datenfluss
+
+```
+Logical Shader Path
+    ↓
+ShaderSourceProcessingService
+    ↓
+Raw Source Unit
+    ↓
+Include/Import Processing
+    ↓
+Dependency Graph
+    ↓
+Processed Source Unit
+    ↓
+ShaderCompilationRequest
+    ↓
+ShaderCompilationRequestValidator
+    ↓
+ShaderCompilerRegistry
+    ↓
+ShaderCompilerResolver
+    ↓
+Capability Assessment
+    ↓
+deterministische Compiler Selection
+    ↓
+IShaderCompiler.Compile(...)
+    ↓
+ShaderCompilationResult
+    ↓
+CompiledShaderArtifact-Kompatibilitätsadapter
+    ↓
+ShaderRegistry
+```
+
+---
+
+## D. Aktuelle Verantwortlichkeiten
+
+### `ShaderLoader`
+
+Pfad:
+
+```
+TKingEngine.Modules/Shader/Loader/ShaderLoader.cs
+```
+
+Verantwortung:
+
+- Source Processing anfordern,
+- Compilation Request erstellen,
+- `IShaderCompilationService` aufrufen,
+- bestehende `.spv`-Fallback-Logik erhalten,
+- Artifact-Kompatibilitätsbridge verwenden,
+- Shader Registry aktualisieren.
+
+Der Loader kennt keinen konkreten Shaderc-Typ mehr.
+
+### `ShaderCompilationService`
+
+Pfad:
+
+```
+TKingEngine.Modules/Shader/Compilation/ShaderCompilationService.cs
+```
+
+Verantwortung:
+
+- Cancellation prüfen,
+- Request validieren,
+- Compiler auflösen,
+- Capability Assessment,
+- Compiler ausführen,
+- Result und Diagnostics normalisieren,
+- finalen Status bereitstellen.
+
+### `ShaderCompilationRequestValidator`
+
+Pfad:
+
+```
+TKingEngine.Modules/Shader/Compilation/ShaderCompilationRequestValidator.cs
+```
+
+Validiert:
+
+- Request Identity,
+- Processed Source Unit,
+- Source Unit Identity,
+- Stage,
+- Entry Point,
+- Target,
+- Options.
+
+### `ShaderCompilerRegistry`
+
+Pfad:
+
+```
+TKingEngine.Modules/Shader/Compilation/ShaderCompilerRegistry.cs
+```
+
+Verwaltet mehrere neutrale `IShaderCompiler`-Implementierungen in Registrierungsreihenfolge.
+
+### `ShaderCompilerResolver`
+
+Pfad:
+
+```
+TKingEngine.Modules/Shader/Compilation/ShaderCompilerResolver.cs
+```
+
+Wählt den ersten vollständig kompatiblen verfügbaren Compiler anhand von:
+
+- Availability,
+- Language,
+- Version,
+- Stage,
+- Target,
+- Format,
+- Entry Point,
+- Options.
+
+### Shaderc Wrapper
+
+Pfad:
+
+```
+TKingEngine.Infrastructure/ShaderCompiler/Shaderc/ShadercShaderCompiler.cs
+```
+
+Verantwortung:
+
+- native Shaderc-Initialisierung,
+- native Compilation,
+- Shaderc-Options,
+- Stage-Mapping,
+- native Diagnostics,
+- Ressourcenfreigabe.
+
+### Root/Composition
+
+`ShaderModule` erhält den konkreten `IShaderCompiler` vom Root-Wiring und baut daraus intern Registry, Resolver und Compilation Service.
+
+Root führt keine fachliche Compiler-Auswahl durch.
+
+---
+
+## E. Wichtige Architekturentscheidungen
+
+- Der Compiler erhält den vollständigen `IShaderCompilationRequest`.
+- Die Processed Source Unit ist für den ausführbaren Workflow verpflichtend.
+- Requests ohne Processed Source Unit bleiben nur aus Kompatibilitätsgründen möglich und werden als `Invalid` abgewiesen.
+- Compiler-Auswahl erfolgt im Shader Module.
+- Compiler-Auswahl erfolgt deterministisch in Registrierungsreihenfolge.
+- Teilweise kompatible Compiler werden nicht ausgewählt.
+- Unsupported Requests erhalten den Status `Unsupported`.
+- Cancellation erhält den Status `Cancelled`.
+- Native Compilerfehler erhalten den Status `Failed`.
+- Strukturell ungültige Requests erhalten den Status `Invalid`.
+- Erfolgreiche Ergebnisse müssen Artifact und Compiler Identity enthalten.
+- Infrastructure liefert konkrete Compiler-Ausführung.
+- Graphics und Artifact Registry wurden nicht neu aufgebaut.
+- Artifact-Kompatibilitätsbrücken bleiben transitional.
+
+---
+
+## F. Repository-Zustand
+
+```
+Branch: dev
+HEAD:   f9882b8 – Shader rework Phase 4
+```
+
+Tests:
+
+```
+612 erfolgreich
+0 Fehler
+```
+
+Solution-Build:
+
+```
+0 Fehler
+0 Warnungen
+```
+
+Zum Abschluss waren zusätzlich folgende Dokumentationsänderungen im Working Tree sichtbar und wurden nicht verändert:
+
+```
+TKingEngine.Documentation/.obsidian/workspace.json
+TKingEngine.Documentation/API/Obsidian/Personal/Moltivation/Moltivation.md
+TKingEngine.Documentation/API/Obsidian/Personal/Todo/Shader Rework-Phase.md
+```
+
+Keine Commits oder Pushes wurden durchgeführt.
+
+---
+
+## G. Offene Punkte und Risiken
+
+Bewusst offen:
+
+- Artifact Registry und Cache,
+- Artifact Identity über Source Content und Dependencies,
+- vollständiger Compilation Workflow mit Scheduling,
+- asynchrone Worker,
+- Generation Tracking,
+- dependency-aware Hot Reload,
+- vollständige Option-Unterstützung in Shaderc,
+- DXC,
+- Program Composition,
+- Variant Lifecycle,
+- Reflection,
+- Graphics Pipeline Contracts.
+
+Technische Einschränkung:
+
+- Ein bereits laufender nativer Shaderc-Compile-Aufruf kann nicht zuverlässig durch den Cancellation Token unterbrochen werden.
+- Cancellation wird vor und nach nativen Phasen kontrolliert und bei `OperationCanceledException` als `Cancelled` normalisiert.
+
+---
+
+## H. Nächster Arbeitsschritt
+
+Laut Roadmap steht als Nächstes an:
+
+```
+Phase 6 – Artifact Identity, Registry & Management
+```
+
+Phase 6 soll sich mit Folgendem beschäftigen:
+
+- immutable Artifact Identity,
+- Identitätsrelevante Compilation Inputs,
+- Artifact Registry,
+- mehrere Artifacts pro Source/Stage/Entry Point,
+- Artifact Publication,
+- Cache-Vorbereitung.
+
+Vor Beginn von Phase 6 sollten erneut geprüft werden:
+
+- der aktuelle Repository-Zustand,
+- die Phase-5-Result-Struktur,
+- die bestehende `CompiledShaderArtifact`-Kompatibilitätsbridge,
+- die path-/stage-basierte Shader Registry,
+- die Bedeutung von Compiler Identity und Processed Source Dependencies für Artifact Identity.
+
+Phase 6 darf nicht automatisch begonnen werden.
+
+---
+
+## I. Hinweise für den nächsten Chat
+
+Phase 5 ist abgeschlossen.
+
+Der aktuelle Zustand soll vor weiterer Arbeit anhand dieses Handoffs und des tatsächlichen Repository-Codes verifiziert werden. Frühere Berichte dürfen nicht ungeprüft als aktueller Codezustand behandelt werden.
+
+Der etablierte Ablauf soll beibehalten werden:
+
+```
+Analyse
+→ gemeinsame Bewertung
+→ Implementierungsprompt
+→ Umsetzung
+→ Tests und Build
+→ gemeinsame Prüfung
+```
+
+Die nächste Analyse soll zunächst den tatsächlichen Phase-5-Stand prüfen und anschließend ausschließlich den freigegebenen Scope der nächsten Roadmap-Phase behandeln.

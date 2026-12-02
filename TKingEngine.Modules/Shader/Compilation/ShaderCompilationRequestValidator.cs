@@ -1,0 +1,94 @@
+using TKingEngine.Internal.Shader.Compiler;
+using TKingEngine.Internal.Shader.Domain;
+using TKingEngine.Internal.Shader.Stage;
+
+namespace TKingEngine.Modules.Shader.Compilation;
+
+internal interface IShaderCompilationRequestValidator
+{
+    ShaderCompilationValidationResult Validate(IShaderCompilationRequest request);
+}
+
+internal sealed class ShaderCompilationValidationResult
+{
+    public ShaderCompilationValidationResult(IEnumerable<ShaderDiagnostic> diagnostics)
+        => Diagnostics = diagnostics.ToArray();
+
+    public IReadOnlyList<ShaderDiagnostic> Diagnostics { get; }
+
+    public bool IsValid => Diagnostics.Count == 0;
+}
+
+internal sealed class ShaderCompilationRequestValidator : IShaderCompilationRequestValidator
+{
+    public ShaderCompilationValidationResult Validate(IShaderCompilationRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        var diagnostics = new List<ShaderDiagnostic>();
+
+        if (!request.Id.IsValid)
+            Add(diagnostics, "InvalidRequestIdentity", "The compilation request identity is invalid.");
+
+        if (!request.Source.IsValid)
+            Add(diagnostics, "InvalidSourceIdentity", "The source-unit identity is invalid.");
+
+        if (request.SourceUnit is null)
+        {
+            Add(diagnostics, "MissingProcessedSource", "A processed source unit is required.");
+        }
+        else
+        {
+            if (!request.SourceUnit.Id.IsValid || request.SourceUnit.Id != request.Source)
+                Add(diagnostics, "InvalidSourceIdentity", "The request source identity does not match the source unit.");
+
+            if (request.SourceUnit.Kind != ShaderSourceUnitKind.Processed)
+                Add(diagnostics, "UnprocessedSource", "Compilation requires a processed source unit.");
+
+            if (request.SourceUnit.DeclaredStage is ShaderStage declaredStage
+                && declaredStage != request.Stage)
+            {
+                Add(diagnostics, "StageMismatch", "The request stage does not match the source unit stage.");
+            }
+
+            if (string.IsNullOrWhiteSpace(request.SourceUnit.Content))
+                Add(diagnostics, "EmptySource", "The processed source unit has no content.");
+        }
+
+        if (!Enum.IsDefined(request.Stage))
+            Add(diagnostics, "InvalidStage", "The requested shader stage is invalid.");
+
+        if (string.IsNullOrWhiteSpace(request.EntryPoint))
+            Add(diagnostics, "MissingEntryPoint", "The compilation request has no entry point.");
+
+        if (!request.Target.IsValid)
+            Add(diagnostics, "InvalidTarget", "The compilation target is invalid.");
+
+        if (request.Options is null)
+        {
+            Add(diagnostics, "MissingOptions", "The compilation options are missing.");
+        }
+        else
+        {
+            foreach ((string key, string value) in request.Options.Defines)
+            {
+                if (string.IsNullOrWhiteSpace(key))
+                    Add(diagnostics, "InvalidDefine", "Compilation define names must not be empty.");
+                if (value is null)
+                    Add(diagnostics, "InvalidDefine", $"Compilation define '{key}' has no value.");
+            }
+        }
+
+        return new ShaderCompilationValidationResult(diagnostics);
+    }
+
+    private static void Add(
+        ICollection<ShaderDiagnostic> diagnostics,
+        string code,
+        string message)
+        => diagnostics.Add(new ShaderDiagnostic(
+            ShaderDiagnosticSeverity.Error,
+            message,
+            Code: code,
+            Origin: ShaderDiagnosticOrigin.Validation));
+}

@@ -9,6 +9,7 @@ using TKingEngine.Internal.Shader.Source;
 using TKingEngine.Internal.Shader.Stage;
 using TKingEngine.Modules.Assets.Loader;
 using TKingEngine.Modules.Shader.Asset;
+using TKingEngine.Modules.Shader.Compilation;
 using TKingEngine.Modules.Shader.Facade;
 using TKingEngine.Modules.Shader.Registry;
 using TKingEngine.Modules.Shader.Stage;
@@ -25,7 +26,7 @@ namespace TKingEngine.Modules.Shader.Loader
         private readonly IAssetLoader        _assetLoader;
         private readonly IShaderRegistry     _registry;
         private readonly ShaderStageResolver _stageResolver;
-        private readonly IShaderCompiler     _compiler;
+        private readonly IShaderCompilationService _compilationService;
         private readonly IShaderSourceProcessingService _sourceProcessing;
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -36,24 +37,8 @@ namespace TKingEngine.Modules.Shader.Loader
             IAssetLoader        assetLoader,
             IShaderRegistry     registry,
             ShaderStageResolver stageResolver,
-            IShaderCompiler     compiler
-            )
-            : this(
-                logger,
-                assetLoader,
-                registry,
-                stageResolver,
-                compiler,
-                CreateDefaultSourceProcessing(assetLoader))
-        { }
-
-        public ShaderLoader(
-            ILogger             logger,
-            IAssetLoader        assetLoader,
-            IShaderRegistry     registry,
-            ShaderStageResolver stageResolver,
-            IShaderCompiler     compiler,
-            IShaderSourceProcessingService sourceProcessing
+            IShaderSourceProcessingService sourceProcessing,
+            IShaderCompilationService compilationService
             )
         {
             ArgumentNullException.ThrowIfNull(logger);
@@ -65,7 +50,8 @@ namespace TKingEngine.Modules.Shader.Loader
             this._assetLoader   = assetLoader;
             this._registry      = registry;
             this._stageResolver = stageResolver;
-            this._compiler      = compiler ?? throw new ArgumentNullException(nameof(compiler));
+            this._compilationService = compilationService
+                ?? throw new ArgumentNullException(nameof(compilationService));
             this._sourceProcessing = sourceProcessing
                 ?? throw new ArgumentNullException(nameof(sourceProcessing));
         }
@@ -210,7 +196,7 @@ namespace TKingEngine.Modules.Shader.Loader
                 entryPoint,
                 new ShaderCompilationTarget("Vulkan", "SPIR-V"));
 
-            ShaderCompilationResult result = _compiler.Compile(request);
+            ShaderCompilationResult result = _compilationService.Compile(request);
             if (!result.Succeeded || result.Artifact is null)
             {
                 string diagnostics = string.Join(
@@ -233,11 +219,5 @@ namespace TKingEngine.Modules.Shader.Loader
                 result.Artifact.Format.Value);
         }
 
-        private static IShaderSourceProcessingService CreateDefaultSourceProcessing(
-            IAssetLoader assetLoader)
-            => new ShaderSourceProcessingService(
-                new ShaderSourceResolver(assetLoader),
-                new ShaderSourceProcessorRegistry(
-                    new IShaderSourceProcessor[] { new GlslShaderSourceProcessor() }));
     }
 }
