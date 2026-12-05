@@ -55,6 +55,10 @@ public interface IShaderVariant
 
     IReadOnlyDictionary<string, string> Parameters { get; }
 
+    ShaderVariantConfiguration Configuration { get; }
+
+    string ConfigurationFingerprint { get; }
+
     string? Label { get; }
 }
 
@@ -65,16 +69,45 @@ public sealed class ShaderVariant : IShaderVariant
         ShaderVariantTarget target,
         IReadOnlyDictionary<string, string>? parameters = null,
         string? label = null)
+        : this(
+            id,
+            target,
+            new ShaderVariantConfiguration((parameters ?? new Dictionary<string, string>())
+                .Select(static pair => new ShaderDefine(pair.Key, pair.Value))),
+            label,
+            parameters)
+    { }
+
+    public ShaderVariant(
+        ShaderVariantId id,
+        ShaderVariantTarget target,
+        ShaderVariantConfiguration configuration,
+        string? label = null)
+        : this(id, target, configuration, label,
+            configuration.Defines
+                .Where(static define => define.HasValue)
+                .ToDictionary(static define => define.Name, static define => define.Value!, StringComparer.Ordinal))
+    { }
+
+    private ShaderVariant(
+        ShaderVariantId id,
+        ShaderVariantTarget target,
+        ShaderVariantConfiguration configuration,
+        string? label,
+        IReadOnlyDictionary<string, string>? parameters)
     {
         if (!id.IsValid)
             throw new ArgumentException("The variant identity is invalid.", nameof(id));
         if (!target.IsValid)
             throw new ArgumentException("The variant target is invalid.", nameof(target));
+        ArgumentNullException.ThrowIfNull(configuration);
 
         Id = id;
         Target = target;
         Parameters = new ReadOnlyDictionary<string, string>(
             new Dictionary<string, string>(parameters ?? new Dictionary<string, string>(), StringComparer.Ordinal));
+        Configuration = configuration;
+        ConfigurationFingerprint = configuration.Fingerprint;
         Label = string.IsNullOrWhiteSpace(label) ? null : label;
     }
 
@@ -83,6 +116,10 @@ public sealed class ShaderVariant : IShaderVariant
     public ShaderVariantTarget Target { get; }
 
     public IReadOnlyDictionary<string, string> Parameters { get; }
+
+    public ShaderVariantConfiguration Configuration { get; }
+
+    public string ConfigurationFingerprint { get; }
 
     public string? Label { get; }
 }

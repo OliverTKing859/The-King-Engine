@@ -79,6 +79,9 @@ internal sealed class ShaderCompilationRequestValidator : IShaderCompilationRequ
             }
         }
 
+        if (request.VariantConfiguration is not null && request.Variant is null)
+            Add(diagnostics, "MissingVariantIdentity", "A variant configuration requires a variant identity.");
+
         return new ShaderCompilationValidationResult(diagnostics);
     }
 

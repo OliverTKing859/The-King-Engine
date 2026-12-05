@@ -40,7 +40,7 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
                         SupportsExplicitEntryPoint: true,
                         SupportsArbitraryNames: true,
                         RequiresExplicitEntryPoint: true),
-                    new HashSet<ShaderCompilerOptionKind>())
+                     new HashSet<ShaderCompilerOptionKind> { ShaderCompilerOptionKind.Defines })
             });
 
     public ShaderCompilerDescriptor Descriptor
@@ -125,6 +125,15 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
             try
             {
                 shaderc.CompileOptionsSetSourceLanguage(options, SourceLanguage.Glsl);
+                foreach ((string name, string value) in request.Options.Defines)
+                {
+                    shaderc.CompileOptionsAddMacroDefinition(
+                        options,
+                        name,
+                        (nuint)Encoding.UTF8.GetByteCount(name),
+                        value,
+                        (nuint)Encoding.UTF8.GetByteCount(value));
+                }
                 cancellationToken.ThrowIfCancellationRequested();
 
                 result = shaderc.CompileIntoSpv(

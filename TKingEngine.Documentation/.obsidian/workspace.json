@@ -204,6 +204,7 @@
   },
   "active": "a73e57b7967dbe01",
   "lastOpenFiles": [
+    "API/Obsidian/Personal/Todo/Shader Variants-Phase.md",
     "API/Obsidian/Personal/Todo/Shader Program Architecture-Phase.md",
     "API/Obsidian/Personal/Moltivation/Moltivation.md",
     "API/Obsidian/Architecture/Engine/Interior/Engine Module Lifecycle.md",
@@ -238,7 +239,6 @@
     "API/Obsidian/Architecture/TKE Threading Validation Audit Phase 8.md",
     "API/Obsidian/Architecture/TKE Threading Lifecycle Shutdown Phase 7.md",
     "API/Obsidian/Architecture/TKE Threading Cross Thread Communication Phase 6.md",
-    "API/Obsidian/Architecture/TKE Threading Render Thread Phase 4.md",
     "API/Obsidian/Architecture/Standards",
     "API/Obsidian/Architecture/Engine/Schichten/Module/Input/Binding/Unbenannt.canvas",
     "API/Obsidian/Architecture/Engine/Unbenannt.canvas",

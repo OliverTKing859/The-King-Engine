@@ -39,6 +39,7 @@ internal static class ShaderArtifactIdentityCalculator
             }
 
             Write(writer, request.Variant?.Value);
+            Write(writer, request.VariantConfiguration?.Fingerprint);
             Write(writer, compiler.Id.Value);
             Write(writer, compiler.Technology);
             Write(writer, compiler.WrapperVersion);

@@ -151,7 +151,7 @@ Ziel: Kompilierte Shader-Ergebnisse zuverlässig identifizieren, verwalten und w
 
 Kompilierte Ergebnisse sind eindeutig identifizierbar und nicht mehr lediglich über Dateipfad und Shader Stage zuzuordnen.
 
-## **Phase 7 – Shader Program Architecture**
+## **~~Phase 7 – Shader Program Architecture~~**
 
 Ziel: Logical Shader Programs als eigenständige Konzepte etablieren und Graphics und Compute gleichberechtigt unterstützen.
 
@@ -175,7 +175,7 @@ Ziel: Logical Shader Programs als eigenständige Konzepte etablieren und Graphic
 
 Compute ist kein Sonderfall einer Graphics Pipeline und Graphics Programs sind nicht mehr dauerhaft auf Vertex und Fragment beschränkt.
 
-## **Phase 8 – Shader Variants**
+## **~~Phase 8 – Shader Variants~~**
 
 Ziel: Unterschiedliche Shader- und Program-Konfigurationen kontrolliert verwalten.
 

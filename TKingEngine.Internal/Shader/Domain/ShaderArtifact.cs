@@ -96,7 +96,8 @@ public sealed class ShaderArtifactMetadata
         ShaderCompilationOptions? options = null,
         ShaderVariantId? variant = null,
         IEnumerable<ShaderArtifactDependency>? dependencies = null,
-        bool isLegacy = false)
+        bool isLegacy = false,
+        string? variantConfigurationFingerprint = null)
     {
         SourceAsset = sourceAsset;
         SourceUnit = sourceUnit;
@@ -108,6 +109,8 @@ public sealed class ShaderArtifactMetadata
         Options = options is null ? null : new ShaderCompilationOptions(
             options.Optimization, options.GenerateDebugInfo, options.WarningsAsErrors, options.Defines);
         Variant = variant;
+        VariantConfigurationFingerprint = string.IsNullOrWhiteSpace(variantConfigurationFingerprint)
+            ? null : variantConfigurationFingerprint;
         Dependencies = new ReadOnlyCollection<ShaderArtifactDependency>(
             (dependencies ?? Enumerable.Empty<ShaderArtifactDependency>()).ToArray());
         IsLegacy = isLegacy;
@@ -123,6 +126,7 @@ public sealed class ShaderArtifactMetadata
     public ShaderCompilationTarget? Target { get; }
     public ShaderCompilationOptions? Options { get; }
     public ShaderVariantId? Variant { get; }
+    public string? VariantConfigurationFingerprint { get; }
     public IReadOnlyList<ShaderArtifactDependency> Dependencies { get; }
     public bool IsLegacy { get; }
 }

@@ -93,6 +93,20 @@ public readonly record struct ShaderVariantId
     public override string ToString() => Value ?? string.Empty;
 }
 
+public readonly record struct ShaderProgramVariantId
+{
+    public ShaderProgramVariantId(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            throw new ArgumentException("A program-variant identity must not be empty.", nameof(value));
+        Value = value;
+    }
+
+    public string Value { get; }
+    public bool IsValid => !string.IsNullOrWhiteSpace(Value);
+    public override string ToString() => Value ?? string.Empty;
+}
+
 public readonly record struct ShaderPipelineId
 {
     public ShaderPipelineId(string value)

@@ -47,6 +47,8 @@ public interface IShaderCompilationRequest
 
     ShaderVariantId? Variant { get; }
 
+    ShaderVariantConfiguration? VariantConfiguration { get; }
+
     ShaderCompilationOptions Options { get; }
 }
 
@@ -59,7 +61,8 @@ public sealed class ShaderCompilationRequest : IShaderCompilationRequest
         string entryPoint,
         ShaderCompilationTarget target,
         ShaderVariantId? variant = null,
-        ShaderCompilationOptions? options = null)
+        ShaderCompilationOptions? options = null,
+        ShaderVariantConfiguration? variantConfiguration = null)
         : this(
             id,
             source,
@@ -68,7 +71,8 @@ public sealed class ShaderCompilationRequest : IShaderCompilationRequest
             entryPoint,
             target,
             variant,
-            options)
+            options,
+            variantConfiguration)
     { }
 
     public ShaderCompilationRequest(
@@ -78,7 +82,8 @@ public sealed class ShaderCompilationRequest : IShaderCompilationRequest
         string entryPoint,
         ShaderCompilationTarget target,
         ShaderVariantId? variant = null,
-        ShaderCompilationOptions? options = null)
+        ShaderCompilationOptions? options = null,
+        ShaderVariantConfiguration? variantConfiguration = null)
         : this(
             id,
             sourceUnit.Id,
@@ -87,7 +92,8 @@ public sealed class ShaderCompilationRequest : IShaderCompilationRequest
             entryPoint,
             target,
             variant,
-            options)
+            options,
+            variantConfiguration)
     { }
 
     private ShaderCompilationRequest(
@@ -98,7 +104,8 @@ public sealed class ShaderCompilationRequest : IShaderCompilationRequest
         string entryPoint,
         ShaderCompilationTarget target,
         ShaderVariantId? variant,
-        ShaderCompilationOptions? options)
+        ShaderCompilationOptions? options,
+        ShaderVariantConfiguration? variantConfiguration)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(entryPoint);
         if (!id.IsValid)
@@ -109,6 +116,8 @@ public sealed class ShaderCompilationRequest : IShaderCompilationRequest
             throw new ArgumentException("The compilation target is invalid.", nameof(target));
         if (sourceUnit is not null && sourceUnit.Id != source)
             throw new ArgumentException("The source-unit identity does not match the request.", nameof(sourceUnit));
+        if (variantConfiguration is not null && variant is null)
+            throw new ArgumentException("Variant configuration requires a variant identity.", nameof(variantConfiguration));
 
         Id = id;
         Source = source;
@@ -117,7 +126,9 @@ public sealed class ShaderCompilationRequest : IShaderCompilationRequest
         EntryPoint = entryPoint;
         Target = target;
         Variant = variant;
-        Options = options ?? new ShaderCompilationOptions();
+        VariantConfiguration = variantConfiguration;
+        ShaderCompilationOptions baseOptions = options ?? new ShaderCompilationOptions();
+        Options = variantConfiguration?.MergeInto(baseOptions) ?? baseOptions;
     }
 
     public ShaderCompilationRequestId Id { get; }
@@ -133,6 +144,8 @@ public sealed class ShaderCompilationRequest : IShaderCompilationRequest
     public ShaderCompilationTarget Target { get; }
 
     public ShaderVariantId? Variant { get; }
+
+    public ShaderVariantConfiguration? VariantConfiguration { get; }
 
     public ShaderCompilationOptions Options { get; }
 }

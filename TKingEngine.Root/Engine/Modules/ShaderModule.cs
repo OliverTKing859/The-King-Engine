@@ -14,6 +14,7 @@ using TKingEngine.Modules.Shader.HotReload;
 using TKingEngine.Modules.Shader.Source;
 using TKingEngine.Modules.Shader.Compilation;
 using TKingEngine.Modules.Shader.Program;
+using TKingEngine.Modules.Shader.Variant;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Internal.Shader.Compiler;
 using TKingEngine.Internal.Shader.Source;
@@ -105,6 +106,9 @@ namespace TKingEngine.Root.Engine.Modules
         public IShaderRegistry Registry { get; private set; } = null!;
         public IShaderProgramRegistry ProgramRegistry { get; private set; } = null!;
         public ShaderProgramComposer ProgramComposer { get; private set; } = null!;
+        public IShaderVariantRegistry VariantRegistry { get; private set; } = null!;
+        public ShaderProgramVariantRegistry ProgramVariantRegistry { get; private set; } = null!;
+        public ShaderProgramVariantComposer ProgramVariantComposer { get; private set; } = null!;
         /// <summary>
         /// </summary>
         /// <remarks>
@@ -165,6 +169,10 @@ namespace TKingEngine.Root.Engine.Modules
             Registry = new ShaderRegistry(Manager);
             ProgramRegistry = new ShaderProgramRegistry();
             ProgramComposer = new ShaderProgramComposer(Registry, ProgramRegistry);
+            VariantRegistry = new ShaderVariantRegistry();
+            ProgramVariantRegistry = new ShaderProgramVariantRegistry();
+            ProgramVariantComposer = new ShaderProgramVariantComposer(
+                ProgramRegistry, VariantRegistry, Registry, ProgramVariantRegistry);
             Facade   = new ShaderFacade();
         }
 
@@ -256,7 +264,8 @@ namespace TKingEngine.Root.Engine.Modules
                     "Shader registry is not initialized."
             );
 
-            if (ProgramRegistry is null || ProgramComposer is null)
+            if (ProgramRegistry is null || ProgramComposer is null
+                || VariantRegistry is null || ProgramVariantRegistry is null || ProgramVariantComposer is null)
                 throw new InvalidOperationException(
                     "Shader program management is not initialized."
             );
@@ -336,12 +345,17 @@ namespace TKingEngine.Root.Engine.Modules
             _hotReload = null;
             Registry?.Clear();
             ProgramRegistry?.Clear();
+            VariantRegistry?.Clear();
+            ProgramVariantRegistry?.Clear();
             Manager?.Dispose();
 
             Manager  = null!;
             Registry = null!;
             ProgramRegistry = null!;
             ProgramComposer = null!;
+            VariantRegistry = null!;
+            ProgramVariantRegistry = null!;
+            ProgramVariantComposer = null!;
             Loader   = null!;
             _assetLoader = null;
 
