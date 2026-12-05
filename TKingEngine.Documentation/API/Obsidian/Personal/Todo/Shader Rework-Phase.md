@@ -197,7 +197,7 @@ Ziel: Unterschiedliche Shader- und Program-Konfigurationen kontrolliert verwalte
 
 Varianten werden als definierte Shader-Konfigurationen behandelt und nicht als zufällige Compiler-Optionen oder Dateinamen-Konventionen.
 
-## **Phase 9 – Reflection & Logical Interface Validation**
+## **~~Phase 9 – Reflection & Logical Interface Validation~~**
 
 Ziel: Shader-Interfaces erkennen, beschreiben und logisch validieren.
 
@@ -221,7 +221,7 @@ Ziel: Shader-Interfaces erkennen, beschreiben und logisch validieren.
 
 Shader-Interfaces können analysiert und logical validiert werden, ohne native GPU-Layouts zum Eigentümer des Reflection-Modells zu machen.
 
-## **Phase 10 – TKE.Graphics Shader & Pipeline Contracts**
+## **~~Phase 10 – TKE.Graphics Shader & Pipeline Contracts~~**
 
 Ziel: Die backend-neutralen GPU-Verträge für Shader Modules, Graphics Programs und Compute Programs etablieren.
 
@@ -430,10 +430,84 @@ Damit haben wir endlich eine klare Route für **SHADER REWORK**, die wir nicht j
 # Todo - die mir aufgefallen sind
 
 - Bei Shader Source Unit und ShaderSourceContracts, die Klassen alle splitten
+    -  allgemein in Internal gucken, weil es eigentlich eine Klassenfreie zone ist und es eigentlich mehr auf internal oder struct und andere 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 # Zwischenbericht nach Phase 5
-
-# SHADER REWORK – HANDOFF / CURRENT PROJECT STATE
 
 ## A. Projektkontext
 
@@ -867,3 +941,900 @@ kein bestehendes gültiges Artifact ersetzen.
 Nicht Bestandteil dieser Phase sind Artifact-Caches, persistente Speicherung, Generation Tracking,
 asynchrone Worker, dependency-aware Hot Reload, Program Composition, Reflection und Graphics-Pipeline-
 Migration.
+
+
+# Zwischenbericht Phase 10
+
+Phase 10 wurde innerhalb des freigegebenen Scopes umgesetzt.
+
+Implementiert wurden additive, backend-neutrale TKE.Graphics-Verträge für:
+
+- Shader Module Descriptions
+- Resource Bindings
+- Resource Layouts
+- Pipeline Layouts
+- Graphics Pipeline Descriptions
+- Compute Pipeline Descriptions
+- Graphics-/Compute-spezifische Pipeline States
+- deterministische Layout- und Pipeline-Fingerprints
+- logische Resource-Kompatibilität
+- getrennte Push-Constant-Anforderungen
+
+Die bestehende path- und Vulkan-basierte Übergangsarchitektur wurde nicht migriert oder umgebaut.
+
+---
+
+## 1. Repository-Status
+
+### Ausgangszustand
+
+```
+Branch: dev
+HEAD:   e06aa25 – Shader Rework Phase 9
+Remote: origin/dev
+```
+
+Der Branch war:
+
+```
+ahead 4
+```
+
+Zu Beginn bestand bereits eine lokale Änderung an:
+
+```
+TKingEngine.Documentation/API/Obsidian/Personal/Todo/Shader Rework-Phase.md
+```
+
+Diese Datei wurde nicht verändert, zurückgesetzt oder bereinigt.
+
+### Aktueller Working Tree
+
+Phase-10-Dateien:
+
+```
+?? TKingEngine.Graphics/Shader/
+?? TKingEngine.Test/Graphics/Shader/
+?? TKingEngine.Documentation/API/Obsidian/Personal/Todo/Shader Graphics Pipeline Contracts-Phase.md
+```
+
+Weiterhin vorhanden:
+
+```
+M TKingEngine.Documentation/API/Obsidian/Personal/Todo/Shader Rework-Phase.md
+M TKingEngine.Documentation/.obsidian/workspace.json
+```
+
+Die bestehende persönliche Roadmap-Datei wurde nicht überschrieben.
+
+Keine Commits oder Pushes wurden durchgeführt.
+
+---
+
+## 2. Implementierte Dateien
+
+### Neue Graphics-Contracts
+
+```
+TKingEngine.Graphics/Shader/GraphicsShaderModuleDescription.cs
+TKingEngine.Graphics/Shader/Binding/GraphicsResourceBindingDescription.cs
+TKingEngine.Graphics/Shader/Binding/GraphicsResourceLayoutDescription.cs
+TKingEngine.Graphics/Shader/Pipeline/GraphicsPipelineLayoutDescription.cs
+TKingEngine.Graphics/Shader/Pipeline/GraphicsPipelineState.cs
+TKingEngine.Graphics/Shader/Pipeline/GraphicsPipelineDescriptionContracts.cs
+```
+
+### Neue Tests
+
+```
+TKingEngine.Test/Graphics/Shader/GraphicsShaderPipelineContractTests.cs
+```
+
+### Neue Dokumentation
+
+```
+TKingEngine.Documentation/API/Obsidian/Personal/Todo/Shader Graphics Pipeline Contracts-Phase.md
+```
+
+Bestehende Graphics- und Vulkan-Dateien wurden nicht migriert.
+
+---
+
+## 3. Shader Module Description
+
+Neu:
+
+```
+GraphicsShaderModuleDescription
+```
+
+Enthalten sind:
+
+```
+ShaderArtifactId
+ShaderArtifactFormat
+ShaderStage
+EntryPoint
+```
+
+Die Stage- und Entry-Point-Werte sind immutable Snapshots des zugrunde liegenden Artifacts.
+
+Sie sind keine zweite unabhängige Quelle für Shader-Wahrheit.
+
+Das Modell:
+
+- führt keine Compilation durch
+- kennt keinen Compiler
+- kennt kein SPIR-V Parsing
+- enthält keine nativen GPU Handles
+- erstellt keine GPU-Ressource
+
+Das bestehende:
+
+```
+GraphicsShaderModule
+```
+
+bleibt als separates Runtime-/GPU-Objekt bestehen und wurde nicht in eine Description umgewandelt.
+
+---
+
+## 4. Resource Binding Contracts
+
+Neu eingeführt:
+
+```
+GraphicsResourceBindingKey
+GraphicsResourceBindingDescription
+GraphicsResourceKind
+GraphicsResourceAccess
+GraphicsResourceLayoutRequirement
+GraphicsPushConstantRequirement
+```
+
+## 4.1 Binding Key
+
+```
+LogicalSet
+Binding
+```
+
+Die Zuordnung ist backend-neutral und enthält keine Vulkan- oder OpenGL-Typen.
+
+## 4.2 Resource Kind
+
+Unterstützt werden:
+
+```
+UniformBuffer
+StorageBuffer
+SampledImage
+StorageImage
+Sampler
+CombinedImageSampler
+TexelBuffer
+InputAttachment
+AccelerationStructure
+Opaque
+```
+
+## 4.3 Weitere Informationen
+
+Ein Binding kann zusätzlich beschreiben:
+
+```
+Stage Visibility
+Access Requirements
+Array Count
+Runtime Array
+Resource Layout Requirement
+```
+
+## 4.4 Push Constants
+
+Push Constants werden ausdrücklich getrennt modelliert:
+
+```
+GraphicsPushConstantRequirement
+```
+
+Sie sind keine gewöhnlichen Descriptor-/Binding-Einträge.
+
+---
+
+## 5. Resource Layout Description
+
+Neu:
+
+```
+GraphicsResourceLayoutDescription
+```
+
+Das neue Modell ist von den bestehenden Runtime-Typen getrennt:
+
+```
+GraphicsResourceSet
+GraphicsResourceLayout
+```
+
+Die bestehenden Runtime-Typen bleiben unverändert und behalten ihre bisherige Verantwortung für konkrete Laufzeit-Ressourcen.
+
+Das neue statische Layout-Modell enthält:
+
+```
+GraphicsResourceBindingDescription[]
+GraphicsPushConstantRequirement[]
+Fingerprint
+```
+
+## 5.1 Kompatible gemeinsame Bindings
+
+Mehrere Stages können dieselbe logische Ressource verwenden.
+
+Beispiel:
+
+```
+Vertex:
+  Set 0 / Binding 1 / UniformBuffer
+
+Fragment:
+  Set 0 / Binding 1 / UniformBuffer
+```
+
+Solche Bindings werden in einem Layout zusammengeführt und ihre Stage Visibility wird vereinigt.
+
+## 5.2 Binding-Konflikte
+
+Ein Konflikt wird erkannt, wenn dieselbe Position inkompatible Anforderungen besitzt, beispielsweise:
+
+```
+Vertex:
+  Set 0 / Binding 1 / UniformBuffer
+
+Fragment:
+  Set 0 / Binding 1 / CombinedImageSampler
+```
+
+Ebenso werden Konflikte erkannt bei:
+
+- unterschiedlichem Access
+- unterschiedlicher Array-Konfiguration
+- Runtime Array versus Fixed Array
+- abweichenden Layout Requirements
+
+## 5.3 Push-Constant-Prüfung
+
+Push-Constant-Ranges werden auf:
+
+- positive Größe
+- gültigen Offset
+- Stage Visibility
+- Überlappungen
+
+geprüft.
+
+Überlappende Ranges werden abgewiesen.
+
+---
+
+## 6. Resource Layout Fingerprint
+
+`GraphicsResourceLayoutDescription` berechnet einen deterministischen Fingerprint aus:
+
+```
+sortierten Binding Keys
+Resource Kind
+Access Requirements
+Array Count
+Runtime Array
+Stage Visibility
+Push Constant Ranges
+```
+
+Der Fingerprint ist unabhängig von:
+
+- Einfügereihenfolge
+- Dictionary-Reihenfolge
+- Debug Labels
+- nativen Handles
+- Backend-Typen
+
+Format:
+
+```
+sha256:<lowercase-hexadecimal-hash>
+```
+
+Resource Layout Identity und Pipeline Layout Identity bleiben getrennt.
+
+---
+
+## 7. Pipeline Layout Description
+
+Neu:
+
+```
+PipelineLayoutDescription
+```
+
+Das Modell kombiniert:
+
+```
+GraphicsResourceLayoutDescription[]
+GraphicsPushConstantRequirement[]
+```
+
+und berechnet daraus einen eigenen Pipeline-Layout-Fingerprint.
+
+Damit bleiben getrennt:
+
+```
+Resource Layout Fingerprint
+Pipeline Layout Fingerprint
+```
+
+Ein Pipeline Layout enthält keine:
+
+- Vulkan Descriptor Set Layouts
+- Vulkan Pipeline Layouts
+- OpenGL Program Objects
+- DirectX-12 Root Signatures
+- nativen Handles
+
+---
+
+## 8. Graphics Pipeline Description
+
+Neu:
+
+```
+GraphicsPipelineContractDescription
+```
+
+Die Description enthält:
+
+```
+GraphicsProgramReference
+PipelineLayoutDescription
+GraphicsShaderModuleDescription[]
+GraphicsVertexLayout?
+GraphicsPrimitiveTopology
+GraphicsRasterizationState
+GraphicsDepthStencilState
+GraphicsMultisampleState
+GraphicsBlendState
+GraphicsAttachmentRequirements?
+ConfigurationFingerprint
+```
+
+## 8.1 Graphics Program Reference
+
+```
+ShaderProgramId
+CompositionFingerprint
+```
+
+Damit referenziert die Pipeline ein konkretes Logical Program und dessen konkrete Artifact-Zusammensetzung.
+
+Sie verwendet keine Shader-Dateipfade.
+
+## 8.2 Graphics Shader Modules
+
+Die Shader Module werden stage-basiert referenziert.
+
+Geprüft wird:
+
+- keine doppelte Stage
+- keine Compute Stage innerhalb einer Graphics Pipeline
+
+## 8.3 Graphics States
+
+Backend-neutrale State-Modelle wurden ergänzt für:
+
+### Primitive Topology
+
+```
+PointList
+LineList
+LineStrip
+TriangleList
+TriangleStrip
+TriangleFan
+PatchList
+```
+
+### Rasterization
+
+```
+CullMode
+FrontFace
+PolygonMode
+```
+
+### Depth/Stencil
+
+```
+Depth Test
+Depth Write
+Compare Operation
+Stencil Test
+```
+
+### Multisampling
+
+```
+Sample Count
+Alpha-to-Coverage
+```
+
+### Blending
+
+```
+Blend Enable
+Color Factors
+Alpha Factors
+Color Operation
+Alpha Operation
+Write Mask
+```
+
+### Attachment Requirements
+
+```
+Color Formats
+Depth Format
+Stencil Format
+Sample Count
+```
+
+Die Attachment-Anforderungen enthalten keine nativen RenderPass- oder Framebuffer-Objekte.
+
+---
+
+## 9. Compute Pipeline Description
+
+Neu:
+
+```
+ComputePipelineDescription
+```
+
+Compute besitzt eine eigenständige Description und verwendet keine Graphics-spezifischen Pipeline States.
+
+Enthalten sind:
+
+```
+GraphicsProgramReference
+PipelineLayoutDescription
+Compute Shader Module
+GraphicsWorkgroupRequirements?
+ConfigurationFingerprint
+```
+
+Das Shader Module muss `ShaderStage.Compute` besitzen.
+
+Optional können Workgroup Requirements beschreiben:
+
+```
+X
+Y
+Z
+Specialization-Abhängigkeit
+```
+
+Nicht enthalten sind:
+
+- Dispatch-Größen
+- Queues
+- Scheduling
+- Device Limits
+- Command Encoding
+- native Compute Pipelines
+
+---
+
+## 10. Graphics-/Compute-Trennung
+
+Gemeinsam verwendet werden:
+
+```
+Program Reference
+Composition Fingerprint
+Pipeline Layout
+Shader Module Description
+Configuration Fingerprint
+```
+
+Graphics-spezifisch bleiben:
+
+```
+Vertex Input
+Primitive Topology
+Tessellation
+Rasterization
+Depth/Stencil
+Multisampling
+Blending
+Attachments
+```
+
+Compute-spezifisch bleiben:
+
+```
+Compute Entry Point
+Workgroup Requirements
+Compute Resource Requirements
+```
+
+Es wurde keine einzige übermäßig generische Pipelineklasse mit zahlreichen optionalen Graphics-/Compute-Properties eingeführt.
+
+---
+
+## 11. Integration mit Reflection und Shader Module
+
+TKE.Graphics verwaltet keine Reflection Results und keine Reflection Registry.
+
+Die Architektur bleibt:
+
+```
+Shader Module
+    Source
+    Compilation
+    Artifact
+    Reflection
+    Logical Program
+    Variant
+
+TKE.Graphics
+    GPU Shader Module Description
+    Resource Binding Description
+    Resource Layout Description
+    Pipeline Layout Description
+    Graphics Pipeline Description
+    Compute Pipeline Description
+```
+
+Die Phase-9-Reflection-Daten können in die neuen Graphics Resource Contracts projiziert werden.
+
+Eine solche Projection soll außerhalb von TKE.Graphics erfolgen, damit:
+
+- TKE.Graphics nicht von `TKingEngine.Modules` abhängig wird
+- die Reflection Registry im Shader Module bleibt
+- TKE.Graphics nur stabile GPU-relevante Snapshots konsumiert
+
+Eine konkrete Reflection-Projection wurde in dieser Phase nicht implementiert.
+
+---
+
+## 12. Bestehende Übergangsarchitektur
+
+Unverändert erhalten bleiben:
+
+```
+GraphicsShaderPipelineDescription
+GraphicsBlendedPipelineDescription
+ShaderPath-basierte Renderer-Pipeline-Auswahl
+IGraphicsBackend.SubmitShaders(CompiledShaderArtifact, ...)
+VulkanShaderBinary
+VulkanDescriptorManager
+VulkanGraphicsPipeline
+path-/stage-basierte Vulkan-Resolver
+```
+
+Diese Übergangslösungen wurden nicht umfassend migriert.
+
+Insbesondere wurde nicht geändert:
+
+```
+TKingEngine.Infrastructure/Graphics/Backend/IGraphicsBackend.cs
+TKingEngine.Infrastructure/Graphics/Integration/Vulkan/VulkanContext.cs
+TKingEngine.Modules/Renderer/Manager/RendererManager.cs
+```
+
+Die neuen Contracts existieren zunächst unabhängig vom alten Runtime-Pfad.
+
+---
+
+## 13. Identity- und Fingerprint-Modell
+
+Getrennt bleiben:
+
+```
+ShaderArtifactId
+ShaderProgramId
+ShaderProgramVariantId
+CompositionFingerprint
+ShaderReflectionResultId
+ResourceLayout Fingerprint
+PipelineLayout Fingerprint
+Graphics Pipeline Fingerprint
+Compute Pipeline Fingerprint
+```
+
+## Graphics Pipeline Fingerprint
+
+Berücksichtigt werden:
+
+- Program Identity
+- Program Composition Fingerprint
+- Pipeline Layout Fingerprint
+- Shader Module Artifact IDs
+- Shader Stages
+- Entry Points
+- Artifact Formats
+- Primitive Topology
+- Rasterization State
+- Depth/Stencil State
+- Multisampling State
+- Blend State
+- Attachment Requirements
+
+## Compute Pipeline Fingerprint
+
+Berücksichtigt werden:
+
+- Program Identity
+- Program Composition Fingerprint
+- Pipeline Layout Fingerprint
+- Compute Artifact ID
+- Compute Entry Point
+- Workgroup Requirements
+
+Nicht berücksichtigt werden:
+
+- Debug Labels
+- Registry-Reihenfolge
+- native GPU Handles
+- Compiler Runtime State
+- Zeitstempel
+
+Es wurde keine Pipeline Registry und kein Pipeline Cache implementiert.
+
+---
+
+## 14. Projektgrenzen
+
+Die neuen Contracts befinden sich ausschließlich in:
+
+```
+TKingEngine.Graphics
+```
+
+TKE.Graphics referenziert weiterhin nur:
+
+```
+TKingEngine.Internal
+TKingEngine.Mathematics
+```
+
+Es wurde keine Abhängigkeit eingeführt zu:
+
+```
+TKingEngine.Modules
+TKingEngine.Infrastructure
+TKingEngine.Root
+```
+
+Das Shader Module bleibt Eigentümer von:
+
+- Artifacts
+- Programs
+- Variants
+- Reflection
+- Compilation
+- Source Processing
+
+Infrastructure bleibt Eigentümer von:
+
+- Vulkan
+- nativen Shader Modules
+- nativen Pipeline Objects
+- Descriptor Allocation
+- Backend Translation
+
+Root und Composition wurden nicht um fachliche Logik erweitert.
+
+---
+
+## 15. Tests
+
+Neu erstellt:
+
+```
+TKingEngine.Test/Graphics/Shader/GraphicsShaderPipelineContractTests.cs
+```
+
+Abgedeckt werden:
+
+- deterministischer Resource Layout Fingerprint
+- Reihenfolgeunabhängigkeit
+- inkompatible Resource Bindings
+- kompatible Stage Visibility
+- Push-Constant-Überlappungen
+- Graphics Pipeline mit Compute Stage wird abgewiesen
+- Compute Pipeline benötigt Compute Stage
+- Compute Pipeline besitzt einen eigenen Fingerprint
+- Graphics-/Compute-Trennung
+
+---
+
+## 16. Testergebnis
+
+Gesamte Test-Suite:
+
+```
+633 Tests erfolgreich
+0 Fehler
+0 übersprungen
+```
+
+Während des Testlaufs erscheint weiterhin die bereits bestehende xUnit-Warnung:
+
+```
+xUnit1031
+EngineDiagnosticsSinkTests.cs
+```
+
+Diese Warnung stammt nicht aus Phase 10.
+
+---
+
+## 17. Build-Ergebnis
+
+Solution-Build:
+
+```
+0 Fehler
+0 Warnungen
+```
+
+Ausgeführt:
+
+```
+dotnet build The-King-Engine.sln --no-restore
+```
+
+Tests:
+
+```
+dotnet test TKingEngine.Test/TKingEngine.Test.csproj --no-restore
+```
+
+---
+
+## 18. Dokumentation
+
+Neu erstellt:
+
+```
+TKingEngine.Documentation/API/Obsidian/Personal/Todo/Shader Graphics Pipeline Contracts-Phase.md
+```
+
+Dokumentiert werden:
+
+- Shader Module Description
+- Resource Binding Contracts
+- Resource Layouts
+- Pipeline Layouts
+- Graphics-/Compute-Trennung
+- Pipeline-Fingerprints
+- Reflection-Projektionsgrenze
+- Abgrenzung zur Vulkan-Übergangsarchitektur
+
+Die bestehende persönliche Datei:
+
+```
+TKingEngine.Documentation/API/Obsidian/Personal/Todo/Shader Rework-Phase.md
+```
+
+wurde nicht verändert oder zurückgesetzt.
+
+---
+
+## 19. Bekannte Einschränkungen
+
+1. Die neuen Contracts sind additiv und noch nicht in den bestehenden Renderer-/Vulkan-Pfad migriert.
+2. `GraphicsResourceSet` und das bisherige `GraphicsResourceLayout` bleiben Runtime-/Material-Konzepte.
+3. Eine konkrete Reflection-Projection vom Shader Module nach TKE.Graphics wurde noch nicht implementiert.
+4. `GraphicsShaderModuleDescription` verwendet Stage und Entry Point als immutable Snapshot des referenzierten Artifacts.
+5. Eine automatische Prüfung dieses Snapshots gegen die Artifact Registry erfolgt noch nicht innerhalb von TKE.Graphics.
+6. Native Pipeline-Erstellung bleibt vollständig in späteren Backend-Phasen.
+7. Backend-Capability Validation wurde nicht implementiert.
+8. Die bestehenden path-basierten Übergangsverträge bleiben vorerst erhalten.
+
+---
+
+## 20. Geänderte und neue Dateien
+
+### Neue Graphics-Dateien
+
+```
+TKingEngine.Graphics/Shader/GraphicsShaderModuleDescription.cs
+TKingEngine.Graphics/Shader/Binding/GraphicsResourceBindingDescription.cs
+TKingEngine.Graphics/Shader/Binding/GraphicsResourceLayoutDescription.cs
+TKingEngine.Graphics/Shader/Pipeline/GraphicsPipelineLayoutDescription.cs
+TKingEngine.Graphics/Shader/Pipeline/GraphicsPipelineState.cs
+TKingEngine.Graphics/Shader/Pipeline/GraphicsPipelineDescriptionContracts.cs
+```
+
+### Neue Test-Datei
+
+```
+TKingEngine.Test/Graphics/Shader/GraphicsShaderPipelineContractTests.cs
+```
+
+### Neue Dokumentation
+
+```
+TKingEngine.Documentation/API/Obsidian/Personal/Todo/Shader Graphics Pipeline Contracts-Phase.md
+```
+
+Bestehende Shader-, Compiler-, Reflection-, Vulkan- und Renderer-Dateien wurden nicht geändert.
+
+---
+
+## 21. Git-Status
+
+Aktueller HEAD bleibt:
+
+```
+e06aa25 – Shader Rework Phase 9
+```
+
+Keine Commits oder Pushes wurden durchgeführt.
+
+Der Working Tree enthält:
+
+```
+M TKingEngine.Documentation/.obsidian/workspace.json
+M TKingEngine.Documentation/API/Obsidian/Personal/Todo/Shader Rework-Phase.md
+?? TKingEngine.Documentation/API/Obsidian/Personal/Todo/Shader Graphics Pipeline Contracts-Phase.md
+?? TKingEngine.Graphics/Shader/
+?? TKingEngine.Test/Graphics/Shader/
+```
+
+Die persönliche Roadmap-Datei wurde erhalten und nicht verändert.
+
+---
+
+## 22. Abschlussbewertung
+
+Phase 10 ist im freigegebenen Scope umgesetzt.
+
+TKE.Graphics besitzt nun ein backend-neutrales Fundament für:
+
+```
+GraphicsShaderModuleDescription
+GraphicsResourceBindingDescription
+GraphicsResourceLayoutDescription
+PipelineLayoutDescription
+GraphicsPipelineContractDescription
+ComputePipelineDescription
+```
+
+Die Verantwortlichkeitstrennung bleibt erhalten:
+
+```
+Shader Module
+    Source
+    Compilation
+    Artifacts
+    Programs
+    Variants
+    Reflection
+
+TKE.Graphics
+    GPU Shader Descriptions
+    Resource Binding Contracts
+    Resource Layouts
+    Pipeline Layouts
+    Graphics Pipeline Descriptions
+    Compute Pipeline Descriptions
+
+Infrastructure
+    Native Backend Translation
+    Vulkan Objects
+    Native Pipeline Creation
+```
+
+Die bestehende Vulkan- und Renderer-Übergangsarchitektur wurde bewusst nicht migriert. Phase 10 etabliert zunächst ausschließlich die neutralen GPU-Verträge und deren deterministische Konfigurationen.
