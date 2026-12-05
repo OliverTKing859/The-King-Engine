@@ -14,6 +14,7 @@ using TKingEngine.Modules.Shader.Facade;
 using TKingEngine.Modules.Shader.Registry;
 using TKingEngine.Modules.Shader.Stage;
 using TKingEngine.Modules.Shader.Source;
+using TKingEngine.Modules.Shader.Artifacts;
 
 namespace TKingEngine.Modules.Shader.Loader
 {
@@ -28,6 +29,7 @@ namespace TKingEngine.Modules.Shader.Loader
         private readonly ShaderStageResolver _stageResolver;
         private readonly IShaderCompilationService _compilationService;
         private readonly IShaderSourceProcessingService _sourceProcessing;
+        private readonly ShaderArtifactManager _artifactManager;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -54,6 +56,7 @@ namespace TKingEngine.Modules.Shader.Loader
                 ?? throw new ArgumentNullException(nameof(compilationService));
             this._sourceProcessing = sourceProcessing
                 ?? throw new ArgumentNullException(nameof(sourceProcessing));
+            this._artifactManager = new ShaderArtifactManager(this._registry);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -207,16 +210,19 @@ namespace TKingEngine.Modules.Shader.Loader
                     $"Shader compilation failed for '{normalizedAssetPath}'.{Environment.NewLine}{diagnostics}");
             }
 
+            ShaderArtifact artifact = _artifactManager.Publish(request, result, processing);
+
             // The current graphics bootstrap still consumes CompiledShaderArtifact.
-            // Keep that bridge local while the later artifact-management phase replaces it.
+            // Keep this adapter local while the graphics migration remains out of scope.
             return new CompiledShaderArtifact(
-                result.Artifact.Id,
-                result.Artifact.Request,
-                result.Artifact.Stage,
-                result.Artifact.Data,
+                artifact.Id,
+                artifact.Request,
+                artifact.Stage,
+                artifact.Data,
                 normalizedAssetPath,
-                result.Artifact.EntryPoint,
-                result.Artifact.Format.Value);
+                artifact.EntryPoint,
+                artifact.Format.Value,
+                artifact.Metadata);
         }
 
     }

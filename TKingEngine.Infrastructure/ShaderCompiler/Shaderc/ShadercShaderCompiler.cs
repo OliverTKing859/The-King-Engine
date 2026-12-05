@@ -157,8 +157,10 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
                 byte* bytes = shaderc.ResultGetBytes(result);
                 byte[] bytecode = new ReadOnlySpan<byte>(bytes, checked((int)length)).ToArray();
 
+                // The Shader Module replaces this transport identity during artifact
+                // finalization. Request IDs must never become persistent artifact IDs.
                 var artifact = new ShaderArtifact(
-                    new ShaderArtifactId($"artifact:{request.Id}:{TargetFormat}"),
+                    new ShaderArtifactId("compiler-output"),
                     request.Id,
                     request.Stage,
                     request.EntryPoint,

@@ -38,6 +38,8 @@ namespace TKingEngine.Internal.Shader.Artifacts
         /// <inheritdoc />
         public ShaderArtifactFormat Format { get; }
 
+        public ShaderArtifactMetadata Metadata { get; private set; } = ShaderArtifactMetadata.Empty;
+
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
@@ -53,7 +55,8 @@ namespace TKingEngine.Internal.Shader.Artifacts
             ReadOnlyMemory<byte> bytecode,
             string               name,
             string               entryPoint,
-            string               binaryFormat)
+            string               binaryFormat,
+            ShaderArtifactMetadata? metadata = null)
             : this(
                 new ShaderArtifactId($"legacy:{name}:{stage}:{entryPoint}:{binaryFormat}"),
                 request: null,
@@ -61,7 +64,8 @@ namespace TKingEngine.Internal.Shader.Artifacts
                 bytecode,
                 name,
                 entryPoint,
-                binaryFormat)
+                 binaryFormat,
+                 metadata)
         { }
 
         /// <summary>
@@ -91,6 +95,21 @@ namespace TKingEngine.Internal.Shader.Artifacts
             Id = artifactId;
             Request = request;
             Format = new ShaderArtifactFormat(binaryFormat);
+            Metadata = new ShaderArtifactMetadata(isLegacy: true);
+        }
+
+        public CompiledShaderArtifact(
+            ShaderArtifactId artifactId,
+            ShaderCompilationRequestId? request,
+            ShaderStage stage,
+            ReadOnlyMemory<byte> bytecode,
+            string name,
+            string entryPoint,
+            string binaryFormat,
+            ShaderArtifactMetadata? metadata)
+            : this(artifactId, request, stage, bytecode, name, entryPoint, binaryFormat)
+        {
+            Metadata = metadata ?? new ShaderArtifactMetadata(isLegacy: true);
         }
     }
 }

@@ -842,3 +842,28 @@ Analyse
 ```
 
 Die nächste Analyse soll zunächst den tatsächlichen Phase-5-Stand prüfen und anschließend ausschließlich den freigegebenen Scope der nächsten Roadmap-Phase behandeln.
+
+---
+
+## J. Phase-6-Implementierungsstand
+
+Phase 6 etabliert `ShaderArtifact` als kanonisches, technologieunabhängiges Artifact-Modell.
+Die endgültige Artifact Identity wird im Shader Module aus dem verarbeiteten Source-Inhalt,
+Compilation Target, Stage, Entry Point, Options und Compiler-Identität deterministisch berechnet.
+Request IDs, Pfade und Zeitstempel sind nicht Bestandteil der Identity.
+
+Compiler- und Source-Provenance werden als immutable Artifact-Metadaten snapshot-basiert am Artifact
+gespeichert. Transitive Dependency-Informationen dienen der Nachvollziehbarkeit und sind nicht
+automatisch Teil der Artifact Identity.
+
+Die Artifact Registry verwaltet Artifacts primär über `ShaderArtifactId` und führt zusätzliche
+Indizes für Source Assets, Source Units und Shader Stages. Path-/Stage-basierte Zugriffe bleiben
+als transitionaler Graphics-Kompatibilitätszugriff erhalten.
+
+Die Publication akzeptiert ausschließlich erfolgreiche Compilation-Ergebnisse. Fehlgeschlagene,
+ungültige, nicht unterstützte oder abgebrochene Ergebnisse werden nicht veröffentlicht und können
+kein bestehendes gültiges Artifact ersetzen.
+
+Nicht Bestandteil dieser Phase sind Artifact-Caches, persistente Speicherung, Generation Tracking,
+asynchrone Worker, dependency-aware Hot Reload, Program Composition, Reflection und Graphics-Pipeline-
+Migration.
