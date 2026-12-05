@@ -15,6 +15,7 @@ using TKingEngine.Modules.Graphics.Config;
 
 using TKingEngine.Root.Engine.Modules;
 using TKingEngine.Infrastructure.ShaderCompiler.Shaderc;
+using TKingEngine.Infrastructure.ShaderCompiler.Reflection;
 
 using EngineGraphicsConfig = TKingEngine.Internal.Graphics.Config.GraphicsConfig;
 using EngineInputConfig    = TKingEngine.Internal.Input.Backend.Config.InputConfig;
@@ -63,7 +64,7 @@ internal sealed class ModuleRegistration
             new InputModule(_logger, new SilkNetInputSettings(), new EngineInputConfig(), inputConfiguration),
             new CursorModule(_logger, new SilkNetCursorSettings()),
             // Concrete compiler selection is composition wiring; ShaderModule consumes only IShaderCompiler.
-            new ShaderModule(_logger, new ShadercShaderCompiler()),
+             new ShaderModule(_logger, new ShadercShaderCompiler(), new SpirvShaderReflector()),
             graphicsConfiguration,
             new GraphicsModule(_logger, new VulkanSettings(), new EngineGraphicsConfig(), graphicsConfiguration),
             new AssetsModule(_logger),

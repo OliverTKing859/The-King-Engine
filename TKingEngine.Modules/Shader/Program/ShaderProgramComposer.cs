@@ -1,6 +1,8 @@
 using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Stage;
 using TKingEngine.Modules.Shader.Registry;
+using TKingEngine.Modules.Shader.Reflection;
+using TKingEngine.Internal.Shader.Reflection;
 
 namespace TKingEngine.Modules.Shader.Program;
 
@@ -8,13 +10,16 @@ internal sealed class ShaderProgramComposer
 {
     private readonly IShaderRegistry _artifacts;
     private readonly IShaderProgramRegistry _programs;
+    private readonly IShaderProgramInterfaceValidator? _interfaceValidator;
 
     public ShaderProgramComposer(
         IShaderRegistry artifacts,
-        IShaderProgramRegistry programs)
+        IShaderProgramRegistry programs,
+        IShaderProgramInterfaceValidator? interfaceValidator = null)
     {
         _artifacts = artifacts ?? throw new ArgumentNullException(nameof(artifacts));
         _programs = programs ?? throw new ArgumentNullException(nameof(programs));
+        _interfaceValidator = interfaceValidator;
     }
 
     public ShaderProgramCompositionResult Compose(IShaderProgramDefinition definition)
@@ -41,6 +46,23 @@ internal sealed class ShaderProgramComposer
         IShaderProgram program = definition.Kind == ShaderProgramKind.Graphics
             ? new GraphicsShaderProgram(definition.Id, definition.Label, fingerprint, artifactMap)
             : new ComputeShaderProgram(definition.Id, definition.Label, fingerprint, artifactMap);
+
+        if (_interfaceValidator is not null)
+        {
+            ShaderProgramInterfaceValidationResult interfaceValidation = _interfaceValidator.Validate(program);
+            if (!interfaceValidation.IsValid)
+            {
+                return ShaderProgramCompositionResult.Failure(interfaceValidation.Diagnostics.Select(static diagnostic =>
+                    new ShaderProgramDiagnostic(
+                        diagnostic.Severity == ShaderReflectionDiagnosticSeverity.Error
+                            ? ShaderProgramDiagnosticSeverity.Error
+                            : ShaderProgramDiagnosticSeverity.Warning,
+                        diagnostic.Code,
+                        diagnostic.Message,
+                        diagnostic.Stage,
+                        diagnostic.Artifact)));
+            }
+        }
 
         try
         {

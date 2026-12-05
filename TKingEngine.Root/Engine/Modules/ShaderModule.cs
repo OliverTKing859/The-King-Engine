@@ -15,9 +15,11 @@ using TKingEngine.Modules.Shader.Source;
 using TKingEngine.Modules.Shader.Compilation;
 using TKingEngine.Modules.Shader.Program;
 using TKingEngine.Modules.Shader.Variant;
+using TKingEngine.Modules.Shader.Reflection;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Internal.Shader.Compiler;
 using TKingEngine.Internal.Shader.Source;
+using TKingEngine.Internal.Shader.Reflection;
 
 namespace TKingEngine.Root.Engine.Modules
 {
@@ -81,6 +83,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// <summary>🖨️ <i>Logger used for assets subsystem lifecycle diagnostics.</i></summary>
         private readonly        ILogger     _logger;
         private readonly        IShaderCompiler _compiler;
+        private readonly        IShaderReflector _reflector;
         private IAssetLoader? _assetLoader;
         private ShaderHotReloadCoordinator? _hotReload;
         /// <summary>📦 <i>Logging category assigned to the input module.</i></summary>
@@ -109,6 +112,8 @@ namespace TKingEngine.Root.Engine.Modules
         public IShaderVariantRegistry VariantRegistry { get; private set; } = null!;
         public ShaderProgramVariantRegistry ProgramVariantRegistry { get; private set; } = null!;
         public ShaderProgramVariantComposer ProgramVariantComposer { get; private set; } = null!;
+        public IShaderReflectionRegistry ReflectionRegistry { get; private set; } = null!;
+        public IShaderReflectionService ReflectionService { get; private set; } = null!;
         /// <summary>
         /// </summary>
         /// <remarks>
@@ -132,13 +137,15 @@ namespace TKingEngine.Root.Engine.Modules
         /// <inheritdoc />
         /// <remarks>
         /// </remarks>
-        public ShaderModule(ILogger logger, IShaderCompiler compiler)
+        public ShaderModule(ILogger logger, IShaderCompiler compiler, IShaderReflector reflector)
         {
             ArgumentNullException.ThrowIfNull(logger);
             ArgumentNullException.ThrowIfNull(compiler);
+            ArgumentNullException.ThrowIfNull(reflector);
 
             this._logger = logger;
             this._compiler = compiler;
+            this._reflector = reflector;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -167,12 +174,20 @@ namespace TKingEngine.Root.Engine.Modules
 
             Manager  = new ShaderManager();
             Registry = new ShaderRegistry(Manager);
+            ReflectionRegistry = new ShaderReflectionRegistry();
+            ReflectionService = new ShaderReflectionService(
+                new[] { _reflector }, ReflectionRegistry);
             ProgramRegistry = new ShaderProgramRegistry();
-            ProgramComposer = new ShaderProgramComposer(Registry, ProgramRegistry);
+            IShaderProgramInterfaceValidator interfaceValidator =
+                new ShaderProgramInterfaceValidator(Registry, ReflectionRegistry);
+            ProgramComposer = new ShaderProgramComposer(
+                Registry,
+                ProgramRegistry,
+                interfaceValidator);
             VariantRegistry = new ShaderVariantRegistry();
             ProgramVariantRegistry = new ShaderProgramVariantRegistry();
             ProgramVariantComposer = new ShaderProgramVariantComposer(
-                ProgramRegistry, VariantRegistry, Registry, ProgramVariantRegistry);
+                ProgramRegistry, VariantRegistry, Registry, ProgramVariantRegistry, interfaceValidator);
             Facade   = new ShaderFacade();
         }
 
@@ -265,7 +280,8 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             if (ProgramRegistry is null || ProgramComposer is null
-                || VariantRegistry is null || ProgramVariantRegistry is null || ProgramVariantComposer is null)
+                || VariantRegistry is null || ProgramVariantRegistry is null || ProgramVariantComposer is null
+                || ReflectionRegistry is null || ReflectionService is null)
                 throw new InvalidOperationException(
                     "Shader program management is not initialized."
             );
@@ -347,6 +363,7 @@ namespace TKingEngine.Root.Engine.Modules
             ProgramRegistry?.Clear();
             VariantRegistry?.Clear();
             ProgramVariantRegistry?.Clear();
+            ReflectionRegistry?.Clear();
             Manager?.Dispose();
 
             Manager  = null!;
@@ -356,6 +373,8 @@ namespace TKingEngine.Root.Engine.Modules
             VariantRegistry = null!;
             ProgramVariantRegistry = null!;
             ProgramVariantComposer = null!;
+            ReflectionRegistry = null!;
+            ReflectionService = null!;
             Loader   = null!;
             _assetLoader = null;
 

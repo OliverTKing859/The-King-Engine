@@ -2,8 +2,10 @@ using System.Security.Cryptography;
 using System.Text;
 using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Stage;
+using TKingEngine.Internal.Shader.Reflection;
 using TKingEngine.Modules.Shader.Program;
 using TKingEngine.Modules.Shader.Registry;
+using TKingEngine.Modules.Shader.Reflection;
 
 namespace TKingEngine.Modules.Shader.Variant;
 
@@ -13,17 +15,20 @@ internal sealed class ShaderProgramVariantComposer
     private readonly IShaderVariantRegistry _variants;
     private readonly IShaderRegistry _artifacts;
     private readonly ShaderProgramVariantRegistry _programVariants;
+    private readonly IShaderProgramInterfaceValidator? _interfaceValidator;
 
     public ShaderProgramVariantComposer(
         IShaderProgramRegistry programs,
         IShaderVariantRegistry variants,
         IShaderRegistry artifacts,
-        ShaderProgramVariantRegistry programVariants)
+        ShaderProgramVariantRegistry programVariants,
+        IShaderProgramInterfaceValidator? interfaceValidator = null)
     {
         _programs = programs ?? throw new ArgumentNullException(nameof(programs));
         _variants = variants ?? throw new ArgumentNullException(nameof(variants));
         _artifacts = artifacts ?? throw new ArgumentNullException(nameof(artifacts));
         _programVariants = programVariants ?? throw new ArgumentNullException(nameof(programVariants));
+        _interfaceValidator = interfaceValidator;
     }
 
     public ShaderProgramVariantCompositionResult Compose(ShaderProgramVariantDefinition definition)
@@ -67,6 +72,22 @@ internal sealed class ShaderProgramVariantComposer
 
         if (diagnostics.Count > 0)
             return ShaderProgramVariantCompositionResult.Failure(diagnostics);
+
+        if (_interfaceValidator is not null)
+        {
+            var artifactMap = definition.Assignments.ToDictionary(
+                assignment => assignment.Stage,
+                assignment => assignment.Artifact);
+            string validationFingerprint = string.Join(";", artifactMap.OrderBy(pair => pair.Key)
+                .Select(pair => $"{pair.Key}:{pair.Value}"));
+            IShaderProgram validationProgram = program.Kind == ShaderProgramKind.Graphics
+                ? new GraphicsShaderProgram(definition.Program, definition.Label, validationFingerprint, artifactMap)
+                : new ComputeShaderProgram(definition.Program, definition.Label, validationFingerprint, artifactMap);
+            ShaderProgramInterfaceValidationResult interfaceResult = _interfaceValidator.Validate(validationProgram);
+            if (!interfaceResult.IsValid)
+                return ShaderProgramVariantCompositionResult.Failure(interfaceResult.Diagnostics.Select(static diagnostic =>
+                    new ShaderProgramVariantDiagnostic(diagnostic.Code, diagnostic.Message)));
+        }
 
         string fingerprint = CalculateFingerprint(definition.Program, definition.Assignments);
         var result = new ShaderProgramVariant(
