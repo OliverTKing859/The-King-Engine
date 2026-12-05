@@ -129,7 +129,7 @@ Ziel: Die eigentliche Compilation-Orchestrierung innerhalb des Shader Modules et
 
 Das Shader Module entscheidet und orchestriert. Die Infrastructure führt die technologieabhängige Compiler-Integration aus.
 
-## **Phase 6 – Artifact Identity, Registry & Management**
+## **~~Phase 6 – Artifact Identity, Registry & Management~~**
 
 Ziel: Kompilierte Shader-Ergebnisse zuverlässig identifizieren, verwalten und wiederverwenden können.
 

@@ -13,6 +13,7 @@ using TKingEngine.Modules.Shader.Stage;
 using TKingEngine.Modules.Shader.HotReload;
 using TKingEngine.Modules.Shader.Source;
 using TKingEngine.Modules.Shader.Compilation;
+using TKingEngine.Modules.Shader.Program;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Internal.Shader.Compiler;
 using TKingEngine.Internal.Shader.Source;
@@ -102,6 +103,8 @@ namespace TKingEngine.Root.Engine.Modules
         /// <remarks>
         /// </remarks>
         public IShaderRegistry Registry { get; private set; } = null!;
+        public IShaderProgramRegistry ProgramRegistry { get; private set; } = null!;
+        public ShaderProgramComposer ProgramComposer { get; private set; } = null!;
         /// <summary>
         /// </summary>
         /// <remarks>
@@ -160,6 +163,8 @@ namespace TKingEngine.Root.Engine.Modules
 
             Manager  = new ShaderManager();
             Registry = new ShaderRegistry(Manager);
+            ProgramRegistry = new ShaderProgramRegistry();
+            ProgramComposer = new ShaderProgramComposer(Registry, ProgramRegistry);
             Facade   = new ShaderFacade();
         }
 
@@ -251,6 +256,11 @@ namespace TKingEngine.Root.Engine.Modules
                     "Shader registry is not initialized."
             );
 
+            if (ProgramRegistry is null || ProgramComposer is null)
+                throw new InvalidOperationException(
+                    "Shader program management is not initialized."
+            );
+
             if (Loader is null)
                 throw new InvalidOperationException(
                     "Shader loader is not initialized."
@@ -325,10 +335,13 @@ namespace TKingEngine.Root.Engine.Modules
             _hotReload?.Dispose();
             _hotReload = null;
             Registry?.Clear();
+            ProgramRegistry?.Clear();
             Manager?.Dispose();
 
             Manager  = null!;
             Registry = null!;
+            ProgramRegistry = null!;
+            ProgramComposer = null!;
             Loader   = null!;
             _assetLoader = null;
 
