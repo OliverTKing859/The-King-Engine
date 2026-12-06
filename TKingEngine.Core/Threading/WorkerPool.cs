@@ -20,6 +20,7 @@ internal sealed class WorkerPool : IDisposable
     private readonly CountdownEvent _workersStopped;
     private readonly CancellationTokenRegistration _cancellationRegistration;
     private readonly ConcurrentDictionary<ulong, WorkerJob> _jobs = new();
+    private readonly ConcurrentQueue<WorkerResult> _overflowResults = new();
     private readonly Thread[] _workers;
     private int _state = (int)ThreadingLifecycleState.Created;
     private long _nextJobId;
@@ -100,7 +101,8 @@ internal sealed class WorkerPool : IDisposable
     public WorkerJob? Submit<T>(
         Func<CancellationToken, T> work,
         ulong generation = 0,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        Action<WorkerResult>? completed = null)
     {
         _threading.RequireRole(ThreadRole.Game);
         ArgumentNullException.ThrowIfNull(work);
@@ -116,6 +118,7 @@ internal sealed class WorkerPool : IDisposable
             unchecked((ulong)Interlocked.Increment(ref _nextJobId)),
             generation,
             cancellation);
+        job.Completed = completed;
 
         _jobs[job.Id] = job;
         if (!this._work.TryWrite(new WorkItem(
@@ -188,7 +191,10 @@ internal sealed class WorkerPool : IDisposable
         foreach (WorkerJob job in _jobs.Values)
         {
             if (_jobs.TryRemove(job.Id, out _))
+            {
                 job.Dispose();
+                job.DisposeCompletionSignal();
+            }
         }
 
         _cancellationRegistration.Dispose();
@@ -288,14 +294,36 @@ internal sealed class WorkerPool : IDisposable
                 exception);
         }
 
-        _jobs.TryRemove(item.Job.Id, out _);
         if (!_results.TryWrite(result))
         {
-            item.Job.Dispose();
+            _overflowResults.Enqueue(result);
+            item.Job.MarkCompleted();
             return;
         }
+        item.Job.MarkCompleted();
+    }
 
-        item.Job.Dispose();
+    /// <summary>Delivers completed worker results on the owning Game thread.</summary>
+    public void DispatchResults()
+    {
+        _threading.RequireRole(ThreadRole.Game);
+        while (_results.TryRead(out WorkerResult result) || _overflowResults.TryDequeue(out result))
+        {
+            if (_jobs.TryRemove(result.JobId, out WorkerJob? job))
+            {
+                try { job.Completed?.Invoke(result); }
+                catch (Exception exception)
+                {
+                    _logger.Error(LogCategory.Core, nameof(WorkerPool),
+                        $"Worker completion callback failed for job {result.JobId}.", exception);
+                }
+                finally
+                {
+                    job.Dispose();
+                    job.DisposeCompletionSignal();
+                }
+            }
+        }
     }
 
     private void SignalWorkerWakes()

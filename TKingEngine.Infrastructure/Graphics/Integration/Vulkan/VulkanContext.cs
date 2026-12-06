@@ -22,6 +22,7 @@ using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkPhysical
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGraphicsPipeline;
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline;
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRenderer;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSynchronization;
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkDescriptor;
 using TKingEngine.Graphics.Commands.Submission;
 
@@ -120,6 +121,8 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
         private readonly Dictionary<PipelineKey, VulkanGraphicsPipeline> _vkGraphicsPipelines;
         private readonly Dictionary<PipelineKey, VulkanGraphicsPipeline> _fallbackGraphicsPipelines = new();
         private readonly Dictionary<string, VulkanPipelineLayout> _contractLayouts = new(StringComparer.Ordinal);
+        private readonly List<RetiredPipeline> _retiredPipelines = new();
+        private readonly List<RetiredLayout> _retiredLayouts = new();
         private RenderPass _pipelineRenderPass;
         private bool       _hasPipelineRenderPass;
         private VulkanShaderBinary           _vkVertexShader;
@@ -272,7 +275,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
         public void BindFrameCompletionHandler(Action<ulong> handler)
         {
             ArgumentNullException.ThrowIfNull(handler);
-            _vkRenderer.BindFrameCompletionHandler(handler);
+            _vkRenderer.BindFrameCompletionHandler(frameId =>
+            {
+                RetireCompletedResources();
+                handler(frameId);
+            });
         }
 
         /// <summary>
@@ -288,6 +295,18 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
             foreach (VulkanGraphicsPipeline pipeline in _vkGraphicsPipelines.Values)
                 pipeline.Dispose();
             _vkGraphicsPipelines.Clear();
+            foreach (VulkanGraphicsPipeline pipeline in _fallbackGraphicsPipelines.Values)
+                pipeline.Dispose();
+            _fallbackGraphicsPipelines.Clear();
+            foreach (RetiredPipeline pipeline in _retiredPipelines)
+                pipeline.Pipeline.Dispose();
+            _retiredPipelines.Clear();
+            foreach (VulkanPipelineLayout layout in _contractLayouts.Values)
+                layout.Dispose();
+            _contractLayouts.Clear();
+            foreach (RetiredLayout layout in _retiredLayouts)
+                layout.Layout.Dispose();
+            _retiredLayouts.Clear();
             _presenter.Resize(extent);
         }
 
@@ -297,6 +316,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                 return;
 
             _device.WaitIdle();
+            _vkRenderer.DetachDescriptorManager(_descriptorManager);
             _descriptorManager.Dispose();
             _descriptorManager = null;
         }
@@ -393,7 +413,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                     vertexShader.EntryPoint,
                     fragmentShader.EntryPoint);
                 if (_fallbackGraphicsPipelines.Remove(key, out VulkanGraphicsPipeline? previous))
-                    previous.Dispose();
+                    RetirePipeline(previous);
                 _vkGraphicsPipelines.Add(key, pipeline);
                 return pipeline;
             }
@@ -473,7 +493,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                     vertexDescription.EntryPoint,
                     fragmentDescription.EntryPoint);
                 if (_fallbackGraphicsPipelines.Remove(key, out VulkanGraphicsPipeline? previous))
-                    previous.Dispose();
+                    RetirePipeline(previous);
                 _vkGraphicsPipelines.Add(key, pipeline);
                 return pipeline;
             }
@@ -482,7 +502,9 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                 if (createdLayout)
                 {
                     _contractLayouts.Remove(description.Layout.Fingerprint);
-                    nativeLayout.Dispose();
+                    // The layout was never published to an active pipeline, so it is
+                    // safe to retire it on the render-context completion boundary.
+                    RetireLayout(nativeLayout);
                 }
                 if (_fallbackGraphicsPipelines.Remove(key, out VulkanGraphicsPipeline? fallback))
                 {
@@ -513,10 +535,6 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
         {
             if (_pendingPipelineInvalidations.IsEmpty)
                 return;
-
-            // GPU stall: safe because hot reload is infrequent and DeviceWaitIdle is
-            // the same synchronization used during swapchain recreation.
-            _device.WaitIdle();
 
             while (_pendingPipelineInvalidations.TryDequeue(out string? path))
                 ApplyPipelineInvalidation(path);
@@ -583,6 +601,51 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
             return string.Equals(pipelinePath, vertexShaderPath, StringComparison.OrdinalIgnoreCase);
         }
 
+        private void RetirePipeline(VulkanGraphicsPipeline pipeline)
+        {
+            if (!pipeline.IsDisposed)
+                _retiredPipelines.Add(new RetiredPipeline(pipeline));
+        }
+
+        private void RetireLayout(VulkanPipelineLayout layout)
+        {
+            _retiredLayouts.Add(new RetiredLayout(layout));
+        }
+
+        private void RetireCompletedResources()
+        {
+            for (int i = _retiredPipelines.Count - 1; i >= 0; i--)
+            {
+                RetiredPipeline retired = _retiredPipelines[i];
+                if (--retired.FramesRemaining <= 0)
+                {
+                    retired.Pipeline.Dispose();
+                    _retiredPipelines.RemoveAt(i);
+                }
+            }
+            for (int i = _retiredLayouts.Count - 1; i >= 0; i--)
+            {
+                RetiredLayout retired = _retiredLayouts[i];
+                if (--retired.FramesRemaining <= 0)
+                {
+                    retired.Layout.Dispose();
+                    _retiredLayouts.RemoveAt(i);
+                }
+            }
+        }
+
+        private sealed class RetiredPipeline(VulkanGraphicsPipeline pipeline)
+        {
+            public VulkanGraphicsPipeline Pipeline { get; } = pipeline;
+            public int FramesRemaining { get; set; } = VulkanSynchronization.MaxFramesInFlight;
+        }
+
+        private sealed class RetiredLayout(VulkanPipelineLayout layout)
+        {
+            public VulkanPipelineLayout Layout { get; } = layout;
+            public int FramesRemaining { get; set; } = VulkanSynchronization.MaxFramesInFlight;
+        }
+
         private readonly record struct PipelineKey(
             GraphicsVertexLayout Layout,
             string Identity,
@@ -628,7 +691,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
             foreach (VulkanPipelineLayout layout in _contractLayouts.Values)
                 layout.Dispose();
             _contractLayouts.Clear();
-            _descriptorManager?.Dispose();
+            if (_descriptorManager is { } descriptorManager)
+            {
+                _vkRenderer.DetachDescriptorManager(descriptorManager);
+                descriptorManager.Dispose();
+            }
             _descriptorManager = null;
             _vkVertexShader.Dispose();
             _vkFragmentShader.Dispose();

@@ -100,30 +100,23 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
             IShaderSourceUnit sourceUnit = request.SourceUnit
                 ?? throw new InvalidOperationException("The compilation request has no source unit.");
 
+            // A compiler/options pair is deliberately owned by this invocation.
+            // Shaderc does not provide a portable managed thread-safety contract for
+            // sharing these native handles, so worker jobs never share compiler state.
             ShadercApi shaderc = ShadercApi.GetApi();
-            Compiler* compiler = shaderc.CompilerInitialize();
-
-            if (compiler is null)
-            {
-                return Failure(
-                    request,
-                    "Shaderc compiler initialization failed.",
-                    "CompilerInitialize");
-            }
-
-            CompileOptions* options = shaderc.CompileOptionsInitialize();
-            if (options is null)
-            {
-                shaderc.CompilerRelease(compiler);
-                return Failure(
-                    request,
-                    "Shaderc compile options initialization failed.",
-                    "CompileOptionsInitialize");
-            }
-
+            Compiler* compiler = null;
+            CompileOptions* options = null;
             CompilationResult* result = null;
             try
             {
+                compiler = shaderc.CompilerInitialize();
+                if (compiler is null)
+                    return Failure(request, "Shaderc compiler initialization failed.", "CompilerInitialize");
+
+                options = shaderc.CompileOptionsInitialize();
+                if (options is null)
+                    return Failure(request, "Shaderc compile options initialization failed.", "CompileOptionsInitialize");
+
                 shaderc.CompileOptionsSetSourceLanguage(options, SourceLanguage.Glsl);
                 foreach ((string name, string value) in request.Options.Defines)
                 {
@@ -183,8 +176,10 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
                 if (result is not null)
                     shaderc.ResultRelease(result);
 
-                shaderc.CompileOptionsRelease(options);
-                shaderc.CompilerRelease(compiler);
+                if (options is not null)
+                    shaderc.CompileOptionsRelease(options);
+                if (compiler is not null)
+                    shaderc.CompilerRelease(compiler);
             }
         }
         catch (OperationCanceledException)

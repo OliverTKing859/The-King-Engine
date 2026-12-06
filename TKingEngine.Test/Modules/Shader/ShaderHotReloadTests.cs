@@ -122,8 +122,15 @@ public sealed class ShaderHotReloadTests : IDisposable
 
         var invalidatedPaths = new ConcurrentBag<string>();
         var signal           = new ManualResetEventSlim(false);
-        var mockShaderLoader = new RecordingShaderLoader(_ => signal.Set());
-        var mockGraphics     = new RecordingGraphicsManager(path => invalidatedPaths.Add(path));
+        // Signal only after the coordinator has completed the post-reload
+        // invalidation step. The loader callback represents compilation, not the
+        // completion of the coordinator's handoff.
+        var mockShaderLoader = new RecordingShaderLoader(_ => { });
+        var mockGraphics     = new RecordingGraphicsManager(path =>
+        {
+            invalidatedPaths.Add(path);
+            signal.Set();
+        });
         using var cts        = new CancellationTokenSource();
 
         using var coordinator = new ShaderHotReloadCoordinator(

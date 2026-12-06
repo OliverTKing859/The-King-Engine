@@ -6,6 +6,7 @@ using TKingEngine.Internal.Shader.Reflection;
 using TKingEngine.Modules.Shader.Program;
 using TKingEngine.Modules.Shader.Registry;
 using TKingEngine.Modules.Shader.Reflection;
+using TKingEngine.Modules.Shader.HotReload;
 
 namespace TKingEngine.Modules.Shader.Variant;
 
@@ -16,26 +17,43 @@ internal sealed class ShaderProgramVariantComposer
     private readonly IShaderRegistry _artifacts;
     private readonly ShaderProgramVariantRegistry _programVariants;
     private readonly IShaderProgramInterfaceValidator? _interfaceValidator;
+    private readonly ShaderRuntimeStateStore? _runtimeState;
+    private readonly ShaderProgramVariantDefinitionRegistry? _definitions;
 
     public ShaderProgramVariantComposer(
         IShaderProgramRegistry programs,
         IShaderVariantRegistry variants,
         IShaderRegistry artifacts,
         ShaderProgramVariantRegistry programVariants,
-        IShaderProgramInterfaceValidator? interfaceValidator = null)
+        IShaderProgramInterfaceValidator? interfaceValidator = null,
+        ShaderRuntimeStateStore? runtimeState = null,
+        ShaderProgramVariantDefinitionRegistry? definitions = null)
     {
         _programs = programs ?? throw new ArgumentNullException(nameof(programs));
         _variants = variants ?? throw new ArgumentNullException(nameof(variants));
         _artifacts = artifacts ?? throw new ArgumentNullException(nameof(artifacts));
         _programVariants = programVariants ?? throw new ArgumentNullException(nameof(programVariants));
         _interfaceValidator = interfaceValidator;
+        _runtimeState = runtimeState;
+        _definitions = definitions;
     }
 
     public ShaderProgramVariantCompositionResult Compose(ShaderProgramVariantDefinition definition)
+        => ComposeInternal(definition, 0, publish: true);
+
+    public ShaderProgramVariantCompositionResult ComposeCandidate(ShaderProgramVariantDefinition definition, long generation)
+        => ComposeInternal(definition, generation, publish: false);
+
+    private ShaderProgramVariantCompositionResult ComposeInternal(ShaderProgramVariantDefinition definition, long generation, bool publish)
     {
         ArgumentNullException.ThrowIfNull(definition);
         var diagnostics = new List<ShaderProgramVariantDiagnostic>();
-        if (!_programs.TryGet(definition.Program, out IShaderProgram program))
+        IShaderProgram? program = null;
+        bool hasProgram = (_runtimeState is not null &&
+                           (_runtimeState.TryGetCandidateProgram(definition.Program, generation, out program!)
+                            || _runtimeState.TryGetActiveProgram(definition.Program, out program!, out _)))
+                          || _programs.TryGet(definition.Program, out program!);
+        if (!hasProgram)
         {
             diagnostics.Add(new("ProgramNotFound", $"Program '{definition.Program}' was not found."));
             return ShaderProgramVariantCompositionResult.Failure(diagnostics);
@@ -98,7 +116,8 @@ internal sealed class ShaderProgramVariantComposer
             definition.Label);
         try
         {
-            _programVariants.Publish(result);
+            if (publish)
+                _programVariants.Publish(result);
         }
         catch (InvalidOperationException exception)
         {
@@ -107,6 +126,17 @@ internal sealed class ShaderProgramVariantComposer
                 new ShaderProgramVariantDiagnostic("PublicationConflict", exception.Message)
             });
         }
+
+        if (_runtimeState is not null)
+        {
+            _runtimeState.RegisterVariantDependencies(result.Id, result.Program,
+                result.Assignments.Select(static assignment => assignment.Artifact));
+            if (_runtimeState.TryBeginVariantCandidate(result.Id, result, generation) && publish)
+                _runtimeState.TryActivateVariantCandidate(result.Id, generation);
+        }
+
+        if (publish)
+            _definitions?.Register(definition);
 
         return ShaderProgramVariantCompositionResult.Success(result);
     }

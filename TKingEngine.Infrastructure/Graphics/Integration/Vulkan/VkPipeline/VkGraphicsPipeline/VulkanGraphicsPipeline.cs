@@ -59,6 +59,8 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🐍 Native Vulkan graphics pipeline handle.</summary>
         public VulkanPipeline Handle { get; private set; }
+        public bool IsValid => Handle.Handle != 0;
+        public bool IsDisposed { get; private set; }
         /// <summary>📖 Pipeline layout handle defining resource bindings and push constants.</summary>
         public PipelineLayout Layout { get; private set; }
         public VulkanPipelineLayout? ContractLayout { get; }
@@ -462,6 +464,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
         /// </remarks>
         public void Dispose()
         {
+            if (IsDisposed)
+                return;
+            IsDisposed = true;
+
             if (Handle.Handle != 0)
             _vkApi.DestroyPipeline(
                 _vkDevice,

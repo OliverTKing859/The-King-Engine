@@ -2,11 +2,16 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
 using TKingEngine.Core.HotReload;
+using TKingEngine.Core.Threading;
+using System.Collections.Concurrent;
 
 using TKingEngine.Modules.Assets.Loader;
 using TKingEngine.Modules.Graphics.Manager;
 using TKingEngine.Modules.Shader.Loader;
 using TKingEngine.Modules.Shader.Source;
+using TKingEngine.Internal.Shader.Artifacts;
+using TKingEngine.Internal.Shader.Domain;
+using TKingEngine.Internal.Shader.Stage;
 
 namespace TKingEngine.Modules.Shader.HotReload
 {
@@ -35,6 +40,12 @@ namespace TKingEngine.Modules.Shader.HotReload
         private readonly Func<string, bool>? _isAccessible;
         private readonly ShaderDependencyIndex? _dependencyIndex;
         private readonly ShaderReloadGenerationStore _generations;
+        private WorkerPool? _workerPool;
+        private Func<Action, bool>? _postGameAction;
+        private readonly ConcurrentDictionary<string, WorkerJob> _workerJobs = new(StringComparer.OrdinalIgnoreCase);
+        private ShaderRuntimeStateStore? _runtimeState;
+        private Func<string, ShaderStage, ShaderArtifactId>? _resolveArtifactId;
+        private Func<string, ShaderArtifactId, ShaderArtifactId, long, bool>? _recompose;
 
         private readonly List<(ResourceWatcher Watcher, ResourceChangeStabilizer Stabilizer, string Root)> _watchers = new();
         private bool _disposed;
@@ -107,6 +118,28 @@ namespace TKingEngine.Modules.Shader.HotReload
             _logger.Info(LogCategory, LogContext, $"Shader hot-reload watching: '{root}'.");
         }
 
+        public void AttachWorkerPool(WorkerPool workerPool, Func<Action, bool> postGameAction)
+        {
+            ArgumentNullException.ThrowIfNull(workerPool);
+            ArgumentNullException.ThrowIfNull(postGameAction);
+            if (_workerPool is not null || _postGameAction is not null)
+                throw new InvalidOperationException("Shader worker integration is already attached.");
+            _workerPool = workerPool;
+            _postGameAction = postGameAction;
+        }
+
+    public void AttachRuntimeState(
+            ShaderRuntimeStateStore runtimeState,
+            Func<string, ShaderStage, ShaderArtifactId> resolveArtifactId,
+            Func<string, ShaderArtifactId, ShaderArtifactId, long, bool>? recompose = null)
+        {
+            ArgumentNullException.ThrowIfNull(runtimeState);
+            ArgumentNullException.ThrowIfNull(resolveArtifactId);
+            _runtimeState = runtimeState;
+            _resolveArtifactId = resolveArtifactId;
+            _recompose = recompose;
+        }
+
         public void StopAll()
         {
             foreach (var (watcher, _, _) in _watchers)
@@ -125,6 +158,12 @@ namespace TKingEngine.Modules.Shader.HotReload
             }
 
             _watchers.Clear();
+
+            foreach (WorkerJob job in _workerJobs.Values)
+                job.Cancel();
+            foreach (WorkerJob job in _workerJobs.Values)
+                job.WaitForCompletion();
+            _workerJobs.Clear();
         }
 
         private void OnStabilized(string assetsRoot, StableResourceChange change)
@@ -133,13 +172,11 @@ namespace TKingEngine.Modules.Shader.HotReload
                 return;
 
             string physicalPath = Path.GetFullPath(Path.Combine(assetsRoot, change.Path));
-            if (!_assetLoader.TryGetLogicalPath(physicalPath, out string? rawLogicalKey)
-                || rawLogicalKey is null)
-            {
-                _logger.Debug(LogCategory, LogContext,
-                    $"File changed but is not tracked: '{physicalPath}'. Skipping.");
-                return;
-            }
+            _assetLoader.TryGetLogicalPath(physicalPath, out string? rawLogicalKey);
+            // Deleted and renamed files are commonly removed from the reverse path
+            // cache before the watcher event is stabilized. Keep the logical event
+            // identity in that case; a missing file must not silently erase LKG state.
+            rawLogicalKey ??= change.Path.Replace(Path.DirectorySeparatorChar, '/');
 
             string shaderKey = NormalizeToSourceKey(rawLogicalKey);
             string ext = Path.GetExtension(shaderKey.Replace(Path.DirectorySeparatorChar, '/')).ToLowerInvariant();
@@ -153,19 +190,126 @@ namespace TKingEngine.Modules.Shader.HotReload
                 return;
             }
 
-            IReadOnlyList<string> affected = _dependencyIndex?.FindAffectedRoots(shaderKey)
-                ?? new[] { shaderKey };
-            if (affected.Count == 0)
-                affected = new[] { shaderKey };
+            var affectedSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (string affectedRoot in _dependencyIndex?.FindAffectedRoots(shaderKey)
+                         ?? new[] { shaderKey })
+                affectedSet.Add(affectedRoot);
 
-            foreach (string root in affected)
+            // A rename has two identities: dependants still point at the old
+            // include/root while the new identity is what the compiler resolves.
+            // Reprocess both sides, but never remove the old runtime object here.
+            if (change.ChangeType == ResourceChangeType.Renamed && !string.IsNullOrWhiteSpace(change.PreviousPath))
+            {
+                string previousPhysicalPath = Path.GetFullPath(Path.Combine(assetsRoot, change.PreviousPath));
+                _assetLoader.TryGetLogicalPath(previousPhysicalPath, out string? previousLogicalKey);
+                previousLogicalKey ??= change.PreviousPath.Replace(Path.DirectorySeparatorChar, '/');
+                string previousShaderKey = NormalizeToSourceKey(previousLogicalKey);
+                foreach (string affectedRoot in _dependencyIndex?.FindAffectedRoots(previousShaderKey)
+                             ?? new[] { previousShaderKey })
+                    affectedSet.Add(affectedRoot);
+            }
+
+            if (affectedSet.Count == 0)
+                affectedSet.Add(shaderKey);
+
+            foreach (string root in affectedSet)
             {
                 _logger.Info(LogCategory, LogContext,
                     $"Shader change detected: '{shaderKey}', affected root '{root}' — scheduling generation.");
                 ShaderReloadLease lease = _generations.Begin(root);
-                _ = Task.Run(() => ReloadShader(root, lease), lease.CancellationToken);
+                if (_workerPool is not null && _postGameAction is not null)
+                {
+                    if (!_postGameAction(() => SubmitReload(root, lease)))
+                        lease.Dispose();
+                }
+                else
+                {
+                    _ = Task.Run(() => ReloadShader(root, lease), lease.CancellationToken);
+                }
             }
         }
+
+        private void SubmitReload(string shaderKey, ShaderReloadLease lease)
+        {
+            if (_shutdownToken.IsCancellationRequested || !lease.IsCurrent)
+            {
+                lease.Dispose();
+                return;
+            }
+
+            WorkerJob? job = _workerPool!.Submit(
+                token =>
+                {
+                    _shaderLoader.Reload(shaderKey, token,
+                        () => lease.IsCurrent && !_shutdownToken.IsCancellationRequested);
+                    return true;
+                },
+                unchecked((ulong)lease.Generation),
+                lease.CancellationToken,
+                result =>
+                {
+                    try
+                    {
+                        _workerJobs.TryRemove(shaderKey, out _);
+                        if (result.Status == WorkerWorkStatus.Completed && lease.IsCurrent)
+                        {
+                            if (PublishRuntimeArtifact(shaderKey, lease))
+                                _graphicsManager.RequestPipelineInvalidation(DeriveVertexPath(shaderKey));
+                        }
+                        else if (result.Status == WorkerWorkStatus.Failed)
+                            _logger.Error(LogCategory, LogContext,
+                                $"Worker shader reload FAILED for '{shaderKey}'.",
+                                result.Error ?? new InvalidOperationException("Worker shader reload failed without an exception."));
+                    }
+                    finally
+                    {
+                        lease.Dispose();
+                    }
+                });
+
+            if (job is null)
+                lease.Dispose();
+            else
+                _workerJobs[shaderKey] = job;
+        }
+
+        private bool PublishRuntimeArtifact(string shaderKey, ShaderReloadLease lease)
+        {
+            if (_runtimeState is null || _resolveArtifactId is null)
+                return true;
+            ShaderStage stage = ResolveStage(shaderKey);
+            ShaderArtifactId artifact = _resolveArtifactId(shaderKey, stage);
+            ShaderArtifactId previous = default;
+            _runtimeState.TryGetActive(shaderKey, out previous, out _);
+            if (!_runtimeState.TryBeginCandidate(shaderKey, artifact, lease.Generation)
+                || !lease.IsCurrent)
+            {
+                _runtimeState.RejectCandidate(shaderKey, lease.Generation);
+                return false;
+            }
+            // Downstream candidates are prepared while the old artifact remains
+            // active. Only after the whole dependency chain validates is the
+            // artifact state published.
+            if (!(_recompose?.Invoke(shaderKey, previous, artifact, lease.Generation) ?? true)
+                || !lease.IsCurrent
+                || !_runtimeState.TryActivateCandidate(shaderKey, lease.Generation))
+            {
+                _runtimeState.RejectCandidate(shaderKey, lease.Generation);
+                return false;
+            }
+            return true;
+        }
+
+        private static ShaderStage ResolveStage(string path)
+            => Path.GetExtension(path).ToLowerInvariant() switch
+            {
+                ".frag" => ShaderStage.Fragment,
+                ".comp" => ShaderStage.Compute,
+                ".geom" => ShaderStage.Geometry,
+                ".tesc" => ShaderStage.TessellationControl,
+                ".tese" => ShaderStage.TessellationEvaluation,
+                _ => ShaderStage.Vertex
+            };
 
         private void ReloadShader(string shaderKey, ShaderReloadLease lease)
         {
@@ -186,6 +330,8 @@ namespace TKingEngine.Modules.Shader.HotReload
                         $"Discarding stale shader reload result for '{shaderKey}' generation {lease.Generation}.");
                     return;
                 }
+                if (!PublishRuntimeArtifact(shaderKey, lease))
+                    return;
                 string vertexPath = DeriveVertexPath(shaderKey);
                 _graphicsManager.RequestPipelineInvalidation(vertexPath);
 

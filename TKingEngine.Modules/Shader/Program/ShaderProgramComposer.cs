@@ -3,6 +3,7 @@ using TKingEngine.Internal.Shader.Stage;
 using TKingEngine.Modules.Shader.Registry;
 using TKingEngine.Modules.Shader.Reflection;
 using TKingEngine.Internal.Shader.Reflection;
+using TKingEngine.Modules.Shader.HotReload;
 
 namespace TKingEngine.Modules.Shader.Program;
 
@@ -11,18 +12,30 @@ internal sealed class ShaderProgramComposer
     private readonly IShaderRegistry _artifacts;
     private readonly IShaderProgramRegistry _programs;
     private readonly IShaderProgramInterfaceValidator? _interfaceValidator;
+    private readonly ShaderRuntimeStateStore? _runtimeState;
+    private readonly ShaderProgramDefinitionRegistry? _definitions;
 
     public ShaderProgramComposer(
         IShaderRegistry artifacts,
         IShaderProgramRegistry programs,
-        IShaderProgramInterfaceValidator? interfaceValidator = null)
+        IShaderProgramInterfaceValidator? interfaceValidator = null,
+        ShaderRuntimeStateStore? runtimeState = null,
+        ShaderProgramDefinitionRegistry? definitions = null)
     {
         _artifacts = artifacts ?? throw new ArgumentNullException(nameof(artifacts));
         _programs = programs ?? throw new ArgumentNullException(nameof(programs));
         _interfaceValidator = interfaceValidator;
+        _runtimeState = runtimeState;
+        _definitions = definitions;
     }
 
     public ShaderProgramCompositionResult Compose(IShaderProgramDefinition definition)
+        => ComposeInternal(definition, 0, publish: true);
+
+    public ShaderProgramCompositionResult ComposeCandidate(IShaderProgramDefinition definition, long generation)
+        => ComposeInternal(definition, generation, publish: false);
+
+    private ShaderProgramCompositionResult ComposeInternal(IShaderProgramDefinition definition, long generation, bool publish)
     {
         ArgumentNullException.ThrowIfNull(definition);
         var diagnostics = new List<ShaderProgramDiagnostic>();
@@ -66,7 +79,8 @@ internal sealed class ShaderProgramComposer
 
         try
         {
-            _programs.Publish(program);
+            if (publish)
+                _programs.Publish(program);
         }
         catch (InvalidOperationException exception)
         {
@@ -78,6 +92,16 @@ internal sealed class ShaderProgramComposer
                     exception.Message)
             });
         }
+
+        if (_runtimeState is not null)
+        {
+            _runtimeState.RegisterProgramDependencies(program.Id, program.Artifacts.Values);
+            if (_runtimeState.TryBeginProgramCandidate(program.Id, program, generation) && publish)
+                _runtimeState.TryActivateProgramCandidate(program.Id, generation);
+        }
+
+        if (publish)
+            _definitions?.Register(definition);
 
         return ShaderProgramCompositionResult.Success(program);
     }

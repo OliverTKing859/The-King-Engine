@@ -17,9 +17,12 @@ using TKingEngine.Modules.Shader.Program;
 using TKingEngine.Modules.Shader.Variant;
 using TKingEngine.Modules.Shader.Reflection;
 using TKingEngine.Internal.Core.Threading;
+using TKingEngine.Core.Threading;
 using TKingEngine.Internal.Shader.Compiler;
 using TKingEngine.Internal.Shader.Source;
 using TKingEngine.Internal.Shader.Reflection;
+using TKingEngine.Internal.Shader.Domain;
+using TKingEngine.Internal.Shader.Stage;
 
 namespace TKingEngine.Root.Engine.Modules
 {
@@ -88,6 +91,9 @@ namespace TKingEngine.Root.Engine.Modules
         private ShaderHotReloadCoordinator? _hotReload;
         private ShaderDependencyIndex? _dependencyIndex;
         private ShaderReloadGenerationStore? _reloadGenerations;
+        private ShaderRuntimeStateStore? _runtimeState;
+        private ShaderProgramDefinitionRegistry? _programDefinitions;
+        private ShaderProgramVariantDefinitionRegistry? _variantDefinitions;
         /// <summary>📦 <i>Logging category assigned to the input module.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Root;
         /// <summary>🧭 <i>Logging context identifying this assets module.</i></summary>
@@ -114,6 +120,10 @@ namespace TKingEngine.Root.Engine.Modules
         public IShaderVariantRegistry VariantRegistry { get; private set; } = null!;
         public ShaderProgramVariantRegistry ProgramVariantRegistry { get; private set; } = null!;
         public ShaderProgramVariantComposer ProgramVariantComposer { get; private set; } = null!;
+        internal ShaderProgramDefinitionRegistry ProgramDefinitions => _programDefinitions
+            ?? throw new InvalidOperationException("Shader program definitions are not initialized.");
+        internal ShaderProgramVariantDefinitionRegistry VariantDefinitions => _variantDefinitions
+            ?? throw new InvalidOperationException("Shader variant definitions are not initialized.");
         public IShaderReflectionRegistry ReflectionRegistry { get; private set; } = null!;
         public IShaderReflectionService ReflectionService { get; private set; } = null!;
         /// <summary>
@@ -132,6 +142,14 @@ namespace TKingEngine.Root.Engine.Modules
         /// <remarks>
         /// </remarks>
         public ShaderFacade Shader => Facade;
+
+        internal void AttachWorkerRuntime(WorkerPool workerPool, Func<Action, bool> postGameAction)
+        {
+            ArgumentNullException.ThrowIfNull(workerPool);
+            ArgumentNullException.ThrowIfNull(postGameAction);
+            (_hotReload ?? throw new InvalidOperationException("Shader hot reload is not wired."))
+                .AttachWorkerPool(workerPool, postGameAction);
+        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -178,6 +196,9 @@ namespace TKingEngine.Root.Engine.Modules
             Registry = new ShaderRegistry(Manager);
             _dependencyIndex = new ShaderDependencyIndex();
             _reloadGenerations = new ShaderReloadGenerationStore();
+            _runtimeState = new ShaderRuntimeStateStore();
+            _programDefinitions = new ShaderProgramDefinitionRegistry();
+            _variantDefinitions = new ShaderProgramVariantDefinitionRegistry();
             ReflectionRegistry = new ShaderReflectionRegistry();
             ReflectionService = new ShaderReflectionService(
                 new[] { _reflector }, ReflectionRegistry);
@@ -187,11 +208,14 @@ namespace TKingEngine.Root.Engine.Modules
             ProgramComposer = new ShaderProgramComposer(
                 Registry,
                 ProgramRegistry,
-                interfaceValidator);
+                interfaceValidator,
+                _runtimeState,
+                _programDefinitions);
             VariantRegistry = new ShaderVariantRegistry();
             ProgramVariantRegistry = new ShaderProgramVariantRegistry();
             ProgramVariantComposer = new ShaderProgramVariantComposer(
-                ProgramRegistry, VariantRegistry, Registry, ProgramVariantRegistry, interfaceValidator);
+                ProgramRegistry, VariantRegistry, Registry, ProgramVariantRegistry, interfaceValidator, _runtimeState,
+                _variantDefinitions);
             Facade   = new ShaderFacade();
         }
 
@@ -258,7 +282,86 @@ namespace TKingEngine.Root.Engine.Modules
                 services.Get<IEngineThreadingContext>().CancellationToken,
                 _dependencyIndex,
                 _reloadGenerations);
+            _hotReload.AttachRuntimeState(
+                _runtimeState!,
+                (path, stage) => Registry.Require(path, stage).Id,
+                RecomposeChangedDefinitions);
         }
+
+        private bool RecomposeChangedDefinitions(
+            string shaderKey,
+            ShaderArtifactId previousArtifact,
+            ShaderArtifactId currentArtifact,
+            long generation)
+        {
+            ShaderStage stage = new ShaderStageResolver().Resolve(shaderKey);
+            var programs = new Dictionary<ShaderProgramId, IShaderProgramDefinition>();
+            foreach (IShaderProgramDefinition definition in ProgramDefinitions.FindByArtifact(previousArtifact))
+                programs[definition.Id] = ReplaceArtifact(definition, stage, currentArtifact);
+            foreach (IShaderProgramDefinition definition in ProgramDefinitions.FindByArtifact(currentArtifact))
+                programs[definition.Id] = definition;
+
+            var programIds = programs.Keys.ToArray();
+            var programCandidates = new List<ShaderProgramId>();
+            foreach (ShaderProgramId id in programIds)
+            {
+                ShaderProgramCompositionResult result = ProgramComposer.ComposeCandidate(programs[id], generation);
+                if (!result.Succeeded || result.Program is null)
+                {
+                    foreach (ShaderProgramId candidateId in programCandidates)
+                        _runtimeState!.RejectProgramCandidate(candidateId, generation);
+                    return false;
+                }
+                programCandidates.Add(id);
+            }
+
+            var variants = new Dictionary<ShaderProgramVariantId, ShaderProgramVariantDefinition>();
+            foreach (ShaderProgramId programId in programIds)
+                foreach (ShaderProgramVariantDefinition definition in VariantDefinitions.FindByProgram(programId))
+                    variants[definition.Id] = ReplaceArtifact(definition, stage, currentArtifact);
+            foreach (ShaderProgramVariantDefinition definition in VariantDefinitions.FindByArtifact(previousArtifact))
+                variants[definition.Id] = ReplaceArtifact(definition, stage, currentArtifact);
+
+            var variantCandidates = new List<ShaderProgramVariantId>();
+            foreach (ShaderProgramVariantDefinition definition in variants.Values)
+            {
+                ShaderProgramVariantCompositionResult result = ProgramVariantComposer.ComposeCandidate(definition, generation);
+                if (!result.Succeeded || result.Variant is null)
+                {
+                    foreach (ShaderProgramId candidateId in programCandidates)
+                        _runtimeState!.RejectProgramCandidate(candidateId, generation);
+                    foreach (ShaderProgramVariantId candidateId in variantCandidates)
+                        _runtimeState!.RejectVariantCandidate(candidateId, generation);
+                    return false;
+                }
+                variantCandidates.Add(definition.Id);
+            }
+
+            foreach (ShaderProgramId id in programCandidates)
+                if (!_runtimeState!.TryActivateProgramCandidate(id, generation)) return false;
+            foreach (ShaderProgramVariantId id in variantCandidates)
+                if (!_runtimeState!.TryActivateVariantCandidate(id, generation)) return false;
+            foreach (ShaderProgramId id in programCandidates)
+                ProgramDefinitions.Register(programs[id]);
+            foreach (ShaderProgramVariantDefinition definition in variants.Values)
+                VariantDefinitions.Register(definition);
+            return true;
+        }
+
+        private static IShaderProgramDefinition ReplaceArtifact(IShaderProgramDefinition definition, ShaderStage stage, ShaderArtifactId artifact)
+        {
+            var references = definition.Artifacts.Select(reference =>
+                reference.Stage == stage ? new ShaderProgramArtifactReference(stage, artifact) : reference);
+            return definition.Kind == ShaderProgramKind.Compute
+                ? new ComputeShaderProgramDefinition(definition.Id, references, definition.Label)
+                : new GraphicsShaderProgramDefinition(definition.Id, references, definition.Label);
+        }
+
+        private static ShaderProgramVariantDefinition ReplaceArtifact(ShaderProgramVariantDefinition definition, ShaderStage stage, ShaderArtifactId artifact)
+            => new(definition.Id, definition.Program,
+                definition.Assignments.Select(assignment => assignment.Stage == stage
+                    ? new ShaderProgramVariantAssignment(stage, assignment.Variant, artifact)
+                    : assignment), definition.Label);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // VALIDATE
@@ -368,6 +471,8 @@ namespace TKingEngine.Root.Engine.Modules
             _hotReload = null;
             _reloadGenerations?.Dispose();
             _reloadGenerations = null;
+            _runtimeState?.Dispose();
+            _runtimeState = null;
             _dependencyIndex = null;
             Registry?.Clear();
             ProgramRegistry?.Clear();

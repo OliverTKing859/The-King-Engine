@@ -271,7 +271,7 @@ Ziel: Die neuen Graphics- und Compute-Shader-Verträge in die tatsächliche GPU-
 
 Der Schwerpunkt der initialen Implementierung liegt auf dem tatsächlich vorhandenen und verwendeten Graphics Backend. OpenGL und DX12 werden nicht künstlich vorgezogen, wenn ihre Implementierung in der aktuellen Phase nicht erforderlich ist.
 
-## **Phase 12 – Shader Hot Reload & Dependency-aware Updates**
+## **~~Phase 12 – Shader Hot Reload & Dependency-aware Updates~~**
 
 Ziel: Shader-Änderungen kontrolliert durch das gesamte Shader System propagieren, ohne funktionierende GPU-Ressourcen unnötig zu beschädigen.
 
@@ -298,7 +298,7 @@ Ziel: Shader-Änderungen kontrolliert durch das gesamte Shader System propagiere
 
 Shader-Änderungen werden kontrolliert verarbeitet und nur dann in die laufende GPU-Ausführung übernommen, wenn die aktualisierten Shader und ihre Pipeline-Integration erfolgreich validiert und bereitgestellt werden können.
 
-## **Phase 13 – Threading, Lifecycle & Resource Safety**
+## **~~Phase 13 – Threading, Lifecycle & Resource Safety~~**
 
 Ziel: Das gesamte Shader System in TKEs Threading-, Lifecycle- und Ownership-Modell integrieren.
 
@@ -432,7 +432,7 @@ Damit haben wir endlich eine klare Route für **SHADER REWORK**, die wir nicht j
 - Bei Shader Source Unit und ShaderSourceContracts, die Klassen alle splitten
     -  allgemein in Internal gucken, weil es eigentlich eine Klassenfreie zone ist und es eigentlich mehr auf internal oder struct und andere 
 
-
+- ShaderModule hat falsche verantwortungen von Methoden
 
 
 

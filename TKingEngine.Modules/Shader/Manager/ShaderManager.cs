@@ -12,6 +12,7 @@ namespace TKingEngine.Modules.Shader.Manager
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         private readonly Dictionary<string, ShaderData> _shaders = new(StringComparer.OrdinalIgnoreCase);
+        private readonly object _sync = new();
 
         private bool _isDisposed;
 
@@ -23,14 +24,21 @@ namespace TKingEngine.Modules.Shader.Manager
             ObjectDisposedException.ThrowIf(_isDisposed, this);
             ArgumentException.ThrowIfNullOrWhiteSpace(path);
 
-            _shaders[path] = shader;
+            lock (_sync)
+                _shaders[path] = shader;
         }
 
         public ShaderData? Get(string path)
-            => _shaders.TryGetValue(path, out ShaderData shader) ? shader : null;
+        {
+            lock (_sync)
+                return _shaders.TryGetValue(path, out ShaderData shader) ? shader : null;
+        }
 
         public bool Remove(string path)
-            => _shaders.Remove(path);
+        {
+            lock (_sync)
+                return _shaders.Remove(path);
+        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // RESOURCE LIFECYCLE
@@ -40,7 +48,8 @@ namespace TKingEngine.Modules.Shader.Manager
             if (_isDisposed)
                 return;
 
-            _shaders.Clear();
+            lock (_sync)
+                _shaders.Clear();
 
             _isDisposed = true;
         }

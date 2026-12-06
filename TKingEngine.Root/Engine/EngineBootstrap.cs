@@ -193,6 +193,7 @@ namespace TKingEngine.Root.Engine
                 _logger,
                 diagnosticsSink
             );
+            modules.Shader.AttachWorkerRuntime(workerPool, loop.PostGameAction);
             loop.ConfigureRenderRate(modules.Renderer.Settings.Hz);
 
 

@@ -150,6 +150,12 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
             VulkanGraphicsPipeline pipeline)
         {
             ArgumentNullException.ThrowIfNull(pipeline);
+            if (!pipeline.IsValid || pipeline.IsDisposed)
+                throw new InvalidOperationException(
+                    "Cannot bind a disposed or invalid Vulkan graphics pipeline.");
+            if (commandBuffer.Handle == 0)
+                throw new InvalidOperationException(
+                    "Cannot bind a graphics pipeline to an invalid Vulkan command buffer.");
 
             _vkApi.CmdBindPipeline(
                 commandBuffer,
