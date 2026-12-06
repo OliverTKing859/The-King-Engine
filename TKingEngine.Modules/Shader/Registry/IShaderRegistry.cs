@@ -13,6 +13,7 @@ namespace TKingEngine.Modules.Shader.Registry
         bool TryGetAsset(string assetPath, out IShader shader);
         void Register(string assetPath, ShaderData shaderAsset, CompiledShaderArtifact shaderBinary);
         void Publish(ShaderArtifact artifact);
+        void PublishCompiled(CompiledShaderArtifact artifact);
         bool TryGet(ShaderArtifactId id, out ShaderArtifact artifact);
         IReadOnlyList<ShaderArtifactId> FindBySource(ShaderSourceAssetId sourceAsset);
         IReadOnlyList<ShaderArtifactId> FindByStage(ShaderStage stage);

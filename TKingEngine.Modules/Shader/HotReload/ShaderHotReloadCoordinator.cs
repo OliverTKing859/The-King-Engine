@@ -45,7 +45,8 @@ namespace TKingEngine.Modules.Shader.HotReload
         private readonly ConcurrentDictionary<string, WorkerJob> _workerJobs = new(StringComparer.OrdinalIgnoreCase);
         private ShaderRuntimeStateStore? _runtimeState;
         private Func<string, ShaderStage, ShaderArtifactId>? _resolveArtifactId;
-        private Func<string, ShaderArtifactId, ShaderArtifactId, long, bool>? _recompose;
+        private Func<string, ShaderArtifactId, ShaderArtifactId, long, ShaderRecompositionResult>? _recompose;
+        private Action<ShaderRecompositionResult>? _publishRecomposition;
 
         private readonly List<(ResourceWatcher Watcher, ResourceChangeStabilizer Stabilizer, string Root)> _watchers = new();
         private bool _disposed;
@@ -131,13 +132,15 @@ namespace TKingEngine.Modules.Shader.HotReload
     public void AttachRuntimeState(
             ShaderRuntimeStateStore runtimeState,
             Func<string, ShaderStage, ShaderArtifactId> resolveArtifactId,
-            Func<string, ShaderArtifactId, ShaderArtifactId, long, bool>? recompose = null)
+            Func<string, ShaderArtifactId, ShaderArtifactId, long, ShaderRecompositionResult>? recompose = null,
+            Action<ShaderRecompositionResult>? publishRecomposition = null)
         {
             ArgumentNullException.ThrowIfNull(runtimeState);
             ArgumentNullException.ThrowIfNull(resolveArtifactId);
             _runtimeState = runtimeState;
             _resolveArtifactId = resolveArtifactId;
             _recompose = recompose;
+            _publishRecomposition = publishRecomposition;
         }
 
         public void StopAll()
@@ -290,13 +293,25 @@ namespace TKingEngine.Modules.Shader.HotReload
             // Downstream candidates are prepared while the old artifact remains
             // active. Only after the whole dependency chain validates is the
             // artifact state published.
-            if (!(_recompose?.Invoke(shaderKey, previous, artifact, lease.Generation) ?? true)
+            ShaderRecompositionResult recomposition = _recompose?.Invoke(shaderKey, previous, artifact, lease.Generation)
+                ?? ShaderRecompositionResult.Empty;
+            if (!recomposition.Succeeded
                 || !lease.IsCurrent
-                || !_runtimeState.TryActivateCandidate(shaderKey, lease.Generation))
+                || !_runtimeState.TryCommitGeneration(
+                    shaderKey,
+                    artifact,
+                    lease.Generation,
+                    recomposition.Programs.Keys.ToArray(),
+                    recomposition.Variants.Keys.ToArray()))
             {
                 _runtimeState.RejectCandidate(shaderKey, lease.Generation);
+                foreach (ShaderProgramId id in recomposition.Programs.Keys)
+                    _runtimeState.RejectProgramCandidate(id, lease.Generation);
+                foreach (ShaderProgramVariantId id in recomposition.Variants.Keys)
+                    _runtimeState.RejectVariantCandidate(id, lease.Generation);
                 return false;
             }
+            _publishRecomposition?.Invoke(recomposition);
             return true;
         }
 
@@ -361,5 +376,21 @@ namespace TKingEngine.Modules.Shader.HotReload
                 ? $"{shaderKey[..^5]}.vert"
                 : shaderKey;
         }
+    }
+
+    internal sealed record ShaderRecompositionResult(
+        bool Succeeded,
+        IReadOnlyDictionary<ShaderProgramId, IShaderProgramDefinition> Programs,
+        IReadOnlyDictionary<ShaderProgramVariantId, ShaderProgramVariantDefinition> Variants)
+    {
+        public static ShaderRecompositionResult Empty { get; } =
+            new(true,
+                new Dictionary<ShaderProgramId, IShaderProgramDefinition>(),
+                new Dictionary<ShaderProgramVariantId, ShaderProgramVariantDefinition>());
+
+        public static ShaderRecompositionResult Failure { get; } =
+            new(false,
+                new Dictionary<ShaderProgramId, IShaderProgramDefinition>(),
+                new Dictionary<ShaderProgramVariantId, ShaderProgramVariantDefinition>());
     }
 }

@@ -73,15 +73,20 @@ namespace TKingEngine.Modules.Shader.Loader
         public IShader LoadConfigured(
             string assetPath,
             ShaderCompilationOptions? options)
+            => LoadConfigured(assetPath, "main", options);
+
+        public IShader LoadConfigured(
+            string assetPath,
+            string entryPoint,
+            ShaderCompilationOptions? options)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(assetPath);
 
             string normalizedAssetPath = NormalizeAssetPath(assetPath);
 
-            if (_registry.TryGetAsset(normalizedAssetPath, out IShader shader))
+            if (options is null && string.Equals(entryPoint, "main", StringComparison.Ordinal)
+                && _registry.TryGetAsset(normalizedAssetPath, out IShader shader))
                 return shader;
-
-            const string entryPoint = "main";
 
             ShaderStage stage = _stageResolver.Resolve(normalizedAssetPath);
 
@@ -93,6 +98,7 @@ namespace TKingEngine.Modules.Shader.Loader
                 variantConfiguration: null,
                 options
             );
+            _registry.PublishCompiled(binary);
 
             ShaderData shaderAsset = new(
                 normalizedAssetPath,
@@ -120,13 +126,22 @@ namespace TKingEngine.Modules.Shader.Loader
             ShaderStage stage,
             ShaderVariantId variant,
             ShaderVariantConfiguration configuration)
+            => LoadVariant(assetPath, stage, "main", variant, configuration);
+
+        public IShader LoadVariant(
+            string assetPath,
+            ShaderStage stage,
+            string entryPoint,
+            ShaderVariantId variant,
+            ShaderVariantConfiguration configuration)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(assetPath);
             ArgumentNullException.ThrowIfNull(configuration);
             string normalizedAssetPath = NormalizeAssetPath(assetPath);
             CompiledShaderArtifact binary = LoadOrCompile(
-                normalizedAssetPath, stage, "main", variant, configuration, options: null);
-            var shaderAsset = new ShaderData(normalizedAssetPath, stage, "main");
+                normalizedAssetPath, stage, entryPoint, variant, configuration, options: null);
+            _registry.PublishCompiled(binary);
+            var shaderAsset = new ShaderData(normalizedAssetPath, stage, entryPoint);
             _registry.Register(normalizedAssetPath, shaderAsset, binary);
             return new ShaderFacade(shaderAsset);
         }
@@ -155,6 +170,7 @@ namespace TKingEngine.Modules.Shader.Loader
             // Recompile — throws on error without modifying the registry.
             CompiledShaderArtifact binary = LoadOrCompile(
                 normalizedAssetPath, stage, entryPoint, variant: null, variantConfiguration: null, options: null);
+            _registry.PublishCompiled(binary);
 
             cancellationToken.ThrowIfCancellationRequested();
             if (!isCurrent())

@@ -84,6 +84,27 @@ public sealed class ShaderDefinitionRecompositionTests
         Assert.Empty(registry.FindByProgram(definition.Program));
     }
 
+    [Fact]
+    public void RuntimeGenerationCommit_IsAtomicAcrossArtifactProgramAndVariant()
+    {
+        using var state = new ShaderRuntimeStateStore();
+        var programId = new ShaderProgramId("program:transaction");
+        var variantId = new ShaderProgramVariantId("program:transaction:variant");
+        var artifact = new ShaderArtifactId("artifact:transaction");
+        var program = new GraphicsShaderProgram(programId, "transaction", "fingerprint:new",
+            new Dictionary<ShaderStage, ShaderArtifactId> { [ShaderStage.Vertex] = artifact, [ShaderStage.Fragment] = artifact });
+        var variant = new ShaderProgramVariant(variantId, programId, "variant:new", Array.Empty<ShaderProgramVariantAssignment>());
+
+        Assert.True(state.TryBeginCandidate("shader.vert", artifact, 9));
+        Assert.True(state.TryBeginProgramCandidate(programId, program, 9));
+        Assert.True(state.TryBeginVariantCandidate(variantId, variant, 9));
+        Assert.True(state.TryCommitGeneration("shader.vert", artifact, 9, new[] { programId }, new[] { variantId }));
+        Assert.True(state.TryGetActiveProgram(programId, out _, out long programGeneration));
+        Assert.True(state.TryGetActiveVariant(variantId, out _, out long variantGeneration));
+        Assert.Equal(9, programGeneration);
+        Assert.Equal(9, variantGeneration);
+    }
+
     private static void Publish(ShaderRegistry registry, string id, ShaderStage stage, byte value)
         => registry.Publish(new ShaderArtifact(new ShaderArtifactId(id), null, stage, "main",
             new ShaderArtifactFormat("SPIR-V"), new[] { value }));

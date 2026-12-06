@@ -31,8 +31,19 @@ namespace TKingEngine.Modules.Shader.Loader
             ShaderVariantConfiguration configuration)
             => throw new NotSupportedException("Variant shader loading is not supported by this loader.");
 
+        IShader LoadVariant(
+            string assetPath,
+            ShaderStage stage,
+            string entryPoint,
+            ShaderVariantId variant,
+            ShaderVariantConfiguration configuration)
+            => LoadVariant(assetPath, stage, variant, configuration);
+
         IShader LoadConfigured(string assetPath, ShaderCompilationOptions? options)
             => Load(assetPath);
+
+        IShader LoadConfigured(string assetPath, string entryPoint, ShaderCompilationOptions? options)
+            => LoadConfigured(assetPath, options);
     }
 }
 

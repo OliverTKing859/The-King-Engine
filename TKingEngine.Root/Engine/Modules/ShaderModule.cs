@@ -94,6 +94,7 @@ namespace TKingEngine.Root.Engine.Modules
         private ShaderRuntimeStateStore? _runtimeState;
         private ShaderProgramDefinitionRegistry? _programDefinitions;
         private ShaderProgramVariantDefinitionRegistry? _variantDefinitions;
+        private ShaderRuntimeRecompositionCoordinator? _recomposition;
         /// <summary>📦 <i>Logging category assigned to the input module.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Root;
         /// <summary>🧭 <i>Logging context identifying this assets module.</i></summary>
@@ -282,6 +283,12 @@ namespace TKingEngine.Root.Engine.Modules
                 ProgramVariantRegistry,
                 ProgramVariantComposer,
                 _runtimeState!);
+            _recomposition = new ShaderRuntimeRecompositionCoordinator(
+                ProgramComposer,
+                ProgramVariantComposer,
+                _programDefinitions!,
+                _variantDefinitions!,
+                _runtimeState!);
 
             _hotReload = new ShaderHotReloadCoordinator(
                 _logger,
@@ -294,67 +301,12 @@ namespace TKingEngine.Root.Engine.Modules
             _hotReload.AttachRuntimeState(
                 _runtimeState!,
                 (path, stage) => Registry.Require(path, stage).Id,
-                RecomposeChangedDefinitions);
-        }
-
-        private bool RecomposeChangedDefinitions(
-            string shaderKey,
-            ShaderArtifactId previousArtifact,
-            ShaderArtifactId currentArtifact,
-            long generation)
-        {
-            ShaderStage stage = new ShaderStageResolver().Resolve(shaderKey);
-            var programs = new Dictionary<ShaderProgramId, IShaderProgramDefinition>();
-            foreach (IShaderProgramDefinition definition in ProgramDefinitions.FindByArtifact(previousArtifact))
-                programs[definition.Id] = ReplaceArtifact(definition, stage, currentArtifact);
-            foreach (IShaderProgramDefinition definition in ProgramDefinitions.FindByArtifact(currentArtifact))
-                programs[definition.Id] = definition;
-
-            var programIds = programs.Keys.ToArray();
-            var programCandidates = new List<ShaderProgramId>();
-            foreach (ShaderProgramId id in programIds)
-            {
-                ShaderProgramCompositionResult result = ProgramComposer.ComposeCandidate(programs[id], generation);
-                if (!result.Succeeded || result.Program is null)
+                _recomposition.Recompose,
+                result =>
                 {
-                    foreach (ShaderProgramId candidateId in programCandidates)
-                        _runtimeState!.RejectProgramCandidate(candidateId, generation);
-                    return false;
-                }
-                programCandidates.Add(id);
-            }
-
-            var variants = new Dictionary<ShaderProgramVariantId, ShaderProgramVariantDefinition>();
-            foreach (ShaderProgramId programId in programIds)
-                foreach (ShaderProgramVariantDefinition definition in VariantDefinitions.FindByProgram(programId))
-                    variants[definition.Id] = ReplaceArtifact(definition, stage, currentArtifact);
-            foreach (ShaderProgramVariantDefinition definition in VariantDefinitions.FindByArtifact(previousArtifact))
-                variants[definition.Id] = ReplaceArtifact(definition, stage, currentArtifact);
-
-            var variantCandidates = new List<ShaderProgramVariantId>();
-            foreach (ShaderProgramVariantDefinition definition in variants.Values)
-            {
-                ShaderProgramVariantCompositionResult result = ProgramVariantComposer.ComposeCandidate(definition, generation);
-                if (!result.Succeeded || result.Variant is null)
-                {
-                    foreach (ShaderProgramId candidateId in programCandidates)
-                        _runtimeState!.RejectProgramCandidate(candidateId, generation);
-                    foreach (ShaderProgramVariantId candidateId in variantCandidates)
-                        _runtimeState!.RejectVariantCandidate(candidateId, generation);
-                    return false;
-                }
-                variantCandidates.Add(definition.Id);
-            }
-
-            foreach (ShaderProgramId id in programCandidates)
-                if (!_runtimeState!.TryActivateProgramCandidate(id, generation)) return false;
-            foreach (ShaderProgramVariantId id in variantCandidates)
-                if (!_runtimeState!.TryActivateVariantCandidate(id, generation)) return false;
-            foreach (ShaderProgramId id in programCandidates)
-                ProgramDefinitions.Register(programs[id]);
-            foreach (ShaderProgramVariantDefinition definition in variants.Values)
-                VariantDefinitions.Register(definition);
-            return true;
+                    _recomposition.Publish(result);
+                    Facade.RefreshRuntime(result);
+                });
         }
 
         private static IShaderProgramDefinition ReplaceArtifact(IShaderProgramDefinition definition, ShaderStage stage, ShaderArtifactId artifact)

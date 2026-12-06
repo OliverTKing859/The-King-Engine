@@ -95,9 +95,22 @@ internal sealed class ShaderProgramComposer
 
         if (_runtimeState is not null)
         {
-            _runtimeState.RegisterProgramDependencies(program.Id, program.Artifacts.Values);
-            if (_runtimeState.TryBeginProgramCandidate(program.Id, program, generation) && publish)
-                _runtimeState.TryActivateProgramCandidate(program.Id, generation);
+            if (!_runtimeState.TryBeginProgramCandidate(program.Id, program, generation))
+                return ShaderProgramCompositionResult.Failure(new[]
+                {
+                    new ShaderProgramDiagnostic(ShaderProgramDiagnosticSeverity.Error,
+                        "ProgramCandidateSuperseded", "The program candidate was superseded by a newer generation.")
+                });
+            if (publish)
+            {
+                _runtimeState.RegisterProgramDependencies(program.Id, program.Artifacts.Values);
+                if (!_runtimeState.TryActivateProgramCandidate(program.Id, generation))
+                    return ShaderProgramCompositionResult.Failure(new[]
+                    {
+                        new ShaderProgramDiagnostic(ShaderProgramDiagnosticSeverity.Error,
+                            "ProgramActivationFailed", "The validated program candidate could not be activated.")
+                    });
+            }
         }
 
         if (publish)

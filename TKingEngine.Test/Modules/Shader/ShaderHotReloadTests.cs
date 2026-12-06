@@ -17,6 +17,14 @@ using TKingEngine.Modules.Shader.Compilation;
 using TKingEngine.Modules.Shader.Source;
 using Xunit;
 
+using ApiComputeDefinition = TKingEngine.API.Module.Shader.ComputeShaderProgramDefinition;
+using ApiGraphicsDefinition = TKingEngine.API.Module.Shader.GraphicsShaderProgramDefinition;
+using ApiProgram = TKingEngine.API.Module.Shader.ShaderProgram;
+using ApiProgramId = TKingEngine.API.Module.Shader.ShaderProgramId;
+using ApiVariant = TKingEngine.API.Module.Shader.ShaderProgramVariant;
+using ApiVariantDefinition = TKingEngine.API.Module.Shader.ShaderProgramVariantDefinition;
+using ApiVariantId = TKingEngine.API.Module.Shader.ShaderProgramVariantId;
+
 namespace TKingEngine.Test.Modules.Shader;
 
 /// <summary>
@@ -470,6 +478,12 @@ public sealed class ShaderHotReloadTests : IDisposable
         public string Path       { get; }
         public string EntryPoint => "main";
         public NullShader(string path) => Path = path;
+        public ShaderRegistrationResult<ApiProgram> RegisterGraphicsProgram(ApiGraphicsDefinition definition) => throw new NotSupportedException();
+        public ShaderRegistrationResult<ApiProgram> RegisterComputeProgram(ApiComputeDefinition definition) => throw new NotSupportedException();
+        public bool TryGetProgram(ApiProgramId id, out ApiProgram program) { program = null!; return false; }
+        public ShaderRegistrationResult<ApiVariant> RegisterVariant(ApiVariantDefinition definition) => throw new NotSupportedException();
+        public bool TryGetVariant(ApiVariantId id, out ApiVariant variant) { variant = null!; return false; }
+        public ShaderDiagnostics GetDiagnostics(ShaderResourceId resource) => ShaderDiagnostics.Empty;
     }
 
     private sealed class NullLogger : ILogger

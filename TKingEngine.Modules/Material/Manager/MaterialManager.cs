@@ -18,6 +18,7 @@ namespace TKingEngine.Modules.Material.Manager
 
         private readonly Dictionary<string, MaterialData> _materials = new(StringComparer.Ordinal);
         private IEngineThreadingContext? _threading;
+        private IShader? _shader;
 
         private bool _isDisposed;
 
@@ -53,12 +54,15 @@ namespace TKingEngine.Modules.Material.Manager
             return material;
         }
 
+        public void AttachShader(IShader shader)
+            => _shader = shader ?? throw new ArgumentNullException(nameof(shader));
+
         public MaterialData Create(string name, IShaderProgram program)
         {
             _threading?.RequireRole(ThreadRole.Game);
             ObjectDisposedException.ThrowIf(_isDisposed, this);
             if (_materials.TryGetValue(name, out MaterialData? existing)) return existing;
-            MaterialData material = new(name, program);
+            MaterialData material = new(name, program, _shader ?? throw new InvalidOperationException("The shader facade is not attached."));
             _materials.Add(name, material);
             return material;
         }
@@ -68,7 +72,7 @@ namespace TKingEngine.Modules.Material.Manager
             _threading?.RequireRole(ThreadRole.Game);
             ObjectDisposedException.ThrowIf(_isDisposed, this);
             if (_materials.TryGetValue(name, out MaterialData? existing)) return existing;
-            MaterialData material = new(name, variant);
+            MaterialData material = new(name, variant, _shader ?? throw new InvalidOperationException("The shader facade is not attached."));
             _materials.Add(name, material);
             return material;
         }

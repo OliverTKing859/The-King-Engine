@@ -57,6 +57,46 @@ internal sealed class ShaderRuntimeStateStore : IDisposable
         }
     }
 
+    public bool TryCommitGeneration(
+        string subject,
+        ShaderArtifactId artifact,
+        long generation,
+        IReadOnlyCollection<ShaderProgramId> programs,
+        IReadOnlyCollection<ShaderProgramVariantId> variants)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(subject);
+        ArgumentNullException.ThrowIfNull(programs);
+        ArgumentNullException.ThrowIfNull(variants);
+        lock (_sync)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            if (!_candidates.TryGetValue(subject, out CandidateArtifactState? artifactCandidate)
+                || artifactCandidate.Generation != generation
+                || artifactCandidate.Artifact != artifact)
+                return false;
+
+            if (programs.Any(id => !_programCandidates.TryGetValue(id, out CandidateProgramState? c) || c.Generation != generation)
+                || variants.Any(id => !_variantCandidates.TryGetValue(id, out CandidateVariantState? c) || c.Generation != generation))
+                return false;
+
+            _activeArtifacts[subject] = new ActiveArtifactState(artifact, generation);
+            _candidates.Remove(subject);
+            foreach (ShaderProgramId id in programs)
+            {
+                CandidateProgramState candidate = _programCandidates[id];
+                _activePrograms[id] = new ActiveProgramState(candidate.Program, generation);
+                _programCandidates.Remove(id);
+            }
+            foreach (ShaderProgramVariantId id in variants)
+            {
+                CandidateVariantState candidate = _variantCandidates[id];
+                _activeVariants[id] = new ActiveVariantState(candidate.Variant, generation);
+                _variantCandidates.Remove(id);
+            }
+            return true;
+        }
+    }
+
     public void RejectCandidate(string subject, long generation)
     {
         lock (_sync)
@@ -91,6 +131,8 @@ internal sealed class ShaderRuntimeStateStore : IDisposable
         ArgumentNullException.ThrowIfNull(artifacts);
         lock (_sync)
         {
+            foreach (HashSet<ShaderProgramId> ids in _programsByArtifact.Values)
+                ids.Remove(program);
             foreach (ShaderArtifactId artifact in artifacts.Where(static a => a.IsValid))
             {
                 if (!_programsByArtifact.TryGetValue(artifact, out HashSet<ShaderProgramId>? ids))
@@ -165,6 +207,10 @@ internal sealed class ShaderRuntimeStateStore : IDisposable
         ArgumentNullException.ThrowIfNull(artifacts);
         lock (_sync)
         {
+            foreach (HashSet<ShaderProgramVariantId> ids in _variantsByProgram.Values)
+                ids.Remove(variant);
+            foreach (HashSet<ShaderProgramVariantId> ids in _variantsByArtifact.Values)
+                ids.Remove(variant);
             if (!_variantsByProgram.TryGetValue(program, out HashSet<ShaderProgramVariantId>? programs))
                 _variantsByProgram[program] = programs = new();
             programs.Add(variant);

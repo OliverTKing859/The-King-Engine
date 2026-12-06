@@ -5,6 +5,8 @@ using TKingEngine.API.Module.Mesh;
 using TKingEngine.API.Module.Texture;
 using TKingEngine.API.Module.Shader;
 using PublicShaderProgram = TKingEngine.API.Module.Shader.IShaderProgram;
+using PublicShaderProgramView = TKingEngine.API.Module.Shader.ShaderProgram;
+using PublicShaderVariantView = TKingEngine.API.Module.Shader.ShaderProgramVariant;
 
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Core.Threading;
@@ -167,7 +169,7 @@ namespace TKingEngine.Modules.Renderer.Manager
                 ? vertexSource.Path
                 : material.Shader.Path;
             string cacheKey = programSelection is not null
-                ? $"program:{programSelection.Id}|variant:{material.Variant?.Id}|textures:{textureSnapshots.Count > 0}"
+                ? $"program:{programSelection.Id}|program-fingerprint:{programSelection.CompositionFingerprint}|variant:{material.Variant?.Id}|variant-fingerprint:{material.Variant?.CompositionFingerprint}|textures:{textureSnapshots.Count > 0}"
                 : $"{shaderPath}|textures:{textureSnapshots.Count > 0}";
             if (!_pipelineCache.TryGetValue(cacheKey, out GraphicsPipelineDescription? pipeline))
             {
@@ -316,14 +318,8 @@ namespace TKingEngine.Modules.Renderer.Manager
                 || !program.Stages.TryGetValue(ShaderStageKind.Fragment, out ShaderStageSource? fragmentSource))
                 throw new InvalidOperationException($"Graphics program '{program.Id}' requires vertex and fragment stages.");
 
-            CompiledShaderArtifact vertex = variant?.ArtifactIds.TryGetValue(ShaderStageKind.Vertex, out string? vertexId) == true
-                ? _shaderArtifactIdResolver?.Invoke(new ShaderArtifactId(vertexId))
-                    ?? throw new InvalidOperationException("A shader artifact identity resolver is not attached.")
-                : resolver(vertexSource.Path, InternalShaderStage.Vertex);
-            CompiledShaderArtifact fragment = variant?.ArtifactIds.TryGetValue(ShaderStageKind.Fragment, out string? fragmentId) == true
-                ? _shaderArtifactIdResolver?.Invoke(new ShaderArtifactId(fragmentId))
-                    ?? throw new InvalidOperationException("A shader artifact identity resolver is not attached.")
-                : resolver(fragmentSource.Path, InternalShaderStage.Fragment);
+            CompiledShaderArtifact vertex = ResolveArtifact(program, variant, ShaderStageKind.Vertex, vertexSource.Path, InternalShaderStage.Vertex, resolver);
+            CompiledShaderArtifact fragment = ResolveArtifact(program, variant, ShaderStageKind.Fragment, fragmentSource.Path, InternalShaderStage.Fragment, resolver);
             GraphicsResourceBindingDescription[] bindings = hasTextures
                 ? new[] { new GraphicsResourceBindingDescription(
                     new GraphicsResourceBindingKey(0, 0), GraphicsResourceKind.CombinedImageSampler,
@@ -343,6 +339,27 @@ namespace TKingEngine.Modules.Renderer.Manager
                     new GraphicsShaderModuleDescription(vertex.Id, vertex.Format, vertex.Stage, vertexSource.EntryPoint),
                     new GraphicsShaderModuleDescription(fragment.Id, fragment.Format, fragment.Stage, fragmentSource.EntryPoint)
                 });
+        }
+
+        private CompiledShaderArtifact ResolveArtifact(
+            PublicShaderProgram program,
+            IShaderProgramVariant? variant,
+            ShaderStageKind stage,
+            string path,
+            InternalShaderStage internalStage,
+            Func<string, InternalShaderStage, CompiledShaderArtifact> pathResolver)
+        {
+            string? artifactId = variant is PublicShaderVariantView runtimeVariant
+                && runtimeVariant.RuntimeArtifactIds.TryGetValue(stage, out string? variantArtifact)
+                ? variantArtifact
+                : program is PublicShaderProgramView runtimeProgram
+                    && runtimeProgram.RuntimeArtifactIds.TryGetValue(stage, out string? programArtifact)
+                        ? programArtifact
+                        : null;
+            if (artifactId is not null)
+                return _shaderArtifactIdResolver?.Invoke(new ShaderArtifactId(artifactId))
+                    ?? throw new InvalidOperationException("A shader artifact identity resolver is not attached.");
+            return pathResolver(path, internalStage);
         }
 
         public void AttachMeshDataCapture(Func<IMesh, MeshData> capture)

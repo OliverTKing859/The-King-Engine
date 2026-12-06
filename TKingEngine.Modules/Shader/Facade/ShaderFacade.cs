@@ -80,7 +80,7 @@ namespace TKingEngine.Modules.Shader.Facade
                 var references = new List<TKingEngine.Internal.Shader.Domain.ShaderProgramArtifactReference>();
                 foreach ((InternalStage stage, ShaderStageSource source) in sources)
                 {
-                    _loader.LoadConfigured(source.Path, ToInternalOptions(definition.Configuration));
+                    _loader.LoadConfigured(source.Path, source.EntryPoint, ToInternalOptions(definition.Configuration));
                     CompiledShaderArtifact artifact = ((IShaderBinarySource)_artifacts!).Require(source.Path, stage);
                     references.Add(new TKingEngine.Internal.Shader.Domain.ShaderProgramArtifactReference(stage, artifact.Id));
                 }
@@ -94,7 +94,7 @@ namespace TKingEngine.Modules.Shader.Facade
                     _diagnostics[definition.Id.Value] = diagnostics;
                     return ShaderRegistrationResult<ShaderProgram>.Failure(diagnostics.Values);
                 }
-                ShaderProgram view = CreateProgramView(definition.Id, definition.Label, ShaderProgramKind.Graphics, sources);
+                ShaderProgram view = CreateProgramView(definition.Id, definition.Label, ShaderProgramKind.Graphics, sources, result.Program.CompositionFingerprint, result.Program.Artifacts);
                 return ShaderRegistrationResult<ShaderProgram>.Success(view);
             }
             catch (Exception exception)
@@ -147,7 +147,7 @@ namespace TKingEngine.Modules.Shader.Facade
                 {
                     InternalStage stage = ToInternalStage(publicStage);
                     var stageVariantId = new TKingEngine.Internal.Shader.Domain.ShaderVariantId($"{definition.VariantId.Value}:{stage}");
-                    _loader.LoadVariant(source.Path, stage, stageVariantId, config);
+                    _loader.LoadVariant(source.Path, stage, source.EntryPoint, stageVariantId, config);
                     CompiledShaderArtifact artifact = ((IShaderBinarySource)_artifacts!).Require(source.Path, stage);
                     artifactIds[publicStage] = artifact.Id.Value;
                     TKingEngine.Internal.Shader.Domain.ShaderVariant variant = new(stageVariantId,
@@ -165,7 +165,7 @@ namespace TKingEngine.Modules.Shader.Facade
                     _diagnostics[definition.VariantId.Value] = diagnostics;
                     return ShaderRegistrationResult<ShaderProgramVariant>.Failure(diagnostics.Values);
                 }
-                var view = new ShaderProgramVariant(program, definition.VariantId, definition.Configuration, definition.Label, artifactIds);
+                var view = new ShaderProgramVariant(program, definition.VariantId, definition.Configuration, definition.Label, artifactIds, result.Variant.CompositionFingerprint);
                 _variantViews[definition.VariantId] = view;
                 return ShaderRegistrationResult<ShaderProgramVariant>.Success(view);
             }
@@ -184,11 +184,37 @@ namespace TKingEngine.Modules.Shader.Facade
             => _diagnostics.TryGetValue(resource.Value, out ShaderDiagnostics? diagnostics)
                 ? diagnostics : ShaderDiagnostics.Empty;
 
-        private ShaderProgram CreateProgramView(ShaderProgramId id, string? label, ShaderProgramKind kind, IReadOnlyDictionary<InternalStage, ShaderStageSource> sources)
+        internal void RefreshRuntime(ShaderRecompositionResult result)
+        {
+            foreach ((TKingEngine.Internal.Shader.Domain.ShaderProgramId internalId, _) in result.Programs)
+            {
+                ShaderProgramId id = new(internalId.Value);
+                if (_programViews.TryGetValue(id, out ShaderProgram? view)
+                    && _runtimeState!.TryGetActiveProgram(new TKingEngine.Internal.Shader.Domain.ShaderProgramId(id.Value), out TKingEngine.Internal.Shader.Domain.IShaderProgram active, out _))
+                {
+                    var artifacts = active.Artifacts.ToDictionary(pair => (ShaderStageKind)(int)pair.Key, pair => pair.Value.Value);
+                    view.UpdateRuntime(active.CompositionFingerprint, artifacts);
+                }
+            }
+            foreach ((TKingEngine.Internal.Shader.Domain.ShaderProgramVariantId internalId, _) in result.Variants)
+            {
+                ShaderProgramVariantId id = new(internalId.Value);
+                if (!_variantViews.TryGetValue(id, out ShaderProgramVariant? view)
+                    || !_runtimeState!.TryGetActiveVariant(new TKingEngine.Internal.Shader.Domain.ShaderProgramVariantId(id.Value), out TKingEngine.Internal.Shader.Domain.ShaderProgramVariant active, out _))
+                    continue;
+                var artifacts = active.Assignments.ToDictionary(
+                    assignment => (ShaderStageKind)(int)assignment.Stage,
+                    assignment => assignment.Artifact.Value);
+                view.UpdateRuntime(active.CompositionFingerprint, artifacts);
+            }
+        }
+
+        private ShaderProgram CreateProgramView(ShaderProgramId id, string? label, ShaderProgramKind kind, IReadOnlyDictionary<InternalStage, ShaderStageSource> sources, string? fingerprint = null, IReadOnlyDictionary<InternalStage, TKingEngine.Internal.Shader.Domain.ShaderArtifactId>? artifactIds = null)
         {
             var publicStages = sources.ToDictionary(pair => ToPublicStage(pair.Key), pair => pair.Value);
+            var publicArtifacts = artifactIds?.ToDictionary(pair => ToPublicStage(pair.Key), pair => pair.Value.Value);
             if (_programViews.TryGetValue(id, out ShaderProgram? existing)) return existing;
-            var view = new ShaderProgram(id, kind, label, publicStages);
+            var view = new ShaderProgram(id, kind, label, publicStages, fingerprint, publicArtifacts);
             _programViews[id] = view;
             return view;
         }

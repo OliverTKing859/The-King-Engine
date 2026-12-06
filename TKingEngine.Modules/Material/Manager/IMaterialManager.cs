@@ -10,6 +10,7 @@ namespace TKingEngine.Modules.Material.Manager
         void BindThreadingContext(IEngineThreadingContext threading);
 
         void RequireGameThread();
+        void AttachShader(IShader shader);
 
         MaterialData Create(string name, IShader shader);
         MaterialData Create(string name, IShaderProgram program);

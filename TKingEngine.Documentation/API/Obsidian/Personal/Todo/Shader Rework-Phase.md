@@ -346,7 +346,7 @@ Ziel: Shader-System-Funktionalitäten für Engine- und Game-Developer zugänglic
 
 Engine- und Game-Developer können Shader nutzen, ohne sich im normalen Workflow mit Compiler-Wrappern oder Native GPU Objects auseinandersetzen zu müssen.
 
-## **Phase 15 – Integration, Stabilization & Architectural Verification**
+## **~~Phase 15 – Integration, Stabilization & Architectural Verification~~**
 
 Ziel: Das gesamte Rework gegen die Foundation überprüfen und die neue Architektur stabilisieren.
 

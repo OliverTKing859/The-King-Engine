@@ -129,10 +129,23 @@ internal sealed class ShaderProgramVariantComposer
 
         if (_runtimeState is not null)
         {
-            _runtimeState.RegisterVariantDependencies(result.Id, result.Program,
-                result.Assignments.Select(static assignment => assignment.Artifact));
-            if (_runtimeState.TryBeginVariantCandidate(result.Id, result, generation) && publish)
-                _runtimeState.TryActivateVariantCandidate(result.Id, generation);
+            if (!_runtimeState.TryBeginVariantCandidate(result.Id, result, generation))
+                return ShaderProgramVariantCompositionResult.Failure(new[]
+                {
+                    new ShaderProgramVariantDiagnostic("VariantCandidateSuperseded",
+                        "The variant candidate was superseded by a newer generation.")
+                });
+            if (publish)
+            {
+                _runtimeState.RegisterVariantDependencies(result.Id, result.Program,
+                    result.Assignments.Select(static assignment => assignment.Artifact));
+                if (!_runtimeState.TryActivateVariantCandidate(result.Id, generation))
+                    return ShaderProgramVariantCompositionResult.Failure(new[]
+                    {
+                        new ShaderProgramVariantDiagnostic("VariantActivationFailed",
+                            "The validated variant candidate could not be activated.")
+                    });
+            }
         }
 
         if (publish)

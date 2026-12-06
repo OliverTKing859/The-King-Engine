@@ -82,6 +82,19 @@ namespace TKingEngine.Modules.Shader.Registry
             }
         }
 
+        public void PublishCompiled(CompiledShaderArtifact artifact)
+        {
+            ArgumentNullException.ThrowIfNull(artifact);
+            Publish(new ShaderArtifact(
+                artifact.Id,
+                artifact.Request,
+                artifact.Stage,
+                artifact.EntryPoint,
+                artifact.Format,
+                artifact.Data,
+                artifact.Metadata));
+        }
+
         public bool TryGet(ShaderArtifactId id, out ShaderArtifact artifact)
         {
             lock (_registryLock)
