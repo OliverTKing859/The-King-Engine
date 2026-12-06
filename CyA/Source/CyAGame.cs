@@ -71,12 +71,21 @@ namespace CyA.Source
                 _configuration = CyAConfig.From(startupConfiguration!);
             }
 
-            IShaderProgram cubeProgram = game.Shader.RegisterGraphicsProgram(
+            ShaderRegistrationResult<ShaderProgram> cubeRegistration = game.Shader.RegisterGraphicsProgram(
                 new GraphicsShaderProgramDefinition(
                     new ShaderProgramId("game:cube"),
                     new ShaderStageSource("shaders/cube/cube.vert"),
-                    new ShaderStageSource("shaders/cube/cube.frag"))).Resource
-                ?? throw new InvalidOperationException("The cube shader program could not be registered.");
+                    new ShaderStageSource("shaders/cube/cube.frag")));
+            if (!cubeRegistration.Succeeded || cubeRegistration.Resource is null)
+            {
+                string diagnostics = string.Join(
+                    Environment.NewLine,
+                    cubeRegistration.Diagnostics.Values.Select(static diagnostic =>
+                        $"[{diagnostic.Code}] {diagnostic.Message}"));
+                throw new InvalidOperationException(
+                    $"The cube shader program could not be registered.{Environment.NewLine}{diagnostics}");
+            }
+            IShaderProgram cubeProgram = cubeRegistration.Resource;
             ITexture dirtTexture = game.Assets.Load<ITexture>("textures/blocks/dirt.png");
 
             _cubeMesh = game.Mesh.Create(

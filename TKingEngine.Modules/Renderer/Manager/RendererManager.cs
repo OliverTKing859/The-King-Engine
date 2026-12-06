@@ -165,7 +165,11 @@ namespace TKingEngine.Modules.Renderer.Manager
             // The path is retained only as a compatibility lookup key. The contract
             // itself is identified by the resolved artifact identities.
             PublicShaderProgram? programSelection = material.Variant?.Program ?? material.Program;
-            string shaderPath = programSelection?.Stages.TryGetValue(ShaderStageKind.Vertex, out ShaderStageSource? vertexSource) == true
+            bool hasGraphicsStages = programSelection?.Stages.TryGetValue(ShaderStageKind.Vertex, out ShaderStageSource? vertexSource) == true
+                && programSelection.Stages.ContainsKey(ShaderStageKind.Fragment);
+            if (programSelection is not null && !hasGraphicsStages)
+                programSelection = null;
+            string shaderPath = programSelection?.Stages.TryGetValue(ShaderStageKind.Vertex, out vertexSource) == true
                 ? vertexSource.Path
                 : material.Shader.Path;
             string cacheKey = programSelection is not null

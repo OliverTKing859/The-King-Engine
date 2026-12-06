@@ -6,6 +6,7 @@ using TKingEngine.Modules.Shader.Program;
 using TKingEngine.Modules.Shader.Registry;
 using TKingEngine.Modules.Shader.Variant;
 using TKingEngine.Modules.Shader.HotReload;
+using TKingEngine.Modules.Shader.Reflection;
 using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Modules.Shader.Binary;
 using InternalStage = TKingEngine.Internal.Shader.Stage.ShaderStage;
@@ -23,6 +24,7 @@ namespace TKingEngine.Modules.Shader.Facade
         private readonly ShaderProgramVariantRegistry? _programVariants;
         private readonly ShaderProgramVariantComposer? _variantComposer;
         private readonly ShaderRuntimeStateStore? _runtimeState;
+        private readonly IShaderReflectionService? _reflection;
         private readonly Dictionary<ShaderProgramId, ShaderProgram> _programViews = new();
         private readonly Dictionary<ShaderProgramVariantId, ShaderProgramVariant> _variantViews = new();
         private readonly Dictionary<string, ShaderDiagnostics> _diagnostics = new(StringComparer.Ordinal);
@@ -43,7 +45,8 @@ namespace TKingEngine.Modules.Shader.Facade
             IShaderVariantRegistry variants,
             ShaderProgramVariantRegistry programVariants,
             ShaderProgramVariantComposer variantComposer,
-            ShaderRuntimeStateStore runtimeState)
+            ShaderRuntimeStateStore runtimeState,
+            IShaderReflectionService reflection)
         {
             _loader = loader ?? throw new ArgumentNullException(nameof(loader));
             _artifacts = artifacts ?? throw new ArgumentNullException(nameof(artifacts));
@@ -53,6 +56,7 @@ namespace TKingEngine.Modules.Shader.Facade
             _programVariants = programVariants ?? throw new ArgumentNullException(nameof(programVariants));
             _variantComposer = variantComposer ?? throw new ArgumentNullException(nameof(variantComposer));
             _runtimeState = runtimeState ?? throw new ArgumentNullException(nameof(runtimeState));
+            _reflection = reflection ?? throw new ArgumentNullException(nameof(reflection));
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -82,6 +86,13 @@ namespace TKingEngine.Modules.Shader.Facade
                 {
                     _loader.LoadConfigured(source.Path, source.EntryPoint, ToInternalOptions(definition.Configuration));
                     CompiledShaderArtifact artifact = ((IShaderBinarySource)_artifacts!).Require(source.Path, stage);
+                    TKingEngine.Internal.Shader.Reflection.ShaderReflectionResult reflection = _reflection!.Reflect(artifact);
+                    if (reflection.Status != TKingEngine.Internal.Shader.Reflection.ShaderReflectionStatus.Succeeded)
+                    {
+                        return ShaderRegistrationResult<ShaderProgram>.Failure(reflection.Diagnostics.Select(diagnostic =>
+                            new ShaderDiagnostic(ShaderDiagnosticSeverity.Error, diagnostic.Code, diagnostic.Message,
+                                diagnostic.Stage is InternalStage reflectionStage ? (ShaderStageKind)(int)reflectionStage : null)));
+                    }
                     references.Add(new TKingEngine.Internal.Shader.Domain.ShaderProgramArtifactReference(stage, artifact.Id));
                 }
                 var internalDefinition = new TKingEngine.Internal.Shader.Domain.GraphicsShaderProgramDefinition(
@@ -149,6 +160,7 @@ namespace TKingEngine.Modules.Shader.Facade
                     var stageVariantId = new TKingEngine.Internal.Shader.Domain.ShaderVariantId($"{definition.VariantId.Value}:{stage}");
                     _loader.LoadVariant(source.Path, stage, source.EntryPoint, stageVariantId, config);
                     CompiledShaderArtifact artifact = ((IShaderBinarySource)_artifacts!).Require(source.Path, stage);
+                    _reflection!.Reflect(artifact);
                     artifactIds[publicStage] = artifact.Id.Value;
                     TKingEngine.Internal.Shader.Domain.ShaderVariant variant = new(stageVariantId,
                         TKingEngine.Internal.Shader.Domain.ShaderVariantTarget.ForSourceAsset(new TKingEngine.Internal.Shader.Domain.ShaderSourceAssetId(source.Path)), config);
