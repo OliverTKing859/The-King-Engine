@@ -9,6 +9,7 @@ using TKingEngine.Composition.Modules.Context;
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
 using TKingEngine.Internal.Core.Threading;
+using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Modules.Renderer.Facade;
 using TKingEngine.Modules.Renderer.Manager;
 using TKingEngine.Modules.Renderer.Config;
@@ -121,6 +122,9 @@ namespace TKingEngine.Root.Engine.Modules
                 context.Get<TextureModule>().Manager.CreateResourceSet
             );
             Manager.AttachShaderArtifactResolver(context.Get<ShaderModule>().Registry.Require);
+            Manager.AttachShaderArtifactIdResolver(id =>
+                context.Get<ShaderModule>().Registry.TryGetArtifact(id, out CompiledShaderArtifact artifact)
+                    ? artifact : null);
 
             _engineAssets = context.Get<AssetsModule>().Assets;
 

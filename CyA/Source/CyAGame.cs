@@ -71,11 +71,12 @@ namespace CyA.Source
                 _configuration = CyAConfig.From(startupConfiguration!);
             }
 
-            // Previous RGB triangle shader path retained for regression testing.
-            // IShader vertexShader = game.Assets.Load<IShader>("shaders/triangle/triangle.vert");
-            // game.Assets.Load<IShader>("shaders/triangle/triangle.frag");
-            IShader textureShader = game.Assets.Load<IShader>("shaders/cube/cube.vert");
-            game.Assets.Load<IShader>("shaders/cube/cube.frag");
+            IShaderProgram cubeProgram = game.Shader.RegisterGraphicsProgram(
+                new GraphicsShaderProgramDefinition(
+                    new ShaderProgramId("game:cube"),
+                    new ShaderStageSource("shaders/cube/cube.vert"),
+                    new ShaderStageSource("shaders/cube/cube.frag"))).Resource
+                ?? throw new InvalidOperationException("The cube shader program could not be registered.");
             ITexture dirtTexture = game.Assets.Load<ITexture>("textures/blocks/dirt.png");
 
             _cubeMesh = game.Mesh.Create(
@@ -87,7 +88,7 @@ namespace CyA.Source
                 new MeshVertexElement("UV", 2, MeshVertexElementFormat.Float32, 24, 2)
             );
 
-            _cubeMaterial = game.Material.Create("CubeDirt", textureShader);
+            _cubeMaterial = game.Material.Create("CubeDirt", cubeProgram);
             TextureFilter filter = TextureFilter.Nearest;
             _cubeMaterial.SetTexture("Albedo", dirtTexture, filter);
 

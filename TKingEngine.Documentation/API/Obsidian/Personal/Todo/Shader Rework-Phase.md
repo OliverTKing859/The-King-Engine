@@ -322,7 +322,7 @@ Ziel: Das gesamte Shader System in TKEs Threading-, Lifecycle- und Ownership-Mod
 
 **Ein vollständig in den Engine-Lifecycle und das Threading-Modell integriertes Shader System.**
 
-## **Phase 14 – Developer API & Workflow**
+## **~~Phase 14 – Developer API & Workflow~~**
 
 Ziel: Shader-System-Funktionalitäten für Engine- und Game-Developer zugänglich machen.
 
@@ -366,6 +366,295 @@ Ziel: Das gesamte Rework gegen die Foundation überprüfen und die neue Architek
 - Unnötige Legacy Shader Structures entfernen.
 - Dokumentation und Architekturentscheidungen aktualisieren.
 - Verbleibende Probleme, Einschränkungen und zukünftige Aufgaben dokumentieren.
+- Bei Shader Source Unit und ShaderSourceContracts, die Klassen alle splitten, viele Klassen oder Interfaces sind in einer Klasse, dass sollte besser in einzelne Dateien umgewandelt werden
+- Allgemein in Internal gucken, weil es eigentlich eine Klassenfreie zone ist und es eigentlich mehr auf internal oder struct und andere 
+- ShaderModule hat falsche verantwortungen von Methoden, da sind methoden die eigentlich unter ShaderSource aka TKE.Module.Shader gehören. Anstatt im Orchestrator vom Shader.
+- ```csharp
+          private bool RecomposeChangedDefinitions(
+            string shaderKey,
+            ShaderArtifactId previousArtifact,
+            ShaderArtifactId currentArtifact,
+            long generation)
+        {
+            ShaderStage stage = new ShaderStageResolver().Resolve(shaderKey);
+            var programs = new Dictionary<ShaderProgramId, IShaderProgramDefinition>();
+            foreach (IShaderProgramDefinition definition in ProgramDefinitions.FindByArtifact(previousArtifact))
+                programs[definition.Id] = ReplaceArtifact(definition, stage, currentArtifact);
+            foreach (IShaderProgramDefinition definition in ProgramDefinitions.FindByArtifact(currentArtifact))
+                programs[definition.Id] = definition;
+
+            var programIds = programs.Keys.ToArray();
+            var programCandidates = new List<ShaderProgramId>();
+            foreach (ShaderProgramId id in programIds)
+            {
+                ShaderProgramCompositionResult result = ProgramComposer.ComposeCandidate(programs[id], generation);
+                if (!result.Succeeded || result.Program is null)
+                {
+                    foreach (ShaderProgramId candidateId in programCandidates)
+                        _runtimeState!.RejectProgramCandidate(candidateId, generation);
+                    return false;
+                }
+                programCandidates.Add(id);
+            }
+
+            var variants = new Dictionary<ShaderProgramVariantId, ShaderProgramVariantDefinition>();
+            foreach (ShaderProgramId programId in programIds)
+                foreach (ShaderProgramVariantDefinition definition in VariantDefinitions.FindByProgram(programId))
+                    variants[definition.Id] = ReplaceArtifact(definition, stage, currentArtifact);
+            foreach (ShaderProgramVariantDefinition definition in VariantDefinitions.FindByArtifact(previousArtifact))
+                variants[definition.Id] = ReplaceArtifact(definition, stage, currentArtifact);
+
+            var variantCandidates = new List<ShaderProgramVariantId>();
+            foreach (ShaderProgramVariantDefinition definition in variants.Values)
+            {
+                ShaderProgramVariantCompositionResult result = ProgramVariantComposer.ComposeCandidate(definition, generation);
+                if (!result.Succeeded || result.Variant is null)
+                {
+                    foreach (ShaderProgramId candidateId in programCandidates)
+                        _runtimeState!.RejectProgramCandidate(candidateId, generation);
+                    foreach (ShaderProgramVariantId candidateId in variantCandidates)
+                        _runtimeState!.RejectVariantCandidate(candidateId, generation);
+                    return false;
+                }
+                variantCandidates.Add(definition.Id);
+            }
+
+            foreach (ShaderProgramId id in programCandidates)
+                if (!_runtimeState!.TryActivateProgramCandidate(id, generation)) return false;
+            foreach (ShaderProgramVariantId id in variantCandidates)
+                if (!_runtimeState!.TryActivateVariantCandidate(id, generation)) return false;
+            foreach (ShaderProgramId id in programCandidates)
+                ProgramDefinitions.Register(programs[id]);
+            foreach (ShaderProgramVariantDefinition definition in variants.Values)
+                VariantDefinitions.Register(definition);
+            return true;
+        }
+
+        private static IShaderProgramDefinition ReplaceArtifact(IShaderProgramDefinition definition, ShaderStage stage, ShaderArtifactId artifact)
+        {
+            var references = definition.Artifacts.Select(reference =>
+                reference.Stage == stage ? new ShaderProgramArtifactReference(stage, artifact) : reference);
+            return definition.Kind == ShaderProgramKind.Compute
+                ? new ComputeShaderProgramDefinition(definition.Id, references, definition.Label)
+                : new GraphicsShaderProgramDefinition(definition.Id, references, definition.Label);
+        }
+
+        private static ShaderProgramVariantDefinition ReplaceArtifact(ShaderProgramVariantDefinition definition, ShaderStage stage, ShaderArtifactId artifact)
+            => new(definition.Id, definition.Program,
+                definition.Assignments.Select(assignment => assignment.Stage == stage
+                    ? new ShaderProgramVariantAssignment(stage, assignment.Variant, artifact)
+                    : assignment), definition.Label);
+  ```
+- ISHADER wurde mit REINEM SOURCE CODE verschüttelt, dass ist Code das gehört zu TKE.Module.Shader in eigene Namespaces bzw Klassen und dann über Shader Facade die SCHnittstelle rüber zum Interface IShader oder einem Interface was vom IShader rein Implementiert wird.
+- ```csharp
+          ShaderRegistrationResult<ShaderProgram> RegisterGraphicsProgram(
+            GraphicsShaderProgramDefinition definition)
+            => throw new NotSupportedException("This shader handle does not expose a shader registry.");
+
+        ShaderRegistrationResult<ShaderProgram> RegisterComputeProgram(
+            ComputeShaderProgramDefinition definition)
+            => throw new NotSupportedException("This shader handle does not expose a shader registry.");
+
+        bool TryGetProgram(ShaderProgramId id, out ShaderProgram program)
+        {
+            program = null!;
+            return false;
+        }
+
+        ShaderRegistrationResult<ShaderProgramVariant> RegisterVariant(
+            ShaderProgramVariantDefinition definition)
+            => throw new NotSupportedException("This shader handle does not expose a shader registry.");
+
+        bool TryGetVariant(ShaderProgramVariantId id, out ShaderProgramVariant variant)
+        {
+            variant = null!;
+            return false;
+        }
+
+        ShaderDiagnostics GetDiagnostics(ShaderResourceId resource)
+            => ShaderDiagnostics.Empty;
+    }
+
+    public readonly record struct ShaderProgramId
+    {
+        public ShaderProgramId(string value)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(value);
+            Value = value;
+        }
+        public string Value { get; }
+        public bool IsValid => !string.IsNullOrWhiteSpace(Value);
+        public static implicit operator ShaderProgramId(string value) => new(value);
+        public override string ToString() => Value ?? string.Empty;
+    }
+
+    public readonly record struct ShaderProgramVariantId
+    {
+        public ShaderProgramVariantId(string value)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(value);
+            Value = value;
+        }
+        public string Value { get; }
+        public bool IsValid => !string.IsNullOrWhiteSpace(Value);
+        public static implicit operator ShaderProgramVariantId(string value) => new(value);
+        public override string ToString() => Value ?? string.Empty;
+    }
+
+    public readonly record struct ShaderResourceId(string Value)
+    {
+        public bool IsValid => !string.IsNullOrWhiteSpace(Value);
+        public static implicit operator ShaderResourceId(string value) => new(value);
+        public override string ToString() => Value ?? string.Empty;
+    }
+    
+    public sealed record ShaderStageSource
+    {
+        public ShaderStageSource(string path, string entryPoint = "main")
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(path);
+            ArgumentException.ThrowIfNullOrWhiteSpace(entryPoint);
+            Path = path;
+            EntryPoint = entryPoint;
+        }
+        public string Path { get; }
+        public string EntryPoint { get; }
+    }
+
+    public sealed record GraphicsShaderProgramDefinition(
+        ShaderProgramId Id,
+        ShaderStageSource Vertex,
+        ShaderStageSource Fragment,
+        IReadOnlyList<ShaderStageSource>? OptionalStages = null,
+        string? Label = null,
+        ShaderCompilationConfiguration? Configuration = null);
+
+    public sealed record ComputeShaderProgramDefinition(
+        ShaderProgramId Id,
+        ShaderStageSource Compute,
+        string? Label = null,
+        ShaderCompilationConfiguration? Configuration = null);
+
+    public sealed record ShaderCompilationConfiguration(
+        ShaderOptimizationLevel Optimization = ShaderOptimizationLevel.None,
+        bool GenerateDebugInfo = false,
+        bool WarningsAsErrors = false,
+        IReadOnlyDictionary<string, string>? Defines = null);
+
+    public sealed record ShaderVariantConfiguration(
+        IReadOnlyDictionary<string, string>? Defines = null)
+    {
+        public IReadOnlyDictionary<string, string> Values { get; } =
+            new System.Collections.ObjectModel.ReadOnlyDictionary<string, string>(
+                new Dictionary<string, string>(Defines ?? new Dictionary<string, string>(), StringComparer.Ordinal));
+    }
+
+    public sealed record ShaderProgramVariantDefinition(
+        ShaderProgramId ProgramId,
+        ShaderProgramVariantId VariantId,
+        ShaderVariantConfiguration Configuration,
+        string? Label = null);
+
+    public sealed record ShaderDiagnostic(
+        ShaderDiagnosticSeverity Severity,
+        string Code,
+        string Message,
+        ShaderStageKind? Stage = null,
+        int? Line = null,
+        int? Column = null);
+
+    public sealed class ShaderDiagnostics
+    {
+        public static ShaderDiagnostics Empty { get; } = new(Array.Empty<ShaderDiagnostic>());
+        public ShaderDiagnostics(IEnumerable<ShaderDiagnostic> values) => Values = values.ToArray();
+        public IReadOnlyList<ShaderDiagnostic> Values { get; }
+        public bool HasErrors => Values.Any(static value => value.Severity == ShaderDiagnosticSeverity.Error);
+    }
+
+    public sealed class ShaderRegistrationResult<T> where T : class
+    {
+        private ShaderRegistrationResult(bool succeeded, T? resource, IEnumerable<ShaderDiagnostic> diagnostics)
+        {
+            Succeeded = succeeded;
+            Resource = resource;
+            Diagnostics = new ShaderDiagnostics(diagnostics);
+        }
+        public bool Succeeded { get; }
+        public T? Resource { get; }
+        public ShaderDiagnostics Diagnostics { get; }
+        public static ShaderRegistrationResult<T> Success(T resource) => new(true, resource, Array.Empty<ShaderDiagnostic>());
+        public static ShaderRegistrationResult<T> Failure(IEnumerable<ShaderDiagnostic> diagnostics) => new(false, null, diagnostics);
+    }
+
+    public interface IShaderProgram
+    {
+        ShaderProgramId Id { get; }
+        ShaderProgramKind Kind { get; }
+        string? Label { get; }
+        IReadOnlyDictionary<ShaderStageKind, ShaderStageSource> Stages { get; }
+        ShaderResourceStatus Status { get; }
+        ShaderDiagnostics Diagnostics { get; }
+    }
+
+    public interface IShaderProgramVariant
+    {
+        ShaderProgram Program { get; }
+        ShaderProgramVariantId Id { get; }
+        ShaderVariantConfiguration Configuration { get; }
+        string? Label { get; }
+        ShaderResourceStatus Status { get; }
+        ShaderDiagnostics Diagnostics { get; }
+        IReadOnlyDictionary<ShaderStageKind, string> ArtifactIds { get; }
+    }
+
+    public sealed class ShaderProgram : IShaderProgram
+    {
+        public ShaderProgram(ShaderProgramId id, ShaderProgramKind kind, string? label, IReadOnlyDictionary<ShaderStageKind, ShaderStageSource> stages)
+        {
+            Id = id; Kind = kind; Label = label; Stages = new System.Collections.ObjectModel.ReadOnlyDictionary<ShaderStageKind, ShaderStageSource>(new Dictionary<ShaderStageKind, ShaderStageSource>(stages));
+        }
+        public ShaderProgramId Id { get; }
+        public ShaderProgramKind Kind { get; }
+        public string? Label { get; }
+        public IReadOnlyDictionary<ShaderStageKind, ShaderStageSource> Stages { get; }
+        public ShaderResourceStatus Status { get; internal set; } = ShaderResourceStatus.Active;
+        public ShaderDiagnostics Diagnostics { get; internal set; } = ShaderDiagnostics.Empty;
+    }
+
+    public sealed class ShaderProgramVariant : IShaderProgramVariant
+    {
+        public ShaderProgramVariant(ShaderProgram program, ShaderProgramVariantId id, ShaderVariantConfiguration configuration, string? label,
+            IReadOnlyDictionary<ShaderStageKind, string>? artifactIds = null)
+        { Program = program; Id = id; Configuration = configuration; Label = label; ArtifactIds = new System.Collections.ObjectModel.ReadOnlyDictionary<ShaderStageKind, string>(new Dictionary<ShaderStageKind, string>(artifactIds ?? new Dictionary<ShaderStageKind, string>())); }
+        public ShaderProgram Program { get; }
+        public ShaderProgramVariantId Id { get; }
+        public ShaderVariantConfiguration Configuration { get; }
+        public string? Label { get; }
+        public ShaderResourceStatus Status { get; internal set; } = ShaderResourceStatus.Active;
+        public ShaderDiagnostics Diagnostics { get; internal set; } = ShaderDiagnostics.Empty;
+        public IReadOnlyDictionary<ShaderStageKind, string> ArtifactIds { get; }
+    }
+  ```
+
+gehören in eigene Enums Dateien anstatt zusammen aber werden von IShader implementiert
+
+```csharp
+    public enum ShaderStageKind
+    {
+        Vertex,
+        Fragment,
+        Geometry,
+        TessellationControl,
+        TessellationEvaluation,
+        Compute
+    }
+
+    public enum ShaderProgramKind { Graphics, Compute }
+    public enum ShaderResourceStatus { Registered, Active, Candidate, Failed, Unsupported }
+    public enum ShaderOptimizationLevel { None, Size, Performance }
+    public enum ShaderDiagnosticSeverity { Info, Warning, Error }
+```
+
 
 **Ergebnis:**
 
@@ -429,10 +718,6 @@ Damit haben wir endlich eine klare Route für **SHADER REWORK**, die wir nicht j
 
 # Todo - die mir aufgefallen sind
 
-- Bei Shader Source Unit und ShaderSourceContracts, die Klassen alle splitten
-    -  allgemein in Internal gucken, weil es eigentlich eine Klassenfreie zone ist und es eigentlich mehr auf internal oder struct und andere 
-
-- ShaderModule hat falsche verantwortungen von Methoden
 
 
 

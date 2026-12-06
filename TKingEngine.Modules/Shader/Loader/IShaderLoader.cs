@@ -1,4 +1,8 @@
 ﻿using TKingEngine.API.Module.Shader;
+using TKingEngine.Internal.Shader.Domain;
+using TKingEngine.Internal.Shader.Stage;
+using ShaderStage = TKingEngine.Internal.Shader.Stage.ShaderStage;
+using ShaderVariantConfiguration = TKingEngine.Internal.Shader.Domain.ShaderVariantConfiguration;
 
 namespace TKingEngine.Modules.Shader.Loader
 {
@@ -19,6 +23,16 @@ namespace TKingEngine.Modules.Shader.Loader
             CancellationToken cancellationToken,
             Func<bool> isCurrent)
             => Reload(assetPath);
+
+        IShader LoadVariant(
+            string assetPath,
+            ShaderStage stage,
+            ShaderVariantId variant,
+            ShaderVariantConfiguration configuration)
+            => throw new NotSupportedException("Variant shader loading is not supported by this loader.");
+
+        IShader LoadConfigured(string assetPath, ShaderCompilationOptions? options)
+            => Load(assetPath);
     }
 }
 

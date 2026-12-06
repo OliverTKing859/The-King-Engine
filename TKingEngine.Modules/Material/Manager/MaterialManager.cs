@@ -53,6 +53,26 @@ namespace TKingEngine.Modules.Material.Manager
             return material;
         }
 
+        public MaterialData Create(string name, IShaderProgram program)
+        {
+            _threading?.RequireRole(ThreadRole.Game);
+            ObjectDisposedException.ThrowIf(_isDisposed, this);
+            if (_materials.TryGetValue(name, out MaterialData? existing)) return existing;
+            MaterialData material = new(name, program);
+            _materials.Add(name, material);
+            return material;
+        }
+
+        public MaterialData Create(string name, IShaderProgramVariant variant)
+        {
+            _threading?.RequireRole(ThreadRole.Game);
+            ObjectDisposedException.ThrowIf(_isDisposed, this);
+            if (_materials.TryGetValue(name, out MaterialData? existing)) return existing;
+            MaterialData material = new(name, variant);
+            _materials.Add(name, material);
+            return material;
+        }
+
         public MaterialData? Get(string name)
         {
             _threading?.RequireRole(ThreadRole.Game);

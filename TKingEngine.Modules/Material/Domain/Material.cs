@@ -18,6 +18,8 @@ namespace TKingEngine.Modules.Material.Domain
         // ════════════════════════════════════════════════════════════════════════════════
         public string   Name       { get; }
         public IShader  Shader     { get; }
+        public IShaderProgram? Program { get; }
+        public IShaderProgramVariant? Variant { get; }
         public IReadOnlyDictionary<string, MaterialParameter> Parameters => _parameters;
         public IReadOnlyDictionary<string, ITexture>          Textures   => _textures;
 
@@ -33,6 +35,25 @@ namespace TKingEngine.Modules.Material.Domain
             Shader = shader ?? throw new ArgumentNullException(nameof(shader));
         }
 
+        public Material(string name, IShaderProgram program)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+                throw new ArgumentException("Material name cannot be null or whitespace.", nameof(name));
+            Name = name;
+            Program = program ?? throw new ArgumentNullException(nameof(program));
+            Shader = new ProgramShaderAdapter(program);
+        }
+
+        public Material(string name, IShaderProgramVariant variant)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+                throw new ArgumentException("Material name cannot be null or whitespace.", nameof(name));
+            Name = name;
+            Variant = variant ?? throw new ArgumentNullException(nameof(variant));
+            Program = variant.Program;
+            Shader = new ProgramShaderAdapter(variant.Program);
+        }
+
         // ════════════════════════════════════════════════════════════════════════════════
         // MATERIAL PARAMETER AND TEXTURE CONFIGURATION
         // ════════════════════════════════════════════════════════════════════════════════
@@ -40,6 +61,16 @@ namespace TKingEngine.Modules.Material.Domain
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(name);
             _parameters[name] = value;
+        }
+
+        private sealed class ProgramShaderAdapter : IShader
+        {
+            private readonly IShaderProgram _program;
+            public ProgramShaderAdapter(IShaderProgram program) => _program = program;
+            public string Path => _program.Stages.TryGetValue(ShaderStageKind.Vertex, out ShaderStageSource? source)
+                ? source.Path : string.Empty;
+            public string EntryPoint => _program.Stages.TryGetValue(ShaderStageKind.Vertex, out ShaderStageSource? source)
+                ? source.EntryPoint : "main";
         }
 
         public void SetTexture(string slot, ITexture texture)

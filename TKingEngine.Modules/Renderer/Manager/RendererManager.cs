@@ -3,6 +3,8 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Material;
 using TKingEngine.API.Module.Mesh;
 using TKingEngine.API.Module.Texture;
+using TKingEngine.API.Module.Shader;
+using PublicShaderProgram = TKingEngine.API.Module.Shader.IShaderProgram;
 
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Core.Threading;
@@ -34,6 +36,8 @@ using TKingEngine.Graphics.Shader.Pipeline;
 using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Stage;
+using ShaderStage = TKingEngine.Internal.Shader.Stage.ShaderStage;
+using InternalShaderStage = TKingEngine.Internal.Shader.Stage.ShaderStage;
 
 namespace TKingEngine.Modules.Renderer.Manager
 {
@@ -77,6 +81,7 @@ namespace TKingEngine.Modules.Renderer.Manager
         private Func<ITexture, TextureRenderData>? _textureDataCapture;
         private Func<IReadOnlyDictionary<string, TextureRenderData>, GraphicsResourceSet?>? _materialResourceSetFactory;
         private Func<string, ShaderStage, CompiledShaderArtifact>? _shaderArtifactResolver;
+        private Func<ShaderArtifactId, CompiledShaderArtifact?>? _shaderArtifactIdResolver;
 
         private bool _isDisposed;
         private int _isShuttingDown;
@@ -157,11 +162,18 @@ namespace TKingEngine.Modules.Renderer.Manager
 
             // The path is retained only as a compatibility lookup key. The contract
             // itself is identified by the resolved artifact identities.
-            string shaderPath = material.Shader.Path;
-            string cacheKey = $"{shaderPath}|textures:{textureSnapshots.Count > 0}";
+            PublicShaderProgram? programSelection = material.Variant?.Program ?? material.Program;
+            string shaderPath = programSelection?.Stages.TryGetValue(ShaderStageKind.Vertex, out ShaderStageSource? vertexSource) == true
+                ? vertexSource.Path
+                : material.Shader.Path;
+            string cacheKey = programSelection is not null
+                ? $"program:{programSelection.Id}|variant:{material.Variant?.Id}|textures:{textureSnapshots.Count > 0}"
+                : $"{shaderPath}|textures:{textureSnapshots.Count > 0}";
             if (!_pipelineCache.TryGetValue(cacheKey, out GraphicsPipelineDescription? pipeline))
             {
-                pipeline = _shaderArtifactResolver is null
+                pipeline = programSelection is not null
+                    ? CreateContractPipeline(programSelection, material.Variant, textureSnapshots.Count > 0)
+                    : _shaderArtifactResolver is null
                     ? new GraphicsShaderPipelineDescription(shaderPath)
                     : CreateContractPipeline(shaderPath, textureSnapshots.Count > 0);
                 _pipelineCache[cacheKey] = pipeline;
@@ -246,6 +258,14 @@ namespace TKingEngine.Modules.Renderer.Manager
             _shaderArtifactResolver = resolver;
         }
 
+        public void AttachShaderArtifactIdResolver(Func<ShaderArtifactId, CompiledShaderArtifact?> resolver)
+        {
+            ArgumentNullException.ThrowIfNull(resolver);
+            if (_shaderArtifactIdResolver is not null)
+                throw new InvalidOperationException("A shader artifact identity resolver is already attached.");
+            _shaderArtifactIdResolver = resolver;
+        }
+
         private GraphicsPipelineDescription CreateContractPipeline(string shaderPath, bool hasTextures)
         {
             Func<string, ShaderStage, CompiledShaderArtifact> resolver = _shaderArtifactResolver
@@ -279,12 +299,49 @@ namespace TKingEngine.Modules.Renderer.Manager
             string composition = $"sha256:{Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
                 System.Text.Encoding.UTF8.GetBytes($"{vertex.Id.Value}\0{fragment.Id.Value}"))).ToLowerInvariant()}";
             return new GraphicsPipelineContractDescription(
-                new GraphicsProgramReference(new ShaderProgramId($"runtime:{composition}"), composition),
+                new GraphicsProgramReference(new TKingEngine.Internal.Shader.Domain.ShaderProgramId($"runtime:{composition}"), composition),
                 layout,
                 new[]
                 {
                     new GraphicsShaderModuleDescription(vertex.Id, vertex.Format, vertex.Stage, vertex.EntryPoint),
                     new GraphicsShaderModuleDescription(fragment.Id, fragment.Format, fragment.Stage, fragment.EntryPoint)
+                });
+        }
+
+        private GraphicsPipelineDescription CreateContractPipeline(PublicShaderProgram program, IShaderProgramVariant? variant, bool hasTextures)
+        {
+            Func<string, InternalShaderStage, CompiledShaderArtifact> resolver = _shaderArtifactResolver
+                ?? throw new InvalidOperationException("A shader artifact resolver is not attached.");
+            if (!program.Stages.TryGetValue(ShaderStageKind.Vertex, out ShaderStageSource? vertexSource)
+                || !program.Stages.TryGetValue(ShaderStageKind.Fragment, out ShaderStageSource? fragmentSource))
+                throw new InvalidOperationException($"Graphics program '{program.Id}' requires vertex and fragment stages.");
+
+            CompiledShaderArtifact vertex = variant?.ArtifactIds.TryGetValue(ShaderStageKind.Vertex, out string? vertexId) == true
+                ? _shaderArtifactIdResolver?.Invoke(new ShaderArtifactId(vertexId))
+                    ?? throw new InvalidOperationException("A shader artifact identity resolver is not attached.")
+                : resolver(vertexSource.Path, InternalShaderStage.Vertex);
+            CompiledShaderArtifact fragment = variant?.ArtifactIds.TryGetValue(ShaderStageKind.Fragment, out string? fragmentId) == true
+                ? _shaderArtifactIdResolver?.Invoke(new ShaderArtifactId(fragmentId))
+                    ?? throw new InvalidOperationException("A shader artifact identity resolver is not attached.")
+                : resolver(fragmentSource.Path, InternalShaderStage.Fragment);
+            GraphicsResourceBindingDescription[] bindings = hasTextures
+                ? new[] { new GraphicsResourceBindingDescription(
+                    new GraphicsResourceBindingKey(0, 0), GraphicsResourceKind.CombinedImageSampler,
+                    new[] { InternalShaderStage.Fragment }) }
+                : Array.Empty<GraphicsResourceBindingDescription>();
+            var resources = new GraphicsResourceLayoutDescription(
+                bindings,
+                new[] { new GraphicsPushConstantRequirement(0, 192, new HashSet<InternalShaderStage> { InternalShaderStage.Vertex }) },
+                logicalSet: 0);
+            var layout = new PipelineLayoutDescription(new[] { resources });
+            string composition = $"program:{program.Id.Value}|variant:{program.Kind}|vertex:{vertex.Id}|fragment:{fragment.Id}";
+            return new GraphicsPipelineContractDescription(
+                new GraphicsProgramReference(new TKingEngine.Internal.Shader.Domain.ShaderProgramId(program.Id.Value), composition),
+                layout,
+                new[]
+                {
+                    new GraphicsShaderModuleDescription(vertex.Id, vertex.Format, vertex.Stage, vertexSource.EntryPoint),
+                    new GraphicsShaderModuleDescription(fragment.Id, fragment.Format, fragment.Stage, fragmentSource.EntryPoint)
                 });
         }
 

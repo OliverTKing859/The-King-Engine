@@ -30,6 +30,8 @@ namespace TKingEngine.Modules.Material.Facade
         public string Name => RequireData().Name;
 
         public IShader Shader => RequireData().Shader;
+        public IShaderProgram? Program => RequireData().Program;
+        public IShaderProgramVariant? Variant => RequireData().Variant;
 
         public IReadOnlyDictionary<string, MaterialParameter> Parameters => RequireData().Parameters;
 
@@ -58,6 +60,12 @@ namespace TKingEngine.Modules.Material.Facade
         // ════════════════════════════════════════════════════════════════════════════════
         public IMaterial Create(string name, IShader shader)
             => new MaterialFacade(_manager, _manager.Create(name, shader));
+
+        public IMaterial Create(string name, IShaderProgram program)
+            => new MaterialFacade(_manager, _manager.Create(name, program));
+
+        public IMaterial Create(string name, IShaderProgramVariant variant)
+            => new MaterialFacade(_manager, _manager.Create(name, variant));
 
         public IMaterial? Get(string name)
             => _manager.Get(name) is MaterialData material ? new MaterialFacade(_manager, material) : null;

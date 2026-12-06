@@ -6,6 +6,7 @@ using TKingEngine.Modules.Shader.Asset;
 using TKingEngine.Modules.Shader.Binary;
 using TKingEngine.Modules.Shader.Manager;
 using TKingEngine.Modules.Shader.Facade;
+using ShaderStage = TKingEngine.Internal.Shader.Stage.ShaderStage;
 
 namespace TKingEngine.Modules.Shader.Registry
 {

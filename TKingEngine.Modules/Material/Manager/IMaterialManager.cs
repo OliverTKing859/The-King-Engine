@@ -12,6 +12,8 @@ namespace TKingEngine.Modules.Material.Manager
         void RequireGameThread();
 
         MaterialData Create(string name, IShader shader);
+        MaterialData Create(string name, IShaderProgram program);
+        MaterialData Create(string name, IShaderProgramVariant variant);
 
         MaterialData? Get(string name);
 

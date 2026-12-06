@@ -216,7 +216,6 @@ namespace TKingEngine.Root.Engine.Modules
             ProgramVariantComposer = new ShaderProgramVariantComposer(
                 ProgramRegistry, VariantRegistry, Registry, ProgramVariantRegistry, interfaceValidator, _runtimeState,
                 _variantDefinitions);
-            Facade   = new ShaderFacade();
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -271,8 +270,18 @@ namespace TKingEngine.Root.Engine.Modules
                      new ShaderCompilationRequestValidator(),
                      new ShaderCompilerResolver(
                          new ShaderCompilerRegistry(new[] { _compiler }))),
-                 _dependencyIndex
-             );
+                  _dependencyIndex
+              );
+
+            Facade = new ShaderFacade(
+                Loader,
+                Registry,
+                ProgramRegistry,
+                ProgramComposer,
+                VariantRegistry,
+                ProgramVariantRegistry,
+                ProgramVariantComposer,
+                _runtimeState!);
 
             _hotReload = new ShaderHotReloadCoordinator(
                 _logger,
