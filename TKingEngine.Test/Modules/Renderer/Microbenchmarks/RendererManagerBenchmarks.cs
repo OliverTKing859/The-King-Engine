@@ -270,5 +270,11 @@ public sealed class RendererManagerBenchmarks : IDisposable
     {
         public string Path       => "engine://shaders/benchmark/stub.vert";
         public string EntryPoint => "main";
+        public ShaderRegistrationResult<TKingEngine.API.Module.Shader.ShaderProgram> RegisterGraphicsProgram(TKingEngine.API.Module.Shader.GraphicsShaderProgramDefinition definition) => throw new NotSupportedException();
+        public ShaderRegistrationResult<TKingEngine.API.Module.Shader.ShaderProgram> RegisterComputeProgram(TKingEngine.API.Module.Shader.ComputeShaderProgramDefinition definition) => throw new NotSupportedException();
+        public bool TryGetProgram(TKingEngine.API.Module.Shader.ShaderProgramId id, out TKingEngine.API.Module.Shader.ShaderProgram program) { program = null!; return false; }
+        public ShaderRegistrationResult<TKingEngine.API.Module.Shader.ShaderProgramVariant> RegisterVariant(TKingEngine.API.Module.Shader.ShaderProgramVariantDefinition definition) => throw new NotSupportedException();
+        public bool TryGetVariant(TKingEngine.API.Module.Shader.ShaderProgramVariantId id, out TKingEngine.API.Module.Shader.ShaderProgramVariant variant) { variant = null!; return false; }
+        public ShaderDiagnostics GetDiagnostics(ShaderResourceId resource) => ShaderDiagnostics.Empty;
     }
 }

@@ -9,6 +9,7 @@ using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.Settings;
 
 using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Stage;
+using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Graphics.Config;
 
 namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
@@ -53,6 +54,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
         private CompiledShaderArtifact? _pendingFrag;
          
         private Func<string, ShaderStage, CompiledShaderArtifact>? _shaderResolver;
+        private Func<ShaderArtifactId, CompiledShaderArtifact>? _artifactResolver;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -107,6 +109,12 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
             _shaderResolver = resolver;
         }
 
+        public void AttachArtifactResolver(Func<ShaderArtifactId, CompiledShaderArtifact> resolver)
+        {
+            ArgumentNullException.ThrowIfNull(resolver);
+            _artifactResolver = resolver;
+        }
+
         public void BindFrameCompletionHandler(Action<ulong> handler)
         {
             ArgumentNullException.ThrowIfNull(handler);
@@ -121,8 +129,8 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
         /// </summary>
         public void Initialize()
         {
-            if (_pendingVert is null || _pendingFrag is null || _shaderResolver is null)
-                throw new InvalidOperationException("SubmitShaders and AttachShaderResolver must be called before Initialize.");
+            if (_pendingVert is null || _pendingFrag is null || _shaderResolver is null || _artifactResolver is null)
+                throw new InvalidOperationException("Shader artifacts and both shader resolvers must be attached before Initialize.");
 
             _vkCoreContext =
                 new VulkanContext(
@@ -132,7 +140,8 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                 _settings,
                 _pendingVert,
                 _pendingFrag,
-                _shaderResolver
+                 _shaderResolver,
+                 _artifactResolver
             );
         }
 

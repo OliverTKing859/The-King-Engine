@@ -11,6 +11,9 @@ using TKingEngine.Mathematics.Albredo;
 using TKingEngine.API.Module.Texture;
 using TKingEngine.Graphics.Binding.Buffer;
 using TKingEngine.Graphics.Binding.Resource;
+using TKingEngine.Internal.Shader.Artifacts;
+using TKingEngine.Internal.Shader.Domain;
+using TKingEngine.Internal.Shader.Stage;
 
 namespace TKingEngine.Modules.Renderer.Manager
 {
@@ -39,5 +42,8 @@ namespace TKingEngine.Modules.Renderer.Manager
 
         void AttachMaterialResourceSetFactory(
             Func<IReadOnlyDictionary<string, TextureRenderData>, GraphicsResourceSet?> factory);
+
+        void AttachShaderArtifactResolver(Func<string, ShaderStage, CompiledShaderArtifact> resolver);
+        void AttachShaderArtifactIdResolver(Func<ShaderArtifactId, CompiledShaderArtifact?> resolver);
     }
 }

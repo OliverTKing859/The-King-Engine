@@ -4,15 +4,26 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Infrastructure.Logger.Level;
 using TKingEngine.API.Module.Shader;
 using TKingEngine.Infrastructure.Graphics.Backend;
-using TKingEngine.Infrastructure.Graphics.ShaderCompiler;
-using TKingEngine.Internal.Graphics.Shader;
+using TKingEngine.Internal.Shader.Compiler;
+using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Artifacts;
+using TKingEngine.Internal.Shader.Source;
 using TKingEngine.Internal.Shader.Stage;
 using TKingEngine.Modules.Assets.Loader;
 using TKingEngine.Modules.Graphics.Manager;
 using TKingEngine.Modules.Shader.Loader;
-using TKingEngine.Root.Engine.Shader.HotReload;
+using TKingEngine.Modules.Shader.HotReload;
+using TKingEngine.Modules.Shader.Compilation;
+using TKingEngine.Modules.Shader.Source;
 using Xunit;
+
+using ApiComputeDefinition = TKingEngine.API.Module.Shader.ComputeShaderProgramDefinition;
+using ApiGraphicsDefinition = TKingEngine.API.Module.Shader.GraphicsShaderProgramDefinition;
+using ApiProgram = TKingEngine.API.Module.Shader.ShaderProgram;
+using ApiProgramId = TKingEngine.API.Module.Shader.ShaderProgramId;
+using ApiVariant = TKingEngine.API.Module.Shader.ShaderProgramVariant;
+using ApiVariantDefinition = TKingEngine.API.Module.Shader.ShaderProgramVariantDefinition;
+using ApiVariantId = TKingEngine.API.Module.Shader.ShaderProgramVariantId;
 
 namespace TKingEngine.Test.Modules.Shader;
 
@@ -119,8 +130,15 @@ public sealed class ShaderHotReloadTests : IDisposable
 
         var invalidatedPaths = new ConcurrentBag<string>();
         var signal           = new ManualResetEventSlim(false);
-        var mockShaderLoader = new RecordingShaderLoader(_ => signal.Set());
-        var mockGraphics     = new RecordingGraphicsManager(path => invalidatedPaths.Add(path));
+        // Signal only after the coordinator has completed the post-reload
+        // invalidation step. The loader callback represents compilation, not the
+        // completion of the coordinator's handoff.
+        var mockShaderLoader = new RecordingShaderLoader(_ => { });
+        var mockGraphics     = new RecordingGraphicsManager(path =>
+        {
+            invalidatedPaths.Add(path);
+            signal.Set();
+        });
         using var cts        = new CancellationTokenSource();
 
         using var coordinator = new ShaderHotReloadCoordinator(
@@ -302,9 +320,18 @@ public sealed class ShaderHotReloadTests : IDisposable
         var compiler  = new CountingCompiler(onCompile: () => compilations++);
         var registry  = new TKingEngine.Modules.Shader.Registry.ShaderRegistry(
             new TKingEngine.Modules.Shader.Manager.ShaderManager());
+        var compilationService = new ShaderCompilationService(
+            new ShaderCompilationRequestValidator(),
+            new ShaderCompilerResolver(
+                new ShaderCompilerRegistry(new[] { compiler })));
         var shaderLoader = new TKingEngine.Modules.Shader.Loader.ShaderLoader(
             _logger, assetLoader, registry,
-            new TKingEngine.Modules.Shader.Stage.ShaderStageResolver(), compiler);
+            new TKingEngine.Modules.Shader.Stage.ShaderStageResolver(),
+            new ShaderSourceProcessingService(
+                new ShaderSourceResolver(assetLoader),
+                new ShaderSourceProcessorRegistry(
+                    new IShaderSourceProcessor[] { new GlslShaderSourceProcessor() })),
+            compilationService);
 
         // Initial load: compiles once.
         shaderLoader.Load("shaders/hot.vert");
@@ -409,10 +436,40 @@ public sealed class ShaderHotReloadTests : IDisposable
             this._onCompile = onCompile;
         }
 
-        public CompiledShaderArtifact Compile(string sourcePath, string source, ShaderStage stage)
+        public ShaderCompilerDescriptor Descriptor => new(
+            new ShaderCompilerIdentity(
+                new ShaderCompilerId("test"),
+                "Test Compiler",
+                "Test",
+                "1.0"),
+            IsAvailable: true);
+
+        public ShaderCompilerCapabilities Capabilities => new(
+            new[] { new ShaderLanguageCapability("GLSL") },
+            new[]
+            {
+                new ShaderCompilerTargetCapability(
+                    "GLSL",
+                    null,
+                    new ShaderCompilationTarget("Vulkan", "SPIR-V"),
+                    new HashSet<ShaderStage> { ShaderStage.Vertex, ShaderStage.Fragment },
+                    new ShaderEntryPointCapability(true, true, true),
+                    new HashSet<ShaderCompilerOptionKind>())
+            });
+
+        public ShaderCompilationResult Compile(
+            IShaderCompilationRequest request,
+            CancellationToken cancellationToken = default)
         {
             _onCompile();
-            return new CompiledShaderArtifact(stage, new byte[] { 0x03, 0x02, 0x23, 0x07 }, sourcePath);
+            return ShaderCompilationResult.Success(
+                new ShaderArtifact(
+                    new ShaderArtifactId($"test:{request.Id}"),
+                    request.Id,
+                    request.Stage,
+                    request.EntryPoint,
+                    new ShaderArtifactFormat("test-format"),
+                    new byte[] { 0x03, 0x02, 0x23, 0x07 }));
         }
     }
 
@@ -421,6 +478,12 @@ public sealed class ShaderHotReloadTests : IDisposable
         public string Path       { get; }
         public string EntryPoint => "main";
         public NullShader(string path) => Path = path;
+        public ShaderRegistrationResult<ApiProgram> RegisterGraphicsProgram(ApiGraphicsDefinition definition) => throw new NotSupportedException();
+        public ShaderRegistrationResult<ApiProgram> RegisterComputeProgram(ApiComputeDefinition definition) => throw new NotSupportedException();
+        public bool TryGetProgram(ApiProgramId id, out ApiProgram program) { program = null!; return false; }
+        public ShaderRegistrationResult<ApiVariant> RegisterVariant(ApiVariantDefinition definition) => throw new NotSupportedException();
+        public bool TryGetVariant(ApiVariantId id, out ApiVariant variant) { variant = null!; return false; }
+        public ShaderDiagnostics GetDiagnostics(ShaderResourceId resource) => ShaderDiagnostics.Empty;
     }
 
     private sealed class NullLogger : ILogger

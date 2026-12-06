@@ -158,6 +158,21 @@ namespace TKingEngine.Modules.Assets.Loader
             return bytes;
         }
 
+        public string LoadTextAsset(string path)
+        {
+            string assetPath = ResolveAssetPath(path)
+                ?? throw new FileNotFoundException(BuildNotFoundMessage(path), path);
+
+            string content = File.ReadAllText(assetPath);
+
+            _logger.Info(
+                LogCategory.Root,
+                nameof(AssetLoader),
+                $"Resolved text asset '{path}' from '{assetPath}'.");
+
+            return content;
+        }
+
         public string? ResolveAssetPath(string path)
         {
             if (string.IsNullOrWhiteSpace(path))

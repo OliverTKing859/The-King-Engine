@@ -4,6 +4,7 @@ namespace TKingEngine.Core.Threading;
 internal sealed class WorkerJob : IDisposable
 {
     private readonly CancellationTokenSource _cancellation;
+    private readonly ManualResetEventSlim _completed = new(false);
 
     internal WorkerJob(ulong id, ulong generation, CancellationTokenSource cancellation)
     {
@@ -18,7 +19,13 @@ internal sealed class WorkerJob : IDisposable
 
     public CancellationToken Token => _cancellation.Token;
 
+    internal Action<WorkerResult>? Completed { get; set; }
+
     public void Cancel() => _cancellation.Cancel();
 
     public void Dispose() => _cancellation.Dispose();
+
+    internal void MarkCompleted() => _completed.Set();
+    internal void WaitForCompletion() => _completed.Wait();
+    internal void DisposeCompletionSignal() => _completed.Dispose();
 }

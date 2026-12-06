@@ -158,7 +158,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
 
         /// <summary>🐍 <i>Graphics pipeline encapsulating shaders, rasterization, and pipeline state.</i></summary>
         private readonly Func<GraphicsVertexLayout, RenderPass, GraphicsPipelineDescription, VulkanGraphicsPipeline> _pipelineResolver;
-        private readonly VulkanDescriptorManager _descriptorManager;
+        private VulkanDescriptorManager? _descriptorManager;
         private readonly ulong?[] _submittedFrameIds = new ulong?[VulkanSynchronization.MaxFramesInFlight];
         private Action<ulong>? _frameCompleted;
 
@@ -250,6 +250,8 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
         public void Execute(GraphicsSubmission submission)
         {
             ArgumentNullException.ThrowIfNull(submission);
+            VulkanDescriptorManager descriptorManager = _descriptorManager
+                ?? throw new InvalidOperationException("The Vulkan descriptor manager is no longer attached to the renderer.");
             long executeStart = Stopwatch.GetTimestamp();
             int diagnosticSlot = _currentFrame;
             // Guard all LogDiagnosticTiming call sites once so that $"..." stage
@@ -264,7 +266,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                 _submittedFrameIds[_currentFrame] = null;
             }
             long descriptorResetStart = Stopwatch.GetTimestamp();
-            _descriptorManager.Reset(_currentFrame);
+            descriptorManager.Reset(_currentFrame);
             if (traceEnabled) LogDiagnosticTiming(submission.FrameId, "DescriptorReset", descriptorResetStart);
 
             if (!TryResolveActiveFrame(out VulkanSwapchain? activeSwapchain, out VulkanRenderPass? activeRenderPass, out VulkanFrameBuffer? activeFrameBuffer))
@@ -489,7 +491,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                     _vkCommandRecorder.BindDescriptorSet(
                         commandBufferHandle,
                         pipeline.Layout,
-                        _descriptorManager.GetOrCreate(_currentFrame, drawCommand.Resources));
+                            descriptorManager.GetOrCreate(
+                            _currentFrame,
+                            drawCommand.Resources,
+                            pipeline.ContractDescriptorSetLayout ?? descriptorManager.Layout));
                 }
                 _vkCommandRecorder.BindVertexBuffer(commandBufferHandle, vertexBuffer);
 
@@ -521,7 +526,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                     _vkCommandRecorder.BindDescriptorSet(
                         commandBufferHandle,
                         pipeline.Layout,
-                        _descriptorManager.GetOrCreate(_currentFrame, drawCommand.Resources));
+                            descriptorManager.GetOrCreate(
+                            _currentFrame,
+                            drawCommand.Resources,
+                            pipeline.ContractDescriptorSetLayout ?? descriptorManager.Layout));
                 }
 
                 _vkCommandRecorder.BindVertexBuffer(commandBufferHandle, vertexBuffer);
@@ -772,6 +780,15 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                 throw new InvalidOperationException("A frame completion handler is already bound.");
 
             _frameCompleted = handler;
+        }
+
+        /// <summary>Detaches descriptor resources before their owner releases them.</summary>
+        public void DetachDescriptorManager(VulkanDescriptorManager manager)
+        {
+            ArgumentNullException.ThrowIfNull(manager);
+            if (!ReferenceEquals(_descriptorManager, manager))
+                return;
+            _descriptorManager = null;
         }
 
         [StructLayout(LayoutKind.Sequential)]

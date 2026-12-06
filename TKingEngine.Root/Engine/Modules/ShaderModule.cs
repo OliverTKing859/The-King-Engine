@@ -5,11 +5,24 @@ using TKingEngine.Composition.Modules.Context;
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
 using TKingEngine.Modules.Shader.Facade;
+using TKingEngine.Modules.Assets.Loader;
 using TKingEngine.Modules.Shader.Loader;
 using TKingEngine.Modules.Shader.Manager;
 using TKingEngine.Modules.Shader.Registry;
 using TKingEngine.Modules.Shader.Stage;
-using TKingEngine.Infrastructure.Graphics.ShaderCompiler;
+using TKingEngine.Modules.Shader.HotReload;
+using TKingEngine.Modules.Shader.Source;
+using TKingEngine.Modules.Shader.Compilation;
+using TKingEngine.Modules.Shader.Program;
+using TKingEngine.Modules.Shader.Variant;
+using TKingEngine.Modules.Shader.Reflection;
+using TKingEngine.Internal.Core.Threading;
+using TKingEngine.Core.Threading;
+using TKingEngine.Internal.Shader.Compiler;
+using TKingEngine.Internal.Shader.Source;
+using TKingEngine.Internal.Shader.Reflection;
+using TKingEngine.Internal.Shader.Domain;
+using TKingEngine.Internal.Shader.Stage;
 
 namespace TKingEngine.Root.Engine.Modules
 {
@@ -20,6 +33,11 @@ namespace TKingEngine.Root.Engine.Modules
     ///     <para>
     ///         The module currently exposes shader binaries through the existing graphics runtime path.
     ///         This coupling is transitional and will be separated in a later migration phase.
+    ///     </para>
+    ///     <para>
+    ///         Shader hot reload is owned by the Shader Module. Asset access and the existing
+    ///         graphics invalidation bridge are injected dependencies; Assets does not own the
+    ///         shader reload lifecycle.
     ///     </para>
     ///
     ///     <para>
@@ -67,6 +85,16 @@ namespace TKingEngine.Root.Engine.Modules
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Logger used for assets subsystem lifecycle diagnostics.</i></summary>
         private readonly        ILogger     _logger;
+        private readonly        IShaderCompiler _compiler;
+        private readonly        IShaderReflector _reflector;
+        private IAssetLoader? _assetLoader;
+        private ShaderHotReloadCoordinator? _hotReload;
+        private ShaderDependencyIndex? _dependencyIndex;
+        private ShaderReloadGenerationStore? _reloadGenerations;
+        private ShaderRuntimeStateStore? _runtimeState;
+        private ShaderProgramDefinitionRegistry? _programDefinitions;
+        private ShaderProgramVariantDefinitionRegistry? _variantDefinitions;
+        private ShaderRuntimeRecompositionCoordinator? _recomposition;
         /// <summary>📦 <i>Logging category assigned to the input module.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Root;
         /// <summary>🧭 <i>Logging context identifying this assets module.</i></summary>
@@ -88,6 +116,17 @@ namespace TKingEngine.Root.Engine.Modules
         /// <remarks>
         /// </remarks>
         public IShaderRegistry Registry { get; private set; } = null!;
+        public IShaderProgramRegistry ProgramRegistry { get; private set; } = null!;
+        public ShaderProgramComposer ProgramComposer { get; private set; } = null!;
+        public IShaderVariantRegistry VariantRegistry { get; private set; } = null!;
+        public ShaderProgramVariantRegistry ProgramVariantRegistry { get; private set; } = null!;
+        public ShaderProgramVariantComposer ProgramVariantComposer { get; private set; } = null!;
+        internal ShaderProgramDefinitionRegistry ProgramDefinitions => _programDefinitions
+            ?? throw new InvalidOperationException("Shader program definitions are not initialized.");
+        internal ShaderProgramVariantDefinitionRegistry VariantDefinitions => _variantDefinitions
+            ?? throw new InvalidOperationException("Shader variant definitions are not initialized.");
+        public IShaderReflectionRegistry ReflectionRegistry { get; private set; } = null!;
+        public IShaderReflectionService ReflectionService { get; private set; } = null!;
         /// <summary>
         /// </summary>
         /// <remarks>
@@ -105,17 +144,29 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public ShaderFacade Shader => Facade;
 
+        internal void AttachWorkerRuntime(WorkerPool workerPool, Func<Action, bool> postGameAction)
+        {
+            ArgumentNullException.ThrowIfNull(workerPool);
+            ArgumentNullException.ThrowIfNull(postGameAction);
+            (_hotReload ?? throw new InvalidOperationException("Shader hot reload is not wired."))
+                .AttachWorkerPool(workerPool, postGameAction);
+        }
+
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
         /// </remarks>
-        public ShaderModule(ILogger logger)
+        public ShaderModule(ILogger logger, IShaderCompiler compiler, IShaderReflector reflector)
         {
             ArgumentNullException.ThrowIfNull(logger);
+            ArgumentNullException.ThrowIfNull(compiler);
+            ArgumentNullException.ThrowIfNull(reflector);
 
             this._logger = logger;
+            this._compiler = compiler;
+            this._reflector = reflector;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -144,7 +195,28 @@ namespace TKingEngine.Root.Engine.Modules
 
             Manager  = new ShaderManager();
             Registry = new ShaderRegistry(Manager);
-            Facade   = new ShaderFacade();
+            _dependencyIndex = new ShaderDependencyIndex();
+            _reloadGenerations = new ShaderReloadGenerationStore();
+            _runtimeState = new ShaderRuntimeStateStore();
+            _programDefinitions = new ShaderProgramDefinitionRegistry();
+            _variantDefinitions = new ShaderProgramVariantDefinitionRegistry();
+            ReflectionRegistry = new ShaderReflectionRegistry();
+            ReflectionService = new ShaderReflectionService(
+                new[] { _reflector }, ReflectionRegistry);
+            ProgramRegistry = new ShaderProgramRegistry();
+            IShaderProgramInterfaceValidator interfaceValidator =
+                new ShaderProgramInterfaceValidator(Registry, ReflectionRegistry);
+            ProgramComposer = new ShaderProgramComposer(
+                Registry,
+                ProgramRegistry,
+                interfaceValidator,
+                _runtimeState,
+                _programDefinitions);
+            VariantRegistry = new ShaderVariantRegistry();
+            ProgramVariantRegistry = new ShaderProgramVariantRegistry();
+            ProgramVariantComposer = new ShaderProgramVariantComposer(
+                ProgramRegistry, VariantRegistry, Registry, ProgramVariantRegistry, interfaceValidator, _runtimeState,
+                _variantDefinitions);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -184,15 +256,73 @@ namespace TKingEngine.Root.Engine.Modules
             );
 
             AssetsModule assetsModule = context.Get<AssetsModule>();
+            _assetLoader = assetsModule.Loader;
             
             Loader = new ShaderLoader(
                 _logger,
                 assetsModule.Loader,
                 Registry,
                 new ShaderStageResolver(),
-                new ShadercShaderCompiler()
-            );
+                new ShaderSourceProcessingService(
+                    new ShaderSourceResolver(assetsModule.Loader),
+                    new ShaderSourceProcessorRegistry(
+                        new IShaderSourceProcessor[] { new GlslShaderSourceProcessor() })),
+                 new ShaderCompilationService(
+                     new ShaderCompilationRequestValidator(),
+                     new ShaderCompilerResolver(
+                         new ShaderCompilerRegistry(new[] { _compiler }))),
+                  _dependencyIndex
+              );
+
+            Facade = new ShaderFacade(
+                Loader,
+                Registry,
+                ProgramRegistry,
+                ProgramComposer,
+                VariantRegistry,
+                ProgramVariantRegistry,
+                ProgramVariantComposer,
+                _runtimeState!);
+            _recomposition = new ShaderRuntimeRecompositionCoordinator(
+                ProgramComposer,
+                ProgramVariantComposer,
+                _programDefinitions!,
+                _variantDefinitions!,
+                _runtimeState!);
+
+            _hotReload = new ShaderHotReloadCoordinator(
+                _logger,
+                assetsModule.Loader,
+                Loader,
+                context.Get<GraphicsModule>().Manager,
+                services.Get<IEngineThreadingContext>().CancellationToken,
+                _dependencyIndex,
+                _reloadGenerations);
+            _hotReload.AttachRuntimeState(
+                _runtimeState!,
+                (path, stage) => Registry.Require(path, stage).Id,
+                _recomposition.Recompose,
+                result =>
+                {
+                    _recomposition.Publish(result);
+                    Facade.RefreshRuntime(result);
+                });
         }
+
+        private static IShaderProgramDefinition ReplaceArtifact(IShaderProgramDefinition definition, ShaderStage stage, ShaderArtifactId artifact)
+        {
+            var references = definition.Artifacts.Select(reference =>
+                reference.Stage == stage ? new ShaderProgramArtifactReference(stage, artifact) : reference);
+            return definition.Kind == ShaderProgramKind.Compute
+                ? new ComputeShaderProgramDefinition(definition.Id, references, definition.Label)
+                : new GraphicsShaderProgramDefinition(definition.Id, references, definition.Label);
+        }
+
+        private static ShaderProgramVariantDefinition ReplaceArtifact(ShaderProgramVariantDefinition definition, ShaderStage stage, ShaderArtifactId artifact)
+            => new(definition.Id, definition.Program,
+                definition.Assignments.Select(assignment => assignment.Stage == stage
+                    ? new ShaderProgramVariantAssignment(stage, assignment.Variant, artifact)
+                    : assignment), definition.Label);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // VALIDATE
@@ -220,6 +350,13 @@ namespace TKingEngine.Root.Engine.Modules
                     "Shader registry is not initialized."
             );
 
+            if (ProgramRegistry is null || ProgramComposer is null
+                || VariantRegistry is null || ProgramVariantRegistry is null || ProgramVariantComposer is null
+                || ReflectionRegistry is null || ReflectionService is null)
+                throw new InvalidOperationException(
+                    "Shader program management is not initialized."
+            );
+
             if (Loader is null)
                 throw new InvalidOperationException(
                     "Shader loader is not initialized."
@@ -234,6 +371,17 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Activate()
         {
+            if (_hotReload is null)
+                throw new InvalidOperationException("Shader hot-reload coordinator is not initialized.");
+
+            IAssetLoader assetLoader = _assetLoader
+                ?? throw new InvalidOperationException("Asset loader is not wired.");
+
+            foreach (string root in assetLoader.GetMountRoots(AssetLoader.EngineMountId))
+                _hotReload.Watch(root);
+            foreach (string root in assetLoader.GetMountRoots(AssetLoader.GameMountId))
+                _hotReload.Watch(root);
+
             _logger.Debug(
                 LogCategory,
                 LogContext,
@@ -269,7 +417,7 @@ namespace TKingEngine.Root.Engine.Modules
         /// </remarks>
         public void Shutdown()
         {
-            // Shaders do not own independent runtime activity.
+            _hotReload?.StopAll();
         }
 
         public void Dispose()
@@ -280,12 +428,31 @@ namespace TKingEngine.Root.Engine.Modules
                 "Dispose started"
             );
 
+            _hotReload?.Dispose();
+            _hotReload = null;
+            _reloadGenerations?.Dispose();
+            _reloadGenerations = null;
+            _runtimeState?.Dispose();
+            _runtimeState = null;
+            _dependencyIndex = null;
             Registry?.Clear();
+            ProgramRegistry?.Clear();
+            VariantRegistry?.Clear();
+            ProgramVariantRegistry?.Clear();
+            ReflectionRegistry?.Clear();
             Manager?.Dispose();
 
             Manager  = null!;
             Registry = null!;
+            ProgramRegistry = null!;
+            ProgramComposer = null!;
+            VariantRegistry = null!;
+            ProgramVariantRegistry = null!;
+            ProgramVariantComposer = null!;
+            ReflectionRegistry = null!;
+            ReflectionService = null!;
             Loader   = null!;
+            _assetLoader = null;
 
             _logger.Info(
                 LogCategory,

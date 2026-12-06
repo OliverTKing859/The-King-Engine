@@ -7,6 +7,7 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Core.Context;
 using TKingEngine.Core.Lifecycle;
+using TKingEngine.Core.Threading;
 using TKingEngine.Core.Time.Timing;
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Core.Diagnostics;
@@ -28,6 +29,7 @@ internal sealed class GameThreadRuntime : IDisposable
     private readonly ITimeUpdater _timeUpdater;
     private readonly ILogger _logger;
     private readonly IEngineDiagnosticsSink? _diagnostics;
+    private readonly WorkerPool? _workerPool;
     private readonly Channel<GameThreadMessage> _messages =
         Channel.CreateBounded<GameThreadMessage>(new BoundedChannelOptions(MessageCapacity)
         {
@@ -78,7 +80,8 @@ internal sealed class GameThreadRuntime : IDisposable
         EngineContext engineContext,
         ITimeUpdater timeUpdater,
         ILogger logger,
-        IEngineDiagnosticsSink? diagnostics = null)
+        IEngineDiagnosticsSink? diagnostics = null,
+        WorkerPool? workerPool = null)
     {
         this._threading = threading ?? throw new ArgumentNullException(nameof(threading));
         this._lifecycle = lifecycle ?? throw new ArgumentNullException(nameof(lifecycle));
@@ -86,6 +89,7 @@ internal sealed class GameThreadRuntime : IDisposable
         this._timeUpdater = timeUpdater ?? throw new ArgumentNullException(nameof(timeUpdater));
         this._logger = logger ?? throw new ArgumentNullException(nameof(logger));
         this._diagnostics = diagnostics;
+        this._workerPool = workerPool;
 
         _cancellationRegistration = threading.CancellationToken.Register(() =>
         {
@@ -235,6 +239,17 @@ internal sealed class GameThreadRuntime : IDisposable
         return queued;
     }
 
+    /// <summary>Queues work for execution on the engine-owned Game thread.</summary>
+    public bool Post(Action action)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+        bool queued = !_threading.CancellationToken.IsCancellationRequested
+            && _messages.Writer.TryWrite(GameThreadMessage.ForAction(action));
+        if (queued)
+            _wake.Set();
+        return queued;
+    }
+
     public void WakeGameThread() => _wake.Set();
 
     public void WakeGameBoundary() => _wake.Set();
@@ -331,6 +346,7 @@ internal sealed class GameThreadRuntime : IDisposable
 
                 _processGameBoundary!();
                 DrainInputMessages();
+                _workerPool?.DispatchResults();
                 PublishInitialFrame();
 
                 while (!_threading.CancellationToken.IsCancellationRequested)
@@ -340,6 +356,7 @@ internal sealed class GameThreadRuntime : IDisposable
 
                     _processGameBoundary!();
                     DrainInputMessages();
+                    _workerPool?.DispatchResults();
 
                     while (_messages.Reader.TryRead(out GameThreadMessage message))
                     {
@@ -400,6 +417,10 @@ internal sealed class GameThreadRuntime : IDisposable
         {
             case GameThreadMessageKind.WindowConfiguration:
                 _applyWindowSettings!(message.WindowSettings);
+                return;
+
+            case GameThreadMessageKind.Action:
+                message.Action!();
                 return;
 
             default:
@@ -512,7 +533,8 @@ internal sealed class GameThreadRuntime : IDisposable
 
     private enum GameThreadMessageKind
     {
-        WindowConfiguration
+        WindowConfiguration,
+        Action
     }
 
     private readonly record struct GameThreadMessage(
@@ -521,6 +543,19 @@ internal sealed class GameThreadRuntime : IDisposable
     {
         public static GameThreadMessage ForWindowConfiguration(WindowSettingsChange settings)
             => new(GameThreadMessageKind.WindowConfiguration, settings);
+
+        public static GameThreadMessage ForAction(Action action)
+            => new(GameThreadMessageKind.Action, default, action);
+
+        public Action? Action { get; }
+
+        private GameThreadMessage(GameThreadMessageKind kind, WindowSettingsChange settings, Action? action = null)
+            : this(kind, settings)
+        {
+            Kind = kind;
+            WindowSettings = settings;
+            Action = action;
+        }
     }
 
     private readonly record struct InputThreadMessage(

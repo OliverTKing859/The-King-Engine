@@ -169,6 +169,9 @@ namespace TKingEngine.Core.Loop
 
         internal void WakeGameThread() => _gameThread.WakeGameThread();
 
+        internal bool PostGameAction(Action action)
+            => _gameThread.Post(action);
+
         internal void StopGameThread() => _gameThread.StopAndJoin();
 
         internal void StopWorkerPool() => _workerPool.StopAndJoin();
@@ -236,7 +239,7 @@ namespace TKingEngine.Core.Loop
 
             Lifecycle = new EngineLifecycle(logger);
             Lifecycle.BindThreadingContext(threading);
-            _gameThread = new GameThreadRuntime(threading, Lifecycle, context, timeUpdater, logger, diagnostics);
+            _gameThread = new GameThreadRuntime(threading, Lifecycle, context, timeUpdater, logger, diagnostics, workerPool);
             _renderThread = new RenderThreadRuntime(threading, Lifecycle, logger, diagnostics);
         }
 

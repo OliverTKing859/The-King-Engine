@@ -1,15 +1,12 @@
-namespace TKingEngine.API.Module.Shader
-{
-    /// <summary>
-    ///     Public shader abstraction for the game.
-    /// </summary>
-    public interface IShader
-    {
-        // ════════════════════════════════════════════════════════════════════════════════
-        // SHADER IDENTIFICATION
-        // ════════════════════════════════════════════════════════════════════════════════
-        string Path       { get; }
+namespace TKingEngine.API.Module.Shader;
 
-        string EntryPoint { get; }
-    }
+/// <summary>Central public entry point for shader asset, program and variant workflows.</summary>
+public interface IShader
+    : IShaderAsset,
+      IShaderProgramRegistration,
+      IShaderProgramQuery,
+      IShaderVariantRegistration,
+      IShaderVariantQuery,
+      IShaderDiagnostics
+{
 }

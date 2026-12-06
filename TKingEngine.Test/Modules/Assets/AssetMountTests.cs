@@ -65,6 +65,19 @@ public sealed class AssetMountTests : IDisposable
         Assert.Equal("game-shader-source",   File.ReadAllText(gamePath));
     }
 
+    [Fact]
+    public void LoadTextAsset_UsesLogicalMountResolution()
+    {
+        string engineAssetsDir = CreateAssetsDir("engine-text");
+        AssetLoader loader = BuildLoader(Array.Empty<string>());
+        loader.RegisterMount(AssetLoader.EngineMountId, engineAssetsDir);
+        WriteBaseFile(engineAssetsDir, "shaders/source.glsl", "#version 450\nvoid main(){}");
+
+        string content = loader.LoadTextAsset("engine://shaders/source.glsl");
+
+        Assert.Contains("#version 450", content);
+    }
+
     // ════════════════════════════════════════════════════════════════════════════════
     // TEST 2 — MOUNT-SPECIFIC CACHE: SAME RELATIVE PATH DIFFERENT MOUNTS → DISTINCT CACHE ENTRIES
     // ════════════════════════════════════════════════════════════════════════════════

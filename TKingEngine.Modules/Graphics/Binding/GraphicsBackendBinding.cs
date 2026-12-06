@@ -2,6 +2,7 @@ using global::TKingEngine.Infrastructure.Graphics.Backend;
 using global::TKingEngine.Graphics.Primitives;
 using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Stage;
+using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Modules.Shader.Binary;
 
 namespace TKingEngine.Modules.Graphics.Binding
@@ -57,6 +58,10 @@ namespace TKingEngine.Modules.Graphics.Binding
 
             attachedBackend.SubmitShaders(vertexShader, fragmentShader);
             attachedBackend.AttachShaderResolver(attachedShaderSource.Require);
+            attachedBackend.AttachArtifactResolver(id =>
+                attachedShaderSource.TryGetArtifact(id, out CompiledShaderArtifact artifact)
+                    ? artifact
+                    : throw new InvalidOperationException($"Shader artifact '{id}' is not available."));
             return attachedBackend;
         }
 
