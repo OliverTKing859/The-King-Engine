@@ -8,7 +8,8 @@ public sealed class GraphicsResourceLayoutDescription
 {
     public GraphicsResourceLayoutDescription(
         IEnumerable<GraphicsResourceBindingDescription> bindings,
-        IEnumerable<GraphicsPushConstantRequirement>? pushConstants = null)
+        IEnumerable<GraphicsPushConstantRequirement>? pushConstants = null,
+        int? logicalSet = null)
     {
         ArgumentNullException.ThrowIfNull(bindings);
         GraphicsResourceBindingDescription[] values = bindings
@@ -19,16 +20,26 @@ public sealed class GraphicsResourceLayoutDescription
         Bindings = values.OrderBy(static binding => binding.Key.LogicalSet)
             .ThenBy(static binding => binding.Key.Binding)
             .ToArray();
+        if (logicalSet is < 0)
+            throw new ArgumentOutOfRangeException(nameof(logicalSet));
+        if (logicalSet is int requestedSet && Bindings.Any(binding => binding.Key.LogicalSet != requestedSet))
+            throw new ArgumentException("All bindings in a resource layout must use the explicit logical set.", nameof(logicalSet));
+        if (Bindings.Select(static binding => binding.Key.LogicalSet).Distinct().Skip(1).Any())
+            LogicalSet = null;
+        else
+            LogicalSet = logicalSet ?? Bindings.Select(static binding => (int?)binding.Key.LogicalSet).FirstOrDefault();
         PushConstants = (pushConstants ?? Enumerable.Empty<GraphicsPushConstantRequirement>()).ToArray();
         if (PushConstants.Any(static range => !range.IsValid))
             throw new ArgumentException("The resource layout contains an invalid push-constant range.", nameof(pushConstants));
         if (HasOverlappingPushConstants(PushConstants))
             throw new ArgumentException("Push-constant ranges must not overlap.", nameof(pushConstants));
 
-        Fingerprint = CalculateFingerprint(Bindings, PushConstants);
+        Fingerprint = CalculateFingerprint(LogicalSet, Bindings, PushConstants);
     }
 
     public IReadOnlyList<GraphicsResourceBindingDescription> Bindings { get; }
+    /// <summary>Explicit native descriptor-set identity; null means derive it from bindings.</summary>
+    public int? LogicalSet { get; }
     public IReadOnlyList<GraphicsPushConstantRequirement> PushConstants { get; }
     public string Fingerprint { get; }
 
@@ -72,12 +83,14 @@ public sealed class GraphicsResourceLayoutDescription
     }
 
     private static string CalculateFingerprint(
+        int? logicalSet,
         IReadOnlyList<GraphicsResourceBindingDescription> bindings,
         IReadOnlyList<GraphicsPushConstantRequirement> pushConstants)
     {
         using var stream = new MemoryStream();
         using (var writer = new BinaryWriter(stream, Encoding.UTF8, leaveOpen: true))
         {
+            writer.Write(logicalSet ?? (bindings.Count == 0 ? -1 : bindings[0].Key.LogicalSet));
             writer.Write(bindings.Count);
             foreach (GraphicsResourceBindingDescription binding in bindings)
             {

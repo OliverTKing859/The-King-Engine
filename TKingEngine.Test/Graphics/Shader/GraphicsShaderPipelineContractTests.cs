@@ -108,4 +108,32 @@ public sealed class GraphicsShaderPipelineContractTests
         Assert.Contains(ShaderStage.Vertex, layout.Bindings[0].Visibility);
         Assert.Contains(ShaderStage.Fragment, layout.Bindings[0].Visibility);
     }
+
+    [Fact]
+    public void ResourceLayout_CanRepresentAnExplicitEmptyLogicalSet()
+    {
+        var layout = new GraphicsResourceLayoutDescription(
+            Array.Empty<GraphicsResourceBindingDescription>(),
+            logicalSet: 2);
+
+        Assert.Equal(2, layout.LogicalSet);
+    }
+
+    [Fact]
+    public void PipelineLayout_NormalizesPushConstantsFromResourceLayouts()
+    {
+        var range = new GraphicsPushConstantRequirement(
+            0,
+            16,
+            new HashSet<ShaderStage> { ShaderStage.Compute });
+        var resources = new GraphicsResourceLayoutDescription(
+            Array.Empty<GraphicsResourceBindingDescription>(),
+            new[] { range },
+            logicalSet: 0);
+
+        var layout = new PipelineLayoutDescription(new[] { resources });
+
+        Assert.Single(layout.PushConstants);
+        Assert.Equal(range, layout.PushConstants[0]);
+    }
 }

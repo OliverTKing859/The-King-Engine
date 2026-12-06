@@ -6,7 +6,7 @@ using TKingEngine.Internal.Shader.Stage;
 
 namespace TKingEngine.Graphics.Shader.Pipeline;
 
-internal sealed class GraphicsPipelineContractDescription
+internal sealed record class GraphicsPipelineContractDescription : GraphicsPipelineDescription
 {
     public GraphicsPipelineContractDescription(
         GraphicsProgramReference program,

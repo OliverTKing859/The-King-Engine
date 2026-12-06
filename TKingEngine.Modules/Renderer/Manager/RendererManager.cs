@@ -28,6 +28,12 @@ using TKingEngine.Graphics.Binding.Buffer;
 using TKingEngine.Graphics.Commands.Encoder;
 using TKingEngine.Graphics.Commands.Encoder.Render;
 using TKingEngine.Graphics.Commands.Draw;
+using TKingEngine.Graphics.Shader;
+using TKingEngine.Graphics.Shader.Binding;
+using TKingEngine.Graphics.Shader.Pipeline;
+using TKingEngine.Internal.Shader.Artifacts;
+using TKingEngine.Internal.Shader.Domain;
+using TKingEngine.Internal.Shader.Stage;
 
 namespace TKingEngine.Modules.Renderer.Manager
 {
@@ -49,7 +55,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             new("engine://shaders/imgui/imgui.vert");
 
         // Shader path → pipeline description cache; avoids allocating a new description per Enqueue.
-        private readonly Dictionary<string, GraphicsShaderPipelineDescription> _pipelineCache =
+        private readonly Dictionary<string, GraphicsPipelineDescription> _pipelineCache =
             new(StringComparer.Ordinal);
 
         // Reuse immutable texture snapshots while a material's texture state is unchanged.
@@ -70,6 +76,7 @@ namespace TKingEngine.Modules.Renderer.Manager
         private Func<MeshData, GraphicsBufferBinding>? _meshBindingFactory;
         private Func<ITexture, TextureRenderData>? _textureDataCapture;
         private Func<IReadOnlyDictionary<string, TextureRenderData>, GraphicsResourceSet?>? _materialResourceSetFactory;
+        private Func<string, ShaderStage, CompiledShaderArtifact>? _shaderArtifactResolver;
 
         private bool _isDisposed;
         private int _isShuttingDown;
@@ -148,12 +155,16 @@ namespace TKingEngine.Modules.Renderer.Manager
             IReadOnlyDictionary<string, TextureRenderData> textureSnapshots =
                 CaptureTextureSnapshots(material);
 
-            // Cache pipeline descriptions by shader path to avoid per-frame allocations.
+            // The path is retained only as a compatibility lookup key. The contract
+            // itself is identified by the resolved artifact identities.
             string shaderPath = material.Shader.Path;
-            if (!_pipelineCache.TryGetValue(shaderPath, out GraphicsShaderPipelineDescription? pipeline))
+            string cacheKey = $"{shaderPath}|textures:{textureSnapshots.Count > 0}";
+            if (!_pipelineCache.TryGetValue(cacheKey, out GraphicsPipelineDescription? pipeline))
             {
-                pipeline = new GraphicsShaderPipelineDescription(shaderPath);
-                _pipelineCache[shaderPath] = pipeline;
+                pipeline = _shaderArtifactResolver is null
+                    ? new GraphicsShaderPipelineDescription(shaderPath)
+                    : CreateContractPipeline(shaderPath, textureSnapshots.Count > 0);
+                _pipelineCache[cacheKey] = pipeline;
             }
 
             // Dictionary<,> implements IReadOnlyDictionary<,> — no ReadOnlyDictionary wrapper needed.
@@ -225,6 +236,56 @@ namespace TKingEngine.Modules.Renderer.Manager
                 throw new InvalidOperationException("A material resource set factory is already attached.");
 
             _materialResourceSetFactory = factory;
+        }
+
+        public void AttachShaderArtifactResolver(Func<string, ShaderStage, CompiledShaderArtifact> resolver)
+        {
+            ArgumentNullException.ThrowIfNull(resolver);
+            if (_shaderArtifactResolver is not null)
+                throw new InvalidOperationException("A shader artifact resolver is already attached.");
+            _shaderArtifactResolver = resolver;
+        }
+
+        private GraphicsPipelineDescription CreateContractPipeline(string shaderPath, bool hasTextures)
+        {
+            Func<string, ShaderStage, CompiledShaderArtifact> resolver = _shaderArtifactResolver
+                ?? throw new InvalidOperationException("A shader artifact resolver is not attached.");
+            CompiledShaderArtifact vertex = resolver(shaderPath, ShaderStage.Vertex);
+            string fragmentPath = shaderPath.EndsWith(".vert", StringComparison.OrdinalIgnoreCase)
+                ? $"{shaderPath[..^5]}.frag"
+                : shaderPath;
+            CompiledShaderArtifact fragment = resolver(fragmentPath, ShaderStage.Fragment);
+
+            GraphicsResourceBindingDescription[] bindings = hasTextures
+                ? new[]
+                {
+                    new GraphicsResourceBindingDescription(
+                        new GraphicsResourceBindingKey(0, 0),
+                        GraphicsResourceKind.CombinedImageSampler,
+                        new[] { ShaderStage.Fragment })
+                }
+                : Array.Empty<GraphicsResourceBindingDescription>();
+            var resources = new GraphicsResourceLayoutDescription(
+                bindings,
+                new[]
+                {
+                    new GraphicsPushConstantRequirement(
+                        0,
+                        192,
+                        new HashSet<ShaderStage> { ShaderStage.Vertex })
+                },
+                logicalSet: 0);
+            var layout = new PipelineLayoutDescription(new[] { resources });
+            string composition = $"sha256:{Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+                System.Text.Encoding.UTF8.GetBytes($"{vertex.Id.Value}\0{fragment.Id.Value}"))).ToLowerInvariant()}";
+            return new GraphicsPipelineContractDescription(
+                new GraphicsProgramReference(new ShaderProgramId($"runtime:{composition}"), composition),
+                layout,
+                new[]
+                {
+                    new GraphicsShaderModuleDescription(vertex.Id, vertex.Format, vertex.Stage, vertex.EntryPoint),
+                    new GraphicsShaderModuleDescription(fragment.Id, fragment.Format, fragment.Stage, fragment.EntryPoint)
+                });
         }
 
         public void AttachMeshDataCapture(Func<IMesh, MeshData> capture)

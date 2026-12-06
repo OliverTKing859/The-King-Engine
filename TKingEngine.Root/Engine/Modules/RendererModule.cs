@@ -120,6 +120,7 @@ namespace TKingEngine.Root.Engine.Modules
             Manager.AttachMaterialResourceSetFactory(
                 context.Get<TextureModule>().Manager.CreateResourceSet
             );
+            Manager.AttachShaderArtifactResolver(context.Get<ShaderModule>().Registry.Require);
 
             _engineAssets = context.Get<AssetsModule>().Assets;
 

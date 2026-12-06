@@ -5,6 +5,7 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Graphics.Pipeline;
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkVertex;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline;
 
 using VkDeviceHandle = Silk.NET.Vulkan.Device;
 using VulkanPipeline = Silk.NET.Vulkan.Pipeline;
@@ -42,6 +43,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
         /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     _logger;
         private readonly        bool        _blendedPipeline;
+        private readonly        bool        _ownsPipelineLayout = true;
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
         /// <summary>🧭 <i>Logging Context.</i></summary>
@@ -59,6 +61,9 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
         public VulkanPipeline Handle { get; private set; }
         /// <summary>📖 Pipeline layout handle defining resource bindings and push constants.</summary>
         public PipelineLayout Layout { get; private set; }
+        public VulkanPipelineLayout? ContractLayout { get; }
+        public DescriptorSetLayout? ContractDescriptorSetLayout
+            => ContractLayout is { SetLayouts.Count: > 0 } layout ? layout.SetLayouts[0] : null;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -95,13 +100,16 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
             GraphicsVertexLayout vertexLayout,
             DescriptorSetLayout descriptorSetLayout,
             ILogger        logger,
-            bool           blendedPipeline = false
+            bool           blendedPipeline = false,
+            string         vertexEntryPoint = "main",
+            string         fragmentEntryPoint = "main"
             )
         {
             this._vkApi    = vkApi;
             this._vkDevice = vkDevice;
             this._logger   = logger;
             this._blendedPipeline = blendedPipeline;
+            ContractLayout = null;
 
             ArgumentNullException.ThrowIfNull(vertexLayout);
 
@@ -117,7 +125,9 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
                 renderPass,
                 vertexShader,
                 fragmentShader,
-                vertexLayout
+                vertexLayout,
+                vertexEntryPoint,
+                fragmentEntryPoint
             );
 
             logger.Info(
@@ -125,6 +135,43 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
                 LogContext,
                 "Vulkan GraphicsPipeline created successfully."
             );
+        }
+
+        /// <summary>
+        /// Creates a graphics pipeline with a pipeline layout translated from the
+        /// backend-neutral shader contracts. The supplied layout remains owned by
+        /// the caller so it can be shared with a compute pipeline.
+        /// </summary>
+        public VulkanGraphicsPipeline(
+            Vk vkApi,
+            VkDeviceHandle vkDevice,
+            RenderPass renderPass,
+            ShaderModule vertexShader,
+            ShaderModule fragmentShader,
+            GraphicsVertexLayout vertexLayout,
+            VulkanPipelineLayout pipelineLayout,
+            ILogger logger,
+            string vertexEntryPoint,
+            string fragmentEntryPoint,
+            bool blendedPipeline = false)
+        {
+            _vkApi = vkApi;
+            _vkDevice = vkDevice;
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _blendedPipeline = blendedPipeline;
+            _ownsPipelineLayout = false;
+            ArgumentNullException.ThrowIfNull(vertexLayout);
+            ArgumentNullException.ThrowIfNull(pipelineLayout);
+
+            Layout = pipelineLayout.Layout;
+            ContractLayout = pipelineLayout;
+            CreateGraphicsPipeline(
+                renderPass,
+                vertexShader,
+                fragmentShader,
+                vertexLayout,
+                vertexEntryPoint,
+                fragmentEntryPoint);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -222,7 +269,9 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
             RenderPass   renderPass,
             ShaderModule vertexShader,
             ShaderModule fragmentShader,
-            GraphicsVertexLayout vertexLayout
+            GraphicsVertexLayout vertexLayout,
+            string vertexEntryPoint,
+            string fragmentEntryPoint
             )
         {
             _logger.Debug(
@@ -231,7 +280,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
                 "Creating graphics pipeline."
             );
 
-            byte* entryPoint = (byte*)SilkMarshal.StringToPtr("main");
+            ArgumentException.ThrowIfNullOrWhiteSpace(vertexEntryPoint);
+            ArgumentException.ThrowIfNullOrWhiteSpace(fragmentEntryPoint);
+            byte* vertexEntryPointPointer = (byte*)SilkMarshal.StringToPtr(vertexEntryPoint);
+            byte* fragmentEntryPointPointer = (byte*)SilkMarshal.StringToPtr(fragmentEntryPoint);
 
 
             VertexInputBindingDescription bindingDescription = VulkanVertexDescription.GetBindingDescription(vertexLayout);
@@ -245,7 +297,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
                     SType  = StructureType.PipelineShaderStageCreateInfo,
                     Stage  = ShaderStageFlags.VertexBit,
                     Module = vertexShader,
-                    PName  = entryPoint
+                    PName  = vertexEntryPointPointer
                 };
 
                 PipelineShaderStageCreateInfo fragmentStage = new()
@@ -253,7 +305,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
                     SType  = StructureType.PipelineShaderStageCreateInfo,
                     Stage  = ShaderStageFlags.FragmentBit,
                     Module = fragmentShader,
-                    PName  = entryPoint
+                    PName  = fragmentEntryPointPointer
                 };
 
                 PipelineShaderStageCreateInfo* shaderStages = stackalloc[]
@@ -394,7 +446,8 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
                 );
             }
 
-            SilkMarshal.Free((nint)entryPoint);
+            SilkMarshal.Free((nint)vertexEntryPointPointer);
+            SilkMarshal.Free((nint)fragmentEntryPointPointer);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -416,7 +469,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
                 null
             );
 
-            if (Layout.Handle != 0)
+            if (_ownsPipelineLayout && Layout.Handle != 0)
             _vkApi.DestroyPipelineLayout(
                 _vkDevice,
                 Layout,

@@ -1,5 +1,6 @@
 using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Stage;
+using TKingEngine.Internal.Shader.Domain;
 
 namespace TKingEngine.Modules.Shader.Binary
 {
@@ -16,5 +17,7 @@ namespace TKingEngine.Modules.Shader.Binary
         CompiledShaderArtifact RequireStage(ShaderStage stage);
 
         CompiledShaderArtifact Require(string assetPath, ShaderStage stage);
+
+        bool TryGetArtifact(ShaderArtifactId id, out CompiledShaderArtifact artifact);
     }
 }

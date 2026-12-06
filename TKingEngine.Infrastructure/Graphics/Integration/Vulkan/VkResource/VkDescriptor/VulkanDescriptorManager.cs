@@ -17,7 +17,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkDe
         private readonly Vk _vkApi;
         private readonly VkDeviceHandle _vkDevice;
         private readonly DescriptorPool[] _pools;
-        private readonly Dictionary<GraphicsResourceSet, DescriptorSet>[] _descriptorSets;
+        private readonly Dictionary<DescriptorSetKey, DescriptorSet>[] _descriptorSets;
         private bool _isDisposed;
 
         public VulkanDescriptorManager(Vk vkApi, VkDeviceHandle vkDevice)
@@ -48,7 +48,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkDe
                 DescriptorCount = MaxDescriptorSets
             };
             _pools = new DescriptorPool[VulkanSynchronization.MaxFramesInFlight];
-            _descriptorSets = new Dictionary<GraphicsResourceSet, DescriptorSet>[VulkanSynchronization.MaxFramesInFlight];
+            _descriptorSets = new Dictionary<DescriptorSetKey, DescriptorSet>[VulkanSynchronization.MaxFramesInFlight];
 
             for (int i = 0; i < _pools.Length; i++)
             {
@@ -61,7 +61,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkDe
                 };
                 Check(vkApi.CreateDescriptorPool(vkDevice, &poolInfo, null, out _pools[i]),
                     $"Failed to create descriptor pool for frame slot {i}.");
-                _descriptorSets[i] = new Dictionary<GraphicsResourceSet, DescriptorSet>();
+                _descriptorSets[i] = new Dictionary<DescriptorSetKey, DescriptorSet>();
             }
         }
 
@@ -77,12 +77,21 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkDe
         }
 
         public DescriptorSet GetOrCreate(int frameIndex, GraphicsResourceSet resources)
+            => GetOrCreate(frameIndex, resources, Layout);
+
+        public DescriptorSet GetOrCreate(
+            int frameIndex,
+            GraphicsResourceSet resources,
+            DescriptorSetLayout layout)
         {
             ObjectDisposedException.ThrowIf(_isDisposed, this);
             ArgumentNullException.ThrowIfNull(resources);
             ValidateFrameIndex(frameIndex);
-            Dictionary<GraphicsResourceSet, DescriptorSet> frameDescriptorSets = _descriptorSets[frameIndex];
-            if (frameDescriptorSets.TryGetValue(resources, out DescriptorSet descriptorSet))
+            if (layout.Handle == 0)
+                throw new ArgumentException("The descriptor set layout handle is invalid.", nameof(layout));
+            Dictionary<DescriptorSetKey, DescriptorSet> frameDescriptorSets = _descriptorSets[frameIndex];
+            DescriptorSetKey key = new(resources, layout);
+            if (frameDescriptorSets.TryGetValue(key, out DescriptorSet descriptorSet))
                 return descriptorSet;
 
             if (!resources.Textures.TryGetValue("Albedo", out GraphicsTextureResource? texture))
@@ -92,13 +101,13 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkDe
                 texture.Sampler is not VulkanSampler sampler)
                 throw new InvalidOperationException("The resource set does not contain Vulkan image resources.");
 
-            DescriptorSetLayout layout = Layout;
+            DescriptorSetLayout descriptorSetLayout = layout;
             DescriptorSetAllocateInfo allocationInfo = new()
             {
                 SType = StructureType.DescriptorSetAllocateInfo,
                 DescriptorPool = _pools[frameIndex],
                 DescriptorSetCount = 1,
-                PSetLayouts = &layout
+                PSetLayouts = &descriptorSetLayout
             };
             Check(_vkApi.AllocateDescriptorSets(_vkDevice, &allocationInfo, out descriptorSet),
                 "Failed to allocate descriptor set.");
@@ -119,7 +128,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkDe
                 PImageInfo = &imageInfo
             };
             _vkApi.UpdateDescriptorSets(_vkDevice, 1, &write, 0, null);
-            frameDescriptorSets.Add(resources, descriptorSet);
+            frameDescriptorSets.Add(key, descriptorSet);
             return descriptorSet;
         }
 
@@ -128,7 +137,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkDe
             if (_isDisposed)
                 return;
             _isDisposed = true;
-            foreach (Dictionary<GraphicsResourceSet, DescriptorSet> frameDescriptorSets in _descriptorSets)
+            foreach (Dictionary<DescriptorSetKey, DescriptorSet> frameDescriptorSets in _descriptorSets)
                 frameDescriptorSets.Clear();
             foreach (DescriptorPool pool in _pools)
             {
@@ -150,5 +159,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkDe
             if (result != Result.Success)
                 throw new InvalidOperationException($"{message} Vulkan result: {result}");
         }
+
+        private readonly record struct DescriptorSetKey(GraphicsResourceSet Resources, DescriptorSetLayout Layout);
     }
 }

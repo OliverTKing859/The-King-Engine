@@ -489,7 +489,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                     _vkCommandRecorder.BindDescriptorSet(
                         commandBufferHandle,
                         pipeline.Layout,
-                        _descriptorManager.GetOrCreate(_currentFrame, drawCommand.Resources));
+                        _descriptorManager.GetOrCreate(
+                            _currentFrame,
+                            drawCommand.Resources,
+                            pipeline.ContractDescriptorSetLayout ?? _descriptorManager.Layout));
                 }
                 _vkCommandRecorder.BindVertexBuffer(commandBufferHandle, vertexBuffer);
 
@@ -521,7 +524,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                     _vkCommandRecorder.BindDescriptorSet(
                         commandBufferHandle,
                         pipeline.Layout,
-                        _descriptorManager.GetOrCreate(_currentFrame, drawCommand.Resources));
+                        _descriptorManager.GetOrCreate(
+                            _currentFrame,
+                            drawCommand.Resources,
+                            pipeline.ContractDescriptorSetLayout ?? _descriptorManager.Layout));
                 }
 
                 _vkCommandRecorder.BindVertexBuffer(commandBufferHandle, vertexBuffer);

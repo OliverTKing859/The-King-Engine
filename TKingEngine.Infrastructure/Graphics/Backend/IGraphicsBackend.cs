@@ -4,6 +4,7 @@ using TKingEngine.Graphics.Primitives;
 
 using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Stage;
+using TKingEngine.Internal.Shader.Domain;
 
 namespace TKingEngine.Infrastructure.Graphics.Backend
 {
@@ -13,6 +14,7 @@ namespace TKingEngine.Infrastructure.Graphics.Backend
         string Name { get; }
         void SubmitShaders(CompiledShaderArtifact vertexShader, CompiledShaderArtifact fragmentShader);
         void AttachShaderResolver(Func<string, ShaderStage, CompiledShaderArtifact> resolver);
+        void AttachArtifactResolver(Func<ShaderArtifactId, CompiledShaderArtifact> resolver);
         void BindFrameCompletionHandler(Action<ulong> handler);
         void ReleaseResourceBindings();
         void Initialize();

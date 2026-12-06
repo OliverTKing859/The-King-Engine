@@ -20,6 +20,7 @@ namespace TKingEngine.Modules.Shader.Registry
         private readonly Dictionary<string, CompiledShaderArtifact> _shaderBinaries = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<ShaderStage, CompiledShaderArtifact> _stageBinaries = new();
         private readonly Dictionary<ShaderArtifactId, ShaderArtifact> _artifacts = new();
+        private readonly Dictionary<ShaderArtifactId, CompiledShaderArtifact> _compiledArtifacts = new();
         private readonly Dictionary<ShaderSourceAssetId, HashSet<ShaderArtifactId>> _artifactsBySource = new();
         private readonly Dictionary<ShaderSourceUnitId, HashSet<ShaderArtifactId>> _artifactsByUnit = new();
         private readonly Dictionary<ShaderStage, HashSet<ShaderArtifactId>> _artifactsByStage = new();
@@ -58,6 +59,7 @@ namespace TKingEngine.Modules.Shader.Registry
                 _manager.Register(assetPath, shaderAsset);
                 _shaderBinaries[assetPath] = shaderBinary;
                 _stageBinaries[shaderBinary.Stage] = shaderBinary;
+                _compiledArtifacts[shaderBinary.Id] = shaderBinary;
             }
         }
 
@@ -176,6 +178,12 @@ namespace TKingEngine.Modules.Shader.Registry
             }
         }
 
+        public bool TryGetArtifact(ShaderArtifactId id, out CompiledShaderArtifact artifact)
+        {
+            lock (_registryLock)
+                return _compiledArtifacts.TryGetValue(id, out artifact!);
+        }
+
         public void Clear()
         {
             lock (_registryLock)
@@ -183,6 +191,7 @@ namespace TKingEngine.Modules.Shader.Registry
                 _shaderAssets.Clear();
                 _shaderBinaries.Clear();
                 _stageBinaries.Clear();
+                _compiledArtifacts.Clear();
                 _artifacts.Clear();
                 _artifactsBySource.Clear();
                 _artifactsByUnit.Clear();
