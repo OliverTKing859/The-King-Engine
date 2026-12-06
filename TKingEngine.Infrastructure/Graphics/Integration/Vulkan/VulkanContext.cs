@@ -118,6 +118,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
         private readonly VulkanPresenter     _presenter;
         /// <summary>🐍 <i>Graphics pipeline layout and shader configuration.</i></summary>
         private readonly Dictionary<PipelineKey, VulkanGraphicsPipeline> _vkGraphicsPipelines;
+        private readonly Dictionary<PipelineKey, VulkanGraphicsPipeline> _fallbackGraphicsPipelines = new();
         private readonly Dictionary<string, VulkanPipelineLayout> _contractLayouts = new(StringComparer.Ordinal);
         private RenderPass _pipelineRenderPass;
         private bool       _hasPipelineRenderPass;
@@ -334,6 +335,9 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                 foreach (VulkanGraphicsPipeline cachedPipeline in _vkGraphicsPipelines.Values)
                     cachedPipeline.Dispose();
                 _vkGraphicsPipelines.Clear();
+                foreach (VulkanGraphicsPipeline cachedPipeline in _fallbackGraphicsPipelines.Values)
+                    cachedPipeline.Dispose();
+                _fallbackGraphicsPipelines.Clear();
                 foreach (VulkanPipelineLayout cachedLayout in _contractLayouts.Values)
                     cachedLayout.Dispose();
                 _contractLayouts.Clear();
@@ -388,8 +392,19 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                     isBlendedPipeline,
                     vertexShader.EntryPoint,
                     fragmentShader.EntryPoint);
+                if (_fallbackGraphicsPipelines.Remove(key, out VulkanGraphicsPipeline? previous))
+                    previous.Dispose();
                 _vkGraphicsPipelines.Add(key, pipeline);
                 return pipeline;
+            }
+            catch
+            {
+                if (_fallbackGraphicsPipelines.Remove(key, out VulkanGraphicsPipeline? fallback))
+                {
+                    _vkGraphicsPipelines[key] = fallback;
+                    return fallback;
+                }
+                throw;
             }
             finally
             {
@@ -413,6 +428,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                 return cached;
 
             VulkanPipelineLayout nativeLayout;
+            bool createdLayout = false;
             if (!_contractLayouts.TryGetValue(description.Layout.Fingerprint, out nativeLayout!))
             {
                 nativeLayout = new VulkanPipelineLayout(
@@ -420,6 +436,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                     _device.NativeDevice.LogicalDevice,
                     description.Layout);
                 _contractLayouts.Add(description.Layout.Fingerprint, nativeLayout);
+                createdLayout = true;
             }
 
             GraphicsShaderModuleDescription vertexDescription = description.ShaderModules
@@ -455,13 +472,23 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                     _logger,
                     vertexDescription.EntryPoint,
                     fragmentDescription.EntryPoint);
+                if (_fallbackGraphicsPipelines.Remove(key, out VulkanGraphicsPipeline? previous))
+                    previous.Dispose();
                 _vkGraphicsPipelines.Add(key, pipeline);
                 return pipeline;
             }
             catch
             {
-                _contractLayouts.Remove(description.Layout.Fingerprint);
-                nativeLayout.Dispose();
+                if (createdLayout)
+                {
+                    _contractLayouts.Remove(description.Layout.Fingerprint);
+                    nativeLayout.Dispose();
+                }
+                if (_fallbackGraphicsPipelines.Remove(key, out VulkanGraphicsPipeline? fallback))
+                {
+                    _vkGraphicsPipelines[key] = fallback;
+                    return fallback;
+                }
                 throw;
             }
             finally
@@ -505,7 +532,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
             foreach (PipelineKey key in affected)
             {
                 if (_vkGraphicsPipelines.Remove(key, out VulkanGraphicsPipeline? old))
-                    old.Dispose();
+                    _fallbackGraphicsPipelines[key] = old;
             }
 
             _logger.Info(LogCategory, LogContext,
@@ -547,6 +574,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
             {
                 GraphicsShaderPipelineDescription  sd => sd.ShaderPath,
                 GraphicsBlendedPipelineDescription bd => bd.ShaderPath,
+                // Contract pipelines are artifact/program identified. The legacy
+                // path invalidation is retained as a conservative compatibility
+                // bridge until artifact-aware invalidation is fully active.
+                GraphicsPipelineContractDescription => vertexShaderPath,
                 _ => null
             };
             return string.Equals(pipelinePath, vertexShaderPath, StringComparison.OrdinalIgnoreCase);
@@ -591,6 +622,9 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
             foreach (VulkanGraphicsPipeline pipeline in _vkGraphicsPipelines.Values)
                 pipeline.Dispose();
             _vkGraphicsPipelines.Clear();
+            foreach (VulkanGraphicsPipeline pipeline in _fallbackGraphicsPipelines.Values)
+                pipeline.Dispose();
+            _fallbackGraphicsPipelines.Clear();
             foreach (VulkanPipelineLayout layout in _contractLayouts.Values)
                 layout.Dispose();
             _contractLayouts.Clear();

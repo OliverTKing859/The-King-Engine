@@ -13,6 +13,12 @@ namespace TKingEngine.Modules.Shader.Loader
         ///     Throws on compilation failure; the registry is not modified in that case.
         /// </summary>
         IShader Reload(string assetPath);
+
+        IShader Reload(
+            string assetPath,
+            CancellationToken cancellationToken,
+            Func<bool> isCurrent)
+            => Reload(assetPath);
     }
 }
 

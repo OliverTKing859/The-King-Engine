@@ -86,6 +86,8 @@ namespace TKingEngine.Root.Engine.Modules
         private readonly        IShaderReflector _reflector;
         private IAssetLoader? _assetLoader;
         private ShaderHotReloadCoordinator? _hotReload;
+        private ShaderDependencyIndex? _dependencyIndex;
+        private ShaderReloadGenerationStore? _reloadGenerations;
         /// <summary>📦 <i>Logging category assigned to the input module.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Root;
         /// <summary>🧭 <i>Logging context identifying this assets module.</i></summary>
@@ -174,6 +176,8 @@ namespace TKingEngine.Root.Engine.Modules
 
             Manager  = new ShaderManager();
             Registry = new ShaderRegistry(Manager);
+            _dependencyIndex = new ShaderDependencyIndex();
+            _reloadGenerations = new ShaderReloadGenerationStore();
             ReflectionRegistry = new ShaderReflectionRegistry();
             ReflectionService = new ShaderReflectionService(
                 new[] { _reflector }, ReflectionRegistry);
@@ -239,18 +243,21 @@ namespace TKingEngine.Root.Engine.Modules
                     new ShaderSourceResolver(assetsModule.Loader),
                     new ShaderSourceProcessorRegistry(
                         new IShaderSourceProcessor[] { new GlslShaderSourceProcessor() })),
-                new ShaderCompilationService(
-                    new ShaderCompilationRequestValidator(),
-                    new ShaderCompilerResolver(
-                        new ShaderCompilerRegistry(new[] { _compiler })))
-            );
+                 new ShaderCompilationService(
+                     new ShaderCompilationRequestValidator(),
+                     new ShaderCompilerResolver(
+                         new ShaderCompilerRegistry(new[] { _compiler }))),
+                 _dependencyIndex
+             );
 
             _hotReload = new ShaderHotReloadCoordinator(
                 _logger,
                 assetsModule.Loader,
                 Loader,
                 context.Get<GraphicsModule>().Manager,
-                services.Get<IEngineThreadingContext>().CancellationToken);
+                services.Get<IEngineThreadingContext>().CancellationToken,
+                _dependencyIndex,
+                _reloadGenerations);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -359,6 +366,9 @@ namespace TKingEngine.Root.Engine.Modules
 
             _hotReload?.Dispose();
             _hotReload = null;
+            _reloadGenerations?.Dispose();
+            _reloadGenerations = null;
+            _dependencyIndex = null;
             Registry?.Clear();
             ProgramRegistry?.Clear();
             VariantRegistry?.Clear();

@@ -6,6 +6,7 @@ using TKingEngine.Core.HotReload;
 using TKingEngine.Modules.Assets.Loader;
 using TKingEngine.Modules.Graphics.Manager;
 using TKingEngine.Modules.Shader.Loader;
+using TKingEngine.Modules.Shader.Source;
 
 namespace TKingEngine.Modules.Shader.HotReload
 {
@@ -32,6 +33,8 @@ namespace TKingEngine.Modules.Shader.HotReload
         private readonly CancellationToken _shutdownToken;
         private readonly TimeSpan? _debounceWindow;
         private readonly Func<string, bool>? _isAccessible;
+        private readonly ShaderDependencyIndex? _dependencyIndex;
+        private readonly ShaderReloadGenerationStore _generations;
 
         private readonly List<(ResourceWatcher Watcher, ResourceChangeStabilizer Stabilizer, string Root)> _watchers = new();
         private bool _disposed;
@@ -41,9 +44,11 @@ namespace TKingEngine.Modules.Shader.HotReload
             IAssetLoader assetLoader,
             IShaderLoader shaderLoader,
             IGraphicsManager graphicsManager,
-            CancellationToken shutdownToken)
+            CancellationToken shutdownToken,
+            ShaderDependencyIndex? dependencyIndex = null,
+            ShaderReloadGenerationStore? generations = null)
             : this(logger, assetLoader, shaderLoader, graphicsManager, shutdownToken,
-                   debounceWindow: null, isAccessible: null)
+                    debounceWindow: null, isAccessible: null, dependencyIndex, generations)
         { }
 
         internal ShaderHotReloadCoordinator(
@@ -53,7 +58,9 @@ namespace TKingEngine.Modules.Shader.HotReload
             IGraphicsManager graphicsManager,
             CancellationToken shutdownToken,
             TimeSpan? debounceWindow,
-            Func<string, bool>? isAccessible)
+            Func<string, bool>? isAccessible,
+            ShaderDependencyIndex? dependencyIndex = null,
+            ShaderReloadGenerationStore? generations = null)
         {
             ArgumentNullException.ThrowIfNull(logger);
             ArgumentNullException.ThrowIfNull(assetLoader);
@@ -67,6 +74,8 @@ namespace TKingEngine.Modules.Shader.HotReload
             _shutdownToken = shutdownToken;
             _debounceWindow = debounceWindow;
             _isAccessible = isAccessible;
+            _dependencyIndex = dependencyIndex;
+            _generations = generations ?? new ShaderReloadGenerationStore();
         }
 
         public void Watch(string assetsRoot)
@@ -120,7 +129,7 @@ namespace TKingEngine.Modules.Shader.HotReload
 
         private void OnStabilized(string assetsRoot, StableResourceChange change)
         {
-            if (_shutdownToken.IsCancellationRequested || change.ChangeType == ResourceChangeType.Deleted)
+            if (_shutdownToken.IsCancellationRequested)
                 return;
 
             string physicalPath = Path.GetFullPath(Path.Combine(assetsRoot, change.Path));
@@ -137,20 +146,46 @@ namespace TKingEngine.Modules.Shader.HotReload
             if (!ShaderExtensions.Contains(ext))
                 return;
 
-            _logger.Info(LogCategory, LogContext,
-                $"Shader change detected: '{shaderKey}' — scheduling recompilation.");
+            if (change.ChangeType == ResourceChangeType.Deleted)
+            {
+                _logger.Error(LogCategory, LogContext,
+                    $"Shader source was deleted: '{shaderKey}'. The last known-good version remains active.");
+                return;
+            }
 
-            Task.Run(() => ReloadShader(shaderKey), _shutdownToken);
+            IReadOnlyList<string> affected = _dependencyIndex?.FindAffectedRoots(shaderKey)
+                ?? new[] { shaderKey };
+            if (affected.Count == 0)
+                affected = new[] { shaderKey };
+
+            foreach (string root in affected)
+            {
+                _logger.Info(LogCategory, LogContext,
+                    $"Shader change detected: '{shaderKey}', affected root '{root}' — scheduling generation.");
+                ShaderReloadLease lease = _generations.Begin(root);
+                _ = Task.Run(() => ReloadShader(root, lease), lease.CancellationToken);
+            }
         }
 
-        private void ReloadShader(string shaderKey)
+        private void ReloadShader(string shaderKey, ShaderReloadLease lease)
         {
-            if (_shutdownToken.IsCancellationRequested)
+            using (lease)
+            {
+            if (_shutdownToken.IsCancellationRequested || lease.CancellationToken.IsCancellationRequested)
                 return;
 
             try
             {
-                _shaderLoader.Reload(shaderKey);
+                _shaderLoader.Reload(
+                    shaderKey,
+                    lease.CancellationToken,
+                    () => lease.IsCurrent && !_shutdownToken.IsCancellationRequested);
+                if (!lease.IsCurrent || lease.CancellationToken.IsCancellationRequested)
+                {
+                    _logger.Debug(LogCategory, LogContext,
+                        $"Discarding stale shader reload result for '{shaderKey}' generation {lease.Generation}.");
+                    return;
+                }
                 string vertexPath = DeriveVertexPath(shaderKey);
                 _graphicsManager.RequestPipelineInvalidation(vertexPath);
 
@@ -164,6 +199,7 @@ namespace TKingEngine.Modules.Shader.HotReload
                 _logger.Error(LogCategory, LogContext,
                     $"Shader reload FAILED for '{shaderKey}'. " +
                     "The last known-good shader and pipeline remain active.", ex);
+            }
             }
         }
 

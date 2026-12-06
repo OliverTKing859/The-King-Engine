@@ -13,8 +13,8 @@ using TKingEngine.Modules.Shader.Compilation;
 using TKingEngine.Modules.Shader.Facade;
 using TKingEngine.Modules.Shader.Registry;
 using TKingEngine.Modules.Shader.Stage;
-using TKingEngine.Modules.Shader.Source;
 using TKingEngine.Modules.Shader.Artifacts;
+using TKingEngine.Modules.Shader.Source;
 
 namespace TKingEngine.Modules.Shader.Loader
 {
@@ -30,6 +30,7 @@ namespace TKingEngine.Modules.Shader.Loader
         private readonly IShaderCompilationService _compilationService;
         private readonly IShaderSourceProcessingService _sourceProcessing;
         private readonly ShaderArtifactManager _artifactManager;
+        private readonly ShaderDependencyIndex? _dependencyIndex;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -40,7 +41,8 @@ namespace TKingEngine.Modules.Shader.Loader
             IShaderRegistry     registry,
             ShaderStageResolver stageResolver,
             IShaderSourceProcessingService sourceProcessing,
-            IShaderCompilationService compilationService
+             IShaderCompilationService compilationService,
+             ShaderDependencyIndex? dependencyIndex = null
             )
         {
             ArgumentNullException.ThrowIfNull(logger);
@@ -57,6 +59,7 @@ namespace TKingEngine.Modules.Shader.Loader
             this._sourceProcessing = sourceProcessing
                 ?? throw new ArgumentNullException(nameof(sourceProcessing));
             this._artifactManager = new ShaderArtifactManager(this._registry);
+            this._dependencyIndex = dependencyIndex;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -104,8 +107,16 @@ namespace TKingEngine.Modules.Shader.Loader
 
         /// <inheritdoc cref="IShaderLoader.Reload"/>
         public IShader Reload(string assetPath)
+            => Reload(assetPath, CancellationToken.None, static () => true);
+
+        public IShader Reload(
+            string assetPath,
+            CancellationToken cancellationToken,
+            Func<bool> isCurrent)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(assetPath);
+            ArgumentNullException.ThrowIfNull(isCurrent);
+            cancellationToken.ThrowIfCancellationRequested();
 
             string normalizedAssetPath = NormalizeAssetPath(assetPath);
             const string entryPoint    = "main";
@@ -117,6 +128,12 @@ namespace TKingEngine.Modules.Shader.Loader
 
             // Recompile — throws on error without modifying the registry.
             CompiledShaderArtifact binary = LoadOrCompile(normalizedAssetPath, stage, entryPoint);
+
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!isCurrent())
+                throw new OperationCanceledException(
+                    "The shader reload result was superseded before publication.",
+                    cancellationToken);
 
             ShaderData shaderAsset = new(normalizedAssetPath, stage, entryPoint);
             _registry.Register(normalizedAssetPath, shaderAsset, binary);
@@ -190,6 +207,8 @@ namespace TKingEngine.Modules.Shader.Loader
                 throw new InvalidOperationException(
                     $"Shader source processing failed for '{normalizedAssetPath}'.{Environment.NewLine}{diagnostics}");
             }
+
+            _dependencyIndex?.Update(normalizedAssetPath, processing.Dependencies);
 
             IShaderSourceUnit sourceUnit = processing.ProcessedRootSource;
             var request = new ShaderCompilationRequest(

@@ -246,7 +246,7 @@ Ziel: Die backend-neutralen GPU-Verträge für Shader Modules, Graphics Programs
 
 TKE.Graphics definiert GPU-Verträge und Beschreibungen, aber keine Compiler-Orchestrierung oder native API-Implementierungen.
 
-## **Phase 11 – Graphics API Integration & Pipeline Implementation**
+## **~~Phase 11 – Graphics API Integration & Pipeline Implementation~~**
 
 Ziel: Die neuen Graphics- und Compute-Shader-Verträge in die tatsächliche GPU-Integration überführen.
 
