@@ -1,11 +1,12 @@
 using System;
 using ImGuiNET;
+using TKingEngine.Infrastructure.ImGui;
 using TKingEngine.Internal.Core.Diagnostics;
 using DearImGui = ImGuiNET.ImGui;
 
-namespace TKingEngine.Infrastructure.ImGui.Panels.RightWing;
+namespace TKingEngine.UI.Panels.RightWing;
 
-public static class RightWing
+internal static class RightWing
 {
     public static void Draw(EngineDiagnosticsSnapshot snapshot, ImGuiConfig config, float viewportWidth)
     {

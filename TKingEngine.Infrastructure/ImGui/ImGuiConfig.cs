@@ -1,7 +1,7 @@
 namespace TKingEngine.Infrastructure.ImGui;
 
 /// <summary>Display options for the development-only ImGui overlay.</summary>
-public sealed class ImGuiConfig
+internal sealed class ImGuiConfig
 {
     public bool Enabled { get; set; } = true;
     public bool ShowLeftWing { get; set; } = true;
