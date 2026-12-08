@@ -39,7 +39,7 @@ Interne Graphics-Typen werden gezielt ueber `InternalsVisibleTo` fuer `TKingEngi
 
 |Bereich|Verantwortung|
 |---|---|
-|`Backend`|`IGraphicsBackend`, `IGraphicsBackendFactory` und settings-basierte Backend-Auswahl|
+|`Backend`|`IGraphicsBackend` als backend-neutraler Laufzeit-Contract; `IGraphicsBackendServices`, `GraphicsBackendContext` und `GraphicsBackendResolver` fuer die settings-basierte Backend-Auswahl und -Erstellung|
 |`Config`|Backend-neutrale Graphics-Konfiguration wie VSync|
 |`Settings`|Backend-Auswahl und API-spezifische Einstellungen|
 |`Data`|`GraphicsSurfaceInfo`, `GraphicsNativeWindowHandle`, `GraphicsExtent`, `GraphicsFrame` und `Vertex`|
@@ -49,19 +49,31 @@ Die Assembly referenziert Silk.NET-Pakete fuer Vulkan, OpenGL und Direct3D 12. D
 
 ## Backend-Erzeugung
 
-Die alte Infrastructure-Kette aus Backend-Context, Service und Resolver existiert nicht mehr. `GraphicsBackendFactory` waehlt das Backend direkt anhand des konkreten `GraphicsSettings`-Typs aus:
+Die Backend-Auswahl und -Erstellung erfolgt ueber eine dreistufige Infrastrukturkette, die in `TKingEngine.Infrastructure.Graphics.Backend` angesiedelt ist:
 
 ```text
-GraphicsSettings + GraphicsConfig + GraphicsSurfaceInfo
-                         |
-                         v
-             GraphicsBackendFactory
-                         |
-                         v
-                 VulkanBackend
+IGraphicsBackendServices.CreateResolver(surface, config, logger)
+    -> new GraphicsBackendContext(surface, config)
+    -> new GraphicsBackendResolver(logger, context)
+
+IGraphicsBackendResolver.Resolve(settings)
+    -> settings switch:
+           VulkanSettings -> new VulkanBackend(surface, config, settings, logger)
+    -> IGraphicsBackend
 ```
 
-Nicht unterstuetzte Settings-Typen fuehren zu einer `NotSupportedException`.
+**Verantwortlichkeiten:**
+
+| Komponente | Verantwortung |
+|---|---|
+| `IGraphicsBackendServices` / `GraphicsBackendServices` | Erstellt Resolver-Instanzen; baut `GraphicsBackendContext` aus den uebergebenen Laufzeit-Abhaengigkeiten zusammen |
+| `GraphicsBackendContext` | Buendelt `PresentationDescription` und `GraphicsConfig` als Konstruktionskontext fuer den Resolver |
+| `IGraphicsBackendResolver` / `GraphicsBackendResolver` | Waehlt anhand des konkreten `GraphicsSettings`-Typs das passende Backend und erzeugt es |
+| `IGraphicsBackend` | Backend-neutraler Laufzeit-Contract; implementiert von konkreten Backends wie `VulkanBackend` |
+
+`IGraphicsBackendServices` wird in `ServiceRegistration` als Service registriert und in `GraphicsModule.Wire` bezogen. Die eigentliche Backend-Instanz entsteht in `GraphicsModule.Activate`.
+
+Nicht unterstuetzte `GraphicsSettings`-Typen fuehren im Resolver zu einer `NotSupportedException`.
 
 ## Window-Grenze
 
@@ -117,7 +129,7 @@ Der Swapchain-Manager speichert die neue Extent, setzt atomar einen Dirty-Status
 
 |Phase|Owner|Aktion|
 |---|---|---|
-|Composition|`EngineBootstrap`|Erzeugt Factory und registriert Graphics-/Renderer-Module|
+|Composition|`EngineBootstrap`|Registriert `IGraphicsBackendServices` im Service-Registry; registriert Graphics-/Renderer-Module|
 |Build|`GraphicsModule`|Erzeugt `GraphicsManager` und `GraphicsFacade`|
 |Wire|`GraphicsModule`|Bezieht Window-Kontext und Window-Facade|
 |Activate|`GraphicsModule`|Projiziert und bindet `GraphicsSurfaceInfo`; erzeugt noch keine GPU-Ressourcen|

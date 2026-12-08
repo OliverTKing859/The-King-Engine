@@ -1,9 +1,9 @@
 using Silk.NET.Vulkan;
 
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkImage;
-using TKingEngine.Graphics.Resources;
 
 using Xunit;
+using TKingEngine.Graphics.Image;
 
 namespace TKingEngine.Test.Graphics.Integration.Vulkan
 {

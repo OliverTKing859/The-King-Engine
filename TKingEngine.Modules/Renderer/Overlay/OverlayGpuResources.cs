@@ -13,6 +13,9 @@ using TKingEngine.Graphics.Pipeline;
 using TKingEngine.Graphics.Resources;
 
 using System.Runtime.InteropServices;
+using TKingEngine.Graphics.Buffer;
+using TKingEngine.Graphics.Image;
+using TKingEngine.Graphics.Sampler;
 
 namespace TKingEngine.Modules.Renderer.Overlay
 {

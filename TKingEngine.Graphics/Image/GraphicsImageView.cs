@@ -1,14 +1,16 @@
-namespace TKingEngine.Graphics.Resources
+namespace TKingEngine.Graphics.Image
 {
     /// <summary>
-    ///     Represents a backend-neutral GPU buffer resource.
+    ///     Represents a backend-neutral view onto a GPU image resource.
     /// </summary>
-    internal abstract class GraphicsBuffer : IDisposable
+    internal abstract class GraphicsImageView : IDisposable
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        public abstract GraphicsBufferDescriptor Descriptor { get; }
+        public abstract GraphicsImage               Image      { get; }
+
+        public abstract GraphicsImageViewDescriptor Descriptor { get; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // RESOURCE LIFECYCLE

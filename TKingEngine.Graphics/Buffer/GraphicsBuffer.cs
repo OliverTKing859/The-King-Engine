@@ -1,13 +1,15 @@
-namespace TKingEngine.Graphics.Resources
+namespace TKingEngine.Graphics.Buffer
 {
     /// <summary>
-    ///     Represents a backend-neutral GPU shader module created from a compiled shader artifact.
+    ///     Represents a backend-neutral GPU buffer resource.
     /// </summary>
-    internal abstract class GraphicsShaderModule : IDisposable
+    internal abstract class GraphicsBuffer : IDisposable
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
+        public abstract GraphicsBufferDescriptor Descriptor { get; }
+
         // ════════════════════════════════════════════════════════════════════════════════
         // RESOURCE LIFECYCLE
         // ════════════════════════════════════════════════════════════════════════════════

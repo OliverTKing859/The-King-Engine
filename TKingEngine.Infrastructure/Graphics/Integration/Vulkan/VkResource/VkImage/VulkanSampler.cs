@@ -1,8 +1,7 @@
 using Silk.NET.Vulkan;
 
 using TKingEngine.Graphics.Device;
-using TKingEngine.Graphics.Resources;
-
+using TKingEngine.Graphics.Sampler;
 using VkDeviceHandle = Silk.NET.Vulkan.Device;
 
 namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkImage

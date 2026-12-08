@@ -1,4 +1,4 @@
-namespace TKingEngine.Graphics.Resources
+namespace TKingEngine.Graphics.Image
 {
     /// <summary>
     ///     Describes the backend-neutral requirements of a GPU image.

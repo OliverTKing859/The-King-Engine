@@ -1,4 +1,4 @@
-namespace TKingEngine.Graphics.Resources
+namespace TKingEngine.Graphics.Buffer
 {
     /// <summary>Describes the CPU access required by a graphics buffer.</summary>
     internal enum GraphicsBufferCpuAccess

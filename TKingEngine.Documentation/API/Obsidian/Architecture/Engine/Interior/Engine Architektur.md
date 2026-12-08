@@ -267,7 +267,7 @@ ICursorBackendServices
 
 Diese Services werden über die `ServiceRegistry` zugänglich gemacht.
 
-Graphics verwendet keinen Service-/Resolver-Pfad. `EngineBootstrap` injiziert `GraphicsBackendFactory` direkt in `GraphicsModule`; die Factory wählt das Backend anhand von Settings, Konfiguration und neutralen Surface-Daten.
+Graphics folgt demselben Muster: `IGraphicsBackendServices` wird in der `ServiceRegistry` registriert und in `GraphicsModule.Wire` bezogen. In `GraphicsModule.Activate` erzeugt der Resolver anhand der `GraphicsSettings` das konkrete Backend.
 
 ---
 

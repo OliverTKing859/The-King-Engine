@@ -1,4 +1,4 @@
-namespace TKingEngine.Graphics.Resources
+namespace TKingEngine.Graphics.Buffer
 {
     /// <summary>
     ///     Describes the backend-neutral requirements and preferences of a GPU buffer.

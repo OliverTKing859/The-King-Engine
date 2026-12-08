@@ -1,5 +1,6 @@
+using TKingEngine.Graphics.Buffer;
 using TKingEngine.Graphics.Device;
-using TKingEngine.Graphics.Resources;
+using TKingEngine.Graphics.Image;
 
 namespace TKingEngine.Graphics.Transfer
 {

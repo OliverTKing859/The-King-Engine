@@ -1,5 +1,5 @@
+using TKingEngine.Graphics.Buffer;
 using TKingEngine.Graphics.Pipeline;
-using TKingEngine.Graphics.Resources;
 
 namespace TKingEngine.Graphics.Binding.Buffer
 {

@@ -1,19 +1,14 @@
-namespace TKingEngine.Graphics.Resources
+namespace TKingEngine.Graphics.Sampler
 {
     /// <summary>
-    ///     Represents a backend-neutral GPU image resource.
+    ///     Represents a backend-neutral GPU sampler state.
     /// </summary>
-    /// <remarks>
-    ///     An image always belongs to the <c>GraphicsDevice</c> that created it. That association
-    ///     is established by the creating device and is not part of the resource contract: backends
-    ///     identify compatible resources by their concrete backend type, not by an exposed device.
-    /// </remarks>
-    internal abstract class GraphicsImage : IDisposable
+    internal abstract class GraphicsSampler : IDisposable
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        public abstract GraphicsImageDescriptor Descriptor { get; }
+        public abstract GraphicsSamplerDescriptor Descriptor { get; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // RESOURCE LIFECYCLE

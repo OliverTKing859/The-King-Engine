@@ -1,4 +1,4 @@
-namespace TKingEngine.Graphics.Resources
+namespace TKingEngine.Graphics.Image
 {
     /// <summary>
     ///     Backend-neutral image formats exposed by the graphics resource layer.

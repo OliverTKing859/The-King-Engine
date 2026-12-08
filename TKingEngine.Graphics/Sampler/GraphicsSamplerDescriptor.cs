@@ -1,6 +1,6 @@
 using TKingEngine.API.Module.Texture;
 
-namespace TKingEngine.Graphics.Resources
+namespace TKingEngine.Graphics.Sampler
 {
     internal sealed record class GraphicsSamplerDescriptor
     {

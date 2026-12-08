@@ -1,4 +1,4 @@
-namespace TKingEngine.Graphics.Resources
+namespace TKingEngine.Graphics.Buffer
 {
     /// <summary>
     ///     Describes the GPU operations for which a buffer is intended to be used.

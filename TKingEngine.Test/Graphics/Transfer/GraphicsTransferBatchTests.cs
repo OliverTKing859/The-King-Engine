@@ -1,6 +1,8 @@
+using TKingEngine.Graphics.Buffer;
 using TKingEngine.Graphics.Commands.Encoder;
 using TKingEngine.Graphics.Device;
-using TKingEngine.Graphics.Resources;
+using TKingEngine.Graphics.Image;
+using TKingEngine.Graphics.Sampler;
 using TKingEngine.Graphics.Transfer;
 
 using Xunit;

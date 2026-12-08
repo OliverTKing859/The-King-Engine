@@ -2,12 +2,11 @@ using Silk.NET.Vulkan;
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-
-using TKingEngine.Graphics.Resources;
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory;
 
 using VkDeviceHandle = Silk.NET.Vulkan.Device;
-using Buffer         = Silk.NET.Vulkan.Buffer;
+using Buffer = Silk.NET.Vulkan.Buffer;
+using TKingEngine.Graphics.Buffer;
 
 namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkBuffer
 {

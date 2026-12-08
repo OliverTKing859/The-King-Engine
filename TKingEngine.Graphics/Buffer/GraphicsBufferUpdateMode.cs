@@ -1,4 +1,4 @@
-namespace TKingEngine.Graphics.Resources
+namespace TKingEngine.Graphics.Buffer
 {
     /// <summary>
     ///     Describes the expected update pattern. This is a backend hint, not a memory or

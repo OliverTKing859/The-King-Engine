@@ -1,4 +1,5 @@
-using TKingEngine.Graphics.Resources;
+using TKingEngine.Graphics.Image;
+using TKingEngine.Graphics.Sampler;
 
 namespace TKingEngine.Graphics.Binding.Resource
 {

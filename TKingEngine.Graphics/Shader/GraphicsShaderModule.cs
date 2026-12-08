@@ -1,17 +1,13 @@
-namespace TKingEngine.Graphics.Resources
+namespace TKingEngine.Graphics.Shader
 {
     /// <summary>
-    ///     Represents a backend-neutral view onto a GPU image resource.
+    ///     Represents a backend-neutral GPU shader module created from a compiled shader artifact.
     /// </summary>
-    internal abstract class GraphicsImageView : IDisposable
+    internal abstract class GraphicsShaderModule : IDisposable
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        public abstract GraphicsImage               Image      { get; }
-
-        public abstract GraphicsImageViewDescriptor Descriptor { get; }
-
         // ════════════════════════════════════════════════════════════════════════════════
         // RESOURCE LIFECYCLE
         // ════════════════════════════════════════════════════════════════════════════════
