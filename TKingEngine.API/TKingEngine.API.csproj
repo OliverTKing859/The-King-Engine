@@ -4,6 +4,15 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+
+    <!-- NuGet package — public API for TKingEngine game developers -->
+    <PackageId>TKingEngine.API</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>OliverTKing</Authors>
+    <Description>Public contracts for TKingEngine — the game-facing API layer. References this package to implement IGame, receive IGameContext, and access engine services through stable interfaces.</Description>
+    <PackageTags>game-engine api contracts</PackageTags>
+    <IsPackable>true</IsPackable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
 
   <ItemGroup>

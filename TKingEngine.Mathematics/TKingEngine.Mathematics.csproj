@@ -4,6 +4,15 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+
+    <!-- NuGet package — transitive dependency of TKingEngine.API -->
+    <PackageId>TKingEngine.Mathematics</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>OliverTKing</Authors>
+    <Description>Mathematical and geometric primitives for TKingEngine: vectors, matrices, AABB, frustum, ray, and related utilities.</Description>
+    <PackageTags>game-engine mathematics geometry</PackageTags>
+    <IsPackable>true</IsPackable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
 
 </Project>
