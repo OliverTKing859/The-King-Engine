@@ -3,8 +3,6 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
 VisualStudioVersion = 18.5.11626.173
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CyA", "CyA\CyA.csproj", "{2344C40D-4EDA-FA5B-F3BE-384485CD2EED}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TKingEngine.Root", "TKingEngine.Root\TKingEngine.Root.csproj", "{D3713894-E34C-414C-9ACA-F69436845C79}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TKingEngine.Documentation", "TKingEngine.Documentation\TKingEngine.Documentation.csproj", "{4AEFEA63-A777-4A3C-9856-19A878F45EAE}"
@@ -39,18 +37,6 @@ Global
 		Release|x86 = Release|x86
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{2344C40D-4EDA-FA5B-F3BE-384485CD2EED}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{2344C40D-4EDA-FA5B-F3BE-384485CD2EED}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{2344C40D-4EDA-FA5B-F3BE-384485CD2EED}.Debug|x64.ActiveCfg = Debug|Any CPU
-		{2344C40D-4EDA-FA5B-F3BE-384485CD2EED}.Debug|x64.Build.0 = Debug|Any CPU
-		{2344C40D-4EDA-FA5B-F3BE-384485CD2EED}.Debug|x86.ActiveCfg = Debug|Any CPU
-		{2344C40D-4EDA-FA5B-F3BE-384485CD2EED}.Debug|x86.Build.0 = Debug|Any CPU
-		{2344C40D-4EDA-FA5B-F3BE-384485CD2EED}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{2344C40D-4EDA-FA5B-F3BE-384485CD2EED}.Release|Any CPU.Build.0 = Release|Any CPU
-		{2344C40D-4EDA-FA5B-F3BE-384485CD2EED}.Release|x64.ActiveCfg = Release|Any CPU
-		{2344C40D-4EDA-FA5B-F3BE-384485CD2EED}.Release|x64.Build.0 = Release|Any CPU
-		{2344C40D-4EDA-FA5B-F3BE-384485CD2EED}.Release|x86.ActiveCfg = Release|Any CPU
-		{2344C40D-4EDA-FA5B-F3BE-384485CD2EED}.Release|x86.Build.0 = Release|Any CPU
 		{D3713894-E34C-414C-9ACA-F69436845C79}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{D3713894-E34C-414C-9ACA-F69436845C79}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D3713894-E34C-414C-9ACA-F69436845C79}.Debug|x64.ActiveCfg = Debug|Any CPU

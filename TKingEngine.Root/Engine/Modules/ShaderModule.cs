@@ -282,7 +282,8 @@ namespace TKingEngine.Root.Engine.Modules
                 VariantRegistry,
                 ProgramVariantRegistry,
                 ProgramVariantComposer,
-                _runtimeState!);
+                _runtimeState!,
+                ReflectionService);
             _recomposition = new ShaderRuntimeRecompositionCoordinator(
                 ProgramComposer,
                 ProgramVariantComposer,

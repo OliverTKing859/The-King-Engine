@@ -38,6 +38,8 @@
 
   <ItemGroup>
     <Folder Include="Graphics\Integration\DX12\" />
+    <Folder Include="ImGui\Panels\LeftWing\" />
+    <Folder Include="ImGui\Panels\RightWing\" />
   </ItemGroup>
 
 </Project>

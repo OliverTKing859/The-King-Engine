@@ -41,13 +41,13 @@ Das Modul ist nicht verantwortlich fuer:
 ```mermaid
 flowchart LR
     Window[WindowModule] -->|IWindowContext + IWindow| GraphicsModule
-    Factory[IGraphicsBackendFactory] --> GraphicsModule
+    BackendServices[IGraphicsBackendServices] --> GraphicsModule
     GraphicsModule --> Manager[GraphicsManager]
     GraphicsModule --> Facade[GraphicsFacade]
     Manager --> Backend[IGraphicsBackend]
 ```
 
-`IGraphicsBackendFactory`, `GraphicsSettings` und `GraphicsConfig` werden im Konstruktor uebergeben. Das Window-Modul wird erst in `Wire` ueber den `IModuleContext` bezogen.
+`IGraphicsBackendServices`, `GraphicsSettings` und `GraphicsConfig` werden benoetigt, um das Backend in `Activate` aufzuloesen. `IGraphicsBackendServices` wird ueber den Service-Kontext in `Wire` bezogen. Das Window-Modul wird ebenfalls erst in `Wire` ueber den `IModuleContext` bezogen.
 
 ## Lifecycle
 

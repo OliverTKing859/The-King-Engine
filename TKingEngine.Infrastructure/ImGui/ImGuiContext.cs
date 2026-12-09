@@ -5,7 +5,7 @@ using DearImGui = ImGuiNET.ImGui;
 namespace TKingEngine.Infrastructure.ImGui;
 
 /// <summary>Owns the Dear ImGui context and confines UI calls to its owner thread.</summary>
-public sealed class ImGuiContext : IDisposable
+internal sealed class ImGuiContext : IDisposable
 {
     private readonly int _ownerThreadId = Environment.CurrentManagedThreadId;
     private readonly IntPtr _contextHandle;

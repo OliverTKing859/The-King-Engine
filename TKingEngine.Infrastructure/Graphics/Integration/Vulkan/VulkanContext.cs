@@ -353,13 +353,13 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
             if (!_hasPipelineRenderPass || _pipelineRenderPass.Handle != renderPass.Handle)
             {
                 foreach (VulkanGraphicsPipeline cachedPipeline in _vkGraphicsPipelines.Values)
-                    cachedPipeline.Dispose();
+                    RetirePipeline(cachedPipeline);
                 _vkGraphicsPipelines.Clear();
                 foreach (VulkanGraphicsPipeline cachedPipeline in _fallbackGraphicsPipelines.Values)
-                    cachedPipeline.Dispose();
+                    RetirePipeline(cachedPipeline);
                 _fallbackGraphicsPipelines.Clear();
                 foreach (VulkanPipelineLayout cachedLayout in _contractLayouts.Values)
-                    cachedLayout.Dispose();
+                    RetireLayout(cachedLayout);
                 _contractLayouts.Clear();
                 _pipelineRenderPass = renderPass;
                 _hasPipelineRenderPass = true;
@@ -614,24 +614,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
 
         private void RetireCompletedResources()
         {
-            for (int i = _retiredPipelines.Count - 1; i >= 0; i--)
-            {
-                RetiredPipeline retired = _retiredPipelines[i];
-                if (--retired.FramesRemaining <= 0)
-                {
-                    retired.Pipeline.Dispose();
-                    _retiredPipelines.RemoveAt(i);
-                }
-            }
-            for (int i = _retiredLayouts.Count - 1; i >= 0; i--)
-            {
-                RetiredLayout retired = _retiredLayouts[i];
-                if (--retired.FramesRemaining <= 0)
-                {
-                    retired.Layout.Dispose();
-                    _retiredLayouts.RemoveAt(i);
-                }
-            }
+            // Keep retired native objects until the context's device-idle shutdown
+            // barrier. Frame callbacks are not sufficient to prove that every
+            // command buffer which captured a pipeline has stopped referencing it;
+            // disposing here can invalidate a command buffer still being recorded.
+            // The lists are drained by Dispose() after WaitIdle().
         }
 
         private sealed class RetiredPipeline(VulkanGraphicsPipeline pipeline)

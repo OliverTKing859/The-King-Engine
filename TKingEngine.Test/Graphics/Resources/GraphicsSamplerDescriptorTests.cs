@@ -1,6 +1,5 @@
 using TKingEngine.API.Module.Texture;
-using TKingEngine.Graphics.Resources;
-
+using TKingEngine.Graphics.Sampler;
 using Xunit;
 
 namespace TKingEngine.Test.Graphics.Resources

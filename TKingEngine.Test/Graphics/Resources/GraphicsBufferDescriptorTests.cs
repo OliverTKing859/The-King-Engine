@@ -1,4 +1,4 @@
-using TKingEngine.Graphics.Resources;
+using TKingEngine.Graphics.Buffer;
 using Xunit;
 
 namespace TKingEngine.Test.Graphics.Resources

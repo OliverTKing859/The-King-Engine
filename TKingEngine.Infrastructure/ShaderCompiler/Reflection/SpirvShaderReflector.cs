@@ -39,7 +39,7 @@ internal sealed class SpirvShaderReflector : IShaderReflector
             if (diagnostics.Any(static d => d.Severity == ShaderReflectionDiagnosticSeverity.Error))
                 return Result(artifact, ShaderReflectionStatus.Invalid, Array.Empty<ShaderEntryPointReflection>(), diagnostics);
 
-            IReadOnlyList<ShaderEntryPointReflection> entries = module.BuildReflection(cancellationToken, diagnostics);
+            IReadOnlyList<ShaderEntryPointReflection> entries = module.BuildReflection(cancellationToken, diagnostics, artifact.EntryPoint);
             ShaderReflectionStatus status = diagnostics.Any(static d => d.Severity == ShaderReflectionDiagnosticSeverity.Error)
                 ? ShaderReflectionStatus.Failed
                 : ShaderReflectionStatus.Succeeded;
@@ -129,13 +129,15 @@ internal sealed class SpirvModule
 
     public IReadOnlyList<ShaderEntryPointReflection> BuildReflection(
         CancellationToken cancellationToken,
-        ICollection<ShaderReflectionDiagnostic> diagnostics)
+        ICollection<ShaderReflectionDiagnostic> diagnostics,
+        string fallbackEntryPoint = "main")
     {
         var result = new List<ShaderEntryPointReflection>();
         foreach (SpirvEntryPoint entry in _entryPoints)
         {
             cancellationToken.ThrowIfCancellationRequested();
             ShaderStage stage = ToStage(entry.ExecutionModel, diagnostics);
+            string entryPoint = string.IsNullOrWhiteSpace(entry.Name) ? fallbackEntryPoint : entry.Name;
             var inputs = new List<ShaderInterfaceVariable>();
             var outputs = new List<ShaderInterfaceVariable>();
             var resources = new List<ShaderResourceBinding>();
@@ -144,7 +146,8 @@ internal sealed class SpirvModule
             {
                 if (!_variables.TryGetValue(id, out SpirvVariable? variable))
                     continue;
-                string name = _names.TryGetValue(id, out string? named) ? named : $"id_{id}";
+                string name = _names.TryGetValue(id, out string? named) && !string.IsNullOrWhiteSpace(named)
+                    ? named : $"id_{id}";
                 ShaderTypeDescription type = Describe(PointeeType(variable), new HashSet<uint>(), diagnostics);
                 SpirvDecorations decoration = GetDecoration(id);
                 if (variable.StorageClass == 1 || variable.StorageClass == 3)
@@ -154,7 +157,7 @@ internal sealed class SpirvModule
                         variable.StorageClass == 1 ? ShaderInterfaceDirection.Input : ShaderInterfaceDirection.Output,
                         type,
                         stage,
-                        entry.Name,
+                         entryPoint,
                         decoration.Location,
                         decoration.Component,
                         decoration.BuiltIn,
@@ -164,7 +167,7 @@ internal sealed class SpirvModule
                 }
                 else if (IsResourceStorageClass(variable.StorageClass))
                 {
-                    resources.Add(BuildResource(name, variable, type, stage, entry.Name, diagnostics));
+                    resources.Add(BuildResource(name, variable, type, stage, entryPoint, diagnostics));
                 }
             }
 
@@ -174,14 +177,15 @@ internal sealed class SpirvModule
                     continue;
                 // Resources not listed in OpEntryPoint are legal in some producer configurations.
                 // They remain analyzable, but are assigned to the current entry point explicitly.
-                string name = _names.TryGetValue(variable.Id, out string? named) ? named : $"id_{variable.Id}";
+                string name = _names.TryGetValue(variable.Id, out string? named) && !string.IsNullOrWhiteSpace(named)
+                    ? named : $"id_{variable.Id}";
                 if (!resources.Any(resource => resource.Name == name))
-                    resources.Add(BuildResource(name, variable, Describe(PointeeType(variable), new HashSet<uint>(), diagnostics), stage, entry.Name, diagnostics));
+                    resources.Add(BuildResource(name, variable, Describe(PointeeType(variable), new HashSet<uint>(), diagnostics), stage, entryPoint, diagnostics));
             }
 
             var constants = _constants
                 .Where(pair => GetDecoration(pair.Key).SpecId.HasValue)
-                .Select(pair => BuildSpecialization(pair.Key, entry.Name, diagnostics))
+                .Select(pair => BuildSpecialization(pair.Key, entryPoint, diagnostics))
                 .Where(static value => value is not null)
                 .Cast<ShaderSpecializationConstant>()
                 .ToArray();
@@ -189,7 +193,7 @@ internal sealed class SpirvModule
                 ? workgroupValue.ToDomain(_constants)
                 : null;
 
-            result.Add(new ShaderEntryPointReflection(entry.Name, stage, inputs, outputs, resources, constants, workgroup));
+            result.Add(new ShaderEntryPointReflection(entryPoint, stage, inputs, outputs, resources, constants, workgroup));
         }
 
         return result;

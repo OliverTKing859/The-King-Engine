@@ -1,12 +1,11 @@
 using Silk.NET.Vulkan;
 
 using TKingEngine.API.Infrastructure.Logger;
-
-using TKingEngine.Graphics.Resources;
+using TKingEngine.Graphics.Image;
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory;
 
 using VkDeviceHandle = Silk.NET.Vulkan.Device;
-using VkImageHandle  = Silk.NET.Vulkan.Image;
+using VkImageHandle = Silk.NET.Vulkan.Image;
 
 namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkImage
 {

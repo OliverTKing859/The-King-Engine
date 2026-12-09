@@ -61,9 +61,10 @@ Der Bootstrapper registriert in der `ServiceRegistry` ausschliesslich die aktuel
 IWindowBackendServices
 IInputBackendServices
 ICursorBackendServices
+IGraphicsBackendServices
 ```
 
-Graphics verwendet keinen globalen Backend-Service und keinen Resolver. `EngineBootstrap` injiziert eine `GraphicsBackendFactory` direkt in `GraphicsModule`; die Factory erzeugt anhand von Settings, Konfiguration und neutraler Surface-Beschreibung das konkrete Backend.
+`IGraphicsBackendServices` stellt den Resolver bereit, der in `GraphicsModule.Wire` bezogen und in `GraphicsModule.Activate` aufgerufen wird, um anhand der `GraphicsSettings` das konkrete Backend zu erzeugen.
 
 ## Window-Loaded-Uebergang
 

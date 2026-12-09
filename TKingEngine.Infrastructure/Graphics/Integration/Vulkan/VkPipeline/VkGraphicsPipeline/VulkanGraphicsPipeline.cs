@@ -44,6 +44,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
         private readonly        ILogger     _logger;
         private readonly        bool        _blendedPipeline;
         private readonly        bool        _ownsPipelineLayout = true;
+        private int _recordingUsers;
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
         /// <summary>🧭 <i>Logging Context.</i></summary>
@@ -468,6 +469,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
                 return;
             IsDisposed = true;
 
+            var spin = new SpinWait();
+            while (Volatile.Read(ref _recordingUsers) != 0)
+                spin.SpinOnce();
+
             if (Handle.Handle != 0)
             _vkApi.DestroyPipeline(
                 _vkDevice,
@@ -491,6 +496,22 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
                 "Graphics pipeline destroyed."
             );
         }
+
+        internal bool TryBeginRecordingUse()
+        {
+            if (IsDisposed || !IsValid)
+                return false;
+            Interlocked.Increment(ref _recordingUsers);
+            if (IsDisposed || !IsValid)
+            {
+                Interlocked.Decrement(ref _recordingUsers);
+                return false;
+            }
+            return true;
+        }
+
+        internal void EndRecordingUse()
+            => Interlocked.Decrement(ref _recordingUsers);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // ═══ TODO:

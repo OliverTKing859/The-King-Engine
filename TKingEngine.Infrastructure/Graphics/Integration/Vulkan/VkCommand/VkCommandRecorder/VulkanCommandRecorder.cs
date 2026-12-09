@@ -157,11 +157,19 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                 throw new InvalidOperationException(
                     "Cannot bind a graphics pipeline to an invalid Vulkan command buffer.");
 
-            _vkApi.CmdBindPipeline(
-                commandBuffer,
-                PipelineBindPoint.Graphics,
-                pipeline.Handle
-            );
+            if (!pipeline.TryBeginRecordingUse())
+                throw new InvalidOperationException("The Vulkan graphics pipeline became invalid before recording.");
+            try
+            {
+                _vkApi.CmdBindPipeline(
+                    commandBuffer,
+                    PipelineBindPoint.Graphics,
+                    pipeline.Handle);
+            }
+            finally
+            {
+                pipeline.EndRecordingUse();
+            }
         }
 
         public void SetScissor(CommandBuffer commandBuffer, Rect2D scissor)

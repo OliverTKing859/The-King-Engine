@@ -1,8 +1,8 @@
 using System.Numerics;
 using ImGuiNET;
 using TKingEngine.Infrastructure.ImGui;
-using TKingEngine.Infrastructure.ImGui.Panels.LeftWing;
-using TKingEngine.Infrastructure.ImGui.Panels.RightWing;
+using TKingEngine.UI.Panels.LeftWing;
+using TKingEngine.UI.Panels.RightWing;
 using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Overlay;
 using TKingEngine.UI.Config;
