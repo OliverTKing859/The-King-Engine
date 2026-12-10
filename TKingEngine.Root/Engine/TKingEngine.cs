@@ -1,10 +1,9 @@
-﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Core.Game;
 using TKingEngine.API.Core.Engine;
 using TKingEngine.Core.Loop;
 
-using TKingEngine.Root.Engine.Config.Logging;
 using TKingEngine.Core.Game.Instance;
 
 namespace TKingEngine.Root.Engine
@@ -229,30 +228,20 @@ namespace TKingEngine.Root.Engine
                 : throw new KeyNotFoundException($"GameInstance '{id}' is not registered.");
 
         /// <summary>
-        ///     🚀 Bootstraps a fully wired engine instance and immediately initiates runtime execution.
+        ///     🚀 Engine entry point: activates the runtime for a game and blocks until it closes.
         /// </summary>
         /// <remarks>
         ///     <para>
-        ///         This represents a convenience helper route for host backends. It instantiates default 
-        ///         diagnostic logging systems, executes the bootstrap process, and triggers the main-thread update loop.
+        ///         This is the composition-root entry the host application calls. It delegates to
+        ///         <see cref="EngineStartup"/>, which fulfils the public
+        ///         <see cref="global::TKingEngine.API.Core.Engine.IEngineStartup"/> contract, so the
+        ///         startup path stays in the root layer and the API layer stays contract-only.
         ///     </para>
         /// </remarks>
         /// <param name="game">🎮 <i>The user game application instance to configure and run.</i></param>
-        /// <summary>Bootstraps and runs a game with instance-local configuration.</summary>
+        /// <param name="gameConfig">📦 <i>Instance-local game configuration.</i></param>
         public static void Start(IGame game, GameConfig? gameConfig = null)
-        {
-            ILogger logger = ConfigEngineLogging.CreateDevelopmentLogger();
+            => new EngineStartup().Start(game, gameConfig ?? new GameConfig());
 
-            var engine = new EngineBootstrap(logger).Build(
-                game,
-                new GameInstanceId(1),
-                gameConfig ?? new GameConfig());
-
-            // ═══ Future
-            // ═══ optional hooks
-            // ═══ engine.DebugMode
-
-            engine.Run();
-        }
     } 
 }
