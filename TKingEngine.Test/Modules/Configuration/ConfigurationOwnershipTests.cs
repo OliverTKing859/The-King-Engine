@@ -335,8 +335,34 @@ public sealed class ConfigurationOwnershipTests : IDisposable
         }
 
         string content = File.ReadAllText(configFile);
-        // Engine configuration must declare at least a backend (window or graphics).
-        Assert.Contains("Backend", content, StringComparison.OrdinalIgnoreCase);
+        // Provider and GPU API selection moved to boot/EngineBootDefault.toml.
+        // The runtime config file must NOT contain backend/provider keys any longer.
+        Assert.DoesNotContain("Backend", content, StringComparison.OrdinalIgnoreCase);
+        // Runtime config must still contain at least one runtime-controllable value.
+        Assert.Contains("Enable", content, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void EngineBootDefault_ContainsExpectedProviders()
+    {
+        // Smoke-test that the engine bootstrap TOML file contains the provider declarations.
+        string bootFile = Path.Combine(
+            AppContext.BaseDirectory,
+            "engine-assets",
+            "options",
+            "boot",
+            "EngineBootDefault.toml");
+
+        if (!File.Exists(bootFile))
+        {
+            // If the file isn't present (isolated test run), skip gracefully.
+            return;
+        }
+
+        string content = File.ReadAllText(bootFile);
+        Assert.Contains("Provider", content, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("GpuApi",   content, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("Backend", content, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -357,6 +383,68 @@ public sealed class ConfigurationOwnershipTests : IDisposable
         Assert.DoesNotContain("sensitivity", content, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("invert_x",    content, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("chunk_distance", content, StringComparison.OrdinalIgnoreCase);
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // BOOT DIRECTORY — excluded from runtime configuration
+    // ════════════════════════════════════════════════════════════════════════════════
+
+    [Fact]
+    public void BootFiles_AreNotLoadedIntoRuntimeConfiguration()
+    {
+        string engineRoot = Path.Combine(_testRoot, "engine", "options");
+        string gameRoot   = Path.Combine(_testRoot, "game",   "options");
+
+        // A runtime config value and a boot value both live under the engine root.
+        Write(Path.Combine(engineRoot, "config", "EngineConfigDefault.toml"),
+            "[Input]\nEnableKeyboard = true\n");
+        Write(Path.Combine(engineRoot, "boot", "EngineBootDefault.toml"),
+            "[Window]\nProvider = \"SilkNet\"\n[Graphics]\nGpuApi = \"Vulkan\"\n");
+
+        var module = new ConfigModule(new ConfigurationRoots(engineRoot, gameRoot));
+        module.Build();
+        module.Config();
+
+        Assert.True(module.Configuration.TryGet<IGameConfiguration>(out IGameConfiguration? cfg));
+
+        // Runtime key from config/ must be present.
+        Assert.True(cfg!.TryGet("Input", "EnableKeyboard", out bool keyboard));
+        Assert.True(keyboard);
+
+        // Bootstrap key from boot/ must NOT appear in the runtime configuration.
+        Assert.False(cfg.TryGet("Window", "Provider", out string? _),
+            "Bootstrap 'Window.Provider' must not bleed into runtime configuration.");
+        Assert.False(cfg.TryGet("Graphics", "GpuApi", out string? _),
+            "Bootstrap 'Graphics.GpuApi' must not bleed into runtime configuration.");
+    }
+
+    [Fact]
+    public void GameBootFiles_AreNotLoadedIntoRuntimeConfiguration()
+    {
+        string engineRoot = Path.Combine(_testRoot, "engine", "options");
+        string gameRoot   = Path.Combine(_testRoot, "game",   "options");
+
+        Write(Path.Combine(engineRoot, "config", "EngineConfigDefault.toml"),
+            "[Input]\nEnableKeyboard = true\n");
+        // Game-side boot override must also be excluded from runtime.
+        Write(Path.Combine(gameRoot, "boot", "EngineBootOverride.toml"),
+            "[Graphics]\nGpuApi = \"OpenGL\"\n");
+        Write(Path.Combine(gameRoot, "settings", "GameSettings.toml"),
+            "[world]\nchunk_distance = 8\n");
+
+        var module = new ConfigModule(new ConfigurationRoots(engineRoot, gameRoot));
+        module.Build();
+        module.Config();
+
+        Assert.True(module.Configuration.TryGet<IGameConfiguration>(out IGameConfiguration? cfg));
+
+        // Game-side runtime key must be present.
+        Assert.True(cfg!.TryGet("world", "chunk_distance", out long dist));
+        Assert.Equal(8L, dist);
+
+        // Boot-only key must not be in runtime config.
+        Assert.False(cfg.TryGet("Graphics", "GpuApi", out string? _),
+            "Bootstrap 'Graphics.GpuApi' from game boot file must not appear in runtime config.");
     }
 
     private static void Write(string path, string content)

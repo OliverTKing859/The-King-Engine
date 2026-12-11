@@ -284,8 +284,13 @@ namespace TKingEngine.Infrastructure.Window.Integration.SilkNet.Device
             _window.Resize       -= OnWindowResize;
             _window.FocusChanged -= OnWindowFocusChanged;
 
-            if (_inputContext is SilkNetWindowInputContext silkInput)
-                silkInput.Native.Dispose();
+            if (_inputContext is SilkNetWindowInputContext)
+            {
+                // IInputContext is owned by the Silk.NET IWindow and disposed automatically
+                // via _window.Dispose() below. Calling Native.Dispose() here while the window
+                // is already in a closing/invalid state triggers ExecutionEngineException in
+                // native code.
+            }
 
             _inputContext = null;
             _isOpen       = false;

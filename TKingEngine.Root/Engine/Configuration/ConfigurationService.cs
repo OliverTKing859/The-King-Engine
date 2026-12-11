@@ -24,6 +24,8 @@ internal sealed class ConfigurationService : IDisposable
     private const string PersistedEngineSettingsFileName = "EngineSettingsOverride.toml";
     private const string OptionsFolderName = "options";
     private const string ConfigFolderName  = "Config";
+    /// <summary>Subdirectory that holds bootstrap-only configuration; excluded from runtime loads.</summary>
+    private const string BootFolderName    = "boot";
 
     /// <summary>Engine defaults folder resolved by <see cref="ConfigurationRootResolver"/>.</summary>
     private readonly string? _engineConfigRoot;
@@ -222,7 +224,7 @@ internal sealed class ConfigurationService : IDisposable
 
         _stabilizer = new ResourceChangeStabilizer(
             _gameConfigRoot,
-            _ => ReloadStartupConfiguration(),
+            change => HandleConfigurationFileChange(change.Path),
             failed: _ => { });
         _watcher = new ResourceWatcher(
             _gameConfigRoot,
@@ -303,6 +305,32 @@ internal sealed class ConfigurationService : IDisposable
         while (_pendingReloadRequests.Reader.TryRead(out _)) { }
         _watcher = null;
         _stabilizer = null;
+    }
+
+    private void HandleConfigurationFileChange(string relativeFilePath)
+    {
+        if (IsBootFilePath(relativeFilePath))
+        {
+            _logger?.Warn(
+                LogCategory.Core,
+                nameof(ConfigurationService),
+                $"Bootstrap configuration file '{relativeFilePath}' changed. "
+                + "Bootstrap changes take effect only after an application restart.");
+            return;
+        }
+
+        ReloadStartupConfiguration();
+    }
+
+    private static bool IsBootFilePath(string relativeFilePath)
+    {
+        ReadOnlySpan<char> path = relativeFilePath.AsSpan();
+        int separator = path.IndexOfAny(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        if (separator < 0)
+            return false;
+
+        ReadOnlySpan<char> firstSegment = path[..separator];
+        return firstSegment.Equals(BootFolderName, StringComparison.OrdinalIgnoreCase);
     }
 
     private void ReloadStartupConfiguration()
@@ -404,6 +432,7 @@ internal sealed class ConfigurationService : IDisposable
                      "*.toml",
                      SearchOption.AllDirectories)
                  .Where(include)
+                 .Where(IsNotInBootDirectory)
                  .OrderBy(static path => path, StringComparer.OrdinalIgnoreCase))
         {
             ConfigurationDocument document = loader.Load(new ConfigurationSource(path));
@@ -419,6 +448,17 @@ internal sealed class ConfigurationService : IDisposable
     }
 
     private static bool TakesAll(string path) => true;
+
+    private static bool IsNotInBootDirectory(string path)
+    {
+        string? directoryPath = Path.GetDirectoryName(path);
+        if (directoryPath is null)
+            return true;
+
+        return !directoryPath
+            .Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+            .Any(static segment => segment.Equals(BootFolderName, StringComparison.OrdinalIgnoreCase));
+    }
 
     private static bool IsEngineOwnedFile(string path)
         => Path.GetFileName(path).StartsWith(EngineOwnershipPrefix, StringComparison.OrdinalIgnoreCase);
