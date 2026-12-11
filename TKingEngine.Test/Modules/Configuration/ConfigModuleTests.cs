@@ -12,6 +12,7 @@ using TKingEngine.Modules.Configuration.Manager;
 using TKingEngine.Modules.Configuration.Registry;
 using Xunit;
 using TKingEngine.Modules.Configuration.State;
+using TKingEngine.Root.Engine.Configuration;
 
 namespace TKingEngine.Test.Modules.Configuration;
 
@@ -167,13 +168,13 @@ public sealed class ConfigModuleTests
         try
         {
             File.WriteAllText(
-                Path.Combine(settings, "Engine.toml"),
+                Path.Combine(settings, "EngineSettingsOverride.toml"),
                 "[Window]\nTitle = \"Engine\"\nWidth = 1280\n");
             File.WriteAllText(
-                Path.Combine(settings, "Game.toml"),
+                Path.Combine(settings, "GameSettings.toml"),
                 "[Window]\nTitle = \"Game\"\n");
 
-            var module = new ConfigModule(root);
+            var module = new ConfigModule(new ConfigurationRoots(null, root));
             module.Build();
             module.Config();
 
@@ -202,7 +203,7 @@ public sealed class ConfigModuleTests
             Guid.NewGuid().ToString("N"));
         string settings = Path.Combine(root, "Config", "Settings");
         Directory.CreateDirectory(settings);
-        string file = Path.Combine(settings, "Engine.toml");
+        string file = Path.Combine(settings, "EngineSettingsOverride.toml");
 
         try
         {
@@ -210,7 +211,7 @@ public sealed class ConfigModuleTests
                 file,
                 "[window]\nmode = \"Windowed\"\nwidth = 1280\n");
 
-            var module = new ConfigModule(root);
+            var module = new ConfigModule(new ConfigurationRoots(null, root));
             module.Build();
             module.Config();
             module.ConfigurationService.PersistSection(
@@ -273,3 +274,4 @@ public sealed class ConfigModuleTests
             => false;
     }
 }
+

@@ -9,6 +9,7 @@ using TKingEngine.Infrastructure.Window.Integration.SilkNet.Settings;
 using TKingEngine.Infrastructure.Input.Integration.SilkNet.Settings;
 
 using TKingEngine.Modules.Configuration;
+using TKingEngine.Root.Engine.Configuration;
 using TKingEngine.Modules.Window.Config;
 using TKingEngine.Modules.Input.Config;
 using TKingEngine.Modules.Graphics.Config;
@@ -33,13 +34,14 @@ internal sealed class ModuleRegistration
         => this._logger = logger ?? throw new ArgumentNullException(nameof(logger));
 
     public EngineModules Register(
-        EngineOrchestrator orchestrator,
-        string             projectRootPath
+        EngineOrchestrator orchestrator
         )
     {
         ArgumentNullException.ThrowIfNull(orchestrator);
 
-        var configuration = new ConfigModule(projectRootPath);
+        // Configuration folders are resolved by the engine; the game supplies no paths.
+        ConfigurationRoots configurationRoots = ConfigurationRootResolver.ResolveDefault(_logger);
+        var configuration = new ConfigModule(configurationRoots, _logger);
         var windowConfiguration = new WindowConfigurationService(
             _logger,
             () => configuration.Configuration,

@@ -1,5 +1,6 @@
-﻿using TKingEngine.API.Module.Config;
+using TKingEngine.API.Module.Config;
 using TKingEngine.API.Core.Game;
+using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.Composition.Modules;
 using TKingEngine.Composition.Modules.Context;
 using TKingEngine.Composition.Runtime.Registry;
@@ -26,12 +27,16 @@ internal sealed class ConfigModule : IModule
         remove => _configurationService.Applying -= value;
     }
 
-    public ConfigModule(string? projectRootPath = null)
+    /// <summary>
+    ///     Creates the configuration module over resolved configuration roots.
+    /// </summary>
+    /// <param name="roots">Resolved engine and game configuration folders; resolved automatically when omitted.</param>
+    /// <param name="logger">Optional logger for discovery, load and persistence diagnostics.</param>
+    public ConfigModule(ConfigurationRoots? roots = null, ILogger? logger = null)
     {
         _configurationService = new ConfigurationService(
-            string.IsNullOrWhiteSpace(projectRootPath)
-                ? AppContext.BaseDirectory
-                : projectRootPath);
+            roots ?? ConfigurationRootResolver.ResolveDefault(logger),
+            logger);
     }
 
     public string Name => "Configuration";

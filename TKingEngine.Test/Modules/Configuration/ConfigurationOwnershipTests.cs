@@ -7,9 +7,9 @@ using Xunit;
 namespace TKingEngine.Test.Modules.Configuration;
 
 /// <summary>
-///     Verifies that engine-owned configuration and game-owned configuration
-///     are correctly separated and that the <see cref="ConfigurationService"/>
-///     does not depend on the CyA project root for engine config.
+///     Verifies that engine-owned configuration and game-owned configuration are separated by
+///     folder, and that <see cref="ConfigurationService"/> no longer depends on a game project
+///     root. File names describe the role, the folder decides the owner.
 /// </summary>
 public sealed class ConfigurationOwnershipTests : IDisposable
 {
@@ -30,24 +30,19 @@ public sealed class ConfigurationOwnershipTests : IDisposable
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
-    // GAME CONFIG ONLY — no engine config root present at project path
+    // GAME CONFIG ONLY — no engine configuration present
     // ════════════════════════════════════════════════════════════════════════════════
 
     [Fact]
-    public void GameConfig_LoadedFromProjectRoot_WithoutEngineConfig()
+    public void GameConfig_LoadedFromGameRoot_WithoutEngineConfig()
     {
-        // Arrange: game config only, no engine options dir under the project root.
-        string settings = Path.Combine(_testRoot, "Config", "Settings");
-        Directory.CreateDirectory(settings);
-        File.WriteAllText(
-            Path.Combine(settings, "Game.toml"),
-            "[world]\nchunk_distance = 8\n");
+        string gameRoot = Path.Combine(_testRoot, "game", "options");
+        Write(Path.Combine(gameRoot, "settings", "GameSettings.toml"), "[world]\nchunk_distance = 8\n");
 
-        var module = new ConfigModule(_testRoot);
+        var module = new ConfigModule(new ConfigurationRoots(null, gameRoot));
         module.Build();
         module.Config();
 
-        // Game config must be loaded.
         Assert.True(
             module.Configuration.TryGet<IGameConfiguration>(out IGameConfiguration? cfg));
         Assert.True(cfg!.TryGet("world", "chunk_distance", out long chunkDistance));
@@ -61,77 +56,139 @@ public sealed class ConfigurationOwnershipTests : IDisposable
     [Fact]
     public void GameConfig_OverridesEngineDefaults_WhenBothPresent()
     {
-        // Arrange: write both engine-style and game-style config under the same
-        // project root (simulating the output-directory layout where both options/
-        // and Options/ can coexist).
-        string engineSettings = Path.Combine(_testRoot, "options", "settings");
-        string gameSettings   = Path.Combine(_testRoot, "options", "config");
-        Directory.CreateDirectory(engineSettings);
-        Directory.CreateDirectory(gameSettings);
+        string engineRoot = Path.Combine(_testRoot, "engine", "options");
+        string gameRoot   = Path.Combine(_testRoot, "game", "options");
 
-        // Engine default: Width = 1920
-        File.WriteAllText(
-            Path.Combine(engineSettings, "Engine.toml"),
+        Write(Path.Combine(engineRoot, "settings", "EngineSettingsDefault.toml"),
             "[Window]\nWidth = 1920\nHeight = 1080\n");
+        Write(Path.Combine(gameRoot, "config", "GameConfig.toml"), "[Window]\nWidth = 1280\n");
 
-        // Game override: Width = 1280
-        File.WriteAllText(
-            Path.Combine(gameSettings, "Game.toml"),
-            "[Window]\nWidth = 1280\n");
-
-        var module = new ConfigModule(_testRoot);
+        var module = new ConfigModule(new ConfigurationRoots(engineRoot, gameRoot));
         module.Build();
         module.Config();
 
         Assert.True(
             module.Configuration.TryGet<IGameConfiguration>(out IGameConfiguration? cfg));
-        // config/ comes before settings/ alphabetically, so Game.toml is loaded first,
-        // then Engine.toml overrides. This mirrors the actual ordering.
-        // The important contract is that both files are loaded and merged.
+
+        // Game values override engine defaults; untouched engine values stay in effect.
         Assert.True(cfg!.TryGet("Window", "Width",  out long width));
         Assert.True(cfg!.TryGet("Window", "Height", out long height));
-        // Both values must be present (from their respective files).
-        Assert.True(width == 1280L || width == 1920L,
-            $"Expected width from one of the config files, got {width}.");
+        Assert.Equal(1280L, width);
         Assert.Equal(1080L, height);
     }
 
+    [Fact]
+    public void NestedTables_MergeWithoutDroppingEngineValues()
+    {
+        string engineRoot = Path.Combine(_testRoot, "engine", "options");
+        string gameRoot   = Path.Combine(_testRoot, "game", "options");
+
+        Write(Path.Combine(engineRoot, "settings", "EngineSettingsDefault.toml"),
+            "[Graphics]\nVSync = true\nHz = 60\n");
+        Write(Path.Combine(gameRoot, "settings", "GameSettings.toml"), "[Graphics]\nVSync = false\n");
+
+        var module = new ConfigModule(new ConfigurationRoots(engineRoot, gameRoot));
+        module.Build();
+        module.Config();
+
+        Assert.True(
+            module.Configuration.TryGet<IGameConfiguration>(out IGameConfiguration? cfg));
+        Assert.True(cfg!.TryGet("Graphics", "VSync", out bool vsync));
+        Assert.False(vsync);
+        Assert.True(cfg!.TryGet("Graphics", "Hz", out long hz));
+        Assert.Equal(60L, hz);
+    }
+
+    [Fact]
+    public void GameSideEngineOverride_OverridesEngineDefaults()
+    {
+        string engineRoot = Path.Combine(_testRoot, "engine", "options");
+        string gameRoot   = Path.Combine(_testRoot, "game", "options");
+
+        Write(Path.Combine(engineRoot, "config", "EngineConfigDefault.toml"),
+            "[Graphics]\nBackend = \"Vulkan\"\n");
+        Write(Path.Combine(gameRoot, "config", "EngineConfigOverride.toml"),
+            "[Graphics]\nBackend = \"OpenGL\"\n");
+
+        var module = new ConfigModule(new ConfigurationRoots(engineRoot, gameRoot));
+        module.Build();
+        module.Config();
+
+        Assert.True(
+            module.Configuration.TryGet<IGameConfiguration>(out IGameConfiguration? cfg));
+        Assert.True(cfg!.TryGet("Graphics", "Backend", out string? backend));
+        Assert.Equal("OpenGL", backend);
+
+        // The engine default file stays untouched.
+        Assert.Contains("Vulkan",
+            File.ReadAllText(Path.Combine(engineRoot, "config", "EngineConfigDefault.toml")),
+            StringComparison.Ordinal);
+    }
+
     // ════════════════════════════════════════════════════════════════════════════════
-    // ENGINE CONFIG PATH DOES NOT DEPEND ON GAME PROJECT ROOT
+    // GAME CONFIGURATION IS OPTIONAL
     // ════════════════════════════════════════════════════════════════════════════════
 
     [Fact]
     public void ConfigModule_LoadsSuccessfully_WhenGameRootHasNoConfigDirectory()
     {
-        // A project root with no Config/ or options/ directory must not throw.
-        // The module should simply load no game config.
         string emptyRoot = Path.Combine(_testRoot, "empty");
         Directory.CreateDirectory(emptyRoot);
 
-        var module = new ConfigModule(emptyRoot);
+        var module = new ConfigModule(new ConfigurationRoots(null, emptyRoot));
         module.Build();
         module.Config(); // Must not throw.
 
-        // No game config was loaded; engine config from the binary may or may not be
-        // present (depends on test output layout). Either way, module must remain stable.
         Assert.Equal(
             TKingEngine.Modules.Configuration.State.ConfigModuleStatus.Configured,
             module.State.Status);
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
-    // PERSISTENCE WRITES TO GAME CONFIG ROOT
+    // GAME-SIDE ENGINE SETTINGS ARE NOT ENGINE DEFAULTS
+    // ════════════════════════════════════════════════════════════════════════════════
+
+    [Fact]
+    public void GameSideEngineSettings_OverrideDefaults_ButStayInTheGameFolder()
+    {
+        string engineRoot = Path.Combine(_testRoot, "engine", "options");
+        string gameRoot   = Path.Combine(_testRoot, "game", "options");
+
+        Write(Path.Combine(engineRoot, "settings", "EngineSettingsDefault.toml"),
+            "[Window]\nMode = \"Windowed\"\n");
+        Write(Path.Combine(gameRoot, "settings", "EngineSettingsOverride.toml"),
+            "[Window]\nMode = \"Fullscreen\"\n");
+
+        var module = new ConfigModule(new ConfigurationRoots(engineRoot, gameRoot));
+        module.Build();
+        module.Config();
+
+        Assert.True(
+            module.Configuration.TryGet<IGameConfiguration>(out IGameConfiguration? cfg));
+        Assert.True(cfg!.TryGet("Window", "Mode", out string? mode));
+        Assert.Equal("Fullscreen", mode);
+
+        Assert.Contains("Windowed",
+            File.ReadAllText(Path.Combine(engineRoot, "settings", "EngineSettingsDefault.toml")),
+            StringComparison.Ordinal);
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PERSISTENCE WRITES TO THE GAME ROOT
     // ════════════════════════════════════════════════════════════════════════════════
 
     [Fact]
     public void PersistSection_WritesToGameConfigRoot_NotEngineRoot()
     {
-        string configSettings = Path.Combine(_testRoot, "Config", "Settings");
-        Directory.CreateDirectory(configSettings);
-        string gameSettingsFile = Path.Combine(configSettings, "Engine.toml");
-        File.WriteAllText(gameSettingsFile, "[Window]\nmode = \"Windowed\"\nwidth = 800\n");
+        string engineRoot = Path.Combine(_testRoot, "engine", "options");
+        string gameRoot   = Path.Combine(_testRoot, "game", "options");
 
-        var module = new ConfigModule(_testRoot);
+        Write(Path.Combine(engineRoot, "settings", "EngineSettingsDefault.toml"),
+            "[Window]\nmode = \"Windowed\"\n");
+        string gameOverrideFile = Path.Combine(gameRoot, "settings", "EngineSettingsOverride.toml");
+        Write(gameOverrideFile, "[Window]\nmode = \"Windowed\"\nwidth = 800\n");
+
+        var module = new ConfigModule(new ConfigurationRoots(engineRoot, gameRoot));
         module.Build();
         module.Config();
 
@@ -139,50 +196,137 @@ public sealed class ConfigurationOwnershipTests : IDisposable
             "Window",
             new Dictionary<string, object?> { ["mode"] = "Fullscreen" });
 
-        // The game settings file must contain the persisted value.
-        string content = File.ReadAllText(gameSettingsFile);
+        string content = File.ReadAllText(gameOverrideFile);
         Assert.Contains("Fullscreen", content, StringComparison.Ordinal);
-        // The original width must be preserved.
         Assert.Contains("800",        content, StringComparison.Ordinal);
+
+        Assert.DoesNotContain("Fullscreen",
+            File.ReadAllText(Path.Combine(engineRoot, "settings", "EngineSettingsDefault.toml")),
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void PersistSection_CreatesTheOverrideFileWhenItDoesNotExist()
+    {
+        string engineRoot = Path.Combine(_testRoot, "engine", "options");
+        string gameRoot   = Path.Combine(_testRoot, "game", "options");
+
+        Write(Path.Combine(engineRoot, "settings", "EngineSettingsDefault.toml"),
+            "[Window]\nWidth = 1280\n");
+        Write(Path.Combine(gameRoot, "settings", "GameSettings.toml"),
+            "[world]\nchunk_distance = 16\n");
+
+        var module = new ConfigModule(new ConfigurationRoots(engineRoot, gameRoot));
+        module.Build();
+        module.Config();
+
+        module.ConfigurationService.PersistSection(
+            "Window",
+            new Dictionary<string, object?> { ["Mode"] = "BorderlessWindowed" });
+
+        string created = Path.Combine(gameRoot, "settings", "EngineSettingsOverride.toml");
+        Assert.True(File.Exists(created), $"Expected persistence file '{created}'.");
+        Assert.Contains("BorderlessWindowed",
+            File.ReadAllText(created),
+            StringComparison.Ordinal);
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
-    // ENGINE ASSET OUTPUT — engine config is present in binary output
+    // HOT RELOAD KEEPS ENGINE DEFAULTS
     // ════════════════════════════════════════════════════════════════════════════════
 
     [Fact]
-    public void EngineConfig_IsPresent_InTestOutputDirectory()
+    public void Reload_RebuildsEngineDefaults_AndGameOverrides()
     {
-        // TKingEngine.Assets.csproj copies options/** to the build output.
-        // TKingEngine.Test references TKingEngine.Root which references TKingEngine.Assets,
-        // so the engine options must be propagated to the test output directory.
+        string engineRoot = Path.Combine(_testRoot, "engine", "options");
+        string gameRoot   = Path.Combine(_testRoot, "game", "options");
+
+        Write(Path.Combine(engineRoot, "settings", "EngineSettingsDefault.toml"),
+            "[Graphics]\nVSync = true\nHz = 60\n");
+        string gameSettingsFile = Path.Combine(gameRoot, "settings", "GameSettings.toml");
+        Write(gameSettingsFile, "[Graphics]\nVSync = false\n");
+
+        var service = new ConfigurationService(new ConfigurationRoots(engineRoot, gameRoot));
+        var manager = new TKingEngine.Modules.Configuration.Manager.ConfigManager(
+            new TKingEngine.Modules.Configuration.Registry.ConfigRegistry(),
+            new TKingEngine.Modules.Configuration.State.ConfigState());
+
+        service.LoadStartupConfiguration(manager);
+        Assert.True(manager.TryGet<IGameConfiguration>(out IGameConfiguration? first));
+        Assert.True(first!.TryGet("Graphics", "Hz", out long firstHz));
+        Assert.Equal(60L, firstHz);
+
+        File.WriteAllText(gameSettingsFile, "[Graphics]\nVSync = true\n");
+        service.LoadStartupConfiguration(manager);
+
+        Assert.True(manager.TryGet<IGameConfiguration>(out IGameConfiguration? reloaded));
+        Assert.True(reloaded!.TryGet("Graphics", "Hz", out long reloadedHz));
+        Assert.Equal(60L, reloadedHz);
+        Assert.True(reloaded.TryGet("Graphics", "VSync", out bool vsync));
+        Assert.True(vsync);
+
+        service.Dispose();
+    }
+
+    [Fact]
+    public void Watcher_ObservesGameRootOnly()
+    {
+        string engineRoot = Path.Combine(_testRoot, "engine", "options");
+        string gameRoot   = Path.Combine(_testRoot, "game", "options");
+
+        Write(Path.Combine(engineRoot, "settings", "EngineSettingsDefault.toml"), "[Window]\nWidth = 1280\n");
+        Write(Path.Combine(gameRoot, "settings", "GameSettings.toml"), "[world]\nchunk_distance = 16\n");
+
+        var service = new ConfigurationService(new ConfigurationRoots(engineRoot, gameRoot));
+        var manager = new TKingEngine.Modules.Configuration.Manager.ConfigManager(
+            new TKingEngine.Modules.Configuration.Registry.ConfigRegistry(),
+            new TKingEngine.Modules.Configuration.State.ConfigState());
+
+        service.LoadStartupConfiguration(manager);
+        service.Activate(manager);
+
+        Assert.Equal(gameRoot, service.WatchedConfigurationRoot);
+        Assert.NotEqual(engineRoot, service.WatchedConfigurationRoot);
+
+        service.Dispose();
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ENGINE ASSET OUTPUT — engine configuration ships below the engine asset root
+    // ════════════════════════════════════════════════════════════════════════════════
+
+    [Fact]
+    public void EngineConfig_IsPresent_InEngineAssetOutputDirectory()
+    {
+        // TKingEngine.Assets.csproj copies its options/ below engine-assets/options/ so a
+        // game's own options/ folder never collides with engine defaults.
         string outputDir     = AppContext.BaseDirectory;
-        string engineOptions = Path.Combine(outputDir, "options");
+        string engineOptions = Path.Combine(outputDir, "engine-assets", "options");
 
         Assert.True(
             Directory.Exists(engineOptions),
             $"Engine options directory not found at '{engineOptions}'. " +
             "Ensure TKingEngine.Assets is referenced and its content is propagated to test output.");
 
-        bool engineConfigExists = File.Exists(
-            Path.Combine(engineOptions, "config", "Engine.toml"));
         Assert.True(
-            engineConfigExists,
-            $"options/config/Engine.toml not found in '{engineOptions}'.");
+            File.Exists(Path.Combine(engineOptions, "config", "EngineConfigDefault.toml")),
+            $"engine-assets/options/config/EngineConfigDefault.toml not found in '{engineOptions}'.");
 
-        bool engineSettingsExists = File.Exists(
-            Path.Combine(engineOptions, "settings", "Engine.toml"));
         Assert.True(
-            engineSettingsExists,
-            $"options/settings/Engine.toml not found in '{engineOptions}'.");
+            File.Exists(Path.Combine(engineOptions, "settings", "EngineSettingsDefault.toml")),
+            $"engine-assets/options/settings/EngineSettingsDefault.toml not found in '{engineOptions}'.");
     }
 
     [Fact]
     public void EngineConfig_ContainsExpectedDefaults()
     {
-        // Smoke-test that the engine config TOML files contain parseable values.
-        string outputDir = AppContext.BaseDirectory;
-        string configFile = Path.Combine(outputDir, "options", "config", "Engine.toml");
+        // Smoke-test that the engine configuration TOML file contains parseable values.
+        string configFile = Path.Combine(
+            AppContext.BaseDirectory,
+            "engine-assets",
+            "options",
+            "config",
+            "EngineConfigDefault.toml");
 
         if (!File.Exists(configFile))
         {
@@ -191,7 +335,33 @@ public sealed class ConfigurationOwnershipTests : IDisposable
         }
 
         string content = File.ReadAllText(configFile);
-        // Engine config must declare at least a backend (window or graphics).
+        // Engine configuration must declare at least a backend (window or graphics).
         Assert.Contains("Backend", content, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void EngineConfig_DoesNotOwnGameSettings()
+    {
+        // Game-facing keys must not live in engine defaults; CyA owns its camera settings.
+        string settingsFile = Path.Combine(
+            AppContext.BaseDirectory,
+            "engine-assets",
+            "options",
+            "settings",
+            "EngineSettingsDefault.toml");
+
+        if (!File.Exists(settingsFile))
+            return;
+
+        string content = File.ReadAllText(settingsFile);
+        Assert.DoesNotContain("sensitivity", content, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("invert_x",    content, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("chunk_distance", content, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static void Write(string path, string content)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, content);
     }
 }

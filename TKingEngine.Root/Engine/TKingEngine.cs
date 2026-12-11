@@ -227,21 +227,5 @@ namespace TKingEngine.Root.Engine
                 ? instance
                 : throw new KeyNotFoundException($"GameInstance '{id}' is not registered.");
 
-        /// <summary>
-        ///     🚀 Engine entry point: activates the runtime for a game and blocks until it closes.
-        /// </summary>
-        /// <remarks>
-        ///     <para>
-        ///         This is the composition-root entry the host application calls. It delegates to
-        ///         <see cref="EngineStartup"/>, which fulfils the public
-        ///         <see cref="global::TKingEngine.API.Core.Engine.IEngineStartup"/> contract, so the
-        ///         startup path stays in the root layer and the API layer stays contract-only.
-        ///     </para>
-        /// </remarks>
-        /// <param name="game">🎮 <i>The user game application instance to configure and run.</i></param>
-        /// <param name="gameConfig">📦 <i>Instance-local game configuration.</i></param>
-        public static void Start(IGame game, GameConfig? gameConfig = null)
-            => new EngineStartup().Start(game, gameConfig ?? new GameConfig());
-
     } 
 }
