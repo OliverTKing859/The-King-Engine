@@ -1,4 +1,4 @@
-﻿using TKingEngine.API.Core.Event;
+using TKingEngine.API.Core.Event;
 using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
@@ -154,7 +154,7 @@ namespace TKingEngine.Root.Engine
                 WorkerPool.DefaultWorkerCount);
             EngineOrchestrator orchestrator = EngineOrchestrator.Create(_logger);
 
-            EngineModules modules = new ModuleRegistration(_logger).Register(orchestrator,gameConfig.ProjectRootPath);
+            EngineModules modules = new ModuleRegistration(_logger).Register(orchestrator);
 
             new ServiceRegistration().Register(orchestrator.ServiceRegistry, _eventBus, threading);
 

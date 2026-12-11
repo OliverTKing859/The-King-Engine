@@ -10,8 +10,11 @@
 	<None Update="engine-assets\**\*">
 	  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	</None>
+	<!-- Engine configuration keeps its source folder, but is copied below the engine
+	     asset root in the output so it never collides with a game's own options/ folder. -->
 	<None Update="options\**\*">
 	  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	  <TargetPath>engine-assets\%(RecursiveDir)%(Filename)%(Extension)</TargetPath>
 	</None>
   </ItemGroup>
 

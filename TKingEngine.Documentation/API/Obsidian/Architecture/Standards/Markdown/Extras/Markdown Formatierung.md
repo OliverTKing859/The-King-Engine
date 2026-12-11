@@ -21,50 +21,46 @@ Das Muster befindet sich in der [[Markdown Referenz|Referenz]].
 
 ### 📜 Regeln
 
-* `ILogger` **MUSS NICHT** aufgelistet werden, da es in der Theorie einfach `Console.Writeline:"";` ist.
+* `ILogger` **SOLL NICHT** aufgelistet werden, da es in der Theorie einfach `Console.Writeline:"";` ist.
+	
+    * `ILogger` **SOLL NICHT** als Architekturbeziehung dokumentiert werden, da Logging kein Bestandteil der eigentlichen Systemarchitektur ist, sondern ein Dienstleister.
     
-    * `ILogger` **MUSS NICHT** als Architekturbeziehung dokumentiert werden, da Logging kein Bestandteil der eigentlichen Systemarchitektur ist.
-     
-* Eine Markdown-Dokumentation **MUSS** in der Reihenfolge sein, wie oben in der Struktur beschrieben.
-    
+* Eine Markdown-Dokumentation **MUSS** in der Reihenfolge sein.
+	
     * Überschrift und die Haupt-Fragen **MÜSSEN** davor entsprechend dem Emoji-Vokabular gekennzeichnet werden. ([[Engine Emoji Vokabular|Siehe Emoji Vokabular]])
         
 * Die Unter-Fragen **SOLLEN** nicht nach der Verarbeitung mit aufgeschrieben werden, **NUR** die Antwort
-     
+	
 * Quellcode **SOLLTE** nur gezeigt werden, wenn dieser zum Verständnis der Architektur beiträgt.
-    
+	
 * Markdown-Dateien **SOLLTEN** so geschrieben werden, dass sie sowohl von Menschen als auch von KI-Systemen ohne zusätzliche Erläuterung verstanden werden können.
-     
-* Die Stichpunkte **WERDEN** mit `*` erstellt.
-     
+	
+* Die Stichpunkte **WERDEN** mit `-` erstellt.
+	
 * Bei jedem Stichpunkt, **WIRD** mindestens einer Zeile freigelassen.
-     
+	
 * Die Stickpunkte die eine mit Unterpunkten antworten, MÜSSEN eine Reihe nach vorne gerückt
-     
+	
 * Die Reihenfolge der Überschriften **MUSS** der Dokumentationsstruktur entsprechen. ([[Markdown Strukture|Siehe Markdown Struktur]])
-     
+	
 * Jede Hauptüberschrift **MUSS** genau eine fachliche Bedeutung besitzen.
-     
+	
 * Informationen **DÜRFEN NICHT** mehrfach in verschiedenen Abschnitten beschrieben werden.
-     
+	
 * Nicht relevante Unterpunkte **SOLLTEN** entfernt oder ausdrücklich als **„Nicht relevant.“** gekennzeichnet werden.
-     
+	
 * Jede Frage **BEANTWORTET** ausschließlich ihre eigene **Fragestellung**.
-     
+	
 * Listen **SOLLTEN** verwendet werden, wenn Informationen besser strukturiert dargestellt werden können.
-     
+	
 * Fließtexte **SOLLTEN** verwendet werden, wenn Zusammenhänge erklärt werden müssen.
-     
+	
 * Mermaid **SOLLTEN** eingesetzt werden, wenn Prozesse oder Datenflüsse dadurch leichter verständlich werden.
-     
-* Bei den Mermaid **SOLLEN** nicht `<|..` und `..|>` geschrieben werden, sondern `-->` werden.
-     
-* Bei den Mermaids **NIEMALS** die Pfeile von Links nach Rechts schreiben.
-     
+	
 * Bei Interface, Struct Darstellung `.->` **VERWENDEN**.
-     
+	
 * Bei Abstraction Darstellung `==>` **VERWENDEN**.
-     
+	
 
 ### 🎯 Begründung
 
