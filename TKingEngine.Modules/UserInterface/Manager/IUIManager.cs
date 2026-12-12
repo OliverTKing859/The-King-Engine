@@ -12,6 +12,8 @@ internal interface IUIManager : IOverlayFrameSource, IRenderable
     void  SetEnabled(bool enabled);
     float Scale     { get; set; }
 
+    void SetGamePanel(IReadOnlyList<(string Label, string Value)> rows);
+
     void BindThreadingContext(IEngineThreadingContext threading);
 
     /// <summary>

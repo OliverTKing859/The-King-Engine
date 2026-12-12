@@ -36,11 +36,13 @@ internal sealed class RecordingDiagnosticsSink : IEngineDiagnosticsSink
     public void PublishRender(
         long frameId, double frameAgeMs, double executeTotalMs,
         int queueDepth, int inFlightFrames, uint width, uint height,
-        bool isRepeatedFrame, long skippedGameFrames, double handoffLatencyMs)
+        bool isRepeatedFrame, long skippedGameFrames, double handoffLatencyMs,
+        long vertexCount, long indexCount)
     {
         _inner.PublishRender(frameId, frameAgeMs, executeTotalMs,
             queueDepth, inFlightFrames, width, height,
-            isRepeatedFrame, skippedGameFrames, handoffLatencyMs);
+            isRepeatedFrame, skippedGameFrames, handoffLatencyMs,
+            vertexCount, indexCount);
 
         if (!double.IsNaN(frameAgeMs))
             FrameAgeCollector?.Record((long)(frameAgeMs * NsPerMs));

@@ -508,6 +508,13 @@ namespace TKingEngine.Modules.Renderer.Manager
             frame.SetState(RenderFrameState.InFlight);
             _inFlightFrames.Add(frame.RenderFrameId, frame);
             int queueDepth = _queue.Objects.Count;
+            long totalVertexCount = 0;
+            long totalIndexCount  = 0;
+            foreach (RenderObject obj in _queue.Objects)
+            {
+                totalVertexCount += obj.VertexCount;
+                totalIndexCount  += obj.IndexCount;
+            }
             _queue.Clear();
             _diagnostics?.PublishRender(
                 checked((long)frame.RenderFrameId),
@@ -519,7 +526,9 @@ namespace TKingEngine.Modules.Renderer.Manager
                 frame.Context.Height,
                 isRepeat,
                 skippedCount,
-                handoffLatencyMs);
+                handoffLatencyMs,
+                totalVertexCount,
+                totalIndexCount);
         }
 
         private void AppendOverlayCommands(RenderFrame frame, IGraphicsManager graphics, GraphicsRenderEncoder render)

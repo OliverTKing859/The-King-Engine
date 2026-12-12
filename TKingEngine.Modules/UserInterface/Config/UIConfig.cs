@@ -44,4 +44,13 @@ internal sealed class UIConfig
         get => _showRightWing;
         set => _showRightWing = value;
     }
+
+    // Written from the game thread, read from the render thread.
+    private IReadOnlyList<(string Label, string Value)>? _gamePanelRows;
+
+    public IReadOnlyList<(string Label, string Value)>? GamePanelRows
+    {
+        get => Volatile.Read(ref _gamePanelRows);
+        set => Volatile.Write(ref _gamePanelRows, value);
+    }
 }
