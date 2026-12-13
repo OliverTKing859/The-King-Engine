@@ -21,6 +21,8 @@ using TKingEngine.Internal.Core.Time;
 
 using TKingEngine.Root.Engine.Composition.Module;
 using TKingEngine.Root.Engine.Composition.Services;
+using TKingEngine.Root.Engine.Bootstrap;
+using TKingEngine.Root.Engine.Configuration;
 
 using EngineWindowDevice = TKingEngine.Internal.Window.Device.IWindowDevice;
 
@@ -154,7 +156,15 @@ namespace TKingEngine.Root.Engine
                 WorkerPool.DefaultWorkerCount);
             EngineOrchestrator orchestrator = EngineOrchestrator.Create(_logger);
 
-            EngineModules modules = new ModuleRegistration(_logger).Register(orchestrator);
+            // Bootstrap: resolve configuration roots, load and merge boot files, then
+            // resolve backend selections before any module is instantiated.
+            ConfigurationRoots configRoots = ConfigurationRootResolver.ResolveDefault(_logger);
+            IGameConfiguration bootstrapConfig =
+                new BootstrapConfigService(configRoots, _logger).Load();
+            ResolvedBootstrapConfig resolvedBootstrap =
+                new BootstrapConfigResolver(_logger).Resolve(bootstrapConfig);
+
+            EngineModules modules = new ModuleRegistration(_logger, configRoots, resolvedBootstrap).Register(orchestrator);
 
             new ServiceRegistration().Register(orchestrator.ServiceRegistry, _eventBus, threading);
 
@@ -208,6 +218,7 @@ namespace TKingEngine.Root.Engine
                 modules.Cursor.Cursor,
                 modules.Window.Registry.Get(modules.Window.WindowId).Facade,
                 modules.Camera.Camera,
+                modules.Graphics.Graphics,
                 modules.Assets.Assets,
                 modules.Mesh.Facade,
                 modules.Texture.Facade,

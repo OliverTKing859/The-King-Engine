@@ -5,6 +5,7 @@ using TKingEngine.API.Module.Assets;
 using TKingEngine.API.Module.Camera;
 using TKingEngine.API.Module.Config;
 using TKingEngine.API.Module.Cursor;
+using TKingEngine.API.Module.Graphics;
 using TKingEngine.API.Module.Input;
 using TKingEngine.API.Module.Material;
 using TKingEngine.API.Module.Mesh;
@@ -33,6 +34,7 @@ namespace TKingEngine.Composition.Game.Context
         public ICursor Cursor                { get; }
         public IWindow Window                { get; }
         public ICamera Camera                { get; }
+        public IGraphics Graphics            { get; }
         public IAssets Assets                { get; }
         public IMesh Mesh                    { get; }
         public ITexture Texture              { get; }
@@ -54,6 +56,7 @@ namespace TKingEngine.Composition.Game.Context
             ICursor?         cursor,
             IWindow?         window,
             ICamera?         camera,
+            IGraphics?       graphics,
             IAssets?         assets,
             IMesh?           mesh,
             ITexture?        texture,
@@ -71,6 +74,7 @@ namespace TKingEngine.Composition.Game.Context
             Cursor         = cursor!;
             Window         = window!;
             Camera         = camera!;
+            Graphics       = graphics!;
             Assets         = assets!;
             Mesh           = mesh!;
             Texture        = texture!;

@@ -25,4 +25,11 @@ public interface IUI
     ///     Values below 0.5 are clamped to 0.5 by the implementation.
     /// </summary>
     float Scale { get; set; }
+
+    /// <summary>
+    ///     Pushes a list of label-value rows to the game-facing left-wing overlay panel.
+    ///     Safe to call every game frame; the last value written is consumed by the
+    ///     render thread on its next frame via a volatile reference swap.
+    /// </summary>
+    void SetGamePanel(IReadOnlyList<(string Label, string Value)> rows);
 }

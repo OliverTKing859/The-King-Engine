@@ -9,8 +9,10 @@ using TKingEngine.API.Module.Material;
 using TKingEngine.API.Module.Mesh;
 using TKingEngine.Mathematics.Albredo;
 using TKingEngine.API.Module.Texture;
+using TKingEngine.API.Module.Graphics;
 using TKingEngine.Graphics.Binding.Buffer;
 using TKingEngine.Graphics.Binding.Resource;
+using TKingEngine.Graphics.Shader.Pipeline;
 using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Stage;
@@ -44,6 +46,16 @@ namespace TKingEngine.Modules.Renderer.Manager
             Func<IReadOnlyDictionary<string, TextureRenderData>, GraphicsResourceSet?> factory);
 
         void AttachShaderArtifactResolver(Func<string, ShaderStage, CompiledShaderArtifact> resolver);
-        void AttachShaderArtifactIdResolver(Func<ShaderArtifactId, CompiledShaderArtifact?> resolver);
-    }
+            void AttachShaderArtifactIdResolver(Func<ShaderArtifactId, CompiledShaderArtifact?> resolver);
+
+            /// <summary>
+            ///     Attaches a delegate that returns the active polygon mode override.
+            ///     Called once per render frame on the render thread; the delegate must be thread-safe.
+            /// </summary>
+        void AttachVertexDebugSource(Func<bool> source);
+
+        void AttachIndexDebugSource(Func<bool> source);
+
+        void AttachTextureStateSource(Func<bool> source);
+        }
 }

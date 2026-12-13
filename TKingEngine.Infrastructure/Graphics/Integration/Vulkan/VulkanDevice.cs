@@ -291,7 +291,8 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                 GeometryShaders    = enabled.GeometryShader,
                 TessellationShader = enabled.TessellationShader,
                 MultiDrawIndirect  = enabled.MultiDrawIndirect,
-                SamplerAnisotropy  = enabled.SamplerAnisotropy
+                SamplerAnisotropy  = enabled.SamplerAnisotropy,
+                FillModeNonSolid   = enabled.FillModeNonSolid
             };
 
         private static int DeriveMaxColorSamples(SampleCountFlags flags)

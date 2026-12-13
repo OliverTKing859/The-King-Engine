@@ -58,7 +58,7 @@ internal sealed class ImGuiService : IDisposable
         ObjectDisposedException.ThrowIf(_disposed, this);
         UpdateImGuiConfig(config);
         if (config.ShowLeftWing)
-            LeftWing.Draw(snapshot, _imguiConfig);
+            LeftWing.Draw(config.GamePanelRows, _imguiConfig);
         if (config.ShowRightWing)
             RightWing.Draw(snapshot, _imguiConfig, snapshot.Render.Width);
     }

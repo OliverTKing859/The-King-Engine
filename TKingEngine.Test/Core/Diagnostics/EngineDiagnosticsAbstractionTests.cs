@@ -102,7 +102,8 @@ public sealed class EngineDiagnosticsAbstractionTests
 
         public void PublishRender(long frameId, double frameAgeMs, double executeTotalMs,
             int queueDepth, int inFlightFrames, uint width, uint height,
-            bool isRepeatedFrame, long skippedGameFrames, double handoffLatencyMs) { }
+            bool isRepeatedFrame, long skippedGameFrames, double handoffLatencyMs,
+            long vertexCount, long indexCount) { }
 
         public void PublishRenderSchedule(long opportunitySequence, double tickIntervalMs,
             double waitDurationMs, double executeDurationMs) { }

@@ -20,7 +20,9 @@ public interface IEngineDiagnosticsSink
         uint height,
         bool isRepeatedFrame,
         long skippedGameFrames,
-        double handoffLatencyMs);
+        double handoffLatencyMs,
+        long vertexCount = 0L,
+        long indexCount  = 0L);
 
     void PublishRenderSchedule(
         long opportunitySequence,

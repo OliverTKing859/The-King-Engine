@@ -1,16 +1,8 @@
-# Engine composition configuration for CyA.
-
-[Window]
-Backend = "SilkNet"
-
-[Graphics]
-Backend = "Vulkan"
+# Engine runtime configuration defaults.
+# Provider and GPU API selection is in boot/EngineBootDefault.toml.
+# Window size and display settings are in settings/EngineSettingsDefault.toml.
 
 [Input]
-Backend = "SilkNet"
 EnableKeyboard = true
 EnableMouse = true
 EnableGamepad = false
-
-[Cursor]
-Backend = "SilkNet"

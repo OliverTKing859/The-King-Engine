@@ -2,13 +2,8 @@ using TKingEngine.API.Infrastructure.Logger;
 
 using TKingEngine.Core.Orchestrator;
 
-using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.Settings;
-
-using TKingEngine.Infrastructure.Cursor.Integration.SilkNet.Settings;
-using TKingEngine.Infrastructure.Window.Integration.SilkNet.Settings;
-using TKingEngine.Infrastructure.Input.Integration.SilkNet.Settings;
-
 using TKingEngine.Modules.Configuration;
+using TKingEngine.Root.Engine.Bootstrap;
 using TKingEngine.Root.Engine.Configuration;
 using TKingEngine.Modules.Window.Config;
 using TKingEngine.Modules.Input.Config;
@@ -28,10 +23,19 @@ namespace TKingEngine.Root.Engine.Composition.Module;
 /// <summary>Creates and registers the modules that make up one engine composition.</summary>
 internal sealed class ModuleRegistration
 {
-    private readonly ILogger _logger;
+    private readonly ILogger                 _logger;
+    private readonly ConfigurationRoots      _configRoots;
+    private readonly ResolvedBootstrapConfig _bootstrapConfig;
 
-    public ModuleRegistration(ILogger logger)
-        => this._logger = logger ?? throw new ArgumentNullException(nameof(logger));
+    public ModuleRegistration(
+        ILogger                 logger,
+        ConfigurationRoots      configRoots,
+        ResolvedBootstrapConfig bootstrapConfig)
+    {
+        _logger          = logger          ?? throw new ArgumentNullException(nameof(logger));
+        _configRoots     = configRoots     ?? throw new ArgumentNullException(nameof(configRoots));
+        _bootstrapConfig = bootstrapConfig ?? throw new ArgumentNullException(nameof(bootstrapConfig));
+    }
 
     public EngineModules Register(
         EngineOrchestrator orchestrator
@@ -39,9 +43,7 @@ internal sealed class ModuleRegistration
     {
         ArgumentNullException.ThrowIfNull(orchestrator);
 
-        // Configuration folders are resolved by the engine; the game supplies no paths.
-        ConfigurationRoots configurationRoots = ConfigurationRootResolver.ResolveDefault(_logger);
-        var configuration = new ConfigModule(configurationRoots, _logger);
+        var configuration = new ConfigModule(_configRoots, _logger);
         var windowConfiguration = new WindowConfigurationService(
             _logger,
             () => configuration.Configuration,
@@ -59,16 +61,16 @@ internal sealed class ModuleRegistration
             windowConfiguration,
             new WindowModule(
                 _logger,
-                new SilkNetWindowSettings(),
+                _bootstrapConfig.WindowProvider,
                 new EngineWindowConfig(),
                 windowConfiguration),
             inputConfiguration,
-            new InputModule(_logger, new SilkNetInputSettings(), new EngineInputConfig(), inputConfiguration),
-            new CursorModule(_logger, new SilkNetCursorSettings()),
+            new InputModule(_logger, _bootstrapConfig.InputProvider, new EngineInputConfig(), inputConfiguration),
+            new CursorModule(_logger, _bootstrapConfig.CursorProvider),
             // Concrete compiler selection is composition wiring; ShaderModule consumes only IShaderCompiler.
              new ShaderModule(_logger, new ShadercShaderCompiler(), new SpirvShaderReflector()),
             graphicsConfiguration,
-            new GraphicsModule(_logger, new VulkanSettings(), new EngineGraphicsConfig(), graphicsConfiguration),
+            new GraphicsModule(_logger, _bootstrapConfig.GraphicsGpuApi, new EngineGraphicsConfig(), graphicsConfiguration),
             new AssetsModule(_logger),
             new MeshModule(_logger),
             new TextureModule(_logger),

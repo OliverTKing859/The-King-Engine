@@ -13,6 +13,8 @@ public readonly record struct RenderDiagnostics(
     double ExecuteTotalMs,
     int QueueDepth,
     int InFlightFrames,
+    long VertexCount,
+    long IndexCount,
     uint Width,
     uint Height,
     double TickIntervalMs,
@@ -22,7 +24,7 @@ public readonly record struct RenderDiagnostics(
     long SkippedGameFrames,
     double HandoffLatencyMs)
 {
-    /// <summary>Backward-compatible constructor that defaults the three new fields.</summary>
+    /// <summary>Backward-compatible constructor that defaults the new and optional fields.</summary>
     public RenderDiagnostics(long frameId, double frameAgeMs, double fenceWaitMs,
         double descriptorResetMs, double acquireMs, double recordingMs,
         double queueSubmitMs, double presentMs, double executeTotalMs,
@@ -30,12 +32,12 @@ public readonly record struct RenderDiagnostics(
         double tickIntervalMs, double waitDurationMs, double executionDurationMs)
         : this(frameId, frameAgeMs, fenceWaitMs, descriptorResetMs, acquireMs,
                recordingMs, queueSubmitMs, presentMs, executeTotalMs,
-               queueDepth, inFlightFrames, width, height,
+               queueDepth, inFlightFrames, 0L, 0L, width, height,
                tickIntervalMs, waitDurationMs, executionDurationMs,
                false, 0, double.NaN) { }
 
     public static RenderDiagnostics Empty => new(
         0, double.NaN, double.NaN, double.NaN, double.NaN, double.NaN,
-        double.NaN, double.NaN, double.NaN, 0, 0, 0, 0, double.NaN, double.NaN, double.NaN,
-        false, 0, double.NaN);
+        double.NaN, double.NaN, double.NaN, 0, 0, 0L, 0L, 0, 0,
+        double.NaN, double.NaN, double.NaN, false, 0, double.NaN);
 }

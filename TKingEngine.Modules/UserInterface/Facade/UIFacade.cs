@@ -22,4 +22,7 @@ internal sealed class UIFacade : IUI
         get => _manager.Scale;
         set => _manager.Scale = value;
     }
+
+    public void SetGamePanel(IReadOnlyList<(string Label, string Value)> rows)
+        => _manager.SetGamePanel(rows);
 }

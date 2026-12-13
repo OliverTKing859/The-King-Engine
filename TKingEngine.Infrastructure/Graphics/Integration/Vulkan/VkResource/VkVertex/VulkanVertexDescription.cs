@@ -25,7 +25,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkVe
             {
                 Binding   = 0,
                 Stride    = checked((uint)layout.Stride),
-                InputRate = VertexInputRate.Vertex
+                InputRate = layout.InputRate switch
+                {
+                    GraphicsVertexInputRate.Instance => VertexInputRate.Instance,
+                    _ => VertexInputRate.Vertex
+                }
             };
         }
 

@@ -1,0 +1,16 @@
+# Engine bootstrap defaults.
+# Specifies the providers and GPU API used to compose the engine before initialization.
+# These values are resolved once at startup, before any engine module is instantiated.
+# Changes take effect only after an application restart.
+
+[Window]
+Provider = "SilkNet"
+
+[Input]
+Provider = "SilkNet"
+
+[Cursor]
+Provider = "SilkNet"
+
+[Graphics]
+GpuApi = "Vulkan"

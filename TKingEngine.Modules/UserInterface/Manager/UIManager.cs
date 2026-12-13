@@ -41,6 +41,12 @@ internal sealed class UIManager : IUIManager
         set => _config.Scale = Math.Max(0.5f, value);
     }
 
+    public void SetGamePanel(IReadOnlyList<(string Label, string Value)> rows)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+        _config.GamePanelRows = rows;
+    }
+
     public void BindThreadingContext(IEngineThreadingContext threading)
     {
         ArgumentNullException.ThrowIfNull(threading);

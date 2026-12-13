@@ -161,6 +161,19 @@ public sealed class GraphicsVertexLayoutTests
     }
 
     [Fact]
+    public void Equals_DifferentInputRate_ReturnsFalse()
+    {
+        var perVertex = new GraphicsVertexLayout([Position2D()], stride: 8);
+        var perInstance = new GraphicsVertexLayout(
+            [Position2D()],
+            stride: 8,
+            inputRate: GraphicsVertexInputRate.Instance);
+
+        Assert.Equal(GraphicsVertexInputRate.Vertex, perVertex.InputRate);
+        Assert.NotEqual(perVertex, perInstance);
+    }
+
+    [Fact]
     public void Equals_DifferentElementOffset_ReturnsFalse()
     {
         var a = new GraphicsVertexLayout([Position2D(0)], stride: 8);

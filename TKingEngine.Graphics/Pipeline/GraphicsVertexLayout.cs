@@ -2,6 +2,13 @@ using TKingEngine.API.Module.Mesh.Element;
 
 namespace TKingEngine.Graphics.Pipeline
 {
+    /// <summary>Identifies whether a vertex buffer advances per vertex or per instance.</summary>
+    internal enum GraphicsVertexInputRate
+    {
+        Vertex,
+        Instance
+    }
+
     /// <summary>
     ///     Describes a backend-neutral vertex input layout consumed by a graphics pipeline.
     /// </summary>
@@ -35,10 +42,16 @@ namespace TKingEngine.Graphics.Pipeline
         /// </summary>
         public int Stride { get; }
 
+        /// <summary>Input advancement rate for this vertex buffer binding.</summary>
+        public GraphicsVertexInputRate InputRate { get; }
+
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
-        public GraphicsVertexLayout(IReadOnlyList<MeshVertexElement> elements, int stride)
+        public GraphicsVertexLayout(
+            IReadOnlyList<MeshVertexElement> elements,
+            int stride,
+            GraphicsVertexInputRate inputRate = GraphicsVertexInputRate.Vertex)
         {
             ArgumentNullException.ThrowIfNull(elements);
 
@@ -63,6 +76,7 @@ namespace TKingEngine.Graphics.Pipeline
             }
 
             Stride          = stride;
+            InputRate       = inputRate;
             _cachedHashCode = ComputeHashCode();
         }
 
@@ -70,7 +84,10 @@ namespace TKingEngine.Graphics.Pipeline
         // VALUE COMPARISON
         // ════════════════════════════════════════════════════════════════════════════════
         public bool Equals(GraphicsVertexLayout? other)
-            => other is not null && Stride == other.Stride && _elements.SequenceEqual(other._elements);
+            => other is not null
+                && Stride == other.Stride
+                && InputRate == other.InputRate
+                && _elements.SequenceEqual(other._elements);
 
         public override bool Equals(object? obj)
             => obj is GraphicsVertexLayout other && Equals(other);
@@ -84,6 +101,7 @@ namespace TKingEngine.Graphics.Pipeline
         {
             HashCode hash = new();
             hash.Add(Stride);
+            hash.Add(InputRate);
             foreach (MeshVertexElement element in _elements)
                 hash.Add(element);
             return hash.ToHashCode();

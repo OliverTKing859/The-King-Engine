@@ -11,6 +11,7 @@ using PublicShaderVariantView = TKingEngine.API.Module.Shader.ShaderProgramVaria
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Modules.Mesh.Domain;
+using TKingEngine.Modules.Mesh.Layout;
 using TKingEngine.Modules.Texture.Domain;
 
 using TKingEngine.Modules.Graphics.Manager;
@@ -26,9 +27,13 @@ using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Overlay;
 using TKingEngine.Graphics.Pipeline;
 using TKingEngine.Graphics.Primitives;
+using TKingEngine.Graphics.Buffer;
 using TKingEngine.Graphics.Resources;
 using TKingEngine.Graphics.Binding.Resource;
 using TKingEngine.Graphics.Binding.Buffer;
+using TKingEngine.API.Module.Mesh.Element;
+using TKingEngine.API.Module.Mesh.Element.Format;
+using System.Runtime.InteropServices;
 using TKingEngine.Graphics.Commands.Encoder;
 using TKingEngine.Graphics.Commands.Encoder.Render;
 using TKingEngine.Graphics.Commands.Draw;
@@ -84,6 +89,35 @@ namespace TKingEngine.Modules.Renderer.Manager
         private Func<IReadOnlyDictionary<string, TextureRenderData>, GraphicsResourceSet?>? _materialResourceSetFactory;
         private Func<string, ShaderStage, CompiledShaderArtifact>? _shaderArtifactResolver;
         private Func<ShaderArtifactId, CompiledShaderArtifact?>? _shaderArtifactIdResolver;
+        private Func<bool>? _vertexDebugSource;
+        private Func<bool>? _indexDebugSource;
+        private Func<bool>? _textureStateSource;
+
+        // F10 index markers share one procedural quad pipeline.
+        private static readonly GraphicsShaderPipelineDescription MarkerPipeline =
+            new("engine://shaders/ddebug/markers.vert");
+
+        private static readonly GraphicsShaderPipelineDescription TriangleEdgePipeline =
+            new("engine://shaders/ddebug/triangle-edges.vert");
+
+        private static readonly GraphicsVertexLayout MarkerInstanceLayout =
+            new(
+                new[] { new MeshVertexElement("POSITION", 3, MeshVertexElementFormat.Float32, 0, 0) },
+                3 * sizeof(float),
+                GraphicsVertexInputRate.Instance);
+
+        private static readonly GraphicsVertexLayout PositionLayout =
+            new(
+                new[] { new MeshVertexElement("POSITION", 3, MeshVertexElementFormat.Float32, 0, 0) },
+                3 * sizeof(float));
+
+        private const uint MarkerQuadVertexCount = 6;
+
+        // Marker instance buffers are built once per mesh and reused for every frame.
+        private readonly Dictionary<MeshData, MarkerInstanceBuffers> _markerInstanceBuffers = new();
+        // F8-off scene pipeline: same mesh transforms, no descriptor or texture sampling.
+        private static readonly GraphicsShaderPipelineDescription UntexturedPipeline =
+            new("engine://shaders/untextured/untextured.vert");
 
         private bool _isDisposed;
         private int _isShuttingDown;
@@ -272,6 +306,30 @@ namespace TKingEngine.Modules.Renderer.Manager
             _shaderArtifactIdResolver = resolver;
         }
 
+        public void AttachVertexDebugSource(Func<bool> source)
+        {
+            ArgumentNullException.ThrowIfNull(source);
+            if (_vertexDebugSource is not null)
+                throw new InvalidOperationException("A vertex debug source is already attached.");
+            _vertexDebugSource = source;
+        }
+
+        public void AttachIndexDebugSource(Func<bool> source)
+        {
+            ArgumentNullException.ThrowIfNull(source);
+            if (_indexDebugSource is not null)
+                throw new InvalidOperationException("An index debug source is already attached.");
+            _indexDebugSource = source;
+        }
+
+        public void AttachTextureStateSource(Func<bool> source)
+        {
+            ArgumentNullException.ThrowIfNull(source);
+            if (_textureStateSource is not null)
+                throw new InvalidOperationException("A texture state source is already attached.");
+            _textureStateSource = source;
+        }
+
         private GraphicsPipelineDescription CreateContractPipeline(string shaderPath, bool hasTextures)
         {
             Func<string, ShaderStage, CompiledShaderArtifact> resolver = _shaderArtifactResolver
@@ -297,7 +355,7 @@ namespace TKingEngine.Modules.Renderer.Manager
                 {
                     new GraphicsPushConstantRequirement(
                         0,
-                        192,
+                        208,
                         new HashSet<ShaderStage> { ShaderStage.Vertex })
                 },
                 logicalSet: 0);
@@ -331,7 +389,7 @@ namespace TKingEngine.Modules.Renderer.Manager
                 : Array.Empty<GraphicsResourceBindingDescription>();
             var resources = new GraphicsResourceLayoutDescription(
                 bindings,
-                new[] { new GraphicsPushConstantRequirement(0, 192, new HashSet<InternalShaderStage> { InternalShaderStage.Vertex }) },
+                new[] { new GraphicsPushConstantRequirement(0, 208, new HashSet<InternalShaderStage> { InternalShaderStage.Vertex }) },
                 logicalSet: 0);
             var layout = new PipelineLayoutDescription(new[] { resources });
             string composition = $"program:{program.Id.Value}|variant:{program.Kind}|vertex:{vertex.Id}|fragment:{fragment.Id}";
@@ -447,6 +505,8 @@ namespace TKingEngine.Modules.Renderer.Manager
             frame.MarkRecording();
             frame.SetState(RenderFrameState.Recording);
 
+            var frameMeshes = new List<MeshData>(frame.Submissions.Count);
+
             foreach (RenderSubmission submission in frame.Submissions)
             {
                 if (submission.UpdateSequence != frame.UpdateSequence)
@@ -470,6 +530,8 @@ namespace TKingEngine.Modules.Renderer.Manager
                     resources,
                     submission.Pipeline,
                     submission.Model);
+
+                frameMeshes.Add(submission.Mesh);
             }
 
             var presenter = graphics.TryGetPresenter()
@@ -481,18 +543,51 @@ namespace TKingEngine.Modules.Renderer.Manager
 
             RenderPassContext pass = new(renderContext, presenter, commands, render);
 
+            bool verticesEnabled = _vertexDebugSource?.Invoke() == true;
+            bool indicesEnabled = _indexDebugSource?.Invoke() == true;
+            bool texturesEnabled = _textureStateSource?.Invoke() ?? true;
+
             foreach (RenderObject renderObject in _queue.Objects)
             {
                 pass.Render.Draw(new GraphicsDrawCommand(
                     renderObject.VertexCount,
                     renderObject.IndexCount,
                     renderObject.Geometry,
-                    renderObject.Resources,
-                    renderObject.Pipeline,
+                    texturesEnabled ? renderObject.Resources : null,
+                    texturesEnabled ? renderObject.Pipeline : UntexturedPipeline,
                     renderObject.Model,
                     renderContext.View,
-                    renderContext.Projection)
-                );
+                    renderContext.Projection));
+            }
+
+            // Draw overlays after the filled meshes so F9 edges stay visible over the scene.
+            for (int renderObjectIndex = 0; renderObjectIndex < _queue.Objects.Count; renderObjectIndex++)
+            {
+                RenderObject renderObject = _queue.Objects[renderObjectIndex];
+                MeshData renderMesh = frameMeshes[renderObjectIndex];
+
+                // F9: draw the actual edges of each triangle, not vertex markers.
+                if (verticesEnabled)
+                {
+                    DrawTriangleEdges(
+                        pass,
+                        graphics,
+                        renderObject,
+                        renderMesh,
+                        renderContext);
+                }
+
+                // F10: one marker per index entry, resolved through the index buffer.
+                if (indicesEnabled)
+                {
+                    DrawMarkerInstances(
+                        pass,
+                        graphics,
+                        renderObject,
+                        renderMesh,
+                        renderContext,
+                        renderMesh.IndexCount);
+                }
             }
 
             AppendOverlayCommands(frame, graphics, render);
@@ -508,6 +603,13 @@ namespace TKingEngine.Modules.Renderer.Manager
             frame.SetState(RenderFrameState.InFlight);
             _inFlightFrames.Add(frame.RenderFrameId, frame);
             int queueDepth = _queue.Objects.Count;
+            long totalVertexCount = 0;
+            long totalIndexCount  = 0;
+            foreach (RenderObject obj in _queue.Objects)
+            {
+                totalVertexCount += obj.VertexCount;
+                totalIndexCount  += obj.IndexCount;
+            }
             _queue.Clear();
             _diagnostics?.PublishRender(
                 checked((long)frame.RenderFrameId),
@@ -519,7 +621,148 @@ namespace TKingEngine.Modules.Renderer.Manager
                 frame.Context.Height,
                 isRepeat,
                 skippedCount,
-                handoffLatencyMs);
+                handoffLatencyMs,
+                totalVertexCount,
+                totalIndexCount);
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DEBUG GEOMETRY
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     Records instanced debug marker quads for each index entry.
+        /// </summary>
+        private void DrawMarkerInstances(
+            RenderPassContext   pass,
+            IGraphicsManager    graphics,
+            RenderObject        renderObject,
+            MeshData            mesh,
+            FrameContext        renderContext,
+            uint                markerCount)
+        {
+            if (markerCount == 0)
+                return;
+
+            GraphicsBuffer? instances = GetMarkerInstanceBuffer(graphics, mesh);
+            if (instances is null)
+                return;
+
+            pass.Render.Draw(new GraphicsDrawCommand(
+                MarkerQuadVertexCount,
+                0,
+                new GraphicsBufferBinding(instances, null, MarkerInstanceLayout),
+                null,
+                MarkerPipeline,
+                renderObject.Model,
+                renderContext.View,
+                renderContext.Projection,
+                GraphicsPolygonMode.Fill,
+                GraphicsPrimitiveTopology.TriangleList,
+                markerCount));
+        }
+
+        private void DrawTriangleEdges(
+            RenderPassContext pass,
+            IGraphicsManager graphics,
+            RenderObject renderObject,
+            MeshData mesh,
+            FrameContext renderContext)
+        {
+            GraphicsBuffer? edgeBuffer = GetTriangleEdgeBuffer(graphics, mesh, out uint edgeVertexCount);
+            if (edgeBuffer is null || edgeVertexCount == 0)
+                return;
+
+            pass.Render.Draw(new GraphicsDrawCommand(
+                edgeVertexCount,
+                0,
+                new GraphicsBufferBinding(edgeBuffer, null, PositionLayout),
+                null,
+                TriangleEdgePipeline,
+                renderObject.Model,
+                renderContext.View,
+                renderContext.Projection,
+                GraphicsPolygonMode.Fill,
+                GraphicsPrimitiveTopology.LineList));
+        }
+
+        private GraphicsBuffer? GetTriangleEdgeBuffer(
+            IGraphicsManager graphics,
+            MeshData mesh,
+            out uint edgeVertexCount)
+        {
+            if (!_markerInstanceBuffers.TryGetValue(mesh, out MarkerInstanceBuffers? buffers))
+            {
+                buffers = new MarkerInstanceBuffers();
+                _markerInstanceBuffers.Add(mesh, buffers);
+            }
+
+            if (!buffers.TriangleEdgesCreated)
+            {
+                buffers.TriangleEdgesCreated = true;
+                float[] positions = MeshDebugGeometry.BuildTriangleEdgePositions(mesh);
+                if (positions.Length > 0)
+                {
+                    var device = graphics.TryGetDevice()
+                        ?? throw new InvalidOperationException("Triangle-edge rendering requires an initialized graphics device.");
+
+                    buffers.TriangleEdges = device.CreateBuffer(
+                        new GraphicsBufferDescriptor(
+                            checked((ulong)(positions.Length * sizeof(float))),
+                            GraphicsBufferUsage.Vertex | GraphicsBufferUsage.TransferDestination,
+                            GraphicsBufferCpuAccess.None,
+                            GraphicsBufferUpdateMode.Static,
+                            GraphicsBufferMemoryPreference.DeviceLocalPreferred),
+                        MemoryMarshal.AsBytes(positions.AsSpan()));
+                    buffers.TriangleEdgeVertexCount = checked((uint)(positions.Length / 3));
+                }
+            }
+
+            edgeVertexCount = buffers.TriangleEdgeVertexCount;
+            return buffers.TriangleEdges;
+        }
+
+        private GraphicsBuffer? GetMarkerInstanceBuffer(
+            IGraphicsManager graphics,
+            MeshData         mesh)
+        {
+            if (!_markerInstanceBuffers.TryGetValue(mesh, out MarkerInstanceBuffers? buffers))
+            {
+                buffers = new MarkerInstanceBuffers();
+                _markerInstanceBuffers.Add(mesh, buffers);
+            }
+
+            buffers.IndexMarkers ??= CreateMarkerInstanceBuffer(graphics, mesh);
+            return buffers.IndexMarkers;
+        }
+
+        private static GraphicsBuffer? CreateMarkerInstanceBuffer(
+            IGraphicsManager graphics,
+            MeshData         mesh)
+        {
+            float[] positions = MeshDebugGeometry.BuildIndexMarkerPositions(mesh);
+
+            if (positions.Length == 0)
+                return null;
+
+            var device = graphics.TryGetDevice()
+                ?? throw new InvalidOperationException("Debug markers require an initialized graphics device.");
+
+            return device.CreateBuffer(
+                new GraphicsBufferDescriptor(
+                    checked((ulong)(positions.Length * sizeof(float))),
+                    GraphicsBufferUsage.Vertex | GraphicsBufferUsage.TransferDestination,
+                    GraphicsBufferCpuAccess.None,
+                    GraphicsBufferUpdateMode.Static,
+                    GraphicsBufferMemoryPreference.DeviceLocalPreferred),
+                MemoryMarshal.AsBytes(positions.AsSpan()));
+        }
+
+        private sealed class MarkerInstanceBuffers
+        {
+            public GraphicsBuffer? IndexMarkers;
+            public GraphicsBuffer? TriangleEdges;
+            public uint TriangleEdgeVertexCount;
+            public bool TriangleEdgesCreated;
         }
 
         private void AppendOverlayCommands(RenderFrame frame, IGraphicsManager graphics, GraphicsRenderEncoder render)
@@ -600,6 +843,13 @@ namespace TKingEngine.Modules.Renderer.Manager
             _queue.Clear();
             _overlayGpuResources?.Dispose();
             _overlayGpuResources = null;
+
+            foreach (MarkerInstanceBuffers buffers in _markerInstanceBuffers.Values)
+            {
+                buffers.IndexMarkers?.Dispose();
+                buffers.TriangleEdges?.Dispose();
+            }
+            _markerInstanceBuffers.Clear();
             _graphics   = null;
             _isDisposed = true;
 

@@ -2,7 +2,11 @@ using Silk.NET.Vulkan;
 using TKingEngine.Graphics.Shader.Binding;
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline;
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkDescriptor;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkVertex;
 using TKingEngine.Internal.Shader.Stage;
+using TKingEngine.API.Module.Mesh.Element;
+using TKingEngine.API.Module.Mesh.Element.Format;
+using TKingEngine.Graphics.Pipeline;
 using Xunit;
 
 namespace TKingEngine.Test.Graphics.Shader;
@@ -63,5 +67,26 @@ public sealed class VulkanShaderTranslationTests
         Assert.Equal(ShaderStageFlags.VertexBit, VulkanShaderStageTranslation.ToFlags(ShaderStage.Vertex));
         Assert.Equal(ShaderStageFlags.FragmentBit, VulkanShaderStageTranslation.ToFlags(ShaderStage.Fragment));
         Assert.Equal(ShaderStageFlags.ComputeBit, VulkanShaderStageTranslation.ToFlags(ShaderStage.Compute));
+    }
+
+    [Fact]
+    public void PerInstanceVertexLayout_UsesVulkanInstanceInputRate()
+    {
+        var layout = new GraphicsVertexLayout(
+            new[] { new MeshVertexElement("POSITION", 3, MeshVertexElementFormat.Float32, 0, 0) },
+            stride: 12,
+            inputRate: GraphicsVertexInputRate.Instance);
+
+        Assert.Equal(VertexInputRate.Instance, VulkanVertexDescription.GetBindingDescription(layout).InputRate);
+    }
+
+    [Fact]
+    public void DefaultVertexLayout_UsesVulkanVertexInputRate()
+    {
+        var layout = new GraphicsVertexLayout(
+            new[] { new MeshVertexElement("POSITION", 3, MeshVertexElementFormat.Float32, 0, 0) },
+            stride: 12);
+
+        Assert.Equal(VertexInputRate.Vertex, VulkanVertexDescription.GetBindingDescription(layout).InputRate);
     }
 }

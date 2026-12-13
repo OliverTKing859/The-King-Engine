@@ -240,7 +240,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                 _device.CommandBuffer,
                 _device.CommandRecorder,
                 _presenter.Synchronization,
-                (layout, renderPass, pipeline) => GetOrCreatePipeline(layout, renderPass, pipeline),
+                 (layout, renderPass, pipeline, polygonMode, topology) => GetOrCreatePipeline(layout, renderPass, pipeline, polygonMode, topology),
                 _descriptorManager,
                 logger
             );
@@ -324,12 +324,14 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
         private VulkanGraphicsPipeline GetOrCreatePipeline(
             GraphicsVertexLayout layout,
             RenderPass           renderPass,
-            GraphicsPipelineDescription pipelineDescription)
+            GraphicsPipelineDescription pipelineDescription,
+            GraphicsPolygonMode  polygonMode = GraphicsPolygonMode.Fill,
+            GraphicsPrimitiveTopology topology = GraphicsPrimitiveTopology.TriangleList)
         {
             ArgumentNullException.ThrowIfNull(pipelineDescription);
 
             if (pipelineDescription is GraphicsPipelineContractDescription contract)
-                return GetOrCreateContractPipeline(layout, renderPass, contract);
+                return GetOrCreateContractPipeline(layout, renderPass, contract, polygonMode, topology);
 
             string shaderPath;
             bool isBlendedPipeline;
@@ -350,6 +352,13 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
             if (string.IsNullOrWhiteSpace(shaderPath))
                 throw new InvalidOperationException("A shader path is required for a graphics pipeline.");
 
+            bool isDebugPipeline = shaderPath.StartsWith(
+                "engine://shaders/debug/", StringComparison.OrdinalIgnoreCase)
+                || shaderPath.StartsWith(
+                "engine://shaders/ddebug/", StringComparison.OrdinalIgnoreCase);
+            bool isUntexturedPipeline = shaderPath.StartsWith(
+                "engine://shaders/untextured/", StringComparison.OrdinalIgnoreCase);
+
             if (!_hasPipelineRenderPass || _pipelineRenderPass.Handle != renderPass.Handle)
             {
                 foreach (VulkanGraphicsPipeline cachedPipeline in _vkGraphicsPipelines.Values)
@@ -365,7 +374,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                 _hasPipelineRenderPass = true;
             }
 
-            PipelineKey key = new(layout, pipelineDescription);
+            PipelineKey key = new(layout, pipelineDescription, polygonMode, topology);
             if (_vkGraphicsPipelines.TryGetValue(key, out VulkanGraphicsPipeline? pipeline))
                 return pipeline;
 
@@ -411,7 +420,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                     _logger,
                     isBlendedPipeline,
                     vertexShader.EntryPoint,
-                    fragmentShader.EntryPoint);
+                    fragmentShader.EntryPoint,
+                    polygonMode,
+                    cullBack: !isDebugPipeline,
+                    alphaBlend: isUntexturedPipeline,
+                    topology: topology);
                 if (_fallbackGraphicsPipelines.Remove(key, out VulkanGraphicsPipeline? previous))
                     RetirePipeline(previous);
                 _vkGraphicsPipelines.Add(key, pipeline);
@@ -436,13 +449,15 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
         private VulkanGraphicsPipeline GetOrCreateContractPipeline(
             GraphicsVertexLayout vertexLayout,
             RenderPass renderPass,
-            GraphicsPipelineContractDescription description)
+            GraphicsPipelineContractDescription description,
+            GraphicsPolygonMode polygonMode = GraphicsPolygonMode.Fill,
+            GraphicsPrimitiveTopology topology = GraphicsPrimitiveTopology.TriangleList)
         {
             if (description.ShaderModules.Count != 2
                 || description.ShaderModules.Any(static module => module.Stage is not (ShaderStage.Vertex or ShaderStage.Fragment)))
                 throw new NotSupportedException("The current Vulkan graphics runtime supports contract pipelines with vertex and fragment stages only.");
 
-            string identity = $"{description.ConfigurationFingerprint}|vertex:{vertexLayout.GetHashCode()}|renderpass:{renderPass.Handle}";
+            string identity = $"{description.ConfigurationFingerprint}|vertex:{vertexLayout.GetHashCode()}|renderpass:{renderPass.Handle}|pm:{(int)polygonMode}|top:{(int)topology}";
             PipelineKey key = new(vertexLayout, identity, description);
             if (_vkGraphicsPipelines.TryGetValue(key, out VulkanGraphicsPipeline? cached))
                 return cached;
@@ -491,7 +506,8 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                     nativeLayout,
                     _logger,
                     vertexDescription.EntryPoint,
-                    fragmentDescription.EntryPoint);
+                    fragmentDescription.EntryPoint,
+                    polygonMode: polygonMode);
                 if (_fallbackGraphicsPipelines.Remove(key, out VulkanGraphicsPipeline? previous))
                     RetirePipeline(previous);
                 _vkGraphicsPipelines.Add(key, pipeline);
@@ -638,8 +654,8 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
             string Identity,
             GraphicsPipelineDescription Pipeline)
         {
-            public PipelineKey(GraphicsVertexLayout layout, GraphicsPipelineDescription pipeline)
-                : this(layout, pipeline.ToString() ?? pipeline.GetType().FullName ?? pipeline.GetType().Name, pipeline)
+            public PipelineKey(GraphicsVertexLayout layout, GraphicsPipelineDescription pipeline, GraphicsPolygonMode polygonMode, GraphicsPrimitiveTopology topology)
+                : this(layout, $"{(pipeline.ToString() ?? pipeline.GetType().FullName ?? pipeline.GetType().Name)}|pm:{(int)polygonMode}|top:{(int)topology}", pipeline)
             {
             }
         }
