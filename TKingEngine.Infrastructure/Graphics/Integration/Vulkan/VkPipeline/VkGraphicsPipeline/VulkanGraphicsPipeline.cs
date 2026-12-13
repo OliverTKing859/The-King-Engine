@@ -4,6 +4,7 @@ using Silk.NET.Vulkan;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Graphics.Pipeline;
+using TKingEngine.Graphics.Shader.Pipeline;
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkVertex;
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline;
 
@@ -43,7 +44,9 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
         /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     _logger;
         private readonly        bool        _blendedPipeline;
+        private readonly        bool        _cullBack;
         private readonly        bool        _ownsPipelineLayout = true;
+        private readonly        GraphicsPolygonMode _polygonMode;
         private int _recordingUsers;
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
@@ -105,13 +108,17 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
             ILogger        logger,
             bool           blendedPipeline = false,
             string         vertexEntryPoint = "main",
-            string         fragmentEntryPoint = "main"
+            string         fragmentEntryPoint = "main",
+            GraphicsPolygonMode polygonMode = GraphicsPolygonMode.Fill,
+            bool cullBack = true
             )
         {
             this._vkApi    = vkApi;
             this._vkDevice = vkDevice;
             this._logger   = logger;
             this._blendedPipeline = blendedPipeline;
+            this._cullBack = cullBack;
+            this._polygonMode = polygonMode;
             ContractLayout = null;
 
             ArgumentNullException.ThrowIfNull(vertexLayout);
@@ -156,12 +163,15 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
             ILogger logger,
             string vertexEntryPoint,
             string fragmentEntryPoint,
-            bool blendedPipeline = false)
+            bool blendedPipeline = false,
+            GraphicsPolygonMode polygonMode = GraphicsPolygonMode.Fill)
         {
             _vkApi = vkApi;
             _vkDevice = vkDevice;
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _blendedPipeline = blendedPipeline;
+            _cullBack = true;
+            _polygonMode = polygonMode;
             _ownsPipelineLayout = false;
             ArgumentNullException.ThrowIfNull(vertexLayout);
             ArgumentNullException.ThrowIfNull(pipelineLayout);
@@ -359,8 +369,13 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
                 {
                     SType       = StructureType.PipelineRasterizationStateCreateInfo,
 
-                    PolygonMode = PolygonMode.Fill,
-                    CullMode    = _blendedPipeline
+                    PolygonMode = _polygonMode switch
+                    {
+                        GraphicsPolygonMode.Line  => PolygonMode.Line,
+                        GraphicsPolygonMode.Point => PolygonMode.Point,
+                        _                         => PolygonMode.Fill
+                    },
+                    CullMode    = _blendedPipeline || !_cullBack
                         ? CullModeFlags.None
                         : CullModeFlags.BackBit,
                     FrontFace   = FrontFace.CounterClockwise,

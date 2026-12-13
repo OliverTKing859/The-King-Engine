@@ -1,6 +1,7 @@
 using TKingEngine.Graphics.Binding.Buffer;
 using TKingEngine.Graphics.Binding.Resource;
 using TKingEngine.Graphics.Pipeline;
+using TKingEngine.Graphics.Shader.Pipeline;
 using TKingEngine.Mathematics.Albredo;
 
 namespace TKingEngine.Graphics.Commands.Draw
@@ -16,5 +17,6 @@ namespace TKingEngine.Graphics.Commands.Draw
         GraphicsPipelineDescription Pipeline,
         Mat4x4<float>               Model,
         Mat4x4<float>               View,
-        Mat4x4<float>               Projection);
+        Mat4x4<float>               Projection,
+        GraphicsPolygonMode         PolygonMode = GraphicsPolygonMode.Fill);
 }

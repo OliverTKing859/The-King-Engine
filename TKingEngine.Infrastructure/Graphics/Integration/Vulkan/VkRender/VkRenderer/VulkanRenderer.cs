@@ -30,6 +30,7 @@ using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkSwapc
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchainManager;
 using TKingEngine.Graphics.Commands.Draw;
 using TKingEngine.Graphics.Commands.Submission;
+using TKingEngine.Graphics.Shader.Pipeline;
 
 namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRenderer
 {
@@ -157,7 +158,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
         private readonly VulkanCommandRecorder _vkCommandRecorder;
 
         /// <summary>🐍 <i>Graphics pipeline encapsulating shaders, rasterization, and pipeline state.</i></summary>
-        private readonly Func<GraphicsVertexLayout, RenderPass, GraphicsPipelineDescription, VulkanGraphicsPipeline> _pipelineResolver;
+        private readonly Func<GraphicsVertexLayout, RenderPass, GraphicsPipelineDescription, GraphicsPolygonMode, VulkanGraphicsPipeline> _pipelineResolver;
         private VulkanDescriptorManager? _descriptorManager;
         private readonly ulong?[] _submittedFrameIds = new ulong?[VulkanSynchronization.MaxFramesInFlight];
         private Action<ulong>? _frameCompleted;
@@ -202,7 +203,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
             VulkanCommandBuffer    vkCommandBuffer,
             VulkanCommandRecorder  vkCommandRecorder,
             VulkanSynchronization  vkSynchronization,
-            Func<GraphicsVertexLayout, RenderPass, GraphicsPipelineDescription, VulkanGraphicsPipeline> pipelineResolver,
+            Func<GraphicsVertexLayout, RenderPass, GraphicsPipelineDescription, GraphicsPolygonMode, VulkanGraphicsPipeline> pipelineResolver,
             VulkanDescriptorManager descriptorManager,
             ILogger                logger
             )
@@ -476,7 +477,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                         "The draw command vertex buffer is not a Vulkan buffer.");
 
                 VulkanGraphicsPipeline pipeline = _pipelineResolver(
-                    binding.VertexLayout, renderPassHandle, drawCommand.Pipeline);
+                    binding.VertexLayout, renderPassHandle, drawCommand.Pipeline, drawCommand.PolygonMode);
                 _vkCommandRecorder.BindPipeline(commandBufferHandle, pipeline);
                 VulkanTransformPushConstants transforms = new(
                     ToGpuMatrix(drawCommand.Model),
@@ -518,7 +519,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                         "The scissored draw command vertex buffer is not a Vulkan buffer.");
 
                 VulkanGraphicsPipeline pipeline = _pipelineResolver(
-                    binding.VertexLayout, renderPassHandle, drawCommand.Pipeline);
+                    binding.VertexLayout, renderPassHandle, drawCommand.Pipeline, GraphicsPolygonMode.Fill);
                 _vkCommandRecorder.BindPipeline(commandBufferHandle, pipeline);
 
                 if (drawCommand.Resources is not null)

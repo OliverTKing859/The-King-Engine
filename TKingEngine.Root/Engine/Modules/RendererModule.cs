@@ -125,6 +125,13 @@ namespace TKingEngine.Root.Engine.Modules
             Manager.AttachShaderArtifactIdResolver(id =>
                 context.Get<ShaderModule>().Registry.TryGetArtifact(id, out CompiledShaderArtifact artifact)
                     ? artifact : null);
+            GraphicsModule graphics = context.Get<GraphicsModule>();
+            Manager.AttachVertexDebugSource(
+                () => graphics.Facade.VerticesEnabled);
+            Manager.AttachWireframeDebugSource(
+                () => graphics.Facade.WireframeEnabled);
+            Manager.AttachTextureStateSource(
+                () => graphics.Facade.TexturesEnabled);
 
             _engineAssets = context.Get<AssetsModule>().Assets;
 
@@ -184,6 +191,8 @@ namespace TKingEngine.Root.Engine.Modules
             {
                 _engineAssets.Load<IShader>("engine://shaders/imgui/imgui.vert");
                 _engineAssets.Load<IShader>("engine://shaders/imgui/imgui.frag");
+                _engineAssets.Load<IShader>("engine://shaders/debug/wireframe.vert");
+                _engineAssets.Load<IShader>("engine://shaders/debug/wireframe.frag");
 
                 _logger.Info(LogCategory, LogContext, "Engine overlay shaders loaded.");
             }

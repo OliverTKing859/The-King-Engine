@@ -218,6 +218,7 @@ namespace TKingEngine.Root.Engine
                 modules.Cursor.Cursor,
                 modules.Window.Registry.Get(modules.Window.WindowId).Facade,
                 modules.Camera.Camera,
+                modules.Graphics.Graphics,
                 modules.Assets.Assets,
                 modules.Mesh.Facade,
                 modules.Texture.Facade,

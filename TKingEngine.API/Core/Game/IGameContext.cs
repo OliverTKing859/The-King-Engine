@@ -4,6 +4,7 @@ using TKingEngine.API.Module.Assets;
 using TKingEngine.API.Module.Cursor;
 using TKingEngine.API.Module.Camera;
 using TKingEngine.API.Module.Config;
+using TKingEngine.API.Module.Graphics;
 using TKingEngine.API.Module.Input;
 using TKingEngine.API.Module.Material;
 using TKingEngine.API.Module.Mesh;
@@ -31,6 +32,7 @@ namespace TKingEngine.API.Core.Game
         ICursor Cursor { get; }
         IWindow Window { get; }
         ICamera Camera { get; }
+        IGraphics Graphics { get; }
         IAssets Assets { get; }
         IMesh Mesh { get; }
         ITexture Texture { get; }

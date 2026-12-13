@@ -84,6 +84,13 @@ namespace TKingEngine.Modules.Renderer.Manager
         private Func<IReadOnlyDictionary<string, TextureRenderData>, GraphicsResourceSet?>? _materialResourceSetFactory;
         private Func<string, ShaderStage, CompiledShaderArtifact>? _shaderArtifactResolver;
         private Func<ShaderArtifactId, CompiledShaderArtifact?>? _shaderArtifactIdResolver;
+        private Func<bool>? _vertexDebugSource;
+        private Func<bool>? _wireframeDebugSource;
+        private Func<bool>? _textureStateSource;
+
+        // Pipeline description for wireframe/vertex debug draws — no textures, constant-colour shader.
+        private static readonly GraphicsShaderPipelineDescription DebugPipeline =
+            new("engine://shaders/debug/wireframe.vert");
 
         private bool _isDisposed;
         private int _isShuttingDown;
@@ -270,6 +277,30 @@ namespace TKingEngine.Modules.Renderer.Manager
             if (_shaderArtifactIdResolver is not null)
                 throw new InvalidOperationException("A shader artifact identity resolver is already attached.");
             _shaderArtifactIdResolver = resolver;
+        }
+
+        public void AttachVertexDebugSource(Func<bool> source)
+        {
+            ArgumentNullException.ThrowIfNull(source);
+            if (_vertexDebugSource is not null)
+                throw new InvalidOperationException("A vertex debug source is already attached.");
+            _vertexDebugSource = source;
+        }
+
+        public void AttachWireframeDebugSource(Func<bool> source)
+        {
+            ArgumentNullException.ThrowIfNull(source);
+            if (_wireframeDebugSource is not null)
+                throw new InvalidOperationException("A wireframe debug source is already attached.");
+            _wireframeDebugSource = source;
+        }
+
+        public void AttachTextureStateSource(Func<bool> source)
+        {
+            ArgumentNullException.ThrowIfNull(source);
+            if (_textureStateSource is not null)
+                throw new InvalidOperationException("A texture state source is already attached.");
+            _textureStateSource = source;
         }
 
         private GraphicsPipelineDescription CreateContractPipeline(string shaderPath, bool hasTextures)
@@ -481,18 +512,49 @@ namespace TKingEngine.Modules.Renderer.Manager
 
             RenderPassContext pass = new(renderContext, presenter, commands, render);
 
+            bool verticesEnabled = _vertexDebugSource?.Invoke() == true;
+            bool wireframeEnabled = _wireframeDebugSource?.Invoke() == true;
+            bool texturesEnabled = _textureStateSource?.Invoke() ?? true;
+
             foreach (RenderObject renderObject in _queue.Objects)
             {
                 pass.Render.Draw(new GraphicsDrawCommand(
                     renderObject.VertexCount,
                     renderObject.IndexCount,
                     renderObject.Geometry,
-                    renderObject.Resources,
-                    renderObject.Pipeline,
+                    texturesEnabled ? renderObject.Resources : null,
+                    texturesEnabled ? renderObject.Pipeline : DebugPipeline,
                     renderObject.Model,
                     renderContext.View,
-                    renderContext.Projection)
-                );
+                    renderContext.Projection));
+
+                if (wireframeEnabled)
+                {
+                    pass.Render.Draw(new GraphicsDrawCommand(
+                        renderObject.VertexCount,
+                        renderObject.IndexCount,
+                        renderObject.Geometry,
+                        null,
+                        DebugPipeline,
+                        renderObject.Model,
+                        renderContext.View,
+                        renderContext.Projection,
+                        GraphicsPolygonMode.Line));
+                }
+
+                if (verticesEnabled)
+                {
+                    pass.Render.Draw(new GraphicsDrawCommand(
+                        renderObject.VertexCount,
+                        0,
+                        renderObject.Geometry,
+                        null,
+                        DebugPipeline,
+                        renderObject.Model,
+                        renderContext.View,
+                        renderContext.Projection,
+                        GraphicsPolygonMode.Point));
+                }
             }
 
             AppendOverlayCommands(frame, graphics, render);

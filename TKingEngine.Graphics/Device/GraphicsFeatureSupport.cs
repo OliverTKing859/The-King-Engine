@@ -37,5 +37,11 @@ namespace TKingEngine.Graphics.Device
         ///     Requires <c>VkPhysicalDeviceFeatures.samplerAnisotropy</c>.
         /// </summary>
         public bool SamplerAnisotropy { get; init; }
+
+        /// <summary>
+        ///     Whether non-solid polygon fill modes (Line, Point) were enabled on the logical device.
+        ///     Requires <c>VkPhysicalDeviceFeatures.fillModeNonSolid</c>.
+        /// </summary>
+        public bool FillModeNonSolid { get; init; }
     }
 }

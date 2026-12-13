@@ -354,7 +354,9 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkPhys
                 {
                     // Optional: devices without sampler anisotropy remain usable, while the
                     // enabled-feature contract accurately reports whether it can be requested.
-                    SamplerAnisotropy = SupportedFeatures.SamplerAnisotropy
+                    SamplerAnisotropy = SupportedFeatures.SamplerAnisotropy,
+                    // Required for polygon mode Line/Point (wireframe/vertex debug visualization).
+                    FillModeNonSolid  = SupportedFeatures.FillModeNonSolid
                 };
 
                 fixed (float* pPriorities = priorities)
