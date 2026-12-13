@@ -261,6 +261,24 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
             );
         }
 
+        /// <summary>
+        ///     Records an instanced non-indexed draw. One vertex stream is fetched
+        ///     per instance while the bound vertex buffer supplies per-instance data.
+        /// </summary>
+        public void Draw(
+            CommandBuffer commandBuffer,
+            uint vertexCount,
+            uint instanceCount)
+        {
+            _vkApi.CmdDraw(
+                commandBuffer,
+                vertexCount,
+                instanceCount == 0 ? 1u : instanceCount,
+                firstVertex: 0,
+                firstInstance: 0
+            );
+        }
+
         public void DrawIndexed(
             CommandBuffer commandBuffer,
             uint indexCount)

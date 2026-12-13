@@ -18,5 +18,7 @@ namespace TKingEngine.Graphics.Commands.Draw
         Mat4x4<float>               Model,
         Mat4x4<float>               View,
         Mat4x4<float>               Projection,
-        GraphicsPolygonMode         PolygonMode = GraphicsPolygonMode.Fill);
+        GraphicsPolygonMode         PolygonMode = GraphicsPolygonMode.Fill,
+        GraphicsPrimitiveTopology   Topology = GraphicsPrimitiveTopology.TriangleList,
+        uint                        InstanceCount = 0);
 }

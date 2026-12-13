@@ -54,7 +54,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             /// </summary>
         void AttachVertexDebugSource(Func<bool> source);
 
-        void AttachWireframeDebugSource(Func<bool> source);
+        void AttachIndexDebugSource(Func<bool> source);
 
         void AttachTextureStateSource(Func<bool> source);
         }

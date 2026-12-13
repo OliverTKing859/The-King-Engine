@@ -10,20 +10,20 @@
         ///     Gets or sets the active render debug visualization mode.
         ///     Toggling this from the game thread is safe; the render thread reads it atomically.
         /// </summary>
-        /// <summary>Gets or sets vertex marker rendering (F9).</summary>
+        /// <summary>Gets or sets triangle-edge overlay generated from mesh vertices (F9).</summary>
         bool VerticesEnabled { get; set; }
 
-        /// <summary>Gets or sets index-defined wireframe rendering (F10).</summary>
-        bool WireframeEnabled { get; set; }
+        /// <summary>Gets or sets index-referenced vertex marker visualization (F10).</summary>
+        bool IndicesEnabled { get; set; }
 
         /// <summary>Gets or sets normal material and texture sampling (F8).</summary>
         bool TexturesEnabled { get; set; }
 
-        /// <summary>Toggles vertex marker rendering.</summary>
+        /// <summary>Toggles triangle-edge overlay rendering.</summary>
         void ToggleVertices();
 
-        /// <summary>Toggles index-defined wireframe rendering.</summary>
-        void ToggleWireframe();
+        /// <summary>Toggles index-referenced vertex marker visualization.</summary>
+        void ToggleIndices();
 
         /// <summary>Toggles normal material and texture sampling.</summary>
         void ToggleTextures();

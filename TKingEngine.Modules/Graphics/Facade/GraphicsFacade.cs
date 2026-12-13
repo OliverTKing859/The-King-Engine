@@ -5,7 +5,7 @@ namespace TKingEngine.Modules.Graphics.Facade
     internal sealed class GraphicsFacade : IGraphics
     {
         private int _verticesEnabled;
-        private int _wireframeEnabled;
+        private int _indicesEnabled;
         private int _texturesEnabled = 1;
 
         public bool VerticesEnabled
@@ -14,10 +14,10 @@ namespace TKingEngine.Modules.Graphics.Facade
             set => Volatile.Write(ref _verticesEnabled, value ? 1 : 0);
         }
 
-        public bool WireframeEnabled
+        public bool IndicesEnabled
         {
-            get => Volatile.Read(ref _wireframeEnabled) != 0;
-            set => Volatile.Write(ref _wireframeEnabled, value ? 1 : 0);
+            get => Volatile.Read(ref _indicesEnabled) != 0;
+            set => Volatile.Write(ref _indicesEnabled, value ? 1 : 0);
         }
 
         public bool TexturesEnabled
@@ -28,7 +28,7 @@ namespace TKingEngine.Modules.Graphics.Facade
 
         public void ToggleVertices() => VerticesEnabled = !VerticesEnabled;
 
-        public void ToggleWireframe() => WireframeEnabled = !WireframeEnabled;
+        public void ToggleIndices() => IndicesEnabled = !IndicesEnabled;
 
         public void ToggleTextures() => TexturesEnabled = !TexturesEnabled;
     }

@@ -128,8 +128,8 @@ namespace TKingEngine.Root.Engine.Modules
             GraphicsModule graphics = context.Get<GraphicsModule>();
             Manager.AttachVertexDebugSource(
                 () => graphics.Facade.VerticesEnabled);
-            Manager.AttachWireframeDebugSource(
-                () => graphics.Facade.WireframeEnabled);
+            Manager.AttachIndexDebugSource(
+                () => graphics.Facade.IndicesEnabled);
             Manager.AttachTextureStateSource(
                 () => graphics.Facade.TexturesEnabled);
 
@@ -191,8 +191,12 @@ namespace TKingEngine.Root.Engine.Modules
             {
                 _engineAssets.Load<IShader>("engine://shaders/imgui/imgui.vert");
                 _engineAssets.Load<IShader>("engine://shaders/imgui/imgui.frag");
-                _engineAssets.Load<IShader>("engine://shaders/debug/wireframe.vert");
-                _engineAssets.Load<IShader>("engine://shaders/debug/wireframe.frag");
+                _engineAssets.Load<IShader>("engine://shaders/ddebug/markers.vert");
+                _engineAssets.Load<IShader>("engine://shaders/ddebug/markers.frag");
+                _engineAssets.Load<IShader>("engine://shaders/ddebug/triangle-edges.vert");
+                _engineAssets.Load<IShader>("engine://shaders/ddebug/triangle-edges.frag");
+                _engineAssets.Load<IShader>("engine://shaders/untextured/untextured.vert");
+                _engineAssets.Load<IShader>("engine://shaders/untextured/untextured.frag");
 
                 _logger.Info(LogCategory, LogContext, "Engine overlay shaders loaded.");
             }

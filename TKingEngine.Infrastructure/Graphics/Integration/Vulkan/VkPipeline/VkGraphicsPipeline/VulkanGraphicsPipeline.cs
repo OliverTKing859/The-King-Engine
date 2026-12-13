@@ -44,9 +44,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
         /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     _logger;
         private readonly        bool        _blendedPipeline;
+        private readonly        bool        _alphaBlend;
         private readonly        bool        _cullBack;
         private readonly        bool        _ownsPipelineLayout = true;
         private readonly        GraphicsPolygonMode _polygonMode;
+        private readonly        GraphicsPrimitiveTopology _topology;
         private int _recordingUsers;
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
@@ -108,16 +110,20 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
             ILogger        logger,
             bool           blendedPipeline = false,
             string         vertexEntryPoint = "main",
-            string         fragmentEntryPoint = "main",
+             string         fragmentEntryPoint = "main",
             GraphicsPolygonMode polygonMode = GraphicsPolygonMode.Fill,
-            bool cullBack = true
+            bool cullBack = true,
+            bool alphaBlend = false,
+            GraphicsPrimitiveTopology topology = GraphicsPrimitiveTopology.TriangleList
             )
         {
             this._vkApi    = vkApi;
             this._vkDevice = vkDevice;
             this._logger   = logger;
             this._blendedPipeline = blendedPipeline;
+            this._alphaBlend = blendedPipeline || alphaBlend;
             this._cullBack = cullBack;
+            this._topology = topology;
             this._polygonMode = polygonMode;
             ContractLayout = null;
 
@@ -162,15 +168,18 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
             VulkanPipelineLayout pipelineLayout,
             ILogger logger,
             string vertexEntryPoint,
-            string fragmentEntryPoint,
-            bool blendedPipeline = false,
-            GraphicsPolygonMode polygonMode = GraphicsPolygonMode.Fill)
+             string fragmentEntryPoint,
+             bool blendedPipeline = false,
+             GraphicsPolygonMode polygonMode = GraphicsPolygonMode.Fill,
+            bool alphaBlend = false)
         {
             _vkApi = vkApi;
             _vkDevice = vkDevice;
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _blendedPipeline = blendedPipeline;
+            _alphaBlend = blendedPipeline || alphaBlend;
             _cullBack = true;
+            _topology = GraphicsPrimitiveTopology.TriangleList;
             _polygonMode = polygonMode;
             _ownsPipelineLayout = false;
             ArgumentNullException.ThrowIfNull(vertexLayout);
@@ -216,7 +225,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
             {
                 StageFlags = ShaderStageFlags.VertexBit,
                 Offset = 0,
-                Size = 192
+                Size = 208
             };
 
             PipelineLayoutCreateInfo pipelineLayoutCreateInfo = new()
@@ -341,7 +350,14 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
                 PipelineInputAssemblyStateCreateInfo inputAssembly = new()
                 {
                     SType    = StructureType.PipelineInputAssemblyStateCreateInfo,
-                    Topology = PrimitiveTopology.TriangleList
+                    Topology = _topology switch
+                    {
+                        GraphicsPrimitiveTopology.PointList => PrimitiveTopology.PointList,
+                        GraphicsPrimitiveTopology.LineList => PrimitiveTopology.LineList,
+                        GraphicsPrimitiveTopology.LineStrip => PrimitiveTopology.LineStrip,
+                        GraphicsPrimitiveTopology.TriangleStrip => PrimitiveTopology.TriangleStrip,
+                        _ => PrimitiveTopology.TriangleList
+                    }
                 };
 
                 DynamicState* dynamicStates = stackalloc[]
@@ -396,7 +412,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
                         ColorComponentFlags.GBit |
                         ColorComponentFlags.BBit |
                         ColorComponentFlags.ABit,
-                    BlendEnable = _blendedPipeline,
+                    BlendEnable = _alphaBlend,
                     SrcColorBlendFactor = BlendFactor.SrcAlpha,
                     DstColorBlendFactor = BlendFactor.OneMinusSrcAlpha,
                     ColorBlendOp = BlendOp.Add,
