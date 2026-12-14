@@ -1,6 +1,6 @@
 ---
 Datum: 01.08.2026
-Aktualisiert: 07.09.2026
+Aktualisiert: 14.12.2026
 Siehe auch:
   - "[[Engine Emoji Vokabular]]"
   - "[[Engine Lifecycle]]"
@@ -12,1153 +12,498 @@ Tags:
   - Engine
   - TKE
   - Architectur
-Architektur: "5.0"
+Architektur: "6.0"
 ---
 
 # 🏗️ TKE Engine Architecture
 
 ## 🧭 Overview
 
-Die **TKE Engine Architecture** beschreibt den strukturellen Aufbau der _TKingEngine (TKE)_ – von der Client-Anwendung über die Engine-Infrastruktur und das Module-System bis hin zu Plattform- und Grafik-Backends.
+Die **TKE Engine Architecture** beschreibt den strukturellen Aufbau der _TKingEngine (TKE)_ – vom Einstieg einer Client-Anwendung über die Engine-Komposition und das Module-System bis hin zu Runtime, Plattform- und Grafik-Infrastruktur.
+
+Dieses Dokument ist der **zentrale Einstieg** in die Engine-Architektur. Es erklärt das große Bild: welche Verantwortungsbereiche existieren, wie sie miteinander verbunden sind und welches Prinzip die Struktur trägt. Detailfragen einzelner Systeme werden in den spezialisierten Dokumenten beantwortet (siehe [[#🔗 12. Documentation References]]).
 
 Das zentrale Architekturprinzip lautet:
 
 > **Die Engine trennt Composition, Lifecycle-Orchestrierung und Runtime-Ausführung voneinander.**
 
-Dadurch weiß jede Schicht nur über die Verantwortlichkeiten, die sie tatsächlich benötigt.
+Dadurch weiß jeder Bereich nur über die Verantwortlichkeiten, die er tatsächlich besitzt.
 
 ### 🗺️ Architektur auf einen Blick
 
 ```mermaid
 flowchart TD
     App["🎮 Client Application"]
-    Shell["🚀 TKingEngine"]
-    Boot["🧩 EngineBootstrap"]
-    Orch["🎛️ EngineOrchestrator"]
+    Entry["🚀 Engine Entry Interface"]
+    Root["🧩 TKE.Root — Composition Root"]
+    Comp["🎛️ Engine Composition"]
     Modules["📦 Engine Modules"]
-    Loop["🔄 EngineLoop"]
-    Runtime["🏃 EngineLifecycle"]
-    Platform["🪟 Platform Backends"]
-    Graphics["🖌️ TKE.Graphics"]
-    Vulkan["🌋 Vulkan Backend"]
+    Runtime["🏃 Engine Runtime"]
+    Platform["🪟 Platform Infrastructure"]
+    Graphics["🖌️ Graphics Infrastructure"]
 
-    App --> Shell
-    Shell --> Boot
-    Boot --> Orch
-    Orch --> Modules
+    App --> Entry
+    Entry --> Root
+    Root --> Comp
+    Comp --> Modules
+    Root --> Runtime
+    Runtime --> Modules
     Modules --> Platform
     Modules --> Graphics
-    Graphics --> Vulkan
-
-    Boot --> Loop
-    Loop --> Runtime
-    Runtime --> Modules
     Runtime --> App
+```
+
+Vier Verantwortungsbereiche, getrennt aber verbunden:
+
+```text
+🧩 Composition   →  was existiert und wie es verbunden wird
+🎛️ Lifecycle     →  wann etwas aufgebaut, aktiviert, ausgeführt und abgebaut wird
+🏃 Runtime       →  wann und auf welchem Ausführungskontext Arbeit stattfindet
+📦 Modules       →  die Domänen selbst, mit eigener Logik und eigenen Ressourcen
 ```
 
 ---
 
-# 🚀 1. Engine Entry & Startup
+# 🏛️ 1. Engine Architecture Philosophy
 
-Der Einstiegspunkt der Engine liegt in der Client-Anwendung.
+TKE ist keine Sammlung von Subsystemen, sondern eine **Schicht zwischen Spiel und Technologie**. Das Spiel arbeitet mit Engine-Konzepten; Plattform-, Eingabe- und Grafiktechnologien sind Implementierungen dieser Konzepte und bestimmen nicht die Architektur.
 
-Der Client übergibt seine `IGameApplication` an:
+Die Struktur folgt drei Grundentscheidungen:
 
-```csharp
-TKingEngine.Start(game);
-```
+**🧩 Composition ist getrennt von Ausführung.**
+Der Aufbau der Engine ist ein abgeschlossener Prozess. Er endet, bevor die Engine operative Ressourcen erzeugt und bevor Laufzeitarbeit beginnt.
 
-Von diesem Zeitpunkt an übernimmt die Engine die Kontrolle über den weiteren Aufbau.
+**🎛️ Lifecycle ist getrennt von Domänenlogik.**
+Module entscheiden, *was* sie tun. Die Orchestrierung entscheidet, *wann* es geschieht. Kein Modul koordiniert den Lebenszyklus anderer Module.
 
-### 🔗 Startup Flow
+**🏃 Runtime ist getrennt von konkreten Systemen.**
+Die Laufzeit arbeitet gegen Ausführungskontexte und Runtime-Verträge, nicht gegen konkrete Spiel- oder Subsystemimplementierungen. Ein neues System ändert den Runtime-Ablauf nicht.
+
+### 🧩 Verantwortungsbereiche
+
+| Bereich | Verantwortung | Bewusst nicht verantwortlich für |
+|---|---|---|
+| 🎮 **Client Application** | Spiellogik, Nutzung öffentlicher Engine-Verträge | Engine-Aufbau, Ressourcenverwaltung, Lifecycle |
+| 🚀 **Engine Entry Interface** | Öffentlicher Einstieg, Übergabe des Spiels an die Engine | Startdetails, Komposition, Laufzeit |
+| 🧩 **TKE.Root** | Composition Root: Module zusammenstellen, Runtime erzeugen, Verbindung zum Plattform-Kontext | modulinterne Ressourcenverwaltung |
+| 🎛️ **Engine Composition** | Registrierung, Kontexte, Registries, Lifecycle-Phasen | Domänenlogik der Module |
+| 📦 **Engine Modules** | je eine Engine-Domäne, eigene Manager, eigene Ressourcen | Lifecycle anderer Module |
+| 🏃 **Engine Runtime** | Ausführung der registrierten Runtime-Systeme auf ihren Kontexten | konkrete Systeme, Backend-Auswahl |
+| 🪟 **Platform Infrastructure** | Fenster, Eingabe, Cursor, native Plattformkontakte | Engine-Konzepte, Rendering |
+| 🖌️ **Graphics Infrastructure** | Backend-neutrale Grafikabstraktion und konkrete GPU-Backends | Spiellogik, Modul-Lifecycle |
+
+Ein Modul ist dabei mehr als ein Container:
+
+> **Ein Modul ist der Composition Root seiner eigenen Domäne.**
+
+Es baut seine internen Komponenten selbst und kapselt sie nach außen über eine Facade. Die Engine kennt nur die Domäne, nicht ihre Internals.
+
+---
+
+# 🚀 2. Engine Entry & Startup
+
+Der Einstieg liegt in der Client-Anwendung. Das Spiel übergibt seine Spielimplementierung an den öffentlichen Engine-Einstieg; die Engine übernimmt ab diesem Punkt die Kontrolle über Aufbau und Betrieb.
 
 ```text
-Application Main
+🎮 Application Main
       ↓
-TKingEngine.Start(game)
+🚀 Engine Entry Interface
       ↓
-Create Development Logger
+🧩 TKE.Root — Startup
       ↓
-Create EngineConfig
+🧩 Engine Composition
       ↓
-Create EngineBootstrap
+🏃 Engine Runtime
       ↓
-EngineBootstrap.Build(game)
-      ↓
-Create TKingEngine
-      ↓
-engine.Run()
-      ↓
-EngineLoop.Run()
+🪟 Plattform-Betrieb bis zum Shutdown
 ```
 
 ### Verantwortlichkeiten
 
-**`TKingEngine`**
+**🚀 Engine Entry Interface**
+Der öffentliche Vertrag zwischen Spiel und Engine. Er existiert in der öffentlichen Vertragsschicht und besitzt keine Engine-Infrastruktur. Ein Spiel benennt damit nur öffentliche Konzepte.
 
-Die äußere Engine-Fassade. Sie verbirgt die interne Infrastruktur vor der Client-Anwendung.
+**🧩 TKE.Root**
+Erfüllt den Einstieg und leitet das Spiel in die Komposition weiter. Root legt die Grundinfrastruktur fest (Logging, Konfigurationsroots, Backend-Auswahl), bevor Module existieren, und übergibt das Spiel an die Laufzeit, sobald die Engine betriebsbereit ist. Der Aufruf bleibt blockierend, bis der Runtime-Betrieb beendet ist.
 
-**`EngineBootstrap`**
+**🎮 Spielübergabe**
+Das Spiel erhält zur Initialisierung einen Spiel-Kontext mit den öffentlichen Zugängen der Engine-Domänen. Es erhält keine Lifecycle-Verträge, keine Registries und keine Backends. Die Laufzeit-Phasen des Spiels werden über einen Adapter an die Runtime angebunden, damit die Spiel-API unabhängig vom Engine-Lifecycle bleibt.
 
-Die zentrale **Composition Root**. Hier wird festgelegt, welche Komponenten existieren, wie sie miteinander verbunden werden und in welcher Reihenfolge sie aufgebaut werden.
-
-**`EngineConfig`**
-
-Stellt die grundlegenden Konfigurationswerte der Engine bereit.
-
-**`ILogger`**
-
-Wird bereits vor dem eigentlichen Engine-Aufbau bereitgestellt, damit alle nachfolgenden Komponenten über eine Logging-Infrastruktur verfügen.
+> **Start ist ein einmaliger, deterministischer Prozess.** Er endet mit einem validierten Zustand, nicht mit laufender Runtime-Arbeit.
 
 ---
 
-# 🧩 2. Composition Root
+# 🧩 3. Composition & Initialization
 
-Die eigentliche Zusammensetzung der Engine findet im `EngineBootstrap` statt.
+Die Engine wird aus Modulen zusammengesetzt. Module werden **explizit und in fester Reihenfolge** registriert; die Reihenfolge ist Teil der Architektur, weil sie die Abhängigkeitsrichtung der Domänen widerspiegelt.
 
-Der Bootstrapper erstellt den Orchestrator, registriert die Module und stellt die benötigten Contexts und Services bereit.
+Die Anzahl der Module wächst mit der Engine. Dieses Dokument beschreibt deshalb **nicht** die einzelne Module, sondern das Kompositionsprinzip. Die aktuelle Modulmenge und ihre genaue Reihenfolge ergeben sich aus der Komposition selbst.
 
-```mermaid
-flowchart TD
-    EB["🧩 EngineBootstrap"]
-    Orch["🎛️ EngineOrchestrator"]
-    MC["🔗 ModuleContext"]
-    SR["⚙️ ServiceRegistry"]
-
-    EB -->|"creates"| Orch
-    Orch -->|"maintains"| MC
-    Orch -->|"maintains"| SR
-
-    subgraph Modules["📦 Registered Modules"]
-        WM["🪟 WindowModule"]
-        IM["🎮 InputModule"]
-        CM["🖱️ CursorModule"]
-        GM["🎨 GraphicsModule"]
-        RM["🖥️ RendererModule"]
-    end
-
-    Orch --> WM
-    Orch --> IM
-    Orch --> CM
-    Orch --> GM
-    Orch --> RM
-
-    WM --> MC
-    IM --> MC
-    CM --> MC
-    GM --> MC
-    RM --> MC
-```
-
-## 📋 Modulregistrierung
-
-Die aktuelle Registrierung erfolgt deterministisch:
+### 📋 Kompositionsprinzip
 
 ```text
-1. WindowModule
-2. InputModule
-3. CursorModule
-4. GraphicsModule
-5. RendererModule
-6. ( ... )
+🧩 Composition Root
+      ↓
+🎛️ Orchestrator erzeugt Kontexte und Registries
+      ↓
+📦 Module werden registriert — explizit, deterministisch
+      ↓
+🧭 Plattform- und Backend-Services werden bereitgestellt
+      ↓
+🏗️ Pre-Runtime Initialization
 ```
 
-Diese Reihenfolge ist aktuell **explizit im Bootstrapper definiert**.
-
-### 🪟 WindowModule
-
-Stellt den grundlegenden Plattform- und Fensterkontext bereit.
-
-### 🎮 InputModule
-
-Verarbeitet Eingabegeräte und baut auf dem Window-Kontext auf.
-
-### 🖱️ CursorModule
-
-Verarbeitet Cursor-bezogene Funktionalität und verwendet Informationen aus Window und Input.
-
-### 🎨 GraphicsModule
-
-Verantwortet Graphics-Komposition, Surface-Projektion, `GraphicsManager`, Public Facade und Backend-Lifetime. Das Modul benötigt den nativen Fensterkontext, gibt an `TKE.Graphics` aber nur neutrale `GraphicsSurfaceInfo`-Daten weiter.
-
-### 🖥️ RendererModule
-
-Bindet den `RendererManager` an den Render-Lifecycle. Der Manager adaptiert `FrameContext` zu `GraphicsFrame` und reicht den Frame an den neutralen `IGraphicsFrameSink` des Graphics-Managers weiter. Das Modul besitzt weder Backend noch Window-Abhängigkeit.
-
----
-
-# 🏗️ 3. Composition & Initialization
-
-Nach der Modulregistrierung beginnt der eigentliche Aufbau der Module.
-
-Die Engine verwendet hierfür einen phasenbasierten Lifecycle:
+Die Registrierungsreihenfolge folgt einer Abhängigkeitskette von unten nach oben:
 
 ```text
-Build
-  ↓
-Config
-  ↓
-Service Registration
-  ↓
-Wire
-  ↓
-Validate
+Grundlagen  →  Plattform  →  Eingabe  →  Grafik  →  Inhalte  →  Darstellung
 ```
 
-Diese Phasen bilden die **Pre-Runtime Initialization**.
+Grundlagen (Konfiguration, Zeit) stehen vorn, weil sie von allen Domänen benötigt werden. Plattform und Eingabe folgen vor der Grafik, weil die Grafik den nativen Fensterkontext braucht. Inhaltsdomänen folgen vor der Darstellung, weil die Darstellung ihre Daten verwendet.
 
-Sie bereiten die Engine vollständig vor, ohne bereits in den eigentlichen Runtime-Betrieb einzutreten.
+> **Die Reihenfolge ist bewusst hartcodiert.** Sie macht den Boot-Prozess nachvollziehbar und reproduzierbar. Eine automatische Sortierung ist kein etabliertes Architekturkonzept der Engine.
 
----
+### 🏗️ Pre-Runtime Initialization
 
-## 🏗️ Build
+Die Module durchlaufen gemeinsam vorbereitende Phasen, ohne operative Ressourcen zu erzeugen:
 
-In `Build` erstellt ein Modul seine internen Komponenten.
+| Phase | Zweck |
+|---|---|
+| 🏗️ **Build** | Das Modul erstellt seine internen Komponenten und seinen eigenen Zustand. |
+| ⚙️ **Config** | Das Modul übernimmt Konfiguration aus Engine-, Datei- und Startquellen. |
+| 🔗 **Wire** | Das Modul löst Abhängigkeiten über Kontexte und Services. |
+| ✅ **Validate** | Der entstandene Zustand wird geprüft; Fehler brechen den Start ab. |
 
-Beispiele:
-
-* Manager
-    
-* State-Container
-    
-* interne Datenstrukturen
-    
-* Hilfskomponenten
-    
-* lokale Ressourcen
-    
-
-Ein Modul sollte hier grundsätzlich nur seinen **eigenen internen Zustand** aufbauen.
+Erst nach erfolgreicher Validierung erreicht die Engine die architektonische Grenze von reinem Aufbau zur nativen Plattform- und Hardware-Interaktion.
 
 ---
 
-## ⚙️ Config
+# 🔄 4. Lifecycle Overview
 
-`Config` verarbeitet die Konfiguration des Moduls.
+Der Engine-Lifecycle besteht aus zwei Ebenen, die getrennt dokumentiert sind: dem **Modul-Lifecycle** und dem **Runtime-Lifecycle**.
 
-Mögliche Quellen sind beispielsweise:
+### 📦 Modul-Lifecycle
 
-* `EngineConfig`
-    
-* XML
-    
-* JSON
-    
-* Startparameter
-    
-* subsystem-spezifische Konfiguration
-    
-
-Das Ergebnis ist ein konfigurierter, aber noch nicht vollständig verdrahteter Modulzustand.
-
----
-
-## 🔗 Service Registration
-
-Nach `Config` stellt der `EngineBootstrap` benötigte Plattform- und Backend-Services bereit.
-
-Beispiele:
-
-```text
-IWindowBackendServices
-IInputBackendServices
-ICursorBackendServices
-```
-
-Diese Services werden über die `ServiceRegistry` zugänglich gemacht.
-
-Graphics folgt demselben Muster: `IGraphicsBackendServices` wird in der `ServiceRegistry` registriert und in `GraphicsModule.Wire` bezogen. In `GraphicsModule.Activate` erzeugt der Resolver anhand der `GraphicsSettings` das konkrete Backend.
-
----
-
-## 🔌 Wire
-
-In `Wire` werden Abhängigkeiten aufgelöst.
-
-Module können über den `ModuleContext` andere Module beziehen:
-
-```csharp
-var window = context.Get<WindowModule>();
-```
-
-Backend-Services werden über den Service-Kontext aufgelöst:
-
-```csharp
-var backend = services.Get<IInputBackendServices>();
-```
-
-Damit ist `Wire` die zentrale Phase für die **Dependency Resolution innerhalb der Engine**.
-
----
-
-## ✅ Validate
-
-Die letzte Pre-Runtime-Phase überprüft den entstandenen Zustand.
-
-Typische Prüfungen:
-
-* Sind benötigte Abhängigkeiten vorhanden?
-    
-* Sind Konfigurationswerte gültig?
-    
-* Sind interne Zustände konsistent?
-    
-* Ist das Modul bereit für die Aktivierung?
-    
-
-Schlägt die Validierung fehl, wird der Engine-Start abgebrochen.
-
----
-
-# 🪟 4. Platform Boundary
-
-Nach erfolgreicher Validierung erreicht die Engine eine wichtige architektonische Grenze:
-
-> **Von reinem Engine-Aufbau zu nativer Plattform- und Hardware-Interaktion.**
-
-Die Engine erstellt nun den `EngineLoop` und verbindet ihn mit dem `WindowModule`.
+Module durchlaufen acht Phasen:
 
 ```mermaid
 flowchart LR
-    Validate["✅ Validate Complete"]
-    Loop["🔄 Create EngineLoop"]
-    Events["🔗 Bind Window Events"]
-    Run["🪟 window.Run()"]
-    Loaded["📡 Loaded Event"]
-
-    Validate --> Loop
-    Loop --> Events
-    Events --> Run
-    Run --> Loaded
+    Build["🏗️ Build"] --> Config["⚙️ Config"]
+    Config --> Wire["🔗 Wire"]
+    Wire --> Validate["✅ Validate"]
+    Validate --> Activate["🚀 Activate"]
+    Activate --> Runtime["🔁 Runtime"]
+    Runtime --> Shutdown["🧊 Shutdown"]
+    Shutdown --> Dispose["🧹 Dispose"]
 ```
 
-Dabei werden unter anderem Events verbunden:
+Die Phasen haben klar getrennte Bedeutungen:
 
-```csharp
-window.Facade.Loaded += loadedHandler;
-window.Facade.OnClose += orchestrator.RunDisposePhase;
-```
+* **Aufbau und Vorbereitung** – interner Zustand, Konfiguration, Abhängigkeiten
+* **Aktivierung** – operative Ressourcen werden erzeugt oder gebunden, noch keine Frame-Arbeit
+* **Runtime-Registrierung** – das Modul meldet seine Systeme der Laufzeit an
+* **Shutdown** – laufende Aktivität wird ruhiggestellt, Ressourcen bleiben erhalten
+* **Dispose** – Besitz wird freigegeben
 
-Anschließend startet die native Window-Loop.
+Abbau erfolgt **rückwärts zur Aufbauordnung**, damit unterliegende Ressourcen so lange verfügbar bleiben, wie höherliegende Systeme sie benötigen.
 
----
+→ Details: [[Engine Module Lifecycle]]
 
-# 🚀 5. Runtime Activation
+### 🏃 Runtime-Lifecycle
 
-Die `Loaded`-Phase markiert den Übergang vom vorbereiteten Zustand in den aktiven Engine-Betrieb.
-
-```mermaid
-flowchart TD
-    Loaded["🪟 Window Loaded"]
-    Activate["🚀 RunActivatePhase()"]
-    Runtime["🔄 RunRuntimePhase()"]
-    Game["🎮 Load Game Services"]
-    Loop["🏃 Active Engine Loop"]
-
-    Loaded --> Activate
-    Activate --> Runtime
-    Runtime --> Game
-    Game --> Loop
-```
-
-## 🚀 Activation
-
-`IActivatableModule` aktiviert Komponenten, die erst jetzt sinnvoll erzeugt oder gebunden werden können.
-
-Beispiele:
-
-**Input**
-
-* Hardware-Backends aktivieren
-    
-* Eingabegeräte anbinden
-    
-* Runtime-Zustände aktivieren
-    
-
-**Graphics**
-
-* Grafik-Backend erzeugen
-    
-* Graphics-Surface anbinden
-    
-* GPU-bezogene Ressourcen initialisieren
-    
-
-Der entscheidende Punkt:
-
-> **Activation erzeugt bzw. aktiviert operative Ressourcen – sie führt noch keine regelmäßigen Frame-Ticks aus.**
-
----
-
-## 🔄 Runtime Registration
-
-Danach folgt `IRuntimeableModule`.
-
-Hier registrieren die Module ihre Manager im `EngineLifecycle`.
-
-Beispiele:
+Registrierte Runtime-Systeme werden gegen Ausführungskontexte dispatcht. Die Laufzeit kennt nur Verträge, nicht konkrete Implementierungen:
 
 ```text
-CursorManager
-InputManager
-GraphicsManager (Initialisierung)
-RendererManager
+🟢 Initialisierung   →  einmalige Vorbereitung eines Systems
+🔄 Simulationsphasen →  vorbereitende, variable und deterministische Schritte
+🎨 Darstellung       →  Rendering des vorbereiteten Zustands
+🧹 Freigabe          →  registrierte Systeme werden rückwärts entsorgt
 ```
 
-Dadurch muss der `EngineLoop` die konkreten Module nicht kennen.
+Die Initialisierung ist nach Ausführungskontext getrennt: Systeme, die plattformgebundene Ressourcen vorbereiten, werden im Plattform-Kontext initialisiert; Systeme, die GPU-Ressourcen besitzen, im Render-Kontext.
 
-Er kennt lediglich die Runtime-Verträge.
+→ Details: [[Engine Lifecycle]] und [[Engine Schichtensystem]]
 
 ---
 
-# 🏃 6. Active Runtime
+# 🧵 5. Threading Overview
 
-Sobald die Runtime registriert wurde, beginnt der eigentliche Engine-Betrieb.
+Die Engine verteilt Arbeit bewusst auf **vier Ausführungskontexte**. Neben dem Plattform-Kontext sind drei weitere Kontexte etabliert: **Game**, **Render** und **Worker**. Jeder Kontext besitzt eine klare Verantwortung; Arbeit wird an den zuständigen Kontext übergeben, nicht überall ausgeführt.
 
-Der `EngineLoop` arbeitet dabei mit abstrakten Runtime-Schnittstellen.
+| Kontext | Verantwortung |
+|---|---|
+| 🪟 **Platform** | Native Plattformkontakte: Fensterbetrieb, Fenster- und Resize-Ereignisse, Eingabeabholung, Plattformkommandos. Startet und koordiniert die Engine. |
+| 🎮 **Game** | Spielsimulation: Zeitfortschritt, Eingabeauswertung, Simulationsschritte, Vorbereitung des darzustellenden Zustands. |
+| 🖥️ **Render** | Darstellung: GPU-Ressourcen, Kommandoaufbau, Swapchain-Betrieb, Präsentation. |
+| ⚙️ **Worker** | Hintergrundarbeit, die die Laufzeit nicht blockieren darf, etwa Shader-Kompilierung. Dieser Kontext ist nicht exklusiv: ein Pool betreibt mehrere Threads derselben Rolle. |
+
+### 🧠 Grundprinzipien
+
+**Der Plattform-Kontext führt keine Simulation und kein Rendering aus.**
+Er nimmt native Ereignisse entgegen und übergibt die Arbeit an den zuständigen Kontext. Damit bleibt der native Fensterbetrieb unabhängig von der Dauer der Engine-Arbeit.
+
+**Simulation und Darstellung laufen getrennt und mit unterschiedlicher Rate.**
+Die Engine betreibt zwei unabhängige Takte: einen für die Simulation und einen für die Darstellung. Beide haben eigene Zeitbasis und eigene Frequenz.
+
+**Jede Phase kennt ihren Kontext.**
+Lifecycle-Phasen sind an ihren Ausführungskontext gebunden. Arbeit, die im falschen Kontext stattfindet, wird als Architekturverstoß erkannt statt still toleriert.
+
+**Ressourcen gehören zu ihrem Kontext.**
+Plattform-Ressourcen leben im Plattform-Kontext, GPU-Ressourcen im Render-Kontext. Freigabe erfolgt dort, wo die Ressource lebt.
+
+→ Ausführungskontexte im Detail – Kontexte, Übergaben, Worker-Pool, Kontextgebundenheit der Phasen, Threading beim Abbau und die Threading-Kennzeichnungen: [[Engine Threading]]
+
+---
+
+# 🏃 6. Runtime & Frame Overview
+
+Ein Frame besteht aus zwei getrennten Hälften: **Simulation** und **Darstellung**. Sie laufen auf verschiedenen Kontexten und treffen nur an einem klar definierten Punkt aufeinander.
 
 ```mermaid
 flowchart LR
-    Loop["🔄 EngineLoop"]
-    Pre["⬅️ PreTick"]
-    Tick["🎮 Tick"]
-    Fixed["⚙️ FixedTick"]
-    Post["➡️ PostTick"]
-    Render["🎨 Render"]
+    Platform["🪟 Platform — native Ereignisse"]
+    Game["🎮 Game Runtime — Simulation"]
+    State["📦 Vorbereiteter Frame-Zustand"]
+    Render["🖥️ Render Runtime — Darstellung"]
+    Screen["🖌️ Präsentation"]
 
-    Loop --> Pre
-    Pre --> Tick
-    Tick --> Fixed
-    Fixed --> Post
-    Post --> Render
-    Render --> Loop
+    Platform -->|"Übergabe"| Game
+    Game -->|"prepared state"| State
+    State -->|"Abholung"| Render
+    Render --> Screen
+    Platform -->|"Presentation-Änderungen"| Render
 ```
+
+### 🎮 Simulationshälfte
+
+Der Game-Kontext schreibt die Zeit fort, wertet Eingaben aus und führt die registrierten Simulationsphasen aus: vorbereitende Phase, variable Simulation, deterministische Schritte und Nachbearbeitung. Danach wird der darzustellende Zustand vorbereitet und als aktueller Frame-Zustand hinterlegt.
+
+Die deterministischen Schritte sind von der variablen Simulation getrennt: Systeme mit festem Zeitschritt laufen in einer festen Schrittweite und in begrenzter Anzahl pro Frame.
+
+### 🖥️ Darstellungshälfte
+
+Der Render-Kontext arbeitet in seinem eigenen Takt. Er holt den aktuell vorbereiteten Frame-Zustand ab, baut die Darstellung auf und übergibt sie an die Grafik-Infrastruktur zur Präsentation. Ist der Zustand nicht neuer als der zuletzt dargestellte, wird die Darstellung übersprungen statt erneut ausgeführt.
+
+Änderungen des Darstellungskontextes – etwa eine neue Fenstergröße – laufen nicht durch die Simulation, sondern vom Plattform-Kontext direkt in den Render-Kontext.
+
+### 🧭 Architektonische Bedeutung
+
+> **Die Simulation produziert Zustände. Die Darstellung verbraucht Zustände.**
+
+Beide Seiten sind über den Frame-Zustand gekoppelt, aber nicht übereinander abhängig. Die Darstellungsrate kann steigen oder fallen, ohne die Simulation zu verändern; die Simulation kann langsamer oder schneller laufen, ohne die Präsentation zu blockieren.
+
+→ Ablauf im Detail: [[Engine Lifecycle]] und [[Engine Schichtensystem]]
 
 ---
 
-# 🔄 7. Frame Lifecycle
+# 📡 7. Runtime Communication
 
-Ein einzelner Frame besteht aus mehreren logisch getrennten Schritten.
+Die Engine verwendet unterschiedliche Kommunikationswege für unterschiedliche Lebensphasen. Jeder Weg ist einer Phase zugeordnet und überschneidet sich bewusst nicht mit den anderen.
 
-|Phase|Vertrag|Hauptverantwortung|
+| Mechanismus | Lebensphase | Zweck |
 |---|---|---|
-|⬅️ `PreTick`|`IPreTickable`|Eingaben und vorbereitende Zustände|
-|🎮 `Tick`|`ITickable`|Spielsimulation und Logik|
-|⚙️ `FixedTick`|`IFixedTickable`|Deterministische Systeme wie Physik|
-|➡️ `PostTick`|`IPostTickable`|Zustandsübergänge und Nachbearbeitung|
-|🎨 `Render`|`IRenderable`|Darstellung des aktuellen Zustands|
+| 🔗 **Module Context** | Komposition | Module beziehen andere Module ihrer Domäne. Bezug bedeutet nicht Besitz. |
+| 🧭 **Service Context** | Komposition | Zugriff auf Plattform- und Backend-Services, ohne dass Module Backends selbst auswählen. |
+| 📜 **Runtime Registry** | Runtime-Registrierung | Module melden ihre Systeme der Laufzeit an; die Laufzeit kennt nur Verträge. |
+| 🎆 **Event Communication** | Runtime | Entkoppelte Signale zwischen Systemen, ohne direkte Abhängigkeiten. |
+| 🧰 **Facades** | Runtime | Öffentliche Zugänge einer Domäne für das Spiel, ohne Zugriff auf Modulinternals. |
 
-### Frame Sequence
-
-```mermaid
-sequenceDiagram
-    participant Window as 🪟 Platform Window
-    participant Engine as 🔄 EngineLoop
-    participant Cursor as 🖱️ CursorManager
-    participant Input as 🎮 InputManager
-    participant Game as 🎮 GameApplication
-    participant Renderer as 🖥️ RendererManager
-    participant Graphics as 🎨 GraphicsManager
-
-    Window->>Engine: OnUpdate(deltaTime)
-
-    Engine->>Engine: BeginFrame(deltaTime)
-
-    Engine->>Cursor: PreTick(tick)
-    Engine->>Input: PreTick(tick)
-
-    Engine->>Game: Tick(tick)
-
-    Engine->>Input: PostTick(tick)
-
-    Window->>Engine: OnRender(deltaTime)
-
-    Engine->>Renderer: Render(frameContext)
-    Renderer->>Graphics: Render(graphicsFrame)
-```
-
-Der `EngineLoop` orchestriert dabei die Reihenfolge.
-
-Die eigentliche Arbeit wird von den registrierten Runtime-Komponenten ausgeführt.
-
----
-
-# 📡 8. Runtime Communication
-
-Die Engine verwendet unterschiedliche Kommunikationswege für unterschiedliche Aufgaben.
+Das Grundmuster:
 
 ```text
-🔗 ModuleContext
-    → Dependency Access während Composition / Wiring
-
-⚙️ ServiceContext
-    → Zugriff auf Plattform- und Backend-Services
-
-📡 IEventBus
-    → Entkoppelte Event-Kommunikation während der Runtime
-
-🏃 IRuntimeRegistry
-    → Registrierung von Runtime-Komponenten
-
-🔄 EngineLoop
-    → Deterministische Ausführung der Runtime-Komponenten
+Komposition  →  Kontexte und Registries
+Runtime      →  Verträge, Facades und Ereignisse
 ```
 
-## 🔌 Dependency Access
-
-Während des Aufbaus können Module andere Module über den `ModuleContext` beziehen.
-
-```csharp
-var window = context.Get<WindowModule>();
-```
-
-Das bedeutet jedoch nicht, dass das Modul Ownership über das andere Modul erhält.
+> **Module erzeugen ihre Abhängigkeiten nicht selbst.** Sie beziehen sie während der Komposition und melden ihre Laufzeitarbeit der Runtime an.
 
 ---
 
-## 📡 Event Communication
+# 🧠 8. Architecture Layers
 
-Für lose gekoppelte Kommunikation steht der `IEventBus` weiterhin zur Verfügung. Die aktive Graphics-Pipeline verwendet ihn jedoch nicht für Window-Resizes.
-
-```mermaid
-sequenceDiagram
-    participant Window as 🪟 Window
-    participant Engine as 🔄 EngineLoop
-    participant Renderer as 🖥️ RendererManager
-    participant Graphics as 🎨 GraphicsManager
-
-    Window->>Engine: Render(deltaTime)
-    Engine->>Renderer: FrameContext(width, height)
-    Renderer->>Graphics: GraphicsFrame(extent)
-    Graphics->>Graphics: Resize bei geänderter Extent
-```
-
-`EngineLoop` übernimmt die reale Window-Größe in jeden `FrameContext`. `RendererManager` projiziert sie in `GraphicsFrame.Extent`; `GraphicsManager` invalidiert bei einer Änderung das Backend. Damit benötigt `TKE.Graphics` weder `IEventBus` noch `WindowResizedEvent` oder Window-Verträge.
-
----
-
-# 🧠 9. Architecture Layers
-
-Die Engine lässt sich strukturell in mehrere Verantwortungsbereiche aufteilen.
+Die Engine ist in klar getrennte Schichten organisiert. Jede Schicht besitzt eine eigene Verantwortung und eine eigene Sichtbarkeitsgrenze.
 
 ```mermaid
 flowchart TD
-    App["🎮 Application / Client"]
+    App["🎮 Spiel / Client"]
+    API["🗝️ API — öffentliche Verträge"]
+    Root["🧩 Root — Composition Root"]
+    Modules["📦 Modules — Engine-Domänen"]
+    Core["🧠 Core — Orchestrierung & Runtime"]
+    Comp["🧩 Composition — Kontexte & Registries"]
+    Internal["🧱 Internal — interne Engine-Verträge"]
+    Graphics["🖌️ Graphics — backend-neutrale Grafikschicht"]
+    Infra["⚙️ Infrastructure — Plattform- & GPU-Backends"]
+    Math["📐 Mathematics — Grundlagen"]
 
-    subgraph Shell["🚀 Engine Shell"]
-        TKE["TKingEngine"]
-        Bootstrap["EngineBootstrap"]
-    end
-
-    subgraph Core["🧠 Engine Core"]
-        Orch["EngineOrchestrator"]
-        Loop["EngineLoop"]
-        Lifecycle["EngineLifecycle"]
-    end
-
-    subgraph Composition["🧩 Composition"]
-        ModuleContext["ModuleContext"]
-        ServiceContext["ServiceContext"]
-        Registry["Registries"]
-    end
-
-    subgraph Modules["📦 Root Modules"]
-        Window["WindowModule"]
-        Input["InputModule"]
-        Cursor["CursorModule"]
-        Graphics["GraphicsModule"]
-        Renderer["RendererModule"]
-    end
-
-    subgraph Backend["⚙️ Platform Backends"]
-        WindowBackend["Window Backend"]
-        InputBackend["Input Backend"]
-    end
-
-    GraphicsLayer["🖌️ TKE.Graphics / Vulkan"]
-
-    App --> TKE
-    TKE --> Bootstrap
-    Bootstrap --> Core
-    Core --> Composition
-    Composition --> Modules
-    Modules --> Backend
-    Graphics --> GraphicsLayer
-    Renderer --> Graphics
+    App --> API
+    API --> Root
+    Root --> Modules
+    Modules --> Core
+    Core --> Comp
+    Modules --> Graphics
+    Graphics --> Infra
+    Internal --> Math
+    Graphics --> Math
 ```
 
-### 🎮 Application / Client
+| Schicht | Verantwortung |
+|---|---|
+| 🗝️ **API** | Öffentliche Verträge für Spiele und externe Consumer. Besitzt keine Behaviour. |
+| 🧱 **Internal** | Interne Verträge der Engine selbst; trennt öffentliche Nutzung von Engine-interner Kommunikation. |
+| 📐 **Mathematics** | Mathematische Grundlagen ohne Engine-Bezug. |
+| 🖌️ **Graphics** | Backend-neutrale Grafikabstraktion: Geräte, Ressourcen, Kommandos, Pipelines, Präsentation. |
+| ⚙️ **Infrastructure** | Konkrete Plattform- und GPU-Backends sowie Technologie-Wrapper. |
+| 🧩 **Composition** | Mechanismen der Verbindung: Modul- und Servicekontexte, Registries, Lifecycle-Verträge. |
+| 🧠 **Core** | Orchestrierung, Runtime-Ausführung, Zeit, Ereignisse, Threading. |
+| 📦 **Modules** | Die Engine-Domänen mit ihren Managern und Facades. |
+| 🧩 **Root** | Composition Root und öffentlicher Einstieg; verbindet alles, ohne Domänenlogik zu besitzen. |
 
-Beinhaltet das eigentliche Spiel.
+Die Richtung der Abhängigkeiten ist Teil der Architektur: höhere Schichten verwenden niedrigere, nie umgekehrt. Technologie entscheidet nicht über Engine-Konzepte; Backends implementieren sie.
 
-Wichtiger Akteur:
-
-```text
-IGameApplication
-```
-
-Die Client-Anwendung soll die interne Engine-Infrastruktur nicht direkt verwalten.
+→ Schichten, Namespaces, Assembly-Grenzen und Referenzgraph: [[Engine Schichtensystem]]
 
 ---
 
-### 🚀 Engine Shell
+# 🧹 9. Ownership & Resource Management
 
-Verantwortlich für den äußeren Einstiegspunkt der Engine.
+Das Ownership-Modell ist eine der tragenden Regeln der Engine.
 
-```text
-TKingEngine
-EngineBootstrap
-```
+### 🎯 Grundprinzipien
 
----
+**📦 Jedes Modul besitzt seine eigenen Ressourcen.**
+Manager, Backends und interne Komponenten gehören dem Modul, das sie erzeugt.
 
-### 🧠 Engine Core
-
-Verantwortlich für Orchestrierung und Runtime.
-
-```text
-EngineOrchestrator
-EngineLoop
-EngineLifecycle
-```
-
----
-
-### 🧩 Composition
-
-Stellt die Mechanismen bereit, mit denen Komponenten miteinander verbunden werden.
-
-```text
-IModule
-ModuleContext
-ServiceContext
-ModuleRegistry
-ServiceRegistry
-Lifecycle Interfaces
-```
-
----
-
-### 📦 Root Modules
-
-Kapseln die jeweiligen Engine-Domänen.
-
-```text
-WindowModule
-InputModule
-CursorModule
-GraphicsModule
-RendererModule
-```
-
-Ein Modul ist dabei nicht einfach nur ein Container.
-
-Es fungiert als **Composition Root seiner eigenen Domäne** und verwaltet seine internen Manager. `GraphicsModule` besitzt über `GraphicsManager` das Graphics-Backend; `RendererModule` besitzt nur den Frame-Adapter.
-
----
-
-### ⚙️ Platform / Backend
-
-Hier befinden sich konkrete Plattform- und Hardware-Abstraktionen.
-
-Beispiele:
-
-```text
-IWindowBackend
-IInputBackend
-```
-
-Window, Input und Cursor liegen als Plattform-Backends unter `TKE.Infrastructure`. `IGraphicsBackend` und die konkrete Vulkan-Implementierung liegen dagegen in `TKE.Graphics`.
-
----
-
-# 🗑️ 10. Ownership & Lifetime
-
-Die Engine folgt einem klaren Ownership-Modell.
-
-```mermaid
-classDiagram
-    class EngineBootstrap
-    class EngineOrchestrator
-    class Module
-    class Manager
-    class Backend
-    class EngineLoop
-    class EngineLifecycle
-
-    EngineBootstrap --> EngineOrchestrator : creates
-    EngineOrchestrator --> Module : owns lifetime
-    Module --> Manager : owns
-    Module --> Backend : owns
-    EngineLoop --> EngineLifecycle : owns
-```
-
-### 🎛️ EngineOrchestrator
-
-Besitzt und verwaltet die Lifetime der registrierten Module.
-
-### 📦 Module
-
-Besitzen ihre internen Manager und die von ihnen erzeugten Backend-Komponenten.
-
-### 🔄 EngineLoop
-
-Verwaltet den aktiven Runtime-Ablauf und führt die registrierten Runtime-Komponenten aus.
-
-### ⚠️ Ownership-Regel
-
-Ein Modul darf niemals die Lifetime eines Schwestermoduls übernehmen.
-
-Insbesondere gilt:
+**📦 Kein Modul übernimmt Besitz eines Schwestermoduls.**
+Ein Modul darf ein anderes Modul beziehen, aber niemals dessen Lifetime verwalten.
 
 ```text
 Module A
-   │
-   ├── owns → eigene Manager
-   ├── owns → eigene Backends
-   └── accesses → Module B
-
-Module A
-   ✕
-   └── darf Module B nicht disposen
+   ├── owns     → eigene Manager
+   ├── owns     → eigene Backends
+   ├── accesses → Module B
+   ✕            → darf Module B nicht freigeben
 ```
+
+**🧠 Der Orchestrator besitzt Lifecycle-Kontrolle, nicht Ressourcen.**
+Er entscheidet, wann Phasen ausgeführt werden. Er ist nicht der Besitzer modulinterner Freigabe-Implementierungen.
+
+**🧩 Besitz und Ausführungskontext sind getrennte Fragen.**
+Wer eine Ressource besitzt, ist eine andere Frage als wo sie lebt und wo sie freigegeben werden muss. Eine Ressource wird in dem Kontext freigegeben, in dem sie existiert – nicht im Kontext, der den Abbau anstößt.
+
+> **Ownership folgt der Domäne, Freigabe folgt dem Kontext.**
+
+Der zentrale Abbau koordiniert deshalb nur die Reihenfolge und die Fehlerbehandlung. Die eigentliche Freigabe bleibt in den zuständigen Systemen.
+
+→ Konkrete Freigabereihenfolgen und Ressourcenverwaltung: [[Engine Lifecycle]]
 
 ---
 
-# 🧹 11. Shutdown & Disposal
+# 🧊 10. Shutdown Overview
 
-Der Shutdown beginnt mit dem Schließen des nativen Fensters.
-
-Der Abbau erfolgt grundsätzlich **rückwärts zur Aufbauordnung**.
+Der Abbau ist bewusst in zwei getrennte Schritte zerlegt.
 
 ```mermaid
 flowchart TD
-    Close["🪟 Window OnClose"]
-    Runtime["🧹 EngineLifecycle.DisposeAll()"]
-    Modules["🧹 EngineOrchestrator.RunDisposePhase()"]
+    Close["🪟 Plattform: Shutdown-Anfrage"]
+    Quiesce["🧊 Shutdown — laufende Aktivität ruhigstellen"]
+    Stop["🏃 Runtime-Betrieb beenden"]
+    Proof["✅ Beendigung bestätigt"]
+    Dispose["🧹 Dispose — Besitz freigeben"]
 
-    Renderer["🖥️ RendererModule"]
-    Graphics["🎨 GraphicsModule"]
-    Cursor["🖱️ CursorModule"]
-    Input["🎮 InputModule"]
-    Window["🪟 WindowModule"]
-
-    Close --> Modules
-    Modules --> Renderer
-    Renderer --> Graphics
-    Graphics --> Cursor
-    Cursor --> Input
-    Input --> Window
-    Window --> Runtime
+    Close --> Quiesce
+    Quiesce --> Stop
+    Stop --> Proof
+    Proof --> Dispose
 ```
 
-Die Modul-Reihenfolge lautet:
+**🧊 Shutdown** beendet laufende Aktivität, ohne Ressourcen freizugeben. Systeme werden ruhiggestellt, damit nichts mehr arbeitet, während Besitz und Zusammenhänge noch intakt sind.
 
-```text
-Renderer
-    ↓
-Graphics
-    ↓
-Cursor
-    ↓
-Input
-    ↓
-Window
-```
+**🏃 Beenden des Runtime-Betriebs** stoppt die Ausführungskontexte in einer festen Reihenfolge, damit kein Kontext Ressourcen freigibt, während ein anderer sie noch verwendet.
 
-Der Grund dafür ist die Abhängigkeit der höherliegenden Systeme von den darunterliegenden Ressourcen.
+**🧹 Dispose** gibt Besitz frei, und zwar erst, wenn der Runtime-Betrieb nachweislich beendet ist. Ein nicht bestätigter Abbau verhindert den Freigabe-Phase, statt sie zu riskieren.
 
-Beispielsweise benötigt Graphics den nativen Window-Kontext. Deshalb wird `RendererModule` zuerst, `GraphicsModule` danach und `WindowModule` zuletzt abgebaut. Der aktuell später registrierte `EngineLoop`-Close-Handler ruft anschließend `EngineLifecycle.DisposeAll()` für explizit registrierte Runtime-Disposables auf; Manager- und Backend-Ownership verbleibt bei den Modulen.
+Der Abbau wird durch die Kompositionswurzel koordiniert und läuft rückwärts zur Aufbauordnung. Fehler einzelner Schritte verhindern die übrigen Schritte nicht.
+
+→ Vollständiger Ablauf: [[Engine Lifecycle]] und [[Engine Module Lifecycle]]
 
 ---
 
-# 🧭 12. Complete Engine Lifecycle
+# 🏛️ 11. Architectural Principles
 
-Der gesamte Lebenszyklus lässt sich auf folgende Pipeline reduzieren:
+| Prinzip | Bedeutung |
+|---|---|
+| 🎯 **Separation of Responsibilities** | Einstieg, Komposition, Orchestrierung, Runtime und Domänen besitzen jeweils genau eine Verantwortung. |
+| 📦 **Modular Architecture** | Jede Domäne ist ein Modul und der Composition Root ihrer selbst. |
+| 🔌 **Loose Coupling** | Module beziehen einander über Kontexte; Runtime-Kommunikation läuft über Verträge, Facades und Ereignisse. |
+| 🧭 **Explicit Composition** | Aufbau erfolgt in definierter Reihenfolge, ohne automatische Sortierung oder Reflexion. |
+| 🩷 **Lifecycle Separation** | Aufbau, Aktivierung, Ausführung, Ruhigstellung und Freigabe sind getrennte Phasen mit getrennten Bedeutungen. |
+| 🧹 **Resource Ownership** | Besitz folgt der Domäne; Freigabe folgt dem Ausführungskontext; Schwestermodule bleiben unberührt. |
+| 🧵 **Thread-Aware Execution** | Arbeit ist an Ausführungskontexte gebunden; Phasen kennen ihren Kontext, Verstöße werden erkannt. |
+| 🔄 **Runtime Abstraction** | Die Laufzeit arbeitet gegen Verträge, nicht gegen konkrete Spiel- oder Subsystemimplementierungen. |
+| 🧩 **Extensibility** | Neue Domänen und Backends integrieren über Registrierung und Verträge, ohne Grundprinzipien zu ändern. |
 
-```mermaid
-flowchart TD
-    Start["🚀 Application Start"]
+### ⚠️ Offene Architekturpunkte
 
-    Startup["1. Startup"]
-    Composition["2. Composition"]
-    Initialization["3. Pre-Runtime Initialization"]
-    Platform["4. Platform Initialization"]
-    Activation["5. Runtime Activation"]
-    Runtime["6. Active Runtime"]
-    Shutdown["7. Shutdown"]
+Diese Punkte sind **keine etablierte Architektur**, sondern bekannte Grenzen des aktuellen Standes:
 
-    Start --> Startup
-    Startup --> Composition
-    Composition --> Initialization
-    Initialization --> Platform
-    Platform --> Activation
-    Activation --> Runtime
-    Runtime --> Shutdown
-    Shutdown --> End["✅ Engine Exit"]
-```
-
-### 🔄 Detaillierter Ablauf
-
-```text
-🚀 Application Start
-        ↓
-TKingEngine.Start()
-        ↓
-🧩 EngineBootstrap
-        ↓
-📦 Register Modules
-        ↓
-🏗️ Build
-        ↓
-⚙️ Config
-        ↓
-⚙️ Register Platform Services
-        ↓
-🔌 Wire
-        ↓
-✅ Validate
-        ↓
-🔄 Create EngineLoop
-        ↓
-🪟 window.Run()
-        ↓
-📡 Window Loaded
-        ↓
-🚀 Activate
-        ↓
-🔄 Runtime Registration
-        ↓
-🎮 Load Game Services
-        ↓
-🏃 Active Engine Runtime
-        ↓
-    PreTick
-        ↓
-      Tick
-        ↓
-   FixedTick
-        ↓
-    PostTick
-        ↓
-     Render
-        ↓
-   ↺ Next Frame
-        ↓
-🪟 Window Close
-        ↓
-🧹 Dispose Modules
-        ↓
-Renderer → Graphics → Cursor → Input → Window
-        ↓
-🧹 Dispose Runtime Registrations
-        ↓
-✅ Engine Shutdown Complete
-```
+* **Explizite Komposition ohne automatische Abhängigkeitsordnung.** Die Reihenfolge wird manuell gepflegt; wachsende Modulzahlen erhöhen die Pflegelast.
+* **Lifecycle-Verträge sind vollständig obligatorisch.** Jedes Modul implementiert alle Phasen, auch wenn einzelne Phasen leer sind.
+* **Der Einstieg ist an einen Fensterkontext gekoppelt.** Mehrere Fenster oder mehrere unabhängige Runtime-Kontexte sind im Lifecycle nicht als gleichwertige Konzepte modelliert.
+* **Fehlerisolation ist ungleichmäßig verteilt.** Modul-Phasen sind einzeln isoliert; die Freigabe registrierter Runtime-Systeme ist es nicht.
+* **Darstellungs- und Simulationsübergabe ist ein aktueller Zustand, kein gepufferter Austausch.** Die Engine übergibt den jeweils neuesten Zustand, ohne Mehrfach-Pufferung.
 
 ---
 
-# 🏛️ 13. Architectural Principles
+# 🔗 12. Documentation References
 
-Aus der aktuellen Struktur ergeben sich mehrere zentrale Architekturprinzipien.
+Die spezialisierten Dokumente beantworten Detailfragen. Dieses Dokument dupliziert sie nicht.
 
-### 🎯 Deterministische Composition
+| Dokument | Inhalt |
+|---|---|
+| [[Engine Lifecycle]] | Vollständiger Engine-Lebenszyklus: Start, Komposition, Initialisierung, Runtime-Betrieb, Abbau. |
+| [[Engine Module Lifecycle]] | Modul-Lifecycle, Lifecycle-Verträge, Registrierung und Ownership eines Moduls. |
+| [[Engine Schichtensystem]] | Schichten, Namespaces, Assembly-Grenzen, Sichtbarkeit und Referenzgraph. |
+| [[Engine Threading]] | Ausführungskontexte Platform, Game, Render, Worker; Übergaben, Worker-Pool, Kontextgebundenheit der Phasen, Threading beim Abbau und die Threading-Kennzeichnungen. |
+| [[Engine Emoji Vokabular]] | Semantisches Emoji-Vokabular der Dokumentation. |
+| [[EngineLoop]] · [[EngineLifecycle]] · [[EngineOrchestrator]] · [[EngineFrameCycle]] | Core-Komponenten im Detail. |
+| [[ModuleContext & ModuleService]] · [[ModuleRegistry & ServiceRegistry]] · [[RuntimeRegistry]] | Composition-Mechanismen im Detail. |
+| [[EngineEventBus]] · [[EngineTimeManager]] | Runtime-Kommunikation und Zeitmodell. |
+| [[Graphics Layer (WIP)]] · [[GraphicsBackend]] · [[ADR Graphics Backend Resolution]] · [[VulkanBackend]] | Grafikschicht und Backend-Auflösung. |
+| [[Shader Architecture Responsibility Wall]] · [[Shader Public API]] | Shader-Domäne und ihre API-Grenzen. |
+| [[EngineBootstrapper]] | Kompositionswurzel im Detail. |
+| [[WindowSubsystem]] · [[InputAPI]] · [[CursorAPI]] · [[RenderSubsystem]] | Plattform- und Darstellungs-APIs. |
 
-Die Engine wird in einer explizit definierten Reihenfolge aufgebaut.
+### 🧭 Noch nicht vorhanden
 
-Dadurch ist der Boot-Prozess nachvollziehbar und reproduzierbar.
+Folgende Themen haben derzeit kein eigenes Architekturdokument und wären sinnvolle Ergänzungen:
 
-### 🧩 Separation of Responsibilities
-
-`EngineBootstrap`, `EngineOrchestrator`, `EngineLoop`, `EngineLifecycle` und die Module besitzen jeweils klar getrennte Aufgaben.
-
-### 🔌 Dependency Injection through Contexts
-
-Module erzeugen ihre Abhängigkeiten nicht eigenständig, sondern beziehen sie während der Composition über Contexts und Registries.
-
-### 📡 Loose Runtime Coupling
-
-Runtime-Kommunikation kann über Facades und den `IEventBus` erfolgen, wodurch direkte Abhängigkeiten reduziert werden.
-
-### 🔄 Lifecycle-driven Architecture
-
-Module werden nicht einfach erstellt und sofort verwendet.
-
-Stattdessen durchlaufen sie definierte Zustände:
-
-```text
-Build
-→ Config
-→ Wire
-→ Validate
-→ Activate
-→ Runtime
-→ Dispose
-```
-
-### 🧹 Reverse Teardown
-
-Ressourcen werden entgegen ihrer Aufbauabhängigkeiten freigegeben.
-
-Dadurch bleiben benötigte unterliegende Ressourcen so lange verfügbar, wie höherliegende Systeme sie benötigen.
-
-### 🧠 EngineLoop Abstraction
-
-Der `EngineLoop` kennt keine konkreten Implementierungen der Spiel- oder Subsystemlogik.
-
-Er arbeitet gegen Runtime-Verträge wie:
-
-```text
-IPreTickable
-ITickable
-IFixedTickable
-IPostTickable
-IRenderable
-```
-
-Dadurch bleibt der Loop unabhängig von konkreten Game- und Infrastrukturimplementierungen.
+* **Shader-Pipeline** – Quelle, Kompilierung, Reflexion, Artefakte, Laufzeit-Rekomposition.
+* **Asset- und Resource-Pipeline** – Mounts, Loader, Typ-Registrierung, datengetriebene Ressourcen.
+* **Konfigurationssystem** – Konfigurationsroots, Startkonfiguration, Persistierung, Änderungsdienst.
+* **UI-Schicht** – Overlay-Domäne und ihre Anbindung an die Darstellung.
 
 ---
 
-# ⚠️ 14. Architectural Observations
+# 🧭 13. Wartungsmodell der Dokumentation
 
-Die aktuelle Architektur besitzt einige Punkte, die langfristig relevant sein können.
+Dieses Dokument ist bewusst hochlevelig und strukturell stabil.
 
-### ⚠️ Hartcodierte Modulreihenfolge
+**Dieses Dokument ändert sich nur, wenn:**
 
-Die Modulreihenfolge wird aktuell explizit definiert.
+* ein Grundprinzip der Architektur sich ändert
+* eine große Schicht eingeführt oder entfernt wird
+* sich das Verhältnis zwischen großen Systemen ändert
+* sich der Einstieg oder die Gesamtorganisation der Runtime ändert
 
-Eine automatische Dependency-Sortierung ist derzeit nicht vorhanden beziehungsweise nicht ersichtlich.
+**Dieses Dokument ändert sich nicht, wenn:**
 
-### ⚠️ Lifecycle Interface Boilerplate
+* ein neues Modul hinzukommt
+* ein bestehendes System mehr Implementierungsdetails erhält
+* sich interne Abläufe, Typen oder Reihenfolgen innerhalb eines Systems ändern
 
-Wenn Module mehrere Lifecycle-Interfaces implementieren müssen, können leere Methoden entstehen.
+Solche Änderungen gehören in das zuständige Spezialdokument. Die Hauptarchitektur bleibt damit über Architekturversionen hinweg gültig.
 
-Beispielsweise:
-
-```csharp
-public void Build()
-{
-}
-```
-
-Hier sollte langfristig geprüft werden, ob die aktuelle Interface-Struktur tatsächlich den gewünschten Grad an Flexibilität bietet.
-
-### ⚠️ Disposal Error Isolation
-
-Eine Exception während des Disposal-Prozesses könnte verhindern, dass nachfolgende Module ebenfalls entsorgt werden.
-
-Dies sollte insbesondere für Graphics- und Window-Ressourcen überprüft werden.
-
-### ⚠️ Multi-Window Support
-
-Der aktuelle Lifecycle ist stark an das zentrale `WindowModule` und dessen `Loaded`-/`OnClose`-Events gekoppelt.
-
-Bei zukünftiger Unterstützung mehrerer Fenster müsste geprüft werden, ob diese Architektur weiterhin ausreicht.
-
-### ⚠️ Thread Affinity
-
-Der zentrale Lifecycle ist deterministisch und sequenziell ausgelegt.
-
-Es findet keine automatische Verteilung der Lifecycle- oder Frame-Arbeit auf mehrere Threads statt.
-
-Das bedeutet jedoch nicht, dass Spiele oder einzelne Subsysteme grundsätzlich keine eigenen Worker-Threads verwenden dürfen.
-
----
-
-# 🔍 15. Relevant Code References
-
-## 🚀 Engine Shell
-
-**Namespace**
-
-```text
-TKingEngine.Root.Engine
-```
-
-**Wichtige Dateien**
-
-```text
-TKingEngine.Root/Engine/TKingEngine.cs
-TKingEngine.Root/Engine/EngineBootstrap.cs
-```
-
-**Verantwortung**
-
-Einstiegspunkt und Composition Root der Engine.
-
----
-
-## 🎛️ Orchestration
-
-**Namespace**
-
-```text
-TKingEngine.Core.Orchestrator
-```
-
-**Datei**
-
-```text
-TKingEngine.Core/Orchestrator/EngineOrchestrator.cs
-```
-
-**Verantwortung**
-
-Orchestriert Modulregistrierung und Lifecycle-Phasen.
-
----
-
-## 🔄 Runtime
-
-**Namespaces**
-
-```text
-TKingEngine.Core.Loop
-TKingEngine.Core.Lifecycle
-```
-
-**Dateien**
-
-```text
-TKingEngine.Core/Loop/EngineLoop.cs
-TKingEngine.Core/Lifecycle/EngineLifecycle.cs
-```
-
-**Verantwortung**
-
-Frame-Ausführung, Timing und Runtime-Manager.
-
----
-
-## 🧩 Composition
-
-**Namespaces**
-
-```text
-TKingEngine.Composition.Context.Modules
-TKingEngine.Composition.Context.Services
-TKingEngine.Composition.Lifecycle
-```
-
-**Wichtige Komponenten**
-
-```text
-IModule
-IModuleContext
-IServiceContext
-ModuleContext
-ServiceContext
-Lifecycle Interfaces
-```
-
----
-
-## 📦 Engine Modules
-
-**Namespace**
-
-```text
-TKingEngine.Root.Engine.Modules
-```
-
-**Aktuelle Module**
-
-```text
-WindowModule
-InputModule
-CursorModule
-GraphicsModule
-RendererModule
-```
-
----
-
-## ⚙️ Platform & Backend
-
-**Namespaces**
-
-```text
-TKingEngine.Infrastructure.*
-TKingEngine.Graphics.*
-TKingEngine.Internal.*
-```
-
-**Typische Abstraktionen**
-
-```text
-IWindowBackend
-IInputBackend
-IGraphicsBackend
-```
-
-`IWindowBackend` und `IInputBackend` gehören zu Infrastructure; `IGraphicsBackend` gehört zur eigenständigen Graphics-Schicht.
-
----
-
-# 🧭 16. Architectural Summary
-
-Die TKE-Architektur lässt sich auf ein einfaches Modell reduzieren:
-
-```text
-🎮 Game
-   ↓
-🚀 TKingEngine
-   ↓
-🧩 EngineBootstrap
-   ↓
-🎛️ EngineOrchestrator
-   ↓
-📦 Modules
-   ├──→ ⚙️ Infrastructure Platform Backends
-   └──→ 🖌️ TKE.Graphics / Vulkan
-```
-
-Parallel dazu:
-
-```text
-🧩 EngineBootstrap
-   ↓
-🔄 EngineLoop
-   ↓
-🏃 EngineLifecycle
-   ↓
-🎮 Game + Runtime Managers
-```
-
-Damit existieren zwei miteinander verbundene, aber getrennte Verantwortungsbereiche:
-
-### 🧩 Composition
-
-```text
-Bootstrap
-   ↓
-Orchestrator
-   ↓
-Modules
-   ↓
-Contexts / Services
-```
-
-### 🏃 Runtime
-
-```text
-EngineLoop
-   ↓
-EngineLifecycle
-   ↓
-Runtime Managers
-   ↓
-Game
-```
-
-Der zentrale Gedanke der Architektur ist damit:
-
-> **Die Composition bestimmt, was existiert und wie es verbunden ist.  
-> Der Lifecycle bestimmt, wann etwas aufgebaut, aktiviert, ausgeführt und zerstört wird.  
-> Der EngineLoop bestimmt, wann Runtime-Arbeit stattfindet.**
-
-Diese Trennung bildet das strukturelle Fundament der **TKingEngine**.
+> **Die Hauptarchitektur erklärt das große Bild. Spezialdokumente erklären die Details.**
 
 ---

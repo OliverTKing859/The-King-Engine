@@ -174,6 +174,28 @@ public sealed class AssetMountTests : IDisposable
         Assert.Equal("base-only", File.ReadAllText(resolved));
     }
 
+    [Fact]
+    public void EnumerateFiles_UsesMountPriorityAndReturnsStableLogicalPaths()
+    {
+        string assets = CreateAssetsDir("enumeration");
+        WriteBaseFile(assets, "textures/blocks/stone.png", "base");
+        WriteBaseFile(assets, "textures/blocks/dirt.png", "base-dirt");
+        WriteModdedFile(assets, "textures/blocks/stone.png", "modded");
+        WriteModdedFile(assets, "textures/blocks/grass.png", "modded-grass");
+        AssetLoader loader = BuildLoader(Array.Empty<string>());
+        loader.RegisterMount(AssetLoader.GameMountId, assets);
+
+        IReadOnlyList<string> files = loader.EnumerateFiles("game://textures/blocks", "*.png");
+
+        Assert.Equal(new[]
+        {
+            "game://textures/blocks/dirt.png",
+            "game://textures/blocks/grass.png",
+            "game://textures/blocks/stone.png"
+        }, files);
+        Assert.Equal("modded", File.ReadAllText(loader.ResolveAssetPath(files[2])!));
+    }
+
     // ════════════════════════════════════════════════════════════════════════════════
     // TEST 5 — UNKNOWN MOUNT PRODUCES CLEAR ERROR
     // ════════════════════════════════════════════════════════════════════════════════

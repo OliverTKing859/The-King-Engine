@@ -2,8 +2,13 @@ using TKingEngine.API.Resources;
 
 namespace TKingEngine.Modules.Resources.Registry;
 
+internal interface IFreezableResourceRegistry
+{
+    void Freeze();
+}
+
 /// <summary>Mutable during content registration and read-only after freeze.</summary>
-internal sealed class ResourceRegistry<T> : IResourceRegistry<T> where T : class
+internal sealed class ResourceRegistry<T> : IResourceRegistry<T>, IFreezableResourceRegistry where T : class
 {
     private readonly Dictionary<ResourceId, (T Definition, ResourceProvenance Provenance)> _entries = new();
     public int Count => _entries.Count;
@@ -35,6 +40,12 @@ internal sealed class ResourceRegistry<T> : IResourceRegistry<T> where T : class
         provenance = null!;
         return false;
     }
+
+    public IReadOnlyList<ResourceDefinitionEntry<T>> GetEntries()
+        => _entries
+            .OrderBy(static entry => entry.Key.ToString(), StringComparer.Ordinal)
+            .Select(static entry => new ResourceDefinitionEntry<T>(entry.Key, entry.Value.Definition, entry.Value.Provenance))
+            .ToArray();
 
     public void Freeze() => IsFrozen = true;
 }

@@ -1,0 +1,90 @@
+using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Infrastructure.Logger.Level;
+using TKingEngine.Composition.Modules;
+using TKingEngine.Composition.Modules.Lifecycle;
+using TKingEngine.Composition.Runtime.Registry;
+using TKingEngine.Composition.Services.Context;
+using TKingEngine.Core.Orchestrator;
+using Xunit;
+
+namespace TKingEngine.Test.Architecture;
+
+public sealed class EngineOrchestratorLifecycleTests
+{
+    [Fact]
+    public void PhaseOrderIsMandatory()
+    {
+        var orchestrator = EngineOrchestrator.Create(new TestLogger());
+        orchestrator.Register(new RecordingModule("module", []));
+
+        Assert.Throws<InvalidOperationException>(orchestrator.RunConfigurePhase);
+    }
+
+    [Fact]
+    public void FailedPhaseRollsBackShutdownAndPlatformOwnedResourcesInReverseOrder()
+    {
+        List<string> calls = [];
+        var orchestrator = EngineOrchestrator.Create(new TestLogger());
+        orchestrator.Register(new RecordingModule("first", calls));
+        orchestrator.Register(new RecordingModule("second", calls, failConfigure: true));
+
+        Assert.Throws<InvalidOperationException>(() =>
+        {
+            orchestrator.RunBuildPhase();
+            orchestrator.RunConfigurePhase();
+        });
+
+        Assert.Equal(
+            ["build:first", "build:second", "configure:first", "configure:second",
+             "shutdown:second", "shutdown:first", "disposed:second", "disposed:first"],
+            calls);
+    }
+
+    private sealed class RecordingModule : IModule
+    {
+        private readonly List<string> _calls;
+        private readonly bool _failConfigure;
+
+        public RecordingModule(string name, List<string> calls, bool failConfigure = false)
+        {
+            Name = name;
+            _calls = calls;
+            _failConfigure = failConfigure;
+        }
+
+        public string Name { get; }
+        public ModuleDisposalAffinity DisposalAffinity => ModuleDisposalAffinity.Platform;
+        public void Build() => _calls.Add($"build:{Name}");
+        public void Configure(IServiceContext services)
+        {
+            _calls.Add($"configure:{Name}");
+            if (_failConfigure)
+                throw new InvalidOperationException("intentional configure failure");
+        }
+        public void Wire(IServiceContext services) { }
+        public void Validate() { }
+        public void Activate() { }
+        public void Runtime(IRuntimeRegistry registry) { }
+        public void Shutdown() => _calls.Add($"shutdown:{Name}");
+        public void Disposed() => _calls.Add($"disposed:{Name}");
+    }
+
+    private sealed class TestLogger : ILogger
+    {
+        public LogLevel MinimumLevel { get; set; } = LogLevel.Trace;
+        public bool IsEnableDebug { get; set; }
+        public void Trace(LogCategory category, string context, string message) { }
+        public void Debug(LogCategory category, string context, string message) { }
+        public void Info(LogCategory category, string context, string message) { }
+        public void Warn(LogCategory category, string context, string message) { }
+        public void Error(LogCategory category, string context, string message) { }
+        public void Error(LogCategory category, string context, string message, Exception exception) { }
+        public void Fatal(LogCategory category, string context, string message) { }
+        public void Fatal(LogCategory category, string context, string message, Exception exception) { }
+        public void EnableCategory(string category) { }
+        public void DisableCategory(string category) { }
+        public void Enable(string category, LogLevel level) { }
+        public void Disable(string category, LogLevel level) { }
+    }
+}

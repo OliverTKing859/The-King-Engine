@@ -2,8 +2,7 @@ using TKingEngine.Graphics.Device;
 using TKingEngine.API.Module.Mesh;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Threading;
-using TKingEngine.Modules.Mesh.Domain;
-using TKingEngine.Modules.Mesh.Layout;
+using TKingEngine.Composition.Modules.Contracts.Rendering;
 using TKingEngine.Graphics.Binding.Buffer;
 
 namespace TKingEngine.Modules.Mesh.Manager
@@ -12,6 +11,8 @@ namespace TKingEngine.Modules.Mesh.Manager
         IInitializable,
         IDisposable
     {
+        bool RequiresRenderDisposal { get; }
+
         void AttachDeviceAccessor(Func<GraphicsDevice?> deviceAccessor);
 
         void BindThreadingContext(IEngineThreadingContext threading);

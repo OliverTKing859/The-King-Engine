@@ -3,11 +3,10 @@ using TKingEngine.API.Resources;
 using TKingEngine.API.Module.Texture;
 using TKingEngine.API.Module.Texture.Format;
 
+using TKingEngine.Composition.Modules.Contracts.Assets;
+using TKingEngine.Composition.Modules.Contracts;
 using TKingEngine.Modules.Assets.Registry;
-using TKingEngine.Modules.Assets.Loader;
 using TKingEngine.Modules.Resources;
-using TKingEngine.Modules.Texture.Facade;
-using TKingEngine.Modules.Texture.Manager;
 
 namespace TKingEngine.Modules.Assets.Facade
 {
@@ -18,10 +17,10 @@ namespace TKingEngine.Modules.Assets.Facade
     {
         private readonly IAssetTypeRegistry _registry;
         private readonly IAssetLoader _loader;
-        private readonly ITextureManager _textures;
+        private readonly ITextureAssetServices _textures;
         private ITexture? _fallback;
 
-        public AssetsFacade(IAssetTypeRegistry registry, IAssetLoader loader, ITextureManager textures)
+        public AssetsFacade(IAssetTypeRegistry registry, IAssetLoader loader, ITextureAssetServices textures)
         {
             ArgumentNullException.ThrowIfNull(registry);
 
@@ -35,13 +34,26 @@ namespace TKingEngine.Modules.Assets.Facade
 
         public string LoadText(string path) => _loader.LoadTextAsset(path);
 
+        public IReadOnlyList<MountedAssetFile> EnumerateFiles(string mountedDirectory, string searchPattern = "*")
+            => _loader.EnumerateFiles(mountedDirectory, searchPattern).Select(static path => new MountedAssetFile(path)).ToArray();
+
+        public TextureImageData LoadTextureImage(string path)
+            => _textures.LoadImage(path, _loader);
+
+        public ITexture CreateTexture(string name, TextureImageData image)
+            => _textures.CreateTexture(name, image);
+
+        public TextureSamplerCapabilities GetTextureSamplerCapabilities()
+            => _textures.GetSamplerCapabilities();
+
+        public ITextureSamplerPreparation PrepareTextureSamplers(IReadOnlyCollection<TextureSamplerSettings> profiles)
+            => _textures.PrepareSamplers(profiles);
+
         public IContentRegistry CreateContentRegistry() => new ContentRegistry();
 
         public void SetFallbackTexture(ITexture? texture) => _fallback = texture;
 
-        public ITexture GetFallbackTexture() => _fallback ?? new TextureFacade(_textures, _textures.CreateLogical(
-            "tke:generated/debug_block", 2, 2, TextureFormat.Rgba8Unorm, 1,
-            new byte[] { 255, 0, 255, 255, 0, 0, 0, 255, 0, 0, 0, 255, 255, 0, 255, 255 }));
+        public ITexture GetFallbackTexture() => _fallback ??= _textures.CreateFallbackTexture();
 
         public TextureResolution ResolveTexture(string path)
         {

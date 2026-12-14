@@ -4,9 +4,9 @@ using System.IO;
 using TKingEngine.API.Module.Config;
 using TKingEngine.API.Core.Game;
 using TKingEngine.Composition.Modules;
-using TKingEngine.Composition.Modules.Context;
 using TKingEngine.Composition.Services.Context;
 using TKingEngine.Modules.Configuration;
+using TKingEngine.Composition.Modules.Contracts.Configuration;
 using TKingEngine.Modules.Configuration.Facade;
 using TKingEngine.Modules.Configuration.Manager;
 using TKingEngine.Modules.Configuration.Registry;
@@ -125,10 +125,10 @@ public sealed class ConfigModuleTests
         module.Build();
         module.ConfigurationService.SetStartupConfiguration(new TestConfig(3));
         Assert.Equal(ConfigModuleStatus.Built, module.State.Status);
-        module.Config();
+        module.Configure();
         Assert.True(module.Manager.TryGet<TestConfig>(out TestConfig? configured));
         Assert.Equal(3, configured!.Value);
-        module.Wire(new EmptyModuleContext(), new EmptyServiceContext());
+        module.Wire(new EmptyServiceContext());
         module.Validate();
         module.Activate();
 
@@ -136,7 +136,7 @@ public sealed class ConfigModuleTests
         Assert.True(module.Configuration.TryGet<TestConfig>(out TestConfig? actual));
         Assert.Equal(3, actual!.Value);
 
-        module.Dispose();
+        module.Disposed();
         Assert.Equal(ConfigModuleStatus.Disposed, module.State.Status);
     }
 
@@ -148,10 +148,10 @@ public sealed class ConfigModuleTests
         module.Manager.Register(new TestConfig(1));
         module.ConfigurationService.SetStartupConfiguration(new TestConfig(2));
 
-        Assert.Throws<InvalidOperationException>(module.Config);
+        Assert.Throws<InvalidOperationException>(module.Configure);
         Assert.Equal(ConfigModuleStatus.Built, module.State.Status);
         Assert.Throws<InvalidOperationException>(
-            () => module.Wire(new EmptyModuleContext(), new EmptyServiceContext()));
+            () => module.Wire(new EmptyServiceContext()));
     }
 
     [Fact]
@@ -175,7 +175,7 @@ public sealed class ConfigModuleTests
 
             var module = new ConfigModule(new ConfigurationRoots(null, root));
             module.Build();
-            module.Config();
+            module.Configure();
 
             Assert.True(
                 module.Configuration.TryGet<IGameConfiguration>(
@@ -212,7 +212,7 @@ public sealed class ConfigModuleTests
 
             var module = new ConfigModule(new ConfigurationRoots(null, root));
             module.Build();
-            module.Config();
+            module.Configure();
             module.ConfigurationService.PersistSection(
                 "Window",
                 new Dictionary<string, object?> { ["mode"] = "Fullscreen" });
@@ -240,22 +240,6 @@ public sealed class ConfigModuleTests
             value = default!;
             return false;
         }
-    }
-
-    private sealed class EmptyModuleContext : IModuleContext
-    {
-        public TModule Get<TModule>() where TModule : class, IModule
-            => throw new InvalidOperationException();
-
-        public bool TryGet<TModule>(out TModule? module)
-            where TModule : class, IModule
-        {
-            module = null;
-            return false;
-        }
-
-        public bool Has<TModule>() where TModule : class, IModule
-            => false;
     }
 
     private sealed class EmptyServiceContext : IServiceContext

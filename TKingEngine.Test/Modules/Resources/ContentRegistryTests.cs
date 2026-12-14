@@ -53,4 +53,29 @@ public class ContentRegistryTests
         Assert.Equal("registry.duplicate", content.RegisterTextureJson(json, Source).Diagnostic!.Code);
         Assert.Equal("content.invalid", content.RegisterTextureJson("""{"schemaVersion":1,"id":"game:x","asset":"game://../x.png"}""", Source).Diagnostic!.Code);
     }
+
+    [Fact]
+    public void CustomResourceTypesUseTheSameProvenanceAndFreezeLifecycle()
+    {
+        var content = new ContentRegistry();
+        var id = ResourceId.Parse("game:custom");
+        var definition = new CustomDefinition("payload");
+
+        Assert.True(content.RegisterCustom(id, definition, Source).Succeeded);
+        Assert.Equal("registry.duplicate", content.RegisterCustom(id, definition, Source).Diagnostic!.Code);
+        Assert.True(content.RegisterBlockJson(Air, Source).Succeeded);
+        Assert.True(content.Finalize(ResourceId.Parse("game:air")).Succeeded);
+
+        IReadOnlyResourceRegistry<CustomDefinition> registry = content.GetCustomResources<CustomDefinition>();
+        Assert.True(registry.IsFrozen);
+        Assert.True(registry.TryGet(id, out CustomDefinition actual));
+        Assert.Same(definition, actual);
+        Assert.Equal(Source, Assert.IsType<ResourceProvenance>(GetProvenance(registry, id)));
+        Assert.Equal("registry.frozen", content.RegisterCustom(ResourceId.Parse("game:later"), definition, Source).Diagnostic!.Code);
+    }
+
+    private static ResourceProvenance? GetProvenance<T>(IReadOnlyResourceRegistry<T> registry, ResourceId id) where T : class
+        => registry.TryGetProvenance(id, out ResourceProvenance provenance) ? provenance : null;
+
+    private sealed record CustomDefinition(string Value);
 }

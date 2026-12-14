@@ -1,6 +1,6 @@
 using System;
 
-namespace TKingEngine.Modules.Assets.Registry
+namespace TKingEngine.Composition.Modules.Contracts.Assets
 {
     internal interface IAssetTypeRegistry
     {

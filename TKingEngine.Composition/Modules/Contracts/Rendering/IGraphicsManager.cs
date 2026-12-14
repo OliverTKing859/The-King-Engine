@@ -7,7 +7,7 @@ using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Graphics.Commands.Encoder;
 using TKingEngine.Graphics.Commands.Submission;
 
-namespace TKingEngine.Modules.Graphics.Manager
+namespace TKingEngine.Composition.Modules.Contracts.Rendering
 {
     /// <summary>
     ///     Coordinates graphics backend runtime initialization, rendering, resize handling, and disposal.
@@ -16,6 +16,8 @@ namespace TKingEngine.Modules.Graphics.Manager
         IInitializable,
         IDisposable
     {
+        bool RequiresRenderDisposal { get; }
+
         void BindThreadingContext(IEngineThreadingContext threading);
 
         void BindFrameCompletionHandler(Action<ulong> handler);

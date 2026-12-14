@@ -44,8 +44,7 @@ internal sealed class ConfigState
             (ConfigModuleStatus.Configured, ConfigModuleStatus.Wired) => true,
             (ConfigModuleStatus.Wired, ConfigModuleStatus.Validated) => true,
             (ConfigModuleStatus.Validated, ConfigModuleStatus.Active) => true,
-            (ConfigModuleStatus.Active, ConfigModuleStatus.Disposed) => true,
-            (ConfigModuleStatus.Validated, ConfigModuleStatus.Disposed) => true,
+            (_, ConfigModuleStatus.Disposed) => true,
             _ => false
         };
 

@@ -1,5 +1,5 @@
 ﻿using System.IO;
-using TKingEngine.Modules.Configuration;
+using TKingEngine.Composition.Modules.Contracts.Configuration;
 using Xunit;
 
 namespace TKingEngine.Test.Modules.Configuration;

@@ -19,8 +19,10 @@ public class TextureFallbackTests
         var logger = new NullLogger();
         var types = new AssetTypeRegistry();
         types.Register<ITexture>(_ => throw new FileNotFoundException("missing"));
-        var textures = new TextureManager(logger);
-        var assets = new AssetsFacade(types, new AssetLoader(logger, Array.Empty<string>()), textures);
+        var textureModule = new TKingEngine.Modules.Texture.TextureModule(logger);
+        textureModule.Build();
+        var textures = textureModule.Manager;
+        var assets = new AssetsFacade(types, new AssetLoader(logger, Array.Empty<string>()), textureModule);
         var result = assets.ResolveTexture("game://missing.png");
         Assert.True(result.IsFallback);
         Assert.Equal("game://missing.png", result.RequestedPath);
@@ -33,6 +35,7 @@ public class TextureFallbackTests
         Assert.Same(custom, assets.ResolveTexture("game://missing.png").Texture);
         assets.SetFallbackTexture(null);
         Assert.Equal("tke:generated/debug_block", assets.GetFallbackTexture().Name);
+        textureModule.Disposed();
     }
 
     private sealed class NullLogger : LoggerBase

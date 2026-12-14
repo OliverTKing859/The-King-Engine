@@ -2,10 +2,11 @@ using System.Collections.Concurrent;
 using System.Reflection;
 
 using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.Composition.Modules.Contracts.Assets;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
 using TKingEngine.Modules.Assets.Mount;
-using AssetPathParser = TKingEngine.Modules.Assets.Parsing.AssetPathParser;
+using AssetPathParser = TKingEngine.Composition.Modules.Contracts.Assets.AssetPathParser;
 
 namespace TKingEngine.Modules.Assets.Loader
 {
@@ -37,10 +38,10 @@ namespace TKingEngine.Modules.Assets.Loader
         // CONSTANTS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>Mount identifier for engine-owned assets (<c>engine://...</c>).</summary>
-        public const string EngineMountId = "engine";
+        public const string EngineMountId = AssetMountIds.Engine;
 
         /// <summary>Mount identifier for game-owned assets (<c>game://...</c>).</summary>
-        public const string GameMountId = "game";
+        public const string GameMountId = AssetMountIds.Game;
 
         private const string AssetsRootFolder = "assets";
         private const string BaseFolder       = "base";
@@ -230,6 +231,46 @@ namespace TKingEngine.Modules.Assets.Loader
                 : Array.Empty<string>();
         }
 
+        /// <summary>Enumerates logical files using the same root and modded/base priority as resolution.</summary>
+        public IReadOnlyList<string> EnumerateFiles(string mountedDirectory, string searchPattern)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(mountedDirectory);
+            ArgumentException.ThrowIfNullOrWhiteSpace(searchPattern);
+            if (searchPattern.Contains('/') || searchPattern.Contains('\\') || searchPattern.Contains(':')
+                || searchPattern.Contains("..", StringComparison.Ordinal))
+                throw new ArgumentException("The file search pattern must be a name pattern without path segments.", nameof(searchPattern));
+            (string? mountId, string relativeDirectory) = AssetPathParser.Parse(mountedDirectory);
+            if (mountId is null)
+                throw new ArgumentException("Enumeration requires an explicit asset mount URI.", nameof(mountedDirectory));
+            if (!_mounts.TryGetValue(mountId, out AssetMountEntry? mount))
+                throw new InvalidOperationException($"Asset mount '{mountId}' is not registered.");
+
+            Dictionary<string, string> selected = new(StringComparer.OrdinalIgnoreCase);
+            foreach (string root in mount.Roots)
+            foreach (string layer in new[] { ModdedFolder, BaseFolder })
+            {
+                string layerRoot = Path.GetFullPath(Path.Combine(root, layer));
+                string folder = Path.GetFullPath(Path.Combine(layerRoot, relativeDirectory.Replace('/', Path.DirectorySeparatorChar)));
+                if (!IsWithin(folder, layerRoot) || !Directory.Exists(folder))
+                    continue;
+
+                foreach (string file in Directory.EnumerateFiles(folder, searchPattern, SearchOption.AllDirectories))
+                {
+                    string fullFile = Path.GetFullPath(file);
+                    if (!IsWithin(fullFile, layerRoot))
+                        continue;
+                    string relativeFile = Path.GetRelativePath(layerRoot, fullFile).Replace(Path.DirectorySeparatorChar, '/');
+                    string logicalPath = $"{mountId}://{relativeFile}";
+                    selected.TryAdd(logicalPath, logicalPath);
+                }
+            }
+
+            return selected.Values
+                .OrderBy(static path => path, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(static path => path, StringComparer.Ordinal)
+                .ToArray();
+        }
+
         // ════════════════════════════════════════════════════════════════════════════════
         // RESOLUTION HELPERS
         // ════════════════════════════════════════════════════════════════════════════════
@@ -373,6 +414,13 @@ namespace TKingEngine.Modules.Assets.Loader
                 return null;
 
             return candidatePath;
+        }
+
+        private static bool IsWithin(string candidate, string root)
+        {
+            string normalizedRoot = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+                                    + Path.DirectorySeparatorChar;
+            return Path.GetFullPath(candidate).StartsWith(normalizedRoot, StringComparison.OrdinalIgnoreCase);
         }
     }
 }

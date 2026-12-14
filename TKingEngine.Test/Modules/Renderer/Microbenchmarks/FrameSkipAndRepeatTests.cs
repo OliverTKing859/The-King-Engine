@@ -6,8 +6,7 @@ using TKingEngine.Infrastructure.Logger;
 using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Core.Threading;
-using TKingEngine.Modules.Mesh.Domain;
-using TKingEngine.Modules.Mesh.Layout;
+using TKingEngine.Composition.Modules.Contracts.Rendering;
 using TKingEngine.Modules.Renderer.Manager;
 using TKingEngine.Test.Core.Microbenchmarks.Pipeline;
 using Xunit;
@@ -43,7 +42,8 @@ public sealed class FrameSkipAndRepeatTests : IDisposable
 
     public void Dispose()
     {
-        _manager.Dispose();
+        using (_threading.EnterRole(ThreadRole.Render))
+            _manager.Dispose();
         _threading.Dispose();
     }
 

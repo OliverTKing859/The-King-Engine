@@ -1,7 +1,7 @@
 using TKingEngine.API.Module.Mesh.Element;
 using TKingEngine.API.Module.Mesh.Element.Format;
 
-namespace TKingEngine.Modules.Mesh.Layout
+namespace TKingEngine.Composition.Modules.Contracts.Rendering
 {
     /// <summary>
     ///     Backend-neutral description of a mesh vertex buffer layout.

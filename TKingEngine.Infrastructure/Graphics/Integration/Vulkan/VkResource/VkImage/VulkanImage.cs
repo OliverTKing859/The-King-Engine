@@ -54,9 +54,6 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkIm
             if (!descriptor.IsValid)
                 throw new ArgumentException("Graphics image descriptor is invalid.", nameof(descriptor));
 
-            if (descriptor.MipLevels > 1)
-                ValidateMipGenerationSupport(descriptor.Format);
-
             Descriptor = descriptor;
             Allocate();
         }
@@ -124,9 +121,9 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkIm
                 throw new InvalidOperationException("VulkanImage: Failed to bind image memory.");
         }
 
-        private void ValidateMipGenerationSupport(GraphicsImageFormat format)
+        internal void ValidateMipGenerationSupport()
         {
-            Format nativeFormat = ToVulkanFormat(format);
+            Format nativeFormat = ToVulkanFormat(Descriptor.Format);
             _vkApi.GetPhysicalDeviceFormatProperties(_physicalDevice, nativeFormat, out FormatProperties properties);
 
             FormatFeatureFlags required =

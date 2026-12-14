@@ -73,6 +73,24 @@ namespace TKingEngine.Graphics.Image
         /// </summary>
         public long GetMipLevel0ByteCount() => checked((long)Width * Height * BytesPerPixel);
 
+        /// <summary>Returns the tightly packed byte count for one validated mip level.</summary>
+        public long GetMipLevelByteCount(uint level)
+        {
+            if (level >= MipLevels) throw new ArgumentOutOfRangeException(nameof(level));
+            uint width = Math.Max(1u, Width >> checked((int)level));
+            uint height = Math.Max(1u, Height >> checked((int)level));
+            return checked((long)width * height * BytesPerPixel);
+        }
+
+        /// <summary>Returns the total tightly packed byte count for every mip level.</summary>
+        public long GetTotalMipChainByteCount()
+        {
+            long total = 0;
+            for (uint level = 0; level < MipLevels; level++)
+                total = checked(total + GetMipLevelByteCount(level));
+            return total;
+        }
+
         public static uint GetMaximumMipLevels(uint width, uint height)
         {
             if (width == 0)

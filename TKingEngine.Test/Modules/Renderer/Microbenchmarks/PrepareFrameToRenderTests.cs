@@ -11,8 +11,7 @@ using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Mathematics.Albredo.Vector2;
-using TKingEngine.Modules.Mesh.Domain;
-using TKingEngine.Modules.Mesh.Layout;
+using TKingEngine.Composition.Modules.Contracts.Rendering;
 using TKingEngine.Modules.Renderer.Manager;
 using TKingEngine.Modules.Time.State;
 using TKingEngine.Test.Core.Microbenchmarks.Pipeline;
@@ -60,7 +59,7 @@ public sealed class PrepareFrameToRenderTests
         }
         finally
         {
-            manager.Dispose();
+            using (threading.EnterRole(ThreadRole.Render)) manager.Dispose();
             threading.Dispose();
         }
     }
@@ -89,7 +88,7 @@ public sealed class PrepareFrameToRenderTests
         }
         finally
         {
-            manager.Dispose();
+            using (threading.EnterRole(ThreadRole.Render)) manager.Dispose();
             threading.Dispose();
         }
     }
@@ -120,7 +119,7 @@ public sealed class PrepareFrameToRenderTests
         }
         finally
         {
-            manager.Dispose();
+            using (threading.EnterRole(ThreadRole.Render)) manager.Dispose();
             threading.Dispose();
         }
     }
@@ -156,7 +155,7 @@ public sealed class PrepareFrameToRenderTests
         using var renderRuntime = new RenderThreadRuntime(threading, lifecycle, new NullLogger(), diag);
 
         renderRuntime.BindPresentationHandler(_ => { });
-        renderRuntime.Configure(() => { });
+        renderRuntime.Configure(manager.Dispose);
         renderRuntime.ConfigureRate(500.0);
         gameRuntime.Configure(() => { }, _ => { }, _ => { }, () => { });
 
@@ -178,7 +177,6 @@ public sealed class PrepareFrameToRenderTests
             threading.BeginShutdown();
             gameRuntime.StopAndJoin();
             renderRuntime.StopAndJoin();
-            manager.Dispose();
         }
 
         var report = handoffCollector.ComputeReport(WarmupSamples);

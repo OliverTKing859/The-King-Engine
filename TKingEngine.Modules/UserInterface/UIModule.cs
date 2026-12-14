@@ -3,11 +3,13 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.UI;
 
 using TKingEngine.Composition.Modules;
-using TKingEngine.Composition.Modules.Context;
+using TKingEngine.Composition.Modules.Contracts;
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
 
 using TKingEngine.Internal.Core.Threading;
+using TKingEngine.Internal.Core.Overlay;
+using TKingEngine.Internal.Core.Diagnostics;
 
 using TKingEngine.UI.Facade;
 using TKingEngine.UI.Manager;
@@ -15,7 +17,7 @@ using TKingEngine.UI.Manager;
 namespace TKingEngine.UI;
 
 /// <summary>Composition module that owns and wires the engine UI subsystem.</summary>
-internal sealed class UIModule : IModule
+internal sealed class UIModule : IModule, IUIModuleServices, IOverlayFrameSource
 {
     // ════════════════════════════════════════════════════════════════════════════════
     // FIELDS
@@ -28,10 +30,15 @@ internal sealed class UIModule : IModule
     // PROPERTIES
     // ════════════════════════════════════════════════════════════════════════════════
     public string Name => "UI";
+    public TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity DisposalAffinity
+        => Manager is not null && Manager.RequiresRenderDisposal
+            ? TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Render
+            : TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Platform;
 
     public IUIManager Manager { get; private set; } = null!;
     public UIFacade   Facade  { get; private set; } = null!;
     public IUI        UI      => Facade;
+    public OverlayFrameSnapshot? CurrentFrame => Manager.CurrentFrame;
 
     // ════════════════════════════════════════════════════════════════════════════════
     // CONSTRUCTOR
@@ -54,13 +61,13 @@ internal sealed class UIModule : IModule
         _logger.Info(LogCategory, LogContext, "Build completed");
     }
 
-    public void Config() { }
+    public void Configure(IServiceContext services) { }
 
-    public void Wire(IModuleContext context, IServiceContext services)
+    public void Wire(IServiceContext services)
     {
-        ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(services);
         Manager.BindThreadingContext(services.Get<IEngineThreadingContext>());
+        Manager.BindDiagnosticsSink(services.Get<IEngineDiagnosticsSink>());
     }
 
     public void Validate()
@@ -84,17 +91,14 @@ internal sealed class UIModule : IModule
         // The ImGui context is render-thread owned and disposed at the render boundary.
     }
 
-    public void Dispose()
+    public void Disposed()
     {
         _logger.Info(LogCategory, LogContext, "Dispose started");
+        Manager?.DisposeRenderResources();
         Manager = null!;
         Facade  = null!;
         _logger.Info(LogCategory, LogContext, "Dispose completed");
     }
 
-    /// <summary>
-    ///     Disposes render-thread–owned UI resources.
-    ///     Must be called on the render thread before module disposal.
-    /// </summary>
-    internal void DisposeRenderResources() => Manager?.DisposeRenderResources();
+    IUI IUIModuleServices.UI => UI;
 }

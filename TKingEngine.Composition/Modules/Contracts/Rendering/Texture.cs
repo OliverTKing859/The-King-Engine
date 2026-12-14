@@ -1,7 +1,7 @@
 using TKingEngine.API.Module.Texture.Format;
 using TKingEngine.API.Module.Texture;
 
-namespace TKingEngine.Modules.Texture.Domain
+namespace TKingEngine.Composition.Modules.Contracts.Rendering
 {
     /// <summary>
     /// Internal logical texture representation. GPU resources are owned by TextureManager.

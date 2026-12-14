@@ -1,32 +1,38 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Module.Mesh;
 using TKingEngine.Composition.Modules;
-using TKingEngine.Composition.Modules.Context;
+using TKingEngine.Composition.Modules.Contracts;
+using TKingEngine.Composition.Modules.Contracts.Rendering;
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
 using TKingEngine.Internal.Core.Threading;
-using TKingEngine.Modules.Graphics.Manager;
+using TKingEngine.Graphics.Binding.Buffer;
 using TKingEngine.Modules.Mesh.Facade;
 using TKingEngine.Modules.Mesh.Manager;
-
-using TKingEngine.Modules.Graphics;
 
 namespace TKingEngine.Modules.Mesh
 {
     /// <summary>
     ///     Integriert das Mesh-Subsystem in die Root-Komposition und verbindet Mesh-Fassade, Manager und GraphicsDevice.
     /// </summary>
-    internal sealed class MeshModule : IModule
+    internal sealed class MeshModule : IModule, IMeshModuleServices, IMeshRenderDataProvider
     {
         private readonly ILogger _logger;
         private static readonly LogCategory LogCategory = LogCategory.Root;
         private static readonly string LogContext = nameof(MeshModule);
 
         public string Name => "Mesh";
+        public TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity DisposalAffinity
+            => Manager is not null && Manager.RequiresRenderDisposal
+                ? TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Render
+                : TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Platform;
 
         public IMeshManager Manager { get; private set; } = null!;
 
         public MeshFacade Facade { get; private set; } = null!;
+
+        public IMesh Mesh => Facade;
 
         public MeshModule(ILogger logger)
         {
@@ -41,21 +47,20 @@ namespace TKingEngine.Modules.Mesh
             Facade = new MeshFacade(Manager);
         }
 
-        public void Config()
+        public void Configure(IServiceContext services)
         {
             _logger.Debug(LogCategory, LogContext, "Config skipped");
         }
 
-        public void Wire(IModuleContext context, IServiceContext services)
+        public void Wire(IServiceContext services)
         {
-            ArgumentNullException.ThrowIfNull(context);
             ArgumentNullException.ThrowIfNull(services);
 
             _logger.Info(LogCategory, LogContext, "Wire started");
 
-            GraphicsModule graphicsModule = context.Get<GraphicsModule>();
+            IGraphicsDeviceProvider graphics = services.Get<IGraphicsDeviceProvider>();
             Manager.BindThreadingContext(services.Get<IEngineThreadingContext>());
-            Manager.AttachDeviceAccessor(() => graphicsModule.Manager.TryGetDevice());
+            Manager.AttachDeviceAccessor(graphics.TryGetDevice);
 
             _logger.Info(LogCategory, LogContext, "Wire completed");
         }
@@ -88,12 +93,19 @@ namespace TKingEngine.Modules.Mesh
             // Mesh runtime work is owned by the Render runtime, stopped before this phase.
         }
 
-        public void Dispose()
+        public void Disposed()
         {
             _logger.Info(LogCategory, LogContext, "Dispose started");
+            Manager?.Dispose();
             Facade = null!;
             Manager = null!;
             _logger.Info(LogCategory, LogContext, "Dispose completed");
         }
+
+        public MeshData CaptureRenderData(IMesh mesh)
+            => Manager.CaptureRenderData(mesh);
+
+        public GraphicsBufferBinding CreateBinding(MeshData meshData)
+            => Manager.CreateBinding(meshData);
     }
 }

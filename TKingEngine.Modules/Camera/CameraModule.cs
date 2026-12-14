@@ -3,8 +3,8 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Camera;
 
 using TKingEngine.Composition.Modules;
+using TKingEngine.Composition.Modules.Contracts;
 using TKingEngine.Composition.Runtime.Registry;
-using TKingEngine.Composition.Modules.Context;
 using TKingEngine.Composition.Services.Context;
 
 using TKingEngine.Modules.Camera;
@@ -17,13 +17,15 @@ namespace TKingEngine.Modules.Camera
     /// <summary>
     /// Composes the input-independent camera foundation into the engine.
     /// </summary>
-    internal sealed class CameraModule : IModule
+    internal sealed class CameraModule : IModule, ICameraModuleServices
     {
         private readonly ILogger _logger;
         private static readonly LogCategory LogCategory = LogCategory.Root;
         private static readonly string LogContext = nameof(CameraModule);
 
         public string Name => "Camera";
+        public TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity DisposalAffinity
+            => TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Platform;
 
         public CameraManager Manager { get; private set; } = null!;
 
@@ -31,7 +33,7 @@ namespace TKingEngine.Modules.Camera
 
         public CameraFacade Facade { get; private set; } = null!;
 
-        public ICamera Camera => Facade;
+        public TKingEngine.API.Module.Camera.ICamera Camera => Facade;
 
         public CameraModule(ILogger logger)
         {
@@ -46,12 +48,11 @@ namespace TKingEngine.Modules.Camera
             _logger.Info(LogCategory, LogContext, "Build completed");
         }
 
-        public void Config()
+        public void Configure(IServiceContext services)
         { }
 
-        public void Wire(IModuleContext context, IServiceContext services)
+        public void Wire(IServiceContext services)
         {
-            ArgumentNullException.ThrowIfNull(context);
             ArgumentNullException.ThrowIfNull(services);
 
             Manager.BindThreadingContext(services.Get<global::TKingEngine.Internal.Core.Threading.IEngineThreadingContext>());
@@ -82,12 +83,14 @@ namespace TKingEngine.Modules.Camera
             // Camera state is Game-owned and has no independent runtime loop.
         }
 
-        public void Dispose()
+        public void Disposed()
         {
             Manager.Dispose();
             Manager = null!;
             Facade = null!;
             Registry = null!;
         }
+
+        ICamera ICameraModuleServices.Camera => Camera;
     }
 }

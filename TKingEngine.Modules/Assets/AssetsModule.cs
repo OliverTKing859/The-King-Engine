@@ -1,9 +1,9 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Assets;
-using TKingEngine.API.Module.Texture;
 using TKingEngine.Composition.Modules;
-using TKingEngine.Composition.Modules.Context;
+using TKingEngine.Composition.Modules.Contracts;
+using TKingEngine.Composition.Modules.Contracts.Assets;
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
 
@@ -13,10 +13,6 @@ using TKingEngine.Modules.Assets.Facade;
 using TKingEngine.Modules.Assets.Loader;
 using TKingEngine.Modules.Assets.Manager;
 using TKingEngine.Modules.Assets.Registry;
-using TKingEngine.Modules.Texture.Loader;
-
-using TKingEngine.Modules.Shader;
-using TKingEngine.Modules.Texture;
 
 namespace TKingEngine.Modules.Assets
 {
@@ -64,7 +60,7 @@ namespace TKingEngine.Modules.Assets
     ///         <seealso cref=""/>
     ///     </para>
     /// </remarks>
-    internal sealed class AssetsModule : IModule
+    internal sealed class AssetsModule : IModule, IAssetsModuleServices, IAssetLoader
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
@@ -80,6 +76,8 @@ namespace TKingEngine.Modules.Assets
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public string Name => "Assets";
+        public TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity DisposalAffinity
+            => TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Platform;
 
         /// <summary>
         /// </summary>
@@ -200,7 +198,7 @@ namespace TKingEngine.Modules.Assets
         /// <inheritdoc />
         /// <remarks>
         /// </remarks>
-        public void Config()
+        public void Configure(IServiceContext services)
         {
             _logger.Debug(
                 LogCategory,
@@ -217,14 +215,9 @@ namespace TKingEngine.Modules.Assets
         ///     <para>
         ///     </para>
         /// </remarks>
-        /// <param name="context">🧩 <i></i></param>
-        /// <param name="services">🧷 <i>Shared service container used to resolve the assets backend service factory.</i></param>
-        public void Wire(
-            IModuleContext  context,
-            IServiceContext services
-            )
+        /// <param name="services">Composition services used to resolve asset contributors.</param>
+        public void Wire(IServiceContext services)
         {
-            ArgumentNullException.ThrowIfNull(context);
             ArgumentNullException.ThrowIfNull(services);
 
             _logger.Info(
@@ -233,19 +226,11 @@ namespace TKingEngine.Modules.Assets
                 "Wire started"
             );
 
-            var textureModule = context.Get<TextureModule>();
+            if (services.TryGet<IReadOnlyList<IAssetTypeContributor>>(out var contributors))
+                foreach (IAssetTypeContributor contributor in contributors!)
+                    contributor.RegisterAssetTypes(Registry);
 
-            if (context.TryGet<ShaderModule>(out var shaderModule))
-                Registry.Register(path => shaderModule!.Loader.Load(path));
-            Registry.Register<ITexture>(new TextureLoader(
-                _logger,
-                Loader,
-                textureModule.Manager,
-                () => textureModule.ImageService
-                    ?? throw new InvalidOperationException("The image service is not active.")
-            ).Load);
-
-            Facade = new AssetsFacade(Registry, Loader, textureModule.Manager);
+            Facade = new AssetsFacade(Registry, Loader, services.Get<ITextureAssetServices>());
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -326,7 +311,7 @@ namespace TKingEngine.Modules.Assets
         {
         }
 
-        public void Dispose()
+        public void Disposed()
         {
             _logger.Info(
                 LogCategory,
@@ -345,5 +330,19 @@ namespace TKingEngine.Modules.Assets
                 "Dispose completed"
             );
         }
+
+        IAssets IAssetsModuleServices.Assets => Assets;
+
+        IAssetLoader IAssetsModuleServices.Loader => Loader;
+
+        string? IAssetLoader.ResolveAssetPath(string path) => Loader.ResolveAssetPath(path);
+        byte[] IAssetLoader.LoadBinaryAsset(string path) => Loader.LoadBinaryAsset(path);
+        string IAssetLoader.LoadTextAsset(string path) => Loader.LoadTextAsset(path);
+        void IAssetLoader.ClearCachedPath(string path) => Loader.ClearCachedPath(path);
+        bool IAssetLoader.TryGetLogicalPath(string physicalPath, out string? logicalKey)
+            => Loader.TryGetLogicalPath(physicalPath, out logicalKey);
+        IReadOnlyList<string> IAssetLoader.GetMountRoots(string mountId) => Loader.GetMountRoots(mountId);
+        IReadOnlyList<string> IAssetLoader.EnumerateFiles(string mountedDirectory, string searchPattern)
+            => Loader.EnumerateFiles(mountedDirectory, searchPattern);
     }
 }

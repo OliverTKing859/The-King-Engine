@@ -29,8 +29,6 @@
 
 - TKE.API Core: Fragen was wirkich zur Public API dazu gehört.
 
-- Config(Window Title in Engine, nicht vorhaben)
-
-- Alle Module sollen eine neue explizite Lifecycle Funktion bekommen, zwischen Runtime() und Disposed(), Shutdown().
+- Config(Window Title in Engine, nicht vorhanden)
 
 - RenderThread wird nicht mit Vulkan richtig disposed.

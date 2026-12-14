@@ -23,6 +23,8 @@ internal sealed class UIManager : IUIManager
     private          IEngineThreadingContext? _threading;
     private          bool                   _disposed;
 
+    public bool RequiresRenderDisposal => _imguiService is not null;
+
     // ════════════════════════════════════════════════════════════════════════════════
     // IOverlayFrameSource
     // ════════════════════════════════════════════════════════════════════════════════
@@ -109,10 +111,11 @@ internal sealed class UIManager : IUIManager
     // ════════════════════════════════════════════════════════════════════════════════
     public void DisposeRenderResources()
     {
-        _threading?.RequireRole(ThreadRole.Render);
-
         if (_disposed)
             return;
+
+        if (RequiresRenderDisposal)
+            _threading?.RequireRole(ThreadRole.Render);
 
         // Mark disposed before releasing resources so that any concurrent
         // Render() call (unexpected but defensive) is rejected immediately.

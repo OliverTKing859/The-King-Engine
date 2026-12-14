@@ -1,20 +1,20 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Module.Material;
 using TKingEngine.Composition.Modules;
-using TKingEngine.Composition.Modules.Context;
+using TKingEngine.Composition.Modules.Contracts;
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
 using TKingEngine.Modules.Material.Facade;
 using TKingEngine.Modules.Material.Manager;
 
-using TKingEngine.Modules.Shader;
 
 namespace TKingEngine.Modules.Material
 {
     /// <summary>
     /// Integrates logical materials into the engine composition.
     /// </summary>
-    internal sealed class MaterialModule : IModule
+    internal sealed class MaterialModule : IModule, IMaterialModuleServices
     {
         private readonly ILogger _logger;
         private static readonly LogCategory LogCategory = LogCategory.Root;
@@ -26,6 +26,8 @@ namespace TKingEngine.Modules.Material
         }
 
         public string Name => "Material";
+        public TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity DisposalAffinity
+            => TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Platform;
         public IMaterialManager Manager { get; private set; } = null!;
         public MaterialFacade Facade { get; private set; } = null!;
 
@@ -36,14 +38,13 @@ namespace TKingEngine.Modules.Material
             Facade = new MaterialFacade(Manager);
         }
 
-        public void Config() => _logger.Debug(LogCategory, LogContext, "Config skipped");
+        public void Configure(IServiceContext services) => _logger.Debug(LogCategory, LogContext, "Configure skipped");
 
-        public void Wire(IModuleContext context, IServiceContext services)
+        public void Wire(IServiceContext services)
         {
-            ArgumentNullException.ThrowIfNull(context);
             ArgumentNullException.ThrowIfNull(services);
             Manager.BindThreadingContext(services.Get<global::TKingEngine.Internal.Core.Threading.IEngineThreadingContext>());
-            Manager.AttachShader(context.Get<ShaderModule>().Shader);
+            Manager.AttachShader(services.Get<IShaderModuleServices>().Shader);
         }
 
         public void Validate()
@@ -66,11 +67,13 @@ namespace TKingEngine.Modules.Material
             // Materials do not own independent runtime activity.
         }
 
-        public void Dispose()
+        public void Disposed()
         {
             Facade?.Dispose();
             Facade = null!;
             Manager = null!;
         }
+
+        public IMaterial Material => Facade;
     }
 }

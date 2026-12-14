@@ -8,6 +8,7 @@ namespace TKingEngine.UI.Manager;
 /// <summary>Internal contract for the UI subsystem manager.</summary>
 internal interface IUIManager : IOverlayFrameSource, IRenderable
 {
+    bool RequiresRenderDisposal { get; }
     bool  IsEnabled { get; }
     void  SetEnabled(bool enabled);
     float Scale     { get; set; }

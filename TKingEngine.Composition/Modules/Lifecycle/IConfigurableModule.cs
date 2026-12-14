@@ -1,4 +1,6 @@
-﻿namespace TKingEngine.Composition.Modules.Lifecycle
+﻿using TKingEngine.Composition.Services.Context;
+
+namespace TKingEngine.Composition.Modules.Lifecycle
 {
     /// <summary>
     ///     🤝 Defines a module that supports <b>configuration loading</b>
@@ -17,7 +19,7 @@
     /// </remarks>
     public interface IConfigurableModule
     {
-        /// <summary>🛠️ Applies configuration data and prepares runtime parameters.</summary>
-        void Config();
+        /// <summary>Applies configuration data and prepares module runtime parameters.</summary>
+        void Configure(IServiceContext services);
     }
 }

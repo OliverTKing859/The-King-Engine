@@ -1,3 +1,5 @@
+using TKingEngine.Composition.Modules.Contracts.Assets;
+
 namespace TKingEngine.Modules.Assets.Registry
 {
     /// <summary>

@@ -3,9 +3,10 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
 using TKingEngine.Composition.Modules;
-using TKingEngine.Composition.Modules.Context;
+using TKingEngine.Composition.Modules.Contracts;
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
+using TKingEngine.Internal.Core.Time;
 
 using TKingEngine.Modules.Time.Facade;
 using TKingEngine.Modules.Time.State;
@@ -15,7 +16,7 @@ namespace TKingEngine.Modules.Time
     /// <summary>
     ///     Root composition module for the engine time subsystem.
     /// </summary>
-    internal sealed class TimeModule : IModule
+    internal sealed class TimeModule : IModule, ITimeModuleServices
     {
         private readonly ILogger _logger;
         private static readonly LogCategory LogCategory = LogCategory.Root;
@@ -28,9 +29,11 @@ namespace TKingEngine.Modules.Time
         public TimeFacade Facade { get; private set; } = null!;
 
         /// <summary>Public time contract exposed to engine consumers.</summary>
-        public ITime Time => Facade;
+        public TKingEngine.API.Core.Time.ITime Time => Facade;
 
         public string Name => "Time";
+        public TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity DisposalAffinity
+            => TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Platform;
 
         public TimeModule(ILogger logger)
         {
@@ -53,12 +56,11 @@ namespace TKingEngine.Modules.Time
             Facade = new TimeFacade(Manager);
         }
 
-        public void Config()
+        public void Configure(IServiceContext services)
             => _logger.Debug(LogCategory, LogContext, "Config skipped");
 
-        public void Wire(IModuleContext context, IServiceContext services)
+        public void Wire(IServiceContext services)
         {
-            ArgumentNullException.ThrowIfNull(context);
             ArgumentNullException.ThrowIfNull(services);
 
             Manager.BindThreadingContext(services.Get<global::TKingEngine.Internal.Core.Threading.IEngineThreadingContext>());
@@ -94,7 +96,7 @@ namespace TKingEngine.Modules.Time
             // Time state has no independent runtime activity.
         }
 
-        public void Dispose()
+        public void Disposed()
         {
             _logger.Info(LogCategory, LogContext, "Dispose started");
 
@@ -103,5 +105,8 @@ namespace TKingEngine.Modules.Time
 
             _logger.Info(LogCategory, LogContext, "Dispose completed");
         }
+
+        public IEngineTime EngineTime => Manager;
+        public TKingEngine.Core.Time.Timing.ITimeUpdater TimeUpdater => Manager;
     }
 }

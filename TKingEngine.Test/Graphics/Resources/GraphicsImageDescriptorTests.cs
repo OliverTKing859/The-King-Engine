@@ -128,5 +128,15 @@ namespace TKingEngine.Test.Graphics.Resources
             // is independent of the allocated mip-chain depth.
             Assert.Equal(singleMip.GetMipLevel0ByteCount(), mipChain.GetMipLevel0ByteCount());
         }
+
+        [Fact]
+        public void MipChainByteCount_SumsEachClampedLevel()
+        {
+            GraphicsImageDescriptor descriptor = new(16, 8, GraphicsImageFormat.Rgba8Unorm, 5);
+
+            Assert.Equal(16 * 8 * 4 + 8 * 4 * 4 + 4 * 2 * 4 + 2 * 1 * 4 + 1 * 1 * 4,
+                descriptor.GetTotalMipChainByteCount());
+            Assert.Equal(4, descriptor.GetMipLevelByteCount(4));
+        }
     }
 }

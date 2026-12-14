@@ -3,14 +3,17 @@ using TKingEngine.Graphics.Device;
 using TKingEngine.API.Module.Texture;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Threading;
-using TKingEngine.Modules.Texture.Domain;
-using TextureData = TKingEngine.Modules.Texture.Domain.Texture;
 using TKingEngine.Graphics.Binding.Resource;
+using TKingEngine.Composition.Modules.Contracts.Rendering;
+
+using TextureData = TKingEngine.Composition.Modules.Contracts.Rendering.Texture;
 
 namespace TKingEngine.Modules.Texture.Manager
 {
     internal interface ITextureManager : IInitializable, IDisposable
     {
+        bool RequiresRenderDisposal { get; }
+
         void AttachDeviceAccessor(Func<GraphicsDevice?> deviceAccessor);
 
         void BindThreadingContext(IEngineThreadingContext threading);
@@ -24,6 +27,10 @@ namespace TKingEngine.Modules.Texture.Manager
         TextureData? Get(string name);
 
         void SetFilter(string name, TextureFilter filter);
+
+        TextureSamplerCapabilities GetSamplerCapabilities();
+
+        ITextureSamplerPreparation PrepareSamplers(IReadOnlyCollection<TextureSamplerSettings> profiles);
 
         TextureRenderData CaptureRenderData(ITexture texture);
 

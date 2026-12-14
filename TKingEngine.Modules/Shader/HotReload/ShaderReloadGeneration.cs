@@ -37,7 +37,11 @@ internal sealed class ShaderReloadGenerationStore : IDisposable
         lock (_sync)
         {
             foreach (SubjectState state in _subjects.Values)
+            {
                 state.Cancellation?.Cancel();
+                state.Cancellation?.Dispose();
+                state.Cancellation = null;
+            }
             _subjects.Clear();
         }
     }

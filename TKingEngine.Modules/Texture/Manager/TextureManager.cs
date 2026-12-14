@@ -7,13 +7,13 @@ using TKingEngine.Graphics.Device;
 using TKingEngine.Graphics.Image;
 using TKingEngine.Graphics.Resources;
 using TKingEngine.Graphics.Sampler;
-using TKingEngine.Graphics.Transfer;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Threading;
+using TKingEngine.Composition.Modules.Contracts.Rendering;
 
-using TKingEngine.Modules.Texture.Domain;
+using System.Collections.Concurrent;
 
-using TextureData = TKingEngine.Modules.Texture.Domain.Texture;
+using TextureData = TKingEngine.Composition.Modules.Contracts.Rendering.Texture;
 
 namespace TKingEngine.Modules.Texture.Manager
 {
@@ -31,15 +31,18 @@ namespace TKingEngine.Modules.Texture.Manager
 
         private readonly Dictionary<string, TextureData>        _textures  = new(StringComparer.Ordinal);
         private readonly Dictionary<TextureData, TextureGpuResource> _resources = new();
+        private readonly Dictionary<GraphicsSamplerDescriptor, GraphicsSampler> _samplers = new();
+        private readonly ConcurrentQueue<(TextureSamplerSettings[] Profiles, TextureSamplerPreparation Ticket)> _pendingSamplerPreparations = new();
         private readonly Dictionary<IReadOnlyDictionary<string, TextureRenderData>, GraphicsResourceSet> _resourceSets =
             new(ReferenceEqualityComparer.Instance);
-        private readonly Queue<(GraphicsSampler Sampler, GraphicsTransferFence Fence)> _pendingSamplerDisposals = new();
 
         private Func<GraphicsDevice?>? _deviceAccessor;
         private GraphicsDevice?        _graphicsDevice;
         private IEngineThreadingContext? _threading;
 
         private bool _isDisposed;
+
+        public bool RequiresRenderDisposal => _graphicsDevice is not null || _resources.Count > 0;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -84,8 +87,9 @@ namespace TKingEngine.Modules.Texture.Manager
 
             if (_graphicsDevice is not null)
             {
+                ProcessPendingSamplerPreparations(_graphicsDevice);
                 foreach (TextureData texture in _textures.Values)
-                    CreateGpuResource(texture, texture.Filter);
+                    CreateGpuResource(texture);
             }
         }
 
@@ -157,10 +161,10 @@ namespace TKingEngine.Modules.Texture.Manager
             if (!_textures.TryGetValue(texture.Name, out TextureData? data))
                 throw new InvalidOperationException($"Texture '{texture.Name}' is not registered with this manager.");
 
-            return new TextureRenderData(data, data.Filter);
+            return new TextureRenderData(data, TextureSamplerSettings.FromLegacyFilter(data.Filter));
         }
 
-        private void CreateGpuResource(TextureData texture, TextureFilter filter)
+        private void CreateGpuResource(TextureData texture)
         {
             if (_graphicsDevice is null || _resources.ContainsKey(texture))
                 return;
@@ -175,9 +179,7 @@ namespace TKingEngine.Modules.Texture.Manager
             );
 
             GraphicsImageView view  = _graphicsDevice.CreateImageView(image, new GraphicsImageViewDescriptor());
-            GraphicsSampler sampler = _graphicsDevice.CreateSampler(new GraphicsSamplerDescriptor(filter));
-
-            _resources.Add(texture, new TextureGpuResource(image, view, sampler, filter));
+            _resources.Add(texture, new TextureGpuResource(image, view));
         }
 
         public TextureData? Get(string name)
@@ -200,6 +202,34 @@ namespace TKingEngine.Modules.Texture.Manager
             texture.Filter = filter;
         }
 
+        public TextureSamplerCapabilities GetSamplerCapabilities()
+        {
+            GraphicsDevice device = _graphicsDevice
+                ?? throw new InvalidOperationException("Texture sampler capabilities are unavailable before graphics initialization.");
+            return new TextureSamplerCapabilities(
+                device.Capabilities.Features.SamplerAnisotropy,
+                device.Capabilities.Limits.MaxSamplerAnisotropy);
+        }
+
+        public ITextureSamplerPreparation PrepareSamplers(IReadOnlyCollection<TextureSamplerSettings> profiles)
+        {
+            _threading?.RequireRole(ThreadRole.Game);
+            ObjectDisposedException.ThrowIf(_isDisposed, this);
+            ArgumentNullException.ThrowIfNull(profiles);
+            TextureSamplerSettings[] snapshot = profiles.ToArray();
+            if (snapshot.Any(static profile => profile is null))
+                throw new ArgumentException("Sampler profiles cannot contain null values.", nameof(profiles));
+
+            TextureSamplerPreparation ticket = new();
+            if (snapshot.Length == 0)
+            {
+                ticket.Complete();
+                return ticket;
+            }
+            _pendingSamplerPreparations.Enqueue((snapshot, ticket));
+            return ticket;
+        }
+
         public GraphicsResourceSet? CreateResourceSet(
             IReadOnlyDictionary<string, TextureRenderData> textureReferences)
         {
@@ -212,8 +242,7 @@ namespace TKingEngine.Modules.Texture.Manager
             GraphicsDevice device = _graphicsDevice
                 ?? throw new InvalidOperationException("The texture graphics device is not initialized.");
 
-            // Retire any samplers whose GPU-side fence has signalled.
-            DrainCompletedSamplerDisposals();
+            ProcessPendingSamplerPreparations(device);
 
             if (_resourceSets.TryGetValue(textureReferences, out GraphicsResourceSet? existingSet))
                 return existingSet;
@@ -228,23 +257,12 @@ namespace TKingEngine.Modules.Texture.Manager
                 TextureData texture = textureSnapshot.Texture;
                 if (!_resources.TryGetValue(texture, out TextureGpuResource? resource))
                 {
-                    CreateGpuResource(texture, textureSnapshot.Filter);
+                    CreateGpuResource(texture);
                     resource = _resources[texture];
                 }
-                else if (resource.Filter != textureSnapshot.Filter)
-                {
-                    // Queue the old sampler for deferred disposal after the GPU is done.
-                    // CreateQueueFence() submits a no-op to the graphics queue and returns a
-                    // fence that signals when all prior work on that queue is complete.
-                    GraphicsTransferFence completionFence = device.CreateQueueFence();
-                    GraphicsSampler newSampler = device.CreateSampler(
-                        new GraphicsSamplerDescriptor(textureSnapshot.Filter));
-                    GraphicsSampler oldSampler = resource.ReplaceSampler(newSampler, textureSnapshot.Filter);
-                    _pendingSamplerDisposals.Enqueue((oldSampler, completionFence));
-                    _resourceSets.Clear();
-                }
 
-                resourcesBySlot.Add(slot, resource.AsGraphicsResource());
+                resourcesBySlot.Add(slot, resource.AsGraphicsResource(
+                    GetOrCreateSampler(device, textureSnapshot.Settings)));
             }
 
             GraphicsResourceSet resourceSet = new(resourcesBySlot);
@@ -264,37 +282,22 @@ namespace TKingEngine.Modules.Texture.Manager
         // ════════════════════════════════════════════════════════════════════════════════
         // RESOURCE LIFECYCLE
         // ════════════════════════════════════════════════════════════════════════════════
-        private void DrainCompletedSamplerDisposals()
-        {
-            while (_pendingSamplerDisposals.TryPeek(out var pending) && pending.Fence.IsComplete)
-            {
-                _pendingSamplerDisposals.Dequeue();
-                pending.Sampler.Dispose();
-                pending.Fence.Dispose();
-            }
-        }
-
-        private void FlushAllPendingSamplerDisposals()
-        {
-            while (_pendingSamplerDisposals.TryDequeue(out var pending))
-            {
-                pending.Fence.Wait();
-                pending.Sampler.Dispose();
-                pending.Fence.Dispose();
-            }
-        }
-
         public void Dispose()
         {
             if (_isDisposed)
                 return;
 
-            _threading?.RequireRole(ThreadRole.Render);
+            if (RequiresRenderDisposal)
+                _threading?.RequireRole(ThreadRole.Render);
 
             _graphicsDevice?.WaitIdle();
 
-            // All GPU work is done after WaitIdle; flush any deferred sampler disposals.
-            FlushAllPendingSamplerDisposals();
+            while (_pendingSamplerPreparations.TryDequeue(out var pending))
+                pending.Ticket.Fail("Texture manager was disposed before sampler preparation completed.");
+
+            foreach (GraphicsSampler sampler in _samplers.Values)
+                sampler.Dispose();
+            _samplers.Clear();
 
             foreach (TextureGpuResource resource in _resources.Values)
                 resource.Dispose();
@@ -324,5 +327,76 @@ namespace TKingEngine.Modules.Texture.Manager
                 TextureFormat.Rgba8Unorm => GraphicsImageFormat.Rgba8Unorm,
                 _ => throw new ArgumentOutOfRangeException(nameof(format), format, "Unsupported texture format.")
             };
+
+        private GraphicsSampler GetOrCreateSampler(
+            GraphicsDevice device,
+            TextureSamplerSettings settings)
+        {
+            GraphicsSamplerDescriptor descriptor = CreateSamplerDescriptor(settings, device);
+            if (_samplers.TryGetValue(descriptor, out GraphicsSampler? existing))
+                return existing;
+            GraphicsSampler created = device.CreateSampler(descriptor);
+            _samplers.Add(descriptor, created);
+            _resourceSets.Clear();
+            return created;
+        }
+
+        private void ProcessPendingSamplerPreparations(GraphicsDevice device)
+        {
+            while (_pendingSamplerPreparations.TryDequeue(out var request))
+            {
+                Dictionary<GraphicsSamplerDescriptor, GraphicsSampler> staged = new();
+                try
+                {
+                    foreach (TextureSamplerSettings settings in request.Profiles)
+                    {
+                        GraphicsSamplerDescriptor descriptor = CreateSamplerDescriptor(settings, device);
+                        if (_samplers.ContainsKey(descriptor) || staged.ContainsKey(descriptor))
+                            continue;
+                        staged.Add(descriptor, device.CreateSampler(descriptor));
+                    }
+
+                    foreach ((GraphicsSamplerDescriptor descriptor, GraphicsSampler sampler) in staged)
+                        _samplers.Add(descriptor, sampler);
+                    if (staged.Count > 0)
+                        _resourceSets.Clear();
+                    request.Ticket.Complete();
+                }
+                catch (Exception exception)
+                {
+                    foreach (GraphicsSampler sampler in staged.Values)
+                        sampler.Dispose();
+                    request.Ticket.Fail(exception.Message);
+                }
+            }
+        }
+
+        private static GraphicsSamplerDescriptor CreateSamplerDescriptor(
+            TextureSamplerSettings settings,
+            GraphicsDevice device)
+        {
+            int maxMipLevel = settings.MaxMipLevel;
+            float effectiveAnisotropy = ResolveAnisotropy(settings.Anisotropy, device);
+            TextureSamplerSettings effectiveSettings = new(
+                settings.MagnificationFilter,
+                settings.MinificationFilter,
+                settings.MipmapFilter,
+                maxMipLevel,
+                effectiveAnisotropy,
+                settings.AddressU,
+                settings.AddressV,
+                settings.AddressW);
+            return new GraphicsSamplerDescriptor(
+                effectiveSettings,
+                maxMipLevel,
+                Math.Max(1f, effectiveAnisotropy));
+        }
+
+        private static float ResolveAnisotropy(float requested, GraphicsDevice device)
+        {
+            if (requested <= 1f || !device.Capabilities.Features.SamplerAnisotropy)
+                return 0f;
+            return Math.Min(requested, device.Capabilities.Limits.MaxSamplerAnisotropy);
+        }
     }
 }

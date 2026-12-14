@@ -9,7 +9,7 @@ using TKingEngine.Graphics.Primitives;
 using TKingEngine.Graphics.Sampler;
 using TKingEngine.Graphics.Transfer;
 using TKingEngine.Internal.Core.Threading;
-using TKingEngine.Modules.Graphics.Manager;
+using TKingEngine.Composition.Modules.Contracts.Rendering;
 
 namespace TKingEngine.Test.Modules.Renderer.Microbenchmarks;
 
@@ -25,6 +25,7 @@ namespace TKingEngine.Test.Modules.Renderer.Microbenchmarks;
 /// </remarks>
 internal sealed class StubGraphicsManager : IGraphicsManager
 {
+    public bool RequiresRenderDisposal => false;
     private Action<ulong>? _completionHandler;
     private readonly StubDevice    _device    = new();
     private readonly StubPresenter _presenter = new();

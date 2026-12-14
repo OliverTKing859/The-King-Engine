@@ -2,7 +2,7 @@ using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Stage;
 using TKingEngine.Internal.Shader.Domain;
 
-namespace TKingEngine.Modules.Shader.Binary
+namespace TKingEngine.Composition.Modules.Contracts.Rendering
 {
     /// <summary>
     ///     Exposes shader binaries required by runtime graphics initialization.

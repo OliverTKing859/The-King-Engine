@@ -5,7 +5,7 @@ using TKingEngine.Infrastructure.Configuration.Loader;
 using TKingEngine.Infrastructure.Configuration.Sources;
 using TKingEngine.Infrastructure.Text.Configuration;
 using TKingEngine.Internal.Configuration;
-using TKingEngine.Modules.Configuration;
+using TKingEngine.Composition.Modules.Contracts.Configuration;
 
 namespace TKingEngine.Root.Bootstrap;
 

@@ -4,7 +4,8 @@ using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Core.HotReload;
-using TKingEngine.Core.Threading;
+using TKingEngine.Composition.Modules.Contracts;
+using TKingEngine.Composition.Modules.Contracts.Configuration;
 using TKingEngine.Infrastructure.Configuration.Loader;
 using TKingEngine.Infrastructure.Configuration.Sources;
 using TKingEngine.Infrastructure.Text.Configuration;
@@ -22,6 +23,7 @@ internal sealed class ConfigurationService : IDisposable
     private const string EngineOwnershipPrefix = "Engine";
     /// <summary>Game-side file the engine writes runtime engine settings into.</summary>
     private const string PersistedEngineSettingsFileName = "EngineSettingsOverride.toml";
+    private const string PersistedGameSettingsFileName = "GameSettings.toml";
     private const string OptionsFolderName = "options";
     private const string ConfigFolderName  = "Config";
     /// <summary>Subdirectory that holds bootstrap-only configuration; excluded from runtime loads.</summary>
@@ -56,7 +58,8 @@ internal sealed class ConfigurationService : IDisposable
     private ResourceChangeStabilizer? _stabilizer;
     private Action? _wakeGameThread;
     private IEngineThreadingContext? _threading;
-    private WorkerPool? _workerPool;
+    private IEngineWorkerPool? _workerPool;
+    private int _stopping;
 
     public event Func<IGameConfiguration, bool>? Applying;
 
@@ -155,7 +158,7 @@ internal sealed class ConfigurationService : IDisposable
     public void BindThreadingContext(IEngineThreadingContext threading)
         => this._threading = threading ?? throw new ArgumentNullException(nameof(threading));
 
-    public void BindWorkerPool(WorkerPool workerPool)
+    public void BindWorkerPool(IEngineWorkerPool workerPool)
         => this._workerPool = workerPool ?? throw new ArgumentNullException(nameof(workerPool));
 
     public void LoadStartupConfiguration(ConfigManager manager)
@@ -180,9 +183,9 @@ internal sealed class ConfigurationService : IDisposable
         while (_pendingReloadRequests.Reader.TryRead(out string? configurationRoot))
             _workerPool?.Submit(_ => CreateReloadCandidate());
 
-        while (_workerPool?.TryReadResult(out WorkerResult result) == true)
+        while (_workerPool?.TryReadResult(out IEngineWorkerResult result) == true)
         {
-            if (result.Status == WorkerWorkStatus.Completed &&
+            if (result.IsCompleted &&
                 result.Value is ConfigurationReloadCandidate candidate &&
                 !_pendingGameApplications.Writer.TryWrite(candidate))
             {
@@ -232,6 +235,16 @@ internal sealed class ConfigurationService : IDisposable
             _stabilizer.Observe,
             _ => { });
         _watcher.Start();
+    }
+
+    /// <summary>Stops accepting new file-change work while leaving final disposal to the module's Disposed phase.</summary>
+    public void StopAcceptingChanges()
+    {
+        if (Interlocked.Exchange(ref _stopping, 1) != 0)
+            return;
+
+        _watcher?.Stop();
+        _pendingReloadRequests.Writer.TryComplete();
     }
 
     public void PersistSection(
@@ -295,8 +308,43 @@ internal sealed class ConfigurationService : IDisposable
             $"Persisted section '{section}' to game-local engine settings '{destinationPath}'.");
     }
 
+    /// <summary>Persists the game-owned settings snapshot without writing engine override files.</summary>
+    public void PersistGameSettings(IGameConfiguration configuration)
+    {
+        ArgumentNullException.ThrowIfNull(configuration);
+        if (_gameConfigRoot is null)
+            throw new InvalidOperationException("No game configuration root is available for game settings persistence.");
+
+        string destinationPath = GetGameSettingsPath();
+        var destination = new ConfigurationSource(destinationPath);
+        ConfigurationDocument document = File.Exists(destinationPath)
+            ? new ConfigLoader().Load(destination)
+            : new ConfigurationDocument(
+                destination,
+                new ConfigurationTable(new Dictionary<string, ConfigurationValue>(StringComparer.Ordinal)));
+
+        Dictionary<string, ConfigurationValue> root = new(document.Root.Values, StringComparer.Ordinal);
+        foreach ((string sectionName, object? sectionValue) in configuration.Values)
+        {
+            if (string.IsNullOrWhiteSpace(sectionName))
+                throw new InvalidOperationException("Game settings section names cannot be empty.");
+            ConfigurationValue incoming = ToConfigurationValue(sectionValue);
+            string actualName = root.Keys.FirstOrDefault(
+                candidate => string.Equals(candidate, sectionName, StringComparison.OrdinalIgnoreCase))
+                ?? sectionName;
+            root.TryGetValue(actualName, out ConfigurationValue? existing);
+            root[actualName] = MergeConfigurationValue(existing, incoming);
+        }
+
+        document = document with { Root = new ConfigurationTable(root) };
+        new ConfigurationDocumentFileWriter().WriteToFile(document, destination, new TomlConfigurationWriter());
+        _logger?.Info(LogCategory.Core, nameof(ConfigurationService),
+            $"Persisted game-owned settings to '{destinationPath}'.");
+    }
+
     public void Dispose()
     {
+        StopAcceptingChanges();
         _watcher?.Dispose();
         _stabilizer?.Dispose();
         _pendingGameApplications.Writer.TryComplete();
@@ -337,6 +385,9 @@ internal sealed class ConfigurationService : IDisposable
     {
         try
         {
+            if (Volatile.Read(ref _stopping) != 0)
+                return;
+
             if (_threading?.CancellationToken.IsCancellationRequested == true)
                 return;
 
@@ -485,6 +536,57 @@ internal sealed class ConfigurationService : IDisposable
             return Path.Combine(title, PersistedEngineSettingsFileName);
 
         return Path.Combine(lower, PersistedEngineSettingsFileName);
+    }
+
+    private string GetGameSettingsPath()
+    {
+        string root = _gameConfigRoot!;
+        string lower = Path.Combine(root, "settings");
+        string title = Path.Combine(root, "Settings");
+        string directory = Directory.Exists(lower) ? lower : Directory.Exists(title) ? title : lower;
+        Directory.CreateDirectory(directory);
+        return Path.Combine(directory, PersistedGameSettingsFileName);
+    }
+
+    private static ConfigurationValue ToConfigurationValue(object? value)
+    {
+        if (value is IReadOnlyDictionary<string, object?> readOnlyTable)
+        {
+            Dictionary<string, ConfigurationValue> values = new(StringComparer.Ordinal);
+            foreach ((string key, object? child) in readOnlyTable)
+                values.Add(key, ToConfigurationValue(child));
+            return new ConfigurationTable(values);
+        }
+
+        if (value is IDictionary<string, object?> table)
+        {
+            Dictionary<string, ConfigurationValue> values = new(StringComparer.Ordinal);
+            foreach ((string key, object? child) in table)
+                values.Add(key, ToConfigurationValue(child));
+            return new ConfigurationTable(values);
+        }
+
+        if (value is IEnumerable<object?> sequence && value is not string)
+            return new ConfigurationArray(sequence.Select(ToConfigurationValue).ToArray());
+
+        return new ConfigurationScalar(value);
+    }
+
+    private static ConfigurationValue MergeConfigurationValue(ConfigurationValue? existing, ConfigurationValue incoming)
+    {
+        if (existing is not ConfigurationTable oldTable || incoming is not ConfigurationTable newTable)
+            return incoming;
+
+        Dictionary<string, ConfigurationValue> merged = new(oldTable.Values, StringComparer.Ordinal);
+        foreach ((string key, ConfigurationValue value) in newTable.Values)
+        {
+            string actualKey = merged.Keys.FirstOrDefault(
+                candidate => string.Equals(candidate, key, StringComparison.OrdinalIgnoreCase))
+                ?? key;
+            merged.TryGetValue(actualKey, out ConfigurationValue? oldValue);
+            merged[actualKey] = MergeConfigurationValue(oldValue, value);
+        }
+        return new ConfigurationTable(merged);
     }
 
     private sealed record ConfigurationReloadCandidate(

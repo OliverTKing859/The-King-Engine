@@ -19,6 +19,9 @@
     <ProjectReference Include="..\TKingEngine.Graphics\TKingEngine.Graphics.csproj" />
     <ProjectReference Include="..\TKingEngine.Infrastructure\TKingEngine.Infrastructure.csproj" />
     <ProjectReference Include="..\TKingEngine.Internal\TKingEngine.Internal.csproj" />
+    <ProjectReference Include="..\TKingEngine.Keeper\TKingEngine.Keeper.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <ItemGroup>

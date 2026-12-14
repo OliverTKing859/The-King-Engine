@@ -1,24 +1,32 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Module.Texture;
+using TKingEngine.API.Module.Texture.Format;
 using TKingEngine.Composition.Modules;
-using TKingEngine.Composition.Modules.Context;
+using TKingEngine.Composition.Modules.Contracts.Rendering;
+using TKingEngine.Composition.Modules.Contracts;
+using TKingEngine.Composition.Modules.Contracts.Assets;
+using TKingEngine.Graphics.Binding.Resource;
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
 using TKingEngine.Infrastructure.Image.Backend.Services;
 using TKingEngine.Internal.Image;
 using TKingEngine.Internal.Core.Threading;
-using TKingEngine.Modules.Graphics.Manager;
 using TKingEngine.Modules.Texture.Facade;
 using TKingEngine.Modules.Texture.Manager;
+using TKingEngine.Modules.Texture.Loader;
 
-using TKingEngine.Modules.Graphics;
 
 namespace TKingEngine.Modules.Texture
 {
     /// <summary>
     /// Integrates the texture subsystem into the root composition.
     /// </summary>
-    internal sealed class TextureModule : IModule
+    internal sealed class TextureModule : IModule,
+        ITextureModuleServices,
+        ITextureRenderDataProvider,
+        IAssetTypeContributor,
+        ITextureAssetServices
     {
         private readonly ILogger _logger;
         private static readonly LogCategory LogCategory = LogCategory.Root;
@@ -30,10 +38,15 @@ namespace TKingEngine.Modules.Texture
         }
 
         public string Name => "Texture";
+        public TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity DisposalAffinity
+            => Manager is not null && Manager.RequiresRenderDisposal
+                ? TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Render
+                : TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Platform;
         public ITextureManager Manager { get; private set; } = null!;
         public TextureFacade Facade { get; private set; } = null!;
+        public ITexture Texture => Facade;
         public IImageService? ImageService { get; private set; }
-        private IGraphicsManager? _graphicsManager;
+        private IAssetLoader _assetLoader = null!;
         private IImageBackendServices _imageBackendServices = null!;
         public void Build()
         {
@@ -42,16 +55,18 @@ namespace TKingEngine.Modules.Texture
             Facade = new TextureFacade(Manager);
         }
 
-        public void Config() => _logger.Debug(LogCategory, LogContext, "Config skipped");
-
-        public void Wire(IModuleContext context, IServiceContext services)
+        public void Configure(IServiceContext services)
         {
-            ArgumentNullException.ThrowIfNull(context);
+            _assetLoader = services.Get<IAssetLoader>();
+            _logger.Debug(LogCategory, LogContext, "Configure accepted");
+        }
+
+        public void Wire(IServiceContext services)
+        {
             ArgumentNullException.ThrowIfNull(services);
-            GraphicsModule graphics = context.Get<GraphicsModule>();
+            IGraphicsDeviceProvider graphics = services.Get<IGraphicsDeviceProvider>();
             Manager.BindThreadingContext(services.Get<IEngineThreadingContext>());
-            _graphicsManager = graphics.Manager;
-            Manager.AttachDeviceAccessor(() => graphics.Manager.TryGetDevice());
+            Manager.AttachDeviceAccessor(graphics.TryGetDevice);
             _imageBackendServices = services.Get<IImageBackendServices>();
         }
 
@@ -80,13 +95,52 @@ namespace TKingEngine.Modules.Texture
             // Texture runtime work is owned by the Render runtime, stopped before this phase.
         }
 
-        public void Dispose()
+        public void Disposed()
         {
             ImageService?.Dispose();
             ImageService = null;
+            Manager?.Dispose();
             Facade = null!;
             Manager = null!;
-            _graphicsManager = null;
         }
+
+        public TextureRenderData CaptureRenderData(ITexture texture)
+            => Manager.CaptureRenderData(texture);
+
+        public GraphicsResourceSet? CreateResourceSet(
+            IReadOnlyDictionary<string, TextureRenderData> textures)
+            => Manager.CreateResourceSet(textures);
+
+        public void RegisterAssetTypes(IAssetTypeRegistry registry)
+        {
+            ArgumentNullException.ThrowIfNull(registry);
+            var loader = CreateTextureLoader(_assetLoader);
+            registry.Register<ITexture>(loader.Load);
+        }
+
+        public TextureImageData LoadImage(string path, IAssetLoader loader)
+            => CreateTextureLoader(loader).LoadImage(path);
+
+        public ITexture CreateTexture(string name, TextureImageData image)
+            => CreateTextureLoader(_assetLoader).Create(name, image);
+
+        public ITexture CreateFallbackTexture()
+            => new TextureFacade(Manager, Manager.CreateLogical(
+                "tke:generated/debug_block", 2, 2, TextureFormat.Rgba8Unorm, 1,
+                new byte[] { 255, 0, 255, 255, 0, 0, 0, 255, 0, 0, 0, 255, 255, 0, 255, 255 }));
+
+        public TextureSamplerCapabilities GetSamplerCapabilities()
+            => Manager.GetSamplerCapabilities();
+
+        public ITextureSamplerPreparation PrepareSamplers(IReadOnlyCollection<TextureSamplerSettings> profiles)
+            => Manager.PrepareSamplers(profiles);
+
+        private TextureLoader CreateTextureLoader(IAssetLoader loader)
+            => new(
+                _logger,
+                loader,
+                Manager,
+                () => ImageService
+                    ?? throw new InvalidOperationException("The image service is not active."));
     }
 }

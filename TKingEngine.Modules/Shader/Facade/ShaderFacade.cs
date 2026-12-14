@@ -8,7 +8,7 @@ using TKingEngine.Modules.Shader.Variant;
 using TKingEngine.Modules.Shader.HotReload;
 using TKingEngine.Modules.Shader.Reflection;
 using TKingEngine.Internal.Shader.Artifacts;
-using TKingEngine.Modules.Shader.Binary;
+using TKingEngine.Composition.Modules.Contracts.Rendering;
 using InternalStage = TKingEngine.Internal.Shader.Stage.ShaderStage;
 
 namespace TKingEngine.Modules.Shader.Facade

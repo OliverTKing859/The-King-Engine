@@ -5,13 +5,15 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Graphics;
 
 using TKingEngine.Composition.Modules;
-using TKingEngine.Composition.Modules.Context;
+using TKingEngine.Composition.Modules.Contracts;
+using TKingEngine.Composition.Modules.Contracts.Rendering;
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
 
 using TKingEngine.Infrastructure.Graphics.Backend.Services;
 using TKingEngine.Graphics.Presentation;
 using TKingEngine.Graphics.Primitives;
+using TKingEngine.Graphics.Device;
 
 using TKingEngine.Internal.Graphics.Config;
 using TKingEngine.Internal.Graphics.Settings;
@@ -23,11 +25,8 @@ using TKingEngine.Modules.Graphics.Binding;
 using TKingEngine.Modules.Graphics.Facade;
 using TKingEngine.Modules.Graphics.Manager;
 using TKingEngine.Modules.Graphics.Config;
-using TKingEngine.Modules.Shader.Binary;
 using TKingEngine.Graphics.Presentation.Targets;
 
-using TKingEngine.Modules.Shader;
-using TKingEngine.Modules.Window;
 
 namespace TKingEngine.Modules.Graphics
 {
@@ -39,7 +38,12 @@ namespace TKingEngine.Modules.Graphics
     ///     The dependency on the shader module provides the shader source registry required by the graphics backend bootstrap flow.
     ///     The module is the engine composition entry point for device, surface, and presenter ownership.
     /// </remarks>
-    internal sealed class GraphicsModule : IModule
+    internal sealed class GraphicsModule : IModule,
+        IGraphicsPlatformServices,
+        IGraphicsDeviceProvider,
+        IGraphicsManagerProvider,
+        IGraphicsPipelineInvalidationSink,
+        IGraphicsDebugState
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
@@ -52,7 +56,7 @@ namespace TKingEngine.Modules.Graphics
         private static readonly string      LogContext  = nameof(GraphicsModule);
         private readonly GraphicsSettings _settings;
         private GraphicsConfig _config;
-        internal GraphicsConfigurationService Configuration { get; }
+        private GraphicsConfigurationService Configuration { get; set; } = null!;
         private readonly GraphicsBackendBinding _binding = new();
 
         private IGraphicsBackendServices _backendServices = null!;
@@ -64,6 +68,10 @@ namespace TKingEngine.Modules.Graphics
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         public string Name => "Graphics";
+        public TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity DisposalAffinity
+            => Manager is not null && Manager.RequiresRenderDisposal
+                ? TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Render
+                : TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Platform;
 
         public IGraphicsManager Manager { get; private set; } = null!;
 
@@ -77,8 +85,7 @@ namespace TKingEngine.Modules.Graphics
         public GraphicsModule(
             ILogger          logger,
             GraphicsSettings settings,
-            GraphicsConfig   config,
-            GraphicsConfigurationService configuration
+            GraphicsConfig   config
             )
         {
             ArgumentNullException.ThrowIfNull(logger);
@@ -88,7 +95,6 @@ namespace TKingEngine.Modules.Graphics
             this._logger   = logger;
             this._settings = settings;
             this._config   = config;
-            Configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
 
             logger.Debug(
                 LogCategory,
@@ -118,8 +124,13 @@ namespace TKingEngine.Modules.Graphics
         // ════════════════════════════════════════════════════════════════════════════════
         // CONFIG
         // ════════════════════════════════════════════════════════════════════════════════
-        public void Config()
+        public void Configure(IServiceContext services)
         {
+            ArgumentNullException.ThrowIfNull(services);
+            IConfigurationModuleServices configuration = services.Get<IConfigurationModuleServices>();
+            Configuration = new GraphicsConfigurationService(
+                () => configuration.Configuration,
+                _config);
             _config = Configuration.Prepare();
             _logger.Debug(
                 LogCategory,
@@ -131,12 +142,8 @@ namespace TKingEngine.Modules.Graphics
         // ════════════════════════════════════════════════════════════════════════════════
         // WIRE
         // ════════════════════════════════════════════════════════════════════════════════
-        public void Wire(
-            IModuleContext  context,
-            IServiceContext services
-            )
+        public void Wire(IServiceContext services)
         {
-            ArgumentNullException.ThrowIfNull(context);
             ArgumentNullException.ThrowIfNull(services);
 
             _logger.Info(
@@ -145,13 +152,10 @@ namespace TKingEngine.Modules.Graphics
                 "Wire started"
             );
 
-            WindowModule windowModule = context.Get<WindowModule>();
-            ShaderModule shaderModule = context.Get<ShaderModule>();
-
-            var windowInstance = windowModule.Registry.Get(windowModule.WindowId);
-            _windowContext = windowInstance.Context;
-            _window        = windowInstance.Device;
-            _shaderSource  = shaderModule.Registry;
+            IGraphicsWindowServices window = services.Get<IGraphicsWindowServices>();
+            _windowContext = window.Context;
+            _window        = window.Device;
+            _shaderSource  = services.Get<IShaderBinarySource>();
 
             _backendServices = services.Get<IGraphicsBackendServices>();
             Manager.BindThreadingContext(services.Get<global::TKingEngine.Internal.Core.Threading.IEngineThreadingContext>());
@@ -277,7 +281,7 @@ namespace TKingEngine.Modules.Graphics
             // Graphics runtime work is owned by the Render runtime, stopped before this phase.
         }
 
-        public void Dispose()
+        public void Disposed()
         {
             _logger.Info(
                 LogCategory,
@@ -285,6 +289,7 @@ namespace TKingEngine.Modules.Graphics
                 "Dispose started"
             );
 
+            Manager?.Dispose();
             Manager       = null!;
             Facade        = null!;
 
@@ -299,5 +304,20 @@ namespace TKingEngine.Modules.Graphics
                 "Dispose completed"
             );
         }
+
+        IGraphicsManager IGraphicsManagerProvider.Manager => Manager;
+
+        public void Resize(GraphicsExtent2D extent)
+            => Manager.Resize(extent);
+
+        public GraphicsDevice? TryGetDevice()
+            => Manager.TryGetDevice();
+
+        public void RequestPipelineInvalidation(string vertexShaderLogicalPath)
+            => Manager.RequestPipelineInvalidation(vertexShaderLogicalPath);
+
+        public bool VerticesEnabled => Facade.VerticesEnabled;
+        public bool IndicesEnabled => Facade.IndicesEnabled;
+        public bool TexturesEnabled => Facade.TexturesEnabled;
     }
 }

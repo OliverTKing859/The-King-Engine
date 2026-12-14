@@ -1,7 +1,6 @@
 using TKingEngine.API.Module.Mesh;
-using TKingEngine.Modules.Mesh.Layout;
 
-namespace TKingEngine.Modules.Mesh.Domain
+namespace TKingEngine.Composition.Modules.Contracts.Rendering
 {
     /// <summary>
     ///     Interne logische Mesh-Repräsentation aus Vertexdaten, Indexdaten und Layout.

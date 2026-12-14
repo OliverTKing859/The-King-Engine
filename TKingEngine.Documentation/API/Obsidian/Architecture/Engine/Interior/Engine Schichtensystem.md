@@ -1,6 +1,6 @@
 ---
 Datum: 02.08.2026
-Aktualisiert: 07.09.2026
+Aktualisiert: 14.12.2026
 Siehe auch:
   - "[[Engine Architektur]]"
   - "[[Engine Emoji Vokabular]]"
@@ -13,13 +13,13 @@ tags:
   - TKE
   - Module
   - Layer
-Architektur: "5.0"
+Architektur: "6.0"
 ---
 
 
 # Layers
 
-Die TKingEngine ist in klar voneinander getrennte Layer organisiert. Jeder Layer besitzt eine definierte Verantwortung, eigene Sichtbarkeitsgrenzen und möglichst eindeutige Abhängigkeiten.
+Die TKingEngine ist in klar voneinander getrennte Runtime- und Build-Bereiche organisiert. Jeder Runtime-Layer besitzt eine definierte Verantwortung, eigene Sichtbarkeitsgrenzen und eine nachvollziehbare Abhängigkeitsrichtung. Build-Werkzeuge wie `TKingEngine.Keeper` prüfen diese Grenzen, sind aber kein Bestandteil der laufenden Engine.
 
 Mit **Architecture 4.0** wurde der bisherige `TKE.Abstraction`-Layer vollständig abgelöst und in zwei unterschiedliche Konzepte aufgeteilt:
 
@@ -29,6 +29,8 @@ Mit **Architecture 4.0** wurde der bisherige `TKE.Abstraction`-Layer vollständi
     
 
 Damit wird zwischen **öffentlicher Nutzung** und **interner Engine-Kommunikation** unterschieden.
+
+Die Runtime-Komposition bleibt statisch: `TKE.Root` registriert die festgelegten Module und ordnet ihre Lifecycle-Phasen. Module greifen nicht über konkrete Peer-Module aufeinander zu, sondern kommunizieren über API- oder Composition-Verträge. Die Compilerregeln dafür liegen in `TKingEngine.Keeper`.
 
 > **Grundprinzip:**  
 > Ein Typ soll nur dann `public` sein, wenn er außerhalb seiner zuständigen Engine-Assembly tatsächlich benötigt wird. Auch innerhalb öffentlicher Klassen müssen nicht automatisch alle Methoden öffentlich sein.
@@ -77,28 +79,17 @@ Typen und Member sollen nur dann `public` sein, wenn sie tatsächlich Bestandtei
 
 > Status: ✅ Stabil
 
-Der **Composition-Layer** bildet die Vermittlungsschicht zwischen den verschiedenen Engine-Komponenten.
+Der **Composition-Layer** enthält die Verträge und Registrierungsmechanismen, über die Engine-Komponenten zusammengesetzt und miteinander verbunden werden.
 
-Er verbindet Module, Services und Runtime-Komponenten miteinander, ohne selbst die zentrale Engine-Runtime oder den Lifecycle zu kontrollieren.
+Er verbindet Module, Services und Runtime-Komponenten miteinander, ohne selbst die zentrale Engine-Runtime oder den Lifecycle zu kontrollieren. Module erhalten gemeinsame Dienste über API- und Composition-Verträge; konkrete Peer-Module werden nicht über einen typisierten Modul-Lookup aufgelöst.
 
 ### Aktuelle Komponenten
 
-* **Module**
-    
-    * Module als zusammensetzbare Engine-Komponenten
-        
-* **Runtime**
-    
-    * Laufzeitumgebung für Module
-        
-* **Service**
-    
-    * Service-Resolver
-        
-    * Service-Wrapper
-        
-    * Komponentenbindung
-        
+* Vollständiger Lifecycle-Vertrag für Module
+* Interne Verträge für Modul-zu-Modul-Kommunikation
+* Service-Kontext und Service-Registrierung
+* Runtime- und Rendering-Verträge
+* Gemeinsame Datenverträge, die von mehreren Modulen benötigt werden
 
 **Zentrale Fragestellung:**
 
@@ -106,14 +97,12 @@ Er verbindet Module, Services und Runtime-Komponenten miteinander, ohne selbst d
 
 ### Aktuelle Abhängigkeiten
 
-* `TKE.API`
-    
 * `TKE.Internal`
-    
+* `TKE.Graphics`
 
 ### Sichtbarkeit
 
-Composition darf interne Engine-Verträge verwenden, stellt diese jedoch nicht automatisch als öffentliche API bereit.
+Composition darf interne Engine-Verträge und backend-neutrale Graphics-Verträge verwenden, stellt diese jedoch nicht automatisch als öffentliche API bereit.
 
 > **Grundsatz:** Composition ist eine **Vermittlungsschicht (Mediator)**. Sie besitzt weder eine eigene zentrale Runtime noch einen permanenten globalen DI-Container oder Game-Logik.
 
@@ -139,6 +128,10 @@ Er steuert die zeitlichen und logischen Abläufe der Engine und bildet damit das
     
 * **Orchestrator**
     
+* Platform-, Game-, Render- und Worker-Thread-Runtimes
+
+* Worker-Pool und thread-affine Disposal-Koordination
+
 * **Event**
     
     * Event Bus
@@ -150,7 +143,7 @@ Er steuert die zeitlichen und logischen Abläufe der Engine und bildet damit das
 
 > _„Wie läuft die Engine?“_
 
-Der Core verarbeitet die verschiedenen Runtime-Phasen und treibt die Engine-Cycles an.
+Der Core verarbeitet die verschiedenen Runtime-Phasen und treibt die Engine-Cycles an. Der Orchestrator erzwingt `Build → Configure → Wire → Validate → Activate → Runtime → Shutdown → Disposed`, verwaltet die feste Registrierungsreihenfolge und rollt fehlgeschlagene Phasen kontrolliert zurück.
 
 Dazu gehören unter anderem:
 
@@ -170,7 +163,6 @@ Dazu gehören unter anderem:
 ### Aktuelle Abhängigkeiten
 
 * `TKE.API`
-    
 * `TKE.Composition`
     
 * `TKE.Internal`
@@ -180,6 +172,7 @@ Dazu gehören unter anderem:
 
 ```text
 TKE.Core
+   ├── InternalsVisibleTo → TKE.Modules
    ├── InternalsVisibleTo → TKE.Root
    └── InternalsVisibleTo → TKE.Test
 ```
@@ -227,28 +220,46 @@ Keine Runtime-Sichtbarkeit. Die Dokumentation beeinflusst weder Build noch Runti
 
 ---
 
+## 🛡️ TKingEngine.Keeper
+
+> Status: ✅ Aktiv · **Build-Zeit-Werkzeug, kein Runtime-Layer**
+
+`TKingEngine.Keeper` enthält Roslyn-Analyzer, die Architekturregeln während der C#-Kompilierung prüfen. Der Compiler führt die Regeln auf den Quelltexten von `TKE.Modules` und `TKE.Root` aus; Verstöße mit Error-Severity verhindern den Build.
+
+### Aktuelle Komponenten
+
+* `TKE001` — verbietet konkrete Modul-zu-Modul-Abhängigkeiten
+* `TKE002` — beschränkt konkrete Modulreferenzen in Root auf die Modulregistrierung
+* `TKE003` — verbietet Root, modul-eigene Ressourcen freizugeben
+* `TKE004` — verlangt für Modul-Einstiegsklassen den vollständigen `IModule`-Lifecycle
+
+**Zentrale Fragestellung:**
+
+> *„Welche Architekturregeln kann der Compiler bereits vor der Ausführung verbindlich erzwingen?“*
+
+### Abhängigkeiten und Einbindung
+
+Der Analyzer verwendet die Roslyn-Assemblies des installierten .NET-SDKs und hat keine Engine-Runtime-Abhängigkeiten. `TKE.Modules` und `TKE.Root` binden ihn als Analyzer ein; `TKE.Test` prüft seine Diagnosen mit positiven und negativen Compiler-Tests.
+
+`TKingEngine.Keeper` wird nicht als Runtime-Assembly in die Engine geladen und stellt keine Laufzeitdienste bereit.
+
+> **Grundsatz:** Keeper bewacht die Architektur beim Build; die Engine-Runtime kennt und benötigt Keeper nicht.
+
+---
+
 ## 🖌️ TKE.Graphics
 
 > Status: ✅ Aktiv
 
-Der **Graphics-Layer** bildet die fundamentale Graphics-Schicht der TKingEngine. Er besitzt backend-neutrale Konfigurationen, Surface- und Frame-Daten sowie die Verträge und Implementierungen konkreter Grafik-APIs.
+Der **Graphics-Layer** bildet die fundamentale, backend-neutrale Graphics-Schicht der TKingEngine. Er besitzt Graphics-Verträge, Datenstrukturen und Ressourcenabstraktionen. Die Anbindung konkreter Grafik-APIs liegt in `TKE.Infrastructure`.
 
 Engine-Lifecycle und Feature-Orchestrierung gehören nicht in diesen Layer. Diese Verarbeitung erfolgt in `TKE.Modules.Graphics` und `TKE.Root`.
 
 ### Aktuelle Komponenten
 
-* Backend-Vertrag und Backend-Factory
-    
-* Graphics-, Surface-, Extent- und Frame-Daten
-    
-* Vulkan Backend
-    
-* Vulkan Swapchain, Pipeline, Commands und GPU-Ressourcen
-    
-* eingebettete Triangle-SPIR-V-Shader
-    
-* Konfigurationen für Vulkan und vorbereitete OpenGL-Anbindung
-    
+* Backend-neutrale Adapter-, Device-, Surface- und Presenter-Verträge
+* Graphics Commands, Submissions, Pipelines und GPU-Ressourcenabstraktionen
+* Graphics-Extent-, Image-, Sampler- und Frame-Daten
 
 **Zentrale Fragestellung:**
 
@@ -256,24 +267,20 @@ Engine-Lifecycle und Feature-Orchestrierung gehören nicht in diesen Layer. Dies
 
 ### Aktuelle Abhängigkeiten
 
-* `TKE.Internal
+* `TKE.Internal`
     
 * `TKE.Mathematics`
     
 
 ### Externe Abhängigkeiten
 
-* Silk.NET Vulkan
-    
-* Silk.NET OpenGL
-    
-* Silk.NET Direct3D12
-    
+Keine direkten. Konkrete API-Bibliotheken werden ausschließlich in `TKE.Infrastructure` eingebunden.
 
 ### InternalsVisibleTo
 
 ```text
 TKE.Graphics
+   ├── InternalsVisibleTo → TKE.Composition
    ├── InternalsVisibleTo → TKE.Modules
    ├── InternalsVisibleTo → TKE.Root
    └── InternalsVisibleTo → TKE.Test
@@ -312,8 +319,6 @@ Die konkreten Implementierungen verbleiben in den jeweils zuständigen Layern.
 
 ### Aktuelle Abhängigkeiten
 
-Keine.
-
 * `TKE.API`
     
 * `TKE.Mathematics`
@@ -325,6 +330,8 @@ Keine.
 TKE.Internal
    ├── InternalsVisibleTo → TKE.Graphics
    ├── InternalsVisibleTo → TKE.Infrastructure
+   ├── InternalsVisibleTo → TKE.Core
+   ├── InternalsVisibleTo → TKE.Composition
    ├── InternalsVisibleTo → TKE.Modules
    ├── InternalsVisibleTo → TKE.Root
    └── InternalsVisibleTo → TKE.Test
@@ -352,18 +359,18 @@ Er kapselt externe Wrapper und Plattformimplementierungen und verhindert, dass e
 
 ### Aktuelle Komponenten
 
-* Silk.NET Input
-    
-* Silk.NET Window
-    
-* Silk.NET Cursor
-    
+* Plattform- und Window-Backends
+* Input- und Cursor-Backends
+* Image- und Graphics-Backend-Integrationen
+* Adapter zu externen Bibliotheken und Compilern
+
 ### Externe Abhängigkeiten
 
 * `Silk.NET`
     
 ### Aktuelle Engine-Abhängigkeiten
 
+* `TKE.Graphics`
 * `TKE.Internal`
     
 
@@ -372,6 +379,7 @@ Er kapselt externe Wrapper und Plattformimplementierungen und verhindert, dass e
 ```text
 TKE.Infrastructure
    ├── InternalsVisibleTo → TKE.Root
+   ├── InternalsVisibleTo → TKE.Modules
    └── InternalsVisibleTo → TKE.Test
 ```
 
@@ -462,25 +470,20 @@ Mathematics besitzt keine Abhängigkeiten auf andere TKingEngine-Layer und kann 
 
 > Status: ✅ Stabil
 
-Der **Module-Layer** enthält die eigentlichen funktionalen Features der Engine.
+Der **Module-Layer** enthält die eigentlichen funktionalen Features der Engine. Die Modulmenge ist in Root fest registriert; sie wird nicht dynamisch zusammengesetzt.
 
 Das modulare Konzept ermöglicht die Erweiterung der Engine, ohne den grundlegenden Runtime-Aufbau verändern zu müssen.
 
 ### Aktuelle Komponenten
 
-* #Window
-    
-* #Cursor
-    
-* #Input
-    
-* #Graphics
-
-* #Renderer
-    
+* Window, Input und Cursor
+* Graphics und Renderer
+* Assets, Configuration und Time
+* Mesh, Texture, Shader, Material und Camera
+* User Interface
 
 
-Jedes Modul besitzt die für seine Funktion benötigte interne Verwaltung und kommuniziert über definierte Engine-Verträge mit den übrigen Schichten.
+Jedes Modul besitzt die für seine Funktion benötigte interne Verwaltung und gibt Ressourcen selbst frei. Module kommunizieren ausschließlich über definierte API- oder Composition-Verträge, nicht über konkrete Peer-Module. Jedes Modul durchläuft die verpflichtenden Lifecycle-Phasen.
 
 **Zentrale Fragestellung:**
 
@@ -489,11 +492,11 @@ Jedes Modul besitzt die für seine Funktion benötigte interne Verwaltung und ko
 ### Aktuelle Abhängigkeiten
 
 - `TKE.API`
-    
+- `TKE.Composition`
+- `TKE.Core`
 - `TKE.Internal`
-    
 - `TKE.Graphics`
-    
+- `TKE.Infrastructure`
 
 ### InternalsVisibleTo
 
@@ -508,8 +511,6 @@ Dadurch kann der Root-Layer interne Module für die Runtime zusammensetzen und k
 > **Grundsatz:** Modules enthalten die **konkreten Engine-Features**, nicht deren zentrale Orchestrierung.
 
 ---
-
-## TKE.Root
 
 ## 🚀 TKE.Root
 
@@ -529,18 +530,18 @@ Er führt die verschiedenen Engine-Schichten zusammen und stellt den kontrollier
     
     - `EngineBootstrap`
         
-- Runtime-Zusammenstellung
-    
-- Zusammensetzung der Module
-    
-- Initialisierung der Infrastruktur
-    
+- feste Modulregistrierung und Service-Zuordnung
+- Aufruf der vorgeschriebenen Composition-Phasen
+- Runtime-Aufbau und Bindung der Thread-Callbacks
+- initiale Konfiguration der Backend-Auswahl
 
 **Zentrale Fragestellung:**
 
 > _„Wie wird aus den einzelnen Engine-Komponenten eine laufende Engine?“_
 
 Der Root-Layer besitzt Kenntnis über die benötigten Engine-Schichten und führt diese während des Bootstrappings zusammen.
+
+Root instanziiert konkrete Module ausschließlich innerhalb der Registrierungsgrenze. Danach verwendet der Runtime-Koordinator die bereitgestellten Verträge; Module geben ihre Ressourcen selbst frei, und Core koordiniert die thread-affine Ausführung. `TKingEngine.Keeper` prüft diese Grenzen beim Kompilieren, ist aber keine Root-Runtime-Abhängigkeit.
 
 ### Aktuelle Abhängigkeiten
 
@@ -559,12 +560,14 @@ Der Root-Layer besitzt Kenntnis über die benötigten Engine-Schichten und führ
 - [[Engine Schichtensystem#📐 TKE.Mathematics|TKE.Mathematics]]
     
 - [[Engine Schichtensystem#🧩 TKE.Modules|TKE.Modules]]
+
+- `TKingEngine.Assets` (Engine-Content, kein Code-Layer)
     
 
 ### InternalsVisibleTo
 
 ```text
-TKE.Modules
+TKE.Root
    └── InternalsVisibleTo → TKE.Test
 ```
 
@@ -626,6 +629,7 @@ graph TD
     classDef isolated fill:#546e7a,stroke:#37474f,stroke-width:2px,color:#fff;
     classDef documentation fill:#795548,stroke:#4e342e,stroke-width:2px,color:#fff;
     classDef external fill:#37474f,stroke:#263238,stroke-width:2px,color:#fff;
+    classDef tooling fill:#ad1457,stroke:#880e4f,stroke-width:2px,color:#fff;
 
     %% ═══════════════════════════════════════
     %% Legend
@@ -634,6 +638,7 @@ graph TD
     subgraph Legend["Legende"]
         P["→ ProjectReference"]:::stable
         I["-.-> InternalsVisibleTo"]:::internal
+        A["-.-> Analyzer reference (Build only)"]:::tooling
     end
 
     %% ═══════════════════════════════════════
@@ -656,12 +661,16 @@ graph TD
     Mathematics["📐 TKE.Mathematics"]:::isolated
     Modules["🧩 TKE.Modules"]:::stable
     Root["🚀 TKE.Root"]:::stable
+    Assets["📦 TKE.Assets<br/>Content only"]:::documentation
+    Keeper["🛡️ TKingEngine.Keeper<br/>Roslyn build analyzer"]:::tooling
+    Test["🧪 TKE.Test"]:::external
 
     %% ═══════════════════════════════════════
     %% External Technologies
     %% ═══════════════════════════════════════
 
     SilkNet["Silk.NET"]:::external
+    Roslyn["Roslyn (installed .NET SDK)"]:::external
 
     %% ═══════════════════════════════════════
     %% Application Dependencies
@@ -680,7 +689,7 @@ graph TD
     %% Composition
     %% ═══════════════════════════════════════
 
-    Composition --> API
+    Composition --> Graphics
     Composition --> Internal
 
     %% ═══════════════════════════════════════
@@ -696,13 +705,14 @@ graph TD
     %% ═══════════════════════════════════════
     
     Graphics --> Mathematics
-    Graphics --> SilkNet
+    Graphics --> Internal
 
     %% ═══════════════════════════════════════
     %% Internal
     %% ═══════════════════════════════════════
 
     Internal --> API
+    Internal --> Mathematics
 
     %% ═══════════════════════════════════════
     %% Infrastructure
@@ -717,7 +727,10 @@ graph TD
     %% ═══════════════════════════════════════
 
     Modules --> API
+    Modules --> Composition
+    Modules --> Core
     Modules --> Graphics
+    Modules --> Infrastructure
     Modules --> Internal
 
     %% ═══════════════════════════════════════
@@ -725,6 +738,7 @@ graph TD
     %% ═══════════════════════════════════════
 
     Root --> API
+    Root --> Assets
     Root --> Composition
     Root --> Core
     Root --> Graphics
@@ -732,6 +746,12 @@ graph TD
     Root --> Internal
     Root --> Mathematics
     Root --> Modules
+
+    %% Build-only architecture analysis; these are not runtime references.
+    Modules -.->|Analyzer reference| Keeper
+    Root -.->|Analyzer reference| Keeper
+    Test --> Keeper
+    Keeper -.->|Build-time SDK references| Roslyn
 
     %% ═══════════════════════════════════════
     %% InternalsVisibleTo
@@ -741,16 +761,24 @@ graph TD
     Internal -.->|InternalsVisibleTo| Infrastructure
     Internal -.->|InternalsVisibleTo| Modules
     Internal -.->|InternalsVisibleTo| Root
-    Internal -.->|InternalsVisibleTo| Test["🧪 TKE.Test"]:::external
+    Internal -.->|InternalsVisibleTo| Test
 
+    Composition -.->|InternalsVisibleTo| Modules
+    Composition -.->|InternalsVisibleTo| Root
+    Composition -.->|InternalsVisibleTo| Core
+    Composition -.->|InternalsVisibleTo| Test
+
+    Core -.->|InternalsVisibleTo| Modules
     Core -.->|InternalsVisibleTo| Root
     Core -.->|InternalsVisibleTo| Test
 
     Graphics -.->|InternalsVisibleTo| Modules
+    Graphics -.->|InternalsVisibleTo| Composition
     Graphics -.->|InternalsVisibleTo| Root
     Graphics -.->|InternalsVisibleTo| Test
 
     Infrastructure -.->|InternalsVisibleTo| Root
+    Infrastructure -.->|InternalsVisibleTo| Modules
     Infrastructure -.->|InternalsVisibleTo| Test
 
     Modules -.->|InternalsVisibleTo| Root
@@ -767,6 +795,6 @@ graph TD
 
 ### Graphics-Abhängigkeitsgrenze
 
-`TKE.Graphics` besitzt keine Referenz auf `TKE.Infrastructure` oder `TKE.Internal`. `TKE.Infrastructure` darf Graphics-Konfigurationen für die Window-Erzeugung konsumieren; die Abhängigkeitsrichtung darf nicht umgekehrt werden.
+`TKE.Graphics` referenziert `TKE.Internal` und `TKE.Mathematics`, aber nicht `TKE.Infrastructure`, `TKE.Modules` oder `TKE.Root`. Konkrete API-Backends liegen in `TKE.Infrastructure`, das `TKE.Graphics` konsumiert; die Abhängigkeitsrichtung darf nicht umgekehrt werden.
 
-`InternalsVisibleTo` ist weiterhin nicht mit einer `ProjectReference` gleichzusetzen. Die Freigaben an `TKE.Modules` und `TKE.Root` begrenzen lediglich die interne Graphics-Kompositionsoberfläche.
+`InternalsVisibleTo` ist weiterhin nicht mit einer `ProjectReference` gleichzusetzen. Die Freigaben an `TKE.Composition`, `TKE.Modules` und `TKE.Root` begrenzen lediglich die interne Graphics-Kompositionsoberfläche.

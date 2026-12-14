@@ -1,11 +1,13 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+using IShader = TKingEngine.API.Module.Shader.IShader;
 using TKingEngine.Composition.Modules;
-using TKingEngine.Composition.Modules.Context;
+using TKingEngine.Composition.Modules.Contracts;
+using TKingEngine.Composition.Modules.Contracts.Assets;
+using TKingEngine.Composition.Modules.Contracts.Rendering;
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
 using TKingEngine.Modules.Shader.Facade;
-using TKingEngine.Modules.Assets.Loader;
 using TKingEngine.Modules.Shader.Loader;
 using TKingEngine.Modules.Shader.Manager;
 using TKingEngine.Modules.Shader.Registry;
@@ -19,13 +21,12 @@ using TKingEngine.Modules.Shader.Reflection;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Core.Threading;
 using TKingEngine.Internal.Shader.Compiler;
+using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Source;
 using TKingEngine.Internal.Shader.Reflection;
 using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Stage;
 
-using TKingEngine.Modules.Assets;
-using TKingEngine.Modules.Graphics;
 
 namespace TKingEngine.Modules.Shader
 {
@@ -81,7 +82,10 @@ namespace TKingEngine.Modules.Shader
     ///         <seealso cref=""/>
     ///     </para>
     /// </remarks>
-    internal sealed class ShaderModule : IModule
+    internal sealed class ShaderModule : IModule,
+        IShaderModuleServices,
+        IShaderBinarySource,
+        IAssetTypeContributor
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
@@ -91,6 +95,7 @@ namespace TKingEngine.Modules.Shader
         private readonly        IShaderCompiler _compiler;
         private readonly        IShaderReflector _reflector;
         private IAssetLoader? _assetLoader;
+        private IServiceContext? _services;
         private ShaderHotReloadCoordinator? _hotReload;
         private ShaderDependencyIndex? _dependencyIndex;
         private ShaderReloadGenerationStore? _reloadGenerations;
@@ -108,6 +113,8 @@ namespace TKingEngine.Modules.Shader
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public string Name => "Shader";
+        public TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity DisposalAffinity
+            => TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Platform;
 
         /// <summary>
         /// </summary>
@@ -146,14 +153,6 @@ namespace TKingEngine.Modules.Shader
         /// <remarks>
         /// </remarks>
         public ShaderFacade Shader => Facade;
-
-        internal void AttachWorkerRuntime(WorkerPool workerPool, Func<Action, bool> postGameAction)
-        {
-            ArgumentNullException.ThrowIfNull(workerPool);
-            ArgumentNullException.ThrowIfNull(postGameAction);
-            (_hotReload ?? throw new InvalidOperationException("Shader hot reload is not wired."))
-                .AttachWorkerPool(workerPool, postGameAction);
-        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -225,7 +224,7 @@ namespace TKingEngine.Modules.Shader
         // ════════════════════════════════════════════════════════════════════════════════
         // CONFIG
         // ════════════════════════════════════════════════════════════════════════════════
-        public void Config()
+        public void Configure(IServiceContext services)
         {
             _logger.Debug(
                 LogCategory,
@@ -244,12 +243,8 @@ namespace TKingEngine.Modules.Shader
         /// </remarks>
         /// <param name="context">🧩 <i></i></param>
         /// <param name="services">🧷 <i>Shared service container used to resolve the assets backend service factory.</i></param>
-        public void Wire(
-            IModuleContext context,
-            IServiceContext services
-            )
+        public void Wire(IServiceContext services)
         {
-            ArgumentNullException.ThrowIfNull(context);
             ArgumentNullException.ThrowIfNull(services);
 
             _logger.Info(
@@ -258,16 +253,17 @@ namespace TKingEngine.Modules.Shader
                 "Wire started"
             );
 
-            AssetsModule assetsModule = context.Get<AssetsModule>();
-            _assetLoader = assetsModule.Loader;
+            _services = services;
+            IAssetLoader assetLoader = services.Get<IAssetLoader>();
+            _assetLoader = assetLoader;
             
             Loader = new ShaderLoader(
                 _logger,
-                assetsModule.Loader,
+                assetLoader,
                 Registry,
                 new ShaderStageResolver(),
                 new ShaderSourceProcessingService(
-                    new ShaderSourceResolver(assetsModule.Loader),
+                    new ShaderSourceResolver(assetLoader),
                     new ShaderSourceProcessorRegistry(
                         new IShaderSourceProcessor[] { new GlslShaderSourceProcessor() })),
                  new ShaderCompilationService(
@@ -296,9 +292,9 @@ namespace TKingEngine.Modules.Shader
 
             _hotReload = new ShaderHotReloadCoordinator(
                 _logger,
-                assetsModule.Loader,
+                assetLoader,
                 Loader,
-                context.Get<GraphicsModule>().Manager,
+                services.Get<IGraphicsPipelineInvalidationSink>(),
                 services.Get<IEngineThreadingContext>().CancellationToken,
                 _dependencyIndex,
                 _reloadGenerations);
@@ -381,9 +377,15 @@ namespace TKingEngine.Modules.Shader
             IAssetLoader assetLoader = _assetLoader
                 ?? throw new InvalidOperationException("Asset loader is not wired.");
 
-            foreach (string root in assetLoader.GetMountRoots(AssetLoader.EngineMountId))
+            IServiceContext services = _services
+                ?? throw new InvalidOperationException("Shader services are not wired.");
+            _hotReload.AttachWorkerRuntime(
+                services.Get<IEngineWorkerPool>(),
+                services.Get<IEngineGameThreadServices>().PostAction);
+
+            foreach (string root in assetLoader.GetMountRoots(AssetMountIds.Engine))
                 _hotReload.Watch(root);
-            foreach (string root in assetLoader.GetMountRoots(AssetLoader.GameMountId))
+            foreach (string root in assetLoader.GetMountRoots(AssetMountIds.Game))
                 _hotReload.Watch(root);
 
             _logger.Debug(
@@ -424,7 +426,7 @@ namespace TKingEngine.Modules.Shader
             _hotReload?.StopAll();
         }
 
-        public void Dispose()
+        public void Disposed()
         {
             _logger.Info(
                 LogCategory,
@@ -457,6 +459,7 @@ namespace TKingEngine.Modules.Shader
             ReflectionService = null!;
             Loader   = null!;
             _assetLoader = null;
+            _services = null;
 
             _logger.Info(
                 LogCategory,
@@ -464,5 +467,22 @@ namespace TKingEngine.Modules.Shader
                 "Dispose completed"
             );
         }
+
+        IShader IShaderModuleServices.Shader => Shader;
+
+        public void RegisterAssetTypes(IAssetTypeRegistry registry)
+        {
+            ArgumentNullException.ThrowIfNull(registry);
+            registry.Register<IShader>(path => Loader.Load(path));
+        }
+
+        CompiledShaderArtifact IShaderBinarySource.RequireStage(ShaderStage stage)
+            => Registry.RequireStage(stage);
+
+        CompiledShaderArtifact IShaderBinarySource.Require(string assetPath, ShaderStage stage)
+            => Registry.Require(assetPath, stage);
+
+        bool IShaderBinarySource.TryGetArtifact(ShaderArtifactId id, out CompiledShaderArtifact artifact)
+            => Registry.TryGetArtifact(id, out artifact);
     }
 }

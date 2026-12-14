@@ -4,6 +4,7 @@ using TKingEngine.API.Module.Material;
 using TKingEngine.API.Module.Model;
 using TKingEngine.API.Module.Texture;
 using TKingEngine.API.Resources;
+using TKingEngine.Composition.Modules.Contracts.Assets;
 using TKingEngine.Modules.Resources.Model;
 using TKingEngine.Modules.Resources.Registry;
 
@@ -16,18 +17,35 @@ internal sealed class ContentRegistry : IContentRegistry
     private readonly ResourceRegistry<MaterialDefinition> _materials = new();
     private readonly ResourceRegistry<ModelDefinition> _models = new();
     private readonly ResourceRegistry<TextureDefinition> _textures = new();
+    private readonly Dictionary<Type, object> _customResources = new();
+    private bool _isFinalized;
     private Dictionary<ResourceId, ResolvedModel>? _resolved;
     public IReadOnlyBlockRegistry Blocks => _blocks;
     public IReadOnlyResourceRegistry<MaterialDefinition> Materials => _materials;
     public IReadOnlyResourceRegistry<ModelDefinition> Models => _models;
     public IReadOnlyResourceRegistry<TextureDefinition> Textures => _textures;
 
+    public RegistrationResult RegisterCustom<T>(ResourceId id, T definition, ResourceProvenance provenance) where T : class
+    {
+        ArgumentNullException.ThrowIfNull(definition);
+        ArgumentNullException.ThrowIfNull(provenance);
+        if (_isFinalized) return RegistrationResult.Failure("registry.frozen", "Content is already finalized.");
+        return GetOrCreateCustomRegistry<T>().Register(id, definition, provenance);
+    }
+
+    public IReadOnlyResourceRegistry<T> GetCustomResources<T>() where T : class
+    {
+        if (_customResources.TryGetValue(typeof(T), out object? registry))
+            return (IReadOnlyResourceRegistry<T>)registry;
+        throw new InvalidOperationException($"No custom content of type '{typeof(T).FullName}' has been registered.");
+    }
+
     public RegistrationResult RegisterTextureJson(string json, ResourceProvenance provenance) => Parse(json, provenance, root =>
     {
         ResourceId id = Id(root, "id");
         string path = RequiredString(root, "asset");
         if (!path.Contains("://", StringComparison.Ordinal)) throw new FormatException("A texture asset requires an explicit mount path.");
-        TKingEngine.Modules.Assets.Parsing.AssetPathParser.Parse(path);
+        AssetPathParser.Parse(path);
         return _textures.Register(id, new TextureDefinition(id, path), provenance);
     });
 
@@ -107,7 +125,10 @@ internal sealed class ContentRegistry : IContentRegistry
         _materials.Freeze();
         _models.Freeze();
         _textures.Freeze();
+        foreach (object registry in _customResources.Values)
+            ((IFreezableResourceRegistry)registry).Freeze();
         _resolved = models;
+        _isFinalized = true;
         return RegistrationResult.Success;
     }
 
@@ -133,6 +154,15 @@ internal sealed class ContentRegistry : IContentRegistry
         {
             return RegistrationResult.Failure("content.invalid", $"'{provenance.Source}': {e.Message}");
         }
+    }
+
+    private ResourceRegistry<T> GetOrCreateCustomRegistry<T>() where T : class
+    {
+        if (_customResources.TryGetValue(typeof(T), out object? registry))
+            return (ResourceRegistry<T>)registry;
+        ResourceRegistry<T> created = new();
+        _customResources.Add(typeof(T), created);
+        return created;
     }
 
     private static string RequiredString(JsonElement root, string name)

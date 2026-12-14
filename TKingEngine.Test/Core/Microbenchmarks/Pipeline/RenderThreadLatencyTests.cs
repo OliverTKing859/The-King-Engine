@@ -7,8 +7,7 @@ using TKingEngine.Core.Threading;
 using TKingEngine.Infrastructure.Logger;
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Core.Threading;
-using TKingEngine.Modules.Mesh.Domain;
-using TKingEngine.Modules.Mesh.Layout;
+using TKingEngine.Composition.Modules.Contracts.Rendering;
 using TKingEngine.Modules.Renderer.Manager;
 using TKingEngine.Test.Modules.Renderer.Microbenchmarks;
 using Xunit;
@@ -79,7 +78,7 @@ public sealed class RenderThreadLatencyTests
 
         using var renderRuntime = new RenderThreadRuntime(threading, lifecycle, new NullLogger(), diag);
         renderRuntime.BindPresentationHandler(_ => { });
-        renderRuntime.Configure(() => { });
+        renderRuntime.Configure(manager.Dispose);
         renderRuntime.ConfigureRate(500.0);  // 500 Hz → 2ms ticks, 300 frames ≈ 0.6s
 
         try
@@ -95,7 +94,6 @@ public sealed class RenderThreadLatencyTests
         {
             threading.BeginShutdown();
             renderRuntime.StopAndJoin();
-            manager.Dispose();
         }
 
         var execReport     = execCollector.ComputeReport(WarmupSamples);

@@ -2,7 +2,8 @@ using TKingEngine.API.Module.Config;
 using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.Composition.Modules;
-using TKingEngine.Composition.Modules.Context;
+using TKingEngine.Composition.Modules.Contracts;
+using TKingEngine.Composition.Modules.Contracts.Configuration;
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
 using TKingEngine.Modules.Configuration.Facade;
@@ -13,18 +14,16 @@ using TKingEngine.Modules.Configuration.State;
 namespace TKingEngine.Modules.Configuration;
 
 /// <summary>Lifecycle adapter that owns the configuration module components.</summary>
-internal sealed class ConfigModule : IModule
+internal sealed class ConfigModule : IModule,
+    IConfigurationModuleServices,
+    IConfigurationRuntimeServices
 {
     private ConfigState? _state;
     private ConfigManager? _manager;
     private ConfigFacade? _facade;
     private readonly ConfigurationService _configurationService;
 
-    internal event Func<IGameConfiguration, bool>? ConfigurationApplying
-    {
-        add => _configurationService.Applying += value;
-        remove => _configurationService.Applying -= value;
-    }
+    private readonly List<IConfigurationChangeConsumer> _configurationConsumers = new();
 
     /// <summary>
     ///     Creates the configuration module over resolved configuration roots.
@@ -39,6 +38,8 @@ internal sealed class ConfigModule : IModule
     }
 
     public string Name => "Configuration";
+    public TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity DisposalAffinity
+        => TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Platform;
 
     internal IConfig Configuration
         => _facade ?? throw new InvalidOperationException(
@@ -69,7 +70,7 @@ internal sealed class ConfigModule : IModule
         _state.TransitionTo(ConfigModuleStatus.Built);
     }
 
-    public void Config()
+    public void Configure(IServiceContext services)
     {
         ConfigState currentState = _state ?? throw new InvalidOperationException(
             "The configuration module has not been built.");
@@ -78,10 +79,20 @@ internal sealed class ConfigModule : IModule
         currentState.TransitionTo(ConfigModuleStatus.Configured);
     }
 
-    public void Wire(IModuleContext context, IServiceContext services)
+    // Test/legacy convenience overload; the orchestrator always supplies the required service context.
+    internal void Configure() => Configure(null!);
+
+    public void Wire(IServiceContext services)
     {
-        ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(services);
+        if (services.TryGet<IReadOnlyList<IConfigurationChangeConsumer>>(out var consumers))
+        {
+            foreach (IConfigurationChangeConsumer consumer in consumers!)
+            {
+                _configurationConsumers.Add(consumer);
+                _configurationService.Applying += consumer.ApplyExternalConfiguration;
+            }
+        }
         (_state ?? throw new InvalidOperationException(
             "The configuration module has not been built.")).TransitionTo(
                 ConfigModuleStatus.Wired);
@@ -106,21 +117,40 @@ internal sealed class ConfigModule : IModule
 
     public void Shutdown()
     {
-        // Configuration runtime work is quiesced by the engine runtime shutdown.
+        _configurationService.StopAcceptingChanges();
     }
 
-    public void Dispose()
+    public void Disposed()
     {
-        if (_state is null)
-            return;
-
-        if (_state.Status is ConfigModuleStatus.Validated or ConfigModuleStatus.Active)
+        if (_state is not null && _state.Status != ConfigModuleStatus.Disposed)
             _state.TransitionTo(ConfigModuleStatus.Disposed);
-        else if (_state.Status != ConfigModuleStatus.Disposed)
-            throw new InvalidOperationException(
-                $"Cannot dispose configuration module from '{_state.Status}'.");
 
+        foreach (IConfigurationChangeConsumer consumer in _configurationConsumers)
+            _configurationService.Applying -= consumer.ApplyExternalConfiguration;
+        _configurationConsumers.Clear();
         _configurationService.Dispose();
+    }
+
+    void IConfigurationModuleServices.PersistSection(
+        string section,
+        IReadOnlyDictionary<string, object?> values)
+        => _configurationService.PersistSection(section, values);
+
+    IConfig IConfigurationModuleServices.Configuration => Configuration;
+    void IConfigurationModuleServices.PersistGameSettings(IGameConfiguration configuration)
+        => _configurationService.PersistGameSettings(configuration);
+
+    void IConfigurationRuntimeServices.ApplyPendingGameChanges()
+        => ApplyPendingGameChanges();
+
+    void IConfigurationRuntimeServices.BindRuntime(
+        TKingEngine.Internal.Core.Threading.IEngineThreadingContext threading,
+        IEngineWorkerPool workerPool,
+        Action wakeGameThread)
+    {
+        _configurationService.BindThreadingContext(threading);
+        _configurationService.BindWorkerPool(workerPool);
+        _configurationService.BindGameThreadWake(wakeGameThread);
     }
 
 }

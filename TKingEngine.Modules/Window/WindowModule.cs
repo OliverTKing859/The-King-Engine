@@ -2,11 +2,12 @@
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Core.Game;
 using TKingEngine.API.Module.Window;
 using TKingEngine.API.Module.Cursor.Modes;
 
 using TKingEngine.Composition.Modules;
-using TKingEngine.Composition.Modules.Context;
+using TKingEngine.Composition.Modules.Contracts;
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
 
@@ -15,6 +16,9 @@ using TKingEngine.Infrastructure.Window.Backend.Resolver;
 using TKingEngine.Infrastructure.Window.Backend.Services;
 
 using TKingEngine.Internal.Core.Threading;
+using TKingEngine.Internal.Window;
+using TKingEngine.Internal.Window.Context.InputContext;
+using TKingEngine.Internal.Window.Device;
 using TKingEngine.Internal.Window.Backend.Settings;
 using TKingEngine.Internal.Window.Config;
 using EngineWindowConfig = TKingEngine.Internal.Window.Config.WindowConfig;
@@ -93,7 +97,13 @@ namespace TKingEngine.Modules.Window
     ///         <seealso cref="WindowContext"/>
     ///     </para>
     /// </remarks>
-    internal sealed class WindowModule : IModule
+    internal sealed class WindowModule : IModule,
+        IWindowInputServices,
+        ICursorWindowServices,
+        IGraphicsWindowServices,
+        IWindowPlatformServices,
+        IWindowConfigurationServices,
+        IConfigurationChangeConsumer
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
@@ -115,7 +125,7 @@ namespace TKingEngine.Modules.Window
         ///     ⚙️ <i>Window configuration controlling window dimensions, title, and display mode.</i>
         /// </summary>
         private EngineWindowConfig        _windowConfig;
-        internal WindowConfigurationService Configuration { get; }
+        private WindowConfigurationService Configuration { get; set; } = null!;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // WIRED DEPENDENCY
@@ -129,6 +139,8 @@ namespace TKingEngine.Modules.Window
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public string         Name => "Window";
+        public TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity DisposalAffinity
+            => TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Platform;
 
         /// <summary>
         ///     🪟 <i>Window context exposing the window-related context supplied by
@@ -172,8 +184,7 @@ namespace TKingEngine.Modules.Window
         public WindowModule(
             ILogger             logger,
             WindowBackendSettings backendSettings,
-            EngineWindowConfig  windowConfig,
-            WindowConfigurationService configuration)
+            EngineWindowConfig  windowConfig)
         {
             ArgumentNullException.ThrowIfNull(logger);
             ArgumentNullException.ThrowIfNull(backendSettings);
@@ -182,7 +193,6 @@ namespace TKingEngine.Modules.Window
             this._logger           = logger;
             this._backendSettings  = backendSettings;
             this._windowConfig     = windowConfig;
-            Configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
 
             logger.Debug(
                 LogCategory,
@@ -219,8 +229,15 @@ namespace TKingEngine.Modules.Window
         ///     🛠️ Intentionally skipped because window configuration parsing and
         ///     setup are deferred to the <see cref="Wire"/> phase.
         /// </remarks>
-        public void Config()
+        public void Configure(IServiceContext services)
         {
+            ArgumentNullException.ThrowIfNull(services);
+            IConfigurationModuleServices configuration = services.Get<IConfigurationModuleServices>();
+            Configuration = new WindowConfigurationService(
+                _logger,
+                () => configuration.Configuration,
+                _windowConfig,
+                configuration.PersistSection);
             _windowConfig = Configuration.Prepare();
 
             _logger.Debug(
@@ -251,10 +268,7 @@ namespace TKingEngine.Modules.Window
         /// </remarks>
         /// <param name="context">🧩 <i>Shared module context used for module dependency resolution.</i></param>
         /// <param name="services">🧷 <i>Shared service container providing type-based service lookup.</i></param>
-        public void Wire(
-            IModuleContext  context,
-            IServiceContext services
-            )
+        public void Wire(IServiceContext services)
         {
             _logger.Info(
                 LogCategory,
@@ -398,21 +412,51 @@ namespace TKingEngine.Modules.Window
             );
         }
 
-        internal void ProcessPlatformCommands()
+        public IWindowInputContext GetInputContext()
+            => Registry.Get(WindowId).Context.GetInput();
+
+        public IWindowContext Context
+            => Registry.Get(WindowId).Context;
+
+        public IWindow Window
+            => Registry.Get(WindowId).Window;
+
+        public bool RequestCursorMode(CursorMode mode)
+            => _platformCommands.RequestCursorMode(mode);
+
+        public bool RequestCursorPosition(Vec2F<double> position)
+            => _platformCommands.RequestCursorPosition(position);
+
+        public IWindowDevice Device
+            => Registry.Get(WindowId).Device;
+
+        public bool ApplyExternalConfiguration(IGameConfiguration configuration)
+            => Configuration.ApplyExternalConfiguration(configuration);
+
+        public RuntimeSettingsChangeResult ApplyRuntimeSettings(WindowSettingsChange change)
+            => Configuration.ApplyRuntimeSettings(change);
+
+        public bool ApplyExternalConfigurationOnGameThread(WindowSettingsChange change)
+            => Configuration.ApplyExternalConfigurationOnGameThread(change);
+
+        public void BindGameThreadDispatcher(Func<WindowSettingsChange, bool> dispatcher)
+            => Configuration.BindGameThreadDispatcher(dispatcher);
+
+        public void ProcessPlatformCommands()
             => _platformCommands.ProcessPending();
 
-        internal void StopAcceptingPlatformCommands()
+        public void StopAcceptingPlatformCommands()
             => _platformCommands.StopAccepting();
 
-        internal bool RequestPlatformClose(WindowId id)
+        public bool RequestPlatformClose(WindowId id)
             => _platformCommands.RequestClose(id);
 
-        internal void BindCursorPlatformHandlers(
+        public void BindCursorPlatformHandlers(
             Action<CursorMode> applyMode,
             Action<Vec2F<double>> applyPosition)
             => _platformCommands.BindCursorHandlers(applyMode, applyPosition);
 
-        internal void UnbindCursorPlatformHandlers()
+        public void UnbindCursorPlatformHandlers()
             => _platformCommands.UnbindCursorHandlers();
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -429,7 +473,7 @@ namespace TKingEngine.Modules.Window
         public void Shutdown()
             => _platformCommands?.StopAccepting();
 
-        public void Dispose()
+        public void Disposed()
         {
             _logger.Info(
                 LogCategory,

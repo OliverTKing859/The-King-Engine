@@ -22,7 +22,7 @@ using TKingEngine.Internal.Core.Time;
 using TKingEngine.Root.Composition.Module;
 using TKingEngine.Root.Composition.Services;
 using TKingEngine.Root.Bootstrap;
-using TKingEngine.Modules.Configuration;
+using TKingEngine.Composition.Modules.Contracts.Configuration;
 
 using EngineWindowDevice = TKingEngine.Internal.Window.Device.IWindowDevice;
 
@@ -154,8 +154,12 @@ namespace TKingEngine.Root
                 threading,
                 _logger,
                 WorkerPool.DefaultWorkerCount);
+            var diagnosticsSink = new EngineDiagnosticsSink();
+            var gameThreadServices = new EngineGameThreadServices();
             EngineOrchestrator orchestrator = EngineOrchestrator.Create(_logger);
 
+            try
+            {
             // Bootstrap: resolve configuration roots, load and merge boot files, then
             // resolve backend selections before any module is instantiated.
             ConfigurationRoots configRoots = ConfigurationRootResolver.ResolveDefault(_logger);
@@ -166,17 +170,21 @@ namespace TKingEngine.Root
 
             EngineModules modules = new ModuleRegistration(_logger, configRoots, resolvedBootstrap).Register(orchestrator);
 
-            new ServiceRegistration().Register(orchestrator.ServiceRegistry, _eventBus, threading);
+            new ServiceRegistration().Register(
+                orchestrator.ServiceRegistry,
+                _eventBus,
+                threading,
+                workerPool,
+                diagnosticsSink,
+                gameThreadServices);
 
             orchestrator.RunBuildPhase();
-            orchestrator.RunConfigPhase();
+            orchestrator.RunConfigurePhase();
             orchestrator.RunWirePhase();
-
-            modules.Configuration.ConfigurationApplying += modules.WindowConfiguration.ApplyExternalConfiguration;
 
             orchestrator.RunValidatePhase();
 
-            IEngineTime engineTime = modules.Time.Manager;
+            IEngineTime engineTime = modules.Time.EngineTime;
 
             var engineContext = new EngineContext(
                 _eventBus,
@@ -185,17 +193,13 @@ namespace TKingEngine.Root
                 engineTime
             );
 
-            var windowAdapter = new WindowLoopAdapter(modules.Window.Registry.Get(modules.Window.WindowId).Device);
+            var windowAdapter = new WindowLoopAdapter(modules.Window.Device);
             windowAdapter.SetPlatformCommandPump(modules.Window.ProcessPlatformCommands);
             windowAdapter.SetCloseRequest(() =>
                 modules.Window.RequestPlatformClose(modules.Window.WindowId));
-            var diagnosticsSink = new EngineDiagnosticsSink();
-            modules.Renderer.Manager.AttachDiagnosticsSink(diagnosticsSink);
-            modules.UI.Manager.BindDiagnosticsSink(diagnosticsSink);
-            modules.Renderer.Manager.AttachOverlayFrameSource(modules.UI.Manager);
             var loop = new EngineLoop(
                 engineContext,
-                modules.Time.Manager,
+                modules.Time.TimeUpdater,
                 windowAdapter,
                 modules.Window.WindowId,
                 threading,
@@ -203,33 +207,47 @@ namespace TKingEngine.Root
                 _logger,
                 diagnosticsSink
             );
-            modules.Shader.AttachWorkerRuntime(workerPool, loop.PostGameAction);
-            loop.ConfigureRenderRate(modules.Renderer.Settings.Hz);
+            gameThreadServices.Bind(
+                loop.PostGameAction,
+                loop.PostWindowConfiguration,
+                loop.PostPlatformInputEvent,
+                loop.WakeGameThread);
+            modules.Configuration.BindRuntime(threading, workerPool, loop.WakeGameThread);
+            modules.Input.BindPlatformInputDispatcher(loop.PostPlatformInputEvent);
+            modules.WindowConfiguration.BindGameThreadDispatcher(loop.PostWindowConfiguration);
+            loop.ConfigureRenderRate(modules.Renderer.RenderRateHz);
 
 
             GameContext gameContext = new(
                 gameInstanceId,
                 _logger,
                 modules.Configuration.Configuration,
-                new BaselineRuntimeSettings(change =>
-                    modules.WindowConfiguration.ApplyRuntimeSettings(change)),
+                new BaselineRuntimeSettings(
+                    change => modules.WindowConfiguration.ApplyRuntimeSettings(change),
+                    () => PersistGameSettings(game, modules.Configuration)),
                 modules.Time.Time,
                 modules.Input.Input,
                 modules.Cursor.Cursor,
-                modules.Window.Registry.Get(modules.Window.WindowId).Facade,
+                modules.Window.Window,
                 modules.Camera.Camera,
                 modules.Graphics.Graphics,
                 modules.Assets.Assets,
-                modules.Mesh.Facade,
-                modules.Texture.Facade,
+                modules.Mesh.Mesh,
+                modules.Texture.Texture,
                 modules.Shader.Shader,
-                modules.Material.Facade,
+                modules.Material.Material,
                 modules.Renderer.Renderer,
                 modules.UI.UI);
 
             loop.ConfigureGameThread(
-                () => game.Initialize(gameContext),
-                modules.Input.Manager.ApplyPlatformInputEvent,
+                () =>
+                {
+                    if (game is IGameSettingsConsumer settingsConsumer
+                        && modules.Configuration.Configuration.TryGet<IGameConfiguration>(out IGameConfiguration? gameSettings))
+                        settingsConsumer.ConfigureSettings(gameSettings!);
+                    game.Initialize(gameContext);
+                },
+                modules.Input.ApplyPlatformInputEvent,
                 change =>
                 {
                     modules.WindowConfiguration.ApplyExternalConfigurationOnGameThread(change);
@@ -238,51 +256,12 @@ namespace TKingEngine.Root
                 loop.ConfigureRenderThread(
                     change =>
                     {
-                        modules.Graphics.Manager.Resize(new GraphicsExtent2D(
+                    modules.Graphics.Resize(new GraphicsExtent2D(
                             (uint)Math.Max(0, change.Extent.X),
                             (uint)Math.Max(0, change.Extent.Y)));
                     },
-                () =>
-                {
-                    // Each cleanup step runs independently so that a failure in one
-                    // step does not prevent later steps from executing.
-                    var renderDisposeFailures = new List<Exception>();
-
-                    void TryDisposeRenderStep(string label, Action action)
-                    {
-                        try
-                        {
-                            action();
-                        }
-                        catch (Exception ex)
-                        {
-                            _logger.Error(LogCategory.Core, nameof(EngineBootstrap),
-                                $"Render disposal step failed: {label}", ex);
-                            renderDisposeFailures.Add(ex);
-                        }
-                    }
-
-                    // Ordering is significant: renderer releases its GPU resources first,
-                    // then the UI ImGui context is destroyed, then graphics bindings and
-                    // the device are torn down.
-                    TryDisposeRenderStep("RendererManager",         () => modules.Renderer.Manager.Dispose());
-                    TryDisposeRenderStep("UIRenderResources",        () => modules.UI.DisposeRenderResources());
-                    TryDisposeRenderStep("GraphicsResourceBindings", () => modules.Graphics.Manager.ReleaseResourceBindings());
-                    TryDisposeRenderStep("TextureManager",           () => modules.Texture.Manager.Dispose());
-                    TryDisposeRenderStep("MeshManager",              () => modules.Mesh.Manager.Dispose());
-                    TryDisposeRenderStep("GraphicsManager",          () => modules.Graphics.Manager.Dispose());
-
-                    if (renderDisposeFailures.Count == 1)
-                        throw renderDisposeFailures[0];
-                    if (renderDisposeFailures.Count > 1)
-                        throw new AggregateException("One or more render disposal steps failed.", renderDisposeFailures);
-                });
-            modules.Input.Manager.BindPlatformInputDispatcher(loop.PostPlatformInputEvent);
-            modules.Configuration.ConfigurationService.BindThreadingContext(threading);
-            modules.Configuration.ConfigurationService.BindWorkerPool(workerPool);
-            modules.Configuration.ConfigurationService.BindGameThreadWake(loop.WakeGameThread);
-            modules.WindowConfiguration.BindGameThreadDispatcher(loop.PostWindowConfiguration);
-            windowAdapter.SetPlatformInputPoller(modules.Input.Manager.PollPlatformDevices);
+                orchestrator.RunRenderDisposedPhase);
+            windowAdapter.SetPlatformInputPoller(modules.Input.PollPlatformDevices);
 
             var gameAdapter = new GameLifecycleAdapter(game, gameContext);
 
@@ -444,7 +423,7 @@ namespace TKingEngine.Root
                 try
                 {
                     _logger.Info(LogCategory.Core, nameof(EngineBootstrap), "[DISPOSE TRACE] Module dispose starting");
-                    orchestrator.RunDisposePhase();
+                    orchestrator.RunDisposedPhase();
                     _logger.Info(LogCategory.Core, nameof(EngineBootstrap), "[DISPOSE TRACE] Module dispose completed");
                 }
                 catch (Exception exception)
@@ -493,6 +472,43 @@ namespace TKingEngine.Root
                 gameConfig);
             engineOwner = engine;
             return engine;
+            }
+            catch (Exception buildFailure)
+            {
+                var cleanupFailures = new List<Exception>();
+                try
+                {
+                    orchestrator.RollbackComposition();
+                }
+                catch (Exception exception)
+                {
+                    cleanupFailures.Add(exception);
+                }
+
+                try
+                {
+                    workerPool.Dispose();
+                }
+                catch (Exception exception)
+                {
+                    cleanupFailures.Add(exception);
+                }
+
+                try
+                {
+                    threading.Dispose();
+                }
+                catch (Exception exception)
+                {
+                    cleanupFailures.Add(exception);
+                }
+
+                if (cleanupFailures.Count == 0)
+                    System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(buildFailure).Throw();
+
+                cleanupFailures.Insert(0, buildFailure);
+                throw new AggregateException("Engine composition failed and rollback cleanup reported errors.", cleanupFailures);
+            }
         }
 
         private sealed class WindowLoopAdapter : IEngineLoopWindow
@@ -570,18 +586,38 @@ namespace TKingEngine.Root
         private sealed class BaselineRuntimeSettings : IRuntimeSettings
         {
             private readonly Func<WindowSettingsChange, RuntimeSettingsChangeResult> _updateWindow;
+            private readonly Func<RuntimeSettingsChangeResult> _persist;
 
             public BaselineRuntimeSettings(
-                Func<WindowSettingsChange, RuntimeSettingsChangeResult> updateWindow)
+                Func<WindowSettingsChange, RuntimeSettingsChangeResult> updateWindow,
+                Func<RuntimeSettingsChangeResult> persist)
             {
                 this._updateWindow = updateWindow;
+                this._persist = persist;
             }
 
             public RuntimeSettingsChangeResult UpdateWindow(WindowSettingsChange change)
                 => _updateWindow(change);
 
             public RuntimeSettingsChangeResult Persist()
-                => new(RuntimeSettingsChangeStatus.Unhandled);
+                => _persist();
+        }
+
+        private static RuntimeSettingsChangeResult PersistGameSettings(
+            IGame game,
+            global::TKingEngine.Composition.Modules.Contracts.IConfigurationModuleServices configuration)
+        {
+            if (game is not IGameSettingsProvider provider)
+                return new(RuntimeSettingsChangeStatus.Unhandled, "The game does not provide game-owned settings.");
+            try
+            {
+                configuration.PersistGameSettings(provider.GetSettings());
+                return new(RuntimeSettingsChangeStatus.Applied);
+            }
+            catch (Exception exception)
+            {
+                return new(RuntimeSettingsChangeStatus.PersistenceFailed, exception.Message);
+            }
         }
     }
 }

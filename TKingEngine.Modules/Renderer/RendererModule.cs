@@ -5,20 +5,18 @@ using TKingEngine.API.Module.Renderer;
 using TKingEngine.API.Module.Shader;
 
 using TKingEngine.Composition.Modules;
-using TKingEngine.Composition.Modules.Context;
+using TKingEngine.Composition.Modules.Contracts;
+using TKingEngine.Composition.Modules.Contracts.Rendering;
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
 using TKingEngine.Internal.Core.Threading;
+using TKingEngine.Internal.Core.Diagnostics;
+using TKingEngine.Internal.Core.Overlay;
 using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Modules.Renderer.Facade;
 using TKingEngine.Modules.Renderer.Manager;
 using TKingEngine.Modules.Renderer.Config;
 
-using TKingEngine.Modules.Assets;
-using TKingEngine.Modules.Graphics;
-using TKingEngine.Modules.Mesh;
-using TKingEngine.Modules.Shader;
-using TKingEngine.Modules.Texture;
 
 namespace TKingEngine.Modules.Renderer
 {
@@ -29,7 +27,7 @@ namespace TKingEngine.Modules.Renderer
     ///     This module wires the render bridge between the game frame preparation path
     ///     and the graphics backend.
     /// </remarks>
-    internal sealed class RendererModule : IModule
+    internal sealed class RendererModule : IModule, IRendererModuleServices
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
@@ -47,6 +45,10 @@ namespace TKingEngine.Modules.Renderer
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         public string Name => "Renderer";
+        public TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity DisposalAffinity
+            => Manager is not null && Manager.RequiresRenderDisposal
+                ? TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Render
+                : TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Platform;
 
         public IRendererManager Manager { get; private set; } = null!;
 
@@ -86,7 +88,7 @@ namespace TKingEngine.Modules.Renderer
         // ════════════════════════════════════════════════════════════════════════════════
         // CONFIG
         // ════════════════════════════════════════════════════════════════════════════════
-        public void Config()
+        public void Configure(IServiceContext services)
         {
             if (Settings.Hz < 0 || double.IsNaN(Settings.Hz) || double.IsInfinity(Settings.Hz))
                 throw new InvalidOperationException("Renderer.Hz must be zero or a finite positive value.");
@@ -101,10 +103,7 @@ namespace TKingEngine.Modules.Renderer
         // ════════════════════════════════════════════════════════════════════════════════
         // WIRE
         // ════════════════════════════════════════════════════════════════════════════════
-        public void Wire(
-            IModuleContext  context,
-            IServiceContext services
-            )
+        public void Wire(IServiceContext services)
         {
             _logger.Info(
                 LogCategory,
@@ -112,34 +111,36 @@ namespace TKingEngine.Modules.Renderer
                 "Wire started"
             );
 
-            ArgumentNullException.ThrowIfNull(context);
             ArgumentNullException.ThrowIfNull(services);
 
             Manager.AttachThreadingContext(services.Get<IEngineThreadingContext>());
-            Manager.Attach(context.Get<GraphicsModule>().Manager);
+            Manager.Attach(services.Get<IGraphicsManagerProvider>().Manager);
             Manager.AttachMeshDataCapture(
-                context.Get<MeshModule>().Manager.CaptureRenderData);
+                services.Get<IMeshRenderDataProvider>().CaptureRenderData);
             Manager.AttachMeshBindingFactory(
-                context.Get<MeshModule>().Manager.CreateBinding
+                services.Get<IMeshRenderDataProvider>().CreateBinding
             );
             Manager.AttachTextureDataCapture(
-                context.Get<TextureModule>().Manager.CaptureRenderData);
+                services.Get<ITextureRenderDataProvider>().CaptureRenderData);
             Manager.AttachMaterialResourceSetFactory(
-                context.Get<TextureModule>().Manager.CreateResourceSet
+                services.Get<ITextureRenderDataProvider>().CreateResourceSet
             );
-            Manager.AttachShaderArtifactResolver(context.Get<ShaderModule>().Registry.Require);
+            IShaderBinarySource shaderSource = services.Get<IShaderBinarySource>();
+            Manager.AttachShaderArtifactResolver(shaderSource.Require);
             Manager.AttachShaderArtifactIdResolver(id =>
-                context.Get<ShaderModule>().Registry.TryGetArtifact(id, out CompiledShaderArtifact artifact)
+                shaderSource.TryGetArtifact(id, out CompiledShaderArtifact artifact)
                     ? artifact : null);
-            GraphicsModule graphics = context.Get<GraphicsModule>();
+            IGraphicsDebugState graphics = services.Get<IGraphicsDebugState>();
             Manager.AttachVertexDebugSource(
-                () => graphics.Facade.VerticesEnabled);
+                () => graphics.VerticesEnabled);
             Manager.AttachIndexDebugSource(
-                () => graphics.Facade.IndicesEnabled);
+                () => graphics.IndicesEnabled);
             Manager.AttachTextureStateSource(
-                () => graphics.Facade.TexturesEnabled);
+                () => graphics.TexturesEnabled);
 
-            _engineAssets = context.Get<AssetsModule>().Assets;
+            _engineAssets = services.Get<IAssetsModuleServices>().Assets;
+            Manager.AttachDiagnosticsSink(services.Get<IEngineDiagnosticsSink>());
+            Manager.AttachOverlayFrameSource(services.Get<IOverlayFrameSource>());
 
             _logger.Info(
                 LogCategory,
@@ -238,7 +239,7 @@ namespace TKingEngine.Modules.Renderer
         public void Shutdown()
             => Manager?.Shutdown();
 
-        public void Dispose()
+        public void Disposed()
         {
             _logger.Info(
                 LogCategory,
@@ -246,6 +247,7 @@ namespace TKingEngine.Modules.Renderer
                 "Dispose started"
             );
 
+            Manager?.Dispose();
             Manager = null!;
             Facade  = null!;
             _engineAssets = null;
@@ -256,5 +258,8 @@ namespace TKingEngine.Modules.Renderer
                 "Dispose completed"
             );
         }
+
+        IRenderer IRendererModuleServices.Renderer => Renderer;
+        public double RenderRateHz => Settings.Hz;
     }
 }
