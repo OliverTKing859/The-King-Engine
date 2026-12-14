@@ -1,4 +1,7 @@
-﻿namespace TKingEngine.API.Module.Assets
+﻿using TKingEngine.API.Resources;
+using TKingEngine.API.Module.Texture;
+
+namespace TKingEngine.API.Module.Assets
 {
     /// <summary>
     ///     Public asset facade for the game.
@@ -12,5 +15,23 @@
         ///     Loads an asset relative to the asset directory.
         /// </summary>
         T Load<T>(string path) where T : class;
+
+        /// <summary>Reads a text asset through the configured asset mounts.</summary>
+        string LoadText(string path) => throw new NotSupportedException("Text asset loading is not supported.");
+
+        /// <summary>Creates an independent, initially empty content registration session.</summary>
+        IContentRegistry CreateContentRegistry() => throw new NotSupportedException("Content registration is not supported.");
+
+        /// <summary>Sets a game-provided fallback, or restores the engine default when null.</summary>
+        void SetFallbackTexture(ITexture? texture) => throw new NotSupportedException("Texture fallback is not supported.");
+
+        /// <summary>Resolves a texture and reports whether the fallback was used.</summary>
+        TextureResolution ResolveTexture(string path) => throw new NotSupportedException("Texture resolution is not supported.");
+
+        /// <summary>Returns the configured fallback, or the engine's generated checkerboard.</summary>
+        ITexture GetFallbackTexture() => throw new NotSupportedException("Texture fallback is not supported.");
     }
+
+    /// <summary>A texture resolution outcome, including the original request and any failure.</summary>
+    public sealed record TextureResolution(ITexture Texture, string RequestedPath, bool IsFallback, string? Diagnostic);
 }

@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"tke:model/block/cube_all","geometry":"cube","faces":{"up":{"materialSlot":"all","uv":[0,0,1,1]},"down":{"materialSlot":"all","uv":[0,0,1,1]},"north":{"materialSlot":"all","uv":[0,0,1,1]},"south":{"materialSlot":"all","uv":[0,0,1,1]},"east":{"materialSlot":"all","uv":[0,0,1,1]},"west":{"materialSlot":"all","uv":[0,0,1,1]}}}

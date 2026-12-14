@@ -242,7 +242,7 @@ namespace TKingEngine.Root.Engine.Modules
                     ?? throw new InvalidOperationException("The image service is not active.")
             ).Load);
 
-            Facade = new AssetsFacade(Registry);
+            Facade = new AssetsFacade(Registry, Loader, textureModule.Manager);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
