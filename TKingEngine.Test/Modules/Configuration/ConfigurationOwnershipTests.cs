@@ -1,7 +1,6 @@
 using System.IO;
 using TKingEngine.API.Core.Game;
 using TKingEngine.Modules.Configuration;
-using TKingEngine.Root.Engine.Configuration;
 using Xunit;
 
 namespace TKingEngine.Test.Modules.Configuration;

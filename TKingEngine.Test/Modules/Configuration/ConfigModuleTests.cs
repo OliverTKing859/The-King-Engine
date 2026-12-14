@@ -12,7 +12,6 @@ using TKingEngine.Modules.Configuration.Manager;
 using TKingEngine.Modules.Configuration.Registry;
 using Xunit;
 using TKingEngine.Modules.Configuration.State;
-using TKingEngine.Root.Engine.Configuration;
 
 namespace TKingEngine.Test.Modules.Configuration;
 
