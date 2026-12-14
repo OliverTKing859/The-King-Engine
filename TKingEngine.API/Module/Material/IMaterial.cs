@@ -23,6 +23,10 @@ namespace TKingEngine.API.Module.Material
 
         IReadOnlyDictionary<string, ITexture>          Textures   { get; }
 
+        /// <summary>Per-slot sampler profiles; slots without an entry use the texture's legacy filter.</summary>
+        IReadOnlyDictionary<string, TextureSamplerSettings> TextureSampling
+            => new Dictionary<string, TextureSamplerSettings>(StringComparer.Ordinal);
+
         // ════════════════════════════════════════════════════════════════════════════════
         // MATERIAL MANAGEMENT
         // ════════════════════════════════════════════════════════════════════════════════
@@ -35,6 +39,10 @@ namespace TKingEngine.API.Module.Material
             ITexture      texture,
             TextureFilter filter
         );
+
+        /// <summary>Assigns a texture and a slot-local sampler profile without mutating the shared texture.</summary>
+        void SetTexture(string slot, ITexture texture, TextureSamplerSettings settings)
+            => SetTexture(slot, texture, settings.MinificationFilter);
 
         IMaterial Create(string name, IShader shader);
 

@@ -1,8 +1,7 @@
 ﻿namespace TKingEngine.Composition.Modules.Lifecycle
 {
     /// <summary>
-    ///     🤝 Defines a module that handles <b>deterministic resource cleanup</b>
-    ///     during Phase 7 (Dispose) of the engine shutdown sequence.
+    ///     Defines the final module-owned resource release phase after <see cref="IShutdownableModule.Shutdown"/>.
     /// </summary>
     /// <remarks>
     ///     <para>
@@ -10,7 +9,7 @@
     ///         including GPU handles, native buffers, and driver allocations.
     ///     </para>
     ///     <para>
-    ///         Disposal is executed exclusively by the orchestrator in <b>reverse registration order</b>.
+    ///         The core orchestrator dispatches this phase in reverse registration order.
     ///     </para>
     ///     <para>
     ///         ⚠️ Modules must <b>NOT</b> manually dispose sibling modules or shared external dependencies.
@@ -22,7 +21,7 @@
     /// </remarks>
     public interface IDisposableModule
     {
-        /// <summary>🧹 Releases resources owned by the module during shutdown.</summary>
-        void Dispose();
+        /// <summary>Releases resources owned by this module after shutdown has completed.</summary>
+        void Disposed();
     }
 }

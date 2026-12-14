@@ -1,4 +1,5 @@
 using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.Composition.Modules.Contracts.Rendering;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Mesh;
 
@@ -8,8 +9,6 @@ using TKingEngine.Graphics.Device;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Threading;
 
-using TKingEngine.Modules.Mesh.Domain;
-using TKingEngine.Modules.Mesh.Layout;
 using TKingEngine.Graphics.Binding.Buffer;
 using TKingEngine.Graphics.Buffer;
 
@@ -35,6 +34,8 @@ namespace TKingEngine.Modules.Mesh.Manager
         private IEngineThreadingContext? _threading;
 
         private bool _isDisposed;
+
+        public bool RequiresRenderDisposal => _graphicsDevice is not null || _resources.Count > 0;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -195,7 +196,8 @@ namespace TKingEngine.Modules.Mesh.Manager
             if (_isDisposed)
                 return;
 
-            _threading?.RequireRole(ThreadRole.Render);
+            if (RequiresRenderDisposal)
+                _threading?.RequireRole(ThreadRole.Render);
 
             _graphicsDevice?.WaitIdle();
 

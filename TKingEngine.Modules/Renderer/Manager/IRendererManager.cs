@@ -2,9 +2,7 @@ using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Overlay;
 using TKingEngine.Internal.Core.Threading;
-using TKingEngine.Modules.Graphics.Manager;
-using TKingEngine.Modules.Mesh.Domain;
-using TKingEngine.Modules.Texture.Domain;
+using TKingEngine.Composition.Modules.Contracts.Rendering;
 using TKingEngine.API.Module.Material;
 using TKingEngine.API.Module.Mesh;
 using TKingEngine.Mathematics.Albredo;
@@ -24,6 +22,8 @@ namespace TKingEngine.Modules.Renderer.Manager
     /// </summary>
     internal interface IRendererManager : IRenderable, IGameFramePreparable, IDisposable
     {
+        bool RequiresRenderDisposal { get; }
+
         void Shutdown();
 
         void Attach(IGraphicsManager graphics);

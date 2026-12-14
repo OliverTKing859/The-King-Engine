@@ -1,6 +1,6 @@
 using System.IO;
 using TKingEngine.API.Core.Game;
-using TKingEngine.Root.Engine.Bootstrap;
+using TKingEngine.Root.Bootstrap;
 using Xunit;
 
 namespace TKingEngine.Test.Modules.Bootstrap;

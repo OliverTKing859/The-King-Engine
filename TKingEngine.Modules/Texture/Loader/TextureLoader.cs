@@ -2,10 +2,11 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Texture;
 using TKingEngine.API.Module.Texture.Format;
+using TKingEngine.API.Module.Assets;
 
 using TKingEngine.Internal.Image;
 
-using TKingEngine.Modules.Assets.Loader;
+using TKingEngine.Composition.Modules.Contracts.Assets;
 using TKingEngine.Modules.Texture.Facade;
 using TKingEngine.Modules.Texture.Manager;
 
@@ -60,7 +61,7 @@ namespace TKingEngine.Modules.Texture.Loader
                 image.Width,
                 image.Height,
                 ToTextureFormat(image.Format),
-                1,
+                GetMaximumMipLevels(image.Width, image.Height),
                 image.PixelData
             );
 
@@ -70,6 +71,41 @@ namespace TKingEngine.Modules.Texture.Loader
                 $"Loaded texture asset '{normalizedAssetPath}' ({image.Width}x{image.Height})."
             );
 
+            return new TextureFacade(_textureManager, data);
+        }
+
+        public TextureImageData LoadImage(string assetPath)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(assetPath);
+            byte[] encodedImage = _assetLoader.LoadBinaryAsset(assetPath);
+            DecodedImage image = _imageServiceAccessor().Decode(encodedImage);
+            return new TextureImageData(
+                ToTextureFormat(image.Format),
+                [new TextureImageMipLevel(image.Width, image.Height, image.PixelData)]);
+        }
+
+        public ITexture Create(string name, TextureImageData image)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(name);
+            ArgumentNullException.ThrowIfNull(image);
+            int totalBytes = 0;
+            foreach (TextureImageMipLevel level in image.MipLevels)
+                totalBytes = checked(totalBytes + level.Rgba8.Length);
+            byte[] payload = new byte[totalBytes];
+            int offset = 0;
+            foreach (TextureImageMipLevel level in image.MipLevels)
+            {
+                level.Rgba8.Span.CopyTo(payload.AsSpan(offset));
+                offset += level.Rgba8.Length;
+            }
+
+            var data = _textureManager.CreateLogical(
+                name,
+                image.Width,
+                image.Height,
+                image.Format,
+                checked((uint)image.MipLevels.Count),
+                payload);
             return new TextureFacade(_textureManager, data);
         }
 
@@ -88,5 +124,17 @@ namespace TKingEngine.Modules.Texture.Loader
                 ImagePixelFormat.Rgba8Unorm => TextureFormat.Rgba8Unorm,
                 _ => throw new ArgumentOutOfRangeException(nameof(format), format, "Unsupported decoded image format.")
         };
+
+        private static uint GetMaximumMipLevels(uint width, uint height)
+        {
+            uint levels = 1;
+            uint largest = Math.Max(width, height);
+            while (largest > 1)
+            {
+                largest >>= 1;
+                levels++;
+            }
+            return levels;
+        }
     }
 }

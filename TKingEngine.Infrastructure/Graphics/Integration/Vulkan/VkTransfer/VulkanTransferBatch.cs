@@ -37,7 +37,8 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
 
         private readonly record struct PendingImageUpload(
             VulkanStagingBuffer Staging,
-            VulkanImage         Destination);
+            VulkanImage         Destination,
+            bool                HasAuthoredMipChain);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
@@ -120,16 +121,18 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
                 throw new InvalidOperationException(
                     "VulkanTransferBatch: destination must be a VulkanImage.");
 
-            // The recorded copy fills mip level 0 of the destination image, so the source
-            // payload must match the described image exactly. The byte count comes from the
-            // neutral descriptor contract, not from a backend-local size assumption.
-            long requiredBytes = vkImage.Descriptor.GetMipLevel0ByteCount();
-            if ((long)data.Length != requiredBytes)
+            long baseLevelBytes = vkImage.Descriptor.GetMipLevel0ByteCount();
+            long chainBytes = vkImage.Descriptor.GetTotalMipChainByteCount();
+            bool hasAuthoredMipChain = vkImage.Descriptor.MipLevels > 1 && (long)data.Length == chainBytes;
+            if ((long)data.Length != baseLevelBytes && !hasAuthoredMipChain)
                 throw new ArgumentException(
-                    "VulkanTransferBatch: data length must match the image mip level 0 size " +
-                    $"({requiredBytes} bytes for {vkImage.Descriptor.Width}x{vkImage.Descriptor.Height} " +
+                    "VulkanTransferBatch: data length must match either mip level 0 " +
+                    $"({baseLevelBytes} bytes) or the complete mip chain ({chainBytes} bytes for " +
+                    $"{vkImage.Descriptor.Width}x{vkImage.Descriptor.Height} " +
                     $"{vkImage.Descriptor.Format}), but was {data.Length}.",
                     nameof(data));
+            if (vkImage.Descriptor.MipLevels > 1 && !hasAuthoredMipChain)
+                vkImage.ValidateMipGenerationSupport();
 
             VulkanStagingBuffer staging = new(_vkApi, _vkDevice, _allocator, (ulong)data.Length);
             try
@@ -137,7 +140,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
                 fixed (byte* src = data)
                     System.Buffer.MemoryCopy(src, staging.MappedPointer, (long)staging.Size, data.Length);
 
-                _imageUploads.Add(new PendingImageUpload(staging, vkImage));
+                _imageUploads.Add(new PendingImageUpload(staging, vkImage, hasAuthoredMipChain));
             }
             catch
             {
@@ -268,27 +271,57 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
                     PipelineStageFlags.TransferBit,
                     0, 0, null, 0, null, 1, &toTransfer);
 
-                // Copy buffer → image
-                BufferImageCopy copy = new()
+                if (upload.HasAuthoredMipChain)
                 {
-                    BufferOffset      = 0,
-                    BufferRowLength   = 0,
-                    BufferImageHeight = 0,
-                    ImageSubresource  = new ImageSubresourceLayers(
-                        ImageAspectFlags.ColorBit, 0, 0, 1),
-                    ImageOffset       = new Offset3D(0, 0, 0),
-                    ImageExtent       = new Extent3D(img.Descriptor.Width, img.Descriptor.Height, 1)
-                };
+                    ulong offset = 0;
+                    for (uint level = 0; level < img.Descriptor.MipLevels; level++)
+                    {
+                        uint width = Math.Max(1u, img.Descriptor.Width >> checked((int)level));
+                        uint height = Math.Max(1u, img.Descriptor.Height >> checked((int)level));
+                        BufferImageCopy copy = new()
+                        {
+                            BufferOffset = offset,
+                            BufferRowLength = 0,
+                            BufferImageHeight = 0,
+                            ImageSubresource = new ImageSubresourceLayers(ImageAspectFlags.ColorBit, level, 0, 1),
+                            ImageOffset = new Offset3D(0, 0, 0),
+                            ImageExtent = new Extent3D(width, height, 1)
+                        };
+                        _vkApi.CmdCopyBufferToImage(commandBuffer, upload.Staging.Handle, img.Handle,
+                            ImageLayout.TransferDstOptimal, 1, &copy);
+                        offset += checked((ulong)img.Descriptor.GetMipLevelByteCount(level));
+                    }
 
-                _vkApi.CmdCopyBufferToImage(
-                    commandBuffer,
-                    upload.Staging.Handle,
-                    img.Handle,
-                    ImageLayout.TransferDstOptimal,
-                    1,
-                    &copy);
-
-                GenerateMipmaps(commandBuffer, img);
+                    ImageMemoryBarrier toShaderRead = new()
+                    {
+                        SType = StructureType.ImageMemoryBarrier,
+                        OldLayout = ImageLayout.TransferDstOptimal,
+                        NewLayout = ImageLayout.ShaderReadOnlyOptimal,
+                        SrcQueueFamilyIndex = Vk.QueueFamilyIgnored,
+                        DstQueueFamilyIndex = Vk.QueueFamilyIgnored,
+                        Image = img.Handle,
+                        SubresourceRange = new ImageSubresourceRange(ImageAspectFlags.ColorBit, 0, img.Descriptor.MipLevels, 0, 1),
+                        SrcAccessMask = AccessFlags.TransferWriteBit,
+                        DstAccessMask = AccessFlags.ShaderReadBit
+                    };
+                    _vkApi.CmdPipelineBarrier(commandBuffer, PipelineStageFlags.TransferBit,
+                        PipelineStageFlags.FragmentShaderBit, 0, 0, null, 0, null, 1, &toShaderRead);
+                }
+                else
+                {
+                    BufferImageCopy copy = new()
+                    {
+                        BufferOffset = 0,
+                        BufferRowLength = 0,
+                        BufferImageHeight = 0,
+                        ImageSubresource = new ImageSubresourceLayers(ImageAspectFlags.ColorBit, 0, 0, 1),
+                        ImageOffset = new Offset3D(0, 0, 0),
+                        ImageExtent = new Extent3D(img.Descriptor.Width, img.Descriptor.Height, 1)
+                    };
+                    _vkApi.CmdCopyBufferToImage(commandBuffer, upload.Staging.Handle, img.Handle,
+                        ImageLayout.TransferDstOptimal, 1, &copy);
+                    GenerateMipmaps(commandBuffer, img);
+                }
             }
         }
 

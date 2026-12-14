@@ -35,16 +35,15 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkIm
             SamplerCreateInfo createInfo = new()
             {
                 SType = StructureType.SamplerCreateInfo,
-                MagFilter = ToVulkanFilter(descriptor.Filter),
-                MinFilter = ToVulkanFilter(descriptor.Filter),
-                AddressModeU = SamplerAddressMode.Repeat,
-                AddressModeV = SamplerAddressMode.Repeat,
-                AddressModeW = SamplerAddressMode.Repeat,
-                MipmapMode = descriptor.Filter == TKingEngine.API.Module.Texture.TextureFilter.Linear
-                    ? SamplerMipmapMode.Linear
-                    : SamplerMipmapMode.Nearest,
+                MagFilter = ToVulkanFilter(descriptor.Settings.MagnificationFilter),
+                MinFilter = ToVulkanFilter(descriptor.Settings.MinificationFilter),
+                AddressModeU = ToVulkanAddressMode(descriptor.Settings.AddressU),
+                AddressModeV = ToVulkanAddressMode(descriptor.Settings.AddressV),
+                AddressModeW = ToVulkanAddressMode(descriptor.Settings.AddressW),
+                MipmapMode = descriptor.Settings.MipmapFilter == TKingEngine.API.Module.Texture.TextureMipmapFilter.Linear
+                    ? SamplerMipmapMode.Linear : SamplerMipmapMode.Nearest,
                 MinLod = 0,
-                MaxLod = float.MaxValue,
+                MaxLod = descriptor.MaxMipLevel,
                 AnisotropyEnable = descriptor.MaxAnisotropy > 1f,
                 MaxAnisotropy = descriptor.MaxAnisotropy
             };
@@ -59,6 +58,16 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkIm
                 TKingEngine.API.Module.Texture.TextureFilter.Nearest => Filter.Nearest,
                 TKingEngine.API.Module.Texture.TextureFilter.Linear => Filter.Linear,
                 _ => throw new ArgumentOutOfRangeException(nameof(filter), filter, "Unsupported texture filter.")
+            };
+
+        private static SamplerAddressMode ToVulkanAddressMode(TKingEngine.API.Module.Texture.TextureAddressMode mode)
+            => mode switch
+            {
+                TKingEngine.API.Module.Texture.TextureAddressMode.Repeat => SamplerAddressMode.Repeat,
+                TKingEngine.API.Module.Texture.TextureAddressMode.MirroredRepeat => SamplerAddressMode.MirroredRepeat,
+                TKingEngine.API.Module.Texture.TextureAddressMode.ClampToEdge => SamplerAddressMode.ClampToEdge,
+                TKingEngine.API.Module.Texture.TextureAddressMode.ClampToBorder => SamplerAddressMode.ClampToBorder,
+                _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "Unsupported texture address mode.")
             };
 
         public override GraphicsSamplerDescriptor Descriptor { get; }

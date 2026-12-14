@@ -1,7 +1,9 @@
+using TKingEngine.Composition.Modules.Contracts;
+
 namespace TKingEngine.Core.Threading;
 
 /// <summary>Controls cancellation for one accepted Worker request.</summary>
-internal sealed class WorkerJob : IDisposable
+internal sealed class WorkerJob : IDisposable, IEngineWorkerJob
 {
     private readonly CancellationTokenSource _cancellation;
     private readonly ManualResetEventSlim _completed = new(false);
@@ -27,5 +29,6 @@ internal sealed class WorkerJob : IDisposable
 
     internal void MarkCompleted() => _completed.Set();
     internal void WaitForCompletion() => _completed.Wait();
+    void IEngineWorkerJob.WaitForCompletion() => WaitForCompletion();
     internal void DisposeCompletionSignal() => _completed.Dispose();
 }

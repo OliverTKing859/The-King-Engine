@@ -3,16 +3,14 @@
 namespace TKingEngine.Composition.Modules
 {
     /// <summary>
-    ///     🤝 Base contract for all lifecycle-managed engine modules.
+    ///     Required, complete lifecycle contract for every engine module.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Defines the minimal identity contract required by modules participating
-    ///         in the engine lifecycle system.
+    ///         Every registered module participates in every ordered lifecycle phase.
     ///     </para>
     ///     <para>
-    ///         Provides a human-readable module name used by the orchestrator
-    ///         for identification, logging, and registration tracking.
+    ///         The orchestrator invokes these methods directly; phases are not optional.
     ///     </para>
     /// </remarks>
     public interface IModule :
@@ -25,7 +23,9 @@ namespace TKingEngine.Composition.Modules
         IShutdownableModule,
         IDisposableModule
     {
-        /// <summary>📄 Unique human-readable name of the module.</summary>
+        /// <summary>Unique human-readable name of the module.</summary>
         string Name { get; }
+
+        ModuleDisposalAffinity DisposalAffinity { get; }
     }
 }

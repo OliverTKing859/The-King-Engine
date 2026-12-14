@@ -10,11 +10,8 @@ using PublicShaderVariantView = TKingEngine.API.Module.Shader.ShaderProgramVaria
 
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Core.Threading;
-using TKingEngine.Modules.Mesh.Domain;
-using TKingEngine.Modules.Mesh.Layout;
-using TKingEngine.Modules.Texture.Domain;
+using TKingEngine.Composition.Modules.Contracts.Rendering;
 
-using TKingEngine.Modules.Graphics.Manager;
 using TKingEngine.Modules.Renderer.Overlay;
 
 using TKingEngine.Mathematics.Albredo;
@@ -126,6 +123,11 @@ namespace TKingEngine.Modules.Renderer.Manager
         private long _retiredFrameCount;
         private ulong _renderFrameId;
 
+        public bool RequiresRenderDisposal
+            => Volatile.Read(ref _renderObserved) != 0
+                || _overlayGpuResources is not null
+                || _markerInstanceBuffers.Count > 0;
+
         // Render-thread-only frame tracking — no synchronization needed.
         private ulong _lastRenderedUpdateSequence;
         private bool  _hasRenderedFrame;
@@ -228,9 +230,10 @@ namespace TKingEngine.Modules.Renderer.Manager
         private IReadOnlyDictionary<string, TextureRenderData> CaptureTextureSnapshots(IMaterial material)
         {
             IReadOnlyDictionary<string, ITexture> textures = material.Textures;
+            IReadOnlyDictionary<string, TextureSamplerSettings> sampling = material.TextureSampling;
 
             if (_materialTextureSnapshots.TryGetValue(material, out MaterialTextureSnapshot? cached)
-                && cached.Matches(textures))
+                && cached.Matches(textures, sampling))
                 return cached.RenderTextures;
 
             Func<ITexture, TextureRenderData> captureTexture = _textureDataCapture
@@ -239,7 +242,12 @@ namespace TKingEngine.Modules.Renderer.Manager
             var renderTextures = new Dictionary<string, TextureRenderData>(
                 textures.Count, StringComparer.Ordinal);
             foreach ((string slot, ITexture texture) in textures)
-                renderTextures.Add(slot, captureTexture(texture));
+            {
+                TextureRenderData captured = captureTexture(texture);
+                if (sampling.TryGetValue(slot, out TextureSamplerSettings? slotSettings))
+                    captured = captured with { Settings = slotSettings };
+                renderTextures.Add(slot, captured);
+            }
 
             var snapshot = new MaterialTextureSnapshot(textures, renderTextures);
             _materialTextureSnapshots[material] = snapshot;
@@ -833,10 +841,14 @@ namespace TKingEngine.Modules.Renderer.Manager
             if (_isDisposed)
                 return;
 
+            if (RequiresRenderDisposal)
+                _threading?.RequireRole(ThreadRole.Render);
+
             _pendingSubmissions.Clear();
             _materialTextureSnapshots.Clear();
             Volatile.Write(ref _latestFrame, null);
-            _graphics?.TryGetDevice()?.WaitIdle();
+            if (RequiresRenderDisposal)
+                _graphics?.TryGetDevice()?.WaitIdle();
             foreach (RenderFrame frame in _inFlightFrames.Values)
                 frame.SetState(RenderFrameState.Retired);
             _inFlightFrames.Clear();
@@ -874,7 +886,9 @@ namespace TKingEngine.Modules.Renderer.Manager
                 RenderTextures = renderTextures;
             }
 
-            public bool Matches(IReadOnlyDictionary<string, ITexture> currentTextures)
+            public bool Matches(
+                IReadOnlyDictionary<string, ITexture> currentTextures,
+                IReadOnlyDictionary<string, TextureSamplerSettings> currentSampling)
             {
                 if (!ReferenceEquals(_sourceTextures, currentTextures)
                     || _sourceTextures.Count != currentTextures.Count)
@@ -882,11 +896,17 @@ namespace TKingEngine.Modules.Renderer.Manager
 
                 foreach ((string slot, ITexture texture) in currentTextures)
                 {
+                    TextureSamplerSettings expectedSettings = currentSampling.TryGetValue(slot, out TextureSamplerSettings? configured)
+                        ? configured
+                        : TextureSamplerSettings.FromLegacyFilter(texture.Filter);
                     if (!_sourceTextures.TryGetValue(slot, out ITexture? previous)
                         || !ReferenceEquals(previous, texture)
-                        || RenderTextures[slot].Filter != texture.Filter)
+                        || RenderTextures[slot].Settings != expectedSettings)
                         return false;
                 }
+
+                if (currentSampling.Keys.Any(slot => !currentTextures.ContainsKey(slot)))
+                    return false;
 
                 return true;
             }

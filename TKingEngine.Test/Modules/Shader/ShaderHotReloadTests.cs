@@ -10,7 +10,8 @@ using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Source;
 using TKingEngine.Internal.Shader.Stage;
 using TKingEngine.Modules.Assets.Loader;
-using TKingEngine.Modules.Graphics.Manager;
+using TKingEngine.Composition.Modules.Contracts.Rendering;
+using TKingEngine.Composition.Modules.Contracts;
 using TKingEngine.Modules.Shader.Loader;
 using TKingEngine.Modules.Shader.HotReload;
 using TKingEngine.Modules.Shader.Compilation;
@@ -402,8 +403,9 @@ public sealed class ShaderHotReloadTests : IDisposable
         }
     }
 
-    private sealed class RecordingGraphicsManager : IGraphicsManager
+    private sealed class RecordingGraphicsManager : IGraphicsManager, IGraphicsPipelineInvalidationSink
     {
+        public bool RequiresRenderDisposal => false;
         private readonly Action<string> _onInvalidation;
         public RecordingGraphicsManager(Action<string> onInvalidation)
             => this._onInvalidation = onInvalidation;

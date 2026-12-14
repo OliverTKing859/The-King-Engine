@@ -16,7 +16,17 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Reference Include="Microsoft.CodeAnalysis">
+      <HintPath>$(MSBuildToolsPath)\Roslyn\bincore\Microsoft.CodeAnalysis.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.CodeAnalysis.CSharp">
+      <HintPath>$(MSBuildToolsPath)\Roslyn\bincore\Microsoft.CodeAnalysis.CSharp.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\TKingEngine.API\TKingEngine.API.csproj" />
+    <ProjectReference Include="..\TKingEngine.Keeper\TKingEngine.Keeper.csproj" />
     <ProjectReference Include="..\TKingEngine.Assets\TKingEngine.Assets.csproj" />
     <ProjectReference Include="..\TKingEngine.Composition\TKingEngine.Composition.csproj" />
     <ProjectReference Include="..\TKingEngine.Graphics\TKingEngine.Graphics.csproj" />

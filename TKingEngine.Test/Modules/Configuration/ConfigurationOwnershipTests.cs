@@ -1,7 +1,7 @@
 using System.IO;
 using TKingEngine.API.Core.Game;
 using TKingEngine.Modules.Configuration;
-using TKingEngine.Root.Engine.Configuration;
+using TKingEngine.Composition.Modules.Contracts.Configuration;
 using Xunit;
 
 namespace TKingEngine.Test.Modules.Configuration;
@@ -41,7 +41,7 @@ public sealed class ConfigurationOwnershipTests : IDisposable
 
         var module = new ConfigModule(new ConfigurationRoots(null, gameRoot));
         module.Build();
-        module.Config();
+        module.Configure();
 
         Assert.True(
             module.Configuration.TryGet<IGameConfiguration>(out IGameConfiguration? cfg));
@@ -65,7 +65,7 @@ public sealed class ConfigurationOwnershipTests : IDisposable
 
         var module = new ConfigModule(new ConfigurationRoots(engineRoot, gameRoot));
         module.Build();
-        module.Config();
+        module.Configure();
 
         Assert.True(
             module.Configuration.TryGet<IGameConfiguration>(out IGameConfiguration? cfg));
@@ -89,7 +89,7 @@ public sealed class ConfigurationOwnershipTests : IDisposable
 
         var module = new ConfigModule(new ConfigurationRoots(engineRoot, gameRoot));
         module.Build();
-        module.Config();
+        module.Configure();
 
         Assert.True(
             module.Configuration.TryGet<IGameConfiguration>(out IGameConfiguration? cfg));
@@ -112,7 +112,7 @@ public sealed class ConfigurationOwnershipTests : IDisposable
 
         var module = new ConfigModule(new ConfigurationRoots(engineRoot, gameRoot));
         module.Build();
-        module.Config();
+        module.Configure();
 
         Assert.True(
             module.Configuration.TryGet<IGameConfiguration>(out IGameConfiguration? cfg));
@@ -137,7 +137,7 @@ public sealed class ConfigurationOwnershipTests : IDisposable
 
         var module = new ConfigModule(new ConfigurationRoots(null, emptyRoot));
         module.Build();
-        module.Config(); // Must not throw.
+        module.Configure(); // Must not throw.
 
         Assert.Equal(
             TKingEngine.Modules.Configuration.State.ConfigModuleStatus.Configured,
@@ -161,7 +161,7 @@ public sealed class ConfigurationOwnershipTests : IDisposable
 
         var module = new ConfigModule(new ConfigurationRoots(engineRoot, gameRoot));
         module.Build();
-        module.Config();
+        module.Configure();
 
         Assert.True(
             module.Configuration.TryGet<IGameConfiguration>(out IGameConfiguration? cfg));
@@ -190,7 +190,7 @@ public sealed class ConfigurationOwnershipTests : IDisposable
 
         var module = new ConfigModule(new ConfigurationRoots(engineRoot, gameRoot));
         module.Build();
-        module.Config();
+        module.Configure();
 
         module.ConfigurationService.PersistSection(
             "Window",
@@ -218,7 +218,7 @@ public sealed class ConfigurationOwnershipTests : IDisposable
 
         var module = new ConfigModule(new ConfigurationRoots(engineRoot, gameRoot));
         module.Build();
-        module.Config();
+        module.Configure();
 
         module.ConfigurationService.PersistSection(
             "Window",
@@ -403,7 +403,7 @@ public sealed class ConfigurationOwnershipTests : IDisposable
 
         var module = new ConfigModule(new ConfigurationRoots(engineRoot, gameRoot));
         module.Build();
-        module.Config();
+        module.Configure();
 
         Assert.True(module.Configuration.TryGet<IGameConfiguration>(out IGameConfiguration? cfg));
 
@@ -434,7 +434,7 @@ public sealed class ConfigurationOwnershipTests : IDisposable
 
         var module = new ConfigModule(new ConfigurationRoots(engineRoot, gameRoot));
         module.Build();
-        module.Config();
+        module.Configure();
 
         Assert.True(module.Configuration.TryGet<IGameConfiguration>(out IGameConfiguration? cfg));
 
@@ -447,9 +447,64 @@ public sealed class ConfigurationOwnershipTests : IDisposable
             "Bootstrap 'Graphics.GpuApi' from game boot file must not appear in runtime config.");
     }
 
+    [Fact]
+    public void GameOwnedSettingsPersistToGameSettingsWithoutTouchingEngineOverrides()
+    {
+        string gameRoot = Path.Combine(_testRoot, "game", "options");
+        string gameSettingsPath = Path.Combine(gameRoot, "settings", "GameSettings.toml");
+        string engineOverridePath = Path.Combine(gameRoot, "settings", "EngineSettingsOverride.toml");
+        Write(gameSettingsPath, "[world]\nchunk_distance = 8\n[graphics]\nlegacy = true\n");
+        Write(engineOverridePath, "[Window]\nMode = \"Windowed\"\n");
+
+        var module = new ConfigModule(new ConfigurationRoots(null, gameRoot));
+        module.Build();
+        module.Configure();
+        module.ConfigurationService.PersistGameSettings(new TestGameSettings(new Dictionary<string, object?>
+        {
+            ["graphics"] = new Dictionary<string, object?>(StringComparer.Ordinal)
+            {
+                ["mipmap_strength"] = 4,
+                ["anisotropy"] = 16
+            }
+        }));
+
+        string persisted = File.ReadAllText(gameSettingsPath);
+        Assert.Contains("chunk_distance = 8", persisted);
+        Assert.Contains("legacy = true", persisted);
+        Assert.Contains("mipmap_strength = 4", persisted);
+        Assert.Contains("anisotropy = 16", persisted);
+        Assert.Equal("[Window]\nMode = \"Windowed\"\n", File.ReadAllText(engineOverridePath));
+
+        var reloaded = new ConfigModule(new ConfigurationRoots(null, gameRoot));
+        reloaded.Build();
+        reloaded.Configure();
+        Assert.True(reloaded.Configuration.TryGet<IGameConfiguration>(out IGameConfiguration? configuration));
+        Assert.True(configuration!.TryGet("graphics", "mipmap_strength", out long mipmapStrength));
+        Assert.Equal(4L, mipmapStrength);
+    }
+
     private static void Write(string path, string content)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, content);
+    }
+
+    private sealed class TestGameSettings(IReadOnlyDictionary<string, object?> values) : IGameConfiguration
+    {
+        public IReadOnlyDictionary<string, object?> Values => values;
+
+        public bool TryGet<T>(string section, string key, out T value)
+        {
+            value = default!;
+            if (values.TryGetValue(section, out object? sectionValue)
+                && sectionValue is IReadOnlyDictionary<string, object?> table
+                && table.TryGetValue(key, out object? raw)
+                && raw is T typed)
+            {
+                value = typed;
+                return true;
+            }
+            return false;
+        }
     }
 }

@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Runtime.ExceptionServices;
 
+using TKingEngine.Composition.Modules.Contracts;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Internal.Core.Threading;
@@ -8,7 +9,7 @@ using TKingEngine.Internal.Core.Threading;
 namespace TKingEngine.Core.Threading;
 
 /// <summary>Bounded engine-owned pool for isolated CPU/I/O work and owner-delivered results.</summary>
-internal sealed class WorkerPool : IDisposable
+internal sealed class WorkerPool : IDisposable, IEngineWorkerPool
 {
     private const int WorkCapacity = 256;
 
@@ -137,10 +138,33 @@ internal sealed class WorkerPool : IDisposable
         return job;
     }
 
+    IEngineWorkerJob? IEngineWorkerPool.Submit<T>(
+        Func<CancellationToken, T> work,
+        ulong generation,
+        CancellationToken cancellationToken,
+        Action<IEngineWorkerResult>? completed)
+        => Submit(
+            work,
+            generation,
+            cancellationToken,
+            completed is null ? null : result => completed(result));
+
     public bool TryReadResult(out WorkerResult result)
     {
         _threading.RequireRole(ThreadRole.Game);
         return _results.TryRead(out result);
+    }
+
+    bool IEngineWorkerPool.TryReadResult(out IEngineWorkerResult result)
+    {
+        if (TryReadResult(out WorkerResult workerResult))
+        {
+            result = workerResult;
+            return true;
+        }
+
+        result = null!;
+        return false;
     }
 
     public void StopAndJoin()

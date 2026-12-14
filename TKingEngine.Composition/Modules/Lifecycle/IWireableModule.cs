@@ -1,5 +1,4 @@
-﻿using TKingEngine.Composition.Modules.Context;
-using TKingEngine.Composition.Services.Context;
+﻿using TKingEngine.Composition.Services.Context;
 
 namespace TKingEngine.Composition.Modules.Lifecycle
 {
@@ -9,12 +8,11 @@ namespace TKingEngine.Composition.Modules.Lifecycle
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Wiring connects the module to the shared engine context and shared service registry,
-    ///         enabling cross-module dependency resolution and inter-module communication.
+    ///         Wiring resolves shared API and Composition services. Concrete sibling modules are
+    ///         intentionally unavailable to module implementations.
     ///     </para>
     ///     <para>
     ///         🧱 <i>Related classes:</i>
-    ///         <seealso cref="IModuleContext"/>
     ///         <seealso cref="IServiceContext"/>
     ///         <seealso cref="IValidatableModule"/>
     ///     </para>
@@ -22,13 +20,9 @@ namespace TKingEngine.Composition.Modules.Lifecycle
     public interface IWireableModule
     {
         /// <summary>
-        ///     🔌 Wires module dependencies into the shared engine context and service registry.
+        ///     🔌 Wires module dependencies from the shared service context.
         /// </summary>
-        /// <param name="context">🧩 <i>Shared module context used for dependency resolution.</i></param>
         /// <param name="services">🧷 <i>Shared service container providing type-based service lookup.</i></param>
-        void Wire(
-            IModuleContext  context,
-            IServiceContext services
-        );
+        void Wire(IServiceContext services);
     }
 }

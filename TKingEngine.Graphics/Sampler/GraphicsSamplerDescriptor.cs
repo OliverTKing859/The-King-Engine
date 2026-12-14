@@ -5,20 +5,31 @@ namespace TKingEngine.Graphics.Sampler
     internal sealed record class GraphicsSamplerDescriptor
     {
         public GraphicsSamplerDescriptor(TextureFilter filter, float maxAnisotropy = 1f)
+            : this(TextureSamplerSettings.FromLegacyFilter(filter), int.MaxValue, maxAnisotropy)
         {
-            if (!Enum.IsDefined(filter))
-                throw new ArgumentOutOfRangeException(nameof(filter), "Unknown texture filter value.");
+        }
+
+        public GraphicsSamplerDescriptor(TextureSamplerSettings settings, int maxMipLevel, float maxAnisotropy)
+        {
+            ArgumentNullException.ThrowIfNull(settings);
+            if (maxMipLevel < 0)
+                throw new ArgumentOutOfRangeException(nameof(maxMipLevel));
 
             if (!float.IsFinite(maxAnisotropy) || maxAnisotropy < 1f)
                 throw new ArgumentOutOfRangeException(
                     nameof(maxAnisotropy),
                     "Maximum anisotropy must be finite and at least 1.0.");
 
-            Filter = filter;
+            Settings = settings;
+            MaxMipLevel = maxMipLevel;
             MaxAnisotropy = maxAnisotropy;
         }
 
-        public TextureFilter Filter { get; }
+        public TextureSamplerSettings Settings { get; }
+
+        public TextureFilter Filter => Settings.MinificationFilter;
+
+        public int MaxMipLevel { get; }
 
         /// <summary>
         ///     Requested maximum anisotropy.  A value of 1 disables anisotropic filtering.
@@ -28,6 +39,6 @@ namespace TKingEngine.Graphics.Sampler
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
-        public static GraphicsSamplerDescriptor Linear { get; } = new(TextureFilter.Linear);
+        public static GraphicsSamplerDescriptor Linear { get; } = new(TextureSamplerSettings.Linear, int.MaxValue, 1f);
     }
 }

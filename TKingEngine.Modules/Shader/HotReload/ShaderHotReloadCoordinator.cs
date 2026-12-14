@@ -2,11 +2,11 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
 using TKingEngine.Core.HotReload;
-using TKingEngine.Core.Threading;
 using System.Collections.Concurrent;
 
-using TKingEngine.Modules.Assets.Loader;
-using TKingEngine.Modules.Graphics.Manager;
+using TKingEngine.Composition.Modules.Contracts.Assets;
+using TKingEngine.Composition.Modules.Contracts.Rendering;
+using TKingEngine.Composition.Modules.Contracts;
 using TKingEngine.Modules.Shader.Loader;
 using TKingEngine.Modules.Shader.Source;
 using TKingEngine.Internal.Shader.Artifacts;
@@ -34,15 +34,15 @@ namespace TKingEngine.Modules.Shader.HotReload
         private readonly ILogger _logger;
         private readonly IAssetLoader _assetLoader;
         private readonly IShaderLoader _shaderLoader;
-        private readonly IGraphicsManager _graphicsManager;
+        private readonly IGraphicsPipelineInvalidationSink _graphicsManager;
         private readonly CancellationToken _shutdownToken;
         private readonly TimeSpan? _debounceWindow;
         private readonly Func<string, bool>? _isAccessible;
         private readonly ShaderDependencyIndex? _dependencyIndex;
         private readonly ShaderReloadGenerationStore _generations;
-        private WorkerPool? _workerPool;
+        private IEngineWorkerPool? _workerPool;
         private Func<Action, bool>? _postGameAction;
-        private readonly ConcurrentDictionary<string, WorkerJob> _workerJobs = new(StringComparer.OrdinalIgnoreCase);
+        private readonly ConcurrentDictionary<string, IEngineWorkerJob> _workerJobs = new(StringComparer.OrdinalIgnoreCase);
         private ShaderRuntimeStateStore? _runtimeState;
         private Func<string, ShaderStage, ShaderArtifactId>? _resolveArtifactId;
         private Func<string, ShaderArtifactId, ShaderArtifactId, long, ShaderRecompositionResult>? _recompose;
@@ -55,7 +55,7 @@ namespace TKingEngine.Modules.Shader.HotReload
             ILogger logger,
             IAssetLoader assetLoader,
             IShaderLoader shaderLoader,
-            IGraphicsManager graphicsManager,
+            IGraphicsPipelineInvalidationSink graphicsManager,
             CancellationToken shutdownToken,
             ShaderDependencyIndex? dependencyIndex = null,
             ShaderReloadGenerationStore? generations = null)
@@ -67,7 +67,7 @@ namespace TKingEngine.Modules.Shader.HotReload
             ILogger logger,
             IAssetLoader assetLoader,
             IShaderLoader shaderLoader,
-            IGraphicsManager graphicsManager,
+            IGraphicsPipelineInvalidationSink graphicsManager,
             CancellationToken shutdownToken,
             TimeSpan? debounceWindow,
             Func<string, bool>? isAccessible,
@@ -119,7 +119,7 @@ namespace TKingEngine.Modules.Shader.HotReload
             _logger.Info(LogCategory, LogContext, $"Shader hot-reload watching: '{root}'.");
         }
 
-        public void AttachWorkerPool(WorkerPool workerPool, Func<Action, bool> postGameAction)
+        public void AttachWorkerRuntime(IEngineWorkerPool workerPool, Func<Action, bool> postGameAction)
         {
             ArgumentNullException.ThrowIfNull(workerPool);
             ArgumentNullException.ThrowIfNull(postGameAction);
@@ -147,6 +147,9 @@ namespace TKingEngine.Modules.Shader.HotReload
         {
             foreach (var (watcher, _, _) in _watchers)
                 watcher.Stop();
+
+            foreach (IEngineWorkerJob job in _workerJobs.Values)
+                job.Cancel();
         }
 
         public void Dispose()
@@ -162,9 +165,9 @@ namespace TKingEngine.Modules.Shader.HotReload
 
             _watchers.Clear();
 
-            foreach (WorkerJob job in _workerJobs.Values)
+            foreach (IEngineWorkerJob job in _workerJobs.Values)
                 job.Cancel();
-            foreach (WorkerJob job in _workerJobs.Values)
+            foreach (IEngineWorkerJob job in _workerJobs.Values)
                 job.WaitForCompletion();
             _workerJobs.Clear();
         }
@@ -240,7 +243,7 @@ namespace TKingEngine.Modules.Shader.HotReload
                 return;
             }
 
-            WorkerJob? job = _workerPool!.Submit(
+            IEngineWorkerJob? job = _workerPool!.Submit(
                 token =>
                 {
                     _shaderLoader.Reload(shaderKey, token,
@@ -254,12 +257,12 @@ namespace TKingEngine.Modules.Shader.HotReload
                     try
                     {
                         _workerJobs.TryRemove(shaderKey, out _);
-                        if (result.Status == WorkerWorkStatus.Completed && lease.IsCurrent)
+                        if (result.IsCompleted && lease.IsCurrent)
                         {
                             if (PublishRuntimeArtifact(shaderKey, lease))
                                 _graphicsManager.RequestPipelineInvalidation(DeriveVertexPath(shaderKey));
                         }
-                        else if (result.Status == WorkerWorkStatus.Failed)
+                        else if (result.IsFailed)
                             _logger.Error(LogCategory, LogContext,
                                 $"Worker shader reload FAILED for '{shaderKey}'.",
                                 result.Error ?? new InvalidOperationException("Worker shader reload failed without an exception."));

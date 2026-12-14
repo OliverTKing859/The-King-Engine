@@ -7,7 +7,15 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\TKingEngine.Graphics\TKingEngine.Graphics.csproj" />
     <ProjectReference Include="..\TKingEngine.Internal\TKingEngine.Internal.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="TKingEngine.Modules" />
+    <InternalsVisibleTo Include="TKingEngine.Root" />
+    <InternalsVisibleTo Include="TKingEngine.Core" />
+    <InternalsVisibleTo Include="TKingEngine.Test" />
   </ItemGroup>
 
 </Project>

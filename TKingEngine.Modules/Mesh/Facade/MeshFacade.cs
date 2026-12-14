@@ -1,7 +1,6 @@
 using TKingEngine.API.Module.Mesh;
 using TKingEngine.API.Module.Mesh.Element;
-using TKingEngine.Modules.Mesh.Domain;
-using TKingEngine.Modules.Mesh.Layout;
+using TKingEngine.Composition.Modules.Contracts.Rendering;
 using TKingEngine.Modules.Mesh.Manager;
 
 namespace TKingEngine.Modules.Mesh.Facade

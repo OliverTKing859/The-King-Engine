@@ -1,4 +1,5 @@
 using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.Composition.Modules.Contracts.Rendering;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Modules.Graphics.Binding;
 using TKingEngine.Internal.Core.Threading;
@@ -37,6 +38,7 @@ namespace TKingEngine.Modules.Graphics.Manager
         private GraphicsExtent2D _currentExtent;
 
         private bool _isDisposed;
+        private bool _renderInitializationStarted;
         private IEngineThreadingContext? _threading;
         private Action<ulong>? _frameCompleted;
 
@@ -72,6 +74,7 @@ namespace TKingEngine.Modules.Graphics.Manager
             _threading?.RequireRole(ThreadRole.Render);
             ObjectDisposedException.ThrowIf(_isDisposed, this);
 
+            _renderInitializationStarted = true;
 
             _backend       = _binding.PrepareBackend();
 
@@ -84,6 +87,9 @@ namespace TKingEngine.Modules.Graphics.Manager
             _graphicsDevice    = _backend.TryGetDevice();
             _graphicsPresenter = _backend.TryGetPresenter();
         }
+
+        public bool RequiresRenderDisposal
+            => _renderInitializationStarted || _graphicsDevice is not null || _graphicsPresenter is not null;
 
         public void BindFrameCompletionHandler(Action<ulong> handler)
         {
@@ -168,7 +174,8 @@ namespace TKingEngine.Modules.Graphics.Manager
             if (_isDisposed)
                 return;
 
-            _threading?.RequireRole(ThreadRole.Render);
+            if (RequiresRenderDisposal)
+                _threading?.RequireRole(ThreadRole.Render);
 
             _backend?.Dispose();
             _backend           = null;

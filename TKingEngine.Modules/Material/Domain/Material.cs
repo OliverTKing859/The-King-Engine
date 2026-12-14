@@ -12,6 +12,7 @@ namespace TKingEngine.Modules.Material.Domain
         // ════════════════════════════════════════════════════════════════════════════════
         private readonly Dictionary<string, MaterialParameter> _parameters = new(StringComparer.Ordinal);
         private readonly Dictionary<string, ITexture>         _textures   = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, TextureSamplerSettings> _textureSampling = new(StringComparer.Ordinal);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -22,6 +23,7 @@ namespace TKingEngine.Modules.Material.Domain
         public IShaderProgramVariant? Variant { get; }
         public IReadOnlyDictionary<string, MaterialParameter> Parameters => _parameters;
         public IReadOnlyDictionary<string, ITexture>          Textures   => _textures;
+        public IReadOnlyDictionary<string, TextureSamplerSettings> TextureSampling => _textureSampling;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -84,14 +86,22 @@ namespace TKingEngine.Modules.Material.Domain
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(slot);
             _textures[slot] = texture ?? throw new ArgumentNullException(nameof(texture));
+            _textureSampling.Remove(slot);
         }
 
         public void SetTexture(string slot, ITexture texture, TextureFilter filter)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(slot);
+            SetTexture(slot, texture, TextureSamplerSettings.FromLegacyFilter(filter));
+        }
+
+        public void SetTexture(string slot, ITexture texture, TextureSamplerSettings settings)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(slot);
             ArgumentNullException.ThrowIfNull(texture);
-            texture.Filter = filter;
+            ArgumentNullException.ThrowIfNull(settings);
             _textures[slot] = texture;
+            _textureSampling[slot] = settings;
         }
     }
 }

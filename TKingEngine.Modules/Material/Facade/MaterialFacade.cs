@@ -38,6 +38,9 @@ namespace TKingEngine.Modules.Material.Facade
         public IReadOnlyDictionary<string, ITexture> Textures
             => RequireData().Textures;
 
+        public IReadOnlyDictionary<string, TextureSamplerSettings> TextureSampling
+            => RequireData().TextureSampling;
+
         public void SetParameter(string name, MaterialParameter value)
             => RequireData().SetParameter(name, value);
 
@@ -54,6 +57,9 @@ namespace TKingEngine.Modules.Material.Facade
                 texture,
                 filter
             );
+
+        public void SetTexture(string slot, ITexture texture, TextureSamplerSettings settings)
+            => RequireData().SetTexture(slot, texture, settings);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // MATERIAL LIFECYCLE MANAGEMENT
