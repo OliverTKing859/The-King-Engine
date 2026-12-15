@@ -13,6 +13,8 @@ Tags:
 
 # 🛠️ Window Backend Resolution Subsystem
 
+> **Historischer Architekturstand:** Aktive Contracts und Implementierungen liegen unter `TKingEngine.Infrastructure/Window/Backend`. Root übergibt `WindowBackendSettings.Provider`; konkrete Provider-Typen werden ausschließlich innerhalb von Infrastructure aufgelöst.
+
 Das Subsystem zur Auflösung von Fenster-Backends (bestehend aus `WindowBackendResolver`, `WindowBackendContext` und `WindowBackendServices`) bildet die zentrale Kompositionsschicht für die Erzeugung und Auflösung plattformspezifischer Fenster-Backends innerhalb der **TKingEngine**.
 
 ---

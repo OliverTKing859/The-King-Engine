@@ -224,18 +224,15 @@ Keine Runtime-Sichtbarkeit. Die Dokumentation beeinflusst weder Build noch Runti
 
 > Status: ✅ Aktiv · **Build-Zeit-Werkzeug, kein Runtime-Layer**
 
-`TKingEngine.Keeper` enthält Roslyn-Analyzer, die Architekturregeln während der C#-Kompilierung prüfen. Der Compiler führt die Regeln auf den Quelltexten von `TKE.Modules` und `TKE.Root` aus; Verstöße mit Error-Severity verhindern den Build.
+`TKingEngine.Keeper` enthält Roslyn-Analyzer, die Architekturregeln während der C#-Kompilierung prüfen. Der Compiler führt die Regeln auf den Quelltexten der Schichten aus; Verstöße mit Error-Severity verhindern den Build.
 
-### Aktuelle Komponenten
-
-* `TKE001` — verbietet konkrete Modul-zu-Modul-Abhängigkeiten
-* `TKE002` — beschränkt konkrete Modulreferenzen in Root auf die Modulregistrierung
-* `TKE003` — verbietet Root, modul-eigene Ressourcen freizugeben
-* `TKE004` — verlangt für Modul-Einstiegsklassen den vollständigen `IModule`-Lifecycle
+Der Keeper schützt damit die Abhängigkeitsrichtung und die Verantwortlichkeiten dieses Schichtsystems: Schichtgrenzen, Modulgrenzen, Ownership und Technologie-Isolation werden technisch überprüft, nicht nur dokumentiert.
 
 **Zentrale Fragestellung:**
 
 > *„Welche Architekturregeln kann der Compiler bereits vor der Ausführung verbindlich erzwingen?“*
+
+Das vollständige Regelwerk mit allen Diagnose-Nummern, ihren Verletzungen und den korrekten Vorgehensweisen ist ausschließlich in [[Engine Keeper]] dokumentiert. Dieses Schichtdokument beschreibt nur das Konzept.
 
 ### Abhängigkeiten und Einbindung
 

@@ -1,6 +1,7 @@
 using TKingEngine.API.Module.Block;
 using TKingEngine.API.Module.Model;
 using TKingEngine.API.Resources;
+using TKingEngine.Modules.Assets.Facade;
 using TKingEngine.Modules.Resources;
 using Xunit;
 
@@ -17,7 +18,7 @@ public class ContentRegistryTests
     [Fact]
     public void ParsesAndFinalizesDefinitionsBeforeAssigningIds()
     {
-        var content = new ContentRegistry();
+        IContentRegistry content = new ContentRegistryFacade(new ContentRegistry());
         Assert.True(content.RegisterBlockJson(Air, Source).Succeeded);
         Assert.True(content.RegisterBlockJson(Block, Source).Succeeded);
         Assert.True(content.RegisterMaterialJson(Material, Source).Succeeded);
@@ -34,7 +35,7 @@ public class ContentRegistryTests
     [Fact]
     public void InvalidJsonAndMissingReferencesAreDiagnosed()
     {
-        var content = new ContentRegistry();
+        IContentRegistry content = new ContentRegistryFacade(new ContentRegistry());
         Assert.Equal("content.invalid", content.RegisterBlockJson("{", Source).Diagnostic!.Code);
         content.RegisterBlockJson(Air, Source);
         content.RegisterBlockJson(Block, Source);
@@ -45,7 +46,7 @@ public class ContentRegistryTests
     [Fact]
     public void TextureResourcesHaveTypedIdsAndRequireSafeMountedPaths()
     {
-        var content = new ContentRegistry();
+        IContentRegistry content = new ContentRegistryFacade(new ContentRegistry());
         const string json = """{"schemaVersion":1,"id":"game:texture/stone","asset":"game://textures/stone.png"}""";
         Assert.True(content.RegisterTextureJson(json, Source).Succeeded);
         Assert.True(content.Textures.TryGet(ResourceId.Parse("GAME:texture/stone"), out var texture));
@@ -57,7 +58,7 @@ public class ContentRegistryTests
     [Fact]
     public void CustomResourceTypesUseTheSameProvenanceAndFreezeLifecycle()
     {
-        var content = new ContentRegistry();
+        IContentRegistry content = new ContentRegistryFacade(new ContentRegistry());
         var id = ResourceId.Parse("game:custom");
         var definition = new CustomDefinition("payload");
 

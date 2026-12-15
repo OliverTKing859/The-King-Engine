@@ -6,14 +6,14 @@
     /// <remarks>
     ///     <para>
     ///         🧱 Provides the internal abstraction used by the input manager to
-    ///         release facade-owned runtime resources during subsystem teardown.
+    ///         release facade-owned transient state during subsystem teardown.
     ///     </para>
     /// </remarks>
     internal interface IInputFacade
     {
         /// <summary>
-        ///     🧹 Releases resources owned by the input facade.
+        ///     🧹 Clears transient input lookup state owned by the input facade.
         /// </summary>
-        void Dispose();
+        void ClearCache();
     }
 }

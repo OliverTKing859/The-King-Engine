@@ -4,8 +4,8 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Infrastructure.Cursor.Backend.Context;
 using TKingEngine.Infrastructure.Cursor.Integration.SilkNet;
-using TKingEngine.Infrastructure.Cursor.Integration.SilkNet.Settings;
-using TKingEngine.Internal.Cursor.Backend;
+using TKingEngine.Infrastructure.Cursor.Backend;
+using TKingEngine.Infrastructure.Cursor.Backend.Resolver;
 using TKingEngine.Internal.Cursor.Settings;
 
 namespace TKingEngine.Infrastructure.Cursor.Backend.Resolver
@@ -94,12 +94,12 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Resolver
             _logger.Debug(
                 LogCategory,
                 LogContext,
-                $"Resolving cursor backend for settings type: '{settings.GetType().Name}'"
+                $"Resolving cursor backend provider: '{settings.Provider}'"
             );
 
-            ICursorBackend backend = settings switch
+            ICursorBackend backend = settings.Provider switch
             {
-                SilkNetCursorSettings =>
+                "SilkNet" =>
                     new SilkNetCursorBackend(
                         _context,
                         _logger
@@ -108,7 +108,7 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Resolver
                 // GlfwCursorSettings =>
                 //     new GlfwCursorBackend(...),
 
-                _ => ThrowUnsupportedSettings(settings.GetType().Name)
+                _ => ThrowUnsupportedSettings(settings.Provider)
             };
 
             _logger.Info(

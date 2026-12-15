@@ -74,15 +74,14 @@ public sealed class ShaderHotReloadTests : IDisposable
         });
         using var cts         = new CancellationTokenSource();
 
-        using var coordinator = new ShaderHotReloadCoordinator(
-            _logger, assetLoader, mockShaderLoader, mockGraphics, cts.Token,
-            debounceWindow: TimeSpan.FromMilliseconds(20),
-            isAccessible: _ => true);
+        using var coordinator = BuildCoordinator(
+            assetLoader, mockShaderLoader, mockGraphics, cts.Token,
+            out TestWorkerPool workerPool);
         coordinator.Watch(assetsDir);
 
         WriteBaseShader(assetsDir, "shaders/test.vert", "#version 450\nvoid main(){ /* changed */ }");
 
-        Assert.True(signal.Wait(TimeSpan.FromSeconds(5)), "Reload should have been triggered.");
+        Assert.True(WaitForSignal(signal, workerPool), "Reload should have been triggered.");
         Assert.Contains("shaders/test.vert", reloadedKeys);
         Assert.Contains("shaders/test.vert", invalidatedPaths);
     }
@@ -101,10 +100,9 @@ public sealed class ShaderHotReloadTests : IDisposable
         var mockGraphics        = new RecordingGraphicsManager(_ => { });
         using var cts           = new CancellationTokenSource();
 
-        using var coordinator = new ShaderHotReloadCoordinator(
-            _logger, assetLoader, mockShaderLoader, mockGraphics, cts.Token,
-            debounceWindow: TimeSpan.FromMilliseconds(20),
-            isAccessible: _ => true);
+        using var coordinator = BuildCoordinator(
+            assetLoader, mockShaderLoader, mockGraphics, cts.Token,
+            out _);
         coordinator.Watch(assetsDir);
 
         File.WriteAllBytes(
@@ -142,15 +140,14 @@ public sealed class ShaderHotReloadTests : IDisposable
         });
         using var cts        = new CancellationTokenSource();
 
-        using var coordinator = new ShaderHotReloadCoordinator(
-            _logger, assetLoader, mockShaderLoader, mockGraphics, cts.Token,
-            debounceWindow: TimeSpan.FromMilliseconds(20),
-            isAccessible: _ => true);
+        using var coordinator = BuildCoordinator(
+            assetLoader, mockShaderLoader, mockGraphics, cts.Token,
+            out TestWorkerPool workerPool);
         coordinator.Watch(assetsDir);
 
         WriteBaseShader(assetsDir, "shaders/cube.frag", "#version 450\n// updated");
 
-        Assert.True(signal.Wait(TimeSpan.FromSeconds(5)));
+        Assert.True(WaitForSignal(signal, workerPool));
         Assert.Contains("shaders/cube.vert", invalidatedPaths);    // vertex path, not frag
         Assert.DoesNotContain("shaders/cube.frag", invalidatedPaths);
     }
@@ -173,14 +170,13 @@ public sealed class ShaderHotReloadTests : IDisposable
         var mockGraphics     = new RecordingGraphicsManager(path => invalidatedPaths.Add(path));
         using var cts        = new CancellationTokenSource();
 
-        using var coordinator = new ShaderHotReloadCoordinator(
-            _logger, assetLoader, mockShaderLoader, mockGraphics, cts.Token,
-            debounceWindow: TimeSpan.FromMilliseconds(20),
-            isAccessible: _ => true);
+        using var coordinator = BuildCoordinator(
+            assetLoader, mockShaderLoader, mockGraphics, cts.Token,
+            out TestWorkerPool workerPool);
         coordinator.Watch(assetsDir);
 
         WriteBaseShader(assetsDir, "shaders/bad.vert", "INVALID GLSL");
-        Assert.True(signal.Wait(TimeSpan.FromSeconds(5)), "Reload should have been attempted.");
+        Assert.True(WaitForSignal(signal, workerPool), "Reload should have been attempted.");
 
         await Task.Delay(100);  // let any spurious invalidation enqueue
 
@@ -293,10 +289,9 @@ public sealed class ShaderHotReloadTests : IDisposable
         var mockGraphics     = new RecordingGraphicsManager(_ => { });
         using var cts        = new CancellationTokenSource();
 
-        using var coordinator = new ShaderHotReloadCoordinator(
-            _logger, assetLoader, mockShaderLoader, mockGraphics, cts.Token,
-            debounceWindow: TimeSpan.FromMilliseconds(20),
-            isAccessible: _ => true);
+        using var coordinator = BuildCoordinator(
+            assetLoader, mockShaderLoader, mockGraphics, cts.Token,
+            out _);
         coordinator.Watch(assetsDir);
 
         coordinator.StopAll();
@@ -351,6 +346,46 @@ public sealed class ShaderHotReloadTests : IDisposable
     // HELPERS
     // ════════════════════════════════════════════════════════════════════════════════
     private AssetLoader BuildLoader(string[] preconfiguredRoots) => new(_logger, preconfiguredRoots);
+
+    private ShaderHotReloadCoordinator BuildCoordinator(
+        AssetLoader assetLoader,
+        IShaderLoader shaderLoader,
+        IGraphicsPipelineInvalidationSink graphicsManager,
+        CancellationToken shutdownToken,
+        out TestWorkerPool workerPool)
+    {
+        var coordinator = new ShaderHotReloadCoordinator(
+            _logger,
+            assetLoader,
+            shaderLoader,
+            graphicsManager,
+            shutdownToken,
+            debounceWindow: TimeSpan.FromMilliseconds(20),
+            isAccessible: _ => true);
+        workerPool = new TestWorkerPool();
+        coordinator.AttachWorkerRuntime(workerPool, action =>
+        {
+            action();
+            return true;
+        });
+        return coordinator;
+    }
+
+    private static bool WaitForSignal(ManualResetEventSlim signal, TestWorkerPool workerPool)
+    {
+        DateTime deadline = DateTime.UtcNow.AddSeconds(5);
+        while (DateTime.UtcNow < deadline)
+        {
+            workerPool.DispatchPending();
+            if (signal.Wait(TimeSpan.FromMilliseconds(10)))
+            {
+                workerPool.DispatchPending();
+                return true;
+            }
+        }
+
+        return signal.IsSet;
+    }
 
     private string CreateAssetsDir(string name)
     {
@@ -487,6 +522,65 @@ public sealed class ShaderHotReloadTests : IDisposable
         public bool TryGetVariant(ApiVariantId id, out ApiVariant variant) { variant = null!; return false; }
         public ShaderDiagnostics GetDiagnostics(ShaderResourceId resource) => ShaderDiagnostics.Empty;
     }
+
+    private sealed class TestWorkerPool : IEngineWorkerPool
+    {
+        private readonly ConcurrentQueue<Action> _completed = new();
+        private long _nextId;
+
+        public IEngineWorkerJob? Submit<T>(
+            Func<CancellationToken, T> work,
+            ulong generation = 0,
+            CancellationToken cancellationToken = default,
+            Action<IEngineWorkerResult>? completed = null)
+        {
+            var job = new TestWorkerJob(unchecked((ulong)Interlocked.Increment(ref _nextId)), generation);
+            IEngineWorkerResult result;
+            try
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                result = new TestWorkerResult(true, false, work(cancellationToken), null);
+            }
+            catch (OperationCanceledException exception)
+            {
+                result = new TestWorkerResult(false, false, null, exception);
+            }
+            catch (Exception exception)
+            {
+                result = new TestWorkerResult(false, true, null, exception);
+            }
+
+            if (completed is not null)
+                _completed.Enqueue(() => completed(result));
+            return job;
+        }
+
+        public bool TryReadResult(out IEngineWorkerResult result)
+        {
+            result = null!;
+            return false;
+        }
+
+        public void DispatchPending()
+        {
+            while (_completed.TryDequeue(out Action? callback))
+                callback();
+        }
+    }
+
+    private sealed class TestWorkerJob(ulong id, ulong generation) : IEngineWorkerJob
+    {
+        public ulong Id { get; } = id;
+        public ulong Generation { get; } = generation;
+        public void Cancel() { }
+        public void WaitForCompletion() { }
+    }
+
+    private sealed record TestWorkerResult(
+        bool IsCompleted,
+        bool IsFailed,
+        object? Value,
+        Exception? Error) : IEngineWorkerResult;
 
     private sealed class NullLogger : ILogger
     {

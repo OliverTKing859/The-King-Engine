@@ -1,18 +1,19 @@
 using TKingEngine.API.Module.Block;
 using TKingEngine.API.Resources;
+using TKingEngine.Modules.Resources.Registry;
 
 namespace TKingEngine.Modules.Resources;
 
 /// <summary>Owns the runtime handles assigned to missing resources within one world.</summary>
-internal sealed class WorldBlockSession : IWorldBlockSession
+internal sealed class WorldBlockSession
 {
-    private readonly IReadOnlyBlockRegistry _blocks;
+    private readonly BlockRegistry _blocks;
     private readonly Dictionary<ResourceId, BlockRuntimeId> _missing = new();
     private readonly Dictionary<BlockRuntimeId, ResourceId> _missingById = new();
     private readonly object _lock = new();
     private int _next;
 
-    public WorldBlockSession(IReadOnlyBlockRegistry blocks)
+    public WorldBlockSession(BlockRegistry blocks)
     {
         if (!blocks.IsFrozen) throw new InvalidOperationException("Content must be finalized before loading world data.");
         _blocks = blocks;
@@ -39,8 +40,8 @@ internal sealed class WorldBlockSession : IWorldBlockSession
         lock (_lock) return _missingById.TryGetValue(id, out resourceId);
     }
 
-    public IWorldChunkSnapshot CreateChunk(IReadOnlyList<WorldPaletteEntry> palette, IReadOnlyList<ushort> cells)
+    public WorldChunkSnapshot CreateChunk(IReadOnlyList<WorldPaletteEntry> palette, IReadOnlyList<ushort> cells)
         => new WorldChunkSnapshot(this, palette, cells);
 
-    public IWorldChunkSnapshot LoadChunk(string json) => WorldChunkSnapshot.Load(this, json);
+    public WorldChunkSnapshot LoadChunk(string json) => WorldChunkSnapshot.Load(this, json);
 }

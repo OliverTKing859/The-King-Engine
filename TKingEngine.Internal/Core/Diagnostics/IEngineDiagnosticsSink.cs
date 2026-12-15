@@ -1,10 +1,13 @@
 namespace TKingEngine.Internal.Core.Diagnostics;
 
+using TKingEngine.Internal.Composition;
+
 /// <summary>
 ///     Internal bridge for structured runtime diagnostics. Producers publish data through
 ///     the Publish* methods; consumers read the latest immutable snapshot through
 ///     <see cref="Snapshot"/>.
 /// </summary>
+[ModuleServiceContract("Engine", "Renderer", "UserInterface")]
 public interface IEngineDiagnosticsSink
 {
     /// <summary>Returns the latest immutable snapshot of all engine diagnostics.</summary>

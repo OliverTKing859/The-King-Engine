@@ -69,7 +69,7 @@ namespace TKingEngine.Modules.Material
 
         public void Disposed()
         {
-            Facade?.Dispose();
+            Manager?.Dispose();
             Facade = null!;
             Manager = null!;
         }

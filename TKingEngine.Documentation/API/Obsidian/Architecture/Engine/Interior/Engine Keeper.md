@@ -1,0 +1,806 @@
+---
+Datum: 15.12.2026
+Aktualisiert: 15.12.2026
+Siehe auch:
+  - "[[Engine Architektur]]"
+  - "[[Engine Emoji Vokabular]]"
+  - "[[Engine Lifecycle]]"
+  - "[[Engine Module Lifecycle]]"
+  - "[[Engine Schichtensystem]]"
+  - "[[Engine Threading]]"
+Tags:
+  - Documentation
+  - Engine
+  - TKE
+  - Keeper
+  - Architecture
+Architektur: "6.0"
+---
+
+# 🛡️ TKE Engine Keeper
+
+## 🧭 Überblick
+
+Der **TKE.Keeper** ist der Architektur-Schutz der TKingEngine. Er prüft Architekturgrenzen und meldet Verletzungen als **Compiler-Fehler**, nicht als Laufzeitfehler und nicht als Style-Hinweis.
+
+> **Der Keeper ist kein Code-Style-Checker.** Er schützt die strukturelle Integrität der Engine gegen Fehlentwicklungen, die zwar kompilieren und laufen, aber Verantwortlichkeiten, Schichtgrenzen oder Ownership unterlaufen.
+
+Er ist ein **Build-Werkzeug**, keine Runtime-Assembly. Die Engine-Runtime kennt den Keeper nicht und benötigt ihn nicht.
+
+Dieses Dokument ist die **konkrete Referenz aller TKE-Architekturdiagnosen**. Die allgemeine Architekturübersicht beschreibt nur das Konzept; die Regelnummern und ihre Details stehen ausschließlich hier.
+
+---
+
+# ⚙️ Durchsetzungsmechanismen
+
+Eine Architekturregel kann durch verschiedene Mechanismen abgesichert sein. Der Mechanismus bestimmt, **wann** ein Verstoß sichtbar wird.
+
+| Mechanismus | Wirkung | Sichtbarkeit |
+|---|---|---|
+| 🛡️ **Roslyn-Analyzer** | statische Analyse während der Kompilierung | Compiler-Fehler, Severity `Error`, blockiert den Build |
+| 🧪 **Architekturtest** | Prüfung von Assembly-Graphen, Namespaces und Strukturen | Test-Fehler |
+| 🏃 **Runtime-Prüfung** | Prüfung am Operationspunkt | Laufzeitfehler (`ThreadAffinityException`, `InvalidOperationException`) |
+| 🧊 **Zurückgestellt** | bewusst nicht implementiert | keine Durchsetzung |
+
+### 🧱 Die zwei Analyzers
+
+| Analyzer | Datei | Prüft |
+|---|---|---|
+| 📦 **Modulgrenzen** | `TKingEngine.Keeper/ModuleBoundaryAnalyzer.cs` | Modul-zu-Modul-Referenzen, Root-Zugriff, Root-Freigabe, Lifecycle-Vollständigkeit |
+| 🧩 **Architekturgrenzen** | `TKingEngine.Keeper/ArchitectureBoundaryAnalyzer.cs` | Facade-Grenzen, API-Leak, Service-Contract-Policy, Worker-Scheduling, Spielgrenzen, Backend-Isolation, fremde Freigabe |
+
+### 🔌 Einbindung
+
+Der Keeper ist als Analyzer in die Vertragsschicht, die Module und die Kompositionswurzel eingebunden:
+
+```text
+TKingEngine.API.csproj        → OutputItemType="Analyzer"
+TKingEngine.Modules.csproj    → OutputItemType="Analyzer"
+TKingEngine.Root.csproj       → OutputItemType="Analyzer"
+```
+
+Die Vertragsschicht packt den Keeper zusätzlich als `analyzers/dotnet/cs` im NuGet-Paket. Damit erhält ein externer Consumer dieselbe Build-Grenze wie die Engine selbst.
+
+### 🎯 Prüfbereiche pro Assembly
+
+| Assembly | Geprüfte Regeln |
+|---|---|
+| 🗝️ `TKingEngine.API` | öffentliche Signaturen, Backend-Leak |
+| 📦 `TKingEngine.Modules` | Modulgrenzen, Facade-Grenzen, Facade-Ownership, Service-Contract-Auflösung, fremde Freigabe, Worker-Scheduling, Backend-Leak |
+| 🧩 `TKingEngine.Composition` | Backend-Leak |
+| 🧠 `TKingEngine.Core` | Backend-Leak |
+| 🖌️ `TKingEngine.Graphics` | Backend-Leak |
+| 🚀 `TKingEngine.Root` | Root-Zugriff, Root-Freigabe, Service-Contract-Registrierung, Backend-Leak |
+| 🎮 Nicht-Engine-Assemblys (Spiel) | Spielgrenzen inkl. Projektreferenzen, Backend-Leak |
+
+---
+
+# 📋 Regelregister
+
+| ID | Regelname | Mechanismus | Status |
+|---|---|---|---|
+| **TKE001** | Keine konkreten Peer-Modulabhängigkeiten | Analyzer | Implementiert |
+| **TKE002** | Root-Modulzugriff nur im Registrierungsbereich | Analyzer | Implementiert |
+| **TKE003** | Root gibt keine Modulressourcen frei | Analyzer | Implementiert |
+| **TKE004** | Vollständiger Modul-Lifecycle | Analyzer | Implementiert |
+| **TKE005** | Facades beenden keine Modul-Lifetime | Analyzer + Architekturtest | Implementiert |
+| **TKE006** | Öffentliche API exponiert keine Implementierungstypen | Analyzer | Implementiert |
+| **TKE007** | Service-Contracts deklarieren Provider und Consumer | Analyzer + Metadaten | Implementiert |
+| **TKE008** | Thread-Affinität am Operationspunkt | Runtime-Prüfung + Tests | Implementiert |
+| **TKE009** | Anforderungen bestimmen die Modulkomposition | — | Zurückgestellt |
+| **TKE010** | Modul-Hintergrundarbeit nutzt den Worker-Contract | Analyzer + Tests | Implementiert |
+| **TKE011** | Sichtbarkeits-Freigaben folgen einer Allowlist | Architekturtest | Implementiert |
+| **TKE012** | Jedes Modul besitzt Manager und Facade | Architekturtest | Implementiert |
+| **TKE013** | API-Verträge werden nur durch Facades implementiert | Analyzer + Architekturtest | Implementiert |
+| **TKE014** | Spiele verwenden nur API, Mathematics und den Einstieg | Analyzer + Projektreferenzprüfung | Implementiert |
+| **TKE015** | Backend-Technologien bleiben in der Infrastruktur | Analyzer + Architekturtest | Implementiert |
+| **TKE016** | Integrationen folgen dem gemeinsamen Muster | Architekturtest + Konvention | Implementiert |
+| **TKE017** | Vertragsschicht und Infrastruktur hängen nicht von Core ab | Architekturtest | Implementiert |
+| **TKE018** | Nur der Eigentümer gibt Ressourcen frei | Analyzer + Ownership-Tests | Implementiert |
+
+> **Die IDs sind nicht lückenlos.** Zwischen Register und Compiler-Diagnose wird unterschieden: TKE008, TKE011, TKE012, TKE016 und TKE017 sind Regeln **ohne Compiler-Diagnose**, TKE009 ist zurückgestellt.
+
+---
+
+# 📦 Modulgrenzen
+
+## 🛡️ TKE001 — Keine konkreten Peer-Modulabhängigkeiten
+
+**Schutzabsicht**
+Module kommunizieren über Verträge, nicht über Implementierungen. Eine Domäne darf die interne Struktur einer anderen Domäne nicht kennen.
+
+**Erkannte Verletzung**
+Ein Modul referenziert einen Typ, der zu einer fremden Moduldomäne gehört – als Typ, Cast, `is`, Objektcreation oder Attribut – ohne dass dieser Typ ein freigegebener Composition- oder API-Vertrag ist.
+
+**Warum problematisch**
+Direkte Implementierungsabhängigkeiten unterlaufen die Modulgrenzen. Eine Änderung innerhalb der fremden Domäne beeinflusst andere Module unerwartet. Zirkuläre Abhängigkeiten und Ownership-Fragen entstehen, und ein Modul kann über einen konkreten Typ die Lifetime eines Schwestermoduls erreichen.
+
+**Beispiel**
+
+```csharp
+// Verboten: Input kennt eine konkrete Window-Implementierung.
+var window = services.Get<WindowModule>();
+
+// Verboten: direkter Typ aus einer fremden Domäne.
+internal sealed class InputManager(WindowManager manager) { }
+```
+
+**Korrekte Vorgehensweise**
+
+```csharp
+// Erlaubt: Input konsumiert den deklarierten Window-Vertrag.
+services.TryGet<IWindowInputServices>(out IWindowInputServices window);
+```
+
+Der Vertrag ist mit Provider und erlaubten Consumern deklariert:
+
+```csharp
+[ModuleServiceContract("Window", "Input")]
+internal interface IWindowInputServices { /* ... */ }
+```
+
+**Technische Durchsetzung**
+`ModuleBoundaryAnalyzer` bestimmt für jeden referenzierten Typ die owning Moduldomäne über Namespace-Zuordnung und den `IModule`-Vertrag. Referenzen aus demselben Modul sind erlaubt. Meldet `TKE001` mit Severity `Error`. Geprüft durch `ModuleReferenceToConcretePeerIsAnError`.
+
+---
+
+## 🛡️ TKE002 — Root-Modulzugriff nur im Registrierungsbereich
+
+**Schutzabsicht**
+Die Modulregistrierung ist die einzige Stelle, die Modulimplementierungen erzeugt und verwendet. Die Laufzeitkoordination arbeitet ausschließlich mit Verträgen.
+
+**Erkannte Verletzung**
+Root-Code außerhalb der Registrierungsgrenze referenziert eine `IModule`-Implementierung oder ruft ein Mitglied eines modul-owned Typs auf.
+
+**Warum problematisch**
+Die Wurzel wird zum direkten Konsumenten von Modulinternals. Damit übernimmt sie Verantwortung, die nicht ihre ist, und die Komposition wird von konkreten Implementierungen abhängig statt von Verträgen.
+
+**Beispiel**
+
+```csharp
+// Verboten: Root greift in eine Modulimplementierung hinein.
+modules.Renderer.Manager.AttachDiagnosticsSink(sink);
+
+// Verboten: Root referenziert einen konkreten Modul-Typ.
+GraphicsModule graphics = new GraphicsModule(logger);
+```
+
+**Korrekte Vorgehensweise**
+Die Registrierung erzeugt Module und veröffentlicht ihre Verträge. Der Rest der Wurzel verwendet nur diese Verträge:
+
+```csharp
+services.Register<IRendererModuleServices>(renderer);
+services.TryGet<IEngineDiagnosticsSink>(out IEngineDiagnosticsSink sink);
+```
+
+Die Kompositionswurzel hält einen Vertrags-Record, keine Modulimplementierungen.
+
+**Technische Durchsetzung**
+`ModuleBoundaryAnalyzer` prüft Typreferenzen und Member-Zugriffe in der Root-Assembly und erlaubt sie nur innerhalb des Typs `ModuleRegistration`. Meldet `TKE002`. Geprüft durch `RootCanInstantiateConcreteModulesInsideModuleRegistration` und `RootCannotReferenceOrDisposeConcreteModuleResourcesOutsideRegistration`. Ein zusätzlicher Architekturtest prüft, dass die Wurzel keine Modulnamespace-Referenzen, `.Manager` oder `.Facade` enthält.
+
+---
+
+## 🛡️ TKE003 — Root gibt keine Modulressourcen frei
+
+**Schutzabsicht**
+Freigabe ist Aufgabe des besitzenden Moduls. Die Wurzel koordiniert Phase und Reihenfolge, sie besitzt nichts.
+
+**Erkannte Verletzung**
+Root ruft eine erkennbare Cleanup-Methode auf einem modul-owned Typ oder Manager auf. Erkannt werden `Dispose`, `Disposed`, `DisposeRenderResources`, `ReleaseResourceBindings` sowie Namen, die mit `Dispose` oder `Release` beginnen.
+
+**Warum problematisch**
+Die Wurzel würde modulinterne Freigabe übernehmen und damit Ownership und Kontextgrenzen verletzen. Freigabe-Reihenfolgen und Thread-Affinität wären nicht mehr durch das Modul erklärt, sondern durch externe Aufrufe bestimmt.
+
+**Beispiel**
+
+```csharp
+// Verboten: Root gibt Modul-Ressourcen selbst frei.
+modules.Texture.Manager.Dispose();
+modules.Graphics.Manager.ReleaseResourceBindings();
+```
+
+**Korrekte Vorgehensweise**
+Das Modul gibt seine Ressourcen in seiner Freigabe-Phase frei. Die Orchestrierung ruft die Phase in dem vom Modul erklärten Kontext auf:
+
+```text
+🧹 Disposed() im Modul → Orchestrierung wählt Platform oder Render, je nach Affinität
+```
+
+**Technische Durchsetzung**
+`ModuleBoundaryAnalyzer` meldet `TKE003` bei Cleanup-Aufrufen auf modul-owned Empfängern oder Methoden. Ergänzt durch Lifecycle-Tests und die Architekturtest-Prüfung der Wurzel.
+
+---
+
+## 🛡️ TKE004 — Vollständiger Modul-Lifecycle
+
+**Schutzabsicht**
+Jedes Modul nimmt an allen Lifecycle-Phasen teil. Phasen sind nicht optional.
+
+**Erkannte Verletzung**
+Eine Klasse mit `Module`-Suffix in einem Modul-Namespace implementiert den vollständigen Modulvertrag nicht.
+
+**Warum problematisch**
+Ein Modul ohne vollständigen Vertrag kann vom Orchestrator nicht kontrolliert werden. Einzelne Phasen würden stillschweigend übersprungen, und der Abbau wäre unvollständig.
+
+**Beispiel**
+
+```csharp
+// Verboten: Einstiegsklasse ohne vollständigen Vertrag.
+internal sealed class AudioModule
+{
+    public string Name => "Audio";
+}
+```
+
+**Korrekte Vorgehensweise**
+
+```csharp
+internal sealed class AudioModule : IModule
+{
+    public string Name => "Audio";
+    public ModuleDisposalAffinity DisposalAffinity => ModuleDisposalAffinity.Platform;
+
+    public void Build() { }
+    public void Configure(IServiceContext services) { }
+    public void Wire(IServiceContext services) { }
+    public void Validate() { }
+    public void Activate() { }
+    public void Runtime(IRuntimeRegistry registry) { }
+    public void Shutdown() { }
+    public void Disposed() { }
+}
+```
+
+**Technische Durchsetzung**
+`ModuleBoundaryAnalyzer` prüft Klassen mit `Module`-Suffix in Modul-Namespaces gegen den `IModule`-Vertrag. Meldet `TKE004`. Die Phasenreihenfolge selbst wird zusätzlich durch die Orchestrierung erzwungen und durch Lifecycle-Tests geprüft.
+
+---
+
+# 🧩 Ownership und Vertragsgrenzen
+
+## 🛡️ TKE005 — Facades beenden keine Modul-Lifetime
+
+**Schutzabsicht**
+Die spielgerichtete Zugangsseite einer Domäne darf die Lifetime des Moduls nicht beenden. Das Spiel erhält Zugriff, nicht Besitz.
+
+**Erkannte Verletzung**
+Eine Facade in einem Facade-Namespace, die einen öffentlichen API-Vertrag implementiert, implementiert `IDisposable` oder `IAsyncDisposable`, ohne ihre exklusiv besessene Ressource zu kennzeichnen.
+
+**Warum problematisch**
+Das Spiel würde einen Modulmanager über die Facade freigeben. Damit übernimmt ein externer Consumer modulinterne Freigabe, und die Orchestrierung verliert die Kontrolle über Reihenfolge und Kontext.
+
+**Beispiel**
+
+```csharp
+// Verboten: Facade gibt den Gesamtmanager frei.
+internal sealed class TextureFacade(ITextureManager manager) : ITexture, IDisposable
+{
+    public void Dispose() => manager.Dispose();
+}
+```
+
+**Korrekte Vorgehensweise**
+Die Facade bietet Zugriff, das Modul gibt frei:
+
+```csharp
+internal sealed class TextureFacade(ITextureManager manager) : ITexture;
+```
+
+Eine Facade, die eine einzelne, exklusiv besessene Ressource besitzt, darf freigebbar sein, wenn diese Ressource als engine-owned markiert ist. Der Marker existiert als Attribut; aktuell nutzt ihn kein Modul.
+
+**Technische Durchsetzung**
+`ArchitectureBoundaryAnalyzer` prüft Facade-Klassen auf `IDisposable` ohne Owned-Resource-Kennzeichnung. Meldet `TKE005`. Ergänzt durch den Architekturtest `GameFacingFacadesDoNotExposeDisposalOfModuleLifetime`.
+
+---
+
+## 🛡️ TKE006 — Öffentliche API exponiert keine Implementierungstypen
+
+**Schutzabsicht**
+Die öffentliche Vertragsschicht definiert Engine-Konzepte. Sie darf keine Implementierungs-, Backend- oder Technologie-Typen nach außen sichtbar machen.
+
+**Erkannte Verletzung**
+Ein öffentlich sichtbares Mitglied der Vertragsschicht verwendet in Signatur oder Attributen einen Typ, der nicht zur Vertragsschicht, zur Mathematics-Schicht oder zum Framework gehört. Geprüft werden Parameter, Rückgaben, Properties, Felder, Events, Basistypen, Constraints, generische Argumente und Attribute.
+
+**Warum problematisch**
+Ein Spiel würde an Implementierungen gebunden. Ein Backend-Wechsel wäre eine Breaking Change, und die Vertragsschicht würde ihre eigene Abstraktion verlieren.
+
+**Beispiel**
+
+```csharp
+// Verboten: ein Backend-Typ in der öffentlichen API.
+public Silk.NET.Vulkan.Device Device { get; }
+
+// Verboten: ein Implementierungstyp aus Core oder Modules.
+public GraphicsManager Manager { get; }
+```
+
+**Korrekte Vorgehensweise**
+
+```csharp
+// Erlaubt: Engine-Konzept und Framework-Typen.
+public IGraphics Graphics { get; }
+public Vec2I<int> ClientExtent { get; }
+public bool IsMinimized { get; }
+```
+
+**Technische Durchsetzung**
+`ArchitectureBoundaryAnalyzer` analysiert öffentlich sichtbare Symbole der API-Assembly und erlaubt nur Typen aus der Vertragsschicht, der Mathematics-Schicht und dem Framework. Meldet `TKE006`. Geprüft durch `PublicApiCannotExposeSilkNetTypesButApiAndMathematicsAreAllowed`.
+
+---
+
+## 🛡️ TKE007 — Service-Contracts deklarieren Provider und Consumer
+
+**Schutzabsicht**
+Die Abhängigkeitsrichtung zwischen Domänen ist deklariert, nicht implizit. Nur der erklärte Provider registriert einen Vertrag, nur erklärte Consumer lösen ihn auf.
+
+**Erkannte Verletzung**
+
+* Ein Modul löst über den Dienstkontext einen Vertrag auf, für den es nicht als Consumer deklariert ist.
+* Ein Vertrag trägt keine Provider/Consumer-Policy.
+* Die Komposition registriert eine Instanz, die nicht zum deklarierten Provider gehört.
+
+**Warum problematisch**
+Ohne Deklaration ist die Abhängigkeitsrichtung nicht erkennbar und nicht prüfbar. Module könnten Verträge beliebiger Domänen auflösen, und die Komposition könnte die falsche Implementierung registrieren – etwa einen Vertrag eines anderen Moduls unter dem Namen eines anderen Moduls.
+
+**Beispiel**
+
+```csharp
+// Verboten: Graphics löst einen Shader-Vertrag auf, ohne als Consumer deklariert zu sein.
+services.TryGet<IShaderModuleServices>(out IShaderModuleServices shader);
+
+// Verboten: Registrierung einer Instanz eines fremden Providers.
+services.Register<ITextureModuleServices>(mesh);
+```
+
+**Korrekte Vorgehensweise**
+
+```csharp
+[ModuleServiceContract("Shader", "Material")]
+internal interface IShaderModuleServices { /* ... */ }
+
+// Material darf den Vertrag auflösen, Shader registriert ihn.
+services.Register<IShaderModuleServices>(shader);
+```
+
+Verträge, die die Komposition bewusst als Liste aggregiert, sind als Aggregate deklariert und von der Einzelprüfung ausgenommen:
+
+```csharp
+[ModuleServiceContract("Composition", "Assets")]
+internal interface IAssetTypeContributor { /* ... */ }
+
+services.Register<IReadOnlyList<IAssetTypeContributor>>(
+    new IAssetTypeContributor[] { texture, shader });
+```
+
+**Technische Durchsetzung**
+Die Policy liegt als Attribut auf dem Interface. Der Analyzer prüft `Get`, `TryGet` und `Has` im Modulbereich und `Register` im Root-Bereich gegen diese Metadaten. Meldet `TKE007`. Geprüft durch `ModulesMayResolveOnlyDeclaredServiceConsumers` und `RootRegistersModuleServicesOnlyWithTheirDeclaredProvider`. Ein Architekturtest prüft, dass die deklarierten Provider- und Consumer-Namen tatsächlich registrierte Module benennen.
+
+> **Metadaten liegen in der internen Schicht**, damit die Composition- und Infrastruktur-Verträge keine Abhängigkeit auf die Modul-Assembly erhalten.
+
+---
+
+## 🛡️ TKE018 — Nur der Eigentümer gibt Ressourcen frei
+
+**Schutzabsicht**
+Freigabe gehört zum Provider einer Ressource. Kein anderes Modul darf über einen Vertrag die Freigabe eines fremden Dienstes übernehmen.
+
+**Erkannte Verletzung**
+Ein Modul ruft `Dispose`, `DisposeAsync` oder eine `Release`-Methode auf einem Dienst, der über einen Vertrag eines anderen Providers aufgelöst wurde.
+
+**Warum problematisch**
+Der Vertrag beschreibt eine Fähigkeit, nicht einen Besitz. Fremde Freigabe zerstört die Ownership-Hierarchie: das besitzende Modul weiß nicht, dass seine Ressource bereits weg ist, und der Abbau läuft in einem falschen Kontext.
+
+**Beispiel**
+
+```csharp
+// Verboten: Renderer gibt den Grafik-Dienst frei.
+IGraphicsManagerProvider graphics = services.Get<IGraphicsManagerProvider>();
+graphics.Manager.Dispose();
+```
+
+**Korrekte Vorgehensweise**
+Der Renderer nutzt den Vertrag und gibt nur eigene Ressourcen frei:
+
+```csharp
+services.TryGet<IGraphicsManagerProvider>(out IGraphicsManagerProvider graphics);
+// eigene Ressourcen im Disposed() des Renderer-Moduls
+```
+
+**Technische Durchsetzung**
+`ArchitectureBoundaryAnalyzer` verfolgt innerhalb eines Cleanup-Aufrufs die Dienstauflösung im Ausdruck und prüft den Provider der aufgelösten Vertragsart. Meldet `TKE018`. Geprüft durch `AModuleCannotDisposeAServiceOwnedByAPeerModule`. Zusammenspiel mit TKE003 (Root) und TKE005 (Facades).
+
+> **Grenze der statischen Prüfung:** dynamische Aliase und asynchrone Lifetime sind nicht zuverlässig erkennbar. Diese Fälle werden durch Lifecycle- und Ownership-Tests abgesichert.
+
+---
+
+# 🏃 Laufzeit und Struktur
+
+## 🛡️ TKE008 — Thread-Affinität am Operationspunkt
+
+**Schutzabsicht**
+Arbeit läuft in dem Kontext, dem sie gehört: Platform, Game, Render oder Worker.
+
+**Erkannte Verletzung**
+Ein Aufruf findet in einem falschen Kontext statt. Die Engine prüft die Rolle am Operationspunkt und wirft eine Affinitätsverletzung.
+
+**Warum problematisch**
+Plattform-, Simulations- und GPU-Ressourcen leben in verschiedenen Kontexten. Arbeit im falschen Kontext erzeugt Race Conditions, undefinierte Zustände und Freigaben während laufender Nutzung.
+
+**Beispiel**
+
+```csharp
+// Verboten: Darstellung außerhalb des Render-Kontexts.
+public void Render()
+{
+    _threading.RequireRole(ThreadRole.Game);   // falscher Kontext
+}
+```
+
+**Korrekte Vorgehensweise**
+
+```csharp
+public void Render()
+{
+    _threading.RequireRole(ThreadRole.Render);
+}
+```
+
+Koordinationsarbeit, die den Eigentümer einer Rolle verlangt, prüft zusätzlich den Eigentümer-Thread.
+
+**Technische Durchsetzung**
+Diese Regel ist **nicht statisch durchsetzbar**: dynamische Delegates und Kontext-Übergaben sind per Compiler nicht zuverlässig auflösbar. Die Prüfung erfolgt zur Laufzeit über den Threading-Kontext (`RequireRole`, `RequireRoleOwnerThread`) und wird durch Wrong-Role-Tests abgesichert. Es gibt bewusst keine statische Heuristik ohne verlässliche Kontext-Metadaten.
+
+→ Details: [[Engine Threading]]
+
+---
+
+## 🛡️ TKE010 — Modul-Hintergrundarbeit nutzt den Worker-Contract
+
+**Schutzabsicht**
+Hintergrundarbeit läuft über den Engine-Worker-Pool mit Abbruch- und Ergebnis-Übergabe, nicht über selbst erzeugte Threads oder Tasks.
+
+**Erkannte Verletzung**
+Modulcode erzeugt eigene Hintergrundausführung: `Task.Run`, `TaskFactory.StartNew`, `ThreadPool.Queue*` oder `new Thread(...)`.
+
+**Warum problematisch**
+Selbst erzeugte Arbeit entzieht sich der Engine-Koordination: sie wird beim Shutdown nicht abgebrochen, Ergebnisse landen nicht im Game-Kontext, und die Worker-Rolle wird nicht eingehalten. Ein Modul würde die Laufzeitstruktur umgehen.
+
+**Beispiel**
+
+```csharp
+// Verboten: Modul startet eigene Hintergrundarbeit.
+Task.Run(() => CompileShader(path));
+new Thread(() => ReadConfig(path)).Start();
+```
+
+**Korrekte Vorgehensweise**
+
+```csharp
+// Erlaubt: Arbeit über den deklarierten Worker-Contract.
+workerPool.Submit(token => CompileShader(path, token));
+```
+
+Ergebnisse werden im Game-Kontext entgegengenommen.
+
+**Technische Durchsetzung**
+`ArchitectureBoundaryAnalyzer` meldet `TKE010` für die verbotenen Scheduling-Formen im Modulbereich. Engine-Core und Test-Doubles sind davon ausgenommen. Geprüft durch `ModuleBackgroundWorkMustUseTheWorkerContract`, `EngineWorkerPoolSubmissionIsAllowedForModuleBackgroundWork` und `DirectThreadPoolAndThreadConstructionAreRejectedInModules`.
+
+→ Details: [[Engine Threading]]
+
+---
+
+## 🧪 TKE012 — Jedes Modul besitzt Manager und Facade
+
+**Schutzabsicht**
+Eine Domäne kapselt ihre Logik in einem Manager und stellt ihre Fähigkeit über eine Facade bereit.
+
+**Erkannte Verletzung**
+Ein registriertes Modul besitzt keinen echten Manager oder keine im Modul implementierte API-Facade. Leere Markerklassen genügen nicht.
+
+**Warum problematisch**
+Ohne Manager fehlt die interne Zuständigkeit der Domäne; ohne Facade wird Modulinternals nach außen sichtbar oder die Domäne hat keinen öffentlichen Zugang für das Spiel.
+
+**Beispiel**
+
+```csharp
+// Verboten: Modul ohne eigene Manager-Komponente.
+internal sealed class AudioModule : IModule { /* nur Name */ }
+```
+
+**Korrekte Vorgehensweise**
+
+```text
+📦 AudioModule
+   ├── Manager  → interne Domänenlogik und Zustand
+   └── Facade   → öffentlicher API-Vertrag der Domäne
+```
+
+**Technische Durchsetzung**
+Architekturtest über alle zur Kompilierung gefundenen `IModule`-Typen: `EveryModuleOwnsAManagerAndHasAPublicApiFacade`. Keine Compiler-Diagnose.
+
+---
+
+## 🛡️ TKE013 — API-Verträge werden nur durch Facades implementiert
+
+**Schutzabsicht**
+Die Implementierung eines öffentlichen API-Vertrags einer Domäne liegt in der Facade-Grenze dieser Domäne.
+
+**Erkannte Verletzung**
+Ein Typ in der Modul-Assembly implementiert einen öffentlichen API-Vertrag außerhalb eines Facade-Namespace.
+
+**Warum problematisch**
+Manager, Registry oder Domain-Typen würden als öffentliche Zugangsseite dienen. Die öffentliche Seite wäre an interne Strukturen gebunden, und die Facade-Grenze wäre nicht mehr erkennbar.
+
+**Beispiel**
+
+```csharp
+// Verboten: Implementierung außerhalb der Facade-Grenze.
+internal sealed class ShaderRegistry : IShaderProgramRegistration { /* ... */ }
+```
+
+**Korrekte Vorgehensweise**
+Adapter mit API-Aufgabe liegen innerhalb der Facade-Grenze der Domäne:
+
+```csharp
+namespace TKingEngine.Modules.Material.Facade;
+
+internal sealed class MaterialProgramAdapter : IShaderProgramRegistration { /* ... */ }
+```
+
+**Technische Durchsetzung**
+`ArchitectureBoundaryAnalyzer` prüft Modul-Typen gegen API-Interfaces und den Facade-Namespace. Meldet `TKE013`. Ergänzt durch den Architekturtest `ApiContractsAreImplementedOnlyByFacadeTypes`.
+
+---
+
+# 🧱 Schicht- und Technologiegrenzen
+
+## 🛡️ TKE014 — Spiele verwenden nur API, Mathematics und den Einstieg
+
+**Schutzabsicht**
+Ein Spiel arbeitet mit Engine-Konzepten und dem öffentlichen Einstieg. Es greift nicht in Implementierungsschichten.
+
+**Erkannte Verletzung**
+
+* Spielcode referenziert einen Typ einer Engine-Assembly außer Vertragsschicht, Mathematics und dem Engine-Einstieg.
+* Ein Spielprojekt referenziert eine Implementierungs-Assembly als Projektreferenz, auch wenn der Typ nicht verwendet wird.
+
+**Warum problematisch**
+Das Spiel würde an Engine-Implementierungen gebunden. Interne Änderungen wären Breaking Changes, und die Trennung zwischen Spiel und Engine aufgehoben.
+
+**Beispiel**
+
+```csharp
+// Verboten: Spiel greift in die Laufzeit.
+EngineLoop loop = /* ... */;
+
+// Verboten: Projektreferenz auf eine Implementierungsschicht.
+<ProjectReference Include="..\TKingEngine.Core\TKingEngine.Core.csproj" />
+```
+
+**Korrekte Vorgehensweise**
+
+```csharp
+// Erlaubt: öffentlicher Einstieg und öffentliche Verträge.
+Engine.Start(game);
+IGraphics graphics = context.Graphics;
+```
+
+**Technische Durchsetzung**
+`ArchitectureBoundaryAnalyzer` prüft alle Assemblys außerhalb des Engine-Namensraums: Typreferenzen und die vollständige Liste der referenzierten Assemblys am Kompilierungsende. Meldet `TKE014`. Geprüft durch `GamesMayUseTheRootEngineEntryPointButNotOtherRootImplementations` und `GameProjectCannotReferenceAnImplementationAssemblyEvenWhenUnused`. Über das NuGet-Paket der Vertragsschicht gilt dieselbe Grenze auch für externe Consumer.
+
+---
+
+## 🛡️ TKE015 — Backend-Technologien bleiben in der Infrastruktur
+
+**Schutzabsicht**
+Technologie-Typen sind Implementierungsdetail der Infrastruktur. Engine-Konzepte bleiben technologie-neutral.
+
+**Erkannte Verletzung**
+Ein Typ aus einem Technologie-Namespace wird außerhalb der Infrastruktur referenziert. Erkannt werden Technologie-Namespaces, Integrations-Namespaces und Typen aus Assemblys, die weder Engine- noch Framework-Assemblys sind.
+
+**Warum problematisch**
+Die Engine-Architektur würde von einer konkreten Technologie bestimmt. Ein Backend-Wechsel würde Schichten und öffentliche Verträge erreichen, und die Abstraktion hörte auf, eine Abstraktion zu sein.
+
+**Beispiel**
+
+```csharp
+// Verboten: Technologie-Typ in der Grafikschicht.
+using Silk.NET.Vulkan;
+
+// Verboten: Integrations-Typ in der Kompositionswurzel.
+var settings = new VulkanSettings();
+```
+
+**Korrekte Vorgehensweise**
+Die Wurzel transportiert Auswahl-Informationen, keine konkreten Technologie-Settings. Die Infrastruktur löst das Backend über ihren Service-Vertrag auf:
+
+```text
+🚀 Root → Provider-Auswahl → ⚙️ Infrastructure Backend-Resolver → 🌋 konkrete Integration
+```
+
+**Technische Durchsetzung**
+`ArchitectureBoundaryAnalyzer` prüft Typreferenzen in Vertragsschicht, Composition, Core, Graphics, Modulen, Root und Spielcode. Meldet `TKE015`. Ergänzt durch Architekturtests: Technologie-Pakete nur in Infrastruktur und Tests, Integrations-Namespaces nur in Infrastruktur, und die Projektgrenze zwischen Grafikschicht und Infrastruktur.
+
+---
+
+## 🧪 TKE016 — Integrationen folgen dem gemeinsamen Muster
+
+**Schutzabsicht**
+Technische Pakete werden nach einem einheitlichen Weg integriert, nicht durch zusätzlich erfundene Plugin- oder Resolver-Systeme.
+
+**Erkannte Verletzung**
+Ein Integrationspfad weicht vom Muster ab: fehlender neutraler Service-Vertrag, fehlende Factory, Integration außerhalb der Infrastruktur oder ein zweites Auswahl-System neben dem bestehenden Muster.
+
+**Warum problematisch**
+Uneinheitliche Integrationswege machen Backend-Auswahl unnachvollziehbar und erzeugen parallele Mechanismen für dasselbe Problem.
+
+**Beispiel**
+
+```text
+Verboten: ein Modul referenziert ein Technologie-Paket direkt.
+Verboten: ein neues Plugin-System neben dem bestehenden Resolver-Muster.
+```
+
+**Korrekte Vorgehensweise**
+
+```text
+🤝 neutraler engine-interner Service-Contract
+   ↓
+⚙️ Infrastructure-Factory (CreateResolver / CreateService)
+   ↓
+🧩 Kontext und Resolver
+   ↓
+🌋 konkrete Integration unter Infrastructure/<Domäne>/Integration/<Provider>
+```
+
+Bei einem festen Einzelprovider genügt der Factory-Handoff ohne Resolver. Ein Resolver wird erst bei mehreren tatsächlich unterstützten Providern ergänzt.
+
+**Technische Durchsetzung**
+Architekturtest über Paketreferenzen, Namespace-Grenzen und Contract-Struktur plus Code-Review anhand dieses Musters. Keine Compiler-Diagnose.
+
+---
+
+## 🧪 TKE017 — Vertragsschicht und Infrastruktur hängen nicht von Core ab
+
+**Schutzabsicht**
+Die unteren Schichten dürfen nicht von der Laufzeit abhängen. Die Abhängigkeitsrichtung ist eindeutig.
+
+**Erkannte Verletzung**
+Die Vertragsschicht oder die Infrastruktur hängt direkt oder transitiv von der Core-Assembly ab.
+
+**Warum problematisch**
+Eine untere Schicht würde Laufzeitkonzepte enthalten. Damit wäre die Schichtordnung verletzt, und Core könnte nicht ohne Rückwirkung geändert werden.
+
+**Beispiel**
+
+```xml
+<!-- Verboten -->
+<ProjectReference Include="..\TKingEngine.Core\TKingEngine.Core.csproj" />
+```
+
+**Korrekte Vorgehensweise**
+Die Schichtordnung bleibt erhalten: höhere Schichten verwenden niedrigere, nie umgekehrt.
+
+**Technische Durchsetzung**
+Architekturtest über die transitive Abschlussmenge der Projektreferenzen: `ApiAndInfrastructureCannotDependOnCoreEvenTransitively`. Zusätzlich prüft ein Test, dass die Grafikschicht nicht transitiv von der Infrastruktur abhängt. Keine Compiler-Diagnose.
+
+---
+
+## 🧪 TKE011 — Sichtbarkeits-Freigaben folgen einer Allowlist
+
+**Schutzabsicht**
+Interne Sichtbarkeit wird gezielt freigegeben, nicht beliebig.
+
+**Erkannte Verletzung**
+Eine Sichtbarkeits-Freigabe auf eine unbekannte, doppelte oder nicht geprüfte Assembly.
+
+**Warum problematisch**
+Unkontrollierte interne Sichtbarkeit macht Schichtgrenzen durchlässig: Typen einer Schicht wären trotz Grenzziehung erreichbar.
+
+**Beispiel**
+
+```csharp
+// Verboten: Freigabe auf eine nicht in der Allowlist stehende Assembly.
+[assembly: InternalsVisibleTo("TKingEngine.SomeTool")]
+```
+
+**Korrekte Vorgehensweise**
+Freigaben nur für die geprüften Assemblys, die den Zugriff tatsächlich benötigen.
+
+**Technische Durchsetzung**
+Architekturtest `InternalsVisibleToEntriesMatchTheReviewedAssemblyAllowlist`. Keine Compiler-Diagnose.
+
+---
+
+# 🧊 Zurückgestellt
+
+## ⚠️ TKE009 — Anforderungen bestimmen die Modulkomposition
+
+**Status: zurückgestellt.** Es existiert keine Durchsetzung und kein verbindliches Verhalten.
+
+Die Komposition verwendet derzeit die explizite, feste Registrierungsreihenfolge. Eine automatische Komposition aus Anforderungen ist **bewusst nicht implementiert**, bis die Architekturentscheidung ausdrücklich getroffen wird.
+
+> **Regel für Änderungen:** bis diese Entscheidung vorliegt, werden Modulregistrierung, Anforderungen und Auflösungsmechanismus nicht verändert.
+
+---
+
+# 🧭 Regel ergänzen
+
+Eine neue Keeper-Regel wird nur in diesem Dokument ergänzt. Die allgemeine Architekturübersicht bleibt unverändert.
+
+Jede Regel folgt demselben Schema:
+
+| Feld | Inhalt |
+|---|---|
+| **Fehlernummer** | stabile `TKE`-ID, lückenlos vergeben und nie wiederverwendet |
+| **Regelname** | kurze, eindeutige Bezeichnung |
+| **Schutzabsicht** | welche Architekturregel geschützt wird |
+| **Erkannte Verletzung** | welches konkrete Fehlverhalten erkannt wird |
+| **Warum problematisch** | welches architektonische Risiko entsteht |
+| **Beispiel** | verständliches Beispiel aus dem Repository |
+| **Korrekte Vorgehensweise** | wie die Architektur stattdessen verwendet wird |
+| **Technische Durchsetzung** | Mechanismus, Prüfbereich und Test |
+
+### 📋 Pflichteinträge für eine neue Regel
+
+* eine stabile ID und ein eindeutiger Name
+* mindestens ein negativer und ein positiver Test
+* eng definierte Ausnahmen, ausdrücklich begründet
+* der Durchsetzungsmechanismus: Analyzer, Architekturtest oder Runtime-Prüfung
+* bei Analyzer: Severity `Error`, außer statische Informationen reichen zur Runtime-Prüfung nicht aus
+* Eintrag im Regelregister mit Status
+
+### 🚫 Nicht als Regel dokumentieren
+
+* Regeln, die nur geplant sind → als zurückgestellt kennzeichnen
+* Architekturprinzipien ohne technische Durchsetzung → in der Architekturübersicht, nicht hier
+* Regeln, deren Funktion nicht eindeutig aus dem Code ermittelt werden kann → entsprechend kennzeichnen statt Funktion zu unterstellen
+
+---
+
+# 📚 Relevant Code References
+
+### 🛡️ Analyzer
+
+```text
+TKingEngine.Keeper/ModuleBoundaryAnalyzer.cs
+TKingEngine.Keeper/ArchitectureBoundaryAnalyzer.cs
+TKingEngine.Keeper/TKingEngine.Keeper.csproj
+```
+
+### 🔌 Einbindung
+
+```text
+TKingEngine.API.csproj
+TKingEngine.Modules.csproj
+TKingEngine.Root.csproj
+```
+
+### 🧾 Contract-Metadaten
+
+```text
+TKingEngine.Internal/Composition/ModuleArchitectureAttributes.cs
+TKingEngine.Composition/Modules/Contracts/ModuleServiceContracts.cs
+```
+
+### 🧪 Prüfungen
+
+```text
+TKingEngine.Test/Architecture/ModuleBoundaryAnalyzerTests.cs
+TKingEngine.Test/Architecture/ArchitectureBoundaryAnalyzerTests.cs
+TKingEngine.Test/Architecture/KeeperArchitectureTests.cs
+TKingEngine.Test/Architecture/ModuleBoundaryArchitectureTests.cs
+TKingEngine.Test/Architecture/EngineOrchestratorLifecycleTests.cs
+```
+
+---
+
+# 🧭 Bedeutung für Menschen und KI
+
+Der Keeper macht Architekturgrenzen **vor der Laufzeit** sichtbar. Eine Implementierung, die kompiliert und läuft, kann trotzdem architektonisch falsch sein – der Keeper unterscheidet diese Fälle.
+
+Für eine KI ist dieses Dokument die verbindliche Antwort auf die Frage: **welche Grenzen dürfen ohne bewusste Architekturentscheidung nicht verletzt werden.**
+
+> **Der Keeper bewacht die Architektur beim Build. Die Engine-Runtime kennt ihn nicht.**
+
+---

@@ -11,7 +11,7 @@ using TKingEngine.Modules.Resources.Registry;
 namespace TKingEngine.Modules.Resources;
 
 /// <summary>Loads typed definitions and validates their dependencies before publishing runtime IDs.</summary>
-internal sealed class ContentRegistry : IContentRegistry
+internal sealed class ContentRegistry
 {
     private readonly BlockRegistry _blocks = new();
     private readonly ResourceRegistry<MaterialDefinition> _materials = new();
@@ -20,10 +20,10 @@ internal sealed class ContentRegistry : IContentRegistry
     private readonly Dictionary<Type, object> _customResources = new();
     private bool _isFinalized;
     private Dictionary<ResourceId, ResolvedModel>? _resolved;
-    public IReadOnlyBlockRegistry Blocks => _blocks;
-    public IReadOnlyResourceRegistry<MaterialDefinition> Materials => _materials;
-    public IReadOnlyResourceRegistry<ModelDefinition> Models => _models;
-    public IReadOnlyResourceRegistry<TextureDefinition> Textures => _textures;
+    internal BlockRegistry Blocks => _blocks;
+    internal ResourceRegistry<MaterialDefinition> Materials => _materials;
+    internal ResourceRegistry<ModelDefinition> Models => _models;
+    internal ResourceRegistry<TextureDefinition> Textures => _textures;
 
     public RegistrationResult RegisterCustom<T>(ResourceId id, T definition, ResourceProvenance provenance) where T : class
     {
@@ -33,10 +33,10 @@ internal sealed class ContentRegistry : IContentRegistry
         return GetOrCreateCustomRegistry<T>().Register(id, definition, provenance);
     }
 
-    public IReadOnlyResourceRegistry<T> GetCustomResources<T>() where T : class
+    internal ResourceRegistry<T> GetCustomResources<T>() where T : class
     {
         if (_customResources.TryGetValue(typeof(T), out object? registry))
-            return (IReadOnlyResourceRegistry<T>)registry;
+            return (ResourceRegistry<T>)registry;
         throw new InvalidOperationException($"No custom content of type '{typeof(T).FullName}' has been registered.");
     }
 
@@ -138,7 +138,7 @@ internal sealed class ContentRegistry : IContentRegistry
         return _resolved is not null && _resolved.TryGetValue(id, out model!);
     }
 
-    public IWorldBlockSession CreateWorldBlockSession() => new WorldBlockSession(_blocks);
+    internal WorldBlockSession CreateWorldBlockSession() => new(_blocks);
 
     private static RegistrationResult Parse(string json, ResourceProvenance provenance, Func<JsonElement, RegistrationResult> parse)
     {

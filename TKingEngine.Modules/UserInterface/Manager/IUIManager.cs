@@ -23,6 +23,8 @@ internal interface IUIManager : IOverlayFrameSource, IRenderable
     /// </summary>
     void BindDiagnosticsSink(IEngineDiagnosticsSink sink);
 
+    void BindOverlayBackendFactory(IOverlayBackendFactory factory);
+
     /// <summary>Disposes render-thread-owned resources. Must be called on the render thread.</summary>
     void DisposeRenderResources();
 }

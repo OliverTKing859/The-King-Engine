@@ -1,8 +1,8 @@
-using TKingEngine.API.Module.Texture;
+using TKingEngine.Composition.Modules.Contracts;
 
 namespace TKingEngine.Modules.Texture.Manager;
 
-internal sealed class TextureSamplerPreparation : ITextureSamplerPreparation
+internal sealed class TextureSamplerPreparation : ITextureSamplerPreparationState
 {
     private int _state;
     private string? _error;

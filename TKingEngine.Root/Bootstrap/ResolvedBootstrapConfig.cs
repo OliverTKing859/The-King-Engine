@@ -9,9 +9,9 @@ namespace TKingEngine.Root.Bootstrap;
 ///     Fully resolved backend selections produced by <see cref="BootstrapConfigResolver"/>.
 /// </summary>
 /// <remarks>
-///     Each property holds the concrete settings marker that the matching backend resolver
-///     uses to construct the actual provider implementation. All selections are immutable
-///     after construction: changing them requires an application restart.
+///     Each property holds a technology-neutral provider selection. Infrastructure resolves
+///     the selected integration and creates its concrete settings internally. Selections are
+///     immutable after construction; changing one requires an application restart.
 /// </remarks>
 internal sealed record ResolvedBootstrapConfig(
     /// <summary>Windowing provider (e.g. Silk.NET).</summary>

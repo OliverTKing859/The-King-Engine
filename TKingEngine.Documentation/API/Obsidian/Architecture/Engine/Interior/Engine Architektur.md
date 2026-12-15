@@ -435,13 +435,14 @@ Der Abbau wird durch die Kompositionswurzel koordiniert und läuft rückwärts z
 |---|---|
 | 🎯 **Separation of Responsibilities** | Einstieg, Komposition, Orchestrierung, Runtime und Domänen besitzen jeweils genau eine Verantwortung. |
 | 📦 **Modular Architecture** | Jede Domäne ist ein Modul und der Composition Root ihrer selbst. |
-| 🔌 **Loose Coupling** | Module beziehen einander über Kontexte; Runtime-Kommunikation läuft über Verträge, Facades und Ereignisse. |
+| 🔌 **Loose Coupling** | Module beziehen einander über deklarierte Dienstverträge; Runtime-Kommunikation läuft über Verträge, Facades und Ereignisse. |
 | 🧭 **Explicit Composition** | Aufbau erfolgt in definierter Reihenfolge, ohne automatische Sortierung oder Reflexion. |
 | 🩷 **Lifecycle Separation** | Aufbau, Aktivierung, Ausführung, Ruhigstellung und Freigabe sind getrennte Phasen mit getrennten Bedeutungen. |
 | 🧹 **Resource Ownership** | Besitz folgt der Domäne; Freigabe folgt dem Ausführungskontext; Schwestermodule bleiben unberührt. |
 | 🧵 **Thread-Aware Execution** | Arbeit ist an Ausführungskontexte gebunden; Phasen kennen ihren Kontext, Verstöße werden erkannt. |
 | 🔄 **Runtime Abstraction** | Die Laufzeit arbeitet gegen Verträge, nicht gegen konkrete Spiel- oder Subsystemimplementierungen. |
 | 🧩 **Extensibility** | Neue Domänen und Backends integrieren über Registrierung und Verträge, ohne Grundprinzipien zu ändern. |
+| 🛡️ **Architektur-Erzwingung** | Architekturgrenzen werden technisch geprüft: Verstöße verhindern den Build oder schlagen zur Laufzeit fehl. Das Regelwerk ist in [[Engine Keeper]] dokumentiert. |
 
 ### ⚠️ Offene Architekturpunkte
 
@@ -464,6 +465,7 @@ Die spezialisierten Dokumente beantworten Detailfragen. Dieses Dokument duplizie
 | [[Engine Lifecycle]] | Vollständiger Engine-Lebenszyklus: Start, Komposition, Initialisierung, Runtime-Betrieb, Abbau. |
 | [[Engine Module Lifecycle]] | Modul-Lifecycle, Lifecycle-Verträge, Registrierung und Ownership eines Moduls. |
 | [[Engine Schichtensystem]] | Schichten, Namespaces, Assembly-Grenzen, Sichtbarkeit und Referenzgraph. |
+| [[Engine Keeper]] | Vollständiges Architektur-Regelwerk: alle TKE-Diagnosen, ihre Verletzungen, Beispiele und Durchsetzung. |
 | [[Engine Threading]] | Ausführungskontexte Platform, Game, Render, Worker; Übergaben, Worker-Pool, Kontextgebundenheit der Phasen, Threading beim Abbau und die Threading-Kennzeichnungen. |
 | [[Engine Emoji Vokabular]] | Semantisches Emoji-Vokabular der Dokumentation. |
 | [[EngineLoop]] · [[EngineLifecycle]] · [[EngineOrchestrator]] · [[EngineFrameCycle]] | Core-Komponenten im Detail. |

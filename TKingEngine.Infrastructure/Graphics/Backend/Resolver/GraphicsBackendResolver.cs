@@ -98,20 +98,20 @@ namespace TKingEngine.Infrastructure.Graphics.Backend.Resolver
             _logger.Debug(
                 LogCategory,
                 LogContext,
-                $"Resolving graphics backend for settings type: '{settings.GetType().Name}'"
+                $"Resolving graphics backend provider: '{settings.Provider}'"
             );
 
-            IGraphicsBackend backend = settings switch
+            IGraphicsBackend backend = settings.Provider switch
             {
-                VulkanSettings vulkan =>
+                "Vulkan" =>
                     new VulkanBackend(
                         _context.Surface,
                         _context.Config,
-                        vulkan,
+                        new VulkanSettings(),
                         _logger
                     ),
 
-                _ => ThrowUnsupportedSettings(settings.GetType().Name)
+                _ => ThrowUnsupportedSettings(settings.Provider)
             };
 
             _logger.Info(

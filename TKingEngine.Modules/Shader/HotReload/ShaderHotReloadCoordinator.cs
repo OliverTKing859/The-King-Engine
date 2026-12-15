@@ -94,6 +94,8 @@ namespace TKingEngine.Modules.Shader.HotReload
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(assetsRoot);
             ObjectDisposedException.ThrowIf(_disposed, this);
+            if (_workerPool is null || _postGameAction is null)
+                throw new InvalidOperationException("Shader hot reload requires the engine worker runtime before watching assets.");
 
             string root = Path.GetFullPath(assetsRoot);
             if (!Directory.Exists(root))
@@ -223,15 +225,8 @@ namespace TKingEngine.Modules.Shader.HotReload
                 _logger.Info(LogCategory, LogContext,
                     $"Shader change detected: '{shaderKey}', affected root '{root}' — scheduling generation.");
                 ShaderReloadLease lease = _generations.Begin(root);
-                if (_workerPool is not null && _postGameAction is not null)
-                {
-                    if (!_postGameAction(() => SubmitReload(root, lease)))
-                        lease.Dispose();
-                }
-                else
-                {
-                    _ = Task.Run(() => ReloadShader(root, lease), lease.CancellationToken);
-                }
+                if (!_postGameAction!(() => SubmitReload(root, lease)))
+                    lease.Dispose();
             }
         }
 
@@ -328,44 +323,6 @@ namespace TKingEngine.Modules.Shader.HotReload
                 ".tese" => ShaderStage.TessellationEvaluation,
                 _ => ShaderStage.Vertex
             };
-
-        private void ReloadShader(string shaderKey, ShaderReloadLease lease)
-        {
-            using (lease)
-            {
-            if (_shutdownToken.IsCancellationRequested || lease.CancellationToken.IsCancellationRequested)
-                return;
-
-            try
-            {
-                _shaderLoader.Reload(
-                    shaderKey,
-                    lease.CancellationToken,
-                    () => lease.IsCurrent && !_shutdownToken.IsCancellationRequested);
-                if (!lease.IsCurrent || lease.CancellationToken.IsCancellationRequested)
-                {
-                    _logger.Debug(LogCategory, LogContext,
-                        $"Discarding stale shader reload result for '{shaderKey}' generation {lease.Generation}.");
-                    return;
-                }
-                if (!PublishRuntimeArtifact(shaderKey, lease))
-                    return;
-                string vertexPath = DeriveVertexPath(shaderKey);
-                _graphicsManager.RequestPipelineInvalidation(vertexPath);
-
-                _logger.Info(LogCategory, LogContext,
-                    $"Shader reload completed: '{shaderKey}'. " +
-                    $"Pipeline invalidation requested for '{vertexPath}'.");
-            }
-            catch (OperationCanceledException) { }
-            catch (Exception ex)
-            {
-                _logger.Error(LogCategory, LogContext,
-                    $"Shader reload FAILED for '{shaderKey}'. " +
-                    "The last known-good shader and pipeline remain active.", ex);
-            }
-            }
-        }
 
         private static string NormalizeToSourceKey(string logicalKey)
             => logicalKey.EndsWith(".spv", StringComparison.OrdinalIgnoreCase)

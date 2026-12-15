@@ -7,7 +7,7 @@ using TKingEngine.API.Resources;
 namespace TKingEngine.Modules.Resources;
 
 /// <summary>Preserves palette indices and raw state separately from ephemeral runtime handles.</summary>
-internal sealed class WorldChunkSnapshot : IWorldChunkSnapshot
+internal sealed class WorldChunkSnapshot
 {
     private readonly ushort[] _cells;
     private readonly BlockRuntimeId[] _runtimeIds;

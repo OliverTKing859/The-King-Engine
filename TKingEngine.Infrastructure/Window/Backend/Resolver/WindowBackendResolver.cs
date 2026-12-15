@@ -6,7 +6,6 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Infrastructure.Window.Backend.Context;
 
 using TKingEngine.Internal.Window.Backend.Settings;
-using TKingEngine.Infrastructure.Window.Integration.SilkNet.Settings;
 
 namespace TKingEngine.Infrastructure.Window.Backend.Resolver
 {
@@ -43,14 +42,14 @@ namespace TKingEngine.Infrastructure.Window.Backend.Resolver
             _logger.Debug(
                 LogCategory,
                 LogContext,
-                $"Resolving window backend for settings type: '{settings.GetType().Name}'"
+                $"Resolving window backend provider: '{settings.Provider}'"
             );
 
-            IWindowBackend backend = settings switch
+            IWindowBackend backend = settings.Provider switch
             {
-                SilkNetWindowSettings =>
+                "SilkNet" =>
                     new Integration.SilkNet.SilkNetWindowBackend(_context.Creation),
-                _ => ThrowUnsupportedSettings(settings.GetType().Name)
+                _ => ThrowUnsupportedSettings(settings.Provider)
             };
 
             _logger.Info(

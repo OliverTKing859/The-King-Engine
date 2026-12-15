@@ -1,7 +1,5 @@
 namespace TKingEngine.Internal.Window.Backend.Settings
 {
-    /// <summary>Provider-selection settings used only by the Window backend resolver.</summary>
-    internal abstract class WindowBackendSettings
-    {
-    }
+    /// <summary>Technology-neutral provider selection passed to the Window infrastructure resolver.</summary>
+    internal sealed record WindowBackendSettings(string Provider);
 }

@@ -10,7 +10,8 @@ using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
 using TKingEngine.Internal.Configuration;
 
-using TKingEngine.Internal.Cursor.Backend;
+using TKingEngine.Infrastructure.Cursor.Backend;
+using TKingEngine.Infrastructure.Cursor.Backend.Services;
 using TKingEngine.Internal.Cursor.Device;
 using TKingEngine.Internal.Cursor.Settings;
 using TKingEngine.Internal.Window;

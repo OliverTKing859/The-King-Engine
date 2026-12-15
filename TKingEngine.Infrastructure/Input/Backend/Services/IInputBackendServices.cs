@@ -4,6 +4,7 @@ using TKingEngine.Infrastructure.Input.Backend.Resolver;
 
 using TKingEngine.Internal.Input.Backend.Config;
 using TKingEngine.Internal.Window.Context.InputContext;
+using TKingEngine.Internal.Composition;
 
 namespace TKingEngine.Infrastructure.Input.Backend.Services
 {
@@ -23,6 +24,7 @@ namespace TKingEngine.Infrastructure.Input.Backend.Services
     ///         <seealso cref="InputConfig"/>
     ///     </para>
     /// </remarks>
+    [ModuleServiceContract("Engine", "Input")]
     internal interface IInputBackendServices
     {
         /// <summary>

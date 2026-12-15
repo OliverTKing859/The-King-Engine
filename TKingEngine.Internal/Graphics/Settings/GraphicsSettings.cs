@@ -1,19 +1,12 @@
 ﻿namespace TKingEngine.Internal.Graphics.Settings
 {
     /// <summary>
-    ///     🏛️ Abstract base configuration contract for graphics backends passed during surface and context creation.
+    ///     🏛️ Technology-neutral graphics provider selection passed to Infrastructure.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Serves as the polymorphic base type for backend-specific graphics configurations
-    ///         such as OpenGL or Vulkan settings containers.
-    ///     </para>
-    ///
-    ///     <para>
-    ///         🧱 <i>Related classes:</i>
-        ///         <seealso cref="VulkanSettings"/>
-        ///         <seealso cref="OpenGLSettings"/>
+    ///         Concrete backend settings and API-specific options remain inside Infrastructure.
     ///     </para>
     /// </remarks>
-    internal abstract class GraphicsSettings { }
+    internal sealed record GraphicsSettings(string Provider);
 }

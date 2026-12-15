@@ -5,6 +5,7 @@ using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Graphics.Binding.Resource;
 using TKingEngine.Composition.Modules.Contracts.Rendering;
+using TKingEngine.Composition.Modules.Contracts;
 
 using TextureData = TKingEngine.Composition.Modules.Contracts.Rendering.Texture;
 
@@ -30,7 +31,7 @@ namespace TKingEngine.Modules.Texture.Manager
 
         TextureSamplerCapabilities GetSamplerCapabilities();
 
-        ITextureSamplerPreparation PrepareSamplers(IReadOnlyCollection<TextureSamplerSettings> profiles);
+        ITextureSamplerPreparationState PrepareSamplers(IReadOnlyCollection<TextureSamplerSettings> profiles);
 
         TextureRenderData CaptureRenderData(ITexture texture);
 

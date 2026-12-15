@@ -7,7 +7,7 @@ using TextureData = TKingEngine.Composition.Modules.Contracts.Rendering.Texture;
 
 namespace TKingEngine.Modules.Texture.Facade
 {
-    internal sealed class TextureFacade : ITexture, IDisposable
+    internal sealed class TextureFacade : ITexture
     {
         private readonly ITextureManager _manager;
         private readonly TextureData?    _data;
@@ -62,9 +62,6 @@ namespace TKingEngine.Modules.Texture.Facade
 
         public bool Remove(string name)
             => _manager.Remove(name);
-
-        public void Dispose()
-            => _manager.Dispose();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // HELPER METHODS

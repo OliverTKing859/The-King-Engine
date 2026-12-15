@@ -132,7 +132,7 @@ namespace TKingEngine.Modules.Texture
         public TextureSamplerCapabilities GetSamplerCapabilities()
             => Manager.GetSamplerCapabilities();
 
-        public ITextureSamplerPreparation PrepareSamplers(IReadOnlyCollection<TextureSamplerSettings> profiles)
+        public ITextureSamplerPreparationState PrepareSamplers(IReadOnlyCollection<TextureSamplerSettings> profiles)
             => Manager.PrepareSamplers(profiles);
 
         private TextureLoader CreateTextureLoader(IAssetLoader loader)

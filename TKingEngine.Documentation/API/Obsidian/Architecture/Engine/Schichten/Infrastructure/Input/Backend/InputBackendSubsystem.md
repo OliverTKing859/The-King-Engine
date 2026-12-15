@@ -14,6 +14,8 @@ Tags:
 
 # 🛠️ Input-Backend Subsystem Architecture
 
+> **Historischer Architekturstand:** Aktive Contracts und Implementierungen liegen unter `TKingEngine.Infrastructure/Input/Backend`. Root übergibt eine neutrale `InputSettings.Provider`-Auswahl; Silk.NET-Typen bleiben in Infrastructure.
+
 Das Input-Backend Subsystem der `TKingEngine` stellt die zentrale Infrastruktur-Schnittstelle zur dynamischen Auflösung und Bereitstellung konkreter Hardware-Treiber-Backends (z. B. Silk.NET) auf Basis abstrakter Konfigurationseinstellungen bereit.
 
 ---

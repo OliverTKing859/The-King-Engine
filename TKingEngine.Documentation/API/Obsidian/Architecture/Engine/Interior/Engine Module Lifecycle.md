@@ -1,6 +1,6 @@
 ---
 Datum: 30.08.2026
-Aktualisiert: 07.09.2026
+Aktualisiert: 14.12.2026
 Siehe auch:
   - "[[Engine Architektur]]"
   - "[[Engine Emoji Vokabular]]"
@@ -13,91 +13,131 @@ tags:
   - TKE
   - Module
   - Lifecycle
+Architektur: "6.0"
 ---
 
 # 🔄 TKE Module Lifecycle
 
 ## 🧭 Überblick
 
-Das **TKingEngine (TKE) Module-System** bildet das strukturelle Fundament für die Komposition und Verwaltung der zentralen Engine-Subsysteme. Dazu gehören aktuell unter anderem:
-
-* `WindowModule`
-    
-* `InputModule`
-    
-* `CursorModule`
-    
-* `GraphicsModule`
-    
-* `RendererModule`
-
-
-Jedes dieser Subsysteme ist als eigenständiges Modul gekapselt. Dadurch bleiben die einzelnen Bereiche der Engine voneinander getrennt, während der `EngineOrchestrator` ihren gemeinsamen Lebenszyklus kontrolliert.
+Das **TKingEngine (TKE) Module-System** bildet das strukturelle Fundament für die Komposition der Engine-Domänen. Jede Domäne ist als eigenständiges Modul gekapselt; der `EngineOrchestrator` kontrolliert ihren gemeinsamen Lebenszyklus.
 
 Das zentrale Prinzip lautet:
 
-> **Module besitzen ihre eigene Domänenlogik und Ressourcen. Der Orchestrator besitzt dagegen die Kontrolle über ihren Lebenszyklus.**
+> **Module besitzen ihre eigene Domänenlogik und Ressourcen. Der Orchestrator besitzt die Kontrolle über ihren Lebenszyklus.**
 
-Ein Modul ist damit nicht für die Gesamtarchitektur der Engine verantwortlich. Es stellt seine Funktionalität bereit, verwaltet seine internen Komponenten und bindet sich über definierte Lifecycle-Phasen in die Engine ein.
+Ein Modul ist nicht für die Gesamtarchitektur verantwortlich. Es stellt seine Funktionalität bereit, verwaltet seine internen Komponenten und bindet sich über definierte Phasen in die Engine ein.
 
-Zu den typischen Aufgaben eines Moduls gehören:
+Typische Aufgaben eines Moduls:
 
 * Aufbau interner Komponenten und Manager
-    
-* Laden und Anwenden von Konfigurationen
-    
-* Auflösung von Abhängigkeiten zu anderen Modulen
-    
-* Verbindung mit Plattform- und Backend-Services
-    
+* Laden und Anwenden von Konfiguration
+* Auflösung seiner Abhängigkeiten über **Dienstverträge**
 * Validierung des eigenen Zustands
-    
-* Aktivierung nativer beziehungsweise hardwareabhängiger Komponenten
-    
-* Registrierung von Runtime-Managern im Engine-Loop
-    
-* Freigabe eigener Ressourcen beim Shutdown
-    
+* Aktivierung nativer oder hardwareabhängiger Komponenten
+* Registrierung seiner Runtime-Systeme
+* Ruhigstellung eigener Aktivität beim Shutdown
+* Freigabe eigener Ressourcen in ihrem Ausführungskontext
+
+### 📦 Domänen
+
+Die Modulmenge wächst mit der Engine. Aktuell deckt das Module-System diese Domänen ab: Konfiguration, Zeit, Fenster, Eingabe, Cursor, Shader, Grafik, Assets, Mesh, Textur, Material, Kamera, Darstellung und UI. Die konkrete Liste ergibt sich aus der Komposition und ist kein Bestandteil der Architekturregeln.
 
 ---
 
 # 🧩 Module Architecture
 
-Das Module-System besteht aus mehreren Komponenten, die jeweils eine klar abgegrenzte Verantwortung besitzen.
-
 ## 🧱 `IModule`
 
-**Namespace:** `TKingEngine.Internal.Composition.Module`
+**Namespace:** `TKingEngine.Composition.Modules`
 
-`IModule` bildet den grundlegenden Vertrag eines Moduls.
+`IModule` ist der **vollständige, verpflichtende Modulvertrag**. Jedes registrierte Modul nimmt an jeder Phase teil – Phasen sind nicht optional.
 
 ```csharp
 string Name { get; }
+ModuleDisposalAffinity DisposalAffinity { get; }
 ```
 
-Das Interface definiert lediglich die Identität des Moduls. Die eigentliche Lifecycle-Logik wird über spezialisierte Interfaces ergänzt.
+| Mitglied | Bedeutung |
+|---|---|
+| `Name` | eindeutiger Modulbezeichner für Orchestrierung und Logging |
+| `DisposalAffinity` | der Ausführungskontext, in dem die finale Freigabe-Phase des Moduls laufen muss |
 
-Dadurch bleibt der grundlegende Modulvertrag klein, während die konkreten Lifecycle-Fähigkeiten separat beschrieben werden.
+Der Vertrag erbt alle acht Lifecycle-Contracts. Damit ist ein Modul immer vollständig integriert, auch wenn einzelne Phasen keine Arbeit verrichten.
 
 ---
 
-## 🔄 Lifecycle Interfaces
+## 🔄 Lifecycle-Interfaces
 
-**Namespace:** `TKingEngine.Composition.Lifecycle`
+**Namespace:** `TKingEngine.Composition.Modules.Lifecycle`
 
-Der Lebenszyklus wird in mehrere klar voneinander getrennte Phasen aufgeteilt:
+| Phase | Interface | Signatur | Aufgabe |
+|---|---|---|---|
+| 🏗️ Build | `IBuildableModule` | `Build()` | Aufbau des internen Modulzustands |
+| ⚙️ Configure | `IConfigurableModule` | `Configure(IServiceContext)` | Konfiguration laden und anwenden |
+| 🔌 Wire | `IWireableModule` | `Wire(IServiceContext)` | Abhängigkeiten über Dienstverträge auflösen |
+| ✅ Validate | `IValidatableModule` | `Validate()` | Zustand und Voraussetzungen prüfen |
+| 🚀 Activate | `IActivatableModule` | `Activate()` | operative Ressourcen erzeugen oder binden |
+| 🔁 Runtime | `IRuntimeableModule` | `Runtime(IRuntimeRegistry)` | Runtime-Systeme registrieren |
+| 🧊 Shutdown | `IShutdownableModule` | `Shutdown()` | laufende Aktivität ruhigstellen, Besitz bleibt erhalten |
+| 🧹 Disposed | `IDisposableModule` | `Disposed()` | eigene Ressourcen freigeben |
 
-|Phase|Interface|Aufgabe|
-|---|---|---|
-|🏗️ Build|`IBuildableModule`|Aufbau des internen Modulzustands|
-|⚙️ Config|`IConfigurableModule`|Laden und Anwenden von Konfiguration|
-|🔌 Wire|`IWireableModule`|Auflösen externer Abhängigkeiten|
-|✅ Validate|`IValidatableModule`|Überprüfung des Modulzustands|
-|🚀 Activate|`IActivatableModule`|Aktivierung nativer/operativer Komponenten|
-|🏃 Runtime|`IRuntimeableModule`|Integration in den Engine-Loop|
-|🧹 Dispose|`IDisposableModule`|Deterministischer Ressourcenabbau|
+Die beiden Kontext-Phasen erhalten ausschließlich den **Dienstkontext**. Ein Modul erhält in keiner Phase eine Referenz auf ein Schwestermodul.
 
-Der `EngineOrchestrator` kann dadurch jede Phase unabhängig ausführen und nur diejenigen Module ansprechen, die den entsprechenden Lifecycle-Vertrag implementieren.
+---
+
+## 🔌 Dependency Resolution über Dienstverträge
+
+Das Modul-System kennt **kein Modul-Kontext-System** mehr. Module beziehen keine konkreten Schwestermodule, sondern **Verträge**.
+
+```mermaid
+flowchart LR
+    Producer["📦 Produzierendes Modul"] -->|"publishes"| SR["🧺 ServiceRegistry"]
+    SR -->|"resolves"| Consumer["📦 Verbrauchendes Modul"]
+    Consumer --> C["🤝 Composition-Contract"]
+    C --> Producer
+```
+
+**Mechanismus:**
+
+* Die Komposition registriert jedes Modul **und die Verträge, die es bereitstellt**, in der `ServiceRegistry`.
+* Module lösen in `Configure` und `Wire` diese Verträge über den `IServiceContext`.
+* Ein Vertrag beschreibt eine Fähigkeit, nicht eine Implementierung. Das verbrauchende Modul kennt nur die Schnittstelle.
+
+### 🧾 Deklaration von Provider und Consumer
+
+Jeder Dienstvertrag erklärt, **welches Modul ihn bereitstellt** und **welche Module ihn verbrauchen dürfen**. Die Komposition registriert nur die erklärten Provider, und ein Modul darf nur Verträge auflösen, für die es als Consumer erklärt ist.
+
+Damit ist die Abhängigkeitsrichtung einer Domäne **explizit deklarierter Teil der Architektur** und nicht eine implizite Laufzeitauflösung. Ein nicht deklarierter Zugriff ist ein Architekturverstoß.
+
+```csharp
+services.TryGet<IGraphicsManagerProvider>(out IGraphicsManagerProvider provider);
+```
+
+### 🎯 Warum Verträge statt Modulreferenzen
+
+| Modell | Folge |
+|---|---|
+| Modul → konkretes Schwestermodul | Domänen kennen Implementierungen anderer Domänen; Zyklen und Ownership-Fragen entstehen |
+| Modul → Contract | Domänen kennen nur Fähigkeiten; Austausch und Erweiterung bleiben möglich |
+
+> **Zugriff erfolgt auf Verträge, nicht auf Module.** Ein Modul kann dadurch nicht die Lifetime eines Schwestermoduls übernehmen.
+
+### 🧩 Contract-Arten
+
+| Contract-Familie | Zweck |
+|---|---|
+| 🧭 **Modul-Dienstverträge** | öffentliche Fähigkeit einer Domäne, etwa Darstellung, Assets, Shader, UI |
+| 🪟 **Plattformverträge** | Fenster-, Eingabe- und Grafik-Zugriffe, die der Plattform-Kontext braucht |
+| 🖌️ **Render-Datenverträge** | Datenerfassung und Bindung von Mesh- und Texturdaten für die Darstellung |
+| ⚙️ **Runtime-Verträge** | Worker-Pool, Diagnostics und die spät gebundenen Game-Thread-Rückrufe |
+| 🛠️ **Konfigurationsverträge** | Konfigurationszugriff, Persistierung und Änderungsdienst |
+
+### 🧱 Spätbindung
+
+Die Game-Thread-Rückrufe sind beim Modulbau noch nicht vorhanden. Die Komposition stellt einen **spät gebundenen Vermittler** bereit, der nach dem Runtime-Aufbau an die Loop gebunden wird. Module beziehen den Vermittler während der Komposition und verwenden ihn erst in der Runtime.
+
+Damit bleibt ein Modul unabhängig davon, wie die Laufzeit später aufgebaut wird.
 
 ---
 
@@ -105,535 +145,429 @@ Der `EngineOrchestrator` kann dadurch jede Phase unabhängig ausführen und nur 
 
 **Namespace:** `TKingEngine.Core.Orchestrator`
 
-Der `EngineOrchestrator` ist die zentrale Instanz für die Kontrolle des Module-Lifecycles.
+Der Orchestrator ist die zentrale Instanz für Lifecycle-Kontrolle. Er besitzt die **Phase**, nicht die Ressourcen.
 
-Er verwaltet die registrierten Module in einer definierten Reihenfolge und führt die Lifecycle-Phasen sequenziell aus.
+Seine Verantwortung:
 
-Seine Verantwortung umfasst insbesondere:
+* 📦 Registrierung der Module – nur vor Beginn der Build-Phase
+* 📊 Verwaltung der Ausführungsreihenfolge
+* 🩷 Durchsetzung der Phasenreihenfolge über eine Zustandsmaschine
+* 🧊 Rückwärtsabbau bei Shutdown
+* 🧊 Rückwärtsabbau bei fehlgeschlagener Komposition
+* 🧹 Einhaltung der Freigabe-Affinität der Module
 
-* Registrierung der Module
-    
-* Verwaltung ihrer Reihenfolge
-    
-* Ausführung der einzelnen Lifecycle-Phasen
-    
-* Einhaltung der definierten Reihenfolge
-    
-* Reverse-Order beim Shutdown
-    
-* Kontrolle der Modul-Lifetime
-    
+Der Orchestrator führt jede Phase für **alle** Module aus, in Registrierungsreihenfolge; Shutdown und Freigabe laufen rückwärts.
 
-Der Orchestrator ist damit **Lifecycle-Owner**, aber nicht automatisch der fachliche Owner der internen Komponenten eines Moduls.
+### 🧠 Orchestration-Phasen
 
----
+Die Orchestrierung besitzt eine eigene Zustandsmaschine. Eine Phase ist nur ab der erwarteten Vorphase ausführbar.
 
-## 🔗 `ModuleContext`
-
-**Namespace:** `TKingEngine.Composition.Context.Modules`
-
-Der `ModuleContext` stellt einen typisierten Zugriff auf andere registrierte Module bereit.
-
-```csharp
-var window = context.Get<WindowModule>();
+```text
+Created → Built → Configured → Wired → Validated → Activated → Runtime → Shutdown → Disposed
+                                                     ↘ Faulted
 ```
 
-Ein Modul kann dadurch während der Wire-Phase seine benötigten Abhängigkeiten beziehen, ohne diese selbst zu erzeugen.
-
-Wichtig ist dabei die Trennung zwischen **Zugriff** und **Ownership**:
-
-> Ein Modul darf eine Referenz auf ein anderes Modul besitzen, übernimmt dadurch aber nicht dessen Lifetime.
+| Regel | Verhalten |
+|---|---|
+| Registrierung | nur im Zustand `Created` |
+| Phasenübergang | jede Phase verlangt ihren erwarteten Vorzustand |
+| Phase fehlgeschlagen | Zustand `Faulted`, Rückwärtsabbau der bereits beteiligten Module |
+| Shutdown | nur aus `Runtime` oder `Faulted`, einmalig |
+| Freigabe | nur nach bestätigtem Runtime-Shutdown und im Zustand `Shutdown` |
 
 ---
 
-## ⚙️ `ServiceRegistry`
+## 🧺 `ServiceRegistry` und `IServiceContext`
 
-**Namespace:** `TKingEngine.Composition.Context.Services`
+**Namespaces:** `TKingEngine.Composition.Services.Registry` / `TKingEngine.Composition.Services.Context`
 
-Der Service-Kontext übernimmt die Bereitstellung globaler Plattform- und Backend-Services.
-
-Beispielsweise:
+Die `ServiceRegistry` ist der Schreibweg der Komposition, der `IServiceContext` der Leseweg der Module.
 
 ```csharp
-var backend = services.Get<IInputBackendServices>();
+services.Register<IGraphicsManagerProvider>(graphics);   // Komposition
+services.TryGet<IGraphicsManagerProvider>(out provider); // Modul
 ```
 
-Damit wird zwischen zwei unterschiedlichen Arten von Abhängigkeiten unterschieden:
+Die Registry enthält zwei Arten von Einträgen:
 
-* **Module:** über `IModuleContext`
-    
-* **Infrastruktur/Services:** über `IServiceContext`
-    
+* ⚙️ **Infrastruktur-Dienste** – Event-Bus, Threading-Kontext, Worker-Pool, Diagnostics, Game-Thread-Vermittler, Backend-Dienste
+* 📦 **Modul-Dienste** – die von Modulen bereitgestellten Verträge
 
-Diese Trennung verhindert, dass Module ihre Plattform-Backends direkt selbst zusammensetzen müssen.
-
----
-
-## 🚀 `EngineBootstrap`
-
-**Namespace:** `TKingEngine.Root.Engine`
-
-`EngineBootstrap` bildet die Composition Root der Engine.
-
-Hier werden die grundlegenden Bestandteile der Engine zusammengesetzt und die Module in ihrer aktuellen Reihenfolge registriert.
-
-Der Bootstrapper ist damit insbesondere für den Übergang von der **statischen Engine-Komposition** in den **aktiven Engine-Betrieb** verantwortlich.
+Die Trennung verhindert, dass Module ihre Plattform-Backends selbst zusammensetzen.
 
 ---
 
 ## 🏃 `IRuntimeRegistry`
 
-**Namespace:** `TKingEngine.Composition.Registry.Runtime`
+**Namespace:** `TKingEngine.Composition.Runtime.Registry`
 
-Die `IRuntimeRegistry` bildet die Verbindung zwischen dem Module-System und dem zentralen Engine-Loop.
+Die Runtime-Registry ist die Verbindung zwischen Module-System und Laufzeit. Module melden ihre Systeme an; sie kontrollieren den Frame-Ablauf nicht.
 
-Während der Runtime-Initialisierung registrieren Module ihre internen Manager an den dafür vorgesehenen Hooks.
+| Registrierung | Ausführungskontext |
+|---|---|
+| `RegisterInitializable` | 🪟 Platform |
+| `RegisterRenderInitializable` | 🖥️ Render |
+| `RegisterPreUpdate` | 🎮 Game |
+| `RegisterUpdate` | 🎮 Game |
+| `RegisterFixedUpdate` | 🎮 Game |
+| `RegisterPostUpdate` | 🎮 Game |
+| `RegisterFramePreparer` | 🎮 Game |
+| `RegisterRender` | 🖥️ Render |
 
-Beispiele:
+Die Registry leitet die Registrierungen an die Loop-Registry weiter. Module kennen die Loop-Struktur nicht.
+
+---
+
+## 🚀 `EngineBootstrap` und `ModuleRegistration`
+
+**Namespaces:** `TKingEngine.Root` / `TKingEngine.Root.Composition.Module`
+
+Die Kompositionswurzel baut die Engine. Die Modulregistrierung ist eine eigene, klar abgegrenzte Grenze: **nur dort** werden Modulimplementierungen erzeugt und ihre Verträge registriert.
 
 ```text
-RegisterInitializable
-RegisterPreUpdate
-RegisterUpdate
-RegisterPostUpdate
-RegisterRender
+🧩 EngineBootstrap
+   ├── 🧭 Konfigurationsroots und Backend-Auswahl
+   ├── 📦 ModuleRegistration — Module erzeugen, Verträge registrieren
+   ├── ⚙️ Infrastruktur-Dienste registrieren
+   ├── 🩷 Build → Configure → Wire → Validate
+   ├── 🏃 Runtime-Aufbau und Bindungen
+   ├── 🪟 Plattform-Bindung und Loaded-Callback
+   └── 🧊 Shutdown-, Completion- und Disposal-Bindungen
 ```
 
-Das Modul selbst muss dadurch nicht den Frame-Ablauf kontrollieren.
+> **Die Wurzel koordiniert, sie besitzt nicht.** Sie ruft keine modulinterne Freigabe auf und greift nicht in Modulimplementierungen hinein.
 
-Stattdessen stellt es dem Engine-Loop seine Runtime-Komponenten zur Verfügung.
+---
+
+# 🛡️ Architektur-Erzwingung
+
+Die Modulgrenzen werden nicht nur dokumentiert, sondern **werkzeugseitig durchgesetzt**.
+
+## 🧱 `Keeper` — Architektur-Analyzer
+
+**Projekt:** `TKingEngine.Keeper` · **Namespace:** `TKingEngine.Keeper`
+
+Der Keeper besteht aus zwei Analyzern: einer prüft die Modulgrenzen, einer die übrigen Architekturgrenzen. Beide melden Architekturverstöße als **Compile-Error**, nicht als Laufzeitfehler, und sind als Analyzer in der Vertragsschicht, den Modulen und der Kompositionswurzel eingebunden.
+
+Der Keeper schützt die Regeln dieses Modulsystems: Modulgrenzen, die Registrierungsgrenze der Wurzel, Ownership und Freigabe, Facade-Grenzen und die Deklaration von Provider und Consumer eines Dienstvertrags.
+
+**Zentrale Fragestellung:**
+
+> *„Welche Architekturregeln erzwingt der Compiler bereits vor der Ausführung?"*
+
+Das vollständige Regelwerk mit allen Diagnose-Nummern, ihren Verletzungen, Beispielen und den korrekten Vorgehensweisen ist ausschließlich in [[Engine Keeper]] dokumentiert. Dieses Moduldokument beschreibt nur das Konzept.
+
+### 🎯 Bedeutung
+
+Architekturregeln sind damit **Teil des Build-Prozesses**. Ein Verstoß verhindert den Build, statt erst zur Laufzeit aufzufallen. Eine Implementierung, die kompiliert und läuft, kann trotzdem architektonisch falsch sein.
+
+## 🧪 Architekturtests
+
+Zusätzliche, Analyzer-unabhängige Prüfungen:
+
+* Composition-Verträge referenzieren das Modul-Assembly nicht
+* Modul-Konstruktoren nehmen keine konkreten Schwestermodule als Parameter an
+* Die Runtime-Koordinationswurzel greift nicht in Modulimplementierungen oder modulinterne Freigaben hinein
+* Die Phasenreihenfolge ist verpflichtend
+* Eine fehlgeschlagene Phase baut rückwärts ab
+* Jedes Modul besitzt Manager und Facade, öffentliche Verträge werden nur von Facades implementiert
+* Vertragsschicht und Infrastruktur referenzieren die Laufzeit nicht
+* Die Grafikschicht referenziert die Infrastruktur nicht
+* Technologie-Pakete und Integrations-Namespaces bleiben in der Infrastruktur
+* Nur die Infrastruktur und Tests verwenden Technologie-Pakete
+* Der Keeper ist als Analyzer eingebunden, und die Sichtbarkeits-Freigaben folgen einer Allowlist
 
 ---
 
 # 🔄 Der vollständige Lifecycle
 
-Der Lifecycle eines TKE-Moduls besteht aus sieben Phasen.
-
 ```mermaid
 flowchart LR
-    A["🏗️ Build"] --> B["⚙️ Config"]
+    A["🏗️ Build"] --> B["⚙️ Configure"]
     B --> C["🔌 Wire"]
     C --> D["✅ Validate"]
     D --> E["🚀 Activate"]
-    E --> F["🏃 Runtime"]
-    F --> G["🧹 Dispose"]
+    E --> F["🔁 Runtime"]
+    F --> G["🧊 Shutdown"]
+    G --> H["🧹 Disposed"]
 ```
 
-Dabei gibt es eine wichtige zeitliche Unterteilung:
+Zeitliche Unterteilung:
 
 ```mermaid
 flowchart LR
-    A["Pre-Runtime<br/>🏗️ Build → ⚙️ Config → 🔌 Wire → ✅ Validate"]
-    B["Runtime Initialization<br/>🚀 Activate → 🏃 Runtime"]
-    C["Shutdown<br/>🧹 Dispose"]
+    A["Pre-Runtime<br/>🏗️ Build → ⚙️ Configure → 🔌 Wire → ✅ Validate"]
+    B["Runtime Initialisierung<br/>🚀 Activate → 🔁 Runtime"]
+    C["Runtime Betrieb<br/>🎮 Game · 🖥️ Render · ⚙️ Worker"]
+    D["Abbau<br/>🧊 Shutdown → 🧹 Disposed"]
 
-    A --> B
-    B --> C
+    A --> B --> C --> D
 ```
 
-Die ersten vier Phasen werden synchron während des Engine-Aufbaus ausgeführt.
-
-Danach wartet die Engine auf das erfolgreiche Laden des nativen Fensters. Erst dann können die operativen Komponenten aktiviert und in den Runtime-Loop integriert werden.
-
-Beim Schließen des Fensters beginnt der kontrollierte Abbau.
+Die ersten vier Phasen laufen synchron im Plattform-Kontext während des Engine-Aufbaus. Danach wartet die Engine auf das Laden des nativen Fensters. Erst dann werden operative Ressourcen aktiviert und Runtime-Systeme registriert.
 
 ---
 
 # 🏗️ Build
 
-**Interface:** `IBuildableModule`
+**Contract:** `IBuildableModule` · **Kontext:** 🪟 Platform
 
-Die Build-Phase dient ausschließlich dem Aufbau des internen Modulzustands.
+Die Build-Phase dient ausschließlich dem Aufbau des internen Modulzustands: Manager, State-Container, interne Datenstrukturen, lokaler Zustand.
 
-Hier werden beispielsweise Manager, State-Container und interne Hilfskomponenten erzeugt.
+**Erlaubt**
 
-```text
-EngineBootstrap.Build()
-    └── EngineOrchestrator.RunBuildPhase()
-```
+* eigene Manager und Komponenten erzeugen
+* internen Zustand initialisieren
+* eigene Ressourcen allokieren
 
-Die Module werden dabei in ihrer Registrierungsreihenfolge verarbeitet.
+**Nicht vorgesehen**
 
-### Erlaubt
-
-* Erstellen eigener Manager
-    
-* Erstellen interner Datenstrukturen
-    
-* Initialisieren lokalen Zustands
-    
-* Allokieren eigener Ressourcen
-    
-
-### Nicht vorgesehen
-
-* Zugriff auf andere Module
-    
-* Zugriff auf noch nicht registrierte Backend-Services
-    
+* Auflösung von Abhängigkeiten
+* Zugriff auf Dienstverträge
 * Abhängigkeit von nativen Plattformressourcen
-    
 
-Die Build-Phase beantwortet damit im Wesentlichen die Frage:
-
-> **„Was benötigt dieses Modul intern, um überhaupt aufgebaut zu sein?“**
-
-Nach Abschluss aller Build-Aufrufe beginnt die Config-Phase.
+> **„Was benötigt dieses Modul intern, um überhaupt aufgebaut zu sein?"**
 
 ---
 
-# ⚙️ Config
+# ⚙️ Configure
 
-**Interface:** `IConfigurableModule`
+**Contract:** `IConfigurableModule` · **Kontext:** 🪟 Platform
 
-Die Config-Phase bereitet das Modul anhand seiner Konfiguration auf den späteren Betrieb vor.
+`Configure(IServiceContext)` wendet die Konfiguration des Moduls an. Quellen sind Engine-Konfiguration, Konfigurationsdateien, Startwerte und Domänenkonfiguration.
 
-Mögliche Quellen sind beispielsweise:
-
-* XML
-    
-* JSON
-    
-* Startparameter
-    
-* Engine-Konfiguration
-    
-
-```text
-EngineBootstrap.Build()
-    └── EngineOrchestrator.RunConfigPhase()
-```
-
-Auch diese Phase läuft in Registrierungsreihenfolge.
-
-Der wesentliche Unterschied zur Build-Phase besteht darin, dass nun nicht mehr nur der interne Aufbau, sondern dessen **Konfiguration** im Mittelpunkt steht.
-
-Nach Abschluss der Config-Phase registriert die Engine die benötigten Plattform- und Backend-Services.
-
-Anschließend kann die Wire-Phase beginnen.
+Das Modul erhält hier bereits den Dienstkontext, darf aber noch keine operative Ressource erzeugen.
 
 ---
 
 # 🔌 Wire
 
-**Interface:** `IWireableModule`
+**Contract:** `IWireableModule` · **Kontext:** 🪟 Platform
 
-Die Wire-Phase verbindet das bereits aufgebaute Modul mit seiner Umgebung.
-
-Hier werden insbesondere:
-
-* andere Module über `IModuleContext`
-    
-* Plattform- und Backend-Services über `IServiceContext`
-    
-
-aufgelöst.
-
-Beispiel:
+Die Wire-Phase ist die eigentliche **Dependency-Resolution-Phase**. Das Modul löst seine benötigten **Verträge** über den Dienstkontext und verbindet seine internen Komponenten damit.
 
 ```csharp
-var window = context.Get<WindowModule>();
-var backend = services.Get<IInputBackendServices>();
+services.TryGet<IGraphicsManagerProvider>(out IGraphicsManagerProvider graphics);
+services.TryGet<IEngineThreadingContext>(out IEngineThreadingContext threading);
 ```
 
-Die Wire-Phase ist damit die eigentliche **Dependency-Resolution-Phase** des Module-Systems.
+**Nicht vorgesehen**
 
-Auch hier gilt die Registrierungsreihenfolge.
+* Erzeugung fremder Module
+* Übernahme fremder Lifetime
+* Erzeugung nativer Hardware-Ressourcen
+
+### 🧭 Abhängigkeitsrichtung
+
+Die Abhängigkeiten folgen der Domänenkette:
 
 ```mermaid
-flowchart LR
-    A["WindowModule"] --> B["InputModule"]
-    A --> C["CursorModule"]
-    A --> D["GraphicsModule"]
-    B --> C
-    D --> E["RendererModule"]
+flowchart TD
+    Config["🛠️ Konfiguration"] --> Platform["🪟 Fenster"]
+    Platform --> Input["🎮 Eingabe"]
+    Input --> Cursor["🖱️ Cursor"]
+    Platform --> Graphics["🖌️ Grafik"]
+    Graphics --> Shader["🧩 Shader"]
+    Shader --> Material["🎨 Material"]
+    Graphics --> Mesh["📐 Mesh"]
+    Graphics --> Texture["🖼️ Textur"]
+    Mesh --> Renderer["🖥️ Darstellung"]
+    Texture --> Renderer
+    Shader --> Renderer
+    Renderer --> UI["🧰 UI"]
 ```
 
-Ein Modul erhält dabei lediglich Zugriff auf bestehende Komponenten. Es übernimmt nicht deren Ownership.
-
-Nach erfolgreichem Wiring folgt die Validierung.
+Die Richtung ergibt sich aus den Verträgen, nicht aus Modulreferenzen.
 
 ---
 
 # ✅ Validate
 
-**Interface:** `IValidatableModule`
+**Contract:** `IValidatableModule` · **Kontext:** 🪟 Platform
 
-Die Validate-Phase stellt sicher, dass das Modul nach dem Wiring tatsächlich betriebsbereit ist.
+Die Validate-Phase prüft, dass das Modul nach dem Wiring tatsächlich betriebsbereit ist:
 
-Typische Prüfungen sind:
-
-* Sind alle benötigten Abhängigkeiten vorhanden?
-    
-* Sind konfigurierte Werte gültig?
-    
-* Befindet sich das Modul in einem konsistenten Zustand?
-    
-* Sind alle Voraussetzungen für die Activation erfüllt?
-    
-
-Schlägt die Validierung fehl, wird eine Exception ausgelöst und der Engine-Start abgebrochen.
+* sind alle benötigten Verträge vorhanden?
+* sind Konfigurationswerte gültig?
+* ist der interne Zustand konsistent?
+* sind die Voraussetzungen für die Aktivierung erfüllt?
 
 ```mermaid
 flowchart TD
     A["🔌 Wire"] --> B{"✅ Valid?"}
-    B -->|Yes| C["Continue"]
-    B -->|No| D["❌ Exception"]
-    D --> E["Engine Startup Aborted"]
+    B -->|Yes| C["🚀 Activate möglich"]
+    B -->|No| D["💥 Phase fehlgeschlagen"]
+    D --> E["🧊 Rückwärtsabbau der Komposition"]
 ```
 
-Damit stellt die Validate-Phase eine wichtige Grenze dar:
+> **Nach erfolgreicher Validierung gilt die statische Komposition als konsistent.**
 
-> **Nach erfolgreicher Validierung darf die Engine davon ausgehen, dass die statische Modul-Komposition konsistent ist.**
-
-Danach endet der synchrone Pre-Runtime-Aufbau.
+Ein Fehler hier beendet den Start und löst den Rückwärtsabbau aus – die Engine gelangt nicht in den Runtime-Betrieb.
 
 ---
 
 # 🚀 Activate
 
-**Interface:** `IActivatableModule`
+**Contract:** `IActivatableModule` · **Kontext:** 🪟 Platform
 
-Die Activation-Phase beginnt erst, nachdem das native Betriebssystem-Fenster erfolgreich geladen wurde.
-
-```text
-window.Facade.Loaded
-    └── EngineOrchestrator.RunActivatePhase()
-```
-
-Der Grund für diese Trennung liegt darin, dass bestimmte Ressourcen erst nach der tatsächlichen Erstellung der nativen Plattform verfügbar sind.
-
-Dazu können beispielsweise gehören:
+Die Activation beginnt erst nach dem Laden des nativen Fensters. Sie erzeugt oder bindet operative Ressourcen, die native Plattformkontakte brauchen:
 
 * native Backend-Instanzen
-    
-* GPU-Kontext
-    
-* Graphics Surface
-    
+* Grafik-Backend und Surface
 * physische Eingabegeräte
-    
-* Hardware Hooks
-    
+* Änderungsdienst und Hintergrundüberwachung
 
-Die Activation-Phase **aktiviert** damit die zuvor vorbereiteten Komponenten.
+**Regel:** Die Registrierung von Runtime-Systemen ist in dieser Phase **verboten**. Dafür existiert die Runtime-Phase.
 
-Die Registrierung der Runtime-Manager erfolgt dagegen erst in der folgenden Phase.
+Die Aktivierung führt noch keine regelmäßige Frame-Arbeit aus.
 
 ---
 
-# 🏃 Runtime
+# 🔁 Runtime
 
-**Interface:** `IRuntimeableModule`
+**Contract:** `IRuntimeableModule` · **Kontext:** 🪟 Platform
 
-Die Runtime-Phase verbindet die Module endgültig mit dem aktiven Engine-Loop.
+Die Runtime-Phase verbindet Module mit der Laufzeit. Module registrieren ihre Systeme über die Runtime-Registry.
 
-```text
-window.Facade.Loaded
-    ├── RunActivatePhase()
-    └── RunRuntimePhase()
-```
+| Modul | Registrierung |
+|---|---|
+| 🎮 Eingabe | `Initializable`, `PreUpdate`, `PostUpdate` |
+| 🖱️ Cursor | `PreUpdate` |
+| 📐 Kamera | `FramePreparer` |
+| 🖌️ Grafik | `RenderInitializable` |
+| 📐 Mesh | `RenderInitializable` |
+| 🖼️ Textur | `RenderInitializable` |
+| 🖥️ Darstellung | `Render`, `FramePreparer` |
+| 🧰 UI | `Render` |
+| 🛠️ Konfiguration · ⏱️ Zeit · 🧩 Shader · 🎨 Material · 📦 Assets | keine Runtime-Registrierung |
 
-Die Module registrieren ihre Manager über `IRuntimeRegistry`.
+> **Das Module-System stellt Komponenten bereit. Die Laufzeit führt sie aus.**
 
-Beispielsweise:
+Module ohne Runtime-Registrierung arbeiten über Verträge, Ereignisse oder Hintergrundarbeit, nicht über den Frame-Takt.
 
-```text
-InputModule
-    └── InputManager
+### 🎮 Das Spiel ist kein Modul
 
-CursorModule
-    └── CursorManager
-
-GraphicsModule
-    └── GraphicsManager
-
-RendererModule
-    └── RendererManager
-```
-
-Die Manager werden anschließend durch die entsprechenden Runtime-Hooks des Engine-Loops aufgerufen.
-
-Damit verschiebt sich die Verantwortung:
-
-> **Das Module-System baut und registriert die Runtime-Komponenten. Der Engine-Loop führt sie aus.**
+Die Spiellogik wird nicht über die Runtime-Registry registriert, sondern von der Kompositionswurzel über einen **Adapter** an die Laufzeit angebunden. Das Spiel erhält dadurch keine Lifecycle-Verträge und bleibt unabhängig vom Module-Lifecycle.
 
 ---
 
-# 🔄 Runtime Lifecycle
+# 🧊 Shutdown
 
-Während des laufenden Spiels übernehmen die Module selbst nicht die direkte Orchestrierung jedes Frames.
+**Contract:** `IShutdownableModule` · **Kontext:** 🪟 Platform
 
-Stattdessen arbeitet der Engine-Loop mit den zuvor registrierten Managern.
+Shutdown stellt eigene Aktivität ruhig und **gibt nichts frei**.
 
-```mermaid
-sequenceDiagram
-    participant Engine as EngineLoop
-    participant Cursor as CursorManager
-    participant Input as InputManager
-    participant Game as GameApplication
-    participant Renderer as RendererManager
-    participant Graphics as GraphicsManager
-    
-    loop Every Frame
-        Engine->>Cursor: PreUpdate
-        Engine->>Input: PreUpdate
-        Engine->>Game: Update
-        Engine->>Input: PostUpdate
-        Engine->>Renderer: Render
-        Renderer->>Graphics: GraphicsFrame
-    end
-```
+Typische Aufgaben:
 
-Dadurch bleibt die Verantwortung klar getrennt:
+* Hintergrundarbeit und Änderungsdienst beenden
+* eigene Runtime-Aktivität abschalten
+* Plattformkontakte abmelden
 
-```text
-Module System
-    ↓
-stellt Komponenten bereit
-    ↓
-IRuntimeRegistry
-    ↓
-EngineLoop
-    ↓
-führt Komponenten aus
-```
+Darstellungsgebundene Module lassen diese Phase meist leer: ihre Aktivität gehört zum Render-Kontext und wird von der Laufzeit vor dieser Phase beendet.
+
+Reihenfolge: **rückwärts zur Registrierung**, einmalig, Fehler einzelner Module verhindern die übrigen nicht.
 
 ---
 
-# 🧹 Dispose
+# 🧹 Disposed
 
-**Interface:** `IDisposableModule`
+**Contract:** `IDisposableModule` · **Kontext:** 🪟 Platform oder 🖥️ Render, bestimmt durch `DisposalAffinity`
 
-Die Dispose-Phase wird durch das Schließen des nativen Fensters eingeleitet.
+Die finale Freigabe-Phase gibt ausschließlich **eigene** Ressourcen frei.
 
-```text
-window.Facade.OnClose
-    └── EngineOrchestrator.RunDisposePhase()
-```
+### 🧊 Freigabe-Affinität
 
-Im Gegensatz zu allen vorherigen Phasen wird hier die **umgekehrte Registrierungsreihenfolge** verwendet.
+`ModuleDisposalAffinity` erklärt, in welchem Kontext die Freigabe laufen muss:
 
-```mermaid
-flowchart LR
-    A["RendererModule"] --> B["GraphicsModule"]
-    B --> C["CursorModule"]
-    C --> D["InputModule"]
-    D --> E["WindowModule"]
-```
+| Affinität | Bedeutung |
+|---|---|
+| `Platform` | Das Modul besitzt plattform- oder CPU-seitige Ressourcen. |
+| `Render` | Das Modul besitzt darstellungsgebundene Ressourcen, die im Render-Kontext freigegeben werden müssen. |
 
-Damit werden abhängige Systeme vor den grundlegenderen Systemen abgebaut.
+Die Affinität wird **vom Modul selbst erklärt**, typischerweise abhängig davon, ob sein Manager darstellungsgebundene Ressourcen besitzt.
 
-### Aktuelle Reihenfolge
-
-1. `RendererModule`
-    
-2. `GraphicsModule`
-    
-3. `CursorModule`
-    
-4. `InputModule`
-    
-5. `WindowModule`
-
-
-Ein Modul darf dabei niemals ein Schwestermodul selbst entsorgen.
-
-Die Lifetime der Module gehört ausschließlich zum `EngineOrchestrator`.
-
----
-
-# 📋 Module Initialization Order
-
-Die aktuelle Modulreihenfolge wird explizit durch `EngineBootstrap` vorgegeben:
-
-```text
-1. WindowModule
-2. InputModule
-3. CursorModule
-4. GraphicsModule
-5. RendererModule
-```
-
-Die Reihenfolge bildet gleichzeitig einen Teil der aktuellen Dependency-Struktur.
+### 🔄 Zwei Freigabeläufe
 
 ```mermaid
 flowchart TD
-    Window["🪟 WindowModule"]
-    Input["🎮 InputModule"]
-    Cursor["🖱️ CursorModule"]
-    Graphics["🎨 GraphicsModule"]
-    Renderer["🖥️ RendererModule"]
+    S["🧊 Shutdown im Plattform-Kontext"]
+    G["🎮 Game-Kontext beendet"]
+    R["🖥️ Render-Kontext beendet<br/>dabei Render-affine Freigabe, Render-Kontext noch alive"]
+    W["⚙️ Worker-Pool beendet"]
+    P["🪟 Plattform-Freigabe<br/>verbleibende Module, rückwärts"]
 
-    Window --> Input
-    Window --> Cursor
-    Input --> Cursor
-    Window --> Graphics
-    Graphics --> Renderer
+    S --> G --> R --> W --> P
 ```
 
-Das `WindowModule` bildet die fundamentale Plattformbasis.
+| Lauf | Kontext | Teilnehmer |
+|---|---|---|
+| Render-Freigabe | 🖥️ Render | nur Module mit `Render`-Affinität, solange der Render-Kontext lebt |
+| Plattform-Freigabe | 🪟 Platform | alle noch nicht freigegebenen Module, rückwärts zur Registrierung |
 
-Das `InputModule` benötigt den Window-Kontext.
+Ein Modul wird **nur einmal** freigegeben. Die Orchestrierung führt eine Freigabeliste und überspringt bereits freigegebene Module.
 
-Das `CursorModule` benötigt Informationen aus Window- und Input-System.
+### 🧹 Regeln
 
-Das `GraphicsModule` benötigt den Window-Kontext für seine Graphics-Surface.
+* Ein Modul gibt nur eigene Ressourcen frei.
+* Ein Modul darf kein Schwestermodul freigeben.
+* Die Lifetime der Module gehört zur Orchestrierung.
+* Die Wurzel ruft keine modulinterne Freigabe auf.
+* Freigabe erfolgt im Kontext, in dem die Ressource lebt.
 
-Das `RendererModule` benötigt den neutralen Frame-Sink des `GraphicsManager`, übernimmt jedoch nicht dessen Lifetime.
+---
 
-### ⚠️ Wichtige Eigenschaft
+# 🧱 Rückwärtsabbau bei fehlgeschlagener Komposition
 
-Die Reihenfolge ist aktuell **deterministisch, aber hartcodiert**.
+Eine fehlgeschlagene Phase vor der Aktivierung baut die Komposition kontrolliert ab.
 
-Eine automatische Ermittlung der Reihenfolge anhand einer Dependency-Graph-Struktur beziehungsweise ein Topological Sort ist derzeit nicht ersichtlich.
+```mermaid
+flowchart TD
+    A["🩷 Phase schlägt fehl"] --> B["💥 Orchestrierung → Faulted"]
+    B --> C["🧊 Shutdown rückwärts"]
+    C --> D{"Komposition noch nicht aktiviert?"}
+    D -->|Yes| E["🧹 Freigabe rückwärts"]
+    D -->|No| F["🏃 Runtime-Koordinatoren übernehmen den Abbau"]
+    E --> G["🧊 Render-affine Module werden nicht freigegeben"]
+```
+
+### 🧊 Affinität während des Rückbaus
+
+Ein darstellungsgebundenes Modul wird beim Rückbau **nicht** freigegeben, wenn der Render-Kontext noch nicht existiert. Die Orchestrierung meldet diesen Fall als Fehler, statt die Affinität zu verletzen.
+
+### 🏃 Aktivierung als Grenze
+
+Nach der Aktivierung können Runtime-Koordinatoren bereits Hintergrundarbeit gestartet haben. Die finale Freigabe wird dann von der Runtime-Koordination übernommen, nicht vom sofortigen Rückbau.
 
 ---
 
 # 🎯 Dependency & Ownership
 
-Das Ownership-Modell folgt einer klaren Hierarchie.
-
 ```mermaid
 classDiagram
     class EngineBootstrap
+    class ModuleRegistration
     class EngineOrchestrator
-    class ModuleRegistry
-    class ModuleContext
-    class InputModule
-    class IInputManager
+    class ServiceRegistry
+    class IServiceContext
+    class Module
+    class Manager
 
-    EngineBootstrap --> EngineOrchestrator : creates
-    EngineOrchestrator --> ModuleRegistry : owns
-    ModuleRegistry --> ModuleContext : populates
-    EngineOrchestrator --> InputModule : manages lifetime
-    InputModule --> IInputManager : owns
+    EngineBootstrap --> ModuleRegistration : delegates composition
+    ModuleRegistration --> EngineOrchestrator : registers modules
+    ModuleRegistration --> ServiceRegistry : publishes module contracts
+    EngineOrchestrator --> Module : manages lifetime
+    Module --> Manager : owns
+    Module --> IServiceContext : resolves contracts
+    IServiceContext --> ServiceRegistry : reads
 ```
 
-### 🎛️ Engine Ownership
+| Ebene | Besitz |
+|---|---|
+| 🎛️ Orchestrierung | Lifecycle-Kontrolle und Reihenfolge |
+| 📦 Modul | eigene Manager, eigene Backends, eigene Ressourcen |
+| 🚀 Wurzel | Komposition und Runtime-Aufbau, **kein** modulinterner Besitz |
 
-Der `EngineOrchestrator` kontrolliert die Lifetime der registrierten Module.
-
-### 📦 Module Ownership
-
-Ein Modul verwaltet seine eigenen internen Komponenten.
-
-Beispielsweise:
-
-```text
-InputModule
-    └── owns → InputManager
-```
-
-### 🔗 Dependency Access
-
-Module können über den `ModuleContext` auf andere Module zugreifen.
-
-Dabei gilt:
-
-> **Access ≠ Ownership**
-
-Eine Referenz auf ein anderes Modul bedeutet nicht, dass das zugreifende Modul dessen Lifetime kontrolliert.
+> **Access ≠ Ownership.** Ein Modul bezieht einen Vertrag, nicht die Lifetime eines Schwestermoduls.
 
 ---
 
@@ -641,79 +575,35 @@ Eine Referenz auf ein anderes Modul bedeutet nicht, dass das zugreifende Modul d
 
 ## Pre-Runtime
 
-Fehler während `Wire` oder `Validate` verhindern den Übergang in den Runtime-Betrieb.
+Fehler in `Configure`, `Wire` oder `Validate` verhindern den Übergang in den Runtime-Betrieb. Die Orchestrierung geht in `Faulted` und baut rückwärts ab; Fehler des Rückbaus werden gesammelt und zusätzlich gemeldet.
 
-```mermaid
-flowchart TD
-    A["Wire / Validate"] --> B{"Successful?"}
-    B -->|Yes| C["Continue Lifecycle"]
-    B -->|No| D["Exception"]
-    D --> E["Abort Engine Startup"]
-```
+## Shutdown und Freigabe
 
-Dadurch gelangt kein Modul in den aktiven Betrieb, dessen Abhängigkeiten oder Zustand nicht korrekt vorbereitet wurden.
+Jede Modulphase ist einzeln isoliert. Ein Fehler eines einzelnen Moduls verhindert die übrigen Module nicht; die Fehler werden gesammelt und als gebündelter Fehler gemeldet.
 
-## Dispose
+## Runtime-Freigabe
 
-Der Shutdown besitzt eine andere Fehlercharakteristik.
-
-Ein Fehler während des Ressourcenabbaus darf möglichst nicht verhindern, dass weitere Module ebenfalls entsorgt werden.
-
-Die Kernmodule behandeln Dispose-Fehler daher lokal und protokollieren sie über das `ILogger`-Subsystem.
+Die Freigabe registrierter Runtime-Systeme ist **nicht** pro System isoliert. Ein fehlgeschlagener Abbau eines registrierten Systems bricht die übrigen registrierten Systeme.
 
 ---
 
 # 🔌 Module Interaction
 
-Die Kommunikation zwischen Modulen hängt von der jeweiligen Phase ab.
+| Lebensphase | Kommunikationsweg |
+|---|---|
+| 🔌 Komposition | Dienstverträge über den Dienstkontext |
+| 🚀 Aktivierung | eigene Ressourcen, Plattformkontakte |
+| 🔁 Runtime-Registrierung | Runtime-Registry |
+| 🏃 Runtime | Facades für das Spiel, Verträge zwischen Domänen, Ereignisbus |
+| 🧊 Abbau | eigene Freigabe im erklärten Kontext |
 
-## Während der Initialisierung
+### 🧰 Facades
 
-In der Wire-Phase erfolgt der Zugriff direkt und typisiert:
+Die öffentliche Zugangsseite einer Domäne richtet sich an das Spiel. Module verwenden untereinander Verträge, das Spiel verwendet Facades.
 
-```csharp
-var window = context.Get<WindowModule>();
-```
+### 🎆 Ereignisbus
 
-Diese direkte Beziehung ist für den Aufbau der Modulstruktur vorgesehen.
-
-## Während der Runtime
-
-Während des aktiven Betriebs stehen insbesondere zwei Kommunikationswege zur Verfügung.
-
-### 🔗 Facade Interfaces
-
-Ein Modul kann gezielt eine öffentliche Facade eines anderen Moduls verwenden.
-
-Beispielsweise:
-
-```mermaid
-flowchart LR
-    Cursor["CursorModule"]
-    Facade["IInput Facade"]
-    Input["InputModule"]
-
-    Cursor --> Facade
-    Facade --> Input
-```
-
-Dadurch muss das `CursorModule` nicht die vollständige Implementierung des `InputModule` kennen.
-
-### 📡 Event Bus
-
-Für stärker entkoppelte Kommunikation kann das globale `IEventBus`-System verwendet werden.
-
-```mermaid
-flowchart LR
-    Window["WindowModule"]
-    Bus["IEventBus"]
-    Consumers["Event Consumers"]
-
-    Window -->|Publish Event| Bus
-    Bus -->|Event| Consumers
-```
-
-Hier kennen die beteiligten Systeme nicht zwingend die konkrete Implementierung des jeweils anderen.
+Für entkoppelte Signale steht der Ereignisbus zur Verfügung. Er ist kein Ersatz für die Kompositionsverträge und wird nicht für Aufbau oder Abhängigkeitsauflösung verwendet.
 
 ---
 
@@ -721,239 +611,140 @@ Hier kennen die beteiligten Systeme nicht zwingend die konkrete Implementierung 
 
 ## 1. Hartcodierte Modulreihenfolge
 
-Die aktuelle Reihenfolge wird direkt im `EngineBootstrap` definiert.
+Die Reihenfolge wird explizit in der Modulregistrierung definiert. Das macht den Boot deterministisch und nachvollziehbar, die Abhängigkeitsstruktur bleibt dadurch teilweise implizit. Eine falsche Reihenfolge führt dazu, dass ein Modul erwartete Verträge nicht findet.
 
-Das macht das Verhalten einfach nachvollziehbar und deterministisch.
+## 2. Vollständig verpflichtender Modulvertrag
 
-Gleichzeitig ist die Dependency-Struktur dadurch teilweise implizit.
+Jedes Modul implementiert alle acht Phasen. Phasen ohne Arbeit bleiben leer. Das erzeugt einen einheitlichen Vertrag, aber zusätzlichen Boilerplate.
 
-Eine falsche Reihenfolge kann dazu führen, dass ein Modul seine Abhängigkeiten während der Wire-Phase nicht wie erwartet vorfindet.
+## 3. Plattformgebundener Lifecycle
 
----
+Aufbau, Aktivierung, Runtime-Registrierung und Plattformfreigabe laufen im Plattform-Kontext. Darstellungsgebundene Initialisierung und Freigabe laufen im Render-Kontext, Simulation im Game-Kontext. Der Lifecycle ist damit nicht vollständig sequenziell.
 
-## 2. Schnittstellen-Inflation
+## 4. Uneinheitliche Fehlerisolation
 
-Aktuell implementieren Module offenbar alle sieben Lifecycle-Interfaces, selbst wenn einzelne Phasen keine tatsächliche Arbeit benötigen.
+Modulphasen sind isoliert, die Freigabe registrierter Runtime-Systeme ist es nicht.
 
-Dadurch können leere Methoden entstehen:
+## 5. Freigabe-Affinität ist nicht testseitig erzwungen
 
-```csharp
-public void Build()
-{
-}
-```
+Die Affinität wird vom Orchestrator angewendet, aber kein Architekturtest prüft die deklarierten Werte der Module. Eine falsch erklärte Affinität fällt daher erst zur Laufzeit auf.
 
-Das sorgt zwar für einen einheitlichen Modulvertrag, erzeugt aber zusätzlichen Boilerplate-Code.
+## 6. Kontextprüfung ist ungleich verteilt
 
----
-
-## 3. Main-Thread-Affinität
-
-Das Lifecycle-Modell ist auf einen deterministischen, sequenziellen Ablauf ausgelegt.
-
-Die Lifecycle-Phasen werden aktuell auf dem Main-Thread ausgeführt.
-
-Multithreaded Arbeit kann innerhalb einzelner Phasen grundsätzlich gekapselt werden, müsste jedoch so synchronisiert werden, dass die definierten Lifecycle-Grenzen erhalten bleiben.
-
----
-
-## 4. Fehlende automatische Dependency-Sortierung
-
-Die aktuelle Architektur verwendet die explizite Registrierungsreihenfolge als Grundlage für die Modulreihenfolge.
-
-Eine automatische Ermittlung der korrekten Reihenfolge anhand eines Dependency-Graphen ist derzeit nicht ersichtlich.
-
-Dies ist insbesondere für eine zukünftig größere Anzahl von Modulen relevant.
-
----
-
-# ❓ Open Questions
-
-## 🔄 Zyklische Abhängigkeiten
-
-Es ist derzeit zu klären, ob das `ModuleContext`-System zirkuläre Abhängigkeiten explizit erkennt.
-
-Beispiel:
-
-```mermaid
-flowchart LR
-    A["Module A"] --> B["Module B"]
-    B --> A
-```
-
-Offen ist, ob ein solcher Zustand mit einer kontrollierten Fehlermeldung erkannt wird oder ob daraus ein anderer Fehlerzustand entstehen kann.
-
----
-
-## 📦 Dynamische Module
-
-Es ist zu klären, ob Module nach Beginn der Runtime dynamisch registriert oder entfernt werden können.
-
-Insbesondere stellt sich die Frage, ob die Modul-Pipeline nach der Runtime-Initialisierung als unveränderlich betrachtet wird.
-
----
-
-## 🧹 Dispose-Fehlerisolierung
-
-Es sollte überprüft werden, ob ein Fehler in einem einzelnen Modul garantiert nicht verhindert, dass nachfolgende Module ebenfalls entsorgt werden.
-
-Für einen robusten Shutdown sollte der Fehler eines einzelnen Moduls möglichst isoliert bleiben.
+Die Freigabe-Phasen prüfen ihren Kontext, die Shutdown-Phase nicht. Der Plattform-Kontext der Shutdown-Phase ergibt sich aus der Runtime-Koordination, nicht aus einer eigenen Prüfung.
 
 ---
 
 # 📚 Relevant Code References
 
-### 🧠 Core
-
-**`EngineBootstrap`**
+### 🧩 Modulvertrag und Lifecycle
 
 ```text
-TKingEngine.Root/Engine/EngineBootstrap.cs
+TKingEngine.Composition/Modules/IModule.cs
+TKingEngine.Composition/Modules/Lifecycle/
+TKingEngine.Composition/Modules/Lifecycle/ModuleDisposalAffinity.cs
 ```
 
-Composition Root und Lifecycle-Ansteuerung.
+Enthält: `IBuildableModule`, `IConfigurableModule`, `IWireableModule`, `IValidatableModule`, `IActivatableModule`, `IRuntimeableModule`, `IShutdownableModule`, `IDisposableModule`.
 
-**`EngineOrchestrator`**
+### 🔗 Dienstverträge
+
+```text
+TKingEngine.Composition/Modules/Contracts/
+TKingEngine.Composition/Modules/Contracts/Assets/
+TKingEngine.Composition/Modules/Contracts/Rendering/
+TKingEngine.Internal/Composition/ModuleArchitectureAttributes.cs
+```
+
+### 🧺 Services
+
+```text
+TKingEngine.Composition/Services/Registry/
+TKingEngine.Composition/Services/Context/
+```
+
+### 🏃 Runtime
+
+```text
+TKingEngine.Composition/Runtime/Registry/
+TKingEngine.Core/Loop/Registry/EngineLoopRegistry.cs
+```
+
+### 🎛️ Orchestrierung
 
 ```text
 TKingEngine.Core/Orchestrator/EngineOrchestrator.cs
 ```
 
-Zentrale Lifecycle-Orchestrierung.
-
-### 🧩 Module Contract
-
-**`IModule`**
+### 🚀 Kompositionswurzel
 
 ```text
-TKingEngine.Internal/Composition/Module/IModule.cs
+TKingEngine.Root/EngineBootstrap.cs
+TKingEngine.Root/Composition/Module/ModuleRegistration.cs
+TKingEngine.Root/Composition/Services/ServiceRegistration.cs
+TKingEngine.Root/Composition/Services/EngineGameThreadServices.cs
 ```
 
-Basisvertrag aller Module.
-
-### 🔄 Lifecycle
+### 📦 Module
 
 ```text
-TKingEngine.Composition/Lifecycle/
+TKingEngine.Modules/<Domäne>/<Domäne>Module.cs
+TKingEngine.Modules/UserInterface/UIModule.cs
 ```
 
-Enthält:
-
-* `IBuildableModule`
-    
-* `IConfigurableModule`
-    
-* `IWireableModule`
-    
-* `IValidatableModule`
-    
-* `IActivatableModule`
-    
-* `IRuntimeableModule`
-    
-* `IDisposableModule`
-    
-
-### 🔗 Context
+### 🛡️ Architektur-Erzwingung
 
 ```text
-TKingEngine.Composition.Context.Modules
+TKingEngine.Keeper/ModuleBoundaryAnalyzer.cs
+TKingEngine.Keeper/ArchitectureBoundaryAnalyzer.cs
+TKingEngine.Test/Architecture/
 ```
-
-* `ModuleContext`
-    
-* `IModuleContext`
-    
-
-```text
-TKingEngine.Composition.Context.Services
-```
-
-* `ServiceRegistry`
-    
-* `IServiceContext`
-    
-
-### 🏃 Runtime
-
-```text
-TKingEngine.Composition.Registry.Runtime
-```
-
-* `IRuntimeRegistry`
-    
-
-### 📦 Reference Module
-
-**`InputModule`**
-
-```text
-TKingEngine.Root/Engine/Modules/InputModule.cs
-```
-
-Referenzimplementierung eines vollständig integrierten Moduls.
 
 ---
 
 # 🧭 Lifecycle Summary
 
-Das TKE Module-System basiert auf einem **deterministischen, phasenbasierten Lifecycle**.
-
 ```mermaid
 flowchart TD
-    A["🚀 EngineBootstrap"] --> B["📋 Module Registration"]
-    B --> C["🏗️ Build"]
-    C --> D["⚙️ Config"]
-    D --> E["⚙️ Service Registration"]
+    A["🚀 Kompositionswurzel"] --> B["📦 Module + Verträge registrieren"]
+    B --> C["⚙️ Infrastruktur-Dienste registrieren"]
+    C --> D["🏗️ Build"]
+    D --> E["⚙️ Configure"]
     E --> F["🔌 Wire"]
     F --> G["✅ Validate"]
-    G --> H["🪟 Window Loaded"]
+    G --> H["🪟 Fenster geladen"]
     H --> I["🚀 Activate"]
-    I --> J["🏃 Runtime"]
-    J --> K["🔄 Engine Loop"]
-    K --> L["❌ Window Close"]
-    L --> M["🧹 Dispose"]
-    M --> N["🏁 Engine Shutdown"]
+    I --> J["🔁 Runtime-Registrierung"]
+    J --> K["🖥️ Render- und 🎮 Game-Kontext gestartet"]
+    K --> L["🧊 Shutdown"]
+    L --> M["🖥️ Render-affine Freigabe"]
+    M --> N["🏃 Runtime-Kontexte beendet"]
+    N --> O["🪟 Plattform-Freigabe, rückwärts"]
+    O --> P["🏁 Engine Shutdown"]
 ```
 
 ### 🎯 Die wichtigsten Architekturregeln
 
-**Der `EngineOrchestrator` kontrolliert den Lifecycle.**
+**Die Orchestrierung kontrolliert den Lifecycle, nicht die Ressourcen.**
 
-**`EngineBootstrap` kontrolliert die Composition und aktuelle Modulreihenfolge.**
+**Die Modulregistrierung ist die einzige Grenze, die Modulimplementierungen erzeugt.**
 
 **Module besitzen ihre internen Manager und Ressourcen.**
 
-**Module dürfen andere Module verwenden, übernehmen aber nicht deren Lifetime.**
+**Module beziehen Verträge, keine konkreten Schwestermodule.**
 
-**Build und Config bereiten das Modul vor.**
+**Build und Configure bereiten das Modul vor, Wire löst Abhängigkeiten, Validate sichert Konsistenz.**
 
-**Wire verbindet das Modul mit seiner Umgebung.**
+**Activate bindet operative Ressourcen, Runtime registriert Systeme.**
 
-**Validate stellt die Konsistenz sicher.**
+**Shutdown stellt Aktivität ruhig, Disposed gibt Besitz frei.**
 
-**Activate bindet native und hardwareabhängige Ressourcen.**
+**Freigabe läuft im vom Modul erklärten Kontext.**
 
-**Runtime registriert die Manager im Engine-Loop.**
+**Architekturverstöße sind Compile-Fehler, nicht Laufzeitfehler.**
 
-**Dispose gibt ausschließlich die eigenen Ressourcen frei und läuft in umgekehrter Modulreihenfolge.**
+### 🧱 Das Lifecycle-Modell in einem Satz
 
----
-
-## 🧱 Aktuelles Lifecycle-Modell in einem Satz
-
-> **TKE baut Module zunächst isoliert auf, konfiguriert und verdrahtet sie anschließend, validiert ihre Konsistenz, aktiviert sie nach dem Laden der Plattform, übergibt ihre Runtime-Komponenten an den Engine-Loop und baut sie beim Shutdown deterministisch rückwärts wieder ab.**
-
-### ⚠️ Aktuell bekannte Punkte
-
-* Modulreihenfolge ist hartcodiert.
-    
-* Automatische Dependency-Sortierung ist nicht vorhanden beziehungsweise nicht ersichtlich.
-    
-* Expliziter Schutz gegen zyklische Modulabhängigkeiten ist nicht ersichtlich.
-    
-* Lifecycle-Interfaces können zu Boilerplate durch leere Implementierungen führen.
-    
-* Das Modell ist auf einen deterministischen, sequenziellen Lifecycle ausgelegt.
+> **TKE baut Module isoliert auf, konfiguriert und verdrahtet sie über Dienstverträge, validiert ihre Konsistenz, aktiviert sie nach dem Laden der Plattform, übergibt ihre Runtime-Systeme an die Laufzeit, stellt ihre Aktivität ruhig und gibt ihren Besitz in dem Kontext frei, den das Modul erklärt.**
 
 ---

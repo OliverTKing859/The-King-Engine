@@ -17,6 +17,16 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TKingEngine.Mathematics\TKingEngine.Mathematics.csproj" />
+    <ProjectReference Include="..\TKingEngine.Keeper\TKingEngine.Keeper.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\TKingEngine.Keeper\bin\$(Configuration)\net10.0\TKingEngine.Keeper.dll"
+          Pack="true"
+          PackagePath="analyzers/dotnet/cs/TKingEngine.Keeper.dll"
+          Visible="false" />
   </ItemGroup>
 
   <ItemGroup>

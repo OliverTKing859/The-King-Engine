@@ -193,21 +193,49 @@ Prefer the **smallest change that preserves the architecture**.
 Current module registration order:
 
 ```text
-WindowModule
+ConfigModule
+→ TimeModule
+→ WindowModule
 → InputModule
 → CursorModule
+→ ShaderModule
 → GraphicsModule
+→ AssetsModule
+→ MeshModule
+→ TextureModule
+→ MaterialModule
+→ CameraModule
+→ UIModule
 → RendererModule
 ```
 
-Current module disposal order:
+Shutdown first disposes modules that own initialized Render-affine resources on the Render context, in reverse registration order:
 
 ```text
 RendererModule
-→ GraphicsModule
+→ UIModule (when render resources were initialized)
+→ TextureModule (when GPU resources were initialized)
+→ MeshModule (when GPU resources were initialized)
+→ GraphicsModule (when the backend was initialized)
+```
+
+The remaining modules are disposed on the Platform context in reverse registration order:
+
+```text
+RendererModule (when not already disposed on Render)
+→ UIModule (when not already disposed on Render)
+→ CameraModule
+→ MaterialModule
+→ TextureModule (when not already disposed on Render)
+→ MeshModule (when not already disposed on Render)
+→ AssetsModule
+→ GraphicsModule (when not already disposed on Render)
+→ ShaderModule
 → CursorModule
 → InputModule
 → WindowModule
+→ TimeModule
+→ ConfigModule
 ```
 
 Do not change either order casually.

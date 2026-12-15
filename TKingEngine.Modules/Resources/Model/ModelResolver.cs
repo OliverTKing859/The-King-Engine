@@ -1,16 +1,17 @@
 using TKingEngine.API.Module.Model;
 using TKingEngine.API.Resources;
+using TKingEngine.Modules.Resources.Registry;
 
 namespace TKingEngine.Modules.Resources.Model;
 
 /// <summary>Resolves model inheritance before any render data is built.</summary>
 internal sealed class ModelResolver
 {
-    private readonly IReadOnlyResourceRegistry<ModelDefinition> _models;
+    private readonly ResourceRegistry<ModelDefinition> _models;
     private readonly Dictionary<ResourceId, ResolvedModel> _resolved = new();
     private readonly HashSet<ResourceId> _visiting = new();
 
-    public ModelResolver(IReadOnlyResourceRegistry<ModelDefinition> models) => _models = models;
+    public ModelResolver(ResourceRegistry<ModelDefinition> models) => _models = models;
 
     public bool TryResolve(ResourceId id, out ResolvedModel model, out RegistryDiagnostic? diagnostic)
     {

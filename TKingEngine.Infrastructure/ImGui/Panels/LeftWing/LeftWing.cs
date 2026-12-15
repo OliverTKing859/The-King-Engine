@@ -1,8 +1,7 @@
 using ImGuiNET;
-using TKingEngine.Infrastructure.ImGui;
 using DearImGui = ImGuiNET.ImGui;
 
-namespace TKingEngine.UI.Panels.LeftWing;
+namespace TKingEngine.Infrastructure.ImGui.Panels.LeftWing;
 
 internal static class LeftWing
 {

@@ -2,8 +2,10 @@
 using TKingEngine.API.Module.Input;
 
 using TKingEngine.Internal.Window;
+using TKingEngine.Internal.Composition;
+using TKingEngine.Infrastructure.Cursor.Backend.Resolver;
 
-namespace TKingEngine.Internal.Cursor.Backend
+namespace TKingEngine.Infrastructure.Cursor.Backend.Services
 {
     /// <summary>
     ///     🧷 Defines the service contract for creating cursor backend resolvers.
@@ -22,6 +24,7 @@ namespace TKingEngine.Internal.Cursor.Backend
     ///         <seealso cref="ILogger"/>
     ///     </para>
     /// </remarks>
+    [ModuleServiceContract("Engine", "Cursor")]
     internal interface ICursorBackendServices
     {
         /// <summary>

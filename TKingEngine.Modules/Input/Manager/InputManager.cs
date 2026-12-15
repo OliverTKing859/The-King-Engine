@@ -291,7 +291,7 @@ namespace TKingEngine.Modules.Input.Manager
         /// </remarks>
         public void Dispose()
         {
-            _facade.Dispose();
+            _facade.ClearCache();
 
             _registry.Clear();
 

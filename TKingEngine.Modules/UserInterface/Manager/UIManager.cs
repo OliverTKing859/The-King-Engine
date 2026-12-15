@@ -2,7 +2,6 @@ using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Overlay;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.UI.Config;
-using TKingEngine.UI.Service;
 
 namespace TKingEngine.UI.Manager;
 
@@ -18,12 +17,13 @@ internal sealed class UIManager : IUIManager
     // ════════════════════════════════════════════════════════════════════════════════
     private readonly UIConfig               _config       = new();
     private          IEngineDiagnosticsSink? _diagnostics;
-    private          ImGuiService?          _imguiService;
+    private          IOverlayBackendFactory? _overlayBackendFactory;
+    private          IOverlayBackend?       _overlayBackend;
     private          OverlayFrameSnapshot?  _currentFrame;
     private          IEngineThreadingContext? _threading;
     private          bool                   _disposed;
 
-    public bool RequiresRenderDisposal => _imguiService is not null;
+    public bool RequiresRenderDisposal => _overlayBackend is not null;
 
     // ════════════════════════════════════════════════════════════════════════════════
     // IOverlayFrameSource
@@ -65,6 +65,14 @@ internal sealed class UIManager : IUIManager
         _diagnostics = sink;
     }
 
+    public void BindOverlayBackendFactory(IOverlayBackendFactory factory)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        if (_overlayBackendFactory is not null)
+            throw new InvalidOperationException("An overlay backend factory is already bound.");
+        _overlayBackendFactory = factory;
+    }
+
     // ════════════════════════════════════════════════════════════════════════════════
     // IRenderable
     // ════════════════════════════════════════════════════════════════════════════════
@@ -83,26 +91,16 @@ internal sealed class UIManager : IUIManager
 
         EngineDiagnosticsSnapshot snapshot = _diagnostics?.Snapshot ?? EngineDiagnosticsSnapshot.Empty;
 
-        _imguiService ??= new ImGuiService();
-        _imguiService.BeginFrame(snapshot.Render.Width, snapshot.Render.Height,
-            (float)snapshot.Game.DeltaTime, _config);
+        IOverlayBackend backend = _overlayBackend ??= (_overlayBackendFactory
+            ?? throw new InvalidOperationException("The overlay infrastructure factory is not bound.")).Create();
+        OverlayFrameSnapshot frame = backend.Render(snapshot, new OverlayOptions(
+            _config.Enabled,
+            _config.ShowLeftWing,
+            _config.ShowRightWing,
+            _config.Scale,
+            _config.GamePanelRows));
 
-        // EndFrame is called in the finally block so an open frame is always
-        // closed, even when DrawPanels throws. EndFrame is idempotent when no
-        // frame is open, so it is safe to call in both the normal and error path.
-        try
-        {
-            _imguiService.DrawPanels(snapshot, _config);
-        }
-        finally
-        {
-            _imguiService.EndFrame();
-        }
-
-        // Snapshot is only published after full frame completion. A failed frame
-        // never reaches this point, so partially produced data is never exposed.
-        OverlayFrameSnapshot frame = _imguiService.ExtractFrameSnapshot(
-            snapshot.Render.Width, snapshot.Render.Height);
+        // A failed infrastructure frame never publishes partial draw data.
         Volatile.Write(ref _currentFrame, frame);
     }
 
@@ -123,11 +121,11 @@ internal sealed class UIManager : IUIManager
 
         try
         {
-            _imguiService?.Dispose();
+            _overlayBackend?.Dispose();
         }
         finally
         {
-            _imguiService = null;
+            _overlayBackend = null;
         }
     }
 }

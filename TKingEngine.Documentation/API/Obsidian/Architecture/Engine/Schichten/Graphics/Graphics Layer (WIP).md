@@ -10,14 +10,14 @@ Tags:
 
 # TKE.Graphics Layer
 
-`TKingEngine.Graphics` ist die fundamentale Graphics-Schicht der TKingEngine. Sie enthaelt backend-neutrale Graphics-Daten und -Vertraege sowie die konkreten GPU-API-Implementierungen. Engine-Lifecycle, Window-Orchestrierung und die oeffentliche Facade liegen bewusst ausserhalb dieser Assembly.
+`TKingEngine.Graphics` ist die fundamentale, backend-neutrale Graphics-Schicht der TKingEngine. Sie enthaelt Graphics-Daten, -Vertraege und Ressourcenabstraktionen. Konkrete GPU-API-Implementierungen liegen in `TKingEngine.Infrastructure`. Engine-Lifecycle, Window-Orchestrierung und die oeffentliche Facade liegen bewusst ausserhalb dieser Assembly.
 
 ## Assembly-Grenze
 
 `TKingEngine.Graphics` besitzt ausschliesslich ProjectReferences auf:
 
 ```text
-TKingEngine.API
+TKingEngine.Internal
 TKingEngine.Mathematics
 ```
 
@@ -25,7 +25,6 @@ Insbesondere besitzt die Assembly keine Abhaengigkeit auf:
 
 ```text
 TKingEngine.Infrastructure
-TKingEngine.Internal
 TKingEngine.Modules
 TKingEngine.Root
 WindowModule oder IWindowContext
@@ -39,26 +38,26 @@ Interne Graphics-Typen werden gezielt ueber `InternalsVisibleTo` fuer `TKingEngi
 
 |Bereich|Verantwortung|
 |---|---|
-|`Backend`|`IGraphicsBackend` als backend-neutraler Laufzeit-Contract; `IGraphicsBackendServices`, `GraphicsBackendContext` und `GraphicsBackendResolver` fuer die settings-basierte Backend-Auswahl und -Erstellung|
+|`Backend`|Backend-neutrale Graphics-Daten; konkrete Backend-Services, Resolver und Runtime-Contracts liegen in `TKingEngine.Infrastructure`|
 |`Config`|Backend-neutrale Graphics-Konfiguration wie VSync|
-|`Settings`|Backend-Auswahl und API-spezifische Einstellungen|
+|`Settings`|Neutrale Provider-Auswahl; konkrete API-Einstellungen liegen in Infrastructure|
 |`Data`|`GraphicsSurfaceInfo`, `GraphicsNativeWindowHandle`, `GraphicsExtent`, `GraphicsFrame` und `Vertex`|
-|`Vulkan`|Vulkan-Instanz, Surface, Device, Swapchain, Commands, Synchronisation, Pipeline, Szene und Frame-Presentation|
+|`Presentation`, `Commands`, `Resources`|Backend-neutrale Presenter-, Kommando- und Ressourcenabstraktionen|
 
-Die Assembly referenziert Silk.NET-Pakete fuer Vulkan, OpenGL und Direct3D 12. Der aktuell ausfuehrbare Backend-Pfad ist ausschliesslich Vulkan; Paket- und Settings-Vorbereitung stellen noch keine OpenGL- oder Direct3D-12-Implementierung dar.
+Externe Pakete wie Silk.NET liegen ausschliesslich in `TKingEngine.Infrastructure`. Der aktuell implementierte Grafikpfad verwendet Vulkan; weitere Provider sind erst verfuegbar, wenn eine konkrete Infrastructure-Integration vorhanden ist.
 
 ## Backend-Erzeugung
 
-Die Backend-Auswahl und -Erstellung erfolgt ueber eine dreistufige Infrastrukturkette, die in `TKingEngine.Infrastructure.Graphics.Backend` angesiedelt ist:
+Die Backend-Auswahl und -Erstellung erfolgt in `TKingEngine.Infrastructure.Graphics.Backend`. Root transportiert nur die neutrale Provider-Auswahl aus `TKingEngine.Internal.Graphics.Settings.GraphicsSettings`. Konkrete Settings wie `VulkanSettings` werden ausschliesslich innerhalb der zugehoerigen Integration erzeugt und verwendet.
 
 ```text
 IGraphicsBackendServices.CreateResolver(surface, config, logger)
     -> new GraphicsBackendContext(surface, config)
     -> new GraphicsBackendResolver(logger, context)
 
-IGraphicsBackendResolver.Resolve(settings)
-    -> settings switch:
-           VulkanSettings -> new VulkanBackend(surface, config, settings, logger)
+IGraphicsBackendResolver.Resolve(providerSelection)
+    -> providerSelection.Provider switch:
+           "Vulkan" -> new VulkanBackend(surface, config, new VulkanSettings(), logger)
     -> IGraphicsBackend
 ```
 
@@ -66,14 +65,14 @@ IGraphicsBackendResolver.Resolve(settings)
 
 | Komponente | Verantwortung |
 |---|---|
-| `IGraphicsBackendServices` / `GraphicsBackendServices` | Erstellt Resolver-Instanzen; baut `GraphicsBackendContext` aus den uebergebenen Laufzeit-Abhaengigkeiten zusammen |
-| `GraphicsBackendContext` | Buendelt `PresentationDescription` und `GraphicsConfig` als Konstruktionskontext fuer den Resolver |
-| `IGraphicsBackendResolver` / `GraphicsBackendResolver` | Waehlt anhand des konkreten `GraphicsSettings`-Typs das passende Backend und erzeugt es |
-| `IGraphicsBackend` | Backend-neutraler Laufzeit-Contract; implementiert von konkreten Backends wie `VulkanBackend` |
+| `IGraphicsBackendServices` / `GraphicsBackendServices` | Infrastructure-Service; erstellt Resolver-Instanzen und den Konstruktionskontext |
+| `GraphicsBackendContext` | Infrastructure-Kontext aus `PresentationDescription` und `GraphicsConfig` |
+| `IGraphicsBackendResolver` / `GraphicsBackendResolver` | Infrastructure-Resolver; waehlt anhand einer neutralen Provider-ID das konkrete Backend |
+| `IGraphicsBackend` | Interner Infrastructure-Runtime-Contract fuer konkrete Backends wie `VulkanBackend` |
 
 `IGraphicsBackendServices` wird in `ServiceRegistration` als Service registriert und in `GraphicsModule.Wire` bezogen. Die eigentliche Backend-Instanz entsteht in `GraphicsModule.Activate`.
 
-Nicht unterstuetzte `GraphicsSettings`-Typen fuehren im Resolver zu einer `NotSupportedException`.
+Nicht unterstuetzte Provider-IDs fuehren im Resolver zu einer `NotSupportedException`.
 
 ## Window-Grenze
 
@@ -142,30 +141,31 @@ Der Swapchain-Manager speichert die neue Extent, setzt atomar einen Dirty-Status
 
 ## Public API
 
-Die oeffentliche Schnittstelle `TKingEngine.API.Graphics.IGraphics` exponiert derzeit ausschliesslich:
+Die oeffentliche Schnittstelle `TKingEngine.API.Module.Graphics.IGraphics` exponiert derzeit ausschliesslich:
 
 ```text
 BackendName
 IsInitialized
 ```
 
-`GraphicsFacade` projiziert diese Daten aus dem internen Manager. Spiele erhalten die Facade ueber `IGameServices.Graphics`; Low-Level-Backends und native Handles bleiben intern.
+`GraphicsFacade` projiziert diese Daten aus dem internen Manager. Spiele erhalten die Facade ueber `IGameContext.Graphics`; Low-Level-Backends und native Handles bleiben intern.
 
 ## Funktionaler Referenzpfad
 
-Der aktuelle Vulkan-Pfad rendert ein eingebettetes Triangle-Shaderpaar und eine Triangle-Szene. Die SPIR-V-Dateien liegen als Embedded Resources in `TKingEngine.Graphics` und werden durch `VulkanContext` geladen. Dieser Pfad dient als End-to-End-Nachweis fuer Composition, Initialisierung, Frame-Uebergabe, Swapchain und Presentation.
+Der aktuelle Vulkan-Pfad rendert ein eingebettetes Triangle-Shaderpaar und eine Triangle-Szene. Die Vulkan-Implementierung und ihre Embedded Resources liegen innerhalb der Infrastructure-Integrationsgrenze und werden durch `VulkanContext` geladen. Dieser Pfad dient als End-to-End-Nachweis fuer Composition, Initialisierung, Frame-Uebergabe, Swapchain und Presentation.
 
 ## Legacy
 
-Die Dokumente unter `Architecture/Engine/Schichten/Infrastructure/Graphics/` beschreiben den abgeloesten Architecture-4.x-Stand. Sie bleiben als historische Referenz erhalten, sind aber keine Beschreibung des aktiven Graphics-Systems.
+Die Dokumente unter `Architecture/Engine/Schichten/Infrastructure/Graphics/` beschreiben historische Implementierungen. Der aktive Vulkan-Pfad liegt unter `TKingEngine.Infrastructure/Graphics/Integration/Vulkan`; `TKingEngine.Graphics` bleibt backend-neutral.
 
 ## Relevante Source-Pfade
 
 ```text
 TKingEngine.Graphics/
+TKingEngine.Infrastructure/Graphics/Integration/Vulkan/
 TKingEngine.Modules/Graphics/
-TKingEngine.Root/Engine/Modules/GraphicsModule.cs
-TKingEngine.Root/Engine/Modules/RendererModule.cs
+TKingEngine.Modules/Graphics/GraphicsModule.cs
+TKingEngine.Modules/Renderer/RendererModule.cs
 TKingEngine.Core/Loop/EngineLoop.cs
-TKingEngine.API/Graphics/IGraphics.cs
+TKingEngine.API/Module/Graphics/IGraphics.cs
 ```

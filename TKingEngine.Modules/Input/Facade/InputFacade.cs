@@ -80,8 +80,7 @@ namespace TKingEngine.Modules.Input.Facade
     internal sealed class InputFacade :
         IInputFacade,
         IInput,
-        IInputRegisterMap,
-        IDisposable
+        IInputRegisterMap
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
@@ -309,7 +308,7 @@ namespace TKingEngine.Modules.Input.Facade
         ///         Their lifetime remains managed by <see cref="IInputRegistry"/>.
         ///     </para>
         /// </remarks>
-        public void Dispose()
+        public void ClearCache()
             => _handleCache.Clear();
 
         // ════════════════════════════════════════════════════════════════════════════════

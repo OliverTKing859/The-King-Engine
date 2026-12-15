@@ -1,6 +1,6 @@
 ﻿using TKingEngine.Internal.Cursor.Settings;
 
-namespace TKingEngine.Internal.Cursor.Backend
+namespace TKingEngine.Infrastructure.Cursor.Backend.Resolver
 {
     /// <summary>
     ///     🛠️ Defines the resolution contract for creating concrete cursor backend instances from cursor settings.

@@ -68,6 +68,7 @@ internal sealed class UIModule : IModule, IUIModuleServices, IOverlayFrameSource
         ArgumentNullException.ThrowIfNull(services);
         Manager.BindThreadingContext(services.Get<IEngineThreadingContext>());
         Manager.BindDiagnosticsSink(services.Get<IEngineDiagnosticsSink>());
+        Manager.BindOverlayBackendFactory(services.Get<IOverlayBackendFactory>());
     }
 
     public void Validate()

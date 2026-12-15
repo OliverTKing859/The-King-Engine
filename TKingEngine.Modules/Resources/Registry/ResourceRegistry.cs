@@ -8,7 +8,7 @@ internal interface IFreezableResourceRegistry
 }
 
 /// <summary>Mutable during content registration and read-only after freeze.</summary>
-internal sealed class ResourceRegistry<T> : IResourceRegistry<T>, IFreezableResourceRegistry where T : class
+internal sealed class ResourceRegistry<T> : IFreezableResourceRegistry where T : class
 {
     private readonly Dictionary<ResourceId, (T Definition, ResourceProvenance Provenance)> _entries = new();
     public int Count => _entries.Count;

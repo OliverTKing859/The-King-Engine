@@ -7,9 +7,10 @@ using TKingEngine.Infrastructure.Cursor.Backend.Services;
 using TKingEngine.Infrastructure.Image.Backend.Services;
 using TKingEngine.Infrastructure.Input.Backend.Services;
 using TKingEngine.Infrastructure.Window.Backend.Services;
-using TKingEngine.Internal.Cursor.Backend;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Internal.Core.Diagnostics;
+using TKingEngine.Internal.Core.Overlay;
+using TKingEngine.Infrastructure.ImGui;
 
 namespace TKingEngine.Root.Composition.Services;
 
@@ -41,5 +42,6 @@ internal sealed class ServiceRegistration
         services.Register<ICursorBackendServices>(new CursorBackendServices());
         services.Register<IImageBackendServices>(new ImageBackendServices());
         services.Register<IGraphicsBackendServices>(new GraphicsBackendServices());
+        services.Register<IOverlayBackendFactory>(new ImGuiOverlayBackendFactory());
     }
 }

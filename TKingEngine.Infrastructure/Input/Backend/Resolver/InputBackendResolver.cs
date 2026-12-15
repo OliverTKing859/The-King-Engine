@@ -4,7 +4,6 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Infrastructure.Input.Backend.Context;
 using TKingEngine.Infrastructure.Input.Integration.SilkNet;
-using TKingEngine.Infrastructure.Input.Integration.SilkNet.Settings;
 using TKingEngine.Internal.Input.Backend;
 using TKingEngine.Internal.Input.Backend.Settings;
 
@@ -95,18 +94,18 @@ namespace TKingEngine.Infrastructure.Input.Backend.Resolver
             _logger.Debug(
                 LogCategory,
                 LogContext,
-                $"Resolving input backend for settings type: '{settings.GetType().Name}'"
+                $"Resolving input backend provider: '{settings.Provider}'"
             );
 
-            IInputBackend backend = settings switch
+            IInputBackend backend = settings.Provider switch
             {
-                SilkNetInputSettings =>
+                "SilkNet" =>
                     new SilkNetInputBackend(_context, _logger),
 
                 // SDLInputSettings =>
                 //     new SDLInputBackend(context),
 
-                _ => ThrowUnsupportedSettings(settings.GetType().Name)
+                _ => ThrowUnsupportedSettings(settings.Provider)
             };
 
             _logger.Info(

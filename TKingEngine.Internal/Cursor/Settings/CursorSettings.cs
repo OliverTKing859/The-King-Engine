@@ -1,17 +1,12 @@
 ﻿namespace TKingEngine.Internal.Cursor.Settings
 {
     /// <summary>
-    ///     🏛️ Abstract base configuration contract for cursor management backends.
+    ///     🏛️ Technology-neutral provider selection for cursor backend resolution.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Serves as a polymorphic baseline passed to resolver mechanisms to construct and select matching backend cursor services.
-    ///     </para>
-    ///
-    ///     <para>
-    ///         🧱 <i>Related classes:</i>
-    ///         <seealso cref="SilkNetCursorSettings"/>
+    ///         Keeps technology-specific settings and implementation types inside Infrastructure.
     ///     </para>
     /// </remarks>
-    internal abstract class CursorSettings { }
+    internal sealed record CursorSettings(string Provider);
 }

@@ -7,13 +7,14 @@ using MaterialData = TKingEngine.Modules.Material.Domain.Material;
 
 namespace TKingEngine.Modules.Material.Facade
 {
-    internal sealed class MaterialFacade : IMaterial, IDisposable
+    internal sealed class MaterialFacade : IMaterial
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         private readonly IMaterialManager _manager;
         private readonly MaterialData?    _data;
+        private readonly IShader?         _shader;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -22,6 +23,9 @@ namespace TKingEngine.Modules.Material.Facade
         {
             this._manager = manager ?? throw new ArgumentNullException(nameof(manager));
             this._data    = data;
+            this._shader  = data is { Program: not null }
+                ? new ProgramShaderAdapter(data.Program, data.Shader)
+                : data?.Shader;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -29,7 +33,7 @@ namespace TKingEngine.Modules.Material.Facade
         // ════════════════════════════════════════════════════════════════════════════════
         public string Name => RequireData().Name;
 
-        public IShader Shader => RequireData().Shader;
+        public IShader Shader => _shader ?? RequireData().Shader;
         public IShaderProgram? Program => RequireData().Program;
         public IShaderProgramVariant? Variant => RequireData().Variant;
 
@@ -78,7 +82,32 @@ namespace TKingEngine.Modules.Material.Facade
 
         public bool Remove(string name) => _manager.Remove(name);
 
-        public void Dispose() => _manager.Dispose();
+        private sealed class ProgramShaderAdapter(IShaderProgram program, IShader owner) : IShader
+        {
+            public string Path => program.Stages.TryGetValue(ShaderStageKind.Vertex, out ShaderStageSource? source)
+                ? source.Path : string.Empty;
+
+            public string EntryPoint => program.Stages.TryGetValue(ShaderStageKind.Vertex, out ShaderStageSource? source)
+                ? source.EntryPoint : "main";
+
+            public ShaderRegistrationResult<ShaderProgram> RegisterGraphicsProgram(GraphicsShaderProgramDefinition definition)
+                => owner.RegisterGraphicsProgram(definition);
+
+            public ShaderRegistrationResult<ShaderProgram> RegisterComputeProgram(ComputeShaderProgramDefinition definition)
+                => owner.RegisterComputeProgram(definition);
+
+            public bool TryGetProgram(ShaderProgramId id, out ShaderProgram result)
+                => owner.TryGetProgram(id, out result);
+
+            public ShaderRegistrationResult<ShaderProgramVariant> RegisterVariant(ShaderProgramVariantDefinition definition)
+                => owner.RegisterVariant(definition);
+
+            public bool TryGetVariant(ShaderProgramVariantId id, out ShaderProgramVariant result)
+                => owner.TryGetVariant(id, out result);
+
+            public ShaderDiagnostics GetDiagnostics(ShaderResourceId resource)
+                => owner.GetDiagnostics(resource);
+        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // MATERIAL RESOURCE HELPERS

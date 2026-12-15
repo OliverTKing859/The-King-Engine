@@ -1,10 +1,9 @@
 using System;
 using ImGuiNET;
-using TKingEngine.Infrastructure.ImGui;
 using TKingEngine.Internal.Core.Diagnostics;
 using DearImGui = ImGuiNET.ImGui;
 
-namespace TKingEngine.UI.Panels.RightWing;
+namespace TKingEngine.Infrastructure.ImGui.Panels.RightWing;
 
 internal static class RightWing
 {
@@ -26,22 +25,6 @@ internal static class RightWing
             DearImGui.Text($"{"In-Flight",-12} {snapshot.Render.InFlightFrames}");
             DearImGui.Text($"{"Vertices",-12} {snapshot.Render.VertexCount}");
             DearImGui.Text($"{"Indices",-12} {snapshot.Render.IndexCount}");
-
-            /* ── Render Diagnostics (commented out) ─────────────────────────────
-            DearImGui.Spacing();
-            DearImGui.Text("Render Diagnostics");
-            DearImGui.Separator();
-            DearImGui.Text($"Frame ID        {snapshot.Render.FrameId}");
-            DearImGui.Text($"Frame Age       {Ms(snapshot.Render.FrameAgeMs)}");
-            DearImGui.Text($"Queue Depth     {snapshot.Render.QueueDepth}");
-            DearImGui.Text($"FenceWait       {Ms(snapshot.Render.FenceWaitMs)}");
-            DearImGui.Text($"DescriptorReset {Ms(snapshot.Render.DescriptorResetMs)}");
-            DearImGui.Text($"Acquire         {Ms(snapshot.Render.AcquireMs)}");
-            DearImGui.Text($"Recording       {Ms(snapshot.Render.RecordingMs)}");
-            DearImGui.Text($"QueueSubmit     {Ms(snapshot.Render.QueueSubmitMs)}");
-            DearImGui.Text($"Present         {Ms(snapshot.Render.PresentMs)}");
-            DearImGui.Text($"ExecuteTotal    {Ms(snapshot.Render.ExecuteTotalMs)}");
-            ── End Render Diagnostics ────────────────────────────────────────── */
         }
 
         DearImGui.End();

@@ -3,7 +3,7 @@ using TKingEngine.API.Resources;
 
 namespace TKingEngine.Modules.Resources.Registry;
 
-internal sealed class BlockRegistry : IBlockRegistry
+internal sealed class BlockRegistry
 {
     private readonly ResourceRegistry<BlockDefinition> _definitions = new();
     private readonly int _capacity;

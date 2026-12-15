@@ -8,7 +8,7 @@ namespace TKingEngine.Modules.Mesh.Facade
     /// <summary>
     ///     Öffentliche Verbindung zwischen Game und internem Mesh-System.
     /// </summary>
-    internal sealed class MeshFacade : IMesh, IDisposable
+    internal sealed class MeshFacade : IMesh
     {
         private readonly IMeshManager _manager;
         private readonly MeshData?    _data;
@@ -51,9 +51,6 @@ namespace TKingEngine.Modules.Mesh.Facade
 
         public bool Remove(string name)
             => _manager.Remove(name);
-
-        public void Dispose()
-            => _manager.Dispose();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // HELPER METHODS

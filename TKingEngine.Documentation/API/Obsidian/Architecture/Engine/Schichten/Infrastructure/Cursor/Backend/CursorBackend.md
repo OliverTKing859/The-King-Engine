@@ -14,6 +14,8 @@ Tags:
 
 # 🛠️ Cursor-Backend-Subsystem
 
+> **Historischer Architekturstand:** Die aktiven Cursor-Backend-Contracts liegen unter `TKingEngine.Infrastructure/Cursor/Backend`. Root übergibt `CursorSettings.Provider`; konkrete Provider-Typen verbleiben in Infrastructure.
+
 Das Cursor-Backend-Subsystem bildet die Infrastruktur-Schicht zur Auflösung, Erzeugung und Abhängigkeitsverwaltung von plattformspezifischen Cursor-Backend-Instanzen basierend auf abstrakten Konfigurationseinstellungen.
 
 ## 🏗️ Architektur

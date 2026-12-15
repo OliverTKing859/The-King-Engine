@@ -47,9 +47,9 @@ namespace TKingEngine.Modules.Assets.Facade
             => _textures.GetSamplerCapabilities();
 
         public ITextureSamplerPreparation PrepareTextureSamplers(IReadOnlyCollection<TextureSamplerSettings> profiles)
-            => _textures.PrepareSamplers(profiles);
+            => new TextureSamplerPreparationFacade(_textures.PrepareSamplers(profiles));
 
-        public IContentRegistry CreateContentRegistry() => new ContentRegistry();
+        public IContentRegistry CreateContentRegistry() => new ContentRegistryFacade(new ContentRegistry());
 
         public void SetFallbackTexture(ITexture? texture) => _fallback = texture;
 
@@ -62,6 +62,18 @@ namespace TKingEngine.Modules.Assets.Facade
             {
                 return new TextureResolution(GetFallbackTexture(), path, true, e.Message);
             }
+        }
+
+        private sealed class TextureSamplerPreparationFacade : ITextureSamplerPreparation
+        {
+            private readonly ITextureSamplerPreparationState _state;
+
+            public TextureSamplerPreparationFacade(ITextureSamplerPreparationState state)
+                => _state = state ?? throw new ArgumentNullException(nameof(state));
+
+            public bool IsCompleted => _state.IsCompleted;
+            public bool Succeeded => _state.Succeeded;
+            public string? Error => _state.Error;
         }
     }
 }

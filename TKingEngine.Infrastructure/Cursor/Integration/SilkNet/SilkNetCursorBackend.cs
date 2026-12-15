@@ -3,7 +3,7 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Infrastructure.Cursor.Backend.Context;
 using TKingEngine.Infrastructure.Cursor.Integration.SilkNet.Device;
-using TKingEngine.Internal.Cursor.Backend;
+using TKingEngine.Infrastructure.Cursor.Backend;
 using TKingEngine.Internal.Cursor.Device;
 
 namespace TKingEngine.Infrastructure.Cursor.Integration.SilkNet

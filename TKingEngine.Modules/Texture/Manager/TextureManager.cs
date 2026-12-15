@@ -10,6 +10,7 @@ using TKingEngine.Graphics.Sampler;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Composition.Modules.Contracts.Rendering;
+using TKingEngine.Composition.Modules.Contracts;
 
 using System.Collections.Concurrent;
 
@@ -211,7 +212,7 @@ namespace TKingEngine.Modules.Texture.Manager
                 device.Capabilities.Limits.MaxSamplerAnisotropy);
         }
 
-        public ITextureSamplerPreparation PrepareSamplers(IReadOnlyCollection<TextureSamplerSettings> profiles)
+        public ITextureSamplerPreparationState PrepareSamplers(IReadOnlyCollection<TextureSamplerSettings> profiles)
         {
             _threading?.RequireRole(ThreadRole.Game);
             ObjectDisposedException.ThrowIf(_isDisposed, this);

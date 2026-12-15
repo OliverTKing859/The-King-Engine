@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TKingEngine.Internal.Composition;
 
 namespace TKingEngine.Composition.Modules.Contracts.Assets
 {
@@ -65,6 +66,7 @@ namespace TKingEngine.Composition.Modules.Contracts.Assets
         internal const string Game = "game";
     }
 
+    [ModuleServiceContract("Assets", "Shader", "Texture")]
     internal interface IAssetLoader
     {
         string? ResolveAssetPath(string path);

@@ -1,10 +1,5 @@
 using System.Collections.Generic;
 using TKingEngine.API.Core.Game;
-using TKingEngine.Infrastructure.Cursor.Integration.SilkNet.Settings;
-using TKingEngine.Infrastructure.Graphics.Integration.OpenGL.Settings;
-using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.Settings;
-using TKingEngine.Infrastructure.Input.Integration.SilkNet.Settings;
-using TKingEngine.Infrastructure.Window.Integration.SilkNet.Settings;
 using TKingEngine.Internal.Configuration;
 using TKingEngine.Root.Bootstrap;
 using Xunit;
@@ -13,7 +8,7 @@ namespace TKingEngine.Test.Modules.Bootstrap;
 
 /// <summary>
 ///     Verifies that <see cref="BootstrapConfigResolver"/> maps bootstrap configuration
-///     values to the correct concrete settings instances and rejects invalid combinations.
+///     values to neutral provider selections and rejects invalid combinations.
 /// </summary>
 public sealed class BootstrapConfigResolverTests
 {
@@ -29,10 +24,10 @@ public sealed class BootstrapConfigResolverTests
         IGameConfiguration config = EmptyConfig();
         ResolvedBootstrapConfig resolved = _resolver.Resolve(config);
 
-        Assert.IsType<SilkNetWindowSettings>(resolved.WindowProvider);
-        Assert.IsType<SilkNetInputSettings>(resolved.InputProvider);
-        Assert.IsType<SilkNetCursorSettings>(resolved.CursorProvider);
-        Assert.IsType<VulkanSettings>(resolved.GraphicsGpuApi);
+        Assert.Equal("SilkNet", resolved.WindowProvider.Provider);
+        Assert.Equal("SilkNet", resolved.InputProvider.Provider);
+        Assert.Equal("SilkNet", resolved.CursorProvider.Provider);
+        Assert.Equal("Vulkan", resolved.GraphicsGpuApi.Provider);
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -50,10 +45,10 @@ public sealed class BootstrapConfigResolverTests
 
         ResolvedBootstrapConfig resolved = _resolver.Resolve(config);
 
-        Assert.IsType<SilkNetWindowSettings>(resolved.WindowProvider);
-        Assert.IsType<SilkNetInputSettings>(resolved.InputProvider);
-        Assert.IsType<SilkNetCursorSettings>(resolved.CursorProvider);
-        Assert.IsType<VulkanSettings>(resolved.GraphicsGpuApi);
+        Assert.Equal("SilkNet", resolved.WindowProvider.Provider);
+        Assert.Equal("SilkNet", resolved.InputProvider.Provider);
+        Assert.Equal("SilkNet", resolved.CursorProvider.Provider);
+        Assert.Equal("Vulkan", resolved.GraphicsGpuApi.Provider);
     }
 
     [Fact]
@@ -67,8 +62,8 @@ public sealed class BootstrapConfigResolverTests
 
         ResolvedBootstrapConfig resolved = _resolver.Resolve(config);
 
-        Assert.IsType<SilkNetWindowSettings>(resolved.WindowProvider);
-        Assert.IsType<OpenGLSettings>(resolved.GraphicsGpuApi);
+        Assert.Equal("SilkNet", resolved.WindowProvider.Provider);
+        Assert.Equal("OpenGL", resolved.GraphicsGpuApi.Provider);
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -132,13 +127,12 @@ public sealed class BootstrapConfigResolverTests
     // ════════════════════════════════════════════════════════════════════════════════
 
     [Fact]
-    public void ProviderValue_IsCaseInsensitive()
+    public void ProviderValue_IsTrimmed()
     {
-        // "silknet" (lowercase) must resolve to SilkNetWindowSettings via the trim path.
-        // The resolver normalises via Trim() but does NOT lower-case — verify exact match.
-        IGameConfiguration config = ConfigWith(("Window", "Provider", "SilkNet"));
+        // Provider normalization keeps the selected integration ID technology-neutral.
+        IGameConfiguration config = ConfigWith(("Window", "Provider", " SilkNet "));
         ResolvedBootstrapConfig resolved = _resolver.Resolve(config);
-        Assert.IsType<SilkNetWindowSettings>(resolved.WindowProvider);
+        Assert.Equal("SilkNet", resolved.WindowProvider.Provider);
     }
 
     // ════════════════════════════════════════════════════════════════════════════════

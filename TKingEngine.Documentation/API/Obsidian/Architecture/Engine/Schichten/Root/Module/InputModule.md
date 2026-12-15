@@ -15,6 +15,8 @@ Tags:
 
 # 🎮 InputModule (TKingEngine.Root.Engine.Modules)
 
+> **Historischer Architekturstand:** Die aktive Implementierung liegt in `TKingEngine.Modules/Input/InputModule.cs`. Root übergibt eine neutrale `InputSettings.Provider`-Auswahl; die Silk.NET-Implementierung und Auflösung verbleiben in `TKingEngine.Infrastructure`.
+
 Das `InputModule` fungiert als reine Orchestrierungsschicht für das **Input-Subsystem** der Engine. Es verbindet native Eingabegeräte (z. B. Tastatur, Maus) mit der internen Input-Pipeline, verwaltet den Lebenszyklus der Eingabeverarbeitung und stellt eine vereinheitlichte Schnittstelle (`IInput`) für das Gameplay bereit.
 
 ---

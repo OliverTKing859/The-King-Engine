@@ -1,11 +1,6 @@
 using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-using TKingEngine.Infrastructure.Cursor.Integration.SilkNet.Settings;
-using TKingEngine.Infrastructure.Graphics.Integration.OpenGL.Settings;
-using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.Settings;
-using TKingEngine.Infrastructure.Input.Integration.SilkNet.Settings;
-using TKingEngine.Infrastructure.Window.Integration.SilkNet.Settings;
 using TKingEngine.Internal.Cursor.Settings;
 using TKingEngine.Internal.Graphics.Settings;
 using TKingEngine.Internal.Input.Backend.Settings;
@@ -14,12 +9,12 @@ using TKingEngine.Internal.Window.Backend.Settings;
 namespace TKingEngine.Root.Bootstrap;
 
 /// <summary>
-///     Resolves bootstrap configuration values into concrete backend settings instances.
+///     Resolves bootstrap configuration values into technology-neutral provider selections.
 /// </summary>
 /// <remarks>
 ///     <para>
 ///         Reads provider and GPU API names from the merged bootstrap configuration,
-///         maps each to the corresponding internal settings marker, and validates that
+///         maps each to the corresponding neutral provider ID, and validates that
 ///         the selected combination is supported on the current platform.
 ///     </para>
 ///     <para>
@@ -93,10 +88,10 @@ internal sealed class BootstrapConfigResolver
         _logger?.Info(
             LogCategory.Core,
             nameof(BootstrapConfigResolver),
-            $"Bootstrap resolved — Window: {window.GetType().Name}, "
-            + $"Input: {input.GetType().Name}, "
-            + $"Cursor: {cursor.GetType().Name}, "
-            + $"GraphicsGpuApi: {graphics.GetType().Name}.");
+            $"Bootstrap resolved — Window: {window.Provider}, "
+            + $"Input: {input.Provider}, "
+            + $"Cursor: {cursor.Provider}, "
+            + $"GraphicsGpuApi: {graphics.Provider}.");
 
         return new ResolvedBootstrapConfig(window, input, cursor, graphics);
     }
@@ -111,7 +106,7 @@ internal sealed class BootstrapConfigResolver
 
         return provider switch
         {
-            SilkNet => new SilkNetWindowSettings(),
+            SilkNet => new WindowBackendSettings(SilkNet),
             _ => throw MakeUnsupportedException("Window", ProviderKey, provider, KnownWindowProviders)
         };
     }
@@ -122,7 +117,7 @@ internal sealed class BootstrapConfigResolver
 
         return provider switch
         {
-            SilkNet => new SilkNetInputSettings(),
+            SilkNet => new InputSettings(SilkNet),
             _ => throw MakeUnsupportedException("Input", ProviderKey, provider, KnownInputProviders)
         };
     }
@@ -133,7 +128,7 @@ internal sealed class BootstrapConfigResolver
 
         return provider switch
         {
-            SilkNet => new SilkNetCursorSettings(),
+            SilkNet => new CursorSettings(SilkNet),
             _ => throw MakeUnsupportedException("Cursor", ProviderKey, provider, KnownCursorProviders)
         };
     }
@@ -144,8 +139,8 @@ internal sealed class BootstrapConfigResolver
 
         return gpuApi switch
         {
-            Vulkan => new VulkanSettings(),
-            OpenGL => new OpenGLSettings(),
+            Vulkan => new GraphicsSettings(Vulkan),
+            OpenGL => new GraphicsSettings(OpenGL),
             DirectX12 => throw new InvalidOperationException(
                 $"Bootstrap configuration requested {gpuApi} as the graphics GPU API, "
                 + "but DirectX12 is not yet implemented in this build. "
@@ -166,16 +161,16 @@ internal sealed class BootstrapConfigResolver
     {
         // Windowing, input, and cursor are provided by the same wrapper library.
         // Mixing providers from different wrappers is not currently supported.
-        bool silkWindow = window is SilkNetWindowSettings;
-        bool silkInput  = input  is SilkNetInputSettings;
-        bool silkCursor = cursor is SilkNetCursorSettings;
+        bool silkWindow = string.Equals(window.Provider, SilkNet, StringComparison.OrdinalIgnoreCase);
+        bool silkInput  = string.Equals(input.Provider, SilkNet, StringComparison.OrdinalIgnoreCase);
+        bool silkCursor = string.Equals(cursor.Provider, SilkNet, StringComparison.OrdinalIgnoreCase);
 
         if (silkWindow != silkInput || silkWindow != silkCursor)
         {
             throw new InvalidOperationException(
                 "Window, Input, and Cursor must use the same provider wrapper. "
-                + $"Got: Window={window.GetType().Name}, Input={input.GetType().Name}, "
-                + $"Cursor={cursor.GetType().Name}. "
+                + $"Got: Window={window.Provider}, Input={input.Provider}, "
+                + $"Cursor={cursor.Provider}. "
                 + "Use the same provider for all three (e.g. all 'SilkNet').");
         }
 
