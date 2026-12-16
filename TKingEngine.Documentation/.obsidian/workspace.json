@@ -29,12 +29,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "API/Obsidian/Personal/Todo/To-Do CyA Mipmaps, Anisotropic, Atlas.md",
+                "file": "API/Obsidian/03 - LokalAI/Strata/Input/TKE Input System Architecture Audit.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "To-Do CyA Mipmaps, Anisotropic, Atlas"
+              "title": "TKE Input System Architecture Audit"
             }
           }
         ],
@@ -202,8 +202,14 @@
       "bases:Neue Base erstellen": false
     }
   },
-  "active": "31cdb9b5fcc7099f",
+  "active": "57086e8ac0f2f2e7",
   "lastOpenFiles": [
+    "API/Obsidian/03 - LokalAI/Strata/Input/Audit Keeper und CyA.md",
+    "API/Obsidian/03 - LokalAI/Strata/Input/Audit Internal und SilkNet.md",
+    "API/Obsidian/03 - LokalAI/Strata/Input/Audit Input Semantic.md",
+    "API/Obsidian/03 - LokalAI/Strata/Input/Audit Input Runtime.md",
+    "API/Obsidian/03 - LokalAI/Strata/Input/Audit Cross-Module Wiring.md",
+    "API/Obsidian/03 - LokalAI/Strata/Input/Audit API Layer.md",
     "API/Obsidian/Architecture/Engine/Interior/Engine Keeper.md",
     "API/Obsidian/Architecture/Engine/Schichten/Test",
     "API/Obsidian/Architecture/Engine/Schichten/Neuer Ordner",
@@ -228,12 +234,6 @@
     "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.15.0.0 - 0.16.0.0 Changelog TKE.md",
     "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.14.0.0 - 0.15.0.0 Changelog TKE Halbjahres-Bilanz.md",
     "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.13.0.0 - 0.14.0.0 Changelog TKE.md",
-    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.12.0.0 - 0.13.0.0 Changelog TKE.md",
-    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.11.0.0 - 0.12.0.0 Changelog TKE.md",
-    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.10.0.0 - 0.11.0.0 Changelog TKE.md",
-    "API/Obsidian/Changelog/TKingEngine/0.0.0.0 - 0.10.0.0/0.9.0.0 - 0.10.0.0 Changelog TKE.md",
-    "API/Obsidian/Changelog/TKingEngine/0.0.0.0 - 0.10.0.0/0.8.0.0 - 0.9.0.0 Changelog TKE.md",
-    "API/Obsidian/Changelog/TKingEngine/0.0.0.0 - 0.10.0.0/0.7.0.0 - 0.8.0.0 Changelog TKE.md",
     "API/Obsidian/Personal/Moltivation",
     "API/Obsidian/Architecture/Engine/Schichten/Modules/Shader",
     "API/Obsidian/Architecture/Engine/Schichten/Modules",
