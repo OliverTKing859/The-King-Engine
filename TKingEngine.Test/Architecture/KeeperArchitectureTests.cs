@@ -65,7 +65,7 @@ public sealed class KeeperArchitectureTests
             "Engine",
             "Composition"
         };
-        string policyName = "TKingEngine.Internal.Composition.ModuleServiceContractAttribute";
+        string policyName = "TKingEngine.Internal.Composition.ModuleContractPolicyAttribute";
         Assembly[] serviceAssemblies =
         [
             typeof(IModule).Assembly,

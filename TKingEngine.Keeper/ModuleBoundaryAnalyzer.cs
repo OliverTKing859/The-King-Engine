@@ -9,8 +9,9 @@ namespace TKingEngine.Keeper;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
 {
-    private const string ModuleServiceContractMetadataName =
-        "TKingEngine.Internal.Composition.ModuleServiceContractAttribute";
+    private const string ModuleContractPolicyMetadataName =
+        "TKingEngine.Internal.Composition.ModuleContractPolicyAttribute";
+    private const string ModuleContextMetadataName = "TKingEngine.Core.Module.IModuleContext";
 
     public const string CrossModuleReferenceId = "TKE001";
     public const string RootModuleReferenceId = "TKE002";
@@ -20,8 +21,8 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
 
     private static readonly DiagnosticDescriptor CrossModuleReference = new(
         CrossModuleReferenceId,
-        "Concrete module dependency is forbidden",
-        "Module '{0}' references module-owned type '{1}' from module '{2}'; only an explicitly declared module service contract may cross the boundary",
+        "Peer-module access must use the declared module context",
+        "Module '{0}' references module-owned type '{1}' from module '{2}' without an allowed ModuleContext dependency or provider-owned contract",
         "Architecture.ModuleBoundaries",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
@@ -154,7 +155,7 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
             return;
 
         INamedTypeSymbol? sourceModule = FindSourceModule(context, moduleContract, moduleTypes);
-        if (sourceModule is not null && TryGetServiceContractPolicy(referencedType, out string provider, out ImmutableArray<string> consumers))
+        if (sourceModule is not null && TryGetModuleContractPolicy(referencedType, out string provider, out ImmutableArray<string> consumers))
         {
             string contractSourceName = GetModuleName(sourceModule);
             if (string.Equals(provider, contractSourceName, StringComparison.Ordinal)
@@ -175,6 +176,10 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
             || sourceModule is not null && SymbolEqualityComparer.Default.Equals(sourceModule, targetModule))
             return;
 
+        if (sourceModule is not null
+            && IsDeclaredModuleContextLookup(context, sourceModule, targetModule))
+            return;
+
         string sourceName = sourceModule?.Name ?? GetSourceNamespace(context);
         context.ReportDiagnostic(Diagnostic.Create(
             CrossModuleReference,
@@ -184,7 +189,62 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
             targetModule.Name));
     }
 
-    private static bool TryGetServiceContractPolicy(
+    private static bool IsDeclaredModuleContextLookup(
+        SyntaxNodeAnalysisContext context,
+        INamedTypeSymbol sourceModule,
+        INamedTypeSymbol targetModule)
+    {
+        MethodDeclarationSyntax? methodDeclaration = context.Node.AncestorsAndSelf()
+            .OfType<MethodDeclarationSyntax>()
+            .FirstOrDefault();
+        if (methodDeclaration is null
+            || context.SemanticModel.GetDeclaredSymbol(methodDeclaration) is not IMethodSymbol method
+            || !method.Parameters.Any(parameter =>
+                parameter.Type.ToDisplayString() == ModuleContextMetadataName))
+            return false;
+
+        foreach (GenericNameSyntax genericName in methodDeclaration.DescendantNodes()
+                     .OfType<GenericNameSyntax>())
+        {
+            if (genericName.Identifier.ValueText is not ("Get" or "TryGet" or "Has")
+                || genericName.TypeArgumentList.Arguments.Count != 1
+                || context.SemanticModel.GetTypeInfo(genericName.TypeArgumentList.Arguments[0]).Type
+                    is not INamedTypeSymbol requestedType
+                || !SymbolEqualityComparer.Default.Equals(requestedType, targetModule)
+                || genericName.Parent is not MemberAccessExpressionSyntax memberAccess
+                || context.SemanticModel.GetTypeInfo(memberAccess.Expression).Type?.ToDisplayString()
+                    != ModuleContextMetadataName)
+                continue;
+
+            return DeclaresDependency(sourceModule, GetModuleDependencyName(targetModule));
+        }
+
+        return false;
+    }
+
+    private static bool DeclaresDependency(INamedTypeSymbol module, string dependencyName)
+    {
+        foreach (SyntaxReference reference in module.DeclaringSyntaxReferences)
+        {
+            if (reference.GetSyntax() is not TypeDeclarationSyntax declaration)
+                continue;
+
+            foreach (PropertyDeclarationSyntax property in declaration.Members.OfType<PropertyDeclarationSyntax>()
+                         .Where(static property => property.Identifier.ValueText == "Dependencies"))
+            {
+                ExpressionSyntax? initializer = property.Initializer?.Value
+                    ?? property.ExpressionBody?.Expression;
+                if (initializer?.DescendantTokens().Any(token =>
+                        token.IsKind(SyntaxKind.StringLiteralToken)
+                        && string.Equals(token.ValueText, dependencyName, StringComparison.Ordinal)) == true)
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool TryGetModuleContractPolicy(
         INamedTypeSymbol referencedType,
         out string provider,
         out ImmutableArray<string> consumers)
@@ -195,7 +255,7 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
             return false;
 
         AttributeData? policy = referencedType.GetAttributes().FirstOrDefault(attribute =>
-            attribute.AttributeClass?.ToDisplayString() == ModuleServiceContractMetadataName);
+            attribute.AttributeClass?.ToDisplayString() == ModuleContractPolicyMetadataName);
         if (policy is null || policy.ConstructorArguments.Length < 2)
             return false;
 
@@ -216,6 +276,9 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
                 => module.Name[..^"Module".Length],
             _ => module.Name
         };
+
+    private static string GetModuleDependencyName(INamedTypeSymbol module)
+        => module.Name == "UIModule" ? "UI" : GetModuleName(module);
 
     private static void AnalyzeModuleClass(SyntaxNodeAnalysisContext context, INamedTypeSymbol moduleContract)
     {

@@ -13,6 +13,21 @@ namespace TKingEngine.Test.Modules.Resources;
 public class TextureFallbackTests
 {
     [Fact]
+    public void RegisteringTextureAssetsBeforeTextureWireDefersLoaderCreation()
+    {
+        var textureModule = new TKingEngine.Modules.Texture.TextureModule(new NullLogger());
+        textureModule.Build();
+        var types = new AssetTypeRegistry();
+
+        textureModule.RegisterAssetTypes(types);
+
+        InvalidOperationException exception = Assert.Throws<InvalidOperationException>(
+            () => types.Load<ITexture>("game://before-wire.png"));
+        Assert.Contains("has not completed Wire", exception.Message, StringComparison.Ordinal);
+        textureModule.Disposed();
+    }
+
+    [Fact]
     public void MissingTextureReportsItsPathAndUsesEngineDefaultOrConfiguredOverride()
     {
         var logger = new NullLogger();

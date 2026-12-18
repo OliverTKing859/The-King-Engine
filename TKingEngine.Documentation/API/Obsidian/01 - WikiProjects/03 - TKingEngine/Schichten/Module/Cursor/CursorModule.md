@@ -100,7 +100,7 @@ Das Modul durchläuft die Lifecycle-Phasen des `EngineOrchestrator`:
 
 ### ❓ Welche Prozesse führt sie aus?
 
-1. **Wire:** Bezieht `WindowModule` und `InputModule` aus `IModuleContext` sowie `ICursorBackendServices` aus `IModuleServices`.
+1. **Wire:** Bezieht `IWindowInputContract`, `ICursorWindowContract` und `IInputPlatformContract` über `IModuleContext`; `ICursorBackendServices` kommt aus `IServiceContext`.
     
 2. **Validate:** Validiert `window` und `cursorBackendServices` mittels `ArgumentNullException.ThrowIfNull`.
     
@@ -153,7 +153,7 @@ Das Modul durchläuft die Lifecycle-Phasen des `EngineOrchestrator`:
     
     * `ILogger` über Konstruktor.
         
-    * `IModuleContext` (liefert `WindowModule`, `InputModule`) & `IModuleServices` (liefert `ICursorBackendServices`) in `Wire()`.
+    * `IModuleContext` (liefert Window-/Input-Contracts) und `IServiceContext` (liefert `ICursorBackendServices`) in `Wire()`.
         
     * `EngineConfig.CursorBackend` zur Konfigurationsauswahl.
         

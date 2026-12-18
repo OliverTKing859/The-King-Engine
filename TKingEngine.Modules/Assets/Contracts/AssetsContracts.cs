@@ -4,14 +4,14 @@ using TKingEngine.Internal.Composition;
 
 namespace TKingEngine.Modules.Assets.Contracts;
 
-[ModuleServiceContract("Assets", "Renderer", "Composition")]
-internal interface IAssetsServices
+[ModuleContractPolicy("Assets", "Renderer", "Composition")]
+internal interface IAssetsContract
 {
     IAssets Assets { get; }
     IAssetLoader Loader { get; }
 }
 
-[ModuleServiceContract("Composition", "Assets", "Shader", "Texture")]
+[ModuleContractPolicy("Composition", "Assets", "Shader", "Texture")]
 internal interface IAssetTypeContributor
 {
     void RegisterAssetTypes(IAssetTypeRegistry registry);

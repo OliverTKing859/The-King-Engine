@@ -1,13 +1,14 @@
+using TKingEngine.Core.Module;
+
 namespace TKingEngine.Core.Services
 {
     /// <summary>
-    ///     🤝 Contract for the runtime service lookup interface providing
-    ///     type-safe access to registered infrastructure services.
+    ///     Read-only runtime lookup for registered engine and backend services.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         🧷 Defines the resolution facade for cross-cutting services registered
-    ///         during composition, decoupling service consumers from backend creation details.
+    ///         Module-to-module access belongs to <see cref="IModuleContext"/> instead;
+    ///         this context is reserved for technical and backend services registered during composition.
     ///     </para>
     ///     <para>
     ///         🧱 <i>Related interfaces:</i>

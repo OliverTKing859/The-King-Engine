@@ -7,21 +7,21 @@ using TKingEngine.Internal.Texture.Data;
 
 namespace TKingEngine.Modules.Texture.Contracts;
 
-[ModuleServiceContract("Texture", "Composition")]
-internal interface ITextureServices
+[ModuleContractPolicy("Texture", "Composition")]
+internal interface ITextureContract
 {
     ITexture Texture { get; }
 }
 
-[ModuleServiceContract("Texture", "Renderer", "Composition")]
+[ModuleContractPolicy("Texture", "Renderer", "Composition")]
 internal interface ITextureRenderDataProvider
 {
     TextureRenderData CaptureRenderData(ITexture texture);
     GraphicsResourceSet? CreateResourceSet(IReadOnlyDictionary<string, TextureRenderData> textures);
 }
 
-[ModuleServiceContract("Texture", "Assets")]
-internal interface ITextureAssetServices
+[ModuleContractPolicy("Texture", "Assets")]
+internal interface ITextureAssetContract
 {
     TextureImageData LoadImage(string path, IAssetLoader loader);
     ITexture CreateTexture(string name, TextureImageData image);
@@ -31,7 +31,7 @@ internal interface ITextureAssetServices
 }
 
 /// <summary>Tracks completion of a texture module's sampler preparation operation.</summary>
-[ModuleServiceContract("Texture", "Assets")]
+[ModuleContractPolicy("Texture", "Assets")]
 internal interface ITextureSamplerPreparationState
 {
     bool IsCompleted { get; }

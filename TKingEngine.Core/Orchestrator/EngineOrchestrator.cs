@@ -4,7 +4,9 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
 using TKingEngine.Core.Module;
+using TKingEngine.Core.Module.Context;
 using TKingEngine.Core.Module.Lifecycle;
+using TKingEngine.Core.Module.Registry;
 using TKingEngine.Core.Services;
 using TKingEngine.Internal.Core.Threading;
 
@@ -60,6 +62,8 @@ namespace TKingEngine.Core.Orchestrator
     ///
     ///     <para>
     ///         🧱 <i>Related contexts and registries:</i>
+    ///         <seealso cref="IModuleContext"/>
+    ///         <seealso cref="IModuleRegistry"/>
     ///         <seealso cref="IServiceContext"/>
     ///         <seealso cref="IServiceRegistry"/>
     ///         <seealso cref="IRuntimeRegistry"/>
@@ -83,7 +87,8 @@ namespace TKingEngine.Core.Orchestrator
         private readonly IServiceRegistry _serviceRegistry;
 
         /// <summary>📊 <i>Ordered collection containing registered modules in execution order.</i></summary>
-        private readonly List<IModule> _order = new();
+        private readonly ModuleRegistry _moduleRegistry = new();
+        private IReadOnlyList<IModule> _order => _moduleRegistry.OrderedModules;
         private readonly HashSet<IModule> _disposedModules = new();
         private readonly HashSet<IModule> _shutdownModules = new();
         private OrchestrationPhase _phase = OrchestrationPhase.Created;
@@ -97,8 +102,11 @@ namespace TKingEngine.Core.Orchestrator
         /// <summary>🧺 Service registration gateway used during module composition.</summary>
         public IServiceRegistry ServiceRegistry => _serviceRegistry;
 
+        /// <summary>🧩 Write-only module registration gateway used during composition.</summary>
+        public IModuleRegistry ModuleRegistry => _moduleRegistry;
+
         /// <summary>📊 Total number of modules registered in the orchestration pipeline.</summary>
-        public int ModuleCount => _order.Count;
+        public int ModuleCount => _moduleRegistry.OrderedModules.Count;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -107,7 +115,7 @@ namespace TKingEngine.Core.Orchestrator
         ///     🐣 <b>Initializes a new instance</b> of the <see cref="EngineOrchestrator"/> class.
         /// </summary>
         /// <remarks>
-        ///     🔗 Stores the service context, registry, and logger used by module orchestration.
+        ///     🔗 Stores the module registry, backend service context, service registry, and logger.
         /// </remarks>
         /// <param name="logger">🖨️ <i>Logger used for orchestration diagnostics.</i></param>
         /// <param name="serviceContext">🧷 <i>Service context providing service lookup.</i></param>
@@ -175,12 +183,12 @@ namespace TKingEngine.Core.Orchestrator
             if (_phase != OrchestrationPhase.Created)
                 throw new InvalidOperationException("Modules can only be registered before Build begins.");
 
-            _order.Add(module);
+            _moduleRegistry.Register(module);
 
             _logger.Info(
                 LogCategory,
                 LogContext,
-                $"Registered module: {module.Name} ({_order.Count} total)"
+                $"Registered module: {module.Name} ({_moduleRegistry.OrderedModules.Count} total)"
             );
         }
 
@@ -227,7 +235,7 @@ namespace TKingEngine.Core.Orchestrator
             );
 
             RunPhase(OrchestrationPhase.Built, OrchestrationPhase.Configured,
-                "Configure", module => module.Configure(_serviceContext));
+                "Configure", module => module.Configure());
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -255,7 +263,7 @@ namespace TKingEngine.Core.Orchestrator
             );
 
             RunPhase(OrchestrationPhase.Configured, OrchestrationPhase.Wired,
-                "Wire", module => module.Wire(_serviceContext));
+                "Wire", module => module.Wire(new ModuleContext(_moduleRegistry, module), _serviceContext));
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

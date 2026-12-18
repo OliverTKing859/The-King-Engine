@@ -75,7 +75,7 @@ flowchart LR
 
 ## 🧪 3.0 Verhalten
 
-Der Build ist synchron und muss auf dem Platform-Eigentümerthread stattfinden. Die Composition bindet Core-Threadrollen und delegiert Rollenprüfung und Lifecycle-Ausführung an Core. Module-zu-Modul-Servicezugriffe sind über `ModuleServiceContractAttribute` mit Provider und Consumer deklariert.
+Der Build ist synchron und muss auf dem Platform-Eigentümerthread stattfinden. Die Composition bindet Core-Threadrollen und delegiert Rollenprüfung und Lifecycle-Ausführung an Core. Module-zu-Modul-Servicezugriffe sind über `ModuleContractPolicyAttribute` mit Provider und Consumer deklariert.
 
 Fehler während Modulregistrierung oder Pre-Runtime-Phasen führen zum Composition-Rollback. Worker-Pool und Threading-Kontext werden ebenfalls freigegeben; ursprüngliche und Cleanup-Fehler werden erhalten bzw. aggregiert. Im Laufzeit-Shutdown koordiniert Core die Threadstopps; danach veranlasst Composition den Modul- und Runtime-System-Abbau.
 
@@ -127,7 +127,7 @@ sequenceDiagram
 | `EngineIgniter` | öffentlicher Root-Einstieg und `IEngineStartup`-Implementierung |
 | `EngineOrchestrator` | Core-seitige Phasenmaschine und Modul-Lifetime-Koordination |
 | `EngineLoop` | Platform-, Game-, Render- und Worker-Runtime |
-| `ModuleServiceContractAttribute` | interne Provider-/Consumer-Policy für Modul-Serviceverträge |
+| `ModuleContractPolicyAttribute` | interne Provider-/Consumer-Policy für Modul-Serviceverträge |
 | `IModule.Dependencies` | von Modulen deklarierte Reihenfolge-Prerequisites |
 | `ModuleDependencyPlanner` | Topologisierung, fehlende Dependency- und Cycle-Erkennung |
 | `ConfigurationBootstrapLoader` / `ConfigurationProviderResolver` | Config-Modul-Logik vor Modulinstanziierung |

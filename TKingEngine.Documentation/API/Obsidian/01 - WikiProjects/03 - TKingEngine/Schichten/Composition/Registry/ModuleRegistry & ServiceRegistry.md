@@ -14,7 +14,10 @@ Tags:
 
 # 🧺 Module-Registry & Service-Registry
 
-Die Schnittstellen `IModuleRegistry` und `IServiceRegistry` sowie deren Implementierungen `ModuleRegistry` und `ServiceRegistry` bilden den öffentlichen Write-Only-Registrierungslayer der TKingEngine. Sie dienen während der Bootstrap- und Kompositionsphase als zentrale Anlaufstelle zur Registrierung von Modulen und Services.
+> [!warning] Historischer Architekturstand
+> Diese Beschreibung entspricht nicht mehr der aktuellen Trennung. `IModuleRegistry`/`ModuleRegistry` und `IModuleContext`/`ModuleContext` liegen im Core und verwalten Modulinstanzen bzw. Modulverträge. `IServiceRegistry`/`IServiceContext` bleiben ebenfalls im Core, sind aber für Engine- und Backend-Dienste reserviert. Aktueller Überblick: [[Engine Module Lifecycle]].
+
+Die Schnittstellen `IModuleRegistry` und `IServiceRegistry` sowie deren Implementierungen `ModuleRegistry` und `ServiceRegistry` bilden den Write-Only-Registrierungslayer der TKingEngine. Sie dienen während der Bootstrap- und Kompositionsphase als getrennte Wege zur Registrierung von Modulen und Backend-Diensten.
 
 ## 🏗️ Architektur
 

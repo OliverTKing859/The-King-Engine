@@ -3,8 +3,8 @@ using TKingEngine.Internal.Composition;
 
 namespace TKingEngine.Modules.Material.Contracts;
 
-[ModuleServiceContract("Material", "Composition")]
-internal interface IMaterialServices
+[ModuleContractPolicy("Material", "Composition")]
+internal interface IMaterialContract
 {
     IMaterial Material { get; }
 }

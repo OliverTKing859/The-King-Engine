@@ -4,7 +4,7 @@ using TKingEngine.Internal.Composition;
 using TKingEngine.Internal.Core.Diagnostics;
 
 /// <summary>Render-thread consumer contract for the latest immutable overlay frame.</summary>
-[ModuleServiceContract("UserInterface", "Renderer")]
+[ModuleContractPolicy("UserInterface", "Renderer")]
 public interface IOverlayFrameSource
 {
     OverlayFrameSnapshot? CurrentFrame { get; }
@@ -22,7 +22,7 @@ internal interface IOverlayBackend : IDisposable
     OverlayFrameSnapshot Render(EngineDiagnosticsSnapshot diagnostics, OverlayOptions options);
 }
 
-[ModuleServiceContract("Engine", "UserInterface")]
+[ModuleContractPolicy("Engine", "UserInterface")]
 internal interface IOverlayBackendFactory
 {
     IOverlayBackend Create();

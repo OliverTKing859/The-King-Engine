@@ -1,4 +1,4 @@
-﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger;
 
 using TKingEngine.Infrastructure.Input.Backend.Resolver;
 
@@ -24,7 +24,7 @@ namespace TKingEngine.Infrastructure.Input.Backend.Services
     ///         <seealso cref="InputConfig"/>
     ///     </para>
     /// </remarks>
-    [ModuleServiceContract("Engine", "Input")]
+    [ModuleContractPolicy("Engine", "Input")]
     internal interface IInputBackendServices
     {
         /// <summary>

@@ -125,7 +125,7 @@ namespace TKingEngine.Modules.Input
     ///         <seealso cref="IWindowContext"/>
     ///     </para>
     /// </remarks>
-    internal sealed class InputModule : IModule, IInputPlatformServices
+    internal sealed class InputModule : IModule, IInputPlatformContract
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
@@ -166,7 +166,7 @@ namespace TKingEngine.Modules.Input
         /// <summary>
         ///     🪟 <i>Wired window service used to obtain its input context after native load.</i>
         /// </summary>
-        private IWindowInputServices? _windowServices;
+        private IWindowInputContract? _windowServices;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -335,19 +335,12 @@ namespace TKingEngine.Modules.Input
         ///     and device configuration are handled during runtime device attachment
         ///     and contextual setup phases.
         /// </remarks>
-        public void Configure(IServiceContext services)
+        public void Configure()
         {
-            ArgumentNullException.ThrowIfNull(services);
-            IConfigurationServices configuration = services.Get<IConfigurationServices>();
-            _configuration = new InputConfigurationService(
-                () => configuration.Configuration,
-                _inputConfig);
-            _inputConfig = Configuration.Prepare();
-
             _logger.Debug(
                 LogCategory,
                 LogContext,
-                "Input configuration accepted"
+                "Configuration preparation deferred to Wire"
             );
         }
 
@@ -366,7 +359,7 @@ namespace TKingEngine.Modules.Input
         ///     </para>
         /// </remarks>
         /// <param name="services">🧷 <i>Shared service container used to resolve the input backend service factory.</i></param>
-        public void Wire(IServiceContext services)
+        public void Wire(IModuleContext modules, IServiceContext services)
         {
             _logger.Info(
                 LogCategory,
@@ -374,7 +367,13 @@ namespace TKingEngine.Modules.Input
                 "Wire started"
             );
 
-            IWindowInputServices windowServices = services.Get<IWindowInputServices>();
+            IConfigurationContract configuration = modules.GetContract<IConfigurationContract>();
+            _configuration = new InputConfigurationService(
+                () => configuration.Configuration,
+                _inputConfig);
+            _inputConfig = Configuration.Prepare();
+
+            IWindowInputContract windowServices = modules.GetContract<IWindowInputContract>();
             _windowServices = windowServices;
 
             IEngineThreadingContext threading = services.Get<IEngineThreadingContext>();

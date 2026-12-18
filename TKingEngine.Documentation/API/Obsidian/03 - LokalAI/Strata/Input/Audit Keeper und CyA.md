@@ -14,7 +14,7 @@ Scope: Keeper boundary rules, their enforcement, the actual input namespace layo
 |---|---|---|---|
 | `ArchitectureBoundaryAnalyzer` (TKE005/006/007/010/013/014/015/018) | `TKingEngine.Keeper\ArchitectureBoundaryAnalyzer.cs` | Roslyn `DiagnosticAnalyzer` | Facade ownership (TKE005), public-API leak (TKE006), service-contract policy (TKE007), worker scheduling (TKE010), facade-only API implementation (TKE013), game boundary (TKE014), backend isolation (TKE015), foreign disposal (TKE018) |
 | `ModuleBoundaryAnalyzer` (TKE001/002/003/004) | `TKingEngine.Keeper\ModuleBoundaryAnalyzer.cs` | Roslyn `DiagnosticAnalyzer` | Cross-module concrete references (TKE001), Root may only touch modules inside `ModuleRegistration` (TKE002), Root may not dispose module resources (TKE003), `*Module` classes must implement `IModule` (TKE004) |
-| `ModuleServiceContractAttribute` | `TKingEngine.Internal.Composition` (metadata name, `ArchitectureBoundaryAnalyzer.cs:23`) | Attribute | Declares provider + allowed consumers for a service contract |
+| `ModuleContractPolicyAttribute` | `TKingEngine.Internal.Composition` (metadata name, `ArchitectureBoundaryAnalyzer.cs:23`) | Attribute | Declares provider + allowed consumers for a service contract |
 | `EngineOwnedResourceAttribute` | `TKingEngine.Internal.Composition` (metadata name, `ArchitectureBoundaryAnalyzer.cs:24`) | Attribute | Exempts a facade from the disposal rule TKE005 |
 
 ### Tests
@@ -23,7 +23,7 @@ Scope: Keeper boundary rules, their enforcement, the actual input namespace layo
 |---|---|---|---|
 | `InputPlatformBoundaryTests` | `TKingEngine.Test\Modules\Window\InputPlatformBoundaryTests.cs` | xUnit test | Asserts a native callback inside `ThreadRole.Platform` produces a neutral `PlatformInputEvent` and leaves the role intact |
 | `ModuleBoundaryAnalyzerTests` | `TKingEngine.Test\Architecture\ModuleBoundaryAnalyzerTests.cs` | xUnit test | Self-tests TKE001/002/003/004 against synthetic compilations |
-| `ArchitectureBoundaryAnalyzerTests` | `TKingEngine.Test\Architecture\ArchitectureBoundaryAnalyzerTests.cs` | xUnit test | Self-tests TKE005/006/007/010/013/014/015/018, including input service contracts `IWindowInputServices` / `ICursorWindowServices` (lines 136-137, 173, 190) |
+| `ArchitectureBoundaryAnalyzerTests` | `TKingEngine.Test\Architecture\ArchitectureBoundaryAnalyzerTests.cs` | xUnit test | Self-tests TKE005/006/007/010/013/014/015/018, including input service contracts `IWindowInputContract` / `ICursorWindowContract` (lines 136-137, 173, 190) |
 
 ### Input API (assembly `TKingEngine.API`)
 
@@ -51,14 +51,14 @@ Scope: Keeper boundary rules, their enforcement, the actual input namespace layo
 | `IMouseDeltaReset` | `TKingEngine.Internal\Input\IMouseDeltaReset.cs:1` | `TKingEngine.Internal.Input` | Native delta reset |
 | `InputConfig` | `TKingEngine.Internal\Input\Config\InputConfig.cs:1` | `TKingEngine.Internal.Input.Backend.Config` | Enabled device types |
 | `InputSettings` | `TKingEngine.Internal\Input\Settings\InputSettings.cs:1` | `TKingEngine.Internal.Input.Backend.Settings` | Backend selection |
-| `IEngineThreadingContext` | `TKingEngine.Internal\Core\Threading\IEngineThreadingContext.cs:9-10` | `TKingEngine.Internal.Core.Threading` | Thread-role enforcement; `[ModuleServiceContract("Engine", ..., "Input", ...)]` |
+| `IEngineThreadingContext` | `TKingEngine.Internal\Core\Threading\IEngineThreadingContext.cs:9-10` | `TKingEngine.Internal.Core.Threading` | Thread-role enforcement; `[ModuleContractPolicy("Engine", ..., "Input", ...)]` |
 
 ### Input backend (assembly `TKingEngine.Infrastructure`)
 
 | Type | Path | Namespace | Responsibility |
 |---|---|---|---|
 | `IInputBackend` | `TKingEngine.Infrastructure\Input\Backend\IInputBackend.cs:41` | **`TKingEngine.Internal .Input.Backend`** (line 6) | Backend lifecycle: `Initialize`, `GetDevices`, `GetMouseResetDelta` |
-| `IInputBackendServices` / `InputBackendServices` | `...\Input\Backend\Services\*.cs:27` | `TKingEngine.Infrastructure.Input.Backend.Services` | Resolver factory; `[ModuleServiceContract("Engine","Input")]` |
+| `IInputBackendServices` / `InputBackendServices` | `...\Input\Backend\Services\*.cs:27` | `TKingEngine.Infrastructure.Input.Backend.Services` | Resolver factory; `[ModuleContractPolicy("Engine","Input")]` |
 | `IInputBackendResolver` / `InputBackendResolver` | `...\Input\Backend\Resolver\*.cs` | `...Backend.Resolver` | Resolves concrete backend from `InputSettings` |
 | `InputBackendContext`, `ConverterBuilder` | `...\Input\Backend\{Context,Converter\Helper}\*.cs` | `...Backend.*` | Backend composition helpers |
 | `SilkNetInputBackend`, `SilkNetInputContext`, devices, converters | `TKingEngine.Infrastructure\Input\Integration\SilkNet\**` | `TKingEngine.Infrastructure.Input.Integration.SilkNet.*` | Silk.NET implementation; converters map Silk types to API enums |
@@ -68,7 +68,7 @@ Scope: Keeper boundary rules, their enforcement, the actual input namespace layo
 
 | Type | Path | Namespace | Responsibility |
 |---|---|---|---|
-| `InputModule` | `TKingEngine.Modules\Input\InputModule.cs:125` | `TKingEngine.Modules.Input` | Lifecycle orchestration; implements `IModule` + `IInputPlatformServices`; exposes `IInput Input => Facade` (line 233) |
+| `InputModule` | `TKingEngine.Modules\Input\InputModule.cs:125` | `TKingEngine.Modules.Input` | Lifecycle orchestration; implements `IModule` + `IInputPlatformContract`; exposes `IInput Input => Facade` (line 233) |
 | `InputFacade` + `IInputFacade` + `BindingBuilder` | `TKingEngine.Modules\Input\Facade\InputFacade.cs:80,360` | `TKingEngine.Modules.Input.Facade` | Implements `IInput`; every entry point calls `RequireGameThread()` (line 136) |
 | `InputManager` | `TKingEngine.Modules\Input\Manager\InputManager.cs:142-213` | `...Input.Manager` | Builds sink (line 144-148), `PollPlatformDevices` requires Platform (173), `ApplyPlatformInputEvent` requires Game (179) |
 | `PlatformInputEventSink` | `TKingEngine.Modules\Input\Device\PlatformInputEventSink.cs:12` | `TKingEngine.Modules.Input.Device` | Native callbacks → `PlatformInputEvent`, requires `ThreadRole.Platform` (43) |
@@ -87,8 +87,8 @@ Scope: Keeper boundary rules, their enforcement, the actual input namespace layo
 
 | Type | Path | Policy | Responsibility |
 |---|---|---|---|
-| `IWindowInputServices` | `TKingEngine.Composition\Modules\Contracts\ModuleServiceContracts.cs:103-109` | provider `Window`, consumers `Window`,`Input` | WindowId, `IWindow`, `GetInputContext()` |
-| `IInputPlatformServices` | `...\ModuleServiceContracts.cs:149-156` | provider `Input`, consumers `Input`,`Cursor` | `IInput Input`, `ApplyPlatformInputEvent`, `PollPlatformDevices`, `BindPlatformInputDispatcher` |
+| `IWindowInputContract` | `TKingEngine.Composition\Modules\Contracts\ModuleServiceContracts.cs:103-109` | provider `Window`, consumers `Window`,`Input` | WindowId, `IWindow`, `GetInputContext()` |
+| `IInputPlatformContract` | `...\ModuleServiceContracts.cs:149-156` | provider `Input`, consumers `Input`,`Cursor` | `IInput Input`, `ApplyPlatformInputEvent`, `PollPlatformDevices`, `BindPlatformInputDispatcher` |
 | `IEngineGameThreadServices` | `...\ModuleServiceContracts.cs:74-81` | provider `Engine`, consumers `Engine`,`Shader` | `PostInputEvent(PlatformInputEvent)` |
 | `IInputBackendServices` | `TKingEngine.Infrastructure\Input\Backend\Services\IInputBackendServices.cs:27` | provider `Engine`, consumers `Engine`,`Input` | Backend resolver factory |
 | `IEngineThreadingContext` | `TKingEngine.Internal\Core\Threading\IEngineThreadingContext.cs:9` | provider `Engine`, consumers incl. `Input` | Role enforcement |
@@ -139,12 +139,12 @@ Scope: Keeper boundary rules, their enforcement, the actual input namespace layo
 
 ### Major – No input-specific boundary rule exists
 - **Title:** Keeper has no rule for the Platform→Game input hand-off
-- **Detail:** The Keeper source contains no input-specific descriptor; the only input-adjacent coverage is generic (`IWindowInputServices` consumer policy exercised in `ArchitectureBoundaryAnalyzerTests.cs:136-137,173,190`). Nothing enforces that `PlatformInputEvent`/`IInputSink` stay inside `Internal.Input`/`Modules.Input`/`Infrastructure.Input`/`Root`, nothing enforces that a module consumes backend services only through `IInputBackendServices`/`IInputBackendResolver`, and nothing enforces the threading-role contract that the input system actually relies on (`PlatformInputEventSink.cs:43`, `InputManager.cs:173,179`, `InputFacade.cs:136`) — it is runtime-only.
+- **Detail:** The Keeper source contains no input-specific descriptor; the only input-adjacent coverage is generic (`IWindowInputContract` consumer policy exercised in `ArchitectureBoundaryAnalyzerTests.cs:136-137,173,190`). Nothing enforces that `PlatformInputEvent`/`IInputSink` stay inside `Internal.Input`/`Modules.Input`/`Infrastructure.Input`/`Root`, nothing enforces that a module consumes backend services only through `IInputBackendServices`/`IInputBackendResolver`, and nothing enforces the threading-role contract that the input system actually relies on (`PlatformInputEventSink.cs:43`, `InputManager.cs:173,179`, `InputFacade.cs:136`) — it is runtime-only.
 - **Location:** `TKingEngine.Keeper\ArchitectureBoundaryAnalyzer.cs:12-19,108-192`; `TKingEngine.Keeper\ModuleBoundaryAnalyzer.cs:12-15`
 
 ### Major – Service-contract layer is not assembly-neutral
 - **Title:** Composition contracts expose Internal types, and `IEngineThreadingContext` is not a Composition contract
-- **Detail:** `TKingEngine.Composition\Modules\Contracts\ModuleServiceContracts.cs:32` imports `TKingEngine.Internal.Input.Sink` and `PostInputEvent(PlatformInputEvent)` (line 79); `IWindowInputServices.GetInputContext()` returns `IWindowInputContext` from `TKingEngine.Internal.Window.Context.InputContext` (line 108). `IEngineThreadingContext` itself is declared in the Internal assembly (`TKingEngine.Internal\Core\Threading\IEngineThreadingContext.cs:1-10`) although it is the service contract modules resolve via `IServiceContext.Get` (`TKingEngine.Modules\Input\InputModule.cs:376`). TKE006 only runs for assembly `TKingEngine.API` (`ArchitectureBoundaryAnalyzer.cs:113`), so no rule prevents implementation types in Composition contracts.
+- **Detail:** `TKingEngine.Composition\Modules\Contracts\ModuleServiceContracts.cs:32` imports `TKingEngine.Internal.Input.Sink` and `PostInputEvent(PlatformInputEvent)` (line 79); `IWindowInputContract.GetInputContext()` returns `IWindowInputContext` from `TKingEngine.Internal.Window.Context.InputContext` (line 108). `IEngineThreadingContext` itself is declared in the Internal assembly (`TKingEngine.Internal\Core\Threading\IEngineThreadingContext.cs:1-10`) although it is the service contract modules resolve via `IServiceContext.Get` (`TKingEngine.Modules\Input\InputModule.cs:376`). TKE006 only runs for assembly `TKingEngine.API` (`ArchitectureBoundaryAnalyzer.cs:113`), so no rule prevents implementation types in Composition contracts.
 - **Location:** `TKingEngine.Composition\Modules\Contracts\ModuleServiceContracts.cs:32,74-81,103-109`; `TKingEngine.Internal\Core\Threading\IEngineThreadingContext.cs:1-10`
 
 ### Major – Backend isolation is enforced only against `.Integration.` names
@@ -219,4 +219,4 @@ Scope: Keeper boundary rules, their enforcement, the actual input namespace layo
 
 ## Summary
 
-The Keeper rule set is generic: module boundaries (TKE001-004) and composition/facade/backend rules (TKE005-018). Nothing in it is input-specific; the only input coverage is the consumer policy of `IWindowInputServices`/`IInputPlatformServices` and a runtime threading test. Enforcement is partial: Keeper runs only on API, Modules, Root and CyA, so the assemblies that actually own the input implementation (`Internal.Input`, `Infrastructure.Input`) are unchecked, and ownership is inferred from namespace strings rather than assembly identity — which is exactly where the real drift lives (`IInputBackend` declared in `TKingEngine.Internal .Input.Backend` inside Infrastructure, `ActionMap` folders declaring `Map` namespaces). The runtime architecture itself is sound and CyA consumes it cleanly through `TKingEngine.API.Module.Input` only, but the enforced rules do not yet describe the Platform→Game hand-off, the backend-service contract, or the threading-role contract that the input system depends on.
+The Keeper rule set is generic: module boundaries (TKE001-004) and composition/facade/backend rules (TKE005-018). Nothing in it is input-specific; the only input coverage is the consumer policy of `IWindowInputContract`/`IInputPlatformContract` and a runtime threading test. Enforcement is partial: Keeper runs only on API, Modules, Root and CyA, so the assemblies that actually own the input implementation (`Internal.Input`, `Infrastructure.Input`) are unchecked, and ownership is inferred from namespace strings rather than assembly identity — which is exactly where the real drift lives (`IInputBackend` declared in `TKingEngine.Internal .Input.Backend` inside Infrastructure, `ActionMap` folders declaring `Map` namespaces). The runtime architecture itself is sound and CyA consumes it cleanly through `TKingEngine.API.Module.Input` only, but the enforced rules do not yet describe the Platform→Game hand-off, the backend-service contract, or the threading-role contract that the input system depends on.

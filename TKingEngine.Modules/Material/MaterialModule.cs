@@ -16,7 +16,7 @@ namespace TKingEngine.Modules.Material
     /// <summary>
     /// Integrates logical materials into the engine composition.
     /// </summary>
-    internal sealed class MaterialModule : IModule, IMaterialServices
+    internal sealed class MaterialModule : IModule, IMaterialContract
     {
         private readonly ILogger _logger;
         private static readonly LogCategory LogCategory = LogCategory.Root;
@@ -41,13 +41,13 @@ namespace TKingEngine.Modules.Material
             Facade = new MaterialFacade(Manager);
         }
 
-        public void Configure(IServiceContext services) => _logger.Debug(LogCategory, LogContext, "Configure skipped");
+        public void Configure() => _logger.Debug(LogCategory, LogContext, "Configure skipped");
 
-        public void Wire(IServiceContext services)
+        public void Wire(IModuleContext modules, IServiceContext services)
         {
             ArgumentNullException.ThrowIfNull(services);
             Manager.BindThreadingContext(services.Get<global::TKingEngine.Internal.Core.Threading.IEngineThreadingContext>());
-            Manager.AttachShader(services.Get<IShaderServices>().Shader);
+            Manager.AttachShader(modules.GetContract<IShaderContract>().Shader);
         }
 
         public void Validate()

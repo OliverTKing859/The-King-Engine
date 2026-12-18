@@ -13,7 +13,7 @@ namespace TKingEngine.Modules.Graphics.Contracts
     /// <summary>
     ///     Coordinates graphics backend runtime initialization, rendering, resize handling, and disposal.
     /// </summary>
-    [ModuleServiceContract("Graphics", "Renderer", "Composition")]
+    [ModuleContractPolicy("Graphics", "Renderer", "Composition")]
     internal interface IGraphicsManager :
         IInitializable,
         IDisposable

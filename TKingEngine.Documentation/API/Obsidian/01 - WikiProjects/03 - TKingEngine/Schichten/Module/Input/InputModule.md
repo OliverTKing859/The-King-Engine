@@ -110,7 +110,7 @@ Das Modul durchläuft die phasenbasierten Lifecycle-Methoden des `EngineOrchestr
 
 ### ❓ Welche Prozesse führt sie aus?
 
-1. **Wire:** Liest `WindowModule` aus `IModuleContext` und `IInputBackendServices` aus `IModuleServices`. Instanziiert die Input-Pipeline (`InputState` ➔ `InputRegistry` ➔ `InputAnalyzer` ➔ `InputContextManager` ➔ `InputFacade` ➔ `InputManager`).
+1. **Wire:** Liest Configuration- und Window-Contracts über `IModuleContext`; `IInputBackendServices` und Threading kommen getrennt aus `IServiceContext`. Instanziiert die Input-Pipeline (`InputState` ➔ `InputRegistry` ➔ `InputAnalyzer` ➔ `InputContextManager` ➔ `InputFacade` ➔ `InputManager`).
     
 2. **Validate:** Prüft `Manager` und `Facade` mit `ArgumentNullException.ThrowIfNull`.
     
@@ -157,7 +157,7 @@ Das Modul durchläuft die phasenbasierten Lifecycle-Methoden des `EngineOrchestr
     
     * `ILogger` über den Konstruktor.
         
-    * `IModuleContext` (liefert `WindowModule`) & `IModuleServices` (liefert `IInputBackendServices`) in `Wire()`.
+    * `IServiceContext` für `IInputBackendServices` und Threading in `Wire`; `IModuleContext` für Module-Contracts in `Wire`.
         
     * `window.InputContext` zur Geräteanbindung.
         

@@ -3,8 +3,8 @@ using TKingEngine.Internal.Composition;
 
 namespace TKingEngine.Modules.Shader.Contracts;
 
-[ModuleServiceContract("Shader", "Material", "Composition")]
-internal interface IShaderServices
+[ModuleContractPolicy("Shader", "Material", "Composition")]
+internal interface IShaderContract
 {
     IShader Shader { get; }
 }

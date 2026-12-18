@@ -4,8 +4,8 @@ using TKingEngine.Internal.Input.Sink;
 
 namespace TKingEngine.Modules.Input.Contracts;
 
-[ModuleServiceContract("Input", "Cursor", "Composition")]
-internal interface IInputPlatformServices
+[ModuleContractPolicy("Input", "Cursor", "Composition")]
+internal interface IInputPlatformContract
 {
     IInput Input { get; }
     void ApplyPlatformInputEvent(PlatformInputEvent inputEvent);

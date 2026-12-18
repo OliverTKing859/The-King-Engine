@@ -40,14 +40,14 @@ Das Modul ist nicht verantwortlich fuer:
 
 ```mermaid
 flowchart LR
-    Window[WindowModule] -->|IWindowContext + IWindow| GraphicsModule
+    Window[WindowModule] -->|IGraphicsWindowContract| GraphicsModule
     BackendServices[IGraphicsBackendServices] --> GraphicsModule
     GraphicsModule --> Manager[GraphicsManager]
     GraphicsModule --> Facade[GraphicsFacade]
     Manager --> Backend[IGraphicsBackend]
 ```
 
-`IGraphicsBackendServices`, `GraphicsSettings` und `GraphicsConfig` werden benoetigt, um das Backend in `Activate` aufzuloesen. `IGraphicsBackendServices` wird ueber den Service-Kontext in `Wire` bezogen. Das Window-Modul wird ebenfalls erst in `Wire` ueber den `IModuleContext` bezogen.
+`IGraphicsBackendServices`, `GraphicsSettings` und `GraphicsConfig` werden benötigt, um das Backend in `Activate` aufzulösen. `IGraphicsBackendServices` und Threading werden über `IServiceContext` bezogen; der Window-Contract und der Shader-Source-Contract kommen getrennt aus `IModuleContext`.
 
 ## Lifecycle
 
@@ -55,7 +55,7 @@ flowchart LR
 |---|---|
 |`Build`|Erzeugt `GraphicsManager` und `GraphicsFacade`.|
 |`Config`|Bestaetigt die bereits im Konstruktor gelieferte Konfiguration.|
-|`Wire`|Bezieht `WindowModule`, `IWindowContext` und `IWindow`.|
+|`Wire`|Bezieht `IGraphicsWindowContract` und `IShaderBinarySource` über `IModuleContext`, Backend- und Threading-Dienste über `IServiceContext`.|
 |`Validate`|Prueft Manager, Facade und Window-Abhaengigkeiten.|
 |`Activate`|Liest native Handles und initiale Window-Groesse, erstellt `GraphicsSurfaceInfo` und ruft `AttachSurface` auf.|
 |`Runtime`|Registriert `GraphicsManager` ueber `RegisterInitializable`.|

@@ -8,7 +8,7 @@ using TKingEngine.Internal.Composition;
 namespace TKingEngine.Infrastructure.Window.Backend.Services
 {
     /// <summary>Composition entry point for creating Window backend resolvers.</summary>
-    [ModuleServiceContract("Engine", "Window")]
+    [ModuleContractPolicy("Engine", "Window")]
     internal interface IWindowBackendServices
     {
         // ════════════════════════════════════════════════════════════════════════════════

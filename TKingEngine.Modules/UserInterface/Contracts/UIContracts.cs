@@ -3,8 +3,8 @@ using TKingEngine.Internal.Composition;
 
 namespace TKingEngine.UI.Contracts;
 
-[ModuleServiceContract("UserInterface", "Composition")]
-internal interface IUIServices
+[ModuleContractPolicy("UserInterface", "Composition")]
+internal interface IUIContract
 {
     IUI UI { get; }
 }

@@ -28,10 +28,10 @@ namespace TKingEngine.Modules.Texture
     /// Integrates the texture subsystem into the root composition.
     /// </summary>
     internal sealed class TextureModule : IModule,
-        ITextureServices,
+        ITextureContract,
         ITextureRenderDataProvider,
         IAssetTypeContributor,
-        ITextureAssetServices
+        ITextureAssetContract
     {
         private readonly ILogger _logger;
         private static readonly LogCategory LogCategory = LogCategory.Root;
@@ -52,7 +52,8 @@ namespace TKingEngine.Modules.Texture
         public TextureFacade Facade { get; private set; } = null!;
         public ITexture Texture => Facade;
         public IImageService? ImageService { get; private set; }
-        private IAssetLoader _assetLoader = null!;
+        private IAssetLoader? _assetLoader;
+        private TextureLoader? _textureLoader;
         private IImageBackendServices _imageBackendServices = null!;
         public void Build()
         {
@@ -61,16 +62,18 @@ namespace TKingEngine.Modules.Texture
             Facade = new TextureFacade(Manager);
         }
 
-        public void Configure(IServiceContext services)
+        public void Configure()
         {
-            _assetLoader = services.Get<IAssetLoader>();
-            _logger.Debug(LogCategory, LogContext, "Configure accepted");
+            _logger.Debug(LogCategory, LogContext, "Configuration skipped");
         }
 
-        public void Wire(IServiceContext services)
+        public void Wire(IModuleContext modules, IServiceContext services)
         {
             ArgumentNullException.ThrowIfNull(services);
-            IGraphicsDeviceProvider graphics = services.Get<IGraphicsDeviceProvider>();
+            IAssetLoader assetLoader = modules.GetContract<IAssetLoader>();
+            _assetLoader = assetLoader;
+            _textureLoader = CreateTextureLoader(assetLoader);
+            IGraphicsDeviceProvider graphics = modules.GetContract<IGraphicsDeviceProvider>();
             Manager.BindThreadingContext(services.Get<IEngineThreadingContext>());
             Manager.AttachDeviceAccessor(graphics.TryGetDevice);
             _imageBackendServices = services.Get<IImageBackendServices>();
@@ -105,6 +108,8 @@ namespace TKingEngine.Modules.Texture
         {
             ImageService?.Dispose();
             ImageService = null;
+            _textureLoader = null;
+            _assetLoader = null;
             Manager?.Dispose();
             Facade = null!;
             Manager = null!;
@@ -120,15 +125,17 @@ namespace TKingEngine.Modules.Texture
         public void RegisterAssetTypes(IAssetTypeRegistry registry)
         {
             ArgumentNullException.ThrowIfNull(registry);
-            var loader = CreateTextureLoader(_assetLoader);
-            registry.Register<ITexture>(loader.Load);
+            registry.Register<ITexture>(path =>
+                (_textureLoader ?? throw new InvalidOperationException(
+                    "The texture module has not completed Wire."))
+                .Load(path));
         }
 
         public TextureImageData LoadImage(string path, IAssetLoader loader)
             => CreateTextureLoader(loader).LoadImage(path);
 
         public ITexture CreateTexture(string name, TextureImageData image)
-            => CreateTextureLoader(_assetLoader).Create(name, image);
+            => CreateTextureLoader(AssetLoader).Create(name, image);
 
         public ITexture CreateFallbackTexture()
             => new TextureFacade(Manager, Manager.CreateLogical(
@@ -148,5 +155,8 @@ namespace TKingEngine.Modules.Texture
                 Manager,
                 () => ImageService
                     ?? throw new InvalidOperationException("The image service is not active."));
+
+        private IAssetLoader AssetLoader
+            => _assetLoader ?? throw new InvalidOperationException("The texture module has not completed Wire.");
     }
 }

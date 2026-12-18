@@ -85,11 +85,11 @@ namespace TKingEngine.Modules.Shader
     ///     <para>
     ///         🧱 <i>Related classes and interfaces:</i>
         ///         <seealso cref="IShaderBinarySource"/>
-        ///         <seealso cref="IShaderServices"/>
+        ///         <seealso cref="IShaderContract"/>
     ///     </para>
     /// </remarks>
     internal sealed class ShaderModule : IModule,
-        IShaderServices,
+        IShaderContract,
         IShaderBinarySource,
         IAssetTypeContributor
     {
@@ -224,13 +224,9 @@ namespace TKingEngine.Modules.Shader
         // ════════════════════════════════════════════════════════════════════════════════
         // CONFIG
         // ════════════════════════════════════════════════════════════════════════════════
-        public void Configure(IServiceContext services)
+        public void Configure()
         {
-            ArgumentNullException.ThrowIfNull(services);
-            IShaderCompilerServices shaderServices = services.Get<IShaderCompilerServices>();
-            _compiler = shaderServices.CreateCompiler();
-            _reflector = shaderServices.CreateReflector();
-            ReflectionService = new ShaderReflectionService(new[] { _reflector }, ReflectionRegistry);
+            _logger.Debug(LogCategory, LogContext, "Configure skipped; compiler wiring is deferred to Wire");
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -243,7 +239,7 @@ namespace TKingEngine.Modules.Shader
         /// </remarks>
         /// <param name="context">🧩 <i></i></param>
         /// <param name="services">🧷 <i>Shared service container used to resolve the assets backend service factory.</i></param>
-        public void Wire(IServiceContext services)
+        public void Wire(IModuleContext modules, IServiceContext services)
         {
             ArgumentNullException.ThrowIfNull(services);
 
@@ -253,8 +249,13 @@ namespace TKingEngine.Modules.Shader
                 "Wire started"
             );
 
+            IShaderCompilerServices shaderServices = services.Get<IShaderCompilerServices>();
+            _compiler = shaderServices.CreateCompiler();
+            _reflector = shaderServices.CreateReflector();
+            ReflectionService = new ShaderReflectionService(new[] { _reflector }, ReflectionRegistry);
+
             _services = services;
-            IAssetLoader assetLoader = services.Get<IAssetLoader>();
+            IAssetLoader assetLoader = modules.GetContract<IAssetLoader>();
             _assetLoader = assetLoader;
             
             Loader = new ShaderLoader(
@@ -294,7 +295,7 @@ namespace TKingEngine.Modules.Shader
                 _logger,
                 assetLoader,
                 Loader,
-                services.Get<IGraphicsPipelineInvalidationSink>(),
+                modules.GetContract<IGraphicsPipelineInvalidationSink>(),
                 services.Get<IEngineThreadingContext>().CancellationToken,
                 _dependencyIndex,
                 _reloadGenerations);
@@ -468,7 +469,7 @@ namespace TKingEngine.Modules.Shader
             );
         }
 
-        IShader IShaderServices.Shader => Shader;
+        IShader IShaderContract.Shader => Shader;
 
         public void RegisterAssetTypes(IAssetTypeRegistry registry)
         {

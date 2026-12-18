@@ -15,7 +15,10 @@ Tags:
 
 # 🩷 Modul-Lebenszyklus (Composition Lifecycle Interfaces)
 
-Die Interfaces im Namespace `TKingEngine.Composition.Lifecycle` definieren die grundlegenden Verträge für das **phasenbasierte Lifecycle-Modell** aller Module innerhalb der TKingEngine. Sie regeln den deterministischen Lebenszyklus von der ersten Instanziierung über die Konfiguration, Verdrahtung und Validierung bis hin zur Ausführung und Ressourcenbereinigung.
+> [!warning] Historischer Architekturstand
+> Die Lifecycle-Interfaces liegen jetzt in `TKingEngine.Core.Module.Lifecycle`. `Configure()` ist parameterlos; `Wire` erhält `IModuleContext` und `IServiceContext` getrennt. Maßgeblicher aktueller Vertrag und Ablauf: [[Engine Module Lifecycle]].
+
+Die Interfaces definieren die grundlegenden Verträge für das **phasenbasierte Lifecycle-Modell** aller Module innerhalb der TKingEngine. Sie regeln den deterministischen Lebenszyklus von der ersten Instanziierung über die Konfiguration, Verdrahtung und Validierung bis hin zur Ausführung und Ressourcenbereinigung.
 
 ---
 

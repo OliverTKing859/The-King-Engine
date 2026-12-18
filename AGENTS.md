@@ -36,14 +36,16 @@ nor Modules may reference Composition. Root references Composition as its only m
 boundary; it must not reference Modules, Graphics, or Core directly.
 
 `TKE.Core` owns the module lifecycle contracts (`IModule`, lifecycle phases, and
-`IRuntimeRegistry`) plus the generic service contracts and registry implementation. Modules
-already reference Core, so they consume these contracts without depending on Composition.
+`IRuntimeRegistry`), the write-only `IModuleRegistry`, the read-only `IModuleContext`, and
+the generic backend-service contracts/registry. Composition registers modules; modules get
+only their consumer-bound read context. Modules already reference Core, so this introduces no
+Composition dependency or project cycle.
 
 Supporting relationships:
 
 ```text
 TKE.Core
-    → TKE.API, TKE.Internal; owns module lifecycle and generic service contracts
+    → TKE.API, TKE.Internal; owns module lifecycle/context/registry and backend service contracts
 TKE.Modules
     → TKE.API, TKE.Core, TKE.Graphics, TKE.Infrastructure, TKE.Internal
 TKE.Root
@@ -71,7 +73,7 @@ TKE.Documentation   → documentation only
 ### 1. Public vs Internal
 
 * `TKE.API` = contracts exposed to external applications/games.
-* `TKE.Internal` = contracts used only between trusted engine assemblies.
+* `TKE.Internal` = neutral contracts and architecture metadata shared by trusted engine assemblies.
 * Prefer `internal` over `public` for implementation details.
 * Use `InternalsVisibleTo` deliberately.
 * Never expose internal engine infrastructure merely for convenience.

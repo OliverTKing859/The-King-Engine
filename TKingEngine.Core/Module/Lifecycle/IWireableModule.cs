@@ -1,4 +1,5 @@
 using TKingEngine.Core.Services;
+using TKingEngine.Core.Module;
 
 namespace TKingEngine.Core.Module.Lifecycle
 {
@@ -8,8 +9,8 @@ namespace TKingEngine.Core.Module.Lifecycle
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Wiring resolves shared API and Composition services. Concrete sibling modules are
-    ///         intentionally unavailable to module implementations.
+    ///         Module peers are resolved through <see cref="IModuleContext"/>. Engine and backend
+    ///         services are resolved separately through <see cref="IServiceContext"/>.
     ///     </para>
     ///     <para>
     ///         🧱 <i>Related classes:</i>
@@ -20,9 +21,10 @@ namespace TKingEngine.Core.Module.Lifecycle
     public interface IWireableModule
     {
         /// <summary>
-        ///     🔌 Wires module dependencies from the shared service context.
+        ///     🔌 Wires module dependencies from the two explicitly separated contexts.
         /// </summary>
-        /// <param name="services">🧷 <i>Shared service container providing type-based service lookup.</i></param>
-        void Wire(IServiceContext services);
+        /// <param name="modules">Read-only module lookup restricted to declared providers.</param>
+        /// <param name="services">Read-only lookup for engine and backend services.</param>
+        void Wire(IModuleContext modules, IServiceContext services);
     }
 }

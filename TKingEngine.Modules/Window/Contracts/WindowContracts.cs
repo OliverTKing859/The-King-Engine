@@ -9,22 +9,22 @@ using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Modules.Window.Contracts;
 
-[ModuleServiceContract("Window", "Configuration", "Composition")]
+[ModuleContractPolicy("Window", "Configuration", "Composition")]
 internal interface IConfigurationChangeConsumer
 {
     bool ApplyExternalConfiguration(IGameConfiguration configuration);
 }
 
-[ModuleServiceContract("Window", "Input", "Composition")]
-internal interface IWindowInputServices
+[ModuleContractPolicy("Window", "Input", "Composition")]
+internal interface IWindowInputContract
 {
     WindowId WindowId { get; }
     IWindow Window { get; }
     IWindowInputContext GetInputContext();
 }
 
-[ModuleServiceContract("Window", "Cursor", "Composition")]
-internal interface ICursorWindowServices
+[ModuleContractPolicy("Window", "Cursor", "Composition")]
+internal interface ICursorWindowContract
 {
     WindowId WindowId { get; }
     IWindowContext Context { get; }
@@ -35,15 +35,15 @@ internal interface ICursorWindowServices
     void UnbindCursorPlatformHandlers();
 }
 
-[ModuleServiceContract("Window", "Graphics", "Composition")]
-internal interface IGraphicsWindowServices
+[ModuleContractPolicy("Window", "Graphics", "Composition")]
+internal interface IGraphicsWindowContract
 {
     IWindowContext Context { get; }
     IWindowDevice Device { get; }
 }
 
-[ModuleServiceContract("Window", "Composition")]
-internal interface IWindowPlatformServices
+[ModuleContractPolicy("Window", "Composition")]
+internal interface IWindowPlatformContract
 {
     WindowId WindowId { get; }
     IWindow Window { get; }
@@ -53,8 +53,8 @@ internal interface IWindowPlatformServices
     bool RequestPlatformClose(WindowId id);
 }
 
-[ModuleServiceContract("Window", "Composition")]
-internal interface IWindowConfigurationServices
+[ModuleContractPolicy("Window", "Composition")]
+internal interface IWindowConfigurationContract
 {
     RuntimeSettingsChangeResult ApplyRuntimeSettings(WindowSettingsChange change);
     bool ApplyExternalConfigurationOnGameThread(WindowSettingsChange change);

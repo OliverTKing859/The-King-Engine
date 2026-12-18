@@ -5,24 +5,9 @@ using TKingEngine.Core.Orchestrator;
 using TKingEngine.Composition.Module.Dependency;
 using TKingEngine.Internal.Assets;
 using TKingEngine.Core.Module;
-using TKingEngine.Core.Services;
 using TKingEngine.Internal.Mesh.Data;
 using TKingEngine.Internal.Shader.Binary;
 using TKingEngine.Internal.Texture.Data;
-using TKingEngine.Modules.Assets.Contracts;
-using TKingEngine.Modules.Camera.Contracts;
-using TKingEngine.Modules.Configuration.Contracts;
-using TKingEngine.Modules.Cursor.Contracts;
-using TKingEngine.Modules.Graphics.Contracts;
-using TKingEngine.Modules.Input.Contracts;
-using TKingEngine.Modules.Material.Contracts;
-using TKingEngine.Modules.Mesh.Contracts;
-using TKingEngine.Modules.Renderer.Contracts;
-using TKingEngine.Modules.Shader.Contracts;
-using TKingEngine.Modules.Texture.Contracts;
-using TKingEngine.Modules.Time.Contracts;
-using TKingEngine.Modules.Window.Contracts;
-using TKingEngine.UI.Contracts;
 
 using TKingEngine.Modules.Assets;
 using TKingEngine.Modules.Camera;
@@ -38,7 +23,6 @@ using TKingEngine.Modules.Time;
 using TKingEngine.Modules.Window;
 using TKingEngine.UI;
 using TKingEngine.Modules.Configuration;
-using TKingEngine.Internal.Core.Overlay;
 
 using EngineGraphicsConfig = TKingEngine.Internal.Graphics.Config.GraphicsConfig;
 using EngineInputConfig = TKingEngine.Internal.Input.Backend.Config.InputConfig;
@@ -97,42 +81,6 @@ internal sealed class ModuleRegistration
         var renderer = new RendererModule(_logger);
         var ui = new UIModule(_logger);
 
-        // Modules publish only shared service contracts. No module receives a sibling
-        // lifecycle implementation through the module registry.
-        IServiceRegistry services = orchestrator.ServiceRegistry;
-        services.Register<IConfigurationServices>(configuration);
-        services.Register<IConfigurationRuntimeServices>(configuration);
-        services.Register<IReadOnlyList<IConfigurationChangeConsumer>>(
-            new IConfigurationChangeConsumer[] { window });
-        services.Register<IWindowInputServices>(window);
-        services.Register<ICursorWindowServices>(window);
-        services.Register<IGraphicsWindowServices>(window);
-        services.Register<IWindowPlatformServices>(window);
-        services.Register<IWindowConfigurationServices>(window);
-        services.Register<IInputPlatformServices>(input);
-        services.Register<ICursorServices>(cursor);
-        services.Register<IGraphicsPlatformServices>(graphics);
-        services.Register<IGraphicsDeviceProvider>(graphics);
-        services.Register<IGraphicsManager>(graphics.Manager);
-        services.Register<IGraphicsPipelineInvalidationSink>(graphics);
-        services.Register<IGraphicsDebugState>(graphics);
-        services.Register<IShaderServices>(shader);
-        services.Register<IShaderBinarySource>(shader);
-        services.Register<IAssetLoader>(assets);
-        services.Register<IAssetsServices>(assets);
-        services.Register<IReadOnlyList<IAssetTypeContributor>>(
-            new IAssetTypeContributor[] { texture, shader });
-        services.Register<ITextureAssetServices>(texture);
-        services.Register<IMeshServices>(mesh);
-        services.Register<IMeshRenderDataProvider>(mesh);
-        services.Register<ITextureServices>(texture);
-        services.Register<ITextureRenderDataProvider>(texture);
-        services.Register<IMaterialServices>(material);
-        services.Register<ICameraServices>(camera);
-        services.Register<IRendererServices>(renderer);
-        services.Register<IUIServices>(ui);
-        services.Register<IOverlayFrameSource>(ui);
-
         var modules = new EngineModules(
             configuration,
             time,
@@ -156,26 +104,26 @@ internal sealed class ModuleRegistration
             mesh, texture, material, camera, ui, renderer
         ];
         foreach (IModule module in new ModuleDependencyPlanner().Plan(moduleGraph))
-            orchestrator.Register(module);
+            orchestrator.ModuleRegistry.Register(module);
 
         return modules;
     }
 }
 
 internal sealed record EngineModules(
-    IConfigurationRuntimeServices Configuration,
-    ITimeServices           Time,
-    IWindowPlatformServices       Window,
-    IWindowConfigurationServices WindowConfiguration,
-    IInputPlatformServices        Input,
-    ICursorServices         Cursor,
-    IShaderServices         Shader,
-    IGraphicsPlatformServices    Graphics,
-    IAssetsServices         Assets,
-    IMeshServices           Mesh,
-    ITextureServices        Texture,
-    IMaterialServices       Material,
-    ICameraServices         Camera,
-    IRendererServices       Renderer,
-    IUIServices             UI
+    ConfigModule Configuration,
+    TimeModule Time,
+    WindowModule Window,
+    WindowModule WindowConfiguration,
+    InputModule Input,
+    CursorModule Cursor,
+    ShaderModule Shader,
+    GraphicsModule Graphics,
+    AssetsModule Assets,
+    MeshModule Mesh,
+    TextureModule Texture,
+    MaterialModule Material,
+    CameraModule Camera,
+    RendererModule Renderer,
+    UIModule UI
 );

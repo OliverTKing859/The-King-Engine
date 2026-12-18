@@ -4,8 +4,8 @@ using TKingEngine.Internal.Core.Time;
 
 namespace TKingEngine.Modules.Time.Contracts;
 
-[ModuleServiceContract("Time", "Composition")]
-internal interface ITimeServices
+[ModuleContractPolicy("Time", "Composition")]
+internal interface ITimeContract
 {
     ITime Time { get; }
     IEngineTime EngineTime { get; }

@@ -299,7 +299,7 @@ Beispielsweise kann das `InputModule`:
 
 * in `Build` seinen `InputManager` erzeugen
     
-* in `Wire` Window-Serviceverträge beziehen
+* in `Wire` Window-Modulverträge oder Backend-Dienste beziehen
     
 * in `Validate` seine Abhängigkeiten überprüfen
     
@@ -310,16 +310,17 @@ Beispielsweise kann das `InputModule`:
 
 ### Contexts und Registries
 
-Während der Composition stellt Core den generischen `IServiceContext`/`IServiceRegistry`-Mechanismus bereit. Peer-Services sind provider-owned Verträge in `TKingEngine.Modules.<Module>.Contracts`; technische Engine-Serviceverträge und Provider-/Consumer-Metadaten bleiben in Core bzw. Internal. Ein `ModuleContext` existiert nicht.
+Während der Composition stellt Core zwei getrennte Read-Kontexte bereit: `IModuleContext` steht in `Wire` für deklarierte Peer-Module und provider-owned Modulverträge zur Verfügung; `IServiceContext` kann in `Configure` und `Wire` ausschließlich Engine-/Backend-Dienste auflösen. `IModuleRegistry` ist der Composition-Schreibweg für Modulinstanzen, `IServiceRegistry` der Schreibweg für Backend-Dienste. Provider-/Consumer-Metadaten liegen als `ModuleContractPolicyAttribute` in Internal.
 
 ```text
 Module
    │
    ├── Dependencies
    │      └── deklarierte Lifecycle-Prerequisites
-   │
-    └── IServiceContext
-           └── provider-owned Verträge / Infrastructure-Services
+   ├── IModuleContext
+   │      └── deklarierte Peer-Module / provider-owned Contracts
+   └── IServiceContext
+          └── Engine-/Backend-Services
 ```
 
 ---
@@ -588,10 +589,10 @@ Die Architektur trennt dabei bewusst zwischen **direkter Abhängigkeit**, **entk
 
 ## 🔌 Dependency Access
 
-Der `IServiceContext` löst deklarierte Services während `Configure` und `Wire` auf; `ModuleDependencyPlanner` plant Lifecycle-Prerequisites vor dem Orchestrator.
+`IModuleContext` löst deklarierte Peer-Module oder provider-owned Modul-Contracts auf. `IServiceContext` löst ausschließlich Engine-/Backend-Dienste auf; `ModuleDependencyPlanner` plant Lifecycle-Prerequisites vor dem Orchestrator.
 
 ```csharp
-var window = context.Get<WindowModule>();
+var window = modules.Get<WindowModule>();
 ```
 
 Dieser Mechanismus dient dazu, während der Wire-Phase bestehende Module zu beziehen.
@@ -1070,7 +1071,7 @@ TKingEngine.Core.Services
 
 **Verantwortung**
 
-Modul-Lifecycle- und generische Service-Registry-Verträge liegen in Core. Peer-Serviceverträge liegen beim jeweiligen Modul; es existiert kein allgemeiner ModuleContext.
+Modul-Lifecycle-, Module-Registry/Context- und Backend-Service-Registry-Verträge liegen in Core. Peer-Contracts liegen beim jeweiligen Modul und werden über `IModuleContext` aufgelöst.
 
 ---
 

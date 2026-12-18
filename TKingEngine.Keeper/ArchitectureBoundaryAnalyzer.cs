@@ -20,7 +20,8 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
 
     private const string ModuleContractMetadataName = "TKingEngine.Core.Module.IModule";
     private const string ServiceContextMetadataName = "TKingEngine.Core.Services.IServiceContext";
-    private const string ServicePolicyMetadataName = "TKingEngine.Internal.Composition.ModuleServiceContractAttribute";
+    private const string ModuleContextMetadataName = "TKingEngine.Core.Module.IModuleContext";
+    private const string ContractPolicyMetadataName = "TKingEngine.Internal.Composition.ModuleContractPolicyAttribute";
     private const string OwnedResourceMetadataName = "TKingEngine.Internal.Composition.EngineOwnedResourceAttribute";
 
     private static readonly DiagnosticDescriptor FacadeOwnership = new(
@@ -41,9 +42,9 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
 
     private static readonly DiagnosticDescriptor ServiceContractViolation = new(
         ServiceContractId,
-        "Module service access is not declared",
-        "Module '{0}' cannot resolve service contract '{1}': {2}",
-        "Architecture.ModuleServiceContracts",
+        "Contract access uses the wrong context or policy",
+        "Module '{0}' cannot resolve contract '{1}' through this context: {2}",
+        "Architecture.ContractContexts",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
@@ -82,7 +83,7 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
     private static readonly DiagnosticDescriptor ForeignResourceCleanup = new(
         ForeignResourceCleanupId,
         "A module cannot dispose a resource owned by another module",
-        "Module '{0}' calls '{1}' on a service owned by '{2}'; only the owning module may release it",
+        "Module '{0}' calls '{1}' on a resource owned by '{2}'; only the owning module may release it",
         "Architecture.ResourceOwnership",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
@@ -374,8 +375,7 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
         ImmutableArray<INamedTypeSymbol> moduleTypes)
     {
         if (context.SemanticModel.GetSymbolInfo(context.Node).Symbol is not IMethodSymbol method
-            || method.ContainingType.ToDisplayString() != ServiceContextMetadataName
-            || method.Name is not ("Get" or "TryGet" or "Has")
+            || !IsServiceOrModuleContractLookup(method)
             || method.TypeArguments.Length != 1)
             return;
 
@@ -384,7 +384,19 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
             return;
 
         string moduleName = GetModuleName(currentModule);
-        ImmutableArray<INamedTypeSymbol> contracts = FindServiceContractTypes(method.TypeArguments[0]);
+        if (method.ContainingType.ToDisplayString() == ServiceContextMetadataName
+            && IsModuleConfigureMethod(context, currentModule))
+        {
+            context.ReportDiagnostic(Diagnostic.Create(
+                ServiceContractViolation,
+                context.Node.GetLocation(),
+                moduleName,
+                method.TypeArguments[0].ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat),
+                "IServiceContext is available only during Wire; Configure has no service context"));
+            return;
+        }
+
+        ImmutableArray<INamedTypeSymbol> contracts = FindPolicyContractTypes(method.TypeArguments[0]);
         if (contracts.IsDefaultOrEmpty)
         {
             context.ReportDiagnostic(Diagnostic.Create(
@@ -398,9 +410,33 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
 
         foreach (INamedTypeSymbol contract in contracts)
         {
-            AttributeData? policy = GetAttribute(contract, ServicePolicyMetadataName);
+            AttributeData? policy = GetAttribute(contract, ContractPolicyMetadataName);
             if (policy is null || policy.ConstructorArguments.Length < 2)
                 continue;
+
+            string provider = policy.ConstructorArguments[0].Value as string ?? "<unknown>";
+            bool moduleContextLookup = method.ContainingType.ToDisplayString() == ModuleContextMetadataName;
+            if (moduleContextLookup && provider == "Engine")
+            {
+                context.ReportDiagnostic(Diagnostic.Create(
+                    ServiceContractViolation,
+                    context.Node.GetLocation(),
+                    moduleName,
+                    contract.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat),
+                    "engine/backend contracts must be resolved through IServiceContext"));
+                continue;
+            }
+
+            if (!moduleContextLookup && provider != "Engine")
+            {
+                context.ReportDiagnostic(Diagnostic.Create(
+                    ServiceContractViolation,
+                    context.Node.GetLocation(),
+                    moduleName,
+                    contract.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat),
+                    "module-owned contracts must be resolved through IModuleContext"));
+                continue;
+            }
 
             ImmutableArray<string> consumers = policy.ConstructorArguments[1].Values
                 .Where(static value => value.Value is string)
@@ -409,7 +445,6 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
             if (consumers.Contains(moduleName, StringComparer.Ordinal))
                 continue;
 
-            string provider = policy.ConstructorArguments[0].Value as string ?? "<unknown>";
             context.ReportDiagnostic(Diagnostic.Create(
                 ServiceContractViolation,
                 context.Node.GetLocation(),
@@ -417,6 +452,27 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
                 contract.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat),
                 $"provider '{provider}' does not declare this module as a consumer"));
         }
+    }
+
+    private static bool IsServiceOrModuleContractLookup(IMethodSymbol method)
+    {
+        string declaringType = method.ContainingType.ToDisplayString();
+        return declaringType == ServiceContextMetadataName
+                && method.Name is "Get" or "TryGet" or "Has"
+            || declaringType == ModuleContextMetadataName
+                && method.Name is "GetContract" or "TryGetContract" or "GetContracts";
+    }
+
+    private static bool IsModuleConfigureMethod(
+        SyntaxNodeAnalysisContext context,
+        INamedTypeSymbol module)
+    {
+        MethodDeclarationSyntax? declaration = context.Node.AncestorsAndSelf()
+            .OfType<MethodDeclarationSyntax>()
+            .FirstOrDefault(static candidate => candidate.Identifier.ValueText == "Configure");
+        return declaration is not null
+            && context.SemanticModel.GetDeclaredSymbol(declaration) is IMethodSymbol method
+            && SymbolEqualityComparer.Default.Equals(method.ContainingType, module);
     }
 
     private static void AnalyzeServiceRegistration(
@@ -434,10 +490,10 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
         ITypeSymbol serviceType = method.TypeArguments[0];
         if (serviceType is INamedTypeSymbol aggregate && aggregate.IsGenericType
             && aggregate.OriginalDefinition.ToDisplayString() == "System.Collections.Generic.IReadOnlyList<T>"
-            && FindServiceContractTypes(serviceType).Length > 0)
+            && FindPolicyContractTypes(serviceType).Length > 0)
             return;
 
-        ImmutableArray<INamedTypeSymbol> contracts = FindServiceContractTypes(serviceType);
+        ImmutableArray<INamedTypeSymbol> contracts = FindPolicyContractTypes(serviceType);
         if (contracts.IsDefaultOrEmpty)
             return;
 
@@ -451,10 +507,20 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
 
         foreach (INamedTypeSymbol contract in contracts)
         {
-            AttributeData? policy = GetAttribute(contract, ServicePolicyMetadataName);
-            if (policy?.ConstructorArguments.FirstOrDefault().Value is not string expectedProvider
-                || expectedProvider is "Composition" or "Engine")
+            AttributeData? policy = GetAttribute(contract, ContractPolicyMetadataName);
+            if (policy?.ConstructorArguments.FirstOrDefault().Value is not string expectedProvider)
                 continue;
+
+            if (!string.Equals(expectedProvider, "Engine", StringComparison.Ordinal))
+            {
+                context.ReportDiagnostic(Diagnostic.Create(
+                    ServiceContractViolation,
+                    context.Node.GetLocation(),
+                    "Service registration",
+                    contract.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat),
+                    "module-owned contracts belong in ModuleRegistry/IModuleContext, not IServiceRegistry/IServiceContext"));
+                continue;
+            }
 
             if (string.Equals(expectedProvider, actualProvider, StringComparison.Ordinal))
                 continue;
@@ -488,14 +554,31 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
                      .DescendantNodesAndSelf().OfType<InvocationExpressionSyntax>())
         {
             if (context.SemanticModel.GetSymbolInfo(serviceLookup).Symbol is not IMethodSymbol lookup
-                || lookup.ContainingType.ToDisplayString() != ServiceContextMetadataName
-                || lookup.Name != "Get"
+            || lookup.ContainingType.ToDisplayString() is not (ServiceContextMetadataName or ModuleContextMetadataName)
+            || lookup.Name is not ("Get" or "GetContract" or "GetContracts")
                 || lookup.TypeArguments.Length != 1)
                 continue;
 
-            foreach (INamedTypeSymbol serviceContract in FindServiceContractTypes(lookup.TypeArguments[0]))
+            if (lookup.ContainingType.ToDisplayString() == ModuleContextMetadataName
+                && lookup.Name == "Get"
+                && lookup.TypeArguments[0] is INamedTypeSymbol peerModule
+                && peerModule.AllInterfaces.Any(iface =>
+                    iface.ToDisplayString() == ModuleContractMetadataName))
             {
-                AttributeData? policy = GetAttribute(serviceContract, ServicePolicyMetadataName);
+                string moduleProvider = GetModuleName(peerModule);
+                if (moduleProvider != consumer)
+                    context.ReportDiagnostic(Diagnostic.Create(
+                        ForeignResourceCleanup,
+                        invocation.GetLocation(),
+                        consumer,
+                        method.Name,
+                        moduleProvider));
+                continue;
+            }
+
+            foreach (INamedTypeSymbol serviceContract in FindPolicyContractTypes(lookup.TypeArguments[0]))
+            {
+                AttributeData? policy = GetAttribute(serviceContract, ContractPolicyMetadataName);
                 if (policy?.ConstructorArguments.FirstOrDefault().Value is not string provider
                     || provider is "Composition" || provider == consumer)
                     continue;
@@ -510,7 +593,7 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
         }
     }
 
-    private static ImmutableArray<INamedTypeSymbol> FindServiceContractTypes(ITypeSymbol type)
+    private static ImmutableArray<INamedTypeSymbol> FindPolicyContractTypes(ITypeSymbol type)
     {
         var builder = ImmutableArray.CreateBuilder<INamedTypeSymbol>();
         VisitServiceType(type, builder);
@@ -522,7 +605,7 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
         if (type is not INamedTypeSymbol named)
             return;
 
-        if (GetAttribute(named, ServicePolicyMetadataName) is not null)
+        if (GetAttribute(named, ContractPolicyMetadataName) is not null)
         {
             builder.Add(named);
             return;

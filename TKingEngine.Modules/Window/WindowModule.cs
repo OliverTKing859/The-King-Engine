@@ -100,11 +100,11 @@ namespace TKingEngine.Modules.Window
     ///     </para>
     /// </remarks>
     internal sealed class WindowModule : IModule,
-        IWindowInputServices,
-        ICursorWindowServices,
-        IGraphicsWindowServices,
-        IWindowPlatformServices,
-        IWindowConfigurationServices,
+        IWindowInputContract,
+        ICursorWindowContract,
+        IGraphicsWindowContract,
+        IWindowPlatformContract,
+        IWindowConfigurationContract,
         IConfigurationChangeConsumer
     {
         // ════════════════════════════════════════════════════════════════════════════════
@@ -232,21 +232,12 @@ namespace TKingEngine.Modules.Window
         ///     🛠️ Intentionally skipped because window configuration parsing and
         ///     setup are deferred to the <see cref="Wire"/> phase.
         /// </remarks>
-        public void Configure(IServiceContext services)
+        public void Configure()
         {
-            ArgumentNullException.ThrowIfNull(services);
-            IConfigurationServices configuration = services.Get<IConfigurationServices>();
-            Configuration = new WindowConfigurationService(
-                _logger,
-                () => configuration.Configuration,
-                _windowConfig,
-                configuration.PersistSection);
-            _windowConfig = Configuration.Prepare();
-
             _logger.Debug(
                 LogCategory,
                 LogContext,
-                "Window configuration prepared"
+                "Configuration preparation deferred to Wire"
             );
         }
 
@@ -271,13 +262,21 @@ namespace TKingEngine.Modules.Window
         /// </remarks>
         /// <param name="context">🧩 <i>Shared module context used for module dependency resolution.</i></param>
         /// <param name="services">🧷 <i>Shared service container providing type-based service lookup.</i></param>
-        public void Wire(IServiceContext services)
+        public void Wire(IModuleContext modules, IServiceContext services)
         {
             _logger.Info(
                 LogCategory,
                 LogContext,
                 "Wire started"
             );
+
+            IConfigurationContract configuration = modules.GetContract<IConfigurationContract>();
+            Configuration = new WindowConfigurationService(
+                _logger,
+                () => configuration.Configuration,
+                _windowConfig,
+                configuration.PersistSection);
+            _windowConfig = Configuration.Prepare();
 
             var backendServices = services.Get<IWindowBackendServices>();
             this._backendServices = backendServices;

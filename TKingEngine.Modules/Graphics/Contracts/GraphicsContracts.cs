@@ -5,26 +5,26 @@ using TKingEngine.Internal.Composition;
 
 namespace TKingEngine.Modules.Graphics.Contracts;
 
-[ModuleServiceContract("Graphics", "Composition")]
-internal interface IGraphicsPlatformServices
+[ModuleContractPolicy("Graphics", "Composition")]
+internal interface IGraphicsPlatformContract
 {
     IGraphics Graphics { get; }
     void Resize(GraphicsExtent2D extent);
 }
 
-[ModuleServiceContract("Graphics", "Mesh", "Texture", "Composition")]
+[ModuleContractPolicy("Graphics", "Mesh", "Texture", "Composition")]
 internal interface IGraphicsDeviceProvider
 {
     GraphicsDevice? TryGetDevice();
 }
 
-[ModuleServiceContract("Graphics", "Shader", "Composition")]
+[ModuleContractPolicy("Graphics", "Shader", "Composition")]
 internal interface IGraphicsPipelineInvalidationSink
 {
     void RequestPipelineInvalidation(string vertexShaderLogicalPath);
 }
 
-[ModuleServiceContract("Graphics", "Renderer", "Composition")]
+[ModuleContractPolicy("Graphics", "Renderer", "Composition")]
 internal interface IGraphicsDebugState
 {
     bool VerticesEnabled { get; }

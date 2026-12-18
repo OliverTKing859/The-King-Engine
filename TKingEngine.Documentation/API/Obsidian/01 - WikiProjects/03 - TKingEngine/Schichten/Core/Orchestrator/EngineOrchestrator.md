@@ -16,6 +16,9 @@ tags:
 
 # 🧠 Engine-Orchestrator
 
+> [!warning] Historischer Architekturstand
+> Diese Detailseite enthält alte Typen (`IModuleServices`, `IModuleServiceRegistry`) und veraltete Lifecycle-Signaturen. Aktuell orchestriert Core Module über `IModuleRegistry`/`IModuleContext`; Engine- und Backend-Dienste laufen separat über `IServiceRegistry`/`IServiceContext`. Maßgeblicher Stand: [[Engine Module Lifecycle]] und [[Engine Lifecycle]].
+
 Die Klasse `EngineOrchestrator` bildet die zentrale Orchestrierungs-Root der Engine und ist für die Verwaltung des gesamten **Module-Lifecycles** von der Registrierung über die phasenweise Initialisierung bis hin zur geordneten Entsorgung (Disposal) zuständig.
 
 ## 🏗️ Architektur

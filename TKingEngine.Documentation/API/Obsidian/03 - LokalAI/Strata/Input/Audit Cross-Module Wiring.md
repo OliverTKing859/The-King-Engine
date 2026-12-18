@@ -10,12 +10,12 @@ Scope: `TKingEngine.Modules\Window`, `TKingEngine.Modules\Cursor` (+ `TKingEngin
 | `IModule` | `TKingEngine.Composition\Modules\IModule.cs:16` | interface | Full lifecycle contract: Build, Configure, Wire, Validate, Activate, Runtime, Shutdown, Disposed + `Name`, `DisposalAffinity` (`:27,:29`) |
 | `ModuleDisposalAffinity` | `TKingEngine.Composition\Modules\Lifecycle\ModuleDisposalAffinity.cs:5` | enum | `Platform` / `Render` — owner thread for final resource release |
 | Lifecycle phase interfaces | `TKingEngine.Composition\Modules\Lifecycle\I*Module.cs` | interfaces | One per phase; `IModule` composes all of them (`IModule.cs:16-25`) |
-| `IWindowInputServices` | `TKingEngine.Composition\Modules\Contracts\ModuleServiceContracts.cs:104` | interface | Input-facing window surface: `WindowId`, `Window`, `GetInputContext()` |
-| `ICursorWindowServices` | `ModuleServiceContracts.cs:112` | interface | Cursor-facing window surface + `BindCursorPlatformHandlers` / `UnbindCursorPlatformHandlers` |
-| `IGraphicsWindowServices` | `ModuleServiceContracts.cs:124` | interface | Graphics-facing window surface (`Context`, `Device`) |
-| `IWindowPlatformServices` | `ModuleServiceContracts.cs:131` | interface | Platform command pump, close request, stop-accepting |
-| `IWindowConfigurationServices` | `ModuleServiceContracts.cs:142` | interface | Runtime settings apply + game-thread dispatcher binding |
-| `IInputPlatformServices` | `ModuleServiceContracts.cs:150` | interface | `Input`, `ApplyPlatformInputEvent`, `PollPlatformDevices`, `BindPlatformInputDispatcher` |
+| `IWindowInputContract` | `TKingEngine.Composition\Modules\Contracts\ModuleServiceContracts.cs:104` | interface | Input-facing window surface: `WindowId`, `Window`, `GetInputContext()` |
+| `ICursorWindowContract` | `ModuleServiceContracts.cs:112` | interface | Cursor-facing window surface + `BindCursorPlatformHandlers` / `UnbindCursorPlatformHandlers` |
+| `IGraphicsWindowContract` | `ModuleServiceContracts.cs:124` | interface | Graphics-facing window surface (`Context`, `Device`) |
+| `IWindowPlatformContract` | `ModuleServiceContracts.cs:131` | interface | Platform command pump, close request, stop-accepting |
+| `IWindowConfigurationContract` | `ModuleServiceContracts.cs:142` | interface | Runtime settings apply + game-thread dispatcher binding |
+| `IInputPlatformContract` | `ModuleServiceContracts.cs:150` | interface | `Input`, `ApplyPlatformInputEvent`, `PollPlatformDevices`, `BindPlatformInputDispatcher` |
 | `ICursorModuleServices` | `ModuleServiceContracts.cs:159` | interface | Exposes `ICursor` |
 | `IConfigurationModuleServices` / `IConfigurationRuntimeServices` | `ModuleServiceContracts.cs:84,91` | interfaces | Config access, persistence, runtime binding |
 | `IEngineGameThreadServices` | `ModuleServiceContracts.cs:75` | interface | Late-bound PostAction / PostWindowConfiguration / PostInputEvent / Wake |
@@ -60,7 +60,7 @@ Scope: `TKingEngine.Modules\Window`, `TKingEngine.Modules\Cursor` (+ `TKingEngin
 ### Input module
 | Type | Path | Kind | Responsibility |
 |---|---|---|---|
-| `InputModule` | `TKingEngine.Modules\Input\InputModule.cs:125` | sealed class | `IModule` + `IInputPlatformServices`; Build (`:285`), Configure (`:334`), Wire (`:365`), Validate (`:398`), Activate (`:463`), Runtime (`:510`), Shutdown (`:560`), Disposed (`:574`) |
+| `InputModule` | `TKingEngine.Modules\Input\InputModule.cs:125` | sealed class | `IModule` + `IInputPlatformContract`; Build (`:285`), Configure (`:334`), Wire (`:365`), Validate (`:398`), Activate (`:463`), Runtime (`:510`), Shutdown (`:560`), Disposed (`:574`) |
 | `WindowModeDeltaControl` | `InputModule.cs:528` | private sealed class | `IPreTickable`; compares `IWindow.Mode` to last mode and calls `IMouseDeltaControl.MouseDeltaControl()` (`:541-548`) |
 | `InputManager` | `TKingEngine.Modules\Input\Manager\InputManager.cs:59` | sealed class | `Initialize` (`:142`), `PollPlatformDevices` (`:171`), `ApplyPlatformInputEvent` (`:177`), `PreTick` (`:253`), `PostTick` (`:275`), `Dispose` (`:292`) |
 | `IInputManager` | `TKingEngine.Modules\Input\Manager\IInputManager.cs:39` | interface | Initializable + PreTickable + PostTickable + Disposable + dispatcher binding |
@@ -170,7 +170,7 @@ Resulting PreTick order per frame: `InputManager` → `WindowModeDeltaControl` �
 
 ### 5. Window mode change and mouse delta
 Game-side request path: `IRuntimeSettings.UpdateWindow` (`EngineBootstrap.cs:225-227`) → `WindowModule.ApplyRuntimeSettings` (`WindowModule.cs:436`) → `WindowConfigurationService.ApplyRuntimeSettings` requires Game role (`WindowConfigurationService.cs:213-220`) → `WindowPlatformCommandQueue.RequestWindowMode` (`WindowPlatformCommandQueue.cs:76-94`) → queued (Game thread) → drained on Platform thread in `ProcessPending` (`:170-189`) → `WindowModule` mode handler (`WindowModule.cs:308-320`) → `WindowInstance.Transition.Execute` (`WindowTransition.cs:52`) → native driver (`WindowInstance.cs:137-164`) → runtime state commit + volatile snapshot publish (`WindowInstance.cs:54-63,119-120`) → `WindowFacade.Mode` (`WindowFacade.cs:24`) observed on Game thread → `WindowModeDeltaControl.PreTick` detects change and calls `Input.MouseDeltaControl()` (`InputModule.cs:541-548`) → `InputFacade.MouseDeltaControl` (`InputFacade.cs:278-283`) → `MouseState.MouseResetDelta()` + native reset callback.
-Cursor mode path: `CursorState.SetCursorMode` (`CursorState.cs:147-171`) → `ICursorWindowServices.RequestCursorMode` → queue → platform drain → `CursorState.ApplyPlatformMode` → `CursorDeviceManager.SetMode` → `SilkNetCursorDevice.SetMode`; bound in `CursorModule.Activate` (`CursorModule.cs:366-368`).
+Cursor mode path: `CursorState.SetCursorMode` (`CursorState.cs:147-171`) → `ICursorWindowContract.RequestCursorMode` → queue → platform drain → `CursorState.ApplyPlatformMode` → `CursorDeviceManager.SetMode` → `SilkNetCursorDevice.SetMode`; bound in `CursorModule.Activate` (`CursorModule.cs:366-368`).
 
 ### 6. Lifecycle / disposal order
 - `RunShutdownPhase` reverse order (`EngineOrchestrator.cs:353`): Renderer → UI → Camera → Material → Texture → Mesh → Assets → Graphics → Shader → Cursor → Input → Window → Time → Configuration. Cursor unbinds cursor handlers (`CursorModule.cs:409-410`), Window stops accepting commands (`WindowModule.cs:473-474`).

@@ -32,7 +32,7 @@ namespace TKingEngine.Modules.Renderer
     ///     This module wires the render bridge between the game frame preparation path
     ///     and the graphics backend.
     /// </remarks>
-    internal sealed class RendererModule : IModule, IRendererServices
+    internal sealed class RendererModule : IModule, IRendererContract
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
@@ -94,7 +94,7 @@ namespace TKingEngine.Modules.Renderer
         // ════════════════════════════════════════════════════════════════════════════════
         // CONFIG
         // ════════════════════════════════════════════════════════════════════════════════
-        public void Configure(IServiceContext services)
+        public void Configure()
         {
             if (Settings.Hz < 0 || double.IsNaN(Settings.Hz) || double.IsInfinity(Settings.Hz))
                 throw new InvalidOperationException("Renderer.Hz must be zero or a finite positive value.");
@@ -109,7 +109,7 @@ namespace TKingEngine.Modules.Renderer
         // ════════════════════════════════════════════════════════════════════════════════
         // WIRE
         // ════════════════════════════════════════════════════════════════════════════════
-        public void Wire(IServiceContext services)
+        public void Wire(IModuleContext modules, IServiceContext services)
         {
             _logger.Info(
                 LogCategory,
@@ -120,23 +120,23 @@ namespace TKingEngine.Modules.Renderer
             ArgumentNullException.ThrowIfNull(services);
 
             Manager.AttachThreadingContext(services.Get<IEngineThreadingContext>());
-            Manager.Attach(services.Get<IGraphicsManager>());
+            Manager.Attach(modules.Get<TKingEngine.Modules.Graphics.GraphicsModule>().Manager);
             Manager.AttachMeshDataCapture(
-                services.Get<IMeshRenderDataProvider>().CaptureRenderData);
+                modules.GetContract<IMeshRenderDataProvider>().CaptureRenderData);
             Manager.AttachMeshBindingFactory(
-                services.Get<IMeshRenderDataProvider>().CreateBinding
+                modules.GetContract<IMeshRenderDataProvider>().CreateBinding
             );
             Manager.AttachTextureDataCapture(
-                services.Get<ITextureRenderDataProvider>().CaptureRenderData);
+                modules.GetContract<ITextureRenderDataProvider>().CaptureRenderData);
             Manager.AttachMaterialResourceSetFactory(
-                services.Get<ITextureRenderDataProvider>().CreateResourceSet
+                modules.GetContract<ITextureRenderDataProvider>().CreateResourceSet
             );
-            IShaderBinarySource shaderSource = services.Get<IShaderBinarySource>();
+            IShaderBinarySource shaderSource = modules.GetContract<IShaderBinarySource>();
             Manager.AttachShaderArtifactResolver(shaderSource.Require);
             Manager.AttachShaderArtifactIdResolver(id =>
                 shaderSource.TryGetArtifact(id, out CompiledShaderArtifact artifact)
                     ? artifact : null);
-            IGraphicsDebugState graphics = services.Get<IGraphicsDebugState>();
+            IGraphicsDebugState graphics = modules.GetContract<IGraphicsDebugState>();
             Manager.AttachVertexDebugSource(
                 () => graphics.VerticesEnabled);
             Manager.AttachIndexDebugSource(
@@ -144,9 +144,9 @@ namespace TKingEngine.Modules.Renderer
             Manager.AttachTextureStateSource(
                 () => graphics.TexturesEnabled);
 
-            _engineAssets = services.Get<IAssetsServices>().Assets;
+            _engineAssets = modules.GetContract<IAssetsContract>().Assets;
             Manager.AttachDiagnosticsSink(services.Get<IEngineDiagnosticsSink>());
-            Manager.AttachOverlayFrameSource(services.Get<IOverlayFrameSource>());
+            Manager.AttachOverlayFrameSource(modules.GetContract<IOverlayFrameSource>());
 
             _logger.Info(
                 LogCategory,
@@ -265,7 +265,7 @@ namespace TKingEngine.Modules.Renderer
             );
         }
 
-        IRenderer IRendererServices.Renderer => Renderer;
+        IRenderer IRendererContract.Renderer => Renderer;
         public double RenderRateHz => Settings.Hz;
     }
 }

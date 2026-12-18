@@ -20,7 +20,7 @@ internal interface IEngineWorkerResult
     Exception? Error { get; }
 }
 
-[ModuleServiceContract("Engine", "Shader", "Configuration")]
+[ModuleContractPolicy("Engine", "Shader", "Configuration")]
 internal interface IEngineWorkerPool
 {
     IEngineWorkerJob? Submit<T>(
@@ -32,7 +32,7 @@ internal interface IEngineWorkerPool
     bool TryReadResult(out IEngineWorkerResult result);
 }
 
-[ModuleServiceContract("Engine", "Shader")]
+[ModuleContractPolicy("Engine", "Shader")]
 internal interface IEngineGameThreadServices
 {
     bool PostAction(Action action);

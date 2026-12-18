@@ -44,7 +44,7 @@ TKingEngine.Keeper       Roslyn-Boundary-Analyser (TKE001–018)
 ```
 
 - **Zirkuläre Abhängigkeiten:** keine gefunden. ✅
-- **Modulgrenzen:** Input konsumiert Window über `IWindowInputServices`, Backend über `IInputBackendServices`, Threading über `IEngineThreadingContext` — alles Service-Verträge, keine Sibling-Lifecycle-Implementierungen (`ModuleRegistration.cs:83-117`). ✅
+- **Modulgrenzen:** Input konsumiert Window über `IWindowInputContract`, Backend über `IInputBackendServices`, Threading über `IEngineThreadingContext` — alles Service-Verträge, keine Sibling-Lifecycle-Implementierungen (`ModuleRegistration.cs:83-117`). ✅
 - **Aber:** `Modules.Input` referenziert `Infrastructure.Input.Backend`-Typen direkt (`InputModule.cs:13,156,382,474`), was die Backend-Isolation (TKE015) nur wegen `.Integration.`-Namensmuster nicht meldet → siehe §7.
 
 ### 1.2 Verantwortlichkeiten pro Schicht
@@ -87,7 +87,7 @@ TKingEngine.Keeper       Roslyn-Boundary-Analyser (TKE001–018)
 
 | Bereich | Typen | Verantwortung |
 |---|---|---|
-| Modul | `InputModule.cs:125` | `IModule` + `IInputPlatformServices`; Phasen Build/Configure/Wire/Validate/Activate/Runtime/Shutdown/Disposed; `Input => Facade` (233); inneres `WindowModeDeltaControl` (528-549) |
+| Modul | `InputModule.cs:125` | `IModule` + `IInputPlatformContract`; Phasen Build/Configure/Wire/Validate/Activate/Runtime/Shutdown/Disposed; `Input => Facade` (233); inneres `WindowModeDeltaControl` (528-549) |
 | Manager | `InputManager.cs:59`, `IInputManager.cs` | Frame-Koordinator: Initialize (142), PollPlatformDevices (171, Platform-Rolle), ApplyPlatformInputEvent (177, Game-Rolle), PreTick (253-266), PostTick (275-278), Dispose (292-305) |
 | Device | `InputDeviceManager.cs`, `PlatformInputEventSink.cs:12`, `InputDeviceType.cs` | Device-Attach/Poll/Dispose; Native-Callbacks → `PlatformInputEvent` (RequireRole Platform, 43); `InputDeviceType` im Namespace `TKingEngine.Modules.Device.Type` (Ordner-Mismatch) |
 | State | `InputState.cs`, `KeyboardState`, `MouseState`, `GamepadState`, `AxisState` + Interfaces | Current/Previous-Masken (Keyboard 2×64-bit, Mouse/Gamepad ulong-Bitmask), Position/Delta/Scroll-Akkumulation, `CommitFrame`/`EndFrame` |
@@ -117,7 +117,7 @@ TKingEngine.Keeper       Roslyn-Boundary-Analyser (TKE001–018)
 | Typ | Pfad | Verantwortung |
 |---|---|---|
 | `IInputBackend` | `Input/Backend/IInputBackend.cs:6` | Initialize/GetDevices/GetMouseResetDelta; **Namespace `TKingEngine.Internal .Input.Backend` (stray space) in Infrastructure-Assembly** |
-| `IInputBackendServices` / `InputBackendServices` | `Backend/Services/*.cs` | Resolver-Factory; `[ModuleServiceContract("Engine","Input")]` |
+| `IInputBackendServices` / `InputBackendServices` | `Backend/Services/*.cs` | Resolver-Factory; `[ModuleContractPolicy("Engine","Input")]` |
 | `IInputBackendResolver` / `InputBackendResolver` | `Backend/Resolver/*.cs` | Provider-Switch auf exakten String `"SilkNet"` (100) |
 | `InputBackendContext`, `ConverterBuilder` | `Backend/{Context,Converter/Helper}` | Composition-Helfer; ConverterBuilder überschweigt stille Duplikate |
 | `SilkNetInputBackend` | `Integration/SilkNet/SilkNetInputBackend.cs` | Deferred Context (98-104), Devices pro `GetDevices()` neu (108-119), `GetMouseResetDelta() => null` (125-126) |
@@ -133,7 +133,7 @@ TKingEngine.Keeper       Roslyn-Boundary-Analyser (TKE001–018)
 
 | Typ | Pfad | Verantwortung |
 |---|---|---|
-| `ModuleRegistration` | `Root/Composition/Module/ModuleRegistration.cs` | InputModule mit `EngineInputConfig`-Alias (30,65-68); Service-Registrierung `IWindowInputServices`, `IInputPlatformServices` (90,95) |
+| `ModuleRegistration` | `Root/Composition/Module/ModuleRegistration.cs` | InputModule mit `EngineInputConfig`-Alias (30,65-68); Service-Registrierung `IWindowInputContract`, `IInputPlatformContract` (90,95) |
 | `EngineBootstrap` | `Root/EngineBootstrap.cs` | Dispatcher-Bindings: `BindPlatformInputDispatcher(loop.PostPlatformInputEvent)` (216), Game-Applier (250), Platform-Poller (264); `GameContext.Input` (229) |
 | `EngineGameThreadServices` | `Root/Composition/Services/...cs` | Late-bound `PostInputEvent(PlatformInputEvent)` |
 | `EngineLoop` | `Core/Loop/EngineLoop.cs` | Platform-Callbacks; `PollPlatformInput` (524); `PostPlatformInputEvent` (164) |
@@ -208,8 +208,8 @@ Ohne aktives Map-Set ist die Whitelist leer → registrierte Actions werden nie 
 
 | Modul | Kopplung | Bewertung |
 |---|---|---|
-| **Window** | `IWindowInputServices.GetInputContext()` (Window→Input); `WindowModeDeltaControl` (Input beobachtet `IWindow.Mode`); Window-Mode-Transition → Queue → Platform-Drain → Snapshot | Pfad korrekt, aber Delta-Reset zu spät (§5.9) und `IInput.WindowId` kopplet API an Window (§5.14) |
-| **Cursor** | `ICursorWindowServices`, Mode-Requests über Platform-Queue; Cursor-State setzt Delta bei Mode-Change | Confinement ist toter Code (`SupportsNativeConfinement=false`, Capability nie attached); Fallback-Pfad könnte Game→Native direkt mutieren |
+| **Window** | `IWindowInputContract.GetInputContext()` (Window→Input); `WindowModeDeltaControl` (Input beobachtet `IWindow.Mode`); Window-Mode-Transition → Queue → Platform-Drain → Snapshot | Pfad korrekt, aber Delta-Reset zu spät (§5.9) und `IInput.WindowId` kopplet API an Window (§5.14) |
+| **Cursor** | `ICursorWindowContract`, Mode-Requests über Platform-Queue; Cursor-State setzt Delta bei Mode-Change | Confinement ist toter Code (`SupportsNativeConfinement=false`, Capability nie attached); Fallback-Pfad könnte Game→Native direkt mutieren |
 | **UI** | `GameContext.UI` existiert, aber **kein Input-Pfad**: `ImGuiContext.BeginFrame` setzt nur DisplaySize/DeltaTime; Panels `NoFocusOnAppearing|NoNav` | UI kann nicht auf Input reagieren — Architekturimplikation existiert nicht |
 | **Graphics/Render** | Input nicht direkt gekoppelt; UI rendert auf Render-Thread aus Frame-Snapshot | sauber |
 | **Camera** | `CameraInputConfiguration` (InvertX/Y) — kein Konsument | tote Konfiguration |

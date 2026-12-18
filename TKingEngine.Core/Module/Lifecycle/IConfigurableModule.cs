@@ -1,5 +1,3 @@
-using TKingEngine.Core.Services;
-
 namespace TKingEngine.Core.Module.Lifecycle
 {
     /// <summary>
@@ -19,7 +17,7 @@ namespace TKingEngine.Core.Module.Lifecycle
     /// </remarks>
     public interface IConfigurableModule
     {
-        /// <summary>Applies configuration data and prepares module runtime parameters.</summary>
-        void Configure(IServiceContext services);
+        /// <summary>Applies configuration prepared by the game or this module's construction.</summary>
+        void Configure();
     }
 }

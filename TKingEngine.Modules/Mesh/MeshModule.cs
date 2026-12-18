@@ -20,7 +20,7 @@ namespace TKingEngine.Modules.Mesh
     /// <summary>
     ///     Integriert das Mesh-Subsystem in die Root-Komposition und verbindet Mesh-Fassade, Manager und GraphicsDevice.
     /// </summary>
-    internal sealed class MeshModule : IModule, IMeshServices, IMeshRenderDataProvider
+    internal sealed class MeshModule : IModule, IMeshContract, IMeshRenderDataProvider
     {
         private readonly ILogger _logger;
         private static readonly LogCategory LogCategory = LogCategory.Root;
@@ -52,18 +52,18 @@ namespace TKingEngine.Modules.Mesh
             Facade = new MeshFacade(Manager);
         }
 
-        public void Configure(IServiceContext services)
+        public void Configure()
         {
             _logger.Debug(LogCategory, LogContext, "Config skipped");
         }
 
-        public void Wire(IServiceContext services)
+        public void Wire(IModuleContext modules, IServiceContext services)
         {
             ArgumentNullException.ThrowIfNull(services);
 
             _logger.Info(LogCategory, LogContext, "Wire started");
 
-            IGraphicsDeviceProvider graphics = services.Get<IGraphicsDeviceProvider>();
+            IGraphicsDeviceProvider graphics = modules.GetContract<IGraphicsDeviceProvider>();
             Manager.BindThreadingContext(services.Get<IEngineThreadingContext>());
             Manager.AttachDeviceAccessor(graphics.TryGetDevice);
 

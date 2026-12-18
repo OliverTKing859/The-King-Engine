@@ -6,7 +6,7 @@ namespace TKingEngine.Composition.Module.Dependency;
 /// <summary>Produces a deterministic module order from each module's declared prerequisites.</summary>
 /// <remarks>
 /// <see cref="IModule.Dependencies"/> describes lifecycle-order prerequisites, not every late-bound
-/// service edge. Cross-module service use is separately declared on each module-owned service contract.
+/// module-contract edge. Cross-module contract use is separately declared on each provider-owned contract.
 /// Missing dependencies, duplicate identities, and cycles are rejected before lifecycle execution.
 /// </remarks>
 public sealed class ModuleDependencyPlanner

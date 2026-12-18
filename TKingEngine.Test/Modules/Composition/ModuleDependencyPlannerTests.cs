@@ -91,8 +91,8 @@ public sealed class ModuleDependencyPlannerTests
         public IReadOnlyCollection<string> Dependencies { get; } = dependencies;
         public ModuleDisposalAffinity DisposalAffinity => ModuleDisposalAffinity.Platform;
         public void Build() { }
-        public void Configure(IServiceContext services) { }
-        public void Wire(IServiceContext services) { }
+        public void Configure() { }
+        public void Wire(IModuleContext modules, IServiceContext services) { }
         public void Validate() { }
         public void Activate() { }
         public void Runtime(IRuntimeRegistry registry) { }

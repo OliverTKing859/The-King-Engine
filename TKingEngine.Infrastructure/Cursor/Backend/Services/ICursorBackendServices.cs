@@ -1,4 +1,4 @@
-﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Module.Input;
 
 using TKingEngine.Internal.Window;
@@ -24,7 +24,7 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Services
     ///         <seealso cref="ILogger"/>
     ///     </para>
     /// </remarks>
-    [ModuleServiceContract("Engine", "Cursor")]
+    [ModuleContractPolicy("Engine", "Cursor")]
     internal interface ICursorBackendServices
     {
         /// <summary>

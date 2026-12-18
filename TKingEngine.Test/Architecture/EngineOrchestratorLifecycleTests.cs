@@ -15,7 +15,7 @@ public sealed class EngineOrchestratorLifecycleTests
     public void PhaseOrderIsMandatory()
     {
         var orchestrator = EngineOrchestrator.Create(new TestLogger());
-        orchestrator.Register(new RecordingModule("module", []));
+        orchestrator.Register(new FirstRecordingModule("module", []));
 
         Assert.Throws<InvalidOperationException>(orchestrator.RunConfigurePhase);
     }
@@ -25,8 +25,8 @@ public sealed class EngineOrchestratorLifecycleTests
     {
         List<string> calls = [];
         var orchestrator = EngineOrchestrator.Create(new TestLogger());
-        orchestrator.Register(new RecordingModule("first", calls));
-        orchestrator.Register(new RecordingModule("second", calls, failConfigure: true));
+        orchestrator.Register(new FirstRecordingModule("first", calls));
+        orchestrator.Register(new SecondRecordingModule("second", calls, failConfigure: true));
 
         Assert.Throws<InvalidOperationException>(() =>
         {
@@ -40,7 +40,7 @@ public sealed class EngineOrchestratorLifecycleTests
             calls);
     }
 
-    private sealed class RecordingModule : IModule
+    private abstract class RecordingModule : IModule
     {
         private readonly List<string> _calls;
         private readonly bool _failConfigure;
@@ -56,19 +56,28 @@ public sealed class EngineOrchestratorLifecycleTests
         public ModuleDisposalAffinity DisposalAffinity => ModuleDisposalAffinity.Platform;
         public IReadOnlyCollection<string> Dependencies => Array.Empty<string>();
         public void Build() => _calls.Add($"build:{Name}");
-        public void Configure(IServiceContext services)
+        public void Configure()
         {
             _calls.Add($"configure:{Name}");
             if (_failConfigure)
                 throw new InvalidOperationException("intentional configure failure");
         }
-        public void Wire(IServiceContext services) { }
+        public void Wire(IModuleContext modules, IServiceContext services) { }
         public void Validate() { }
         public void Activate() { }
         public void Runtime(IRuntimeRegistry registry) { }
         public void Shutdown() => _calls.Add($"shutdown:{Name}");
         public void Disposed() => _calls.Add($"disposed:{Name}");
     }
+
+    private sealed class FirstRecordingModule(string name, List<string> calls)
+        : RecordingModule(name, calls);
+
+    private sealed class SecondRecordingModule(
+        string name,
+        List<string> calls,
+        bool failConfigure = false)
+        : RecordingModule(name, calls, failConfigure);
 
     private sealed class TestLogger : ILogger
     {

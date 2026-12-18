@@ -86,7 +86,7 @@ namespace TKingEngine.Modules.Cursor
     ///         <seealso cref="IWindowContext"/>
     ///     </para>
     /// </remarks>
-    internal sealed class CursorModule : IModule, ICursorServices
+    internal sealed class CursorModule : IModule, ICursorContract
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
@@ -117,7 +117,7 @@ namespace TKingEngine.Modules.Cursor
 
         /// <summary>🪟 <i>Window context required for cursor backend resolution and cursor state construction.</i></summary>
         private IWindowContext _windowContext = null!;
-        private ICursorWindowServices? _windowServices;
+        private ICursorWindowContract? _windowServices;
 
         /// <summary>🪟 <i>Window abstraction associated with the active cursor subsystem.</i></summary>
         private IWindow _window = null!;
@@ -214,7 +214,7 @@ namespace TKingEngine.Modules.Cursor
         ///     Cursor behavior is established through the resolved runtime state
         ///     and window context.
         /// </remarks>
-        public void Configure(IServiceContext services)
+        public void Configure()
         {
             _configuredEngineConfiguration = _engineConfiguration;
 
@@ -240,7 +240,7 @@ namespace TKingEngine.Modules.Cursor
         /// </remarks>
         /// <param name="context">🧩 <i>Module context used to resolve dependent modules.</i></param>
         /// <param name="services">🧷 <i>Service context used to resolve cursor backend services.</i></param>
-        public void Wire(IServiceContext services)
+        public void Wire(IModuleContext modules, IServiceContext services)
         {
             ArgumentNullException.ThrowIfNull(services);
 
@@ -251,8 +251,8 @@ namespace TKingEngine.Modules.Cursor
             );
 
             // ═══ Wired Modules
-            IInputPlatformServices inputServices = services.Get<IInputPlatformServices>();
-            ICursorWindowServices windowServices = services.Get<ICursorWindowServices>();
+            IInputPlatformContract inputServices = modules.GetContract<IInputPlatformContract>();
+            ICursorWindowContract windowServices = modules.GetContract<ICursorWindowContract>();
             _windowServices = windowServices;
 
             _windowContext = windowServices.Context;
@@ -443,6 +443,6 @@ namespace TKingEngine.Modules.Cursor
             );
         }
 
-        ICursor ICursorServices.Cursor => Cursor;
+        ICursor ICursorContract.Cursor => Cursor;
     }
 }

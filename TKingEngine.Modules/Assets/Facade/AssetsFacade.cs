@@ -17,10 +17,10 @@ namespace TKingEngine.Modules.Assets.Facade
     {
         private readonly IAssetTypeRegistry _registry;
         private readonly IAssetLoader _loader;
-        private readonly ITextureAssetServices _textures;
+        private readonly ITextureAssetContract _textures;
         private ITexture? _fallback;
 
-        public AssetsFacade(IAssetTypeRegistry registry, IAssetLoader loader, ITextureAssetServices textures)
+        public AssetsFacade(IAssetTypeRegistry registry, IAssetLoader loader, ITextureAssetContract textures)
         {
             ArgumentNullException.ThrowIfNull(registry);
 

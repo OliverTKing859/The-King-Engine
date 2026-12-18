@@ -13,7 +13,7 @@ namespace TKingEngine.Internal.Shader.Binary
     ///     It does not transfer shader registry ownership to Graphics and is not the
     ///     artifact or program model defined by the later Shader Rework phases.
     /// </remarks>
-    [ModuleServiceContract("Shader", "Graphics", "Renderer", "Composition")]
+    [ModuleContractPolicy("Shader", "Graphics", "Renderer", "Composition")]
     internal interface IShaderBinarySource
     {
         CompiledShaderArtifact RequireStage(ShaderStage stage);

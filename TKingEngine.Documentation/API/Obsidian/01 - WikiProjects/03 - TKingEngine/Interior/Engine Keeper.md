@@ -47,7 +47,7 @@ Eine Architekturregel kann durch verschiedene Mechanismen abgesichert sein. Der 
 | Analyzer | Datei | Prüft |
 |---|---|---|
 | 📦 **Modulgrenzen** | `TKingEngine.Keeper/ModuleBoundaryAnalyzer.cs` | Modul-zu-Modul-Referenzen, Root-Zugriff, Root-Freigabe, Lifecycle-Vollständigkeit |
-| 🧩 **Architekturgrenzen** | `TKingEngine.Keeper/ArchitectureBoundaryAnalyzer.cs` | Facade-Grenzen, API-Leak, Service-Contract-Policy, Worker-Scheduling, Spielgrenzen, Backend-Isolation, fremde Freigabe |
+| 🧩 **Architekturgrenzen** | `TKingEngine.Keeper/ArchitectureBoundaryAnalyzer.cs` | Facade-Grenzen, API-Leak, Contract-Kontexte, Worker-Scheduling, Spielgrenzen, Backend-Isolation, fremde Freigabe |
 | 🔀 **Schicht-Konkordanz** | `TKingEngine.Keeper/LayerConcordanceAnalyzer.cs` | Schicht-Abhängigkeitsrichtung (Assembly-Identität), Namespace-Besitz pro Assembly |
 
 ### 🔌 Einbindung
@@ -79,7 +79,7 @@ Die Vertragsschicht packt den Keeper zusätzlich als `analyzers/dotnet/cs` im Nu
 | 🧠 `TKingEngine.Core` | Backend-Leak, Schichtrichtung, Namespace-Besitz |
 | 🖌️ `TKingEngine.Graphics` | Backend-Leak, Schichtrichtung, Namespace-Besitz |
 | 🛠️ `TKingEngine.Infrastructure` | Schichtrichtung, Namespace-Besitz |
-| 📦 `TKingEngine.Modules` | Modulgrenzen, Facade-Grenzen, Facade-Ownership, Service-Contract-Auflösung, fremde Freigabe, Worker-Scheduling, Backend-Leak, Schichtrichtung, Namespace-Besitz |
+| 📦 `TKingEngine.Modules` | Modulgrenzen, Facade-Grenzen, Facade-Ownership, Modul-/Backend-Contract-Auflösung, fremde Freigabe, Worker-Scheduling, Backend-Leak, Schichtrichtung, Namespace-Besitz |
 | 🚀 `TKingEngine.Root` | Root-Zugriff, Root-Freigabe, Service-Contract-Registrierung, Backend-Leak, Namespace-Besitz |
 | 🎮 Nicht-Engine-Assemblys (Spiel) | Spielgrenzen inkl. Projektreferenzen, Backend-Leak |
 
@@ -95,7 +95,7 @@ Die Vertragsschicht packt den Keeper zusätzlich als `analyzers/dotnet/cs` im Nu
 | **TKE004** | Vollständiger Modul-Lifecycle | Analyzer | Implementiert |
 | **TKE005** | Facades beenden keine Modul-Lifetime | Analyzer + Architekturtest | Implementiert |
 | **TKE006** | Öffentliche API exponiert keine Implementierungstypen | Analyzer | Implementiert |
-| **TKE007** | Service-Contracts deklarieren Provider und Consumer | Analyzer + Metadaten | Implementiert |
+| **TKE007** | Modul- und Backend-Contracts nutzen den richtigen Context | Analyzer + Metadaten | Implementiert |
 | **TKE008** | Thread-Affinität am Operationspunkt | Runtime-Prüfung + Tests | Implementiert |
 | **TKE009** | Anforderungen bestimmen die Modulkomposition | — | Zurückgestellt |
 | **TKE010** | Modul-Hintergrundarbeit nutzt den Worker-Contract | Analyzer + Tests | Implementiert |
@@ -119,13 +119,13 @@ Die Vertragsschicht packt den Keeper zusätzlich als `analyzers/dotnet/cs` im Nu
 
 # 📦 Modulgrenzen
 
-## 🛡️ TKE001 — Keine konkreten Peer-Modulabhängigkeiten
+## 🛡️ TKE001 — Peer-Modulzugriffe sind explizit
 
 **Schutzabsicht**
-Module kommunizieren über explizite, eigentümerseitig deklarierte Serviceverträge, nicht über konkrete Peer-Implementierungen.
+Ein Modul darf konkrete Peer-Module nur über `IModuleContext` beziehen und muss sie als Lifecycle-Abhängigkeiten in `IModule.Dependencies` deklarieren. Provider-owned Modulverträge werden ebenfalls über `IModuleContext` bezogen, nicht über den Backend-Service-Kontext.
 
 **Erkannte Verletzung**
-Ein Modul referenziert einen Typ einer fremden Moduldomäne – als Typ, Cast, `is`, Objektcreation oder Attribut – sofern es kein Interface mit `ModuleServiceContractAttribute` ist, dessen Provider oder Consumer das betreffende Modul ausdrücklich aufführt.
+Ein Modul referenziert einen fremden Modultyp außerhalb eines `IModuleContext.Get<T>()`-Zugriffs mit deklarierter Dependency oder verwendet einen Modulvertrag, ohne als Consumer in dessen `ModuleContractPolicyAttribute` aufgeführt zu sein.
 
 **Warum problematisch**
 Direkte Implementierungsabhängigkeiten unterlaufen die Modulgrenzen. Eine Änderung innerhalb der fremden Domäne beeinflusst andere Module unerwartet. Zirkuläre Abhängigkeiten und Ownership-Fragen entstehen, und ein Modul kann über einen konkreten Typ die Lifetime eines Schwestermoduls erreichen.
@@ -133,7 +133,7 @@ Direkte Implementierungsabhängigkeiten unterlaufen die Modulgrenzen. Eine Ände
 **Beispiel**
 
 ```csharp
-// Verboten: Input kennt eine konkrete Window-Implementierung.
+// Verboten: Backend-Service-Kontext wird als Modul-Locator missbraucht.
 var window = services.Get<WindowModule>();
 
 // Verboten: direkter Typ aus einer fremden Domäne.
@@ -143,19 +143,22 @@ internal sealed class InputManager(WindowManager manager) { }
 **Korrekte Vorgehensweise**
 
 ```csharp
-// Erlaubt: Input konsumiert den deklarierten Window-Vertrag.
-services.TryGet<IWindowInputServices>(out IWindowInputServices window);
+// Erlaubt: Input deklariert Window als Lifecycle-Prerequisite und bezieht es über ModuleContext.
+var window = modules.Get<WindowModule>();
+
+// Oder: Input verwendet ein provider-owned Modul-API-Contract.
+var window = modules.GetContract<IWindowInputContract>();
 ```
 
 Der Vertrag ist mit Provider und erlaubten Consumern deklariert:
 
 ```csharp
-    [ModuleServiceContract("Window", "Input")]
-    internal interface IWindowInputServices { /* ... */ }
+    [ModuleContractPolicy("Window", "Input")]
+    internal interface IWindowInputContract { /* ... */ }
 ```
 
 **Technische Durchsetzung**
-`ModuleBoundaryAnalyzer` bestimmt die owning Moduldomäne über Namespace-Zuordnung und `IModule`. Direkte Peer-Implementierungen bleiben verboten; ein Service-Interface darf nur entsprechend Provider-/Consumer-Policy über die Modulgrenze gehen. Meldet `TKE001` mit Severity `Error`. Geprüft durch `ModuleReferenceToConcretePeerIsAnError` und die Service-Contract-Tests.
+`ModuleBoundaryAnalyzer` bestimmt die owning Moduldomäne über Namespace-Zuordnung und `IModule`. Konkrete Peer-Typen sind nur in `IModuleContext.Get<T>()` mit passendem Eintrag in `IModule.Dependencies` erlaubt; Modulverträge benötigen die Provider-/Consumer-Policy. Meldet `TKE001` mit Severity `Error`. Geprüft durch konkrete Peer-Referenz-, deklarierte Context-Dependency- und Modulvertragstests.
 
 ---
 
@@ -181,10 +184,10 @@ GraphicsModule graphics = new GraphicsModule(logger);
 ```
 
 **Korrekte Vorgehensweise**
-Die Registrierung erzeugt Module und veröffentlicht ihre Verträge. Der Rest der Wurzel verwendet nur diese Verträge:
+Composition erzeugt Module und registriert sie beim Core-Orchestrator. Backend-Dienste werden getrennt über den Service-Registrar bereitgestellt:
 
 ```csharp
-services.Register<IRendererModuleServices>(renderer);
+orchestrator.Register(renderer);
 services.TryGet<IEngineDiagnosticsSink>(out IEngineDiagnosticsSink sink);
 ```
 
@@ -256,8 +259,8 @@ internal sealed class AudioModule : IModule
     public ModuleDisposalAffinity DisposalAffinity => ModuleDisposalAffinity.Platform;
 
     public void Build() { }
-    public void Configure(IServiceContext services) { }
-    public void Wire(IServiceContext services) { }
+    public void Configure() { }
+    public void Wire(IModuleContext modules, IServiceContext services) { }
     public void Validate() { }
     public void Activate() { }
     public void Runtime(IRuntimeRegistry registry) { }
@@ -343,16 +346,17 @@ public bool IsMinimized { get; }
 
 ---
 
-## 🛡️ TKE007 — Service-Contracts deklarieren Provider und Consumer
+## 🛡️ TKE007 — Modul- und Backend-Verträge nutzen den richtigen Kontext
 
 **Schutzabsicht**
-Die Abhängigkeitsrichtung zwischen Domänen ist deklariert, nicht implizit. Nur der erklärte Provider registriert einen Vertrag, nur erklärte Consumer lösen ihn auf.
+Modul-zu-Modul-Verträge und Backend-Dienste sind getrennte Zugriffskategorien. Modulverträge werden über `IModuleContext` bezogen; Engine- und Backend-Dienste über `IServiceContext`.
 
 **Erkannte Verletzung**
 
-* Ein Modul löst über den Dienstkontext einen Vertrag auf, für den es nicht als Consumer deklariert ist.
-* Ein Vertrag trägt keine Provider/Consumer-Policy.
-* Die Komposition registriert eine Instanz, die nicht zum deklarierten Provider gehört.
+* Ein Modul löst einen Modulvertrag über `IServiceContext` statt `IModuleContext` auf.
+* Ein Modul löst einen Engine-/Backend-Vertrag über `IModuleContext` statt `IServiceContext` auf.
+* Ein Modul verwendet einen provider-owned Vertrag, ohne als Consumer deklariert zu sein.
+* Ein Backend-/Engine-Vertrag trägt keine Provider/Consumer-Policy.
 
 **Warum problematisch**
 Ohne Deklaration ist die Abhängigkeitsrichtung nicht erkennbar und nicht prüfbar. Module könnten Verträge beliebiger Domänen auflösen, und die Komposition könnte die falsche Implementierung registrieren – etwa einen Vertrag eines anderen Moduls unter dem Namen eines anderen Moduls.
@@ -360,35 +364,35 @@ Ohne Deklaration ist die Abhängigkeitsrichtung nicht erkennbar und nicht prüfb
 **Beispiel**
 
 ```csharp
-// Verboten: Graphics löst einen Shader-Vertrag auf, ohne als Consumer deklariert zu sein.
-services.TryGet<IShaderModuleServices>(out IShaderModuleServices shader);
+// Verboten: ein Modulvertrag wird über den Backend-Service-Kontext aufgelöst.
+services.Get<IShaderContract>();
 
-// Verboten: Registrierung einer Instanz eines fremden Providers.
-services.Register<ITextureModuleServices>(mesh);
+// Verboten: ein Backend-Vertrag wird über den Modulkontext aufgelöst.
+modules.GetContract<IGraphicsBackendServices>();
 ```
 
 **Korrekte Vorgehensweise**
 
 ```csharp
-[ModuleServiceContract("Shader", "Material")]
-internal interface IShaderModuleServices { /* ... */ }
+[ModuleContractPolicy("Shader", "Material")]
+internal interface IShaderContract { /* ... */ }
 
-// Material darf den Vertrag auflösen, Shader registriert ihn.
-services.Register<IShaderModuleServices>(shader);
+// Material löst einen Modulvertrag auf; Shader wird separat im ModuleRegistry registriert.
+modules.GetContract<IShaderContract>();
+
+// Renderer löst einen Backend-Vertrag auf.
+services.Get<IGraphicsBackendServices>();
 ```
 
-Verträge, die die Komposition bewusst als Liste aggregiert, sind als Aggregate deklariert und von der Einzelprüfung ausgenommen:
+Modulverträge, die mehrere Module implementieren, werden über `IModuleContext.GetContracts<T>()` aggregiert. Die Registry prüft für jeden Provider die Consumer-Policy.
 
 ```csharp
-[ModuleServiceContract("Composition", "Assets")]
-internal interface IAssetTypeContributor { /* ... */ }
-
-services.Register<IReadOnlyList<IAssetTypeContributor>>(
-    new IAssetTypeContributor[] { texture, shader });
+foreach (IAssetTypeContributor contributor in modules.GetContracts<IAssetTypeContributor>())
+    contributor.RegisterAssetTypes(registry);
 ```
 
 **Technische Durchsetzung**
-Die Policy liegt als Attribut auf dem Interface. Der Analyzer prüft `Get`, `TryGet` und `Has` im Modulbereich und `Register` im Root-Bereich gegen diese Metadaten. Meldet `TKE007`. Geprüft durch `ModulesMayResolveOnlyDeclaredServiceConsumers` und `RootRegistersModuleServicesOnlyWithTheirDeclaredProvider`. Ein Architekturtest prüft, dass die deklarierten Provider- und Consumer-Namen tatsächlich registrierte Module benennen.
+Die Policy liegt als `ModuleContractPolicyAttribute` auf dem Contract. `ArchitectureBoundaryAnalyzer` prüft `IServiceContext`-Lookups nur für Engine-/Backend-Contracts, `IModuleContext`-Lookups für provider-owned Modul-Contracts und verbietet Modul-Contracts in `IServiceRegistry`. Meldet `TKE007`. Geprüft durch `ModulesMayResolveOnlyDeclaredServiceConsumers`, `BackendAndModuleContractsUseSeparateContexts` und `CompositionCannotRegisterModuleContractsIntoBackendServiceRegistry`.
 
 > **Metadaten liegen in der internen Schicht**, damit die Composition- und Infrastruktur-Verträge keine Abhängigkeit auf die Modul-Assembly erhalten.
 
@@ -408,16 +412,16 @@ Der Vertrag beschreibt eine Fähigkeit, nicht einen Besitz. Fremde Freigabe zers
 **Beispiel**
 
 ```csharp
-// Verboten: Renderer gibt den Grafik-Dienst frei.
-IGraphicsManagerProvider graphics = services.Get<IGraphicsManagerProvider>();
-graphics.Manager.Dispose();
+// Verboten: Renderer gibt den Peer-Grafikvertrag frei.
+IGraphicsManager graphics = modules.GetContract<IGraphicsManager>();
+graphics.Dispose();
 ```
 
 **Korrekte Vorgehensweise**
 Der Renderer nutzt den Vertrag und gibt nur eigene Ressourcen frei:
 
 ```csharp
-services.TryGet<IGraphicsManagerProvider>(out IGraphicsManagerProvider graphics);
+modules.TryGetContract<IGraphicsManager>(out IGraphicsManager? graphics);
 // eigene Ressourcen im Disposed() des Renderer-Moduls
 ```
 

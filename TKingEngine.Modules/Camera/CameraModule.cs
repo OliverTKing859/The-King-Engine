@@ -16,7 +16,7 @@ namespace TKingEngine.Modules.Camera
     /// <summary>
     /// Composes the input-independent camera foundation into the engine.
     /// </summary>
-    internal sealed class CameraModule : IModule, ICameraServices
+    internal sealed class CameraModule : IModule, ICameraContract
     {
         private readonly ILogger _logger;
         private static readonly LogCategory LogCategory = LogCategory.Root;
@@ -48,10 +48,10 @@ namespace TKingEngine.Modules.Camera
             _logger.Info(LogCategory, LogContext, "Build completed");
         }
 
-        public void Configure(IServiceContext services)
+        public void Configure()
         { }
 
-        public void Wire(IServiceContext services)
+        public void Wire(IModuleContext modules, IServiceContext services)
         {
             ArgumentNullException.ThrowIfNull(services);
 
@@ -91,6 +91,6 @@ namespace TKingEngine.Modules.Camera
             Registry = null!;
         }
 
-        ICamera ICameraServices.Camera => Camera;
+        ICamera ICameraContract.Camera => Camera;
     }
 }

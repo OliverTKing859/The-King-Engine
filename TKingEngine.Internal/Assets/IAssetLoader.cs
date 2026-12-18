@@ -65,7 +65,7 @@ namespace TKingEngine.Internal.Assets
         internal const string Game = "game";
     }
 
-[ModuleServiceContract("Assets", "Shader", "Texture", "Composition")]
+[ModuleContractPolicy("Assets", "Shader", "Texture", "Composition")]
     internal interface IAssetLoader
     {
         string? ResolveAssetPath(string path);

@@ -87,7 +87,7 @@ Die Laufzeit arbeitet gegen Ausführungskontexte und Runtime-Verträge, nicht ge
 | 🚀 **TKE.Root / EngineIgniter** | Öffentlicher Einstieg, Default-Logger und Startanforderung | direkte Module-, Graphics- oder Core-Implementierungen |
 | 🧩 **TKE.Composition** | Modulinstanziierung/-registrierung, allgemeine Services, Dependency-Plan und Core/Module-Wiring | Domänenlogik, Modulpayloads und GameContext-Implementierung |
 | 🔒 **TKE.Internal** | neutrale Engine-interne Daten und Architektur-Metadaten | Modul-Lifecycle und generische Service-Registry |
-| ⚙️ **TKE.Core** | Modul-Lifecycle-Verträge, generische Service-Registry, Orchestrierung und EngineLoop | Modulimplementierungen und Composition-Abhängigkeit |
+| ⚙️ **TKE.Core** | Modul-Lifecycle, `ModuleRegistry`/`ModuleContext`, Backend-Service-Registry, Orchestrierung und EngineLoop | Modulimplementierungen und Composition-Abhängigkeit |
 | 📦 **Engine Modules** | je eine Engine-Domäne, eigene Manager, eigene Ressourcen | Lifecycle anderer Module |
 | 🏃 **Engine Runtime** | Ausführung der registrierten Runtime-Systeme auf ihren Kontexten | konkrete Systeme, Backend-Auswahl |
 | 🪟 **Platform Infrastructure** | Fenster, Eingabe, Cursor, native Plattformkontakte | Engine-Konzepte, Rendering |
@@ -483,7 +483,7 @@ Die spezialisierten Dokumente beantworten Detailfragen. Dieses Dokument duplizie
 | [[Engine Threading]] | Ausführungskontexte Platform, Game, Render, Worker; Übergaben, Worker-Pool, Kontextgebundenheit der Phasen, Threading beim Abbau und die Threading-Kennzeichnungen. |
 | [[Engine Emoji Vokabular]] | Semantisches Emoji-Vokabular der Dokumentation. |
 | [[EngineLoop]] · [[EngineLifecycle]] · [[EngineOrchestrator]] · [[EngineFrameCycle]] | Core-Komponenten im Detail. |
-| [[ModuleContext & ModuleService]] · [[ModuleRegistry & ServiceRegistry]] · [[RuntimeRegistry]] | Composition-Mechanismen im Detail. |
+| [[Engine Module Lifecycle]] · [[Engine Composition Builder]] · [[RuntimeRegistry]] | Modul-Context/Registry und Composition-Mechanismen im Detail. |
 | [[EngineEventBus]] · [[EngineTimeManager]] | Runtime-Kommunikation und Zeitmodell. |
 | [[Graphics Layer (WIP)]] · [[GraphicsBackend]] · [[ADR Graphics Backend Resolution]] · [[VulkanBackend]] | Grafikschicht und Backend-Auflösung. |
 | [[Shader Architecture Responsibility Wall]] · [[Shader Public API]] | Shader-Domäne und ihre API-Grenzen. |

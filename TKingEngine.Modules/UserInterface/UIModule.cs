@@ -18,7 +18,7 @@ using TKingEngine.UI.Contracts;
 namespace TKingEngine.UI;
 
 /// <summary>Composition module that owns and wires the engine UI subsystem.</summary>
-internal sealed class UIModule : IModule, IUIServices, IOverlayFrameSource
+internal sealed class UIModule : IModule, IUIContract, IOverlayFrameSource
 {
     // ════════════════════════════════════════════════════════════════════════════════
     // FIELDS
@@ -63,9 +63,9 @@ internal sealed class UIModule : IModule, IUIServices, IOverlayFrameSource
         _logger.Info(LogCategory, LogContext, "Build completed");
     }
 
-    public void Configure(IServiceContext services) { }
+    public void Configure() { }
 
-    public void Wire(IServiceContext services)
+    public void Wire(IModuleContext modules, IServiceContext services)
     {
         ArgumentNullException.ThrowIfNull(services);
         Manager.BindThreadingContext(services.Get<IEngineThreadingContext>());
@@ -103,5 +103,5 @@ internal sealed class UIModule : IModule, IUIServices, IOverlayFrameSource
         _logger.Info(LogCategory, LogContext, "Dispose completed");
     }
 
-    IUI IUIServices.UI => UI;
+    IUI IUIContract.UI => UI;
 }

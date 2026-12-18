@@ -3,8 +3,8 @@ using TKingEngine.Internal.Composition;
 
 namespace TKingEngine.Modules.Renderer.Contracts;
 
-[ModuleServiceContract("Renderer", "Composition")]
-internal interface IRendererServices
+[ModuleContractPolicy("Renderer", "Composition")]
+internal interface IRendererContract
 {
     IRenderer Renderer { get; }
     double RenderRateHz { get; }

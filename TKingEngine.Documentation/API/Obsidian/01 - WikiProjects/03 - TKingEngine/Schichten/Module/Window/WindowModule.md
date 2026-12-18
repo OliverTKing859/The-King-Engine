@@ -124,7 +124,7 @@ Das Modul wird vom `EngineOrchestrator` durch die standardisierten Lifecycle-Pha
     
     * `ILogger` über Konstruktor.
         
-    * `IModuleContext` & `IModuleServices` via `Wire()`.
+    * `IServiceContext` für Window-Backend- und Threading-Dienste in `Wire`; Configuration-Contracts werden dort über `IModuleContext` bezogen.
         
     * Konfigurationsdaten aus `EngineConfig`.
         

@@ -7,7 +7,7 @@ using TKingEngine.Internal.Composition;
 ///     the Publish* methods; consumers read the latest immutable snapshot through
 ///     <see cref="Snapshot"/>.
 /// </summary>
-[ModuleServiceContract("Engine", "Renderer", "UserInterface")]
+[ModuleContractPolicy("Engine", "Renderer", "UserInterface")]
 public interface IEngineDiagnosticsSink
 {
     /// <summary>Returns the latest immutable snapshot of all engine diagnostics.</summary>

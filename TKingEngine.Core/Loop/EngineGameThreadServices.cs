@@ -4,7 +4,7 @@ using TKingEngine.Internal.Input.Sink;
 
 namespace TKingEngine.Core.Loop;
 
-/// <summary>Late-bound bridge from module services to the Core-owned game loop.</summary>
+/// <summary>Late-bound engine-service bridge from modules to the Core-owned game loop.</summary>
 internal sealed class EngineGameThreadServices : IEngineGameThreadServices
 {
     private Func<Action, bool>? _postAction;

@@ -32,7 +32,7 @@ Typische Aufgaben eines Moduls:
 
 * Aufbau interner Komponenten und Manager
 * Laden und Anwenden von Konfiguration
-* Auflösung seiner Abhängigkeiten über **Dienstverträge**
+* Auflösung seiner Peer-Module und provider-owned Contracts über `IModuleContext`
 * Validierung des eigenen Zustands
 * Aktivierung nativer oder hardwareabhängiger Komponenten
 * Registrierung seiner Runtime-Systeme
@@ -76,63 +76,70 @@ Der Vertrag erbt alle acht Lifecycle-Contracts. Damit ist ein Modul immer vollst
 | Phase | Interface | Signatur | Aufgabe |
 |---|---|---|---|
 | 🏗️ Build | `IBuildableModule` | `Build()` | Aufbau des internen Modulzustands |
-| ⚙️ Configure | `IConfigurableModule` | `Configure(IServiceContext)` | Konfiguration laden und anwenden |
-| 🔌 Wire | `IWireableModule` | `Wire(IServiceContext)` | Abhängigkeiten über Dienstverträge auflösen |
+| ⚙️ Configure | `IConfigurableModule` | `Configure()` | eigene Konfiguration anwenden; ohne Context-Lookup |
+| 🔌 Wire | `IWireableModule` | `Wire(IModuleContext, IServiceContext)` | Modulverträge und Backend-Dienste verdrahten |
 | ✅ Validate | `IValidatableModule` | `Validate()` | Zustand und Voraussetzungen prüfen |
 | 🚀 Activate | `IActivatableModule` | `Activate()` | operative Ressourcen erzeugen oder binden |
 | 🔁 Runtime | `IRuntimeableModule` | `Runtime(IRuntimeRegistry)` | Runtime-Systeme registrieren |
 | 🧊 Shutdown | `IShutdownableModule` | `Shutdown()` | laufende Aktivität ruhigstellen, Besitz bleibt erhalten |
 | 🧹 Disposed | `IDisposableModule` | `Disposed()` | eigene Ressourcen freigeben |
 
-Die beiden Kontext-Phasen erhalten ausschließlich den **Dienstkontext**. Ein Modul erhält in keiner Phase eine Referenz auf ein Schwestermodul.
+`Configure` ist parameterlos. `Wire` erhält den pro Consumer gebundenen `IModuleContext` für Peer-Module und Modul-Contracts sowie den `IServiceContext` für Engine-/Backend-Dienste. Kein Modul erhält den schreibenden `IModuleRegistry`.
 
 ---
 
-## 🔌 Dependency Resolution über Dienstverträge
+## 🧩 Modulzugriff über Registry und Context
 
-Das Modul-System kennt **kein Modul-Kontext-System** mehr. Module beziehen keine konkreten Schwestermodule, sondern **Verträge**.
+`ModuleRegistry` ist der schreibende Registrierungsweg während der Composition. `IModuleContext` ist der lesende, pro Consumer gebundene Zugriff, den Core dem Modul in `Wire` bereitstellt.
 
 ```mermaid
 flowchart LR
-    Producer["📦 Produzierendes Modul"] -->|"publishes"| SR["🧺 ServiceRegistry"]
-    SR -->|"resolves"| Consumer["📦 Verbrauchendes Modul"]
-    Consumer --> C["🤝 Provider-owned module contract"]
-    C --> Producer
+    Composition["🧩 Composition"] -->|registers| Registry["IModuleRegistry / ModuleRegistry"]
+    Registry --> Context["IModuleContext / ModuleContext"]
+    Context -->|Get<Module>()| Consumer["📦 Consumer module"]
+    Context -->|GetContract<T>()| Contract["🤝 Provider-owned module contract"]
+    Contract --> Provider["📦 Provider module"]
+    Services["🧺 Backend IServiceContext"] --> Consumer
 ```
 
 **Mechanismus:**
 
-* Composition registriert Module und die von ihnen bereitgestellten, provider-owned Serviceverträge.
-* Module lösen in `Configure` und `Wire` diese Verträge über den `IServiceContext`.
-* Ein Vertrag beschreibt eine Fähigkeit, nicht eine Implementierung. Das verbrauchende Modul kennt nur die Schnittstelle.
+* Composition registriert die geplanten Module beim Orchestrator; Core füllt damit die `ModuleRegistry`.
+* `ModuleContext.Get<TModule>()` löst eine konkrete Modulinstanz auf. Der Consumer muss den Provider in `IModule.Dependencies` deklarieren; Planner und Keeper prüfen diese Lifecycle-Kante.
+* `ModuleContext.GetContract<T>()` und `GetContracts<T>()` lösen provider-owned Modulverträge auf. Die Provider-/Consumer-Policy begrenzt den Zugriff auch zur Laufzeit.
+* `IServiceContext` bleibt für Engine-/Backend-Dienste wie Window-, Image-, Graphics- und Shader-Compiler-Backends, Threading, Worker und Diagnostics.
+* `IServiceRegistry` ist der Composition-Schreibweg für diese Backend-/Engine-Dienste. Module erhalten ihn nicht.
 
 ### 🧾 Deklaration von Provider und Consumer
 
-Jeder Peer-Servicevertrag trägt `ModuleServiceContractAttribute` und erklärt **welches Modul ihn bereitstellt** und **welche Module ihn verbrauchen dürfen**. Die Provider-/Consumer-Policy liegt beim Modulvertrag, nicht in einer zentralen `ModuleServiceContracts`-Sammeldatei.
+Jeder provider-owned Modulvertrag trägt `ModuleContractPolicyAttribute` und erklärt **welches Modul ihn bereitstellt** und **welche Module ihn verbrauchen dürfen**. Die Policy liegt beim Contract im Modulbereich, nicht in einem zentralen `ModuleServiceContracts`-Sammelcontainer.
 
 Damit ist die Abhängigkeitsrichtung einer Domäne **explizit deklarierter Teil der Architektur** und nicht eine implizite Laufzeitauflösung. Ein nicht deklarierter Zugriff ist ein Architekturverstoß.
 
 ```csharp
-services.TryGet<IGraphicsManager>(out IGraphicsManager? graphics);
+modules.GetContract<IGraphicsDebugState>();
+services.Get<IGraphicsBackendServices>();
 ```
 
 ### 🎯 Warum Verträge statt Modulreferenzen
 
 | Modell | Folge |
 |---|---|
-| Modul → konkretes Schwestermodul | Domänen kennen Implementierungen anderer Domänen; Zyklen und Ownership-Fragen entstehen |
-| Modul → Contract | Domänen kennen nur Fähigkeiten; Austausch und Erweiterung bleiben möglich |
+| Modul → konkretes Peer-Modul ohne `Dependencies` | ungeplante Lifecycle-Kante; wird von Context/Core und Keeper zurückgewiesen |
+| Modul → konkretes Peer-Modul über `IModuleContext` mit `Dependencies` | explizite Lifecycle-Abhängigkeit und klarer Zugriff auf die Peer-Domäne |
+| Modul → provider-owned Contract über `IModuleContext` | schmale Fähigkeitsgrenze, wenn keine konkrete Modul-API benötigt wird |
+| Modul → Backend-Dienst über `IServiceContext` | technische Integration bleibt von Modul-Lifecycle und Peer-Zugriff getrennt |
 
-> **Zugriff erfolgt auf Verträge, nicht auf Module.** Ein Modul kann dadurch nicht die Lifetime eines Schwestermoduls übernehmen.
+> **Modulzugriff erfolgt über `IModuleContext`; Backend-Zugriff über `IServiceContext`.** Beide Kontexte sind lesend. Registrierung und Lifetime bleiben bei Core/Composition.
 
 ### 🧩 Contract-Arten
 
 | Contract-Familie | Zweck |
 |---|---|
-| 🧭 **Modul-Dienstverträge** | provider-owned Fähigkeit einer Domäne, etwa Graphics, Assets, Shader oder UI |
-| 🪟 **Plattformverträge** | Fenster-, Eingabe- und Grafik-Zugriffe, die der Plattform-Kontext braucht |
-| 🖌️ **Render-Datenverträge** | Datenerfassung und Bindung von Mesh- und Texturdaten für die Darstellung |
-| ⚙️ **Runtime-Verträge** | Worker-Pool, Diagnostics und die spät gebundenen Game-Thread-Rückrufe |
+| 🧭 **Modul-Contracts** | provider-owned API einer Domäne, etwa Graphics, Assets, Shader oder UI; Auflösung über `IModuleContext` |
+| 🪟 **Backend-Services** | Fenster-, Eingabe-, Grafik- und Compiler-Integrationen; Auflösung über `IServiceContext` |
+| 🖌️ **Render-Contracts** | Datenerfassung und Bindung von Mesh- und Texturdaten für die Darstellung; Auflösung über `IModuleContext` |
+| ⚙️ **Engine-Services** | Worker-Pool, Diagnostics, Threading und spät gebundene Game-Thread-Rückrufe; Auflösung über `IServiceContext` |
 | 🛠️ **Konfigurationsverträge** | Konfigurationszugriff, Persistierung und Änderungsdienst |
 
 ### 🧱 Spätbindung
@@ -179,24 +186,41 @@ Created → Built → Configured → Wired → Validated → Activated → Runti
 
 ---
 
+## 🧩 `ModuleRegistry` und `IModuleContext`
+
+**Contracts:** `TKingEngine.Core.Module.IModuleContext`, `TKingEngine.Core.Module.Registry.IModuleRegistry`
+
+**Implementation:** `TKingEngine.Core.Module.Context.ModuleContext`, `TKingEngine.Core.Module.Registry.ModuleRegistry`
+
+Composition registriert die geplanten Modulinstanzen im Core-Orchestrator. Core hält sie in der `ModuleRegistry` für Lifecycle und Read-Lookup. Jedes Modul erhält nur in `Wire` die beiden getrennten Read-Kontexte; `Configure` erhält keinen Context.
+
+```csharp
+var window = modules.Get<WindowModule>();
+var graphics = modules.GetContract<IGraphicsDebugState>();
+var contributors = modules.GetContracts<IAssetTypeContributor>();
+```
+
+Konkrete Modulzugriffe müssen als `IModule.Dependencies` deklariert sein. Provider-owned Modulverträge prüfen `ModuleContractPolicyAttribute` zur Laufzeit und durch TKE001/TKE007. Module bekommen nie `IModuleRegistry` und können keine Peer-Module registrieren.
+
+---
+
 ## 🧺 `ServiceRegistry` und `IServiceContext`
 
 **Contracts:** `TKingEngine.Core.Services`
 **Implementation:** `TKingEngine.Core.Services`
 
-Die `ServiceRegistry` ist der Schreibweg für Composition, der `IServiceContext` der Leseweg der Module. Core besitzt die generische Runtime-Implementierung; Composition füllt sie während des Engine-Aufbaus.
+Die `ServiceRegistry` ist der Schreibweg für Composition, der `IServiceContext` der Leseweg der Module **für Engine- und Backend-Dienste**. Core besitzt die generische Runtime-Implementierung; Composition füllt sie während des Engine-Aufbaus. Peer-Module und deren provider-owned Contracts werden ausschließlich über `IModuleContext` bezogen.
 
 ```csharp
-services.Register<IGraphicsManager>(graphics.Manager);   // Composition
-services.TryGet<IGraphicsManager>(out IGraphicsManager? graphics); // Renderer
+services.Register<IEngineThreadingContext>(threading); // Composition
+IEngineThreadingContext threading = services.Get<IEngineThreadingContext>(); // Modul
 ```
 
 Die Registry enthält zwei Arten von Einträgen:
 
-* ⚙️ **Infrastruktur-Dienste** – Event-Bus, Threading-Kontext, Worker-Pool, Diagnostics, Game-Thread-Vermittler, Backend-Dienste
-* 📦 **Modul-Dienste** – die von Modulen bereitgestellten Verträge
+* ⚙️ **Engine-/Backend-Dienste** – Event-Bus, Threading-Kontext, Worker-Pool, Diagnostics, Game-Thread-Vermittler, Plattform- und Backend-Factories
 
-Die Trennung verhindert, dass Module ihre Plattform-Backends selbst zusammensetzen.
+Modulverträge und Peer-Kommunikation gehören nicht in diese Registry. Die Trennung hält Backend-Wiring und Modulabhängigkeiten sichtbar auseinander.
 
 ---
 
@@ -325,8 +349,7 @@ Die Build-Phase dient ausschließlich dem Aufbau des internen Modulzustands: Man
 
 **Nicht vorgesehen**
 
-* Auflösung von Abhängigkeiten
-* Zugriff auf Dienstverträge
+* Auflösung von Modul- oder Backend-Abhängigkeiten
 * Abhängigkeit von nativen Plattformressourcen
 
 > **„Was benötigt dieses Modul intern, um überhaupt aufgebaut zu sein?"**
@@ -553,6 +576,8 @@ classDiagram
     class ModuleDependencyPlanner
     class ServiceRegistration
     class EngineOrchestrator
+    class ModuleRegistry
+    class IModuleContext
     class ServiceRegistry
     class IServiceContext
     class Module
@@ -563,21 +588,24 @@ classDiagram
     EngineCompositionBuilder --> ServiceRegistration : registers runtime services
     ModuleRegistration --> ModuleDependencyPlanner : plans prerequisites
     ModuleRegistration --> EngineOrchestrator : registers modules
-    ModuleRegistration --> ServiceRegistry : publishes module contracts
+    EngineOrchestrator --> ModuleRegistry : owns registered instances
+    EngineOrchestrator --> IModuleContext : supplies per-consumer lookup
+    ServiceRegistration --> ServiceRegistry : publishes backend contracts
     EngineOrchestrator --> Module : manages lifetime
     Module --> Manager : owns
-    Module --> IServiceContext : resolves contracts
+    Module --> IModuleContext : resolves peer modules/contracts
+    Module --> IServiceContext : resolves engine/backend services
     IServiceContext --> ServiceRegistry : reads
 ```
 
 | Ebene | Besitz |
 |---|---|
 | 🚀 Root | öffentlicher Einstieg und Lauf-Anforderung über Composition |
-| 🎛️ Composition | Modulerzeugung, allgemeine Service-Registrierung und Dependency-Planung |
-| ⚙️ Core | Lifecycle-Kontrolle, Runtime-Orchestrierung und EngineLoop |
+| 🎛️ Composition | Modulerzeugung, Backend-Service-Registrierung und Dependency-Planung |
+| ⚙️ Core | `ModuleRegistry`/`ModuleContext`, Lifecycle-Kontrolle, Runtime-Orchestrierung und EngineLoop |
 | 📦 Modul | eigene Manager, eigene Backends, eigene Ressourcen |
 
-> **Access ≠ Ownership.** Ein Modul bezieht einen Vertrag, nicht die Lifetime eines Schwestermoduls.
+> **Access ≠ Ownership.** `ModuleContext` gibt lesenden Zugriff, aber keine Schreib- oder Lifetime-Verantwortung für Schwestermodule.
 
 ---
 
@@ -601,7 +629,8 @@ Die Freigabe registrierter Runtime-Systeme ist **nicht** pro System isoliert. Ei
 
 | Lebensphase | Kommunikationsweg |
 |---|---|
-| 🔌 Komposition | Dienstverträge über den Dienstkontext |
+| ⚙️ Configure | Backend-Dienste über `IServiceContext`; keine Peer-Modul-Auflösung |
+| 🔌 Wire | Peer-Module und Modul-Contracts über `IModuleContext`; Backend-Dienste über `IServiceContext` |
 | 🚀 Aktivierung | eigene Ressourcen, Plattformkontakte |
 | 🔁 Runtime-Registrierung | Runtime-Registry |
 | 🏃 Runtime | Facades für das Spiel, Verträge zwischen Domänen, Ereignisbus |
@@ -657,7 +686,7 @@ TKingEngine.Core/Module/Lifecycle/ModuleDisposalAffinity.cs
 
 Enthält: `IBuildableModule`, `IConfigurableModule`, `IWireableModule`, `IValidatableModule`, `IActivatableModule`, `IRuntimeableModule`, `IShutdownableModule`, `IDisposableModule`.
 
-### 🔗 Dienstverträge
+### 🔗 Modul-Contracts und Backend-Services
 
 ```text
 TKingEngine.Modules/<Module>/Contracts/*Contracts.cs
@@ -762,6 +791,6 @@ flowchart TD
 
 ### 🧱 Das Lifecycle-Modell in einem Satz
 
-> **TKE baut Module isoliert auf, konfiguriert und verdrahtet sie über Dienstverträge, validiert ihre Konsistenz, aktiviert sie nach dem Laden der Plattform, übergibt ihre Runtime-Systeme an die Laufzeit, stellt ihre Aktivität ruhig und gibt ihren Besitz in dem Kontext frei, den das Modul erklärt.**
+> **TKE baut Module isoliert auf, konfiguriert und verdrahtet Peer-Abhängigkeiten über `IModuleContext` und Backend-Dienste über `IServiceContext`, validiert ihre Konsistenz, aktiviert sie nach dem Laden der Plattform, übergibt ihre Runtime-Systeme an die Laufzeit, stellt ihre Aktivität ruhig und gibt ihren Besitz in dem Kontext frei, den das Modul erklärt.**
 
 ---

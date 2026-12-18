@@ -41,7 +41,7 @@ namespace TKingEngine.Modules.Graphics
     ///     The module is the engine composition entry point for device, surface, and presenter ownership.
     /// </remarks>
     internal sealed class GraphicsModule : IModule,
-        IGraphicsPlatformServices,
+        IGraphicsPlatformContract,
         IGraphicsDeviceProvider,
         IGraphicsPipelineInvalidationSink,
         IGraphicsDebugState
@@ -126,25 +126,19 @@ namespace TKingEngine.Modules.Graphics
         // ════════════════════════════════════════════════════════════════════════════════
         // CONFIG
         // ════════════════════════════════════════════════════════════════════════════════
-        public void Configure(IServiceContext services)
+        public void Configure()
         {
-            ArgumentNullException.ThrowIfNull(services);
-            IConfigurationServices configuration = services.Get<IConfigurationServices>();
-            Configuration = new GraphicsConfigurationService(
-                () => configuration.Configuration,
-                _config);
-            _config = Configuration.Prepare();
             _logger.Debug(
                 LogCategory,
                 LogContext,
-                "Initial graphics settings received from runtime state"
+                "Configuration preparation deferred to Wire"
             );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // WIRE
         // ════════════════════════════════════════════════════════════════════════════════
-        public void Wire(IServiceContext services)
+        public void Wire(IModuleContext modules, IServiceContext services)
         {
             ArgumentNullException.ThrowIfNull(services);
 
@@ -154,10 +148,16 @@ namespace TKingEngine.Modules.Graphics
                 "Wire started"
             );
 
-            IGraphicsWindowServices window = services.Get<IGraphicsWindowServices>();
+            IConfigurationContract configuration = modules.GetContract<IConfigurationContract>();
+            Configuration = new GraphicsConfigurationService(
+                () => configuration.Configuration,
+                _config);
+            _config = Configuration.Prepare();
+
+            IGraphicsWindowContract window = modules.GetContract<IGraphicsWindowContract>();
             _windowContext = window.Context;
             _window        = window.Device;
-            _shaderSource  = services.Get<IShaderBinarySource>();
+            _shaderSource  = modules.GetContract<IShaderBinarySource>();
 
             _backendServices = services.Get<IGraphicsBackendServices>();
             Manager.BindThreadingContext(services.Get<global::TKingEngine.Internal.Core.Threading.IEngineThreadingContext>());

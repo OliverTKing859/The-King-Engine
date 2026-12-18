@@ -28,8 +28,8 @@ public sealed class ModuleBoundaryAnalyzerTests
                     public IReadOnlyCollection<string> Dependencies => Array.Empty<string>();
                     public ModuleDisposalAffinity DisposalAffinity => ModuleDisposalAffinity.Platform;
                     public void Build() { }
-                    public void Configure(IServiceContext services) { }
-                    public void Wire(IServiceContext services) { }
+                    public void Configure() { }
+                    public void Wire(IModuleContext modules, IServiceContext services) { }
                     public void Validate() { }
                     public void Activate() { }
                     public void Runtime(IRuntimeRegistry registry) { }
@@ -45,8 +45,8 @@ public sealed class ModuleBoundaryAnalyzerTests
                     public IReadOnlyCollection<string> Dependencies => ["Window"];
                     public ModuleDisposalAffinity DisposalAffinity => ModuleDisposalAffinity.Platform;
                     public void Build() { }
-                    public void Configure(IServiceContext services) { }
-                    public void Wire(IServiceContext services)
+                    public void Configure() { }
+                    public void Wire(IModuleContext modules, IServiceContext services)
                     {
                         _ = services.Get<TKingEngine.Modules.Window.WindowModule>();
                     }
@@ -67,6 +67,108 @@ public sealed class ModuleBoundaryAnalyzerTests
         Assert.Contains(diagnostics, diagnostic =>
             diagnostic.Id == ModuleBoundaryAnalyzer.CrossModuleReferenceId
             && diagnostic.Severity == DiagnosticSeverity.Error);
+    }
+
+    [Fact]
+    public async Task ModuleContextAllowsOnlyDeclaredConcreteModuleDependencies()
+    {
+        const string source = """
+            using System;
+            using System.Collections.Generic;
+            using TKingEngine.Core.Module;
+            using TKingEngine.Core.Module.Lifecycle;
+            using TKingEngine.Core.Services;
+            namespace TKingEngine.Modules.Window
+            {
+                internal sealed class WindowModule : IModule
+                {
+                    public string Name => "Window";
+                    public IReadOnlyCollection<string> Dependencies => Array.Empty<string>();
+                    public ModuleDisposalAffinity DisposalAffinity => ModuleDisposalAffinity.Platform;
+                    public void Build() { }
+                    public void Configure() { }
+                    public void Wire(IModuleContext modules, IServiceContext services) { }
+                    public void Validate() { }
+                    public void Activate() { }
+                    public void Runtime(IRuntimeRegistry registry) { }
+                    public void Shutdown() { }
+                    public void Disposed() { }
+                }
+            }
+            namespace TKingEngine.Modules.Input
+            {
+                internal sealed class InputModule : IModule
+                {
+                    public string Name => "Input";
+                    public IReadOnlyCollection<string> Dependencies => ["Window"];
+                    public ModuleDisposalAffinity DisposalAffinity => ModuleDisposalAffinity.Platform;
+                    public void Build() { }
+                    public void Configure() { }
+                    public void Wire(IModuleContext modules, IServiceContext services)
+                        => _ = modules.Get<TKingEngine.Modules.Window.WindowModule>();
+                    public void Validate() { }
+                    public void Activate() { }
+                    public void Runtime(IRuntimeRegistry registry) { }
+                    public void Shutdown() { }
+                    public void Disposed() { }
+                }
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync("TKingEngine.Modules", source, References());
+
+        Assert.DoesNotContain(diagnostics, diagnostic => diagnostic.Id == ModuleBoundaryAnalyzer.CrossModuleReferenceId);
+    }
+
+    [Fact]
+    public async Task ModuleContextCannotResolveAnUndeclaredConcreteModuleDependency()
+    {
+        const string source = """
+            using System;
+            using System.Collections.Generic;
+            using TKingEngine.Core.Module;
+            using TKingEngine.Core.Module.Lifecycle;
+            using TKingEngine.Core.Services;
+            namespace TKingEngine.Modules.Window
+            {
+                internal sealed class WindowModule : IModule
+                {
+                    public string Name => "Window";
+                    public IReadOnlyCollection<string> Dependencies => Array.Empty<string>();
+                    public ModuleDisposalAffinity DisposalAffinity => ModuleDisposalAffinity.Platform;
+                    public void Build() { }
+                    public void Configure() { }
+                    public void Wire(IModuleContext modules, IServiceContext services) { }
+                    public void Validate() { }
+                    public void Activate() { }
+                    public void Runtime(IRuntimeRegistry registry) { }
+                    public void Shutdown() { }
+                    public void Disposed() { }
+                }
+            }
+            namespace TKingEngine.Modules.Input
+            {
+                internal sealed class InputModule : IModule
+                {
+                    public string Name => "Input";
+                    public IReadOnlyCollection<string> Dependencies => Array.Empty<string>();
+                    public ModuleDisposalAffinity DisposalAffinity => ModuleDisposalAffinity.Platform;
+                    public void Build() { }
+                    public void Configure() { }
+                    public void Wire(IModuleContext modules, IServiceContext services)
+                        => _ = modules.Get<TKingEngine.Modules.Window.WindowModule>();
+                    public void Validate() { }
+                    public void Activate() { }
+                    public void Runtime(IRuntimeRegistry registry) { }
+                    public void Shutdown() { }
+                    public void Disposed() { }
+                }
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync("TKingEngine.Modules", source, References());
+
+        Assert.Contains(diagnostics, diagnostic => diagnostic.Id == ModuleBoundaryAnalyzer.CrossModuleReferenceId);
     }
 
     [Fact]
@@ -198,8 +300,8 @@ public sealed class ModuleBoundaryAnalyzerTests
                     public ModuleDisposalAffinity DisposalAffinity => ModuleDisposalAffinity.Platform;
                     public WindowManager Manager { get; } = new();
                     public void Build() { }
-                    public void Configure(IServiceContext services) { }
-                    public void Wire(IServiceContext services) { }
+                    public void Configure() { }
+                    public void Wire(IModuleContext modules, IServiceContext services) { }
                     public void Validate() { }
                     public void Activate() { }
                     public void Runtime(IRuntimeRegistry registry) { }
@@ -268,8 +370,8 @@ public sealed class ModuleBoundaryAnalyzerTests
             public IReadOnlyCollection<string> Dependencies => Array.Empty<string>();
             public ModuleDisposalAffinity DisposalAffinity => ModuleDisposalAffinity.Platform;
             public void Build() { }
-            public void Configure(IServiceContext services) { }
-            public void Wire(IServiceContext services) { }
+            public void Configure() { }
+            public void Wire(IModuleContext modules, IServiceContext services) { }
             public void Validate() { }
             public void Activate() { }
             public void Runtime(IRuntimeRegistry registry) { }

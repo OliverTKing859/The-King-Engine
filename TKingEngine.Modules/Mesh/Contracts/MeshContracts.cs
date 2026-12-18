@@ -5,13 +5,13 @@ using TKingEngine.Internal.Mesh.Data;
 
 namespace TKingEngine.Modules.Mesh.Contracts;
 
-[ModuleServiceContract("Mesh", "Composition")]
-internal interface IMeshServices
+[ModuleContractPolicy("Mesh", "Composition")]
+internal interface IMeshContract
 {
     IMesh Mesh { get; }
 }
 
-[ModuleServiceContract("Mesh", "Renderer", "Composition")]
+[ModuleContractPolicy("Mesh", "Renderer", "Composition")]
 internal interface IMeshRenderDataProvider
 {
     MeshData CaptureRenderData(IMesh mesh);

@@ -58,10 +58,10 @@ namespace TKingEngine.Modules.Assets
     ///     <para>
     ///         🧱 <i>Related classes and interfaces:</i>
         ///         <seealso cref="IAssetLoader"/>
-        ///         <seealso cref="IAssetsServices"/>
+        ///         <seealso cref="IAssetsContract"/>
     ///     </para>
     /// </remarks>
-    internal sealed class AssetsModule : IModule, IAssetsServices, IAssetLoader
+    internal sealed class AssetsModule : IModule, IAssetsContract, IAssetLoader
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
@@ -200,7 +200,7 @@ namespace TKingEngine.Modules.Assets
         /// <inheritdoc />
         /// <remarks>
         /// </remarks>
-        public void Configure(IServiceContext services)
+        public void Configure()
         {
             _logger.Debug(
                 LogCategory,
@@ -218,21 +218,18 @@ namespace TKingEngine.Modules.Assets
         ///     </para>
         /// </remarks>
         /// <param name="services">Composition services used to resolve asset contributors.</param>
-        public void Wire(IServiceContext services)
+        public void Wire(IModuleContext modules, IServiceContext services)
         {
-            ArgumentNullException.ThrowIfNull(services);
-
             _logger.Info(
                 LogCategory,
                 LogContext,
                 "Wire started"
             );
 
-            if (services.TryGet<IReadOnlyList<IAssetTypeContributor>>(out var contributors))
-                foreach (IAssetTypeContributor contributor in contributors!)
-                    contributor.RegisterAssetTypes(Registry);
+            foreach (IAssetTypeContributor contributor in modules.GetContracts<IAssetTypeContributor>())
+                contributor.RegisterAssetTypes(Registry);
 
-            Facade = new AssetsFacade(Registry, Loader, services.Get<ITextureAssetServices>());
+            Facade = new AssetsFacade(Registry, Loader, modules.GetContract<ITextureAssetContract>());
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -333,9 +330,9 @@ namespace TKingEngine.Modules.Assets
             );
         }
 
-        IAssets IAssetsServices.Assets => Assets;
+        IAssets IAssetsContract.Assets => Assets;
 
-        IAssetLoader IAssetsServices.Loader => Loader;
+        IAssetLoader IAssetsContract.Loader => Loader;
 
         string? IAssetLoader.ResolveAssetPath(string path) => Loader.ResolveAssetPath(path);
         byte[] IAssetLoader.LoadBinaryAsset(string path) => Loader.LoadBinaryAsset(path);

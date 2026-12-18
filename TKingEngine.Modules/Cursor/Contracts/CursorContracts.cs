@@ -3,8 +3,8 @@ using TKingEngine.Internal.Composition;
 
 namespace TKingEngine.Modules.Cursor.Contracts;
 
-[ModuleServiceContract("Cursor", "Composition")]
-internal interface ICursorServices
+[ModuleContractPolicy("Cursor", "Composition")]
+internal interface ICursorContract
 {
     ICursor Cursor { get; }
 }

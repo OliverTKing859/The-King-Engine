@@ -7,7 +7,7 @@ using TKingEngine.Internal.Composition;
 namespace TKingEngine.Infrastructure.Graphics.Backend.Services
 {
     /// <summary>Contract for composing graphics backend resolver instances.</summary>
-    [ModuleServiceContract("Engine", "Graphics")]
+    [ModuleContractPolicy("Engine", "Graphics")]
     internal interface IGraphicsBackendServices
     {
         IGraphicsBackendResolver CreateResolver(

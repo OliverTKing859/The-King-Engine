@@ -4,7 +4,7 @@ using TKingEngine.Internal.Composition;
 
 namespace TKingEngine.Infrastructure.Image.Backend.Services
 {
-    [ModuleServiceContract("Engine", "Texture")]
+    [ModuleContractPolicy("Engine", "Texture")]
     internal interface IImageBackendServices
     {
         // ════════════════════════════════════════════════════════════════════════════════

@@ -16,7 +16,7 @@ namespace TKingEngine.Modules.Time
     /// <summary>
     ///     Root composition module for the engine time subsystem.
     /// </summary>
-    internal sealed class TimeModule : IModule, ITimeServices
+    internal sealed class TimeModule : IModule, ITimeContract
     {
         private readonly ILogger _logger;
         private static readonly LogCategory LogCategory = LogCategory.Root;
@@ -57,10 +57,10 @@ namespace TKingEngine.Modules.Time
             Facade = new TimeFacade(Manager);
         }
 
-        public void Configure(IServiceContext services)
+        public void Configure()
             => _logger.Debug(LogCategory, LogContext, "Config skipped");
 
-        public void Wire(IServiceContext services)
+        public void Wire(IModuleContext modules, IServiceContext services)
         {
             ArgumentNullException.ThrowIfNull(services);
 

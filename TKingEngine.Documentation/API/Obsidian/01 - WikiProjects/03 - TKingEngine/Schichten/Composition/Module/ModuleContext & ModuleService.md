@@ -15,6 +15,9 @@ Tags:
 
 # 🧩 Module-Context & Module-Services
 
+> [!warning] Historischer Architekturstand
+> Der folgende Text beschreibt das frühere Composition-Modell. `IModuleContext` und `ModuleRegistry` wurden wieder eingeführt und gehören jetzt nach Core. Modulzugriffe laufen über `IModuleContext`; `IServiceContext` ist ausschließlich für Engine-/Backend-Dienste. Maßgeblicher aktueller Überblick: [[Engine Module Lifecycle]].
+
 Die Schnittstellen `IModuleContext` und `IServiceContext` sowie ihre Implementierungen `ModuleContext` und `ServiceContext` bilden den zentralen Read-Only Lookup-Layer der TKingEngine. Sie ermöglichen Systemen und Modulen einen typsicheren Zugriff auf bereits registrierte Engine-Module und Infrastruktur-Services, ohne Zugriff auf deren Registrierung, Erstellung oder Lebenszyklusverwaltung zu erhalten. Der Layer dient ausschließlich der Laufzeitauflösung bestehender Instanzen und besitzt keine eigene Erzeugungsverantwortung.
 
 ## 🏗️ Architektur

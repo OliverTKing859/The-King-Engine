@@ -3,6 +3,8 @@ using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger;
 
 using TKingEngine.Core.Module;
+using TKingEngine.Core.Module.Context;
+using TKingEngine.Core.Module.Registry;
 using TKingEngine.Core.Services;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Modules.Configuration.Facade;
@@ -17,8 +19,7 @@ namespace TKingEngine.Modules.Configuration;
 
 /// <summary>Lifecycle adapter that owns the configuration module components.</summary>
 internal sealed class ConfigModule : IModule,
-    IConfigurationServices,
-    IConfigurationRuntimeServices
+    IConfigurationContract
 {
     private ConfigState? _state;
     private ConfigManager? _manager;
@@ -73,7 +74,7 @@ internal sealed class ConfigModule : IModule,
         _state.TransitionTo(ConfigModuleStatus.Built);
     }
 
-    public void Configure(IServiceContext services)
+    public void Configure()
     {
         ConfigState currentState = _state ?? throw new InvalidOperationException(
             "The configuration module has not been built.");
@@ -82,24 +83,21 @@ internal sealed class ConfigModule : IModule,
         currentState.TransitionTo(ConfigModuleStatus.Configured);
     }
 
-    // Test/legacy convenience overload; the orchestrator always supplies the required service context.
-    internal void Configure() => Configure(null!);
-
-    public void Wire(IServiceContext services)
+    public void Wire(IModuleContext modules, IServiceContext services)
     {
-        ArgumentNullException.ThrowIfNull(services);
-        if (services.TryGet<IReadOnlyList<IConfigurationChangeConsumer>>(out var consumers))
+        foreach (IConfigurationChangeConsumer consumer in modules.GetContracts<IConfigurationChangeConsumer>())
         {
-            foreach (IConfigurationChangeConsumer consumer in consumers!)
-            {
-                _configurationConsumers.Add(consumer);
-                _configurationService.Applying += consumer.ApplyExternalConfiguration;
-            }
+            _configurationConsumers.Add(consumer);
+            _configurationService.Applying += consumer.ApplyExternalConfiguration;
         }
         (_state ?? throw new InvalidOperationException(
             "The configuration module has not been built.")).TransitionTo(
                 ConfigModuleStatus.Wired);
     }
+
+    // Test convenience overload; the module does not resolve peer modules during Wire.
+    internal void Wire(IServiceContext services)
+        => Wire(new ModuleContext(new ModuleRegistry(), this), services);
 
     public void Validate()
         => (_state ?? throw new InvalidOperationException(
@@ -134,19 +132,16 @@ internal sealed class ConfigModule : IModule,
         _configurationService.Dispose();
     }
 
-    void IConfigurationServices.PersistSection(
+    void IConfigurationContract.PersistSection(
         string section,
         IReadOnlyDictionary<string, object?> values)
         => _configurationService.PersistSection(section, values);
 
-    IConfig IConfigurationServices.Configuration => Configuration;
-    void IConfigurationServices.PersistGameSettings(IGameConfiguration configuration)
+    IConfig IConfigurationContract.Configuration => Configuration;
+    void IConfigurationContract.PersistGameSettings(IGameConfiguration configuration)
         => _configurationService.PersistGameSettings(configuration);
 
-    void IConfigurationRuntimeServices.ApplyPendingGameChanges()
-        => ApplyPendingGameChanges();
-
-    void IConfigurationRuntimeServices.BindRuntime(
+    internal void BindRuntime(
         TKingEngine.Internal.Core.Threading.IEngineThreadingContext threading,
         IEngineWorkerPool workerPool,
         Action wakeGameThread)
@@ -156,10 +151,7 @@ internal sealed class ConfigModule : IModule,
         _configurationService.BindGameThreadWake(wakeGameThread);
     }
 
-    RuntimeSettingsChangeResult IConfigurationRuntimeServices.PersistGameSettings(IGame game)
-        => PersistGameSettings(game);
-
-    private RuntimeSettingsChangeResult PersistGameSettings(IGame game)
+    internal RuntimeSettingsChangeResult PersistGameSettings(IGame game)
     {
         ArgumentNullException.ThrowIfNull(game);
         if (game is not IGameSettingsProvider provider)

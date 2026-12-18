@@ -81,12 +81,13 @@ Typen und Member sollen nur dann `public` sein, wenn sie tatsächlich Bestandtei
 
 Der **Composition-Layer** ist die obere Modul-Integrationsschicht. Er instanziiert und registriert Module, registriert ihre provider-owned Verträge und verbindet Core-Runtime, Infrastructure und Module zu einem lauffähigen Engine-Aufbau.
 
-Composition besitzt keine Modul-Domänenimplementierungen. Sie referenziert die Modul-Lifecycle-, generischen Service- und Runtime-Registry-Verträge aus Core und verbindet diese mit den konkreten Modulen. Modul-Serviceverträge liegen im jeweils besitzenden Modulbereich. `EngineCompositionBuilder` ist der konkrete Composition-Ablauf; `ModuleRegistration` und `ServiceRegistration` sind eng begrenzte Registrierungsadapter.
+Composition besitzt keine Modul-Domänenimplementierungen. Sie referenziert die Modul-Lifecycle-, Module-Context/Registry- und Backend-Service-Verträge aus Core und verbindet diese mit den konkreten Modulen. Provider-owned Modulverträge liegen im jeweils besitzenden Modulbereich und werden über `IModuleContext` aufgelöst. `IServiceContext` ist für Engine-/Backend-Dienste reserviert. `EngineCompositionBuilder` ist der konkrete Composition-Ablauf; `ModuleRegistration` und `ServiceRegistration` sind getrennte Registrierungsadapter.
 
 ### Aktuelle Komponenten
 
 * `EngineCompositionBuilder`, `ModuleRegistration` und `ServiceRegistration`
 * `ModuleDependencyPlanner` für explizite `IModule.Dependencies`-Voraussetzungen
+* `ModuleRegistration` übergibt die geplanten Module an Core; `ModuleContext` stellt die Read-Seite bereit
 * `RuntimeRegistry` als Adapter von Core-Loop-Registrierung auf `Core.Module.IRuntimeRegistry`
 
 **Zentrale Fragestellung:**
@@ -134,7 +135,7 @@ Er steuert die zeitlichen und logischen Abläufe der Engine und bildet damit das
 
 * Worker-Pool und thread-affine Disposal-Koordination
 
-* Modul-Lifecycle-Verträge (`IModule`, Phaseninterfaces, `IRuntimeRegistry`) sowie generische Service-Verträge (`IService`, `IServiceContext`, `IServiceRegistry`)
+* Modul-Lifecycle-Verträge, `IModuleRegistry`/`IModuleContext` sowie Backend-Service-Verträge (`IService`, `IServiceContext`, `IServiceRegistry`)
 
 * **Event**
     
