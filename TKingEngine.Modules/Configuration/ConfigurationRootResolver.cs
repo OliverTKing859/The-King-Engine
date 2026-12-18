@@ -2,7 +2,7 @@ using System.Reflection;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
-namespace TKingEngine.Composition.Modules.Contracts.Configuration;
+namespace TKingEngine.Modules.Configuration;
 
 /// <summary>
 ///     Resolves the engine-owned and game-owned configuration folders for one composition.

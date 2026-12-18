@@ -1,6 +1,6 @@
 ---
 Datum: 15.12.2026
-Aktualisiert: 17.12.2026
+Aktualisiert: 18.12.2026
 Siehe auch:
   - "[[Engine Architektur]]"
   - "[[Engine Emoji Vokabular]]"
@@ -796,10 +796,10 @@ internal interface IInputBackend { /* ... */ }
 **Korrekte Vorgehensweise**
 Der Typ gehört namespace-seitig in seine Assembly (`TKingEngine.Infrastructure.Input.Backend`), oder die Schichtzugehörigkeit wird architektonisch neu entschieden. Bestehende Abweichungen sind als **bekannte Drift mit Ratchet** hinterlegt (siehe unten) und müssen aufgelöst werden; neue Abweichungen sind verboten.
 
-**Bekannte Drift (Ratchet, aufzulösen in Phase 2):**
-* `TKingEngine.Infrastructure` → `TKingEngine.Internal.Input.Backend` (`IInputBackend`)
-* `TKingEngine.Internal` → `TKingEngine.Core.Time.Timing` (Zeitverträge `ITime`, `IFrameTime`, `IFixedTime`, `ITimeUpdater`)
-* `TKingEngine.Modules` → `TKingEngine.Composition.Modules.Contracts.Configuration` (`ConfigurationRoots`, `ConfigurationRootResolver`)
+**Bekannte Drift (Ratchet):**
+* ✅ Aufgelöst (Phase 2): `TKingEngine.Infrastructure` → `TKingEngine.Internal.Input.Backend` (`IInputBackend`) — Namespace auf `TKingEngine.Infrastructure.Input.Backend` korrigiert.
+* ✅ Aufgelöst (Phase 2): `TKingEngine.Internal` → `TKingEngine.Core.Time.Timing` (Zeitverträge `ITime`, `IFrameTime`, `IFixedTime`, `ITimeUpdater`) — Namespace auf `TKingEngine.Internal.Core.Time.Timing` korrigiert.
+* ✅ Aufgelöst (Phase 2, Owner-Entscheidung: Umbenennen am Ort): `TKingEngine.Modules` → `TKingEngine.Composition.Modules.Contracts.Configuration` (`ConfigurationRoots`, `ConfigurationRootResolver`) — Namespace auf `TKingEngine.Modules.Configuration` korrigiert.
 
 **Begründete Brücke (bleibt):**
 * `TKingEngine.Modules` → `TKingEngine.UI` (etabliertes UI-Modul-Wurzelnamespace)

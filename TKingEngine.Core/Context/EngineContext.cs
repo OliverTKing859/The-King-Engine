@@ -1,7 +1,7 @@
 using TKingEngine.API.Core.Event;
 
 using TKingEngine.Core.Loop;
-using TKingEngine.Core.Time.Timing;
+using TKingEngine.Internal.Core.Time.Timing;
 
 namespace TKingEngine.Core.Context
 {

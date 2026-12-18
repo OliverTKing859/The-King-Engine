@@ -5,7 +5,6 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Core.HotReload;
 using TKingEngine.Composition.Modules.Contracts;
-using TKingEngine.Composition.Modules.Contracts.Configuration;
 using TKingEngine.Infrastructure.Configuration.Loader;
 using TKingEngine.Infrastructure.Configuration.Sources;
 using TKingEngine.Infrastructure.Text.Configuration;

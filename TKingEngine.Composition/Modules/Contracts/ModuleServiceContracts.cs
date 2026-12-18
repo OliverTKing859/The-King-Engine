@@ -165,7 +165,7 @@ internal interface ITimeModuleServices
 {
     ITime Time { get; }
     IEngineTime EngineTime { get; }
-    TKingEngine.Core.Time.Timing.ITimeUpdater TimeUpdater { get; }
+    TKingEngine.Internal.Core.Time.Timing.ITimeUpdater TimeUpdater { get; }
 }
 
 [ModuleServiceContract("Assets", "Renderer")]

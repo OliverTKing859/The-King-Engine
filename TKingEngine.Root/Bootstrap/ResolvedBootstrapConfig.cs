@@ -17,8 +17,8 @@ internal sealed record ResolvedBootstrapConfig(
     /// <summary>Windowing provider (e.g. Silk.NET).</summary>
     WindowBackendSettings WindowProvider,
     /// <summary>Input provider (e.g. Silk.NET).</summary>
-    InputSettings         InputProvider,
+    InputSettings InputProvider,
     /// <summary>Cursor provider (e.g. Silk.NET).</summary>
-    CursorSettings        CursorProvider,
+    CursorSettings CursorProvider,
     /// <summary>Graphics GPU API (e.g. Vulkan, OpenGL).</summary>
-    GraphicsSettings      GraphicsGpuApi);
+    GraphicsSettings GraphicsGpuApi);

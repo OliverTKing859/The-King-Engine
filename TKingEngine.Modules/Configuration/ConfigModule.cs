@@ -3,7 +3,6 @@ using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.Composition.Modules;
 using TKingEngine.Composition.Modules.Contracts;
-using TKingEngine.Composition.Modules.Contracts.Configuration;
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
 using TKingEngine.Modules.Configuration.Facade;

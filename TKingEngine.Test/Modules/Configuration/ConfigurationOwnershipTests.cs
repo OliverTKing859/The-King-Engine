@@ -1,6 +1,6 @@
 using TKingEngine.API.Core.Game;
 using TKingEngine.Modules.Configuration;
-using TKingEngine.Composition.Modules.Contracts.Configuration;
+using TKingEngine.Modules.Configuration;
 using Xunit;
 
 namespace TKingEngine.Test.Modules.Configuration;

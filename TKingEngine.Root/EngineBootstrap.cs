@@ -22,7 +22,7 @@ using TKingEngine.Internal.Core.Time;
 using TKingEngine.Root.Composition.Module;
 using TKingEngine.Root.Composition.Services;
 using TKingEngine.Root.Bootstrap;
-using TKingEngine.Composition.Modules.Contracts.Configuration;
+using TKingEngine.Modules.Configuration;
 
 using EngineWindowDevice = TKingEngine.Internal.Window.Device.IWindowDevice;
 

@@ -3,7 +3,7 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Infrastructure.Input.Backend.Context;
 using TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices;
 using TKingEngine.Internal.Input;
-using TKingEngine.Internal.Input.Backend;
+using TKingEngine.Infrastructure.Input.Backend;
 using TKingEngine.Internal.Input.Backend.Device;
 
 namespace TKingEngine.Infrastructure.Input.Integration.SilkNet

@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Core.Time.Timing
+﻿namespace TKingEngine.Internal.Core.Time.Timing
 {
     /// <summary>
     ///     🤝 <b>Internal time controller contract</b> permitting host loops to push frame tick metrics and reset timing state.

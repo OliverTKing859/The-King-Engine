@@ -86,17 +86,7 @@ public sealed class LayerConcordanceAnalyzer : DiagnosticAnalyzer
         ImmutableDictionary.CreateRange(StringComparer.Ordinal, new Dictionary<string, ImmutableArray<string>>
         {
             // ✅ Established bridge: the UI module uses its own short root namespace.
-            ["TKingEngine.Modules"] = ImmutableArray.Create(
-                "TKingEngine.UI",
-                // 🧊 Known drift (TKE020 finding): configuration root contracts declared in
-                //    Modules but namespaced as Composition contracts. Cleanup scheduled for Phase 2.
-                "TKingEngine.Composition.Modules.Contracts.Configuration"),
-            // 🧊 Known drift (TKE020 finding): time contracts declared in Internal but namespaced
-            //    under Core. Cleanup scheduled for Phase 2.
-            ["TKingEngine.Internal"] = ImmutableArray.Create("TKingEngine.Core.Time.Timing"),
-            // 🧊 Known drift (TKE020 finding): backend contract declared in Infrastructure but
-            //    namespaced under Internal. Cleanup scheduled for Phase 2.
-            ["TKingEngine.Infrastructure"] = ImmutableArray.Create("TKingEngine.Internal.Input.Backend")
+            ["TKingEngine.Modules"] = ImmutableArray.Create("TKingEngine.UI")
         });
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics

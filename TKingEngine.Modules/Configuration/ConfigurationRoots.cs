@@ -1,4 +1,4 @@
-namespace TKingEngine.Composition.Modules.Contracts.Configuration;
+namespace TKingEngine.Modules.Configuration;
 
 /// <summary>
 ///     Configuration directories resolved for one engine composition.

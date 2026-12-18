@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Core.Time.Timing
+﻿namespace TKingEngine.Internal.Core.Time.Timing
 {
     /// <summary>
     ///     🤝 <b>Variable-step timing contract</b> exposing real-time and scaled frame timing metrics.

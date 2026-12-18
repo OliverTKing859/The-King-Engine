@@ -8,7 +8,7 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Core.Context;
 using TKingEngine.Core.Lifecycle;
 using TKingEngine.Core.Threading;
-using TKingEngine.Core.Time.Timing;
+using TKingEngine.Internal.Core.Time.Timing;
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Threading;

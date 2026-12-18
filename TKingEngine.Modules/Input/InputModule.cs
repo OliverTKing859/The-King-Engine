@@ -12,7 +12,7 @@ using TKingEngine.Internal.Core.Threading;
 
 using TKingEngine.Infrastructure.Input.Backend.Services;
 
-using TKingEngine.Internal.Input.Backend;
+using TKingEngine.Infrastructure.Input.Backend;
 using TKingEngine.Internal.Input.Backend.Config;
 using TKingEngine.Internal.Input.Backend.Settings;
 using TKingEngine.Internal.Window;

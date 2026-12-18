@@ -2,7 +2,6 @@
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Infrastructure.Input.Backend.Context;
 using TKingEngine.Infrastructure.Input.Integration.SilkNet;
-using TKingEngine.Internal.Input.Backend;
 using TKingEngine.Internal.Input.Backend.Settings;
 
 namespace TKingEngine.Infrastructure.Input.Backend.Resolver

@@ -2,7 +2,7 @@ using TKingEngine.API.Module.Config;
 using TKingEngine.API.Core.Game;
 using TKingEngine.Composition.Services.Context;
 using TKingEngine.Modules.Configuration;
-using TKingEngine.Composition.Modules.Contracts.Configuration;
+using TKingEngine.Modules.Configuration;
 using TKingEngine.Modules.Configuration.Facade;
 using TKingEngine.Modules.Configuration.Manager;
 using TKingEngine.Modules.Configuration.Registry;

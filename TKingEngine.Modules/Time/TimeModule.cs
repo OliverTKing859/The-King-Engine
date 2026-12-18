@@ -106,6 +106,6 @@ namespace TKingEngine.Modules.Time
         }
 
         public IEngineTime EngineTime => Manager;
-        public TKingEngine.Core.Time.Timing.ITimeUpdater TimeUpdater => Manager;
+        public TKingEngine.Internal.Core.Time.Timing.ITimeUpdater TimeUpdater => Manager;
     }
 }

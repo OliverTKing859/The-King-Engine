@@ -1,5 +1,4 @@
-﻿using TKingEngine.Internal.Input.Backend;
-using TKingEngine.Internal.Input.Backend.Settings;
+﻿using TKingEngine.Internal.Input.Backend.Settings;
 
 namespace TKingEngine.Infrastructure.Input.Backend.Resolver
 {

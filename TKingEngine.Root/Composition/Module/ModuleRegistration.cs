@@ -4,7 +4,7 @@ using TKingEngine.Core.Orchestrator;
 using TKingEngine.Composition.Modules.Contracts;
 using TKingEngine.Composition.Modules.Contracts.Assets;
 using TKingEngine.Composition.Modules.Contracts.Rendering;
-using TKingEngine.Composition.Modules.Contracts.Configuration;
+using TKingEngine.Modules.Configuration;
 using TKingEngine.Composition.Services.Registry;
 
 using TKingEngine.Modules.Configuration;

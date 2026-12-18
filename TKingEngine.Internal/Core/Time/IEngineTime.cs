@@ -1,4 +1,4 @@
-﻿using TKingEngine.Core.Time.Timing;
+﻿using TKingEngine.Internal.Core.Time.Timing;
 
 namespace TKingEngine.Internal.Core.Time
 {
