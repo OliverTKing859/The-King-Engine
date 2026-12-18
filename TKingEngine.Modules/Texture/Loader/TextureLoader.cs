@@ -2,7 +2,6 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Texture;
 using TKingEngine.API.Module.Texture.Format;
-using TKingEngine.API.Module.Assets;
 
 using TKingEngine.Internal.Image;
 

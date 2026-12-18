@@ -1,6 +1,4 @@
 using TKingEngine.Internal.Shader.Domain;
-using TKingEngine.Modules.Shader.Program;
-using TKingEngine.Modules.Shader.Variant;
 
 namespace TKingEngine.Modules.Shader.HotReload;
 

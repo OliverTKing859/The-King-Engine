@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-
-using TKingEngine.Internal.Input.Backend.Device;
+﻿using TKingEngine.Internal.Input.Backend.Device;
 
 namespace TKingEngine.Internal .Input.Backend
 {

@@ -1,12 +1,10 @@
 using TKingEngine.API.Core.Game;
-using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Module.Config;
 using TKingEngine.API.Module.Cursor.Modes;
 using TKingEngine.API.Module.Window;
 using TKingEngine.Core.Threading;
 using TKingEngine.Infrastructure.Logger.Console;
 using TKingEngine.Internal.Core.Threading;
-using TKingEngine.Internal.Window.Config;
 using TKingEngine.Modules.Window.Config;
 using TKingEngine.Modules.Window.Platform;
 using EngineWindowConfig = TKingEngine.Internal.Window.Config.WindowConfig;

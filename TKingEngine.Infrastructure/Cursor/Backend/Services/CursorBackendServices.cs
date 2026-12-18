@@ -1,9 +1,7 @@
-﻿using System;
-using TKingEngine.API.Infrastructure.Logger;
+﻿using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Module.Input;
 
 using TKingEngine.Infrastructure.Cursor.Backend.Context;
-using TKingEngine.Infrastructure.Cursor.Backend;
 using TKingEngine.Infrastructure.Cursor.Backend.Resolver;
 using TKingEngine.Internal.Window;
 

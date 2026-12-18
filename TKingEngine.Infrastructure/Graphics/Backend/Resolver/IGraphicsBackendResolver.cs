@@ -1,4 +1,3 @@
-using TKingEngine.Infrastructure.Graphics.Backend;
 using TKingEngine.Internal.Graphics.Settings;
 
 namespace TKingEngine.Infrastructure.Graphics.Backend.Resolver

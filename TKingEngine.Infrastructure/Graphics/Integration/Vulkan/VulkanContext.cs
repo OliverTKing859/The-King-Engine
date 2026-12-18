@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using System.Linq;
 using Silk.NET.Vulkan;
 
 using TKingEngine.API.Infrastructure.Logger;

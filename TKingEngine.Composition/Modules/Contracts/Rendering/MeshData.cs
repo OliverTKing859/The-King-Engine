@@ -1,5 +1,3 @@
-using TKingEngine.API.Module.Mesh;
-
 namespace TKingEngine.Composition.Modules.Contracts.Rendering
 {
     /// <summary>

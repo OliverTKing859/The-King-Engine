@@ -1,5 +1,3 @@
-using System.Threading;
-
 using TKingEngine.Internal.Core.Threading;
 
 namespace TKingEngine.Core.Threading;

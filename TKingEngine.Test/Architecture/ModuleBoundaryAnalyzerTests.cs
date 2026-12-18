@@ -5,8 +5,6 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Emit;
 using TKingEngine.Keeper;
-using TKingEngine.Composition.Modules;
-using TKingEngine.Composition.Modules.Lifecycle;
 using Xunit;
 
 namespace TKingEngine.Test.Architecture;

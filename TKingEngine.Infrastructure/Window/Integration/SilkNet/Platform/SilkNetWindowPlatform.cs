@@ -1,5 +1,3 @@
-using System;
-
 using Silk.NET.Windowing;
 
 using TKingEngine.Infrastructure.Window.Integration.SilkNet.NativeHandle;

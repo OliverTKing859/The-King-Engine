@@ -1,11 +1,8 @@
 ﻿using Silk.NET.Input;
-
-using System;
 using System.Numerics;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Infrastructure.Input.Integration.SilkNet.Converter.Mouse;
-using TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices;
 using TKingEngine.Internal.Input;
 using TKingEngine.Internal.Input.Sink;
 

@@ -15,7 +15,6 @@ using TKingEngine.Composition.Modules.Contracts.Rendering;
 using TKingEngine.Modules.Renderer.Overlay;
 
 using TKingEngine.Mathematics.Albredo;
-using System.Collections.ObjectModel;
 using System.Diagnostics;
 using TKingEngine.Modules.Renderer.Queue;
 using TKingEngine.Modules.Renderer.Submission;
@@ -39,7 +38,6 @@ using TKingEngine.Graphics.Shader.Binding;
 using TKingEngine.Graphics.Shader.Pipeline;
 using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Domain;
-using TKingEngine.Internal.Shader.Stage;
 using ShaderStage = TKingEngine.Internal.Shader.Stage.ShaderStage;
 using InternalShaderStage = TKingEngine.Internal.Shader.Stage.ShaderStage;
 

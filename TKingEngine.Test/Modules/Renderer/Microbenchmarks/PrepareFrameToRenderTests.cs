@@ -1,6 +1,4 @@
-using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-using TKingEngine.API.Infrastructure.Logger.Level;
 using TKingEngine.Core.Context;
 using TKingEngine.Core.Events;
 using TKingEngine.Core.Lifecycle;
@@ -11,7 +9,6 @@ using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Mathematics.Albredo.Vector2;
-using TKingEngine.Composition.Modules.Contracts.Rendering;
 using TKingEngine.Modules.Renderer.Manager;
 using TKingEngine.Modules.Time.State;
 using TKingEngine.Test.Core.Microbenchmarks.Pipeline;

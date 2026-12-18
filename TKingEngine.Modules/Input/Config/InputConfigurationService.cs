@@ -1,5 +1,4 @@
 using TKingEngine.API.Core.Game;
-using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Module.Config;
 using TKingEngine.Internal.Input.Backend.Config;
 using TKingEngine.Modules.Input.Config.State;

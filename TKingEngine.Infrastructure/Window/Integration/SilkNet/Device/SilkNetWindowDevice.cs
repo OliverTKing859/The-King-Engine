@@ -1,6 +1,3 @@
-using System;
-using System.Threading;
-
 using Silk.NET.Input;
 using Silk.NET.Windowing;
 

@@ -10,7 +10,6 @@ using TKingEngine.Graphics.Binding.Buffer;
 using TKingEngine.Graphics.Binding.Resource;
 using TKingEngine.Graphics.Device;
 using TKingEngine.Graphics.Pipeline;
-using TKingEngine.Graphics.Resources;
 
 using System.Runtime.InteropServices;
 using TKingEngine.Graphics.Buffer;

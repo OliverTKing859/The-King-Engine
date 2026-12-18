@@ -1,4 +1,3 @@
-using System;
 using TKingEngine.Internal.Window.Config;
 
 namespace TKingEngine.Infrastructure.Window.Backend.Context

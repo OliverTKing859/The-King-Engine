@@ -1,4 +1,3 @@
-using System;
 using TKingEngine.Infrastructure.Image.Integration.StbImage;
 using TKingEngine.Internal.Image;
 

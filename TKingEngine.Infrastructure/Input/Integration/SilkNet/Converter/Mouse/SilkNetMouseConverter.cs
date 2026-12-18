@@ -1,5 +1,4 @@
 ﻿using System.Collections.Frozen;
-using System.Collections.Generic;
 using TKingEngine.Infrastructure.Input.Backend.Converter.Helper;
 using EngineMouseButton = TKingEngine.API.Module.Input.Mapping.Mouse.MouseButton;
 

@@ -1,12 +1,9 @@
-using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-using TKingEngine.API.Infrastructure.Logger.Level;
 using TKingEngine.Core.Threading;
 using TKingEngine.Infrastructure.Logger;
 using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Core.Threading;
-using TKingEngine.Composition.Modules.Contracts.Rendering;
 using TKingEngine.Modules.Renderer.Manager;
 using TKingEngine.Test.Core.Microbenchmarks.Pipeline;
 using Xunit;

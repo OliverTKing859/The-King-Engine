@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-
 namespace TKingEngine.Infrastructure.Text.Configuration;
 
 /// <summary>Merges neutral configuration documents without knowing any domain.</summary>

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using TKingEngine.Internal.Composition;
 
 namespace TKingEngine.Composition.Modules.Contracts.Assets

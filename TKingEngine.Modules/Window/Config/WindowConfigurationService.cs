@@ -3,7 +3,6 @@ using TKingEngine.API.Module.Config;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Window;
-using TKingEngine.Internal.Window.Config;
 using TKingEngine.Internal.Core.Threading;
 using EngineWindowConfig = TKingEngine.Internal.Window.Config.WindowConfig;
 using TKingEngine.Modules.Window.Config.State;

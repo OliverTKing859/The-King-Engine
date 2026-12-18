@@ -1,5 +1,3 @@
-using System;
-
 namespace TKingEngine.Composition.Modules.Contracts.Assets
 {
     internal interface IAssetTypeRegistry

@@ -1,10 +1,7 @@
 ﻿using Silk.NET.Input;
-
-using System;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Infrastructure.Input.Integration.SilkNet.Converter.Keyboard;
-using TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices;
 using TKingEngine.Internal.Input.Sink;
 
 namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Keyboard

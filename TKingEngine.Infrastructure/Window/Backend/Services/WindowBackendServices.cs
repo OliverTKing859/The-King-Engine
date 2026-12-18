@@ -1,5 +1,3 @@
-using System;
-
 using TKingEngine.API.Infrastructure.Logger;
 
 using TKingEngine.Infrastructure.Window.Backend.Resolver;

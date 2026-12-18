@@ -1,4 +1,3 @@
-using System.IO;
 using TKingEngine.API.Core.Game;
 using TKingEngine.Root.Bootstrap;
 using Xunit;

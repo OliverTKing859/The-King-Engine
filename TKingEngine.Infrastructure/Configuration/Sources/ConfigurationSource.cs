@@ -1,5 +1,3 @@
-using System;
-
 namespace TKingEngine.Infrastructure.Configuration.Sources
 {
     /// <summary>

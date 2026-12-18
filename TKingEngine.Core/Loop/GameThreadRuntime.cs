@@ -11,7 +11,6 @@ using TKingEngine.Core.Threading;
 using TKingEngine.Core.Time.Timing;
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Core.Diagnostics;
-using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Internal.Input.Sink;
 using TKingEngine.Mathematics.Albredo.Vector2;

@@ -1,5 +1,4 @@
 using Silk.NET.Windowing;
-using TKingEngine.Infrastructure.Window.Integration.OS.Linux;
 
 namespace TKingEngine.Infrastructure.Window.Integration.OS.Linux.X11
 {

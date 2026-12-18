@@ -1,6 +1,5 @@
 ﻿using TKingEngine.API.Resources;
 using TKingEngine.API.Module.Texture;
-using TKingEngine.API.Module.Texture.Format;
 
 namespace TKingEngine.API.Module.Assets
 {

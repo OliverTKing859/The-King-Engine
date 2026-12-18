@@ -1,5 +1,4 @@
 using TKingEngine.Graphics.Commands.Draw;
-using TKingEngine.Graphics.Commands.Encoder;
 
 namespace TKingEngine.Graphics.Commands.Encoder.Render
 {

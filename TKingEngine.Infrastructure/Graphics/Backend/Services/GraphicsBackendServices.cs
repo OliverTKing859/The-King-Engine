@@ -2,7 +2,6 @@
 
 using TKingEngine.Infrastructure.Graphics.Backend.Context;
 using TKingEngine.Infrastructure.Graphics.Backend.Resolver;
-using TKingEngine.Infrastructure.Graphics.Backend.Services;
 using TKingEngine.Graphics.Presentation;
 
 using TKingEngine.Internal.Graphics.Config;

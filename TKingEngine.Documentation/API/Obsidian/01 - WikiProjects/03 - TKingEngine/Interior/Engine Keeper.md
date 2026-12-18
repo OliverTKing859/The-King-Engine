@@ -1,6 +1,6 @@
 ---
 Datum: 15.12.2026
-Aktualisiert: 15.12.2026
+Aktualisiert: 17.12.2026
 Siehe auch:
   - "[[Engine Architektur]]"
   - "[[Engine Emoji Vokabular]]"
@@ -42,22 +42,30 @@ Eine Architekturregel kann durch verschiedene Mechanismen abgesichert sein. Der 
 | 🏃 **Runtime-Prüfung** | Prüfung am Operationspunkt | Laufzeitfehler (`ThreadAffinityException`, `InvalidOperationException`) |
 | 🧊 **Zurückgestellt** | bewusst nicht implementiert | keine Durchsetzung |
 
-### 🧱 Die zwei Analyzers
+### 🧱 Die drei Analyzers
 
 | Analyzer | Datei | Prüft |
 |---|---|---|
 | 📦 **Modulgrenzen** | `TKingEngine.Keeper/ModuleBoundaryAnalyzer.cs` | Modul-zu-Modul-Referenzen, Root-Zugriff, Root-Freigabe, Lifecycle-Vollständigkeit |
 | 🧩 **Architekturgrenzen** | `TKingEngine.Keeper/ArchitectureBoundaryAnalyzer.cs` | Facade-Grenzen, API-Leak, Service-Contract-Policy, Worker-Scheduling, Spielgrenzen, Backend-Isolation, fremde Freigabe |
+| 🔀 **Schicht-Konkordanz** | `TKingEngine.Keeper/LayerConcordanceAnalyzer.cs` | Schicht-Abhängigkeitsrichtung (Assembly-Identität), Namespace-Besitz pro Assembly |
 
 ### 🔌 Einbindung
 
-Der Keeper ist als Analyzer in die Vertragsschicht, die Module und die Kompositionswurzel eingebunden:
+Der Keeper ist als Analyzer in die Vertragsschicht, die internen Verträge, die Composition, die Kernschichten, die Infrastruktur, die Module und die Kompositionswurzel eingebunden:
 
 ```text
-TKingEngine.API.csproj        → OutputItemType="Analyzer"
-TKingEngine.Modules.csproj    → OutputItemType="Analyzer"
-TKingEngine.Root.csproj       → OutputItemType="Analyzer"
+TKingEngine.API.csproj            → OutputItemType="Analyzer"
+TKingEngine.Internal.csproj       → OutputItemType="Analyzer"
+TKingEngine.Composition.csproj    → OutputItemType="Analyzer"
+TKingEngine.Core.csproj           → OutputItemType="Analyzer"
+TKingEngine.Graphics.csproj       → OutputItemType="Analyzer"
+TKingEngine.Infrastructure.csproj → OutputItemType="Analyzer"
+TKingEngine.Modules.csproj        → OutputItemType="Analyzer"
+TKingEngine.Root.csproj           → OutputItemType="Analyzer"
 ```
+
+> ⚠️ **Versionierung:** Die Roslyn-Paketversion des Keepers muss zur Compiler-Version des installierten SDKs passen. Eine neuere Analyzer-Assembly als der laufende Compiler wird vom Build stillschweigend übersprungen (`CS9057`) – damit würden alle Keeper-Regeln ausgesetzt, ohne dass ein Fehler erscheint.
 
 Die Vertragsschicht packt den Keeper zusätzlich als `analyzers/dotnet/cs` im NuGet-Paket. Damit erhält ein externer Consumer dieselbe Build-Grenze wie die Engine selbst.
 
@@ -65,12 +73,14 @@ Die Vertragsschicht packt den Keeper zusätzlich als `analyzers/dotnet/cs` im Nu
 
 | Assembly | Geprüfte Regeln |
 |---|---|
-| 🗝️ `TKingEngine.API` | öffentliche Signaturen, Backend-Leak |
-| 📦 `TKingEngine.Modules` | Modulgrenzen, Facade-Grenzen, Facade-Ownership, Service-Contract-Auflösung, fremde Freigabe, Worker-Scheduling, Backend-Leak |
-| 🧩 `TKingEngine.Composition` | Backend-Leak |
-| 🧠 `TKingEngine.Core` | Backend-Leak |
-| 🖌️ `TKingEngine.Graphics` | Backend-Leak |
-| 🚀 `TKingEngine.Root` | Root-Zugriff, Root-Freigabe, Service-Contract-Registrierung, Backend-Leak |
+| 🗝️ `TKingEngine.API` | öffentliche Signaturen, Backend-Leak, Schichtrichtung, Namespace-Besitz |
+| 🔒 `TKingEngine.Internal` | Schichtrichtung, Namespace-Besitz |
+| 📜 `TKingEngine.Composition` | Backend-Leak, Schichtrichtung, Namespace-Besitz |
+| 🧠 `TKingEngine.Core` | Backend-Leak, Schichtrichtung, Namespace-Besitz |
+| 🖌️ `TKingEngine.Graphics` | Backend-Leak, Schichtrichtung, Namespace-Besitz |
+| 🛠️ `TKingEngine.Infrastructure` | Schichtrichtung, Namespace-Besitz |
+| 📦 `TKingEngine.Modules` | Modulgrenzen, Facade-Grenzen, Facade-Ownership, Service-Contract-Auflösung, fremde Freigabe, Worker-Scheduling, Backend-Leak, Schichtrichtung, Namespace-Besitz |
+| 🚀 `TKingEngine.Root` | Root-Zugriff, Root-Freigabe, Service-Contract-Registrierung, Backend-Leak, Namespace-Besitz |
 | 🎮 Nicht-Engine-Assemblys (Spiel) | Spielgrenzen inkl. Projektreferenzen, Backend-Leak |
 
 ---
@@ -97,6 +107,11 @@ Die Vertragsschicht packt den Keeper zusätzlich als `analyzers/dotnet/cs` im Nu
 | **TKE016** | Integrationen folgen dem gemeinsamen Muster | Architekturtest + Konvention | Implementiert |
 | **TKE017** | Vertragsschicht und Infrastruktur hängen nicht von Core ab | Architekturtest | Implementiert |
 | **TKE018** | Nur der Eigentümer gibt Ressourcen frei | Analyzer + Ownership-Tests | Implementiert |
+| **TKE019** | Schicht-Abhängigkeitsrichtung folgt dem Schichtensystem | Analyzer | Implementiert |
+| **TKE020** | Namespaces gehören zur besitzenden Assembly | Analyzer + begründete Brücken-Ratchet | Implementiert |
+| **TKE021** | Dokumentationsprojekt enthält keinen Quellcode | Architekturtest | Implementiert |
+| **TKE022** | Keeper trägt keine Engine-Abhängigkeit | Architekturtest | Implementiert |
+| **TKE023** | Mathematics ist abhängigheitsfrei | Architekturtest | Implementiert |
 
 > **Die IDs sind nicht lückenlos.** Zwischen Register und Compiler-Diagnose wird unterschieden: TKE008, TKE011, TKE012, TKE016 und TKE017 sind Regeln **ohne Compiler-Diagnose**, TKE009 ist zurückgestellt.
 
@@ -712,6 +727,127 @@ Architekturtest `InternalsVisibleToEntriesMatchTheReviewedAssemblyAllowlist`. Ke
 
 ---
 
+# 🔀 Schichtkonkordanz
+
+## 🛡️ TKE019 — Schicht-Abhängigkeitsrichtung folgt dem Schichtensystem
+
+**Schutzabsicht**
+Die Abhängigkeitsrichtung zwischen Engine-Assemblys ist im Schichtensystem definiert. Höhere Schichten verbrauchen niedrigere, niemals umgekehrt. Der Kern (`Core`) und die Vertragsschichten sind gegen Einschleusung fremder Verantwortlichkeiten geschützt.
+
+**Erkannte Verletzung**
+Ein Typ einer für die kompilierte Assembly verbotenen Engine-Assembly wird referenziert – als Typ, Cast, `is`, Objektcreation oder Attribut. Die Prüfung vergleicht die **besitzende Assembly** des referenzierten Typs, niemals Namespace-Strings. Verbotene Mengen pro Assembly:
+
+| Kompilierte Assembly | Verbotene referenzierte Assemblys |
+|---|---|
+| `Mathematics` | alle Engine-Assemblys |
+| `API` | Internal, Composition, Core, Graphics, Infrastructure, Modules, Root, Assets |
+| `Internal` | Composition, Core, Graphics, Infrastructure, Modules, Root, Assets |
+| `Graphics` | Composition, Core, Infrastructure, Modules, Root, Assets |
+| `Composition` | Core, Infrastructure, Modules, Root, Assets |
+| `Infrastructure` | Composition, Core, Modules, Root, Assets |
+| `Core` | Graphics, Infrastructure, Modules, Root, Assets |
+| `Modules` | Root, Assets |
+| `Root` | – (Orchestrierung darf alle Schichten sehen) |
+
+**Warum problematisch**
+Ohne erzwungene Richtung werden untere Schichten von Laufzeit- oder Domänenwissen durchseucht: Core würde zum Sammelbecken, die Vertragssicht verlöre ihre Portabilität, und Backend-Wechsel erreichten Schichten, die nichts von Backends wissen dürfen.
+
+**Beispiel**
+
+```csharp
+// Verboten: Core referenziert einen Modul-Typ.
+namespace TKingEngine.Core.Loop;
+internal sealed class EngineLoop
+{
+    internal void Use(TKingEngine.Modules.Window.WindowManager manager) { }
+}
+```
+
+**Korrekte Vorgehensweise**
+Die referenzierte Schicht bleibt unterhalb der kompilierten Schicht; Kommunikation nach oben läuft über Composition-Verträge, die im zulässigen Bereich liegen.
+
+**Technische Durchsetzung**
+`LayerConcordanceAnalyzer` prüft in jeder eingebundenen Engine-Assembly die besitzende Assembly jedes referenzierten Typs gegen die Matrix. Meldet `TKE019` mit Severity `Error`. Geprüft durch `CoreCannotReferenceModuleOwnedTypes`, `ModulesCannotReferenceRootTypes` und `CoreMayReferenceAllowedLowerLayers`.
+
+> **Grenze der statischen Prüfung:** Es werden nur Typreferenzen geprüft, keine Assembly-Referenzlisten. MSBuild übt alle transitiven Projektreferenzen an den Compiler durch – ein Compile-Ende-Check würde Fehlalarme erzeugen (Core erhält Graphics transitiv über Composition, ohne einen Typ zu verwenden). Die Richtung **direkter** Projektreferenzen wird stattdessen durch den Architekturtest `DirectProjectReferencesFollowTheEngineLayerGraph` auf Build-Ebene erzwungen.
+
+---
+
+## 🛡️ TKE020 — Namespaces gehören zur besitzenden Assembly
+
+**Schutzabsicht**
+Namespace-Zuordnung ist die Grundlage mehrerer Analyzer-Entscheidungen (Moduldomänen, Provider-Identität). Ein Typ, der in einer fremden Assembly unter einem fremden Namespace deklariert wird, täuscht diese Prüfungen und verschleiert die Schichtzugehörigkeit.
+
+**Erkannte Verletzung**
+Ein Typ in einer Engine-Assembly deklariert einen Namespace, der nicht mit dem Namen dieser Assembly beginnt – außerhalb der dokumentierten, begründeten Brückenliste (`ApprovedNamespaceBridges`).
+
+**Warum problematisch**
+Namespace-basierteownership wird spoofbar: ein Backend-Vertrag im `Internal`-Namespace innerhalb der Infrastructure-Assembly entzieht sich Backend- und Schichtprüfungen. Die Drift ist genau die Stelle, an der spätere Refactorings blind zuschlagen.
+
+**Beispiel**
+
+```csharp
+// Verboten: Typ der Infrastructure-Assembly im Internal-Namespace.
+// TKingEngine.Infrastructure/Input/Backend/IInputBackend.cs
+namespace TKingEngine.Internal.Input.Backend;
+internal interface IInputBackend { /* ... */ }
+```
+
+**Korrekte Vorgehensweise**
+Der Typ gehört namespace-seitig in seine Assembly (`TKingEngine.Infrastructure.Input.Backend`), oder die Schichtzugehörigkeit wird architektonisch neu entschieden. Bestehende Abweichungen sind als **bekannte Drift mit Ratchet** hinterlegt (siehe unten) und müssen aufgelöst werden; neue Abweichungen sind verboten.
+
+**Bekannte Drift (Ratchet, aufzulösen in Phase 2):**
+* `TKingEngine.Infrastructure` → `TKingEngine.Internal.Input.Backend` (`IInputBackend`)
+* `TKingEngine.Internal` → `TKingEngine.Core.Time.Timing` (Zeitverträge `ITime`, `IFrameTime`, `IFixedTime`, `ITimeUpdater`)
+* `TKingEngine.Modules` → `TKingEngine.Composition.Modules.Contracts.Configuration` (`ConfigurationRoots`, `ConfigurationRootResolver`)
+
+**Begründete Brücke (bleibt):**
+* `TKingEngine.Modules` → `TKingEngine.UI` (etabliertes UI-Modul-Wurzelnamespace)
+
+**Technische Durchsetzung**
+`LayerConcordanceAnalyzer` prüft jede deklarierte Typ-Klasse gegen den Assembly-Besitz und die Brückenliste. Der Prüfbereich umfasst **jede** Engine-Assembly (nicht nur die mit TKE019-Eintrag) – Keeper, Assets und künftige Assemblys eingeschlossen. Meldet `TKE020` mit Severity `Error`. Geprüft durch `ForeignNamespaceInsideInfrastructureIsAnError`, `ForeignNamespaceInAnyEngineAssemblyIsAnError`, `OwnNamespaceIsAllowed` und `ApprovedBridgeNamespaceIsTolerated`.
+
+---
+
+## 🧪 TKE021 — Dokumentationsprojekt enthält keinen Quellcode
+
+**Schutzabsicht**
+`TKingEngine.Documentation` ist ein reines Markdown-Projekt.
+
+**Erkannte Verletzung**
+Handgeschriebene `.cs`-Dateien (außerhalb von `bin`/`obj`) oder `Compile`-Einträge im Dokumentationsprojekt.
+
+**Technische Durchsetzung**
+Architekturtest `DocumentationProjectContainsNoHandWrittenSourceCode`. Keine Compiler-Diagnose, da das Projekt nicht kompiliert wird.
+
+---
+
+## 🧪 TKE022 — Keeper trägt keine Engine-Abhängigkeit
+
+**Schutzabsicht**
+Der Keeper ist Build-Werkzeug; die Engine-Runtime kennt ihn nicht.
+
+**Erkannte Verletzung**
+Der Keeper referenziert eine Engine-Assembly als Projektreferenz oder trägt ein Paket aus einer fremden Familie (ausgenommen die Roslyn-Compilerplattform).
+
+**Technische Durchsetzung**
+Architekturtest `KeeperProjectIsABuildToolWithoutEngineDependencies` prüft Projektreferenzen und Paketreferenzen.
+
+---
+
+## 🧪 TKE023 — Mathematics ist abhängigheitsfrei
+
+**Schutzabsicht**
+Mathematics ist die isolierte Basisschicht für Engine und Anwendung.
+
+**Erkannte Verletzung**
+Das Mathematics-Projekt besitzt eine Projektreferenz oder ein Paket.
+
+**Technische Durchsetzung**
+Architekturtest `MathematicsHasNoEngineDependenciesAtAll` prüft Projektreferenzen und Paketreferenzen; zusätzlich verhindert `TKE019` Mathematics-Referenzen auf jede Engine-Assembly im Quelltext.
+
+---
+
 # 🧊 Zurückgestellt
 
 ## ⚠️ TKE009 — Anforderungen bestimmen die Modulkomposition
@@ -765,6 +901,7 @@ Jede Regel folgt demselben Schema:
 ```text
 TKingEngine.Keeper/ModuleBoundaryAnalyzer.cs
 TKingEngine.Keeper/ArchitectureBoundaryAnalyzer.cs
+TKingEngine.Keeper/LayerConcordanceAnalyzer.cs
 TKingEngine.Keeper/TKingEngine.Keeper.csproj
 ```
 
@@ -772,6 +909,11 @@ TKingEngine.Keeper/TKingEngine.Keeper.csproj
 
 ```text
 TKingEngine.API.csproj
+TKingEngine.Internal.csproj
+TKingEngine.Composition.csproj
+TKingEngine.Core.csproj
+TKingEngine.Graphics.csproj
+TKingEngine.Infrastructure.csproj
 TKingEngine.Modules.csproj
 TKingEngine.Root.csproj
 ```
@@ -788,7 +930,9 @@ TKingEngine.Composition/Modules/Contracts/ModuleServiceContracts.cs
 ```text
 TKingEngine.Test/Architecture/ModuleBoundaryAnalyzerTests.cs
 TKingEngine.Test/Architecture/ArchitectureBoundaryAnalyzerTests.cs
+TKingEngine.Test/Architecture/LayerConcordanceAnalyzerTests.cs
 TKingEngine.Test/Architecture/KeeperArchitectureTests.cs
+TKingEngine.Test/Architecture/ProjectPurityArchitectureTests.cs
 TKingEngine.Test/Architecture/ModuleBoundaryArchitectureTests.cs
 TKingEngine.Test/Architecture/EngineOrchestratorLifecycleTests.cs
 ```

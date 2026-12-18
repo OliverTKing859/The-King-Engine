@@ -1,6 +1,3 @@
-using TKingEngine.API.Core.Time;
-
-using TKingEngine.Core.Time.Timing;
 using TKingEngine.Internal.Core.Time;
 
 using PublicTime = TKingEngine.API.Core.Time.ITime;

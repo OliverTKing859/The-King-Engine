@@ -9,5 +9,9 @@
   <ItemGroup>
 	  <Content Include="**\*.md" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="API\Obsidian\01 - WikiProjects\01 - CyA\Ideas\" />
+  </ItemGroup>
 	
 </Project>

@@ -1,6 +1,4 @@
 using TKingEngine.Internal.Core.Diagnostics;
-using TKingEngine.Internal.Core.Overlay;
-using TKingEngine.Internal.Core.Threading;
 using TKingEngine.UI.Manager;
 using Xunit;
 

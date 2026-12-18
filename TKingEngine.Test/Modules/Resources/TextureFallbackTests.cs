@@ -6,7 +6,6 @@ using TKingEngine.Modules.Assets.Facade;
 using TKingEngine.Modules.Assets.Loader;
 using TKingEngine.Modules.Assets.Registry;
 using TKingEngine.Modules.Texture.Facade;
-using TKingEngine.Modules.Texture.Manager;
 using Xunit;
 
 namespace TKingEngine.Test.Modules.Resources;

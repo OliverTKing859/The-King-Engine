@@ -1,6 +1,5 @@
 ﻿using TKingEngine.API.Module.Shader;
 using TKingEngine.Internal.Shader.Domain;
-using TKingEngine.Internal.Shader.Stage;
 using ShaderStage = TKingEngine.Internal.Shader.Stage.ShaderStage;
 using ShaderVariantConfiguration = TKingEngine.Internal.Shader.Domain.ShaderVariantConfiguration;
 

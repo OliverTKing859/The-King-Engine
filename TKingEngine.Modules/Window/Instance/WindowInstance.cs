@@ -1,5 +1,4 @@
 using TKingEngine.API.Module.Window;
-using System.Threading;
 using TKingEngine.Internal.Window;
 using TKingEngine.Internal.Window.Device;
 using TKingEngine.Modules.Window.Facade;

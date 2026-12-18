@@ -15,7 +15,6 @@ using TKingEngine.API.Infrastructure.Logger.Level;
 using TKingEngine.Mathematics.Albredo;
 
 using TKingEngine.Graphics.Binding.Buffer;
-using TKingEngine.Graphics.Primitives;
 using TKingEngine.Graphics.Resources;
 using TKingEngine.Graphics.Pipeline;
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSynchronization;

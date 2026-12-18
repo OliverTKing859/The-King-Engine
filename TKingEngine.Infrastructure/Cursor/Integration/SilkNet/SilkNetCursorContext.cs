@@ -1,5 +1,4 @@
 ﻿using Silk.NET.Input;
-using System;
 using TKingEngine.Infrastructure.Window.Integration.SilkNet.Input;
 using TKingEngine.Internal.Window;
 

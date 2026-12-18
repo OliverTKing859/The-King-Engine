@@ -1,9 +1,6 @@
-using System;
 using System.Runtime.InteropServices;
 using Silk.NET.Windowing;
 using TKingEngine.Infrastructure.Window.Integration.SilkNet.Platform;
-using TKingEngine.Internal.Window.Context.Handle;
-using TKingEngine.Internal.Window.Platform;
 
 namespace TKingEngine.Infrastructure.Window.Integration.OS.Windows
 {

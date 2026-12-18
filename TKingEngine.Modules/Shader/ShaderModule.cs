@@ -19,7 +19,6 @@ using TKingEngine.Modules.Shader.Program;
 using TKingEngine.Modules.Shader.Variant;
 using TKingEngine.Modules.Shader.Reflection;
 using TKingEngine.Internal.Core.Threading;
-using TKingEngine.Core.Threading;
 using TKingEngine.Internal.Shader.Compiler;
 using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Source;

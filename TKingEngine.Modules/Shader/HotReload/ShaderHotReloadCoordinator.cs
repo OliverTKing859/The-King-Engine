@@ -5,11 +5,9 @@ using TKingEngine.Core.HotReload;
 using System.Collections.Concurrent;
 
 using TKingEngine.Composition.Modules.Contracts.Assets;
-using TKingEngine.Composition.Modules.Contracts.Rendering;
 using TKingEngine.Composition.Modules.Contracts;
 using TKingEngine.Modules.Shader.Loader;
 using TKingEngine.Modules.Shader.Source;
-using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Stage;
 

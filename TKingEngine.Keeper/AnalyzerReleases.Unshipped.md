@@ -1,0 +1,20 @@
+# Version 1.0
+
+## TKE019 - 🔀 Layer Dependency Direction
+https://github.com/dotnet/roslyn
+
+## TKE020 - 🏷️ Namespace Concordance
+https://github.com/dotnet/roslyn
+
+## TKE001 - 📦 Cross Module Reference
+## TKE002 - 🚀 Root Module Reference
+## TKE003 - 🚀 Root Module Cleanup
+## TKE004 - 📦 Module Lifecycle
+## TKE005 - 🧩 Facade Ownership
+## TKE006 - 🗝️ Public API Leak
+## TKE007 - 🔌 Service Contract Policy
+## TKE010 - ⚙️ Worker Scheduling
+## TKE013 - 🧩 Facade Boundary
+## TKE014 - 🎮 Game Boundary
+## TKE015 - 🛠️ Backend Leak
+## TKE018 - 🧹 Foreign Resource Cleanup

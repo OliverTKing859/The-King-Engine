@@ -1,0 +1,27 @@
+<Project>
+
+  <!--
+    ════════════════════════════════════════════════════════════════════════════════
+    TKingEngine – gemeinsame Build-Einstellungen für alle Engine-Projekte.
+
+    🧮 EnforceCodeStyleInBuild aktiviert IDE-Diagnosen (z. B. IDE0005) beim Kompilieren;
+       die Severity wird in der .editorconfig festgelegt.
+
+    📚 GenerateDocumentationFile aktiviert die XML-Dokumentationsgenerierung.
+       Roslyn verlangt diese Eigenschaft, damit IDE0005 (unnötige Using-Direktiven)
+       beim Build überhaupt ausgelöst wird (dotnet/roslyn#41640). Sie aktiviert
+       zugleich CS1591 als Warnung für fehlende XML-Dokumentation öffentlich sichtbarer
+       Programmelemente – der gewünschte Mechanismus der TKE-Doku-Pflicht.
+       TKingEngine.Test ist ausgenommen: Testklassen sind kein dokumentationspflichtiger
+       Surface-Teil der Engine; die IDE erkennt IDE0005 dort weiterhin automatisch.
+    ════════════════════════════════════════════════════════════════════════════════
+  -->
+  <PropertyGroup>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(MSBuildProjectName)' != 'TKingEngine.Test'">
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+</Project>

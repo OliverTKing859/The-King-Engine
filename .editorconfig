@@ -1,0 +1,26 @@
+# ════════════════════════════════════════════════════════════════════════════════
+# TKingEngine – Code-Style- und Analyzer-Konfiguration
+#
+# Diese Datei steuert, welche Compiler- und IDE-Diagnosen beim Build sichtbar sind.
+# Grundregel: nur Diagnosen, die die TKE-Architektur und -Ordnung schützen, werden
+# angehoben. Keine NoWarn-/Suppressions-Einträge.
+# ════════════════════════════════════════════════════════════════════════════════
+
+root = true
+
+[*]
+charset = utf-8
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.cs]
+
+# ── Using-Direktiven ────────────────────────────────────────────────────────────
+# IDE0005: Unnötige using-Direktiven werden beim Build erkannt (EnforceCodeStyleInBuild).
+# Hinweis: CS8019 darf NICHT auf none gesetzt werden – das unterdrückt IDE0005 mit,
+# da beide Diagnosen dieselbe Prüfung (unnötige Imports) teilen. CS8019 ist im
+# Build standardmäßig bereits ausgeblendet; eine Konfiguration ist nicht nötig.
+dotnet_diagnostic.IDE0005.severity = warning
+
+# CS0105: Doppelte using-Direktiven im selben Namespace sind bereits Warning.
+dotnet_diagnostic.CS0105.severity = warning

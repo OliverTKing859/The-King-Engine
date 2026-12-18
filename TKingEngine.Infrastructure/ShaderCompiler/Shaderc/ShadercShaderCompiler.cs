@@ -2,8 +2,6 @@ using System.Text;
 
 using Silk.NET.Shaderc;
 using ShadercApi = Silk.NET.Shaderc.Shaderc;
-
-using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Compiler;
 using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Stage;

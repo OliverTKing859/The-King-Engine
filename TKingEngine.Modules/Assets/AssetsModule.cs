@@ -7,8 +7,6 @@ using TKingEngine.Composition.Modules.Contracts.Assets;
 using TKingEngine.Composition.Runtime.Registry;
 using TKingEngine.Composition.Services.Context;
 
-using TKingEngine.Internal.Core.Threading;
-
 using TKingEngine.Modules.Assets.Facade;
 using TKingEngine.Modules.Assets.Loader;
 using TKingEngine.Modules.Assets.Manager;

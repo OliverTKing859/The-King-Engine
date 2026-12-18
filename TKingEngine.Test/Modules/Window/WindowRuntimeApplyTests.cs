@@ -1,4 +1,3 @@
-using System;
 using TKingEngine.API.Module.Window;
 using TKingEngine.Mathematics.Albredo.Vector2;
 using TKingEngine.Modules.Window.Mode.Registry;

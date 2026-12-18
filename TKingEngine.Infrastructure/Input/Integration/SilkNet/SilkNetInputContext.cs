@@ -1,5 +1,4 @@
-﻿using System;
-using TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad;
+﻿using TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad;
 using TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Keyboard;
 using TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Mouse;
 using TKingEngine.Infrastructure.Window.Integration.SilkNet.Input;

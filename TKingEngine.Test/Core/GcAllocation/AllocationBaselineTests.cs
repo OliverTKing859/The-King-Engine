@@ -6,7 +6,6 @@ using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Infrastructure.Logger;
-using TKingEngine.Mathematics.Albredo;
 using TKingEngine.Modules.Renderer.Submission;
 using Xunit;
 using Xunit.Abstractions;

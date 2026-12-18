@@ -1,4 +1,3 @@
-using System.IO;
 namespace TKingEngine.Infrastructure.Text.Configuration
 {
     /// <summary>Writes format-neutral configuration documents to a stream.</summary>

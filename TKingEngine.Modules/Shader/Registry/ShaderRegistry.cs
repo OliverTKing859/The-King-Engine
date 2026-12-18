@@ -1,6 +1,5 @@
 using TKingEngine.API.Module.Shader;
 using TKingEngine.Internal.Shader.Artifacts;
-using TKingEngine.Internal.Shader.Stage;
 using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Modules.Shader.Asset;
 using TKingEngine.Composition.Modules.Contracts.Rendering;

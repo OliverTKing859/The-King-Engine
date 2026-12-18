@@ -5,7 +5,6 @@ using TKingEngine.API.Module.Texture.Format;
 using TKingEngine.Graphics.Binding.Resource;
 using TKingEngine.Graphics.Device;
 using TKingEngine.Graphics.Image;
-using TKingEngine.Graphics.Resources;
 using TKingEngine.Graphics.Sampler;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Threading;

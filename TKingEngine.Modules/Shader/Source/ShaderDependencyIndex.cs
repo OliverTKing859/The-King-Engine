@@ -1,4 +1,3 @@
-using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Source;
 
 namespace TKingEngine.Modules.Shader.Source;
